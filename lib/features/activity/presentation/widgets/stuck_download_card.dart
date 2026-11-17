@@ -113,10 +113,12 @@ class _StuckDownloadCardState extends ConsumerState<StuckDownloadCard>
       ),
     );
 
-    final art = HomeRowArt.large(
-      posterUrl: item.posterUrl ?? '',
-      icon: Icons.download_rounded,
-    );
+    // A poster is art; the download glyph on a plate is not, on a card whose
+    // proof already says it is a download. A row keeps its plate.
+    final poster = item.posterUrl ?? '';
+    final art = widget._row || poster.isNotEmpty
+        ? HomeRowArt.large(posterUrl: poster, icon: Icons.download_rounded)
+        : null;
     final release = item.names.machineName;
     final words = (
       headline: stuckHeadline(item),

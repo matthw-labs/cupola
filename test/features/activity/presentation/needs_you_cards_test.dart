@@ -266,13 +266,17 @@ void main() {
     );
     expect(
       find.text(
-        'sdd could not read some data by itself. The pool is still healthy: '
-        'a scrub reads every block and repairs it from the other disks.',
+        'sdd could not read some data by itself. A scrub repairs it from the '
+        'other disks.',
       ),
       findsOneWidget,
     );
     expect(find.text('TrueNAS\u00A0· pool tank'), findsOneWidget);
-    expect(find.text('Scrub tank'), findsOneWidget);
+    // The pool's facts, in cells: its state is no longer a sentence.
+    expect(find.text('Pool'), findsOneWidget);
+    expect(find.text('Healthy'), findsOneWidget);
+    expect(find.text('Errors on sdd'), findsOneWidget);
+    expect(find.text('Start scrub'), findsOneWidget);
     expect(find.text('Open alert'), findsOneWidget);
 
     await harness.unmount(tester);
@@ -284,16 +288,16 @@ void main() {
     final harness = await _pump(tester);
     bool scrubs((String, String) call) => call.$2 == 'pool.scrub.scrub';
 
-    await tester.tap(find.text('Scrub tank'));
+    await tester.tap(find.text('Start scrub'));
     await tester.pumpAndSettle();
     expect(find.text('Scrub tank?'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(harness.network.rpcCalls.where(scrubs), isEmpty);
 
-    await tester.tap(find.text('Scrub tank'));
+    await tester.tap(find.text('Start scrub'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Scrub tank').last);
+    await tester.tap(find.text('Scrub tank'));
     await harness.settle(tester);
 
     expect(harness.network.rpcCalls.where(scrubs).single.$1, WorldIds.truenas);

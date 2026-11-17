@@ -94,24 +94,10 @@ void main() {
         }
       }
 
-      // The release row's score ink is a status tone on its own wash over the
+      // A custom format's score ink is a status tone on its own wash over the
       // row's card, which is `surfaceContainerHigh`, not the scaffold.
       for (final score in const [120, -40]) {
         final tone = score > 0 ? StatusTone.success : StatusTone.neutral;
-
-        testWidgets('ScoreBadge $score', (tester) async {
-          await _pump(tester, theme, ScoreBadge(score: score));
-          _expectLegible(
-            tester,
-            root: find.text(score > 0 ? '+$score' : '$score'),
-            ground: _tint(
-              statusToneFill(scheme, tone),
-              score > 0 ? 0.16 : 0.10,
-              scheme.surfaceContainerHigh,
-            ),
-            reason: 'ScoreBadge $score / ${brightness.name}',
-          );
-        });
 
         testWidgets('CustomFormatChip $score', (tester) async {
           await _pump(

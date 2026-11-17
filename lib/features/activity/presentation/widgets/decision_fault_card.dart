@@ -41,10 +41,13 @@ class DecisionFaultCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final words = faultWordsOf(decision);
-    final art = HomeRowArt.large(
-      posterUrl: decision.posterUrl,
-      icon: decision.service.icon,
-    );
+    // A poster is art; a service's glyph on a plate is not, on a card whose
+    // first line names the service. A row keeps its plate, which holds its
+    // column in a wide list.
+    final poster = decision.posterUrl;
+    final art = _row || poster.isNotEmpty
+        ? HomeRowArt.large(posterUrl: poster, icon: decision.service.icon)
+        : null;
     final primary = DecisionControl.fill(
       decision: decision,
       label: faultActionLabel(decision),

@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 
+import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
+import 'package:cupola/features/activity/domain/fault_fact.dart';
+
+export 'package:cupola/features/activity/domain/fault_fact.dart';
 
 /// A quieter way out on a fault's card: `Remove`, `Keep waiting`.
 typedef FaultCardAction = ({
@@ -22,17 +26,20 @@ typedef FaultCardRunning = ({String text, double? progress});
 
 /// One fault in Needs you, with its way out on the card.
 ///
-/// A headline that is a sentence (`Big Buck Bunny is stuck at 47%`) by an
-/// amber warning glyph, what it means, the service that raised it, and,
-/// behind Why?, the service's own words. A download shows its proof: the
-/// release in mono, which way its bytes travel, and how far it got in amber.
-/// The explanation says how long nothing has arrived (a row's proof says it
-/// instead, since a row has no explanation).
+/// Read top-down at the card's whole width: who raised it by an amber warning
+/// glyph (`TrueNAS · pool tank`), a headline that is a sentence (`Big Buck
+/// Bunny is stuck at 47%`), what it means, then the facts it stands on in
+/// cells ([facts]). A poster sits at the end of the first two lines; a
+/// service's glyph is not art, since the source line already names it. A
+/// download shows its proof: the release in mono, which way its bytes travel,
+/// and how far it got in amber. The explanation says how long nothing has
+/// arrived (a row's proof says it instead, since a row has no explanation).
 ///
 /// Then the remedy: [primary] is the one amber fill (a fault's remedy is),
-/// [primarySubtitle] says under it what it will do, and the quieter ways out
-/// sit beside each other under that. Once one was taken the card says what
-/// happened ([note]) in their place.
+/// with a single quieter way out beside it, or several under it two a row;
+/// [primarySubtitle] says under them what the fill will do. Once one was
+/// taken the card says what happened ([note]) in their place. Why?, the
+/// service's own words, closes the card on a line of its own.
 ///
 /// [FaultCard.whole] is the Needs you page's: a slab of its own, the headline
 /// set larger and Why? already open.
@@ -47,7 +54,7 @@ class FaultCard extends StatefulWidget {
     this.release,
     this.proof,
     this.progress,
-    this.evidence = const [],
+    this.facts = const [],
     this.primary,
     this.primarySubtitle,
     this.running,
@@ -66,7 +73,7 @@ class FaultCard extends StatefulWidget {
     this.release,
     this.proof,
     this.progress,
-    this.evidence = const [],
+    this.facts = const [],
     this.primary,
     this.primarySubtitle,
     this.running,
@@ -90,7 +97,7 @@ class FaultCard extends StatefulWidget {
     this.release,
     this.proof,
     this.progress,
-    this.evidence = const [],
+    this.facts = const [],
     this.primary,
     this.primarySubtitle,
     this.running,
@@ -111,7 +118,7 @@ class FaultCard extends StatefulWidget {
     this.release,
     this.proof,
     this.progress,
-    this.evidence = const [],
+    this.facts = const [],
     this.primary,
     this.primarySubtitle,
     this.running,
@@ -146,8 +153,8 @@ class FaultCard extends StatefulWidget {
   /// How far it got, 0 to 1, drawn in amber.
   final double? progress;
 
-  /// Further facts, a line each, on the page: `Pool tank · Healthy · 72%`.
-  final List<String> evidence;
+  /// The facts the fault stands on, in cells: `Pool` · `Healthy`.
+  final List<FaultFact> facts;
 
   /// The amber fill.
   final Widget? primary;
@@ -200,15 +207,23 @@ class _FaultCardState extends State<FaultCard> {
     final headlineStyle = (card._whole ? AppType.section : AppType.row)
         .copyWith(color: room.ink);
 
-    final facts = Semantics(
+    final source = card.source;
+    final glyph = Icon(
+      Icons.warning_rounded,
+      size: source != null ? 16 : (card._whole ? 20 : 16),
+      color: amber,
+    );
+    final headline = Text(card.headline, style: headlineStyle);
+
+    final words = Semantics(
       container: true,
       label: [
+        ?source,
         card.headline,
         ?card.explanation,
-        ?card.source,
         ?card.release,
         ?card.proof,
-        ...card.evidence,
+        for (final fact in card.facts) '${fact.label}: ${fact.value}',
       ].join('. '),
       excludeSemantics: true,
       child: Column(
@@ -217,29 +232,59 @@ class _FaultCardState extends State<FaultCard> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Icon(
-                  Icons.warning_rounded,
-                  size: card._whole ? 20 : 16,
-                  color: amber,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (source != null) ...[
+                      Row(
+                        children: [
+                          glyph,
+                          const SizedBox(width: AppSpacing.s),
+                          Expanded(
+                            child: Text(
+                              source,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppType.meta
+                                  .weight(FontWeight.w600)
+                                  .copyWith(color: room.inkSecondary),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.s),
+                      headline,
+                    ] else
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: glyph,
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          Expanded(child: headline),
+                        ],
+                      ),
+                    // Beside the art too: a poster is taller than a headline,
+                    // and under it the explanation left a gap.
+                    if (card.explanation case final explanation?) ...[
+                      const SizedBox(height: AppSpacing.s),
+                      Text(
+                        explanation,
+                        style: AppType.body.copyWith(color: room.inkSecondary),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(child: Text(card.headline, style: headlineStyle)),
+              if (card.art case final art?) ...[
+                const SizedBox(width: AppSpacing.md),
+                art,
+              ],
             ],
           ),
-          if (card.explanation case final explanation?) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              explanation,
-              style: AppType.body.copyWith(color: room.inkSecondary),
-            ),
-          ],
-          if (card.source case final source?) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Text(source, style: AppType.meta.copyWith(color: room.inkTertiary)),
-          ],
           if (card.release case final release?) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(
@@ -254,9 +299,9 @@ class _FaultCardState extends State<FaultCard> {
             const SizedBox(height: AppSpacing.xxs),
             Text(proof, style: AppType.meta.copyWith(color: room.inkSecondary)),
           ],
-          for (final line in card.evidence) ...[
-            const SizedBox(height: AppSpacing.xxs),
-            Text(line, style: AppType.meta.copyWith(color: room.inkSecondary)),
+          if (card.facts.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.md),
+            FaultEvidence(facts: card.facts),
           ],
           if (card.progress case final progress?) ...[
             const SizedBox(height: AppSpacing.sm),
@@ -274,54 +319,14 @@ class _FaultCardState extends State<FaultCard> {
       ),
     );
 
-    final body = Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (card.art case final art?) ...[
-          art,
-          const SizedBox(width: AppSpacing.md),
-        ],
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              facts,
-              if (why != null) ...[
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton.icon(
-                    onPressed: () => setState(() => _whyOpen = !_whyOpen),
-                    iconAlignment: IconAlignment.end,
-                    style: TextButton.styleFrom(
-                      foregroundColor: room.inkSecondary,
-                      minimumSize: const Size(44, 44),
-                      visualDensity: VisualDensity.standard,
-                      padding: EdgeInsets.zero,
-                    ),
-                    icon: Icon(
-                      _whyOpen
-                          ? Icons.expand_less_rounded
-                          : Icons.expand_more_rounded,
-                      size: 18,
-                    ),
-                    label: Text(
-                      'Why?',
-                      semanticsLabel: _whyOpen ? 'Hide why' : 'Why?',
-                    ),
-                  ),
-                ),
-                if (_whyOpen)
-                  Text(
-                    why,
-                    style: AppType.meta.copyWith(color: room.inkSecondary),
-                  ),
-              ],
-            ],
-          ),
-        ),
-      ],
-    );
-
+    final secondary = card.secondary;
+    // Beside the fill only while both fit: at large text they stack.
+    final large = MediaQuery.textScalerOf(context).scale(10) >= 13;
+    final besidePrimary =
+        !large &&
+        card.running == null &&
+        card.primary != null &&
+        secondary.length == 1;
     final controls = note != null
         ? FaultNoteLine(note: note)
         : Column(
@@ -329,6 +334,17 @@ class _FaultCardState extends State<FaultCard> {
             children: [
               if (card.running case final running?)
                 _Running(running: running)
+              else if (besidePrimary)
+                // One quieter way out sits beside the fill, at the size of its
+                // words: two full-width buttons stacked took 110pt for two
+                // words each.
+                Row(
+                  children: [
+                    Expanded(child: card.primary!),
+                    const SizedBox(width: AppSpacing.sm),
+                    _QuietWayOut(action: secondary.single),
+                  ],
+                )
               else
                 ?card.primary,
               if (card.primarySubtitle case final subtitle?
@@ -341,30 +357,29 @@ class _FaultCardState extends State<FaultCard> {
               ],
               // Two a row: a health check failing on four \*arrs has three
               // other ways out, and a third beside them kept a word a line.
-              for (var start = 0; start < card.secondary.length; start += 2)
-                Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.sm),
-                  child: Row(
-                    children: [
-                      for (final (index, action)
-                          in card.secondary.skip(start).take(2).indexed) ...[
-                        if (index > 0) const SizedBox(width: AppSpacing.sm),
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: action.onPressed,
-                            child: Text(
-                              action.label,
-                              semanticsLabel: action.semanticLabel,
-                              maxLines: 2,
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                        ),
+              if (!besidePrimary)
+                for (var start = 0; start < secondary.length; start += 2)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.sm),
+                    child: Row(
+                      children: [
+                        for (final (index, action)
+                            in secondary.skip(start).take(2).indexed) ...[
+                          if (index > 0) const SizedBox(width: AppSpacing.sm),
+                          Expanded(child: _QuietWayOut(action: action)),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
             ],
+          );
+
+    final whyLine = why == null
+        ? null
+        : _WhyLine(
+            why: why,
+            open: _whyOpen,
+            onToggle: () => setState(() => _whyOpen = !_whyOpen),
           );
 
     final content = Padding(
@@ -374,9 +389,10 @@ class _FaultCardState extends State<FaultCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          body,
-          const SizedBox(height: AppSpacing.md),
+          words,
+          const SizedBox(height: AppSpacing.slabY),
           controls,
+          ?whyLine,
         ],
       ),
     );
@@ -651,6 +667,204 @@ class _Running extends StatelessWidget {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// A quieter way out: an outlined button at the size of its words.
+class _QuietWayOut extends StatelessWidget {
+  const _QuietWayOut({required this.action});
+
+  final FaultCardAction action;
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton(
+      onPressed: action.onPressed,
+      child: Text(
+        action.label,
+        semanticsLabel: action.semanticLabel,
+        maxLines: 2,
+        textAlign: TextAlign.center,
+      ),
+    );
+  }
+}
+
+/// Why?, the service's own words, on a line of its own at the foot of the
+/// card: a hairline, the whole width to tap, and the words under it once open.
+class _WhyLine extends StatelessWidget {
+  const _WhyLine({
+    required this.why,
+    required this.open,
+    required this.onToggle,
+  });
+
+  final String why;
+  final bool open;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final room = CupolaRoom.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: room.hair)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              button: true,
+              expanded: open,
+              label: open ? 'Hide why' : 'Why?',
+              excludeSemantics: true,
+              child: InkWell(
+                onTap: onToggle,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 44),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Why?',
+                          style: AppType.label.copyWith(
+                            color: room.inkSecondary,
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        open
+                            ? Icons.expand_less_rounded
+                            : Icons.expand_more_rounded,
+                        size: 20,
+                        color: room.inkSecondary,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            if (open)
+              Text(why, style: AppType.meta.copyWith(color: room.inkSecondary)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The facts a fault stands on, side by side in cells on a quiet fill, a
+/// label over its value: `Pool` · `Healthy`, `Last scrub` · `Tue 29 Sep`,
+/// `Errors on sdd` · `8`. Three a row; a fourth starts another.
+class FaultEvidence extends StatelessWidget {
+  const FaultEvidence({super.key, required this.facts});
+
+  final List<FaultFact> facts;
+
+  static const int _perRow = 3;
+
+  @override
+  Widget build(BuildContext context) {
+    final room = CupolaRoom.of(context);
+    final rows = [
+      for (var start = 0; start < facts.length; start += _perRow)
+        facts.skip(start).take(_perRow).toList(),
+    ];
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: room.fillQuiet,
+        borderRadius: BorderRadius.circular(AppRadius.control),
+        border: Border.all(color: room.hair),
+      ),
+      child: Column(
+        children: [
+          for (final (index, row) in rows.indexed)
+            DecoratedBox(
+              decoration: BoxDecoration(
+                border: index == 0
+                    ? null
+                    : Border(top: BorderSide(color: room.hair)),
+              ),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < _perRow; i++)
+                      Expanded(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            border: i == 0
+                                ? null
+                                : Border(left: BorderSide(color: room.hair)),
+                          ),
+                          child: i < row.length
+                              ? _FactCell(fact: row[i])
+                              : const SizedBox.shrink(),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FactCell extends StatelessWidget {
+  const _FactCell({required this.fact});
+
+  final FaultFact fact;
+
+  @override
+  Widget build(BuildContext context) {
+    final room = CupolaRoom.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final tone = fact.tone;
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.row,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            fact.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppType.caption.copyWith(color: room.inkTertiary),
+          ),
+          const SizedBox(height: AppSpacing.xxs),
+          Row(
+            children: [
+              if (tone != null) ...[
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: BoxDecoration(
+                    color: statusToneColor(scheme, tone, surface: room.slab),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.s),
+              ],
+              Flexible(
+                child: Text(
+                  fact.value,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppType.label.tabular.copyWith(color: room.ink),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

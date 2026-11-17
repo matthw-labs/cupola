@@ -3,46 +3,64 @@
 /// that repairs it.
 library;
 
+import 'package:cupola/core/status/media_status.dart' show StatusTone;
+import 'package:cupola/core/utils/date_format.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/duration_format.dart';
 import 'package:cupola/core/utils/percent_format.dart';
-import 'package:cupola/core/utils/string_utils.dart';
+import 'package:cupola/features/activity/domain/fault_fact.dart';
 import 'package:cupola/features/truenas/domain/models/pool.dart';
 
-/// What [disk]'s errors mean: `sdd could not read some data by itself. The
-/// pool is still healthy: a scrub reads every block and repairs it from the
-/// other disks.`, or that its pool is not healthy either.
+/// What [disk]'s errors mean: `sdd could not read some data by itself. A
+/// scrub repairs it from the other disks.`, or that its pool is not healthy
+/// either. The pool's own state is a fact of the card ([poolEvidence]), so
+/// the sentence no longer says it.
 String diskErrorsExplanation(String disk, TrueNasPool pool) => pool.healthy
-    ? '$disk could not read some data by itself. The pool is still healthy: '
-          'a scrub reads every block and repairs it from the other disks.'
+    ? '$disk could not read some data by itself. A scrub repairs it from the '
+          'other disks.'
     : '$disk could not read some data by itself, and pool ${pool.name} is '
           '${pool.status.toLowerCase()}.';
 
-/// The pool's evidence, a line each: `Pool tank · Healthy · 72%`, `Disk sdd
-/// · 8 errors`.
-List<String> poolEvidence(String disk, TrueNasPool pool) {
-  final used = pool.usedFraction;
+/// The facts the card stands on: the pool's state (green when healthy, amber
+/// when not), when it was last scrubbed, and the errors counted on [disk].
+/// A scrub that never finished, or a pool that does not say, reads an em
+/// dash, never a made-up day.
+List<FaultFact> poolEvidence(String disk, TrueNasPool pool, {DateTime? now}) {
   final member = pool.memberNamed(disk);
   final errors = member?.errors;
+  final ended = pool.scanEndedAt;
+  final lastWasScrub = (pool.scanFunction?.toUpperCase() ?? 'SCRUB') == 'SCRUB';
   return [
-    [
-      'Pool ${pool.name}',
-      pool.healthy ? 'Healthy' : capitalizeFirst(pool.status.toLowerCase()),
-      if (used != null) formatPercent(wholePercent(used * 100)),
-    ].join(dotSeparator),
+    (
+      label: 'Pool',
+      value: zfsStateWord(pool.status, errors: !pool.healthy && _online(pool)),
+      tone: pool.healthy ? StatusTone.success : StatusTone.warning,
+    ),
+    (
+      label: lastWasScrub ? 'Last scrub' : 'Last resilver',
+      value: ended == null || pool.isScanning
+          ? '\u2014'
+          : formatShortDay(ended.toLocal(), now: now),
+      tone: null,
+    ),
     if (member != null)
-      [
-        'Disk $disk',
-        if (errors != null && errors > 0)
-          errors == 1 ? '1 error' : '$errors errors'
-        else
-          capitalizeFirst(member.status.toLowerCase()),
-      ].join(dotSeparator),
+      (
+        label: 'Errors on $disk',
+        value: errors == null ? '\u2014' : '$errors',
+        tone: null,
+      ),
   ];
 }
 
-/// The scrub's button: `Scrub tank`.
-String scrubLabel(TrueNasPool pool) => 'Scrub ${pool.name}';
+bool _online(TrueNasPool pool) => pool.status.trim().toUpperCase() == 'ONLINE';
+
+/// The scrub's button: `Start scrub`. The pool is named on the line above
+/// the headline; in the button a pool called `other` read as "scrub something
+/// else". Its spoken label names it ([scrubSpoken]).
+String scrubLabel(TrueNasPool pool) => 'Start scrub';
+
+/// What the scrub's button says to a screen reader: `Scrub tank`.
+String scrubSpoken(TrueNasPool pool) => 'Scrub ${pool.name}';
 
 /// The scan that runs, under the card: `Scrubbing tank · 2% · about 9 h
 /// left`, `Resilvering tank · 40%`.

@@ -159,7 +159,6 @@ Widget _sheet(List<dynamic> releases) {
   return AppBottomSheet(
     title: 'Releases',
     subtitle: 'Nosferatu (1922)',
-    icon: Icons.travel_explore_rounded,
     accent: ServiceKey.radarr.accent,
     showClose: true,
     scrollController: controller,
@@ -169,9 +168,33 @@ Widget _sheet(List<dynamic> releases) {
       title: 'Nosferatu (1922)',
       onGrabRelease: (_, _) async {},
       scrollController: controller,
+      serviceName: 'Radarr',
+      grabWindow: '29\u00A0min',
     ),
   );
 }
+
+/// Every release refused, as a search for a 2160p title on a 1080p profile
+/// reads: the kinds of refusal lead the list.
+final _allRefused = [
+  _rejected,
+  for (final (index, size) in [1470, 2120, 1890].indexed)
+    _release(
+      'Nosferatu.1922.2160p.UHD.BluRay.x265.10bit.HDR-GROUP$index',
+      quality: 'Bluray-2160p',
+      protocol: 'torrent',
+      sizeGb100: size,
+      ageDays: 2500 + index,
+      indexer: 'Example Torrents',
+      score: 2000,
+      seeders: 5 - index,
+      leechers: 2,
+      rejections: [
+        'Bluray-2160p is not wanted in profile',
+        if (size > 2000) '21.2 GB is larger than maximum allowed 20 GB',
+      ],
+    ),
+];
 
 void main() {
   catalogCard(
@@ -179,8 +202,8 @@ void main() {
     width: 768,
     scenes: [
       CatalogScene(
-        'ReleaseListItem · approved, not approved, rejected · green, blue and '
-        'amber rails; rejected also takes an amber border, never red',
+        'ReleaseListItem · approved, not approved, rejected · the grab filled '
+        'only for the approved one; a refusal is neutral, never amber or red',
         (_) => Column(
           children: [
             ReleaseListItem(release: _remux, onGrab: _noop),
@@ -202,8 +225,8 @@ void main() {
         width: 390,
       ),
       CatalogScene(
-        'Grab · this row grabbing (spinner in the walked tone), then another '
-        "row's grab in flight (6% fill, disabled)",
+        'Grab · this row grabbing (spinner in the ink), then another '
+        "row's grab in flight (quiet, disabled)",
         (_) => Column(
           children: [
             ReleaseListItem(release: _remux, onGrab: null, isGrabbing: true),
@@ -213,8 +236,8 @@ void main() {
         width: 390,
       ),
       CatalogScene(
-        'Expanded, rejected · the full name with a copy button, custom '
-        'formats and rejection reasons, all neutral',
+        'Expanded, rejected · the whole name, Copy name, custom formats and '
+        'rejection reasons, all neutral',
         (_) => _Expanded(
           child: ReleaseListItem(release: _rejected, onGrab: _noop),
         ),
@@ -236,15 +259,12 @@ void main() {
         width: 390,
       ),
       CatalogScene(
-        'ScoreBadge +1450, 0, -50 · CustomFormatChip +150, -50 · InfoChip',
+        'CustomFormatChip +150, -50 · InfoChip',
         (_) => const Wrap(
           spacing: 12,
           runSpacing: 12,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            ScoreBadge(score: 1450),
-            ScoreBadge(score: 0),
-            ScoreBadge(score: -50),
             CustomFormatChip(name: 'HDR', score: 150),
             CustomFormatChip(name: 'LQ', score: -50),
             InfoChip(icon: Icons.storage_outlined, text: '18.6 GB'),
@@ -255,6 +275,13 @@ void main() {
         'InteractiveSearchSheet in AppBottomSheet · filter field, sort and '
         'filter chips, the count, rows sorted by CF score',
         (_) => _sheet([_usenet, _rejected, _remux, _fewSeeders]),
+        width: 390,
+        height: 760,
+      ),
+      CatalogScene(
+        'InteractiveSearchSheet, none approved · Radarr would take none of '
+        'these, the kinds of refusal with their counts, then the rows',
+        (_) => _sheet(_allRefused),
         width: 390,
         height: 760,
       ),
@@ -277,7 +304,7 @@ void main() {
       ),
       CatalogScene(
         'Text at 200% · approved, not approved and rejected rows, then the '
-        'score and info chips, at twice the reading size',
+        'custom format and info chips, at twice the reading size',
         (_) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -289,8 +316,6 @@ void main() {
               spacing: 12,
               runSpacing: 12,
               children: [
-                ScoreBadge(score: 1450),
-                ScoreBadge(score: -50),
                 CustomFormatChip(name: 'HDR', score: 150),
                 InfoChip(icon: Icons.storage_outlined, text: '18.6 GB'),
               ],

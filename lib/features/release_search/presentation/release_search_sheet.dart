@@ -129,7 +129,6 @@ class ReleaseSearchSheet extends ConsumerStatefulWidget {
       context: context,
       title: 'Releases',
       subtitle: target.label,
-      icon: Icons.travel_explore_rounded,
       accent: target.service.accent,
       showClose: true,
       initialSize: 0.75,
@@ -713,48 +712,53 @@ class _ResultsBody extends StatelessWidget {
     final expired = job.status == ReleaseSearchJobStatus.expired;
     final remaining = job.grabWindowRemaining(DateTime.now());
 
+    // A list still open to grabs says how long once, at the end of its count
+    // line; this line is left for what changes the reading of the list: it
+    // was found earlier, or it can no longer be grabbed.
+    final note = expired
+        // Drained, not alarmed: a window closing is normal for this product,
+        // so it reads as unlit rather than as a fault.
+        ? 'This list is no longer grabbable. '
+              '${job.target.service.title} only keeps found releases for 30 '
+              'minutes.'
+        : reusedResults
+        ? 'Found earlier, no new search needed.'
+        : null;
+
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.sm,
-            AppSpacing.lg,
-            AppSpacing.sm,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                expired
-                    // Drained, not alarmed: a window closing is normal for this
-                    // product, so it reads as unlit rather than as a fault.
-                    ? 'This list is no longer grabbable. '
-                          '${job.target.service.title} only keeps found releases '
-                          'for 30 minutes.'
-                    : reusedResults
-                    ? 'Found earlier and still grabbable'
-                          '${remaining == null ? '' : ' for ${formatWindowRemaining(remaining)}'}'
-                          ', no new search needed.'
-                    : 'Grabbable for '
-                          '${formatWindowRemaining(remaining ?? Duration.zero)}.',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-              if (expired) ...[
-                const SizedBox(height: AppSpacing.sm),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: onSearchAgain,
-                    child: const Text('Search again'),
+        if (note != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.sm,
+              AppSpacing.lg,
+              AppSpacing.sm,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  note,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
                   ),
                 ),
+                if (expired) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: onSearchAgain,
+                      child: const Text('Search again'),
+                    ),
+                  ),
+                ],
               ],
-            ],
-          ),
-        ),
+            ),
+          )
+        else
+          const SizedBox(height: AppSpacing.sm),
         Expanded(
           child: Opacity(
             // Expired releases stay readable but stop inviting a tap.
@@ -764,6 +768,10 @@ class _ResultsBody extends StatelessWidget {
               title: job.target.label,
               onGrabRelease: onGrab,
               scrollController: scrollController,
+              serviceName: job.target.service.title,
+              grabWindow: expired || remaining == null
+                  ? null
+                  : formatWindowRemaining(remaining),
             ),
           ),
         ),

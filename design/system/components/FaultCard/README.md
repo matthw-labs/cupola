@@ -1,6 +1,6 @@
 # FaultCard
 
-One fault in Needs you, with its way out on the card: a headline that is a sentence by an amber warning glyph, what it means, which service raised it, the service's own words behind Why?, the proof a download carries, and the remedy. `StuckDownloadCard` builds one for each stuck download, with its four ways out; `StorageAlertCard` one for a TrueNAS alert about a disk, with its pool's evidence and Scrub; `DecisionFaultCard` one for every other kind of fault, with the control the Home's row has. A health check failing on several \*arrs is one card (`foldArrHealth`): the app's words for the check (`arr_health.dart`), the \*arrs named once on the source line, their own messages behind Why?, the first \*arr on the fill and each other one a quieter way out (`Open in Sonarr`).
+One fault in Needs you, with its way out on the card, read top-down at the card's whole width: which service raised it by an amber warning glyph, a headline that is a sentence, what it means, the facts it stands on in cells, the proof a download carries, the remedy, and the service's own words behind Why? at its foot. `StuckDownloadCard` builds one for each stuck download, with its four ways out; `StorageAlertCard` one for a TrueNAS alert about a disk, with its pool's facts (state, last scrub, the disk's errors) and Start scrub beside Open alert; `DecisionFaultCard` one for every other kind of fault, with the control the Home's row has. A health check failing on several \*arrs is one card (`foldArrHealth`): the app's words for the check (`arr_health.dart`), the \*arrs named once on the source line, their own messages behind Why?, the first \*arr on the fill and each other one a quieter way out (`Open in Sonarr`).
 
 Rendered from `lib/features/activity/presentation/widgets/fault_card.dart` (`FaultCard`, `FaultCard.whole`, `FaultCard.row`; `RequestsWaitRow` from `needs_you_cards.dart`, and `ReportedProblemsCard` from `reported_problems_card.dart`) by `test/design_catalog/fault_card_catalog_test.dart`. The words come from `lib/features/activity/domain/stuck_download_fault.dart` and `lib/features/activity/domain/fault_words.dart`, never from the widget.
 
@@ -10,12 +10,14 @@ Needs you on Activity's All, one card per fault inside the section's slab, divid
 
 ## Anatomy
 
-- Art: the poster at 44×66 (`HomeRowArt.large`), or the service's glyph on a plate, `AppSpacing.md` before the words.
-- Headline: `AppType.row` in the ink (`AppType.section` on the page), after a 16px `warning_rounded` glyph in amber (20px on the page), `AppSpacing.xs` between. A sentence: `Big Buck Bunny is stuck at 47%`, `18 downloads need a manual import`.
-- Explanation: `AppType.body` in `inkSecondary`, for a download how long nothing has arrived (`Nothing has arrived for 3 hours, and nobody sharing it has the whole file any more.`). Source: `AppType.meta` in `inkTertiary` (`Sonarr`, `TrueNAS · pool tank`); a stuck download has none, its proof already names its route.
-- Why?: a 44pt text button in `inkSecondary` with a chevron; open, the service's words in `AppType.meta`.
-- Proof, for a download: the release in `AppType.mono` on one line that fades, then the route alone, `Radarr → qBittorrent`, in `AppType.meta` (the explanation already says how long, and a failed download's headline already says it failed), then a 4pt bar in amber on `fillTrack` at how far it got. On the page, `evidence` adds a line per fact (`Pool tank · Healthy · 72%`).
-- Remedy: the one amber fill, full width (`remedyFillStyle`), what it does under it in `AppType.meta` (`Radarr drops this one (1.1 GB so far), won't pick it again, and looks for another.`), then the quieter ways out as `OutlinedButton`s two a row, each taking half; a last one alone takes the row.
+- Source: first, a 16px `warning_rounded` in amber, `AppSpacing.s`, then who raised it in `AppType.meta` w600 `inkSecondary` on one line (`Sonarr`, `TrueNAS · pool tank`). A stuck download has none, its proof already names its route: its glyph then sits before the headline, `AppSpacing.xs` away (20px on the page).
+- Headline: `AppSpacing.s` under the source, `AppType.row` in the ink (`AppType.section` on the page), the card's whole width. A sentence: `Big Buck Bunny is stuck at 47%`, `18 downloads need a manual import`.
+- Art: a poster only, at 44×66 (`HomeRowArt.large`), at the end of the source, the headline and the explanation, `AppSpacing.md` from them. A service's glyph on a plate is not art on a card whose first line names the service: it took a column the words needed (a row keeps it, for its list's column).
+- Explanation: `AppSpacing.s` under, `AppType.body` in `inkSecondary`, one or two sentences, for a download how long nothing has arrived (`Nothing has arrived for 3 hours, and nobody sharing it has the whole file any more.`).
+- Facts (`facts`, `FaultEvidence`): `AppSpacing.md` under, cells side by side, three a row, on `fillQuiet` with a `hair` border and hairlines between, `AppRadius.control`; each a label in `AppType.caption` `inkTertiary` over its value in `AppType.label` tabular in the ink, a 7pt tone dot before the value where it has a tone (`Pool` · `Healthy` green, `Degraded` amber · `Last scrub` · `Tue 29 Sep` · `Errors on sdd` · `8`). An unknown figure reads an em dash.
+- Why?: last, on a line of its own after `AppSpacing.md`: a hairline, then the whole width, 44 tall, `Why?` in `AppType.label` `inkSecondary` and a chevron at the end; open, the service's words under it in `AppType.meta`. Open on the page.
+- Proof, for a download: the release in `AppType.mono` on one line that fades, then the route alone, `Radarr → qBittorrent`, in `AppType.meta` (the explanation already says how long, and a failed download's headline already says it failed), then a 4pt bar in amber on `fillTrack` at how far it got.
+- Remedy: `AppSpacing.slabY` after the words. The one amber fill (`remedyFillStyle`); a single quieter way out sits beside it as an `OutlinedButton` at the size of its words (`Start scrub` · `Open alert`), the fill taking the rest; with more, the fill is full width and they go under it two a row, each taking half, a last one alone taking the row; at large text (200%) the single one goes under too. What the fill does goes under them in `AppType.meta` (`Radarr drops this one (1.1 GB so far), won't pick it again, and looks for another.`).
 - Work the remedy started and that still runs (`running`) takes the fill's place, in blue since it is information and not a fault: `Scrubbing tank · 2% · about 9 h left` in `AppType.label`, a 4pt bar under it, the quieter ways out still beside it. The card reads it again every minute while it runs.
 - Once a way out was taken, the controls give way to a note in `AppType.label` (`Dropped · Radarr is looking for another download`), with `Undo` where it can be taken back (Keep waiting). The note stays where the card was until Activity is read again.
 
@@ -49,11 +51,11 @@ Needs you also holds the unseen violations of severity high that Tracearr record
 
 ## The consumer provides
 
-`headline`; optionally `explanation`, `source`, `why`, `art`, `release`, `proof`, `progress`, `evidence`, `primary` (the fill, built by the consumer so it can be gated or busy), `primarySubtitle`, `running` (text, progress), `secondary` (label, callback, spoken label), `note` (text, Undo callback) and, inside a slab, `divided`.
+`headline`; optionally `explanation`, `source`, `why`, `art`, `release`, `proof`, `progress`, `facts` (label, value, tone), `primary` (the fill, built by the consumer so it can be gated or busy), `primarySubtitle`, `running` (text, progress), `secondary` (label, callback, spoken label), `note` (text, Undo callback) and, inside a slab, `divided`.
 
 ## Semantics
 
-The words are one node: headline, explanation, source, release, proof and evidence, as one sentence. The buttons are their own: each names its title (`Try another download, Big Buck Bunny`). The note is a live region, so the outcome is said as it appears.
+The words are one node: source, headline, explanation, release, proof and each fact as `label: value`, as one sentence. Why? is a button of its own, *Why?* or *Hide why*, expanded or not. The buttons are their own: each names its title (`Try another download, Big Buck Bunny`). The note is a live region, so the outcome is said as it appears.
 
 ## States in the catalog
 
@@ -64,7 +66,7 @@ Each sheet is drawn in the dark and the light room, on the phone and on the desk
 - Two cards after a way out: a note alone, and one with Undo.
 - A scrub that runs, in place of the fill, with Open alert beside it.
 - A health check failing on four \*arrs: one card, the \*arrs on the source line, the other three two a row.
-- `FaultCard.whole`: a storage alert with its evidence and Why? open.
+- `FaultCard.whole`: a storage alert with its facts, Open alert beside the fill and Why? open.
 - `ReportedProblemsCard`: on the page, on All beside a stuck download, and at 200%.
 - Tracearr's violations under the faults: three rows, and the floor (`5+`); at 200%.
 - Text at 200%.
@@ -76,4 +78,5 @@ Each sheet is drawn in the dark and the light room, on the phone and on the desk
 - Do lead with the remedy the cause points to: Look for peers again when somebody has the whole file, another download when nobody does.
 - Do say what a way out will do before it is taken, and what it did after.
 - Do confirm Remove, which deletes what arrived and looks for nothing else. The fill does not ask: what it will do is written under it.
-- Don't paint anything but the glyph, the bar and the fill amber: the words are the ink's.
+- Don't paint anything but the glyph, the bar, a fact's dot and the fill amber: the words are the ink's.
+- Don't write a fact as a sentence: a state, a day and a count read faster in cells than in the explanation, and the explanation then says only what they mean.

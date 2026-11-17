@@ -48,6 +48,9 @@ void main() {
       120: '2\u00A0h',
       1440: '1\u00A0d',
       2880: '2\u00A0d',
+      525600: '1\u00A0y',
+      // 2509 days: a number to divide in the head as days.
+      3612960: '7\u00A0y',
     };
     for (final entry in cases.entries) {
       test('${entry.key}min -> ${entry.value}', () {
@@ -462,6 +465,56 @@ void main() {
       expect(releaseIsRejected(releases[1]), isTrue);
       expect(releaseIsRejected(releases[2]), isFalse);
       expect(countApprovedReleases(releases), 2);
+    });
+  });
+
+  group('groupRejectionReasons', () {
+    Map<String, dynamic> refused(List<String> reasons) => {
+      'rejections': reasons,
+    };
+
+    test('counts each kind once per release, the most common first', () {
+      final groups = groupRejectionReasons([
+        refused(['Quality below cutoff']),
+        refused(['2160p is not wanted in profile', 'Quality below cutoff']),
+        refused(['2160p is not wanted in profile']),
+        refused(['2160p is not wanted in profile']),
+        {'rejections': const []},
+      ]);
+
+      expect(
+        [for (final g in groups) (g.label, g.count)],
+        [('2160p is not wanted in profile', 3), ('Quality below cutoff', 2)],
+      );
+    });
+
+    test('a figure only some members have is never stated', () {
+      final groups = groupRejectionReasons([
+        refused(['21.2 GB is larger than maximum allowed 20 GB']),
+        refused(['14.7 GB is larger than maximum allowed 20 GB']),
+      ]);
+
+      expect(groups.single.label, '… is larger than maximum allowed 20 GB');
+      expect(groups.single.count, 2);
+    });
+
+    test('the key keeps only the releases of that kind', () {
+      final releases = [
+        refused(['21.2 GB is larger than maximum allowed 20 GB']),
+        refused(['Quality below cutoff']),
+      ];
+      final key = groupRejectionReasons(
+        releases,
+      ).firstWhere((g) => g.label.contains('larger')).key;
+
+      final kept = filterAndSortReleases(
+        releases,
+        sortType: ReleaseSortType.score,
+        sortAscending: false,
+        hideRejected: false,
+        rejectionKey: key,
+      );
+      expect(kept.single, same(releases.first));
     });
   });
 }
