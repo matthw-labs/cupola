@@ -25,20 +25,18 @@ The site copies none of these, so it cannot drift from the app:
 
 ## Links that change
 
-`src/config.ts` holds every download link. A link left `null` is not offered: its platform reads *Not open yet* and points at GitHub releases, so no button leads nowhere. Set `downloads.testflight`, `downloads.apk` and `downloads.macos` when each is public.
+`src/config.ts` holds every download link. The GitHub release the site offers is `release`, and each asset link is built from it (`cupola-<release>` plus a suffix per platform), so moving to a new release is one line, changed once that release is published. A link left `null` is not offered: its platform reads *Not open yet* and points at GitHub releases, so no button leads nowhere.
 
 ## Deploy on Cloudflare Pages
 
-Connect the GitHub repository to a Pages project with:
+The site is a Cloudflare Pages project that we publish by hand: a push to GitHub does not deploy it. The *Website* workflow checks and builds every change to `website/` on `main`, with Node 24; to publish, a maintainer builds the same tree and uploads it with Wrangler:
 
-| Setting | Value |
-| --- | --- |
-| Root directory | `website` |
-| Build command | `npm run build` |
-| Build output directory | `dist` |
-| Environment variable | `NODE_VERSION` = `24` |
+```bash
+npm ci && npm run check && npm run build
+npx wrangler pages deploy dist --project-name <Pages project> --branch main
+```
 
-Then add the custom domain `get-seekarr.org`, and turn on **Web Analytics** in the project: Cloudflare injects its cookieless beacon, which `public/_headers` already allows. Security headers, caching and short redirects (`/download`, `/sonarr`, `/lunasea`, ...) live in `public/_headers` and `public/_redirects`; the project's own `pages.dev` address answers with `noindex`, so search engines keep only the real domain.
+The project serves the custom domain `get-seekarr.org`, with **Web Analytics** turned on: Cloudflare injects its cookieless beacon, which `public/_headers` already allows. Security headers, caching and short redirects (`/download`, `/sonarr`, `/lunasea`, ...) live in `public/_headers` and `public/_redirects`; the project's own `pages.dev` address answers with `noindex`, so search engines keep only the real domain.
 
 ## After a deploy
 
