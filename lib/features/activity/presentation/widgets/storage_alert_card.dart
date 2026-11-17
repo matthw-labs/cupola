@@ -95,7 +95,6 @@ class _StorageAlertCardState extends ConsumerState<StorageAlertCard> {
                 : pool.scanPercentage! / 100,
           )
         : null;
-    final art = HomeRowArt.large(posterUrl: '', icon: decision.service.icon);
     final openAlert = (
       label: 'Open alert',
       onPressed: _openAlert,
@@ -117,7 +116,9 @@ class _StorageAlertCardState extends ConsumerState<StorageAlertCard> {
           onPressed: _starting ? null : onPressed,
           style: remedyFillStyle(context),
           icon: const Icon(Icons.cleaning_services_rounded, size: 18),
-          label: annotate(Text(scrubLabel(pool))),
+          label: annotate(
+            Text(scrubLabel(pool), semanticsLabel: scrubSpoken(pool)),
+          ),
         ),
       ),
     );
@@ -132,8 +133,11 @@ class _StorageAlertCardState extends ConsumerState<StorageAlertCard> {
       explanation: diskErrorsExplanation(disk, pool),
       source: source,
       why: words.why,
-      art: art,
-      evidence: widget.whole ? poolEvidence(disk, pool) : const [],
+      // A row keeps the service's plate, which holds its column in a list.
+      art: widget._row
+          ? HomeRowArt.large(posterUrl: '', icon: decision.service.icon)
+          : null,
+      facts: poolEvidence(disk, pool),
       primary: scrub,
       running: running,
       secondary: [openAlert],

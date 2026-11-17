@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/core/status/media_status.dart' show StatusTone;
 import 'package:cupola/features/activity/domain/storage_fault.dart';
 import 'package:cupola/features/truenas/domain/models/pool.dart';
 
@@ -15,6 +16,7 @@ TrueNasPool _tank({
   String? scanFunction,
   double? scanPercentage,
   int? scanSecondsLeft,
+  Object? scanEndedAt = _lastScrub,
 }) => TrueNasPool(
   name: 'tank',
   status: status,
@@ -37,14 +39,20 @@ TrueNasPool _tank({
   scanFunction: scanFunction,
   scanPercentage: scanPercentage,
   scanSecondsLeft: scanSecondsLeft,
+  scanEndedAt: identical(scanEndedAt, _lastScrub)
+      ? DateTime(2026, 9, 29, 12)
+      : scanEndedAt as DateTime?,
 );
+
+/// The default: a scrub that ended on Tue 29 Sep.
+const _lastScrub = Object();
 
 void main() {
   test('a healthy pool: the disk could not read, a scrub repairs it', () {
     expect(
       diskErrorsExplanation('sdd', _tank()),
-      'sdd could not read some data by itself. The pool is still healthy: a '
-      'scrub reads every block and repairs it from the other disks.',
+      'sdd could not read some data by itself. A scrub repairs it from the '
+      'other disks.',
     );
   });
 
@@ -55,22 +63,30 @@ void main() {
     );
   });
 
-  test('the evidence: the pool, how full, and the disk', () {
-    expect(poolEvidence('sdd', _tank()), [
-      'Pool tank\u00A0· Healthy\u00A0· 72%',
-      'Disk sdd\u00A0· 8 errors',
+  test('the facts: the pool, its last scrub, and the disk', () {
+    final now = DateTime(2026, 11, 17);
+    expect(poolEvidence('sdd', _tank(), now: now), [
+      (label: 'Pool', value: 'Healthy', tone: StatusTone.success),
+      (label: 'Last scrub', value: 'Tue 29 Sep', tone: null),
+      (label: 'Errors on sdd', value: '8', tone: null),
     ]);
     expect(
-      poolEvidence('sdd', _tank(errors: 1)).last,
-      'Disk sdd\u00A0· 1 error',
+      poolEvidence('sdd', _tank(healthy: false, status: 'DEGRADED')).first,
+      (label: 'Pool', value: 'Degraded', tone: StatusTone.warning),
     );
+    // A disk no pool holds has no count to show.
+    expect(poolEvidence('sdx', _tank(), now: now).length, 2);
+  });
+
+  test('a scrub that never finished reads a dash, never a day', () {
+    expect(poolEvidence('sdd', _tank(scanEndedAt: null))[1].value, '\u2014');
     expect(
-      poolEvidence('sdd', _tank(errors: 0)).last,
-      'Disk sdd\u00A0· Online',
+      poolEvidence(
+        'sdd',
+        _tank(scanState: 'SCANNING', scanFunction: 'SCRUB'),
+      )[1].value,
+      '\u2014',
     );
-    expect(poolEvidence('sdx', _tank()), [
-      'Pool tank\u00A0· Healthy\u00A0· 72%',
-    ]);
   });
 
   test('a running scan: what, how far, and how long it has left', () {
@@ -103,6 +119,9 @@ void main() {
     expect(ask.title, 'Scrub tank?');
     expect(ask.message, startsWith('A scrub reads every block of tank'));
     expect(ask.confirm, 'Scrub tank');
-    expect(scrubLabel(_tank()), 'Scrub tank');
+    // The button names no pool (a pool called `other` read as "scrub
+    // something else"); its spoken label does.
+    expect(scrubLabel(_tank()), 'Start scrub');
+    expect(scrubSpoken(_tank()), 'Scrub tank');
   });
 }

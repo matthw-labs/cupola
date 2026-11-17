@@ -167,20 +167,26 @@ void main() {
       ),
       CatalogScene(
         'FaultCard.whole() · the Needs you page: a slab of its own, the '
-        'headline larger, the evidence whole, Why? open',
+        'headline larger, the facts in cells, the alert beside the fill, Why? '
+        'open',
         (_) => const ActivitySlab(
           children: [
             FaultCard.whole(
               headline: 'Disk sdd reports 8 uncorrectable errors',
               explanation:
-                  'sdd could not read some data by itself. The pool is still '
-                  'healthy: a scrub reads every block and repairs it from the '
-                  'other disks.',
+                  'sdd could not read some data by itself. A scrub repairs it '
+                  'from the other disks.',
               source: 'TrueNAS · pool tank',
               why: '8 uncorrectable errors reported for sdd (ZL2PQR7T).',
-              art: HomeRowArt.large(posterUrl: '', icon: Icons.storage_rounded),
-              evidence: ['Pool tank · Healthy · 72%', 'Disk sdd · 8 errors'],
-              primary: _Fill('Scrub tank'),
+              facts: [
+                (label: 'Pool', value: 'Healthy', tone: StatusTone.success),
+                (label: 'Last scrub', value: 'Tue 29 Sep', tone: null),
+                (label: 'Errors on sdd', value: '8', tone: null),
+              ],
+              primary: _Fill('Start scrub'),
+              secondary: [
+                (label: 'Open alert', onPressed: _noop, semanticLabel: null),
+              ],
             ),
           ],
         ),
@@ -399,7 +405,7 @@ Widget _rows() => ActivitySlab(
       headline: 'Disk sdd reports 8 uncorrectable errors',
       source: 'TrueNAS · pool tank',
       art: const HomeRowArt.large(posterUrl: '', icon: Icons.storage_rounded),
-      primary: const _Fill('Scrub tank'),
+      primary: const _Fill('Start scrub'),
       secondary: [(label: 'Open alert', onPressed: () {}, semanticLabel: null)],
       divided: true,
     ),
@@ -423,3 +429,5 @@ Widget _rows() => ActivitySlab(
     ),
   ],
 );
+
+void _noop() {}

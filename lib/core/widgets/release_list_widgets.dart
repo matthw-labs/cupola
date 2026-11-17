@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:cupola/core/app_animation.dart';
-import 'package:cupola/core/app_elevation.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/service_theme.dart';
@@ -13,20 +12,19 @@ import 'package:cupola/core/widgets/status_badge.dart';
 
 /// Semantic tone of a release row.
 ///
-/// Drives the status rail, the grab button and the header badge so a list of
-/// releases can be triaged at a glance: green = the \*Arr will accept it,
-/// blue = it has reservations, amber = it refuses.
+/// Drives the verdict line and the grab button: green = the \*Arr will accept
+/// it, blue = it has reservations, neutral = it refuses.
 ///
-/// It used to carry its own `Color` and its own red, which made it a second
-/// tone vocabulary beside [StatusTone], and put the alarm colour on a screen
-/// where nothing is unreachable. A release the decision engine refused is the
-/// engine working: the \*Arr read the release, applied the profile and said no.
-/// That is a fault of the release, not of the connection, and the three states
-/// keep their ordering as green < blue < amber without borrowing red.
+/// Neutral, not amber (17/11): amber is a fault, and a release the decision
+/// engine refused is the engine working: the \*Arr read the release, applied
+/// the profile and said no. A search where every release is refused used to
+/// paint the whole sheet amber four times a row (rail, border, pill, grab),
+/// an alarm over the profile doing its job. Never red either: nothing here is
+/// unreachable.
 enum ReleaseStatusTone {
   approved(StatusTone.success, 'Approved'),
   pending(StatusTone.info, 'Not approved'),
-  rejected(StatusTone.warning, 'Rejected');
+  rejected(StatusTone.neutral, 'Rejected');
 
   final StatusTone tone;
   final String label;
@@ -56,10 +54,13 @@ ReleaseStatusTone releaseStatusTone(dynamic release) {
 
 /// A single release row in the Interactive Search sheet.
 ///
-/// Collapsed, the row reads top-down: quality + protocol + custom-format score,
-/// then the release title, then a metadata line (size, age, indexer, peers).
-/// Tapping anywhere expands it to reveal the full title (with copy), the custom
-/// formats breakdown and any rejection reasons.
+/// Collapsed, the row reads top-down: the quality and its custom-format score,
+/// the release name in mono, the facts a choice is made on (size, seeders,
+/// age, indexer) on one line, then the verdict: the first reason it was
+/// refused, or that it is approved. No rail and no tinted border: the grab is
+/// the one control that changes with the verdict, filled in ink only for an
+/// approved release. Tapping anywhere expands it to reveal the full name (with
+/// copy), the custom formats breakdown and every rejection reason.
 class ReleaseListItem extends StatefulWidget {
   final dynamic release;
 
@@ -71,11 +72,16 @@ class ReleaseListItem extends StatefulWidget {
   /// in flight, and blocks repeated taps.
   final bool isGrabbing;
 
+  /// Whether the protocol is said on the row: only when the list mixes
+  /// torrents and Usenet, since a fact every row shares tells nothing.
+  final bool showProtocol;
+
   const ReleaseListItem({
     super.key,
     required this.release,
     required this.onGrab,
     this.isGrabbing = false,
+    this.showProtocol = true,
   });
 
   @override
@@ -101,17 +107,17 @@ class _ReleaseListItemState extends State<ReleaseListItem> {
     final indexer = release['indexer'] as String? ?? 'Unknown';
     final sizeStr = formatReleaseSize((release['size'] as num? ?? 0).toInt());
     final seeders = (release['seeders'] as num?)?.toInt();
-    final leechers = (release['leechers'] as num?)?.toInt();
     final quality = release['quality']?['quality']?['name'] as String? ?? '';
     final ageStr = formatReleaseAge(
       (release['ageMinutes'] as num? ?? 0).toInt(),
     );
     final protocol = releaseProtocolOf(release);
     final score = (release['customFormatScore'] as num?)?.toInt() ?? 0;
+    final reasons = releaseRejectionReasons(release);
 
-    // One sentence for the row, its badges and meta silenced: it was read
-    // pill by pill, a quality, a protocol and a score with no title to hang
-    // them on. Grab stays its own control.
+    // One sentence for the row, its parts silenced: it was read pill by pill,
+    // a quality, a protocol and a score with no title to hang them on. Grab
+    // stays its own control.
     final facts = [
       if (quality.isNotEmpty) quality,
       ?protocol?.label,
@@ -120,144 +126,157 @@ class _ReleaseListItemState extends State<ReleaseListItem> {
       indexer,
       if (protocol == ReleaseProtocol.torrent && seeders != null)
         '$seeders seeders',
-      if (score != 0) 'score ${score > 0 ? '+' : ''}$score',
+      if (score != 0) 'score ${_signed(score)}',
     ].join(', ');
-    final spoken = '$releaseTitle. $facts. ${tone.label}.';
+    final verdict = reasons.isEmpty
+        ? tone.label
+        : '${tone.label}: ${reasons.join('; ')}';
+    final spoken = '$releaseTitle. $facts. $verdict.';
+
+    final room = CupolaRoom.of(context);
+    final ground = _releaseRowGround(colorScheme);
+
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text.rich(
+          TextSpan(
+            children: [
+              if (quality.isNotEmpty)
+                TextSpan(
+                  text: quality,
+                  style: AppType.row.copyWith(color: room.ink),
+                ),
+              if (quality.isNotEmpty && score != 0) const TextSpan(text: '  '),
+              if (score != 0)
+                TextSpan(
+                  text: _signed(score),
+                  style: AppType.meta.tabular.copyWith(
+                    color: room.inkSecondary,
+                  ),
+                ),
+            ],
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        // Mono and broken anywhere: a scene name is one long token, and a
+        // proportional face broke it inside a word (`UH D`) at the edge.
+        Text(
+          breakableReleaseName(releaseTitle),
+          maxLines: _expanded ? null : 2,
+          overflow: _expanded ? null : TextOverflow.ellipsis,
+          style: AppType.mono.copyWith(color: room.inkSecondary),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        _ReleaseMetaRow(
+          indexer: indexer,
+          sizeStr: sizeStr,
+          ageStr: ageStr,
+          seeders: seeders,
+          protocol: widget.showProtocol ? protocol : null,
+          isTorrent: protocol != ReleaseProtocol.usenet,
+        ),
+        // Open, the details list every reason: the line would say the first
+        // one twice.
+        if (tone != ReleaseStatusTone.pending && !_expanded) ...[
+          const SizedBox(height: AppSpacing.sm),
+          _Verdict(
+            tone: tone,
+            reason: reasons.isEmpty ? null : reasons.first,
+            more: reasons.length - 1,
+            ground: ground,
+          ),
+        ],
+      ],
+    );
 
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
         vertical: AppSpacing.xs,
       ),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: _releaseRowGround(colorScheme),
+      child: Material(
+        color: ground,
+        shape: RoundedRectangleBorder(
           borderRadius: AppRadius.borderRadiusMd,
-          border: Border.all(
-            color: tone == ReleaseStatusTone.rejected
-                ? tone.color(colorScheme).withValues(alpha: 0.28)
-                : colorScheme.outlineVariant.withValues(alpha: 0.5),
+          side: BorderSide(
+            color: tone == ReleaseStatusTone.approved ? room.edge : room.hair,
           ),
-          boxShadow: AppElevation.level1(colorScheme),
         ),
-        child: ClipRRect(
-          borderRadius: AppRadius.borderRadiusMd,
-          child: Stack(
-            children: [
-              // Status rail: the fastest signal in the list.
-              Positioned(
-                top: 0,
-                bottom: 0,
-                left: 0,
-                width: 3,
-                child: ColoredBox(
-                  color: tone.color(colorScheme).withValues(alpha: 0.9),
-                ),
-              ),
-              Material(
-                type: MaterialType.transparency,
-                child: InkWell(
-                  onTap: _toggle,
-                  excludeFromSemantics: true,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.md,
-                      AppSpacing.md,
-                      AppSpacing.sm,
-                      AppSpacing.md,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: _toggle,
+          excludeFromSemantics: true,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.slabY,
+              AppSpacing.xs,
+              AppSpacing.slabY,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        container: true,
+                        button: true,
+                        label: spoken,
+                        hint: _expanded ? 'Hide details' : 'Show details',
+                        onTap: _toggle,
+                        child: ExcludeSemantics(child: words),
+                      ),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    const SizedBox(width: AppSpacing.sm),
+                    Column(
                       children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: Semantics(
-                                container: true,
-                                button: true,
-                                label: spoken,
-                                hint: _expanded
-                                    ? 'Hide details'
-                                    : 'Show details',
-                                onTap: _toggle,
-                                child: ExcludeSemantics(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      _ReleaseBadgeRow(
-                                        quality: quality,
-                                        protocol: protocol,
-                                        score: score,
-                                        tone: tone,
-                                      ),
-                                      const SizedBox(height: AppSpacing.sm),
-                                      Text(
-                                        releaseTitle,
-                                        maxLines: _expanded ? 4 : 2,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: theme.textTheme.bodyMedium!
-                                            .weight(FontWeight.w600)
-                                            .copyWith(height: 1.25),
-                                      ),
-                                      const SizedBox(height: AppSpacing.sm),
-                                      _ReleaseMetaRow(
-                                        indexer: indexer,
-                                        sizeStr: sizeStr,
-                                        ageStr: ageStr,
-                                        seeders: seeders,
-                                        leechers: leechers,
-                                        isTorrent:
-                                            protocol == ReleaseProtocol.torrent,
-                                      ),
-                                    ],
-                                  ),
-                                ),
+                        _GrabButton(
+                          tone: tone,
+                          busy: widget.isGrabbing,
+                          onPressed: widget.onGrab,
+                        ),
+                        SizedBox.square(
+                          dimension: kMinInteractiveDimension,
+                          child: Center(
+                            child: AnimatedRotation(
+                              turns: _expanded ? 0.5 : 0,
+                              duration: AppAnimation.durationSm,
+                              curve: AppAnimation.standardCurve,
+                              child: Icon(
+                                Icons.expand_more_rounded,
+                                size: 20,
+                                color: room.inkTertiary,
                               ),
                             ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Column(
-                              children: [
-                                _GrabButton(
-                                  tone: tone,
-                                  busy: widget.isGrabbing,
-                                  onPressed: widget.onGrab,
-                                ),
-                                const SizedBox(height: AppSpacing.xs),
-                                AnimatedRotation(
-                                  turns: _expanded ? 0.5 : 0,
-                                  duration: AppAnimation.durationSm,
-                                  curve: AppAnimation.standardCurve,
-                                  child: Icon(
-                                    Icons.expand_more_rounded,
-                                    size: 18,
-                                    color: colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        AnimatedSize(
-                          duration: AppAnimation.durationSm,
-                          curve: AppAnimation.standardCurve,
-                          alignment: Alignment.topCenter,
-                          child: _expanded
-                              ? _ReleaseDetails(
-                                  release: release,
-                                  releaseTitle: releaseTitle,
-                                  tone: tone,
-                                  score: score,
-                                )
-                              : const SizedBox(width: double.infinity),
+                          ),
                         ),
                       ],
                     ),
-                  ),
+                  ],
                 ),
-              ),
-            ],
+                AnimatedSize(
+                  duration: AppAnimation.durationSm,
+                  curve: AppAnimation.standardCurve,
+                  alignment: Alignment.topCenter,
+                  child: _expanded
+                      ? Padding(
+                          padding: const EdgeInsets.only(right: AppSpacing.md),
+                          child: _ReleaseDetails(
+                            release: release,
+                            releaseTitle: releaseTitle,
+                            tone: tone,
+                            score: score,
+                          ),
+                        )
+                      : const SizedBox(width: double.infinity),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -265,69 +284,77 @@ class _ReleaseListItemState extends State<ReleaseListItem> {
   }
 }
 
-/// Quality / protocol / custom-format score badges above the release title.
-class _ReleaseBadgeRow extends StatelessWidget {
-  final String quality;
-  final ReleaseProtocol? protocol;
-  final int score;
-  final ReleaseStatusTone tone;
+/// A zero-width space after every separator of a scene name, so a line ends
+/// at a dot, a dash or an underscore rather than inside a word.
+String breakableReleaseName(String name) =>
+    name.replaceAllMapped(RegExp(r'[._\-]'), (m) => '${m[0]}​');
 
-  const _ReleaseBadgeRow({
-    required this.quality,
-    required this.protocol,
-    required this.score,
+/// What the \*Arr decided, under the facts: `Approved` by a green dot, or the
+/// first reason it was refused, in the neutral ink by a `block` glyph, with
+/// how many more there are. A pending release (no verdict yet) says nothing.
+class _Verdict extends StatelessWidget {
+  const _Verdict({
     required this.tone,
+    required this.reason,
+    required this.more,
+    required this.ground,
   });
+
+  final ReleaseStatusTone tone;
+  final String? reason;
+  final int more;
+  final Color ground;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-
-    // Badges wrap onto a second run instead of overflowing: quality names and
-    // protocol labels vary a lot in width, and the score badge must stay put.
+    final ink = statusToneColor(colorScheme, tone.tone, surface: ground);
+    if (tone == ReleaseStatusTone.approved) {
+      return Row(
+        children: [
+          Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(color: ink, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: AppSpacing.s),
+          Text(
+            tone.label,
+            style: AppType.meta.weight(FontWeight.w600).copyWith(color: ink),
+          ),
+        ],
+      );
+    }
+    final text = [reason ?? tone.label, if (more > 0) '+$more'].join('  ');
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Icon(Icons.block_rounded, size: 14, color: ink),
+        ),
+        const SizedBox(width: AppSpacing.s),
         Expanded(
-          child: Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
-            children: [
-              if (quality.isNotEmpty)
-                _Pill(
-                  label: quality,
-                  color: colorScheme.primary,
-                  emphasize: true,
-                ),
-              if (protocol != null)
-                _Pill(
-                  label: protocol!.label,
-                  icon: protocol!.icon,
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              if (tone == ReleaseStatusTone.rejected)
-                _Pill(
-                  label: tone.label,
-                  icon: Icons.block_rounded,
-                  color: statusToneFill(colorScheme, tone.tone),
-                ),
-            ],
+          child: Text(
+            text,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppType.meta.copyWith(color: ink),
           ),
         ),
-        const SizedBox(width: AppSpacing.xs),
-        ScoreBadge(score: score),
       ],
     );
   }
 }
 
-/// Metadata line under the release title.
+/// The facts a release is chosen on, one line under its name: size, seeders
+/// (torrents), age, indexer, and the protocol when the list mixes them.
 class _ReleaseMetaRow extends StatelessWidget {
   final String indexer;
   final String sizeStr;
   final String ageStr;
   final int? seeders;
-  final int? leechers;
+  final ReleaseProtocol? protocol;
   final bool isTorrent;
 
   const _ReleaseMetaRow({
@@ -335,7 +362,7 @@ class _ReleaseMetaRow extends StatelessWidget {
     required this.sizeStr,
     required this.ageStr,
     required this.seeders,
-    required this.leechers,
+    required this.protocol,
     required this.isTorrent,
   });
 
@@ -348,16 +375,16 @@ class _ReleaseMetaRow extends StatelessWidget {
       runSpacing: AppSpacing.xs,
       children: [
         InfoChip(icon: Icons.storage_outlined, text: sizeStr),
-        InfoChip(icon: Icons.schedule_outlined, text: ageStr),
-        InfoChip(icon: Icons.dns_outlined, text: indexer),
-        if (seeders != null)
+        if (isTorrent && seeders != null)
           InfoChip(
             icon: Icons.arrow_upward_rounded,
-            text: leechers != null && isTorrent
-                ? '$seeders / $leechers'
-                : '$seeders',
+            text: '$seeders',
             color: peerColor,
           ),
+        InfoChip(icon: Icons.schedule_outlined, text: ageStr),
+        InfoChip(icon: Icons.dns_outlined, text: indexer),
+        if (protocol case final protocol?)
+          InfoChip(icon: protocol.icon, text: protocol.label),
       ],
     );
   }
@@ -400,12 +427,9 @@ class _ReleaseDetails extends StatelessWidget {
     final customFormats =
         release['customFormats'] as List<dynamic>? ?? const [];
     final rejections = releaseRejectionReasons(release);
-    // Neutral, not red. Red is reserved for a service that did not answer, and
-    // a rejection reason is the opposite: the *Arr read the release, applied
-    // the profile and said why not. The row already carries the refusal in
-    // amber on its rail, pill and grab button; the reasons are the explanation
-    // under it, so they read as text, with a `block` glyph so the list is not
-    // told apart by colour alone.
+    // Neutral, as the refusal itself is: the *Arr read the release, applied
+    // the profile and said why not. The reasons read as text, with a `block`
+    // glyph so the list is not told apart by colour alone.
     final rejectionInk = statusToneColor(colorScheme, StatusTone.neutral);
 
     return Column(
@@ -418,33 +442,27 @@ class _ReleaseDetails extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
 
-        // Full, untruncated release name with a copy affordance.
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: SelectableText(
-                releaseTitle,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                  height: 1.35,
-                ),
-              ),
+        // The name is already whole above, once the row is open: what is
+        // left of it here is the copy.
+        Tooltip(
+          message: 'Copy release name',
+          excludeFromSemantics: true,
+          child: TextButton.icon(
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: releaseTitle));
+              if (context.mounted) {
+                SnackBarHelper.info(context, 'Copied');
+              }
+            },
+            style: TextButton.styleFrom(
+              foregroundColor: CupolaRoom.of(context).inkSecondary,
+              minimumSize: const Size(44, 44),
+              visualDensity: VisualDensity.standard,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
             ),
-            const SizedBox(width: AppSpacing.sm),
-            IconButton(
-              icon: const Icon(Icons.copy_rounded, size: 16),
-              // No `VisualDensity.compact`: it takes 8 off the padded tap
-              // target as well as the padding, so this measured 40 on a phone.
-              tooltip: 'Copy release name',
-              onPressed: () async {
-                await Clipboard.setData(ClipboardData(text: releaseTitle));
-                if (context.mounted) {
-                  SnackBarHelper.info(context, 'Copied');
-                }
-              },
-            ),
-          ],
+            icon: const Icon(Icons.content_copy_rounded, size: 16),
+            label: const Text('Copy name', semanticsLabel: 'Copy release name'),
+          ),
         ),
 
         if (customFormats.isNotEmpty) ...[
@@ -511,6 +529,10 @@ class _ReleaseDetails extends StatelessWidget {
 }
 
 /// Circular grab affordance with an inline busy state.
+///
+/// Filled in ink for an approved release, the one bright control of the
+/// list; a quiet disc with a hairline for every other, which still grabs
+/// (behind the rejected release's confirmation).
 class _GrabButton extends StatelessWidget {
   final ReleaseStatusTone tone;
   final bool busy;
@@ -524,24 +546,21 @@ class _GrabButton extends StatelessWidget {
     required this.onPressed,
   });
 
-  static const double _tintAlpha = 0.14;
-
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final room = CupolaRoom.of(context);
+    final approved = tone == ReleaseStatusTone.approved;
+    final enabled = onPressed != null;
+    final fill = approved && enabled ? colorScheme.primary : room.fillQuiet;
+    final ink = approved && enabled
+        ? colorScheme.onPrimary
+        : enabled
+        ? room.ink
+        : room.inkDisabled;
     // The slot is the 48dp tap target (Android's floor, above iOS's 44pt);
     // the disc inside it stays 40. A tight 40 box used to clamp the target to
     // the disc, and `Center` is what lets the button pad itself back out.
-    //
-    // The glyph is a label on its own 14% wash over the card, so it is walked
-    // against that composite; the wash keeps the tone's own byte.
-    final ink = statusToneColor(
-      colorScheme,
-      tone.tone,
-      surface: _releaseRowGround(colorScheme),
-      tintAlpha: _tintAlpha,
-    );
-    final fill = statusToneFill(colorScheme, tone.tone);
     return SizedBox.square(
       dimension: kMinInteractiveDimension,
       child: busy
@@ -549,22 +568,31 @@ class _GrabButton extends StatelessWidget {
               child: SizedBox(
                 width: 18,
                 height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2, color: ink),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: room.ink,
+                ),
               ),
             )
           : Center(
               child: IconButton(
                 icon: const Icon(Icons.download_rounded, size: 20),
                 color: ink,
+                disabledColor: ink,
                 onPressed: onPressed,
-                tooltip: onPressed == null
+                tooltip: !enabled
                     ? 'Another download is starting'
+                    : tone == ReleaseStatusTone.rejected
+                    ? 'Grab rejected release'
                     : 'Grab release',
                 style: IconButton.styleFrom(
-                  backgroundColor: fill.withValues(
-                    alpha: onPressed == null ? 0.06 : _tintAlpha,
+                  backgroundColor: fill,
+                  disabledBackgroundColor: fill,
+                  shape: CircleBorder(
+                    side: approved && enabled
+                        ? BorderSide.none
+                        : BorderSide(color: room.edge),
                   ),
-                  shape: const CircleBorder(),
                 ),
               ),
             ),
@@ -619,71 +647,6 @@ class _SectionHeader extends StatelessWidget {
 /// chips always read it.
 StatusTone scoreTone(int score) =>
     score >= 0 ? StatusTone.success : StatusTone.neutral;
-
-/// Custom-format score badge shown on the right of the badge row.
-class ScoreBadge extends StatelessWidget {
-  final int score;
-
-  const ScoreBadge({super.key, required this.score});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final tone = score == 0 ? StatusTone.neutral : scoreTone(score);
-    final tintAlpha = tone == StatusTone.neutral ? 0.10 : 0.16;
-
-    // Fill and ink are different tokens, and this badge is the clearest case
-    // for why: the wash keeps the tone's own byte so a positive score still
-    // reads green, while the number on top of it is measured against the
-    // composite it actually lands on. Painting both raw is what put a `+120` at
-    // about 1.95:1 on paper: a green number on a green wash, legible at night
-    // and effectively invisible in daylight.
-    final fill = statusToneFill(colorScheme, tone);
-    final ink = statusToneColor(
-      colorScheme,
-      tone,
-      // These badges ride in release rows on a card, not on the scaffold.
-      surface: _releaseRowGround(colorScheme),
-      tintAlpha: tintAlpha,
-    );
-
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: 2,
-      ),
-      decoration: BoxDecoration(
-        color: fill.withValues(alpha: tintAlpha),
-        borderRadius: AppRadius.borderRadiusFull,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            _signed(score),
-            // Scores stack down a release list and are read against each other.
-            style: theme.textTheme.labelSmall!
-                .weight(FontWeight.w600)
-                .tabular
-                .copyWith(color: ink),
-          ),
-          const SizedBox(width: AppSpacing.xs),
-          Text(
-            // Was fontSize 9; the unit keeps its dimmer tone to stay quieter
-            // than the number it annotates. The 0.8 rides on an ink that has
-            // already cleared AA, so the annotation lands just under the line
-            // the way a caption is allowed to.
-            'CF',
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: ink.withValues(alpha: 0.8),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 /// Chip showing a custom format name with its score.
 class CustomFormatChip extends StatelessWidget {
@@ -785,35 +748,26 @@ class InfoChip extends StatelessWidget {
   }
 }
 
-/// Compact tinted label used for quality, protocol and status.
+/// Compact tinted label: the score beside the custom formats' header.
 ///
-/// [color] is the tone's byte and paints the wash; the label and glyph are that
-/// tone walked against the wash over the row's card, so a quality pill in the
-/// primary ink or a rejection in amber reads at AA in both themes.
+/// [color] is the tone's byte and paints the wash; the label is that tone
+/// walked against the wash over the row's card, so it reads at AA in both
+/// themes.
 class _Pill extends StatelessWidget {
   final String label;
-  final IconData? icon;
   final Color color;
 
-  /// Carried by a denser tint, not by weight: the label is already at the 600
-  /// ceiling for its role, and 700 on an 11px label read as shouting.
-  final bool emphasize;
+  const _Pill({required this.label, required this.color});
 
-  const _Pill({
-    required this.label,
-    required this.color,
-    this.icon,
-    this.emphasize = false,
-  });
+  static const double _tintAlpha = 0.10;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final tintAlpha = emphasize ? 0.16 : 0.10;
     final ink = ServiceTheme.onTint(
       color,
       surface: _releaseRowGround(theme.colorScheme),
-      tintAlpha: tintAlpha,
+      tintAlpha: _tintAlpha,
     );
 
     return Container(
@@ -822,27 +776,16 @@ class _Pill extends StatelessWidget {
         vertical: 2,
       ),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: tintAlpha),
+        color: color.withValues(alpha: _tintAlpha),
         borderRadius: AppRadius.borderRadiusSm,
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 12, color: ink),
-            const SizedBox(width: AppSpacing.xs),
-          ],
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelSmall!
-                  .weight(FontWeight.w600)
-                  .copyWith(color: ink),
-            ),
-          ),
-        ],
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.labelSmall!
+            .weight(FontWeight.w600)
+            .copyWith(color: ink),
       ),
     );
   }

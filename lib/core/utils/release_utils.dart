@@ -102,6 +102,7 @@ int countApprovedReleases(List<dynamic> releases) {
 /// - [hideRejected]: Whether to keep only releases [releaseIsApproved] accepts
 /// - [selectedIndexer]: Optional indexer name to filter by
 /// - [selectedProtocol]: Optional download protocol to filter by
+/// - [rejectionKey]: Optional kind of refusal ([releaseRejectionKey]) to keep
 /// - [query]: Optional case-insensitive substring match on the release title
 ///
 /// Returns a new filtered and sorted list (does not modify the original).
@@ -112,9 +113,20 @@ List<dynamic> filterAndSortReleases(
   required bool hideRejected,
   String? selectedIndexer,
   ReleaseProtocol? selectedProtocol,
+  String? rejectionKey,
   String query = '',
 }) {
   var result = List<dynamic>.from(releases);
+
+  if (rejectionKey != null) {
+    result = result
+        .where(
+          (r) => releaseRejectionReasons(
+            r,
+          ).any((reason) => releaseRejectionKey(reason) == rejectionKey),
+        )
+        .toList();
+  }
 
   // Apply filters. Uses the same predicate as the count and the row badge, so
   // "Approved only" cannot show a row labelled "Not approved".
@@ -200,8 +212,76 @@ String formatReleaseSize(int bytes) => formatBytes(bytes);
 /// - 30 -> "30 min"
 /// - 120 -> "2 h"
 /// - 2880 -> "2 d"
+/// - 525600 -> "1 y"
+///
+/// Days up to a year, then years: `2509 d` was a number to divide in the
+/// head, and nobody chooses between a release of 2496 and 2509 days.
 String formatReleaseAge(int minutes) {
   if (minutes < 60) return withUnit(minutes, 'min');
   if (minutes < 1440) return withUnit((minutes / 60).round(), 'h');
-  return withUnit((minutes / 1440).round(), 'd');
+  final days = (minutes / 1440).round();
+  if (days < 365) return withUnit(days, 'd');
+  return withUnit((days / 365).round(), 'y');
+}
+
+/// A figure inside a rejection reason, with its unit when it has one:
+/// `21.2 GB`, `2160p`, `3`.
+final _reasonFigure = RegExp(r'\d+(?:[.,]\d+)?(?:\s?(?:[KMGT]i?B|B|p)\b)?');
+
+/// One kind of refusal across a release list: the reasons that differ only
+/// in their figures (`21.2 GB is larger than maximum allowed 20 GB`, `14.7 GB
+/// is larger…`) are one kind.
+///
+/// [label] keeps a figure every member shares and puts `…` where they differ,
+/// so it never states a size only some of them have. [key] is what
+/// [filterAndSortReleases] takes to keep only those releases.
+typedef ReleaseRejectionGroup = ({String key, String label, int count});
+
+/// Where a figure stood in a [releaseRejectionKey]: a character no reason
+/// carries, so a `#` in the words stays a `#`.
+const _figureMark = '\u0000';
+
+/// The kind [reason] belongs to: its words with every figure blanked.
+String releaseRejectionKey(String reason) =>
+    reason.trim().replaceAll(_reasonFigure, _figureMark);
+
+/// The kinds of refusal in [releases], the most common first, each release
+/// counted once per kind. A release with no rejections counts in none.
+List<ReleaseRejectionGroup> groupRejectionReasons(List<dynamic> releases) {
+  final counts = <String, int>{};
+  final figures = <String, List<String?>>{};
+  for (final release in releases) {
+    final seen = <String>{};
+    for (final reason in releaseRejectionReasons(release)) {
+      final text = reason.trim();
+      if (text.isEmpty) continue;
+      final key = releaseRejectionKey(text);
+      if (!seen.add(key)) continue;
+      counts[key] = (counts[key] ?? 0) + 1;
+      final found = [for (final m in _reasonFigure.allMatches(text)) m[0]];
+      final known = figures[key];
+      if (known == null) {
+        figures[key] = found;
+      } else {
+        for (var i = 0; i < known.length; i++) {
+          if (i >= found.length || known[i] != found[i]) known[i] = null;
+        }
+      }
+    }
+  }
+  String labelOf(String key) {
+    final shared = figures[key]!;
+    var i = 0;
+    return key.replaceAllMapped(
+      _figureMark,
+      (_) => (i < shared.length ? shared[i++] : null) ?? '…',
+    );
+  }
+
+  final groups = [
+    for (final entry in counts.entries)
+      (key: entry.key, label: labelOf(entry.key), count: entry.value),
+  ];
+  groups.sort((a, b) => b.count.compareTo(a.count));
+  return groups;
 }

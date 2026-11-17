@@ -107,14 +107,32 @@ void main() {
         ),
       );
 
-      expect(find.text('My.Movie.2024.1080p'), findsOneWidget);
+      expect(
+        find.text(breakableReleaseName('My.Movie.2024.1080p')),
+        findsOneWidget,
+      );
       expect(find.text('NZBgeek'), findsOneWidget);
       expect(find.text('1.0\u00A0GB'), findsOneWidget);
       expect(find.text('42'), findsOneWidget);
-      expect(find.text('Bluray-1080p'), findsOneWidget);
+      expect(find.textContaining('Bluray-1080p'), findsOneWidget);
       expect(find.text('2\u00A0d'), findsOneWidget);
-      expect(find.text('+0'), findsOneWidget);
-      expect(find.text('CF'), findsOneWidget);
+      // A score of zero says nothing, so the row says nothing of it.
+      expect(find.textContaining('+0'), findsNothing);
+    });
+
+    testWidgets('says a score beside the quality', (tester) async {
+      await _pumpReleaseItem(
+        tester,
+        release: buildRelease(customFormatScore: 120),
+      );
+
+      expect(find.textContaining('+120'), findsOneWidget);
+    });
+
+    // A scene name has no spaces: in a proportional face it broke inside a
+    // word at the edge (`UH D`). Every separator now offers the break.
+    test('a scene name breaks after its separators', () {
+      expect(breakableReleaseName('A.B-C_D'), 'A.\u200BB-\u200BC_\u200BD');
     });
 
     testWidgets('falls back to Unknown when the title is missing', (
@@ -150,30 +168,50 @@ void main() {
       await _expandRelease(tester);
 
       for (final tooltip in ['Grab release', 'Copy release name']) {
+        // An IconButton holds its tooltip; the copy's tooltip holds its
+        // button.
+        bool isButton(Widget widget) =>
+            widget is IconButton || widget is ButtonStyleButton;
+        final around = find.ancestor(
+          of: find.byTooltip(tooltip),
+          matching: find.byWidgetPredicate(isButton),
+        );
         final size = tester.getSize(
-          find.ancestor(
-            of: find.byTooltip(tooltip),
-            matching: find.byType(IconButton),
-          ),
+          around.evaluate().isNotEmpty
+              ? around.first
+              : find
+                    .descendant(
+                      of: find.byTooltip(tooltip),
+                      matching: find.byWidgetPredicate(isButton),
+                    )
+                    .first,
         );
         expect(size.width, greaterThanOrEqualTo(44), reason: tooltip);
         expect(size.height, greaterThanOrEqualTo(44), reason: tooltip);
       }
     }, variant: TargetPlatformVariant.mobile());
 
-    testWidgets('uses the success tone for approved releases', (tester) async {
+    // Only an approved release's grab is filled, in ink: the one bright
+    // control of a list where most rows are refused.
+    testWidgets('an approved release fills its grab and says so in green', (
+      tester,
+    ) async {
       await _pumpReleaseItem(
         tester,
         release: buildRelease(approved: true, rejections: const []),
       );
 
+      final scheme = Theme.of(
+        tester.element(find.byType(ReleaseListItem)),
+      ).colorScheme;
+      expect(_grabButtonFill(tester, 'Grab release'), scheme.primary);
       expect(
-        _grabButtonColor(tester),
+        tester.widget<Text>(find.text('Approved')).style?.color,
         _expectedTone(tester, StatusTone.success),
       );
     });
 
-    testWidgets('a release with reservations reads as informational', (
+    testWidgets('a release with reservations has a quiet grab and no verdict', (
       tester,
     ) async {
       await _pumpReleaseItem(
@@ -181,7 +219,12 @@ void main() {
         release: buildRelease(approved: false, rejections: const []),
       );
 
-      expect(_grabButtonColor(tester), _expectedTone(tester, StatusTone.info));
+      final scheme = Theme.of(
+        tester.element(find.byType(ReleaseListItem)),
+      ).colorScheme;
+      expect(_grabButtonFill(tester, 'Grab release'), isNot(scheme.primary));
+      expect(find.text('Approved'), findsNothing);
+      expect(find.byIcon(Icons.block_rounded), findsNothing);
     });
 
     testWidgets('shows a spinner instead of the grab button while grabbing', (
@@ -211,7 +254,7 @@ void main() {
       );
 
       expect(find.text('Torrent'), findsOneWidget);
-      expect(find.text('12 / 3'), findsOneWidget);
+      expect(find.text('12'), findsOneWidget);
     });
 
     testWidgets('shows string rejection reasons for rejected releases', (
@@ -225,22 +268,28 @@ void main() {
         ),
       );
 
+      // Neutral (17/11): the *Arr read the release and refused it, which is
+      // the decision engine working, not a fault. Collapsed, the row says the
+      // first reason by a `block` glyph, in the neutral ink.
+      final neutral = _expectedTone(tester, StatusTone.neutral);
+      expect(
+        tester.widget<Text>(find.text('Minimum seeders not met')).style?.color,
+        neutral,
+      );
+      expect(
+        tester.widget<Icon>(find.byIcon(Icons.block_rounded)).color,
+        neutral,
+      );
+      expect(find.byTooltip('Grab rejected release'), findsOneWidget);
+
       await _expandRelease(tester);
 
-      // Amber, not red: the *Arr read the release and refused it, which is
-      // the decision engine working. Red belongs to a service that did not
-      // answer at all.
-      expect(
-        _grabButtonColor(tester),
-        _expectedTone(tester, StatusTone.warning),
-      );
       expect(find.text('Rejection reasons'), findsOneWidget);
       expect(find.text('Minimum seeders not met'), findsOneWidget);
 
-      // The reasons are the explanation under an amber refusal, not a second
-      // alarm: neutral ink, and a `block` glyph so they are not told apart by
-      // colour alone. Red is for a service that did not answer.
-      final neutral = Theme.of(
+      // Open, the details list the reasons in the same neutral ink, with a
+      // `block` glyph so they are not told apart by colour alone.
+      final variant = Theme.of(
         tester.element(find.byType(ReleaseListItem)),
       ).colorScheme.onSurfaceVariant;
       expect(
@@ -249,7 +298,7 @@ void main() {
       );
       expect(
         tester.widget<Text>(find.text('Rejection reasons')).style?.color,
-        neutral,
+        variant,
       );
       expect(find.byIcon(Icons.error_outline_rounded), findsNothing);
       expect(
@@ -452,35 +501,27 @@ Future<void> _expandRelease(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// The tone a grab button is *supposed* to paint, resolved exactly as the
-/// widget resolves it. Pinning the raw palette constant instead made these
-/// tests assert a hex rather than a meaning, so they failed the moment the
-/// tones started being walked for contrast, which is a change they should
-/// never have been able to see.
-///
-/// The glyph is a label on its own 14% wash over the row's card
-/// (`surfaceContainerHigh`), so that composite is the ground it is walked
-/// against, not the scaffold.
+/// The ink a tone is *supposed* to paint on the row's card, resolved exactly
+/// as the widget resolves it. Pinning the raw palette constant instead made
+/// these tests assert a hex rather than a meaning, so they failed the moment
+/// the tones started being walked for contrast.
 Color _expectedTone(WidgetTester tester, StatusTone tone) {
   final context = tester.element(find.byType(ReleaseListItem).first);
   final scheme = Theme.of(context).colorScheme;
-  return statusToneColor(
-    scheme,
-    tone,
-    surface: scheme.surfaceContainerHigh,
-    tintAlpha: 0.14,
-  );
+  return statusToneColor(scheme, tone, surface: scheme.surfaceContainerHigh);
 }
 
-Color? _grabButtonColor(WidgetTester tester) {
+Color? _grabButtonFill(WidgetTester tester, String tooltip) {
   return tester
       .widget<IconButton>(
         find.ancestor(
-          of: find.byTooltip('Grab release'),
+          of: find.byTooltip(tooltip),
           matching: find.byType(IconButton),
         ),
       )
-      .color;
+      .style
+      ?.backgroundColor
+      ?.resolve(const {});
 }
 
 void _noop() {}

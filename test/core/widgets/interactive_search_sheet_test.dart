@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/widgets/app_bottom_sheet.dart';
 import 'package:cupola/core/widgets/interactive_search_sheet.dart';
+import 'package:cupola/core/widgets/release_list_widgets.dart';
 
 void main() {
   group('InteractiveSearchSheet filtering', () {
@@ -14,14 +15,115 @@ void main() {
       expect(find.text('3 releases\u00A0· 2 approved'), findsOneWidget);
     });
 
+    testWidgets('ends the count line with how long the list can be grabbed', (
+      tester,
+    ) async {
+      await _pumpSheet(
+        tester,
+        releases: _sampleReleases,
+        grabWindow: '29\u00A0min',
+      );
+
+      expect(
+        find.text(
+          '3 releases\u00A0· 2 approved\u00A0· grab within 29\u00A0min',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('says the protocol only when the list mixes them', (
+      tester,
+    ) async {
+      await _pumpSheet(tester, releases: _sampleReleases);
+      // One chip per protocol in the toolbar, one Torrent on its row.
+      expect(find.text('Torrent'), findsNWidgets(2));
+
+      await _pumpSheet(
+        tester,
+        releases: [
+          _release(title: 'A.2160p', protocol: 'torrent', seeders: 3),
+          _release(title: 'B.1080p', protocol: 'torrent', seeders: 3),
+        ],
+      );
+      expect(find.text('Torrent'), findsNothing);
+    });
+  });
+
+  group('InteractiveSearchSheet refusals', () {
+    final allRefused = [
+      _release(
+        title: 'A.2160p',
+        rejections: const ['2160p is not wanted in profile'],
+      ),
+      _release(
+        title: 'B.2160p',
+        rejections: const [
+          '2160p is not wanted in profile',
+          '21.2 GB is larger than maximum allowed 20 GB',
+        ],
+      ),
+      _release(
+        title: 'C.2160p',
+        rejections: const ['14.7 GB is larger than maximum allowed 20 GB'],
+      ),
+    ];
+
+    testWidgets('leads with the kinds of refusal when none is approved', (
+      tester,
+    ) async {
+      await _pumpSheet(tester, releases: allRefused, serviceName: 'Radarr');
+
+      expect(find.text('Radarr would take none of these'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('2160p is not wanted in profile, 2 releases'),
+        findsOneWidget,
+      );
+      // The sizes differ, the maximum does not: only the shared figure stays.
+      expect(
+        find.bySemanticsLabel(
+          '… is larger than maximum allowed 20 GB, 2 releases',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a kind narrows the list, and lets go when tapped again', (
+      tester,
+    ) async {
+      await _pumpSheet(tester, releases: allRefused, serviceName: 'Radarr');
+
+      await tester.tap(
+        find.bySemanticsLabel('2160p is not wanted in profile, 2 releases'),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('2 of 3 releases\u00A0· 0 approved'), findsOneWidget);
+      expect(_name('C.2160p'), findsNothing);
+
+      await tester.tap(
+        find.bySemanticsLabel('2160p is not wanted in profile, 2 releases'),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('3 releases\u00A0· 0 approved'), findsOneWidget);
+    });
+
+    testWidgets('says nothing of refusals while something is approved', (
+      tester,
+    ) async {
+      await _pumpSheet(tester, releases: _sampleReleases);
+
+      expect(find.textContaining('would take none'), findsNothing);
+      expect(find.textContaining('fit the profile'), findsNothing);
+    });
+
     testWidgets('filters by title query', (tester) async {
       await _pumpSheet(tester, releases: _sampleReleases);
 
       await tester.enterText(find.byType(TextField), 'remux');
       await tester.pumpAndSettle();
 
-      expect(find.text('Movie.2024.2160p.REMUX'), findsOneWidget);
-      expect(find.text('Movie.2024.1080p.WEB-DL'), findsNothing);
+      expect(_name('Movie.2024.2160p.REMUX'), findsOneWidget);
+      expect(_name('Movie.2024.1080p.WEB-DL'), findsNothing);
       expect(find.text('1 of 3 releases\u00A0· 2 approved'), findsOneWidget);
     });
 
@@ -33,7 +135,7 @@ void main() {
       await tester.tap(find.text('Approved only'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Movie.2024.720p.Rejected'), findsNothing);
+      expect(_name('Movie.2024.720p.Rejected'), findsNothing);
       expect(find.text('2 of 3 releases\u00A0· 2 approved'), findsOneWidget);
     });
 
@@ -201,7 +303,8 @@ void main() {
 
       expect(find.byType(InteractiveSearchSheet), findsOneWidget);
       expect(find.byTooltip('Another download is starting'), findsNothing);
-      expect(find.byTooltip('Grab release'), findsNWidgets(3));
+      expect(find.byTooltip('Grab release'), findsNWidgets(2));
+      expect(find.byTooltip('Grab rejected release'), findsOneWidget);
     });
   });
 }
@@ -276,10 +379,15 @@ Map<String, dynamic> _release({
   };
 }
 
+/// A release's name as its row sets it, a break offered after each separator.
+Finder _name(String title) => find.text(breakableReleaseName(title));
+
 Future<void> _pumpSheet(
   WidgetTester tester, {
   required List<dynamic> releases,
   ScrollController? scrollController,
+  String? grabWindow,
+  String? serviceName,
 }) async {
   final controller = scrollController ?? ScrollController();
   if (scrollController == null) {
@@ -294,6 +402,8 @@ Future<void> _pumpSheet(
           title: 'Releases',
           onGrabRelease: (_, _) async {},
           scrollController: controller,
+          grabWindow: grabWindow,
+          serviceName: serviceName,
         ),
       ),
     ),

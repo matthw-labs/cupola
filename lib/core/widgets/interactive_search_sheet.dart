@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/grab_error_utils.dart';
 import 'package:cupola/core/utils/release_utils.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
@@ -52,12 +53,22 @@ class InteractiveSearchSheet extends StatefulWidget {
 
   final ScrollController scrollController;
 
+  /// How long the list can still be grabbed from, said at the end of the
+  /// count line: `29 min`. Null where the service keeps no such window.
+  final String? grabWindow;
+
+  /// The \*Arr that searched, named where the sheet says what it would take:
+  /// `Radarr would take none of these`.
+  final String? serviceName;
+
   const InteractiveSearchSheet({
     super.key,
     required this.releases,
     required this.title,
     required this.onGrabRelease,
     required this.scrollController,
+    this.grabWindow,
+    this.serviceName,
   });
 
   @override
@@ -72,6 +83,7 @@ typedef _ReleaseFilterKey = ({
   bool approvedOnly,
   String? indexer,
   ReleaseProtocol? protocol,
+  String? rejection,
   String query,
 });
 
@@ -83,6 +95,9 @@ class _InteractiveSearchSheetState extends State<InteractiveSearchSheet> {
   bool _approvedOnly = false;
   String? _selectedIndexer;
   ReleaseProtocol? _selectedProtocol;
+
+  /// The kind of refusal the list is narrowed to ([releaseRejectionKey]).
+  String? _rejectionKey;
   String _query = '';
 
   /// GUID of the release currently being grabbed, if any.
@@ -97,6 +112,7 @@ class _InteractiveSearchSheetState extends State<InteractiveSearchSheet> {
   late List<ReleaseProtocol> _protocols;
   late Set<String> _indexers;
   late int _approvedCount;
+  late List<ReleaseRejectionGroup> _rejectionGroups;
 
   /// Memoised [filterAndSortReleases] result and the inputs it was computed
   /// from. A rebuild that changed none of them (a grab starting or finishing)
@@ -130,12 +146,19 @@ class _InteractiveSearchSheetState extends State<InteractiveSearchSheet> {
     _protocols = extractAvailableProtocols(widget.releases);
     _indexers = extractAvailableIndexers(widget.releases);
     _approvedCount = countApprovedReleases(widget.releases);
+    _rejectionGroups = groupRejectionReasons(widget.releases);
   }
+
+  /// Whether the reasons lead the list: only when the \*Arr would take none
+  /// of it, the one case where every row would say the same kind of no.
+  bool get _showsRejections =>
+      _approvedCount == 0 && _rejectionGroups.isNotEmpty;
 
   bool get _hasActiveFilters =>
       _approvedOnly ||
       _selectedIndexer != null ||
       _selectedProtocol != null ||
+      _rejectionKey != null ||
       _query.trim().isNotEmpty;
 
   /// Returns filtered and sorted releases using the pure function.
@@ -146,6 +169,7 @@ class _InteractiveSearchSheetState extends State<InteractiveSearchSheet> {
       approvedOnly: _approvedOnly,
       indexer: _selectedIndexer,
       protocol: _selectedProtocol,
+      rejection: _rejectionKey,
       query: _query,
     );
     final cached = _filtered;
@@ -158,6 +182,7 @@ class _InteractiveSearchSheetState extends State<InteractiveSearchSheet> {
       hideRejected: _approvedOnly,
       selectedIndexer: _selectedIndexer,
       selectedProtocol: _selectedProtocol,
+      rejectionKey: _rejectionKey,
       query: _query,
     );
     _filterKey = key;
@@ -172,6 +197,7 @@ class _InteractiveSearchSheetState extends State<InteractiveSearchSheet> {
       _approvedOnly = false;
       _selectedIndexer = null;
       _selectedProtocol = null;
+      _rejectionKey = null;
       _query = '';
     });
   }
@@ -213,6 +239,7 @@ class _InteractiveSearchSheetState extends State<InteractiveSearchSheet> {
           shownCount: filtered.length,
           totalCount: widget.releases.length,
           approvedCount: _approvedCount,
+          grabWindow: widget.grabWindow,
           hasActiveFilters: _hasActiveFilters,
           onClearFilters: _clearFilters,
         ),
@@ -229,8 +256,20 @@ class _InteractiveSearchSheetState extends State<InteractiveSearchSheet> {
                     top: AppSpacing.sm,
                     bottom: AppSpacing.xl,
                   ),
-                  itemCount: filtered.length,
-                  itemBuilder: (context, index) {
+                  itemCount: filtered.length + (_showsRejections ? 1 : 0),
+                  itemBuilder: (context, at) {
+                    if (_showsRejections && at == 0) {
+                      return _RejectionSummary(
+                        service: widget.serviceName,
+                        groups: _rejectionGroups,
+                        selected: _rejectionKey,
+                        onSelected: (key) {
+                          HapticFeedback.selectionClick();
+                          setState(() => _rejectionKey = key);
+                        },
+                      );
+                    }
+                    final index = _showsRejections ? at - 1 : at;
                     final release = filtered[index];
                     final isGrabbing =
                         _grabbingGuid != null &&
@@ -244,6 +283,7 @@ class _InteractiveSearchSheetState extends State<InteractiveSearchSheet> {
                       key: ValueKey('${release['guid'] ?? ''}#$index'),
                       release: release,
                       isGrabbing: isGrabbing,
+                      showProtocol: _protocols.length > 1,
                       // One grab at a time: only the busy row used to show a
                       // spinner, so a second tap elsewhere overwrote
                       // `_grabbingGuid`, the first row's spinner vanished while
@@ -354,6 +394,7 @@ class _ReleaseToolbar extends StatelessWidget {
   final int shownCount;
   final int totalCount;
   final int approvedCount;
+  final String? grabWindow;
   final bool hasActiveFilters;
   final VoidCallback onClearFilters;
 
@@ -375,6 +416,7 @@ class _ReleaseToolbar extends StatelessWidget {
     required this.shownCount,
     required this.totalCount,
     required this.approvedCount,
+    required this.grabWindow,
     required this.hasActiveFilters,
     required this.onClearFilters,
   });
@@ -435,55 +477,65 @@ class _ReleaseToolbar extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         SizedBox(
           height: 40,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            children: [
-              _SortChip(
-                sortType: sortType,
-                ascending: sortAscending,
-                onSelected: onSortChanged,
-                onDirectionToggled: onDirectionToggled,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              FilterChip(
-                label: const Text('Approved only'),
-                selected: approvedOnly,
-                showCheckmark: false,
-                avatar: Icon(
-                  approvedOnly
-                      ? Icons.verified_rounded
-                      : Icons.filter_alt_outlined,
-                  size: 18,
+          // The row scrolls sideways past the sheet's edge; the fade says so,
+          // where a chip cut at the edge (`All inde`) read as a broken label.
+          child: ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (bounds) => const LinearGradient(
+              colors: [Colors.black, Colors.black, Colors.transparent],
+              stops: [0, 0.86, 1],
+            ).createShader(bounds),
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              children: [
+                _SortChip(
+                  sortType: sortType,
+                  ascending: sortAscending,
+                  onSelected: onSortChanged,
+                  onDirectionToggled: onDirectionToggled,
                 ),
-                onSelected: (value) {
-                  HapticFeedback.selectionClick();
-                  onApprovedOnlyChanged(value);
-                },
-              ),
-              if (protocols.length > 1)
-                for (final protocol in protocols) ...[
+                const SizedBox(width: AppSpacing.sm),
+                FilterChip(
+                  label: const Text('Approved only'),
+                  selected: approvedOnly,
+                  showCheckmark: false,
+                  avatar: Icon(
+                    approvedOnly
+                        ? Icons.verified_rounded
+                        : Icons.filter_alt_outlined,
+                    size: 18,
+                  ),
+                  onSelected: (value) {
+                    HapticFeedback.selectionClick();
+                    onApprovedOnlyChanged(value);
+                  },
+                ),
+                if (protocols.length > 1)
+                  for (final protocol in protocols) ...[
+                    const SizedBox(width: AppSpacing.sm),
+                    FilterChip(
+                      label: Text(protocol.label),
+                      selected: selectedProtocol == protocol,
+                      showCheckmark: false,
+                      avatar: Icon(protocol.icon, size: 18),
+                      onSelected: (selected) {
+                        HapticFeedback.selectionClick();
+                        onProtocolChanged(selected ? protocol : null);
+                      },
+                    ),
+                  ],
+                if (indexers.length > 1) ...[
                   const SizedBox(width: AppSpacing.sm),
-                  FilterChip(
-                    label: Text(protocol.label),
-                    selected: selectedProtocol == protocol,
-                    showCheckmark: false,
-                    avatar: Icon(protocol.icon, size: 18),
-                    onSelected: (selected) {
-                      HapticFeedback.selectionClick();
-                      onProtocolChanged(selected ? protocol : null);
-                    },
+                  _IndexerChip(
+                    indexers: indexers,
+                    selected: selectedIndexer,
+                    onChanged: onIndexerChanged,
                   ),
                 ],
-              if (indexers.length > 1) ...[
-                const SizedBox(width: AppSpacing.sm),
-                _IndexerChip(
-                  indexers: indexers,
-                  selected: selectedIndexer,
-                  onChanged: onIndexerChanged,
-                ),
+                const SizedBox(width: AppSpacing.xxl),
               ],
-            ],
+            ),
           ),
         ),
         Padding(
@@ -529,6 +581,9 @@ class _ReleaseToolbar extends StatelessWidget {
       buffer.write('$shownCount of $totalCount releases');
     }
     buffer.write('\u00A0· $approvedCount approved');
+    if (grabWindow case final window?) {
+      buffer.write('\u00A0· grab within $window');
+    }
     return buffer.toString();
   }
 }
@@ -618,22 +673,18 @@ class _ChipShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final foreground = selected
-        ? colorScheme.onSecondaryContainer
-        : colorScheme.onSurfaceVariant;
+    final room = CupolaRoom.of(context);
+    // FilterChip's own look (the theme's chip): the sort and the indexer
+    // read as chips of the same row, not as a bare label beside a pill.
+    final foreground = selected ? colorScheme.onPrimary : colorScheme.onSurface;
 
     return Container(
       height: 32,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-      decoration: BoxDecoration(
-        color: selected
-            ? colorScheme.secondaryContainer
-            : colorScheme.surfaceContainerHigh,
-        borderRadius: AppRadius.borderRadiusSm,
-        border: Border.all(
-          color: selected
-              ? Colors.transparent
-              : colorScheme.outlineVariant.withValues(alpha: 0.6),
+      decoration: ShapeDecoration(
+        color: selected ? colorScheme.primary : room.fillQuiet,
+        shape: StadiumBorder(
+          side: selected ? BorderSide.none : BorderSide(color: room.edge),
         ),
       ),
       child: Row(
@@ -647,7 +698,10 @@ class _ChipShell extends StatelessWidget {
           ),
           if (trailing != null) ...[
             const SizedBox(width: AppSpacing.xs),
-            trailing!,
+            IconTheme.merge(
+              data: IconThemeData(color: foreground),
+              child: trailing!,
+            ),
           ],
         ],
       ),
@@ -676,11 +730,7 @@ class _ChipTrailing extends StatelessWidget {
         radius: 16,
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.xs),
-          child: Icon(
-            icon,
-            size: 16,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
+          child: Icon(icon, size: 16),
         ),
       ),
     );
@@ -761,6 +811,175 @@ class _IndexerChip extends StatelessWidget {
                   onChanged(null);
                 },
               ),
+      ),
+    );
+  }
+}
+
+/// What leads the list when the \*Arr would take none of it: that, once, and
+/// the kinds of refusal with how many releases each, the most common first.
+/// A kind narrows the list to its releases; tapped again it lets go. Three
+/// kinds show, the rest behind `n other reasons`.
+class _RejectionSummary extends StatefulWidget {
+  const _RejectionSummary({
+    required this.service,
+    required this.groups,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final String? service;
+  final List<ReleaseRejectionGroup> groups;
+  final String? selected;
+  final ValueChanged<String?> onSelected;
+
+  @override
+  State<_RejectionSummary> createState() => _RejectionSummaryState();
+}
+
+class _RejectionSummaryState extends State<_RejectionSummary> {
+  static const _shown = 3;
+  bool _all = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final room = CupolaRoom.of(context);
+    final groups = widget.groups;
+    final folded = !_all && groups.length > _shown + 1;
+    final visible = folded ? groups.take(_shown) : groups;
+    final rest = groups.length - _shown;
+    final service = widget.service;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.xs,
+        AppSpacing.lg,
+        AppSpacing.sm,
+      ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: room.raised,
+          borderRadius: BorderRadius.circular(AppRadius.group),
+          border: Border.all(color: room.hair),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.slabY,
+            AppSpacing.xs,
+            AppSpacing.xs,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(
+                  right: AppSpacing.md,
+                  bottom: AppSpacing.s,
+                ),
+                child: Text(
+                  service == null
+                      ? 'None of these fit the profile'
+                      : '$service would take none of these',
+                  style: AppType.row.copyWith(color: room.ink),
+                ),
+              ),
+              for (final group in visible)
+                _ReasonRow(
+                  label: group.label,
+                  count: group.count,
+                  selected: group.key == widget.selected,
+                  onTap: () => widget.onSelected(
+                    group.key == widget.selected ? null : group.key,
+                  ),
+                ),
+              if (folded)
+                _ReasonRow(
+                  label: '$rest other reasons',
+                  count: null,
+                  selected: false,
+                  onTap: () => setState(() => _all = true),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ReasonRow extends StatelessWidget {
+  const _ReasonRow({
+    required this.label,
+    required this.count,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+
+  /// Null for the row that unfolds the rest.
+  final int? count;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final room = CupolaRoom.of(context);
+    return Semantics(
+      button: true,
+      selected: count == null ? null : selected,
+      label: count == null ? label : '$label, $count releases',
+      hint: count == null
+          ? null
+          : selected
+          ? 'Show every release'
+          : 'Show only these',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.only(right: AppSpacing.md),
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: room.hair)),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                count == null
+                    ? Icons.expand_more_rounded
+                    : selected
+                    ? Icons.check_rounded
+                    : Icons.block_rounded,
+                size: 18,
+                color: selected ? room.ink : room.inkTertiary,
+              ),
+              const SizedBox(width: AppSpacing.row),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.row),
+                  child: Text(
+                    label,
+                    style: AppType.body.copyWith(
+                      color: count == null ? room.inkSecondary : room.ink,
+                    ),
+                  ),
+                ),
+              ),
+              if (count != null) ...[
+                const SizedBox(width: AppSpacing.sm),
+                Text(
+                  '$count',
+                  style: AppType.label.tabular.copyWith(
+                    color: room.inkSecondary,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }
