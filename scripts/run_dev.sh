@@ -55,10 +55,23 @@ case "$TARGET" in
     else
       DEVICE=$(xcrun simctl list devices | sed -n "s/^ *$DEV_SIMULATOR_NAME (\([0-9A-F-]*\)).*/\1/p" | head -n 1)
       if [[ -z "$DEVICE" ]]; then
-        RUNTIME=$(xcrun simctl list runtimes | sed -n 's/^iOS .* - \(com\.apple\.CoreSimulator\.SimRuntime\.iOS-[0-9-]*\)$/\1/p' | tail -n 1)
-        printf '==> Creating the "%s" simulator (%s)\n' "$DEV_SIMULATOR_NAME" "$RUNTIME"
-        DEVICE=$(xcrun simctl create "$DEV_SIMULATOR_NAME" \
-          com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro "$RUNTIME")
+        # The newest runtime that can run an iPhone 17 Pro. A runtime made for
+        # one device (iOS 27.1, the iPhone Duo's) refuses it, so try them from
+        # the newest down and keep the first that takes it.
+        while read -r RUNTIME; do
+          [[ -n "$RUNTIME" ]] || continue
+          if DEVICE=$(xcrun simctl create "$DEV_SIMULATOR_NAME" \
+            com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro "$RUNTIME" 2>/dev/null); then
+            printf '==> Created the "%s" simulator (%s)\n' "$DEV_SIMULATOR_NAME" "$RUNTIME"
+            break
+          fi
+          DEVICE=""
+        done < <(xcrun simctl list runtimes |
+          sed -n 's/^iOS .* - \(com\.apple\.CoreSimulator\.SimRuntime\.iOS-[0-9-]*\)$/\1/p' | tail -r)
+        if [[ -z "$DEVICE" ]]; then
+          printf 'No installed iOS runtime can run an iPhone 17 Pro: add one in Xcode, Settings, Components.\n' >&2
+          exit 1
+        fi
       fi
     fi
     if [[ "$DEVICE" == "$HOUSE_SIMULATOR" ]]; then
