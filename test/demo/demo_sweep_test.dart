@@ -148,6 +148,7 @@ void _sweep(String place, Size size) {
     // timers running into the test's teardown.
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
+    FlutterError.onError = previous;
     expect(failures, isEmpty, reason: failures.join('\n'));
     expect(routes.length, greaterThan(100));
     // A healthy sweep takes about half a minute; a route that never settles

@@ -2,17 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/utils/date_format.dart';
+import 'package:cupola/features/services/domain/download_client_faults.dart';
+import 'package:cupola/features/services/domain/download_queue_sort.dart';
+import 'package:cupola/features/services/presentation/client_queue_browser.dart';
+import 'package:cupola/features/services/presentation/services_history.dart'
+    show stallClockProvider;
 import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/status/read_age.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/widgets/ambient_scaffold.dart';
-import 'package:cupola/core/widgets/app_empty_state.dart';
 import 'package:cupola/core/widgets/async_value_widget.dart';
-import 'package:cupola/core/widgets/fault_band.dart';
-import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:cupola/core/widgets/not_configured_placeholder.dart';
-import 'package:cupola/core/widgets/search_bar_header.dart';
 import 'package:cupola/core/widgets/service_kpi_peek.dart';
 import 'package:cupola/features/qbittorrent/domain/models/torrent.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_provider.dart';
@@ -96,27 +97,6 @@ class _QbittorrentScreenState extends ConsumerState<QbittorrentScreen> {
                           widget.topPadding + MediaQuery.paddingOf(context).top,
                     ),
                   ),
-                SliverToBoxAdapter(
-                  child: ServiceKpiPeek(
-                    kpis: queueRailOf(
-                      ref.watch(serviceKpiProvider(ServiceKey.qbittorrent)),
-                      stale: staleAge != null,
-                    ),
-                    service: ServiceKey.qbittorrent,
-                  ),
-                ),
-                SliverToBoxAdapter(
-                  child: SearchBarHeader(
-                    hintText: 'Search torrents',
-                    onQueryChanged: (query) {
-                      ref.read(torrentSearchQueryProvider.notifier).state =
-                          query;
-                    },
-                  ),
-                ),
-                const SliverToBoxAdapter(child: TorrentFilterChipsRow()),
-                const SliverToBoxAdapter(child: TorrentFilterPillsRow()),
-                const SliverToBoxAdapter(child: TorrentSortRow()),
               ],
               body: _buildTorrentList(
                 context,
@@ -148,29 +128,16 @@ class _QbittorrentScreenState extends ConsumerState<QbittorrentScreen> {
       serviceName: 'qBittorrent',
       silentService: ServiceKey.qbittorrent,
       onRetry: _readAgain,
-      data: (torrents) {
-        // Above the rows, as the fault band is: the list stopped coming back
-        // and nothing failed, so the rows are the last it said. The rows keep
-        // their place in the column whether or not the band is up, so a band
-        // that comes and goes does not scroll the list back to the top.
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (staleAge != null)
-              FaultBand.stale(
-                age: staleAge,
-                detail: queueStaleDetail(ServiceKey.qbittorrent),
-                onRefresh: _readAgain,
-              ),
-            Expanded(
-              key: const ValueKey('torrent-rows'),
-              child: torrents.isEmpty
-                  ? const _EmptyTorrents()
-                  : _torrentRows(context, torrents, selectedHashes, sampleAge),
-            ),
-          ],
-        );
-      },
+      data: (torrents) => Consumer(
+        builder: (context, listRef, _) => _torrentRows(
+          context,
+          listRef,
+          torrents,
+          selectedHashes,
+          sampleAge,
+          staleAge,
+        ),
+      ),
     );
   }
 
@@ -185,38 +152,148 @@ class _QbittorrentScreenState extends ConsumerState<QbittorrentScreen> {
 
   Widget _torrentRows(
     BuildContext context,
+    WidgetRef listRef,
     List<Torrent> torrents,
     Set<String> selectedHashes,
     Duration? sampleAge,
+    Duration? staleAge,
   ) {
-    return RefreshIndicator(
-      onRefresh: () async => _readAgain(),
-      child: ListView.builder(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.only(
-          top: 4,
-          bottom: FloatingNavBarMetrics.getScrollViewBottomPadding(context),
-        ),
-        itemCount: torrents.length,
-        itemBuilder: (context, index) {
-          final torrent = torrents[index];
-          return TorrentTile(
-            torrent: torrent,
-            selected: selectedHashes.contains(torrent.hash),
-            sampleAge: sampleAge,
-            onTap: () {
-              if (selectedHashes.isNotEmpty) {
-                _toggleSelection(ref, torrent.hash);
-              } else {
-                context.push(ServiceRoutes.qbittorrentTorrent(torrent.hash));
-              }
-            },
-            onLongPress: () => _toggleSelection(ref, torrent.hash),
+    const service = ServiceKey.qbittorrent;
+    final now = listRef.watch(stallClockProvider)();
+    final states = {
+      for (final torrent in torrents)
+        torrent:
+            torrent.parsedState == TorrentState.stalled &&
+                qbittorrentInFlight(torrent, now: now)?.fault == null
+            ? TorrentState.downloading
+            : torrent.parsedState,
+    };
+    String sectionOf(Torrent torrent) => switch (states[torrent]!) {
+      TorrentState.error || TorrentState.stalled => 'Needs attention',
+      TorrentState.downloading || TorrentState.metaDownloading => 'Downloading',
+      TorrentState.queuedDl ||
+      TorrentState.queuedUp ||
+      TorrentState.checking => 'Waiting',
+      TorrentState.movingFiles => 'Processing',
+      TorrentState.seeding => 'Seeding',
+      TorrentState.paused => 'Stopped',
+      TorrentState.unknown => 'Other',
+    };
+    final filtered =
+        listRef.watch(torrentFilterProvider) != TorrentFilter.all ||
+        (listRef.watch(torrentCategoryFilterProvider)?.isNotEmpty ?? false) ||
+        (listRef.watch(torrentTagFilterProvider)?.isNotEmpty ?? false) ||
+        (listRef.watch(torrentTrackerFilterProvider)?.isNotEmpty ?? false) ||
+        listRef.watch(torrentSearchQueryProvider).trim().isNotEmpty;
+    final figures = listRef.watch(serviceKpiProvider(service));
+    final delayed = staleAge != null || sampleAge != null;
+    final total = listRef.watch(allTorrentsProvider).value?.length;
+    final band = staleAge != null
+        ? clientQueueBand(
+            service: service,
+            failed: null,
+            silentFor: null,
+            staleAge: staleAge,
+            figures: figures,
+            onRefresh: _readAgain,
+          )
+        : sampleAge == null
+        ? null
+        : ServiceKpiPeek(
+            kpis: queueRailOf(figures, stale: true),
+            service: service,
           );
-        },
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ?band,
+        Expanded(
+          child: ClientQueueBrowser<Torrent>(
+            key: ValueKey(listRef.watch(activeInstanceProvider(service))?.id),
+            service: service,
+            noun: 'torrents',
+            searchHint: 'Search torrents',
+            value: AsyncData(torrents),
+            summary: clientQueueSummary(
+              total == null ? null : _count(total),
+              figures,
+              delayed: delayed,
+            ),
+            countLabel: _count,
+            sections: [
+              'Needs attention',
+              'Downloading',
+              'Waiting',
+              if (states.containsValue(TorrentState.movingFiles)) 'Processing',
+              'Seeding',
+              'Stopped',
+              if (states.containsValue(TorrentState.unknown)) 'Other',
+            ],
+            sectionOf: sectionOf,
+            matches: (torrent, query) =>
+                torrent.name.toLowerCase().contains(query) ||
+                torrent.category.toLowerCase().contains(query) ||
+                torrent.tags.any((tag) => tag.toLowerCase().contains(query)),
+            sorts: const [
+              DownloadQueueSort.name,
+              DownloadQueueSort.progress,
+              DownloadQueueSort.eta,
+              DownloadQueueSort.download,
+              DownloadQueueSort.upload,
+              DownloadQueueSort.size,
+              DownloadQueueSort.added,
+            ],
+            sortValue: (torrent, sort) => switch (sort) {
+              DownloadQueueSort.name => torrent.name,
+              DownloadQueueSort.progress => torrent.progress,
+              DownloadQueueSort.eta =>
+                delayed || torrent.eta <= 0 || torrent.eta >= 8640000
+                    ? null
+                    : torrent.eta,
+              DownloadQueueSort.download => delayed ? null : torrent.dlSpeed,
+              DownloadQueueSort.upload => delayed ? null : torrent.upSpeed,
+              DownloadQueueSort.size => torrent.size <= 0 ? null : torrent.size,
+              DownloadQueueSort.added =>
+                torrent.addedOn <= 0 ? null : torrent.addedOn,
+              DownloadQueueSort.queue => null,
+            },
+            extraFilters: const Column(
+              children: [TorrentFilterChipsRow(), TorrentFilterPillsRow()],
+            ),
+            hasExternalFilter: filtered,
+            onRefresh: () async => _readAgain(),
+            onRetry: _readAgain,
+            emptyTitle: 'No torrents',
+            rowBuilder: (context, torrent, section, sort) => TorrentTile.inGroup(
+              key: ValueKey(torrent.hash),
+              torrent: torrent,
+              displayState: states[torrent]!,
+              sortDetail: switch (sort) {
+                DownloadQueueSort.added when torrent.addedOn > 0 =>
+                  'Added ${formatShortDay(DateTime.fromMillisecondsSinceEpoch(torrent.addedOn * 1000))}',
+                DownloadQueueSort.added => 'Date added unavailable',
+                _ => null,
+              },
+              showStatusMarker: states[torrent]!.label != section,
+              selected: selectedHashes.contains(torrent.hash),
+              sampleAge: sampleAge,
+              onTap: () {
+                if (selectedHashes.isNotEmpty) {
+                  _toggleSelection(ref, torrent.hash);
+                } else {
+                  context.push(ServiceRoutes.qbittorrentTorrent(torrent.hash));
+                }
+              },
+              onLongPress: () => _toggleSelection(ref, torrent.hash),
+            ),
+          ),
+        ),
+      ],
     );
   }
+
+  static String _count(int count) =>
+      count == 1 ? '1 torrent' : '$count torrents';
 
   void _toggleSelection(WidgetRef ref, String hash) {
     final notifier = ref.read(selectedTorrentHashesProvider.notifier);
@@ -227,38 +304,5 @@ class _QbittorrentScreenState extends ConsumerState<QbittorrentScreen> {
       current.add(hash);
     }
     notifier.state = current;
-  }
-}
-
-/// No torrent to draw: one line where the rows would start, on their edge, as
-/// every other client's empty queue reads. A filter that hides everything says
-/// so rather than claiming the client holds nothing.
-class _EmptyTorrents extends ConsumerWidget {
-  const _EmptyTorrents();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final filtered =
-        ref.watch(torrentFilterProvider) != TorrentFilter.all ||
-        (ref.watch(torrentCategoryFilterProvider)?.isNotEmpty ?? false) ||
-        (ref.watch(torrentTagFilterProvider)?.isNotEmpty ?? false) ||
-        (ref.watch(torrentTrackerFilterProvider)?.isNotEmpty ?? false) ||
-        ref.watch(torrentSearchQueryProvider).trim().isNotEmpty;
-    // Scrollable, so the pull to refresh and the header slivers above it
-    // behave as they do over rows.
-    return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      children: [
-        filtered
-            ? const AppEmptyState.inline(
-                icon: Icons.filter_alt_off_rounded,
-                title: 'No matching torrents',
-              )
-            : const AppEmptyState.inline(
-                icon: Icons.download_done_rounded,
-                title: 'No torrents',
-              ),
-      ],
-    );
   }
 }

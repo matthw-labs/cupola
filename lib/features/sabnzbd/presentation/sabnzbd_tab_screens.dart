@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+import 'package:cupola/core/utils/service_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,6 +12,7 @@ import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/sabnzbd/domain/models/sabnzbd_models.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_provider.dart';
+import 'package:cupola/features/sabnzbd/presentation/sabnzbd_overview_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -30,7 +33,15 @@ enum _SabnzbdHistoryFilter {
 /// carry a total. This screen therefore never calls the result "all history"
 /// and never prints a total inferred from the page in hand.
 class SabnzbdHistoryScreen extends ConsumerStatefulWidget {
-  const SabnzbdHistoryScreen({super.key, this.topPadding = 0});
+  const SabnzbdHistoryScreen({
+    super.key,
+    this.topPadding = 0,
+    this.jobId,
+    this.jobInstance,
+  });
+
+  final String? jobId;
+  final String? jobInstance;
 
   final double topPadding;
 
@@ -53,14 +64,19 @@ class _SabnzbdHistoryScreenState extends ConsumerState<SabnzbdHistoryScreen> {
       return NotConfiguredPlaceholder.forService(ServiceKey.sabnzbd);
     }
 
-    final history = ref.watch(sabnzbdHistoryProvider);
+    final instance = ref.watch(activeInstanceProvider(ServiceKey.sabnzbd));
+    final job = instance?.id == widget.jobInstance ? widget.jobId : null;
+    final source = job == null
+        ? sabnzbdHistoryProvider
+        : sabnzbdOverviewHistoryPageProvider;
+    final history = ref.watch(source);
     final page = AsyncValueWidget<List<SabnzbdHistorySlot>>(
       value: history,
       serviceName: 'SABnzbd history',
       loadingLabel: 'Loading recent SABnzbd history',
-      onRetry: () => ref.invalidate(sabnzbdHistoryProvider),
+      onRetry: () => ref.invalidate(source),
       skeleton: const ListRowsShimmer(count: 6),
-      data: _historyBody,
+      data: (items) => _historyBody(items, job, () => ref.invalidate(source)),
     );
     return AmbientScaffold(
       accent: ServiceKey.sabnzbd.accent,
@@ -71,12 +87,18 @@ class _SabnzbdHistoryScreenState extends ConsumerState<SabnzbdHistoryScreen> {
           SizedBox(
             height: widget.topPadding + MediaQuery.paddingOf(context).top,
           ),
-          SelectionPills<_SabnzbdHistoryFilter>(
-            values: _SabnzbdHistoryFilter.values,
-            selected: _filter,
-            labelBuilder: (filter) => filter.label,
-            onSelected: (filter) => setState(() => _filter = filter),
-          ),
+          if (job != null)
+            TextButton(
+              onPressed: () => context.go(ServiceRoutes.sabnzbdHistory),
+              child: const Text('Show all history'),
+            )
+          else
+            SelectionPills<_SabnzbdHistoryFilter>(
+              values: _SabnzbdHistoryFilter.values,
+              selected: _filter,
+              labelBuilder: (filter) => filter.label,
+              onSelected: (filter) => setState(() => _filter = filter),
+            ),
           Expanded(
             child: history.hasValue ? page : AppScrollablePage(child: page),
           ),
@@ -85,25 +107,35 @@ class _SabnzbdHistoryScreenState extends ConsumerState<SabnzbdHistoryScreen> {
     );
   }
 
-  Widget _historyBody(List<SabnzbdHistorySlot> history) {
-    final full = history.length >= sabnzbdHistoryTabLimit;
-    final visible = switch (_filter) {
-      _SabnzbdHistoryFilter.all => history,
-      _SabnzbdHistoryFilter.completed =>
-        history.where((item) => !item.failed).toList(growable: false),
-      _SabnzbdHistoryFilter.failed =>
-        history.where((item) => item.failed).toList(growable: false),
-    };
+  Widget _historyBody(
+    List<SabnzbdHistorySlot> history,
+    String? id,
+    VoidCallback refresh,
+  ) {
+    final full = id == null && history.length >= sabnzbdHistoryTabLimit;
+    final visible = id != null
+        ? history.where((item) => item.nzoId == id).toList()
+        : switch (_filter) {
+            _SabnzbdHistoryFilter.all => history,
+            _SabnzbdHistoryFilter.completed =>
+              history.where((item) => !item.failed).toList(growable: false),
+            _SabnzbdHistoryFilter.failed =>
+              history.where((item) => item.failed).toList(growable: false),
+          };
 
     if (visible.isEmpty) {
       final filtered = _filter != _SabnzbdHistoryFilter.all;
       return AppEmptyStatePage(
         emptyState: AppEmptyState(
           icon: Icons.history_toggle_off_rounded,
-          title: filtered
+          title: id != null
+              ? 'Download not found'
+              : filtered
               ? 'No ${_filter.label.toLowerCase()} jobs'
               : 'No recent history',
-          message: filtered
+          message: id != null
+              ? 'This job is missing from recent history.'
+              : filtered
               ? 'The recent history window has no matching jobs.'
               : 'Completed and failed jobs will appear here.',
           accentColor: ServiceKey.sabnzbd.accent,
@@ -113,7 +145,7 @@ class _SabnzbdHistoryScreenState extends ConsumerState<SabnzbdHistoryScreen> {
 
     return RefreshIndicator(
       onRefresh: () async {
-        ref.invalidate(sabnzbdHistoryProvider);
+        refresh();
         await Future<void>.delayed(AppAnimation.durationMd);
       },
       child: ListView.separated(

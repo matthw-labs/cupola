@@ -1,3 +1,8 @@
+import 'package:go_router/go_router.dart';
+import 'package:cupola/core/utils/service_routes.dart';
+import 'package:cupola/features/services/domain/services_semantics.dart';
+import 'package:cupola/core/utils/sample_age.dart';
+import 'package:cupola/core/status/read_age.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,6 +11,7 @@ import 'package:cupola/features/nzbget/presentation/nzbget_overview_provider.dar
 import 'package:cupola/features/nzbget/presentation/nzbget_provider.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/features/settings/data/settings_provider.dart';
 
 /// The first tab of NZBGet's service home.
 ///
@@ -54,6 +60,17 @@ class NzbgetOverviewScreen extends StatelessWidget {
       service: ServiceKey.nzbget,
       topPadding: topPadding,
       refresh: _refresh,
+      poller: nzbgetPollingProvider,
+      transferActivity: (ref) {
+        final queue = ref.watch(nzbgetOverviewQueueProvider).value;
+        return [
+          if ((queue?.downloading ?? 0) > 0)
+            '${queue!.downloading} downloading',
+          if ((queue?.postProcessing ?? 0) > 0)
+            '${queue!.postProcessing} processing',
+        ];
+      },
+      lastQueue: const _QueueSection(lastKnown: true),
       sections: (ref) => [
         // The shared rail, not a private one: Speed, Queue, Remaining and
         // Status are the same four figures the stack matrix shows for this
@@ -62,9 +79,49 @@ class NzbgetOverviewScreen extends StatelessWidget {
         // under Speed) are not drawn: the free space speaks through Status,
         // which says `Disk full` when the disk stopped the queue.
 
-        const _HistorySection(),
+        const _HistoryAttention(),
         const _QueueSection(),
+        const _HistorySection(),
       ],
+    );
+  }
+}
+
+class _HistoryAttention extends ConsumerWidget {
+  const _HistoryAttention();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final reading = ref.watch(nzbgetOverviewHistoryProvider);
+    final history = reading.hasError ? null : reading.value;
+    if (history == null) return const SizedBox.shrink();
+    final count = history.failed + history.warned;
+    if (count == 0) return const SizedBox.shrink();
+    final first = history.rows
+        .where((entry) => entry.outcome.isFault)
+        .firstOrNull;
+    final job = count == 1 ? first?.jobId : null;
+    final instance = ref.watch(activeInstanceProvider(ServiceKey.nzbget))?.id;
+    final headline = count == 1
+        ? '1 download needs attention'
+        : '$count downloads need attention';
+    return DownloadOverviewNotice(
+      title: headline,
+      detail: count == 1 ? first?.detail : null,
+      onReview: () {
+        final router = GoRouter.maybeOf(context);
+        if (router == null) return;
+        if (job == null || instance == null) {
+          goToServiceTab(context, ServiceKey.nzbget, ServiceTab.history);
+        } else {
+          router.go(
+            Uri(
+              path: ServiceRoutes.nzbgetHistory,
+              queryParameters: {'job': job, 'instance': instance},
+            ).toString(),
+          );
+        }
+      },
     );
   }
 }
@@ -183,7 +240,9 @@ class _HistoryRow extends StatelessWidget {
 
 /// What is downloading now.
 class _QueueSection extends ConsumerWidget {
-  const _QueueSection();
+  const _QueueSection({this.lastKnown = false});
+
+  final bool lastKnown;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -193,13 +252,22 @@ class _QueueSection extends ConsumerWidget {
     // an em dash in the header above it.
     final data = section.value;
 
-    return ServiceOverviewSection(
+    if (lastKnown && !section.hasValue) return const SizedBox.shrink();
+    final age = ref.watchQueueReadAge(
+      context,
+      ServiceKey.nzbget,
+      underBand: lastKnown || section.hasError,
+    );
+    return ServiceOverviewSection.queue(
       service: ServiceKey.nzbget,
-      title: 'Queue',
-      subtitle: data == null ? '—' : data.subtitle,
-      destination: ServiceTab.queue,
+      title: lastKnown ? 'Last known queue' : 'Queue',
+      subtitle: lastKnown
+          ? null
+          : data == null
+          ? '—'
+          : data.subtitle,
       child: AsyncValueWidget<NzbgetQueueSection>.section(
-        value: section,
+        value: lastKnown ? AsyncData(section.requireValue) : section,
         service: ServiceKey.nzbget,
         consequence: 'its queue is not shown',
         loadingLabel: 'Loading the queue',
@@ -211,7 +279,14 @@ class _QueueSection extends ConsumerWidget {
           label: 'Nothing in the queue',
         ),
         data: (value) => Column(
-          children: [for (final entry in value.rows) _QueueRow(entry: entry)],
+          children: [
+            for (final entry in value.rows.take(2))
+              _QueueRow(
+                entry: entry,
+                lastKnown: lastKnown || section.hasError,
+                age: age,
+              ),
+          ],
         ),
       ),
     );
@@ -219,7 +294,10 @@ class _QueueSection extends ConsumerWidget {
 }
 
 class _QueueRow extends StatelessWidget {
-  const _QueueRow({required this.entry});
+  const _QueueRow({required this.entry, required this.lastKnown, this.age});
+
+  final bool lastKnown;
+  final Duration? age;
 
   final NzbgetQueueEntry entry;
 
@@ -232,15 +310,24 @@ class _QueueRow extends StatelessWidget {
       surface: colorScheme.surfaceContainerLow,
     );
 
+    final detail = lastKnown
+        ? age == null
+              ? 'Last known reading'
+              : 'Last read ${formatDurationAge(age!)}'
+        : entry.detail;
+
     return ServiceOverviewRow(
-      spoken: entry.spoken,
+      spoken: lastKnown
+          ? joinSpokenParts([entry.name, detail, entry.percentLabel])
+          : entry.spoken,
       leading: Icon(entry.icon, size: 18, color: tone),
       title: entry.name,
-      detail: entry.detail,
+      detail: detail,
       // The figure on the right, capped by the shared row so an accessibility
       // reading size ellipsises it instead of overflowing. Null (not "0%")
       // when NZBGet reported no size for the job.
       trailing: entry.percentLabel,
+      progress: entry.progress,
     );
   }
 }

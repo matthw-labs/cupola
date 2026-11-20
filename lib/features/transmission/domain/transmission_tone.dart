@@ -29,8 +29,11 @@ import 'package:cupola/features/transmission/domain/models/transmission_models.d
 /// Green is never the fallthrough. A finished torrent queued to seed has not
 /// finished *seeding*, and "the switch ran out of arms" is not a reason to
 /// claim it did.
-StatusTone transmissionTorrentTone(TransmissionTorrent torrent) {
-  if (torrent.warning != null) return StatusTone.warning;
+StatusTone transmissionTorrentTone(
+  TransmissionTorrent torrent, {
+  bool includeWarning = true,
+}) {
+  if (includeWarning && torrent.warning != null) return StatusTone.warning;
   return switch (torrent.status) {
     TransmissionStatus.seed => StatusTone.success,
     TransmissionStatus.download ||

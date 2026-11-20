@@ -342,12 +342,16 @@ QbittorrentAttentionItem _faultItem(
 class QbittorrentTransferRow {
   const QbittorrentTransferRow({
     required this.name,
+    this.progress,
     required this.percent,
     required this.detail,
     required this.isSeeding,
+    this.hash,
   });
 
   final String name;
+  final double? progress;
+  final String? hash;
 
   /// `92%`, already rendered: it is the row's trailing figure.
   final String percent;
@@ -412,6 +416,8 @@ List<QbittorrentTransferRow> qbittorrentTransferRows(
       final eta = torrent.etaFormatted;
       return QbittorrentTransferRow(
         name: torrent.name,
+        progress: seeding ? null : torrent.progress,
+        hash: torrent.hash.isEmpty ? null : torrent.hash,
         percent: qbittorrentPercentLabel(torrent.progress),
         isSeeding: seeding,
         detail: joinDisplayParts([

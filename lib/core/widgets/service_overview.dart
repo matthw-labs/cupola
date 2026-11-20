@@ -5,11 +5,13 @@ import 'package:flutter_riverpod/misc.dart'
 import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/api/base_arr_service.dart';
+import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/utils/arr_overview.dart';
 import 'package:cupola/core/utils/image_utils.dart';
 import 'package:cupola/core/widgets/async_value_widget.dart';
+import 'package:cupola/core/widgets/beside_or_below.dart';
 import 'package:cupola/core/widgets/media_poster_card.dart';
 import 'package:cupola/core/widgets/pressable_scale.dart';
 import 'package:cupola/core/app_animation.dart';
@@ -17,6 +19,7 @@ import 'package:cupola/core/models/service_kpi.dart';
 import 'package:cupola/core/widgets/ambient_scaffold.dart';
 import 'package:cupola/core/widgets/not_configured_placeholder.dart';
 import 'package:cupola/core/widgets/service_kpi_peek.dart';
+import 'package:cupola/core/widgets/download_service_readout.dart';
 import 'package:cupola/core/widgets/service_tab_bar.dart';
 import 'package:cupola/features/services/presentation/service_kpi_provider.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -143,7 +146,23 @@ class ServiceOverviewSection extends StatelessWidget {
     this.destination,
     this.onOpen,
     this.light,
-  }) : padBody = true;
+  }) : padBody = true,
+       _queue = false;
+
+  /// A download queue preview with its own link above the rows.
+  const ServiceOverviewSection.queue({
+    super.key,
+    required this.service,
+    required this.child,
+    this.subtitle,
+    this.title = 'Queue',
+  }) : padBody = true,
+       _queue = true,
+       destination = ServiceTab.queue,
+       light = null,
+       onOpen = null;
+
+  final bool _queue;
 
   /// A region whose body bleeds to the window edge: a poster rail, whose first
   /// tile aligns to the column while the row itself runs off it.
@@ -160,6 +179,7 @@ class ServiceOverviewSection extends StatelessWidget {
     this.destination,
     this.onOpen,
   }) : padBody = false,
+       _queue = false,
        light = null;
 
   /// Whose Overview this is. It decides the link's ink and which shell the link
@@ -252,6 +272,53 @@ class ServiceOverviewSection extends StatelessWidget {
       );
     }
     final room = CupolaRoom.of(context);
+    if (_queue) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          0,
+          AppSpacing.lg,
+          AppSpacing.lg,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SectionHeader.flushAction(
+              title: title,
+              subtitle: subtitle,
+              trailing: OutlinedButton(
+                onPressed: open,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(44, 44),
+                  visualDensity: VisualDensity.standard,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                  ),
+                ),
+                child: const Text('Open queue'),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: room.door,
+                border: Border.all(color: room.hair),
+                borderRadius: BorderRadius.circular(AppRadius.group),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  0,
+                ),
+                child: child,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -394,6 +461,7 @@ class ServiceOverviewRow extends StatelessWidget {
     required this.detail,
     this.titleColor,
     this.trailing,
+    this.progress,
     this.onTap,
     this.doorHint,
     this.action,
@@ -435,6 +503,8 @@ class ServiceOverviewRow extends StatelessWidget {
   /// which is why the row can silence its own subtree.
   final String? trailing;
 
+  final double? progress;
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -465,6 +535,19 @@ class ServiceOverviewRow extends StatelessWidget {
                     context,
                     size: 11,
                     color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+              if (progress case final value?) ...[
+                const SizedBox(height: AppSpacing.sm),
+                LinearProgressIndicator(
+                  value: value.clamp(0.0, 1.0),
+                  minHeight: 3,
+                  borderRadius: AppRadius.borderRadiusPill,
+                  color: statusToneColor(
+                    colorScheme,
+                    StatusTone.info,
+                    surface: CupolaRoom.of(context).door,
                   ),
                 ),
               ],
@@ -1128,6 +1211,9 @@ class ServiceOverviewPage extends ConsumerWidget {
     this.kpis,
     this.configured,
     this.beforeRefresh,
+    this.transferActivity,
+    this.lastQueue,
+    this.poller,
   });
 
   /// The room the two glass bands above an Overview occupy: composed from the
@@ -1165,6 +1251,11 @@ class ServiceOverviewPage extends ConsumerWidget {
   /// refused login, so the re-read asks again).
   final void Function(WidgetRef ref)? beforeRefresh;
 
+  /// A download room supplies its live activity and its retained queue preview.
+  final List<String> Function(WidgetRef ref)? transferActivity;
+  final Widget? lastQueue;
+  final Provider<void>? poller;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final own = configured;
@@ -1196,6 +1287,29 @@ class _ServiceOverviewBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final service = page.service;
+    if (page.poller case final poller?) ref.watchWhileLive(context, poller);
+    final activity = page.transferActivity;
+    final availability = sectionsOrOneLine(ref, service, const []);
+    final unavailable = availability.isNotEmpty;
+    final readout = unavailable && activity == null
+        ? const SizedBox.shrink()
+        : activity == null
+        ? ServiceKpiPeek.room(
+            kpis:
+                page.kpis?.call(ref) ?? ref.watch(serviceKpiProvider(service)),
+            service: service,
+          )
+        : DownloadServiceReadout(
+            kpis: unavailable
+                ? const AsyncData([])
+                : page.kpis?.call(ref) ??
+                      ref.watch(serviceKpiProvider(service)),
+            torrent:
+                service == ServiceKey.qbittorrent ||
+                service == ServiceKey.transmission,
+            lastKnown: unavailable,
+            activity: unavailable ? const [] : activity(ref),
+          );
     return RefreshIndicator(
       onRefresh: () async {
         page.beforeRefresh?.call(ref);
@@ -1209,15 +1323,10 @@ class _ServiceOverviewBody extends ConsumerWidget {
         topPadding: page.topPadding,
         children: [
           ServiceOverviewIdentity(service: service),
-          ...sectionsOrOneLine(ref, service, [
-            ServiceKpiPeek.room(
-              kpis:
-                  page.kpis?.call(ref) ??
-                  ref.watch(serviceKpiProvider(service)),
-              service: service,
-            ),
-            ...page.sections(ref),
-          ]),
+          ...availability,
+          if (!unavailable || activity != null) readout,
+          if (!unavailable) ...page.sections(ref),
+          if (unavailable && page.lastQueue != null) page.lastQueue!,
         ],
       ),
     );
@@ -1740,6 +1849,110 @@ class _PosterTile extends StatelessWidget {
                 ),
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A download fault and the action that opens the evidence.
+class DownloadOverviewNotice extends StatelessWidget {
+  const DownloadOverviewNotice({
+    super.key,
+    required this.title,
+    required this.detail,
+    required this.onReview,
+    this.spoken,
+    this.openDetails,
+    this.detailsHint,
+    this.actionLabel = 'Review',
+    this.actionHint = 'opens the affected downloads',
+  });
+
+  final String title;
+  final String? detail;
+  final String? spoken;
+  final VoidCallback onReview;
+  final VoidCallback? openDetails;
+  final String? detailsHint;
+  final String actionLabel;
+  final String actionHint;
+
+  @override
+  Widget build(BuildContext context) {
+    final room = CupolaRoom.of(context);
+    final tone = statusToneColor(
+      Theme.of(context).colorScheme,
+      StatusTone.warning,
+      surface: room.door,
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        0,
+        AppSpacing.lg,
+        AppSpacing.lg,
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        decoration: BoxDecoration(
+          color: room.door,
+          border: Border.all(color: room.hair),
+          borderRadius: BorderRadius.circular(AppRadius.door),
+        ),
+        child: Builder(
+          builder: (context) {
+            final caption = Row(
+              children: [
+                Icon(Icons.warning_amber_rounded, color: tone, size: 18),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Semantics(
+                    container: true,
+                    label: spoken ?? joinSpokenParts([title, detail]),
+                    hint: detailsHint,
+                    button: openDetails != null,
+                    onTap: openDetails,
+                    excludeSemantics: true,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(title, style: AppType.label.copyWith(color: tone)),
+                        if (detail case final reason? when reason.isNotEmpty)
+                          Text(
+                            reason,
+                            style: AppType.caption.copyWith(
+                              color: room.inkSecondary,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            );
+            final words = openDetails == null
+                ? caption
+                : InkWell(
+                    onTap: openDetails,
+                    excludeFromSemantics: true,
+                    child: caption,
+                  );
+            final review = FilledButton(
+              onPressed: onReview,
+              style: remedyFillStyle(context, compact: true),
+              child: Semantics(hint: actionHint, child: Text(actionLabel)),
+            );
+            final em = MediaQuery.textScalerOf(
+              context,
+            ).scale(AppType.caption.fontSize!);
+            return BesideOrBelow(
+              lead: words,
+              trailing: review,
+              minLead: BesideOrBelow.sentenceMeasure(em) + 18 + AppSpacing.sm,
+              gap: AppSpacing.sm,
+            );
+          },
         ),
       ),
     );

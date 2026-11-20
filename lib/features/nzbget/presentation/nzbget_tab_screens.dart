@@ -1,7 +1,10 @@
+import 'package:go_router/go_router.dart';
+import 'package:cupola/core/utils/service_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/providers/async_value_kept.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/date_format.dart';
 import 'package:cupola/core/utils/unit_space.dart';
@@ -12,21 +15,45 @@ import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 class NzbgetHistoryScreen extends ConsumerWidget {
-  const NzbgetHistoryScreen({super.key, this.topPadding = 0});
+  const NzbgetHistoryScreen({
+    super.key,
+    this.topPadding = 0,
+    this.jobId,
+    this.jobInstance,
+  });
+
+  final String? jobId;
+  final String? jobInstance;
 
   final double topPadding;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!_isConfigured(ref)) return _notConfigured();
+    final history = ref.watch(nzbgetHistoryProvider);
+    final instance = ref.watch(activeInstanceProvider(ServiceKey.nzbget));
+    final id = instance?.id == jobInstance ? jobId : null;
     return ServiceListPage<NzbgetHistoryItem>.unsummarised(
+      header: id == null
+          ? null
+          : TextButton(
+              onPressed: () => context.go(ServiceRoutes.nzbgetHistory),
+              child: const Text('Show all history'),
+            ),
       service: ServiceKey.nzbget,
       topPadding: topPadding,
-      value: ref.watch(nzbgetHistoryProvider),
+      value: id == null
+          ? history
+          : history.whenDataKept(
+              (items) =>
+                  items.where((item) => item.id.toString() == id).toList(),
+            ),
       serviceName: 'NZBGet history',
       emptyIcon: Icons.history_rounded,
-      emptyTitle: 'No download history',
-      emptyMessage: 'Completed and failed jobs will appear here.',
+      emptyTitle: id == null ? 'No download history' : 'Download not found',
+      emptyMessage: id == null
+          ? 'Completed and failed jobs will appear here.'
+          : 'This job is missing from recent history.',
       onRetry: () => ref.invalidate(nzbgetHistoryProvider),
       rowBuilder: (item) => _HistoryRow(item: item),
     );

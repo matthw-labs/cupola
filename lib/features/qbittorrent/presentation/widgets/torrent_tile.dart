@@ -51,14 +51,38 @@ class TorrentTile extends StatelessWidget {
     this.onTap,
     this.onLongPress,
     this.actions,
-  });
+  }) : _grouped = false,
+       displayState = null,
+       showStatusMarker = true,
+       sortDetail = null;
+
+  const TorrentTile.inGroup({
+    super.key,
+    required this.torrent,
+    required this.displayState,
+    required this.showStatusMarker,
+    this.sortDetail,
+    this.selected = false,
+    this.sampleAge,
+    this.onTap,
+    this.onLongPress,
+    this.actions,
+  }) : _grouped = true;
+
+  final bool _grouped;
+  final TorrentState? displayState;
+  final bool showStatusMarker;
+  final String? sortDetail;
 
   @override
   Widget build(BuildContext context) {
-    final state = torrent.parsedState;
+    final state = displayState ?? torrent.parsedState;
     final eta = torrent.etaFormatted;
 
-    return DownloadQueueTile(
+    final tile = _grouped ? DownloadQueueTile.inGroup : DownloadQueueTile.new;
+    return tile(
+      subtitleLead: sortDetail,
+      showStatusMarker: showStatusMarker,
       title: torrent.name,
       // What the old row put on its second line, in the plate's own order. The
       // ETA only when there is one: qB answers 8640000 seconds for "never",

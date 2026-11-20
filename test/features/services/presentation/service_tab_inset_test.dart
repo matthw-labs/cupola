@@ -935,7 +935,7 @@ void main() {
       expectClearsTheBar(tester, find.byType(ShimmerList));
     });
 
-    testWidgets('qBittorrent Queue draws its figures below the tab bar', (
+    testWidgets('qBittorrent Queue draws its search below the tab bar', (
       tester,
     ) async {
       await pumpHosted(
@@ -943,7 +943,7 @@ void main() {
         service: ServiceKey.qbittorrent,
         tab: ServiceTab.queue,
         overrides: [
-          torrentsProvider.overrideWith((ref) => _pending()),
+          allTorrentsProvider.overrideWith((ref) async => []),
           torrentPollingProvider.overrideWith((ref) {}),
           serviceKpiProvider(
             ServiceKey.qbittorrent,
@@ -952,7 +952,7 @@ void main() {
         child: const QbittorrentScreen(topPadding: _hostedTopPadding),
       );
 
-      expectClearsTheBar(tester, find.byType(ServiceKpiPeek));
+      expectClearsTheBar(tester, find.byType(SearchBarHeader));
     });
 
     testWidgets('Seerr Requests starts its list below the tab bar', (

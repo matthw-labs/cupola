@@ -1258,8 +1258,11 @@ RouteBase _sabnzbdRoutes() => _serviceRoutes(
       showAppBar: false,
       topPadding: _serviceTabTopPadding,
     ),
-    ServiceTab.history: (state) =>
-        const SabnzbdHistoryScreen(topPadding: _serviceTabTopPadding),
+    ServiceTab.history: (state) => SabnzbdHistoryScreen(
+      topPadding: _serviceTabTopPadding,
+      jobId: state.uri.queryParameters['job'],
+      jobInstance: state.uri.queryParameters['instance'],
+    ),
     ServiceTab.servers: (state) =>
         const SabnzbdServersScreen(topPadding: _serviceTabTopPadding),
   },
@@ -1281,8 +1284,11 @@ RouteBase _nzbgetRoutes() => _serviceRoutes(
       showAppBar: false,
       topPadding: _serviceTabTopPadding,
     ),
-    ServiceTab.history: (state) =>
-        const NzbgetHistoryScreen(topPadding: _serviceTabTopPadding),
+    ServiceTab.history: (state) => NzbgetHistoryScreen(
+      topPadding: _serviceTabTopPadding,
+      jobId: state.uri.queryParameters['job'],
+      jobInstance: state.uri.queryParameters['instance'],
+    ),
     ServiceTab.feeds: (state) =>
         const NzbgetFeedsScreen(topPadding: _serviceTabTopPadding),
     ServiceTab.messages: (state) =>

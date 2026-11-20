@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_screen.dart';
+import 'package:cupola/features/services/presentation/client_queue_browser.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 import '../../../test_helpers/profiles/profiles.dart';
@@ -12,6 +13,7 @@ final _case = QueueStaleCase(
   profile: Profiles.p1,
   connectionId: WorldIds.qbittorrent,
   screen: () => const QbittorrentScreen(),
+  compactRates: () => find.textContaining(RegExp(r'/\u2060?s down')),
   isQueueRead: (request) => request.path == '/api/v2/sync/maindata',
   // `QbittorrentSync` hands a read asked for in flight the one in flight.
   sharesReadInFlight: true,
@@ -25,7 +27,7 @@ void main() {
   ) async {
     final scene = await openQueueStaleScene(tester, _case);
     final rows = find.descendant(
-      of: find.byKey(const ValueKey('torrent-rows')),
+      of: find.byWidgetPredicate((widget) => widget is ClientQueueBrowser),
       matching: find.byType(Scrollable),
     );
     final before = tester.state<ScrollableState>(rows.first);

@@ -156,6 +156,7 @@ String nzbgetGroupStageLabel(String rawStatus) {
 class NzbgetQueueEntry {
   const NzbgetQueueEntry({
     required this.name,
+    this.progress,
     required this.state,
     required this.stage,
     required this.detail,
@@ -163,6 +164,7 @@ class NzbgetQueueEntry {
   });
 
   final String name;
+  final double? progress;
   final NzbgetGroupState state;
 
   /// NZBGet's word for the stage: `repairing`, `unpacking`.
@@ -194,6 +196,9 @@ NzbgetQueueEntry nzbgetQueueEntry(NzbgetGroup group) {
   final stage = nzbgetGroupStageLabel(group.status);
   return NzbgetQueueEntry(
     name: group.name,
+    progress: state == NzbgetGroupState.downloading && group.percentage != null
+        ? group.percentage! / 100
+        : null,
     state: state,
     stage: stage,
     detail: joinDisplayParts([
@@ -497,6 +502,7 @@ String? _historyReason(NzbgetHistoryOutcome outcome, String reason) {
 class NzbgetHistoryEntry {
   const NzbgetHistoryEntry({
     required this.name,
+    this.jobId,
     required this.outcome,
     required this.detail,
     required this.time,
@@ -506,6 +512,7 @@ class NzbgetHistoryEntry {
   });
 
   final String name;
+  final String? jobId;
   final NzbgetHistoryOutcome outcome;
 
   /// The reason, the category and how long ago, as far as the record carried
@@ -616,6 +623,7 @@ NzbgetHistorySection nzbgetHistoryToday(
     entries.add(
       NzbgetHistoryEntry(
         name: item.name,
+        jobId: item.id > 0 ? item.id.toString() : null,
         outcome: outcome,
         detail: joinDisplayParts([
           reason,

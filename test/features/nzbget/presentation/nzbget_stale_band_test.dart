@@ -1,3 +1,4 @@
+import 'package:flutter_test/flutter_test.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_screen.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
@@ -24,6 +25,7 @@ void main() {
           ]),
       connectionId: 'nzbget',
       screen: () => const NzbgetScreen(showAppBar: false),
+      compactRates: () => find.textContaining(RegExp(r'/\u2060?s down')),
       isQueueRead: (request) {
         final body = request.json;
         return body is Map && body['method'] == 'listgroups';

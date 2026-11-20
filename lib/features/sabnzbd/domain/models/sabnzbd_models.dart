@@ -152,6 +152,7 @@ class SabnzbdQueueSlot {
     required this.filename,
     required this.status,
     required this.percentage,
+    this.hasReportedPercentage = true,
     required this.category,
     required this.timeLeft,
     required this.mbLeft,
@@ -163,6 +164,7 @@ class SabnzbdQueueSlot {
   final String filename;
   final String status;
   final int percentage;
+  final bool hasReportedPercentage;
   final String category;
   final String timeLeft;
 
@@ -216,6 +218,9 @@ class SabnzbdQueueSlot {
       filename: (json['filename'] ?? json['name'] ?? 'Unknown').toString(),
       status: (json['status'] ?? '').toString(),
       percentage: wholePercent(_asDouble(json['percentage'])),
+      hasReportedPercentage:
+          double.tryParse(json['percentage']?.toString() ?? '')?.isFinite ==
+          true,
       category: (json['cat'] ?? '').toString(),
       timeLeft: (json['timeleft'] ?? '').toString(),
       mbLeft: _asDouble(json['mbleft']),

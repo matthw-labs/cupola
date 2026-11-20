@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/sabnzbd/domain/models/sabnzbd_models.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_provider.dart';
+import 'package:cupola/features/sabnzbd/presentation/sabnzbd_overview_provider.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_tab_screens.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
@@ -18,6 +19,43 @@ final _configured = settingsWith(
 );
 
 void main() {
+  testWidgets('review shows only the selected job from this connection', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      screen: SabnzbdHistoryScreen(
+        jobId: 'target',
+        jobInstance: _configured.instances.single.id,
+      ),
+      overrides: [
+        sabnzbdOverviewHistoryPageProvider.overrideWith(
+          (ref) async => const [
+            SabnzbdHistorySlot(
+              nzoId: 'target',
+              name: 'Selected release',
+              status: 'Failed',
+              category: 'movies',
+              bytes: 0,
+              completed: null,
+            ),
+            SabnzbdHistorySlot(
+              nzoId: 'another',
+              name: 'Other release',
+              status: 'Completed',
+              category: 'movies',
+              bytes: 0,
+              completed: null,
+            ),
+          ],
+        ),
+      ],
+    );
+    expect(find.text('Selected release'), findsOneWidget);
+    expect(find.text('Other release'), findsNothing);
+    expect(find.text('Show all history'), findsOneWidget);
+  });
+
   testWidgets('both tabs stop before their providers when not configured', (
     tester,
   ) async {

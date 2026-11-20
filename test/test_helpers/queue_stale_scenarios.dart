@@ -21,6 +21,7 @@ class QueueStaleCase {
     required this.screen,
     required this.isQueueRead,
     this.sharesReadInFlight = false,
+    this.compactRates,
   });
 
   final ServiceKey service;
@@ -41,6 +42,8 @@ class QueueStaleCase {
   /// reads never apply the same changes twice). A Refresh over a read that is
   /// stuck then waits for that read's own deadline.
   final bool sharesReadInFlight;
+
+  final Finder Function()? compactRates;
 }
 
 /// Pumps [c]'s page under its profile (or [profile]) with every clock on the
@@ -122,7 +125,11 @@ void defineQueueStaleScenarios(QueueStaleCase c) {
     testWidgets("its rail's rates read a dash and say they are not "
         'updating, and its counts keep their figure', (tester) async {
       final scene = await open(tester, c.profile);
-      expect(scene.railRates, findsWidgets, reason: 'healthy: live rates');
+      expect(
+        c.compactRates?.call() ?? scene.railRates,
+        findsWidgets,
+        reason: 'healthy: live rates',
+      );
       expect(scene.railNotUpdating, findsNothing);
 
       scene.hung = true;
@@ -136,6 +143,9 @@ void defineQueueStaleScenarios(QueueStaleCase c) {
         findsNothing,
         reason: 'a stopped rate is not drawn',
       );
+      if (c.compactRates case final compactRates?) {
+        expect(compactRates(), findsNothing);
+      }
       expect(scene.railNotUpdating, findsWidgets);
       expect(
         scene.railCounts,

@@ -264,7 +264,9 @@ final Map<String, ({RegExp present, RegExp absent})> _anchors = {
   'SafeArea': _anchor(r'\bSafeArea\(', r'\bSafeArea\(\s*top:\s*false'),
   // The page reserves the room the bands take with a `SizedBox` of
   // `topPadding`, below the `SafeArea` that took the inset.
-  'SizedBox': _anchor(r'\bSizedBox\(\s*height:\s*topPadding\b'),
+  'ClientQueueBrowser': _anchor(
+    r'\bClientQueueBrowser<[^>]+>\([\s\S]*?\btopPadding:\s*topPadding\b',
+  ),
   // An Overview hands `topPadding` to `ServiceOverviewPage`, whose body is a
   // `SafeArea` that takes the inset and pads its one scroll view by it (the
   // page has its own case in the inset test: see the test that says so).
@@ -294,7 +296,7 @@ const String _overviewPage =
 
 const String _safeAreaDashboard =
     'its body is a SafeArea, which takes the inset, and the dashboard '
-    'reserves the room the bands take with a SizedBox of topPadding';
+    'passes topPadding to ClientQueueBrowser, which reserves the room for the bands';
 
 /// Hosted screens with no case of their own, each with the reason they need
 /// none. A reason is true of the class's code: read it before copying one.

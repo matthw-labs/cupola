@@ -296,6 +296,7 @@ List<ServiceKpi> sabnzbdOverviewReadouts(SabnzbdQueue queue) {
 class SabnzbdQueueRow {
   const SabnzbdQueueRow({
     required this.name,
+    this.progress,
     required this.detail,
     required this.tone,
     required this.percentLabel,
@@ -303,6 +304,7 @@ class SabnzbdQueueRow {
 
   /// The release, as SABnzbd names it.
   final String name;
+  final double? progress;
 
   /// `downloading · 15.2 GB left of 40.1 GB · 2 min · movies`.
   final String detail;
@@ -356,6 +358,9 @@ SabnzbdQueueSection sabnzbdQueuePreview(
     rows.add(
       SabnzbdQueueRow(
         name: slot.filename,
+        progress: slot.status.toLowerCase() == 'downloading'
+            ? slot.percentage / 100
+            : null,
         detail: joinDisplayParts([
           sabnzbdStatusLabel(slot.status),
           // `1.2 GB left of 3.4 GB`: the remainder *and* the job's own size,
@@ -407,6 +412,7 @@ final sabnzbdOverviewQueueProvider =
 class SabnzbdHistoryEntry {
   const SabnzbdHistoryEntry({
     required this.name,
+    this.jobId,
     required this.event,
     required this.tone,
     required this.detail,
@@ -415,6 +421,7 @@ class SabnzbdHistoryEntry {
 
   /// The release.
   final String name;
+  final String? jobId;
 
   /// What became of it, in SABnzbd's own word: `completed`, `failed`,
   /// `extracting`.
@@ -525,6 +532,7 @@ SabnzbdHistorySection sabnzbdHistoryToday(
     entries.add(
       SabnzbdHistoryEntry(
         name: slot.name,
+        jobId: slot.nzoId.isEmpty ? null : slot.nzoId,
         event: sabnzbdStatusLabel(slot.status),
         tone: tone,
         detail: joinDisplayParts([
