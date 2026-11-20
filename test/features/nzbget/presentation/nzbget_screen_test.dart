@@ -29,13 +29,6 @@ import '../../../test_helpers/settings_scope.dart';
 
 final _configured = settingsWith(nzbgetUrl: 'http://nzbget.local:6789');
 
-/// See the SABnzbd screen test: `FilledButton.tonalIcon` builds a private
-/// subclass, which `find.byType` cannot see.
-Finder _buttonWithText(String label) => find.ancestor(
-  of: find.text(label),
-  matching: find.byWidgetPredicate((w) => w is FilledButton),
-);
-
 List<Override> _ambient({
   List<NzbgetGroup> queue = const [],
   bool withQueue = true,
@@ -169,9 +162,8 @@ void main() {
     );
     await tester.pump();
 
-    final toggle = _buttonWithText('Stop all');
-    expect(toggle, findsOneWidget);
-    expect(tester.widget<FilledButton>(toggle).onPressed, isNull);
+    final options = find.byType(PopupMenuButton<bool>);
+    expect(tester.widget<PopupMenuButton<bool>>(options).enabled, isFalse);
 
     gate.complete(
       const NzbgetStatus(
@@ -182,9 +174,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final resume = _buttonWithText('Resume all');
-    expect(resume, findsOneWidget);
-    expect(tester.widget<FilledButton>(resume).onPressed, isNotNull);
+    expect(tester.widget<PopupMenuButton<bool>>(options).enabled, isTrue);
+    await tester.tap(options);
+    await tester.pumpAndSettle();
+    expect(find.text('Resume all'), findsOneWidget);
   });
 
   testWidgets('a job nobody measured draws no bar and says so', (tester) async {
@@ -274,7 +267,7 @@ void main() {
         find.textContaining('Downloading\u00A0· tv\u00A0· '),
         findsOneWidget,
       );
-      expect(find.textContaining('Stopped\u00A0· tv\u00A0· '), findsOneWidget);
+      expect(find.text('Stopped'), findsOneWidget);
       expect(
         find.textContaining('Post-processing\u00A0· tv\u00A0· '),
         findsOneWidget,
@@ -543,12 +536,14 @@ void main() {
     ) async {
       final fields = _trackTextControllers();
       final client = await openAdd(tester);
-      expect(fields.created, hasLength(1));
-
-      await tester.enterText(
-        find.byType(TextField),
-        ' https://indexer.example.com/get/42.nzb ',
+      final field = find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextField),
       );
+      final controller = tester.widget<TextField>(field).controller;
+      expect(fields.created, contains(controller));
+
+      await tester.enterText(field, ' https://indexer.example.com/get/42.nzb ');
       await tester.tap(find.widgetWithText(FilledButton, 'Add'));
       await tester.pumpAndSettle();
 
@@ -557,7 +552,7 @@ void main() {
         (name: '42.nzb', url: 'https://indexer.example.com/get/42.nzb'),
       ]);
       expect(find.text('NZB added'), findsOneWidget);
-      expect(fields.disposed, unorderedEquals(fields.created));
+      expect(fields.disposed, contains(controller));
     });
 
     testWidgets('closes on Cancel, sends nothing and lets its field go', (
@@ -565,14 +560,20 @@ void main() {
     ) async {
       final fields = _trackTextControllers();
       final client = await openAdd(tester);
+      final field = find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextField),
+      );
+      final controller = tester.widget<TextField>(field).controller;
+      expect(fields.created, contains(controller));
 
-      await tester.enterText(find.byType(TextField), 'https://example.com/a');
+      await tester.enterText(field, 'https://example.com/a');
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
 
       expect(find.text('Add NZB by URL'), findsNothing);
       expect(client.appended, isEmpty);
-      expect(fields.disposed, unorderedEquals(fields.created));
+      expect(fields.disposed, contains(controller));
     });
   });
 }

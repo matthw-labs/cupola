@@ -42,7 +42,7 @@ void main() {
 
     // Overview alone carries the identity block and the readouts.
     expect(find.byType(ServiceOverviewIdentity), findsOneWidget);
-    expect(find.byType(ServiceKpiPeek), findsOneWidget);
+    expect(find.text('Download speed'), findsOneWidget);
 
     // Queue above History, which is the board's order on both artboards and
     // the spine's: the service's own work first, history last.
@@ -63,7 +63,7 @@ void main() {
       tester
           .widgetList<SectionHeader>(find.byType(SectionHeader))
           .map((header) => header.semanticHint),
-      ['opens the SABnzbd Queue tab', 'opens the SABnzbd History tab'],
+      [null, 'opens the SABnzbd History tab'],
     );
   });
 

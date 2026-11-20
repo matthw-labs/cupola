@@ -6,14 +6,18 @@ import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
 import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/app_animation.dart';
-import 'package:cupola/core/app_spacing.dart';
-import 'package:cupola/core/status/read_age.dart';
+import 'package:cupola/core/utils/byte_format.dart';
+import 'package:cupola/core/utils/date_format.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/services/presentation/client_queue_frame.dart';
+import 'package:cupola/features/services/presentation/client_queue_browser.dart';
+import 'package:cupola/features/services/presentation/services_history.dart'
+    show stallClockProvider;
 import 'package:cupola/features/services/presentation/service_kpi_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/transmission/domain/models/transmission_models.dart';
+import 'package:cupola/features/transmission/domain/transmission_queue_order.dart';
 import 'package:cupola/features/transmission/presentation/transmission_actions.dart';
 import 'package:cupola/features/transmission/presentation/transmission_provider.dart';
 import 'package:cupola/features/transmission/presentation/widgets/transmission_torrent_tile.dart';
@@ -43,7 +47,14 @@ class TransmissionScreen extends ConsumerWidget {
       body: SafeArea(
         bottom: false,
         child: isConfigured
-            ? _TransmissionDashboard(topPadding: topPadding)
+            ? _TransmissionDashboard(
+                key: ValueKey(
+                  ref
+                      .watch(activeInstanceProvider(ServiceKey.transmission))
+                      ?.id,
+                ),
+                topPadding: topPadding,
+              )
             : NotConfiguredPlaceholder.forService(ServiceKey.transmission),
       ),
     );
@@ -68,25 +79,20 @@ void _invalidateAll(WidgetRef ref) {
 }
 
 class _TransmissionDashboard extends ConsumerWidget {
-  const _TransmissionDashboard({required this.topPadding});
-
+  const _TransmissionDashboard({super.key, required this.topPadding});
   final double topPadding;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Live while this page is the page on screen.
+    const service = ServiceKey.transmission;
     ref.watchWhileLive(context, transmissionPollingProvider);
-    final watched = ref.watch(transmissionTorrentsProvider);
     final frame = watchClientQueueFrame(
       context,
       ref,
-      ServiceKey.transmission,
-      watched,
+      service,
+      ref.watch(transmissionTorrentsProvider),
     );
     final (:failed, :silentFor, :staleAge, :sampleAge, :list, :offline) = frame;
-
-    // With nothing to keep the failure is the page. Over torrents already
-    // read it is a band, and they stay under it as they were last said.
     if (offline) {
       return ServiceOfflineState.fromSummary(
         summary: failed!,
@@ -94,118 +100,75 @@ class _TransmissionDashboard extends ConsumerWidget {
         onRetry: () => _invalidateAll(ref),
       );
     }
-    final torrentsAsync = list;
-
-    // Split once, through the same `when` the rows draw with, so a header never
-    // counts a list its section is not showing: while the list loads or after
-    // it failed, both are null and the headers carry no figure at all.
-    final torrents = torrentsAsync.whenOrNull(data: (all) => all);
-    final incoming = torrents
-        ?.where((t) => t.status.isIncoming)
-        .toList(growable: false);
-    final resting = torrents
-        ?.where((t) => !t.status.isIncoming)
-        .toList(growable: false);
-
-    return RefreshIndicator(
+    final delayed = failed != null || staleAge != null;
+    final figures = ref.watch(serviceKpiProvider(service));
+    final torrents = list.whenOrNull(data: (all) => all);
+    final now = ref.watch(stallClockProvider)();
+    final summary = clientQueueSummary(
+      transmissionTorrentCountLabel(torrents?.length),
+      figures,
+      delayed: delayed,
+    );
+    TransmissionQueueGroup groupOf(TransmissionTorrent torrent) =>
+        TransmissionQueueGroup.of(torrent, now);
+    return ClientQueueBrowser<TransmissionTorrent>(
+      service: service,
+      value: list,
+      topPadding: topPadding,
+      noun: 'torrents',
+      searchHint: 'Search torrents',
+      summary: summary,
+      countLabel: (count) => transmissionTorrentCountLabel(count)!,
+      actions: const _TransmissionActionsBar(),
+      band: clientQueueBand(
+        service: service,
+        failed: failed,
+        silentFor: silentFor,
+        staleAge: staleAge,
+        figures: figures,
+        onRefresh: () => _invalidateAll(ref),
+      ),
+      sections: [
+        for (final group in TransmissionQueueGroup.values)
+          if (group != TransmissionQueueGroup.other ||
+              (torrents?.any((torrent) => groupOf(torrent) == group) ?? false))
+            group.label,
+      ],
+      sectionOf: (torrent) => groupOf(torrent).label,
+      matches: (torrent, query) => torrent.name.toLowerCase().contains(query),
+      sorts: TransmissionQueueSort.values,
+      sortValue: (torrent, sort) => sort == TransmissionQueueSort.name
+          ? (torrent.name.isEmpty ? null : torrent.name)
+          : sort.numberOf(torrent, stale: delayed),
       onRefresh: () async {
         _invalidateAll(ref);
         await Future<void>.delayed(AppAnimation.durationMd);
       },
-      // The whole list, built lazily. This tab used to draw the first five
-      // transfers and the first ten seeds with no count and no way to reach
-      // the rest, so a daemon with eight downloads read as one with five. The
-      // Queue tab *is* the queue: every torrent `torrent-get` returned is a
-      // row here, each header states how many there are, and only the rows on
-      // screen are built, a seedbox's two thousand seeds included.
-      child: CustomScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          SliverList.list(
-            children: [
-              if (topPadding > 0) SizedBox(height: topPadding),
-              if (failed != null)
-                FaultBand.fromSummary(
-                  summary: failed,
-                  since: silentFor,
-                  onRetry: () => _invalidateAll(ref),
-                )
-              else if (staleAge != null)
-                FaultBand.stale(
-                  age: staleAge,
-                  detail: queueStaleDetail(ServiceKey.transmission),
-                  onRefresh: () => _invalidateAll(ref),
-                ),
-              ServiceKpiPeek(
-                kpis: queueRailOf(
-                  ref.watch(serviceKpiProvider(ServiceKey.transmission)),
-                  stale: staleAge != null,
-                ),
-                service: ServiceKey.transmission,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              const _TransmissionActionsBar(),
-              const SizedBox(height: AppSpacing.sm),
-              SectionHeader(
-                title: 'Transferring',
-                subtitle: transmissionTorrentCountLabel(incoming?.length),
-                showChevron: false,
-              ),
-              const SizedBox(height: 2),
-            ],
-          ),
-          clientRowsSliver<List<TransmissionTorrent>, TransmissionTorrent>(
-            service: ServiceKey.transmission,
-            value: torrentsAsync,
-            rowsOf: (all) =>
-                all.where((t) => t.status.isIncoming).toList(growable: false),
-            emptyTitle: 'Nothing is downloading',
-            rowBuilder: (context, torrent) => TransmissionTorrentTile(
-              torrent: torrent,
-              sampleAge: sampleAge,
-              // The menu is built here rather than inside the tile: it
-              // dispatches through this screen's `ref`, and a plate that
-              // reached for a provider would stop being a plate.
-              actions: _TorrentMenu(torrent: torrent),
-            ),
-            consequence: 'its torrents are not shown',
-            onRetry: () => ref.invalidate(transmissionTorrentsProvider),
-          ),
-          SliverList.list(
-            children: [
-              const SizedBox(height: AppSpacing.sm),
-              SectionHeader(
-                title: 'Seeding and idle',
-                subtitle: transmissionTorrentCountLabel(resting?.length),
-                showChevron: false,
-              ),
-              const SizedBox(height: 2),
-            ],
-          ),
-          clientRowsSliver<List<TransmissionTorrent>, TransmissionTorrent>(
-            service: ServiceKey.transmission,
-            value: torrentsAsync,
-            rowsOf: (all) =>
-                all.where((t) => !t.status.isIncoming).toList(growable: false),
-            emptyTitle: 'Nothing is seeding',
-            rowBuilder: (context, torrent) => TransmissionTorrentTile(
-              torrent: torrent,
-              sampleAge: sampleAge,
-              // The menu is built here rather than inside the tile: it
-              // dispatches through this screen's `ref`, and a plate that
-              // reached for a provider would stop being a plate.
-              actions: _TorrentMenu(torrent: torrent),
-            ),
-            consequence: 'its torrents are not shown',
-            onRetry: () => ref.invalidate(transmissionTorrentsProvider),
-          ),
-          SliverToBoxAdapter(
-            child: SizedBox(
-              height: FloatingNavBarMetrics.getScrollViewBottomPadding(context),
-            ),
-          ),
-        ],
-      ),
+      onRetry: () => ref.invalidate(transmissionTorrentsProvider),
+      emptyTitle: 'No torrents',
+      rowBuilder: (context, torrent, section, sort) {
+        final sortValue = sort.numberOf(torrent, stale: delayed);
+        final extra = switch (sort) {
+          TransmissionQueueSort.size =>
+            sortValue == null
+                ? 'Size unavailable'
+                : '${formatBytes(sortValue)} total',
+          TransmissionQueueSort.added =>
+            sortValue == null
+                ? 'Date added unavailable'
+                : 'Added ${formatShortDay(DateTime.fromMillisecondsSinceEpoch(sortValue.toInt() * 1000))}',
+          _ => null,
+        };
+        return TransmissionTorrentTile.inGroup(
+          key: ValueKey(torrent.id),
+          torrent: torrent,
+          sampleAge: sampleAge,
+          sortDetail: extra,
+          highlightWarning: section == TransmissionQueueGroup.attention.label,
+          showStatusMarker: torrent.status.label != section,
+          actions: _TorrentMenu(torrent: torrent),
+        );
+      },
     );
   }
 }
@@ -237,44 +200,39 @@ class _TransmissionActionsBar extends ConsumerWidget {
     final turtle =
         ref.watch(transmissionSessionProvider).asData?.value.altSpeedEnabled ??
         false;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      child: Row(
-        children: [
-          Expanded(
-            child: OutlinedButton.icon(
-              onPressed: () => _showAddTorrentDialog(context, ref),
-              icon: const Icon(Icons.add_rounded, size: 18),
-              label: const Text('Add torrent'),
+    return Wrap(
+      alignment: WrapAlignment.end,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        FilledButton(
+          onPressed: () => _showAddTorrentDialog(context, ref),
+          child: const Text('Add torrent'),
+        ),
+        PopupMenuButton<bool>(
+          tooltip: 'Queue options',
+          onSelected: (enabled) {
+            HapticFeedback.selectionClick();
+            runTransmissionAction(
+              context,
+              ref,
+              action: (c) => c.setAltSpeedEnabled(enabled),
+              successMessage: enabled
+                  ? 'Alternative speed limits on'
+                  : 'Speed limits off',
+              failureMessage: enabled
+                  ? 'Could not turn speed limits on'
+                  : 'Could not turn speed limits off',
+              invalidate: _invalidateAfterAction,
+            );
+          },
+          itemBuilder: (context) => [
+            PopupMenuItem(
+              value: !turtle,
+              child: Text(turtle ? 'Full speed' : 'Slow mode'),
             ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: FilledButton.tonalIcon(
-              onPressed: () {
-                HapticFeedback.selectionClick();
-                runTransmissionAction(
-                  context,
-                  ref,
-                  action: (c) => c.setAltSpeedEnabled(!turtle),
-                  successMessage: turtle
-                      ? 'Speed limits off'
-                      : 'Alternative speed limits on',
-                  failureMessage: turtle
-                      ? 'Could not turn speed limits off'
-                      : 'Could not turn speed limits on',
-                  invalidate: _invalidateAfterAction,
-                );
-              },
-              icon: Icon(
-                turtle ? Icons.speed_rounded : Icons.hourglass_bottom_rounded,
-                size: 18,
-              ),
-              label: Text(turtle ? 'Full speed' : 'Slow mode'),
-            ),
-          ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 }

@@ -19,6 +19,39 @@ final _configured = settingsWith(
 );
 
 void main() {
+  testWidgets('review shows only the selected job from this connection', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      screen: NzbgetHistoryScreen(
+        jobId: '7',
+        jobInstance: _configured.instances.single.id,
+      ),
+      overrides: [
+        nzbgetHistoryProvider.overrideWith(
+          (ref) async => const [
+            NzbgetHistoryItem(
+              id: 7,
+              name: 'Selected release',
+              status: 'FAILURE/UNPACK',
+              category: 'movies',
+            ),
+            NzbgetHistoryItem(
+              id: 8,
+              name: 'Other release',
+              status: 'SUCCESS/ALL',
+              category: 'movies',
+            ),
+          ],
+        ),
+      ],
+    );
+    expect(find.text('Selected release'), findsOneWidget);
+    expect(find.text('Other release'), findsNothing);
+    expect(find.text('Show all history'), findsOneWidget);
+  });
+
   testWidgets('all tab screens stop before providers when not configured', (
     tester,
   ) async {

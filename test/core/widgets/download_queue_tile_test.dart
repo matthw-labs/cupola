@@ -226,44 +226,48 @@ void main() {
     // The title is the line's one flexible child. Two Flexibles of the same
     // flex split the free width in half, so a name ellipsised with ~100pt of
     // the line empty and the percentage floated short of the edge.
-    testWidgets('the title takes the free width; chip and figure trail', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        host(
-          const Align(
-            alignment: Alignment.topLeft,
-            child: SizedBox(
-              width: 390,
-              child: DownloadQueueTile(
-                title: 'Dune.Part.Two.2024.2160p.WEB-DL-GROUP',
-                subtitle: 'Paused\u00A0· movies',
-                statusLabel: 'Paused',
-                progress: 0.63,
-                percentage: 63,
-                accent: Colors.teal,
+    testWidgets(
+      'the title takes the free width; state marker and figure trail',
+      (tester) async {
+        await tester.pumpWidget(
+          host(
+            const Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 390,
+                child: DownloadQueueTile(
+                  title: 'Dune.Part.Two.2024.2160p.WEB-DL-GROUP',
+                  subtitle: 'Paused\u00A0· movies',
+                  statusLabel: 'Paused',
+                  progress: 0.63,
+                  percentage: 63,
+                  accent: Colors.teal,
+                ),
               ),
             ),
           ),
-        ),
-      );
+        );
 
-      final tile = tester.getRect(find.byType(DownloadQueueTile));
-      final title = tester.getRect(
-        find.text('Dune.Part.Two.2024.2160p.WEB-DL-GROUP'),
-      );
-      final chip = tester.getRect(find.text('Paused'));
-      final figure = tester.getRect(find.text('63%'));
+        final tile = tester.getRect(find.byType(DownloadQueueTile));
+        final title = tester.getRect(
+          find.text('Dune.Part.Two.2024.2160p.WEB-DL-GROUP'),
+        );
+        final stateLabel = tester.getRect(find.text('Paused'));
+        final figure = tester.getRect(find.text('63%'));
 
-      // The figure ends on the plate's inset (16) and padding (12), not short
-      // of them.
-      expect(
-        tile.right - figure.right,
-        closeTo(AppSpacing.lg + AppSpacing.md, 1),
-      );
-      // And the title runs right up to the chip's gap.
-      expect(chip.left - title.right, lessThan(AppSpacing.sm + 7 + 1));
-    });
+        // The figure ends on the plate's inset (16) and padding (12), not short
+        // of them.
+        expect(
+          tile.right - figure.right,
+          closeTo(AppSpacing.lg + AppSpacing.md, 1),
+        );
+        // The status label follows the 6pt dot and its gap.
+        expect(
+          stateLabel.left - title.right,
+          closeTo(AppSpacing.sm + 6 + AppSpacing.xs, 1),
+        );
+      },
+    );
 
     testWidgets('a long state label goes under the title instead of '
         'starving it', (tester) async {

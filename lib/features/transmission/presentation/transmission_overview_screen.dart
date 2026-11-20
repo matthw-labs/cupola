@@ -1,13 +1,19 @@
+import 'package:cupola/core/utils/arr_activity_display.dart';
+import 'package:cupola/features/services/domain/attention_door.dart';
+import 'package:cupola/features/services/domain/download_client_faults.dart';
+import 'package:cupola/features/settings/data/settings_provider.dart';
+import 'package:cupola/core/status/read_age.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/transmission/domain/models/transmission_models.dart';
 import 'package:cupola/features/transmission/presentation/transmission_overview_provider.dart';
 import 'package:cupola/features/transmission/presentation/transmission_provider.dart';
+import 'package:cupola/features/transmission/presentation/transmission_screen.dart'
+    show transmissionTorrentCountLabel;
 import 'package:cupola/features/transmission/presentation/widgets/transmission_torrent_tile.dart';
 
 /// The first tab of Transmission's service home.
@@ -44,12 +50,54 @@ class TransmissionOverviewScreen extends StatelessWidget {
       service: ServiceKey.transmission,
       topPadding: topPadding,
       refresh: _refresh,
+      poller: transmissionPollingProvider,
+      transferActivity: (ref) {
+        final torrents = ref.watch(transmissionTorrentsProvider).value;
+        return torrents == null
+            ? []
+            : [transmissionTransferringSubtitle(torrents)];
+      },
+      lastQueue: const _TransferringSection(lastKnown: true),
       sections: (ref) => [
+        const _TransmissionAttention(),
         const _TransferringSection(),
         const _LabelsSection(),
         const _SessionSection(),
         const _FinishedTodaySection(),
       ],
+    );
+  }
+}
+
+class _TransmissionAttention extends ConsumerWidget {
+  const _TransmissionAttention();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final reading = ref.watch(transmissionTorrentsProvider);
+    final queue = reading.hasError ? null : reading.value;
+    final faults = queue?.where((torrent) => torrent.warning != null).toList();
+    if (faults == null || faults.isEmpty) return const SizedBox.shrink();
+    final single = faults.singleOrNull;
+    final instance = ref.watch(activeInstanceProvider(ServiceKey.transmission));
+    final door =
+        single != null &&
+            instance != null &&
+            single.hashString.isNotEmpty &&
+            transmissionInFlight(single, now: DateTime.now()) != null
+        ? AttentionDoor.download(
+            instanceId: instance.id,
+            key: single.hashString,
+          )
+        : const AttentionDoor.tab(ServiceTab.queue);
+    return DownloadOverviewNotice(
+      title: single == null
+          ? '${faults.length} torrents need attention'
+          : '1 torrent needs attention',
+      detail: single == null
+          ? null
+          : joinDisplayParts([single.name, single.warning]),
+      onReview: () => openAttentionDoor(context, ServiceKey.transmission, door),
     );
   }
 }
@@ -73,58 +121,42 @@ void _refresh(WidgetRef ref) {
 // ─── 1. Transferring ────────────────────────────────────────────────────────
 
 class _TransferringSection extends ConsumerWidget {
-  const _TransferringSection();
+  const _TransferringSection({this.lastKnown = false});
+
+  final bool lastKnown;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final rows = ref.watch(transmissionTransferringProvider);
-    // The subtitle counts the **whole** queue, not the five rows below it, so
-    // it is read off the source list rather than off the sample. `asData` and
-    // not `valueOrNull`: while the list is in flight there is no count to
-    // print, and the subtitle says so with an em dash.
-    final all = ref.watch(transmissionTorrentsProvider).asData?.value;
+    // The subtitle counts the whole queue rather than the two-row sample.
+    final all = ref.watch(transmissionTorrentsProvider).value;
 
-    return ServiceOverviewSection.bleed(
+    if (lastKnown && !rows.hasValue) return const SizedBox.shrink();
+    final age = ref.watchQueueReadAge(
+      context,
+      ServiceKey.transmission,
+      underBand: lastKnown || rows.hasError,
+    );
+    return ServiceOverviewSection.queue(
       service: ServiceKey.transmission,
-      title: 'Queue',
-      subtitle: transmissionTransferringSubtitle(all),
-      destination: ServiceTab.queue,
-      // `.bleed()`, because `DownloadQueueTile` carries its own `AppSpacing.lg`
-      // gutter: inside the padded body it would sit at double the page inset
-      // and every other region would be out of alignment with it.
-      //
-      // The board draws the queue's filter pills (All / Active / Seeding /
-      // Stopped / Errored) inside this region. They are not here on purpose:
-      // filtering belongs to the Queue tab, and a pill on a five-row sample
-      // either filters five rows (useless) or silently means something
-      // different from the same pill one tab over (worse). The link goes there.
-      child: AsyncValueWidget<List<TransmissionTorrent>>.bleedSection(
-        value: rows,
+      title: lastKnown ? 'Last known queue' : 'Queue',
+      subtitle: transmissionTorrentCountLabel(all?.length),
+      child: AsyncValueWidget<List<TransmissionTorrent>>.section(
+        value: lastKnown ? AsyncData(rows.requireValue) : rows,
         service: ServiceKey.transmission,
         consequence: 'the queue is not shown',
         loadingLabel: 'Loading the Transmission queue',
         onRetry: () => ref.invalidate(transmissionTorrentsProvider),
-        skeleton: const Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          child: ServiceOverviewRowsSkeleton(rows: 3),
-        ),
+        skeleton: const ServiceOverviewRowsSkeleton(rows: 2),
         isEmpty: (items) => items.isEmpty,
-        emptyBuilder: const Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          child: ServiceOverviewEmpty(
-            icon: Icons.inbox_outlined,
-            label: 'No torrents on this daemon',
-          ),
+        emptyBuilder: const ServiceOverviewEmpty(
+          icon: Icons.inbox_outlined,
+          label: 'No torrents on this daemon',
         ),
         data: (items) => Column(
           children: [
-            for (final torrent in items)
-              // The app's one queue plate, reached through the thin adapter
-              // that turns a `TransmissionTorrent` into it. No `actions`: the
-              // per-torrent command menu lives on the Queue tab, and a second
-              // copy of it here would be a second place to get the destructive
-              // one, remove-with-data, wrong.
-              TransmissionTorrentTile(torrent: torrent),
+            for (final torrent in items.take(2))
+              TransmissionTorrentTile.preview(torrent: torrent, sampleAge: age),
           ],
         ),
       ),

@@ -25,7 +25,7 @@ void main() {
     // Identity and the readouts come before any region, and only this tab
     // carries them.
     expect(find.byType(ServiceOverviewIdentity), findsOneWidget);
-    expect(find.byType(ServiceKpiPeek), findsOneWidget);
+    expect(find.text('Download speed'), findsOneWidget);
 
     // What is moving, how it is filed, how the daemon is set up, what landed.
     // The mobile board is what fixes this order: it keeps the Queue
@@ -48,7 +48,7 @@ void main() {
           .widgetList<SectionHeader>(find.byType(SectionHeader))
           .map((header) => header.semanticHint),
       [
-        'opens the Transmission Queue tab',
+        null,
         'opens the Transmission Labels tab',
         'opens the Transmission Session tab',
         // Finished today has no link: the board labels it `History`, and
@@ -63,7 +63,17 @@ void main() {
 
     // Not a private row shape rebuilt for the Overview: this is the one plate
     // every download client's queue row is drawn on.
-    expect(find.byType(DownloadQueueTile), findsNWidgets(3));
+    expect(find.byType(DownloadQueueTile), findsNWidgets(2));
+    final rowSurfaces = tester.widgetList<Material>(
+      find.descendant(
+        of: find.byType(DownloadQueueTile),
+        matching: find.byType(Material),
+      ),
+    );
+    expect(rowSurfaces.map((surface) => surface.type), [
+      MaterialType.transparency,
+      MaterialType.transparency,
+    ]);
   });
 
   testWidgets('the Transferring subtitle counts the whole queue', (
@@ -213,7 +223,7 @@ void main() {
     );
     // …and the other three still drew their headings and their rows.
     expect(find.byType(SectionHeader), findsNWidgets(4));
-    expect(find.byType(DownloadQueueTile), findsNWidgets(3));
+    expect(find.byType(DownloadQueueTile), findsNWidgets(2));
   });
 
   testWidgets('nothing overflows at an accessibility reading size', (

@@ -1,3 +1,4 @@
+import 'package:flutter_test/flutter_test.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_screen.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
@@ -13,6 +14,7 @@ void main() {
       screen: () => const SabnzbdScreen(showAppBar: false),
       // The whole queue the page draws (`limit=0`), not the one-slot read the
       // connection's probe makes, which must keep answering.
+      compactRates: () => find.textContaining(RegExp(r'/\u2060?s down')),
       isQueueRead: (request) =>
           request.query['mode'] == 'queue' &&
           request.query['limit'] == '0' &&

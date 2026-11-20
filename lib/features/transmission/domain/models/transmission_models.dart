@@ -118,6 +118,7 @@ class TransmissionTorrent {
     required this.isStalled,
     required this.labels,
     required this.recheckProgress,
+    this.missingSortFields = const {},
   });
 
   /// Per-session integer id.
@@ -179,6 +180,10 @@ class TransmissionTorrent {
   final int peersSendingToUs;
   final int peersGettingFromUs;
   final int queuePosition;
+
+  /// Wire fields absent or unreadable in this response. A zero on the wire
+  /// can sort as zero, while a value defaulted by the parser sorts last.
+  final Set<String> missingSortFields;
   final bool isFinished;
   final bool isStalled;
   final List<String> labels;
@@ -228,6 +233,15 @@ class TransmissionTorrent {
 
   factory TransmissionTorrent.fromJson(Map<String, dynamic> json) {
     final rawLabels = json['labels'];
+    const sortFields = [
+      'queuePosition',
+      'percentDone',
+      'eta',
+      'rateDownload',
+      'rateUpload',
+      'totalSize',
+      'addedDate',
+    ];
     return TransmissionTorrent(
       id: parseInt(json['id']),
       hashString: json['hashString']?.toString() ?? '',
@@ -258,6 +272,11 @@ class TransmissionTorrent {
       peersSendingToUs: parseInt(json['peersSendingToUs']),
       peersGettingFromUs: parseInt(json['peersGettingFromUs']),
       queuePosition: parseInt(json['queuePosition']),
+      missingSortFields: Set.unmodifiable({
+        for (final field in sortFields)
+          if (num.tryParse(json[field]?.toString() ?? '')?.isFinite != true)
+            field,
+      }),
       isFinished: parseBool(json['isFinished']),
       isStalled: parseBool(json['isStalled']),
       labels: rawLabels is List

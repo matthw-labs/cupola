@@ -45,13 +45,36 @@ class DownloadQueueTile extends StatelessWidget {
     required this.accent,
     this.actions,
     this.statusLabel,
+    this.showStatusMarker = true,
     this.statusTone = StatusTone.neutral,
     this.metrics = const [],
     this.selected = false,
     this.sampleAge,
     this.onTap,
     this.onLongPress,
-  });
+  }) : _inGroup = false;
+
+  /// A queue row whose surrounding group supplies the surface and side inset.
+  const DownloadQueueTile.inGroup({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    this.subtitleLead,
+    required this.progress,
+    required this.percentage,
+    required this.accent,
+    this.actions,
+    this.statusLabel,
+    this.showStatusMarker = true,
+    this.statusTone = StatusTone.neutral,
+    this.metrics = const [],
+    this.sampleAge,
+    this.selected = false,
+    this.onTap,
+    this.onLongPress,
+  }) : _inGroup = true;
+
+  final bool _inGroup;
 
   final String title;
 
@@ -96,6 +119,9 @@ class DownloadQueueTile extends StatelessWidget {
   /// painted their own from raw `AppColors` constants, which is how a "Seeding"
   /// chip ended up at 2.07:1 on the light theme.
   final String? statusLabel;
+
+  /// A group can say the state in its heading. Keep the row's spoken status.
+  final bool showStatusMarker;
 
   /// Which of the five tones [statusLabel] carries. Resolved through
   /// `statusToneColor`, so the amber-is-a-fault / red-is-unreachable rule is
@@ -153,16 +179,15 @@ class DownloadQueueTile extends StatelessWidget {
       context,
     ).scale(titleStyle.fontSize ?? 14);
     final colorScheme = theme.colorScheme;
+    final surface = _inGroup
+        ? CupolaRoom.of(context).door
+        : colorScheme.surface;
     // The ground everything on this row is measured against. The plate paints
     // `surface` when idle and an 8% accent tint when selected; the tint is thin
     // enough that walking against the base surface is right for both, and
     // re-walking every tone on selection would make the row change colour when
     // it changes state.
-    final ink = ServiceTheme.onTint(
-      accent,
-      surface: colorScheme.surface,
-      tintAlpha: 0,
-    );
+    final ink = ServiceTheme.onTint(accent, surface: surface, tintAlpha: 0);
     final interactive = onTap != null || onLongPress != null;
 
     return Semantics(
@@ -189,26 +214,33 @@ class DownloadQueueTile extends StatelessWidget {
       // only control on the row and it has to stay on the screen reader's path.
       explicitChildNodes: true,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.xs,
-        ),
+        padding: _inGroup
+            ? EdgeInsets.zero
+            : const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.xs,
+              ),
         child: Material(
+          type: _inGroup && !selected
+              ? MaterialType.transparency
+              : MaterialType.canvas,
           color: selected
-              ? accent.withValues(alpha: 0.08)
-              : colorScheme.surface,
-          // `shape` carries the radius *and* the border together. Passing
-          // `borderRadius` beside a `shape` trips a Material assertion and
-          // blanks the whole list: the P0 qBittorrent's private copy shipped
-          // once and then carried a comment about forever.
-          shape: RoundedRectangleBorder(
-            borderRadius: AppRadius.borderRadiusMd,
-            side: BorderSide(
-              color: selected
-                  ? accent.withValues(alpha: 0.4)
-                  : colorScheme.outlineVariant,
-            ),
-          ),
+              ? (_inGroup
+                    ? Color.alphaBlend(accent.withValues(alpha: 0.08), surface)
+                    : accent.withValues(alpha: 0.08))
+              : _inGroup
+              ? null
+              : surface,
+          shape: _inGroup && !selected
+              ? null
+              : RoundedRectangleBorder(
+                  borderRadius: AppRadius.borderRadiusMd,
+                  side: BorderSide(
+                    color: selected
+                        ? accent.withValues(alpha: 0.4)
+                        : colorScheme.outlineVariant,
+                  ),
+                ),
           // The ink is added only when there is something to press. An InkWell
           // around a row with no gestures is a control that highlights and does
           // nothing, and because the container above sets
@@ -219,7 +251,9 @@ class DownloadQueueTile extends StatelessWidget {
             onTap: onTap,
             onLongPress: onLongPress,
             child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
+              padding: _inGroup
+                  ? const EdgeInsets.only(bottom: AppSpacing.md)
+                  : const EdgeInsets.all(AppSpacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -238,20 +272,22 @@ class DownloadQueueTile extends StatelessWidget {
                             lead: Text(
                               title,
                               style: titleStyle,
-                              maxLines: 1,
+                              maxLines: _inGroup ? 2 : 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                             trailing: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                if (statusLabel != null) ...[
+                                if (statusLabel != null &&
+                                    showStatusMarker) ...[
                                   // Flexible: under the title, a label longer
                                   // than the whole line ellipsises rather than
                                   // pushing the figure out.
                                   Flexible(
-                                    child: _StatusChip(
+                                    child: _TransferStatus(
                                       label: statusLabel!,
                                       tone: statusTone,
+                                      surface: surface,
                                     ),
                                   ),
                                   const SizedBox(width: AppSpacing.sm),
@@ -294,7 +330,9 @@ class DownloadQueueTile extends StatelessWidget {
                             sampleAge == null
                                 ? statusToneColor(
                                     colorScheme,
-                                    StatusTone.info,
+                                    _inGroup && statusTone == StatusTone.warning
+                                        ? StatusTone.warning
+                                        : StatusTone.info,
                                     surface:
                                         colorScheme.surfaceContainerHighest,
                                   )
@@ -492,39 +530,45 @@ class _Metric extends StatelessWidget {
 /// did not do: they tinted with a raw `AppColors` constant and inked with the
 /// same one, so on paper the fill and the label were two shades of the same
 /// invisible.
-class _StatusChip extends StatelessWidget {
-  const _StatusChip({required this.label, required this.tone});
+class _TransferStatus extends StatelessWidget {
+  const _TransferStatus({
+    required this.label,
+    required this.tone,
+    required this.surface,
+  });
 
   final String label;
   final StatusTone tone;
+  final Color surface;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final color = statusToneColor(colorScheme, tone);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: AppRadius.borderRadiusXs,
-      ),
-      child: Text(
-        label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: Theme.of(context).textTheme.labelSmall!
-            .weight(FontWeight.w600)
-            // Walked against the chip's own composited tint, not against the
-            // surface: the label sits on 12% of its own tone, which is part of
-            // the contrast calculation.
-            .copyWith(
-              color: ServiceTheme.onTint(
-                color,
-                surface: colorScheme.surface,
-                tintAlpha: 0.12,
-              ),
-            ),
-      ),
+    final color = statusToneColor(colorScheme, tone, surface: surface);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 6,
+          height: 6,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: tone == StatusTone.neutral ? null : color,
+            border: Border.all(color: color),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.xs),
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelSmall!
+                .weight(FontWeight.w600)
+                .copyWith(color: color),
+          ),
+        ),
+      ],
     );
   }
 }

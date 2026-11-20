@@ -21,6 +21,7 @@ import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/transmission/data/transmission_client.dart';
 import 'package:cupola/features/transmission/domain/models/transmission_models.dart';
+import 'package:cupola/features/transmission/domain/transmission_queue_order.dart';
 import 'package:cupola/features/transmission/presentation/transmission_actions.dart';
 import 'package:cupola/features/transmission/presentation/transmission_provider.dart';
 import 'package:cupola/features/transmission/presentation/transmission_screen.dart';
@@ -118,6 +119,45 @@ String? _subtitleOf(WidgetTester tester, String title) {
 }
 
 void main() {
+  testWidgets('filter, search and sorting compose inside the selected group', (
+    tester,
+  ) async {
+    await _pump(tester, [
+      transmissionTorrentsProvider.overrideWith(
+        (ref) async => [
+          _torrent(10, status: 4),
+          _torrent(2, status: 4),
+          _torrent(3, status: 6),
+        ],
+      ),
+    ]);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Downloading'));
+    await tester.pumpAndSettle();
+    expect(find.text('Seed 3'), findsNothing);
+
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Sort'));
+    await tester.pumpAndSettle();
+    final sort = find.byType(DropdownButton<TransmissionQueueSort>);
+    await tester.tap(sort);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Name').last);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Download 10'),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(
+      tester.getTopLeft(find.text('Download 2')).dy,
+      lessThan(tester.getTopLeft(find.text('Download 10')).dy),
+    );
+
+    await tester.enterText(find.byType(EditableText), 'download 10');
+    await tester.pumpAndSettle();
+    expect(find.text('Download 10'), findsOneWidget);
+    expect(find.text('Download 2'), findsNothing);
+  });
+
   testWidgets('a poll that times out over rows already read keeps them under '
       'one band, before the probe says so', (tester) async {
     var reads = 0;
@@ -185,7 +225,7 @@ void main() {
       transmissionTorrentsProvider.overrideWith((ref) async => torrents),
     ]);
 
-    expect(_subtitleOf(tester, 'Transferring'), '8 torrents');
+    expect(_subtitleOf(tester, 'Downloading'), '8 torrents');
 
     final list = find.byType(Scrollable).first;
     // The sixth to eighth transfers and the eleventh and twelfth seeds were
@@ -195,11 +235,11 @@ void main() {
       expect(find.text(name), findsOneWidget);
     }
     await tester.scrollUntilVisible(
-      find.text('Seeding and idle'),
+      find.byWidgetPredicate((w) => w is SectionHeader && w.title == 'Seeding'),
       200,
       scrollable: list,
     );
-    expect(_subtitleOf(tester, 'Seeding and idle'), '12 torrents');
+    expect(_subtitleOf(tester, 'Seeding'), '12 torrents');
     for (final name in ['Seed 111', 'Seed 112']) {
       await tester.scrollUntilVisible(find.text(name), 200, scrollable: list);
       expect(find.text(name), findsOneWidget);
@@ -214,7 +254,7 @@ void main() {
       transmissionTorrentsProvider.overrideWith((ref) async => torrents),
     ]);
 
-    expect(_subtitleOf(tester, 'Seeding and idle'), '400 torrents');
+    expect(_subtitleOf(tester, 'Seeding'), '400 torrents');
     expect(find.text('Seed 400', skipOffstage: false), findsNothing);
   });
 
@@ -234,14 +274,16 @@ void main() {
     );
     await tester.pump();
 
-    expect(_subtitleOf(tester, 'Transferring'), isNull);
-    expect(_subtitleOf(tester, 'Seeding and idle'), isNull);
+    expect(_subtitleOf(tester, 'Queue'), isNull);
     expect(find.textContaining('0 torrents'), findsNothing);
 
     gate.complete([_torrent(1, status: 4)]);
     await tester.pumpAndSettle();
-    expect(_subtitleOf(tester, 'Transferring'), '1 torrent');
-    expect(_subtitleOf(tester, 'Seeding and idle'), '0 torrents');
+    expect(_subtitleOf(tester, 'Downloading'), '1 torrent');
+    expect(
+      find.byWidgetPredicate((w) => w is SectionHeader && w.title == 'Seeding'),
+      findsNothing,
+    );
   });
 
   // A daemon that stops answering leaves its last list under a band. The rows
@@ -381,7 +423,13 @@ void main() {
       ]);
       await tester.tap(find.text('Add torrent'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), 'magnet:?xt=urn:btih:aa');
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(TextField),
+        ),
+        'magnet:?xt=urn:btih:aa',
+      );
       await tester.tap(find.text('Add'));
       await tester.pumpAndSettle();
     }

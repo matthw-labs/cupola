@@ -1,3 +1,7 @@
+import 'package:cupola/features/services/domain/download_client_faults.dart';
+import 'package:cupola/features/services/domain/download_queue_sort.dart';
+import 'package:cupola/features/services/presentation/client_queue_browser.dart';
+import 'package:cupola/core/providers/async_value_kept.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,7 +10,6 @@ import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_spacing.dart';
-import 'package:cupola/core/status/read_age.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/string_utils.dart';
 import 'package:cupola/core/widgets/widgets.dart';
@@ -80,75 +83,115 @@ class _SabnzbdDashboard extends ConsumerWidget {
         onRetry: () => _invalidateAll(ref),
       );
     }
-    final queueAsync = list;
+    final delayed = failed != null || staleAge != null;
+    final figures = ref.watch(serviceKpiProvider(ServiceKey.sabnzbd));
 
-    // Through the same `when` the rows draw with, so the header never counts
-    // a queue its section is not showing.
-    final queue = queueAsync.whenOrNull(data: (queue) => queue);
+    final queue = list.whenOrNull(data: (queue) => queue);
+    final diskStopped = queue != null && sabnzbdQueueStoppedByDisk(queue);
+    final paused = queue?.paused ?? false;
+    final positions = {
+      for (final (index, slot)
+          in (queue?.slots ?? const <SabnzbdQueueSlot>[]).indexed)
+        slot: index,
+    };
+    final readings = {
+      for (final slot in positions.keys)
+        slot: sabnzbdSlotInFlight(
+          slot,
+          stoppedByDisk: diskStopped,
+          pausedOnPurpose: paused && !diskStopped,
+        ),
+    };
+    String sectionOf(SabnzbdQueueSlot slot) {
+      final reading = readings[slot];
+      final status = slot.status.trim().toLowerCase();
+      if (reading?.fault != null || status == 'failed') {
+        return 'Needs attention';
+      }
+      if (const {
+        'repairing',
+        'extracting',
+        'verifying',
+        'moving',
+        'running',
+        'checking',
+        'unpacking',
+      }.contains(status)) {
+        return 'Processing';
+      }
+      if (reading?.held ?? false) return 'Stopped';
+      return switch (status) {
+        'downloading' || 'grabbing' || 'fetching' => 'Downloading',
+        'queued' || 'propagating' || '' => 'Waiting',
+        _ => 'Other',
+      };
+    }
 
-    return RefreshIndicator(
+    return ClientQueueBrowser<SabnzbdQueueSlot>(
+      key: ValueKey(ref.watch(activeInstanceProvider(ServiceKey.sabnzbd))?.id),
+      service: ServiceKey.sabnzbd,
+      topPadding: topPadding,
+      value: list.whenDataKept((queue) => queue.slots),
+      summary: clientQueueSummary(
+        sabnzbdQueueCountLabel(queue),
+        figures,
+        delayed: delayed,
+      ),
+      countLabel: (count) => count == 1 ? '1 job' : '$count jobs',
+      sections: [
+        'Needs attention',
+        'Downloading',
+        'Waiting',
+        'Processing',
+        'Stopped',
+        if (positions.keys.any((row) => sectionOf(row) == 'Other')) 'Other',
+      ],
+      sectionOf: sectionOf,
+      matches: (row, query) =>
+          row.filename.toLowerCase().contains(query) ||
+          row.category.toLowerCase().contains(query),
+      sorts: const [
+        DownloadQueueSort.queue,
+        DownloadQueueSort.name,
+        DownloadQueueSort.progress,
+        DownloadQueueSort.eta,
+        DownloadQueueSort.size,
+      ],
+      sortValue: (row, sort) => switch (sort) {
+        DownloadQueueSort.queue => positions[row],
+        DownloadQueueSort.name => row.filename,
+        DownloadQueueSort.progress =>
+          row.hasReportedPercentage ? row.percentage : null,
+        DownloadQueueSort.eta =>
+          delayed ||
+                  paused ||
+                  sectionOf(row) == 'Stopped' ||
+                  sectionOf(row) == 'Needs attention'
+              ? null
+              : sabnzbdParseTimeLeft(row.timeLeft)?.inSeconds,
+        DownloadQueueSort.size => row.mb,
+        _ => null,
+      },
+      rowBuilder: (context, row, section, sort) => _QueueTile(
+        slot: row,
+        sampleAge: sampleAge,
+        reason: readings[row]?.reason,
+      ),
+      actions: _SabnzbdActionsBar(queueAsync: list),
+      band: clientQueueBand(
+        service: ServiceKey.sabnzbd,
+        failed: failed,
+        silentFor: silentFor,
+        staleAge: staleAge,
+        figures: figures,
+        onRefresh: () => _invalidateAll(ref),
+      ),
       onRefresh: () async {
         _invalidateAll(ref);
         await Future<void>.delayed(AppAnimation.durationMd);
       },
-      // The whole queue, built lazily. This tab used to draw the first five
-      // jobs with no count and no way to reach the rest, so a queue of eight
-      // read as a queue of five. Every slot `mode=queue` returned is a row
-      // here, the header states how many jobs there are, and only the rows on
-      // screen are built.
-      child: CustomScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          SliverList.list(
-            children: [
-              if (topPadding > 0) SizedBox(height: topPadding),
-              if (failed != null)
-                FaultBand.fromSummary(
-                  summary: failed,
-                  since: silentFor,
-                  onRetry: () => _invalidateAll(ref),
-                )
-              else if (staleAge != null)
-                FaultBand.stale(
-                  age: staleAge,
-                  detail: queueStaleDetail(ServiceKey.sabnzbd),
-                  onRefresh: () => _invalidateAll(ref),
-                ),
-              ServiceKpiPeek(
-                kpis: queueRailOf(
-                  ref.watch(serviceKpiProvider(ServiceKey.sabnzbd)),
-                  stale: staleAge != null,
-                ),
-                service: ServiceKey.sabnzbd,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              _SabnzbdActionsBar(queueAsync: queueAsync),
-              const SizedBox(height: AppSpacing.sm),
-              SectionHeader(
-                title: 'Queue',
-                subtitle: sabnzbdQueueCountLabel(queue),
-                showChevron: false,
-              ),
-              const SizedBox(height: 2),
-            ],
-          ),
-          clientRowsSliver<SabnzbdQueue, SabnzbdQueueSlot>(
-            service: ServiceKey.sabnzbd,
-            value: queueAsync,
-            rowsOf: (queue) => queue.slots,
-            emptyTitle: 'Queue is empty',
-            rowBuilder: (context, slot) =>
-                _QueueTile(slot: slot, sampleAge: sampleAge),
-            consequence: 'the queue is not shown',
-            onRetry: () => ref.invalidate(sabnzbdQueueProvider),
-          ),
-          SliverToBoxAdapter(
-            child: SizedBox(
-              height: FloatingNavBarMetrics.getScrollViewBottomPadding(context),
-            ),
-          ),
-        ],
-      ),
+      onRetry: () => ref.invalidate(sabnzbdQueueProvider),
+      emptyTitle: 'Queue is empty',
     );
   }
 }
@@ -198,48 +241,39 @@ class _SabnzbdActionsBar extends ConsumerWidget {
     // first fetch, and a tap in that window sent `pause()` to a queue that was
     // already paused. The toggle is inert until its own state is known.
     final paused = queueAsync.value?.paused;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      child: Row(
-        children: [
-          Expanded(
-            child: OutlinedButton.icon(
-              onPressed: () => _showAddNzbDialog(context, ref),
-              icon: const Icon(Icons.add_rounded, size: 18),
-              label: const Text('Add NZB'),
+    return Wrap(
+      alignment: WrapAlignment.end,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        FilledButton(
+          onPressed: () => _showAddNzbDialog(context, ref),
+          child: const Text('Add NZB'),
+        ),
+        PopupMenuButton<bool>(
+          tooltip: 'Queue options',
+          enabled: paused != null,
+          onSelected: (_) {
+            if (paused == null) return;
+            HapticFeedback.selectionClick();
+            runSabnzbdAction(
+              context,
+              ref,
+              action: (c) => paused ? c.resume() : c.pause(),
+              successMessage: paused ? 'Queue resumed' : 'Queue stopped',
+              failureMessage: paused
+                  ? 'Could not resume downloads'
+                  : 'Could not stop downloads',
+              invalidate: _sabnzbdInvalidateAfterAction,
+            );
+          },
+          itemBuilder: (context) => [
+            PopupMenuItem(
+              value: true,
+              child: Text(paused == true ? 'Resume all' : 'Stop all'),
             ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: FilledButton.tonalIcon(
-              onPressed: paused == null
-                  ? null
-                  : () {
-                      HapticFeedback.selectionClick();
-                      runSabnzbdAction(
-                        context,
-                        ref,
-                        action: (c) => paused ? c.resume() : c.pause(),
-                        successMessage: paused
-                            ? 'Queue resumed'
-                            : 'Queue stopped',
-                        failureMessage: paused
-                            ? 'Could not resume the queue'
-                            : 'Could not stop the queue',
-                        invalidate: _sabnzbdInvalidateAfterAction,
-                      );
-                    },
-              icon: Icon(
-                paused ?? false
-                    ? Icons.play_arrow_rounded
-                    : Icons.pause_rounded,
-                size: 18,
-              ),
-              label: Text(paused ?? false ? 'Resume all' : 'Stop all'),
-            ),
-          ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -360,19 +394,22 @@ class _AddNzbDialogState extends ConsumerState<_AddNzbDialog> {
 }
 
 class _QueueTile extends ConsumerWidget {
-  const _QueueTile({required this.slot, required this.sampleAge});
+  const _QueueTile({required this.slot, required this.sampleAge, this.reason});
 
   final SabnzbdQueueSlot slot;
 
   /// How old the slot's figures are, while the queue is shown under a fault
   /// band; null when they are current.
   final Duration? sampleAge;
+  final String? reason;
 
   bool get _paused => slot.status.toLowerCase() == 'paused';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return DownloadQueueTile(
+    return DownloadQueueTile.inGroup(
+      statusLabel: reason,
+      statusTone: reason == null ? StatusTone.neutral : StatusTone.warning,
       title: slot.filename,
       // The app's word for the state, never SABnzbd's raw `Paused`.
       subtitleLead: slot.status.trim().isEmpty
@@ -389,8 +426,8 @@ class _QueueTile extends ConsumerWidget {
         ?sabnzbdEtaLabel(sabnzbdParseTimeLeft(slot.timeLeft)),
         slot.sizeProgressLabel,
       ].join(dotSeparator),
-      progress: slot.progress,
-      percentage: slot.percentage,
+      progress: slot.hasReportedPercentage ? slot.progress : null,
+      percentage: slot.hasReportedPercentage ? slot.percentage : null,
       accent: ServiceKey.sabnzbd.accent,
       sampleAge: sampleAge,
       actions: DownloadQueueActionsMenu(

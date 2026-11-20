@@ -50,7 +50,7 @@ void main() {
       'asked for peers again from its row', (tester) async {
     final (harness, shell) = await _pump(tester);
 
-    final row = find.textContaining('Stuck\u00A0· Big.Buck.Bunny');
+    final row = find.text('1 torrent stuck');
     expect(row, findsOneWidget);
     expect(
       find.semantics.byLabel(RegExp(r'^Stuck, Big\.Buck\.Bunny')),

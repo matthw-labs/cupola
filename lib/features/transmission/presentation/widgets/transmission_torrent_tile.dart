@@ -29,7 +29,36 @@ class TransmissionTorrentTile extends StatelessWidget {
     required this.torrent,
     this.actions,
     this.sampleAge,
-  });
+  }) : _inGroup = false,
+       sortDetail = null,
+       highlightWarning = true,
+       showStatusMarker = true;
+
+  const TransmissionTorrentTile.preview({
+    super.key,
+    required this.torrent,
+    this.sampleAge,
+  }) : _inGroup = true,
+       actions = null,
+       sortDetail = null,
+       highlightWarning = true,
+       showStatusMarker = true;
+
+  const TransmissionTorrentTile.inGroup({
+    super.key,
+    required this.torrent,
+    this.actions,
+    this.sampleAge,
+    this.sortDetail,
+    required this.highlightWarning,
+    required this.showStatusMarker,
+  }) : _inGroup = true;
+
+  final String? sortDetail;
+  final bool highlightWarning;
+  final bool showStatusMarker;
+
+  final bool _inGroup;
 
   final TransmissionTorrent torrent;
 
@@ -54,10 +83,11 @@ class TransmissionTorrentTile extends StatelessWidget {
     // it reported, and its plain status otherwise. It used to be printed as a
     // coloured prefix glued onto the front of the subtitle, which is the same
     // fact in a place where nothing could read it as a state.
-    final warning = torrent.warning;
+    final warning = highlightWarning ? torrent.warning : null;
     final incoming = torrent.status.isIncoming;
 
-    return DownloadQueueTile(
+    final tile = _inGroup ? DownloadQueueTile.inGroup : DownloadQueueTile.new;
+    return tile(
       title: torrent.name,
       // One figure, chosen by direction. While bytes are coming in, what is
       // left is the fact that changes; once the torrent is seeding or stopped
@@ -66,6 +96,7 @@ class TransmissionTorrentTile extends StatelessWidget {
       // the chip, so this line no longer repeats either.
       // While it moves, how long the rest will take beside what is left, as
       // the other clients' rows say it; no estimate, no clause.
+      subtitleLead: sortDetail,
       subtitle: incoming
           ? [
               torrent.remainingLabel,
@@ -77,6 +108,7 @@ class TransmissionTorrentTile extends StatelessWidget {
       percentage: wholePercent(torrent.progress * 100),
       accent: ServiceKey.transmission.accent,
       statusLabel: warning ?? torrent.status.label,
+      showStatusMarker: showStatusMarker,
       statusTone: _tone,
       metrics: [
         if (torrent.rateDownload > 0)
@@ -127,5 +159,6 @@ class TransmissionTorrentTile extends StatelessWidget {
   /// the Overview's Finished region through [transmissionTorrentTone], because
   /// the two surfaces draw the **same torrent** and a second copy of the switch
   /// is how they came to disagree about it.
-  StatusTone get _tone => transmissionTorrentTone(torrent);
+  StatusTone get _tone =>
+      transmissionTorrentTone(torrent, includeWarning: highlightWarning);
 }

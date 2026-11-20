@@ -30,7 +30,7 @@ void main() {
 
     // Identity and the readouts come before any section, and only this tab
     // carries them.
-    expect(find.byType(ServiceKpiPeek), findsOneWidget);
+    expect(find.text('Download speed'), findsOneWidget);
 
     // History first: a failed download is the only thing here that needs a
     // person, and a queue at 56% needs nobody.
@@ -38,7 +38,7 @@ void main() {
       tester
           .widgetList<SectionHeader>(find.byType(SectionHeader))
           .map((header) => header.title),
-      ['History', 'Queue'],
+      ['Queue', 'History'],
     );
     // Absent rather than stubbed: the client has no `config`, no `listfeeds`
     // and no `log`.
@@ -56,7 +56,7 @@ void main() {
       tester
           .widgetList<SectionHeader>(find.byType(SectionHeader))
           .map((header) => header.semanticHint),
-      ['opens the NZBGet History tab', 'opens the NZBGet Queue tab'],
+      [null, 'opens the NZBGet History tab'],
     );
   });
 

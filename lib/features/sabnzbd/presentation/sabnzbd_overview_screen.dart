@@ -1,3 +1,8 @@
+import 'package:go_router/go_router.dart';
+import 'package:cupola/core/utils/service_routes.dart';
+import 'package:cupola/features/services/domain/services_semantics.dart';
+import 'package:cupola/core/utils/sample_age.dart';
+import 'package:cupola/core/status/read_age.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,6 +17,7 @@ import 'package:cupola/features/sabnzbd/presentation/sabnzbd_provider.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/features/settings/data/settings_provider.dart';
 
 /// The first tab of SABnzbd's service home.
 ///
@@ -60,7 +66,61 @@ class SabnzbdOverviewScreen extends StatelessWidget {
       kpis: (ref) =>
           ref.watch(sabnzbdQueueProvider).whenDataKept(sabnzbdOverviewReadouts),
       refresh: _refresh,
-      sections: (ref) => [const _QueueSection(), const _HistoryTodaySection()],
+      poller: sabnzbdPollingProvider,
+      transferActivity: (ref) {
+        final queue = ref.watch(sabnzbdQueueProvider).value;
+        if (queue == null) return [];
+        final downloading = queue.slots
+            .where((slot) => slot.status.toLowerCase() == 'downloading')
+            .length;
+        return [
+          if (downloading > 0) '$downloading downloading',
+          if (queue.paused) StateWord.stopped.label,
+        ];
+      },
+      lastQueue: const _QueueSection(lastKnown: true),
+      sections: (ref) => [
+        const _HistoryAttention(),
+        const _QueueSection(),
+        const _HistoryTodaySection(),
+      ],
+    );
+  }
+}
+
+class _HistoryAttention extends ConsumerWidget {
+  const _HistoryAttention();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final reading = ref.watch(sabnzbdOverviewHistoryProvider);
+    final history = reading.hasError ? null : reading.value;
+    if (history == null) return const SizedBox.shrink();
+    final count = history.failed;
+    if (count == 0) return const SizedBox.shrink();
+    final first = history.rows.where((entry) => entry.failed).firstOrNull;
+    final job = count == 1 ? first?.jobId : null;
+    final instance = ref.watch(activeInstanceProvider(ServiceKey.sabnzbd))?.id;
+    final headline = history.dayCovered
+        ? '$count ${count == 1 ? 'download' : 'downloads'} failed today'
+        : '$count+ downloads failed today';
+    return DownloadOverviewNotice(
+      title: headline,
+      detail: count == 1 ? first?.detail : null,
+      onReview: () {
+        final router = GoRouter.maybeOf(context);
+        if (router == null) return;
+        if (job == null || instance == null) {
+          goToServiceTab(context, ServiceKey.sabnzbd, ServiceTab.history);
+        } else {
+          router.go(
+            Uri(
+              path: ServiceRoutes.sabnzbdHistory,
+              queryParameters: {'job': job, 'instance': instance},
+            ).toString(),
+          );
+        }
+      },
     );
   }
 }
@@ -96,16 +156,24 @@ String _failureWord(Object? error) => Lexicon.inline(
 /// options. The words go with it: a caption promising a gesture that is not
 /// wired is the same lie one step quieter.
 class _QueueSection extends ConsumerWidget {
-  const _QueueSection();
+  const _QueueSection({this.lastKnown = false});
+
+  final bool lastKnown;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final section = ref.watch(sabnzbdOverviewQueueProvider);
-    final data = section.asData?.value;
+    final data = section.value;
 
-    return ServiceOverviewSection(
+    if (lastKnown && !section.hasValue) return const SizedBox.shrink();
+    final age = ref.watchQueueReadAge(
+      context,
+      ServiceKey.sabnzbd,
+      underBand: lastKnown || section.hasError,
+    );
+    return ServiceOverviewSection.queue(
       service: ServiceKey.sabnzbd,
-      title: 'Queue',
+      title: lastKnown ? 'Last known queue' : 'Queue',
       // `4 jobs · 18.6 GB left · paused`. Paused is stated, never coloured: the
       // user pressed it, and it is the one fact the readout band cannot show
       // now that Speed reads a legitimate `0 B/s`.
@@ -124,9 +192,8 @@ class _QueueSection extends ConsumerWidget {
               data.sizeLeftLabel,
               if (data.paused) StateWord.stopped.inline,
             ]),
-      destination: ServiceTab.queue,
       child: AsyncValueWidget<SabnzbdQueueSection>.section(
-        value: section,
+        value: lastKnown ? AsyncData(section.requireValue) : section,
         service: ServiceKey.sabnzbd,
         consequence: 'its queue is not shown',
         loadingLabel: 'Loading the queue',
@@ -138,7 +205,14 @@ class _QueueSection extends ConsumerWidget {
           label: 'Nothing in the queue',
         ),
         data: (value) => Column(
-          children: [for (final row in value.rows) _QueueRow(row: row)],
+          children: [
+            for (final row in value.rows.take(2))
+              _QueueRow(
+                row: row,
+                lastKnown: lastKnown || section.hasError,
+                age: age,
+              ),
+          ],
         ),
       ),
     );
@@ -146,7 +220,10 @@ class _QueueSection extends ConsumerWidget {
 }
 
 class _QueueRow extends StatelessWidget {
-  const _QueueRow({required this.row});
+  const _QueueRow({required this.row, required this.lastKnown, this.age});
+
+  final bool lastKnown;
+  final Duration? age;
 
   final SabnzbdQueueRow row;
 
@@ -159,8 +236,16 @@ class _QueueRow extends StatelessWidget {
       surface: colorScheme.surfaceContainerLow,
     );
 
+    final detail = lastKnown
+        ? age == null
+              ? 'Last known reading'
+              : 'Last read ${formatDurationAge(age!)}'
+        : row.detail;
+
     return ServiceOverviewRow(
-      spoken: row.spoken,
+      spoken: lastKnown
+          ? joinSpokenParts([row.name, detail, row.percentLabel])
+          : row.spoken,
       leading: Container(
         width: 8,
         height: 8,
@@ -172,11 +257,12 @@ class _QueueRow extends StatelessWidget {
       // one, or one par2 is repairing on its way to done, is not, and only the
       // fault takes the ink.
       titleColor: row.isFault ? tone : null,
-      detail: row.detail,
+      detail: detail,
       // The progress figure the board draws on the right of each row. The
       // per-job *rate* beside it on the board is not here: SABnzbd reports one
       // rate for the whole queue, so a per-row one could only be invented.
       trailing: row.percentLabel,
+      progress: row.progress,
     );
   }
 }
@@ -190,7 +276,7 @@ class _HistoryTodaySection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final section = ref.watch(sabnzbdOverviewHistoryProvider);
-    final data = section.asData?.value;
+    final data = section.value;
 
     return ServiceOverviewSection(
       service: ServiceKey.sabnzbd,

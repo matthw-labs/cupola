@@ -1,3 +1,8 @@
+import 'package:cupola/features/services/domain/attention_door.dart';
+import 'package:cupola/features/settings/data/settings_provider.dart';
+import 'package:cupola/features/services/domain/services_semantics.dart';
+import 'package:cupola/core/utils/sample_age.dart';
+import 'package:cupola/core/status/read_age.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -64,6 +69,16 @@ class QbittorrentOverviewScreen extends StatelessWidget {
       topPadding: topPadding,
       beforeRefresh: clearQbittorrentLoginRefusal,
       refresh: _refresh,
+      poller: torrentPollingProvider,
+      transferActivity: (ref) {
+        final counts = ref.watch(qbittorrentOverviewCountsProvider).value;
+        return [
+          if ((counts?.downloading ?? 0) > 0)
+            '${counts!.downloading} downloading',
+          if ((counts?.seeding ?? 0) > 0) '${counts!.seeding} seeding',
+        ];
+      },
+      lastQueue: const _QueueSection(lastKnown: true),
       sections: (ref) => [
         const _NeedsAttentionSection(),
         const _QueueSection(),
@@ -104,7 +119,30 @@ class _NeedsAttentionSection extends ConsumerWidget {
     // `errored` over the whole list: the same population the rows are drawn
     // from, since `qbittorrentFaultKindOf` answers non-null for exactly those
     // two parsed states, so the header is where the remainder gets reported.
-    final counts = ref.watch(qbittorrentOverviewCountsProvider).asData?.value;
+    final counts = ref.watch(qbittorrentOverviewCountsProvider).value;
+
+    final item = items.hasError ? null : items.value?.singleOrNull;
+    if (counts?.faults == 1 && item != null && item.door != null) {
+      final door = item.door!;
+      final hash = item.hash;
+      final canReannounce =
+          hash != null && item.kind == QbittorrentFaultKind.stalled;
+      void open() => openAttentionDoor(context, ServiceKey.qbittorrent, door);
+      return DownloadOverviewNotice(
+        title: canReannounce ? '1 torrent stuck' : item.headline,
+        detail: canReannounce
+            ? joinDisplayParts([item.subject, item.detail])
+            : item.detail,
+        spoken: item.spoken,
+        openDetails: open,
+        detailsHint: attentionDoorHint(ServiceKey.qbittorrent, door),
+        actionLabel: canReannounce ? 'Look for peers again' : 'Review',
+        actionHint: canReannounce
+            ? 'asks the trackers again for ${item.subject}'
+            : attentionDoorHint(ServiceKey.qbittorrent, door),
+        onReview: canReannounce ? () => _reannounce(context, ref, hash) : open,
+      );
+    }
 
     return ServiceOverviewSection(
       service: ServiceKey.qbittorrent,
@@ -185,33 +223,51 @@ class _AttentionRow extends ConsumerWidget {
           ? ServiceOverviewRowAction.remedy(
               label: 'Look for peers again',
               hint: 'asks the trackers again for ${item.subject}',
-              onPressed: () => runTorrentAction(
-                context,
-                ref,
-                action: (service) => service.reannounce([hash]),
-                successMessage: 'Asked the trackers for more peers',
-                failureMessage: 'Could not look for peers again',
-              ),
+              onPressed: () => _reannounce(context, ref, hash),
             )
-          : null,
+          : door == null
+          ? null
+          : ServiceOverviewRowAction.remedy(
+              label: 'Review',
+              hint: attentionDoorHint(ServiceKey.qbittorrent, door),
+              onPressed: () =>
+                  openAttentionDoor(context, ServiceKey.qbittorrent, door),
+            ),
     );
   }
 }
+
+void _reannounce(BuildContext context, WidgetRef ref, String hash) =>
+    runTorrentAction(
+      context,
+      ref,
+      action: (service) => service.reannounce([hash]),
+      successMessage: 'Asked the trackers for more peers',
+      failureMessage: 'Could not look for peers again',
+    );
 
 // ─── 2. Queue ───────────────────────────────────────────────────────────────
 
 /// What is actually moving right now.
 class _QueueSection extends ConsumerWidget {
-  const _QueueSection();
+  const _QueueSection({this.lastKnown = false});
+
+  final bool lastKnown;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final transfers = ref.watch(qbittorrentOverviewTransfersProvider);
-    final counts = ref.watch(qbittorrentOverviewCountsProvider).asData?.value;
+    final counts = ref.watch(qbittorrentOverviewCountsProvider).value;
 
-    return ServiceOverviewSection(
+    if (lastKnown && !transfers.hasValue) return const SizedBox.shrink();
+    final age = ref.watchQueueReadAge(
+      context,
+      ServiceKey.qbittorrent,
+      underBand: lastKnown || transfers.hasError,
+    );
+    return ServiceOverviewSection.queue(
       service: ServiceKey.qbittorrent,
-      title: 'Queue',
+      title: lastKnown ? 'Last known queue' : 'Queue',
       // The census, in the board's order, plus the paused figure the board does
       // not draw. Paused is stated as a plain count and coloured like every
       // other word here: a torrent the user stopped is **backlog**, and
@@ -226,9 +282,8 @@ class _QueueSection extends ConsumerWidget {
               if (counts.paused > 0)
                 '${counts.paused} ${StateWord.stopped.inline}',
             ]),
-      destination: ServiceTab.queue,
       child: AsyncValueWidget<List<QbittorrentTransferRow>>.section(
-        value: transfers,
+        value: lastKnown ? AsyncData(transfers.requireValue) : transfers,
         service: ServiceKey.qbittorrent,
         consequence: 'its queue is not shown',
         loadingLabel: 'Loading the queue',
@@ -243,20 +298,31 @@ class _QueueSection extends ConsumerWidget {
           icon: Icons.pause_circle_outline_rounded,
           label: 'Nothing transferring',
         ),
-        data: (data) =>
-            Column(children: [for (final row in data) _TransferRow(row: row)]),
+        data: (data) => Column(
+          children: [
+            for (final row in data.take(2))
+              _TransferRow(
+                row: row,
+                lastKnown: lastKnown || transfers.hasError,
+                age: age,
+              ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _TransferRow extends StatelessWidget {
-  const _TransferRow({required this.row});
+class _TransferRow extends ConsumerWidget {
+  const _TransferRow({required this.row, required this.lastKnown, this.age});
+
+  final bool lastKnown;
+  final Duration? age;
 
   final QbittorrentTransferRow row;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = Theme.of(context).colorScheme;
     final tone = statusToneColor(
       colorScheme,
@@ -264,8 +330,25 @@ class _TransferRow extends StatelessWidget {
       surface: colorScheme.surfaceContainerLow,
     );
 
+    final detail = lastKnown
+        ? age == null
+              ? 'Last known reading'
+              : 'Last read ${formatDurationAge(age!)}'
+        : joinDisplayParts([
+            row.isSeeding ? 'Seeding' : 'Downloading',
+            row.detail,
+          ]);
+
+    final instance = ref.watch(activeInstanceProvider(ServiceKey.qbittorrent));
+    final hash = row.hash;
+    final door = instance == null || hash == null || row.isSeeding
+        ? null
+        : AttentionDoor.download(instanceId: instance.id, key: hash);
+
     return ServiceOverviewRow(
-      spoken: row.spoken,
+      spoken: lastKnown
+          ? joinSpokenParts([row.name, detail, row.percent])
+          : row.spoken,
       // A dot rather than a glyph: downloading and seeding are two states of
       // one healthy thing, and two icons would read as two kinds of event.
       leading: Container(
@@ -278,8 +361,15 @@ class _TransferRow extends StatelessWidget {
       // dot, and a page where every row's title is coloured has no way left to
       // say that one of them is different.
       title: row.name,
-      detail: row.detail,
+      onTap: door == null
+          ? null
+          : () => openAttentionDoor(context, ServiceKey.qbittorrent, door),
+      doorHint: door == null
+          ? null
+          : attentionDoorHint(ServiceKey.qbittorrent, door),
+      detail: detail,
       trailing: row.percent,
+      progress: row.progress,
     );
   }
 }
@@ -297,7 +387,7 @@ class _CategoriesSection extends ConsumerWidget {
         .watch(qbittorrentOverviewCategoryCountProvider)
         .asData
         ?.value;
-    final counts = ref.watch(qbittorrentOverviewCountsProvider).asData?.value;
+    final counts = ref.watch(qbittorrentOverviewCountsProvider).value;
 
     return ServiceOverviewSection(
       service: ServiceKey.qbittorrent,

@@ -1,3 +1,6 @@
+import 'package:cupola/features/services/domain/download_client_faults.dart';
+import 'package:cupola/features/services/domain/download_queue_sort.dart';
+import 'package:cupola/features/services/presentation/client_queue_browser.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,8 +8,7 @@ import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
 import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/app_animation.dart';
-import 'package:cupola/core/app_spacing.dart';
-import 'package:cupola/core/status/read_age.dart';
+import 'package:cupola/core/utils/byte_format.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/string_utils.dart';
 import 'package:cupola/core/widgets/widgets.dart';
@@ -78,74 +80,99 @@ class _NzbgetDashboard extends ConsumerWidget {
         onRetry: () => _invalidateAll(ref),
       );
     }
-    final queueAsync = list;
+    final delayed = failed != null || staleAge != null;
+    final figures = ref.watch(serviceKpiProvider(ServiceKey.nzbget));
 
-    // Through the same `when` the rows draw with, so the header never counts
-    // a queue its section is not showing.
-    final groups = queueAsync.whenOrNull(data: (groups) => groups);
+    final groups = list.whenOrNull(data: (groups) => groups);
+    final status = ref.watch(nzbgetStatusProvider).value;
+    final diskStopped =
+        status != null &&
+        groups != null &&
+        nzbgetQueueStoppedByDisk(status, groups);
+    final paused = status?.paused ?? false;
+    final positions = {
+      for (final (index, group) in (groups ?? const <NzbgetGroup>[]).indexed)
+        group: index,
+    };
+    final readings = {
+      for (final group in positions.keys)
+        group: nzbgetGroupInFlight(
+          group,
+          stoppedByDisk: diskStopped,
+          pausedOnPurpose: paused && !diskStopped,
+        ),
+    };
+    String sectionOf(NzbgetGroup group) {
+      final reading = readings[group];
+      if (reading?.fault != null) return 'Needs attention';
+      if (reading?.held ?? false) return 'Stopped';
+      return switch (nzbgetGroupState(group.status)) {
+        NzbgetGroupState.downloading ||
+        NzbgetGroupState.fetching => 'Downloading',
+        NzbgetGroupState.postProcessing => 'Processing',
+        NzbgetGroupState.paused => 'Stopped',
+        NzbgetGroupState.queued => 'Waiting',
+        NzbgetGroupState.unknown => 'Other',
+      };
+    }
 
-    return RefreshIndicator(
+    return ClientQueueBrowser<NzbgetGroup>(
+      key: ValueKey(ref.watch(activeInstanceProvider(ServiceKey.nzbget))?.id),
+      service: ServiceKey.nzbget,
+      topPadding: topPadding,
+      value: list,
+      summary: clientQueueSummary(
+        nzbgetQueueCountLabel(groups?.length),
+        figures,
+        delayed: delayed,
+      ),
+      countLabel: (count) => count == 1 ? '1 job' : '$count jobs',
+      sections: [
+        'Needs attention',
+        'Downloading',
+        'Waiting',
+        'Processing',
+        'Stopped',
+        if (positions.keys.any((row) => sectionOf(row) == 'Other')) 'Other',
+      ],
+      sectionOf: sectionOf,
+      matches: (row, query) =>
+          row.name.toLowerCase().contains(query) ||
+          row.category.toLowerCase().contains(query),
+      sorts: const [
+        DownloadQueueSort.queue,
+        DownloadQueueSort.name,
+        DownloadQueueSort.progress,
+        DownloadQueueSort.size,
+      ],
+      sortValue: (row, sort) => switch (sort) {
+        DownloadQueueSort.queue => positions[row],
+        DownloadQueueSort.name => row.name,
+        DownloadQueueSort.progress => row.progress,
+        DownloadQueueSort.size => row.fileSizeMb,
+        _ => null,
+      },
+      rowBuilder: (context, row, section, sort) => _QueueTile(
+        group: row,
+        sampleAge: sampleAge,
+        reason: readings[row]?.reason,
+        showSize: sort == DownloadQueueSort.size,
+      ),
+      actions: const _NzbgetActionsBar(),
+      band: clientQueueBand(
+        service: ServiceKey.nzbget,
+        failed: failed,
+        silentFor: silentFor,
+        staleAge: staleAge,
+        figures: figures,
+        onRefresh: () => _invalidateAll(ref),
+      ),
       onRefresh: () async {
         _invalidateAll(ref);
         await Future<void>.delayed(AppAnimation.durationMd);
       },
-      // The whole queue, built lazily. This tab used to draw the first five
-      // groups with no count and no way to reach the rest. `listgroups` returns
-      // every group, so every group is a row, the header says how many there
-      // are, and only the rows on screen are built.
-      child: CustomScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          SliverList.list(
-            children: [
-              if (topPadding > 0) SizedBox(height: topPadding),
-              if (failed != null)
-                FaultBand.fromSummary(
-                  summary: failed,
-                  since: silentFor,
-                  onRetry: () => _invalidateAll(ref),
-                )
-              else if (staleAge != null)
-                FaultBand.stale(
-                  age: staleAge,
-                  detail: queueStaleDetail(ServiceKey.nzbget),
-                  onRefresh: () => _invalidateAll(ref),
-                ),
-              ServiceKpiPeek(
-                kpis: queueRailOf(
-                  ref.watch(serviceKpiProvider(ServiceKey.nzbget)),
-                  stale: staleAge != null,
-                ),
-                service: ServiceKey.nzbget,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              const _NzbgetActionsBar(),
-              const SizedBox(height: AppSpacing.sm),
-              SectionHeader(
-                title: 'Queue',
-                subtitle: nzbgetQueueCountLabel(groups?.length),
-                showChevron: false,
-              ),
-              const SizedBox(height: 2),
-            ],
-          ),
-          clientRowsSliver<List<NzbgetGroup>, NzbgetGroup>(
-            service: ServiceKey.nzbget,
-            value: queueAsync,
-            rowsOf: (groups) => groups,
-            emptyTitle: 'Queue is empty',
-            rowBuilder: (context, group) =>
-                _QueueTile(group: group, sampleAge: sampleAge),
-            consequence: 'the queue is not shown',
-            onRetry: () => ref.invalidate(nzbgetQueueProvider),
-          ),
-          SliverToBoxAdapter(
-            child: SizedBox(
-              height: FloatingNavBarMetrics.getScrollViewBottomPadding(context),
-            ),
-          ),
-        ],
-      ),
+      onRetry: () => ref.invalidate(nzbgetQueueProvider),
+      emptyTitle: 'Queue is empty',
     );
   }
 }
@@ -188,49 +215,41 @@ class _NzbgetActionsBar extends ConsumerWidget {
     // first fetch, and a tap in that window sent `pausedownload()` to something
     // that was already paused. The toggle is inert until its state is known.
     final paused = ref.watch(nzbgetStatusProvider).value?.paused;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      child: Row(
-        children: [
-          Expanded(
-            child: OutlinedButton.icon(
-              onPressed: () => _showAddNzbDialog(context, ref),
-              icon: const Icon(Icons.add_rounded, size: 18),
-              label: const Text('Add NZB'),
+    return Wrap(
+      alignment: WrapAlignment.end,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        FilledButton(
+          onPressed: () => _showAddNzbDialog(context, ref),
+          child: const Text('Add NZB'),
+        ),
+        PopupMenuButton<bool>(
+          tooltip: 'Queue options',
+          enabled: paused != null,
+          onSelected: (_) {
+            if (paused == null) return;
+            HapticFeedback.selectionClick();
+            runNzbgetAction(
+              context,
+              ref,
+              action: (c) => paused ? c.resumeDownload() : c.pauseDownload(),
+              successMessage: paused
+                  ? 'Downloads resumed'
+                  : 'Downloads stopped',
+              failureMessage: paused
+                  ? 'Could not resume downloads'
+                  : 'Could not stop downloads',
+              invalidate: _nzbgetInvalidateAfterAction,
+            );
+          },
+          itemBuilder: (context) => [
+            PopupMenuItem(
+              value: true,
+              child: Text(paused == true ? 'Resume all' : 'Stop all'),
             ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: FilledButton.tonalIcon(
-              onPressed: paused == null
-                  ? null
-                  : () {
-                      HapticFeedback.selectionClick();
-                      runNzbgetAction(
-                        context,
-                        ref,
-                        action: (c) =>
-                            paused ? c.resumeDownload() : c.pauseDownload(),
-                        successMessage: paused
-                            ? 'Downloads resumed'
-                            : 'Downloads stopped',
-                        failureMessage: paused
-                            ? 'Could not resume downloads'
-                            : 'Could not stop downloads',
-                        invalidate: _nzbgetInvalidateAfterAction,
-                      );
-                    },
-              icon: Icon(
-                paused ?? false
-                    ? Icons.play_arrow_rounded
-                    : Icons.pause_rounded,
-                size: 18,
-              ),
-              label: Text(paused ?? false ? 'Resume all' : 'Stop all'),
-            ),
-          ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -306,24 +325,36 @@ class _AddNzbDialogState extends State<_AddNzbDialog> {
 }
 
 class _QueueTile extends ConsumerWidget {
-  const _QueueTile({required this.group, required this.sampleAge});
+  const _QueueTile({
+    required this.group,
+    required this.sampleAge,
+    required this.showSize,
+    this.reason,
+  });
 
   final NzbgetGroup group;
 
   /// How old the group's figures are, while the queue is shown under a fault
   /// band; null when they are current.
   final Duration? sampleAge;
+  final String? reason;
+  final bool showSize;
 
   bool get _paused => group.status.toUpperCase().contains('PAUSED');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return DownloadQueueTile(
+    final size = group.fileSizeMb;
+    return DownloadQueueTile.inGroup(
+      statusLabel: reason,
+      statusTone: reason == null ? StatusTone.neutral : StatusTone.warning,
       title: group.name,
       // The stage in the Overview's words (`Downloading`, `Stopped`,
       // `Par-check`), never NZBGet's raw `PAUSED` or `PP_QUEUED`.
       subtitleLead: <String>[
         capitalizeFirst(nzbgetGroupStageLabel(group.status)),
+        if (showSize)
+          size == null ? 'Size unavailable' : '${formatMegabytes(size)} total',
         if (group.category.isNotEmpty) group.category,
       ].join(dotSeparator),
       // "progress unknown" rather than "— left": the em dash alone reads as a

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/models/service_kpi.dart';
+import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/qbittorrent/domain/models/torrent.dart';
@@ -26,7 +27,7 @@ void main() {
 
     // Identity and the readouts come before any section, and only this tab
     // carries them.
-    expect(find.byType(ServiceKpiPeek), findsOneWidget);
+    expect(find.text('Download speed'), findsOneWidget);
 
     // What is broken first, then what is moving, then how it is filed, then
     // what the session has done.
@@ -53,7 +54,7 @@ void main() {
           .map((header) => header.semanticHint),
       [
         'opens the qBittorrent Queue tab',
-        'opens the qBittorrent Queue tab',
+        null,
         // Categories and Session have nowhere to go: qBittorrent's bar is
         // Overview, Queue and RSS, and a link named after a tab that does not
         // exist is a promise the app cannot keep.
@@ -86,6 +87,30 @@ void main() {
       );
     },
   );
+
+  testWidgets('silence preserves the last queue and removes its estimate', (
+    tester,
+  ) async {
+    var unreachable = false;
+    await _pump(
+      tester,
+      probeUnreachable: () => unreachable,
+      torrents: [_torrent(name: 'Last transfer', dlSpeed: 1024, eta: 60)],
+    );
+    expect(find.textContaining('min left'), findsOneWidget);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(QbittorrentOverviewScreen)),
+    );
+    unreachable = true;
+    container.invalidate(serviceSummaryProvider(ServiceKey.qbittorrent));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Last known queue'), findsOneWidget);
+    expect(find.text('Last transfer'), findsOneWidget);
+    expect(find.text('Current figures unavailable'), findsOneWidget);
+    expect(find.textContaining('min left'), findsNothing);
+  });
 
   testWidgets('a stalled torrent is a fault and speaks one sentence', (
     tester,
@@ -318,6 +343,7 @@ Future<void> _pump(
   bool failTorrents = false,
   bool failTransfer = false,
   bool online = true,
+  bool Function()? probeUnreachable,
   bool configured = true,
   double textScaleFactor = 1.0,
 }) async {
@@ -350,14 +376,22 @@ Future<void> _pump(
           return transfer;
         }),
         serviceSummaryProvider.overrideWith(
-          (ref, service) async => ServiceSummary(
-            service: service,
-            status: online
-                ? ServiceSummaryStatus.online
-                : ServiceSummaryStatus.offline,
-            host: 'qbit.lan:8080',
-            version: online ? '5.0.4' : null,
-          ),
+          (ref, service) async => probeUnreachable?.call() == true
+              ? ServiceSummary.failed(
+                  service,
+                  host: 'qbit.lan:8080',
+                  error: const ClassifiedFailure(
+                    ServiceFailureReason.unreachable,
+                  ),
+                )
+              : ServiceSummary(
+                  service: service,
+                  status: online
+                      ? ServiceSummaryStatus.online
+                      : ServiceSummaryStatus.offline,
+                  host: 'qbit.lan:8080',
+                  version: online ? '5.0.4' : null,
+                ),
         ),
         // The readout rail is not what these tests are about, and it reads the
         // torrent list through a provider of its own.
@@ -389,6 +423,7 @@ Torrent _torrent({
   int size = 1024,
   String category = '',
   int dlSpeed = 0,
+  int eta = 0,
   int upSpeed = 0,
   int seeders = 0,
   int lastActivity = 0,
@@ -402,7 +437,7 @@ Torrent _torrent({
     parsedState: TorrentState.fromString(state),
     dlSpeed: dlSpeed,
     upSpeed: upSpeed,
-    eta: 0,
+    eta: eta,
     category: category,
     tracker: '',
     tags: const [],

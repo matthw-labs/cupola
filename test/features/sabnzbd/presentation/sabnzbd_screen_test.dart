@@ -110,15 +110,6 @@ String? _queueSubtitle(WidgetTester tester) => tester
     )
     .subtitle;
 
-/// Finds the queue toggle by its label.
-///
-/// `find.widgetWithText(FilledButton, …)` cannot see it: `FilledButton.tonalIcon`
-/// builds a private subclass, and `find.byType` matches the exact runtime type.
-Finder _buttonWithText(String label) => find.ancestor(
-  of: find.text(label),
-  matching: find.byWidgetPredicate((w) => w is FilledButton),
-);
-
 /// The dashboard's ambient dependencies, stubbed so the screen under test is
 /// the only thing doing any work.
 List<Override> _ambient() => [
@@ -209,17 +200,17 @@ void main() {
     );
     await tester.pump();
 
-    final toggle = _buttonWithText('Stop all');
-    expect(toggle, findsOneWidget);
-    expect(tester.widget<FilledButton>(toggle).onPressed, isNull);
+    final options = find.byType(PopupMenuButton<bool>);
+    expect(tester.widget<PopupMenuButton<bool>>(options).enabled, isFalse);
 
     // Once the queue answers, the toggle tells the truth and becomes live.
     gate.complete(_queue(paused: true));
     await tester.pumpAndSettle();
 
-    final resume = _buttonWithText('Resume all');
-    expect(resume, findsOneWidget);
-    expect(tester.widget<FilledButton>(resume).onPressed, isNotNull);
+    expect(tester.widget<PopupMenuButton<bool>>(options).enabled, isTrue);
+    await tester.tap(options);
+    await tester.pumpAndSettle();
+    expect(find.text('Resume all'), findsOneWidget);
   });
 
   testWidgets('the add-NZB dialog shows categories the moment they arrive', (
@@ -821,19 +812,21 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Add NZB'));
       await tester.pumpAndSettle();
-      expect(created, hasLength(1));
-
-      await tester.enterText(
-        find.byType(TextField),
-        'https://indexer.example.com/get/42.nzb',
+      final field = find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextField),
       );
+      final controller = tester.widget<TextField>(field).controller;
+      expect(created, contains(controller));
+
+      await tester.enterText(field, 'https://indexer.example.com/get/42.nzb');
       await tester.tap(find.widgetWithText(FilledButton, 'Add'));
       await tester.pumpAndSettle();
 
       expect(find.text('Add NZB by URL'), findsNothing);
       expect(client.added, ['https://indexer.example.com/get/42.nzb']);
       expect(find.text('NZB added'), findsOneWidget);
-      expect(disposed, unorderedEquals(created));
+      expect(disposed, contains(controller));
     },
   );
 }
