@@ -70,6 +70,18 @@ Future<void> _close(
 Iterable<MediaPage> _shown(WidgetTester tester) =>
     tester.widgetList<MediaPage>(find.byType(MediaPage).hitTestable());
 
+/// The page's own list: the one that carries the episodes. A season's track
+/// scrolls on its own, inside it, and the list it was opened from may still be
+/// mounted beneath it.
+final _pageList = find
+    .descendant(of: find.byType(MediaPage), matching: find.byType(Scrollable))
+    .first;
+
+/// Scrolls the page down to its episodes, which build only once the lazy list
+/// reaches them: the heading above them is no evidence that they are there.
+Future<void> _scrollToEpisodes(WidgetTester tester) => tester
+    .scrollUntilVisible(find.byType(MediaEpisodes), 200, scrollable: _pageList);
+
 void main() {
   testWidgets('a film in the Radarr library opens on its own page, in the '
       'Library tab', (tester) async {
@@ -156,12 +168,9 @@ void main() {
     ]);
     // Under the lead, the title's downloads now stand above the episodes: the
     // page reads down to them.
-    await tester.scrollUntilVisible(
-      find.text('Episodes'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await _scrollToEpisodes(tester);
     expect(find.text('Episodes'), findsWidgets);
+    expect(find.byType(MediaEpisodes), findsOneWidget);
 
     await _close(tester, harness, container);
   });
@@ -178,11 +187,7 @@ void main() {
     ) async {
       router.go(link);
       await _answer(tester);
-      await tester.scrollUntilVisible(
-        find.text('Episodes'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
+      await _scrollToEpisodes(tester);
       return tester
           .widget<MediaEpisodes>(find.byType(MediaEpisodes))
           .initialSeason;

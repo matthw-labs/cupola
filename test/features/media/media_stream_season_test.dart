@@ -83,12 +83,21 @@ Future<void> _tap(WidgetTester tester, Pattern label) async {
 Iterable<MediaPage> _shown(WidgetTester tester) =>
     tester.widgetList<MediaPage>(find.byType(MediaPage).hitTestable());
 
-/// The season the page's episodes opened on.
+/// The page's own list: the one that carries the episodes. A season's track
+/// scrolls on its own, inside it, and the list it was opened from may still be
+/// mounted beneath it.
+final _pageList = find
+    .descendant(of: find.byType(MediaPage), matching: find.byType(Scrollable))
+    .first;
+
+/// The season the page's episodes opened on, scrolled down to: the episodes
+/// build only once the lazy list reaches them, so the heading above them is no
+/// evidence that they are there.
 Future<int> _episodesOpenOn(WidgetTester tester) async {
   await tester.scrollUntilVisible(
-    find.text('Episodes'),
+    find.byType(MediaEpisodes),
     200,
-    scrollable: find.byType(Scrollable).first,
+    scrollable: _pageList,
   );
   return tester.widget<MediaEpisodes>(find.byType(MediaEpisodes)).initialSeason;
 }

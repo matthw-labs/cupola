@@ -67,6 +67,14 @@ Future<ServerSocket> _raw({
       onDone: () => dropped.isCompleted ? null : dropped.complete(),
       onError: (Object _) => dropped.isCompleted ? null : dropped.complete(),
     );
+    // A client that goes away is reported twice: once by the read half above,
+    // and once as the reset that ends this socket's own `done` future, which
+    // has no listener and would fail the test. Only that error is absorbed,
+    // and nothing else: [dropped] stays sourced from the read half alone, so a
+    // disconnect it never saw still times out instead of passing quietly.
+    socket.done.catchError((Object error) {
+      if (error is! SocketException) throw error;
+    });
     final bytes = utf8.encode(body);
     socket
       ..write(
