@@ -9,13 +9,26 @@ import 'package:cupola/features/home/data/home_live.dart';
 import 'package:cupola/features/home/data/stack_lights.dart';
 import 'package:cupola/features/home/domain/home_module.dart';
 import 'package:cupola/features/home/domain/stack_lights.dart';
+import 'package:cupola/features/jellyfin/presentation/jellyfin_provider.dart';
 import 'package:cupola/features/services/domain/service_summary.dart';
 import 'package:cupola/features/services/domain/source_coverage.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/stream/presentation/stream_activity_provider.dart';
+import 'package:cupola/features/tracearr/domain/models/tracearr_stream.dart';
+import 'package:cupola/features/tracearr/presentation/tracearr_live_provider.dart';
 
 import '../../../test_helpers/settings_scope.dart';
+
+class _CountingLive extends TracearrLiveNotifier {
+  static int reads = 0;
+
+  @override
+  Future<TracearrStreams> build() async {
+    reads++;
+    return const TracearrStreams(streams: []);
+  }
+}
 
 /// The Home's live modules, read again every thirty seconds while it is
 /// seen, and only those that are on with their services set up.
@@ -88,6 +101,49 @@ void main() {
     expect(reads(), 1);
     poll.close();
     // Riverpod disposes on its own scheduler, a moment behind the close.
+    await tester.pump(const Duration(milliseconds: 1));
+  });
+
+  testWidgets('Tracearr Live on with Now playing off reads Tracearr again and '
+      'leaves the media servers alone', (tester) async {
+    _CountingLive.reads = 0;
+    var jellyfinReads = 0;
+    final container = ProviderContainer(
+      overrides: [
+        ...await settingsScopeOverrides(
+          configured: const [ServiceKey.jellyfin, ServiceKey.tracearr],
+        ),
+        tracearrLiveProvider.overrideWith(_CountingLive.new),
+        jellyfinSessionsProvider.overrideWith((ref) async {
+          jellyfinReads++;
+          return const [];
+        }),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(tracearrLiveProvider, (_, _) {});
+    container.listen(jellyfinSessionsProvider, (_, _) {});
+    await container.read(tracearrLiveProvider.future);
+    await container.read(jellyfinSessionsProvider.future);
+    expect(_CountingLive.reads, 1);
+    expect(jellyfinReads, 1);
+
+    container
+        .read(homeLayoutProvider.notifier)
+        .setOn(HomeModule.nowPlaying, on: false);
+    container
+        .read(homeLayoutProvider.notifier)
+        .setOn(HomeModule.tracearrLive, on: true);
+    final poll = container.listen(homeLivePollProvider, (_, _) {});
+
+    await tester.pump(homeLiveInterval);
+    await tester.pump();
+
+    // Tracearr's one list again; the media server was not read again for a
+    // Now playing module that is not on.
+    expect(_CountingLive.reads, 2);
+    expect(jellyfinReads, 1);
+    poll.close();
     await tester.pump(const Duration(milliseconds: 1));
   });
 

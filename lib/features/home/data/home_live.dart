@@ -86,11 +86,17 @@ final List<ProviderOrFamily> homeSessionsSources = [
   streamActivityProvider,
 ];
 
-/// The poll that keeps Downloads and Now playing current, for the Home to
-/// watch while it is the page on screen (`watchWhileLive`).
+/// What Tracearr Live draws from: the one list Tracearr's Live tab and the
+/// Overview already share. Kept apart from [homeSessionsSources] so that a Home
+/// with only this module on reads Tracearr and not every media server's
+/// sessions for a Now playing module that is not there.
+final List<ProviderOrFamily> homeTracearrLiveSources = [tracearrLiveProvider];
+
+/// The poll that keeps Downloads, Now playing and Tracearr Live current, for
+/// the Home to watch while it is the page on screen (`watchWhileLive`).
 ///
 /// Asks only for the modules the person keeps on and whose services are set
-/// up: with neither there is no timer at all.
+/// up: with none of them there is no timer at all.
 final homeLivePollProvider = Provider.autoDispose<void>((ref) {
   final layout = ref.watch(homeLayoutProvider);
   bool live(HomeModule module) =>
@@ -109,8 +115,9 @@ final homeLivePollProvider = Provider.autoDispose<void>((ref) {
     );
   }
   final downloads = live(HomeModule.downloads);
-  final sessions = live(HomeModule.nowPlaying);
-  if (!downloads && !sessions) return;
+  final nowPlaying = live(HomeModule.nowPlaying);
+  final tracearrLive = live(HomeModule.tracearrLive);
+  if (!downloads && !nowPlaying && !tracearrLive) return;
   ref.gatedPoll(
     id: 'home.live',
     interval: homeLiveInterval,
@@ -118,7 +125,14 @@ final homeLivePollProvider = Provider.autoDispose<void>((ref) {
     // queue must not hold back who is watching, nor be thrown away.
     onTick: () {
       if (downloads) ref.readAgainUnlessInFlight(homeDownloadsSources);
-      if (sessions) ref.readAgainUnlessInFlight(homeSessionsSources);
+      // Both live modules read Tracearr's one list; Now playing's group
+      // already carries it, so asking for it twice in a tick would be two
+      // invalidations of the same provider.
+      if (nowPlaying) {
+        ref.readAgainUnlessInFlight(homeSessionsSources);
+      } else if (tracearrLive) {
+        ref.readAgainUnlessInFlight(homeTracearrLiveSources);
+      }
     },
   );
 });

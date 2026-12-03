@@ -1,7 +1,7 @@
 # HomeModule
 
 One module of the Home in the slab every module shares, the operator's modules of content (Continue watching, Coming
-up, Arrived, Downloads, Requests, Now playing; Featured, which has no slab, is
+up, Arrived, Downloads, Requests, Now playing; Tracearr Live; Featured, which has no slab, is
 [FeaturedPager](../FeaturedPager/README.md)), the three a person adds in Edit Home (Stack health, Storage, Discover
 shelf), the requester's (Ready to watch, Your requests, Trending this week, Coming soon), and the two pieces of the
 operator's Home that are not modules of content: Needs you, first by default and movable in Edit Home, and Set up next at the foot. A module decides
@@ -15,7 +15,9 @@ Rendered from `lib/features/home/presentation/widgets/home_module_frame.dart` (`
 `downloads_module.dart` (`HomeDownloadsModule`, `DownloadRow`, words in `lib/features/home/domain/downloads.dart`),
 `requests_module.dart` (`HomeRequestsModule`, its rows `DecisionRow` in
 `lib/features/services/presentation/dashboard_sections.dart`), `now_playing_module.dart` (`HomeNowPlayingModule`,
-words in `lib/features/home/domain/now_playing.dart`), `continue_watching_module.dart` (`HomeContinueWatchingModule`,
+words in `lib/features/home/domain/now_playing.dart`),
+`lib/features/home/presentation/widgets/tracearr_live_module.dart` (`HomeTracearrLiveModule`),
+`continue_watching_module.dart` (`HomeContinueWatchingModule`,
 `ContinueWatchingRow`, words in `lib/features/home/domain/continue_watching.dart`, read by
 `lib/features/home/data/resume.dart`), `coming_up_module.dart` (`HomeComingUpModule`, its rows `CalendarRow.home`, see
 [CalendarAgenda](../CalendarAgenda/README.md), words in `lib/features/home/domain/coming_up.dart`),
@@ -200,6 +202,40 @@ under it, a hairline between rows. A 4pt bar (`HomeRowBar`) says how far somethi
   - **See all N** opens the first media server's own page among the rows, the list it counts; Tracearr's Live only when
     every row is one only Tracearr sees.
 
+## Tracearr Live
+
+The optional operator module that reads Tracearr's own live list: off until the person switches it on in Edit Home,
+orderable there like any module, and separate from Now playing (one may be on without the other, and neither merges
+its rows into the other). It is the only Home surface that exists for Tracearr alone, so it needs no media server
+configured to draw.
+
+- **The frame**: `Tracearr Live`, the line `6 streams · 2 transcodes` (`1 stream`, and no transcode count when none
+  is transcoding), four rows at most, then `See all 6` to Tracearr's Live. The rows live in the same slab and at the
+  same geometry as every Home row, never cards.
+- **What leads**: the transcodes first, then the rest, each group in Tracearr's own order, so a row does not move
+  while the list is being read again. The summary counts the whole list, never the four rows drawn.
+- **A row**: the viewer's initial in a disc, the title over up to two lines (an episode by its show and code,
+  `Severance · S2 E3`), and under it the person and the screen (`Anna · Living room TV`), with how long is left
+  (`42 min left`) at the end of that line, and `Paused` before it while the player holds the stream. The method is
+  `Transcode`, `Direct stream` or `Direct play` in the informational blue; the output the server named (its codec and
+  its resolution) and the bitrate follow it when Tracearr sent them. An ink bar says how far the stream is, when its
+  runtime is known. The row is one target and opens the session sheet the Live tab opens; it draws no Stop, no Pause
+  and no second action.
+- **What Tracearr did not say**: a stream with no decision reads `Playing`, never a claimed direct play; a row with no
+  screen names the person alone; a row with no runtime draws no bar and no time left; output and bitrate are absent
+  rather than guessed. `Someone` stands for a row that names nobody.
+- **States**: nobody watching and Tracearr answering is no module at all. A Tracearr that did not answer keeps the
+  module in its place with the shared silent frame and Retry (`Tracearr did not answer`); a connection that only works
+  at home says so in the grey line and offers no Retry; switched on without Tracearr, the dashed outline asks for it.
+- **Freshness**: the rows are `tracearrLiveProvider`, the one list the Live tab and the Overview draw. The Home's own
+  poll reads it again while a module that shows it is on screen (`homeLivePollProvider`), so it starts no second poll
+  and opens no event stream of its own: the feed belongs to Tracearr's Live while that page is on screen, and a read
+  refreshes every surface at once.
+
+The catalog's Tracearr Live scenes draw the six-stream list in its four rows (two transcodes, a direct play and a
+direct stream), then the absences on their own: a paused stream, one with neither runtime nor decision, and one with
+no output, so the sheet shows both what a row says and what it leaves out.
+
 ## Stack health, Storage, Discover shelf
 
 Off until the person switches them on in Edit Home: the header already says how many services answer, and the rest
@@ -283,7 +319,8 @@ Needs you leading with the problems people reported (the flag), and again at 200
 Each sheet is drawn in the dark and the light room: the frame ready, loading, silent and needing a service; Needs
 you led by a group, by one fault and by a silent service; Set up next over Radarr, Sonarr and Seerr, and with what Seerr and Prowlarr know first; Downloads moving
 with one stuck and one queued, with qBittorrent silent, and with nothing moving; Requests with one row answered; Now playing with two
-playbacks, and with an Emby playback beside a Jellyfin one; Continue watching with two titles and asking who you are; Coming up over three days, and with Lidarr silent
+playbacks, and with an Emby playback beside a Jellyfin one; Tracearr Live with six streams and two transcoding at the
+phone, a tablet's 720 and the narrowest 320, its four rows of absent figures, with its Tracearr silent, switched on without it, and at 200%; Continue watching with two titles and asking who you are; Coming up over three days, and with Lidarr silent
 and nothing by Friday; Arrived over a week, with Radarr 4K silent, and as last drawn at a cold start under the Home's line; Stack health with three faults, with Radarr
 silent, and checking; Storage with a disk in trouble, and with TrueNAS silent; Storage and Discover shelf asking for
 their services; the Edit Home row; text at 200% with Downloads, with Stack health, Storage and Discover shelf asking for
@@ -294,6 +331,8 @@ the [RequesterRequestRow](../RequesterRequestRow/README.md) sheet.
 
 - Do let a module draw nothing when it has nothing to say, and only then.
 - Don't put a card inside the slab, or a second Retry under a silent module.
+- Don't merge Tracearr Live into Now playing or read its rows through a second provider: the lists answer different
+  questions, and a stream counted twice is a figure that disagrees with Live.
 - Don't paint Approve green or Decline red: neither is a state. Red is a service that did not answer.
 - Don't paint a full pool amber: only a state takes colour, and 90% used is a figure.
 - Don't say `Set up X` twice on one Home: a missing service is named by Set up next, once.

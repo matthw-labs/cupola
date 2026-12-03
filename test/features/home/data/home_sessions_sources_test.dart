@@ -27,6 +27,11 @@ void main() {
     expect(homeSessionsSources, contains(tracearrStreamsForProvider));
   });
 
+  test('Tracearr Live reads its own list, and no media server for a Now '
+      'playing module that is not on', () {
+    expect(homeTracearrLiveSources, [tracearrLiveProvider]);
+  });
+
   test('so are the family over its connections and the merge', () {
     expect(homeSessionsSources, contains(streamSessionsForProvider));
     expect(homeSessionsSources, contains(streamActivityProvider));

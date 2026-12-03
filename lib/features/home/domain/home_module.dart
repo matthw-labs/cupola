@@ -132,6 +132,17 @@ enum HomeModule {
     ],
   ),
 
+  /// Tracearr's own live list: who is watching, on which device, and how it
+  /// reaches them. Separate from Now playing, and off until the person
+  /// switches it on: the media servers' own sessions already have a module.
+  tracearrLive(
+    audience: Audience.operator,
+    label: 'Tracearr Live',
+    line: 'Who is watching on Tracearr, and how it reaches them',
+    services: [ServiceKey.tracearr],
+    defaultOn: false,
+  ),
+
   /// Every service's light on one slab: the Stack tab, folded. Off until the
   /// person switches it on, since the header already answers.
   stackHealth(

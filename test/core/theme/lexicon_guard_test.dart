@@ -518,6 +518,11 @@ const _allowed = <({String file, String literal, String reason})>[
         'sessions',
   ),
   (
+    file: 'lib/features/home/domain/home_module.dart',
+    literal: 'Tracearr Live',
+    reason: "the Home module named for the Tracearr tab it opens",
+  ),
+  (
     file: 'lib/features/tracearr/domain/models/tracearr_server.dart',
     literal: 'online',
     reason:

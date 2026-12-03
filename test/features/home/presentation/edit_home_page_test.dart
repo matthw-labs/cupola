@@ -84,8 +84,8 @@ void main() {
       find.descendant(of: needsYouRow.first, matching: find.byType(Switch)),
       findsNothing,
     );
-    // The ten ordered modules and Set up next each have one.
-    expect(find.byType(Switch), findsNWidgets(11));
+    // The eleven ordered modules with a switch and Set up next each have one.
+    expect(find.byType(Switch), findsNWidgets(12));
     final reset = tester.widget<OutlinedButton>(find.byType(OutlinedButton));
     expect(reset.onPressed, isNull);
     // The other person's default, from the registry.
@@ -116,6 +116,7 @@ void main() {
       HomeModule.arrived,
       HomeModule.requests,
       HomeModule.nowPlaying,
+      HomeModule.tracearrLive,
       HomeModule.stackHealth,
       HomeModule.storage,
       HomeModule.discoverShelf,
@@ -220,6 +221,7 @@ void main() {
 
     expect(find.text('Trending this week'), findsOneWidget);
     expect(find.text('Needs you'), findsNothing);
+    expect(find.textContaining('Tracearr'), findsNothing);
     expect(container.read(homeLayoutProvider).isDefault, isTrue);
 
     await tester.tap(find.byType(Switch).first);
