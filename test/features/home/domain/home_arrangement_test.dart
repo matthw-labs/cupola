@@ -13,6 +13,7 @@ void main() {
     HomeModule.downloads,
     HomeModule.requests,
     HomeModule.nowPlaying,
+    HomeModule.tracearrLive,
     HomeModule.stackHealth,
     HomeModule.trending,
   ];
@@ -41,6 +42,7 @@ void main() {
       HomeRowOne(HomeModule.arrived),
       HomeRowPair(HomeModule.downloads, HomeModule.requests),
       HomeRowOne(HomeModule.nowPlaying),
+      HomeRowOne(HomeModule.tracearrLive),
       HomeRowOne(HomeModule.stackHealth),
       HomeRowOne(HomeModule.trending),
     ]);
@@ -51,7 +53,12 @@ void main() {
     expect(homeRowsOf(operator, HomeMode.columns), const [
       HomeRowOne(HomeModule.needsYou),
       HomeRowColumns(
-        main: [HomeModule.featured, HomeModule.arrived, HomeModule.nowPlaying],
+        main: [
+          HomeModule.featured,
+          HomeModule.arrived,
+          HomeModule.nowPlaying,
+          HomeModule.tracearrLive,
+        ],
         side: [
           HomeModule.comingUp,
           HomeModule.downloads,

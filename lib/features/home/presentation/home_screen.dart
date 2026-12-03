@@ -50,12 +50,14 @@ import 'package:cupola/features/home/presentation/widgets/requests_module.dart';
 import 'package:cupola/features/home/presentation/widgets/set_up_next_module.dart';
 import 'package:cupola/features/home/presentation/widgets/stack_health_module.dart';
 import 'package:cupola/features/home/presentation/widgets/storage_module.dart';
+import 'package:cupola/features/home/presentation/widgets/tracearr_live_module.dart';
 import 'package:cupola/features/home/presentation/widgets/your_requests_module.dart';
 import 'package:cupola/features/requests/data/my_requests_provider.dart';
 import 'package:cupola/features/services/domain/dashboard_decision.dart';
 import 'package:cupola/features/services/presentation/dashboard_retry.dart';
 import 'package:cupola/features/services/presentation/nothing_set_up.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart';
+import 'package:cupola/features/settings/data/connection_reach_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/home/domain/home_arrangement.dart';
@@ -63,6 +65,7 @@ import 'package:cupola/features/home/presentation/widgets/balanced_columns.dart'
 import 'package:cupola/features/shell/domain/settings_return.dart';
 import 'package:cupola/features/shell/domain/shell_audience.dart';
 import 'package:cupola/features/stream/presentation/stream_activity_provider.dart';
+import 'package:cupola/features/tracearr/presentation/tracearr_live_provider.dart';
 
 /// The first tab: today, and the modules the person keeps on it.
 ///
@@ -237,6 +240,7 @@ Widget homeModuleView(HomeModule module) => switch (module) {
   HomeModule.downloads => const HomeDownloadsModule(),
   HomeModule.requests => const HomeRequestsModule(),
   HomeModule.nowPlaying => const HomeNowPlayingModule(),
+  HomeModule.tracearrLive => const HomeTracearrLiveModule(),
   HomeModule.stackHealth => const HomeStackHealthModule(),
   HomeModule.storage => const HomeStorageModule(),
   HomeModule.discoverShelf => const HomeDiscoverShelfModule(),
@@ -398,7 +402,10 @@ Future<void> _refreshHome(WidgetRef ref) async {
     for (final source in DecisionSource.values)
       settle(ref.read(dashboardDecisionSourceProvider(source).future)),
     settle(ref.read(servicesArrivalsProvider.future)),
-    settle(ref.read(streamActivityProvider.future)),
+    if (_isOn(ref, HomeModule.nowPlaying))
+      settle(ref.read(streamActivityProvider.future)),
+    if (_isOn(ref, HomeModule.tracearrLive) && _tracearrReadable(ref))
+      settle(ref.read(tracearrLiveProvider.future)),
     settle(ref.read(libraryCalendarProvider.future)),
     settle(ref.read(homeResumeProvider.future)),
     settle(ref.read(featuredProvider.future)),
@@ -413,6 +420,18 @@ Future<void> _refreshHome(WidgetRef ref) async {
 /// Home draws.
 bool _isOn(WidgetRef ref, HomeModule module) =>
     ref.read(homeLayoutProvider).isOn(module);
+
+/// Whether Tracearr can be asked at all from here: it is set up, and either
+/// it has an address away or the app is at home. A pull does not ask a
+/// connection that is not set up, or one the app is away from and that has no
+/// address away: the read would only be refused.
+bool _tracearrReadable(WidgetRef ref) {
+  final settings = ref.read(currentSettingsProvider);
+  if (!settings.isServiceConfigured(ServiceKey.tracearr)) return false;
+  final instance = ref.read(activeInstanceProvider(ServiceKey.tracearr));
+  if (instance == null) return false;
+  return instance.away != null || !ref.read(awayFromHomeProvider);
+}
 
 void _invalidateHome(WidgetRef ref) {
   if (ref.read(shellAudienceProvider) == Audience.requester) {

@@ -26,6 +26,7 @@ void main() {
         HomeModule.downloads,
         HomeModule.requests,
         HomeModule.nowPlaying,
+        HomeModule.tracearrLive,
         HomeModule.stackHealth,
         HomeModule.storage,
         HomeModule.discoverShelf,
@@ -54,6 +55,7 @@ void main() {
         HomeModule.downloads,
         HomeModule.requests,
         HomeModule.nowPlaying,
+        HomeModule.tracearrLive,
         HomeModule.stackHealth,
         HomeModule.storage,
         HomeModule.discoverShelf,
@@ -76,6 +78,7 @@ void main() {
         HomeModule.stackHealth,
         HomeModule.storage,
         HomeModule.discoverShelf,
+        HomeModule.tracearrLive,
       });
       expect(layout.shown, [
         for (final module in HomeModule.of(operator))
@@ -120,6 +123,7 @@ void main() {
         HomeModule.comingUp,
         HomeModule.requests,
         HomeModule.nowPlaying,
+        HomeModule.tracearrLive,
         HomeModule.stackHealth,
         HomeModule.storage,
         HomeModule.discoverShelf,
@@ -131,6 +135,7 @@ void main() {
         HomeModule.stackHealth,
         HomeModule.storage,
         HomeModule.discoverShelf,
+        HomeModule.tracearrLive,
       });
     });
 
@@ -146,6 +151,7 @@ void main() {
         HomeModule.comingUp,
         HomeModule.requests,
         HomeModule.nowPlaying,
+        HomeModule.tracearrLive,
         HomeModule.stackHealth,
         HomeModule.storage,
         HomeModule.discoverShelf,
@@ -206,6 +212,7 @@ void main() {
         HomeModule.arrived,
         HomeModule.requests,
         HomeModule.nowPlaying,
+        HomeModule.tracearrLive,
         HomeModule.stackHealth,
         HomeModule.storage,
         HomeModule.discoverShelf,
@@ -252,6 +259,7 @@ void main() {
         HomeModule.arrived,
         HomeModule.requests,
         HomeModule.nowPlaying,
+        HomeModule.tracearrLive,
         HomeModule.stackHealth,
         HomeModule.storage,
         HomeModule.discoverShelf,
@@ -293,6 +301,7 @@ void main() {
         HomeModule.requests,
         HomeModule.arrived,
         HomeModule.nowPlaying,
+        HomeModule.tracearrLive,
         HomeModule.stackHealth,
         HomeModule.storage,
         HomeModule.discoverShelf,
@@ -307,6 +316,7 @@ void main() {
         HomeModule.arrived,
         HomeModule.downloads,
         HomeModule.nowPlaying,
+        HomeModule.tracearrLive,
         HomeModule.stackHealth,
         HomeModule.storage,
         HomeModule.discoverShelf,

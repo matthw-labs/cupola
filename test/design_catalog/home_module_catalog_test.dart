@@ -4,6 +4,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/capability/audience.dart';
@@ -37,6 +38,7 @@ import 'package:cupola/features/home/presentation/widgets/needs_you_banner.dart'
 import 'package:cupola/features/home/presentation/widgets/now_playing_module.dart';
 import 'package:cupola/features/home/presentation/widgets/requests_module.dart';
 import 'package:cupola/features/home/presentation/widgets/set_up_next_module.dart';
+import 'package:cupola/features/home/presentation/widgets/tracearr_live_module.dart';
 import 'package:cupola/features/services/domain/arr_import.dart';
 import 'package:cupola/features/services/domain/dashboard_decision.dart';
 import 'package:cupola/features/services/domain/in_flight.dart';
@@ -49,6 +51,13 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/stream/domain/models/stream_item.dart';
 import 'package:cupola/features/stream/domain/models/stream_session.dart';
 import 'package:cupola/features/stream/presentation/stream_activity_provider.dart';
+import 'package:cupola/features/tracearr/data/tracearr_client.dart';
+import 'package:cupola/features/tracearr/domain/models/tracearr_enums.dart';
+import 'package:cupola/features/tracearr/domain/models/tracearr_playback.dart';
+import 'package:cupola/features/tracearr/domain/models/tracearr_server.dart';
+import 'package:cupola/features/tracearr/domain/models/tracearr_stream.dart';
+import 'package:cupola/features/tracearr/presentation/tracearr_live_provider.dart';
+import 'package:cupola/features/tracearr/presentation/tracearr_provider.dart';
 
 import '../test_helpers/settings_scope.dart';
 import 'calendar_world.dart';
@@ -260,6 +269,206 @@ final _tracearrSettings = settingsWithServices(const [
   ServiceKey.jellyfin,
   ServiceKey.tracearr,
 ]);
+
+/// One stream as Tracearr answers it, with only the fields the row needs: what
+/// the server did not send stays absent, never a figure made up for the sheet.
+TracearrStream _tracearrStream({
+  required String id,
+  required String user,
+  required String title,
+  TracearrMediaType type = TracearrMediaType.movie,
+  String? showTitle,
+  int? season,
+  int? episode,
+  String? device,
+  TracearrServerType serverType = TracearrServerType.plex,
+  int? runtimeMinutes,
+  double? watched,
+  bool transcode = false,
+  TracearrDecision? decision = TracearrDecision.directPlay,
+  bool paused = false,
+  String? resolution,
+  String? codec,
+  int? bitrateKbps,
+}) {
+  final video = transcode ? TracearrDecision.transcode : decision;
+  return TracearrStream(
+    id: id,
+    server: TracearrServerRef(
+      id: '${serverType.name}-catalog',
+      name: 'Casa',
+      type: serverType,
+    ),
+    person: TracearrPerson(name: user),
+    media: TracearrMedia(
+      type: type,
+      title: title,
+      showTitle: showTitle,
+      seasonNumber: season,
+      episodeNumber: episode,
+      durationMs: runtimeMinutes == null ? null : runtimeMinutes * 60000,
+    ),
+    device: TracearrDevice(device: device),
+    quality: TracearrQuality(
+      isTranscode: transcode,
+      videoDecision: video,
+      audioDecision: video == null
+          ? null
+          : transcode
+          ? TracearrDecision.transcode
+          : TracearrDecision.directPlay,
+      bitrate: bitrateKbps,
+      resolution: resolution,
+      output: TracearrMediaFormat(videoCodec: codec, videoCodecDisplay: codec),
+    ),
+    state: paused ? TracearrStreamState.paused : TracearrStreamState.playing,
+    progressMs: runtimeMinutes == null || watched == null
+        ? 0
+        : (runtimeMinutes * 60000 * watched).round(),
+  );
+}
+
+/// The household's evening as Tracearr sees it: six streams, two transcoding,
+/// every way a stream reaches a screen, one paused, and the figures Tracearr
+/// did not send left out of two rows.
+final _tracearrSix = TracearrStreams(
+  streams: [
+    _tracearrStream(
+      id: 'blade-runner',
+      user: 'Anna',
+      title: 'Blade Runner 2049',
+      device: 'Living room TV',
+      runtimeMinutes: 163,
+      watched: 0.74,
+      transcode: true,
+      resolution: '1080p',
+      codec: 'H.264',
+      bitrateKbps: 8000,
+    ),
+    _tracearrStream(
+      id: 'severance',
+      user: 'Marco',
+      title: 'The Second Cycle',
+      showTitle: 'Severance',
+      type: TracearrMediaType.episode,
+      season: 2,
+      episode: 3,
+      device: 'iPad',
+      serverType: TracearrServerType.jellyfin,
+      runtimeMinutes: 50,
+      watched: 0.63,
+      transcode: true,
+      resolution: '720p',
+      codec: 'H.264',
+      bitrateKbps: 4000,
+    ),
+    _tracearrStream(
+      id: 'dune',
+      user: 'Giulia',
+      title: 'Dune: Part Two',
+      device: 'Apple TV',
+      runtimeMinutes: 167,
+      watched: 0.60,
+      decision: TracearrDecision.directPlay,
+      resolution: '4K',
+      codec: 'HEVC',
+      bitrateKbps: 22000,
+    ),
+    _tracearrStream(
+      id: 'the-bear',
+      user: 'Luca',
+      title: 'Napkins',
+      showTitle: 'The Bear',
+      type: TracearrMediaType.episode,
+      season: 3,
+      episode: 4,
+      device: 'Firefox',
+      serverType: TracearrServerType.jellyfin,
+      runtimeMinutes: 30,
+      watched: 0.71,
+      decision: TracearrDecision.copy,
+    ),
+    _tracearrStream(
+      id: 'arrival',
+      user: 'Sara',
+      title: 'Arrival',
+      device: 'MacBook',
+      runtimeMinutes: 116,
+      watched: 0.75,
+      decision: TracearrDecision.directPlay,
+      paused: true,
+      resolution: '1080p',
+      codec: 'H.264',
+      bitrateKbps: 10000,
+    ),
+    // Tracearr sent no runtime, no decision and no technical line: the row says
+    // what it knows and invents none of it.
+    _tracearrStream(
+      id: 'andor',
+      user: 'Paolo',
+      title: 'One Way Out',
+      showTitle: 'Andor',
+      type: TracearrMediaType.episode,
+      season: 2,
+      episode: 1,
+      device: 'Android TV',
+      serverType: TracearrServerType.jellyfin,
+      decision: null,
+    ),
+  ],
+  summary: const TracearrStreamSummary(total: 6, transcodes: 2),
+);
+
+/// Four rows with no room to hide behind a full one: one transcodes, one is
+/// paused, one has neither runtime nor decision, and one has no output.
+final _tracearrAbsent = TracearrStreams(
+  streams: [
+    for (final id in ['blade-runner', 'arrival', 'andor', 'the-bear'])
+      _tracearrSix.streams.firstWhere((stream) => stream.id == id),
+  ],
+  summary: const TracearrStreamSummary(total: 4, transcodes: 1),
+);
+
+/// The live list, fixed: nothing of it reaches a socket from a sheet.
+class _TracearrLiveOf extends TracearrLiveNotifier {
+  _TracearrLiveOf(this.streams);
+
+  final TracearrStreams streams;
+
+  @override
+  Future<TracearrStreams> build() async => streams;
+}
+
+/// A Tracearr that did not answer at all.
+class _TracearrLiveFails extends TracearrLiveNotifier {
+  @override
+  Future<TracearrStreams> build() async =>
+      throw const ClassifiedFailure(ServiceFailureReason.unreachable);
+}
+
+/// The overrides every Tracearr Live scene needs: its one connection set up, the
+/// rows fixed, and the feed left closed, since a sheet has no page to gate it.
+List<Override> _tracearrLive(TracearrStreams streams) => [
+  currentSettingsProvider.overrideWith(
+    (ref) => settingsWithServices(const [ServiceKey.tracearr]),
+  ),
+  tracearrClientProvider.overrideWithValue(
+    TracearrClient(baseUrl: 'https://tracearr.test', apiKey: 'tracearr-key'),
+  ),
+  tracearrLiveProvider.overrideWith(() => _TracearrLiveOf(streams)),
+  tracearrLiveFeedProvider.overrideWith((ref) {}),
+];
+
+List<Override> get _tracearrLiveSilent => [
+  currentSettingsProvider.overrideWith(
+    (ref) => settingsWithServices(const [ServiceKey.tracearr]),
+  ),
+  tracearrClientProvider.overrideWithValue(
+    TracearrClient(baseUrl: 'https://tracearr.test', apiKey: 'tracearr-key'),
+  ),
+  tracearrLiveProvider.overrideWith(_TracearrLiveFails.new),
+  tracearrLiveFeedProvider.overrideWith((ref) {}),
+];
 
 /// The calendar of the boards' household, as Coming up reads it.
 LibraryCalendar _calendar(
@@ -857,6 +1066,70 @@ void main() {
             ],
           ),
         ],
+      ),
+      CatalogScene(
+        'Tracearr Live · six streams, two transcoding: four rows, transcodes '
+        'first, a direct play and a direct stream, and the output Tracearr did '
+        'not send left out',
+        (_) => const HomeTracearrLiveModule(),
+        id: 'tracearr-live-populated',
+        width: 390,
+        overrides: _tracearrLive(_tracearrSix),
+      ),
+      CatalogScene(
+        'Tracearr Live · what Tracearr left out: a paused stream, one with no '
+        'runtime, one with no decision and one with no output, each row saying '
+        'only what it knows',
+        (_) => const HomeTracearrLiveModule(),
+        id: 'tracearr-live-absent',
+        width: 390,
+        overrides: _tracearrLive(_tracearrAbsent),
+      ),
+      CatalogScene(
+        'Tracearr Live · a tablet\'s column, 720: the same rows, the technical '
+        'line and the time left given room',
+        (_) => const HomeTracearrLiveModule(),
+        id: 'tracearr-live-wider',
+        width: 720,
+        overrides: _tracearrLive(_tracearrSix),
+      ),
+      CatalogScene(
+        'Tracearr Live · the narrowest phone, 320: the title keeps one line '
+        'with its ellipsis, and the person, the time left and the method wrap '
+        'under it',
+        (_) => const HomeTracearrLiveModule(),
+        id: 'tracearr-live-narrow',
+        width: 320,
+        overrides: _tracearrLive(_tracearrSix),
+      ),
+      CatalogScene(
+        'Tracearr Live and its Tracearr did not answer: the module keeps its '
+        'place, names the service and offers Retry',
+        (_) => const HomeTracearrLiveModule(),
+        id: 'tracearr-live-silent',
+        width: 390,
+        overrides: _tracearrLiveSilent,
+      ),
+      CatalogScene(
+        'Tracearr Live switched on without Tracearr: dimmed, still a target, '
+        'and the service named',
+        (_) => const HomeTracearrLiveModule(),
+        id: 'tracearr-live-needed',
+        width: 390,
+        overrides: [
+          currentSettingsProvider.overrideWith(
+            (ref) => settingsWithServices(const [ServiceKey.jellyfin]),
+          ),
+        ],
+      ),
+      CatalogScene(
+        'Text at 200% · Tracearr Live: the summary and a row\'s person, time '
+        'left and method wrap under the title, and See all 6 keeps its target',
+        (_) => const HomeTracearrLiveModule(),
+        id: 'tracearr-live-text-200',
+        width: 390,
+        textScale: catalogTextScale,
+        overrides: _tracearrLive(_tracearrSix),
       ),
       CatalogScene(
         'Continue watching · the series, the episode and how long is left, '

@@ -60,6 +60,7 @@ HomePlace homePlaceOf(HomeModule module) => switch (module) {
   HomeModule.continueWatching ||
   HomeModule.arrived ||
   HomeModule.nowPlaying ||
+  HomeModule.tracearrLive ||
   HomeModule.readyToWatch ||
   HomeModule.yourRequests => HomePlace.main,
   HomeModule.comingUp ||

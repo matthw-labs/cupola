@@ -173,7 +173,8 @@ String _otherPerson(Audience audience) {
       : Audience.operator;
   final names = joinWithAnd([
     for (final module in HomeModule.of(other))
-      if (module.placement != HomePlacement.last) module.label,
+      if (module.defaultOn && module.placement != HomePlacement.last)
+        module.label,
   ]);
   return switch (other) {
     Audience.requester =>

@@ -17,6 +17,10 @@ void main() {
     expect(HomeModule.nowPlaying.services.length, sessionServices.length);
   });
 
+  test('Tracearr Live reads Tracearr, and nothing else', () {
+    expect(HomeModule.tracearrLive.services, [ServiceKey.tracearr]);
+  });
+
   test('Continue watching reads every media server and nothing else', () {
     expect(HomeModule.continueWatching.services.toSet(), mediaServers.toSet());
     expect(HomeModule.continueWatching.services.length, mediaServers.length);
