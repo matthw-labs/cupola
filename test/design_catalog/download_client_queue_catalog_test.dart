@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cupola/core/widgets/service_overview.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_screen.dart';
+import 'package:cupola/features/qbittorrent/presentation/widgets/torrent_tile.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_screen.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_screen.dart';
 import 'package:cupola/features/services/presentation/service_bar_action.dart';
@@ -41,6 +42,47 @@ void main() {
         ),
         width: 390,
         height: 1000,
+      ),
+      CatalogScene(
+        'qBittorrent Queue · selection',
+        (_) => _serviceQueue(
+          ServiceKey.qbittorrent,
+          const QbittorrentScreen(
+            topPadding: ServiceOverviewPage.hostedTopPadding,
+          ),
+        ),
+        width: 390,
+        height: 1000,
+        id: 'qbittorrent-queue-selection',
+        act: _selectTwo,
+      ),
+      CatalogScene(
+        'qBittorrent Queue · selection at 200%',
+        (_) => _serviceQueue(
+          ServiceKey.qbittorrent,
+          const QbittorrentScreen(
+            topPadding: ServiceOverviewPage.hostedTopPadding,
+          ),
+        ),
+        width: 390,
+        height: 1200,
+        textScale: catalogTextScale,
+        id: 'qbittorrent-queue-selection-200',
+        act: _selectTwo,
+      ),
+      CatalogScene(
+        'qBittorrent Queue · selection in a wide window',
+        (_) => _serviceQueue(
+          ServiceKey.qbittorrent,
+          const QbittorrentScreen(
+            topPadding: ServiceOverviewPage.hostedTopPadding,
+          ),
+        ),
+        width: 1200,
+        height: 900,
+        platform: CatalogPlatform.desktop,
+        id: 'qbittorrent-queue-selection-desktop',
+        act: _selectTwo,
       ),
       CatalogScene(
         'SABnzbd Queue',
@@ -107,6 +149,42 @@ void main() {
 Future<void> _openSort(WidgetTester tester, Finder scene) async {
   final sort = find.descendant(of: scene, matching: find.text('Sort'));
   if (sort.evaluate().isNotEmpty) await tester.tap(sort);
+}
+
+/// Starts a queue selection with the long press the screen listens for, then
+/// adds the row below it with a tap: the two gestures that put two torrents in
+/// the bar. Both land on the torrents the world's qBittorrent answers with, so
+/// the sheet shows the real queue's own rows, not a stand-in list.
+///
+/// At the default size both rows sit in the viewport. The taller bar at 200%
+/// can leave the second pick below the fold, so only then is that row scrolled
+/// to the middle of the list, each gesture is followed by a pump, and the
+/// count proves both landed.
+Future<void> _selectTwo(WidgetTester tester, Finder scene) async {
+  Future<void> pick(int index, {required bool long}) async {
+    final tile = find
+        .descendant(of: scene, matching: find.byType(TorrentTile))
+        .at(index);
+    if (tile.hitTestable().evaluate().isEmpty) {
+      await Scrollable.ensureVisible(tester.element(tile), alignment: 0.5);
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(tile.hitTestable(), findsOneWidget);
+    if (long) {
+      await tester.longPress(tile);
+    } else {
+      await tester.tap(tile);
+    }
+  }
+
+  await pick(0, long: true);
+  await tester.pump(const Duration(milliseconds: 100));
+  await pick(1, long: false);
+  await tester.pump(const Duration(milliseconds: 100));
+  expect(
+    find.descendant(of: scene, matching: find.text('2 selected')),
+    findsOneWidget,
+  );
 }
 
 Widget _serviceQueue(ServiceKey service, Widget child) => EmbyWorldScope(
