@@ -39,7 +39,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 TESTLAB = ROOT / "test" / "e2e" / "testlab"
 JOURNEY_FILE = ROOT / "integration_test" / "journeys" / "media_server_journey_test.dart"
-SIMULATOR = "403B5E0A-6A4E-4CB4-A151-87A6DA34E55F"
+SIMULATOR = "27D29C98-D2F3-4024-B372-7B1215EDD221"
 
 
 @dataclass(frozen=True)
