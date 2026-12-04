@@ -1,0 +1,4 @@
+Add Tracearr Live to Home to see active sessions and playback details.
+Download service overviews and queues are easier to scan, search and filter.
+Release search and Needs you cards have a clearer layout.
+The qBittorrent selection bar keeps its actions reachable on narrow screens and with larger text.
