@@ -157,6 +157,9 @@ class RequesterRequestRow extends StatelessWidget {
             : const Border(),
       ),
       child: InkWell(
+        // The row's own node carries the name and the tap; the ink is for the
+        // finger, so it stays out of the semantics tree.
+        excludeFromSemantics: true,
         onTap: onTap,
         borderRadius: AppRadius.borderRadiusSm,
         child: Padding(

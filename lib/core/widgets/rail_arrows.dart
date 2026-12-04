@@ -149,19 +149,22 @@ class _Arrows extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    // The pointer's alone: Tab walks the posters themselves.
+    // The pointer's alone: Tab walks the posters themselves. A screen reader
+    // scrolls the rail itself, so the arrows stay out of its tree too.
     Widget arrow(IconData icon, VoidCallback? onPressed, String key) =>
         ExcludeFocus(
-          child: IconButton(
-            key: ValueKey('rail-arrow-$key'),
-            onPressed: onPressed,
-            icon: Icon(icon),
-            iconSize: 22,
-            color: colorScheme.onSurface,
-            disabledColor: CupolaThemeColors.of(context).dimText,
-            style: IconButton.styleFrom(
-              minimumSize: const Size.square(44),
-              visualDensity: VisualDensity.standard,
+          child: ExcludeSemantics(
+            child: IconButton(
+              key: ValueKey('rail-arrow-$key'),
+              onPressed: onPressed,
+              icon: Icon(icon),
+              iconSize: 22,
+              color: colorScheme.onSurface,
+              disabledColor: CupolaThemeColors.of(context).dimText,
+              style: IconButton.styleFrom(
+                minimumSize: const Size.square(44),
+                visualDensity: VisualDensity.standard,
+              ),
             ),
           ),
         );

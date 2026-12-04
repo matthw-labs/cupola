@@ -466,24 +466,21 @@ class MediaPlate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
-    // Its own node: merged into the page's first row, it read as wide as
+    // PressableScale's node is its own container, named by the label and
+    // carrying the tap: merged into the page's first row, it read as wide as
     // the page and a pointer aimed at its middle missed the plate.
-    return Semantics(
-      container: true,
-      button: true,
-      label: label,
-      child: PressableScale(
-        onTap: onTap,
-        child: Container(
-          width: DesignTokens.sizeTouch,
-          height: DesignTokens.sizeTouch,
-          decoration: BoxDecoration(
-            color: room.fillControl,
-            borderRadius: BorderRadius.circular(AppRadius.control),
-            border: Border.all(color: room.edge),
-          ),
-          child: Icon(icon, size: iconSize, color: room.ink),
+    return PressableScale(
+      onTap: onTap,
+      semanticLabel: label,
+      child: Container(
+        width: DesignTokens.sizeTouch,
+        height: DesignTokens.sizeTouch,
+        decoration: BoxDecoration(
+          color: room.fillControl,
+          borderRadius: BorderRadius.circular(AppRadius.control),
+          border: Border.all(color: room.edge),
         ),
+        child: Icon(icon, size: iconSize, color: room.ink),
       ),
     );
   }

@@ -1120,29 +1120,25 @@ class _OnboardingFieldState extends State<OnboardingField> {
                 ),
               ),
               if (widget.isSecret)
-                Semantics(
-                  button: true,
-                  label: _revealed
+                // The tooltip is the button's name; a Semantics wrapped around
+                // the button would publish a second, non-acting node.
+                IconButton(
+                  onPressed: () => setState(() => _revealed = !_revealed),
+                  icon: Icon(
+                    _revealed
+                        ? Icons.visibility_off_rounded
+                        : Icons.visibility_rounded,
+                    size: 18,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                  constraints: const BoxConstraints(
+                    minWidth: 44,
+                    minHeight: 44,
+                  ),
+                  padding: EdgeInsets.zero,
+                  tooltip: _revealed
                       ? 'Hide ${widget.label}'
                       : 'Show ${widget.label}',
-                  child: IconButton(
-                    onPressed: () => setState(() => _revealed = !_revealed),
-                    icon: Icon(
-                      _revealed
-                          ? Icons.visibility_off_rounded
-                          : Icons.visibility_rounded,
-                      size: 18,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                    constraints: const BoxConstraints(
-                      minWidth: 44,
-                      minHeight: 44,
-                    ),
-                    padding: EdgeInsets.zero,
-                    tooltip: _revealed
-                        ? 'Hide ${widget.label}'
-                        : 'Show ${widget.label}',
-                  ),
                 ),
               if (widget.trailing != null) widget.trailing!,
             ],

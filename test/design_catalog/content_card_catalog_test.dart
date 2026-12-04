@@ -129,7 +129,13 @@ void main() {
           spacing: 16,
           children: [
             _cell(const ContentCard(imageUrl: CatalogArt.poster)),
-            _cell(ContentCard(imageUrl: CatalogArt.poster, onTap: () {})),
+            _cell(
+              ContentCard(
+                imageUrl: CatalogArt.poster,
+                onTap: () {},
+                semanticLabel: 'Cosmos Laundromat',
+              ),
+            ),
           ],
         ),
       ),
@@ -231,15 +237,29 @@ void main() {
         (_) => Wrap(
           spacing: 24,
           children: [
-            _cell(ContentCard(imageUrl: CatalogArt.poster, onTap: () {})),
+            _cell(
+              ContentCard(
+                imageUrl: CatalogArt.poster,
+                onTap: () {},
+                semanticLabel: 'Cosmos Laundromat',
+              ),
+            ),
             CatalogPointer.hover(
               child: _cell(
-                ContentCard(imageUrl: CatalogArt.poster, onTap: () {}),
+                ContentCard(
+                  imageUrl: CatalogArt.poster,
+                  onTap: () {},
+                  semanticLabel: 'Cosmos Laundromat',
+                ),
               ),
             ),
             CatalogPointer.focus(
               child: _cell(
-                ContentCard(imageUrl: CatalogArt.poster, onTap: () {}),
+                ContentCard(
+                  imageUrl: CatalogArt.poster,
+                  onTap: () {},
+                  semanticLabel: 'Cosmos Laundromat',
+                ),
               ),
             ),
           ],

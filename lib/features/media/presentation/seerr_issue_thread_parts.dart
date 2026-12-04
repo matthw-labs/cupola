@@ -508,11 +508,10 @@ class _SendButton extends StatelessWidget {
       child: Center(child: glyph),
     );
     if (onTap == null) return plate;
-    return Semantics(
-      container: true,
-      button: true,
-      label: 'Send reply',
-      child: PressableScale(onTap: sending ? () {} : onTap, child: plate),
+    return PressableScale(
+      onTap: sending ? () {} : onTap,
+      semanticLabel: 'Send reply',
+      child: plate,
     );
   }
 }

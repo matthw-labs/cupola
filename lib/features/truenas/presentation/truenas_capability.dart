@@ -163,11 +163,13 @@ Widget trueNasGatedButton({
   builder: builder,
 );
 
-/// A `Switch` TrueNAS write gated on [area].
+/// A `Switch` TrueNAS write gated on [area]. [label] names what the switch
+/// turns on or off, as the row beside it draws it.
 Widget trueNasGatedToggle({
   required WidgetRef ref,
   required String area,
   required String verbPhrase,
+  required String label,
   required bool value,
   required ValueChanged<bool> onChanged,
 }) => CapabilityGatedAction.toggle(
@@ -178,6 +180,7 @@ Widget trueNasGatedToggle({
   blockedMessage: trueNasBlockedMessage(verbPhrase),
   value: value,
   onChanged: onChanged,
+  semanticLabel: label,
 );
 
 /// The label of a `PopupMenuItem` TrueNAS write on [area].

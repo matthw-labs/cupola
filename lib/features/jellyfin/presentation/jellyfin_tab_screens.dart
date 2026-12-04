@@ -374,7 +374,7 @@ class _UserRow extends ConsumerWidget {
     // and knows this account: the person is theirs across every server, and
     // their page is where it says so.
     final person = _tracearrPerson(ref);
-    final row = ServiceRecordRow(
+    return ServiceRecordRow(
       icon: user.isDisabled
           ? Icons.person_off_outlined
           : Icons.person_outline_rounded,
@@ -385,12 +385,8 @@ class _UserRow extends ConsumerWidget {
       footer: person == null ? null : const GenreChip(genre: 'In Tracearr'),
       semanticLabel:
           '$name, $state, $lastActivity${person == null ? '' : ', in Tracearr'}',
-    );
-    if (person == null) return row;
-    return PressableScale(
-      onTap: () => openTracearrPerson(context, person),
-      semanticHint: 'opens the person in Tracearr',
-      child: row,
+      onTap: person == null ? null : () => openTracearrPerson(context, person),
+      semanticHint: person == null ? null : 'opens the person in Tracearr',
     );
   }
 

@@ -103,29 +103,27 @@ class _UserRow extends StatelessWidget {
     final trailing = active.isEmpty
         ? 'No account'
         : countLabel(active.length, 'account');
-    return PressableScale(
+    return ServiceRecordRow(
+      icon: Icons.person_outline_rounded,
+      tone: StatusTone.neutral,
+      title: name,
+      detail: detail,
+      trailing: trailing,
+      footer: kinds.isEmpty
+          ? null
+          : Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              children: [for (final kind in kinds) GenreChip(genre: kind)],
+            ),
+      semanticLabel: [
+        name,
+        if (kinds.isNotEmpty) kinds.join(', '),
+        trailing,
+        if (detail.isNotEmpty) detail,
+      ].join(', '),
       onTap: () => openTracearrPerson(context, user.id),
       semanticHint: 'opens the person',
-      child: ServiceRecordRow(
-        icon: Icons.person_outline_rounded,
-        tone: StatusTone.neutral,
-        title: name,
-        detail: detail,
-        trailing: trailing,
-        footer: kinds.isEmpty
-            ? null
-            : Wrap(
-                spacing: AppSpacing.xs,
-                runSpacing: AppSpacing.xs,
-                children: [for (final kind in kinds) GenreChip(genre: kind)],
-              ),
-        semanticLabel: [
-          name,
-          if (kinds.isNotEmpty) kinds.join(', '),
-          trailing,
-          if (detail.isNotEmpty) detail,
-        ].join(', '),
-      ),
     );
   }
 }

@@ -27,12 +27,19 @@ Widget _expanded({required bool enabled}) => Builder(
 Widget _iconOnly({required bool enabled}) => Builder(
   builder: (context) => SizedBox.square(
     dimension: HeaderActionRow.buttonHeight,
-    child: FilledButton(
-      onPressed: enabled ? () {} : null,
-      style: HeaderActionRow.iconOnlyButtonStyle(context),
-      child: Icon(
-        Icons.play_circle_outline_rounded,
-        size: HeaderActionRow.glyphSize,
+    // The icon carries the name, which lands on the button's own node with the
+    // tap; the tooltip stays out of the tree so the word is said once.
+    child: Tooltip(
+      message: 'Videos',
+      excludeFromSemantics: true,
+      child: FilledButton(
+        onPressed: enabled ? () {} : null,
+        style: HeaderActionRow.iconOnlyButtonStyle(context),
+        child: Icon(
+          Icons.play_circle_outline_rounded,
+          size: HeaderActionRow.glyphSize,
+          semanticLabel: 'Videos',
+        ),
       ),
     ),
   ),

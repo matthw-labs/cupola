@@ -60,7 +60,9 @@ class HideOwnedSwitch extends StatelessWidget {
                 child: Switch(value: false, onChanged: null),
               )
             else
-              Switch(value: value, onChanged: onChanged),
+              ExcludeSemantics(
+                child: Switch(value: value, onChanged: onChanged),
+              ),
           ],
         ),
       ),
@@ -72,10 +74,16 @@ class HideOwnedSwitch extends StatelessWidget {
       // landed on the fold.
       child: ClearOfFold(
         maxWidth: AppBreakpoints.splitList,
+        // The row is the switch for a screen reader: one node with the name,
+        // the state and the tap. The drawn Switch stays for the finger and the
+        // eye, and is excluded so it does not publish a second, unnamed switch.
         child: value == null
             ? ExcludeSemantics(child: row)
             : MergeSemantics(
-                child: InkWell(onTap: () => onChanged(!value), child: row),
+                child: Semantics(
+                  toggled: value,
+                  child: InkWell(onTap: () => onChanged(!value), child: row),
+                ),
               ),
       ),
     );

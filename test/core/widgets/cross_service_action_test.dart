@@ -594,6 +594,7 @@ void _gatedVariants() {
           onChanged: changes.add,
           blockedMessage: blocked,
           hint: hint,
+          semanticLabel: 'Setting',
         );
 
     testWidgets('blocked: a tap answers and does not flip the switch', (

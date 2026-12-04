@@ -67,21 +67,19 @@ class TracearrHistoryRow extends ConsumerWidget {
         : percent == null
         ? 'Stopped'
         : formatPercent(percent);
-    return PressableScale(
+    return ServiceRecordRow.poster(
+      art: ServiceOverviewArt(
+        posterUrl: poster?.toString(),
+        title: title,
+        httpHeaders: poster == null ? null : client.imageHeaders,
+      ),
+      tone: StatusTone.neutral,
+      title: title,
+      detail: detail,
+      trailing: result,
+      semanticLabel: spokenPercents(joinSpokenParts([title, detail, result])),
       onTap: onOpen,
       semanticHint: 'opens the details',
-      child: ServiceRecordRow.poster(
-        art: ServiceOverviewArt(
-          posterUrl: poster?.toString(),
-          title: title,
-          httpHeaders: poster == null ? null : client.imageHeaders,
-        ),
-        tone: StatusTone.neutral,
-        title: title,
-        detail: detail,
-        trailing: result,
-        semanticLabel: spokenPercents(joinSpokenParts([title, detail, result])),
-      ),
     );
   }
 }
