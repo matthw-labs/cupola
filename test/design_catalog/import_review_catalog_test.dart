@@ -22,6 +22,43 @@ final _clear = [
 
 final _replacing = {for (final file in _clear) file.path: 'HDTV-720p'};
 
+const _refusedReason = 'Worst track match: 58.7 % vs 60 % [track title]';
+const _refusedAlbum = 'Harbor Lights/Low Tide (Anniversary Edition)';
+
+/// Six tracks the arr refused for the same reason: four on the first disc,
+/// two on the second.
+final _refused = [
+  for (final name in [
+    '01. Slack Water.flac',
+    '02. Undertow.flac',
+    '03. Low Tide.flac',
+    '04. Driftwood.flac',
+  ])
+    ManualImportItem.fromJson({
+      'path': '$_refusedAlbum/CD1/$name',
+      'rejections': [
+        {'reason': _refusedReason, 'type': 'permanent'},
+      ],
+    }),
+  for (final name in ['01. Last Ferry.flac', '02. Pier Lights.flac'])
+    ManualImportItem.fromJson({
+      'path': '$_refusedAlbum/CD2 Live at the Pier/$name',
+      'rejections': [
+        {'reason': _refusedReason, 'type': 'permanent'},
+      ],
+    }),
+];
+
+BlockedImportRefusedGroup _refusedGroup({Set<String> selected = const {}}) =>
+    BlockedImportRefusedGroup(
+      service: ServiceKey.lidarr,
+      reasons: const [_refusedReason],
+      files: _refused,
+      selected: selected,
+      onToggle: (_, _) {},
+      onAll: (_, _) {},
+    );
+
 ManualImportItem _tape(int n) => ManualImportItem.fromJson(cosmosTapeFile(n));
 
 /// The third tape, placed on S1 E3 by the user.
@@ -225,6 +262,26 @@ void main() {
       CatalogScene(
         'Text at 200% · a row open on its choice',
         (_) => _needYou(),
+        width: 390,
+        textScale: catalogTextScale,
+      ),
+      CatalogScene(
+        'BlockedImportRefusedGroup() · six refused tracks in two folders, '
+        'nothing added: one reason in mono, Add all, the folder names in '
+        'tertiary mono',
+        (_) => _refusedGroup(),
+        width: 390,
+      ),
+      CatalogScene(
+        'BlockedImportRefusedGroup() · every track added: Leave all out, the '
+        'marks filled in the primary ink',
+        (_) =>
+            _refusedGroup(selected: {for (final file in _refused) file.path}),
+        width: 390,
+      ),
+      CatalogScene(
+        'Text at 200% · the refused group: Add all stands under its title',
+        (_) => _refusedGroup(),
         width: 390,
         textScale: catalogTextScale,
       ),

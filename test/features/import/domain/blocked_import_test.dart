@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/utils/episode_code.dart';
@@ -11,6 +13,15 @@ ManualImportItem _clear(int season, int episode) =>
     ManualImportItem.fromJson(cosmosClearFile(season, episode));
 
 ManualImportItem _tape(int n) => ManualImportItem.fromJson(cosmosTapeFile(n));
+
+/// A file at [path] that the arr refused for each of [reasons].
+ManualImportItem _refused(String path, [List<String> reasons = const []]) =>
+    ManualImportItem.fromJson({
+      'path': path,
+      'rejections': [
+        for (final reason in reasons) {'reason': reason, 'type': 'permanent'},
+      ],
+    });
 
 void main() {
   group('Sonarr 4 and the samples', () {
@@ -345,7 +356,7 @@ void main() {
       // the library, so it is the user's to decide.
       expect(
         [for (final file in split.needYou) file.path],
-        [_tape(1).path, '/downloads/refused.mkv'],
+        ['/downloads/refused.mkv', _tape(1).path],
       );
       expect(split.leftOut, 2);
     });
@@ -492,6 +503,225 @@ void main() {
           3: [7],
         }),
         'S1\u00A0E1–E3, E5 and S3\u00A0E7',
+      );
+    });
+  });
+
+  group('compareImportPaths', () {
+    int order(String a, String b) => compareImportPaths(a, b);
+
+    test('a numbered name sorts by its number, not its first digit', () {
+      expect(order('/album/2. b.flac', '/album/10. a.flac'), isNegative);
+    });
+
+    test('a folder sorts by its number, CD2 before CD10', () {
+      expect(order('/m/CD2/01.flac', '/m/CD10/01.flac'), isNegative);
+    });
+
+    test('the folder decides before the name does', () {
+      expect(order('/m/CD2/zz.flac', '/m/CD10/aa.flac'), isNegative);
+    });
+
+    test('case does not change the order', () {
+      expect(order('/album/a.flac', '/album/B.flac'), isNegative);
+      expect(order('/album/B.flac', '/album/a.flac'), isPositive);
+    });
+
+    test('a backslash path orders like the same path with slashes', () {
+      final backslashed = [r'\m\10. a.flac', r'\m\2. b.flac'];
+      final slashed = ['/m/10. a.flac', '/m/2. b.flac'];
+      backslashed.sort(compareImportPaths);
+      slashed.sort(compareImportPaths);
+      expect([
+        for (final path in backslashed) path.replaceAll(r'\', '/'),
+      ], slashed);
+    });
+
+    test('a shuffled set of tracks comes out in track order', () {
+      final tracks = [
+        for (var n = 1; n <= 17; n++)
+          '/album/${n.toString().padLeft(2, '0')}. x.flac',
+      ];
+      final shuffled = [...tracks]..shuffle(Random(7));
+      shuffled.sort(compareImportPaths);
+      expect(shuffled, tracks);
+    });
+  });
+
+  group('importFolderName and importFolderRuns', () {
+    test('the folder a file sits in, with either separator', () {
+      expect(
+        importFolderName(
+          "/music/Meteora/CD3 Live In Texas/01. Don't Stay.flac",
+        ),
+        'CD3 Live In Texas',
+      );
+      expect(
+        importFolderName(
+          r"C:\music\Meteora\CD3 Live In Texas\01. Don't Stay.flac",
+        ),
+        'CD3 Live In Texas',
+      );
+      expect(importFolderName("01. Don't Stay.flac"), '');
+    });
+
+    test('files of two folders make two runs', () {
+      final runs = importFolderRuns([
+        _refused('/music/A/1.flac'),
+        _refused('/music/A/2.flac'),
+        _refused('/music/B/1.flac'),
+      ]);
+      expect([for (final run in runs) run.folder], ['A', 'B']);
+      expect([for (final run in runs) run.files.length], [2, 1]);
+    });
+
+    test('files of one folder make one run', () {
+      final runs = importFolderRuns([
+        _refused('/music/A/1.flac'),
+        _refused('/music/A/2.flac'),
+        _refused('/music/A/3.flac'),
+      ]);
+      expect(runs.length, 1);
+      expect(runs.single.files.length, 3);
+    });
+  });
+
+  group('layoutNeedYou', () {
+    test('refused files with the same reason form one group', () {
+      final a = _refused('/d/a.mkv', ['Not an upgrade']);
+      final b = _refused('/d/b.mkv', ['Not an upgrade']);
+      final other = _refused('/d/other.mkv', ['Unknown format']);
+      final episode = _tape(1);
+      final c = _refused('/d/c.mkv', ['Not an upgrade']);
+
+      final layout = layoutNeedYou(
+        [a, b, other, episode, c],
+        [
+          NeedYouKind.refused,
+          NeedYouKind.refused,
+          NeedYouKind.refused,
+          NeedYouKind.episode,
+          NeedYouKind.refused,
+        ],
+      );
+
+      expect(layout.groups.length, 1);
+      expect(layout.groups.single.files, [a, b, c]);
+      expect(layout.groups.single.reasons.length, 1);
+      expect(layout.rows, [other, episode]);
+    });
+
+    test('refused files whose reasons differ are not grouped', () {
+      final a = _refused('/d/a.mkv', ['Not an upgrade']);
+      final b = _refused('/d/b.mkv', ['Unknown format']);
+      final layout = layoutNeedYou(
+        [a, b],
+        [NeedYouKind.refused, NeedYouKind.refused],
+      );
+      expect(layout.groups, isEmpty);
+      expect(layout.rows, [a, b]);
+    });
+
+    test('refused files with no reasons at all form one group', () {
+      final a = _refused('/d/a.mkv');
+      final b = _refused('/d/b.mkv');
+      final layout = layoutNeedYou(
+        [a, b],
+        [NeedYouKind.refused, NeedYouKind.refused],
+      );
+      expect(layout.groups.length, 1);
+      expect(layout.groups.single.files, [a, b]);
+      expect(layout.groups.single.reasons, isEmpty);
+      expect(layout.rows, isEmpty);
+    });
+
+    test('mismatched lists throw', () {
+      expect(
+        () => layoutNeedYou([_refused('/d/a.mkv')], const []),
+        throwsAssertionError,
+      );
+    });
+  });
+
+  group('splitBlockedImport order', () {
+    test('both lists come out in natural path order from shuffled input', () {
+      final split = splitBlockedImport(ServiceKey.sonarr, [
+        _clear(2, 1),
+        _tape(10),
+        _clear(1, 10),
+        _tape(2),
+        _clear(1, 2),
+        _tape(1),
+      ]);
+      expect(
+        [for (final file in split.clear) file.path],
+        [_clear(1, 2).path, _clear(1, 10).path, _clear(2, 1).path],
+      );
+      expect(
+        [for (final file in split.needYou) file.path],
+        [_tape(1).path, _tape(2).path, _tape(10).path],
+      );
+    });
+  });
+
+  group('the refused group words', () {
+    test('the heading counts its files', () {
+      expect(refusedGroupTitle(2), '2 files');
+    });
+
+    test('the button adds all, or leaves all out once they are in', () {
+      expect(refusedGroupAllLabel(allAdded: false), 'Add all');
+      expect(refusedGroupAllLabel(allAdded: true), 'Leave all out');
+      expect(refusedGroupAllSpoken(3, allAdded: false), 'Add all 3 files');
+      expect(refusedGroupAllSpoken(3, allAdded: true), 'Leave all 3 files out');
+    });
+
+    test('the refused sentence no longer says each goes in one by one', () {
+      expect(
+        needYouExplanation(ServiceKey.sonarr, [
+          NeedYouKind.refused,
+          NeedYouKind.refused,
+        ], one: false),
+        'Sonarr refused these. They go in only if you add them.',
+      );
+      expect(
+        needYouExplanation(ServiceKey.sonarr, [NeedYouKind.refused], one: true),
+        'Sonarr refused it. It goes in only if you add it.',
+      );
+    });
+  });
+
+  group('the bar line', () {
+    test('clear and picked both read, with the picked share of clear', () {
+      expect(
+        blockedImportBarLine(
+          clear: 12,
+          pickedClear: 12,
+          picked: 13,
+          needYou: 40,
+        ),
+        '12 clear\u00A0· 13 picked by you',
+      );
+    });
+
+    test('no clear files never reads 0 clear', () {
+      expect(
+        blockedImportBarLine(clear: 0, pickedClear: 0, picked: 89, needYou: 89),
+        '89 picked by you',
+      );
+    });
+
+    test('nothing picked says how many wait for later', () {
+      expect(
+        blockedImportBarLine(clear: 12, pickedClear: 0, picked: 0, needYou: 6),
+        '6 left for later',
+      );
+    });
+
+    test('nothing needs the user, so no line', () {
+      expect(
+        blockedImportBarLine(clear: 12, pickedClear: 12, picked: 0, needYou: 0),
+        isNull,
       );
     });
   });
