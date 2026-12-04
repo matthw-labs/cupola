@@ -1,5 +1,36 @@
 # Changelog
 
+## 1.3.0-beta
+
+Tracearr Live comes to Home, and download clients get a clearer overview and queue.
+This update installs over 1.2.0-beta and keeps your connections.
+
+### Added
+
+- **Tracearr Live on Home** (#19). Add the optional module in Edit Home to see up
+  to four live sessions, with transcodes first and playback details where available.
+  Open a session for its details or use See all to open Tracearr's Live page.
+
+### Changed
+
+- **Download service overviews and queues.** qBittorrent, Transmission, SABnzbd
+  and NZBGet bring transfers and problems together on their overview, with the
+  queue a tap away. The queues share search, filters and sorting.
+- **Release search and Needs you cards.** Refused releases are easier to scan and
+  filter, and alerts bring their source and available actions into clearer view.
+
+### Fixed
+
+- **qBittorrent selection actions stay reachable** (#16). The selection count
+  and actions fit on narrow screens and with larger text, including Delete torrents.
+
+### Known limits
+
+- **Tracearr** needs version 2.7.0 or newer. History has no filter by library,
+  because Tracearr's history does not offer one, and Live has no filters yet.
+- **Authors find in your library only**: Readarr no longer offers a lookup to ask.
+- **The Android code scanner** has been tried on an emulator, not yet on a phone.
+
 ## 1.2.0-beta
 
 Problem reports through Seerr, a music library you can grow and walk from Cupola, and

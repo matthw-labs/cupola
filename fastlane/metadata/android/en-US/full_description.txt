@@ -13,7 +13,7 @@ Nineteen self-hosted services, each with its own screens:
 Set up only what you run.
 
 WHAT YOU CAN DO
-- Home: what arrived, what is coming up, what is downloading and what needs you, on one screen.
+- Home: what arrived, what is coming up, what is downloading and what needs you, on one screen. Add Tracearr Live to see active sessions and playback details.
 - Discover through your Seerr: trending titles, calendar, people and collections, and requests that follow through to Radarr and Sonarr. Report a problem with a title and follow it up.
 - Manage movies, series, music and books: add, find, select several at once, monitor, search, pick a release by hand, import, delete.
 - Watch the queue: pause, resume or remove downloads, and see why one is stuck.
