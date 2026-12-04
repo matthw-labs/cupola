@@ -27,8 +27,18 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 import '../../../test_helpers/fake_services.dart';
 import '../../../test_helpers/settings_scope.dart';
 
-final _now = DateTime.now();
-final _yesterday = DateTime(_now.year, _now.month, _now.day - 1, 21, 40);
+/// The day an issue was reported: five minutes past midnight of the previous
+/// calendar day.
+///
+/// The row speaks through `formatDayWords`, which says "yesterday" only for the
+/// previous calendar day *and* at least twelve hours behind the clock, and
+/// reads `N h ago` otherwise. Early on the previous day is more than twelve
+/// hours behind any hour of today, so the word holds whatever the clock or the
+/// time zone the test runs in.
+DateTime _yesterdayMorning() {
+  final now = DateTime.now();
+  return DateTime(now.year, now.month, now.day - 1, 0, 5);
+}
 
 SeerrIssue _issue(
   int id, {
@@ -40,34 +50,35 @@ SeerrIssue _issue(
   String by = 'Luca',
   String message = 'It plays a different movie: the file is Sintel.',
   int replies = 0,
-}) =>
-    SeerrIssue.fromJson({
-      'id': id,
-      'issueType': type,
-      'status': status,
-      'problemSeason': season,
-      'problemEpisode': episode,
-      'createdAt': _yesterday.toUtc().toIso8601String(),
-      'updatedAt': _yesterday.toUtc().toIso8601String(),
-      'media': {
-        'id': 80 + id,
-        'mediaType': season > 0 ? 'tv' : 'movie',
-        'tmdbId': 600 + id,
-      },
-      'createdBy': {'id': 5, 'displayName': by},
-      'comments': [
-        {'id': id * 10, 'message': message},
-        for (var i = 0; i < replies; i++)
-          {'id': id * 10 + i + 1, 'message': 'r'},
-      ],
-    }).copyWith(
-      media: SeerrIssueMedia(
-        id: 80 + id,
-        tmdbId: 600 + id,
-        title: title,
-        mediaType: season > 0 ? 'tv' : 'movie',
-      ),
-    );
+}) {
+  final at = _yesterdayMorning().toUtc().toIso8601String();
+  return SeerrIssue.fromJson({
+    'id': id,
+    'issueType': type,
+    'status': status,
+    'problemSeason': season,
+    'problemEpisode': episode,
+    'createdAt': at,
+    'updatedAt': at,
+    'media': {
+      'id': 80 + id,
+      'mediaType': season > 0 ? 'tv' : 'movie',
+      'tmdbId': 600 + id,
+    },
+    'createdBy': {'id': 5, 'displayName': by},
+    'comments': [
+      {'id': id * 10, 'message': message},
+      for (var i = 0; i < replies; i++) {'id': id * 10 + i + 1, 'message': 'r'},
+    ],
+  }).copyWith(
+    media: SeerrIssueMedia(
+      id: 80 + id,
+      tmdbId: 600 + id,
+      title: title,
+      mediaType: season > 0 ? 'tv' : 'movie',
+    ),
+  );
+}
 
 RoleGate _manager() =>
     const RoleGate(audience: Audience.operator, grant: SeerrGrant.apiKey());
