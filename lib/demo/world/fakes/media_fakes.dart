@@ -520,7 +520,7 @@ class SeerrFake extends ServiceFake {
       if (t == WorldTitles.cosmosLaundromat)
         'nextEpisodeToAir': {
           'name': 'Episode 1',
-          'airDate': c.ahead(const Duration(days: 3)).substring(0, 10),
+          'airDate': c.dayAhead(const Duration(days: 3)),
           'seasonNumber': 3,
           'episodeNumber': 1,
         },
@@ -561,11 +561,12 @@ class SeerrFake extends ServiceFake {
                 if (t == WorldTitles.spriteFright) ...[
                   {
                     'type': 4,
-                    'release_date': c.agoToday(const Duration(hours: 6)),
+                    'release_date': '${c.dayAgo(Duration.zero)}T00:00:00.000Z',
                   },
                   {
                     'type': 5,
-                    'release_date': c.ahead(const Duration(days: 13)),
+                    'release_date':
+                        '${c.dayAhead(const Duration(days: 13))}T00:00:00.000Z',
                   },
                 ] else
                   {'type': 4, 'release_date': '${t.year}-11-12T00:00:00.000Z'},
@@ -1001,7 +1002,7 @@ class SeerrFake extends ServiceFake {
                 },
                 // The third season weekly from its premiere, three days on.
                 'airDate': number == 3
-                    ? c.ahead(Duration(days: 3 + 7 * i)).substring(0, 10)
+                    ? c.dayAhead(Duration(days: 3 + 7 * i))
                     : '2025-0${number + 1}-${(i + 1).toString().padLeft(2, '0')}',
                 'overview': number == 2 && i == 2
                     ? 'Franck wakes up in the second life Tachyon sold him.'
@@ -3320,7 +3321,7 @@ class TracearrFake extends ServiceFake {
           'plays': 4,
           'watch_time_ms': 3360000,
           'unique_users': 2,
-          'last_watched_day': c.ago(Duration.zero).substring(0, 10),
+          'last_watched_day': c.dayAgo(Duration.zero),
         },
         {
           'media_id': 'media-${WorldTitles.cosmosLaundromat.key}',
@@ -3333,7 +3334,7 @@ class TracearrFake extends ServiceFake {
           'plays': 3,
           'watch_time_ms': 3600000,
           'unique_users': 1,
-          'last_watched_day': c.ago(const Duration(days: 1)).substring(0, 10),
+          'last_watched_day': c.dayAgo(const Duration(days: 1)),
         },
       ])
         if (row['media_type'] == (r.query['media_type'] ?? row['media_type']))
@@ -3570,7 +3571,7 @@ class TracearrFake extends ServiceFake {
       'plays': plays,
       'watch_time_ms': plays * 600000,
       'completion_pct': completion,
-      'last_watched_day': c.ago(Duration(days: daysAgo)).split('T').first,
+      'last_watched_day': c.dayAgo(Duration(days: daysAgo)),
       'distinct_episodes_watched': episodes,
     };
     JsonMap answer(String type, List<JsonMap> watchers) => {

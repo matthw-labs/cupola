@@ -40,6 +40,24 @@ class ServerContext {
   /// [age] before [now], as the ISO-8601 UTC string every service here sends.
   String ago(Duration age) => now.subtract(age).toUtc().toIso8601String();
 
+  /// The visitor's calendar day [age] before [now], as `YYYY-MM-DD`.
+  ///
+  /// A field that is a day, not a moment (a release date, an air date,
+  /// Tracearr's last day) is written from here, never cut from [ago]: [ago] is
+  /// UTC, and between local midnight and the UTC offset its date is yesterday's
+  /// (tomorrow's, west of Greenwich, in the evening). The app reads such a field
+  /// as the day written.
+  String dayAgo(Duration age) => _day(now.subtract(age));
+
+  /// The visitor's calendar day [lead] after [now], as `YYYY-MM-DD`.
+  String dayAhead(Duration lead) => _day(now.add(lead));
+
+  static String _day(DateTime moment) {
+    final local = moment.toLocal();
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${local.year.toString().padLeft(4, '0')}-${two(local.month)}-${two(local.day)}';
+  }
+
   /// [age] before [now], but never before [now]'s local midnight: a record the
   /// world calls today stays today when the suite runs just after midnight.
   String agoToday(Duration age) {
