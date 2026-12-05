@@ -62,7 +62,11 @@ The single import of a title, its room or the ⋯ menu stays the wizard (Locate 
 - **Nothing left to import**: when the arr still lists the download and nothing in it can go in any more, the page says why, with `Remove download` in the amber fill and Needs you's neutral question before it:
   - some of it went in already (Sonarr keeps a season pack queued until each episode it expected arrives): `Sonarr took what this download had and waits for files that aren't in it. Removing it keeps what went in.`;
   - nothing went in, because it holds only samples or files of a kind the arr does not import: `There's nothing Sonarr can import in this download: it holds only samples or files of other kinds.`
-- **While reading**: `Reading the files of each download…` above skeleton rows.
+- **While reading**: the sentence `Reading the files of 5 downloads…` in `AppType.body` `ink`, with the whole width so it never wraps for five at 390pt. Until the queue has counted the downloads it reads `Reading the downloads…`. The spinner (14pt, `inkSecondary`) sits on the sentence's first line, not centred on the block. Everything under the sentence starts at the same left edge, after the spinner, and is `AppType.meta` in `inkSecondary` at regular weight, so it never reads stronger than the sentence:
+  - line 2, one meta line, the count and the clock joined by `dotSeparator`, `.tabular`: `3 of 5 read · 0:12`. The clock joins from 3 seconds on; the count is left out for a single download. Before 3 seconds it is the count alone, `3 of 5 read`; with neither, no line;
+  - line 3, from 10 seconds: the arr's explanation, `Sonarr checks every file before it answers. A large download can take a few minutes.` It opens in an animated size, so the skeleton slides down rather than jumps;
+  - then `Cancel`, a ghost in ink (`retryInkStyle`, the same as Retry beside a red line), at the sentence's left edge, a 44pt target, `AppSpacing.sm` above it. It cancels the read's requests and drops whatever they would answer, so no error shows. The page leaves first and the read is cancelled after, so the empty state never draws. The page then goes back where it was opened, as an import does.
+  - A folder scan started during the read cancels the Review's requests too.
 
 ## After the import
 
@@ -88,6 +92,7 @@ The single import of a title, its room or the ⋯ menu stays the wizard (Locate 
 
 - Each clear row is one node: a checkbox that speaks `S1 E1, Kosmische…mkv` and toggles on tap.
 - Each row of a refused group is a checkbox named by its file, and toggles on tap. The group's button speaks its count: `Add all 89 files`, or `Leave all 89 files out`.
+- The waiting sentence, its count and clock, and the explanation are one container, with the children silent: `Reading the files of 5 downloads. 3 of 5 read. 12 seconds elapsed. Sonarr checks every file before it answers. A large download can take a few minutes.` Before 3 seconds the clock is left out, before 10 the explanation. `Cancel` is its own button.
 - A Need you row's header is one node, a button with its expanded state: `Laundromat.Tapes.E01.720p.WEB.mkv, Which episode?`.
 - A season is a button in a mutually exclusive group (`Season 2`).
 - The stepper's buttons say `Previous episode` and `Next episode`.
@@ -107,6 +112,9 @@ Each sheet is drawn in the dark and the light room, on the phone and on the desk
 - The bar, in its two counts.
 - Nothing left to import, with Remove download.
 - The report running, done (whole), and failed.
+- Reading five downloads at 12 seconds, none read: the sentence, `0 of 5 read · 0:12`, the explanation and Cancel.
+- The same reading with three of five read: `3 of 5 read · 0:12` on one line.
+- Reading one download: the singular sentence, with no count.
 - Text at 200%: a row open.
 - The desktop: a clear group and the bar in the page well.
 

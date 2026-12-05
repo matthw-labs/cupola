@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/api/api_client.dart';
@@ -130,6 +131,7 @@ class ManualImportService {
   /// of a new one, answers 500.
   Future<List<ManualImportItem>> getDownloadImportItems({
     required String downloadId,
+    CancelToken? cancelToken,
   }) async {
     final response = await client.get(
       '$_prefix/manualimport',
@@ -138,6 +140,7 @@ class ManualImportService {
         'filterExistingFiles': true,
         if (service == ServiceKey.lidarr) 'replaceExistingFiles': false,
       },
+      cancelToken: cancelToken,
       receiveTimeout: kSlowScanReceiveTimeout,
     );
     return jsonObjects(response.data, ManualImportItem.fromJson);

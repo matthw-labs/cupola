@@ -5,6 +5,7 @@ library;
 import 'dart:convert';
 
 import 'package:cupola/core/utils/dot_separator.dart';
+import 'package:cupola/core/utils/duration_format.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/core/utils/episode_code.dart';
 import 'package:cupola/features/import/domain/manual_import_display.dart';
@@ -44,6 +45,8 @@ class BlockedImportReview {
     this.wentIn = 0,
     this.unread = 0,
     this.replacing = const {},
+    this.readTotal,
+    this.readDone = 0,
   });
 
   /// The blocked downloads, in the queue's order.
@@ -71,6 +74,14 @@ class BlockedImportReview {
   /// By path, the quality of the library file each file replaces
   /// (`HDTV-720p`).
   final Map<String, String> replacing;
+
+  /// The downloads the read was asked for, once the queue has said how many
+  /// there are; null while it is still asking.
+  final int? readTotal;
+
+  /// Of [readTotal], the downloads whose files have been read or failed to
+  /// be read.
+  final int readDone;
 }
 
 /// Why the arr stopped, read from its own message.
@@ -202,6 +213,69 @@ String blockedImportSpentWords(
             'it. Removing it keeps what went in.'
       : "$arr took what these downloads had and waits for files that aren't "
             'in them. Removing them keeps what went in.';
+}
+
+/// How long the Review's read has run before its clock is shown.
+const Duration blockedReadingClockAfter = Duration(seconds: 3);
+
+/// How long the read has run before the page says why it can take a while.
+const Duration blockedReadingNoteAfter = Duration(seconds: 10);
+
+/// The sentence while the Review reads each download's files.
+String blockedReadingSentence(int? total) => '${_readingWords(total)}…';
+
+String _readingWords(int? total) => switch (total) {
+  null => 'Reading the downloads',
+  1 => 'Reading the files of 1 download',
+  _ => 'Reading the files of $total downloads',
+};
+
+/// `3 of 5 read`, or null when there is one download or fewer: a count of one
+/// says nothing the sentence does not.
+String? blockedReadingProgress(int done, int total) =>
+    total <= 1 ? null : '$done of $total read';
+
+/// The line under the sentence: the count and the clock joined by a dot. The
+/// clock joins from three seconds on; the count is left out for one download.
+/// Null when neither is shown, so the page draws no line.
+String? blockedReadingMeta({
+  required int? total,
+  required int done,
+  required int seconds,
+}) {
+  final elapsed = Duration(seconds: seconds);
+  final progress = total == null ? null : blockedReadingProgress(done, total);
+  final parts = [
+    ?progress,
+    if (elapsed >= blockedReadingClockAfter) formatElapsed(elapsed),
+  ];
+  return parts.isEmpty ? null : parts.join(dotSeparator);
+}
+
+/// What the page says under the sentence once the read has gone on for ten
+/// seconds: an arr reads every file of a big download before it answers.
+String blockedReadingNote(ServiceKey service) =>
+    '${service.title} checks every file before it answers. A large download '
+    'can take a few minutes.';
+
+/// The whole waiting row as a screen reader hears it: the sentence without
+/// its ellipsis, the progress, the clock from three seconds on, and the
+/// explanation from ten.
+String blockedReadingSpoken({
+  required int? total,
+  required int done,
+  required int seconds,
+  required ServiceKey service,
+}) {
+  final elapsed = Duration(seconds: seconds);
+  final progress = total == null ? null : blockedReadingProgress(done, total);
+  return [
+    '${_readingWords(total)}.',
+    if (progress != null) '$progress.',
+    if (elapsed >= blockedReadingClockAfter)
+      '${formatElapsedForSpeech(elapsed)} elapsed.',
+    if (elapsed >= blockedReadingNoteAfter) blockedReadingNote(service),
+  ].join(' ');
 }
 
 /// `Review 18 imports`: one import per file.

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -58,6 +60,9 @@ class _BlockedImportReviewPageState
   final _needYouKey = GlobalKey();
   _Part _part = _Part.clear;
   bool _whyOpen = false;
+
+  /// Set by Cancel while the page leaves: the wait stays drawn until then.
+  bool _leaving = false;
 
   /// The Need you row that is open, by path.
   String? _open;
@@ -120,6 +125,22 @@ class _BlockedImportReviewPageState
     }
   }
 
+  /// Stops reading the files and leaves the Review the way an import does.
+  ///
+  /// The page leaves first and the read is cancelled after: the state is
+  /// not emptied while the page is still on screen, so its empty state never
+  /// shows. [_leaving] keeps the wait drawn until the page is gone.
+  void _cancelRead() {
+    final flow = ref.read(manualImportFlowProvider.notifier);
+    setState(() => _leaving = true);
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(ServiceRoutes.activityNeedsYou);
+    }
+    flow.cancelBlockedRead();
+  }
+
   /// Removes [download] through the arr's queue, after Needs you's neutral
   /// question; what went in stays in the library. Back where the Review was
   /// opened once it is gone.
@@ -166,8 +187,13 @@ class _BlockedImportReviewPageState
     // bar takes the name small once it has scrolled under.
     var titleInBody = false;
     final Widget body;
-    if (!read && state.error == null) {
-      body = const _Reading();
+    if ((!read && state.error == null) || _leaving) {
+      body = _Reading(
+        service: service,
+        total: review?.readTotal,
+        done: review?.readDone ?? 0,
+        onCancel: _cancelRead,
+      );
     } else if (state.error != null && state.items.isEmpty) {
       body = AppErrorState(
         error: state.error!,
@@ -503,13 +529,63 @@ class _BlockedImportReviewPageState
   }
 }
 
-/// While the arr lists each download's files: the shape of the page to come.
-class _Reading extends StatelessWidget {
-  const _Reading();
+/// While the arr lists each download's files: the sentence, how far the read
+/// has got, the clock, and the skeleton of the page to come.
+class _Reading extends StatefulWidget {
+  const _Reading({
+    required this.service,
+    required this.total,
+    required this.done,
+    required this.onCancel,
+  });
+
+  final ServiceKey service;
+
+  /// Null until the queue has said how many downloads there are.
+  final int? total;
+  final int done;
+  final VoidCallback onCancel;
+
+  @override
+  State<_Reading> createState() => _ReadingState();
+}
+
+class _ReadingState extends State<_Reading> {
+  Timer? _ticker;
+  int _seconds = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() => _seconds++);
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
+    final total = widget.total;
+    final seconds = _seconds;
+    final meta = blockedReadingMeta(
+      total: total,
+      done: widget.done,
+      seconds: seconds,
+    );
+    final showNote = Duration(seconds: seconds) >= blockedReadingNoteAfter;
+    // The spinner's width and the gap after it: where every line starts.
+    const indent = EdgeInsets.only(left: 14 + AppSpacing.md);
+    // The spinner sits on the sentence's first line, not centred on the block.
+    final bodyStyle = AppType.body;
+    final firstLine = (bodyStyle.fontSize ?? 16) * (bodyStyle.height ?? 1.2);
+    final reduce = MediaQuery.disableAnimationsOf(context);
+
     return ListView(
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       children: [
@@ -520,9 +596,97 @@ class _Reading extends StatelessWidget {
             AppSpacing.gutter,
             0,
           ),
-          child: Text(
-            'Reading the files of each download…',
-            style: AppType.body.copyWith(color: room.inkSecondary),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                container: true,
+                excludeSemantics: true,
+                label: blockedReadingSpoken(
+                  total: total,
+                  done: widget.done,
+                  seconds: seconds,
+                  service: widget.service,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(
+                          width: 14,
+                          height: firstLine,
+                          child: Center(
+                            child: SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Text(
+                            blockedReadingSentence(total),
+                            style: bodyStyle.copyWith(color: room.ink),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (meta != null)
+                      Padding(
+                        padding: indent,
+                        child: Text(
+                          meta,
+                          style: AppType.meta.tabular.copyWith(
+                            color: room.inkSecondary,
+                          ),
+                        ),
+                      ),
+                    AnimatedSize(
+                      duration: reduce
+                          ? Duration.zero
+                          : AppAnimation.durationMd,
+                      curve: AppAnimation.emphasizedCurve,
+                      alignment: Alignment.topCenter,
+                      child: showNote
+                          ? Padding(
+                              padding: indent.add(
+                                const EdgeInsets.only(top: AppSpacing.xs),
+                              ),
+                              child: Text(
+                                blockedReadingNote(widget.service),
+                                style: AppType.meta.copyWith(
+                                  color: room.inkSecondary,
+                                ),
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: indent.add(const EdgeInsets.only(top: AppSpacing.sm)),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    style: retryInkStyle(Theme.of(context).colorScheme)
+                        .copyWith(
+                          padding: const WidgetStatePropertyAll(
+                            EdgeInsets.zero,
+                          ),
+                          // The box keeps its 44pt target; the word sits on
+                          // its left edge, not centred in a box wider than it.
+                          alignment: AlignmentDirectional.centerStart,
+                        ),
+                    onPressed: widget.onCancel,
+                    child: const Text('Cancel'),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
         AppSkeleton.listRows(count: 5, rowHeight: 64),

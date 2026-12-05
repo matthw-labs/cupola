@@ -1,6 +1,8 @@
 @Tags(['catalog'])
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -125,10 +127,74 @@ Widget _needYou({bool openFirst = true}) => ActivitySlab(
   ],
 );
 
+/// The Review of the first [count] blocked downloads, reading: the reads of
+/// the downloads in [held] never answer, so the page stays on its wait.
+FakeBlockedImportService _reading(int count, {required int held}) {
+  final fake = FakeBlockedImportService();
+  for (final (season, episode)
+      in cosmosClearEpisodes.take(count).skip(count - held)) {
+    fake.holds[cosmosDownloadId(season, episode)] = Completer<void>();
+  }
+  return fake;
+}
+
+/// The page's clock, read as it is drawn: the sheet's scenes share one clock,
+/// so one scene's act moves them all. Three seconds more puts the reading at
+/// twelve, past the explanation's ten.
+Future<void> _twelveSeconds(WidgetTester tester, Finder scene) async {
+  for (var second = 0; second < 3; second++) {
+    await tester.pump(const Duration(seconds: 1));
+  }
+}
+
 void main() {
   catalogCard(
     'ImportReview',
     scenes: [
+      CatalogScene(
+        'BlockedImportReviewPage() · reading the files of 5 downloads, none '
+        'read yet: the sentence, `0 of 5 read · 0:12` on one line, the '
+        'explanation, Cancel',
+        (_) => const BlockedImportReviewPage(
+          service: ServiceKey.sonarr,
+          instanceId: blockedImportConnection,
+        ),
+        width: 390,
+        height: 844,
+        overrides: blockedImportOverrides(
+          _reading(5, held: 5),
+          queue: cosmosBlockedQueue().take(5).toList(),
+        ),
+        act: _twelveSeconds,
+      ),
+      CatalogScene(
+        'BlockedImportReviewPage() · reading the files of 5 downloads, 3 of 5 '
+        'read: the count and the clock on one line',
+        (_) => const BlockedImportReviewPage(
+          service: ServiceKey.sonarr,
+          instanceId: blockedImportConnection,
+        ),
+        width: 390,
+        height: 844,
+        overrides: blockedImportOverrides(
+          _reading(5, held: 2),
+          queue: cosmosBlockedQueue().take(5).toList(),
+        ),
+      ),
+      CatalogScene(
+        'BlockedImportReviewPage() · reading the files of 1 download: the '
+        'sentence in the singular, no count',
+        (_) => const BlockedImportReviewPage(
+          service: ServiceKey.sonarr,
+          instanceId: blockedImportConnection,
+        ),
+        width: 390,
+        height: 844,
+        overrides: blockedImportOverrides(
+          _reading(1, held: 1),
+          queue: cosmosBlockedQueue().take(1).toList(),
+        ),
+      ),
       CatalogScene(
         'BlockedImportReviewPage() · Review 18 imports: the sentence, Why?, '
         'the jump between the two parts, twelve clear matches selected, and '
