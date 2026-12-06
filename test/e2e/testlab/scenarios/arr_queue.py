@@ -7,7 +7,7 @@ The app's Queue tab reads ``GET /api/v3/queue`` and turns each record's
 proves the read the tab depends on and the state the golden lab is in: the
 queue answers a whole, empty page for Radarr and for Sonarr, the download client
 and the indexer answer, and a per-movie queue read answers ``[]``. That is the
-app's "Queue is empty", and it is not a fault: the two services that could fill
+app's "Nothing in the queue", and it is not a fault: the two services that could fill
 it are healthy.
 
 What this scenario does **not** prove, and why, because it is the honest half:

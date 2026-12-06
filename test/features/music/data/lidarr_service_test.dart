@@ -208,6 +208,19 @@ void main() {
       expect(client.lastGetQueryParameters?['includeAlbum'], isTrue);
     });
 
+    test(
+      'getAllHistory walks with the artist and the album embedded',
+      () async {
+        client.getResponseData = const {'records': []};
+
+        await service.getAllHistory();
+
+        expect(client.lastGetPath, '/api/v1/history');
+        expect(client.lastGetQueryParameters?['includeArtist'], isTrue);
+        expect(client.lastGetQueryParameters?['includeAlbum'], isTrue);
+      },
+    );
+
     test('a caller may still add its own history parameters', () async {
       client.getResponseData = const {'records': []};
 

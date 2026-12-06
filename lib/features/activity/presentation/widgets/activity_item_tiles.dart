@@ -11,7 +11,6 @@ import 'package:cupola/core/utils/arr_activity_display.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart' as dynamic_utils;
 import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/core/widgets/connection_badge.dart';
-import 'package:cupola/core/widgets/media_search_popup_menu.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/core/widgets/tag_chip.dart';
 import 'package:cupola/features/activity/domain/service_type.dart';
@@ -105,143 +104,6 @@ class QueueItemTile extends StatelessWidget {
               ),
             ],
           ),
-          _ChipRow(chips: chips),
-        ],
-      ),
-    );
-  }
-}
-
-class HistoryItemTile extends StatelessWidget {
-  final Map<String, dynamic> item;
-  final ServiceType serviceType;
-
-  const HistoryItemTile({
-    super.key,
-    required this.item,
-    required this.serviceType,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final title = historyTitle(item, serviceType);
-    final subtitle = historySubtitle(item, serviceType);
-    final metadata = joinActivityParts([
-      formatDateOnly(stringOrNull(item['date'])),
-      historySizeLabel(item),
-    ]);
-    final episodeCode = serviceType == ServiceType.series
-        ? historyEpisodeCode(item)
-        : null;
-    final chips = _buildHistoryChips(item, colorScheme);
-
-    return _TileShell(
-      onTap: () => DetailSheets.showHistoryDetail(context, item),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Wrap(
-                  spacing: AppSpacing.xs,
-                  runSpacing: AppSpacing.xs,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    if (episodeCode != null)
-                      TagChip(
-                        surface: colorScheme.surfaceContainer,
-                        text: episodeCode,
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    Text(
-                      title,
-                      style: theme.textTheme.titleSmall?.weight(
-                        FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              // Same resolver and same renderer as the global feed. These were
-              // two independent switches before, and they disagreed: a
-              // `downloadFailed` event was red here and green there.
-              StatusBadge(info: resolveHistoryStatus(item)),
-            ],
-          ),
-          if (subtitle != null) _SubtitleText(text: subtitle),
-          if (metadata.isNotEmpty)
-            _SubtitleText(text: metadata, topSpacing: AppSpacing.sm),
-          _ChipRow(chips: chips),
-        ],
-      ),
-    );
-  }
-}
-
-class WantedItemTile extends StatelessWidget {
-  final Map<String, dynamic> item;
-  final ServiceType serviceType;
-  final VoidCallback? onAutoSearch;
-  final VoidCallback? onInteractiveSearch;
-  final bool isCutoff;
-  final String? qualityProfileName;
-
-  const WantedItemTile({
-    super.key,
-    required this.item,
-    required this.serviceType,
-    this.onAutoSearch,
-    this.onInteractiveSearch,
-    this.isCutoff = false,
-    this.qualityProfileName,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final title = wantedTitle(item, serviceType);
-    final subtitle = isCutoff && serviceType == ServiceType.movies
-        ? null
-        : wantedSubtitle(item, serviceType);
-    final statusText = isCutoff
-        ? formatCutoffSize(item, serviceType)
-        : wantedStatusText(item, serviceType);
-    final chips = _buildWantedChips(
-      item,
-      serviceType,
-      colorScheme,
-      isCutoff: isCutoff,
-      qualityProfileName: qualityProfileName,
-    );
-    final canSearch = onAutoSearch != null && onInteractiveSearch != null;
-
-    return _TileShell(
-      onTap: () => DetailSheets.showWantedDetail(context, item, serviceType),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _TitleRow(
-            title: title,
-            titleStyle: theme.textTheme.titleSmall?.weight(FontWeight.w600),
-            maxLines: isCutoff ? 1 : null,
-            trailing: canSearch
-                ? MediaSearchPopupMenu(
-                    onAutoSearch: onAutoSearch!,
-                    onInteractiveSearch: onInteractiveSearch!,
-                    iconSize: 18,
-                  )
-                : null,
-          ),
-          if (subtitle != null) _SubtitleText(text: subtitle),
-          // Backlog, so neutral: "missing from disk" is the list of things to
-          // fetch, the resting state of a wanted row, not damage.
-          if (statusText != null) _SubtitleText(text: statusText),
           _ChipRow(chips: chips),
         ],
       ),
@@ -595,13 +457,8 @@ class _TileShell extends StatelessWidget {
 class _SubtitleText extends StatelessWidget {
   final String text;
   final Color? color;
-  final double topSpacing;
 
-  const _SubtitleText({
-    required this.text,
-    this.color,
-    this.topSpacing = AppSpacing.xs,
-  });
+  const _SubtitleText({required this.text, this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -611,7 +468,7 @@ class _SubtitleText extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(height: topSpacing),
+        const SizedBox(height: AppSpacing.xs),
         Text(
           text,
           style: theme.textTheme.bodySmall?.copyWith(
@@ -646,41 +503,6 @@ class _ChipRow extends StatelessWidget {
   }
 }
 
-class _TitleRow extends StatelessWidget {
-  final String title;
-  final TextStyle? titleStyle;
-  final Widget? trailing;
-  final int? maxLines;
-
-  const _TitleRow({
-    required this.title,
-    this.titleStyle,
-    this.trailing,
-    this.maxLines,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(
-          child: Text(
-            title,
-            style: titleStyle,
-            maxLines: maxLines,
-            overflow: maxLines == null ? null : TextOverflow.ellipsis,
-          ),
-        ),
-        if (trailing != null) ...[
-          const SizedBox(width: AppSpacing.sm),
-          trailing!,
-        ],
-      ],
-    );
-  }
-}
-
 List<Widget> _buildQueueChips(
   Map<String, dynamic> item,
   ColorScheme colorScheme,
@@ -708,68 +530,6 @@ List<Widget> _buildQueueChips(
       TagChip(surface: colorScheme.surfaceContainer, text: protocol),
     if (downloadClient != null)
       TagChip(surface: colorScheme.surfaceContainer, text: downloadClient),
-  ];
-}
-
-List<Widget> _buildHistoryChips(
-  Map<String, dynamic> item,
-  ColorScheme colorScheme,
-) {
-  final quality = extractQualityName(item);
-  final indexer = stringOrNull(asActivityMap(item['data'])?['indexer']);
-
-  return [
-    if (quality != null)
-      TagChip(surface: colorScheme.surfaceContainer, text: quality),
-    if (indexer != null)
-      TagChip(surface: colorScheme.surfaceContainer, text: indexer),
-  ];
-}
-
-List<Widget> _buildWantedChips(
-  Map<String, dynamic> item,
-  ServiceType serviceType,
-  ColorScheme colorScheme, {
-  bool isCutoff = false,
-  String? qualityProfileName,
-}) {
-  // Neutral: an unmonitored item is one the user chose to stop tracking, which
-  // is the backlog arm of the tone rule, not a fault and not unreachable.
-  final monitored = item['monitored'] == false
-      ? TagChip(
-          surface: colorScheme.surfaceContainer,
-          text: 'Unmonitored',
-          color: statusToneFill(colorScheme, StatusTone.neutral),
-        )
-      : null;
-  final quality = switch (serviceType) {
-    ServiceType.movies =>
-      qualityProfileName ??
-          extractQualityName(item, fileKey: 'movieFile') ??
-          extractQualityName(item),
-    ServiceType.music =>
-      extractQualityName(item, fileKey: 'albumFile') ??
-          extractQualityName(item),
-    _ => extractQualityName(item),
-  };
-  final date = switch (serviceType) {
-    ServiceType.movies => stringOrNull(
-      item['airDateUtc'] ?? item['digitalRelease'] ?? item['inCinemas'],
-    ),
-    ServiceType.music => stringOrNull(item['releaseDate']),
-    _ => stringOrNull(item['airDateUtc']),
-  };
-  final showDateChip = !(isCutoff && serviceType == ServiceType.movies);
-
-  return [
-    ?monitored,
-    if (quality != null)
-      TagChip(surface: colorScheme.surfaceContainer, text: quality),
-    if (showDateChip && date != null)
-      TagChip(
-        surface: colorScheme.surfaceContainer,
-        text: formatShortDate(date),
-      ),
   ];
 }
 

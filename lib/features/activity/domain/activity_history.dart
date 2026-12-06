@@ -3,9 +3,13 @@
 library;
 
 import 'package:cupola/core/utils/date_format.dart';
+import 'package:cupola/features/activity/domain/activity_record_words.dart';
 import 'package:cupola/features/services/domain/arr_import.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart'
     show ArrHistoryEntry;
+
+export 'package:cupola/features/activity/domain/activity_record_words.dart'
+    show activityDayLabel;
 
 /// One day of History: its name and its records, newest first.
 typedef ActivityDay = ({
@@ -68,14 +72,6 @@ List<ActivityDay> activityDaysOf(
         entries: _newestFirst(days[day]!),
       ),
   ];
-}
-
-/// A day of History by name: `Today`, `Yesterday`, then `Tue 6 Oct`.
-String activityDayLabel(DateTime day, {required DateTime now}) {
-  final days = calendarDaysBetween(day, now);
-  if (days <= 0) return 'Today';
-  if (days == 1) return 'Yesterday';
-  return formatShortDate(_dayOf(day).toIso8601String(), now: now);
 }
 
 /// What a record says beside its time: `Imported 18:52`, `Download failed

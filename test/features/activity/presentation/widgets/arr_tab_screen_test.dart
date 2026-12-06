@@ -9,7 +9,9 @@ import 'package:cupola/core/widgets/inline_error_retry.dart';
 import 'package:cupola/core/widgets/shimmer_placeholder.dart';
 import 'package:cupola/features/activity/domain/service_type.dart';
 import 'package:cupola/features/activity/presentation/arr_tab_screen.dart';
+import 'package:cupola/features/activity/presentation/widgets/service_history_row.dart';
 import 'package:cupola/features/movies/data/radarr_service.dart';
+import 'package:cupola/features/music/data/lidarr_service.dart';
 import 'package:cupola/features/series/data/sonarr_service.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -209,7 +211,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Cutoff Movie'), findsOneWidget);
-      expect(find.text('HD-1080p'), findsOneWidget);
+      expect(find.textContaining('below\u00A0HD-1080p'), findsOneWidget);
       expect(service.cutoffCalls, 1);
       expect(service.qualityProfileCalls, 1);
     });
@@ -252,7 +254,7 @@ void main() {
       await tester.tap(find.text('Cutoff unmet'));
       await tester.pumpAndSettle();
 
-      expect(find.text('HD-1080p'), findsOneWidget);
+      expect(find.textContaining('below\u00A0HD-1080p'), findsOneWidget);
       expect(service.cutoffCalls, 1);
       expect(service.qualityProfileCalls, 1);
 
@@ -265,8 +267,8 @@ void main() {
       await tester.tap(find.text('Cutoff unmet'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Ultra HD'), findsOneWidget);
-      expect(find.text('HD-1080p'), findsNothing);
+      expect(find.textContaining('below\u00A0Ultra HD'), findsOneWidget);
+      expect(find.textContaining('below\u00A0HD-1080p'), findsNothing);
       expect(service.cutoffCalls, 2);
       expect(service.qualityProfileCalls, 2);
     });
@@ -313,6 +315,205 @@ void main() {
 
       expect(find.text('Cutoff Show'), findsOneWidget);
       expect(service.cutoffCalls, 1);
+    });
+  });
+
+  group('the record lists of a service', () {
+    testWidgets('History groups a download and heads its days', (tester) async {
+      final now = DateTime.now();
+      final yesterday = now.subtract(const Duration(days: 1));
+      final service = _FakeLidarrActivityService(
+        historyItems: [
+          for (var track = 1; track <= 12; track++)
+            {
+              'albumId': 3,
+              'artistId': 9,
+              'downloadId': 'dl-album',
+              'eventType': 'trackFileImported',
+              'date': now
+                  .subtract(Duration(minutes: track))
+                  .toUtc()
+                  .toIso8601String(),
+              'sourceTitle': 'Track.$track',
+              'album': {'id': 3, 'title': 'Night Album'},
+              'artist': {'id': 9, 'artistName': 'Some Artist'},
+            },
+          {
+            'albumId': 4,
+            'artistId': 9,
+            'downloadId': 'dl-old',
+            'eventType': 'trackFileImported',
+            'date': yesterday.toUtc().toIso8601String(),
+            'sourceTitle': 'Old.Track',
+            'album': {'id': 4, 'title': 'Old Album'},
+            'artist': {'id': 9, 'artistName': 'Some Artist'},
+          },
+        ],
+      );
+
+      await _pumpWithLidarrService(
+        tester,
+        service: service,
+        child: const ArrTabScreen(
+          serviceType: ServiceType.music,
+          mode: ArrTabMode.history,
+        ),
+      );
+
+      expect(find.text('Today'), findsOneWidget);
+      expect(find.text('Yesterday'), findsOneWidget);
+      // Twelve track records of one download are one row, with its count.
+      expect(find.byType(ServiceHistoryRow), findsNWidgets(2));
+      expect(find.textContaining('12 tracks'), findsOneWidget);
+    });
+
+    testWidgets('a long History builds only the rows on screen', (
+      tester,
+    ) async {
+      final service = _FakeRadarrActivityService(
+        historyItems: [
+          for (var i = 0; i < 3000; i++)
+            {'sourceTitle': 'Release.$i', 'eventType': 'grabbed'},
+        ],
+      );
+
+      await _pumpWithRadarrService(
+        tester,
+        service: service,
+        child: const ArrTabScreen(
+          serviceType: ServiceType.movies,
+          mode: ArrTabMode.history,
+        ),
+      );
+
+      expect(find.byType(ServiceHistoryRow).evaluate().length, lessThan(40));
+    });
+
+    testWidgets('Missing shows Out now above Not out yet, each with its rows', (
+      tester,
+    ) async {
+      final service = _FakeRadarrActivityService(
+        missingItems: const [
+          {
+            'id': 1,
+            'title': 'Out Movie',
+            'isAvailable': true,
+            'digitalRelease': '2020-01-01T00:00:00Z',
+          },
+          {
+            'id': 2,
+            'title': 'Soon Movie',
+            'isAvailable': false,
+            'digitalRelease': '2999-01-01T00:00:00Z',
+          },
+        ],
+      );
+
+      await _pumpWithRadarrService(
+        tester,
+        service: service,
+        child: const ArrTabScreen(
+          serviceType: ServiceType.movies,
+          mode: ArrTabMode.wanted,
+        ),
+      );
+
+      final outHeading = tester.getTopLeft(find.text('Out now')).dy;
+      final outRow = tester.getTopLeft(find.text('Out Movie')).dy;
+      final notOutHeading = tester.getTopLeft(find.text('Not out yet')).dy;
+      final notOutRow = tester.getTopLeft(find.text('Soon Movie')).dy;
+      expect(outHeading, lessThan(outRow));
+      expect(outRow, lessThan(notOutHeading));
+      expect(notOutHeading, lessThan(notOutRow));
+    });
+
+    testWidgets('Lidarr cutoff unmet is one slab with no heading', (
+      tester,
+    ) async {
+      final service = _FakeLidarrActivityService(
+        cutoffItems: const [
+          {
+            'id': 5,
+            'title': 'Short Album',
+            'releaseDate': '2020-01-01T00:00:00Z',
+            'artistId': 9,
+            'artist': {'id': 9, 'artistName': 'Some Artist'},
+          },
+        ],
+      );
+
+      await _pumpWithLidarrService(
+        tester,
+        service: service,
+        child: const ArrTabScreen(
+          serviceType: ServiceType.music,
+          mode: ArrTabMode.wanted,
+        ),
+      );
+      await tester.tap(find.text('Cutoff unmet'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Short Album'), findsOneWidget);
+      expect(find.text('Out now'), findsNothing);
+      expect(find.text('Not out yet'), findsNothing);
+    });
+
+    testWidgets('the queue empty state reads its words', (tester) async {
+      await _pumpWithRadarrService(
+        tester,
+        service: _FakeRadarrActivityService(),
+        child: const ArrTabScreen(
+          serviceType: ServiceType.movies,
+          mode: ArrTabMode.queue,
+        ),
+      );
+      expect(find.text('Nothing in the queue'), findsOneWidget);
+      expect(
+        find.text('What Radarr is downloading shows up here.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the history empty state reads its words', (tester) async {
+      await _pumpWithRadarrService(
+        tester,
+        service: _FakeRadarrActivityService(),
+        child: const ArrTabScreen(
+          serviceType: ServiceType.movies,
+          mode: ArrTabMode.history,
+        ),
+      );
+      expect(find.text('No history yet'), findsOneWidget);
+      expect(
+        find.text('What Radarr grabs, imports and removes is kept here.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the missing and cutoff empty states read their words', (
+      tester,
+    ) async {
+      await _pumpWithRadarrService(
+        tester,
+        service: _FakeRadarrActivityService(),
+        child: const ArrTabScreen(
+          serviceType: ServiceType.movies,
+          mode: ArrTabMode.wanted,
+        ),
+      );
+      expect(find.text('Nothing missing'), findsOneWidget);
+      expect(
+        find.text('Every monitored movie that is out is in the library.'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Cutoff unmet'));
+      await tester.pumpAndSettle();
+      expect(find.text('Everything meets its cutoff'), findsOneWidget);
+      expect(
+        find.text('No movie is waiting for a better copy.'),
+        findsOneWidget,
+      );
     });
   });
 }
@@ -482,3 +683,43 @@ Widget _host(_FakeRadarrActivityService service, Widget child) => ProviderScope(
   ],
   child: MaterialApp(home: Scaffold(body: child)),
 );
+
+Future<void> _pumpWithLidarrService(
+  WidgetTester tester, {
+  required _FakeLidarrActivityService service,
+  required Widget child,
+}) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        currentSettingsProvider.overrideWith(
+          (ref) => settingsWithServices([ServiceKey.lidarr]),
+        ),
+        lidarrServiceProvider.overrideWith((ref) => service),
+      ],
+      child: MaterialApp(home: Scaffold(body: child)),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+class _FakeLidarrActivityService extends LidarrService {
+  _FakeLidarrActivityService({
+    this.historyItems = const [],
+    this.cutoffItems = const [],
+  }) : super(ApiClient(baseUrl: 'https://lidarr.example.com', apiKey: 'key'));
+
+  final List<dynamic> historyItems;
+  final List<dynamic> cutoffItems;
+
+  @override
+  Future<List<dynamic>> getAllHistory({
+    Map<String, dynamic>? queryParameters,
+    void Function(List<dynamic> records)? onProgress,
+  }) async => historyItems;
+
+  @override
+  Future<List<dynamic>> getAllCutoff({
+    Map<String, dynamic>? queryParameters,
+  }) async => cutoffItems;
+}

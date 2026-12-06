@@ -4,24 +4,33 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/episode_code.dart';
-import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/core/widgets/media_search_popup_menu.dart';
 import 'package:cupola/features/activity/domain/service_type.dart';
+import 'package:cupola/features/activity/domain/service_wanted.dart';
+import 'package:cupola/features/activity/presentation/widgets/activity_download_row.dart';
 import 'package:cupola/features/activity/presentation/widgets/activity_formatters.dart';
+import 'package:cupola/features/activity/presentation/widgets/activity_section.dart';
 import 'package:cupola/features/activity/presentation/widgets/activity_tab_helpers.dart';
 import 'package:cupola/features/activity/presentation/widgets/detail_sheets.dart';
+import 'package:cupola/features/home/presentation/widgets/home_module_parts.dart';
 import 'package:cupola/features/series/data/sonarr_service.dart';
+import 'package:cupola/features/settings/domain/service_key.dart';
 
 class SonarrWantedHierarchy extends StatelessWidget {
   final List<dynamic> items;
   final SonarrService service;
   final bool isCutoff;
 
+  /// The art of a series, read from a record of it (an episode embeds its
+  /// series). Null, or an empty answer, draws the series icon alone.
+  final String Function(Map<String, dynamic> record)? posterUrlOf;
+
   const SonarrWantedHierarchy({
     super.key,
     required this.items,
     required this.service,
     this.isCutoff = false,
+    this.posterUrlOf,
   });
 
   @override
@@ -31,33 +40,33 @@ class SonarrWantedHierarchy extends StatelessWidget {
     final sortedSeries = grouped.keys.toList()..sort();
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.lg,
-        AppSpacing.lg,
-        AppSpacing.xl,
-      ),
-      child: Column(
-        children: sortedSeries
-            .map((seriesTitle) {
-              final seasons = grouped[seriesTitle]!;
-              final totalEpisodes = seasons.values.fold<int>(
-                0,
-                (sum, entries) => sum + entries.length,
-              );
-
-              return _SeriesExpansionTile(
+      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
+      child: Padding(
+        padding: activitySlabGutter,
+        child: ActivitySlab(
+          children: [
+            for (final (index, seriesTitle) in sortedSeries.indexed)
+              _SeriesBlock(
                 seriesTitle: seriesTitle,
-                seasons: seasons,
-                totalEpisodes: totalEpisodes,
+                seasons: grouped[seriesTitle]!,
+                posterUrl: _posterOf(grouped[seriesTitle]!),
                 service: service,
                 isCutoff: isCutoff,
                 initiallyExpanded: sortedSeries.length == 1,
-              );
-            })
-            .toList(growable: false),
+                divided: index > 0,
+              ),
+          ],
+        ),
       ),
     );
+  }
+
+  String? _posterOf(Map<int, List<Map<String, dynamic>>> seasons) {
+    final read = posterUrlOf;
+    final record = seasons.values.expand((episodes) => episodes).firstOrNull;
+    if (read == null || record == null) return null;
+    final url = read(record);
+    return url.isEmpty ? null : url;
   }
 }
 
@@ -82,59 +91,104 @@ _groupEpisodesBySeriesAndSeason(List<dynamic> items) {
   return grouped;
 }
 
-class _SeriesExpansionTile extends StatelessWidget {
+/// One series of the slab: its row (poster, title, `12 episodes · 2 seasons`)
+/// and, when open, its seasons under it. A tap opens or closes it.
+class _SeriesBlock extends StatefulWidget {
   final String seriesTitle;
   final Map<int, List<Map<String, dynamic>>> seasons;
-  final int totalEpisodes;
+  final String? posterUrl;
   final SonarrService service;
   final bool isCutoff;
   final bool initiallyExpanded;
 
-  const _SeriesExpansionTile({
+  /// Whether a hairline separates it from the series above.
+  final bool divided;
+
+  const _SeriesBlock({
     required this.seriesTitle,
     required this.seasons,
-    required this.totalEpisodes,
+    required this.posterUrl,
     required this.service,
     required this.isCutoff,
     required this.initiallyExpanded,
+    required this.divided,
   });
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
-    final colorScheme = theme.colorScheme;
-    final sortedSeasons = seasons.keys.toList()..sort();
+  State<_SeriesBlock> createState() => _SeriesBlockState();
+}
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: AppCard.outlined(
-        padding: EdgeInsets.zero,
-        child: ExpansionTile(
-          initiallyExpanded: initiallyExpanded,
-          leading: Icon(Icons.tv_rounded, color: colorScheme.onSurfaceVariant),
-          title: Text(
-            seriesTitle,
-            style: textTheme.titleMedium?.weight(FontWeight.w600),
-          ),
-          subtitle: Text(
-            '$totalEpisodes episode${totalEpisodes == 1 ? '' : 's'}',
-            style: textTheme.bodySmall?.copyWith(
-              color: colorScheme.onSurfaceVariant,
+class _SeriesBlockState extends State<_SeriesBlock> {
+  late bool _expanded = widget.initiallyExpanded;
+
+  @override
+  Widget build(BuildContext context) {
+    final room = CupolaRoom.of(context);
+    final sortedSeasons = widget.seasons.keys.toList()..sort();
+    final totalEpisodes = widget.seasons.values.fold<int>(
+      0,
+      (sum, entries) => sum + entries.length,
+    );
+    final line = sonarrWantedSeriesLine(totalEpisodes, sortedSeasons.length);
+
+    // The seasons are ExpansionTiles: their ink needs a Material of their own
+    // between them and the slab's fill, or Flutter hides it.
+    return Material(
+      type: MaterialType.transparency,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ActivityRowFrame(
+            divided: widget.divided,
+            expanded: _expanded,
+            label: widget.seriesTitle,
+            value: line,
+            onTap: () => setState(() => _expanded = !_expanded),
+            art: HomeRowArt.large(
+              posterUrl: widget.posterUrl,
+              icon: ServiceKey.sonarr.icon,
             ),
-          ),
-          children: sortedSeasons
-              .map(
-                (seasonNumber) => _SeasonExpansionTile(
-                  seasonNumber: seasonNumber,
-                  episodes: seasons[seasonNumber]!,
-                  service: service,
-                  isCutoff: isCutoff,
-                  initiallyExpanded: sortedSeasons.length == 1,
+            // A 44pt-tall box like the search control, so the frame lifts it
+            // onto the title's first line the same way.
+            trailing: SizedBox(
+              width: 20,
+              height: 44,
+              child: Center(
+                child: Icon(
+                  _expanded
+                      ? Icons.expand_less_rounded
+                      : Icons.expand_more_rounded,
+                  size: 20,
+                  color: room.inkSecondary,
                 ),
-              )
-              .toList(growable: false),
-        ),
+              ),
+            ),
+            children: [
+              Text(
+                widget.seriesTitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppType.row.copyWith(color: room.ink),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xxs),
+                child: Text(
+                  line,
+                  style: AppType.meta.copyWith(color: room.inkSecondary),
+                ),
+              ),
+            ],
+          ),
+          if (_expanded)
+            for (final seasonNumber in sortedSeasons)
+              _SeasonExpansionTile(
+                seasonNumber: seasonNumber,
+                episodes: widget.seasons[seasonNumber]!,
+                service: widget.service,
+                isCutoff: widget.isCutoff,
+                initiallyExpanded: sortedSeasons.length == 1,
+              ),
+        ],
       ),
     );
   }
@@ -158,6 +212,7 @@ class _SeasonExpansionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final room = CupolaRoom.of(context);
     final textTheme = theme.textTheme;
     final colorScheme = theme.colorScheme;
     final seasonEpisodes = [...episodes]
@@ -188,13 +243,11 @@ class _SeasonExpansionTile extends StatelessWidget {
       ),
       title: Text(
         'Season $seasonNumber',
-        style: textTheme.bodyLarge?.weight(FontWeight.w600),
+        style: AppType.row.copyWith(color: room.ink),
       ),
       subtitle: Text(
         '${seasonEpisodes.length} episode${seasonEpisodes.length == 1 ? '' : 's'}',
-        style: textTheme.bodySmall?.copyWith(
-          color: colorScheme.onSurfaceVariant,
-        ),
+        style: AppType.meta.copyWith(color: room.inkSecondary),
       ),
       children: seasonEpisodes
           .map(
@@ -222,9 +275,7 @@ class _EpisodeListTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
-    final colorScheme = theme.colorScheme;
+    final room = CupolaRoom.of(context);
     final episodeNumber = intOrNull(episode['episodeNumber']) ?? 0;
     final episodeTitle = stringOrNull(episode['title']) ?? 'Unknown episode';
     final isMonitored = episode['monitored'] != false;
@@ -242,12 +293,10 @@ class _EpisodeListTile extends ConsumerWidget {
         left: AppSpacing.xxxl,
         right: AppSpacing.lg,
       ),
-      title: Text(title, style: textTheme.bodyMedium?.weight(FontWeight.w600)),
+      title: Text(title, style: AppType.row.copyWith(color: room.ink)),
       subtitle: Text(
         subtitle,
-        style: textTheme.bodySmall?.copyWith(
-          color: colorScheme.onSurfaceVariant,
-        ),
+        style: AppType.meta.copyWith(color: room.inkSecondary),
       ),
       trailing: episodeId == null
           ? null

@@ -94,6 +94,23 @@ void main() {
       });
     });
 
+    test(
+      'getAllHistory walks with the embedded series and episode too',
+      () async {
+        final client = FakeApiClient()..getResponseData = {'records': []};
+        final service = SonarrService(client);
+
+        await service.getAllHistory();
+
+        expect(
+          client.lastGetPath,
+          '/api/${ArrServiceConfig.sonarr.apiVersion}/history',
+        );
+        expect(client.lastGetQueryParameters?['includeSeries'], isTrue);
+        expect(client.lastGetQueryParameters?['includeEpisode'], isTrue);
+      },
+    );
+
     // The override lives on the PAGE primitive, and this is the test that says
     // why it has to. `getHistoryPage` is the only variant carrying the
     // envelope's `totalRecords`, so it is the only one a count may come from,

@@ -226,7 +226,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Queue is empty'), findsOneWidget);
+      expect(find.text('Nothing in the queue'), findsOneWidget);
       expectClearsTheBar(tester, find.byType(AppEmptyState));
       // The picture the user reported: the icon, not just the well around it.
       expectClearsTheBar(tester, find.byIcon(Icons.download_done_rounded));
@@ -349,7 +349,7 @@ void main() {
           ),
         );
 
-        expect(find.text('Queue is empty'), findsOneWidget);
+        expect(find.text('Nothing in the queue'), findsOneWidget);
         expect(
           tester.getTopLeft(find.byType(AppEmptyState)).dy,
           ServiceTabBar.height,

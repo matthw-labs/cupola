@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/features/activity/domain/activity_history.dart';
@@ -84,35 +83,7 @@ class ActivityHistoryRow extends ConsumerWidget {
             softWrap: false,
             style: AppType.mono.copyWith(color: room.inkSecondary),
           ),
-        Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.xxs),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Container(
-                  width: 7,
-                  height: 7,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: tone,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 7),
-              Expanded(
-                child: Text(
-                  event,
-                  style: AppType.meta
-                      .weight(FontWeight.w600)
-                      .tabular
-                      .copyWith(color: tone),
-                ),
-              ),
-            ],
-          ),
-        ),
+        ActivityEventLine(event: event, dotColor: tone, wordColor: tone),
         if (reason != null && reason.isNotEmpty)
           Text(
             reason,

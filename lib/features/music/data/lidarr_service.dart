@@ -87,6 +87,26 @@ class LidarrService with ArrActivityMixin {
     );
   }
 
+  /// The full history read carries the same embeds as the page primitive.
+  ///
+  /// Without this override `getAllHistory` went straight to the walk and the
+  /// Activity tab's History printed raw track names with no album or artist to
+  /// build `Artist` and `Album` from.
+  @override
+  Future<List<dynamic>> getAllHistory({
+    Map<String, dynamic>? queryParameters,
+    void Function(List<dynamic> records)? onProgress,
+  }) {
+    return super.getAllHistory(
+      queryParameters: {
+        'includeArtist': true,
+        'includeAlbum': true,
+        ...?queryParameters,
+      },
+      onProgress: onProgress,
+    );
+  }
+
   /// The same embed on the wanted endpoints, and on the **page** primitive for
   /// the same reason history is.
   ///
