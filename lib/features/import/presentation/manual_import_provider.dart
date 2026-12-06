@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
@@ -433,6 +434,10 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
   int _browses = 0;
   int _scans = 0;
 
+  /// The token of the Review's read in flight: cancelled by
+  /// [cancelBlockedRead], or by the next [startBlocked] that replaces it.
+  CancelToken? _blockedCancel;
+
   /// The connection's whole library, read once per flow: see
   /// [getLibraryMatches].
   Future<List<ManualImportLookupResult>>? _libraryMatches;
@@ -478,6 +483,7 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
     _libraryMatches = null;
     final read = ++_browses;
     _scans++;
+    _blockedCancel?.cancel();
 
     try {
       final api = _api(service);
@@ -538,6 +544,8 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
     );
     _libraryMatches = null;
     final read = ++_scans;
+    _blockedCancel?.cancel();
+    final cancel = _blockedCancel = CancelToken();
 
     try {
       final inFlight = await ref.read(servicesInFlightProvider.future);
@@ -549,14 +557,26 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
         connection: connection,
         lens: lens,
       );
+      state = state.copyWith(
+        blocked: BlockedImportReview(readTotal: downloads.length),
+      );
       final api = _api(service);
       final reads = await Future.wait([
         for (final download in downloads)
           api
-              .getDownloadImportItems(downloadId: download.downloadId)
+              .getDownloadImportItems(
+                downloadId: download.downloadId,
+                cancelToken: cancel,
+              )
               .then<List<ManualImportItem>?>(
-                (items) => items,
-                onError: (Object _) => null,
+                (items) {
+                  _blockedReadFinished(read);
+                  return items;
+                },
+                onError: (Object _) {
+                  _blockedReadFinished(read);
+                  return null;
+                },
               ),
       ]);
       if (read != _scans) return;
@@ -587,6 +607,8 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
           wentIn: split.wentIn,
           unread: reads.where((read) => read == null).length,
           replacing: replacing,
+          readTotal: downloads.length,
+          readDone: state.blocked?.readDone ?? 0,
         ),
         isLoadingItems: false,
       );
@@ -597,6 +619,28 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
         error: mapImportError(error, service),
       );
     }
+  }
+
+  /// One download's read of the Review has answered or failed.
+  void _blockedReadFinished(int read) {
+    if (read != _scans) return;
+    final review = state.blocked ?? const BlockedImportReview();
+    state = state.copyWith(
+      blocked: BlockedImportReview(
+        readTotal: review.readTotal,
+        readDone: review.readDone + 1,
+      ),
+    );
+  }
+
+  /// Stops the Review's read: its requests are cancelled and whatever they
+  /// answer is dropped, so no error is shown. Does nothing when no read of
+  /// the Review is running.
+  void cancelBlockedRead() {
+    if (!state.isLoadingItems || state.blocked == null) return;
+    _scans++;
+    _blockedCancel?.cancel();
+    state = state.copyWith(isLoadingItems: false);
   }
 
   /// By path, the quality of the library file each of [items] replaces:
@@ -699,6 +743,7 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
     // finds belongs to a folder that is no longer the selected one.
     final read = ++_browses;
     _scans++;
+    _blockedCancel?.cancel();
     state = state.copyWith(
       currentPath: path,
       selectedFolder: choose ? path : null,

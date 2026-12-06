@@ -1,14 +1,24 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
+import 'package:cupola/core/theme.dart';
+import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/features/activity/presentation/widgets/import_done_card.dart';
+import 'package:cupola/features/import/domain/blocked_import.dart';
 import 'package:cupola/features/import/domain/manual_import_models.dart';
+import 'package:cupola/features/import/presentation/blocked_import_review_page.dart';
 import 'package:cupola/features/import/presentation/manual_import_provider.dart';
 import 'package:cupola/features/services/domain/in_flight.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 import '../../../test_helpers/blocked_import_world.dart';
+import '../../../test_helpers/semantics_tree.dart';
 
 ProviderContainer _container(
   FakeBlockedImportService fake, {
@@ -232,4 +242,309 @@ void main() {
       'clear-1-1',
     );
   });
+
+  group('the read of the Review: progress and cancel', () {
+    test('the count of downloads read rises as each one answers', () async {
+      final fake = FakeBlockedImportService()
+        ..holds[cosmosDownloadId(1, 2)] = Completer<void>()
+        ..holds[cosmosDownloadId(1, 3)] = Completer<void>();
+      final container = _container(
+        fake,
+        queue: cosmosBlockedQueue().take(3).toList(),
+      );
+      final notifier = container.read(manualImportFlowProvider.notifier);
+      final run = notifier.startBlocked(
+        ServiceKey.sonarr,
+        instanceId: blockedImportConnection,
+      );
+      await pumpEventQueue();
+
+      var review = container.read(manualImportFlowProvider).blocked!;
+      expect(review.readTotal, 3);
+      expect(review.readDone, 1);
+
+      fake.holds[cosmosDownloadId(1, 2)]!.complete();
+      await pumpEventQueue();
+      expect(container.read(manualImportFlowProvider).blocked!.readDone, 2);
+
+      fake.holds[cosmosDownloadId(1, 3)]!.complete();
+      await run;
+      review = container.read(manualImportFlowProvider).blocked!;
+      expect(review.readTotal, 3);
+      expect(review.readDone, 3);
+    });
+
+    test(
+      'cancelling ends the reads without an error and stops the page',
+      () async {
+        final fake = FakeBlockedImportService()
+          ..holds[cosmosDownloadId(1, 2)] = Completer<void>();
+        final container = _container(
+          fake,
+          queue: cosmosBlockedQueue().take(2).toList(),
+        );
+        final notifier = container.read(manualImportFlowProvider.notifier);
+        final run = notifier.startBlocked(
+          ServiceKey.sonarr,
+          instanceId: blockedImportConnection,
+        );
+        await pumpEventQueue();
+        expect(container.read(manualImportFlowProvider).isLoadingItems, isTrue);
+
+        notifier.cancelBlockedRead();
+        // The held read ends with the cancel, not with an answer: the run
+        // completes although the completer never does.
+        await run;
+
+        final state = container.read(manualImportFlowProvider);
+        expect(state.isLoadingItems, isFalse);
+        expect(state.error, isNull);
+        expect(state.items, isEmpty);
+        expect(state.blocked!.readDone, 1);
+      },
+    );
+
+    test('a read that answers after the cancel changes nothing', () async {
+      final fake = _StubbornBlockedImportService();
+      final container = _container(
+        fake,
+        queue: cosmosBlockedQueue().take(2).toList(),
+      );
+      final notifier = container.read(manualImportFlowProvider.notifier);
+      final run = notifier.startBlocked(
+        ServiceKey.sonarr,
+        instanceId: blockedImportConnection,
+      );
+      await pumpEventQueue();
+
+      notifier.cancelBlockedRead();
+      fake.gate.complete();
+      await run;
+
+      final state = container.read(manualImportFlowProvider);
+      expect(state.isLoadingItems, isFalse);
+      expect(state.error, isNull);
+      expect(state.items, isEmpty);
+      expect(state.selectedPaths, isEmpty);
+      expect(state.blocked!.readDone, 0);
+    });
+
+    test('a folder scan started during the read cancels its requests', () async {
+      final fake = FakeBlockedImportService()
+        ..holds[cosmosDownloadId(1, 2)] = Completer<void>();
+      final container = _container(
+        fake,
+        queue: cosmosBlockedQueue().take(2).toList(),
+      );
+      final notifier = container.read(manualImportFlowProvider.notifier);
+      final run = notifier.startBlocked(
+        ServiceKey.sonarr,
+        instanceId: blockedImportConnection,
+      );
+      await pumpEventQueue();
+
+      // The folder scan ends the Review's read: its held request is cancelled,
+      // so the run completes although the completer never does.
+      unawaited(
+        notifier.start(
+          ServiceKey.sonarr,
+          instanceId: blockedImportConnection,
+          initialPath: '/downloads/cosmos',
+        ),
+      );
+      await run;
+      expect(container.read(manualImportFlowProvider).items, isEmpty);
+    });
+
+    test('cancelling when nothing is read does nothing', () async {
+      final fake = FakeBlockedImportService();
+      final container = _container(fake);
+      final notifier = container.read(manualImportFlowProvider.notifier);
+
+      notifier.cancelBlockedRead();
+      expect(container.read(manualImportFlowProvider).blocked, isNull);
+
+      await notifier.startBlocked(
+        ServiceKey.sonarr,
+        instanceId: blockedImportConnection,
+      );
+      notifier.cancelBlockedRead();
+      final state = container.read(manualImportFlowProvider);
+      expect(state.items, hasLength(18));
+      expect(state.blocked!.readDone, 18);
+    });
+  });
+
+  group('the page while it reads', () {
+    /// The Review of the first [total] downloads, [done] of them answered and
+    /// the rest held.
+    Future<ProviderContainer> pumpReading(
+      WidgetTester tester, {
+      required int total,
+      required int done,
+    }) async {
+      final fake = FakeBlockedImportService();
+      final queue = cosmosBlockedQueue().take(total).toList();
+      for (final item in queue.skip(done)) {
+        fake.holds[item.downloadId!] = Completer<void>();
+      }
+      final container = ProviderContainer(
+        overrides: blockedImportOverrides(fake, queue: queue),
+      );
+      addTearDown(container.dispose);
+      final router = GoRouter(
+        initialLocation: '/review',
+        routes: [
+          GoRoute(
+            path: '/review',
+            builder: (_, _) => const BlockedImportReviewPage(
+              service: ServiceKey.sonarr,
+              instanceId: blockedImportConnection,
+            ),
+          ),
+          GoRoute(
+            path: ServiceRoutes.activityNeedsYou,
+            builder: (_, _) => const Text('Needs you'),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp.router(
+            theme: AppTheme.darkTheme(),
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      return container;
+    }
+
+    testWidgets(
+      'the sentence and Cancel at once, the clock from three seconds',
+      (tester) async {
+        await pumpReading(tester, total: 5, done: 0);
+
+        expect(find.text('Reading the files of 5 downloads…'), findsOneWidget);
+        expect(find.widgetWithText(TextButton, 'Cancel'), findsOneWidget);
+        expect(find.text('0 of 5 read'), findsOneWidget);
+        expect(find.text('0:00'), findsNothing);
+
+        await _elapse(tester, 2);
+        expect(find.textContaining('0:02'), findsNothing);
+
+        await _elapse(tester, 1);
+        expect(find.textContaining('0:03'), findsOneWidget);
+      },
+    );
+
+    testWidgets('the explanation only from ten seconds on', (tester) async {
+      await pumpReading(tester, total: 5, done: 0);
+      final note = blockedReadingNote(ServiceKey.sonarr);
+
+      await _elapse(tester, 9);
+      expect(find.text(note), findsNothing);
+
+      await _elapse(tester, 1);
+      expect(find.text(note), findsOneWidget);
+    });
+
+    testWidgets('the count of files read beneath the sentence', (tester) async {
+      await pumpReading(tester, total: 5, done: 3);
+
+      expect(find.text('3 of 5 read'), findsOneWidget);
+      expect(find.text('0 of 5 read'), findsNothing);
+    });
+
+    testWidgets('no count for a single download', (tester) async {
+      await pumpReading(tester, total: 1, done: 0);
+
+      expect(find.text('Reading the files of 1 download…'), findsOneWidget);
+      expect(find.textContaining(' read'), findsNothing);
+    });
+
+    testWidgets('a screen reader hears one sentence for the whole wait', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpReading(tester, total: 5, done: 3);
+      await _elapse(tester, 12);
+
+      expect(
+        find.bySemanticsLabel(
+          blockedReadingSpoken(
+            total: 5,
+            done: 3,
+            seconds: 12,
+            service: ServiceKey.sonarr,
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(unnamedTappables(tester), isEmpty);
+      handle.dispose();
+    });
+
+    testWidgets('the page never draws its empty state after Cancel', (
+      tester,
+    ) async {
+      await pumpReading(tester, total: 5, done: 2);
+
+      await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+      for (var frame = 0; frame < 20; frame++) {
+        await tester.pump(const Duration(milliseconds: 20));
+        expect(find.textContaining('Nothing'), findsNothing);
+      }
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Nothing'), findsNothing);
+    });
+
+    testWidgets('Cancel stops the read and leaves the page', (tester) async {
+      final container = await pumpReading(tester, total: 5, done: 2);
+
+      await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Needs you'), findsOneWidget);
+      expect(find.byType(BlockedImportReviewPage), findsNothing);
+      final state = container.read(manualImportFlowProvider);
+      expect(state.isLoadingItems, isFalse);
+      expect(state.error, isNull);
+    });
+
+    testWidgets('leaving the page while reading disposes its clock', (
+      tester,
+    ) async {
+      await pumpReading(tester, total: 5, done: 0);
+      await _elapse(tester, 4);
+
+      // A clock left running here would fail the test at its end.
+      await tester.pumpWidget(const SizedBox());
+      await _elapse(tester, 5);
+    });
+  });
+}
+
+/// [seconds] of the page's clock, a second at a time, as the device runs it.
+Future<void> _elapse(WidgetTester tester, int seconds) async {
+  for (var second = 0; second < seconds; second++) {
+    await tester.pump(const Duration(seconds: 1));
+  }
+}
+
+/// A Sonarr whose held reads ignore the cancel and answer when [gate]
+/// completes, as a server does that was asked before the cancel.
+class _StubbornBlockedImportService extends FakeBlockedImportService {
+  final gate = Completer<void>();
+
+  @override
+  Future<List<ManualImportItem>> getDownloadImportItems({
+    required String downloadId,
+    CancelToken? cancelToken,
+  }) async {
+    await gate.future;
+    return super.getDownloadImportItems(downloadId: downloadId);
+  }
 }

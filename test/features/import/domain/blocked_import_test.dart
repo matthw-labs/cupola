@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/episode_code.dart';
 import 'package:cupola/features/import/domain/blocked_import.dart';
 import 'package:cupola/features/import/domain/manual_import_models.dart';
@@ -722,6 +723,59 @@ void main() {
       expect(
         blockedImportBarLine(clear: 12, pickedClear: 12, picked: 0, needYou: 0),
         isNull,
+      );
+    });
+  });
+
+  group("the Review's reading words", () {
+    test('the sentence names how many downloads are read', () {
+      expect(blockedReadingSentence(null), 'Reading the downloads…');
+      expect(blockedReadingSentence(1), 'Reading the files of 1 download…');
+      expect(blockedReadingSentence(5), 'Reading the files of 5 downloads…');
+    });
+
+    test('the progress is a count of two or more downloads only', () {
+      expect(blockedReadingProgress(0, 1), isNull);
+      expect(blockedReadingProgress(1, 1), isNull);
+      expect(blockedReadingProgress(3, 5), '3 of 5 read');
+    });
+
+    test('the meta line joins the count and the clock with a dot', () {
+      String? meta(int? total, int done, int seconds) =>
+          blockedReadingMeta(total: total, done: done, seconds: seconds);
+
+      expect(meta(5, 0, 0), '0 of 5 read');
+      expect(meta(5, 3, 2), '3 of 5 read');
+      expect(meta(5, 3, 3), '3 of 5 read${dotSeparator}0:03');
+      expect(meta(5, 3, 12), '3 of 5 read${dotSeparator}0:12');
+      expect(meta(1, 0, 2), isNull);
+      expect(meta(1, 0, 12), '0:12');
+      expect(meta(null, 0, 2), isNull);
+      expect(meta(null, 0, 12), '0:12');
+    });
+
+    test('what a screen reader hears grows with the clock', () {
+      String spoken(int? total, int done, int seconds) => blockedReadingSpoken(
+        total: total,
+        done: done,
+        seconds: seconds,
+        service: ServiceKey.sonarr,
+      );
+
+      expect(spoken(5, 0, 0), 'Reading the files of 5 downloads. 0 of 5 read.');
+      expect(
+        spoken(5, 3, 3),
+        'Reading the files of 5 downloads. 3 of 5 read. 3 seconds elapsed.',
+      );
+      expect(
+        spoken(5, 3, 10),
+        'Reading the files of 5 downloads. 3 of 5 read. 10 seconds elapsed. '
+        '${blockedReadingNote(ServiceKey.sonarr)}',
+      );
+      expect(spoken(null, 0, 2), 'Reading the downloads.');
+      expect(
+        spoken(1, 0, 4),
+        'Reading the files of 1 download. 4 seconds elapsed.',
       );
     });
   });

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
@@ -171,6 +173,10 @@ class FakeBlockedImportService extends ManualImportService {
   /// Downloads that will not list their files.
   final failing = <String>{};
 
+  /// Reads held until their completer completes, by the client's id for it.
+  /// A held read whose token is cancelled meanwhile ends as Dio ends one.
+  final holds = <String, Completer<void>>{};
+
   /// The library's episode files, by id: each clear file replaces a 720p.
   Map<int, String> qualities = {
     for (final (season, episode) in cosmosClearEpisodes)
@@ -188,8 +194,22 @@ class FakeBlockedImportService extends ManualImportService {
   @override
   Future<List<ManualImportItem>> getDownloadImportItems({
     required String downloadId,
+    CancelToken? cancelToken,
   }) async {
     reads.add(downloadId);
+    final hold = holds[downloadId];
+    if (hold != null) {
+      await Future.any<void>([
+        hold.future,
+        if (cancelToken != null) cancelToken.whenCancel.then<void>((_) {}),
+      ]);
+    }
+    if (cancelToken?.isCancelled ?? false) {
+      throw DioException(
+        requestOptions: RequestOptions(path: '/api/v3/manualimport'),
+        type: DioExceptionType.cancel,
+      );
+    }
     if (failing.contains(downloadId)) {
       throw DioException(
         requestOptions: RequestOptions(path: '/api/v3/manualimport'),
