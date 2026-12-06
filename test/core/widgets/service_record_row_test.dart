@@ -85,5 +85,38 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets(
+      'a row that opens something says its sentence on the node that acts',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        await tester.pumpWidget(
+          host(
+            ServiceRecordRow(
+              icon: Icons.sync_rounded,
+              tone: StatusTone.info,
+              title: 'One Piece',
+              detail: 'Started 2 min ago',
+              trailing: 'Watched',
+              semanticLabel: 'One Piece, watched',
+              onTap: () {},
+              semanticHint: 'opens the details',
+            ),
+          ),
+        );
+
+        // The name, the hint and the tap are one node: no nameless button sits
+        // over a sentence that does nothing.
+        expect(
+          find.semantics.byLabel('One Piece, watched'),
+          isSemantics(
+            isButton: true,
+            hasTapAction: true,
+            hint: 'opens the details',
+          ),
+        );
+        semantics.dispose();
+      },
+    );
   });
 }

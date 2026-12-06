@@ -144,7 +144,11 @@ class _PressableScaleState extends State<PressableScale> {
       ),
     );
 
+    // The Semantics node below already carries the tap and the long press.
+    // Published again here, they become a second, nameless node under the
+    // first, and that node takes the child's words away from the button.
     final Widget detector = GestureDetector(
+      excludeFromSemantics: true,
       onTapDown: enabled ? (_) => _setPressed(true) : null,
       onTapUp: enabled ? (_) => _setPressed(false) : null,
       onTapCancel: enabled ? () => _setPressed(false) : null,

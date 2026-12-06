@@ -149,6 +149,7 @@ class _ServiceTile extends ConsumerWidget {
             ref: ref,
             area: trueNasServiceArea(item.name),
             verbPhrase: 'start or stop ${item.name}',
+            label: item.name,
             value: item.running,
             onChanged: (value) => runTrueNasAction(
               context,

@@ -31,6 +31,11 @@ class ContentCard extends StatelessWidget {
   /// Optional callback for tap gesture
   final VoidCallback? onTap;
 
+  /// The name of what the card opens, spoken when the card itself is the
+  /// button. Required with [onTap]. A card inside a tile that names it takes
+  /// neither.
+  final String? semanticLabel;
+
   /// The hero tag of the tile this poster belongs to: on a tablet, the poster
   /// whose title the pane shows wears a ring.
   final String? paneTag;
@@ -46,9 +51,14 @@ class ContentCard extends StatelessWidget {
     this.httpHeaders,
     this.badge,
     this.onTap,
+    this.semanticLabel,
     this.paneTag,
     this.fallbackIcon = Icons.movie_outlined,
-  }) : _lit = false;
+  }) : assert(
+         onTap == null || semanticLabel != null,
+         'A card that is tapped says what it opens: onTap comes with semanticLabel',
+       ),
+       _lit = false;
 
   /// A rail's poster: it glows with its own light once its picture is drawn
   /// ([PosterGlow]). For a rail's few, never a grid's hundreds.
@@ -58,9 +68,14 @@ class ContentCard extends StatelessWidget {
     this.httpHeaders,
     this.badge,
     this.onTap,
+    this.semanticLabel,
     this.paneTag,
     this.fallbackIcon = Icons.movie_outlined,
-  }) : _lit = true;
+  }) : assert(
+         onTap == null || semanticLabel != null,
+         'A card that is tapped says what it opens: onTap comes with semanticLabel',
+       ),
+       _lit = true;
 
   final bool _lit;
 
@@ -102,7 +117,11 @@ class ContentCard extends StatelessWidget {
 
     final tile = onTap == null
         ? face
-        : PressableScale(onTap: onTap, child: face);
+        : PressableScale(
+            onTap: onTap,
+            semanticLabel: semanticLabel,
+            child: face,
+          );
     if (paneTag == null) return tile;
     return _PaneRing(tag: paneTag, radius: AppRadius.md, child: tile);
   }

@@ -176,8 +176,11 @@ class _ServiceDashboardAppBar extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
         child: Row(
           children: [
+            // The plate speaks the same words, so the tooltip stays silent
+            // to keep them spoken once.
             Tooltip(
               message: 'Back to Stack',
+              excludeFromSemantics: true,
               child: MediaPlate(
                 label: 'Back to Stack',
                 icon: Icons.chevron_left_rounded,

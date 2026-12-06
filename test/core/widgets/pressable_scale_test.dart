@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/widgets/pressable_scale.dart';
@@ -52,6 +53,28 @@ void main() {
       tester.getSemantics(find.byType(PressableScale)),
       isSemantics(hint: 'requires qBittorrent'),
     );
+    handle.dispose();
+  });
+
+  testWidgets("a child's words and the tap are one node", (tester) async {
+    // The defect this guards: the GestureDetector published the tap a second
+    // time, so Flutter made a nameless node under the button and the child's
+    // words landed there, away from the node that acts.
+    final handle = tester.ensureSemantics();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: PressableScale(onTap: () {}, child: const Text('Open')),
+        ),
+      ),
+    );
+
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Open')),
+      isSemantics(isButton: true, hasTapAction: true),
+    );
+    expect(find.semantics.byAction(SemanticsAction.tap), findsOneWidget);
     handle.dispose();
   });
 }

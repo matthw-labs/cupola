@@ -220,8 +220,11 @@ class _StackHeadlineState extends ConsumerState<_StackHeadline> {
                   child: ScreenTitle('Stack'),
                 ),
               ),
+              // The plate speaks the same word, so the tooltip stays silent
+              // to keep it spoken once.
               Tooltip(
                 message: 'Settings',
+                excludeFromSemantics: true,
                 child: MediaPlate(
                   label: 'Settings',
                   icon: Icons.settings_outlined,

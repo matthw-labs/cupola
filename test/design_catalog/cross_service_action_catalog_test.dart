@@ -121,6 +121,7 @@ Widget _toggle(String connectionId) => CapabilityGatedAction.toggle(
   resource: 'sharing',
   hint: 'requires a TrueNAS key with write access',
   blockedMessage: 'This TrueNAS key can\'t change shares.',
+  semanticLabel: 'Share',
   value: true,
   onChanged: (_) {},
 );

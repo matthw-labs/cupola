@@ -37,7 +37,11 @@ Widget _rail({
                 const SizedBox(width: AppSpacing.carouselGap),
             itemBuilder: (_, _) => SizedBox(
               width: 104,
-              child: ContentCard(imageUrl: CatalogArt.poster, onTap: () {}),
+              child: ContentCard(
+                imageUrl: CatalogArt.poster,
+                onTap: () {},
+                semanticLabel: 'Cosmos Laundromat',
+              ),
             ),
           ),
         ),

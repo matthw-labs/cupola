@@ -121,6 +121,7 @@ class _ServiceStateBanner extends ConsumerWidget {
               ref: ref,
               area: trueNasServiceArea(serviceName),
               verbPhrase: 'start or stop the $label service',
+              label: '$label service',
               value: running,
               onChanged: (value) => runTrueNasAction(
                 context,
@@ -528,59 +529,65 @@ class _ShareRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    return AppCard.surfaceOutlined(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.xs,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: theme.textTheme.bodyMedium!.weight(FontWeight.w600),
-                  overflow: TextOverflow.ellipsis,
-                ),
-                Text(
-                  subtitle,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+    // Each share is its own node: the card's texts would otherwise merge into
+    // one spoken run across every row of the list.
+    return Semantics(
+      container: true,
+      child: AppCard.surfaceOutlined(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.xs,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: theme.textTheme.bodyMedium!.weight(FontWeight.w600),
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+                  Text(
+                    subtitle,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
             ),
-          ),
-          if (onEdit != null)
+            if (onEdit != null)
+              trueNasGatedIcon(
+                ref: ref,
+                area: area,
+                verbPhrase: 'edit $noun',
+                icon: const Icon(Icons.edit_outlined, size: 18),
+                tooltip: 'Edit',
+                onTap: onEdit!,
+              ),
             trueNasGatedIcon(
               ref: ref,
               area: area,
-              verbPhrase: 'edit $noun',
-              icon: const Icon(Icons.edit_outlined, size: 18),
-              tooltip: 'Edit',
-              onTap: onEdit!,
+              verbPhrase: 'delete $noun',
+              // Neutral, like Edit beside it: the confirmation says what goes.
+              icon: const Icon(Icons.delete_outline_rounded, size: 18),
+              tooltip: 'Delete share',
+              onTap: onDelete,
             ),
-          trueNasGatedIcon(
-            ref: ref,
-            area: area,
-            verbPhrase: 'delete $noun',
-            // Neutral, like Edit beside it: the confirmation says what goes.
-            icon: const Icon(Icons.delete_outline_rounded, size: 18),
-            tooltip: 'Delete share',
-            onTap: onDelete,
-          ),
-          if (enabled != null && onToggle != null)
-            trueNasGatedToggle(
-              ref: ref,
-              area: area,
-              verbPhrase: 'enable or disable $noun',
-              value: enabled!,
-              onChanged: onToggle!,
-            ),
-        ],
+            if (enabled != null && onToggle != null)
+              trueNasGatedToggle(
+                ref: ref,
+                area: area,
+                verbPhrase: 'enable or disable $noun',
+                label: title,
+                value: enabled!,
+                onChanged: onToggle!,
+              ),
+          ],
+        ),
       ),
     );
   }

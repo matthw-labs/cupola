@@ -132,23 +132,21 @@ class _StreamRow extends ConsumerWidget {
       tracearrTranscodeReason(stream.quality),
     ]);
     final method = tracearrMethodWord(stream.quality) ?? 'Playing';
-    return PressableScale(
+    return ServiceRecordRow.poster(
+      art: ServiceOverviewArt(
+        posterUrl: poster?.toString(),
+        title: title,
+        httpHeaders: poster == null ? null : client.imageHeaders,
+      ),
+      // Somebody watching is activity, in blue: the stack is doing its job.
+      // A viewer's pause rests.
+      tone: stream.isPaused ? StatusTone.neutral : StatusTone.info,
+      title: title,
+      detail: detail,
+      trailing: method,
+      semanticLabel: spokenPercents(joinSpokenParts([title, detail, method])),
       onTap: onOpen,
       semanticHint: 'opens the details',
-      child: ServiceRecordRow.poster(
-        art: ServiceOverviewArt(
-          posterUrl: poster?.toString(),
-          title: title,
-          httpHeaders: poster == null ? null : client.imageHeaders,
-        ),
-        // Somebody watching is activity, in blue: the stack is doing its job.
-        // A viewer's pause rests.
-        tone: stream.isPaused ? StatusTone.neutral : StatusTone.info,
-        title: title,
-        detail: detail,
-        trailing: method,
-        semanticLabel: spokenPercents(joinSpokenParts([title, detail, method])),
-      ),
     );
   }
 }

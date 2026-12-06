@@ -43,12 +43,22 @@ class _DiscoverVideosIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FilledButton(
-      onPressed: videos.isEmpty
-          ? null
-          : () => _showVideosSheet(context, videos),
-      style: HeaderActionRow.iconOnlyButtonStyle(context),
-      child: const Icon(Icons.play_circle_outline_rounded),
+    // The icon carries the name, which lands on the button's own node with the
+    // tap; the tooltip is for a pointer and stays out of the tree so the word
+    // is said once.
+    return Tooltip(
+      message: 'Videos',
+      excludeFromSemantics: true,
+      child: FilledButton(
+        onPressed: videos.isEmpty
+            ? null
+            : () => _showVideosSheet(context, videos),
+        style: HeaderActionRow.iconOnlyButtonStyle(context),
+        child: const Icon(
+          Icons.play_circle_outline_rounded,
+          semanticLabel: 'Videos',
+        ),
+      ),
     );
   }
 }

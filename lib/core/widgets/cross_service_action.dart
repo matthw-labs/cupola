@@ -440,7 +440,8 @@ class CapabilityGatedAction extends ConsumerWidget {
        color = null,
        builder = null,
        value = null,
-       onChanged = null;
+       onChanged = null,
+       semanticLabel = null;
 
   /// An `IconButton` write. The button is built here so its `onPressed` is
   /// never null; [tooltip] stays its accessible name (and what
@@ -462,7 +463,8 @@ class CapabilityGatedAction extends ConsumerWidget {
        child = null,
        builder = null,
        value = null,
-       onChanged = null;
+       onChanged = null,
+       semanticLabel = null;
 
   /// A button the caller builds; see [GatedAffordance.builder].
   const CapabilityGatedAction.builder({
@@ -481,7 +483,8 @@ class CapabilityGatedAction extends ConsumerWidget {
        tooltip = null,
        color = null,
        value = null,
-       onChanged = null;
+       onChanged = null,
+       semanticLabel = null;
 
   /// A `Switch` write.
   ///
@@ -489,6 +492,10 @@ class CapabilityGatedAction extends ConsumerWidget {
   /// the switch answers with the toast and stays where the server says it is.
   /// The hint is merged onto the toggle's own node, which a `Semantics(hint:)`
   /// placed around a `Switch` would miss.
+  ///
+  /// [semanticLabel] is the name of what the switch turns on or off, and it is
+  /// required: a switch always says what it turns on or off, because a switch
+  /// with no name reads as "switch, on" and nothing else.
   const CapabilityGatedAction.toggle({
     super.key,
     required this.service,
@@ -498,6 +505,7 @@ class CapabilityGatedAction extends ConsumerWidget {
     required this.blockedMessage,
     this.hint = 'requires a read-write key',
     this.resource,
+    required String this.semanticLabel,
   }) : _shape = _GateShape.toggle,
        label = null,
        child = null,
@@ -553,6 +561,9 @@ class CapabilityGatedAction extends ConsumerWidget {
   final bool? value;
   final ValueChanged<bool>? onChanged;
 
+  /// The name of the [CapabilityGatedAction.toggle] shape. See the constructor.
+  final String? semanticLabel;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final gate = _resolveCapabilityGate(
@@ -601,6 +612,7 @@ class CapabilityGatedAction extends ConsumerWidget {
         );
         return MergeSemantics(
           child: Semantics(
+            label: semanticLabel,
             hint: gate.hint,
             child: gate.enabled
                 ? toggle

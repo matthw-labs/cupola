@@ -246,18 +246,16 @@ class _ViolationRow extends StatelessWidget {
       violation.isAcknowledged ? 'Acknowledged' : null,
     ]);
     final severity = tracearrSeverityWord(violation.severity);
-    return PressableScale(
+    return ServiceRecordRow(
+      icon: Icons.flag_outlined,
+      // Blue until somebody has looked; an acknowledged one has been read.
+      tone: violation.isAcknowledged ? StatusTone.neutral : StatusTone.info,
+      title: title,
+      detail: detail,
+      trailing: severity,
+      semanticLabel: joinSpokenParts([title, severity, detail]),
       onTap: () => context.push(ServiceRoutes.tracearrViolation(violation.id)),
       semanticHint: 'opens the violation',
-      child: ServiceRecordRow(
-        icon: Icons.flag_outlined,
-        // Blue until somebody has looked; an acknowledged one has been read.
-        tone: violation.isAcknowledged ? StatusTone.neutral : StatusTone.info,
-        title: title,
-        detail: detail,
-        trailing: severity,
-        semanticLabel: joinSpokenParts([title, severity, detail]),
-      ),
     );
   }
 }

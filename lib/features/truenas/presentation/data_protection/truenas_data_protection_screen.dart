@@ -202,6 +202,7 @@ class _TaskTile extends ConsumerWidget {
             ref: ref,
             area: task.writeArea.key,
             verbPhrase: 'enable or disable ${task.kind.label.toLowerCase()}',
+            label: task.title,
             value: task.enabled,
             onChanged: (value) => runTrueNasAction(
               context,

@@ -69,6 +69,8 @@ import 'package:cupola/core/network/pinned_image_cache.dart';
 import 'package:cupola/core/status/read_clock.dart';
 import 'package:cupola/core/theme.dart';
 
+import '../test_helpers/semantics_tree.dart';
+
 /// Where the sheets land. `build/` is ignored, and the catalog is rebuilt, not
 /// kept.
 const catalogOutput = 'build/design_catalog';
@@ -392,6 +394,10 @@ Future<void> _render(
       findings.add(finding);
     }
   };
+  // A tappable the screen reader cannot name is a finding too. It is reported,
+  // not failed, as an overflow is: the sheet still draws, and the guard beside
+  // the shared widgets holds the rule for each of them.
+  final semantics = tester.ensureSemantics();
   try {
     await _paint(
       tester,
@@ -403,9 +409,14 @@ Future<void> _render(
       scenes,
       overrides,
     );
+    for (final line in unnamedTappables(tester)) {
+      final finding = 'unnamed tappable · $line';
+      if (!findings.contains(finding)) findings.add(finding);
+    }
   } finally {
     FlutterError.onError = previousOnError;
     debugDisableShadows = true;
+    semantics.dispose();
   }
   final file = io.File(
     '$catalogOutput/$card/${platform.name}.$themeName.findings.txt',

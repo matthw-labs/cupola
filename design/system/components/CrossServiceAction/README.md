@@ -31,7 +31,7 @@ Toasts are `SnackBarHelper.withAction`: the theme's floating snackbar (`inverseS
 
 ## The consumer provides
 
-The target `ServiceKey` (or `service`, `connectionId` and `resource`), the accessible `label` or the builder, the toast sentence (only the caller knows what the jump was for) and `onTap`. The toggle takes a controlled `value` and `onChanged`.
+The target `ServiceKey` (or `service`, `connectionId` and `resource`), the accessible `label` or the builder, the toast sentence (only the caller knows what the jump was for) and `onTap`. The toggle takes a controlled `value`, `onChanged` and a required `semanticLabel`, the name of what the switch turns on or off.
 
 ## Semantics
 
