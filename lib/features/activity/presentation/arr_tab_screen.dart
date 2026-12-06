@@ -11,13 +11,21 @@ import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:cupola/core/widgets/inline_error_retry.dart';
 import 'package:cupola/core/widgets/not_configured_placeholder.dart';
 import 'package:cupola/core/widgets/selection_pills.dart';
+import 'package:cupola/features/activity/domain/arr_tab_words.dart';
+import 'package:cupola/features/activity/domain/service_history.dart';
 import 'package:cupola/features/activity/domain/service_type.dart';
+import 'package:cupola/features/activity/domain/service_wanted.dart';
 import 'package:cupola/features/activity/presentation/activity_provider.dart';
 import 'package:cupola/features/activity/presentation/widgets/activity_item_tiles.dart';
+import 'package:cupola/features/activity/presentation/widgets/activity_section.dart';
 import 'package:cupola/features/activity/presentation/widgets/activity_tab_helpers.dart';
+import 'package:cupola/features/activity/presentation/widgets/service_history_row.dart';
+import 'package:cupola/features/activity/presentation/widgets/service_wanted_row.dart';
 import 'package:cupola/features/activity/presentation/widgets/sonarr_wanted_hierarchy.dart';
 import 'package:cupola/features/movies/data/radarr_service.dart';
 import 'package:cupola/features/series/data/sonarr_service.dart';
+import 'package:cupola/features/services/presentation/services_history.dart';
+import 'package:cupola/features/settings/data/connection_reach_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -37,6 +45,36 @@ enum WantedSegment {
   const WantedSegment(this.label);
 }
 
+/// Where a tab's artwork is read from and with what key, and the connection
+/// its titles open on.
+typedef _Reach = ({String baseUrl, String apiKey, String instanceId});
+
+/// The rows a lazy list draws, kept for the list they were built from: a
+/// history's fold and day grouping, and a wanted list's sections, are not
+/// per-build work. Keyed on the list object and its length, because a history
+/// walk grows one list in place as its pages arrive.
+class _RowsCache {
+  const _RowsCache({
+    required this.source,
+    required this.length,
+    required this.mode,
+    required this.cutoff,
+    required this.service,
+    required this.profiles,
+    required this.reach,
+    required this.children,
+  });
+
+  final List<dynamic> source;
+  final int length;
+  final ArrTabMode mode;
+  final bool cutoff;
+  final Object service;
+  final Map<int, String> profiles;
+  final _Reach reach;
+  final List<Widget> children;
+}
+
 /// A tab-sized view over the shared *arr activity contract.
 ///
 /// The per-service Activity page remains a useful aggregate view, but it has
@@ -47,7 +85,7 @@ enum WantedSegment {
 /// A Sonarr Wanted list is a flat wall of episode rows until it is grouped
 /// by series and season, and a Radarr cutoff row without its quality-profile
 /// name does not say what cutoff it is failing: [SonarrWantedHierarchy] and
-/// `WantedItemTile`'s `qualityProfileName` say both.
+/// [ServiceWantedRow]'s cutoff line say both.
 class ArrTabScreen extends ConsumerStatefulWidget {
   const ArrTabScreen({
     super.key,
@@ -82,6 +120,9 @@ class _ArrTabScreenState extends ConsumerState<ArrTabScreen> {
   /// Only the cutoff view needs them, and only Radarr: Sonarr's rows carry
   /// their cutoff through the hierarchy instead.
   Future<Map<int, String>>? _movieQualityProfiles;
+
+  /// The rows on screen, while the list they were built from is unchanged.
+  _RowsCache? _cache;
 
   ServiceKey get _service => switch (widget.serviceType) {
     ServiceType.movies => ServiceKey.radarr,
@@ -135,6 +176,17 @@ class _ArrTabScreenState extends ConsumerState<ArrTabScreen> {
     });
   }
 
+  /// Where this tab's artwork is read from: the lens's connection, at the
+  /// address it is reached at now. The same reading `watchMusicReach` makes.
+  _Reach _watchReach() {
+    final lens = ref.watch(activeInstanceProvider(_service))?.id ?? '';
+    final route = ref.watch(connectionRouteProvider(lens));
+    final (baseUrl, apiKey, _) = ref.watch(
+      currentSettingsProvider.select((s) => s.artworkKeyOf(lens, route)),
+    );
+    return (baseUrl: baseUrl, apiKey: apiKey, instanceId: lens);
+  }
+
   @override
   Widget build(BuildContext context) {
     final configured = ref
@@ -152,6 +204,7 @@ class _ArrTabScreenState extends ConsumerState<ArrTabScreen> {
       _reload();
     });
 
+    final reach = _watchReach();
     final future = _future ??= _load();
     return AmbientScaffold(
       accent: _service.accent,
@@ -164,7 +217,7 @@ class _ArrTabScreenState extends ConsumerState<ArrTabScreen> {
         },
         child: FutureBuilder<List<dynamic>>(
           future: future,
-          builder: (context, snapshot) => _content(context, snapshot),
+          builder: (context, snapshot) => _content(context, snapshot, reach),
         ),
       ),
     );
@@ -201,7 +254,12 @@ class _ArrTabScreenState extends ConsumerState<ArrTabScreen> {
     children: [if (widget.mode == ArrTabMode.wanted) _pills(), child],
   );
 
-  Widget _content(BuildContext context, AsyncSnapshot<List<dynamic>> snapshot) {
+  Widget _content(
+    BuildContext context,
+    AsyncSnapshot<List<dynamic>> snapshot,
+    _Reach reach,
+  ) {
+    final service = ref.read(resolvedArrServiceProvider(widget.serviceType));
     if (snapshot.connectionState == ConnectionState.waiting) {
       final partial = _partial;
       // The newest page is on screen while the older ones are read, with the
@@ -209,8 +267,7 @@ class _ArrTabScreenState extends ConsumerState<ArrTabScreen> {
       if (widget.mode == ArrTabMode.history && partial != null) {
         return _rows(
           context,
-          partial,
-          ref.read(resolvedArrServiceProvider(widget.serviceType)),
+          _childrenFor(partial, service, reach: reach),
           tail: AppSkeleton.listRows(count: 2),
         );
       }
@@ -224,8 +281,7 @@ class _ArrTabScreenState extends ConsumerState<ArrTabScreen> {
       if (widget.mode == ArrTabMode.history && partial != null) {
         return _rows(
           context,
-          partial,
-          ref.read(resolvedArrServiceProvider(widget.serviceType)),
+          _childrenFor(partial, service, reach: reach),
           tail: InlineErrorRetry.flush(
             message: sectionFailureMessage(
               _service,
@@ -251,12 +307,16 @@ class _ArrTabScreenState extends ConsumerState<ArrTabScreen> {
 
     final items = snapshot.data ?? const <dynamic>[];
     if (items.isEmpty) {
-      final label = switch (widget.mode) {
-        ArrTabMode.queue => 'Queue is empty',
-        ArrTabMode.history => 'No history yet',
-        ArrTabMode.wanted =>
-          _isCutoff ? 'Everything meets its cutoff' : 'Nothing missing',
+      final view = switch (widget.mode) {
+        ArrTabMode.queue => ArrTabView.queue,
+        ArrTabMode.history => ArrTabView.history,
+        ArrTabMode.wanted => _isCutoff ? ArrTabView.cutoff : ArrTabView.missing,
       };
+      final words = arrTabEmptyWords(
+        view,
+        widget.serviceType,
+        service: _service.title,
+      );
       return _single(
         context,
         AppEmptyState(
@@ -265,13 +325,11 @@ class _ArrTabScreenState extends ConsumerState<ArrTabScreen> {
             ArrTabMode.history => Icons.history_rounded,
             ArrTabMode.wanted => Icons.manage_search_rounded,
           },
-          title: label,
-          message: 'The service returned no records for this view.',
+          title: words.title,
+          message: words.message,
         ),
       );
     }
-
-    final service = ref.read(resolvedArrServiceProvider(widget.serviceType));
 
     // Sonarr's Wanted list is episodes, and a flat wall of them is unreadable:
     // which series, which season, how many. The grouped rendering is the
@@ -284,6 +342,11 @@ class _ArrTabScreenState extends ConsumerState<ArrTabScreen> {
           items: items,
           service: service as SonarrService,
           isCutoff: _isCutoff,
+          posterUrlOf: (record) => arrRecordPosterUrl(
+            record,
+            baseUrl: reach.baseUrl,
+            apiKey: reach.apiKey,
+          ),
         ),
       );
     }
@@ -300,99 +363,196 @@ class _ArrTabScreenState extends ConsumerState<ArrTabScreen> {
         future: _movieQualityProfiles,
         builder: (context, profileSnapshot) => _rows(
           context,
-          items,
-          service,
-          qualityProfiles: profileSnapshot.data ?? const <int, String>{},
+          _childrenFor(
+            items,
+            service,
+            reach: reach,
+            qualityProfiles: profileSnapshot.data ?? const <int, String>{},
+          ),
         ),
       );
     }
 
-    return _rows(context, items, service);
+    return _rows(context, _childrenFor(items, service, reach: reach));
   }
 
-  Widget _rows(
-    BuildContext context,
-    List<dynamic> items,
-    ArrActivityMixin service, {
-    Map<int, String> qualityProfiles = const {},
-    Widget? tail,
-  }) {
-    // Lazy, deliberately. `_load` goes through `_fetchAllPages`, which will
-    // hand back up to 12,500 history records (250 a page, 50 pages), and a
-    // `Column` of them inside a `ListView` has no viewport culling: every row
-    // was built *and laid out* on the first frame, across nine live routes:
-    // Radarr, Sonarr and Lidarr times queue, wanted and history. The pills ride
-    // as row zero so the list stays one scrollable rather than a header glued
-    // above a second one.
+  /// The lazy list of the rows. The list stays a `ListView.builder` and never
+  /// builds a day's rows in one `Column`: `_load` goes through
+  /// `_fetchAllPages`, which will hand back up to 12,500 history records (250 a
+  /// page, 50 pages), and a `Column` of them inside a `ListView` has no
+  /// viewport culling. The pills ride as row zero so the list stays one
+  /// scrollable rather than a header glued above a second one.
+  Widget _rows(BuildContext context, List<Widget> children, {Widget? tail}) {
     final hasPills = widget.mode == ArrTabMode.wanted;
     final leading = hasPills ? 1 : 0;
     return ListView.builder(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: _padding(context),
-      itemCount: items.length + leading + (tail == null ? 0 : 1),
+      itemCount: children.length + leading + (tail == null ? 0 : 1),
       itemBuilder: (context, index) {
         if (hasPills && index == 0) return _pills();
-        if (tail != null && index == items.length + leading) return tail;
-        return _row(
-          context,
-          items[index - leading],
-          service,
-          qualityProfiles: qualityProfiles,
-        );
+        if (tail != null && index == children.length + leading) return tail;
+        return children[index - leading];
       },
     );
   }
 
-  Widget _row(
-    BuildContext context,
-    dynamic value,
+  /// The rows of [records] for this tab's mode, one widget per lazy-list
+  /// entry: a day heading, a slab segment, or a queue item.
+  List<Widget> _childrenFor(
+    List<dynamic> records,
     ArrActivityMixin service, {
-    required Map<int, String> qualityProfiles,
+    required _Reach reach,
+    Map<int, String> qualityProfiles = const {},
   }) {
-    final item = value is Map<String, dynamic>
-        ? value
-        : Map<String, dynamic>.from(value as Map);
     return switch (widget.mode) {
-      ArrTabMode.queue => QueueItemTile(
-        item: item,
-        serviceType: widget.serviceType,
-      ),
-      ArrTabMode.history => HistoryItemTile(
-        item: item,
-        serviceType: widget.serviceType,
-      ),
-      ArrTabMode.wanted => _wantedRow(
-        context,
-        item,
+      ArrTabMode.queue => [
+        for (final value in records)
+          QueueItemTile(
+            item: _recordOf(value),
+            serviceType: widget.serviceType,
+          ),
+      ],
+      ArrTabMode.history || ArrTabMode.wanted => _cachedRows(
+        records,
         service,
+        reach: reach,
         qualityProfiles: qualityProfiles,
       ),
     };
   }
 
-  Widget _wantedRow(
-    BuildContext context,
-    Map<String, dynamic> item,
+  List<Widget> _cachedRows(
+    List<dynamic> records,
     ArrActivityMixin service, {
+    required _Reach reach,
     required Map<int, String> qualityProfiles,
   }) {
-    final canSearch = extractWantedItemId(widget.serviceType, item) != null;
-    final profileId = intOrNull(item['qualityProfileId']);
-    return WantedItemTile(
+    final cached = _cache;
+    if (cached != null &&
+        identical(cached.source, records) &&
+        cached.length == records.length &&
+        cached.mode == widget.mode &&
+        cached.cutoff == _isCutoff &&
+        identical(cached.service, service) &&
+        identical(cached.profiles, qualityProfiles) &&
+        cached.reach == reach) {
+      return cached.children;
+    }
+
+    final children = widget.mode == ArrTabMode.history
+        ? _historyChildren(records, reach: reach)
+        : _wantedChildren(
+            records,
+            service,
+            reach: reach,
+            qualityProfiles: qualityProfiles,
+          );
+    _cache = _RowsCache(
+      source: records,
+      length: records.length,
+      mode: widget.mode,
+      cutoff: _isCutoff,
+      service: service,
+      profiles: qualityProfiles,
+      reach: reach,
+      children: children,
+    );
+    return children;
+  }
+
+  /// History: one row per folded download, under a heading per local day.
+  List<Widget> _historyChildren(
+    List<dynamic> records, {
+    required _Reach reach,
+  }) {
+    final items = foldServiceHistory(records, widget.serviceType);
+    final days = serviceHistoryDays(items, now: DateTime.now());
+    return [
+      for (final day in days) ...[
+        ActivitySectionHeading(title: day.label, meta: '${day.items.length}'),
+        for (final (index, item) in day.items.indexed)
+          ActivitySlabSegment(
+            first: index == 0,
+            last: index == day.items.length - 1,
+            child: ServiceHistoryRow(
+              item: item,
+              posterUrl: arrRecordPosterUrl(
+                item.records.first,
+                baseUrl: reach.baseUrl,
+                apiKey: reach.apiKey,
+              ),
+              service: _service,
+              instanceId: reach.instanceId,
+              divided: index > 0,
+            ),
+          ),
+      ],
+    ];
+  }
+
+  /// Wanted, movies and music: one slab per section, with a heading for the
+  /// sections that have a name. Sonarr and the cutoff of Lidarr share the
+  /// same shape: one unheaded slab.
+  List<Widget> _wantedChildren(
+    List<dynamic> records,
+    ArrActivityMixin service, {
+    required _Reach reach,
+    required Map<int, String> qualityProfiles,
+  }) {
+    final sections = serviceWantedSections(
+      records,
+      widget.serviceType,
+      cutoff: _isCutoff,
+      now: DateTime.now(),
+      qualityProfiles: qualityProfiles,
+    );
+    return [
+      for (final section in sections) ...[
+        if (section.title case final title?)
+          ActivitySectionHeading(title: title, meta: '${section.items.length}'),
+        for (final (index, item) in section.items.indexed)
+          ActivitySlabSegment(
+            first: index == 0,
+            last: index == section.items.length - 1,
+            child: _wantedRow(item, service, reach: reach, divided: index > 0),
+          ),
+      ],
+    ];
+  }
+
+  Widget _wantedRow(
+    ServiceWantedItem item,
+    ArrActivityMixin service, {
+    required _Reach reach,
+    required bool divided,
+  }) {
+    final canSearch =
+        extractWantedItemId(widget.serviceType, item.record) != null;
+    return ServiceWantedRow(
       item: item,
-      serviceType: widget.serviceType,
-      isCutoff: _isCutoff,
-      qualityProfileName: profileId == null ? null : qualityProfiles[profileId],
+      posterUrl: arrRecordPosterUrl(
+        item.record,
+        baseUrl: reach.baseUrl,
+        apiKey: reach.apiKey,
+      ),
+      service: _service,
+      instanceId: reach.instanceId,
+      divided: divided,
       onAutoSearch: canSearch
-          ? () =>
-                runWantedAutoSearch(context, service, widget.serviceType, item)
+          ? () => runWantedAutoSearch(
+              context,
+              service,
+              widget.serviceType,
+              item.record,
+            )
           : null,
       onInteractiveSearch: canSearch
           ? () => showWantedInteractiveSearch(
               context,
               ref,
               widget.serviceType,
-              item,
+              item.record,
             )
           : null,
     );
@@ -411,3 +571,7 @@ class _ArrTabScreenState extends ConsumerState<ArrTabScreen> {
     return mapped;
   }
 }
+
+Map<String, dynamic> _recordOf(dynamic value) => value is Map<String, dynamic>
+    ? value
+    : Map<String, dynamic>.from(value as Map);

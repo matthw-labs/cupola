@@ -4,12 +4,22 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/core/api/api_client.dart';
 import 'package:cupola/core/status/media_names.dart';
 import 'package:cupola/core/utils/side_pane_route.dart';
+import 'package:cupola/core/widgets/app_empty_state.dart';
+import 'package:cupola/features/activity/domain/arr_tab_words.dart';
+import 'package:cupola/features/activity/domain/service_history.dart';
+import 'package:cupola/features/activity/domain/service_type.dart';
+import 'package:cupola/features/activity/domain/service_wanted.dart';
 import 'package:cupola/features/activity/presentation/widgets/activity_download_row.dart';
 import 'package:cupola/features/activity/presentation/widgets/activity_history_row.dart';
 import 'package:cupola/features/activity/presentation/widgets/activity_section.dart';
 import 'package:cupola/features/activity/presentation/widgets/everyone_request_row.dart';
+import 'package:cupola/features/activity/presentation/widgets/service_history_row.dart';
+import 'package:cupola/features/activity/presentation/widgets/service_wanted_row.dart';
+import 'package:cupola/features/activity/presentation/widgets/sonarr_wanted_hierarchy.dart';
+import 'package:cupola/features/series/data/sonarr_service.dart';
 import 'package:cupola/features/discover/domain/models/seerr_request.dart';
 import 'package:cupola/features/media/presentation/media_split.dart'
     show MediaPaneDownload;
@@ -218,6 +228,206 @@ Widget _slab(List<Widget> rows) => Padding(
   padding: const EdgeInsets.symmetric(horizontal: 16),
   child: ActivitySlab(children: rows),
 );
+
+String _ago(Duration ago) => _now.subtract(ago).toUtc().toIso8601String();
+
+/// Twelve tracks of one album, imported in one pass.
+final _albumTracks = [
+  for (var track = 0; track < 12; track++)
+    {
+      'albumId': 5,
+      'eventType': 'trackFileImported',
+      'downloadId': 'dl-album',
+      'date': _ago(Duration(hours: 2, minutes: track)),
+      'sourceTitle': 'Miles.Davis-Kind.of.Blue-1959-FLAC',
+      'album': {'id': 5, 'title': 'Kind of Blue'},
+      'artist': {'artistName': 'Miles Davis'},
+      'quality': {
+        'quality': {'name': 'FLAC'},
+      },
+      'data': {'size': 42 * _mb},
+    },
+];
+
+/// The grab that sent the album: the release its folded import is named by.
+final _albumGrab = {
+  'albumId': 5,
+  'eventType': 'grabbed',
+  'downloadId': 'dl-album',
+  'date': _ago(const Duration(hours: 3)),
+  'sourceTitle': 'Miles.Davis-Kind.of.Blue-1959-FLAC',
+  'album': {'id': 5, 'title': 'Kind of Blue'},
+  'artist': {'artistName': 'Miles Davis'},
+  'data': {'indexer': 'Indexer A'},
+};
+
+final _movieGrab = {
+  'movieId': 3,
+  'eventType': 'grabbed',
+  'downloadId': 'dl-night',
+  'date': _ago(const Duration(hours: 4)),
+  'sourceTitle': 'Night.Movie.2026.1080p.BluRay.x264',
+  'movie': {'title': 'Night Movie', 'year': 2026},
+  'quality': {
+    'quality': {'name': 'Bluray-1080p'},
+  },
+  'data': {'indexer': 'Indexer B'},
+};
+
+final _episodeImport = {
+  'seriesId': 7,
+  'eventType': 'downloadFolderImported',
+  'downloadId': 'dl-tulsa',
+  'date': _ago(const Duration(hours: 8)),
+  'sourceTitle': 'Tulsa.King.S04E23.1080p.WEB',
+  'series': {'title': 'Tulsa King'},
+  'episode': {'seasonNumber': 4, 'episodeNumber': 23, 'title': 'Dinosaurs'},
+  'data': {'size': 1200 * _mb},
+};
+
+final _failedImport = {
+  'movieId': 9,
+  'eventType': 'downloadFailed',
+  'downloadId': 'dl-tears',
+  'date': _ago(const Duration(hours: 7)),
+  'sourceTitle': 'Tears.of.Steel.2012.2160p',
+  'movie': {'title': 'Tears of Steel', 'year': 2012},
+  'data': {'message': 'Unable to parse file'},
+};
+
+/// Radarr's Wanted, released and not yet: two out, two not.
+final _wantedMovies = [
+  {
+    'id': 11,
+    'title': 'Dune',
+    'year': 2021,
+    'isAvailable': true,
+    'monitored': true,
+    'inCinemas': '2026-09-18T00:00:00Z',
+    'digitalRelease': '2026-10-06T00:00:00Z',
+  },
+  {
+    'id': 12,
+    'title': 'Heat',
+    'year': 1995,
+    'isAvailable': true,
+    'monitored': true,
+    'inCinemas': '2026-09-18T00:00:00Z',
+  },
+  {'id': 13, 'title': 'Blade Runner 3', 'year': 2027, 'monitored': true},
+  {
+    'id': 14,
+    'title': 'Metropolis 2',
+    'year': 2027,
+    'monitored': false,
+    'digitalRelease': '2027-02-02T00:00:00Z',
+  },
+];
+
+/// Radarr's cutoff unmet: two files below their profile.
+final _cutoffMovies = [
+  {
+    'id': 21,
+    'title': 'Sintel',
+    'year': 2010,
+    'monitored': true,
+    'qualityProfileId': 4,
+    'movieFile': {
+      'size': 4200 * _mb,
+      'quality': {
+        'quality': {'name': 'HD-720p'},
+      },
+    },
+  },
+  {
+    'id': 22,
+    'title': 'Big Buck Bunny',
+    'year': 2008,
+    'monitored': true,
+    'qualityProfileId': 4,
+    'movieFile': {
+      'size': 1900 * _mb,
+      'quality': {
+        'quality': {'name': 'WEBDL-720p'},
+      },
+    },
+  },
+];
+
+/// Sonarr's Wanted: episodes of three series, one of them over two seasons.
+final _wantedEpisodes = [
+  for (final (series, id, seasons, perSeason) in [
+    ('Tulsa King', 7, [3, 4], 6),
+    ('Cosmos Laundromat', 8, [1], 1),
+    ('Sintel Series', 9, [1], 3),
+  ])
+    for (final season in seasons)
+      for (var number = 1; number <= perSeason; number++)
+        {
+          'seriesId': id,
+          'series': {'title': series, 'id': id},
+          'seasonNumber': season,
+          'episodeNumber': number,
+          'title': 'Episode $number',
+          'id': id * 100 + season * 10 + number,
+          'airDateUtc': '2026-09-01T20:00:00Z',
+          'monitored': true,
+        },
+];
+
+ServiceKey _serviceOf(ServiceType type) => switch (type) {
+  ServiceType.music => ServiceKey.lidarr,
+  ServiceType.series => ServiceKey.sonarr,
+  _ => ServiceKey.radarr,
+};
+
+/// One Activity segment of a lazy list, as ArrTabScreen lays them out.
+Widget _segment(int index, int count, Widget child) => ActivitySlabSegment(
+  first: index == 0,
+  last: index == count - 1,
+  child: child,
+);
+
+Widget _lazyColumn(List<Widget> children) =>
+    Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children);
+
+Widget _historyScene(List<ServiceHistoryItem> items) => _lazyColumn([
+  ActivitySectionHeading(title: 'Today', meta: '${items.length}'),
+  for (final (index, item) in items.indexed)
+    _segment(
+      index,
+      items.length,
+      ServiceHistoryRow(
+        item: item,
+        posterUrl: '',
+        service: _serviceOf(item.type),
+        instanceId: '',
+        divided: index > 0,
+      ),
+    ),
+]);
+
+Widget _wantedScene(List<ServiceWantedSection> sections, ServiceKey service) =>
+    _lazyColumn([
+      for (final section in sections) ...[
+        if (section.title case final title?)
+          ActivitySectionHeading(title: title, meta: '${section.items.length}'),
+        for (final (index, item) in section.items.indexed)
+          _segment(
+            index,
+            section.items.length,
+            ServiceWantedRow(
+              item: item,
+              posterUrl: '',
+              service: service,
+              instanceId: '',
+              divided: index > 0,
+              onAutoSearch: () {},
+              onInteractiveSearch: () {},
+            ),
+          ),
+      ],
+    ]);
 
 void main() {
   catalogCard(
@@ -475,6 +685,86 @@ void main() {
         ]),
         width: 560,
         platform: CatalogPlatform.desktop,
+      ),
+      CatalogScene(
+        'ServiceHistoryRow() · History, one day: a Lidarr import of twelve '
+        'tracks folded into one row under its release, a Radarr grab with its '
+        'indexer, a Sonarr episode, and a failure with its reason in amber',
+        (_) => _historyScene([
+          // One fold per service type, records newest first as the server
+          // sends them: the grab sits among the tracks it names.
+          ...foldServiceHistory([
+            ..._albumTracks,
+            _albumGrab,
+          ], ServiceType.music),
+          ...foldServiceHistory([
+            _movieGrab,
+            _failedImport,
+          ], ServiceType.movies),
+          ...foldServiceHistory([_episodeImport], ServiceType.series),
+        ]),
+        width: 390,
+      ),
+      CatalogScene(
+        'ServiceWantedRow() · Wanted of Radarr, out now and not out yet: the '
+        'two headed sections, each row with its date in the words of its '
+        'release, a movie with no date, and one unmonitored, the search at '
+        'the row\'s end',
+        (_) => _wantedScene(
+          serviceWantedSections(
+            _wantedMovies,
+            ServiceType.movies,
+            cutoff: false,
+            now: _now,
+          ),
+          ServiceKey.radarr,
+        ),
+        width: 390,
+      ),
+      CatalogScene(
+        'ServiceWantedRow() · Wanted of Radarr, cutoff unmet: one unheaded '
+        'slab, each row with its file quality, size and the profile it is '
+        'below',
+        (_) => _wantedScene(
+          serviceWantedSections(
+            _cutoffMovies,
+            ServiceType.movies,
+            cutoff: true,
+            now: _now,
+            qualityProfiles: const {4: 'HD-1080p'},
+          ),
+          ServiceKey.radarr,
+        ),
+        width: 390,
+      ),
+      CatalogScene(
+        'SonarrWantedHierarchy() · Wanted of Sonarr, three series collapsed '
+        'in one slab, each with its poster icon and its count of episodes '
+        'and seasons',
+        (_) => SonarrWantedHierarchy(
+          items: _wantedEpisodes,
+          service: SonarrService(
+            ApiClient(baseUrl: 'http://localhost', apiKey: 'catalog'),
+          ),
+        ),
+        width: 390,
+      ),
+      CatalogScene(
+        'AppEmptyState() · History with nothing in it yet: the words of '
+        'Radarr\'s History',
+        (_) {
+          final words = arrTabEmptyWords(
+            ArrTabView.history,
+            ServiceType.movies,
+            service: ServiceKey.radarr.title,
+          );
+          return AppEmptyState(
+            icon: Icons.history_rounded,
+            title: words.title,
+            message: words.message,
+          );
+        },
+        width: 390,
       ),
     ],
   );

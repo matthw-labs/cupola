@@ -58,6 +58,75 @@ class ActivitySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ActivitySectionHeading(
+          title: title,
+          meta: meta,
+          semanticLabel: semanticLabel,
+          onOpen: onOpen,
+          openHint: openHint,
+        ),
+        if (controls case final controls?)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.gutter,
+              0,
+              AppSpacing.gutter,
+              AppSpacing.sm,
+            ),
+            child: controls,
+          ),
+        Padding(
+          padding: activitySlabGutter,
+          child: ActivitySlab(
+            padding: slabPadding,
+            light: light,
+            children: children,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The page gutter an Activity slab sits in, and the one a lazy list's slab
+/// segments sit in ([ActivitySlabSegment]).
+const EdgeInsets activitySlabGutter = EdgeInsets.symmetric(
+  horizontal: AppSpacing.gutter,
+);
+
+/// The name of a section over its slab: the same heading [ActivitySection]
+/// draws, public so a lazy list can draw it above its own slab segments.
+class ActivitySectionHeading extends StatelessWidget {
+  const ActivitySectionHeading({
+    super.key,
+    required this.title,
+    this.meta,
+    this.semanticLabel,
+    this.onOpen,
+    this.openHint,
+  });
+
+  /// The section's name: `Downloads`, `Finished today`.
+  final String title;
+
+  /// What it counts, at the end of the name's line: `4 moving · 1 stuck`.
+  final String? meta;
+
+  /// The heading as a screen reader says it, when the name and the count are
+  /// not the whole sentence.
+  final String? semanticLabel;
+
+  /// Where the count leads. Null when the count is only a count.
+  final VoidCallback? onOpen;
+
+  /// Where [onOpen] leads, to a screen reader: `Opens Downloads`.
+  final String? openHint;
+
+  @override
+  Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
     final metaStyle = AppType.meta.copyWith(color: room.inkSecondary);
     final open = onOpen;
@@ -146,30 +215,7 @@ class ActivitySection extends StatelessWidget {
         ),
       ),
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        heading,
-        if (controls case final controls?)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.gutter,
-              0,
-              AppSpacing.gutter,
-              AppSpacing.sm,
-            ),
-            child: controls,
-          ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
-          child: ActivitySlab(
-            padding: slabPadding,
-            light: light,
-            children: children,
-          ),
-        ),
-      ],
-    );
+    return heading;
   }
 }
 
@@ -346,4 +392,97 @@ bool _fitsBeside(
           chevron +
           4 <=
       width;
+}
+
+/// One row's slice of an [ActivitySlab], for a lazy list: a `ListView.builder`
+/// cannot put a slab's rows in one `Column`, so each row is a segment that
+/// paints its part of the slab's fill and hairline. The first segment rounds
+/// the top, the last rounds the bottom, and a middle one shows only its sides.
+/// The segment keeps the page gutter ([activitySlabGutter]) and pads its child
+/// as the slab does.
+class ActivitySlabSegment extends StatelessWidget {
+  const ActivitySlabSegment({
+    super.key,
+    required this.first,
+    required this.last,
+    required this.child,
+  });
+
+  /// Whether this is the slab's first segment (its top is rounded).
+  final bool first;
+
+  /// Whether this is the slab's last segment (its bottom is rounded).
+  final bool last;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final room = CupolaRoom.of(context);
+    return Padding(
+      padding: activitySlabGutter,
+      child: CustomPaint(
+        painter: _SlabSlicePainter(
+          first: first,
+          last: last,
+          fill: room.slab,
+          hair: room.hair,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+/// Paints a slice of a slab: the rounded rectangle of the whole slab, extended
+/// past the slice on every side that is not an end, clipped to the slice.
+class _SlabSlicePainter extends CustomPainter {
+  const _SlabSlicePainter({
+    required this.first,
+    required this.last,
+    required this.fill,
+    required this.hair,
+  });
+
+  final bool first;
+  final bool last;
+  final Color fill;
+  final Color hair;
+
+  static const double _radius = AppRadius.slab;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+    final rect = Rect.fromLTRB(
+      0,
+      first ? 0 : -2 * _radius,
+      size.width,
+      last ? size.height : size.height + 2 * _radius,
+    );
+    final rrect = RRect.fromRectAndRadius(
+      rect.deflate(0.5),
+      const Radius.circular(_radius),
+    );
+    canvas.drawRRect(rrect, Paint()..color = fill);
+    canvas.drawRRect(
+      rrect,
+      Paint()
+        ..color = hair
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1,
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_SlabSlicePainter oldDelegate) =>
+      first != oldDelegate.first ||
+      last != oldDelegate.last ||
+      fill != oldDelegate.fill ||
+      hair != oldDelegate.hair;
 }

@@ -163,7 +163,7 @@ final servicesArrHistoryProvider = FutureProvider<ArrHistory>((ref) async {
         // So the title resolves to the album (`arrPrimaryMediaTitle` reads
         // `album` then `artist`) rather than falling back to the raw
         // `sourceTitle`, and the tile's artwork is the album cover: see
-        // `_historyPosterUrl`.
+        // `arrRecordPosterUrl`.
         _ =>
           ref
               .watch(lidarrServiceForProvider(source.instanceId))
@@ -275,7 +275,7 @@ ArrHistoryEntry _historyEntryFrom(
       ServiceKey.lidarr => arrArtistName(record),
       _ => null,
     },
-    posterUrl: _historyPosterUrl(record, baseUrl: baseUrl, apiKey: apiKey),
+    posterUrl: arrRecordPosterUrl(record, baseUrl: baseUrl, apiKey: apiKey),
     backdropUrl: _historyBackdropUrl(record, baseUrl: baseUrl, apiKey: apiKey),
     mediaAddedAt: parseAddedTimestamp(
       stringOrNull(
@@ -318,14 +318,16 @@ String? _importedFileName(
   return source == null || source.isEmpty ? null : source;
 }
 
-/// The artwork a history record carries in its embedded media.
+/// The artwork of an arr record: the picture its embedded media carries.
 ///
 /// On Lidarr the album's cover comes first and the artist's poster second: the
 /// Recently added row folds on the album, so the album is what it should look
 /// like, and an album whose cover Lidarr has not fetched yet still has a face.
 /// Both embeds are already on the record (`includeAlbum`/`includeArtist`), so
-/// this costs no request.
-String _historyPosterUrl(
+/// this costs no request. A record that IS the media (a wanted movie or album)
+/// carries its own `images`, read before the artist: a wanted album is the
+/// album, so its cover wins over the artist's poster it also embeds.
+String arrRecordPosterUrl(
   Map<String, dynamic> record, {
   required String baseUrl,
   required String apiKey,
@@ -346,6 +348,7 @@ String _historyPosterUrl(
     (record['movie'], posterTypes),
     (record['series'], posterTypes),
     (record['album'], const ['cover', 'disc']),
+    (record, const ['poster', 'cover', 'disc']),
     (record['artist'], const ['poster', 'fanart']),
   ]) {
     final url = from(media, coverTypes);

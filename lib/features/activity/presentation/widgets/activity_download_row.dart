@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -242,6 +244,8 @@ class ActivityRowFrame extends StatelessWidget {
     required this.children,
     this.actions = const [],
     this.selected = false,
+    this.expanded,
+    this.trailing,
   });
 
   final bool divided;
@@ -250,6 +254,10 @@ class ActivityRowFrame extends StatelessWidget {
   /// the row sits on the room's strong fill, the mark of what is selected,
   /// and says so to a screen reader.
   final bool selected;
+
+  /// Whether the row opens a list under it (a series' seasons): the row says
+  /// so to a screen reader. Null for a row that opens nothing.
+  final bool? expanded;
   final String label;
   final String value;
   final VoidCallback onTap;
@@ -259,6 +267,13 @@ class ActivityRowFrame extends StatelessWidget {
   /// What the row offers beside opening it, on a long press, a secondary
   /// click and among a screen reader's actions: nothing drawn on the row.
   final List<RowAction> actions;
+
+  /// A control at the row's end, after the text: the search menu of a wanted
+  /// row, a 44pt target whose centre sits on the centre of the title's first
+  /// line, and whose whole box takes taps. Out of the screen reader's tree,
+  /// like the rest of the row's drawing; the same choices are in [actions].
+  /// Null for none.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -274,6 +289,7 @@ class ActivityRowFrame extends StatelessWidget {
         container: true,
         button: true,
         selected: selected ? true : null,
+        expanded: expanded,
         label: label,
         value: value,
         onTap: onTap,
@@ -299,25 +315,105 @@ class ActivityRowFrame extends StatelessWidget {
             // moves when it is selected.
             child: CustomPaint(
               painter: selected ? SelectedRowPainter(room.fillStrong) : null,
+              // Only the bottom padding is here: the top one is on each child, so
+              // a trailing control that starts above the first line (its box
+              // is taller than the line) still lies inside the Row, and a tap
+              // on any part of it reaches it.
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                padding: const EdgeInsets.only(bottom: AppSpacing.md),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    art,
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.md),
+                      child: art,
+                    ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: children,
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.md),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: children,
+                        ),
                       ),
                     ),
+                    if (trailing case final trailing?) ...[
+                      const SizedBox(width: AppSpacing.sm),
+                      // Lifts the 44pt box so its centre falls on the centre of
+                      // the title's first line (the title starts at the top
+                      // padding, `AppSpacing.md`). Never above the row's top.
+                      Padding(
+                        padding: EdgeInsets.only(
+                          top: math.max(0, AppSpacing.md - _trailingLift()),
+                        ),
+                        child: trailing,
+                      ),
+                    ],
                   ],
                 ),
               ),
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// How far a row's trailing control lifts so its centre falls on the centre of
+/// the title's first line: (44 minus that line's height) / 2, from the row
+/// type's own size and line height.
+double _trailingLift() {
+  const targetHeight = 44.0;
+  final lineHeight = AppType.row.fontSize! * AppType.row.height!;
+  return (targetHeight - lineHeight) / 2;
+}
+
+/// The event line of a History row: a 7pt dot and its words, `Imported 18:52`,
+/// the dot and the words each in their own colour. Both History rows draw it,
+/// so the dot sits on the same line whichever row it is in.
+class ActivityEventLine extends StatelessWidget {
+  const ActivityEventLine({
+    super.key,
+    required this.event,
+    required this.dotColor,
+    required this.wordColor,
+  });
+
+  final String event;
+  final Color dotColor;
+  final Color wordColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.xxs),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Container(
+              width: 7,
+              height: 7,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: dotColor,
+              ),
+            ),
+          ),
+          const SizedBox(width: 7),
+          Expanded(
+            child: Text(
+              event,
+              style: AppType.meta
+                  .weight(FontWeight.w600)
+                  .tabular
+                  .copyWith(color: wordColor),
+            ),
+          ),
+        ],
       ),
     );
   }

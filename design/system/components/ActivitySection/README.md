@@ -2,7 +2,7 @@
 
 One section of Activity: its name on the page over a slab of rows, what it counts at the end of the name's line, and, when the count leads somewhere, a chevron. `ActivitySlab` is the slab on its own and `ActivitySlabLink` is the line of a slab that leads on (`All 8 requests`).
 
-Rendered from `lib/features/activity/presentation/widgets/activity_section.dart` (`ActivitySection`, `ActivitySlab`, `ActivitySlabLink`) by `test/design_catalog/activity_section_catalog_test.dart`. The rows that sit on the slab are the [`ActivityRows`](../ActivityRows/README.md) card.
+Rendered from `lib/features/activity/presentation/widgets/activity_section.dart` (`ActivitySection`, `ActivitySectionHeading`, `ActivitySlab`, `ActivitySlabLink`, `ActivitySlabSegment`) by `test/design_catalog/activity_section_catalog_test.dart`. The rows that sit on the slab are the [`ActivityRows`](../ActivityRows/README.md) card.
 
 ## Where it is drawn
 
@@ -17,6 +17,15 @@ Every section of the Activity page: Needs you, Everyone's requests, Watching now
 - Slab link (`ActivitySlabLink`): a line of at least 44, the label in `AppType.label` in `inkSecondary`, the count after it in `AppType.meta` in `inkTertiary` (one line beside the label, ellipsised before the label is; under it at a large reading size), a 18px chevron at the end, over a hairline when it follows rows (`divided: false` when it is the slab's only line).
 
 At a large reading size (a text scale of 1.3 and over) the count goes under the name instead of beside it, left-aligned: beside it, the name broke inside its words. The same happens at any size when the count, measured as it is set, does not fit beside the name with its gap and chevron (Needs you's `3 faults · 2 violations · 3 requests` on a phone): it goes under the name rather than run past the page. A slab link at that size puts its count under its label, whole and free to wrap, rather than ellipsising it in what the label leaves of the line.
+
+## A lazy list: the heading and the segments
+
+A list that may hold thousands of rows (a service's History, its Wanted) stays a `ListView.builder`: it never builds a whole section in one `Column`. So the section is drawn as its parts, each a lazy entry of the list:
+
+- `ActivitySectionHeading(title, meta, semanticLabel, onOpen, openHint)` is the heading `ActivitySection` draws, public, with the same gutter, the same type and the same semantics. A day of History is one heading (`Today`, `Yesterday`, `Tue 6 Oct`) with its count of items.
+- `ActivitySlabSegment(first, last, child)` is one row's slice of the slab `ActivitySlab` draws: the room's slab fill and hairline, `AppRadius.borderRadiusSlab`, painted as a slice of that one slab. The slab keeps the page gutter (`activitySlabGutter`), and the segment pads its row by `AppSpacing.lg` on each side. Its `first` rounds the top corners only, its `last` the bottom only, and a middle segment shows only its two sides, so the rows read as one slab although each is its own list entry. A section of one row is first and last at once.
+
+The segments of one section sit under its heading, in the order the list gives them; a row that follows another is `divided`, the hairline over it.
 
 ## Controls
 

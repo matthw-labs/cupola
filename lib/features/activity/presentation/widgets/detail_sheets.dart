@@ -7,7 +7,9 @@ import 'package:cupola/core/utils/episode_code.dart';
 import 'package:cupola/core/utils/string_utils.dart';
 import 'package:cupola/core/widgets/app_bottom_sheet.dart';
 import 'package:cupola/core/widgets/app_card.dart';
+import 'package:cupola/core/widgets/machine_name.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
+import 'package:cupola/features/activity/domain/service_history.dart';
 import 'package:cupola/features/activity/domain/service_type.dart';
 import 'package:cupola/features/activity/presentation/widgets/activity_formatters.dart';
 
@@ -81,6 +83,27 @@ class DetailSheets {
       context: context,
       title: stringOrNull(item['title']) ?? 'Wanted item',
       sections: _buildWantedSections(item, serviceType),
+    );
+  }
+
+  /// The records of one folded History row: the sheet of [showHistoryDetail]
+  /// with a row per record, each opening that record's own sheet.
+  static Future<void> showHistoryGroup(
+    BuildContext context,
+    ServiceHistoryItem item,
+  ) {
+    return _show(
+      context: context,
+      title: item.heading,
+      subtitle: item.eventLine,
+      sections: [
+        _DetailSection(
+          rows: [
+            for (final (index, record) in item.records.indexed)
+              _HistoryFileRow(record: record, divided: index > 0),
+          ],
+        ),
+      ],
     );
   }
 
@@ -310,30 +333,95 @@ class _SectionContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final title = section.title;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.lg,
-            AppSpacing.lg,
-            AppSpacing.md,
+        if (title != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.lg,
+              AppSpacing.lg,
+              AppSpacing.md,
+            ),
+            child: Text(
+              title,
+              style: theme.textTheme.titleMedium?.weight(FontWeight.w600),
+            ),
           ),
-          child: Text(
-            section.title,
-            style: theme.textTheme.titleMedium?.weight(FontWeight.w600),
-          ),
-        ),
         if (section.fields.isNotEmpty || section.messages.isNotEmpty)
           const Divider(height: 1),
         ...section.fields.map((field) => _SectionFieldContent(field: field)),
         ...section.messages.map(
           (message) => _SectionMessageContent(message: message),
         ),
+        ...section.rows,
         const SizedBox(height: AppSpacing.lg),
       ],
+    );
+  }
+}
+
+/// One record of a folded History row, in its group sheet: the file it names
+/// and what it weighs. A tap opens that record's own sheet.
+class _HistoryFileRow extends StatelessWidget {
+  const _HistoryFileRow({required this.record, required this.divided});
+
+  final Map<String, dynamic> record;
+
+  /// Whether a hairline separates it from the row above.
+  final bool divided;
+
+  @override
+  Widget build(BuildContext context) {
+    final room = CupolaRoom.of(context);
+    final source = stringOrNull(record['sourceTitle'])?.trim();
+    final name = source == null || source.isEmpty ? 'Unknown file' : source;
+    final rawSize = asActivityMap(record['data'])?['size'] ?? record['size'];
+    final size = rawSize == null ? null : formatActivitySize(rawSize);
+    void open() => DetailSheets.showHistoryDetail(context, record);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: divided ? Border(top: BorderSide(color: room.hair)) : null,
+      ),
+      child: Semantics(
+        container: true,
+        button: true,
+        label: name,
+        value: size,
+        onTap: open,
+        excludeSemantics: true,
+        child: InkWell(
+          onTap: open,
+          excludeFromSemantics: true,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.sm,
+              ),
+              child: Row(
+                children: [
+                  Expanded(child: MachineName.fileTitle(name)),
+                  if (size != null) ...[
+                    const SizedBox(width: AppSpacing.sm),
+                    Text(
+                      size,
+                      style: AppType.meta.tabular.copyWith(
+                        color: room.inkSecondary,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -418,14 +506,19 @@ class _SectionMessageContent extends StatelessWidget {
 }
 
 class _DetailSection {
-  final String title;
+  /// Null for a card with no heading of its own.
+  final String? title;
   final List<_DetailField> fields;
   final List<String> messages;
 
+  /// Rows drawn after the fields and messages, each one a whole line of the card.
+  final List<Widget> rows;
+
   const _DetailSection({
-    required this.title,
+    this.title,
     this.fields = const [],
     this.messages = const [],
+    this.rows = const [],
   });
 }
 
