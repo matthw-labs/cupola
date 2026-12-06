@@ -12,7 +12,6 @@ import 'package:cupola/features/home/data/featured.dart';
 import 'package:cupola/features/home/data/home_live.dart';
 import 'package:cupola/features/media/domain/media_key.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
-import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
 import 'package:cupola/features/shell/presentation/unknown_place_screen.dart';
 import 'package:cupola/main.dart' show CupolaApp;
@@ -107,7 +106,6 @@ void _sweep(String place, Size size) {
       for (final MapEntry(key: service, value: tabs) in serviceTabs.entries)
         for (final tab in tabs)
           '${ServiceRoutes.forService(service)}/${tab.segment}',
-      ServiceRoutes.forService(ServiceKey.truenas),
       for (final title in [
         WorldTitles.spriteFright,
         WorldTitles.sintel,

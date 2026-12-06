@@ -59,14 +59,12 @@ void main() {
       expect(find.text(ServiceTab.rss.label), findsNothing);
     });
 
-    testWidgets('TrueNAS draws nothing, not an empty strip', (tester) async {
-      // Ten sections are too many for a bar, so TrueNAS keeps its console. An
-      // empty bar would read as tabs that failed to load, which is a different
-      // fact and a worse one.
+    testWidgets('TrueNAS draws its five tabs', (tester) async {
       await pump(tester, service: ServiceKey.truenas);
 
-      expect(find.byType(ListView), findsNothing);
-      expect(tester.getSize(find.byType(ServiceTabBar)).height, 0);
+      for (final tab in tabsFor(ServiceKey.truenas)!) {
+        expect(find.text(tab.label), findsOneWidget, reason: tab.name);
+      }
     });
 
     testWidgets('the selected tab is selected to a screen reader', (

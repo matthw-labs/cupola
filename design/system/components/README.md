@@ -102,6 +102,8 @@ cards live in [`../motion/`](../motion/).
 | Service surfaces | [TrueNasShares](TrueNasShares/README.md) | `lib/features/truenas/presentation/shares/truenas_shares_screen.dart`, `lib/core/widgets/floating_bottom_nav_bar.dart` |
 | Service surfaces | [TrueNasCredentials](TrueNasCredentials/README.md) | `lib/features/truenas/presentation/system/truenas_credentials_screen.dart`, `lib/core/widgets/floating_bottom_nav_bar.dart` |
 | Service surfaces | [TrueNasStorage](TrueNasStorage/README.md) | `lib/features/truenas/presentation/storage/truenas_storage_screen.dart`, `lib/core/widgets/floating_bottom_nav_bar.dart` |
+| Service surfaces | [TrueNasTabViews](TrueNasTabViews/README.md) | `lib/features/truenas/presentation/widgets/truenas_section_scaffold.dart`, `lib/core/widgets/page_tabs.dart` |
+| Service surfaces | [TrueNasOverview](TrueNasOverview/README.md) | `lib/features/truenas/presentation/overview/truenas_overview_screen.dart`, `lib/core/widgets/service_overview.dart` |
 | Onboarding | [SetupDoors](SetupDoors/README.md) | `lib/core/widgets/setup_doors.dart` |
 | Onboarding | [DemoMark](DemoMark/README.md) | `lib/demo/presentation/demo_mark.dart` |
 | Onboarding | [PairReceive](PairReceive/README.md) | `lib/features/pairing/presentation/pair_receive_screen.dart`, `lib/features/pairing/presentation/pair_words.dart` |

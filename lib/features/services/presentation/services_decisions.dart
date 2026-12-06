@@ -606,30 +606,50 @@ Future<List<DashboardDecision>> _storageAlertDecisions(
   ).getAlerts();
   return [
     for (final alert in alerts)
-      if (!alert.dismissed && alert.needsAttention)
-        DashboardDecision(
-          kind: DecisionKind.storageAlert,
-          id: 'truenas-${source.instanceId}-${alert.id}',
-          service: ServiceKey.truenas,
-          title: trueNasAlertHeadline(alert),
-          detail: serviceWithConnection(
-            ServiceKey.truenas,
-            source.name,
-            joiner: ' ',
-          ),
-          // TrueNAS's own sentence, for Why?; the disk, for its pool's scrub.
-          reason: alert.message.trim().isEmpty ? null : alert.message.trim(),
-          subject: trueNasDiskErrors(alert)?.disk,
-          occurredAt: switch (alert.datetimeMs) {
-            final ms? => DateTime.fromMillisecondsSinceEpoch(ms),
-            null => null,
-          },
-          route: ServiceRoutes.truenasDashboard,
-          instanceId: source.instanceId,
-          connectionName: source.name,
-          actionInstanceId: source.instanceId,
-        ),
+      ?trueNasAlertDecision(
+        alert,
+        instanceId: source.instanceId,
+        connectionName: source.name,
+        route: ServiceRoutes.truenasOverview,
+      ),
   ];
+}
+
+/// The Needs you decision for one TrueNAS [alert], or null when it needs
+/// nobody: dismissed, or at INFO or NOTICE.
+///
+/// [route] is where the card's Open alert goes. Null is an alert shown where
+/// it lives, the Overview's own: the card then offers no way to open it and
+/// no primary, and Dismiss is the way out.
+DashboardDecision? trueNasAlertDecision(
+  TrueNasAlert alert, {
+  required String instanceId,
+  required String? connectionName,
+  required String? route,
+}) {
+  if (!trueNasAlertNeedsSomebody(alert)) return null;
+  return DashboardDecision(
+    kind: DecisionKind.storageAlert,
+    id: 'truenas-$instanceId-${alert.id}',
+    service: ServiceKey.truenas,
+    title: trueNasAlertHeadline(alert),
+    detail: serviceWithConnection(
+      ServiceKey.truenas,
+      connectionName,
+      joiner: ' ',
+    ),
+    // TrueNAS's own sentence, for Why?; the disk, for its pool's scrub.
+    reason: alert.message.trim().isEmpty ? null : alert.message.trim(),
+    subject: trueNasDiskErrors(alert)?.disk,
+    occurredAt: switch (alert.datetimeMs) {
+      final ms? => DateTime.fromMillisecondsSinceEpoch(ms),
+      null => null,
+    },
+    route: route,
+    instanceId: instanceId,
+    connectionName: connectionName,
+    actionInstanceId: instanceId,
+  );
 }
 
 /// What an Unraid server says needs somebody ([unraidAlerts]): the slots its

@@ -14,7 +14,6 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_diagnostics_screen.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_power_card.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
-import 'package:cupola/features/truenas/presentation/truenas_console_shell.dart';
 import 'package:cupola/features/truenas/domain/truenas_capability.dart';
 
 class _SystemEntry {
@@ -71,53 +70,46 @@ class TrueNasSystemHubScreen extends StatelessWidget {
     return TrueNasSectionScaffold(
       title: 'System',
       capabilityAreas: {TrueNasCapabilityArea.power.key},
-      body: TrueNasConsoleShell(
-        child: ListView(
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.md,
-            AppSpacing.lg,
-            FloatingNavBarMetrics.getScrollViewBottomPadding(context),
-          ),
-          children: [
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: AppSpacing.md,
-              crossAxisSpacing: AppSpacing.md,
-              // Grows the cells taller with the reading size; a fixed ratio
-              // clipped the tile labels at accessibility text sizes.
-              childAspectRatio: TextScaleMetrics.aspectRatio(
-                context,
-                base: 1.4,
-              ),
-              children: [
-                for (final entry in _entries) _SystemTile(entry: entry),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            const TrueNasPowerCard(),
-            // Entry point for inspecting raw JSON-RPC responses. Debug builds
-            // only: the screen dumps server payloads verbatim with a copy button,
-            // which must never ship to release even while today's probes are
-            // limited to non-sensitive methods. It stays route-less on purpose
-            // (decision 37): a `go_router` path would be reachable by deep link
-            // in a release build, where `kDebugMode` no longer guards anything.
-            if (kDebugMode) ...[
-              const SizedBox(height: AppSpacing.md),
-              OutlinedButton.icon(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const TrueNasDiagnosticsScreen(),
-                  ),
-                ),
-                icon: const Icon(Icons.bug_report_rounded, size: 18),
-                label: const Text('Diagnostics\u00A0· debug builds only'),
-              ),
-            ],
-          ],
+      body: ListView(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.md,
+          AppSpacing.lg,
+          FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
+        children: [
+          GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: AppSpacing.md,
+            crossAxisSpacing: AppSpacing.md,
+            // Grows the cells taller with the reading size; a fixed ratio
+            // clipped the tile labels at accessibility text sizes.
+            childAspectRatio: TextScaleMetrics.aspectRatio(context, base: 1.4),
+            children: [for (final entry in _entries) _SystemTile(entry: entry)],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          const TrueNasPowerCard(),
+          // Entry point for inspecting raw JSON-RPC responses. Debug builds
+          // only: the screen dumps server payloads verbatim with a copy button,
+          // which must never ship to release even while today's probes are
+          // limited to non-sensitive methods. It stays route-less on purpose
+          // (decision 37): a `go_router` path would be reachable by deep link
+          // in a release build, where `kDebugMode` no longer guards anything.
+          if (kDebugMode) ...[
+            const SizedBox(height: AppSpacing.md),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const TrueNasDiagnosticsScreen(),
+                ),
+              ),
+              icon: const Icon(Icons.bug_report_rounded, size: 18),
+              label: const Text('Diagnostics\u00A0· debug builds only'),
+            ),
+          ],
+        ],
       ),
     );
   }

@@ -13,7 +13,6 @@ import 'package:cupola/features/truenas/presentation/truenas_actions.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_async_body.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
-import 'package:cupola/features/truenas/presentation/truenas_console_shell.dart';
 import 'package:cupola/features/truenas/presentation/truenas_capability.dart';
 import 'package:cupola/features/truenas/domain/truenas_capability.dart';
 
@@ -32,38 +31,36 @@ class TrueNasServicesScreen extends ConsumerWidget {
         for (final item in services.asData?.value ?? const [])
           trueNasServiceArea(item.name),
       },
-      body: TrueNasConsoleShell(
-        child: TrueNasAsyncBody(
-          value: services,
-          onRetry: () => ref.invalidate(truenasServicesProvider),
-          data: (list) {
-            if (list.isEmpty) {
-              return const AppEmptyStatePage(
-                emptyState: AppEmptyState(
-                  icon: Icons.miscellaneous_services_rounded,
-                  title: 'No services reported',
-                  message: 'TrueNAS returned no system services.',
-                ),
-              );
-            }
-            return ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.md,
-                AppSpacing.lg,
-                FloatingNavBarMetrics.getScrollViewBottomPadding(context),
+      body: TrueNasAsyncBody(
+        value: services,
+        onRetry: () => ref.invalidate(truenasServicesProvider),
+        data: (list) {
+          if (list.isEmpty) {
+            return const AppEmptyStatePage(
+              emptyState: AppEmptyState(
+                icon: Icons.miscellaneous_services_rounded,
+                title: 'No services reported',
+                message: 'TrueNAS returned no system services.',
               ),
-              children: [
-                for (final item in list)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                    child: _ServiceTile(item: item),
-                  ),
-              ],
             );
-          },
-        ),
+          }
+          return ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              FloatingNavBarMetrics.getScrollViewBottomPadding(context),
+            ),
+            children: [
+              for (final item in list)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: _ServiceTile(item: item),
+                ),
+            ],
+          );
+        },
       ),
     );
   }

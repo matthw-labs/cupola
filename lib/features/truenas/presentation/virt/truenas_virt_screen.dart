@@ -24,7 +24,6 @@ import 'package:cupola/features/truenas/presentation/virt/truenas_virt_actions.d
 import 'package:cupola/features/truenas/presentation/virt/truenas_virt_providers.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_async_body.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
-import 'package:cupola/features/truenas/presentation/truenas_console_shell.dart';
 import 'package:cupola/features/truenas/presentation/truenas_capability.dart';
 import 'package:cupola/features/truenas/domain/truenas_capability.dart';
 
@@ -84,6 +83,12 @@ class _TrueNasVirtScreenState extends ConsumerState<TrueNasVirtScreen> {
   Widget build(BuildContext context) {
     final version = ref.watch(truenasVersionProvider);
     final global = ref.watch(truenasVirtGlobalProvider);
+    // Under a tab root the views bar chooses the kind, and the router rebuilds
+    // this screen with the new `type` on the same State: a hosted screen reads
+    // `type` on every build, and draws no pills of its own. Unhosted, the pills
+    // choose the kind as they always did.
+    final hosted = TrueNasTabHost.maybeOf(context) != null;
+    final kind = hosted ? TrueNasVirtKind.fromWire(widget.type) : _kind;
 
     return TrueNasSectionScaffold(
       title: 'Virtualization',
@@ -93,39 +98,38 @@ class _TrueNasVirtScreenState extends ConsumerState<TrueNasVirtScreen> {
         ref: ref,
         area: TrueNasCapabilityArea.virt.key,
         verbPhrase: 'create instances',
-        onTap: () => createInstanceFlow(context, ref, type: _kind.wire),
+        onTap: () => createInstanceFlow(context, ref, type: kind.wire),
         builder: (context, onPressed, annotate) => FloatingActionButton(
           onPressed: onPressed,
-          tooltip: 'New ${_kind.singular}',
+          tooltip: 'New ${kind.singular}',
           child: annotate(const Icon(Icons.add_rounded)),
         ),
       ),
-      body: TrueNasConsoleShell(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (!hosted)
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.sm),
               child: SelectionPills<TrueNasVirtKind>(
                 values: TrueNasVirtKind.values,
-                selected: _kind,
+                selected: kind,
                 labelBuilder: (kind) => kind.label,
-                onSelected: (kind) => setState(() => _kind = kind),
+                onSelected: (picked) => setState(() => _kind = picked),
               ),
             ),
-            Expanded(
-              child: TrueNasAsyncBody(
-                value: global,
-                onRetry: () {
-                  ref.invalidate(truenasVirtGlobalProvider);
-                  ref.invalidate(truenasVirtInstancesProvider(_kind.wire));
-                },
-                data: (cfg) =>
-                    _VirtPane(kind: _kind, config: cfg, version: version),
-              ),
+          Expanded(
+            child: TrueNasAsyncBody(
+              value: global,
+              onRetry: () {
+                ref.invalidate(truenasVirtGlobalProvider);
+                ref.invalidate(truenasVirtInstancesProvider(kind.wire));
+              },
+              data: (cfg) =>
+                  _VirtPane(kind: kind, config: cfg, version: version),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

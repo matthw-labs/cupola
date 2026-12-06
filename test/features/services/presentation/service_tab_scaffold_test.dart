@@ -57,16 +57,26 @@ void main() {
       );
     });
 
-    test('TrueNAS has no tabs, so nothing is one of its roots', () {
-      expect(
-        serviceTabOf(ServiceKey.truenas, '/stack/truenas/storage'),
-        isNull,
-      );
-      expect(
-        isServiceTabRoot(ServiceKey.truenas, '/stack/truenas/storage'),
-        isFalse,
-      );
-    });
+    test(
+      'TrueNAS storage is a tab root; its pool is a page pushed from it',
+      () {
+        expect(
+          serviceTabOf(ServiceKey.truenas, '/stack/truenas/storage'),
+          ServiceTab.storage,
+        );
+        expect(
+          isServiceTabRoot(ServiceKey.truenas, '/stack/truenas/storage'),
+          isTrue,
+        );
+        expect(
+          isServiceTabRoot(
+            ServiceKey.truenas,
+            '/stack/truenas/storage/pool/tank',
+          ),
+          isFalse,
+        );
+      },
+    );
   });
 
   group('ServiceTabScaffold', () {
@@ -209,11 +219,11 @@ void main() {
       expect(bandRect(tester).bottom, kToolbarHeight);
     });
 
-    testWidgets('TrueNAS draws its content and no bar', (tester) async {
+    testWidgets('TrueNAS draws its bar and its tab content', (tester) async {
       await pump(tester, ServiceKey.truenas);
 
       expect(find.text('tab content'), findsOneWidget);
-      expect(find.byType(ServiceTabBar), findsNothing);
+      expect(find.byType(ServiceTabBar), findsOneWidget);
     });
   });
 
@@ -296,13 +306,16 @@ void main() {
       });
     });
 
-    testWidgets('TrueNAS has no tab row, so it keeps its band', (tester) async {
+    testWidgets('TrueNAS has a tab row, so the row is its header', (
+      tester,
+    ) async {
       await _onPlatform(TargetPlatform.macOS, () async {
         await pumpDesktop(tester, ServiceKey.truenas);
 
+        expect(find.byType(ServiceTabBar), findsOneWidget);
         expect(
           find.byKey(const ValueKey('service-home-title-truenas')),
-          findsOneWidget,
+          findsNothing,
         );
       });
     });

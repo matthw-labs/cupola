@@ -5,20 +5,19 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 
 void main() {
   group('serviceTabs', () {
-    test('every service in the registry has a bar, except TrueNAS', () {
+    test('every service in the registry has a bar, TrueNAS included', () {
       // Exhaustive, so a service added to the registry cannot ship without a
-      // bar, and so the one exception stays a decision rather than an
-      // oversight. Ten sections are too many for a bar, so TrueNAS keeps the
-      // console it already has; everything else in the stack follows the tab
-      // model.
+      // bar. TrueNAS has five tabs: its sections are views of them.
       for (final service in ServiceKey.values) {
-        final tabs = tabsFor(service);
-        if (service == ServiceKey.truenas) {
-          expect(tabs, isNull, reason: 'TrueNAS is the console exception');
-        } else {
-          expect(tabs, isNotNull, reason: service.name);
-        }
+        expect(tabsFor(service), isNotNull, reason: service.name);
       }
+      expect(tabsFor(ServiceKey.truenas), [
+        ServiceTab.overview,
+        ServiceTab.apps,
+        ServiceTab.storage,
+        ServiceTab.protection,
+        ServiceTab.system,
+      ]);
     });
 
     test('Overview is always first', () {

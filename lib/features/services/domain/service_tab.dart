@@ -70,7 +70,13 @@ enum ServiceTab {
   proxyHosts('proxy-hosts', 'Proxy hosts'),
   certificates('certificates', 'Certificates'),
   accessLists('access-lists', 'Access lists'),
-  auditLog('audit-log', 'Audit log');
+  auditLog('audit-log', 'Audit log'),
+
+  // ── TrueNAS ──────────────────────────────────────────────────────────────
+  apps('apps', 'Apps'),
+  storage('storage', 'Storage'),
+  protection('protection', 'Protection'),
+  system('system', 'System');
 
   const ServiceTab(this.segment, this.label);
 
@@ -100,9 +106,9 @@ enum ServiceTab {
 ///  * at most six entries, because past six the bar stops being a bar;
 ///  * no duplicates within a service.
 ///
-/// TrueNAS is absent on purpose, and that absence is the contract: ten sections
-/// are too many for a bar, so it keeps the console it already has. Everything
-/// else in the stack follows the tab model.
+/// Every service is on the model. TrueNAS has five tabs and two of them hold
+/// three views each (Apps, Storage): its sections are views of its tabs, not
+/// tabs of their own.
 const Map<ServiceKey, List<ServiceTab>> serviceTabs = {
   ServiceKey.seerr: [
     ServiceTab.overview,
@@ -218,6 +224,13 @@ const Map<ServiceKey, List<ServiceTab>> serviceTabs = {
     ServiceTab.accessLists,
     ServiceTab.auditLog,
   ],
+  ServiceKey.truenas: [
+    ServiceTab.overview,
+    ServiceTab.apps,
+    ServiceTab.storage,
+    ServiceTab.protection,
+    ServiceTab.system,
+  ],
 };
 
 /// The four \*arr share a bar exactly, which is the point: the same record
@@ -233,9 +246,9 @@ const List<ServiceTab> _arrTabs = [
 
 /// The bar for [service], or null where the service does not have one.
 ///
-/// Null is TrueNAS and nothing else, and callers must handle it rather than
-/// defaulting to an empty bar: an empty bar is a service whose tabs failed to
-/// load, which is a different thing from a console.
+/// Null is a service that is not in [serviceTabs], and callers must handle it
+/// rather than defaulting to an empty bar: an empty bar is a service whose tabs
+/// failed to load, which is a different thing from a service with no tabs.
 List<ServiceTab>? tabsFor(ServiceKey service) => serviceTabs[service];
 
 /// The tab [path] is on, when it is on one of [service]'s.

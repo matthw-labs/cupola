@@ -13,9 +13,16 @@ import 'package:cupola/features/settings/domain/settings_model.dart';
 
 import 'catalog.dart';
 
-/// Two Radarr connections, so the header's lens draws.
-const _twoRadarrs = SettingsModel(
+/// Two Radarr connections, so the header's lens draws, and one TrueNAS.
+const _settings = SettingsModel(
   instances: [
+    ServiceInstance(
+      id: 'truenas',
+      service: ServiceKey.truenas,
+      label: 'Home NAS',
+      url: 'https://nas.lan',
+      credential: 'k',
+    ),
     ServiceInstance(
       id: 'radarr',
       service: ServiceKey.radarr,
@@ -41,7 +48,7 @@ void main() {
     'ServiceTabBar',
     width: 1328,
     overrides: () async => [
-      currentSettingsProvider.overrideWith((ref) => _twoRadarrs),
+      currentSettingsProvider.overrideWith((ref) => _settings),
       initialActiveInstancesProvider.overrideWithValue(const {}),
     ],
     scenes: [
@@ -103,8 +110,39 @@ void main() {
         platform: CatalogPlatform.desktop,
       ),
       CatalogScene(
+        'ServiceTabBar · TrueNAS, Overview · its five tabs on the phone',
+        (_) => ServiceTabBar(
+          service: ServiceKey.truenas,
+          current: _tab(ServiceKey.truenas, 'Overview'),
+          onSelected: (_) {},
+        ),
+        width: 390,
+      ),
+      CatalogScene(
+        'ServiceTabBar · TrueNAS, Storage, at 200% · the labels grow to 1.3x '
+        'and stay whole',
+        (_) => ServiceTabBar(
+          service: ServiceKey.truenas,
+          current: _tab(ServiceKey.truenas, 'Storage'),
+          onSelected: (_) {},
+        ),
+        width: 390,
+        textScale: catalogTextScale,
+      ),
+      CatalogScene(
+        'ServiceTabBar.header · TrueNAS, Overview, with the lens',
+        (_) => ServiceTabBar.header(
+          service: ServiceKey.truenas,
+          current: _tab(ServiceKey.truenas, 'Overview'),
+          onSelected: (_) {},
+          lens: const InstanceLensBadge(service: ServiceKey.truenas),
+        ),
+        width: 1280,
+        platform: CatalogPlatform.desktop,
+      ),
+      CatalogScene(
         'ServiceTabBar · Nginx Proxy Manager, Certificates · wider than the '
-        'phone, so it scrolls from the start; TrueNAS draws no bar',
+        'phone, so it scrolls from the start',
         (_) => ServiceTabBar(
           service: ServiceKey.nginxProxyManager,
           current: _tab(ServiceKey.nginxProxyManager, 'Certificates'),

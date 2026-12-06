@@ -16,7 +16,7 @@ Rendered from `lib/core/widgets/ambient_scaffold.dart`, `ambient_background.dart
 - **Under the clock** (`StatusBarScrim`): for a page that scrolls under the status bar with no bar of its own (the tab roots: Home, Discover, Activity, Stack, Requests; the media page, a person's page), the room painted again at 92% to 72% across the top inset, then to 0 over `AppSpacing.lg` below it, so a lit room keeps its light up to the top edge. No blur; nothing without a top inset. The bars' glyphs follow the room everywhere (`ThemedSystemBars` around the app): light over the dark room, dark over the light one.
 - **Service band (touch)** (`ServiceHomeScreen`): `kToolbarHeight` (56) plus the top inset, 16 sides, over a `GlassSurface`: the 44 back plate (`MediaPlate`, `fill-control` under `line-edge`, `radius-control`, `chevron_left_rounded` 26 in the ink, tooltip *Back to Stack*), 12, the service's mark in a 36 tile (`ServiceMarkTile`: `fill-strong` under `line-edge`, the mark in the ink), 8, the service name in the feature role (Bricolage 26, one line, ellipsised), the instance lens badge (name and badge share one `Expanded`, so the name gives way first and the empty width falls after the badge), then the trailing action on the right gutter (default `vital_signs` from Material Symbols, Activity's glyph, tooltip *Activity*, in `onSurfaceVariant`). The tab bar (`ServiceTabBar`, 44) is a second `GlassSurface` directly under it (`ServiceTabScaffold`). A tab's body clears both with 100 of top padding.
 - **Desktop**: for a tabbed service there is no glass band; the whole header is `ServiceTabBar.header`, which is **not** glass: it paints its own band, the lamp at 12% over `surface` with a bloom in its lower edge, so its ink can be measured (see ServiceTabBar). The branch body is lifted by the 56 the band would have taken.
-- **GlassAppBar**: a transparent `AppBar` over `GlassSurface` for screens without the service band (TrueNAS hub, Settings pages); title in the feature role (Bricolage 26) in the ink. On the desktop shell over a welled body the glass stays full-bleed and the bar's leading, title, actions and bottom move in by the well's margin (`ContentWellScope`, which `AmbientScaffold` puts around every page), so the title lines up with the body under it; on touch and over a body with `contentWell: false` it is the plain bar.
+- **GlassAppBar**: a transparent `AppBar` over `GlassSurface` for screens without the service band (a TrueNAS section page, Settings pages); title in the feature role (Bricolage 26) in the ink. On the desktop shell over a welled body the glass stays full-bleed and the bar's leading, title, actions and bottom move in by the well's margin (`ContentWellScope`, which `AmbientScaffold` puts around every page), so the title lines up with the body under it; on touch and over a body with `contentWell: false` it is the plain bar.
 
 ## The consumer provides
 
@@ -26,9 +26,9 @@ Rendered from `lib/core/widgets/ambient_scaffold.dart`, `ambient_background.dart
 
 Each sheet is drawn in the dark and the light room; the home also on the desktop.
 
-- Radarr's service home on touch with its two glass bands, the TrueNAS hub with `GlassAppBar`, a list scrolled under a `GlassAppBar` melting into the room at its edge, `AmbientBackground` alone with and without an accent.
-- The TrueNAS hub on a 1328pt desktop window: the glass full width, the title over the well.
-- Text at 200%: the Radarr home and the TrueNAS hub.
+- Radarr's service home on touch with its two glass bands, a TrueNAS section page with `GlassAppBar`, a list scrolled under a `GlassAppBar` melting into the room at its edge, `AmbientBackground` alone with and without an accent.
+- A TrueNAS section page on a 1328pt desktop window: the glass full width, the title over the well.
+- Text at 200%: the Radarr home and a TrueNAS section page.
 
 ## Do / don't
 

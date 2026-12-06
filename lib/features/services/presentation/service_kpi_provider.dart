@@ -67,6 +67,10 @@ import 'package:cupola/features/tracearr/domain/models/tracearr_server.dart';
 import 'package:cupola/features/tracearr/domain/models/tracearr_violation.dart';
 import 'package:cupola/features/tracearr/presentation/tracearr_live_provider.dart';
 import 'package:cupola/features/tracearr/presentation/tracearr_provider.dart';
+import 'package:cupola/features/home/data/storage.dart'
+    show trueNasStoragePools;
+import 'package:cupola/features/home/domain/storage.dart' show StoragePool;
+import 'package:cupola/features/truenas/presentation/overview/truenas_overview_providers.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 import 'package:cupola/features/truenas/domain/models/dashboard.dart';
 import 'package:cupola/features/unraid/domain/models/unraid_models.dart';
@@ -1246,19 +1250,30 @@ List<ServiceKpi> _seerrKpisFrom(
   ];
 }
 
+/// The Pools and Used figures are read from the pools the Overview's Pools
+/// section shows (`truenasOverviewPoolsProvider`), so the hero and the section
+/// cannot disagree about how many pools there are or how full the fullest is.
 Future<List<ServiceKpi>> _truenasKpis(Ref ref) async {
-  return _truenasKpisFrom(await ref.watch(truenasDashboardProvider.future));
+  final dashboard = await ref.watch(truenasDashboardProvider.future);
+  final pools = await ref.watch(truenasOverviewPoolsProvider.future);
+  return _truenasKpisFrom(dashboard, pools);
 }
 
 Future<List<ServiceKpi>> _truenasKpisFor(Ref ref, String instanceId) async {
-  final dashboard = await ref
-      .watch(truenasServiceForProvider(instanceId))
-      .loadDashboard();
-  return _truenasKpisFrom(dashboard);
+  final service = ref.watch(truenasServiceForProvider(instanceId));
+  final dashboard = await service.loadDashboard();
+  final pools = await trueNasStoragePools(
+    service,
+    instanceId: instanceId,
+    now: DateTime.now(),
+  );
+  return _truenasKpisFrom(dashboard, pools);
 }
 
-List<ServiceKpi> _truenasKpisFrom(TrueNasDashboard dashboard) {
-  final pools = dashboard.pools;
+List<ServiceKpi> _truenasKpisFrom(
+  TrueNasDashboard dashboard,
+  List<StoragePool> pools,
+) {
   final usedFractions = pools
       .map((p) => p.usedFraction)
       .whereType<double>()

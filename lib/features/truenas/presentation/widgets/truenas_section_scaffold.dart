@@ -1,15 +1,51 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:go_router/go_router.dart';
+
+import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/connection_capability.dart';
 import 'package:cupola/core/widgets/ambient_scaffold.dart';
 import 'package:cupola/core/widgets/capability_banner.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:cupola/core/widgets/glass_app_bar.dart';
+import 'package:cupola/core/widgets/page_tabs.dart';
 import 'package:cupola/core/widgets/page_title.dart';
+import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/features/truenas/domain/truenas_view.dart';
 import 'package:cupola/features/truenas/presentation/truenas_capability.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_version_banner.dart';
+
+/// The TrueNAS tab a page is the root of, when the page is one: its [tab], the
+/// [view] of that tab it shows (null for a tab with no views), and the
+/// [topPadding] of the bands the tab bar floats above it.
+///
+/// A page under this host draws no app bar and no page title: the band and the
+/// tab bar say where you are. A page not under it (a pushed detail) draws its
+/// own chrome as before.
+class TrueNasTabHost extends InheritedWidget {
+  const TrueNasTabHost({
+    super.key,
+    required this.tab,
+    required this.view,
+    required this.topPadding,
+    required super.child,
+  });
+
+  final ServiceTab tab;
+  final TrueNasView? view;
+  final double topPadding;
+
+  static TrueNasTabHost? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<TrueNasTabHost>();
+
+  @override
+  bool updateShouldNotify(TrueNasTabHost oldWidget) =>
+      tab != oldWidget.tab ||
+      view != oldWidget.view ||
+      topPadding != oldWidget.topPadding;
+}
 
 /// Standard chrome for a pushed TrueNAS section/detail screen: ambient
 /// background, a glass app bar with back navigation, and an optional
@@ -44,6 +80,9 @@ class TrueNasSectionScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (TrueNasTabHost.maybeOf(context) case final host?) {
+      return _hosted(context, host);
+    }
     // These section screens are pushed *inside* the app shell, so the floating
     // bottom nav bar overlays them. The body's own scroll view is responsible
     // for reserving bottom space (via
@@ -78,6 +117,56 @@ class TrueNasSectionScaffold extends StatelessWidget {
             ),
           Expanded(child: body),
         ],
+      ),
+    );
+  }
+
+  /// A tab root: the page under the bands the tab bar floats above, with the
+  /// tab's views bar when it has more than one view, and the page's own
+  /// banners and body as they are.
+  Widget _hosted(BuildContext context, TrueNasTabHost host) {
+    final views = TrueNasView.of(host.tab);
+    final padding = EdgeInsets.only(
+      top: host.topPadding + MediaQuery.paddingOf(context).top,
+    );
+    return AmbientScaffold(
+      accent: ServiceKey.truenas.accent,
+      floatingActionButton: floatingActionButton == null
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(
+                bottom: FloatingNavBarMetrics.totalHeight,
+              ),
+              child: floatingActionButton,
+            ),
+      body: Padding(
+        padding: padding,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (views.length > 1)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                child: PageTabs<TrueNasView>(
+                  values: views,
+                  selected: host.view ?? views.first,
+                  labelBuilder: (view) => view.label,
+                  semanticLabel: '${host.tab.label} views',
+                  onSelected: (view) => context.go(view.location),
+                ),
+              ),
+            if (showVersionBanner) const TrueNasVersionBanner(),
+            if (capabilityAreas case final areas?)
+              Consumer(
+                builder: (context, ref, _) => CapabilityBannerSlot(
+                  connectionId: capabilityConnectionId(ref, ServiceKey.truenas),
+                  copy: trueNasCapabilityCopy,
+                  resources: areas,
+                ),
+              ),
+            Expanded(child: body),
+          ],
+        ),
       ),
     );
   }

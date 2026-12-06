@@ -44,8 +44,8 @@ class ServiceHomeScreen extends StatelessWidget {
   /// control, floated top left, and two chevrons in one corner is what this
   /// answers.
   ///
-  /// Defaults to true so the fourteen screens that host this band directly,
-  /// with no tabs under them, are untouched.
+  /// Defaults to true, for a page that hosts this band with no tab bar under it
+  /// (a service not in [serviceTabs]).
   final bool showAppBar;
 
   const ServiceHomeScreen({
@@ -85,9 +85,9 @@ class ServiceHomeScreen extends StatelessWidget {
   /// carries the fleet, so a band holding back, name and one action was the
   /// phone's app bar drawn inside a shell that had said all of it: 222pt of
   /// chrome over a 900pt window, 45% of a 720×450 one. The tab row becomes the
-  /// header instead ([ServiceTabBar.header]). TrueNAS has no tab row, so it
-  /// keeps its band everywhere; a desktop window narrowed into the phone layout
-  /// gets the band back with it.
+  /// header instead ([ServiceTabBar.header]). A service with no tab row keeps
+  /// its band everywhere; a desktop window narrowed into the phone layout gets
+  /// the band back with it.
   static bool drawsBand(BuildContext context, ServiceKey service) =>
       !AppBreakpoints.isDesktopShell(context) || tabsFor(service) == null;
 
