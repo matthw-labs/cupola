@@ -61,7 +61,6 @@ const _health = StackHealth(
   degraded: 0,
   unreachable: 3,
   checking: 0,
-  notSetUp: 1,
 );
 
 class _FixedHealth extends StackHealthNotifier {

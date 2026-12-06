@@ -28,11 +28,49 @@ import 'package:cupola/features/shell/domain/shell_audience.dart';
 /// list configured services with their status while a second screen listed all
 /// thirteen with a delete button and no status: two doors to the same room,
 /// neither of them complete.
-class SettingsConnectionsScreen extends ConsumerWidget {
+class SettingsConnectionsScreen extends ConsumerStatefulWidget {
   const SettingsConnectionsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SettingsConnectionsScreen> createState() =>
+      _SettingsConnectionsScreenState();
+}
+
+class _SettingsConnectionsScreenState
+    extends ConsumerState<SettingsConnectionsScreen> {
+  final _scroll = ScrollController();
+
+  /// The `Add a service` group: the readout's foot row brings it into view.
+  final _addKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      // Read without a router above the screen, which some hosts draw it under.
+      final focus = GoRouter.maybeOf(
+        context,
+      )?.routeInformationProvider.value.uri.queryParameters['focus'];
+      if (focus == 'add') _revealAdd();
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Scrolls the add group to the top of the list. The whole list is built, so
+  /// the group's context exists from the first frame.
+  void _revealAdd() {
+    final target = _addKey.currentContext;
+    if (target != null) Scrollable.ensureVisible(target, alignment: 0);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final settings = ref.watch(currentSettingsProvider);
     final colorScheme = Theme.of(context).colorScheme;
     final operator = ref.watch(shellAudienceProvider) == Audience.operator;
@@ -56,7 +94,8 @@ class SettingsConnectionsScreen extends ConsumerWidget {
       // neutral lamp, the fallback of `AmbientBackground`.
       appBar: const GlassAppBar.inPage(pageTitle: 'Connections'),
       body: SettingsMasterDetail(
-        child: ListView(
+        child: SingleChildScrollView(
+          controller: _scroll,
           padding: EdgeInsets.fromLTRB(
             AppSpacing.lg,
             0,
@@ -65,142 +104,154 @@ class SettingsConnectionsScreen extends ConsumerWidget {
             // size, so the last row is only reachable if the list reserves for it.
             FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           ),
-          children: [
-            const PageTitle.flush('Connections'),
-            if (found.isNotEmpty) ...[
-              const SectionHeader.flush(
-                title: 'Ready to add',
-                showChevron: false,
-                subtitle:
-                    'Your services already know these: the address, and the '
-                    'key when they have it, are filled in.',
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              SettingsGroupCard(
-                children: [
-                  for (final candidate in found)
-                    SettingsCard.grouped(
-                      leading: Icon(candidate.service.icon),
-                      title: 'Add ${candidate.displayName}',
-                      subtitle: candidate.knownLine,
-                      // The add of the rows under it: this one only comes
-                      // filled in.
-                      trailing: Icon(
-                        Icons.add_rounded,
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                      semanticLabel:
-                          'Add ${candidate.displayName}. '
-                          '${candidate.knownLine}',
-                      semanticHint: 'opens its form, filled in',
-                      onTap: () => context.push(
-                        ServiceRoutes.addFound(
-                          candidate.service,
-                          sourceId: candidate.source.connectionId,
-                          name: candidate.displayName,
-                          alongside: settings.hasServiceConnection(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const PageTitle.flush('Connections'),
+              if (found.isNotEmpty) ...[
+                const SectionHeader.flush(
+                  title: 'Ready to add',
+                  showChevron: false,
+                  subtitle:
+                      'Your services already know these: the address, and the '
+                      'key when they have it, are filled in.',
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                SettingsGroupCard(
+                  children: [
+                    for (final candidate in found)
+                      SettingsCard.grouped(
+                        leading: Icon(candidate.service.icon),
+                        title: 'Add ${candidate.displayName}',
+                        subtitle: candidate.knownLine,
+                        // The add of the rows under it: this one only comes
+                        // filled in.
+                        trailing: Icon(
+                          Icons.add_rounded,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                        semanticLabel:
+                            'Add ${candidate.displayName}. '
+                            '${candidate.knownLine}',
+                        semanticHint: 'opens its form, filled in',
+                        onTap: () => context.push(
+                          ServiceRoutes.addFound(
                             candidate.service,
+                            sourceId: candidate.source.connectionId,
+                            name: candidate.displayName,
+                            alongside: settings.hasServiceConnection(
+                              candidate.service,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.xl),
-            ],
-            if (configured.isNotEmpty) ...[
-              SectionHeader.flushAction(
-                // Not "Answering": this section is what has an address saved,
-                // and one of them being unreachable is exactly why you are here.
-                title: 'Your services',
-                // The count and the command share the trailing slot: the chip
-                // says how much "all" is, and the button is the only way to
-                // re-ask without opening nineteen forms. `.action` is what
-                // keeps the button reachable; the plain header silences its
-                // own subtree, which would have left a nested control unnamed.
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _CountChip(count: configured.length),
-                    const SizedBox(width: AppSpacing.sm),
-                    const TestAllConnectionsButton(),
                   ],
                 ),
-                semanticLabel:
-                    '${configured.length} of ${ServiceKey.values.length} '
-                    'services set up',
-              ),
-              for (final domain in ServiceDomain.values)
-                ..._domainGroup(context, domain, configured),
-              const SizedBox(height: AppSpacing.xl),
-            ],
-            SectionHeader.flush(
-              title: available.isEmpty
-                  ? 'Everything is set up'
-                  : 'Add a service',
-              showChevron: false,
-              subtitle: available.isEmpty
-                  ? 'All ${ServiceKey.values.length} services Cupola supports '
-                        'have an address saved.'
-                  : 'Cupola talks straight to your instance. Nothing is stored '
-                        'anywhere but this device.',
-            ),
-            if (available.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.sm),
-              SettingsGroupCard(
-                children: [
-                  for (final service in available)
-                    ServiceConnectionRow(
-                      service: service,
-                      onTap: () => _open(context, service),
+                const SizedBox(height: AppSpacing.xl),
+              ],
+              if (configured.isNotEmpty) ...[
+                SectionHeader.flushAction(
+                  // Not "Answering": this section is what has an address saved,
+                  // and one of them being unreachable is exactly why you are here.
+                  title: 'Your services',
+                  // The count and the command share the trailing slot: the chip
+                  // says how much "all" is, and the button is the only way to
+                  // re-ask without opening nineteen forms. `.action` is what
+                  // keeps the button reachable; the plain header silences its
+                  // own subtree, which would have left a nested control unnamed.
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _CountChip(count: configured.length),
+                      const SizedBox(width: AppSpacing.sm),
+                      const TestAllConnectionsButton(),
+                    ],
+                  ),
+                  semanticLabel:
+                      '${configured.length} of ${ServiceKey.values.length} '
+                      'services set up',
+                ),
+                for (final domain in ServiceDomain.values)
+                  ..._domainGroup(context, domain, configured),
+                const SizedBox(height: AppSpacing.xl),
+              ],
+              KeyedSubtree(
+                key: _addKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SectionHeader.flush(
+                      title: available.isEmpty
+                          ? 'Everything is set up'
+                          : 'Add a service',
+                      showChevron: false,
+                      subtitle: available.isEmpty
+                          ? 'All ${ServiceKey.values.length} services Cupola supports '
+                                'have an address saved.'
+                          : 'Cupola talks straight to your instance. Nothing is stored '
+                                'anywhere but this device.',
                     ),
-                ],
-              ),
-            ] else
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.sm),
-                child: Icon(
-                  Icons.check_circle_outline_rounded,
-                  color: colorScheme.onSurfaceVariant,
+                    if (available.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      SettingsGroupCard(
+                        children: [
+                          for (final service in available)
+                            ServiceConnectionRow(
+                              service: service,
+                              onTap: () => _open(context, service),
+                            ),
+                        ],
+                      ),
+                    ] else
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.sm),
+                        child: Icon(
+                          Icons.check_circle_outline_rounded,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
                 ),
               ),
-            // The shortest way to a second device: its own group, since it is
-            // not a service. The operator's: a requester has nothing to copy
-            // onto this device from another.
-            if (operator) ...[
-              const SizedBox(height: AppSpacing.xl),
-              SettingsGroupCard(
-                children: [
-                  SettingsCard.grouped(
-                    leading: const Icon(Icons.qr_code_scanner_rounded),
-                    title: 'Copy from another device',
-                    subtitle: 'Add what another device has',
-                    semanticHint: 'opens the code of another device',
-                    onTap: () => context.push(ServiceRoutes.welcomePair),
-                  ),
-                ],
-              ),
+              // The shortest way to a second device: its own group, since it is
+              // not a service. The operator's: a requester has nothing to copy
+              // onto this device from another.
+              if (operator) ...[
+                const SizedBox(height: AppSpacing.xl),
+                SettingsGroupCard(
+                  children: [
+                    SettingsCard.grouped(
+                      leading: const Icon(Icons.qr_code_scanner_rounded),
+                      title: 'Copy from another device',
+                      subtitle: 'Add what another device has',
+                      semanticHint: 'opens the code of another device',
+                      onTap: () => context.push(ServiceRoutes.welcomePair),
+                    ),
+                  ],
+                ),
+              ],
+              // Omitted rather than shown empty: trust is per origin, so an
+              // origin can outlive every service that once used it, but with
+              // nothing ever trusted there is nothing this row could find.
+              if (settings.trustedCertificates.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xl),
+                SettingsGroupCard(
+                  children: [
+                    SettingsCard.grouped(
+                      leading: const Icon(Icons.verified_user_outlined),
+                      title: 'Trusted certificates',
+                      subtitle: settings.trustedCertificates.length == 1
+                          ? '1 self-signed certificate trusted'
+                          : '${settings.trustedCertificates.length} self-signed '
+                                'certificates trusted',
+                      onTap: () => context.push('/settings/certificates'),
+                    ),
+                  ],
+                ),
+              ],
             ],
-            // Omitted rather than shown empty: trust is per origin, so an
-            // origin can outlive every service that once used it, but with
-            // nothing ever trusted there is nothing this row could find.
-            if (settings.trustedCertificates.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.xl),
-              SettingsGroupCard(
-                children: [
-                  SettingsCard.grouped(
-                    leading: const Icon(Icons.verified_user_outlined),
-                    title: 'Trusted certificates',
-                    subtitle: settings.trustedCertificates.length == 1
-                        ? '1 self-signed certificate trusted'
-                        : '${settings.trustedCertificates.length} self-signed '
-                              'certificates trusted',
-                    onTap: () => context.push('/settings/certificates'),
-                  ),
-                ],
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );

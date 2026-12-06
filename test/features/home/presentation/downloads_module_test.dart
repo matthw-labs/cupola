@@ -119,7 +119,10 @@ void main() {
     expect(find.text('50%\u00A0· 10\u00A0min'), findsOne);
     // The blocked import is no download: named once, and left to Needs you.
     expect(find.text('Cosmos'), findsNothing);
-    expect(find.text('1 needs a manual import\u00A0· in Needs you'), findsOne);
+    expect(
+      find.text('1\u00A0needs a manual import\u00A0· in Needs you'),
+      findsOne,
+    );
     expect(
       tester.getTopLeft(find.text('Sprite Fright')).dy,
       lessThan(tester.getTopLeft(find.text('Big Buck Bunny')).dy),

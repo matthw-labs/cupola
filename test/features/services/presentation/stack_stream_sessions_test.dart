@@ -71,7 +71,7 @@ void main() {
     // Two seconds, not a poll interval: the row did not just read what it
     // shows, so it reads again as Stack opens.
     expect(reads, 2);
-    expect(find.textContaining('2 streaming'), findsOneWidget);
+    expect(find.textContaining('2\u00A0streaming'), findsOneWidget);
 
     await harness.unmount(tester);
   });

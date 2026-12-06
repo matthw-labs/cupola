@@ -20,11 +20,11 @@ void main() {
       expect(inFlightFaultFootnote(stalled: 1), '1 stuck\u00A0· in Needs you');
       expect(
         inFlightFaultFootnote(stalled: 2, needsImport: 18),
-        '18 need a manual import\u00A0· 2 stuck\u00A0· in Needs you',
+        '18\u00A0need a manual import\u00A0· 2 stuck\u00A0· in Needs you',
       );
       expect(
         inFlightFaultFootnote(needsImport: 1, failed: 1),
-        '1 needs a manual import\u00A0· 1 failed\u00A0· in Needs you',
+        '1\u00A0needs a manual import\u00A0· 1 failed\u00A0· in Needs you',
       );
       // APP-04: eighteen blocked imports were footnoted "18 stalls", which
       // named the wrong fault and so the wrong remedy.
@@ -47,11 +47,11 @@ void main() {
       )!;
       expect(
         footnote,
-        '18+ need a manual import\u00A0· 2+ stuck\u00A0· 1+ failed\u00A0· in Needs you',
+        '18+\u00A0need a manual import\u00A0· 2+ stuck\u00A0· 1+ failed\u00A0· in Needs you',
       );
       expect(
         spokenFaultFootnote(footnote),
-        'at least 18 need a manual import, at least 2 stuck, at least 1 '
+        'at least 18\u00A0need a manual import, at least 2 stuck, at least 1 '
         'failed, in Needs you',
       );
 
@@ -63,11 +63,11 @@ void main() {
       )!;
       expect(
         whole,
-        '18 need a manual import\u00A0· 2 stuck\u00A0· in Needs you',
+        '18\u00A0need a manual import\u00A0· 2 stuck\u00A0· in Needs you',
       );
       expect(
         spokenFaultFootnote(whole),
-        '18 need a manual import, 2 stuck, in Needs you',
+        '18\u00A0need a manual import, 2 stuck, in Needs you',
       );
     });
   });

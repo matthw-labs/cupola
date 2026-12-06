@@ -95,11 +95,13 @@ import 'package:cupola/features/services/domain/dashboard_decision.dart';
 import 'package:cupola/features/services/domain/service_signal.dart';
 import 'package:cupola/features/services/domain/service_summary.dart';
 import 'package:cupola/features/services/domain/services_semantics.dart';
+import 'package:cupola/features/services/domain/stack_row_fault.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
+import 'package:cupola/features/shell/domain/settings_return.dart';
 import 'package:cupola/features/shell/presentation/portal_dismiss_scope.dart';
 
 /// Reachability of one service, as the matrix paints it.
@@ -199,6 +201,10 @@ class ServiceMatrixMetrics {
 }
 
 /// The whole stack: a region header, then one band per domain.
+///
+/// The readout lists what is set up. A service with no connection has no row
+/// here and a domain with none has no band; one foot row names what is not set
+/// up and leads to the Connections screen where it is added.
 class ServiceMatrix extends ConsumerWidget {
   const ServiceMatrix({super.key, this.role = ServiceMatrixRole.readout});
 
@@ -219,38 +225,62 @@ class ServiceMatrix extends ConsumerWidget {
     for (final domain in ServiceDomain.values) {
       final subjects = <MatrixCellSubject>[
         for (final service in domain.services)
-          // One folded cell per service in the readout, including one for a
-          // service nobody has set up, dimmed, leading to its settings. It used
-          // to be filtered out of the band and summarised by a single
-          // dismissible line under the whole matrix, which could not say *which*
-          // service was missing and could be silenced permanently, leaving the
-          // stack claiming to be the whole of what the user runs.
-          //
           // The readout branch is written FIRST on purpose. Written the other
           // way round, Dart's dangling-else binds the `else` to the inner
-          // `if (instance.isConfigured)` rather than to this one, and the
-          // readout silently produces no subjects at all: a stack region that
-          // renders its header and no cards.
-          if (readout)
-            (service: service, instanceId: null)
-          // One cell per connection in the picker. No service is exempt: every
-          // client resolves through the lens, so a picker cell always reaches
-          // the connection it names.
-          else
-            ...pickerSubjectsOf(settings, service),
+          // `if (hasServiceConnection)` rather than to this one, and the
+          // readout silently produces no subjects at all.
+          if (!readout)
+            // One cell per connection in the picker. No service is exempt:
+            // every client resolves through the lens, so a picker cell always
+            // reaches the connection it names.
+            ...pickerSubjectsOf(settings, service)
+          else if (settings.hasServiceConnection(service))
+            (service: service, instanceId: null),
       ];
       if (subjects.isEmpty) continue;
 
       bands.add(_DomainBand(domain: domain, subjects: subjects, role: role));
     }
 
+    final unset = [
+      for (final service in ServiceKey.values)
+        if (!settings.hasServiceConnection(service)) service.shortTitle,
+    ];
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [...bands],
+      children: [
+        ...bands,
+        // The gap a readout band's heading leaves above itself, so the foot row
+        // sits apart from the last band the way a band sits apart from the one
+        // before it.
+        if (readout && unset.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xl),
+            child: _readoutSlab(context, [
+              _AddServiceRow(line: addServiceLine(unset)),
+            ]),
+          ),
+      ],
     );
   }
 }
+
+/// The Needs you fault on [service], as the readout's row names it: see
+/// [stackRowFaultClause].
+///
+/// A provider rather than a read in the row, so the row rebuilds when its own
+/// clause changes and not on every decision Needs you reads.
+final stackRowFaultProvider = Provider.autoDispose.family<String?, ServiceKey>((
+  ref,
+  service,
+) {
+  return stackRowFaultClause(
+    ref.watch(dashboardDecisionsProvider).decisions,
+    service,
+  );
+});
 
 /// `4 of 5 clean · Bazarr degraded · 1 not set up`.
 ///
@@ -276,15 +306,12 @@ final domainHealthLineProvider = Provider.autoDispose.family<String?, ServiceDom
   );
   var configured = 0;
   var clean = 0;
-  var notSetUp = 0;
   var onlyAtHome = 0;
   final qualifiers = <String>[];
 
   for (final service in domain.services) {
-    if (!settings.hasServiceConnection(service)) {
-      notSetUp++;
-      continue;
-    }
+    // Not set up: no row in the readout and no line here. The foot row names it.
+    if (!settings.hasServiceConnection(service)) continue;
     // Only a Seerr account that signed out: counted apart, as the stack's
     // own header counts it, neither among the services that answered nor
     // among those to set up.
@@ -382,7 +409,6 @@ final domainHealthLineProvider = Provider.autoDispose.family<String?, ServiceDom
         : [
             ...qualifiers,
             if (onlyAtHome > 0) '$onlyAtHome ${StateWord.onlyAtHome.inline}',
-            if (notSetUp > 0) '$notSetUp not set up',
           ].join(dotSeparator);
   }
   return serviceDomainHealthLine(
@@ -390,7 +416,6 @@ final domainHealthLineProvider = Provider.autoDispose.family<String?, ServiceDom
     total: configured,
     qualifiers: qualifiers,
     onlyAtHome: onlyAtHome,
-    notSetUp: notSetUp,
   );
 });
 
@@ -614,32 +639,17 @@ class _ServiceMatrixBand extends StatelessWidget {
     // The readout is a list: one slab per group, a row per service.
     if (role == ServiceMatrixRole.readout) {
       final room = CupolaRoom.of(context);
-      return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-        child: Container(
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: room.door,
-            borderRadius: BorderRadius.circular(AppRadius.group),
-            border: Border.all(color: room.fillControl),
+      return _readoutSlab(context, [
+        for (final (index, subject) in subjects.indexed) ...[
+          if (index > 0) Divider(height: 1, thickness: 1, color: room.hair),
+          ServiceMatrixCell(
+            key: ValueKey(subject),
+            service: subject.service,
+            instanceId: subject.instanceId,
+            role: role,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (index, subject) in subjects.indexed) ...[
-                if (index > 0)
-                  Divider(height: 1, thickness: 1, color: room.hair),
-                ServiceMatrixCell(
-                  key: ValueKey(subject),
-                  service: subject.service,
-                  instanceId: subject.instanceId,
-                  role: role,
-                ),
-              ],
-            ],
-          ),
-        ),
-      );
+        ],
+      ]);
     }
     // The box grows by the clamped scale, so the text has to be laid out at the
     // same clamp or the two disagree: `boxHeight` stops growing at 1.6x by
@@ -724,17 +734,6 @@ class ServiceMatrixCell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final instanceId = this.instanceId;
     final settings = ref.watch(currentSettingsProvider);
-    // A Seerr account that signed out has a connection: its cell reads signed
-    // out, from the probe, rather than offering to set up what is set up.
-    final configured = settings.hasServiceConnection(service);
-
-    // A service nobody has set up is a cell that says so and leads to the one
-    // screen that can change it. It is not a fault, so it is drawn dimmed rather
-    // than dark, and it carries no pip: nothing has been asked, so there is
-    // nothing to report.
-    if (!configured && instanceId == null) {
-      return _NotSetUpCell(service: service);
-    }
 
     final summary = instanceId == null
         ? ref.watch(serviceSummaryProvider(service))
@@ -803,6 +802,17 @@ class ServiceMatrixCell extends ConsumerWidget {
     final signalsFailed =
         signalState != null && signalState.hasError && !signalState.isLoading;
 
+    // The Needs you fault on this service, shown as the row's secondary figure
+    // when it applies (see [_rowFaultShown]). Read for the readout's rows only.
+    final faultClause = role == ServiceMatrixRole.readout
+        ? ref.watch(stackRowFaultProvider(service))
+        : null;
+    final shownClause = _rowFaultShown(
+      clause: faultClause,
+      reachability: reachability,
+      signals: signals,
+    );
+
     // A folded cell whose connections all answered, some with a fault, is a
     // fault: never better than its worst connection, and never "did not
     // answer" about servers that did.
@@ -815,6 +825,7 @@ class ServiceMatrixCell extends ConsumerWidget {
     return _ServiceMatrixCellBody(
       service: service,
       role: role,
+      shownClause: shownClause,
       // A folded cell never reports a better state than its worst connection.
       reachability: degraded
           ? ServiceReachability.offline
@@ -850,25 +861,50 @@ class ServiceMatrixCell extends ConsumerWidget {
   }
 }
 
-/// The cell for a service that has never been set up.
-///
-/// Dimmed but a real destination: the Column Floor Rule's cousin, a stack that
-/// silently omits what you have not connected cannot be read as an inventory,
-/// and the one action it needs is one tap away.
-class _NotSetUpCell extends StatelessWidget {
-  const _NotSetUpCell({required this.service});
+/// The readout's slab: one rounded panel of rows. Every band's rows and the
+/// foot row sit on it, so the foot row reads as one more row of the list.
+Widget _readoutSlab(BuildContext context, List<Widget> rows) {
+  final room = CupolaRoom.of(context);
+  return Padding(
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+    child: Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: room.door,
+        borderRadius: BorderRadius.circular(AppRadius.group),
+        border: Border.all(color: room.fillControl),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: rows,
+      ),
+    ),
+  );
+}
 
-  final ServiceKey service;
+/// The readout's foot row: the way to set up what is not set up.
+///
+/// A row like a service's, with the add's mark in the tile where a service's
+/// glyph would be. It opens the Connections screen with its add group in view.
+class _AddServiceRow extends ConsumerWidget {
+  const _AddServiceRow({required this.line});
+
+  /// What is not set up, named: see [addServiceLine].
+  final String line;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final room = CupolaRoom.of(context);
     return AppCard.surfaceOutlined(
-      key: ValueKey('service-matrix-cell-${service.routeParam}'),
-      onTap: () => context.push(ServiceRoutes.setUp(service)),
+      key: const ValueKey('service-matrix-add-service'),
+      onTap: () => openSettings(
+        context,
+        ref,
+        to: '${ServiceRoutes.settingsConnections}?focus=add',
+      ),
       pressFeedback: AppCardPressFeedback.scale,
-      semanticLabel: service.title,
-      semanticValue: servicesNotSetUpCellLabel,
+      semanticLabel: 'Add a service',
+      semanticValue: line,
       excludeChildSemantics: true,
       backgroundColor: Colors.transparent,
       borderColor: Colors.transparent,
@@ -876,7 +912,7 @@ class _NotSetUpCell extends StatelessWidget {
       padding: _rowPadding,
       child: Row(
         children: [
-          Opacity(opacity: 0.5, child: ServiceMarkTile(icon: service.icon)),
+          ServiceMarkTile(icon: Icons.add_rounded),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
@@ -884,33 +920,43 @@ class _NotSetUpCell extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  Lexicon.setUp(service.title),
+                  'Add a service',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppType.row.copyWith(color: room.inkSecondary),
+                  style: AppType.row.copyWith(color: room.ink),
                 ),
                 Text(
-                  servicesNotSetUpCellLabel,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppType.meta.copyWith(color: room.inkTertiary),
+                  line,
+                  style: AppType.meta.copyWith(color: room.inkSecondary),
                 ),
               ],
             ),
           ),
-          Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: room.edge),
-            ),
-            child: Icon(Icons.add_rounded, size: 18, color: room.inkSecondary),
-          ),
+          const SizedBox(width: AppSpacing.sm),
+          Icon(Icons.chevron_right_rounded, size: 20, color: room.inkTertiary),
         ],
       ),
     );
   }
+}
+
+/// The clause a readout row shows in place of its secondary figure, or null
+/// when the row draws as before.
+///
+/// It shows only when the service answered, its figures are in hand, neither
+/// figure already carries a warning, and a fault is on it. Otherwise the amber
+/// would say the same thing twice, or claim a fault about a service that is
+/// not answering.
+String? _rowFaultShown({
+  required String? clause,
+  required ServiceReachability reachability,
+  required ServiceSignalPair? signals,
+}) {
+  if (clause == null || reachability != ServiceReachability.online) return null;
+  if (signals == null) return null;
+  if (signals.primary.tone == StatusTone.warning) return null;
+  if (signals.secondary?.tone == StatusTone.warning) return null;
+  return clause;
 }
 
 /// The painted cell, split from the provider reads so every state is reachable
@@ -925,6 +971,7 @@ class _ServiceMatrixCellBody extends ConsumerWidget {
     required this.role,
     this.degradedOf,
     this.faultedOf,
+    this.shownClause,
     this.failure,
     this.failureGateway,
     this.instanceId,
@@ -942,6 +989,10 @@ class _ServiceMatrixCellBody extends ConsumerWidget {
   /// Set only when this service has more than one connection, none dark and
   /// at least one answering with a fault.
   final FoldedServiceHealth? faultedOf;
+
+  /// The Needs you fault the row shows in place of its secondary figure: see
+  /// [_rowFaultShown]. Null when the row draws as before.
+  final String? shownClause;
 
   /// What the matrix is being asked for. Decides whether the live lines are
   /// rendered at all: see [ServiceMatrixCell.role].
@@ -1073,7 +1124,7 @@ class _ServiceMatrixCellBody extends ConsumerWidget {
         signalSpoken: signalsFailed
             ? servicesFiguresUnavailableLabel
             : signals?.primary.spoken,
-        secondarySpoken: signals?.secondary?.spoken,
+        secondarySpoken: shownClause ?? signals?.secondary?.spoken,
         instanceLabel: instanceCount == null
             ? null
             : serviceInstanceCountLabel(instanceCount!),
@@ -1102,6 +1153,7 @@ class _ServiceMatrixCellBody extends ConsumerWidget {
               signals: signals,
               signalsFailed: signalsFailed,
               statusLabel: statusLabel,
+              faultClause: shownClause,
             )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1146,6 +1198,7 @@ class _CellRow extends StatelessWidget {
     required this.signals,
     required this.signalsFailed,
     required this.statusLabel,
+    this.faultClause,
   });
 
   final ServiceKey service;
@@ -1156,6 +1209,10 @@ class _CellRow extends StatelessWidget {
   final ServiceSignalPair? signals;
   final bool signalsFailed;
   final String statusLabel;
+
+  /// The Needs you fault on this service, when the row shows it in place of
+  /// its secondary figure: see [_rowFaultShown]. The row is amber and filled.
+  final String? faultClause;
 
   @override
   Widget build(BuildContext context) {
@@ -1179,17 +1236,22 @@ class _CellRow extends StatelessWidget {
         ShimmerPlaceholder.text(width: 96),
       ),
       ServiceReachability.online => (
-        signals!.primary.needsAttention
+        faultClause != null
+            ? StatusTone.warning
+            : signals!.primary.needsAttention
             ? signals!.primary.tone
             : StatusTone.neutral,
         Text.rich(
           TextSpan(
             children: [
+              // The clause takes the secondary figure's place, so a row says
+              // one figure and the fault, never three things.
               for (final (index, signal) in [
                 signals!.primary,
-                ?signals!.secondary,
+                if (faultClause == null && signals!.secondary != null)
+                  signals!.secondary!,
               ].indexed) ...[
-                if (index > 0) const TextSpan(text: '\u00A0· '),
+                if (index > 0) TextSpan(text: dotSeparator),
                 TextSpan(
                   text: signal.value,
                   style: signal.needsAttention
@@ -1198,13 +1260,27 @@ class _CellRow extends StatelessWidget {
                         )
                       : null,
                 ),
-                if (signal.label.isNotEmpty) TextSpan(text: ' ${signal.label}'),
+                if (signal.label.isNotEmpty)
+                  TextSpan(
+                    text: '${valueLabelSpace(signal.value)}${signal.label}',
+                  ),
+              ],
+              if (faultClause != null) ...[
+                TextSpan(text: dotSeparator),
+                TextSpan(
+                  text: faultClause,
+                  style: TextStyle(
+                    color: statusToneColor(
+                      colorScheme,
+                      StatusTone.warning,
+                      surface: colorScheme.surfaceContainer,
+                    ),
+                  ),
+                ),
               ],
             ],
           ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: AppType.meta.tabular.copyWith(color: room.inkSecondary),
+          style: AppType.meta.copyWith(color: room.inkSecondary),
         ),
       ),
       _ => (
@@ -1223,8 +1299,6 @@ class _CellRow extends StatelessWidget {
     final Widget words = switch (state) {
       final String label => Text(
         label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
         style: AppType.meta.copyWith(
           color: tone == StatusTone.neutral
               ? room.inkSecondary
@@ -1278,19 +1352,30 @@ class _CellRow extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 2),
+              // The dot is centred on the first line of the figures, not on the
+              // whole block: the words may wrap at a large reading size.
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
+                  SizedBox(
+                    height: _firstLineHeight(AppType.meta),
                     width: 7,
-                    height: 7,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: ring ? null : dot,
-                      border: ring ? Border.all(color: dot, width: 1.5) : null,
+                    child: Center(
+                      child: Container(
+                        width: 7,
+                        height: 7,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: ring ? null : dot,
+                          border: ring
+                              ? Border.all(color: dot, width: 1.5)
+                              : null,
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 6),
-                  Flexible(child: words),
+                  Expanded(child: words),
                 ],
               ),
             ],
@@ -1302,6 +1387,21 @@ class _CellRow extends StatelessWidget {
     );
   }
 }
+
+/// The space between a figure's value and its label.
+///
+/// A count keeps its noun (`3,412 movies`, `50+ downloads`): a no-break space,
+/// so the number never ends a line. A measured value carries its own unit
+/// (`12.4 MB/s`, `72%`), so its label may wrap to the next line.
+String valueLabelSpace(String value) =>
+    _countValue.hasMatch(value) ? '\u00A0' : ' ';
+
+/// A bare count: digits with thousands separators, an optional floor mark.
+final RegExp _countValue = RegExp(r'^\d+(,\d{3})*\+?$');
+
+/// The height of one line of [style], the box its first line occupies.
+double _firstLineHeight(TextStyle style) =>
+    (style.fontSize ?? 14) * (style.height ?? 1.2);
 
 /// The glyph, the name, the `×N`, and (only when there is something to say)
 /// the reachability pip.

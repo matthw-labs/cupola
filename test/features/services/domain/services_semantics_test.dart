@@ -126,4 +126,54 @@ void main() {
       '4 only at home',
     );
   });
+
+  group('addServiceLine', () {
+    test('one name stands alone', () {
+      expect(addServiceLine(['Bazarr']), 'Bazarr');
+    });
+
+    test('two names join with and', () {
+      expect(addServiceLine(['Bazarr', 'Readarr']), 'Bazarr and Readarr');
+    });
+
+    test('three names list with commas and then and', () {
+      expect(
+        addServiceLine(['Bazarr', 'Readarr', 'Plex']),
+        'Bazarr, Readarr and Plex',
+      );
+    });
+
+    test('four names name two and count the two left', () {
+      expect(
+        addServiceLine(['Bazarr', 'Readarr', 'Plex', 'Emby']),
+        'Bazarr, Readarr and 2 more',
+      );
+    });
+
+    test('fourteen names name the first two and count the twelve after', () {
+      expect(
+        addServiceLine([
+          'Seerr',
+          'Transmission',
+          'TrueNAS',
+          'Dockge',
+          'Prowlarr',
+          'Readarr',
+          'SABnzbd',
+          'NZBGet',
+          'Unraid',
+          'Proxy Manager',
+          'Jellyfin',
+          'Plex',
+          'Emby',
+          'Tracearr',
+        ]),
+        'Seerr, Transmission and 12 more',
+      );
+    });
+
+    test('no name leaves nothing to say', () {
+      expect(addServiceLine(const []), isEmpty);
+    });
+  });
 }

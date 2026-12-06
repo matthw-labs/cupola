@@ -97,7 +97,7 @@ void main() {
       // The stall and the blocked imports came off the queue in a few hundred
       // milliseconds; the rows used to be held back for Dockge's eight.
       expect(_inRows(find.text('Big Buck Bunny')), findsOne);
-      expect(_inRows(find.text('18 need a manual import')), findsOne);
+      expect(_inRows(find.text('18\u00A0need a manual import')), findsOne);
       // Dockge has not answered, and a stopped stack raises nothing either way.
       expect(_inRows(find.text('immich')), findsNothing);
 

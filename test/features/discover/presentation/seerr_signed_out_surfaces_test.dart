@@ -204,9 +204,12 @@ void main() {
         surfaceSize: const Size(430, 2400),
       );
 
-      // The header counts it apart, the band names it, its cell says it.
+      // The header counts it apart and the band names it. The services not
+      // set up are not in the list: the foot row names them.
+      expect(find.text('1 signed out'), findsOne);
+      expect(find.textContaining('not set up'), findsNothing);
       expect(
-        find.textContaining('1 signed out\u00A0· 18 not set up'),
+        find.byKey(const ValueKey('service-matrix-add-service')),
         findsOne,
       );
       expect(find.textContaining('Seerr signed out'), findsOne);
@@ -230,17 +233,14 @@ void main() {
       );
 
       expect(
-        find.textContaining(
-          '1 of 1 answering\u00A0· 1 signed out\u00A0· 17 not set up',
-        ),
+        find.textContaining('1 of 1 answering\u00A0· 1 signed out'),
         findsOne,
       );
       // A band's line is drawn a part at a time, each with its dot.
-      expect(find.text('Seerr signed out\u00A0·'), findsOne);
-      expect(find.text('5 not set up'), findsOne);
-      expect(find.text('1 of 1 clean\u00A0·'), findsOne);
-      // The Stream band: Jellyfin is set up, Plex, Emby and Tracearr are not.
-      expect(find.text('3 not set up'), findsOne);
+      expect(find.textContaining('Seerr signed out'), findsOne);
+      expect(find.textContaining('1 of 1 clean'), findsOne);
+      // Services nobody set up have no line in any band.
+      expect(find.textContaining('not set up'), findsNothing);
       expect(find.text('Signed out'), findsOne);
       expect(find.textContaining('fault'), findsNothing);
       expect(find.textContaining('needs a look'), findsNothing);
@@ -258,16 +258,13 @@ void main() {
         surfaceSize: const Size(430, 3000),
       );
 
-      expect(
-        find.textContaining('11 of 11 answering\u00A0· 8 not set up'),
-        findsOne,
-      );
+      expect(find.textContaining('11 of 11 answering'), findsOne);
       // Radarr and Sonarr carry the world's faults (a stall, an import),
       // which Needs you holds; Seerr is among the clean.
       expect(find.text('3 of 5 clean\u00A0·'), findsOne);
       expect(find.text('Radarr needs a look\u00A0·'), findsOne);
-      expect(find.text('Sonarr needs a look\u00A0·'), findsOne);
-      expect(find.text('1 not set up'), findsWidgets);
+      expect(find.textContaining('Sonarr needs a look'), findsOne);
+      expect(find.textContaining('not set up'), findsNothing);
       expect(find.textContaining('with a fault'), findsNothing);
       expect(find.textContaining('Seerr needs a look'), findsNothing);
 

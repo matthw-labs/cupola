@@ -31,6 +31,7 @@ cards live in [`../motion/`](../motion/).
 | Structure | [ActivitySection](ActivitySection/README.md) | `lib/features/activity/presentation/widgets/activity_section.dart` |
 | Containers | [AppCard](AppCard/README.md) | `lib/core/widgets/app_card.dart` |
 | Lists | [ServiceRecordRow](ServiceRecordRow/README.md) | `lib/core/widgets/service_record_row.dart` |
+| Lists | [StackReadout](StackReadout/README.md) | `lib/features/services/presentation/service_matrix.dart`, `lib/features/services/domain/stack_row_fault.dart`, `lib/features/services/domain/services_semantics.dart` |
 | Lists | [ActivityRows](ActivityRows/README.md) | `lib/features/activity/presentation/widgets/activity_download_row.dart`, `lib/features/activity/presentation/widgets/activity_history_row.dart`, `lib/features/activity/presentation/widgets/everyone_request_row.dart`, `lib/features/activity/presentation/widgets/service_history_row.dart`, `lib/features/activity/presentation/widgets/service_wanted_row.dart`, `lib/features/activity/presentation/widgets/sonarr_wanted_hierarchy.dart` |
 | Lists | [DownloadTable](DownloadTable/README.md) | `lib/features/activity/presentation/widgets/download_table.dart`, `lib/features/activity/domain/download_table.dart` |
 | Metadata | [TagChip](TagChip/README.md) | `lib/core/widgets/tag_chip.dart` |

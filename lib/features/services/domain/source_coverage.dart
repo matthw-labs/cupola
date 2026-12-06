@@ -259,7 +259,9 @@ String spokenCountPhrase(String phrase) {
   if (phrase.startsWith(lead)) {
     return '${phrase.substring(lead.length)}, count unavailable';
   }
-  final space = phrase.indexOf(' ');
+  // A figure ends at the first space, plain or no-break: a count joins its
+  // word with a no-break space, so the figure stops there too.
+  final space = phrase.indexOf(RegExp('[ \u00A0]'));
   final figure = space < 0 ? phrase : phrase.substring(0, space);
   final spoken = Lexicon.spokenFigure(figure);
   if (spoken == figure) return phrase;
