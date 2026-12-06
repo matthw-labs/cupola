@@ -115,6 +115,7 @@ void main() {
                 service: ServiceKey.jellyfin,
                 instanceId: jellyfin.id,
                 connectionName: null,
+                also: const <ResumeCopy>[],
                 item: _item(
                   'e1',
                   'Cosmos Laundromat',

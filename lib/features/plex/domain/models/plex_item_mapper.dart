@@ -92,6 +92,7 @@ StreamItem? plexItemFromJson(Map<String, dynamic> json) {
     // reached the UI would render a progress bar at the very start of an
     // untouched item.
     resumeOffsetMs: (viewOffset ?? 0) > 0 ? viewOffset : null,
+    lastPlayedAt: plexEpochSeconds(json['lastViewedAt']),
     unplayedChildCount: unplayed != null && unplayed > 0 ? unplayed : null,
     externalIds: plexExternalIds(json),
     // A list read carries the frame; the range needs the item's own streams.

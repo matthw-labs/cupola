@@ -9,7 +9,6 @@ import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/episode_code.dart';
 import 'package:cupola/core/utils/image_utils.dart';
 import 'package:cupola/features/discover/domain/library_calendar.dart';
-import 'package:cupola/features/home/data/resume.dart';
 import 'package:cupola/features/home/domain/arrived.dart';
 import 'package:cupola/features/home/domain/continue_watching.dart';
 import 'package:cupola/features/services/presentation/dashboard_sections.dart'

@@ -573,6 +573,7 @@ void main() {
         expect(query['mediaTypes'], 'Video');
         expect(items.single.title, 'Big Buck Bunny');
         expect(items.single.resumeOffsetMs, 40000);
+        expect(items.single.lastPlayedAt, DateTime.utc(2026, 11, 6, 11, 40));
       },
     );
 

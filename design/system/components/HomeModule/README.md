@@ -140,7 +140,7 @@ answering` already answers) or before anything answered (no space is held for it
 - **Continue watching**: up to three titles started and not finished, on every Jellyfin, Plex and Emby. A row is a 112×63
   picture (the episode's still, a movie's art), the series in `row` 600 (a movie's title), `S2 E3 · The Second Cycle`
   (a movie's year), `5 min left` in ink, and an ink bar: how far somebody got is not a status. At a large reading size
-  the words go under the picture. The line under the name is the server. A Jellyfin or Emby set up with a server key and
+  the words go under the picture. The line under the name is the server. A title on several servers is one row, showing the copy played last (the one furthest in when a copy has no date), and the line names every server that holds a shown title. A Jellyfin or Emby set up with a server key and
   nobody chosen asks once, in an outlined row: `Which Jellyfin user are you?` (`Which Emby user are you?` on an Emby) · `A server key sees every user; pick yours
   once`, to that connection's form where the picker is. Absent when nothing is in progress and every server answered,
   and when its only title is already Featured's first slide (while Featured is on the Home).
@@ -320,7 +320,7 @@ Each sheet is drawn in the dark and the light room: the frame ready, loading, si
 you led by a group, by one fault and by a silent service; Set up next over Radarr, Sonarr and Seerr, and with what Seerr and Prowlarr know first; Downloads moving
 with one stuck and one queued, with qBittorrent silent, and with nothing moving; Requests with one row answered; Now playing with two
 playbacks, and with an Emby playback beside a Jellyfin one; Tracearr Live with six streams and two transcoding at the
-phone, a tablet's 720 and the narrowest 320, its four rows of absent figures, with its Tracearr silent, switched on without it, and at 200%; Continue watching with two titles and asking who you are; Coming up over three days, and with Lidarr silent
+phone, a tablet's 720 and the narrowest 320, its four rows of absent figures, with its Tracearr silent, switched on without it, and at 200%; Continue watching with two titles and asking who you are, and with one title on two servers as one row; Coming up over three days, and with Lidarr silent
 and nothing by Friday; Arrived over a week, with Radarr 4K silent, and as last drawn at a cold start under the Home's line; Stack health with three faults, with Radarr
 silent, and checking; Storage with a disk in trouble, and with TrueNAS silent; Storage and Discover shelf asking for
 their services; the Edit Home row; text at 200% with Downloads, with Stack health, Storage and Discover shelf asking for

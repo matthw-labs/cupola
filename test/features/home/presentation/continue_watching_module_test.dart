@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/theme.dart';
+import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/features/home/data/resume.dart';
 import 'package:cupola/features/home/presentation/widgets/continue_watching_module.dart';
 import 'package:cupola/features/services/domain/source_coverage.dart';
@@ -28,16 +29,18 @@ const _episode = StreamItem(
 
 /// Continue watching on the Home: what was started and not finished.
 void main() {
-  Future<void> pump(WidgetTester tester, HomeResume resume) async {
+  Future<void> pump(
+    WidgetTester tester,
+    HomeResume resume, {
+    List<ServiceKey> configured = const [ServiceKey.jellyfin],
+  }) async {
     tester.view.physicalSize = const Size(1170, 2400);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          ...await settingsScopeOverrides(
-            configured: const [ServiceKey.jellyfin],
-          ),
+          ...await settingsScopeOverrides(configured: configured),
           homeResumeProvider.overrideWith((ref) async => resume),
         ],
         child: MaterialApp(
@@ -59,6 +62,7 @@ void main() {
           instanceId: 'jellyfin',
           connectionName: null,
           item: _episode,
+          also: const <ResumeCopy>[],
         ),
       ],
       coverage: SourceCoverage.answeredBy(ServiceKey.jellyfin),
@@ -95,5 +99,110 @@ void main() {
       viewerMissing: const [],
     ));
     expect(find.text('Continue watching'), findsNothing);
+  });
+
+  testWidgets('a title on two servers names both in its subtitle', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      (
+        rows: [
+          (
+            service: ServiceKey.emby,
+            instanceId: 'emby',
+            connectionName: null,
+            item: _episode,
+            also: const <ResumeCopy>[
+              (
+                service: ServiceKey.jellyfin,
+                instanceId: 'jellyfin',
+                connectionName: null,
+              ),
+            ],
+          ),
+        ],
+        coverage: SourceCoverage.merge([
+          SourceCoverage.answeredBy(ServiceKey.jellyfin),
+          SourceCoverage.answeredBy(ServiceKey.emby),
+        ]),
+        viewerMissing: const [],
+      ),
+      configured: const [ServiceKey.jellyfin, ServiceKey.emby],
+    );
+    final both = [
+      for (final service in mediaServers)
+        if (service == ServiceKey.jellyfin || service == ServiceKey.emby)
+          service.title,
+    ].join(dotSeparator);
+    expect(find.text(both), findsOne);
+    expect(find.text('Cosmos Laundromat'), findsOne);
+  });
+
+  testWidgets('three titles on three servers draw three rows', (tester) async {
+    final spring = StreamItem(
+      id: 'spring',
+      title: 'Spring',
+      subtitle: '2019',
+      kind: StreamItemKind.movie,
+      posterPath: null,
+      year: 2019,
+      runtimeMs: 2400000,
+      isPlayed: false,
+      resumeOffsetMs: 360000,
+      unplayedChildCount: null,
+    );
+    const sintel = StreamItem(
+      id: 'sintel',
+      title: 'Sintel',
+      subtitle: '2010',
+      kind: StreamItemKind.movie,
+      posterPath: null,
+      year: 2010,
+      runtimeMs: 900000,
+      isPlayed: false,
+      resumeOffsetMs: 360000,
+      unplayedChildCount: null,
+    );
+    await pump(
+      tester,
+      (
+        rows: [
+          (
+            service: ServiceKey.emby,
+            instanceId: 'emby',
+            connectionName: null,
+            item: _episode,
+            also: const <ResumeCopy>[
+              (
+                service: ServiceKey.jellyfin,
+                instanceId: 'jellyfin',
+                connectionName: null,
+              ),
+            ],
+          ),
+          (
+            service: ServiceKey.plex,
+            instanceId: 'plex',
+            connectionName: null,
+            item: sintel,
+            also: const <ResumeCopy>[],
+          ),
+          (
+            service: ServiceKey.jellyfin,
+            instanceId: 'jellyfin',
+            connectionName: null,
+            item: spring,
+            also: const <ResumeCopy>[],
+          ),
+        ],
+        coverage: SourceCoverage.none,
+        viewerMissing: const [],
+      ),
+      configured: const [ServiceKey.jellyfin, ServiceKey.emby, ServiceKey.plex],
+    );
+    expect(find.text('Cosmos Laundromat'), findsOne);
+    expect(find.text('Sintel'), findsOne);
+    expect(find.text('Spring'), findsOne);
   });
 }

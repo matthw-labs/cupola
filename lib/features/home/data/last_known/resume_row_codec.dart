@@ -18,6 +18,15 @@ Map<String, Object?> resumeRowToJson(ResumeRow row) => {
   'instanceId': row.instanceId,
   'connectionName': ?row.connectionName,
   'item': streamItemToJson(row.item),
+  if (row.also.isNotEmpty)
+    'also': [
+      for (final copy in row.also)
+        {
+          'service': copy.service.name,
+          'instanceId': copy.instanceId,
+          'connectionName': ?copy.connectionName,
+        },
+    ],
 };
 
 /// [json] read back; null for a row this version cannot read whole, and for
@@ -28,12 +37,30 @@ ResumeRow? resumeRowFromJson(Object? json) {
   final instanceId = fields.text('instanceId', required: true);
   final connectionName = fields.text('connectionName');
   final item = streamItemFromJson(fields.raw('item'));
+  final also = fields.list('also') ?? const <Object?>[];
+  final copies = [for (final json in also) _copyFromJson(json)];
   if (fields.isBroken || item == null || instanceId == null) return null;
   if (service == null || !service.isMediaServer) return null;
+  if (copies.contains(null)) return null;
   return (
     service: service,
     instanceId: instanceId,
     connectionName: connectionName,
     item: item,
+    also: [for (final copy in copies) copy!],
+  );
+}
+
+/// One `also` copy; null for one this version cannot read whole.
+ResumeCopy? _copyFromJson(Object? json) {
+  final fields = StoredFields(json);
+  final service = fields.service('service', required: true);
+  final instanceId = fields.text('instanceId', required: true);
+  final connectionName = fields.text('connectionName');
+  if (fields.isBroken || service == null || instanceId == null) return null;
+  return (
+    service: service,
+    instanceId: instanceId,
+    connectionName: connectionName,
   );
 }

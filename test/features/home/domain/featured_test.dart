@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cupola/core/status/arr_queue_snapshot.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/features/discover/domain/library_calendar.dart';
-import 'package:cupola/features/home/data/resume.dart';
+import 'package:cupola/features/home/domain/continue_watching.dart';
 import 'package:cupola/features/home/domain/featured.dart';
 import 'package:cupola/features/services/domain/arr_import.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart';
@@ -19,6 +19,7 @@ ResumeRow _row(StreamItem item) => (
   instanceId: 'jellyfin',
   connectionName: null,
   item: item,
+  also: const <ResumeCopy>[],
 );
 
 const _episode = StreamItem(
@@ -145,6 +146,50 @@ void main() {
         'Cosmos Laundromat',
         'Spring',
       ]);
+    });
+
+    test('the same episode on two servers leads with one slide, its most '
+        'recent copy', () {
+      StreamItem copy(String id, DateTime played) => StreamItem(
+        id: id,
+        title: _episode.title,
+        subtitle: _episode.subtitle,
+        kind: StreamItemKind.episode,
+        posterPath: null,
+        year: null,
+        runtimeMs: _episode.runtimeMs,
+        isPlayed: false,
+        resumeOffsetMs: 300000,
+        unplayedChildCount: null,
+        seasonNumber: _episode.seasonNumber,
+        episodeNumber: _episode.episodeNumber,
+        lastPlayedAt: played,
+      );
+      final merged = mergeResumeRows([
+        (
+          service: ServiceKey.jellyfin,
+          instanceId: 'jellyfin',
+          connectionName: null,
+          item: copy('jf', DateTime.utc(2026, 9, 28, 20)),
+          also: const <ResumeCopy>[],
+        ),
+        (
+          service: ServiceKey.emby,
+          instanceId: 'emby',
+          connectionName: null,
+          item: copy('emby', DateTime.utc(2026, 9, 29, 20)),
+          also: const <ResumeCopy>[],
+        ),
+      ]);
+      final slides = featuredSlidesOf(
+        resume: [for (final row in merged) FeaturedResume(row, art: _art)],
+        arrivals: const [],
+        today: const [],
+      );
+      expect(slides, hasLength(1));
+      final slide = slides.single as FeaturedResume;
+      expect(slide.row.service, ServiceKey.emby);
+      expect(slide.row.also.single.service, ServiceKey.jellyfin);
     });
 
     test('nothing in progress, new or out today: no slide', () {

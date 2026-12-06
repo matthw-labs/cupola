@@ -179,6 +179,11 @@ class StreamItem {
   /// Resume position in milliseconds, when part-watched.
   final int? resumeOffsetMs;
 
+  /// When the viewer last played this item, as a UTC instant: Jellyfin's and
+  /// Emby's `UserData.LastPlayedDate`, Plex's `lastViewedAt`. Null when the
+  /// server did not say (a read that did not ask for it, or never played).
+  final DateTime? lastPlayedAt;
+
   /// Unwatched children, for a series or season badge.
   final int? unplayedChildCount;
 
@@ -229,6 +234,7 @@ class StreamItem {
     this.episodeNumber,
     this.seriesId,
     this.backdropPath,
+    this.lastPlayedAt,
   });
 
   /// This item with [video] as its picture, everything else kept: for a
@@ -251,6 +257,7 @@ class StreamItem {
     episodeNumber: episodeNumber,
     seriesId: seriesId,
     backdropPath: backdropPath,
+    lastPlayedAt: lastPlayedAt,
   );
 
   /// Fraction watched, 0..1, or null when there is no resume point.

@@ -119,10 +119,19 @@ class HomeContinueWatchingModule extends ConsumerWidget {
     final shown = resume.rows
         .take(continueWatchingRowLimit)
         .toList(growable: false);
-    final servers = {
-      for (final row in shown) row.service.title,
-      if (asking != null) asking.service.title,
-    }.join(dotSeparator);
+    // Every server that holds a shown title, each once, in the order the
+    // media servers are listed. A merged row names all of its copies' servers.
+    final named = {
+      for (final row in shown) ...[
+        row.service,
+        for (final copy in row.also) copy.service,
+      ],
+      ?asking?.service,
+    };
+    final servers = [
+      for (final service in mediaServers)
+        if (named.contains(service)) service.title,
+    ].join(dotSeparator);
     final note = coverage.failed.isEmpty
         ? null
         : coverageFailureSentence(coverage);

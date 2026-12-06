@@ -115,7 +115,13 @@ void main() {
       for (final service in mediaServers)
         instanceOf(service, viewerId: 'viewer-1'),
     ]);
-    expect({for (final row in resume.rows) row.service}, {...mediaServers});
+    // The three fakes answer one title, so it is one row, named on each of
+    // the servers that hold it.
+    final row = resume.rows.single;
+    expect(
+      {row.service, for (final copy in row.also) copy.service},
+      {...mediaServers},
+    );
     expect(_asked.keys.toSet(), {...mediaServers});
     expect(resume.viewerMissing, isEmpty);
   });

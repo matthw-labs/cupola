@@ -191,6 +191,7 @@ class StreamWatchingSection extends ConsumerWidget {
                               instanceId: instanceId,
                               connectionName: null,
                               item: value[i],
+                              also: const [],
                             ),
                             divided: i > 0,
                           ),
