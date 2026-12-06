@@ -86,6 +86,10 @@
 	</array>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<!-- The launch screen is always the dark room (LaunchGround): the clock on it is light.
+	     Not UIViewControllerBasedStatusBarAppearance: the app keeps the bar after launch. -->
+	<key>UIStatusBarStyle</key>
+	<string>UIStatusBarStyleLightContent</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>

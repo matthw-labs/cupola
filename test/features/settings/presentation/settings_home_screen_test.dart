@@ -328,7 +328,7 @@ void main() {
         container.read(settingsProvider).apiKeyFor(ServiceKey.radarr),
         isEmpty,
       );
-      expect(container.read(settingsProvider).themeMode, AppThemeMode.dark);
+      expect(container.read(settingsProvider).themeMode, AppThemeMode.system);
       expect(container.read(onboardingCompletedProvider), isFalse);
       expect(await secureStore.read(key: 'secure_radarr_api_key'), isNull);
     });

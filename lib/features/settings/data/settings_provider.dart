@@ -2,6 +2,7 @@ import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cupola/core/api/api_client.dart';
+import 'package:cupola/core/appearance_channel.dart';
 import 'package:cupola/core/last_known/last_known_store.dart';
 import 'package:cupola/features/settings/data/connection_reach_provider.dart';
 import 'package:cupola/features/settings/data/settings_service.dart';
@@ -43,8 +44,24 @@ final regionProvider = Provider<String>((ref) {
   return ref.watch(currentSettingsProvider).region;
 });
 
+/// The chosen theme as the app names it: what the platform is told, and what
+/// [themeModeProvider] resolves for Material.
+final appThemeModeProvider = Provider<AppThemeMode>((ref) {
+  return ref.watch(currentSettingsProvider).themeMode;
+});
+
 final themeModeProvider = Provider<ThemeMode>((ref) {
-  return ref.watch(currentSettingsProvider).resolvedThemeMode;
+  return ref.watch(appThemeModeProvider).materialThemeMode;
+});
+
+/// Keeps the platform told the theme: sent once when first read, then again
+/// each time the setting changes. Watched by the app root.
+final appearanceKeeperProvider = Provider<void>((ref) {
+  ref.listen<AppThemeMode>(
+    appThemeModeProvider,
+    (_, mode) => AppearanceChannel.set(mode),
+    fireImmediately: true,
+  );
 });
 
 /// The settings fields that decide which server an [ApiClient] talks to and

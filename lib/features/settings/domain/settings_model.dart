@@ -28,8 +28,10 @@ enum AppThemeMode {
     };
   }
 
+  /// An absent or unknown name is [system]: an install that never chose a
+  /// theme follows the phone, and nothing is stored until someone does.
   static AppThemeMode fromName(String? value) =>
-      _modesByName[value] ?? AppThemeMode.dark;
+      _modesByName[value] ?? AppThemeMode.system;
 }
 
 /// Everything Cupola persists, keyed on connections rather than on services.
@@ -96,7 +98,7 @@ class SettingsModel {
     this.plexClientId = '',
     this.trustedCertificates = const {},
     this.region = 'US',
-    this.themeMode = AppThemeMode.dark,
+    this.themeMode = AppThemeMode.system,
   });
 
   static String normalizeRegion(String? region) {

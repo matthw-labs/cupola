@@ -73,41 +73,53 @@ void main() {
   });
 
   group('the launch screens stand on the room\'s ground', () {
-    test('iOS, in each appearance', () {
-      final colors =
-          (jsonDecode(
-                    File(
-                      'ios/Runner/Assets.xcassets/LaunchGround.colorset/'
-                      'Contents.json',
-                    ).readAsStringSync(),
-                  )
-                  as Map<String, dynamic>)['colors']
-              as List<dynamic>;
-      Color? appearance(String? luminosity) {
+    test(
+      'iOS, always the dark ground (the system draws it before the theme)',
+      () {
+        final colors =
+            (jsonDecode(
+                      File(
+                        'ios/Runner/Assets.xcassets/LaunchGround.colorset/'
+                        'Contents.json',
+                      ).readAsStringSync(),
+                    )
+                    as Map<String, dynamic>)['colors']
+                as List<dynamic>;
+        final dark = DesignTokensDark.colorRoomGround;
+        final seen = <String>{};
         for (final entry in colors.cast<Map<String, dynamic>>()) {
           final appearances = (entry['appearances'] as List<dynamic>? ?? [])
               .cast<Map<String, dynamic>>();
-          final dark = appearances.any((a) => a['value'] == 'dark');
-          if ((luminosity == 'dark') != dark) continue;
+          seen.add(
+            appearances.any((a) => a['value'] == 'dark') ? 'dark' : 'any',
+          );
           final c = (entry['color'] as Map)['components'] as Map;
           int channel(String name) => int.parse(c[name] as String);
-          return Color.fromARGB(
-            255,
-            channel('red'),
-            channel('green'),
-            channel('blue'),
+          expect(
+            Color.fromARGB(
+              255,
+              channel('red'),
+              channel('green'),
+              channel('blue'),
+            ),
+            dark,
           );
         }
-        return null;
-      }
-
-      expect(appearance(null), DesignTokensLight.colorRoomGround);
-      expect(appearance('dark'), DesignTokensDark.colorRoomGround);
-      final storyboard = File(
-        'ios/Runner/Base.lproj/LaunchScreen.storyboard',
-      ).readAsStringSync();
-      expect(storyboard, contains('name="LaunchGround"'));
-    });
+        expect(seen, {'any', 'dark'});
+        final storyboard = File(
+          'ios/Runner/Base.lproj/LaunchScreen.storyboard',
+        ).readAsStringSync();
+        expect(storyboard, contains('name="LaunchGround"'));
+        final inline = RegExp(
+          r'<namedColor name="LaunchGround">\s*<color red="([\d.]+)" green="([\d.]+)" blue="([\d.]+)"',
+        ).firstMatch(storyboard)!;
+        final cached = [
+          for (var i = 1; i <= 3; i++)
+            (double.parse(inline.group(i)!) * 255).round(),
+        ];
+        expect(Color.fromARGB(255, cached[0], cached[1], cached[2]), dark);
+      },
+    );
 
     test('Android, by day and by night', () {
       Color ground(String values) {

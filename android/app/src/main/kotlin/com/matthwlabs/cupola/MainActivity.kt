@@ -1,5 +1,6 @@
 package com.matthwlabs.cupola
 
+import android.app.UiModeManager
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipDescription
@@ -146,6 +147,41 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, APPEARANCE_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "setTheme" -> {
+                        val mode = nightModeFor(call.arguments as? String)
+                        if (mode == null) {
+                            result.error("unknown_theme", "Not a theme name", null)
+                        } else {
+                            setApplicationNightMode(mode)
+                            result.success(null)
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    /**
+     * The night mode the app asks the system for, from `system`, `light` or
+     * `dark` (`AppThemeMode.name`).
+     */
+    private fun nightModeFor(theme: String?): Int? = when (theme) {
+        "light" -> UiModeManager.MODE_NIGHT_NO
+        "dark" -> UiModeManager.MODE_NIGHT_YES
+        // AOSP's UiModeManagerService maps AUTO to no app override: the app
+        // follows the system setting again.
+        "system" -> UiModeManager.MODE_NIGHT_AUTO
+        else -> null
+    }
+
+    /** Persists the night mode for this app (API 31+); older systems ignore it. */
+    private fun setApplicationNightMode(mode: Int) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        getSystemService(UiModeManager::class.java)?.setApplicationNightMode(mode)
     }
 
     /**
@@ -306,6 +342,7 @@ class MainActivity : FlutterActivity() {
         const val SECURE_SCREEN_CHANNEL = "com.matthwlabs.cupola/secure_screen"
         const val LOCAL_NETWORK_CHANNEL = "com.matthwlabs.cupola/local_network"
         const val TASK_HYGIENE_CHANNEL = "com.matthwlabs.cupola/background_task_hygiene"
+        const val APPEARANCE_CHANNEL = "cupola/appearance"
 
         /**
          * Spelled out rather than taken from `Manifest.permission`: the constant

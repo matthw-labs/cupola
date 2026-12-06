@@ -244,6 +244,9 @@ class CupolaApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
     final themeMode = ref.watch(themeModeProvider);
+    // The platform hears the theme once at start and again each time it
+    // changes: the one place that tells it (`appearance_channel.dart`).
+    ref.watch(appearanceKeeperProvider);
     // Each Seerr account's permissions, read again at start and when the
     // app comes back with them stale.
     ref.watch(seerrAccountKeeperProvider);

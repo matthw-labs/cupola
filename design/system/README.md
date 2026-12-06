@@ -37,7 +37,7 @@ Cupola says who it is in two sentences, and only these two: the claim, **A Cupol
 
 ## Colour
 
-A near-black room, lit from the content. Dark is the primary theme; light is **the day room**, a complete parallel palette rather than an inversion. Both are fixed: platform Dynamic Color is never harmonised in (**The Fixed Palette Rule**).
+A near-black room, lit from the content. The theme follows the phone by default (System); dark is the room designed first, and light is **the day room**, a complete parallel palette rather than an inversion. Both are fixed: platform Dynamic Color is never harmonised in (**The Fixed Palette Rule**).
 
 **The room.** `CupolaRoom.of(context)` carries the room as drawn (translucent lines, fills and inks); the colour scheme carries the same values flattened on the ground, so a contrast can be measured against any surface.
 
@@ -51,6 +51,8 @@ A near-black room, lit from the content. Dark is the primary theme; light is **t
 | `menu` | `#1D1D24` | `#FFFFFF` | Popovers. The day room lifts menus by shadow, not by tone. |
 | `toast` | `#202028` | `#16151A` | The toast (`inverse-surface`); in the day room the ink reversed. |
 | `scrim` | ground at 70% | ink at 40% | Behind a sheet or dialog. |
+
+The launch screen stands on the ground too, but differently per platform. On iOS it is always the dark ground: the system draws the first frame before any app code runs, so it cannot follow the app's theme. On Android it follows the app's theme (`launch_ground`, by day and by night).
 
 **Ink** is four steps and never more: `ink.primary` (`#F7F6F2` · `#16151A`) for text and the ink button; `ink.secondary` (white 72% · ink 70%; flat `on-surface-variant`); `ink.tertiary` (white 60% · ink 65%; flat `dim-text`), which still clears 4.5:1 on a slab and 5.4:1 on paper; `ink.disabled` (38%) for disabled controls only. `ink.on-ink` is the label on the ink button and on any bright fill. Tertiary text in code is `CupolaThemeColors.of(context).dimText`, never `AppColors.onSurfaceDimDark`, which is the dark value in both themes.
 
