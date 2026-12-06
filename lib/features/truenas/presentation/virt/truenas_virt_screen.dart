@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/dot_separator.dart';

@@ -8,6 +8,7 @@
 /// Sonarr folds by download and names a pack, Lidarr by album.
 library;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import 'package:cupola/core/status/media_status.dart';

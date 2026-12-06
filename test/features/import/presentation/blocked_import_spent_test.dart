@@ -4,6 +4,7 @@
 /// waiting` beside a Needs you that said it had one, and offered no way out.
 library;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

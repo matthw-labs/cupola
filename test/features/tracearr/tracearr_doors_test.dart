@@ -3,6 +3,7 @@
 /// to hold the door), each only where Tracearr is set up and knows the person.
 library;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

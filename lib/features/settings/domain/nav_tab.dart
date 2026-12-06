@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart' show IconData, Icons;
 import 'package:material_symbols_icons/symbols.dart';
 

@@ -1,6 +1,7 @@
 /// Arrived: what the libraries gained in the last seven days.
 library;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';

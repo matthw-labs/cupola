@@ -2,6 +2,7 @@
 /// the card of a request that waits, with its steps and Cancel request.
 library;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_radius.dart';

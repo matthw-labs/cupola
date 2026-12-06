@@ -28,6 +28,7 @@
 /// rather than printing a zero-rule blocklist or a port state nobody tested.
 library;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

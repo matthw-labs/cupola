@@ -57,7 +57,7 @@ body:
     attributes:
       label: Flutter Version
       description: "Output of `flutter --version`."
-      placeholder: "e.g. Flutter 3.47.7"
+      placeholder: "e.g. Flutter 3.50.2"
     validations:
       required: false
 

@@ -13,7 +13,7 @@ One native app for your entire self-hosted media stack, and the box it runs on.<
 [![CI](https://github.com/matthw-labs/cupola/actions/workflows/ci.yml/badge.svg)](https://github.com/matthw-labs/cupola/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/matthw-labs/cupola?include_prereleases&label=release)](https://github.com/matthw-labs/cupola/releases)
 ![Platforms](https://img.shields.io/badge/platforms-iOS%20%7C%20Android%20%7C%20macOS-informational)
-![Flutter](https://img.shields.io/badge/Flutter-3.47.7-02569B?logo=flutter&logoColor=white)
+![Flutter](https://img.shields.io/badge/Flutter-3.50.2-02569B?logo=flutter&logoColor=white)
 [![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
 [![Ko-fi](https://img.shields.io/badge/support-Ko--fi-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/matthwlabs)
 
@@ -467,7 +467,7 @@ Found a vulnerability? Report it privately, as [SECURITY.md](SECURITY.md) explai
 
 **Prerequisites**
 
-- Flutter **3.47.7** stable (the SDK version is set in `pubspec.yaml` and read by CI)
+- Flutter **3.50.2** stable (the SDK version is set in `pubspec.yaml` and read by CI)
 - **iOS / macOS**: current stable Xcode · **Android**: Android Studio, compileSdk 36
 - At least one reachable service from the [tables above](#supported-services)
 

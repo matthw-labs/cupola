@@ -39,6 +39,7 @@
 /// every stack Dockge knows, not a page, so counting it is legitimate.
 library;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

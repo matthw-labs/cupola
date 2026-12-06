@@ -6,6 +6,7 @@
 /// server that had been dark since 20:00 read `since 21:30`.
 library;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';

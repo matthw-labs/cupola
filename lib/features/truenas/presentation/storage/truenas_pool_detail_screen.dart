@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:cupola/core/utils/percent_format.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';

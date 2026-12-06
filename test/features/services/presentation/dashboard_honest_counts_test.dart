@@ -8,6 +8,7 @@
 /// libraries that answered and names them, and says which did not.
 library;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

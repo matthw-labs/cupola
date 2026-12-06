@@ -4,6 +4,7 @@
 /// the only one in the app that writes to a screen the user is not looking at.
 library;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_spacing.dart';
