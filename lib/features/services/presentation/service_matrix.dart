@@ -89,6 +89,7 @@ import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/service_mark_tile.dart';
 import 'package:cupola/core/widgets/app_card.dart';
+import 'package:cupola/core/widgets/first_line_mark.dart';
 import 'package:cupola/core/widgets/shimmer_placeholder.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/features/services/domain/dashboard_decision.dart';
@@ -1315,6 +1316,7 @@ class _CellRow extends StatelessWidget {
     final dot = statusToneColor(colorScheme, tone);
     // The backlog is a ring, not a light: nothing is wrong, nothing is lit.
     final ring = tone == StatusTone.neutral;
+    final dotSize = _dotSize(context);
 
     return Row(
       children: [
@@ -1357,20 +1359,17 @@ class _CellRow extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(
-                    height: _firstLineHeight(AppType.meta),
-                    width: 7,
-                    child: Center(
-                      child: Container(
-                        width: 7,
-                        height: 7,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: ring ? null : dot,
-                          border: ring
-                              ? Border.all(color: dot, width: 1.5)
-                              : null,
-                        ),
+                  FirstLineMark(
+                    style: AppType.meta,
+                    child: Container(
+                      width: dotSize,
+                      height: dotSize,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: ring ? null : dot,
+                        border: ring
+                            ? Border.all(color: dot, width: 1.5)
+                            : null,
                       ),
                     ),
                   ),
@@ -1399,9 +1398,15 @@ String valueLabelSpace(String value) =>
 /// A bare count: digits with thousands separators, an optional floor mark.
 final RegExp _countValue = RegExp(r'^\d+(,\d{3})*\+?$');
 
-/// The height of one line of [style], the box its first line occupies.
-double _firstLineHeight(TextStyle style) =>
-    (style.fontSize ?? 14) * (style.height ?? 1.2);
+/// The status dot's diameter: about 0.45 of the meta figure size as it scales,
+/// never under 7pt, so it is 7pt at 100% and grows with the text.
+double _dotSize(BuildContext context) {
+  final scaled = MediaQuery.textScalerOf(
+    context,
+  ).scale(AppType.meta.fontSize ?? 14);
+  final grown = 0.45 * scaled;
+  return grown > 7 ? grown : 7;
+}
 
 /// The glyph, the name, the `×N`, and (only when there is something to say)
 /// the reachability pip.

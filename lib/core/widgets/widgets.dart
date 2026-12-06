@@ -6,6 +6,7 @@ library;
 // Animation
 export 'beside_or_below.dart';
 export 'desktop_content_well.dart';
+export 'first_line_mark.dart';
 export 'shimmer_placeholder.dart';
 export 'side_bleed.dart';
 export 'app_skeleton.dart';
