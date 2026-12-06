@@ -385,6 +385,191 @@ class _ClearRow extends StatelessWidget {
   }
 }
 
+/// Refused files that share their reasons, as one decision: the reason said
+/// once, one button for all of them, and a row per file. Nothing is
+/// preselected: a refused file goes in only when the person adds it, since
+/// importing one can replace a file already in the library. Folder names
+/// appear only when the files come from more than one folder, so one album
+/// reads as one list.
+class BlockedImportRefusedGroup extends StatelessWidget {
+  const BlockedImportRefusedGroup({
+    super.key,
+    required this.service,
+    required this.reasons,
+    required this.files,
+    required this.selected,
+    required this.onToggle,
+    required this.onAll,
+  });
+
+  final ServiceKey service;
+  final List<String> reasons;
+  final List<ManualImportItem> files;
+  final Set<String> selected;
+  final void Function(ManualImportItem file, bool selected) onToggle;
+  final void Function(List<ManualImportItem> files, bool selected) onAll;
+
+  @override
+  Widget build(BuildContext context) {
+    final room = CupolaRoom.of(context);
+    final all = files.every((file) => selected.contains(file.path));
+    final runs = importFolderRuns(files);
+    final named = runs.length > 1;
+    bool captioned(ImportFolderRun run) => named && run.folder.isNotEmpty;
+    final title = Text(
+      refusedGroupTitle(files.length),
+      style: AppType.row.copyWith(color: room.ink),
+    );
+    final toggle = OutlinedButton(
+      onPressed: () => onAll(files, !all),
+      child: Text(
+        refusedGroupAllLabel(allAdded: all),
+        semanticsLabel: refusedGroupAllSpoken(files.length, allAdded: all),
+      ),
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: room.slab,
+        borderRadius: AppRadius.borderRadiusSlab,
+        border: Border.all(color: room.hair),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // At a large reading size the button leaves the title's
+                  // row and stands under it.
+                  if (MediaQuery.textScalerOf(context).scale(10) > 15)
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        title,
+                        const SizedBox(height: AppSpacing.sm),
+                        toggle,
+                      ],
+                    )
+                  else
+                    Row(
+                      children: [
+                        Expanded(child: title),
+                        const SizedBox(width: AppSpacing.sm),
+                        toggle,
+                      ],
+                    ),
+                  if (reasons.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      'What ${service.title} says',
+                      style: AppType.meta.copyWith(color: room.inkSecondary),
+                    ),
+                    for (final reason in reasons) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        reason,
+                        style: AppType.mono.copyWith(color: room.inkSecondary),
+                      ),
+                    ],
+                  ],
+                ],
+              ),
+            ),
+            for (final run in runs) ...[
+              if (captioned(run))
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border(top: BorderSide(color: room.hair)),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.only(
+                      top: AppSpacing.md,
+                      bottom: AppSpacing.xs,
+                    ),
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        run.folder,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppType.mono.copyWith(color: room.inkTertiary),
+                      ),
+                    ),
+                  ),
+                ),
+              for (final (index, file) in run.files.indexed)
+                _RefusedRow(
+                  file: file,
+                  selected: selected.contains(file.path),
+                  // The caption already carries the line above its first row.
+                  divided: !(index == 0 && captioned(run)),
+                  onToggle: () => onToggle(file, !selected.contains(file.path)),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One refused file in its group: the mark and the name, on one line. The row
+/// speaks the name and toggles the file on tap.
+class _RefusedRow extends StatelessWidget {
+  const _RefusedRow({
+    required this.file,
+    required this.selected,
+    required this.divided,
+    required this.onToggle,
+  });
+
+  final ManualImportItem file;
+  final bool selected;
+  final bool divided;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final room = CupolaRoom.of(context);
+    return Semantics(
+      container: true,
+      checked: selected,
+      label: file.fileName,
+      customSemanticsActions: MachineName.fileCopyActions(
+        context,
+        file.fileName,
+      ),
+      onTap: onToggle,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onToggle,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: divided ? Border(top: BorderSide(color: room.hair)) : null,
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              child: Row(
+                children: [
+                  BlockedImportMark(selected: selected),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(child: MachineName.fileTitle(file.fileName)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// A file that needs the user, closed: its name and what it waits for
 /// (`Which episode?`), or once placed, where it goes (`Added · Cosmos
 /// Laundromat S1 E3`). Open, the choice it needs: the season and episode on

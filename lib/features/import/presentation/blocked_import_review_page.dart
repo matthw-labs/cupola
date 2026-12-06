@@ -161,6 +161,10 @@ class _BlockedImportReviewPageState
     ];
     final total = clear.length + needYou.length;
 
+    final title = read && total > 0 ? blockedImportTitle(total) : 'Review';
+    // The list scrolls under the title, so the title goes into the list: the
+    // bar takes the name small once it has scrolled under.
+    var titleInBody = false;
     final Widget body;
     if (!read && state.error == null) {
       body = const _Reading();
@@ -204,7 +208,8 @@ class _BlockedImportReviewPageState
         ),
       );
     } else {
-      body = _content(state, review!, clear, needYou);
+      titleInBody = true;
+      body = _content(state, review!, clear, needYou, title);
     }
 
     final selected = state.selectedPaths;
@@ -212,7 +217,6 @@ class _BlockedImportReviewPageState
     final picked = needYou.where((i) => selected.contains(i.path)).length;
     final chosen = pickedClear + picked;
 
-    final title = read && total > 0 ? blockedImportTitle(total) : 'Review';
     return AmbientScaffold(
       appBar: GlassAppBar.inPage(pageTitle: title),
       body: SafeArea(
@@ -220,15 +224,16 @@ class _BlockedImportReviewPageState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            PageTitle(title),
+            if (!titleInBody) PageTitle(title),
             Expanded(child: body),
             if (read && total > 0)
               BlockedImportBar(
-                line: picked > 0
-                    ? '$pickedClear clear\u00A0· $picked picked by you'
-                    : needYou.isEmpty
-                    ? null
-                    : '${needYou.length} left for later',
+                line: blockedImportBarLine(
+                  clear: clear.length,
+                  pickedClear: pickedClear,
+                  picked: picked,
+                  needYou: needYou.length,
+                ),
                 label: chosen == 0
                     ? 'Select something to import'
                     : pickedClear == clear.length && picked == 0
@@ -251,6 +256,7 @@ class _BlockedImportReviewPageState
     BlockedImportReview review,
     List<ManualImportItem> clear,
     List<ManualImportItem> needYou,
+    String title,
   ) {
     final service = widget.service;
     final room = CupolaRoom.of(context);
@@ -271,6 +277,10 @@ class _BlockedImportReviewPageState
       for (final item in needYou)
         review.needYouKinds[item.path] ?? needYouKindOf(service, item),
     ];
+    final kindOf = {
+      for (final (index, item) in needYou.indexed) item.path: kinds[index],
+    };
+    final layout = layoutNeedYou(needYou, kinds);
     final plain = blockedImportPlainWords(
       service,
       cause,
@@ -310,6 +320,9 @@ class _BlockedImportReviewPageState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // The page's name is the first thing in the list, so it scrolls
+            // away with it. It has its own inset, so it is not in [gutter].
+            PageTitle(title),
             gutter(
               Text(
                 blockedImportExplanation(service, cause, one: total == 1),
@@ -430,27 +443,40 @@ class _BlockedImportReviewPageState
                 ),
                 top: AppSpacing.xl,
               ),
-              gutter(
-                ActivitySlab(
-                  children: [
-                    for (final (index, item) in needYou.indexed)
-                      BlockedImportNeedYouRow(
-                        key: ValueKey(item.path),
-                        service: service,
-                        item: item,
-                        kind: kinds[index],
-                        selected: selected.contains(item.path),
-                        divided: index > 0,
-                        open: _open == item.path,
-                        onOpen: () => setState(
-                          () => _open = _open == item.path ? null : item.path,
+              if (layout.rows.isNotEmpty)
+                gutter(
+                  ActivitySlab(
+                    children: [
+                      for (final (index, item) in layout.rows.indexed)
+                        BlockedImportNeedYouRow(
+                          key: ValueKey(item.path),
+                          service: service,
+                          item: item,
+                          kind: kindOf[item.path]!,
+                          selected: selected.contains(item.path),
+                          divided: index > 0,
+                          open: _open == item.path,
+                          onOpen: () => setState(
+                            () => _open = _open == item.path ? null : item.path,
+                          ),
+                          onPlaced: () => setState(() => _open = null),
                         ),
-                        onPlaced: () => setState(() => _open = null),
-                      ),
-                  ],
+                    ],
+                  ),
+                  top: AppSpacing.sm,
                 ),
-                top: AppSpacing.sm,
-              ),
+              for (final group in layout.groups)
+                gutter(
+                  BlockedImportRefusedGroup(
+                    service: service,
+                    reasons: group.reasons,
+                    files: group.files,
+                    selected: selected,
+                    onToggle: notifier.toggleItem,
+                    onAll: notifier.setGroupSelected,
+                  ),
+                  top: AppSpacing.sm,
+                ),
             ],
             if (review.leftOut > 0 || review.unread > 0)
               gutter(

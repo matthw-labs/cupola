@@ -5,14 +5,16 @@ The Review of the downloads one arr's connection finished and would not import, 
 The files come in two parts:
 
 - the ones the arr would take as they are, selected (`12 clear matches`);
-- the ones that need the user (`6 need you`), each with the choice it needs.
+- the ones that need the user (`6 need you`), each with the choice it needs. Refused files that share their reasons are one group (`6 files`), one decision for all of them. A file whose reasons no other file shares stays a row of its own.
+
+Both parts list their files in folder and name order, numbers by value. A group whose files come from more than one folder names each folder above its files.
 
 The bar imports what is chosen, and the page goes back to where it was opened. There the import reports itself first in Needs you.
 
 Rendered from:
 
 - `lib/features/import/presentation/blocked_import_review_page.dart` (`BlockedImportReviewPage`);
-- `lib/features/import/presentation/blocked_import_parts.dart` (`BlockedImportWhy`, `BlockedImportPartHeading`, `BlockedImportMark`, `BlockedImportClearGroup`, `BlockedImportNeedYouRow`, `BlockedImportBar`);
+- `lib/features/import/presentation/blocked_import_parts.dart` (`BlockedImportWhy`, `BlockedImportPartHeading`, `BlockedImportMark`, `BlockedImportClearGroup`, `BlockedImportRefusedGroup`, `BlockedImportNeedYouRow`, `BlockedImportBar`);
 - `lib/features/activity/presentation/widgets/import_done_card.dart` (`ImportDoneCard`, `importReportProvider`).
 
 The catalog test is `test/design_catalog/import_review_catalog_test.dart`. The words come from `lib/features/import/domain/blocked_import.dart`, never from a widget.
@@ -28,7 +30,7 @@ The single import of a title, its room or the ⋯ menu stays the wizard (Locate 
 
 ## The page
 
-- **Title** (in the glass bar): `Review 18 imports`, one import per file.
+- **Title**: `Review 18 imports`, one import per file. It is the first thing in the list, so it scrolls away with the page; once it has scrolled under, the glass bar takes it small.
   - Under it, in `AppType.body` `inkSecondary`, the arr's cause in a sentence: `The file names don't match the series name, so Sonarr won't guess.`
 - **Why?**: an outlined button with a chevron. Open, a quiet box (`door`, slab radius, hairline) shows:
   - `What Sonarr says`, then each distinct message of the queue, then of each file listed, in `AppType.mono`, word for word. The sentence above takes the first cause the app recognises among them; `One or more episodes expected in this release were not imported` is only the sum of its files' and names the cause only when nothing else does;
@@ -49,9 +51,10 @@ The single import of a title, its room or the ⋯ menu stays the wizard (Locate 
     - **identity**: the arr's words, then `Pick the series` (the match sheet).
 - **The match sheet** (`manual_import_fix_sheet.dart`), the add sheet's chrome at 86% of the height, closed from its header, its title the question (`Which series?`, `Which episode?`, `Which movie?`). Picking the title, the file's name in mono and the search field stay put over the library's rows (`SearchRow.title`: the poster, `Series · 2015 · 2 seasons`); tapping a series or an album is the step, a movie is picked and matched with the button. Past it, the title picked with `Change`, the seasons as pills, and one `MediaGroup` of episodes: a ring, `E4 · The Island`, `Aired 14 May 2016 · Missing` (`On disk`, `Airs 21 Oct`), and `Chosen for` the file another row already put there. One file starts on the episode its name says and brings it into view. Several files: a row each, the file in mono over its episode, opening the value sheet; picking one fills the empty files after it in order. One ink lead at the foot: `Match to S1 E4`, `Match 3 files`.
     - **refused**: the arr's reasons, then `Add it anyway` (`Leave it out` once added). A matched file the arr refused (not an upgrade) is never preselected, since importing it replaces a file in the library.
+  - **Refused files that share their reasons** are one group, drawn in the same slab as a clear group: `6 files` in `AppType.row`, then `What Sonarr says` in `AppType.meta` and each reason once in `AppType.mono`, then `Add all` (or `Leave all out` once every file is added) as an outlined button. Under it a row per file, the mark and the name on one line, nothing preselected. The button stands under the title at a large reading size. Folder names sit above their files in `AppType.mono` in `inkTertiary`, only when the files come from more than one folder.
 - **The mark**: 24pt, centred in a 44pt target. Selected: filled in the primary ink with its tick. Not selected: an empty ring in `edge`. Waiting for a choice: dashed, in amber.
 - **The bar**, on the slab with a hairline above:
-  - on the left, `6 left for later` (or `12 clear · 1 picked by you`); on the right, `Imports can't be undone` in `inkTertiary`;
+  - on the left, `6 left for later` (or `12 clear · 1 picked by you`; with no clear files, `89 picked by you`, never `0 clear`); on the right, `Imports can't be undone` in `inkTertiary`;
   - the import itself in the amber fill, the fault's remedy: `Import 12 clear matches`, `Import 13 selected`, or `Select something to import`, disabled.
 - **Under the parts**: what stays out (`2 other files stay where they are.`, samples, files the arr does not import and files it already took from this download) and a download that would not list its files.
 - **Another episode than the grab**: Sonarr 4 says `Episode 1x03 was not found in the grabbed release: …` when a download grabbed for one episode holds another. The sentence is `The file is another episode than the one Sonarr grabbed, so Sonarr won't import it on its own.`, and in plain words `Adding it imports it as the episode its name says.` The row is the refused file's, with `Add it anyway`.
@@ -84,6 +87,7 @@ The single import of a title, its room or the ⋯ menu stays the wizard (Locate 
 ## Semantics
 
 - Each clear row is one node: a checkbox that speaks `S1 E1, Kosmische…mkv` and toggles on tap.
+- Each row of a refused group is a checkbox named by its file, and toggles on tap. The group's button speaks its count: `Add all 89 files`, or `Leave all 89 files out`.
 - A Need you row's header is one node, a button with its expanded state: `Laundromat.Tapes.E01.720p.WEB.mkv, Which episode?`.
 - A season is a button in a mutually exclusive group (`Season 2`).
 - The stepper's buttons say `Previous episode` and `Next episode`.
@@ -96,6 +100,9 @@ Each sheet is drawn in the dark and the light room, on the phone and on the desk
 - The page over J's eighteen: the sentence, `Why?`, the jump, the clear matches, the bar.
 - `Why?` open, with the plain words.
 - A clear group with one file left out.
+- A refused group of six tracks in two folders, nothing added: one reason, `Add all`, the folder names.
+- The same group with every track added: `Leave all out`, the marks filled.
+- The same group at 200%: `Add all` under its title.
 - Three Need you rows: one open on its choice, one waiting, one placed.
 - The bar, in its two counts.
 - Nothing left to import, with Remove download.
@@ -108,5 +115,6 @@ Each sheet is drawn in the dark and the light room, on the phone and on the desk
 - Do read a blocked download by its id: the arr knows the series and where the files are.
 - Do keep a placed file in Need you, where the user put it, with what it became.
 - Do say an import cannot be undone beside the button, not in a dialog: the button is the decision.
+- Do group refused files that share their reasons: one reason, one decision.
 - Don't preselect a file the arr refused, even when it is matched.
 - Don't paint the selection blue: it is the ink. Blue is the count of what is selected, and the running import.

@@ -2,6 +2,8 @@
 /// sorts their files, and the words before and after the import.
 library;
 
+import 'dart:convert';
+
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/core/utils/episode_code.dart';
@@ -206,6 +208,23 @@ String blockedImportSpentWords(
 String blockedImportTitle(int files) =>
     files == 1 ? 'Review the import' : 'Review $files imports';
 
+/// What the bar says on its left: how many files are clear and how many of
+/// those the user picked, then how many the user picked from the ones that
+/// need a choice. A part with no files is left out rather than read as `0`,
+/// so the bar never says `0 clear` when nothing was clear to begin with.
+/// Null when nothing needs the user at all.
+String? blockedImportBarLine({
+  required int clear,
+  required int pickedClear,
+  required int picked,
+  required int needYou,
+}) {
+  if (picked > 0 && clear == 0) return '$picked picked by you';
+  if (picked > 0) return '$pickedClear clear\u00A0· $picked picked by you';
+  if (needYou == 0) return null;
+  return '$needYou left for later';
+}
+
 /// What the arr calls the title it grabbed, in a sentence.
 String _titleNoun(ServiceKey service) => switch (service) {
   ServiceKey.radarr => "movie's name",
@@ -350,10 +369,194 @@ typedef BlockedImportSplit = ({
   int wentIn,
 });
 
+/// Whether [char] is an ASCII digit.
+bool _isDigitUnit(int char) => char >= 0x30 && char <= 0x39;
+
+/// Compares [a] and [b] the way a folder listing reads: case-insensitively,
+/// with each run of digits compared by its value, so `2` sorts before `10`.
+/// Plain code units decide everything else.
+int _naturalCompare(String a, String b) {
+  final la = a.toLowerCase();
+  final lb = b.toLowerCase();
+  var i = 0;
+  var j = 0;
+  while (i < la.length && j < lb.length) {
+    final ca = la.codeUnitAt(i);
+    final cb = lb.codeUnitAt(j);
+    if (_isDigitUnit(ca) && _isDigitUnit(cb)) {
+      var endA = i;
+      while (endA < la.length && _isDigitUnit(la.codeUnitAt(endA))) {
+        endA++;
+      }
+      var endB = j;
+      while (endB < lb.length && _isDigitUnit(lb.codeUnitAt(endB))) {
+        endB++;
+      }
+      // Leading zeros do not make a number bigger: `03` and `3` are equal.
+      var startA = i;
+      while (startA < endA - 1 && la.codeUnitAt(startA) == 0x30) {
+        startA++;
+      }
+      var startB = j;
+      while (startB < endB - 1 && lb.codeUnitAt(startB) == 0x30) {
+        startB++;
+      }
+      final lengthA = endA - startA;
+      final lengthB = endB - startB;
+      if (lengthA != lengthB) return lengthA.compareTo(lengthB);
+      final digits = la
+          .substring(startA, endA)
+          .compareTo(lb.substring(startB, endB));
+      if (digits != 0) return digits;
+      i = endA;
+      j = endB;
+    } else {
+      if (ca != cb) return ca.compareTo(cb);
+      i++;
+      j++;
+    }
+  }
+  return (la.length - i).compareTo(lb.length - j);
+}
+
+/// [path] with every backslash read as a slash, so a Windows arr's paths
+/// compare and split like a POSIX one's.
+String _slashed(String path) => path.replaceAll(r'\', '/');
+
+/// The folder a [path] sits in, its whole parent path, with either
+/// separator. Empty for a bare file name.
+String _parentOf(String path) {
+  final slashed = _slashed(path);
+  final cut = slashed.lastIndexOf('/');
+  return cut < 0 ? '' : slashed.substring(0, cut);
+}
+
+/// The order a person expects from a folder listing: the folders first, then
+/// the file names, each compared naturally (`2. b` before `10. a`, `CD2`
+/// before `CD10`) and without case. Two paths that read the same are ordered
+/// by their plain text, so the order is total and the same on every run.
+///
+/// The arr answers in the order it scanned the disk, which is no order a
+/// person reads, so the Review sorts by this.
+int compareImportPaths(String a, String b) {
+  final folders = _naturalCompare(_parentOf(a), _parentOf(b));
+  if (folders != 0) return folders;
+  final names = _naturalCompare(_nameOf(a), _nameOf(b));
+  if (names != 0) return names;
+  return a.compareTo(b);
+}
+
+/// The file name at the end of [path], with either separator.
+String _nameOf(String path) {
+  final slashed = _slashed(path);
+  return slashed.substring(slashed.lastIndexOf('/') + 1);
+}
+
+/// The name of the folder [path] sits in (`CD3 Live In Texas`), the last
+/// segment of its parent, with either separator. Empty when the file has no
+/// folder, which is how a Review shows a file the arr listed at its root.
+String importFolderName(String path) {
+  final parent = _parentOf(path);
+  return parent.substring(parent.lastIndexOf('/') + 1);
+}
+
+/// The files of one folder that the Review lists one after another, under a
+/// heading that names the folder.
+typedef ImportFolderRun = ({String folder, List<ManualImportItem> files});
+
+/// Splits [files] into runs: consecutive files that share the same parent
+/// folder, in their order. Folders are compared whole, so two folders with
+/// the same name in different parents are two runs. The caller sorts [files]
+/// first, because a run is only what the order puts side by side.
+List<ImportFolderRun> importFolderRuns(List<ManualImportItem> files) {
+  final runs = <ImportFolderRun>[];
+  String? current;
+  for (final file in files) {
+    final parent = _parentOf(file.path);
+    if (current == null || parent != current) {
+      current = parent;
+      runs.add((folder: importFolderName(file.path), files: []));
+    }
+    runs.last.files.add(file);
+  }
+  return runs;
+}
+
+/// Refused files that share their reasons, shown as one decision: the reason
+/// is said once and the person decides for all of them, instead of the same
+/// sentence on every row. A group only exists for two or more files and is
+/// never preselected: a refused file goes in only when the person adds it.
+typedef RefusedGroup = ({List<String> reasons, List<ManualImportItem> files});
+
+/// The Review's needs-you list, split into the rows that stand alone and the
+/// groups of refused files.
+typedef NeedYouLayout = ({
+  List<ManualImportItem> rows,
+  List<RefusedGroup> groups,
+});
+
+/// The reasons a refused [item] carries, trimmed and once each, in the order
+/// they appear on the file. Two files share a group only when these match.
+List<String> _refusedReasons(ManualImportItem item) {
+  final seen = <String>{};
+  return [
+    for (final rejection in item.rejections)
+      if (rejection.reason.trim() case final reason
+          when reason.isNotEmpty && seen.add(reason))
+        reason,
+  ];
+}
+
+/// Lays out the needs-you files of a Review. [kinds] is parallel to
+/// [needYou]: `kinds[i]` is what `needYou[i]` needs. Refused files with the
+/// same reasons form one [RefusedGroup] when there are two or more of them,
+/// in the order their first file appears; every other file stays in `rows`,
+/// in the order given.
+NeedYouLayout layoutNeedYou(
+  List<ManualImportItem> needYou,
+  List<NeedYouKind> kinds,
+) {
+  assert(
+    needYou.length == kinds.length,
+    'each needs-you file has exactly one kind',
+  );
+  // The key is the reasons as JSON, so a reason containing a separator
+  // cannot make two different lists read the same.
+  String keyOf(ManualImportItem item) => jsonEncode(_refusedReasons(item));
+
+  final counts = <String, int>{};
+  for (var i = 0; i < needYou.length; i++) {
+    if (kinds[i] != NeedYouKind.refused) continue;
+    final key = keyOf(needYou[i]);
+    counts[key] = (counts[key] ?? 0) + 1;
+  }
+
+  final rows = <ManualImportItem>[];
+  final groupReasons = <String, List<String>>{};
+  final groupFiles = <String, List<ManualImportItem>>{};
+  for (var i = 0; i < needYou.length; i++) {
+    final item = needYou[i];
+    final key = kinds[i] == NeedYouKind.refused ? keyOf(item) : null;
+    if (key == null || counts[key]! < 2) {
+      rows.add(item);
+      continue;
+    }
+    groupReasons.putIfAbsent(key, () => _refusedReasons(item));
+    groupFiles.putIfAbsent(key, () => []).add(item);
+  }
+  final groups = [
+    for (final key in groupFiles.keys)
+      (reasons: groupReasons[key]!, files: groupFiles[key]!),
+  ];
+  return (rows: rows, groups: groups);
+}
+
 /// Sorts [items] for the Review. A file is clear only when the arr would
 /// take it as it is: matched whole and refused for nothing. A file the arr
 /// refused (not an upgrade) needs the user even when matched, since
-/// importing it replaces a file in the library.
+/// importing it replaces a file in the library. Both lists come out in folder
+/// and name order, numbers by value, because the arr lists them in the order
+/// it scanned them.
 BlockedImportSplit splitBlockedImport(
   ServiceKey service,
   Iterable<ManualImportItem> items,
@@ -375,6 +578,8 @@ BlockedImportSplit splitBlockedImport(
       needYou.add(item);
     }
   }
+  clear.sort((a, b) => compareImportPaths(a.path, b.path));
+  needYou.sort((a, b) => compareImportPaths(a.path, b.path));
   return (clear: clear, needYou: needYou, leftOut: leftOut, wentIn: wentIn);
 }
 
@@ -402,9 +607,21 @@ String needYouExplanation(
     NeedYouKind.refused =>
       one
           ? '$arr refused it. It goes in only if you add it.'
-          : '$arr refused these. Each goes in only if you add it.',
+          : '$arr refused these. They go in only if you add them.',
   };
 }
+
+/// The heading of a group of refused files: `2 files`. A group holds two or
+/// more, so the count never reads as one file.
+String refusedGroupTitle(int files) => '$files files';
+
+/// The button that adds every file of a refused group, or takes them all back.
+String refusedGroupAllLabel({required bool allAdded}) =>
+    allAdded ? 'Leave all out' : 'Add all';
+
+/// What the group's button says aloud, naming how many files it covers.
+String refusedGroupAllSpoken(int files, {required bool allAdded}) =>
+    allAdded ? 'Leave all $files files out' : 'Add all $files files';
 
 String _unitTitle(ServiceKey service) => switch (service) {
   ServiceKey.radarr => 'movie',
