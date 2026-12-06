@@ -113,8 +113,8 @@ String needsManualImportClause(
       ? 'at least $count'
       : Lexicon.floor(count);
   return count == 1
-      ? '$figure needs a manual import'
-      : '$figure need a manual import';
+      ? '$figure\u00A0needs a manual import'
+      : '$figure\u00A0need a manual import';
 }
 
 /// Resolves a history record from its `eventType`.

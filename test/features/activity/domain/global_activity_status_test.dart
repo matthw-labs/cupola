@@ -262,8 +262,8 @@ void main() {
     });
 
     test('the clause agrees with its number', () {
-      expect(needsManualImportClause(1), '1 needs a manual import');
-      expect(needsManualImportClause(18), '18 need a manual import');
+      expect(needsManualImportClause(1), '1\u00A0needs a manual import');
+      expect(needsManualImportClause(18), '18\u00A0need a manual import');
     });
   });
 

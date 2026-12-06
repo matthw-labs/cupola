@@ -54,7 +54,6 @@ class StackHealth {
     required this.degraded,
     required this.unreachable,
     required this.checking,
-    required this.notSetUp,
     this.faulted = 0,
     this.stuck = 0,
     this.signedOut = 0,
@@ -63,7 +62,7 @@ class StackHealth {
   });
 
   /// Services not asked because the app is away from home and none of their
-  /// connections has an address away. Set up, so never among [notSetUp];
+  /// connections has an address away. Set up, so not counted as unset;
   /// asked nothing, so not in [configured] either; and not a fault: `7 of 7
   /// answering · 6 only at home` (J-Away-2).
   final int onlyAtHome;
@@ -75,7 +74,7 @@ class StackHealth {
   final int stuck;
 
   /// Services whose only connection is a Seerr account that signed out. Set
-  /// up, so never among [notSetUp]; asked nothing, so not in [configured]
+  /// up, so not counted as unset; asked nothing, so not in [configured]
   /// either; and not a fault: the person's step.
   final int signedOut;
 
@@ -104,10 +103,6 @@ class StackHealth {
   /// this is what stops the readout crying wolf for the first second of every
   /// cold open.
   final int checking;
-
-  /// Services in the registry nobody has set up. Also not a fault: a stack
-  /// without Readarr is not a stack missing Readarr.
-  final int notSetUp;
 
   /// When the last probe settled, for the bucketed age. Null while the first
   /// answers are still coming in: there is no age to print for a reading that
@@ -142,7 +137,6 @@ class StackHealth {
     if (checking > 0) '$checking checking',
     if (onlyAtHome > 0) '$onlyAtHome ${StateWord.onlyAtHome.inline}',
     if (signedOut > 0) '$signedOut signed out',
-    if (notSetUp > 0) '$notSetUp not set up',
   ];
 
   /// The whole line, spoken and printed the same way.
@@ -242,7 +236,6 @@ StackServiceState foldServiceState({
 /// rule is testable without Riverpod, and so the provider stays the thin part.
 StackHealth stackHealthFrom({
   required Iterable<StackServiceState> states,
-  required int registrySize,
   int signedOut = 0,
   DateTime? checkedAt,
 }) {
@@ -294,7 +287,6 @@ StackHealth stackHealthFrom({
     checking: checking,
     signedOut: signedOut,
     onlyAtHome: onlyAtHome,
-    notSetUp: registrySize - configured - signedOut - onlyAtHome,
     checkedAt: checkedAt,
   );
 }
@@ -457,7 +449,6 @@ class StackHealthNotifier extends Notifier<StackHealth> {
 
     return stackHealthFrom(
       states: states,
-      registrySize: ServiceKey.values.length,
       signedOut: ServiceKey.values
           .where(
             (service) =>

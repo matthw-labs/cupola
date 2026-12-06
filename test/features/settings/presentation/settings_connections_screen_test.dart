@@ -53,6 +53,49 @@ void main() {
       expect(find.text('Not set up'), findsNWidgets(total - 2));
     });
 
+    group('the Stack foot row (focus=add)', () {
+      final settings = settingsWith(
+        instances: [
+          ServiceInstance(
+            id: 'radarr',
+            service: ServiceKey.radarr,
+            url: 'http://radarr.local:7878',
+            credential: 'key',
+          ),
+        ],
+      );
+
+      testWidgets('brings the add group into view', (tester) async {
+        await _pumpConnectionsScreen(
+          tester,
+          settings: settings,
+          location: '/settings/connections?focus=add',
+          viewport: const Size(400, 300),
+        );
+
+        final top = tester.getTopLeft(find.text('Add a service')).dy;
+        expect(top, inInclusiveRange(0, 300));
+      });
+
+      testWidgets('without focus the list opens at the top', (tester) async {
+        await _pumpConnectionsScreen(
+          tester,
+          settings: settings,
+          viewport: const Size(400, 300),
+        );
+
+        final scroll = tester.state<ScrollableState>(
+          find.descendant(
+            of: find.byType(SingleChildScrollView),
+            matching: find.byType(Scrollable),
+          ),
+        );
+        expect(scroll.position.pixels, 0);
+        final top = tester.getTopLeft(find.text('Your services')).dy;
+        expect(top, inInclusiveRange(0, 300));
+      });
+    });
+
     group('home and away (J-Config-Away-States e)', () {
       const radarr = ServiceInstance(
         id: 'radarr',
@@ -463,9 +506,11 @@ Future<void> _pumpConnectionsScreen(
   Map<String, ConnectionRoute>? routes,
   List<ConnectionCandidate> found = const [],
   List<Override> overrides = const [],
+  String location = '/settings/connections',
+  Size viewport = const Size(1200, 3600),
 }) async {
   final router = GoRouter(
-    initialLocation: '/settings/connections',
+    initialLocation: location,
     routes: [
       GoRoute(
         path: '/settings/connections',
@@ -496,7 +541,7 @@ Future<void> _pumpConnectionsScreen(
 
   // The screen is a lazy ListView; use a tall viewport so every domain card and
   // service row is built and counted, independent of scroll position.
-  tester.view.physicalSize = const Size(1200, 3600);
+  tester.view.physicalSize = viewport;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);

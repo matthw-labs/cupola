@@ -66,6 +66,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
 
 import '../../../test_helpers/decision_rows.dart';
+import '../../../test_helpers/semantics_tree.dart';
 import '../../../test_helpers/settings_scope.dart';
 
 void main() {
@@ -757,7 +758,7 @@ void main() {
         ]),
       );
 
-      expect(find.text('18 need a manual import'), findsOneWidget);
+      expect(find.text('18\u00A0need a manual import'), findsOneWidget);
       expect(find.text('Manual import'), findsOneWidget);
       expect(find.textContaining('Open in'), findsNothing);
       expect(find.byType(DecisionRow), findsOneWidget);
@@ -865,29 +866,117 @@ void main() {
       expect(pip, isNot(statusToneColor(scheme, StatusTone.warning)));
     });
 
-    testWidgets('an unconfigured service is a cell, not a footnote', (
-      tester,
-    ) async {
+    testWidgets('a service nobody set up has no row', (tester) async {
       await _pumpPage(tester, _Page.stack);
 
       expect(
         find.byKey(const ValueKey('service-matrix-cell-readarr')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('service-matrix-cell-radarr')),
         findsOneWidget,
       );
-      expect(find.text(servicesNotSetUpCellLabel), findsWidgets);
     });
 
-    testWidgets('a not-set-up cell opens that service setup form', (
+    testWidgets('the readout lists what is set up, and nothing else', (
       tester,
     ) async {
-      // The same place every `Set up X` goes. It opened the connections list,
-      // where the user had to find the service they had just tapped.
+      await _pumpPage(tester, _Page.stack);
+
+      // Every service that has a connection has its row; no other does.
+      for (final service in ServiceKey.values) {
+        expect(
+          find.byKey(ValueKey('service-matrix-cell-${service.routeParam}')),
+          _settings.hasServiceConnection(service)
+              ? findsOneWidget
+              : findsNothing,
+          reason: '${service.title} has a row only when it is set up',
+        );
+      }
+      expect(
+        find.descendant(
+          of: find.byType(ServiceMatrix),
+          matching: find.text('Stack'),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('a domain with no connection draws no band', (tester) async {
+      await _pumpPage(tester, _Page.stack);
+
+      expect(
+        find.descendant(
+          of: find.byType(ServiceMatrix),
+          matching: find.text(ServiceDomain.downloads.label),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('a domain with a connection draws its band', (tester) async {
+      await _pumpPage(tester, _Page.stack, settings: _settingsWithClient);
+
+      expect(
+        find.descendant(
+          of: find.byType(ServiceMatrix),
+          matching: find.text(ServiceDomain.downloads.label),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the foot row names what is not set up, and is one node', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await _pumpPage(tester, _Page.stack);
+
+      final unset = [
+        for (final service in ServiceKey.values)
+          if (!_settings.hasServiceConnection(service)) service.shortTitle,
+      ];
+      final node = tester.getSemantics(
+        find.byKey(const ValueKey('service-matrix-add-service')),
+      );
+      expect(node.label, 'Add a service');
+      expect(node.value, addServiceLine(unset));
+      handle.dispose();
+    });
+
+    testWidgets('no foot row when every service is set up', (tester) async {
+      await _pumpPage(
+        tester,
+        _Page.stack,
+        settings: settingsWith(
+          instances: [
+            for (final service in ServiceKey.values)
+              ServiceInstance(
+                id: service.routeParam,
+                service: service,
+                url: 'http://${service.routeParam}.local:8080',
+                credential: 'key',
+              ),
+          ],
+        ),
+      );
+
+      expect(
+        find.byKey(const ValueKey('service-matrix-add-service')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('the foot row opens Connections with the add group focused', (
+      tester,
+    ) async {
       Uri? opened;
       final router = GoRouter(
         routes: [
           GoRoute(path: '/', builder: (context, state) => const StackScreen()),
           GoRoute(
-            path: '/settings/service/:service',
+            path: ServiceRoutes.settingsConnections,
             builder: (context, state) {
               opened = state.uri;
               return const SizedBox.shrink();
@@ -898,37 +987,114 @@ void main() {
       addTearDown(router.dispose);
 
       await _pumpPage(tester, _Page.stack, router: router);
-      final cell = find.byKey(const ValueKey('service-matrix-cell-readarr'));
-      await tester.ensureVisible(cell);
+      final row = find.byKey(const ValueKey('service-matrix-add-service'));
+      await tester.ensureVisible(row);
       // The scroll lands on the next frame: tap where the row is then.
       await tester.pump();
-      await tester.tap(cell);
+      await tester.tap(row);
       await tester.pumpAndSettle();
 
-      expect(opened?.path, ServiceRoutes.setUp(ServiceKey.readarr));
+      expect(opened?.path, ServiceRoutes.settingsConnections);
+      expect(opened?.queryParameters['focus'], 'add');
     });
 
-    testWidgets('the list is the whole registry', (tester) async {
+    testWidgets('no line on the Stack says not set up', (tester) async {
       await _pumpPage(tester, _Page.stack);
 
-      // The inventory of everything the app can talk to: a row for every
-      // service, set up or not. The page's own line counts what is not
-      // (`2 not set up`), so the list has no header of its own to say Stack
-      // a second time.
-      for (final service in ServiceKey.values) {
-        expect(
-          find.byKey(ValueKey('service-matrix-cell-${service.routeParam}')),
-          findsOneWidget,
-          reason: '${service.title} has a row',
-        );
-      }
+      expect(find.textContaining('not set up'), findsNothing);
+    });
+
+    testWidgets('the health strip has a segment for each service set up', (
+      tester,
+    ) async {
+      await _pumpPage(tester, _Page.stack);
+
       expect(
         find.descendant(
-          of: find.byType(ServiceMatrix),
-          matching: find.text('Stack'),
+          of: find.byKey(const ValueKey('stack-health-strip')),
+          matching: find.byType(DecoratedBox),
         ),
-        findsNothing,
+        findsNWidgets(
+          ServiceKey.values.where(_settings.hasServiceConnection).length,
+        ),
       );
+    });
+
+    testWidgets('a fault Needs you holds names its row, in amber', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await _pumpPage(
+        tester,
+        _Page.stack,
+        decisions: [_blocked('Episode 1', at: DateTime.utc(2024, 1, 1))],
+      );
+
+      final row = find.byKey(const ValueKey('service-matrix-cell-radarr'));
+      // The clause takes the secondary figure's place on the line.
+      expect(
+        find.descendant(
+          of: row,
+          matching: find.textContaining('1\u00A0needs a manual import'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('34 missing'), findsNothing);
+      expect(
+        tester.getSemantics(row).value,
+        contains('1\u00A0needs a manual import'),
+      );
+
+      // The dot is filled in the warning tone.
+      final scheme = Theme.of(tester.element(row)).colorScheme;
+      final dot = tester.widget<Container>(
+        find.descendant(
+          of: row,
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w is Container &&
+                w.constraints ==
+                    const BoxConstraints.tightFor(width: 7, height: 7),
+          ),
+        ),
+      );
+      final decoration = dot.decoration! as BoxDecoration;
+      expect(decoration.color, statusToneColor(scheme, StatusTone.warning));
+      expect(decoration.border, isNull);
+      handle.dispose();
+    });
+
+    testWidgets('a row whose figure already warns keeps its figures', (
+      tester,
+    ) async {
+      await _pumpPage(
+        tester,
+        _Page.stack,
+        decisions: [_blocked('Episode 1', at: DateTime.utc(2024, 1, 1))],
+        signalPairFuture: (service) async => service == ServiceKey.radarr
+            ? const ServiceSignalPair(
+                primary: ServiceSignal(
+                  label: 'movies',
+                  value: '2,038',
+                  icon: Icons.movie_rounded,
+                  tone: StatusTone.warning,
+                ),
+              )
+            : null,
+      );
+
+      expect(find.textContaining('needs a manual import'), findsNothing);
+      expect(find.textContaining('2,038\u00A0movies'), findsOneWidget);
+    });
+
+    testWidgets('every tappable on the Stack is named, the foot row included', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await _pumpPage(tester, _Page.stack);
+
+      expect(unnamedTappables(tester), isEmpty);
+      handle.dispose();
     });
 
     testWidgets('a card is one labelled button, not four fragments', (
@@ -1047,7 +1213,7 @@ void main() {
       expect(find.text('Nothing is downloading'), findsOneWidget);
       expect(find.text('Nothing moving'), findsOneWidget);
       expect(
-        find.text('18 need a manual import\u00A0· in Needs you'),
+        find.text('18\u00A0need a manual import\u00A0· in Needs you'),
         findsOneWidget,
       );
       expect(find.textContaining('stall'), findsNothing);

@@ -73,14 +73,18 @@ String serviceInstanceCountLabel(int count) {
   return '$word connections';
 }
 
-/// The cell for a service nobody has set up: `Readarr: Not set up · Add it`.
+/// The foot row of the Stack readout: what is not set up, named.
 ///
-/// An unconfigured service is a **cell in the band**, not a footnote under the
-/// matrix. The footnote it replaces was dismissible, which meant the stack could
-/// permanently claim to be everything the user runs while hiding one of its own
-/// rows; and it was one line for all of them, so it could not say *which*. A
-/// dimmed cell in the domain it belongs to says both, and leads somewhere.
-const String servicesNotSetUpCellLabel = 'Not set up\u00A0· Add it';
+/// [names] are the services' short titles in registry order. Three or fewer are
+/// all named, as [servicesNamed] names them: `Bazarr`, `Bazarr and Readarr`,
+/// `Bazarr, Readarr and Plex`. Past three the first two are named and the rest
+/// counted: `Seerr, Transmission and 12 more`. Empty when nothing is left to set
+/// up.
+String addServiceLine(List<String> names) {
+  if (names.isEmpty) return '';
+  if (names.length <= 3) return servicesNamed(names);
+  return '${names.take(2).join(', ')} and ${names.length - 2} more';
+}
 
 /// What a stack card says when the service answered and its figures did not.
 /// The card shows an em dash; this is the spoken form of it.
@@ -92,15 +96,13 @@ const String servicesFiguresUnavailableLabel = 'figures unavailable';
 /// so retiring the fold would have deleted the one place a band said anything
 /// about itself. `clean` counts the services in the band that are answering and
 /// have nothing flagged; the qualifiers name the ones that do, at most two,
-/// because a band header is not a list. [notSetUp] is said after them, never
-/// folded into their `1 other`: a service not set up is not one that needs a
-/// look.
+/// because a band header is not a list. A service not set up is not in the band
+/// at all: the readout lists only what has a connection.
 String serviceDomainHealthLine({
   required int clean,
   required int total,
   List<String> qualifiers = const [],
   int onlyAtHome = 0,
-  int notSetUp = 0,
   int maxNamed = 2,
 }) {
   final named = qualifiers.where((q) => q.trim().isNotEmpty).toList();
@@ -117,7 +119,6 @@ String serviceDomainHealthLine({
     ...shown,
     // Counted, never named: away from home, not asked.
     if (onlyAtHome > 0) '$onlyAtHome ${StateWord.onlyAtHome.inline}',
-    if (notSetUp > 0) '$notSetUp not set up',
   ].join(dotSeparator);
 }
 

@@ -256,10 +256,11 @@ class _StackHeadlineState extends ConsumerState<_StackHeadline> {
   }
 }
 
-/// The fleet at a glance: one segment a service, lit by how it stands,
-/// in the order the sentence above counts them: answering, at fault, signed
-/// out, silent, still asked, and the ones nobody set up as empty outlines.
-/// The sentence is what a screen reader hears; the strip says nothing more.
+/// The fleet at a glance: one segment a service that has a connection, lit by
+/// how it stands, in the order the sentence above counts them: answering, at
+/// fault, signed out, silent, still asked. A service nobody has set up has no
+/// segment: the readout lists only what is set up. The sentence is what a
+/// screen reader hears; the strip says nothing more.
 class _HealthStrip extends StatelessWidget {
   const _HealthStrip({required this.health});
 
@@ -274,7 +275,7 @@ class _HealthStrip extends StatelessWidget {
       0,
       health.configured,
     );
-    final segments = <Color?>[
+    final segments = <Color>[
       for (var i = 0; i < clean; i++) tone(StatusTone.success),
       // A fault, a disagreement and a silence that timed out are all amber:
       // the host is there.
@@ -284,11 +285,11 @@ class _HealthStrip extends StatelessWidget {
       for (var i = 0; i < health.unreachable; i++) tone(StatusTone.error),
       for (var i = 0; i < health.checking + health.onlyAtHome; i++)
         room.fillStrong,
-      for (var i = 0; i < health.notSetUp; i++) null,
     ];
     if (segments.isEmpty) return const SizedBox.shrink();
     return ExcludeSemantics(
       child: SizedBox(
+        key: const ValueKey('stack-health-strip'),
         height: 6,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -298,9 +299,8 @@ class _HealthStrip extends StatelessWidget {
               Expanded(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: color?.withValues(alpha: 0.8),
+                    color: color.withValues(alpha: 0.8),
                     borderRadius: BorderRadius.circular(3),
-                    border: color == null ? Border.all(color: room.edge) : null,
                   ),
                 ),
               ),

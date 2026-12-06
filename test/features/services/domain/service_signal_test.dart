@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/models/service_kpi.dart';
 import 'package:cupola/core/status/media_status.dart';
+import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/features/services/domain/service_signal.dart';
 
 /// The one figure a card shows: the primary of the pair. The rules these tests
@@ -14,6 +15,34 @@ ServiceKpi _kpi(String label, String value, {StatusTone? tone}) =>
     ServiceKpi(label: label, value: value, icon: Icons.circle, tone: tone);
 
 void main() {
+  group('the matrix line of a Sonarr or Lidarr card', () {
+    // The line a row paints: the primary figure, the dot separator, the
+    // secondary figure. The missing count is the backlog, so it follows the
+    // scale.
+    String lineOf(ServiceSignalPair pair) =>
+        '${pair.primary.value} ${pair.primary.label}'
+        '$dotSeparator'
+        '${pair.secondary!.value} ${pair.secondary!.label}';
+
+    test('reads series, then the grouped missing episodes', () {
+      final pair = resolveServiceSignalPair([
+        _kpi('Series', '33'),
+        _kpi('Missing episodes', '2,546', tone: StatusTone.neutral),
+      ])!;
+
+      expect(lineOf(pair), '33 series\u00A0· 2,546 missing episodes');
+    });
+
+    test('a single missing track is singular', () {
+      final pair = resolveServiceSignalPair([
+        _kpi('Artists', '4'),
+        _kpi('Missing tracks', '1', tone: StatusTone.neutral),
+      ])!;
+
+      expect(lineOf(pair), '4 artists\u00A0· 1 missing track');
+    });
+  });
+
   group('the single figure, the pair\'s primary', () {
     test('returns null when a service reports no KPIs', () {
       expect(_single(const []), isNull);

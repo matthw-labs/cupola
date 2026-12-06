@@ -140,7 +140,6 @@ void main() {
           StackServiceState.stuck,
           StackServiceState.unreachable,
         ],
-        registrySize: 4,
       );
 
       expect(
@@ -180,16 +179,11 @@ void main() {
           for (var i = 0; i < 7; i++) StackServiceState.answering,
           for (var i = 0; i < 6; i++) StackServiceState.onlyAtHome,
         ],
-        registrySize: 17,
       );
       expect(health.configured, 7);
       expect(health.onlyAtHome, 6);
-      expect(health.notSetUp, 4);
       expect(health.allClear, isTrue);
-      expect(
-        health.sentence,
-        '7 of 7 answering\u00A0· 6 only at home\u00A0· 4 not set up',
-      );
+      expect(health.sentence, '7 of 7 answering\u00A0· 6 only at home');
     });
   });
 
@@ -201,44 +195,33 @@ void main() {
           StackServiceState.degraded,
           StackServiceState.unreachable,
         ],
-        registrySize: 5,
       );
 
       expect(health.configured, 3);
       expect(health.answering + health.unreachable, health.configured);
       expect(health.degraded, 1);
-      expect(health.notSetUp, 2);
       expect(health.headline, '2 of 3 answering');
     });
 
-    test('a Seerr signed out is neither configured nor not set up', () {
+    test('a Seerr signed out is neither configured nor a fault', () {
       final health = stackHealthFrom(
         states: const [StackServiceState.answering],
-        registrySize: 17,
         signedOut: 1,
       );
 
       expect(health.configured, 1);
-      expect(health.notSetUp, 15);
-      expect(
-        health.sentence,
-        '1 of 1 answering\u00A0· 1 signed out\u00A0· 15 not set up',
-      );
+      expect(health.sentence, '1 of 1 answering\u00A0· 1 signed out');
       // The person's step, not a fault.
       expect(health.allClear, isTrue);
     });
 
     test('a stack whose only connection signed out counts no answering', () {
-      final health = stackHealthFrom(
-        states: const [],
-        registrySize: 17,
-        signedOut: 1,
-      );
+      final health = stackHealthFrom(states: const [], signedOut: 1);
 
       expect(health.configured, 0);
       expect(health.headline, isNull);
-      // Not "0 of 0 answering · 1 signed out · 16 not set up".
-      expect(health.sentence, '1 signed out\u00A0· 16 not set up');
+      // Not "0 of 0 answering · 1 signed out".
+      expect(health.sentence, '1 signed out');
     });
 
     test('the qualifiers are in reading order and omitted at zero', () {
@@ -249,14 +232,12 @@ void main() {
           StackServiceState.unreachable,
           StackServiceState.checking,
         ],
-        registrySize: 5,
       );
 
       expect(health.qualifiers, [
         '1 degraded',
         '1 did not answer',
         '1 checking',
-        '1 not set up',
       ]);
     });
 
@@ -270,7 +251,6 @@ void main() {
       );
       final health = stackHealthFrom(
         states: const [StackServiceState.fault, StackServiceState.unreachable],
-        registrySize: 2,
       );
 
       expect(health.answering, 1);
@@ -286,7 +266,6 @@ void main() {
     test('a clear stack says only the headline: no permanent green', () {
       final health = stackHealthFrom(
         states: const [StackServiceState.answering],
-        registrySize: 1,
       );
 
       expect(health.allClear, isTrue);
@@ -296,7 +275,6 @@ void main() {
     test('a degraded service is not all clear', () {
       final health = stackHealthFrom(
         states: const [StackServiceState.degraded],
-        registrySize: 1,
       );
 
       expect(health.allClear, isFalse);
@@ -309,7 +287,6 @@ void main() {
       // that somebody is being asked.
       final health = stackHealthFrom(
         states: const [StackServiceState.answering, StackServiceState.checking],
-        registrySize: 2,
       );
 
       expect(health.allClear, isTrue);
@@ -457,7 +434,6 @@ void main() {
     test('is bucketed, and never counts seconds', () {
       final health = stackHealthFrom(
         states: const [StackServiceState.answering],
-        registrySize: 1,
         checkedAt: at,
       );
 
@@ -482,7 +458,6 @@ void main() {
     test('a reading that has not happened has no age', () {
       final health = stackHealthFrom(
         states: const [StackServiceState.checking],
-        registrySize: 1,
       );
 
       expect(health.ageLabel(at), isNull);

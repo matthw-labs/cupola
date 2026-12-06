@@ -160,7 +160,7 @@ void main() {
       final row = grouped.single;
       expect(row.kind, DecisionKind.importBlocked);
       expect(row.count, 18);
-      expect(row.title, '18 need a manual import');
+      expect(row.title, '18\u00A0need a manual import');
       expect(row.detail, 'Sonarr\u00A0· Episode 0, Episode 1 and 16 more');
       // Ranks where its oldest member would have.
       expect(row.occurredAt, DateTime.utc(2024, 1, 1));
@@ -271,7 +271,7 @@ void main() {
       // Filing both under the first one's movie would import the second into
       // the wrong place.
       expect(row.actionId, isNull);
-      expect(row.title, '2 need a manual import');
+      expect(row.title, '2\u00A0need a manual import');
     });
   });
 

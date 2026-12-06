@@ -21,7 +21,6 @@ void main() {
     degraded: 0,
     unreachable: unreachable,
     checking: checking,
-    notSetUp: 5,
   );
 
   test('the day in full, the month on the line under it', () {
@@ -63,7 +62,6 @@ void main() {
           degraded: 0,
           unreachable: 0,
           checking: 0,
-          notSetUp: 4,
           onlyAtHome: 6,
         ),
       ),

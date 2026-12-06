@@ -802,7 +802,7 @@ void main() {
       final row = decisions.single;
       expect(row.kind, DecisionKind.importBlocked);
       expect(row.count, 18);
-      expect(row.title, '18 need a manual import');
+      expect(row.title, '18\u00A0need a manual import');
       // Not a client jump: the bytes are on disk.
       expect(row.requiresService, isNull);
       expect(

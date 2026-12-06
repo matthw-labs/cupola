@@ -61,12 +61,13 @@ void main() {
       '2 of 5 clean\u00A0·',
       'Radarr needs a look\u00A0·',
       'Sonarr needs a look\u00A0·',
-      '1 other\u00A0·',
     ]) {
       expect(find.text(part), findsOneWidget, reason: part);
     }
-    // Another band is short of a service too.
-    expect(find.text('1 not set up'), findsWidgets);
+    // The last part of the line is the count of the others, with no dot after
+    // it. A service not set up is in no band line.
+    expect(find.text('1 other'), findsOneWidget);
+    expect(find.textContaining('not set up'), findsNothing);
 
     await harness.unmount(tester);
   });

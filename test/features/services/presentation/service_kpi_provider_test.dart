@@ -29,6 +29,7 @@ import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
 import 'package:cupola/features/sabnzbd/domain/models/sabnzbd_models.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_provider.dart';
 import 'package:cupola/features/series/data/sonarr_service.dart';
+import 'package:cupola/features/series/presentation/series_provider.dart';
 import 'package:cupola/features/services/presentation/service_kpi_provider.dart';
 import 'package:cupola/features/unraid/data/unraid_client.dart';
 import 'package:cupola/features/unraid/domain/models/unraid_models.dart';
@@ -42,6 +43,7 @@ import 'package:cupola/features/settings/domain/settings_model.dart';
 import '../../../test_helpers/fake_api_client.dart';
 import '../../../test_helpers/capturing_http_adapter.dart';
 import '../../../test_helpers/fixtures.dart';
+import '../../../test_helpers/model_builders.dart';
 import '../../../test_helpers/settings_scope.dart';
 
 SeerrRequest _request({
@@ -146,6 +148,29 @@ Future<Map<String, ServiceKpi>> _kpisFor(
 
 void main() {
   _unraidRailTests();
+  group('the figures a person reads', () {
+    test(
+      'thousands are grouped, and Sonarr counts its missing episodes',
+      () async {
+        final kpis = await _kpisFor(ServiceKey.sonarr, [
+          seriesProvider.overrideWith(
+            (ref) async => [
+              buildSeries(
+                statistics: const {
+                  'episodeFileCount': 1204,
+                  'episodeCount': 3750,
+                },
+              ),
+            ],
+          ),
+        ]);
+
+        expect(kpis['Episodes']!.value, '1,204/3,750');
+        expect(kpis['Missing episodes']!.value, '2,546');
+        expect(kpis['Series']!.value, '1');
+      },
+    );
+  });
   group('Seerr KPIs', () {
     test('counts pending approvals off the request, not the media', () async {
       // The trap: `displayStatus` checks `media.status` first, so a request
@@ -294,7 +319,7 @@ void main() {
 
       expect(kpis['Series']!.value, ServiceKpi.unavailableValue);
       expect(kpis['Episodes']!.value, ServiceKpi.unavailableValue);
-      expect(kpis['Missing']!.value, ServiceKpi.unavailableValue);
+      expect(kpis['Missing episodes']!.value, ServiceKpi.unavailableValue);
       expect(kpis['Monitored']!.value, ServiceKpi.unavailableValue);
       // One card says why; the other three keep their own labels, because four
       // identical reasons is a rail nobody can read a figure off.
@@ -324,7 +349,7 @@ void main() {
       expect(kpis['Artists']!.value, ServiceKpi.unavailableValue);
       expect(kpis['Albums']!.value, ServiceKpi.unavailableValue);
       expect(kpis['Tracks']!.value, ServiceKpi.unavailableValue);
-      expect(kpis['Missing']!.value, ServiceKpi.unavailableValue);
+      expect(kpis['Missing tracks']!.value, ServiceKpi.unavailableValue);
     });
 
     test('Readarr prints em dashes, not "Authors 0"', () async {
