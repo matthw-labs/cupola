@@ -311,9 +311,15 @@ and the `404` an older release answers for a route it does not have.
   real isolate answer.
 - Keep canned lists under 200 rows. Above that, the arr, qBittorrent and
   Jellyfin parsers move into an isolate for the same reason.
-- Carry no artwork. A `posterPath` sends `CachedNetworkImage` into real
-  cache I/O, which never completes in fake time, and its shimmer never
-  settles.
+- Carry no artwork unless the pictures are preloaded. A `posterPath` sends
+  `CachedNetworkImage` into real cache I/O, which never completes in fake
+  time, and its shimmer never settles. `WorldArtwork.preload` is the one
+  switch: once it has read the bundle, Jellyfin and Emby name a title's
+  poster as `ImageTags.Primary` and its backdrop as `BackdropImageTags`, and
+  Plex names them as `thumb` and `art`. Their image routes answer the bytes
+  whatever size they ask for. An episode has no still of its own, so its
+  thumbnail is the series' backdrop (16:9). A world that never preloaded
+  reports no picture field.
 - Retries follow the app's own policy. `.future` fails on the first error,
   and the retries continue in the background. In a widget test they run on
   fake time, which is why a service that does not answer shimmers for about
