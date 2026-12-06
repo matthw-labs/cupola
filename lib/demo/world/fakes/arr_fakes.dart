@@ -437,8 +437,10 @@ class RadarrFake extends ArrFake {
       'path': '${rootFolder(c)}/${title.title} (${title.year})',
       if (hasFile) 'movieFile': _movieFile(c, id, title),
       'added': c.ago(added),
-      if (spriteFright) 'digitalRelease': c.agoToday(const Duration(hours: 6)),
-      if (spriteFright) 'physicalRelease': c.ahead(const Duration(days: 13)),
+      if (spriteFright)
+        'digitalRelease': '${c.dayAgo(Duration.zero)}T00:00:00Z',
+      if (spriteFright)
+        'physicalRelease': '${c.dayAhead(const Duration(days: 13))}T00:00:00Z',
       'images': WorldArtwork.arrImages(title),
       'genres': const ['Animation'],
       'ratings': const <String, Object?>{},
