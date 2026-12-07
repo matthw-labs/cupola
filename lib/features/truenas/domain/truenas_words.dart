@@ -153,10 +153,11 @@ String dedupWord(String raw) => switch (_key(raw)) {
 
 /// The state of a data-protection job (a replication or a cloud sync):
 /// `Running`, `Finished`, `Failed`, `Stopped`, `Waiting`, `Never run`.
+/// `SUCCESS` reads as `Finished`; `HOLD` as `Waiting`.
 TrueNasWord jobStateWord(String raw) => switch (_key(raw)) {
   'RUNNING' => _state('Running', StatusTone.info),
-  'WAITING' || 'PENDING' => _state('Waiting', StatusTone.info),
-  'FINISHED' => _state('Finished', StatusTone.success),
+  'WAITING' || 'PENDING' || 'HOLD' => _state('Waiting', StatusTone.info),
+  'FINISHED' || 'SUCCESS' => _state('Finished', StatusTone.success),
   'ERROR' || 'FAILED' => _state(StateWord.failed.label, StateWord.failed.tone),
   'ABORTED' => _state(StateWord.stopped.label, StateWord.stopped.tone),
   'NEVER' => _state('Never run', StateWord.stopped.tone),

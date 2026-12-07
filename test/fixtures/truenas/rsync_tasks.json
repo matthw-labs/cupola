@@ -1,0 +1,14 @@
+[
+  {
+    "id": 1,
+    "path": "/mnt/tank/media",
+    "remotehost": "nas2.lan",
+    "direction": "PUSH",
+    "enabled": true,
+    "schedule": {"minute": "0", "hour": "*/6", "dom": "*", "month": "*", "dow": "*"},
+    "job": {
+      "state": "FINISHED",
+      "time_finished": {"$date": 1767000000000}
+    }
+  }
+]

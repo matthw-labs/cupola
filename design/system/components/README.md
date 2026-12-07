@@ -101,6 +101,7 @@ cards live in [`../motion/`](../motion/).
 | Service surfaces | [SeerrIssueThread](SeerrIssueThread/README.md) | `lib/features/media/presentation/seerr_issue_thread_screen.dart`, `lib/features/media/presentation/seerr_issue_thread_parts.dart`, `lib/features/media/presentation/issue_files_provider.dart` |
 | Service surfaces | [ServiceRing](ServiceRing/README.md) | `lib/core/widgets/service_ring.dart` |
 | Service surfaces | [TrueNasShares](TrueNasShares/README.md) | `lib/features/truenas/presentation/shares/truenas_shares_screen.dart`, `lib/core/widgets/floating_bottom_nav_bar.dart` |
+| Service surfaces | [TrueNasProtection](TrueNasProtection/README.md) | `lib/features/truenas/presentation/data_protection/truenas_data_protection_screen.dart`, `lib/features/truenas/domain/truenas_protection.dart` |
 | Service surfaces | [TrueNasCredentials](TrueNasCredentials/README.md) | `lib/features/truenas/presentation/system/truenas_credentials_screen.dart`, `lib/core/widgets/floating_bottom_nav_bar.dart` |
 | Service surfaces | [TrueNasStorage](TrueNasStorage/README.md) | `lib/features/truenas/presentation/storage/truenas_storage_screen.dart`, `lib/core/widgets/floating_bottom_nav_bar.dart` |
 | Service surfaces | [TrueNasTabViews](TrueNasTabViews/README.md) | `lib/features/truenas/presentation/widgets/truenas_section_scaffold.dart`, `lib/core/widgets/page_tabs.dart` |

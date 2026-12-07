@@ -1,0 +1,15 @@
+[
+  {
+    "id": 1,
+    "description": "Photos to B2",
+    "direction": "PUSH",
+    "path": "/mnt/tank/photos",
+    "enabled": true,
+    "schedule": {"minute": "30", "hour": "1", "dom": "*", "month": "*", "dow": "1-5"},
+    "job": {
+      "state": "FAILED",
+      "time_finished": {"$date": 1767003600000},
+      "error": "[EFAULT] Failed to upload: bucket not found"
+    }
+  }
+]

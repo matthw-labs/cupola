@@ -55,6 +55,54 @@ class TrueNasProtectionTask {
   /// capability gate needs the direction typed rather than only printed.
   final bool isPull;
 
+  /// The last run's state as TrueNAS sent it (`FINISHED`, `ERROR`…), or null
+  /// when the task has none. Replication and snapshot tasks keep it on
+  /// `state`; cloud sync and rsync on `job`.
+  final String? rawState;
+
+  /// When the last run changed state, or null when TrueNAS gives no time.
+  final DateTime? at;
+
+  /// TrueNAS's failure text for the last run, in full, or null.
+  final String? failure;
+
+  /// The cron object (`minute`, `hour`, `dom`, `month`, `dow`, `begin`,
+  /// `end`), or null when the task has no schedule.
+  final Map<String, dynamic>? schedule;
+
+  /// A snapshot task's retention (`lifetime_value` of `lifetime_unit`).
+  final int? lifetimeValue;
+  final String? lifetimeUnit;
+
+  /// A snapshot task that snapshots the children of its dataset too.
+  final bool recursive;
+
+  /// A snapshot task's naming schema (`auto-%Y-%m-%d_%H-%M`), or null.
+  final String? namingSchema;
+
+  /// A replication that runs after each of its periodic snapshot tasks.
+  final bool auto;
+
+  /// The ids of the periodic snapshot tasks a replication follows.
+  final List<int> periodicSnapshotIds;
+
+  /// A scrub task's threshold in days, or null.
+  final int? threshold;
+
+  /// A replication's source datasets and target dataset.
+  final List<String> sourceDatasets;
+  final String? targetDataset;
+
+  /// A cloud sync or rsync task's local path, and an rsync's remote host.
+  final String? path;
+  final String? remoteHost;
+
+  /// A replication or a sync's raw `direction` (`PUSH`, `PULL`, `SYNC`…).
+  final String? direction;
+
+  /// A replication's raw `transport` (`SSH`, `SSH+NETCAT`, `LOCAL`).
+  final String? transport;
+
   const TrueNasProtectionTask({
     required this.kind,
     required this.id,
@@ -64,6 +112,23 @@ class TrueNasProtectionTask {
     this.stateWord,
     this.poolName,
     this.isPull = false,
+    this.rawState,
+    this.at,
+    this.failure,
+    this.schedule,
+    this.lifetimeValue,
+    this.lifetimeUnit,
+    this.recursive = false,
+    this.namingSchema,
+    this.auto = false,
+    this.periodicSnapshotIds = const [],
+    this.threshold,
+    this.sourceDatasets = const [],
+    this.targetDataset,
+    this.path,
+    this.remoteHost,
+    this.direction,
+    this.transport,
   });
 
   factory TrueNasProtectionTask.fromJson(
@@ -74,30 +139,73 @@ class TrueNasProtectionTask {
     String title;
     String subtitle;
     String? rawState;
+    DateTime? at;
+    String? failure;
     String? poolName;
+    final direction = stringOrNull(json['direction']);
+    String? transport;
+    String? path;
+    String? remoteHost;
+    final schedule = mapOrNull(json['schedule']);
+    var lifetimeValue = intOrNull(json['lifetime_value']);
+    var lifetimeUnit = stringOrNull(json['lifetime_unit']);
+    var recursive = json['recursive'] == true;
+    final auto = json['auto'] == true;
+    final periodic = json['periodic_snapshot_tasks'];
+    final periodicIds = periodic is List
+        ? [
+            for (final item in periodic)
+              if (intOrNull(mapOrNull(item)?['id']) case final int periodicId)
+                periodicId,
+          ]
+        : const <int>[];
+    final sourceDatasets = <String>[
+      for (final dataset in (json['source_datasets'] as List? ?? const []))
+        if (stringOrNull(dataset) case final String name) name,
+    ];
+    final targetDataset = stringOrNull(json['target_dataset']);
+    int? threshold;
 
     switch (kind) {
       case TrueNasTaskKind.snapshot:
         title = stringOrNull(json['dataset']) ?? 'Snapshot task';
         final schema = stringOrNull(json['naming_schema']) ?? '';
-        final recursive = json['recursive'] == true ? '\u00A0· recursive' : '';
-        subtitle = '$schema$recursive';
+        final recursiveWord = recursive ? '\u00A0· recursive' : '';
+        subtitle = '$schema$recursiveWord';
+        final state = mapOrNull(json['state']);
+        rawState = stringOrNull(state?['state']);
+        at = _dateOrNull(state?['datetime']);
+        failure = stringOrNull(state?['error']);
       case TrueNasTaskKind.replication:
         title = stringOrNull(json['name']) ?? 'Replication';
         subtitle =
             '${_word(json['direction'], directionWord)}\u00A0· '
             '${_word(json['transport'], transportWord)}';
-        rawState = stringOrNull(mapOrNull(json['state'])?['state']);
+        final state = mapOrNull(json['state']);
+        rawState = stringOrNull(state?['state']);
+        at = _dateOrNull(state?['datetime']);
+        failure = stringOrNull(state?['error']);
+        transport = stringOrNull(json['transport']);
       case TrueNasTaskKind.cloudSync:
         title = stringOrNull(json['description']) ?? 'Cloud sync';
         subtitle =
             '${_word(json['direction'], directionWord)}\u00A0· '
             '${stringOrNull(json['path']) ?? ''}';
-        rawState = stringOrNull(mapOrNull(json['job'])?['state']);
+        final job = mapOrNull(json['job']);
+        rawState = stringOrNull(job?['state']);
+        at = _dateOrNull(job?['time_finished']);
+        failure = stringOrNull(job?['error']);
+        path = stringOrNull(json['path']);
       case TrueNasTaskKind.rsync:
         title = stringOrNull(json['path']) ?? 'Rsync task';
         final host = stringOrNull(json['remotehost']) ?? '';
         subtitle = '${_word(json['direction'], directionWord)}\u00A0· $host';
+        final job = mapOrNull(json['job']);
+        rawState = stringOrNull(job?['state']);
+        at = _dateOrNull(job?['time_finished']);
+        failure = stringOrNull(job?['error']);
+        path = stringOrNull(json['path']);
+        remoteHost = stringOrNull(json['remotehost']);
       case TrueNasTaskKind.scrub:
         poolName =
             stringOrNull(json['pool_name']) ??
@@ -107,6 +215,14 @@ class TrueNasProtectionTask {
             stringOrNull(json['description']) ??
             'Threshold '
                 '${intOrNull(json['threshold']) ?? '?'} days';
+        threshold = intOrNull(json['threshold']);
+    }
+
+    // The lifetime and recursion only mean something to a snapshot task.
+    if (kind != TrueNasTaskKind.snapshot) {
+      lifetimeValue = null;
+      lifetimeUnit = null;
+      recursive = false;
     }
 
     return TrueNasProtectionTask(
@@ -120,8 +236,32 @@ class TrueNasProtectionTask {
       isPull:
           kind == TrueNasTaskKind.replication &&
           stringOrNull(json['direction'])?.toUpperCase() == 'PULL',
+      rawState: rawState,
+      at: at,
+      failure: failure,
+      schedule: schedule,
+      lifetimeValue: lifetimeValue,
+      lifetimeUnit: lifetimeUnit,
+      recursive: recursive,
+      namingSchema: stringOrNull(json['naming_schema']),
+      auto: auto,
+      periodicSnapshotIds: periodicIds,
+      threshold: threshold,
+      sourceDatasets: sourceDatasets,
+      targetDataset: targetDataset,
+      path: path,
+      remoteHost: remoteHost,
+      direction: direction,
+      transport: transport,
     );
   }
+}
+
+/// A TrueNAS `{"$date": ms}` time, or null when the value is not one.
+DateTime? _dateOrNull(Object? raw) {
+  final ms = intOrNull(mapOrNull(raw)?[r'$date']);
+  if (ms == null || ms <= 0) return null;
+  return DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
 }
 
 /// A raw TrueNAS value as its word, or nothing when the value is absent.

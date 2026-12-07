@@ -1,0 +1,35 @@
+[
+  {
+    "id": 1,
+    "name": "flash-to-data",
+    "direction": "PUSH",
+    "transport": "SSH",
+    "source_datasets": ["tank/media"],
+    "target_dataset": "backup/media",
+    "enabled": true,
+    "auto": true,
+    "periodic_snapshot_tasks": [{"id": 1}],
+    "schedule": {"minute": "0", "hour": "3", "dom": "*", "month": "*", "dow": "*"},
+    "state": {
+      "state": "FINISHED",
+      "datetime": {"$date": 1767000000000}
+    }
+  },
+  {
+    "id": 2,
+    "name": "flash-to-other",
+    "direction": "PUSH",
+    "transport": "SSH",
+    "source_datasets": ["tank/photos", "tank/docs"],
+    "target_dataset": "archive/photos",
+    "enabled": false,
+    "auto": false,
+    "periodic_snapshot_tasks": [],
+    "schedule": null,
+    "state": {
+      "state": "ERROR",
+      "datetime": {"$date": 1767003600000},
+      "error": "[EFAULT] Failed connecting to remote host 'nas2.lan': ssh: connect to host nas2.lan port 22: Connection refused"
+    }
+  }
+]
