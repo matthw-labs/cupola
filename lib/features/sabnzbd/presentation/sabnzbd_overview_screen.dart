@@ -83,7 +83,7 @@ class SabnzbdOverviewScreen extends StatelessWidget {
       sections: (ref) => [
         const _HistoryAttention(),
         const _QueueSection(),
-        const _HistoryTodaySection(),
+        ServiceOverviewPlaced.side(child: const _HistoryTodaySection()),
       ],
     );
   }

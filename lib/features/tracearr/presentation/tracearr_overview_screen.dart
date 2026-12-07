@@ -68,11 +68,11 @@ class TracearrOverviewScreen extends StatelessWidget {
       topPadding: topPadding,
       refresh: _refresh,
       sections: (ref) => const [
-        SizedBox(height: 8),
-        _ServersSection(),
+        ServiceOverviewPlaced.across(child: SizedBox(height: 8)),
+        ServiceOverviewPlaced.side(child: _ServersSection()),
         _PlayingSection(),
         _ViolationsSection(),
-        _TopWeekSection(),
+        ServiceOverviewPlaced.side(child: _TopWeekSection()),
       ],
     );
   }

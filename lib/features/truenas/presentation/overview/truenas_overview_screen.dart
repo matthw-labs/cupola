@@ -62,12 +62,12 @@ class TrueNasOverviewScreen extends StatelessWidget {
       refresh: invalidateTrueNasOverview,
       sections: (ref) => const [
         // The key's banner, first, when it may not write what this page does.
-        _CapabilitySection(),
+        ServiceOverviewPlaced.across(child: _CapabilitySection()),
         _NeedsYouSection(),
-        _NoticesSection(),
+        ServiceOverviewPlaced.side(child: _NoticesSection()),
         _PoolsSection(),
         _RunningSection(),
-        _MachineSection(),
+        ServiceOverviewPlaced.side(child: _MachineSection()),
       ],
     );
   }

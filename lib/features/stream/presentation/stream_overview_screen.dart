@@ -231,6 +231,15 @@ class _OverviewBody extends ConsumerWidget {
         libraries.hasError &&
         !libraries.hasValue;
 
+    final availability = sectionsOrOneLine(
+      ref,
+      service,
+      const [],
+      ownSilence: true,
+      instanceId: instanceId,
+    );
+    final unavailable = availability.isNotEmpty;
+
     return RefreshIndicator(
       onRefresh: () async {
         refresh();
@@ -241,52 +250,71 @@ class _OverviewBody extends ConsumerWidget {
       child: ServiceOverviewScroll(
         topPadding: topPadding,
         children: [
-          ServiceOverviewIdentity(service: service, instanceId: instanceId),
-          ...sectionsOrOneLine(
-            ref,
-            service,
-            ownSilence: true,
-            instanceId: instanceId,
-            [
-              ServiceKpiPeek.room(kpis: _kpisOf(ref), service: service),
-              if (serverDark)
-                ServiceOfflineState.failure(
-                  service: service,
-                  instanceId: instanceId,
-                  error: sessions.error!,
-                  onRetry: refresh,
-                )
-              else ...[
-                // Who is watching, first and on both servers: it is the one fact
-                // only a media server holds, and the only region on this page
-                // that is about people rather than about files.
-                StreamNowPlayingSection.slab(
-                  service: service,
-                  instanceId: instanceId,
-                  sessions: sessions,
-                ),
-                if (service.speaksMediaBrowser &&
-                    ref.watch(
-                      mediaBrowserProvidersOf(
-                        service,
-                      ).lacksAdministratorFor(instanceId),
-                    ))
-                  const JellyfinOwnPlaybackNote(),
-                const SizedBox(height: AppSpacing.lg),
-                // The glance at what is being watched (decision
-                // `P-stream-library-browse`): what the viewer is partway
-                // through, and what was added, each leading to Activity
-                // where it is whole.
-                for (final shelf in _glance)
-                  StreamWatchingRail(
-                    service: service,
-                    instanceId: instanceId,
-                    shelf: shelf,
-                  ),
-                _LibrariesSection(service: service, instanceId: instanceId),
-                if (_isPlex) _ServerSection(instanceId: instanceId),
-              ],
+          // The same placement every Overview takes: an unanswered lens says
+          // its one line in place of the page, and a dark server is one column
+          // (its offline state), as is a page down to one line.
+          ServiceOverviewLayout(
+            head: [
+              ServiceOverviewIdentity(service: service, instanceId: instanceId),
+              ...availability,
+              if (!unavailable)
+                ServiceKpiPeek.room(kpis: _kpisOf(ref), service: service),
             ],
+            sections: unavailable
+                ? const []
+                : serverDark
+                ? [
+                    ServiceOfflineState.failure(
+                      service: service,
+                      instanceId: instanceId,
+                      error: sessions.error!,
+                      onRetry: refresh,
+                    ),
+                  ]
+                : [
+                    // Who is watching, first and on both servers: it is the one
+                    // fact only a media server holds, and the only region on
+                    // this page that is about people rather than about files.
+                    StreamNowPlayingSection.slab(
+                      service: service,
+                      instanceId: instanceId,
+                      sessions: sessions,
+                    ),
+                    if (service.speaksMediaBrowser &&
+                        ref.watch(
+                          mediaBrowserProvidersOf(
+                            service,
+                          ).lacksAdministratorFor(instanceId),
+                        ))
+                      const JellyfinOwnPlaybackNote(),
+                    // The gap and the glance sit under the columns: the rails
+                    // span the page (decision `P-stream-library-browse`): what
+                    // the viewer is partway through, and what was added, each
+                    // leading to Activity where it is whole.
+                    ServiceOverviewPlaced.across(
+                      child: const SizedBox(height: AppSpacing.lg),
+                    ),
+                    for (final shelf in _glance)
+                      ServiceOverviewPlaced.across(
+                        child: StreamWatchingRail(
+                          service: service,
+                          instanceId: instanceId,
+                          shelf: shelf,
+                        ),
+                      ),
+                    ServiceOverviewPlaced.side(
+                      child: _LibrariesSection(
+                        service: service,
+                        instanceId: instanceId,
+                      ),
+                    ),
+                    if (_isPlex)
+                      ServiceOverviewPlaced.side(
+                        child: _ServerSection(instanceId: instanceId),
+                      ),
+                  ],
+            tail: const [],
+            columns: !unavailable && !serverDark,
           ),
         ],
       ),

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart'
 import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/api/base_arr_service.dart';
+import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/status/lexicon.dart';
@@ -14,6 +15,7 @@ import 'package:cupola/core/utils/arr_overview.dart';
 import 'package:cupola/core/utils/image_utils.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/widgets/async_value_widget.dart';
+import 'package:cupola/core/widgets/balanced_columns.dart';
 import 'package:cupola/core/widgets/beside_or_below.dart';
 import 'package:cupola/core/widgets/media_browse_scaffold.dart'
     show MediaBrowseTileShape;
@@ -972,12 +974,16 @@ ProviderListenable<AsyncValue<ServiceSummary>> _overviewSummary(
   return instanceSummaryProvider((service: service, instanceId: instanceId));
 }
 
-/// Host, version, whether it is answering, and which connection you are
-/// reading.
+/// Host, version, whether it is answering, and, only when the page reads a
+/// connection other than the lens, a chip naming it.
+///
+/// The lens is named once, by the service header's badge, so the chip is not
+/// drawn for it. It is drawn for a visit to another connection (a media server
+/// opened on a second one), which the header does not name.
 ///
 /// [instanceId] is the connection the page reads when that is not the lens's:
 /// a visit to a media server opened on another connection. Null or empty is
-/// the lens.
+/// the lens, and an id that names no connection reads the lens too.
 class ServiceOverviewIdentity extends ConsumerWidget {
   const ServiceOverviewIdentity({
     super.key,
@@ -1038,9 +1044,13 @@ class ServiceOverviewIdentity extends ConsumerWidget {
     final version = summaryData != null && summaryData.isOnline
         ? summaryData.versionLabel
         : null;
+    // The lens is named once, by the service header's badge. The chip below
+    // only says a visit to another connection, which the header does not.
+    final lensId = ref.watch(activeInstanceProvider(service))?.id;
+    final visiting = hasLens && instance != null && instance.id != lensId;
     // The app's one rule for naming a connection: with two, a connection the
     // user never named still reads `Radarr 2` rather than nothing at all.
-    final lens = hasLens && instance != null
+    final lens = visiting
         ? ref.watch(connectionNameProvider(instance.id))
         : null;
 
@@ -1335,19 +1345,122 @@ class _ServiceOverviewBody extends ConsumerWidget {
         await Future<void>.delayed(AppAnimation.durationMd);
       },
       // One scroll view for the whole page: the regions are one column of
-      // reading, not independently scrolling panes.
+      // reading, not independently scrolling panes. The widgets are built
+      // here, where `ref` may watch; the layout only places them.
       child: ServiceOverviewScroll(
         topPadding: page.topPadding,
         children: [
-          ServiceOverviewIdentity(service: service),
-          ...availability,
-          if (!unavailable || activity != null) readout,
-          if (!unavailable) ...page.sections(ref),
-          if (unavailable && page.lastQueue != null) page.lastQueue!,
+          ServiceOverviewLayout(
+            head: [
+              ServiceOverviewIdentity(service: service),
+              ...availability,
+              if (!unavailable || activity != null) readout,
+            ],
+            sections: unavailable ? const [] : page.sections(ref),
+            tail: [if (unavailable && page.lastQueue != null) page.lastQueue!],
+            columns: !unavailable,
+          ),
         ],
       ),
     );
   }
+}
+
+/// Places an Overview's built parts by the width it is given: one column in the
+/// reading well below [AppBreakpoints.columnsFrom], and from it the Home's
+/// form. The identity, the availability line and the readout ([head]) stay
+/// across the top; then the sections wrapped `.across` that come before the
+/// first column section; then [BalancedColumns] with the `main` and `side`
+/// sections in their order; then the rest of the `.across` sections and [tail]
+/// (the retained queue).
+///
+/// [columns] is false when the page is down to one line: that stays one column
+/// at every width. The parts are built by the caller, where `ref` may watch;
+/// this widget only places them.
+class ServiceOverviewLayout extends StatelessWidget {
+  const ServiceOverviewLayout({
+    super.key,
+    required this.head,
+    required this.sections,
+    required this.tail,
+    required this.columns,
+  });
+
+  final List<Widget> head;
+  final List<Widget> sections;
+  final List<Widget> tail;
+  final bool columns;
+
+  @override
+  Widget build(BuildContext context) =>
+      LayoutBuilder(builder: (context, box) => _place(box.maxWidth));
+
+  Widget _place(double width) {
+    if (!columns || width < AppBreakpoints.columnsFrom) {
+      return Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: AppBreakpoints.wellInset(width),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [...head, ...sections, ...tail],
+        ),
+      );
+    }
+    final lead = <Widget>[];
+    final main = <Widget>[];
+    final side = <Widget>[];
+    final after = <Widget>[];
+    var inColumns = false;
+    for (final section in sections) {
+      final placed = section is ServiceOverviewPlaced ? section : null;
+      final content = placed?.child ?? section;
+      switch (placed?._place) {
+        case _Place.across:
+          (inColumns ? after : lead).add(content);
+        case _Place.side:
+          inColumns = true;
+          side.add(content);
+        case null:
+          inColumns = true;
+          main.add(content);
+      }
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ...head,
+        ...lead,
+        if (main.isNotEmpty || side.isNotEmpty)
+          BalancedColumns(main: main, side: side),
+        ...after,
+        ...tail,
+      ],
+    );
+  }
+}
+
+enum _Place { side, across }
+
+/// Where an Overview section stands on a page wide enough for columns. A
+/// section not wrapped is the main column's. The wrapper draws only its
+/// [child]: [_overviewLayout] reads the place and the body lays it out.
+///
+/// `.side` is the right-hand column, of the words for what is coming, what is
+/// kept and what happened. `.across` spans the page, under the columns when it
+/// follows them (the poster shelves), above them when it leads (a warning).
+class ServiceOverviewPlaced extends StatelessWidget {
+  const ServiceOverviewPlaced.side({super.key, required this.child})
+    : _place = _Place.side;
+
+  const ServiceOverviewPlaced.across({super.key, required this.child})
+    : _place = _Place.across;
+
+  final Widget child;
+  final _Place _place;
+
+  @override
+  Widget build(BuildContext context) => child;
 }
 
 /// The one scroll view of an Overview: the band's room at its top, the

@@ -84,8 +84,8 @@ class QbittorrentOverviewScreen extends StatelessWidget {
       sections: (ref) => [
         const _NeedsAttentionSection(),
         const _QueueSection(),
-        const _CategoriesSection(),
-        const _SessionSection(),
+        ServiceOverviewPlaced.side(child: const _CategoriesSection()),
+        ServiceOverviewPlaced.side(child: const _SessionSection()),
       ],
     );
   }

@@ -80,8 +80,8 @@ class SeerrOverviewScreen extends StatelessWidget {
       sections: (ref) => [
         const _DecisionsSection(),
         const _ReportedProblemsSection(),
-        const _ProcessingSection(),
-        const _TrendingSection(),
+        ServiceOverviewPlaced.side(child: const _ProcessingSection()),
+        ServiceOverviewPlaced.across(child: const _TrendingSection()),
       ],
     );
   }

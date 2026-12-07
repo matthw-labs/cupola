@@ -27,6 +27,7 @@ class SetupDoors extends StatelessWidget {
     required this.onSignIn,
     this.onDemo,
     this.showLines,
+    this.quietAlignment = AlignmentDirectional.center,
   });
 
   /// Opens Connect, with Seerr proposed.
@@ -45,6 +46,12 @@ class SetupDoors extends StatelessWidget {
   /// Whether the lines under the doors are drawn; null leaves it to
   /// [showsLines]. A caller that knows how much room the doors have says.
   final bool? showLines;
+
+  /// Where the quiet links and their lines sit across the doors: centred under
+  /// a full-width column (the phone's), start-aligned where the column itself
+  /// is start-aligned (a window's two-sided Welcome). The buttons take the
+  /// column's width either way, so the links follow it rather than the centre.
+  final AlignmentDirectional quietAlignment;
 
   /// What the primary door leads with. Said under it rather than in it, so
   /// the button stays a verb.
@@ -77,6 +84,9 @@ class SetupDoors extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lines = showLines ?? showsLines(context);
+    final quietText = quietAlignment == AlignmentDirectional.centerStart
+        ? TextAlign.start
+        : TextAlign.center;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -111,10 +121,14 @@ class SetupDoors extends StatelessWidget {
           const _Hint(signInHint),
         ],
         SizedBox(height: lines ? AppSpacing.md : AppSpacing.sm),
-        Center(
+        Align(
+          alignment: quietAlignment,
           child: TextButton(
             onPressed: onCopy,
-            style: _quietStyle(context),
+            style: _quietStyle(
+              context,
+              start: quietAlignment == AlignmentDirectional.centerStart,
+            ),
             child: Semantics(
               hint: copyHint,
               child: const Text('Copy from another device'),
@@ -123,14 +137,18 @@ class SetupDoors extends StatelessWidget {
         ),
         if (lines) ...[
           const SizedBox(height: AppSpacing.xs),
-          const _Hint(copyHint, align: TextAlign.center),
+          _Hint(copyHint, align: quietText),
         ],
         if (onDemo case final onDemo?) ...[
           SizedBox(height: lines ? AppSpacing.sm : 0),
-          Center(
+          Align(
+            alignment: quietAlignment,
             child: TextButton(
               onPressed: onDemo,
-              style: _quietStyle(context),
+              style: _quietStyle(
+                context,
+                start: quietAlignment == AlignmentDirectional.centerStart,
+              ),
               child: Semantics(
                 hint: demoHint,
                 child: const Text('Explore a demo home'),
@@ -139,7 +157,7 @@ class SetupDoors extends StatelessWidget {
           ),
           if (lines) ...[
             const SizedBox(height: AppSpacing.xs),
-            const _Hint(demoHint, align: TextAlign.center),
+            _Hint(demoHint, align: quietText),
           ],
         ],
       ],
@@ -151,11 +169,18 @@ class SetupDoors extends StatelessWidget {
 /// the 48 Material pads every button to: on a 667pt phone at 1.4 times the
 /// reading size the four doors otherwise cover the end of the Welcome's
 /// sentence. Android keeps its 48dp.
-ButtonStyle _quietStyle(BuildContext context) {
+ButtonStyle _quietStyle(BuildContext context, {required bool start}) {
   final theme = Theme.of(context);
   return retryInkStyle(theme.colorScheme).copyWith(
     tapTargetSize: theme.platform == TargetPlatform.iOS
         ? MaterialTapTargetSize.shrinkWrap
+        : null,
+    // Start-aligned, the label stands on the column's edge like the hint
+    // under it: the button's start padding would indent it by its own 8.
+    padding: start
+        ? const WidgetStatePropertyAll(
+            EdgeInsetsDirectional.only(end: AppSpacing.sm),
+          )
         : null,
   );
 }
@@ -166,8 +191,8 @@ class _Hint extends StatelessWidget {
 
   final String text;
 
-  /// Centred under the copy link, which is centred; flush with the buttons'
-  /// edge under the two buttons.
+  /// Under the quiet links, which follow [SetupDoors.quietAlignment]; null
+  /// leaves the text to start, flush with the buttons' edge.
   final TextAlign? align;
 
   @override

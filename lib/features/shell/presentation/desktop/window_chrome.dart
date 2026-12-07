@@ -249,7 +249,15 @@ class WindowChrome extends ConsumerWidget {
     );
   }
 
-  /// The instance the current service is being viewed through, if it has a name.
+  /// The instance the current service is being viewed through, if it has a name,
+  /// shown only where the service's header does not name it.
+  ///
+  /// A lens is named once. On a tab's root the service header draws the
+  /// [InstanceLensBadge] (it names the connection in view and switches it), so
+  /// the strip stays silent there. On a page pushed over a tab the header is
+  /// covered, and the strip is the only place that says which connection the
+  /// page reads. A service with no tabs (TrueNAS) draws no header at all, so
+  /// its strip keeps the chip.
   ///
   /// Nothing is shown for a single-instance service: an unnamed instance has no
   /// label to print, and a chip reading `Lens: Radarr` while the breadcrumb
@@ -263,17 +271,10 @@ class WindowChrome extends ConsumerWidget {
       orElse: () => ServiceKey.seerr,
     );
     if (service.routeParam != crumbSegments[1]) return null;
-    // A service whose shell mounts `ConnectionInViewScope` (a media server's)
-    // names the connection it reads in its own tab header, which reads what the
-    // visit has in view. This strip only has the location, which at a tab's
-    // root carries the link the tab was opened from or none, and so would name
-    // the lens, or a connection chosen since in the lens sheet: a second,
-    // wrong, reading beside the right one. A page pushed from a tab is one
-    // connection's, and its location says which.
-    if (service.mountsConnectionInView &&
-        isServiceTabRoot(service, location.path)) {
-      return null;
-    }
+    // A tab's root: the service header names the connection (the lens, or the
+    // one in view on a media server's visit) and switches it. Naming it here
+    // too is the second reading this strip exists to avoid.
+    if (isServiceTabRoot(service, location.path)) return null;
     // The connection the page reads: a detail page opened with `?i=` reads
     // that one, whatever the lens is on.
     final instanceId = locationInstanceId(ref, service, location);

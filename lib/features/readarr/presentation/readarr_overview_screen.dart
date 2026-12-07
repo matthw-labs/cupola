@@ -63,15 +63,19 @@ class ReadarrOverviewScreen extends StatelessWidget {
             readarrAuthorsProvider,
           ],
         ),
-        ArrWantedSection(
-          service: ServiceKey.readarr,
-          items: readarrNeedsAttentionProvider,
+        ServiceOverviewPlaced.side(
+          child: ArrWantedSection(
+            service: ServiceKey.readarr,
+            items: readarrNeedsAttentionProvider,
+          ),
         ),
-        const _RootFolderSection(),
-        ArrHistoryTodaySection(
-          service: ServiceKey.readarr,
-          entries: readarrHistoryTodayProvider,
-          retry: [readarrHistoryTodayProvider],
+        ServiceOverviewPlaced.side(child: const _RootFolderSection()),
+        ServiceOverviewPlaced.side(
+          child: ArrHistoryTodaySection(
+            service: ServiceKey.readarr,
+            entries: readarrHistoryTodayProvider,
+            retry: [readarrHistoryTodayProvider],
+          ),
         ),
       ],
     );

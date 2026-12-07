@@ -48,7 +48,10 @@ class BazarrOverviewScreen extends StatelessWidget {
       service: ServiceKey.bazarr,
       topPadding: topPadding,
       refresh: _refresh,
-      sections: (ref) => [const _WantedSection(), const _HistorySection()],
+      sections: (ref) => [
+        const _WantedSection(),
+        ServiceOverviewPlaced.side(child: const _HistorySection()),
+      ],
     );
   }
 }

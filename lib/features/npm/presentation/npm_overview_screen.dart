@@ -93,12 +93,14 @@ class NpmOverviewScreen extends StatelessWidget {
         // `changeme` outranks anything a section could say, and the band
         // that explains an attenuated control has to be readable before the
         // control is reached.
-        const NpmDefaultAdminWarning(),
-        const NpmCapabilityBannerSlot(),
-        const SizedBox(height: AppSpacing.sm),
+        ServiceOverviewPlaced.across(child: const NpmDefaultAdminWarning()),
+        ServiceOverviewPlaced.across(child: const NpmCapabilityBannerSlot()),
+        ServiceOverviewPlaced.across(
+          child: const SizedBox(height: AppSpacing.sm),
+        ),
         const _NeedsAttentionSection(),
         const _ProxyHostsSection(),
-        const _CertificatesSection(),
+        ServiceOverviewPlaced.side(child: const _CertificatesSection()),
       ],
     );
   }

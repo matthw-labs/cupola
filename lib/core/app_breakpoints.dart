@@ -114,6 +114,11 @@ abstract final class AppBreakpoints {
   /// a line too long to follow.
   static const double readingWell = DesignTokens.breakpointReadingWell;
 
+  /// Width at which a page with columns (the Home, a service's Overview) lays
+  /// them out as two: a main column of at least 560 beside a side one of at
+  /// least 400. Below it the page is one column in the reading well.
+  static const double columnsFrom = 960;
+
   /// How far a page read as one column insets its content on each side so
   /// that it stops at [well] and centres: nothing on a phone, or in a pane
   /// no wider than the well.

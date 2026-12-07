@@ -84,7 +84,7 @@ class SonarrOverviewScreen extends StatelessWidget {
       topPadding: topPadding,
       refresh: _refresh,
       sections: (ref) => [
-        const _AiringSection(),
+        ServiceOverviewPlaced.side(child: const _AiringSection()),
         ArrNeedsYouSection(
           service: ServiceKey.sonarr,
           items: sonarrNeedsAttentionProvider,
@@ -95,15 +95,19 @@ class SonarrOverviewScreen extends StatelessWidget {
             sonarrBacklogProvider,
           ],
         ),
-        ArrWantedSection(
-          service: ServiceKey.sonarr,
-          items: sonarrNeedsAttentionProvider,
+        ServiceOverviewPlaced.side(
+          child: ArrWantedSection(
+            service: ServiceKey.sonarr,
+            items: sonarrNeedsAttentionProvider,
+          ),
         ),
-        const _RecentlyDownloadedSection(),
-        ArrHistoryTodaySection(
-          service: ServiceKey.sonarr,
-          entries: sonarrHistoryTodayProvider,
-          retry: [sonarrHistoryTodayProvider, sonarrHistoryPageProvider],
+        ServiceOverviewPlaced.across(child: const _RecentlyDownloadedSection()),
+        ServiceOverviewPlaced.side(
+          child: ArrHistoryTodaySection(
+            service: ServiceKey.sonarr,
+            entries: sonarrHistoryTodayProvider,
+            retry: [sonarrHistoryTodayProvider, sonarrHistoryPageProvider],
+          ),
         ),
       ],
     );

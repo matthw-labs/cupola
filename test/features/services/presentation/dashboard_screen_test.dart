@@ -39,7 +39,7 @@ import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/features/discover/domain/library_calendar.dart';
 import 'package:cupola/features/discover/presentation/library_calendar_provider.dart';
 import 'package:cupola/features/home/data/resume.dart';
-import 'package:cupola/features/home/presentation/widgets/balanced_columns.dart';
+import 'package:cupola/core/widgets/balanced_columns.dart';
 import 'package:cupola/features/home/presentation/widgets/downloads_module.dart';
 import 'package:cupola/features/home/presentation/widgets/home_module_parts.dart';
 import 'package:cupola/features/home/presentation/widgets/requests_module.dart';

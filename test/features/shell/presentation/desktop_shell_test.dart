@@ -480,6 +480,21 @@ void main() {
         expect(find.textContaining('Lens: Radarr 1'), findsOneWidget);
       });
     });
+
+    testWidgets(
+      'two Radarr at a tab root: the header names the lens, the strip '
+      'does not name it again',
+      (tester) async {
+        await onPlatform(TargetPlatform.macOS, () async {
+          await _pumpShell(
+            tester,
+            initialLocation: '/stack/radarr/overview',
+            overrides: await _world(instances: _twoRadarr),
+          );
+          expect(find.textContaining('Lens: '), findsNothing);
+        });
+      },
+    );
   });
 
   testWidgets('a page opened with ?i= names the connection it reads, not '

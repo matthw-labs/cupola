@@ -63,9 +63,9 @@ class TransmissionOverviewScreen extends StatelessWidget {
       sections: (ref) => [
         const _TransmissionAttention(),
         const _TransferringSection(),
-        const _LabelsSection(),
-        const _SessionSection(),
-        const _FinishedTodaySection(),
+        ServiceOverviewPlaced.side(child: const _LabelsSection()),
+        ServiceOverviewPlaced.side(child: const _SessionSection()),
+        ServiceOverviewPlaced.side(child: const _FinishedTodaySection()),
       ],
     );
   }
