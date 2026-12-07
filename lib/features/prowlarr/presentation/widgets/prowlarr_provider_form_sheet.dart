@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/core/widgets/app_bottom_sheet.dart';
 import 'package:cupola/features/prowlarr/domain/models/prowlarr_models.dart';
@@ -314,7 +315,10 @@ class _ProviderFormState extends ConsumerState<_ProviderForm> {
                           height: 16,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Icon(Icons.network_check_rounded, size: 18),
+                      : const Icon(
+                          Icons.network_check_rounded,
+                          size: DesignTokens.sizeIcon,
+                        ),
                   label: const Text('Test'),
                 ),
               ),
@@ -328,7 +332,10 @@ class _ProviderFormState extends ConsumerState<_ProviderForm> {
                           height: 16,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Icon(Icons.save_rounded, size: 18),
+                      : const Icon(
+                          Icons.save_rounded,
+                          size: DesignTokens.sizeIcon,
+                        ),
                   label: Text(widget.isNew ? 'Add' : 'Save'),
                 ),
               ),
@@ -342,7 +349,10 @@ class _ProviderFormState extends ConsumerState<_ProviderForm> {
                   : () => Navigator.of(
                       context,
                     ).pop(ProwlarrFormOutcome.deleteRequested),
-              icon: const Icon(Icons.delete_outline_rounded, size: 18),
+              icon: const Icon(
+                Icons.delete_outline_rounded,
+                size: DesignTokens.sizeIconS,
+              ),
               // The theme's own text button: red means unreachable and nothing
               // else, and the confirmation this opens says what goes.
               label: Text('Delete ${widget.kind.singular}'),

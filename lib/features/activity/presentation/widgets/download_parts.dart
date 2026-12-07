@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/byte_format.dart' show spokenBytesPerSecond;
 import 'package:cupola/core/utils/dot_separator.dart';
@@ -63,7 +64,7 @@ class DownloadHero extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppRadius.poster),
                 border: Border.all(color: room.hair),
               ),
-              child: Icon(icon, size: 28, color: room.inkSecondary),
+              child: Icon(icon, size: width * 0.32, color: room.inkSecondary),
             )
           : ExcludeSemantics(child: ContentCard(imageUrl: url)),
     );
@@ -427,7 +428,7 @@ class _StepTile extends StatelessWidget {
     final glyph = switch (step.state) {
       DownloadStepState.done => Icon(
         Icons.check_circle_rounded,
-        size: 16,
+        size: DesignTokens.sizeIconS,
         color: tone(StatusTone.success),
       ),
       DownloadStepState.now => SizedBox.square(
@@ -441,7 +442,7 @@ class _StepTile extends StatelessWidget {
       ),
       DownloadStepState.stopped => Icon(
         Icons.pause_circle_rounded,
-        size: 16,
+        size: DesignTokens.sizeIconS,
         color: room.inkSecondary,
       ),
       DownloadStepState.later => Container(
@@ -454,7 +455,7 @@ class _StepTile extends StatelessWidget {
       ),
       DownloadStepState.fault => Icon(
         Icons.warning_rounded,
-        size: 16,
+        size: DesignTokens.sizeIconXs,
         color: tone(StatusTone.warning),
       ),
     };

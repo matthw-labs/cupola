@@ -5,6 +5,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/features/pairing/domain/pair_link.dart';
 
 /// The camera, pointed at the other device's code: the first code that is a
@@ -176,7 +177,7 @@ class _CameraUnavailable extends StatelessWidget {
               const Icon(
                 Icons.no_photography_outlined,
                 color: Colors.white,
-                size: 32,
+                size: DesignTokens.sizeIconXl,
               ),
               const SizedBox(height: AppSpacing.md),
               Text(

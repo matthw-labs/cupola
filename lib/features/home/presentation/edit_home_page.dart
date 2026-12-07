@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/audience.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/ambient_scaffold.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
@@ -343,7 +344,7 @@ class _ModuleRow extends ConsumerWidget {
                     height: 44,
                     child: Icon(
                       Icons.drag_indicator_rounded,
-                      size: 22,
+                      size: DesignTokens.sizeIcon,
                       color: room.inkSecondary,
                     ),
                   ),
@@ -413,7 +414,7 @@ class _FootRow extends ConsumerWidget {
               height: 44,
               child: Icon(
                 Icons.vertical_align_bottom_rounded,
-                size: 20,
+                size: DesignTokens.sizeIcon,
                 color: room.inkTertiary,
               ),
             ),
@@ -467,7 +468,7 @@ class _Arrow extends StatelessWidget {
             height: 44,
             child: Icon(
               icon,
-              size: 20,
+              size: DesignTokens.sizeIcon,
               color: onTap == null ? room.inkDisabled : room.ink,
             ),
           ),
@@ -489,7 +490,10 @@ class _ResetButton extends StatelessWidget {
       width: double.infinity,
       child: OutlinedButton.icon(
         onPressed: onPressed,
-        icon: const Icon(Icons.restart_alt_rounded, size: 20),
+        icon: const Icon(
+          Icons.restart_alt_rounded,
+          size: DesignTokens.sizeIcon,
+        ),
         label: const Text('Reset to default'),
       ),
     );

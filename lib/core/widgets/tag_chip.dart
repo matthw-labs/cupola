@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/theme.dart';
 
@@ -58,7 +59,7 @@ class TagChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 14, color: ink),
+            Icon(icon, size: DesignTokens.sizeIconXxs, color: ink),
             const SizedBox(width: AppSpacing.xs),
           ],
           // Flexible: a title wider than its place wraps inside the chip

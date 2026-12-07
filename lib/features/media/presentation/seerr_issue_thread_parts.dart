@@ -79,7 +79,7 @@ class IssueTitleCard extends StatelessWidget {
             const SizedBox(width: AppSpacing.xs),
             Icon(
               Icons.chevron_right_rounded,
-              size: 20,
+              size: DesignTokens.sizeIcon,
               color: room.inkTertiary,
             ),
           ],
@@ -171,7 +171,7 @@ class IssueReplyBubble extends StatelessWidget {
             child: own
                 ? Icon(
                     Icons.person_outline_rounded,
-                    size: 20,
+                    size: DesignTokens.sizeIcon,
                     color: room.inkSecondary,
                   )
                 : Text(
@@ -273,7 +273,7 @@ class IssueReplyMenu extends StatelessWidget {
           hint: verdict.reason,
           child: Row(
             children: [
-              Icon(icon, size: 20, color: room.ink),
+              Icon(icon, size: DesignTokens.sizeIcon, color: room.ink),
               const SizedBox(width: AppSpacing.md),
               Text(text, style: AppType.row.copyWith(color: room.ink)),
             ],
@@ -284,12 +284,16 @@ class IssueReplyMenu extends StatelessWidget {
       position: PopupMenuPosition.under,
       // A 44pt target in the 20pt line, without growing it.
       padding: EdgeInsets.zero,
-      iconSize: 20,
+      iconSize: DesignTokens.sizeIcon,
       style: IconButton.styleFrom(
         minimumSize: const Size.square(DesignTokens.sizeTouch),
         visualDensity: VisualDensity.standard,
       ),
-      icon: Icon(Icons.more_horiz_rounded, size: 20, color: room.inkSecondary),
+      icon: Icon(
+        Icons.more_horiz_rounded,
+        size: DesignTokens.sizeIcon,
+        color: room.inkSecondary,
+      ),
       onSelected: (action) {
         final verdict = action == IssueReplyAction.edit ? edit : delete;
         if (verdict.acts) {
@@ -350,7 +354,7 @@ class IssueReplyEditor extends StatelessWidget {
             ),
             child: Icon(
               Icons.person_outline_rounded,
-              size: 20,
+              size: DesignTokens.sizeIcon,
               color: room.inkSecondary,
             ),
           ),
@@ -497,7 +501,11 @@ class _SendButton extends StatelessWidget {
               color: room.inkSecondary,
             ),
           )
-        : Icon(Icons.send_rounded, size: 22, color: room.ink);
+        : Icon(
+            Icons.send_rounded,
+            size: DesignTokens.sizeIconL,
+            color: room.ink,
+          );
     final plate = Container(
       width: 52,
       height: 52,
@@ -572,7 +580,7 @@ class IssueFileRow extends StatelessWidget {
                 ),
                 child: Icon(
                   file.episode ? Icons.tv_outlined : Icons.movie_outlined,
-                  size: 19,
+                  size: DesignTokens.sizeIcon,
                   color: room.inkSecondary,
                 ),
               ),
@@ -604,7 +612,7 @@ class IssueFileRow extends StatelessWidget {
               const SizedBox(width: AppSpacing.xs),
               Icon(
                 Icons.chevron_right_rounded,
-                size: 20,
+                size: DesignTokens.sizeIcon,
                 color: room.inkTertiary,
               ),
             ],

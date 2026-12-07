@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/widgets/media_find.dart';
@@ -118,7 +119,11 @@ class _ShowAll extends ConsumerWidget {
                 style: AppType.label.copyWith(color: color),
               ),
             ),
-            Icon(Icons.chevron_right_rounded, size: 18, color: color),
+            Icon(
+              Icons.chevron_right_rounded,
+              size: DesignTokens.sizeIconS,
+              color: color,
+            ),
           ],
         ),
       ),

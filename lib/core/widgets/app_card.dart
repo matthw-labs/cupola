@@ -5,6 +5,7 @@ import 'package:cupola/core/app_elevation.dart';
 import 'package:cupola/core/app_gradients.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/pressable_scale.dart';
@@ -535,7 +536,10 @@ class SettingsCard extends StatelessWidget {
                 borderRadius: AppRadius.borderRadiusSm,
               ),
               child: IconTheme(
-                data: IconThemeData(color: leadingInk, size: 20),
+                data: IconThemeData(
+                  color: leadingInk,
+                  size: DesignTokens.sizeIcon,
+                ),
                 child: Center(child: leading!),
               ),
             ),
@@ -589,6 +593,7 @@ class SettingsCard extends StatelessWidget {
             child: Icon(
               Icons.chevron_right_rounded,
               color: colorScheme.onSurfaceVariant,
+              size: DesignTokens.sizeIcon,
             ),
           ),
         ],

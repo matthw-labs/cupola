@@ -197,7 +197,7 @@ class MediaValueRow extends StatelessWidget {
               const SizedBox(width: AppSpacing.xs),
               Icon(
                 Icons.chevron_right_rounded,
-                size: 18,
+                size: DesignTokens.sizeIcon,
                 color: room.inkTertiary,
               ),
             ],
@@ -350,7 +350,7 @@ class MediaLinkRow extends StatelessWidget {
                   const SizedBox(width: AppSpacing.xs),
                   Icon(
                     Icons.chevron_right_rounded,
-                    size: 18,
+                    size: DesignTokens.sizeIconXs,
                     color: room.inkTertiary,
                   ),
                 ],
@@ -486,7 +486,7 @@ class MediaBackPlate extends StatelessWidget {
     return MediaPlate(
       label: closes ? words.closeButtonTooltip : words.backButtonTooltip,
       icon: closes ? Icons.close_rounded : Icons.chevron_left_rounded,
-      iconSize: 24,
+      iconSize: DesignTokens.sizeIconL,
       onTap: pane?.onBack ?? () => Navigator.of(context).maybePop(),
     );
   }
@@ -500,7 +500,7 @@ class MediaPlate extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.onTap,
-    this.iconSize = 22,
+    this.iconSize = DesignTokens.sizeIconL,
   });
 
   /// What it does, for a screen reader: the glyph says nothing.

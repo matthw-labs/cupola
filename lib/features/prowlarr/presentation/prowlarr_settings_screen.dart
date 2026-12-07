@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/cupola_back_button.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -72,7 +73,7 @@ class ProwlarrSettingsScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             child: OutlinedButton.icon(
               onPressed: () => syncAppIndexersFlow(context, ref),
-              icon: const Icon(Icons.sync_rounded, size: 18),
+              icon: const Icon(Icons.sync_rounded, size: DesignTokens.sizeIcon),
               label: const Text('Sync app indexers'),
             ),
           ),
@@ -142,7 +143,7 @@ class _SettingsRow extends StatelessWidget {
                   ),
                   child: Icon(
                     icon,
-                    size: 18,
+                    size: DesignTokens.sizeIcon,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
@@ -180,7 +181,7 @@ class _SettingsRow extends StatelessWidget {
                   ),
                 Icon(
                   Icons.chevron_right_rounded,
-                  size: 18,
+                  size: DesignTokens.sizeIcon,
                   color: colorScheme.onSurfaceVariant,
                 ),
               ],

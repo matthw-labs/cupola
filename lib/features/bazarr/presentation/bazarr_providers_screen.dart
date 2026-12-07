@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
@@ -181,7 +182,10 @@ class _ProviderStatusList extends StatelessWidget {
             child: FilledButton.tonalIcon(
               key: const ValueKey('bazarr-reset-provider-throttles'),
               onPressed: onReset,
-              icon: const Icon(Icons.refresh_rounded),
+              icon: const Icon(
+                Icons.refresh_rounded,
+                size: DesignTokens.sizeIcon,
+              ),
               label: const Text('Reset throttles'),
             ),
           ),
@@ -217,7 +221,13 @@ class _ProviderStatusCard extends StatelessWidget {
       excludeChildSemantics: true,
       child: Row(
         children: [
-          ExcludeSemantics(child: Icon(Icons.hub_outlined, color: color)),
+          ExcludeSemantics(
+            child: Icon(
+              Icons.hub_outlined,
+              size: DesignTokens.sizeIcon,
+              color: color,
+            ),
+          ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(

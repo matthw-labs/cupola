@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/features/activity/data/selected_download.dart';
@@ -90,7 +91,7 @@ class _InspectorHeader extends ConsumerWidget {
           // measured 2.20:1 on paper.
           Icon(
             Icons.download_rounded,
-            size: 16,
+            size: DesignTokens.sizeIconXs,
             color: colorScheme.onSurfaceVariant,
           ),
           const SizedBox(width: AppSpacing.sm),
@@ -117,15 +118,21 @@ class _InspectorHeader extends ConsumerWidget {
                 key: selected.key,
               ),
             ),
-            icon: const Icon(Icons.open_in_full_rounded, size: 15),
-            iconSize: 15,
+            icon: const Icon(
+              Icons.open_in_full_rounded,
+              size: DesignTokens.sizeIconXs,
+            ),
+            iconSize: DesignTokens.sizeIconXs,
             tooltip: "Open the download's page",
           ),
           IconButton(
             onPressed: () =>
                 ref.read(selectedDownloadProvider.notifier).clear(),
-            icon: const Icon(Icons.close_rounded, size: 16),
-            iconSize: 16,
+            icon: const Icon(
+              Icons.close_rounded,
+              size: DesignTokens.sizeIconXs,
+            ),
+            iconSize: DesignTokens.sizeIconXs,
             tooltip: 'Close  ${ShellShortcuts.inspector}',
           ),
         ],

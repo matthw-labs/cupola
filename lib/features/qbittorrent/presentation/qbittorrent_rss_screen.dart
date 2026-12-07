@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/qbittorrent/domain/models/rss.dart';
@@ -207,7 +208,11 @@ class _FeedRow extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(
             children: [
-              Icon(Icons.rss_feed_rounded, color: color),
+              Icon(
+                Icons.rss_feed_rounded,
+                color: color,
+                size: DesignTokens.sizeIcon,
+              ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
@@ -274,7 +279,11 @@ class _RuleRow extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(
             children: [
-              Icon(Icons.rule_rounded, color: color),
+              Icon(
+                Icons.rule_rounded,
+                color: color,
+                size: DesignTokens.sizeIcon,
+              ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(

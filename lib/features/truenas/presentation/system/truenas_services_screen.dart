@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -123,7 +124,7 @@ class _ServiceTile extends ConsumerWidget {
               tooltip: item.enabled ? 'Disable autostart' : 'Enable autostart',
               icon: Icon(
                 item.enabled ? Icons.flash_on_rounded : Icons.flash_off_rounded,
-                size: 18,
+                size: DesignTokens.sizeIcon,
                 // Autostart on is a *setting*, not a fault. Amber said
                 // something was wrong with a service configured correctly,
                 // and not a health signal either, so not green: "on" is the

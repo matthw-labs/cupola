@@ -258,6 +258,9 @@ class _Identity extends StatelessWidget {
 
   final ServiceKey service;
 
+  /// The lit tile the service's mark sits in; the mark takes its share.
+  static const double _markTile = 24;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -268,14 +271,18 @@ class _Identity extends StatelessWidget {
       children: [
         ExcludeSemantics(
           child: Container(
-            width: 24,
-            height: 24,
+            width: _markTile,
+            height: _markTile,
             decoration: BoxDecoration(
               color: room.fillStrong,
               borderRadius: BorderRadius.circular(DesignTokens.radiusSm2),
               border: Border.all(color: room.edge),
             ),
-            child: Icon(service.icon, size: 14, color: colorScheme.onSurface),
+            child: Icon(
+              service.icon,
+              size: _markTile * 0.58,
+              color: colorScheme.onSurface,
+            ),
           ),
         ),
         const SizedBox(width: AppSpacing.row),

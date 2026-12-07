@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/cupola_back_button.dart';
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -178,7 +179,10 @@ class _ActionRow extends ConsumerWidget {
           Expanded(
             child: FilledButton.icon(
               onPressed: () => testIndexerFlow(context, ref, indexer),
-              icon: const Icon(Icons.network_check_rounded, size: 18),
+              icon: const Icon(
+                Icons.network_check_rounded,
+                size: DesignTokens.sizeIcon,
+              ),
               label: const Text('Test'),
             ),
           ),
@@ -190,7 +194,7 @@ class _ActionRow extends ConsumerWidget {
                 indexer.enable
                     ? Icons.pause_circle_outline_rounded
                     : Icons.play_circle_outline_rounded,
-                size: 18,
+                size: DesignTokens.sizeIcon,
               ),
               label: Text(indexer.enable ? 'Disable' : 'Enable'),
             ),
@@ -203,7 +207,10 @@ class _ActionRow extends ConsumerWidget {
                 RouteUtils.popOrGo(context, ServiceRoutes.prowlarrIndexers);
               }
             },
-            icon: const Icon(Icons.delete_outline_rounded, size: 18),
+            icon: const Icon(
+              Icons.delete_outline_rounded,
+              size: DesignTokens.sizeIconL,
+            ),
             tooltip: 'Delete indexer',
             // Neutral: the theme's own filled icon button. Red means
             // unreachable and nothing else.
@@ -250,7 +257,7 @@ class _StatusBanner extends ConsumerWidget {
               children: [
                 Icon(
                   Icons.error_outline_rounded,
-                  size: 18,
+                  size: DesignTokens.sizeIcon,
                   color: statusToneColor(
                     colorScheme,
                     StatusTone.warning,
@@ -455,7 +462,7 @@ class _StatTile extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Icon(icon, size: 18, color: color),
+            Icon(icon, size: DesignTokens.sizeIconS, color: color),
             const SizedBox(height: 6),
             Text(
               value,

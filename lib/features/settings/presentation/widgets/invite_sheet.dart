@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/a11y_announce.dart';
@@ -240,7 +241,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
           PairCodeSlot(
             child: Icon(
               Icons.check_rounded,
-              size: 72,
+              size: PairCodeSlot.side * 0.31,
               color: statusToneColor(
                 colorScheme,
                 StatusTone.success,
@@ -263,7 +264,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
           PairCodeSlot(
             child: Icon(
               Icons.qr_code_2_rounded,
-              size: 72,
+              size: PairCodeSlot.side * 0.31,
               color: statusToneColor(
                 colorScheme,
                 StatusTone.neutral,
@@ -347,7 +348,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
         onPressed: () => _copy(invite),
         icon: Icon(
           _copied ? Icons.check_rounded : Icons.link_rounded,
-          size: 18,
+          size: DesignTokens.sizeIcon,
         ),
         label: Text(_copied ? 'Link copied' : 'Copy link'),
       ),

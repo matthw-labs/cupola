@@ -10,7 +10,7 @@ On Activity's All and Downloads (Downloads also lists the downloads stopped on p
 
 ## Anatomy
 
-- **The header**: the columns' names in `AppType.meta` `inkSecondary`, 36 tall, Title over the titles (after the art's 36 and `space-md`). Each sorts the table: a click sorts by it the way it sorts first (the furthest along and the fastest first, the soonest done first, A to Z), a second the other way, a third back to the queue's own order (the stuck last). The chosen column is in the ink, w600, with a 14px arrow. The order is kept while the app runs, the same on All and Downloads, never written down.
+- **The header**: the columns' names in `AppType.meta` `inkSecondary`, 36 tall, Title over the titles (after the art's 36 and `space-md`). Each sorts the table: a click sorts by it the way it sorts first (the furthest along and the fastest first, the soonest done first, A to Z), a second the other way, a third back to the queue's own order (the stuck last). The chosen column is in the ink, w600, with a 16px arrow. The order is kept while the app runs, the same on All and Downloads, never written down.
 - **A row**, `space-row` above and below, a hairline between:
   - the art, 36×54 (`HomeRowArt`);
   - Title (flex): the title in `AppType.row` the ink, one line; the release in `AppType.mono` `inkSecondary`, one line that fades; the route and who asked in `AppType.meta` `inkSecondary` (`Radarr → qBittorrent · Anna asked`; a stuck one `Radarr → qBittorrent · nothing for 3 h`);

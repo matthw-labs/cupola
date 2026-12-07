@@ -6,6 +6,7 @@ import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/platform/local_network_access.dart';
 import 'package:cupola/core/reel_motion.dart';
@@ -163,7 +164,10 @@ class OnboardingStartElsewhere extends StatelessWidget {
         foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
       iconAlignment: IconAlignment.end,
-      icon: const Icon(Icons.chevron_right_rounded, size: 18),
+      icon: const Icon(
+        Icons.chevron_right_rounded,
+        size: DesignTokens.sizeIconS,
+      ),
       label: const Text('Start with another service'),
     );
   }
@@ -220,7 +224,7 @@ class _ServiceGlyph extends StatelessWidget {
         ),
         child: Icon(
           service.icon,
-          size: 18,
+          size: DesignTokens.sizeIcon,
           color: ServiceTheme.onTint(
             service.accent,
             surface: scheme.surface,
@@ -1264,7 +1268,10 @@ class _Outcome extends StatelessWidget {
                           );
                         }
                       },
-                      icon: const Icon(Icons.settings_rounded, size: 18),
+                      icon: const Icon(
+                        Icons.settings_rounded,
+                        size: DesignTokens.sizeIconS,
+                      ),
                       label: const Text('Open Settings'),
                     ),
                   ),
@@ -1495,7 +1502,7 @@ class _PasteButton extends StatelessWidget {
     onPressed: onPaste,
     icon: Icon(
       Icons.content_paste_rounded,
-      size: 18,
+      size: DesignTokens.sizeIcon,
       color: Theme.of(context).colorScheme.onSurfaceVariant,
     ),
     // The reveal toggle's target, beside which it sits.

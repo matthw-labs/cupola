@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/arr_activity_display.dart';
 import 'package:cupola/core/utils/image_utils.dart';
@@ -237,7 +238,11 @@ class _ArtistNote extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ExcludeSemantics(
-            child: Icon(Icons.info_outline_rounded, size: 18, color: blue),
+            child: Icon(
+              Icons.info_outline_rounded,
+              size: DesignTokens.sizeIconXs,
+              color: blue,
+            ),
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(

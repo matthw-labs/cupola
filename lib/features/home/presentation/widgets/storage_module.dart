@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/service_routes.dart';
@@ -265,7 +266,11 @@ class _DiskChip extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(Icons.warning_amber_rounded, size: 16, color: ink),
+          Icon(
+            Icons.warning_amber_rounded,
+            size: DesignTokens.sizeIconXs,
+            color: ink,
+          ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
@@ -273,7 +278,11 @@ class _DiskChip extends StatelessWidget {
               style: AppType.meta.weight(FontWeight.w600).copyWith(color: ink),
             ),
           ),
-          Icon(Icons.chevron_right_rounded, size: 18, color: ink),
+          Icon(
+            Icons.chevron_right_rounded,
+            size: DesignTokens.sizeIconXs,
+            color: ink,
+          ),
         ],
       ),
     );

@@ -1,6 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/ambient_scaffold.dart';
 import 'package:cupola/core/widgets/app_empty_state.dart';
 import 'package:cupola/core/widgets/app_error_state.dart';
@@ -104,7 +105,10 @@ class MediaDetailPlaceholderView extends StatelessWidget {
             ? null
             : FilledButton.tonalIcon(
                 onPressed: onRetry,
-                icon: const Icon(Icons.refresh_rounded, size: 18),
+                icon: const Icon(
+                  Icons.refresh_rounded,
+                  size: DesignTokens.sizeIcon,
+                ),
                 label: const Text('Retry'),
               ),
       );

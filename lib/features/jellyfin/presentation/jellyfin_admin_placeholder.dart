@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -74,7 +75,7 @@ class JellyfinAdminPlaceholder extends StatelessWidget {
             onPressed: () => context.push(
               ServiceRoutes.settingsForConnection(service, connectionId),
             ),
-            icon: const Icon(Icons.key_outlined, size: 18),
+            icon: const Icon(Icons.key_outlined, size: DesignTokens.sizeIcon),
             label: const Text('Update the key'),
           ),
         ),

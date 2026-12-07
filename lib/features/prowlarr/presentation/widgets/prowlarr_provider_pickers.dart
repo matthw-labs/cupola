@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/app_bottom_sheet.dart';
 import 'package:cupola/core/widgets/app_error_state.dart';
@@ -171,7 +172,10 @@ class _ImplementationListState extends ConsumerState<_ImplementationList> {
             decoration: const InputDecoration(
               isDense: true,
               hintText: 'Search',
-              prefixIcon: Icon(Icons.search_rounded, size: 18),
+              prefixIcon: Icon(
+                Icons.search_rounded,
+                size: DesignTokens.sizeIcon,
+              ),
             ),
           ),
         ),
@@ -294,7 +298,7 @@ class _ImplementationRow extends StatelessWidget {
                 ),
                 Icon(
                   Icons.add_rounded,
-                  size: 18,
+                  size: DesignTokens.sizeIcon,
                   color: colorScheme.onSurfaceVariant,
                 ),
               ],

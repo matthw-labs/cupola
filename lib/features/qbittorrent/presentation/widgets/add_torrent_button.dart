@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
@@ -119,7 +120,10 @@ class _AddTorrentFormState extends ConsumerState<_AddTorrentForm> {
                 return Align(
                   alignment: Alignment.centerLeft,
                   child: OutlinedButton.icon(
-                    icon: const Icon(Icons.attach_file_rounded, size: 18),
+                    icon: const Icon(
+                      Icons.attach_file_rounded,
+                      size: DesignTokens.sizeIcon,
+                    ),
                     label: const Text('Pick .torrent files'),
                     onPressed: () async {
                       final result = await FilePicker.platform.pickFiles(
@@ -144,7 +148,10 @@ class _AddTorrentFormState extends ConsumerState<_AddTorrentForm> {
                       padding: const EdgeInsets.only(bottom: 4),
                       child: Row(
                         children: [
-                          const Icon(Icons.description_rounded, size: 16),
+                          const Icon(
+                            Icons.description_rounded,
+                            size: DesignTokens.sizeIcon,
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -155,7 +162,10 @@ class _AddTorrentFormState extends ConsumerState<_AddTorrentForm> {
                             ),
                           ),
                           IconButton(
-                            icon: const Icon(Icons.close_rounded, size: 18),
+                            icon: const Icon(
+                              Icons.close_rounded,
+                              size: DesignTokens.sizeIcon,
+                            ),
                             tooltip: 'Remove',
                             onPressed: () {
                               pickedFilesNotifier.value = files
@@ -170,7 +180,10 @@ class _AddTorrentFormState extends ConsumerState<_AddTorrentForm> {
                   ),
                   const SizedBox(height: 4),
                   TextButton.icon(
-                    icon: const Icon(Icons.add_rounded, size: 16),
+                    icon: const Icon(
+                      Icons.add_rounded,
+                      size: DesignTokens.sizeIconS,
+                    ),
                     label: const Text('Add more files'),
                     onPressed: () async {
                       final result = await FilePicker.platform.pickFiles(
@@ -264,7 +277,7 @@ class _AddTorrentFormState extends ConsumerState<_AddTorrentForm> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.add_rounded, size: 18),
+                const Icon(Icons.add_rounded, size: DesignTokens.sizeIcon),
                 const SizedBox(width: 8),
                 const Text('Add torrent'),
               ],

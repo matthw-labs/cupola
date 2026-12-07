@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/unit_space.dart';
@@ -108,7 +109,11 @@ class ReadarrHistoryTile extends StatelessWidget {
                   borderRadius: AppRadius.borderRadiusSm,
                 ),
                 alignment: Alignment.center,
-                child: Icon(event.icon, size: 16, color: event.color),
+                child: Icon(
+                  event.icon,
+                  size: DesignTokens.sizeIcon,
+                  color: event.color,
+                ),
               ),
               const SizedBox(width: AppSpacing.row),
               Expanded(

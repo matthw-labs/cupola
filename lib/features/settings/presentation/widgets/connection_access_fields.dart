@@ -4,6 +4,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/url_utils.dart';
 import 'package:cupola/core/widgets/selection_pills.dart';
 import 'package:cupola/features/settings/domain/connection_access.dart';
@@ -474,7 +475,10 @@ class _ConnectionAccessFieldsState extends State<ConnectionAccessFields> {
             ),
             IconButton(
               onPressed: () => _access.removeHeader(index),
-              icon: const Icon(Icons.remove_circle_rounded),
+              icon: const Icon(
+                Icons.remove_circle_rounded,
+                size: DesignTokens.sizeIcon,
+              ),
               tooltip: 'Remove header',
             ),
           ],
@@ -541,7 +545,10 @@ class _ConnectionAccessFieldsState extends State<ConnectionAccessFields> {
           ? null
           : IconButton(
               onPressed: field.onPaste,
-              icon: const Icon(Icons.content_paste_rounded),
+              icon: const Icon(
+                Icons.content_paste_rounded,
+                size: DesignTokens.sizeIcon,
+              ),
               tooltip: 'Paste',
             ),
     ),

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/features/discover/presentation/library_calendar_provider.dart'
@@ -124,7 +125,7 @@ class _NothingOnItsWay extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 1),
                   child: Icon(
                     Icons.check_rounded,
-                    size: 18,
+                    size: DesignTokens.sizeIcon,
                     color: room.inkSecondary,
                   ),
                 ),
@@ -154,7 +155,10 @@ class _NothingOnItsWay extends StatelessWidget {
               visualDensity: VisualDensity.standard,
               minimumSize: const Size(0, 44),
             ),
-            icon: const Icon(Icons.explore_outlined, size: 18),
+            icon: const Icon(
+              Icons.explore_outlined,
+              size: DesignTokens.sizeIcon,
+            ),
             label: const Text('Discover'),
           ),
         ],

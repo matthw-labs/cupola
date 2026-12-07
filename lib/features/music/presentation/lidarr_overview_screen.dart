@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 
 import 'package:cupola/core/widgets/widgets.dart';
@@ -250,7 +251,7 @@ class _RootFolderRow extends StatelessWidget {
       ]),
       leading: Icon(
         Icons.folder_outlined,
-        size: 18,
+        size: DesignTokens.sizeIcon,
         // Neutral ink, deliberately: a path is not a status, and disk pressure
         // is a figure this section cannot compute without a capacity.
         color: colorScheme.onSurfaceVariant,

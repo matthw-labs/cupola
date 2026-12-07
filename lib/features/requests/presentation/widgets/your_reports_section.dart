@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/role_gate_provider.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/date_format.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
@@ -193,7 +194,7 @@ class _ReportRow extends ConsumerWidget {
                 ),
                 Icon(
                   Icons.chevron_right_rounded,
-                  size: 20,
+                  size: DesignTokens.sizeIcon,
                   color: room.inkTertiary,
                 ),
               ],

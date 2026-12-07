@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/bazarr/domain/models/bazarr_models.dart';
 import 'package:cupola/features/bazarr/presentation/bazarr_detail_view_model.dart';
@@ -82,7 +83,7 @@ class BazarrSeriesDetailScreen extends ConsumerWidget {
     final wantedItems = wantedAsync.asData?.value ?? const <BazarrWantedItem>[];
 
     final refreshAction = IconButton(
-      icon: const Icon(Icons.refresh_rounded, size: 20),
+      icon: const Icon(Icons.refresh_rounded, size: DesignTokens.sizeIcon),
       // Names the side being re-read, the same way the Bazarr movie page does.
       tooltip: 'Refresh from Bazarr',
       onPressed: refresh,

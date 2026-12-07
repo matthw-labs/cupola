@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/providers/async_value_kept.dart';
 import 'package:go_router/go_router.dart';
 
@@ -925,7 +926,11 @@ class _NextDay extends StatelessWidget {
                     ],
                   ),
                 ),
-                Icon(Icons.chevron_right_rounded, color: room.inkSecondary),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: DesignTokens.sizeIcon,
+                  color: room.inkSecondary,
+                ),
               ],
             ),
           ),
@@ -1283,7 +1288,7 @@ class _SilentSource extends ConsumerWidget {
       children: [
         Icon(
           failureIcon(reason),
-          size: 18,
+          size: DesignTokens.sizeIconS,
           color: statusToneColor(scheme, failureTone(reason)),
         ),
         const SizedBox(width: AppSpacing.sm),

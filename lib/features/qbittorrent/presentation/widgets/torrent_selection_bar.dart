@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_actions.dart';
@@ -325,7 +326,7 @@ class _TorrentSelectionAction extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon),
+            Icon(icon, size: DesignTokens.sizeIcon),
             const SizedBox(height: AppSpacing.xxs),
             Text(label, style: AppType.label, textAlign: TextAlign.center),
           ],

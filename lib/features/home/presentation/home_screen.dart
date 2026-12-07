@@ -7,6 +7,7 @@ import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/audience.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/lifecycle/refresh_on_return.dart';
 import 'package:cupola/core/providers/navigation_refresh_provider.dart';
@@ -370,7 +371,11 @@ class _AccountButton extends ConsumerWidget {
           border: Border.all(color: room.edge),
         ),
         child: initial == null
-            ? Icon(Icons.person_outline_rounded, color: room.ink, size: 22)
+            ? Icon(
+                Icons.person_outline_rounded,
+                color: room.ink,
+                size: DesignTokens.sizeIcon,
+              )
             : Text(initial, style: AppType.row.copyWith(color: room.ink)),
       ),
     );

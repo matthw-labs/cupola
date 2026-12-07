@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/cupola_back_button.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -209,7 +210,10 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
       builder: (sheetContext) => Column(
         children: [
           ListTile(
-            leading: const Icon(Icons.edit_outlined),
+            leading: const Icon(
+              Icons.edit_outlined,
+              size: DesignTokens.sizeIcon,
+            ),
             title: const Text('Edit'),
             onTap: () {
               Navigator.of(sheetContext).pop();
@@ -217,7 +221,10 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
             },
           ),
           ListTile(
-            leading: const Icon(Icons.network_check_rounded),
+            leading: const Icon(
+              Icons.network_check_rounded,
+              size: DesignTokens.sizeIcon,
+            ),
             title: const Text('Test'),
             onTap: () {
               Navigator.of(sheetContext).pop();
@@ -229,6 +236,7 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
               indexer.enable
                   ? Icons.pause_circle_outline_rounded
                   : Icons.play_circle_outline_rounded,
+              size: DesignTokens.sizeIcon,
             ),
             title: Text(indexer.enable ? 'Disable' : 'Enable'),
             onTap: () {
@@ -239,7 +247,10 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
           // Neutral, like the rows above it: red means unreachable and nothing
           // else, and the confirmation says what goes.
           ListTile(
-            leading: const Icon(Icons.delete_outline_rounded),
+            leading: const Icon(
+              Icons.delete_outline_rounded,
+              size: DesignTokens.sizeIcon,
+            ),
             title: const Text('Delete indexer'),
             onTap: () {
               Navigator.of(sheetContext).pop();
@@ -434,11 +445,17 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
               decoration: InputDecoration(
                 isDense: true,
                 hintText: 'Search indexers',
-                prefixIcon: const Icon(Icons.search_rounded, size: 18),
+                prefixIcon: const Icon(
+                  Icons.search_rounded,
+                  size: DesignTokens.sizeIcon,
+                ),
                 suffixIcon: _query.isEmpty
                     ? null
                     : IconButton(
-                        icon: const Icon(Icons.close_rounded, size: 18),
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          size: DesignTokens.sizeIcon,
+                        ),
                         tooltip: 'Clear',
                         onPressed: () {
                           _search.clear();
@@ -500,7 +517,7 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
                                         addIndexerFlow(context, ref),
                                     icon: const Icon(
                                       Icons.add_rounded,
-                                      size: 18,
+                                      size: DesignTokens.sizeIcon,
                                     ),
                                     label: const Text('Add indexer'),
                                   ),
@@ -639,7 +656,10 @@ class _SelectionBar extends StatelessWidget {
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: onEdit,
-                icon: const Icon(Icons.tune_rounded, size: 18),
+                icon: const Icon(
+                  Icons.tune_rounded,
+                  size: DesignTokens.sizeIcon,
+                ),
                 label: const Text('Edit'),
               ),
             ),
@@ -647,14 +667,20 @@ class _SelectionBar extends StatelessWidget {
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: onTags,
-                icon: const Icon(Icons.sell_outlined, size: 18),
+                icon: const Icon(
+                  Icons.sell_outlined,
+                  size: DesignTokens.sizeIcon,
+                ),
                 label: const Text('Tags'),
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
             IconButton.filled(
               onPressed: onDelete,
-              icon: const Icon(Icons.delete_outline_rounded, size: 18),
+              icon: const Icon(
+                Icons.delete_outline_rounded,
+                size: DesignTokens.sizeIconL,
+              ),
               tooltip: 'Delete $count selected',
               // Neutral: the theme's own filled icon button. Red means
               // unreachable and nothing else.
@@ -756,7 +782,7 @@ class _FilterBar extends StatelessWidget {
                           ascending
                               ? Icons.arrow_upward_rounded
                               : Icons.arrow_downward_rounded,
-                          size: 16,
+                          size: DesignTokens.sizeIcon,
                         ),
                     ],
                   ),
@@ -770,7 +796,7 @@ class _FilterBar extends StatelessWidget {
                     ascending
                         ? Icons.arrow_upward_rounded
                         : Icons.arrow_downward_rounded,
-                    size: 18,
+                    size: DesignTokens.sizeIcon,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                   const SizedBox(width: AppSpacing.xs),

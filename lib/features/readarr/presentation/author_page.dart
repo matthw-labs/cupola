@@ -9,6 +9,7 @@ import 'package:cupola/core/api/arr_detail_actions_mixin.dart';
 import 'package:cupola/core/api/quality_profile_mixin.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/status/arr_queue_snapshot.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/theme.dart';
@@ -300,7 +301,10 @@ class _AuthorPageState extends ConsumerState<AuthorPage>
                         onPressed: _searching.contains(book.id)
                             ? null
                             : () => _searchBook(book, name: name),
-                        icon: const Icon(Icons.search_rounded, size: 18),
+                        icon: const Icon(
+                          Icons.search_rounded,
+                          size: DesignTokens.sizeIcon,
+                        ),
                         label: const Text('Search for this book'),
                       ),
                       const SizedBox(height: AppSpacing.slabY),
@@ -553,7 +557,11 @@ class _RetiredNote extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(top: 2),
-            child: Icon(Icons.info_outline_rounded, size: 18, color: info),
+            child: Icon(
+              Icons.info_outline_rounded,
+              size: DesignTokens.sizeIconXs,
+              color: info,
+            ),
           ),
           const SizedBox(width: AppSpacing.row),
           Expanded(

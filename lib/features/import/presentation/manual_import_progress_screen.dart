@@ -197,7 +197,7 @@ class _CommandCard extends StatelessWidget {
                       children: [
                         Icon(
                           Icons.error_outline_rounded,
-                          size: 16,
+                          size: DesignTokens.sizeIconXs,
                           color: tone,
                         ),
                         const SizedBox(width: AppSpacing.sm),
@@ -272,7 +272,7 @@ class _HistoryNote extends StatelessWidget {
         children: [
           Icon(
             Icons.info_outline_rounded,
-            size: 14,
+            size: DesignTokens.sizeIconXs,
             color: theme.colorScheme.onSurfaceVariant,
           ),
           const SizedBox(width: AppSpacing.xs),
@@ -344,7 +344,7 @@ class _SubmittedFileRow extends StatelessWidget {
                         command.isFailure
                             ? Icons.close_rounded
                             : Icons.check_rounded,
-                        size: 18,
+                        size: DesignTokens.sizeIcon,
                         color: tone,
                       ),
               ),
@@ -425,7 +425,10 @@ class _TrackButtons extends StatelessWidget {
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: submitting ? null : () => context.pop(),
-                icon: const Icon(Icons.chevron_left_rounded, size: 18),
+                icon: const Icon(
+                  Icons.chevron_left_rounded,
+                  size: DesignTokens.sizeIcon,
+                ),
                 label: const Text('Back to review'),
                 // Beside the primary, at its height.
                 style: OutlinedButton.styleFrom(
@@ -450,7 +453,7 @@ class _TrackButtons extends StatelessWidget {
                     )
                   : Icon(
                       failed ? Icons.refresh_rounded : Icons.done_rounded,
-                      size: 18,
+                      size: DesignTokens.sizeIcon,
                     ),
               label: Text(failed ? 'Retry' : 'Done'),
               // The station's one primary, `button-l`.

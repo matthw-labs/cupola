@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/unit_space.dart';
 import 'package:cupola/core/widgets/settings_switch_row.dart';
@@ -403,7 +404,7 @@ class _DesktopStatusCard extends StatelessWidget {
             children: [
               Icon(
                 Icons.desktop_mac_outlined,
-                size: 18,
+                size: DesignTokens.sizeIcon,
                 color: colors.onSurfaceVariant,
               ),
               const SizedBox(width: AppSpacing.lg),
@@ -695,7 +696,11 @@ class _StepperRow extends StatelessWidget {
               color: colors.primary.withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Icon(icon, size: 18, color: colors.primary),
+            child: Icon(
+              icon,
+              size: DesignTokens.sizeIcon,
+              color: colors.primary,
+            ),
           ),
           const SizedBox(width: AppSpacing.lg),
           Expanded(
@@ -726,7 +731,10 @@ class _StepperRow extends StatelessWidget {
             excludeSemantics: true,
             child: IconButton(
               onPressed: onDecrement == null ? null : () => tap(onDecrement),
-              icon: const Icon(Icons.remove_rounded, size: 18),
+              icon: const Icon(
+                Icons.remove_rounded,
+                size: DesignTokens.sizeIcon,
+              ),
               tooltip: 'Decrease $title',
             ),
           ),
@@ -740,7 +748,7 @@ class _StepperRow extends StatelessWidget {
             excludeSemantics: true,
             child: IconButton(
               onPressed: onIncrement == null ? null : () => tap(onIncrement),
-              icon: const Icon(Icons.add_rounded, size: 18),
+              icon: const Icon(Icons.add_rounded, size: DesignTokens.sizeIcon),
               tooltip: 'Increase $title',
             ),
           ),

@@ -30,7 +30,7 @@ From 720 wide with a short side of 500 (`AppBreakpoints.sheetsAreDialogs`: a tab
 
 ## The consumer provides
 
-Title, subtitle, icon, accent, trailing, close, and the body. Option rows and form content are the caller's: `MediaValueOptionRow` draws a picker option with an 18pt `check_circle_rounded` / `circle_outlined` and a `bodyLarge` label, 600 and in the primary ink when selected (the accent walked against the surface resolves to ink), 500 otherwise; the Add torrent submit is the caller's `FilledButton` (the theme's ink button, never the client's colour), minimum height 46, its glyph and label in one ink, the on-ink, with the label's `label-large` 600 set as the button's `textStyle`, never on the `Text`, where the theme's text colour overrides the foreground.
+Title, subtitle, icon, accent, trailing, close, and the body. Option rows and form content are the caller's: `MediaValueOptionRow` draws a picker option with a 20pt `check_circle_rounded` / `circle_outlined` and a `bodyLarge` label, 600 and in the primary ink when selected (the accent walked against the surface resolves to ink), 500 otherwise; the Add torrent submit is the caller's `FilledButton` (the theme's ink button, never the client's colour), minimum height 46, its glyph and label in one ink, the on-ink, with the label's `label-large` 600 set as the button's `textStyle`, never on the `Text`, where the theme's text colour overrides the foreground.
 
 ## Semantics
 

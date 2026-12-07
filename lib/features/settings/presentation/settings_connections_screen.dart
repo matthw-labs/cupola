@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/audience.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/widgets/ambient_scaffold.dart';
@@ -122,7 +123,10 @@ class _SettingsConnectionsScreenState
                   children: [
                     for (final candidate in found)
                       SettingsCard.grouped(
-                        leading: Icon(candidate.service.icon),
+                        leading: Icon(
+                          candidate.service.icon,
+                          size: DesignTokens.sizeIcon,
+                        ),
                         title: 'Add ${candidate.displayName}',
                         subtitle: candidate.knownLine,
                         // The add of the rows under it: this one only comes
@@ -130,6 +134,7 @@ class _SettingsConnectionsScreenState
                         trailing: Icon(
                           Icons.add_rounded,
                           color: colorScheme.onSurfaceVariant,
+                          size: DesignTokens.sizeIcon,
                         ),
                         semanticLabel:
                             'Add ${candidate.displayName}. '
@@ -223,7 +228,10 @@ class _SettingsConnectionsScreenState
                 SettingsGroupCard(
                   children: [
                     SettingsCard.grouped(
-                      leading: const Icon(Icons.qr_code_scanner_rounded),
+                      leading: const Icon(
+                        Icons.qr_code_scanner_rounded,
+                        size: DesignTokens.sizeIcon,
+                      ),
                       title: 'Copy from another device',
                       subtitle: 'Add what another device has',
                       semanticHint: 'opens the code of another device',
@@ -240,7 +248,10 @@ class _SettingsConnectionsScreenState
                 SettingsGroupCard(
                   children: [
                     SettingsCard.grouped(
-                      leading: const Icon(Icons.verified_user_rounded),
+                      leading: const Icon(
+                        Icons.verified_user_rounded,
+                        size: DesignTokens.sizeIcon,
+                      ),
                       title: 'Trusted certificates',
                       subtitle: settings.trustedCertificates.length == 1
                           ? '1 self-signed certificate trusted'

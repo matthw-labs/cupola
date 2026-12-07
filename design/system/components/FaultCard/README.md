@@ -10,7 +10,7 @@ Needs you on Activity's All, one card per fault inside the section's slab, divid
 
 ## Anatomy
 
-- Source: first, a 16px `warning_rounded` in amber, `AppSpacing.s`, then who raised it in `AppType.meta` w600 `inkSecondary` on one line (`Sonarr`, `TrueNAS · pool tank`). A stuck download has none, its proof already names its route: its glyph then sits before the headline, `AppSpacing.xs` away (20px on the page).
+- Source: first, a 16px `warning_rounded` in amber, `AppSpacing.s`, then who raised it in `AppType.meta` w600 `inkSecondary` on one line (`Sonarr`, `TrueNAS · pool tank`). A stuck download has none, its proof already names its route: its glyph then sits before the headline, `AppSpacing.xs` away (24px beside the page's headline, 20px on All).
 - Headline: `AppSpacing.s` under the source, `AppType.row` in the ink (`AppType.section` on the page), the card's whole width. A sentence: `Big Buck Bunny is stuck at 47%`, `18 downloads need a manual import`.
 - Art: a poster only, at 44×66 (`HomeRowArt.large`), at the end of the source, the headline and the explanation, `AppSpacing.md` from them. A service's glyph on a plate is not art on a card whose first line names the service: it took a column the words needed (a row keeps it, for its list's column).
 - Explanation: `AppSpacing.s` under, `AppType.body` in `inkSecondary`, one or two sentences, for a download how long nothing has arrived (`Nothing has arrived for 3 hours, and nobody sharing it has the whole file any more.`).
@@ -25,7 +25,7 @@ Needs you on Activity's All, one card per fault inside the section's slab, divid
 
 One line of a wide list: Needs you on a tablet and a desktop.
 
-- The art at 36×54 (the card's art, scaled), `AppSpacing.md`, then the words: the headline in `AppType.row` (two lines at most) after the 16px amber glyph, and under it one line in `AppType.meta` `inkSecondary`, the proof when there is one (`Nothing for 3 h · Radarr → qBittorrent`), else the source (`Sonarr · Cosmos Laundromat`, `TrueNAS · pool tank`). No explanation, no Why?, no release, no bar: they are the card's.
+- The art at 36×54 (the card's art, scaled), `AppSpacing.md`, then the words: the headline in `AppType.row` (two lines at most) after the 20px amber glyph, and under it one line in `AppType.meta` `inkSecondary`, the proof when there is one (`Nothing for 3 h · Radarr → qBittorrent`), else the source (`Sonarr · Cosmos Laundromat`, `TrueNAS · pool tank`). No explanation, no Why?, no release, no bar: they are the card's.
 - Beside the words, the remedy at the size of its words (`IntrinsicWidth` over the card's own fill), and the quieter ways out behind a 44pt outlined ⋯ (`Remove`, `Keep waiting`; `Open alert`), whose menu speaks *More ways out, Big Buck Bunny is stuck at 47%*. Narrower than 480, or at a large reading size, the remedy and the ⋯ go under the words, as on a tablet's list beside an open download.
 - Work that runs and a way out taken say so under the words, in place of the controls, as on the card.
 - **The requests** (`RequestsWaitRow`): the Seerr glyph's plate, `2 requests wait for your approval` in `AppType.row` the ink after a 7pt blue dot, under it what and who of the first two (`Charge · Anna · Metropolis · Luca`, then `· 3 more`), and `Review`, outlined, which opens the Requests view where each has its Approve and Decline.

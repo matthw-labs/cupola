@@ -267,7 +267,7 @@ class ArrivedCard extends StatelessWidget {
                       ),
                       child: Icon(
                         entry.service.icon,
-                        size: 22,
+                        size: artHeight * 0.2,
                         color: room.inkSecondary,
                       ),
                     )

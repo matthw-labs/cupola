@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/media_search_popup_menu.dart';
 import 'package:cupola/features/activity/domain/service_wanted.dart';
@@ -87,7 +88,7 @@ class ServiceWantedRow extends StatelessWidget {
                 child: MediaSearchPopupMenu(
                   onAutoSearch: auto!,
                   onInteractiveSearch: interactive!,
-                  iconSize: 18,
+                  iconSize: DesignTokens.sizeIcon,
                 ),
               ),
             )

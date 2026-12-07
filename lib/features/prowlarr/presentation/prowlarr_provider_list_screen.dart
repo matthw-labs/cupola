@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/cupola_back_button.dart';
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -69,7 +70,7 @@ class ProwlarrProviderListScreen extends ConsumerWidget {
                     children: [
                       Icon(
                         kind.icon,
-                        size: 40,
+                        size: DesignTokens.sizeIconXl,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                       const SizedBox(height: AppSpacing.md),
@@ -80,7 +81,10 @@ class ProwlarrProviderListScreen extends ConsumerWidget {
                       const SizedBox(height: AppSpacing.md),
                       FilledButton.icon(
                         onPressed: () => addProviderFlow(context, ref, kind),
-                        icon: const Icon(Icons.add_rounded, size: 18),
+                        icon: const Icon(
+                          Icons.add_rounded,
+                          size: DesignTokens.sizeIcon,
+                        ),
                         label: Text('Add ${kind.singular}'),
                       ),
                     ],
@@ -154,7 +158,10 @@ class ProwlarrProviderListScreen extends ConsumerWidget {
       builder: (sheetContext) => Column(
         children: [
           ListTile(
-            leading: const Icon(Icons.edit_outlined),
+            leading: const Icon(
+              Icons.edit_outlined,
+              size: DesignTokens.sizeIcon,
+            ),
             title: const Text('Edit'),
             onTap: () {
               Navigator.of(sheetContext).pop();
@@ -162,7 +169,10 @@ class ProwlarrProviderListScreen extends ConsumerWidget {
             },
           ),
           ListTile(
-            leading: const Icon(Icons.network_check_rounded),
+            leading: const Icon(
+              Icons.network_check_rounded,
+              size: DesignTokens.sizeIcon,
+            ),
             title: const Text('Test'),
             onTap: () {
               Navigator.of(sheetContext).pop();
@@ -172,7 +182,10 @@ class ProwlarrProviderListScreen extends ConsumerWidget {
           // Neutral, like the rows above it: red means unreachable and nothing
           // else, and the confirmation says what goes.
           ListTile(
-            leading: const Icon(Icons.delete_outline_rounded),
+            leading: const Icon(
+              Icons.delete_outline_rounded,
+              size: DesignTokens.sizeIcon,
+            ),
             title: Text('Delete ${kind.singular}'),
             onTap: () {
               Navigator.of(sheetContext).pop();
@@ -276,7 +289,7 @@ class _ProviderRow extends StatelessWidget {
                 ),
                 Icon(
                   Icons.chevron_right_rounded,
-                  size: 18,
+                  size: DesignTokens.sizeIcon,
                   color: colorScheme.onSurfaceVariant,
                 ),
               ],

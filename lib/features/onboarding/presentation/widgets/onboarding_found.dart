@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/network/found_address.dart';
 import 'package:cupola/core/service_theme.dart';
@@ -916,7 +917,7 @@ class _FoundTile extends StatelessWidget {
                               row.candidate.hasKey || row.key.isNotEmpty
                                   ? Icons.key_rounded
                                   : Icons.key_off_rounded,
-                              size: 15,
+                              size: DesignTokens.sizeIconXs,
                               color: scheme.onSurfaceVariant,
                             ),
                             const SizedBox(width: AppSpacing.xs),
@@ -988,7 +989,7 @@ class _FoundTile extends StatelessWidget {
                 onPressed: onPasteKey,
                 icon: Icon(
                   Icons.content_paste_rounded,
-                  size: 18,
+                  size: DesignTokens.sizeIcon,
                   color: scheme.onSurfaceVariant,
                 ),
                 constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
@@ -1010,7 +1011,7 @@ class _FoundTile extends StatelessWidget {
                 onPressed: onSubmitAddress,
                 icon: Icon(
                   Icons.arrow_forward_rounded,
-                  size: 18,
+                  size: DesignTokens.sizeIcon,
                   color: scheme.onSurfaceVariant,
                 ),
                 constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
@@ -1045,7 +1046,7 @@ class _Glyph extends StatelessWidget {
       ),
       child: Icon(
         service.icon,
-        size: 22,
+        size: DesignTokens.sizeIcon,
         color: ServiceTheme.onTint(
           service.accent,
           surface: scheme.surfaceContainer,
@@ -1232,7 +1233,11 @@ class _FailureBlock extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(failureIcon(reason), size: 18, color: color),
+              Icon(
+                failureIcon(reason),
+                size: DesignTokens.sizeIcon,
+                color: color,
+              ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Column(

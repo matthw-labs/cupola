@@ -10,6 +10,7 @@ import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/audience.dart';
 import 'package:cupola/core/capability/role_gate.dart';
 import 'package:cupola/core/capability/role_gate_provider.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/title_light.dart';
@@ -365,7 +366,7 @@ class _SeerrIssueThreadScreenState
           OutlinedButton.icon(
             style: _secondary,
             onPressed: () => _search(files),
-            icon: const Icon(Icons.search_rounded, size: 20),
+            icon: const Icon(Icons.search_rounded, size: DesignTokens.sizeIcon),
             label: const Text('Search a new release'),
           ),
           const IssueCaption(
@@ -509,7 +510,10 @@ class _SeerrIssueThreadScreenState
               style: _ghost,
               onPressed: () => _openInSeerr(issue),
               iconAlignment: IconAlignment.end,
-              icon: const Icon(Icons.open_in_new_rounded, size: 20),
+              icon: const Icon(
+                Icons.open_in_new_rounded,
+                size: DesignTokens.sizeIconS,
+              ),
               label: const Text('Open in Seerr'),
             ),
           ),
@@ -544,7 +548,7 @@ class _SeerrIssueThreadScreenState
               dimension: 18,
               child: CircularProgressIndicator(strokeWidth: 2),
             )
-          : Icon(icon, size: 20);
+          : Icon(icon, size: DesignTokens.sizeIcon);
       void press() {
         if (_busy != null) return;
         onPressed();

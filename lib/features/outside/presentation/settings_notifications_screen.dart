@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/audience.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/platform/local_network_access.dart';
 import 'package:cupola/core/status/media_status.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
@@ -221,7 +222,10 @@ class SettingsNotificationsRow extends ConsumerWidget {
     }
     final kinds = ref.watch(outsideNoticeKindsProvider);
     return SettingsCard.grouped(
-      leading: const Icon(Icons.notifications_none_rounded),
+      leading: const Icon(
+        Icons.notifications_none_rounded,
+        size: DesignTokens.sizeIcon,
+      ),
       title: 'Notifications',
       subtitle: kinds.isEmpty
           ? 'Off'

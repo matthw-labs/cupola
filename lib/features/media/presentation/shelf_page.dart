@@ -737,7 +737,7 @@ class _ShelfWorkRowState extends State<ShelfWorkRow> {
               curve: const Cubic(0.2, 0.8, 0.2, 1),
               child: Icon(
                 Icons.expand_more_rounded,
-                size: 22,
+                size: DesignTokens.sizeIcon,
                 color: room.inkSecondary,
               ),
             ),
@@ -885,7 +885,7 @@ class ShelfOpenIn extends StatelessWidget {
                   ExcludeSemantics(
                     child: Icon(
                       Icons.open_in_new_rounded,
-                      size: 18,
+                      size: DesignTokens.sizeIconS,
                       color: room.inkSecondary,
                     ),
                   ),

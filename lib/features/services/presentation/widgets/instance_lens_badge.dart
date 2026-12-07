@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/theme.dart';
@@ -119,7 +120,7 @@ class InstanceLensBadge extends ConsumerWidget {
                       Text(label, style: AppTheme.chrome(context, color: ink)),
                       Icon(
                         Icons.keyboard_arrow_down_rounded,
-                        size: 14,
+                        size: DesignTokens.sizeIconXxs,
                         color: ink,
                       ),
                     ],
@@ -228,11 +229,15 @@ class _LensOptions extends ConsumerWidget {
     final title =
         ref.watch(connectionNameProvider(instance.id)) ?? service.title;
     return SettingsCard.grouped(
-      leading: Icon(service.icon),
+      leading: Icon(service.icon, size: DesignTokens.sizeIcon),
       title: title,
       // One sentence, the cause said once.
       semanticLabel: '$title, ${reachability.label}, $host',
-      subtitleLeading: Icon(reachability.icon, size: 14, color: tone),
+      subtitleLeading: Icon(
+        reachability.icon,
+        size: DesignTokens.sizeIconXs,
+        color: tone,
+      ),
       subtitleLeadingLabel: reachability.label,
       subtitle: reachability.needsAttention
           ? joinDisplayParts([reachability.label, host])
@@ -247,6 +252,7 @@ class _LensOptions extends ConsumerWidget {
                 surface: colorScheme.surfaceContainer,
                 tintAlpha: 0,
               ),
+              size: DesignTokens.sizeIcon,
             )
           : null,
       semanticHint: instance.id == shownId

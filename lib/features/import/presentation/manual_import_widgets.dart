@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/cupola_back_button.dart';
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -220,7 +221,7 @@ class ImportStationBar extends StatelessWidget {
                         if (index < activeIndex) ...[
                           Icon(
                             Icons.check_rounded,
-                            size: 14,
+                            size: DesignTokens.sizeIconXxs,
                             color: ServiceTheme.onTint(
                               accent,
                               surface: colorScheme.surface,
@@ -311,7 +312,7 @@ class ImportBreadcrumb extends StatelessWidget {
             onPressed: onSegmentTap == null ? null : () => onSegmentTap!('/'),
             icon: Icon(
               Icons.home_rounded,
-              size: 18,
+              size: DesignTokens.sizeIcon,
               color: isRoot
                   ? colorScheme.onSurface
                   : colorScheme.onSurfaceVariant,
@@ -321,7 +322,7 @@ class ImportBreadcrumb extends StatelessWidget {
             ExcludeSemantics(
               child: Icon(
                 Icons.chevron_right_rounded,
-                size: 16,
+                size: DesignTokens.sizeIconXxs,
                 color: colorScheme.onSurfaceVariant,
               ),
             ),
@@ -388,7 +389,7 @@ class ImportPrimaryButton extends StatelessWidget {
                   color: colorScheme.onSurfaceVariant,
                 ),
               )
-            : Icon(icon, size: 18),
+            : Icon(icon, size: DesignTokens.sizeIcon),
         label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
         // The station's one primary, `button-l`.
         style: FilledButton.styleFrom(
@@ -462,7 +463,11 @@ class ImportFooterNote extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(icon, size: 14, color: colorScheme.onSurfaceVariant),
+          Icon(
+            icon,
+            size: DesignTokens.sizeIconXxs,
+            color: colorScheme.onSurfaceVariant,
+          ),
           const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: Text(
@@ -668,7 +673,7 @@ class ManualImportReviewFooter extends ConsumerWidget {
                 children: [
                   Icon(
                     Icons.visibility_off_rounded,
-                    size: 14,
+                    size: DesignTokens.sizeIconXxs,
                     color: colorScheme.onSurfaceVariant,
                   ),
                   const SizedBox(width: AppSpacing.xs),
@@ -777,7 +782,7 @@ class _ImportModeMenu extends ConsumerWidget {
             ),
             icon: Icon(
               Icons.expand_more_rounded,
-              size: 16,
+              size: DesignTokens.sizeIcon,
               color: colorScheme.onSurfaceVariant,
             ),
             iconAlignment: IconAlignment.end,

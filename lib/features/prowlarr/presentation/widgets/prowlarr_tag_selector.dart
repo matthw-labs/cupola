@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/features/prowlarr/presentation/prowlarr_provider.dart';
@@ -128,7 +129,10 @@ class _ProwlarrTagSelectorState extends ConsumerState<ProwlarrTagSelector> {
                     ),
                   )
                 : IconButton(
-                    icon: const Icon(Icons.add_rounded),
+                    icon: const Icon(
+                      Icons.add_rounded,
+                      size: DesignTokens.sizeIcon,
+                    ),
                     tooltip: 'Create tag',
                     onPressed: _createTag,
                   ),
@@ -171,7 +175,7 @@ class _TagToggle extends StatelessWidget {
             children: [
               Icon(
                 selected ? Icons.check_circle_rounded : Icons.circle_outlined,
-                size: 14,
+                size: DesignTokens.sizeIconXxs,
                 color: selected
                     ? colorScheme.onSurface
                     : colorScheme.onSurfaceVariant,

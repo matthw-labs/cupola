@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_radius.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/features/shell/domain/screen_search.dart';
@@ -190,7 +191,11 @@ class _SearchBarHeaderState extends State<SearchBarHeader> {
             autoFocus: widget.autofocus,
             leading: Padding(
               padding: const EdgeInsets.only(left: AppSpacing.sm),
-              child: Icon(Icons.search_rounded, color: glyph),
+              child: Icon(
+                Icons.search_rounded,
+                size: DesignTokens.sizeIcon,
+                color: glyph,
+              ),
             ),
             trailing: [
               if (_hasText)
@@ -204,6 +209,7 @@ class _SearchBarHeaderState extends State<SearchBarHeader> {
                       icon: Icon(
                         Icons.close_rounded,
                         color: colorScheme.onSurfaceVariant,
+                        size: DesignTokens.sizeIcon,
                       ),
                       onPressed: _clearQuery,
                       tooltip: 'Clear search',

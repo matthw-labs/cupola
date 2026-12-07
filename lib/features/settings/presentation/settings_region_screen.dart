@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/ambient_scaffold.dart';
 import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/core/widgets/app_empty_state.dart';
@@ -95,11 +96,17 @@ class _SettingsRegionScreenState extends ConsumerState<SettingsRegionScreen> {
               controller: _queryController,
               decoration: InputDecoration(
                 hintText: 'Search regions',
-                prefixIcon: const Icon(Icons.search_rounded),
+                prefixIcon: const Icon(
+                  Icons.search_rounded,
+                  size: DesignTokens.sizeIcon,
+                ),
                 suffixIcon: _query.isEmpty
                     ? null
                     : IconButton(
-                        icon: const Icon(Icons.clear_rounded),
+                        icon: const Icon(
+                          Icons.clear_rounded,
+                          size: DesignTokens.sizeIcon,
+                        ),
                         tooltip: 'Clear search',
                         onPressed: () {
                           _queryController.clear();

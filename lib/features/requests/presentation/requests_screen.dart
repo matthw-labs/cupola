@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/role_gate_provider.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/lifecycle/refresh_on_return.dart';
 import 'package:cupola/core/providers/navigation_refresh_provider.dart';
 import 'package:cupola/core/status/lexicon.dart';
@@ -379,7 +380,10 @@ class _NothingAsked extends StatelessWidget {
               visualDensity: VisualDensity.standard,
               minimumSize: const Size(0, 44),
             ),
-            icon: const Icon(Icons.explore_outlined, size: 18),
+            icon: const Icon(
+              Icons.explore_outlined,
+              size: DesignTokens.sizeIcon,
+            ),
             label: const Text('Discover'),
           ),
         ],

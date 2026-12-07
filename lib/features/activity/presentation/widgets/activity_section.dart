@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/room_art.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/ambient_background.dart';
@@ -202,7 +203,7 @@ class ActivitySectionHeading extends StatelessWidget {
                             const SizedBox(width: AppSpacing.xxs),
                             Icon(
                               Icons.chevron_right_rounded,
-                              size: 16,
+                              size: DesignTokens.sizeIconS,
                               color: room.inkSecondary,
                             ),
                           ],
@@ -343,7 +344,7 @@ class ActivitySlabLink extends StatelessWidget {
                 const SizedBox(width: AppSpacing.xxs),
                 Icon(
                   Icons.chevron_right_rounded,
-                  size: 18,
+                  size: DesignTokens.sizeIconS,
                   color: room.inkSecondary,
                 ),
               ],

@@ -6,6 +6,7 @@ import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/role_gate.dart';
 import 'package:cupola/core/capability/role_gate_copy.dart';
 import 'package:cupola/core/capability/role_gate_provider.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/status/silence_clock.dart';
 import 'package:cupola/core/theme.dart';
@@ -718,7 +719,11 @@ class _PickRow<T> extends StatelessWidget {
                   ),
                 ),
                 if (option == selected)
-                  Icon(Icons.check_rounded, size: 20, color: room.ink),
+                  Icon(
+                    Icons.check_rounded,
+                    size: DesignTokens.sizeIcon,
+                    color: room.ink,
+                  ),
               ],
             ),
           ),
@@ -746,7 +751,7 @@ class _PickRow<T> extends StatelessWidget {
               ),
               Icon(
                 Icons.expand_more_rounded,
-                size: 22,
+                size: DesignTokens.sizeIcon,
                 color: room.inkSecondary,
               ),
             ],
@@ -786,7 +791,7 @@ class _Note extends StatelessWidget {
           ExcludeSemantics(
             child: Icon(
               icon,
-              size: 16,
+              size: DesignTokens.sizeIconXs,
               color: statusToneColor(scheme, tone, surface: room.raised),
             ),
           ),

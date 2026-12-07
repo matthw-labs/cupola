@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/npm/domain/models/npm_models.dart';
 import 'package:cupola/features/npm/presentation/npm_access.dart';
@@ -189,7 +190,7 @@ class _AttentionRow extends StatelessWidget {
 
     return ServiceOverviewRow(
       spoken: item.spoken,
-      leading: Icon(item.icon, size: 18, color: tone),
+      leading: Icon(item.icon, size: DesignTokens.sizeIcon, color: tone),
       title: item.headline,
       titleColor: tone,
       detail: item.detail,
@@ -266,7 +267,7 @@ class _ProxyHostRow extends StatelessWidget {
 
     return ServiceOverviewRow(
       spoken: row.spoken,
-      leading: Icon(row.icon, size: 18, color: tone),
+      leading: Icon(row.icon, size: DesignTokens.sizeIcon, color: tone),
       title: row.host.primaryDomain,
       // The hostname itself is not the fault, so it keeps the ordinary ink and
       // the mark beside it carries the tone. Colouring twenty-three domain
@@ -339,7 +340,7 @@ class _CertificateRow extends StatelessWidget {
 
     return ServiceOverviewRow(
       spoken: row.spoken,
-      leading: Icon(row.icon, size: 18, color: tone),
+      leading: Icon(row.icon, size: DesignTokens.sizeIcon, color: tone),
       title: row.certificate.displayName,
       titleColor: row.tone == StatusTone.warning ? tone : null,
       detail: row.detail,

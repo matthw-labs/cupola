@@ -1200,6 +1200,7 @@ class AppTheme {
         style: FilledButton.styleFrom(
           visualDensity: VisualDensity.standard,
           minimumSize: const Size(64, DesignTokens.sizeButtonM),
+          iconSize: DesignTokens.sizeIcon,
           backgroundColor: colorScheme.primary,
           foregroundColor: colorScheme.onPrimary,
           textStyle: buttonLabel,
@@ -1215,6 +1216,7 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           visualDensity: VisualDensity.standard,
           minimumSize: const Size(64, DesignTokens.sizeButtonM),
+          iconSize: DesignTokens.sizeIcon,
           foregroundColor: colorScheme.onSurface,
           backgroundColor: room.fillControl,
           textStyle: buttonLabel,
@@ -1231,6 +1233,7 @@ class AppTheme {
         style: TextButton.styleFrom(
           visualDensity: VisualDensity.standard,
           minimumSize: const Size(64, DesignTokens.sizeButtonM),
+          iconSize: DesignTokens.sizeIconS,
           foregroundColor: colorScheme.primary,
           textStyle: labelLarge,
         ).copyWith(shape: controlShape),
@@ -1245,7 +1248,8 @@ class AppTheme {
       ),
 
       // IconButton: the same floor. Compact density shrank a bare icon button
-      // to 32pt on the desktop. Its shape is Material's stadium, ringed.
+      // to 32pt on the desktop. Its shape is Material's stadium, ringed. Its
+      // glyph stays on Material's default (24, `DesignTokens.sizeIconL`).
       iconButtonTheme: IconButtonThemeData(
         style: ButtonStyle(
           visualDensity: VisualDensity.standard,
@@ -1257,6 +1261,7 @@ class AppTheme {
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
           visualDensity: VisualDensity.standard,
+          iconSize: WidgetStatePropertyAll(DesignTokens.sizeIconS),
           textStyle: WidgetStatePropertyAll(labelLarge),
           backgroundColor: WidgetStateProperty.resolveWith(
             (states) => states.contains(WidgetState.selected)

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/arr_model_helpers.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
@@ -175,7 +176,11 @@ class BlockedImportMark extends StatelessWidget {
         border: selected ? null : Border.all(color: room.edge, width: 1.5),
       ),
       child: selected
-          ? Icon(Icons.check_rounded, size: 16, color: scheme.onPrimary)
+          ? Icon(
+              Icons.check_rounded,
+              size: DesignTokens.sizeIconXs,
+              color: scheme.onPrimary,
+            )
           : null,
     );
   }
@@ -855,6 +860,7 @@ class _BlockedImportNeedYouRowState
                       ? Icons.expand_less_rounded
                       : Icons.expand_more_rounded,
                   color: room.inkSecondary,
+                  size: DesignTokens.sizeIcon,
                 ),
               ],
             ),
@@ -1275,7 +1281,7 @@ class _Stepper extends StatelessWidget {
           IconButton(
             tooltip: 'Previous episode',
             onPressed: onLess,
-            icon: const Icon(Icons.remove_rounded),
+            icon: const Icon(Icons.remove_rounded, size: DesignTokens.sizeIcon),
           ),
           Expanded(
             child: Text(
@@ -1287,7 +1293,7 @@ class _Stepper extends StatelessWidget {
           IconButton(
             tooltip: 'Next episode',
             onPressed: onMore,
-            icon: const Icon(Icons.add_rounded),
+            icon: const Icon(Icons.add_rounded, size: DesignTokens.sizeIcon),
           ),
         ],
       ),

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show kDebugMode;
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:go_router/go_router.dart';
 
@@ -106,7 +107,10 @@ class TrueNasSystemHubScreen extends StatelessWidget {
                   builder: (_) => const TrueNasDiagnosticsScreen(),
                 ),
               ),
-              icon: const Icon(Icons.bug_report_rounded, size: 18),
+              icon: const Icon(
+                Icons.bug_report_rounded,
+                size: DesignTokens.sizeIcon,
+              ),
               label: const Text('Diagnostics\u00A0· debug builds only'),
             ),
           ],
@@ -142,7 +146,7 @@ class _SystemTile extends StatelessWidget {
               ),
               child: Icon(
                 entry.icon,
-                size: compact ? 17 : 19,
+                size: DesignTokens.sizeIcon,
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),

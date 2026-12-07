@@ -520,7 +520,7 @@ class FloatingBarSurface extends StatelessWidget {
 
 class _NavBarItem extends StatelessWidget {
   /// The glyph, the rail's size: the two are one control on two devices.
-  static const double iconSize = 20.0;
+  static const double iconSize = DesignTokens.sizeIcon;
 
   /// Between the glyph and its name.
   static const double labelGap = AppSpacing.xxs;

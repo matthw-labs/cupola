@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -166,7 +167,10 @@ class _TaskTile extends ConsumerWidget {
               ref: ref,
               area: task.runArea.key,
               verbPhrase: 'run ${task.kind.label.toLowerCase()}',
-              icon: const Icon(Icons.play_arrow_rounded, size: 20),
+              icon: const Icon(
+                Icons.play_arrow_rounded,
+                size: DesignTokens.sizeIcon,
+              ),
               tooltip: 'Run now',
               onTap: () => _run(context, ref),
             ),
@@ -175,7 +179,10 @@ class _TaskTile extends ConsumerWidget {
             area: task.writeArea.key,
             verbPhrase: 'delete ${task.kind.label.toLowerCase()}',
             // Neutral: the confirmation says what goes, in words.
-            icon: const Icon(Icons.delete_outline_rounded, size: 18),
+            icon: const Icon(
+              Icons.delete_outline_rounded,
+              size: DesignTokens.sizeIcon,
+            ),
             tooltip: 'Delete task',
             onTap: () async {
               final result = await showAppConfirmDialog(

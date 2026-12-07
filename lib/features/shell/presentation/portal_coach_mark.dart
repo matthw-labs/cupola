@@ -17,6 +17,7 @@ import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_elevation.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/features/shell/domain/portal_hints.dart';
 import 'package:cupola/features/shell/presentation/service_portal.dart';
@@ -116,7 +117,7 @@ class _PortalCoachMarkState extends ConsumerState<PortalCoachMark> {
                         IconButton(
                           icon: Icon(
                             Icons.close_rounded,
-                            size: 16,
+                            size: DesignTokens.sizeIcon,
                             color: colorScheme.onSurfaceVariant,
                           ),
                           onPressed: () {

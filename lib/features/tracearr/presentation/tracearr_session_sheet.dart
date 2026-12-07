@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/arr_activity_display.dart';
 import 'package:cupola/core/widgets/widgets.dart';
@@ -151,7 +152,10 @@ class TracearrSessionBody extends ConsumerWidget {
               onClose();
               if (host.mounted) host.openMedia(key);
             },
-            icon: const Icon(Icons.open_in_new_rounded),
+            icon: const Icon(
+              Icons.open_in_new_rounded,
+              size: DesignTokens.sizeIcon,
+            ),
             label: const Text('Open title'),
           ),
         if (personId != null) ...[
@@ -162,7 +166,10 @@ class TracearrSessionBody extends ConsumerWidget {
               onClose();
               if (host.mounted) openTracearrPerson(host, personId);
             },
-            icon: const Icon(Icons.person_outline_rounded),
+            icon: const Icon(
+              Icons.person_outline_rounded,
+              size: DesignTokens.sizeIcon,
+            ),
             label: Text('Go to $who'),
           ),
         ],
@@ -176,7 +183,10 @@ class TracearrSessionBody extends ConsumerWidget {
                 stopTracearrStream(host, hostRef, session);
               }
             },
-            icon: const Icon(Icons.stop_circle_outlined),
+            icon: const Icon(
+              Icons.stop_circle_outlined,
+              size: DesignTokens.sizeIcon,
+            ),
             label: const Text('Stop stream'),
           ),
         ],

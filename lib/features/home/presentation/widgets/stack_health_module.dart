@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/service_routes.dart';
@@ -159,7 +160,7 @@ class StackLightMark extends StatelessWidget {
                 borderRadius: AppRadius.borderRadiusMd,
                 border: Border.all(color: room.hair),
               ),
-              child: Icon(icon, size: 20, color: room.ink),
+              child: Icon(icon, size: DesignTokens.sizeIcon, color: room.ink),
             ),
           ),
           Positioned(
@@ -210,7 +211,7 @@ class _Line extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 1),
-          child: Icon(icon, size: 16, color: color),
+          child: Icon(icon, size: DesignTokens.sizeIconXs, color: color),
         ),
         const SizedBox(width: AppSpacing.sm),
         Expanded(

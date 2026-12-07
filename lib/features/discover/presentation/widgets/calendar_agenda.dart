@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/date_format.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
@@ -136,7 +137,11 @@ class CalendarRow extends StatelessWidget {
                 ))
         : Row(
             children: [
-              Icon(event.kind.service.icon, size: 14, color: room.inkTertiary),
+              Icon(
+                event.kind.service.icon,
+                size: DesignTokens.sizeIconXs,
+                color: room.inkTertiary,
+              ),
               const SizedBox(width: AppSpacing.xs),
               Flexible(
                 child: Text(

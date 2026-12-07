@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/image_utils.dart';
@@ -417,12 +418,15 @@ class _StepMark extends StatelessWidget {
   final Color color;
   final int _kind;
 
+  /// The mark's diameter; a done step's check takes its share of it.
+  static const double _diameter = 22;
+
   @override
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
     return Container(
-      width: 22,
-      height: 22,
+      width: _diameter,
+      height: _diameter,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
@@ -434,7 +438,11 @@ class _StepMark extends StatelessWidget {
         border: _kind == 1 ? Border.all(color: color, width: 2) : null,
       ),
       child: switch (_kind) {
-        0 => Icon(Icons.check_rounded, size: 14, color: room.slab),
+        0 => Icon(
+          Icons.check_rounded,
+          size: _diameter * 0.64,
+          color: room.slab,
+        ),
         1 => Container(
           width: 8,
           height: 8,
@@ -574,7 +582,7 @@ class _Poster extends StatelessWidget {
               ),
               child: Icon(
                 Icons.movie_outlined,
-                size: 20,
+                size: DesignTokens.sizeIcon,
                 color: room.inkSecondary,
               ),
             )
@@ -602,7 +610,7 @@ class _WatchButton extends StatelessWidget {
         visualDensity: VisualDensity.standard,
         minimumSize: Size(88, height),
       ),
-      icon: const Icon(Icons.play_arrow_rounded, size: 18),
+      icon: const Icon(Icons.play_arrow_rounded, size: DesignTokens.sizeIcon),
       label: const Text('Watch'),
     );
   }

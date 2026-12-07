@@ -1,3 +1,4 @@
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/features/services/domain/attention_door.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/services/domain/services_semantics.dart';
@@ -210,7 +211,7 @@ class _AttentionRow extends ConsumerWidget {
 
     return ServiceOverviewRow(
       spoken: item.spoken,
-      leading: Icon(item.icon, size: 18, color: tone),
+      leading: Icon(item.icon, size: DesignTokens.sizeIcon, color: tone),
       title: item.headline,
       titleColor: tone,
       detail: item.detail,
@@ -442,7 +443,7 @@ class _CategoryRow extends StatelessWidget {
       // five-arm rule.
       leading: Icon(
         Icons.folder_rounded,
-        size: 18,
+        size: DesignTokens.sizeIcon,
         color: serviceOverviewInk(ServiceKey.qbittorrent, colorScheme),
       ),
       title: row.name,
@@ -503,7 +504,11 @@ class _SessionRow extends StatelessWidget {
 
     return ServiceOverviewRow(
       spoken: fact.spoken,
-      leading: Icon(fact.icon, size: 18, color: colorScheme.onSurfaceVariant),
+      leading: Icon(
+        fact.icon,
+        size: DesignTokens.sizeIcon,
+        color: colorScheme.onSurfaceVariant,
+      ),
       // The figure in the title slot and its label beneath, the inverse of the
       // other three regions, and deliberately so. There the title is the
       // subject (a torrent, a category) and the trailing figure is secondary,

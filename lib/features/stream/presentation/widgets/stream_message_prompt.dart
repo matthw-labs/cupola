@@ -8,6 +8,7 @@ library;
 import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 
 /// How many characters a player will draw before it starts cutting.
@@ -88,6 +89,7 @@ class _MessagePromptState extends State<_MessagePrompt> {
           Icon(
             Icons.chat_bubble_outline_rounded,
             color: theme.colorScheme.onSurface,
+            size: DesignTokens.sizeIcon,
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(

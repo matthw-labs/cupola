@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_identity.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/app_dialog.dart';
@@ -150,7 +151,7 @@ class _StartupFailurePageState extends State<StartupFailurePage> {
                           failure.step == StartupStep.connections
                               ? Icons.key_off_rounded
                               : Icons.error_outline_rounded,
-                          size: 32,
+                          size: DesignTokens.sizeIconXl,
                           color: amber,
                         ),
                         const SizedBox(height: AppSpacing.lg),
@@ -178,7 +179,10 @@ class _StartupFailurePageState extends State<StartupFailurePage> {
                         FilledButton.icon(
                           onPressed: _retrying ? null : _retry,
                           style: remedyFillStyle(context),
-                          icon: const Icon(Icons.refresh_rounded, size: 18),
+                          icon: const Icon(
+                            Icons.refresh_rounded,
+                            size: DesignTokens.sizeIcon,
+                          ),
                           label: const Text(Lexicon.retry),
                         ),
                         if (failure.canForget &&
@@ -206,7 +210,7 @@ class _StartupFailurePageState extends State<StartupFailurePage> {
                               _whyOpen
                                   ? Icons.expand_less_rounded
                                   : Icons.expand_more_rounded,
-                              size: 18,
+                              size: DesignTokens.sizeIconS,
                             ),
                             label: Text(
                               'Why?',

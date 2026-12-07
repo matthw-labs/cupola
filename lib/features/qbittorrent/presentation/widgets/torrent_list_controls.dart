@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_provider.dart';
@@ -332,7 +333,7 @@ class _FilterPill extends StatelessWidget {
                 const SizedBox(width: 2),
                 Icon(
                   Icons.expand_more_rounded,
-                  size: 12,
+                  size: DesignTokens.sizeIconXxs,
                   color: active ? accent : colorScheme.onSurfaceVariant,
                 ),
               ],

@@ -573,7 +573,7 @@ class _FeaturedPagerState extends State<FeaturedPager>
           onTap: _togglePause,
           child: Icon(
             _paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
-            size: 20,
+            size: DesignTokens.sizeIcon,
             color: room.inkTertiary,
           ),
         ),
@@ -610,7 +610,9 @@ class _FeaturedCopy extends StatelessWidget {
     final lead = FilledButton.icon(
       onPressed: onLead,
       style: mediaLeadStyle(context, page.light),
-      icon: page.lead.icon == null ? null : Icon(page.lead.icon, size: 20),
+      icon: page.lead.icon == null
+          ? null
+          : Icon(page.lead.icon, size: DesignTokens.sizeIcon),
       label: Text(page.lead.label),
     );
     final second = page.second;
@@ -755,7 +757,7 @@ class _FeaturedControl extends StatelessWidget {
         children: [
           Icon(
             paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
-            size: 16,
+            size: DesignTokens.sizeIconXs,
             color: room.inkTertiary,
           ),
           const SizedBox(width: AppSpacing.xs),

@@ -2233,7 +2233,7 @@ class _CollectionBand extends StatelessWidget {
                     const SizedBox(width: AppSpacing.md),
                     const Icon(
                       Icons.chevron_right_rounded,
-                      size: 24,
+                      size: DesignTokens.sizeIconL,
                       color: AppColors.plateInk,
                     ),
                   ],
@@ -2265,7 +2265,7 @@ class _Plate extends StatelessWidget {
         child: Center(
           child: Icon(
             kind == MediaKind.movie ? Icons.movie_outlined : Icons.tv_outlined,
-            size: well ? 40 : 28,
+            size: well ? DesignTokens.sizeIconXxl : DesignTokens.sizeIconXl,
             color: AppColors.plateDimInk,
           ),
         ),
@@ -2584,7 +2584,7 @@ class _LeadBar extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(child: annotate(Text(label))),
-                    const Icon(Icons.add_rounded, size: 20),
+                    const Icon(Icons.add_rounded, size: DesignTokens.sizeIcon),
                   ],
                 ),
               ),
@@ -2626,7 +2626,7 @@ class _LeadBar extends StatelessWidget {
                       request!.words.icon,
                     MediaLeadRequest() => Icons.add_rounded,
                     _ => Icons.arrow_forward_rounded,
-                  }, size: 20),
+                  }, size: DesignTokens.sizeIcon),
                 ],
               ),
             )
@@ -2634,7 +2634,10 @@ class _LeadBar extends StatelessWidget {
           FilledButton.icon(
             onPressed: onTrailer,
             style: leadStyle,
-            icon: const Icon(Icons.smart_display_outlined, size: 20),
+            icon: const Icon(
+              Icons.smart_display_outlined,
+              size: DesignTokens.sizeIcon,
+            ),
             label: const Text('Trailer'),
           ),
         const SizedBox(height: AppSpacing.row),
@@ -2655,7 +2658,7 @@ class _SecondaryActions extends StatelessWidget {
 
   final List<(String, IconData, VoidCallback?, String?)> actions;
 
-  static const double _glyph = 17;
+  static const double _glyph = DesignTokens.sizeIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -2974,7 +2977,11 @@ class _ServerRow extends StatelessWidget {
             padding: const EdgeInsets.only(top: AppSpacing.sm),
             child: Row(
               children: [
-                Icon(Icons.add_rounded, size: 18, color: room.ink),
+                Icon(
+                  Icons.add_rounded,
+                  size: DesignTokens.sizeIconS,
+                  color: room.ink,
+                ),
                 const SizedBox(width: AppSpacing.s),
                 Expanded(
                   child: Text(
@@ -3051,7 +3058,7 @@ class _SetUpPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.add_rounded, size: 16, color: ink),
+          Icon(Icons.add_rounded, size: DesignTokens.sizeIconS, color: ink),
           const SizedBox(width: AppSpacing.xs),
           Text(
             label,

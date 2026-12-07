@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -153,7 +154,10 @@ class _UserTile extends ConsumerWidget {
               area: TrueNasCapabilityArea.accounts.key,
               verbPhrase: 'delete users',
               // Neutral: the confirmation says what goes, in words.
-              icon: const Icon(Icons.delete_outline_rounded, size: 18),
+              icon: const Icon(
+                Icons.delete_outline_rounded,
+                size: DesignTokens.sizeIcon,
+              ),
               tooltip: 'Delete user',
               onTap: () async {
                 final result = await showAppConfirmDialog(
@@ -269,7 +273,10 @@ class _GroupTile extends ConsumerWidget {
               area: TrueNasCapabilityArea.accounts.key,
               verbPhrase: 'delete groups',
               // Neutral: the confirmation says what goes, in words.
-              icon: const Icon(Icons.delete_outline_rounded, size: 18),
+              icon: const Icon(
+                Icons.delete_outline_rounded,
+                size: DesignTokens.sizeIcon,
+              ),
               tooltip: 'Delete group',
               onTap: () async {
                 final result = await showAppConfirmDialog(

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/title_light.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
@@ -156,7 +157,7 @@ class MediaEpisodesGraphPanel extends ConsumerWidget {
                   ),
                   Icon(
                     Icons.chevron_right_rounded,
-                    size: 18,
+                    size: DesignTokens.sizeIconS,
                     color: room.inkSecondary,
                   ),
                 ],
@@ -509,7 +510,11 @@ class _MediaEpisodesGraphSheetState
                     ),
                   ),
                   if (chosenState != null)
-                    Icon(Icons.chevron_right_rounded, color: room.inkSecondary),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: room.inkSecondary,
+                      size: DesignTokens.sizeIcon,
+                    ),
                 ],
               ),
             ),

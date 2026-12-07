@@ -320,7 +320,7 @@ class LidarrAddButton extends StatelessWidget {
               child: CircularProgressIndicator(strokeWidth: 2),
             )
           else
-            const Icon(Icons.add_rounded, size: 20),
+            const Icon(Icons.add_rounded, size: DesignTokens.sizeIcon),
           const SizedBox(width: AppSpacing.sm),
           Flexible(child: Text(label)),
         ],
@@ -341,7 +341,7 @@ class LidarrAddClose extends StatelessWidget {
     return Transform.translate(
       offset: const Offset(AppSpacing.row, -AppSpacing.sm),
       child: IconButton(
-        icon: const Icon(Icons.close_rounded),
+        icon: const Icon(Icons.close_rounded, size: DesignTokens.sizeIconL),
         tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
         onPressed: enabled ? () => Navigator.of(context).maybePop() : null,
         constraints: const BoxConstraints.tightFor(

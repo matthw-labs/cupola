@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
 
 /// A setting that is on or off: its glyph in a well, what it is, what it
@@ -66,7 +67,11 @@ class SettingsSwitchRow extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: ExcludeSemantics(
-                child: Icon(icon, size: 18, color: colors.primary),
+                child: Icon(
+                  icon,
+                  size: DesignTokens.sizeIcon,
+                  color: colors.primary,
+                ),
               ),
             ),
             const SizedBox(width: AppSpacing.lg),

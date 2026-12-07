@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/widgets/widgets.dart';
@@ -291,7 +292,10 @@ class _BazarrHistoryScreenState extends ConsumerState<BazarrHistoryScreen> {
                       dimension: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Icon(Icons.expand_more_rounded),
+                  : const Icon(
+                      Icons.expand_more_rounded,
+                      size: DesignTokens.sizeIcon,
+                    ),
               label: const Text('Load more'),
             ),
           ],
@@ -341,6 +345,7 @@ class _BazarrHistoryRow extends StatelessWidget {
                     ? Icons.tv_rounded
                     : Icons.movie_rounded,
                 color: color,
+                size: DesignTokens.sizeIcon,
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:in_app_purchase_platform_interface/in_app_purchase_platform_interface.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/fault_note.dart';
 import 'package:cupola/features/settings/data/donation_service.dart';
@@ -297,7 +298,7 @@ class _DonationSheetState extends State<DonationSheet> {
           Icon(
             Icons.favorite_rounded,
             color: Theme.of(context).colorScheme.onSurface,
-            size: 48,
+            size: DesignTokens.sizeIconXxl,
           ),
           const SizedBox(height: AppSpacing.md),
           Text(

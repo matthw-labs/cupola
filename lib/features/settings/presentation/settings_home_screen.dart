@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/features/outside/presentation/settings_notifications_screen.dart';
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -190,7 +191,10 @@ class SettingsHomeScreen extends ConsumerWidget {
 
   Widget _regionRow(BuildContext context, SettingsModel settings) =>
       SettingsCard.grouped(
-        leading: const Icon(Icons.language_rounded),
+        leading: const Icon(
+          Icons.language_rounded,
+          size: DesignTokens.sizeIcon,
+        ),
         title: 'Region',
         subtitle: _formatRegionLabel(settings.region),
         semanticHint: 'opens the region picker',
@@ -199,7 +203,7 @@ class SettingsHomeScreen extends ConsumerWidget {
 
   Widget _appearanceRow(BuildContext context, SettingsModel settings) =>
       SettingsCard.grouped(
-        leading: const Icon(Icons.palette_rounded),
+        leading: const Icon(Icons.palette_rounded, size: DesignTokens.sizeIcon),
         title: 'Appearance',
         subtitle: settings.themeMode.label,
         semanticHint: 'opens the appearance picker',
@@ -225,14 +229,20 @@ class SettingsHomeScreen extends ConsumerWidget {
           const SettingsHomeRow(),
           const SettingsNotificationsRow(),
           SettingsCard.grouped(
-            leading: const Icon(Icons.travel_explore_rounded),
+            leading: const Icon(
+              Icons.travel_explore_rounded,
+              size: DesignTokens.sizeIcon,
+            ),
             title: 'Background search',
             subtitle: 'How long to wait, and how many at once',
             semanticHint: 'opens background release search settings',
             onTap: () => context.push('/settings/background-search'),
           ),
           SettingsCard.grouped(
-            leading: const Icon(Icons.tips_and_updates_rounded),
+            leading: const Icon(
+              Icons.tips_and_updates_rounded,
+              size: DesignTokens.sizeIcon,
+            ),
             title: 'Hints',
             subtitle: 'Nudges that introduce a gesture',
             semanticHint: 'opens the gesture hint switches',
@@ -263,7 +273,10 @@ class SettingsHomeScreen extends ConsumerWidget {
       SettingsGroupCard(
         children: [
           SettingsCard.grouped(
-            leading: const Icon(Icons.verified_user_rounded),
+            leading: const Icon(
+              Icons.verified_user_rounded,
+              size: DesignTokens.sizeIcon,
+            ),
             title: 'Trusted certificates',
             subtitle: 'Pinned by address, not by service',
             semanticHint: 'opens the trusted certificates list',
@@ -357,7 +370,7 @@ class _SettingsSummary extends ConsumerWidget {
               where == ConnectionRoute.home
                   ? Icons.home_rounded
                   : Icons.public_rounded,
-              size: 15,
+              size: DesignTokens.sizeIconS,
               color: room.inkSecondary,
             ),
             Text(whereWords),

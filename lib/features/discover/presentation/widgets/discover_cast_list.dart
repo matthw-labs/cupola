@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/pinned_image_cache.dart';
 import 'package:cupola/core/widgets/artwork_decode.dart';
 import 'package:cupola/core/text_scale.dart';
@@ -115,7 +116,7 @@ class _CastTile extends StatelessWidget {
       child: imageUrl == null
           ? Icon(
               Icons.person_rounded,
-              size: 28,
+              size: DesignTokens.sizeIconXl,
               color: colorScheme.onSurfaceVariant,
             )
           : null,

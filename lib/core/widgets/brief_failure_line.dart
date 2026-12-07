@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/audience.dart';
 import 'package:cupola/core/capability/role_gate_provider.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/status/silence_clock.dart';
@@ -198,7 +199,11 @@ class BriefFailureLine extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 ExcludeSemantics(
-                  child: Icon(failureIcon(reason), size: 32, color: tone),
+                  child: Icon(
+                    failureIcon(reason),
+                    size: DesignTokens.sizeIconXl,
+                    color: tone,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 ExcludeSemantics(
@@ -248,7 +253,11 @@ class BriefFailureLine extends ConsumerWidget {
         child: Row(
           children: [
             ExcludeSemantics(
-              child: Icon(failureIcon(reason), size: 16, color: tone),
+              child: Icon(
+                failureIcon(reason),
+                size: DesignTokens.sizeIconXs,
+                color: tone,
+              ),
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(

@@ -11,6 +11,7 @@ import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/audience.dart';
 import 'package:cupola/core/capability/role_gate_provider.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/providers/navigation_refresh_provider.dart';
 import 'package:cupola/core/status/lexicon.dart';
@@ -341,7 +342,7 @@ class _Recents extends ConsumerWidget {
                             children: [
                               Icon(
                                 Icons.history_rounded,
-                                size: 20,
+                                size: DesignTokens.sizeIcon,
                                 color: room.inkSecondary,
                               ),
                               const SizedBox(width: AppSpacing.md),
@@ -363,7 +364,7 @@ class _Recents extends ConsumerWidget {
                       tooltip: 'Remove ${recents[i]} from recent searches',
                       icon: Icon(
                         Icons.close_rounded,
-                        size: 18,
+                        size: DesignTokens.sizeIcon,
                         color: room.inkSecondary,
                       ),
                     ),
@@ -639,7 +640,7 @@ class _SilentSource extends ConsumerWidget {
     );
     final sentence = Row(
       children: [
-        Icon(_glyph, size: 18, color: tone),
+        Icon(_glyph, size: DesignTokens.sizeIconS, color: tone),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: Text(
@@ -739,7 +740,11 @@ class _WithoutSeerr extends ConsumerWidget {
           bottomPadding,
         ),
         children: [
-          Icon(Icons.link_off_rounded, size: 48, color: room.inkSecondary),
+          Icon(
+            Icons.link_off_rounded,
+            size: DesignTokens.sizeIconXl,
+            color: room.inkSecondary,
+          ),
           const SizedBox(height: AppSpacing.md),
           Text(
             'No searchable service is set up',

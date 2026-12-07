@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
@@ -100,7 +101,7 @@ class _ServiceStateBanner extends ConsumerWidget {
               running
                   ? Icons.check_circle_rounded
                   : Icons.pause_circle_outline_rounded,
-              size: 16,
+              size: DesignTokens.sizeIconXs,
               // A protocol nobody turned on is neutral: not running is the
               // normal state for two of the three on most servers.
               color: statusToneColor(
@@ -562,7 +563,10 @@ class _ShareRow extends ConsumerWidget {
                 ref: ref,
                 area: area,
                 verbPhrase: 'edit $noun',
-                icon: const Icon(Icons.edit_outlined, size: 18),
+                icon: const Icon(
+                  Icons.edit_outlined,
+                  size: DesignTokens.sizeIcon,
+                ),
                 tooltip: 'Edit',
                 onTap: onEdit!,
               ),
@@ -571,7 +575,10 @@ class _ShareRow extends ConsumerWidget {
               area: area,
               verbPhrase: 'delete $noun',
               // Neutral, like Edit beside it: the confirmation says what goes.
-              icon: const Icon(Icons.delete_outline_rounded, size: 18),
+              icon: const Icon(
+                Icons.delete_outline_rounded,
+                size: DesignTokens.sizeIcon,
+              ),
               tooltip: 'Delete share',
               onTap: onDelete,
             ),

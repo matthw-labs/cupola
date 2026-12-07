@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/core/widgets/app_bottom_sheet.dart';
@@ -274,7 +275,10 @@ class _IndexerFormState extends ConsumerState<_IndexerForm> {
                           height: 16,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Icon(Icons.network_check_rounded, size: 18),
+                      : const Icon(
+                          Icons.network_check_rounded,
+                          size: DesignTokens.sizeIcon,
+                        ),
                   label: const Text('Test'),
                 ),
               ),
@@ -288,7 +292,10 @@ class _IndexerFormState extends ConsumerState<_IndexerForm> {
                           height: 16,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Icon(Icons.save_rounded, size: 18),
+                      : const Icon(
+                          Icons.save_rounded,
+                          size: DesignTokens.sizeIcon,
+                        ),
                   label: Text(widget.isNew ? 'Add' : 'Save'),
                 ),
               ),
@@ -302,7 +309,10 @@ class _IndexerFormState extends ConsumerState<_IndexerForm> {
                   : () => Navigator.of(
                       context,
                     ).pop(ProwlarrFormOutcome.deleteRequested),
-              icon: const Icon(Icons.delete_outline_rounded, size: 18),
+              icon: const Icon(
+                Icons.delete_outline_rounded,
+                size: DesignTokens.sizeIconS,
+              ),
               // The theme's own text button: red means unreachable and nothing
               // else, and the confirmation this opens says what goes.
               label: const Text('Delete indexer'),

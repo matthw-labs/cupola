@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/providers/async_value_kept.dart';
 
 import 'package:cupola/core/status/lexicon.dart';
@@ -280,7 +281,7 @@ class _IdleRow extends ConsumerWidget {
 
     return ServiceOverviewRow(
       spoken: group.spoken,
-      leading: Icon(group.icon, size: 18, color: tone),
+      leading: Icon(group.icon, size: DesignTokens.sizeIcon, color: tone),
       title: group.headline,
       titleColor: tone,
       detail: group.detail,

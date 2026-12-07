@@ -109,7 +109,11 @@ class CapabilityBanner extends StatelessWidget {
     );
 
     final icon = ExcludeSemantics(
-      child: Icon(Icons.key_outlined, size: 16, color: glyph),
+      child: Icon(
+        Icons.key_outlined,
+        size: DesignTokens.sizeIconXs,
+        color: glyph,
+      ),
     );
     final text = ExcludeSemantics(
       child: Text(

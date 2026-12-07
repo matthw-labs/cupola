@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/route_utils.dart';
@@ -434,7 +435,7 @@ class _BazarrWantedEmpty extends StatelessWidget {
           children: [
             Icon(
               Icons.check_circle_outline_rounded,
-              size: 36,
+              size: DesignTokens.sizeIconXl,
               color: statusToneColor(colorScheme, StatusTone.success),
             ),
             const SizedBox(height: AppSpacing.md),

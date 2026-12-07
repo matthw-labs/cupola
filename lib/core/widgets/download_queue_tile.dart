@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_radius.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/percent_format.dart';
@@ -600,7 +601,7 @@ class DownloadQueueActionsMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PopupMenuButton<DownloadQueueCommand>(
-      icon: const Icon(Icons.more_vert_rounded, size: 18),
+      icon: const Icon(Icons.more_vert_rounded, size: DesignTokens.sizeIcon),
       tooltip: 'Actions for $subject',
       onSelected: onCommand,
       itemBuilder: (context) => [

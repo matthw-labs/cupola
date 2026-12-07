@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/capability/connection_capability.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
@@ -128,7 +129,10 @@ class _StorageAlertCardState extends ConsumerState<StorageAlertCard> {
         child: FilledButton.icon(
           onPressed: _starting ? null : onPressed,
           style: remedyFillStyle(context),
-          icon: const Icon(Icons.cleaning_services_rounded, size: 18),
+          icon: const Icon(
+            Icons.cleaning_services_rounded,
+            size: DesignTokens.sizeIcon,
+          ),
           label: annotate(
             Text(scrubLabel(pool), semanticsLabel: scrubSpoken(pool)),
           ),

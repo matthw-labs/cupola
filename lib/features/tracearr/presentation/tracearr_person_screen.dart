@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/duration_format.dart';
 import 'package:cupola/core/utils/string_utils.dart';
@@ -173,7 +174,7 @@ class _Page extends ConsumerWidget {
             visualDensity: VisualDensity.standard,
           ),
           onPressed: () => openTracearrViolationsOf(context, user.id),
-          icon: const Icon(Icons.flag_outlined),
+          icon: const Icon(Icons.flag_outlined, size: DesignTokens.sizeIcon),
           label: const Text('Violations'),
         ),
       ],

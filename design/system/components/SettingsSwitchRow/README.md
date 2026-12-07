@@ -8,7 +8,7 @@ Rendered from `lib/core/widgets/settings_switch_row.dart` by `test/design_catalo
 ## Anatomy
 
 - A row inside a `SettingsGroupCard`, `AppSpacing.lg` across and `AppSpacing.sm` down.
-- **The well**: 36×36, the primary at 14%, radius 8, its glyph at 18 in the primary. Then `AppSpacing.lg`.
+- **The well**: 36×36, the primary at 14%, radius 8, its glyph at 20 in the primary. Then `AppSpacing.lg`.
 - **The words**, taking what is left: the title in `textTheme.titleSmall`, the description under it in
   `textTheme.bodySmall` and `onSurfaceVariant`. A **note** may follow, 2 above, in the same face: quiet in
   `onSurfaceVariant`, or in its tone, walked against `surfaceContainer` (`statusToneColor`): a permission blocked is

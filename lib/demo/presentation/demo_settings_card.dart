@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/demo/demo_door.dart';
 import 'package:cupola/demo/demo_session.dart';
@@ -26,14 +27,20 @@ class DemoSettingsCard extends ConsumerWidget {
         SettingsGroupCard(
           children: [
             const SettingsCard.grouped(
-              leading: Icon(Icons.cottage_outlined),
+              leading: Icon(
+                Icons.cottage_outlined,
+                size: DesignTokens.sizeIcon,
+              ),
               title: "You're exploring a demo home",
               subtitle:
                   'Its servers are made up, and nothing you do here is kept.',
               subtitleMaxLines: 4,
             ),
             SettingsCard.grouped(
-              leading: const Icon(Icons.logout_rounded),
+              leading: const Icon(
+                Icons.logout_rounded,
+                size: DesignTokens.sizeIcon,
+              ),
               title: 'Leave demo',
               subtitle: 'Back to the start, to set up your own',
               subtitleMaxLines: 2,

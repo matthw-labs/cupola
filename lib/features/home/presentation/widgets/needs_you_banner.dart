@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/status/silence_clock.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/service_routes.dart';
@@ -127,7 +128,7 @@ class NeedsYouLine extends StatelessWidget {
           : needs.lead?.kind == DecisionKind.reportedProblems
           ? Icons.flag_rounded
           : Icons.warning_amber_rounded,
-      size: 18,
+      size: DesignTokens.sizeIcon,
       color: glyph,
     );
     const gap = SizedBox(width: AppSpacing.md);

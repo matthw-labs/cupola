@@ -180,7 +180,7 @@ class SeerrIssueRow extends StatelessWidget {
                   icon: annotate(
                     Icon(
                       Icons.check_circle_outline_rounded,
-                      size: 22,
+                      size: DesignTokens.sizeIcon,
                       color: room.inkSecondary,
                     ),
                   ),

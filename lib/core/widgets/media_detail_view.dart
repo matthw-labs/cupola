@@ -958,6 +958,9 @@ class _MorphingBackButton extends StatelessWidget {
 }
 
 class _FallbackHeroBackdrop extends StatelessWidget {
+  /// The poster's width; a missing one's glyph takes three quarters of it.
+  static const double _posterWidth = 120;
+
   final String? posterUrl;
   final Map<String, String>? posterHeaders;
   final Color surfaceColor;
@@ -997,25 +1000,25 @@ class _FallbackHeroBackdrop extends StatelessWidget {
             child: hasPoster
                 ? ArtworkDecodeBox(
                     // 120 wide, and as tall as the poster's own shape.
-                    box: const Size(120, double.infinity),
+                    box: const Size(_posterWidth, double.infinity),
                     builder: (context, decode) => CachedNetworkImage(
                       imageUrl: posterUrl!,
                       httpHeaders: posterHeaders,
                       cacheManager: pinnedImageCacheFor(posterUrl),
                       memCacheWidth: decode.width,
                       memCacheHeight: decode.height,
-                      width: 120,
+                      width: _posterWidth,
                       fit: BoxFit.cover,
                       errorWidget: (context, url, error) => Icon(
                         fallbackIcon,
-                        size: 90,
+                        size: _posterWidth * 0.75,
                         color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                   )
                 : Icon(
                     fallbackIcon,
-                    size: 90,
+                    size: _posterWidth * 0.75,
                     color: colorScheme.onSurfaceVariant,
                   ),
           ),

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/app_bottom_sheet.dart';
 import 'package:cupola/core/widgets/header_action_row.dart';
@@ -109,7 +110,7 @@ Future<void> _showMenu(
         enabled: action.onInvoke != null,
         child: Row(
           children: [
-            Icon(action.icon, size: 18),
+            Icon(action.icon, size: DesignTokens.sizeIcon),
             const SizedBox(width: AppSpacing.sm),
             Flexible(child: Text(action.label)),
           ],

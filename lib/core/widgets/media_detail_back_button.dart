@@ -5,6 +5,7 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/media_detail_header_metrics.dart';
 
 /// The media detail pages' back affordance, in one of two poses.
@@ -175,7 +176,10 @@ class MediaDetailBackButton extends StatelessWidget {
             visualDensity: VisualDensity.standard,
             tapTargetSize: MaterialTapTargetSize.padded,
           ),
-          icon: const Icon(Icons.chevron_left_rounded, size: 24),
+          icon: const Icon(
+            Icons.chevron_left_rounded,
+            size: DesignTokens.sizeIconL,
+          ),
         ),
       ),
     );

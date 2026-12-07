@@ -10,6 +10,7 @@ import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/audience.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/features/shell/domain/shell_audience.dart';
 
@@ -280,7 +281,7 @@ class _SectionRowState extends State<_SectionRow> {
                 children: [
                   Icon(
                     widget.section.icon,
-                    size: 17,
+                    size: DesignTokens.sizeIcon,
                     color: selected
                         ? colorScheme.onSurface
                         : colorScheme.onSurfaceVariant,

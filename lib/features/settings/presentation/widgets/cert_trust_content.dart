@@ -1,6 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/date_format.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
@@ -110,6 +111,7 @@ class CertTrustContent extends StatelessWidget {
               // looks as dangerous as a *changed* fingerprint then the one that
               // matters stops standing out. Red is the rotation's alone.
               color: rotated ? alarm : scheme.onSurfaceVariant,
+              size: DesignTokens.sizeIcon,
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(

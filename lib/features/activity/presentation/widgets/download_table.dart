@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/byte_format.dart';
@@ -332,7 +333,7 @@ class _HeaderCell extends StatelessWidget {
                   sort.descending
                       ? Icons.arrow_downward_rounded
                       : Icons.arrow_upward_rounded,
-                  size: 14,
+                  size: DesignTokens.sizeIconXs,
                   color: color,
                 ),
               ],
@@ -690,7 +691,7 @@ class _RowButton extends StatelessWidget {
   Widget build(BuildContext context) => IconButton(
     onPressed: onPressed,
     tooltip: tooltip,
-    icon: Icon(icon, size: 18),
+    icon: Icon(icon, size: DesignTokens.sizeIcon),
     color: CupolaRoom.of(context).inkSecondary,
     padding: EdgeInsets.zero,
     visualDensity: VisualDensity.standard,

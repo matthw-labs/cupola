@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart'
 import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/api/base_arr_service.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/text_scale.dart';
@@ -393,7 +394,11 @@ class _TabLink extends StatelessWidget {
           // and one text, never a second copy of the tab's name.
           WidgetSpan(
             alignment: PlaceholderAlignment.middle,
-            child: Icon(Icons.chevron_right_rounded, size: 18, color: color),
+            child: Icon(
+              Icons.chevron_right_rounded,
+              size: DesignTokens.sizeIconS,
+              color: color,
+            ),
           ),
         ],
       ),
@@ -629,7 +634,7 @@ class ServiceOverviewRow extends StatelessWidget {
                     const SizedBox(width: AppSpacing.sm),
                     Icon(
                       Icons.chevron_right_rounded,
-                      size: 18,
+                      size: DesignTokens.sizeIcon,
                       color: colorScheme.onSurfaceVariant,
                     ),
                   ],
@@ -1537,7 +1542,7 @@ class ServiceAttentionRow extends StatelessWidget {
 
     return ServiceOverviewRow(
       spoken: item.spoken,
-      leading: Icon(item.icon, size: 18, color: tone),
+      leading: Icon(item.icon, size: DesignTokens.sizeIcon, color: tone),
       title: item.headline,
       titleColor: tone,
       detail: item.detail,
@@ -2006,7 +2011,11 @@ class DownloadOverviewNotice extends StatelessWidget {
           builder: (context) {
             final caption = Row(
               children: [
-                Icon(Icons.warning_amber_rounded, color: tone, size: 18),
+                Icon(
+                  Icons.warning_amber_rounded,
+                  color: tone,
+                  size: DesignTokens.sizeIconS,
+                ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Semantics(

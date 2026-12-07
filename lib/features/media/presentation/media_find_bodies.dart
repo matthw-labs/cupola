@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/find_index.dart';
 import 'package:cupola/core/utils/unit_space.dart';
 import 'package:cupola/core/widgets/widgets.dart';
@@ -136,7 +137,10 @@ class _MediaFindLibraryBodyState<T>
                 ? null
                 : OutlinedButton.icon(
                     onPressed: ask,
-                    icon: const Icon(Icons.search_rounded),
+                    icon: const Icon(
+                      Icons.search_rounded,
+                      size: DesignTokens.sizeIcon,
+                    ),
                     label: Text('Search $name for “$asked”'),
                   ),
           ),

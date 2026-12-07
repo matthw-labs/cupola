@@ -8,6 +8,7 @@ import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/audience.dart';
 import 'package:cupola/core/capability/role_gate.dart';
 import 'package:cupola/core/capability/role_gate_provider.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/date_format.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
@@ -149,7 +150,11 @@ class MediaReportRow extends StatelessWidget {
                 color: room.fillQuiet,
                 borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
-              child: Icon(glyph, size: 19, color: glyphColor),
+              child: Icon(
+                glyph,
+                size: DesignTokens.sizeIcon,
+                color: glyphColor,
+              ),
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
@@ -179,7 +184,7 @@ class MediaReportRow extends StatelessWidget {
               const SizedBox(width: AppSpacing.xs),
               Icon(
                 Icons.chevron_right_rounded,
-                size: 20,
+                size: DesignTokens.sizeIcon,
                 color: room.inkTertiary,
               ),
             ],

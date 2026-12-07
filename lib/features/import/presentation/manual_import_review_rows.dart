@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
@@ -200,7 +201,7 @@ class ReadyGroupHeader extends StatelessWidget {
                         curve: AppAnimation.emphasizedCurve,
                         child: Icon(
                           Icons.expand_more_rounded,
-                          size: 20,
+                          size: DesignTokens.sizeIcon,
                           color: colorScheme.onSurfaceVariant,
                         ),
                       ),
@@ -514,7 +515,7 @@ class _RowNote extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 14, color: tone),
+          Icon(icon, size: DesignTokens.sizeIconXxs, color: tone),
           const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: Text(
@@ -627,7 +628,7 @@ class AttentionFileRow extends StatelessWidget {
             ExcludeSemantics(
               child: Icon(
                 Icons.chevron_right_rounded,
-                size: 18,
+                size: DesignTokens.sizeIcon,
                 color: colorScheme.onSurfaceVariant,
               ),
             ),
@@ -751,7 +752,7 @@ class InFlightFileRow extends StatelessWidget {
                       command.isFailure
                           ? Icons.error_outline_rounded
                           : Icons.check_rounded,
-                      size: 16,
+                      size: DesignTokens.sizeIconXs,
                       color: tone,
                     ),
             ),
@@ -844,7 +845,7 @@ class ImportChoiceRow extends StatelessWidget {
                   child: selected
                       ? Icon(
                           Icons.check_circle_rounded,
-                          size: 22,
+                          size: DesignTokens.sizeIcon,
                           color: ServiceTheme.onTint(
                             accent,
                             surface: colorScheme.surfaceContainer,

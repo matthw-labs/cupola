@@ -438,7 +438,7 @@ class _EditableInfoRow extends StatelessWidget {
             ),
             Icon(
               Icons.edit_outlined,
-              size: 14,
+              size: DesignTokens.sizeIconXs,
               color: colorScheme.onSurfaceVariant,
             ),
           ],
@@ -572,7 +572,7 @@ class _FileRow extends ConsumerWidget {
                     ? Icon(
                         Icons.check_rounded,
                         color: Theme.of(ctx).colorScheme.onSurface,
-                        size: 18,
+                        size: DesignTokens.sizeIcon,
                       )
                     : null,
                 onTap: () => Navigator.of(ctx).pop(e.key),
@@ -729,7 +729,10 @@ class _ActionsTab extends ConsumerWidget {
             failureMessage: 'Could not resume',
             invalidate: [torrentsProvider, allTorrentsProvider],
           ),
-          icon: const Icon(Icons.play_arrow_rounded, size: 18),
+          icon: const Icon(
+            Icons.play_arrow_rounded,
+            size: DesignTokens.sizeIcon,
+          ),
           label: const Text('Resume'),
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -742,7 +745,7 @@ class _ActionsTab extends ConsumerWidget {
             failureMessage: 'Could not force resume the torrent',
             invalidate: [torrentsProvider, allTorrentsProvider],
           ),
-          icon: const Icon(Icons.flash_on_rounded, size: 18),
+          icon: const Icon(Icons.flash_on_rounded, size: DesignTokens.sizeIcon),
           label: const Text('Force resume'),
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -758,7 +761,7 @@ class _ActionsTab extends ConsumerWidget {
             failureMessage: 'Could not stop the torrent',
             invalidate: [torrentsProvider, allTorrentsProvider],
           ),
-          icon: const Icon(Icons.pause_rounded, size: 18),
+          icon: const Icon(Icons.pause_rounded, size: DesignTokens.sizeIcon),
           label: const Text('Stop'),
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -766,7 +769,10 @@ class _ActionsTab extends ConsumerWidget {
         // and nothing else, and the confirmation says what Delete will do.
         FilledButton.icon(
           onPressed: () => _confirmDeleteSingle(context, ref, torrent),
-          icon: const Icon(Icons.delete_outline_rounded, size: 18),
+          icon: const Icon(
+            Icons.delete_outline_rounded,
+            size: DesignTokens.sizeIcon,
+          ),
           label: const Text('Delete torrent'),
         ),
         const SizedBox(height: AppSpacing.lg),
@@ -775,7 +781,7 @@ class _ActionsTab extends ConsumerWidget {
             Clipboard.setData(ClipboardData(text: torrent.hash));
             SnackBarHelper.info(context, 'Copied');
           },
-          icon: const Icon(Icons.copy_rounded, size: 16),
+          icon: const Icon(Icons.copy_rounded, size: DesignTokens.sizeIcon),
           label: const Text('Copy hash'),
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -784,7 +790,7 @@ class _ActionsTab extends ConsumerWidget {
             Clipboard.setData(ClipboardData(text: torrent.name));
             SnackBarHelper.info(context, 'Copied');
           },
-          icon: const Icon(Icons.copy_rounded, size: 16),
+          icon: const Icon(Icons.copy_rounded, size: DesignTokens.sizeIcon),
           label: const Text('Copy name'),
         ),
         const SizedBox(height: AppSpacing.xl),
@@ -794,13 +800,13 @@ class _ActionsTab extends ConsumerWidget {
         const SizedBox(height: AppSpacing.sm),
         OutlinedButton.icon(
           onPressed: () => _setLimit(context, ref, torrent, isDownload: true),
-          icon: const Icon(Icons.south_rounded, size: 16),
+          icon: const Icon(Icons.south_rounded, size: DesignTokens.sizeIcon),
           label: const Text('Download limit'),
         ),
         const SizedBox(height: AppSpacing.sm),
         OutlinedButton.icon(
           onPressed: () => _setLimit(context, ref, torrent, isDownload: false),
-          icon: const Icon(Icons.north_rounded, size: 16),
+          icon: const Icon(Icons.north_rounded, size: DesignTokens.sizeIcon),
           label: const Text('Upload limit'),
         ),
         const SizedBox(height: AppSpacing.xl),
@@ -808,7 +814,10 @@ class _ActionsTab extends ConsumerWidget {
         const SizedBox(height: AppSpacing.sm),
         OutlinedButton.icon(
           onPressed: () => _toggleAltSpeed(context, ref),
-          icon: const Icon(Icons.shield_moon_outlined, size: 16),
+          icon: const Icon(
+            Icons.shield_moon_outlined,
+            size: DesignTokens.sizeIcon,
+          ),
           label: const Text('Toggle alternative speed limits'),
         ),
         const SizedBox(height: AppSpacing.xl),
@@ -816,13 +825,13 @@ class _ActionsTab extends ConsumerWidget {
         const SizedBox(height: AppSpacing.sm),
         OutlinedButton.icon(
           onPressed: () => _recheck(context, ref, torrent),
-          icon: const Icon(Icons.refresh_rounded, size: 16),
+          icon: const Icon(Icons.refresh_rounded, size: DesignTokens.sizeIcon),
           label: const Text('Force recheck'),
         ),
         const SizedBox(height: AppSpacing.sm),
         OutlinedButton.icon(
           onPressed: () => _reannounce(context, ref, torrent),
-          icon: const Icon(Icons.campaign_rounded, size: 16),
+          icon: const Icon(Icons.campaign_rounded, size: DesignTokens.sizeIcon),
           label: const Text('Look for peers again'),
         ),
       ],

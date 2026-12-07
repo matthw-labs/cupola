@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/service_routes.dart';
@@ -271,7 +272,10 @@ class _PairReceiveScreenState extends ConsumerState<PairReceiveScreen> {
             visualDensity: VisualDensity.standard,
             minimumSize: const Size(64, 44),
           ),
-          icon: const Icon(Icons.qr_code_scanner_rounded),
+          icon: const Icon(
+            Icons.qr_code_scanner_rounded,
+            size: DesignTokens.sizeIcon,
+          ),
           label: const Text('Scan code'),
         ),
         const SizedBox(height: AppSpacing.lg),
@@ -415,7 +419,10 @@ class _CertificateRow extends StatelessWidget {
         ? origin.substring('https://'.length)
         : origin;
     return SettingsCard.grouped(
-      leading: const Icon(Icons.verified_user_outlined),
+      leading: const Icon(
+        Icons.verified_user_outlined,
+        size: DesignTokens.sizeIcon,
+      ),
       title: 'Trusted certificate',
       subtitle: shown,
       semanticLabel: 'Trusted certificate for $shown',
@@ -438,7 +445,7 @@ class _ConnectionRow extends StatelessWidget {
     );
     final title = serviceWithConnection(connection.service, connection.label);
     return SettingsCard.grouped(
-      leading: Icon(connection.service.icon),
+      leading: Icon(connection.service.icon, size: DesignTokens.sizeIcon),
       title: title,
       subtitle: host,
       semanticLabel: '$title at $host',
@@ -466,7 +473,11 @@ class _Note extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Icon(Icons.info_outline_rounded, size: 16, color: dim),
+              child: Icon(
+                Icons.info_outline_rounded,
+                size: DesignTokens.sizeIconXs,
+                color: dim,
+              ),
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(

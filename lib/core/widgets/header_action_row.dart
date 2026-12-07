@@ -11,7 +11,7 @@ import 'package:cupola/core/theme.dart';
 /// (`expandedButtonStyle`) and the square disc beside it (`iconOnlyButtonStyle`).
 abstract final class HeaderActionRow {
   /// The glyph size every action control draws its icon at.
-  static const double glyphSize = 18;
+  static const double glyphSize = DesignTokens.sizeIcon;
 
   static const double buttonHeight = DesignTokens.sizeButtonL;
 

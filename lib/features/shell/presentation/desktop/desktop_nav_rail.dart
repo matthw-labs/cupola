@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:cupola/core/app_animation.dart';
@@ -248,7 +249,12 @@ class DesktopNavRail extends StatelessWidget {
       ),
       for (final row in rows)
         _SidebarItem(
-          glyph: Icon(row.service.icon, size: 20, weight: 300, opticalSize: 20),
+          glyph: Icon(
+            row.service.icon,
+            size: DesignTokens.sizeIcon,
+            weight: 300,
+            opticalSize: DesignTokens.sizeIcon,
+          ),
           label: row.service.title,
           spoken: row.state == null
               ? row.service.title
@@ -268,10 +274,10 @@ class DesktopNavRail extends StatelessWidget {
 
   static Widget _destinationGlyph(FloatingNavDestination destination) => Icon(
     destination.railIcon ?? destination.icon,
-    size: 20,
+    size: DesignTokens.sizeIcon,
     weight: 300,
     fill: 0,
-    opticalSize: 20,
+    opticalSize: DesignTokens.sizeIcon,
   );
 }
 
@@ -527,10 +533,10 @@ class _RailItemState extends State<_RailItem> {
     // stroke, and at rail size it read heavier than the type beside it.
     final glyph = Icon(
       destination.railIcon ?? destination.icon,
-      size: 20,
+      size: DesignTokens.sizeIcon,
       weight: 300,
       fill: 0,
-      opticalSize: 20,
+      opticalSize: DesignTokens.sizeIcon,
       color: widget.selected
           ? colorScheme.onSurface
           : (_hovered ? colorScheme.onSurface : colorScheme.onSurfaceVariant),

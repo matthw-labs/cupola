@@ -7,6 +7,7 @@ import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/capability_copy.dart';
 import 'package:cupola/core/capability/connection_capability.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/status/silence_age.dart';
 import 'package:cupola/core/theme.dart';
@@ -376,6 +377,7 @@ class _VmTile extends ConsumerWidget {
           action == UnraidVmAction.start || action == UnraidVmAction.resume
               ? Icons.play_arrow_rounded
               : Icons.stop_rounded,
+          size: DesignTokens.sizeIcon,
         ),
       ),
     );
@@ -654,7 +656,9 @@ class _UnraidTile extends StatelessWidget {
           borderRadius: AppRadius.borderRadiusMd,
           side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
         ),
-        leading: ExcludeSemantics(child: Icon(icon, color: iconColor)),
+        leading: ExcludeSemantics(
+          child: Icon(icon, color: iconColor, size: DesignTokens.sizeIcon),
+        ),
         title: ExcludeSemantics(child: Text(title)),
         subtitle: ExcludeSemantics(
           child: Text(detail, maxLines: 2, overflow: TextOverflow.ellipsis),
@@ -770,7 +774,7 @@ class _DiskTile extends StatelessWidget {
                     alignment: Alignment.center,
                     child: Icon(
                       Icons.storage_rounded,
-                      size: 16,
+                      size: DesignTokens.sizeIcon,
                       color: plateInk,
                     ),
                   ),
@@ -932,7 +936,11 @@ class _ContainerTile extends StatelessWidget {
                       borderRadius: AppRadius.borderRadiusSm,
                     ),
                     alignment: Alignment.center,
-                    child: Icon(_glyph, size: 16, color: tone),
+                    child: Icon(
+                      _glyph,
+                      size: DesignTokens.sizeIcon,
+                      color: tone,
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(

@@ -7,6 +7,7 @@ import 'package:cupola/core/app_gradients.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/focus_ring.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/pinned_image_cache.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/side_pane_route.dart';
@@ -219,7 +220,11 @@ class ContentCard extends StatelessWidget {
   Widget _buildPlaceholder() {
     return Container(
       color: AppColors.plateSurface,
-      child: Icon(fallbackIcon, color: AppColors.plateDimInk, size: 32),
+      child: Icon(
+        fallbackIcon,
+        color: AppColors.plateDimInk,
+        size: DesignTokens.sizeIconXl,
+      ),
     );
   }
 
@@ -229,7 +234,7 @@ class ContentCard extends StatelessWidget {
       child: const Icon(
         Icons.broken_image_outlined,
         color: AppColors.plateDimInk,
-        size: 32,
+        size: DesignTokens.sizeIconXl,
       ),
     );
   }
@@ -354,7 +359,7 @@ class _MoreButton extends StatelessWidget {
               ),
               child: Icon(
                 Icons.more_horiz_rounded,
-                size: 18,
+                size: size * 0.64,
                 color: colors.statusBadgeForeground,
               ),
             ),

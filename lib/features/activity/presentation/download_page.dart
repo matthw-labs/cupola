@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/title_light.dart';
@@ -526,7 +527,7 @@ class _Commands extends StatelessWidget {
             onPressed: busy ? null : onStop,
             icon: Icon(
               held ? Icons.play_arrow_rounded : Icons.stop_rounded,
-              size: 17,
+              size: DesignTokens.sizeIcon,
             ),
             label: Text(
               held ? 'Resume' : 'Stop',
@@ -539,7 +540,10 @@ class _Commands extends StatelessWidget {
       if (onRemove != null)
         OutlinedButton.icon(
           onPressed: busy ? null : onRemove,
-          icon: const Icon(Icons.delete_outline_rounded, size: 17),
+          icon: const Icon(
+            Icons.delete_outline_rounded,
+            size: DesignTokens.sizeIcon,
+          ),
           label: const Text('Remove'),
         ),
     ];

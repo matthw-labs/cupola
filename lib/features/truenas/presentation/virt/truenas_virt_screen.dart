@@ -265,7 +265,11 @@ class _ExperimentalNote extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(Icons.science_rounded, size: 16, color: ink),
+          Icon(
+            Icons.science_rounded,
+            size: DesignTokens.sizeIconXs,
+            color: ink,
+          ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
@@ -362,7 +366,7 @@ class _AutostartBadge extends StatelessWidget {
         children: [
           Icon(
             Icons.power_settings_new_rounded,
-            size: 11,
+            size: DesignTokens.sizeIconXxs,
             color: ServiceTheme.onTint(
               ServiceKey.truenas.accent,
               surface: theme.colorScheme.surface,
@@ -431,7 +435,7 @@ class VirtLifecycleButton extends ConsumerWidget {
 
     if (instance.isRunning) {
       return PopupMenuButton<String>(
-        icon: const Icon(Icons.more_vert_rounded),
+        icon: const Icon(Icons.more_vert_rounded, size: DesignTokens.sizeIcon),
         tooltip: 'Actions for ${instance.name}',
         onSelected: (value) {
           if (!trueNasWriteAllowed(
@@ -480,7 +484,7 @@ class VirtLifecycleButton extends ConsumerWidget {
       ref: ref,
       area: TrueNasCapabilityArea.virt.key,
       verbPhrase: 'start instances',
-      icon: const Icon(Icons.play_arrow_rounded),
+      icon: const Icon(Icons.play_arrow_rounded, size: DesignTokens.sizeIcon),
       color: statusToneColor(Theme.of(context).colorScheme, StatusTone.success),
       tooltip: 'Start ${instance.name}',
       onTap: () => runTrueNasAction(

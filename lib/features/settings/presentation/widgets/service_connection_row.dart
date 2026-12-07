@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
@@ -46,14 +47,18 @@ class ServiceConnectionRow extends ConsumerWidget {
         status: ServiceConnectionStatus.notConfigured,
       );
       return SettingsCard.grouped(
-        leading: Icon(service.icon),
+        leading: Icon(service.icon, size: DesignTokens.sizeIcon),
         title: service.title,
         subtitle: presentation.label,
         accentColor: service.accent,
         semanticLabel: '${service.title}, ${presentation.label}',
         semanticHint: 'sets up the ${service.title} connection',
         onTap: onTap,
-        trailing: Icon(Icons.add_rounded, color: colorScheme.onSurfaceVariant),
+        trailing: Icon(
+          Icons.add_rounded,
+          color: colorScheme.onSurfaceVariant,
+          size: DesignTokens.sizeIcon,
+        ),
       );
     }
 
@@ -128,7 +133,7 @@ class ServiceConnectionRow extends ConsumerWidget {
     final state = [?named, said].join(dotSeparator);
 
     return SettingsCard.grouped(
-      leading: Icon(service.icon),
+      leading: Icon(service.icon, size: DesignTokens.sizeIcon),
       title: service.title,
       // Connected: the host is the useful line and the glyph says the rest.
       // Broken: the cause comes first, with the host still there to check.
@@ -177,6 +182,6 @@ class _StatusGlyph extends StatelessWidget {
         child: CircularProgressIndicator(strokeWidth: 2, color: color),
       );
     }
-    return Icon(presentation.icon, size: 16, color: color);
+    return Icon(presentation.icon, size: DesignTokens.sizeIconXs, color: color);
   }
 }

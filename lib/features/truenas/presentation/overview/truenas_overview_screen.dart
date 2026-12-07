@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/providers/async_value_kept.dart';
 import 'package:cupola/core/capability/connection_capability.dart';
 import 'package:cupola/core/utils/service_routes.dart';
@@ -203,6 +204,9 @@ class _NoticeRow extends StatelessWidget {
 class _Dot extends StatelessWidget {
   const _Dot({required this.tone, required this.colorScheme});
 
+  /// The dot's own diameter: the circle glyph is the dot.
+  static const double _dotDiameter = 8;
+
   final StatusTone tone;
   final ColorScheme colorScheme;
 
@@ -211,7 +215,7 @@ class _Dot extends StatelessWidget {
     padding: const EdgeInsets.only(top: 5),
     child: Icon(
       Icons.circle,
-      size: 8,
+      size: _dotDiameter,
       color: statusToneColor(
         colorScheme,
         tone,
@@ -382,7 +386,11 @@ class _RunningLine extends StatelessWidget {
         return ServiceOverviewRow(
           spoken: '${line.title}, ${line.detail}',
           leading: tone == null
-              ? Icon(icon, size: 18, color: colorScheme.onSurfaceVariant)
+              ? Icon(
+                  icon,
+                  size: DesignTokens.sizeIcon,
+                  color: colorScheme.onSurfaceVariant,
+                )
               : _Dot(tone: tone, colorScheme: colorScheme),
           title: line.title,
           detail: line.detail,
@@ -458,7 +466,7 @@ class _MachineSection extends ConsumerWidget {
             spoken: 'Graphs, charts of the machine',
             leading: Icon(
               Icons.show_chart_rounded,
-              size: 18,
+              size: DesignTokens.sizeIcon,
               color: colorScheme.onSurfaceVariant,
             ),
             title: 'Graphs',
@@ -507,7 +515,11 @@ class _MachineRow extends StatelessWidget {
     };
     return ServiceOverviewRow(
       spoken: '$label, $value',
-      leading: Icon(icon, size: 18, color: colorScheme.onSurfaceVariant),
+      leading: Icon(
+        icon,
+        size: DesignTokens.sizeIcon,
+        color: colorScheme.onSurfaceVariant,
+      ),
       title: value,
       detail: label,
     );

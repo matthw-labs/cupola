@@ -1,3 +1,4 @@
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/arr_activity_display.dart';
 import 'package:cupola/features/services/domain/attention_door.dart';
 import 'package:cupola/features/services/domain/download_client_faults.dart';
@@ -218,7 +219,7 @@ class _LabelRow extends StatelessWidget {
       spoken: tally.spoken,
       leading: Icon(
         Icons.sell_outlined,
-        size: 18,
+        size: DesignTokens.sizeIcon,
         // The service accent walked until it can carry ink. A label is not a
         // state, so it takes the service's own colour rather than a tone:
         // painting it through the tone rule would have to pick an arm, and
@@ -288,7 +289,7 @@ class _SessionRow extends StatelessWidget {
 
     return ServiceOverviewRow(
       spoken: fact.spoken,
-      leading: Icon(fact.icon, size: 18, color: tone),
+      leading: Icon(fact.icon, size: DesignTokens.sizeIcon, color: tone),
       // The value rides the title line and the trailing slot stays empty. That
       // slot is 132pt wide, one line, ellipsised, shaped for a figure like
       // `298 queries`. These values are sentences: at 3× reading size it
