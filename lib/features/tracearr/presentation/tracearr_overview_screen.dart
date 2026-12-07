@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/utils/arr_activity_display.dart';
@@ -169,7 +170,11 @@ class _ServerRow extends ConsumerWidget {
     final detail = joinDisplayParts([kind, state.word]);
     return ServiceOverviewRow(
       spoken: joinSpokenParts([name, kind, state.word]),
-      leading: Icon(Icons.dns_outlined, size: 18, color: tone),
+      leading: Icon(
+        Icons.dns_outlined,
+        size: DesignTokens.sizeIcon,
+        color: tone,
+      ),
       title: name,
       detail: detail,
       // Amber is the fault's, and the fault here is the owner's to mend, in
@@ -342,7 +347,11 @@ class _ViolationRow extends StatelessWidget {
     ]);
     return ServiceOverviewRow(
       spoken: joinSpokenParts([title, severity, detail]),
-      leading: Icon(Icons.flag_outlined, size: 18, color: tone),
+      leading: Icon(
+        Icons.flag_outlined,
+        size: DesignTokens.sizeIcon,
+        color: tone,
+      ),
       title: title,
       titleColor: tone,
       detail: detail,

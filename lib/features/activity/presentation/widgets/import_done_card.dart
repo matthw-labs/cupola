@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/lifecycle/gated_poll.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
@@ -209,7 +210,9 @@ class _Report extends ConsumerWidget {
                 child: done
                     ? Icon(
                         Icons.check_rounded,
-                        size: whole ? 24 : 20,
+                        size: whole
+                            ? DesignTokens.sizeIconL
+                            : DesignTokens.sizeIcon,
                         color: room.ground,
                       )
                     : Padding(
@@ -289,7 +292,7 @@ class _Report extends ConsumerWidget {
                     ),
                     child: Icon(
                       Icons.chevron_right_rounded,
-                      size: 16,
+                      size: DesignTokens.sizeIconXs,
                       color: room.inkTertiary,
                     ),
                   ),
@@ -310,7 +313,10 @@ class _Report extends ConsumerWidget {
               child: const Row(
                 children: [
                   Expanded(child: Text('Open in library')),
-                  Icon(Icons.chevron_right_rounded, size: 18),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: DesignTokens.sizeIcon,
+                  ),
                 ],
               ),
             ),

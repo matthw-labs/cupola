@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/lifecycle/gated_poll.dart';
 import 'package:cupola/core/platform/browser_opener.dart';
 import 'package:cupola/core/status/lexicon.dart';
@@ -348,6 +349,7 @@ class _SeerrSignInPasswordFieldState extends State<SeerrSignInPasswordField> {
       suffixIcon: IconButton(
         icon: Icon(
           _show ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+          size: DesignTokens.sizeIcon,
         ),
         tooltip: _show ? 'Hide password' : 'Show password',
         onPressed: () => setState(() => _show = !_show),

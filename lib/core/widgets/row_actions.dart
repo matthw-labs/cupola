@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 
 /// One thing a row offers beside opening it: `Delete request`.
 typedef RowAction = ({String label, IconData icon, VoidCallback onSelected});
@@ -31,7 +32,7 @@ Future<void> showRowActions(
           value: index,
           child: Row(
             children: [
-              Icon(action.icon, size: 18),
+              Icon(action.icon, size: DesignTokens.sizeIcon),
               const SizedBox(width: AppSpacing.sm),
               Flexible(child: Text(action.label)),
             ],

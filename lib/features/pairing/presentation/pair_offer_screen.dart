@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/platform/secure_clipboard.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/theme.dart';
@@ -263,7 +264,7 @@ class _PairOfferScreenState extends ConsumerState<PairOfferScreen> {
           style: retryInkStyle(theme.colorScheme),
           icon: Icon(
             _copied ? Icons.check_rounded : Icons.link_rounded,
-            size: 18,
+            size: DesignTokens.sizeIconS,
           ),
           label: Text(_copied ? 'Link copied' : 'Copy link'),
         ),
@@ -283,7 +284,7 @@ class _PairOfferScreenState extends ConsumerState<PairOfferScreen> {
         children: [
           for (final move in pairMovesOf(package))
             SettingsCard.grouped(
-              leading: Icon(move.icon),
+              leading: Icon(move.icon, size: DesignTokens.sizeIcon),
               title: move.title,
               subtitle: move.detail,
               // A sentence, not a label: it wraps, where a row's subtitle
@@ -320,7 +321,7 @@ class _PairOfferScreenState extends ConsumerState<PairOfferScreen> {
       PairCodeSlot(
         child: Icon(
           Icons.check_rounded,
-          size: 72,
+          size: PairCodeSlot.side * 0.31,
           color: statusToneColor(
             colorScheme,
             StatusTone.success,
@@ -342,7 +343,7 @@ class _PairOfferScreenState extends ConsumerState<PairOfferScreen> {
       PairCodeSlot(
         child: Icon(
           Icons.qr_code_2_rounded,
-          size: 72,
+          size: PairCodeSlot.side * 0.31,
           color: statusToneColor(
             colorScheme,
             StatusTone.neutral,

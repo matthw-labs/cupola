@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/status/lexicon.dart';
@@ -353,7 +354,13 @@ class _OfflineLeaf extends StatelessWidget {
               // already emptied itself does not need a second announcement in
               // a tinted circle: the glyph alone carries the tone, measured
               // against the ground it sits on.
-              ExcludeSemantics(child: Icon(icon, size: 32, color: glyphColor)),
+              ExcludeSemantics(
+                child: Icon(
+                  icon,
+                  size: DesignTokens.sizeIconXl,
+                  color: glyphColor,
+                ),
+              ),
               const SizedBox(height: AppSpacing.lg),
               ExcludeSemantics(
                 child: Text(
@@ -401,14 +408,20 @@ class _OfflineLeaf extends StatelessWidget {
                   if (primary.isRetry && !fault)
                     OutlinedButton.icon(
                       onPressed: primary.onPressed,
-                      icon: const Icon(Icons.refresh_rounded, size: 18),
+                      icon: const Icon(
+                        Icons.refresh_rounded,
+                        size: DesignTokens.sizeIcon,
+                      ),
                       label: Text(primary.label),
                     )
                   else if (primary.isRetry)
                     FilledButton.icon(
                       onPressed: primary.onPressed,
                       style: remedyFillStyle(context),
-                      icon: const Icon(Icons.refresh_rounded, size: 18),
+                      icon: const Icon(
+                        Icons.refresh_rounded,
+                        size: DesignTokens.sizeIcon,
+                      ),
                       label: Text(primary.label),
                     )
                   else

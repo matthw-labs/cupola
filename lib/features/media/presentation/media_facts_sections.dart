@@ -3,6 +3,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/pinned_image_cache.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/date_format.dart';
@@ -102,7 +103,7 @@ class _Logo extends StatelessWidget {
     final room = CupolaRoom.of(context);
     final glyph = Icon(
       Icons.play_circle_outline_rounded,
-      size: 16,
+      size: DesignTokens.sizeIconXs,
       color: room.inkTertiary,
     );
     final path = this.path;

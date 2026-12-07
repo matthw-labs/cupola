@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_actions.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_provider.dart';
 import 'package:cupola/features/qbittorrent/presentation/widgets/add_torrent_button.dart';
@@ -31,7 +32,7 @@ class QbittorrentOverflowMenu extends ConsumerWidget {
         PopupMenuItem(
           value: _QbOverflowAction.pauseAll,
           child: ListTile(
-            leading: Icon(Icons.pause_rounded),
+            leading: Icon(Icons.pause_rounded, size: DesignTokens.sizeIcon),
             title: Text('Stop all'),
             contentPadding: EdgeInsets.zero,
           ),
@@ -39,7 +40,10 @@ class QbittorrentOverflowMenu extends ConsumerWidget {
         PopupMenuItem(
           value: _QbOverflowAction.resumeAll,
           child: ListTile(
-            leading: Icon(Icons.play_arrow_rounded),
+            leading: Icon(
+              Icons.play_arrow_rounded,
+              size: DesignTokens.sizeIcon,
+            ),
             title: Text('Resume all'),
             contentPadding: EdgeInsets.zero,
           ),
@@ -48,7 +52,10 @@ class QbittorrentOverflowMenu extends ConsumerWidget {
         PopupMenuItem(
           value: _QbOverflowAction.toggleAltSpeed,
           child: ListTile(
-            leading: Icon(Icons.shield_moon_outlined),
+            leading: Icon(
+              Icons.shield_moon_outlined,
+              size: DesignTokens.sizeIcon,
+            ),
             title: Text('Toggle alternative speeds'),
             contentPadding: EdgeInsets.zero,
           ),

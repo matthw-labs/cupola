@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/date_format.dart';
@@ -190,7 +191,7 @@ class GlobalActivityItemTile extends StatelessWidget {
                   surface: colorScheme.surfaceContainer,
                   tintAlpha: 0.14,
                 ),
-                size: 20,
+                size: DesignTokens.sizeIcon,
               ),
             ),
             const SizedBox(width: AppSpacing.md),
@@ -349,7 +350,7 @@ class _RowActionsMenu extends ConsumerWidget {
       tooltip: 'Actions for ${item.title}',
       icon: Icon(
         Icons.more_vert_rounded,
-        size: 18,
+        size: DesignTokens.sizeIcon,
         color: colorScheme.onSurfaceVariant,
       ),
       onSelected: (action) => _runRowAction(context, ref, item, action),
@@ -376,7 +377,11 @@ List<PopupMenuEntry<_RowAction>> _rowActionMenuItems(
         value: action,
         child: Row(
           children: [
-            Icon(action.icon, size: 18, color: colorScheme.onSurfaceVariant),
+            Icon(
+              action.icon,
+              size: DesignTokens.sizeIcon,
+              color: colorScheme.onSurfaceVariant,
+            ),
             const SizedBox(width: AppSpacing.md),
             // Flexible, because the longest label does not fit: a Material
             // 3 popup is capped at 280pt and "Remove from blocklist" plus
@@ -552,7 +557,7 @@ abstract final class _ActivityTableMetrics {
   static const double actions = 40;
 
   /// The leading glyph, and the gutter after it.
-  static const double glyph = 18;
+  static const double glyph = DesignTokens.sizeIconS;
 }
 
 /// One activity row as a table row: what it is, what it is doing, and the
@@ -874,7 +879,7 @@ class _PromotedRowAction extends ConsumerWidget {
                         children: [
                           Icon(
                             action.icon,
-                            size: 14,
+                            size: DesignTokens.sizeIconXxs,
                             color: colorScheme.primary,
                           ),
                           const SizedBox(width: AppSpacing.xs),

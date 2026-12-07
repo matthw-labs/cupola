@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/string_utils.dart';
@@ -119,11 +120,17 @@ class _AddIndexerBodyState extends ConsumerState<_AddIndexerBody> {
             decoration: InputDecoration(
               isDense: true,
               hintText: 'Search indexers',
-              prefixIcon: const Icon(Icons.search_rounded, size: 18),
+              prefixIcon: const Icon(
+                Icons.search_rounded,
+                size: DesignTokens.sizeIcon,
+              ),
               suffixIcon: _query.isEmpty
                   ? null
                   : IconButton(
-                      icon: const Icon(Icons.close_rounded, size: 18),
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        size: DesignTokens.sizeIcon,
+                      ),
                       tooltip: 'Clear',
                       onPressed: () {
                         _search.clear();
@@ -307,7 +314,7 @@ class _DefinitionRow extends StatelessWidget {
                 ),
                 Icon(
                   Icons.add_rounded,
-                  size: 18,
+                  size: DesignTokens.sizeIcon,
                   color: colorScheme.onSurfaceVariant,
                 ),
               ],

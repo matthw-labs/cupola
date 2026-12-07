@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -153,7 +154,10 @@ class _AppDetailBody extends ConsumerWidget {
               onTap: () => _openPortal(context, entry.value),
               child: Row(
                 children: [
-                  const Icon(Icons.open_in_new_rounded, size: 16),
+                  const Icon(
+                    Icons.open_in_new_rounded,
+                    size: DesignTokens.sizeIconXs,
+                  ),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(

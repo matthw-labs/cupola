@@ -59,6 +59,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/features/services/domain/services_semantics.dart';
@@ -188,7 +189,11 @@ class _AlertBandBody extends StatelessWidget {
         child: Row(
           children: [
             ExcludeSemantics(
-              child: Icon(Icons.cloud_off_rounded, size: 16, color: alarm),
+              child: Icon(
+                Icons.cloud_off_rounded,
+                size: DesignTokens.sizeIconXs,
+                color: alarm,
+              ),
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
@@ -243,7 +248,10 @@ class _AlertBandBody extends StatelessWidget {
             ),
             IconButton(
               onPressed: onDismiss,
-              icon: const Icon(Icons.close_rounded, size: 16),
+              icon: const Icon(
+                Icons.close_rounded,
+                size: DesignTokens.sizeIcon,
+              ),
               color: colorScheme.onSurfaceVariant,
               tooltip: servicesDismissAlertLabel(titles, scope: scope),
               constraints: const BoxConstraints(minWidth: 44, minHeight: 44),

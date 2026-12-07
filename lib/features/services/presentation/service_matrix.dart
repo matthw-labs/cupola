@@ -78,6 +78,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/service_routes.dart';
@@ -169,7 +170,7 @@ class ServiceMatrixMetrics {
   /// and sixteen of them in a grid are the visual signature of a template. The
   /// colour alone carries the identity now, which is also what lets the wash
   /// below do the rest of the work.
-  static const double glyphSize = 18;
+  static const double glyphSize = DesignTokens.sizeIconS;
 
   /// Strength of the wash lighting a live card from its top-left corner.
   ///
@@ -935,7 +936,11 @@ class _AddServiceRow extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          Icon(Icons.chevron_right_rounded, size: 20, color: room.inkTertiary),
+          Icon(
+            Icons.chevron_right_rounded,
+            size: DesignTokens.sizeIcon,
+            color: room.inkTertiary,
+          ),
         ],
       ),
     );
@@ -1382,7 +1387,11 @@ class _CellRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: AppSpacing.sm),
-        Icon(Icons.chevron_right_rounded, size: 20, color: room.inkTertiary),
+        Icon(
+          Icons.chevron_right_rounded,
+          size: DesignTokens.sizeIcon,
+          color: room.inkTertiary,
+        ),
       ],
     );
   }

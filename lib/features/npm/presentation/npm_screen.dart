@@ -8,6 +8,7 @@ import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/connection_capability.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/status/silence_age.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/date_format.dart';
@@ -473,6 +474,7 @@ class _NpmReadOnlyTile extends StatelessWidget {
           leading: Icon(
             icon,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
+            size: DesignTokens.sizeIcon,
           ),
           title: Text(title),
           subtitle: Text(detail),
@@ -530,7 +532,11 @@ class NpmDefaultAdminWarning extends ConsumerWidget {
         ),
         child: Row(
           children: [
-            Icon(Icons.gpp_maybe_rounded, color: tone, size: 20),
+            Icon(
+              Icons.gpp_maybe_rounded,
+              color: tone,
+              size: DesignTokens.sizeIcon,
+            ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -666,7 +672,11 @@ class _ProxyHostTile extends ConsumerWidget {
                   ),
                   alignment: Alignment.center,
                   child: ExcludeSemantics(
-                    child: Icon(glyph, size: 16, color: tone),
+                    child: Icon(
+                      glyph,
+                      size: DesignTokens.sizeIcon,
+                      color: tone,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -745,7 +755,7 @@ class _ProxyHostMenu extends ConsumerWidget {
     );
 
     return PopupMenuButton<String>(
-      icon: const Icon(Icons.more_vert_rounded, size: 18),
+      icon: const Icon(Icons.more_vert_rounded, size: DesignTokens.sizeIcon),
       tooltip: 'Actions for ${host.primaryDomain}',
       onSelected: (value) {
         switch (value) {
@@ -920,7 +930,11 @@ class _CertificateTile extends ConsumerWidget {
           ),
           child: Row(
             children: [
-              Icon(Icons.lock_outline_rounded, size: 18, color: tone),
+              Icon(
+                Icons.lock_outline_rounded,
+                size: DesignTokens.sizeIcon,
+                color: tone,
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -1055,7 +1069,7 @@ class _SimpleHostTile extends StatelessWidget {
                 host.hasConfigError
                     ? Icons.error_outline_rounded
                     : Icons.subdirectory_arrow_right_rounded,
-                size: 18,
+                size: DesignTokens.sizeIcon,
                 color: host.hasConfigError
                     ? statusToneColor(colorScheme, StatusTone.warning)
                     : colorScheme.onSurfaceVariant,

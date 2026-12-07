@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/duration_format.dart';
@@ -82,7 +83,7 @@ class _SearchHeadroomCardState extends ConsumerState<SearchHeadroomCard> {
               // indistinguishable from the room's own light carries nothing.
               Icon(
                 Icons.speed_rounded,
-                size: 18,
+                size: DesignTokens.sizeIconS,
                 color: colors.onSurfaceVariant,
               ),
               const SizedBox(width: AppSpacing.sm),

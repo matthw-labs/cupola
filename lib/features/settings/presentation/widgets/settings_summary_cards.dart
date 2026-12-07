@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/audience.dart';
@@ -218,7 +219,7 @@ class ConnectionsSummaryCard extends ConsumerWidget {
       action: const TestAllConnectionsButton(),
       children: [
         SettingsCard.grouped(
-          leading: const Icon(Icons.hub_rounded),
+          leading: const Icon(Icons.hub_rounded, size: DesignTokens.sizeIcon),
           title: readout.summary,
           accentColor: statusToneColor(colorScheme, readout.tone),
           semanticLabel: readout.summary,
@@ -276,7 +277,7 @@ class _GroupRow extends StatelessWidget {
     );
 
     return SettingsCard.grouped(
-      leading: Icon(group.presentation.icon),
+      leading: Icon(group.presentation.icon, size: DesignTokens.sizeIcon),
       title: group.names,
       subtitle: group.presentation.label,
       subtitleColor: tone,
@@ -313,7 +314,10 @@ class _TrustedCertificatesSummaryCard extends ConsumerWidget {
       label: 'Trusted certificates',
       children: [
         SettingsCard.grouped(
-          leading: const Icon(Icons.verified_user_rounded),
+          leading: const Icon(
+            Icons.verified_user_rounded,
+            size: DesignTokens.sizeIcon,
+          ),
           title: switch (origins.length) {
             0 => 'Nothing pinned',
             1 => '1 pinned origin',
@@ -356,7 +360,10 @@ class _BackgroundSearchSummaryCard extends ConsumerWidget {
       label: 'Background search',
       children: [
         SettingsCard.grouped(
-          leading: const Icon(Icons.travel_explore_rounded),
+          leading: const Icon(
+            Icons.travel_explore_rounded,
+            size: DesignTokens.sizeIcon,
+          ),
           title: canRunInBackground
               ? '${settings.backgroundEnabled ? 'On' : 'Off'}\u00A0· $caps'
               // Not a fault and not a setting: a desktop app is not suspended,
@@ -431,7 +438,10 @@ class _RegionSummaryCard extends ConsumerWidget {
       label: 'Region',
       children: [
         SettingsCard.grouped(
-          leading: const Icon(Icons.language_rounded),
+          leading: const Icon(
+            Icons.language_rounded,
+            size: DesignTokens.sizeIcon,
+          ),
           title: '${commonRegions[region] ?? region} ($region)',
           semanticHint: 'opens the region picker',
           onTap: () => context.push('/settings/region'),
@@ -462,7 +472,10 @@ class _AppearanceSummaryCard extends ConsumerWidget {
       label: 'Appearance',
       children: [
         SettingsCard.grouped(
-          leading: const Icon(Icons.palette_rounded),
+          leading: const Icon(
+            Icons.palette_rounded,
+            size: DesignTokens.sizeIcon,
+          ),
           title: mode.label,
           semanticHint: 'opens the appearance picker',
           onTap: () => context.push('/settings/appearance'),
@@ -499,7 +512,10 @@ class _HintsSummaryCard extends ConsumerWidget {
       label: 'Hints',
       children: [
         SettingsCard.grouped(
-          leading: const Icon(Icons.tips_and_updates_rounded),
+          leading: const Icon(
+            Icons.tips_and_updates_rounded,
+            size: DesignTokens.sizeIcon,
+          ),
           title: gestureHintsLine(introducing: enabled ? 1 : 0, total: 1),
           semanticHint: 'opens the gesture hint switches',
           onTap: () => context.push('/settings/hints'),
@@ -597,7 +613,7 @@ class _NoteRow extends StatelessWidget {
     );
 
     return SettingsCard.grouped(
-      leading: Icon(icon),
+      leading: Icon(icon, size: DesignTokens.sizeIcon),
       title: title,
       subtitle: subtitle,
       accentColor: color,

@@ -306,11 +306,31 @@ abstract final class DesignTokens {
   /// The floating tab bar.
   static const double sizeTabbar = 62;
 
-  /// An icon in a row or a button.
+  /// A glyph beside micro or caption text (11 to 12): a tag chip, a release's
+  /// facts, a desktop chrome line.
+  static const double sizeIconXxs = 14;
+
+  /// A glyph beside meta or mono text (13): a metadata line, a notice, a
+  /// desktop pane's header.
+  static const double sizeIconXs = 16;
+
+  /// A glyph beside a label (14): a chip, a segment, a text button.
+  static const double sizeIconS = 18;
+
+  /// A glyph beside row, body or button text (15 to 16): the head of a row, a
+  /// filled or outlined button, the tab bar.
   static const double sizeIcon = 20;
 
-  /// A large icon.
+  /// The back, and an icon button standing alone in a bar or a sheet's header.
   static const double sizeIconL = 24;
+
+  /// A state's mark (empty, failed, not set up) and a glyph in a well: an
+  /// avatar from 52, a placeholder tile.
+  static const double sizeIconXl = 32;
+
+  /// A mark that celebrates (the thanks heart), and the stand-in of a missing
+  /// poster or backdrop.
+  static const double sizeIconXxl = 48;
 
   /// A row thumbnail's width.
   static const double sizeThumbW = 36;

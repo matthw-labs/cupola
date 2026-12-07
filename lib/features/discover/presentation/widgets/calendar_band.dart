@@ -6,6 +6,7 @@ import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_elevation.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
@@ -366,7 +367,7 @@ class _SilentLine extends StatelessWidget {
       children: [
         Icon(
           failureIcon(reason),
-          size: 16,
+          size: DesignTokens.sizeIconS,
           color: statusToneColor(
             scheme,
             failureTone(reason),

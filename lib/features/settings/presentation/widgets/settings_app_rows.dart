@@ -11,6 +11,7 @@ import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_identity.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/audience.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/core/widgets/app_bottom_sheet.dart';
 import 'package:cupola/core/widgets/app_card.dart';
@@ -61,7 +62,10 @@ List<Widget> settingsAboutRows(
   return [
     if (showsWhatsNew) const SettingsWhatsNewRow(),
     SettingsCard.grouped(
-      leading: const Icon(Icons.privacy_tip_rounded),
+      leading: const Icon(
+        Icons.privacy_tip_rounded,
+        size: DesignTokens.sizeIcon,
+      ),
       title: 'Privacy',
       subtitle: 'Nothing leaves your device for us',
       semanticHint: 'opens the privacy page in your browser',
@@ -73,7 +77,7 @@ List<Widget> settingsAboutRows(
     ),
     if (audience == Audience.operator)
       SettingsCard.grouped(
-        leading: const Icon(Icons.code_rounded),
+        leading: const Icon(Icons.code_rounded, size: DesignTokens.sizeIcon),
         title: 'GitHub',
         subtitle: 'Source, issues and releases',
         accentColor: colorScheme.onSurfaceVariant,
@@ -86,7 +90,7 @@ List<Widget> settingsAboutRows(
       ),
     SettingsFeedbackRow(audience: audience),
     SettingsCard.grouped(
-      leading: const Icon(Icons.favorite_rounded),
+      leading: const Icon(Icons.favorite_rounded, size: DesignTokens.sizeIcon),
       title: 'Support development',
       subtitle: 'Buy us a coffee',
       onTap: () => _openDonation(context),
@@ -96,7 +100,7 @@ List<Widget> settingsAboutRows(
     // binary is that its text travels with it, which it did not, in any
     // build, while nothing in the app opened the page.
     SettingsCard.grouped(
-      leading: const Icon(Icons.gavel_rounded),
+      leading: const Icon(Icons.gavel_rounded, size: DesignTokens.sizeIcon),
       title: 'Licenses & trademarks',
       subtitle: 'Open-source licenses and trademark notices',
       accentColor: colorScheme.onSurfaceVariant,
@@ -122,7 +126,10 @@ class SettingsWhatsNewRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return SettingsCard.grouped(
-      leading: const Icon(Icons.auto_awesome_rounded),
+      leading: const Icon(
+        Icons.auto_awesome_rounded,
+        size: DesignTokens.sizeIcon,
+      ),
       title: "What's new",
       subtitle: kAppRelease,
       semanticHint: 'opens the notes for this release',
@@ -147,7 +154,7 @@ class SettingsFeedbackRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return SettingsCard.grouped(
-      leading: const Icon(Icons.feedback_rounded),
+      leading: const Icon(Icons.feedback_rounded, size: DesignTokens.sizeIcon),
       title: 'Send feedback',
       subtitle: 'Email us',
       semanticHint: 'opens your email composer',
@@ -206,7 +213,7 @@ class SettingsAnotherDeviceRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SettingsCard.grouped(
-      leading: const Icon(Icons.qr_code_2_rounded),
+      leading: const Icon(Icons.qr_code_2_rounded, size: DesignTokens.sizeIcon),
       title: 'Set up another device',
       subtitle: 'Copy everything to a new phone',
       semanticHint: 'opens a code the other device copies from',
@@ -222,7 +229,7 @@ class SettingsRevisitOnboardingRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return SettingsCard.grouped(
-      leading: const Icon(Icons.replay_rounded),
+      leading: const Icon(Icons.replay_rounded, size: DesignTokens.sizeIcon),
       title: 'Revisit onboarding',
       subtitle: 'See the Welcome again',
       semanticHint: 'opens the Welcome',
@@ -261,7 +268,10 @@ class SettingsResetAppDataRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return SettingsCard.grouped(
-      leading: const Icon(Icons.restart_alt_rounded),
+      leading: const Icon(
+        Icons.restart_alt_rounded,
+        size: DesignTokens.sizeIcon,
+      ),
       title: 'Reset app data',
       subtitle: 'Clear all services, settings, and restart onboarding',
       // The row's default accent, like every other settings row: red means

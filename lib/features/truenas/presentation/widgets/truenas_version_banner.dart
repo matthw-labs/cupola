@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/features/truenas/domain/truenas_version.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
@@ -53,7 +54,11 @@ class TrueNasVersionBanner extends ConsumerWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.warning_amber_rounded, size: 18, color: ink),
+            Icon(
+              Icons.warning_amber_rounded,
+              size: DesignTokens.sizeIconXs,
+              color: ink,
+            ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(

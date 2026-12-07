@@ -466,15 +466,40 @@
       "$value": "62px",
       "$description": "The floating tab bar."
     },
+    "icon-xxs": {
+      "$type": "dimension",
+      "$value": "14px",
+      "$description": "A glyph beside micro or caption text (11 to 12): a tag chip, a release's facts, a desktop chrome line."
+    },
+    "icon-xs": {
+      "$type": "dimension",
+      "$value": "16px",
+      "$description": "A glyph beside meta or mono text (13): a metadata line, a notice, a desktop pane's header."
+    },
+    "icon-s": {
+      "$type": "dimension",
+      "$value": "18px",
+      "$description": "A glyph beside a label (14): a chip, a segment, a text button."
+    },
     "icon": {
       "$type": "dimension",
       "$value": "20px",
-      "$description": "An icon in a row or a button."
+      "$description": "A glyph beside row, body or button text (15 to 16): the head of a row, a filled or outlined button, the tab bar."
     },
     "icon-l": {
       "$type": "dimension",
       "$value": "24px",
-      "$description": "A large icon."
+      "$description": "The back, and an icon button standing alone in a bar or a sheet's header."
+    },
+    "icon-xl": {
+      "$type": "dimension",
+      "$value": "32px",
+      "$description": "A state's mark (empty, failed, not set up) and a glyph in a well: an avatar from 52, a placeholder tile."
+    },
+    "icon-xxl": {
+      "$type": "dimension",
+      "$value": "48px",
+      "$description": "A mark that celebrates (the thanks heart), and the stand-in of a missing poster or backdrop."
     },
     "thumb-w": {
       "$type": "dimension",

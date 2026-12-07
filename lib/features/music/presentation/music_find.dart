@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/status/arr_queue_snapshot.dart';
 import 'package:cupola/core/theme.dart';
@@ -151,7 +152,10 @@ class _MusicFindLibraryState extends ConsumerState<MusicFindLibrary> {
             message: 'Lidarr can look further.',
             action: OutlinedButton.icon(
               onPressed: widget.onAskLidarr,
-              icon: const Icon(Icons.search_rounded),
+              icon: const Icon(
+                Icons.search_rounded,
+                size: DesignTokens.sizeIcon,
+              ),
               label: Text('Search $name for “$asked”'),
             ),
           ),

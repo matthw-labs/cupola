@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/core/theme.dart';
@@ -77,7 +78,7 @@ class ReleaseSearchJobCard extends StatelessWidget {
             children: [
               Icon(
                 job.target.service.icon,
-                size: 18,
+                size: DesignTokens.sizeIcon,
                 color: colors.onSurfaceVariant,
               ),
               const SizedBox(width: AppSpacing.md),
@@ -288,7 +289,7 @@ class _Pill extends StatelessWidget {
         children: [
           if (leading != null) ...[leading!, const SizedBox(width: 5)],
           if (icon != null) ...[
-            Icon(icon, size: 12, color: labelColor),
+            Icon(icon, size: DesignTokens.sizeIconXxs, color: labelColor),
             const SizedBox(width: 4),
           ],
           Text(label, style: style.copyWith(color: labelColor)),

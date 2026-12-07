@@ -145,7 +145,11 @@ class ArtistFindLens extends StatelessWidget {
       child: SizedBox.square(
         dimension: DesignTokens.sizeTouch,
         child: Center(
-          child: Icon(Icons.search_rounded, size: 20, color: room.inkSecondary),
+          child: Icon(
+            Icons.search_rounded,
+            size: DesignTokens.sizeIcon,
+            color: room.inkSecondary,
+          ),
         ),
       ),
     );
@@ -167,7 +171,7 @@ class ArtistFindTrackButton extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       child: TextButton.icon(
         onPressed: onTap,
-        icon: const Icon(Icons.search_rounded, size: 18),
+        icon: const Icon(Icons.search_rounded, size: DesignTokens.sizeIconS),
         label: const Text('Find a track'),
         style: TextButton.styleFrom(
           minimumSize: const Size(0, DesignTokens.sizeTouch),

@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/bazarr/domain/models/bazarr_models.dart';
 import 'package:cupola/features/bazarr/presentation/bazarr_detail_view_model.dart';
@@ -149,7 +150,10 @@ class BazarrMovieDetailScreen extends ConsumerWidget {
             // No count: the hero chip already states the missing figure in
             // words, and the language pills below are the detail.
             labelAction: IconButton(
-              icon: const Icon(Icons.refresh_rounded, size: 20),
+              icon: const Icon(
+                Icons.refresh_rounded,
+                size: DesignTokens.sizeIcon,
+              ),
               // Names the side being re-read. A bare "Refresh" on a page whose
               // whole subject is what another service has not done yet leaves
               // the user guessing whether it re-checks Bazarr or asks Bazarr to

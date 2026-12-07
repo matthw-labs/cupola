@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -236,6 +237,7 @@ class _SabnzbdHistoryRow extends StatelessWidget {
                     ? Icons.error_outline_rounded
                     : Icons.download_done_rounded,
                 color: toneColor,
+                size: DesignTokens.sizeIcon,
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
@@ -495,7 +497,11 @@ class _ServerUsageRow extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(
             children: [
-              Icon(Icons.query_stats_rounded, color: color),
+              Icon(
+                Icons.query_stats_rounded,
+                color: color,
+                size: DesignTokens.sizeIcon,
+              ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
@@ -614,7 +620,11 @@ class _ServerConfigRow extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(
             children: [
-              Icon(Icons.dns_rounded, color: color),
+              Icon(
+                Icons.dns_rounded,
+                color: color,
+                size: DesignTokens.sizeIcon,
+              ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(

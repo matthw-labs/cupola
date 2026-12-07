@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_breakpoints.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 
 /// A row of posters that a pointer can move: it owns the row's
@@ -159,7 +160,7 @@ class _Arrows extends StatelessWidget {
               key: ValueKey('rail-arrow-$key'),
               onPressed: onPressed,
               icon: Icon(icon),
-              iconSize: 22,
+              iconSize: DesignTokens.sizeIconL,
               color: colorScheme.onSurface,
               disabledColor: CupolaThemeColors.of(context).dimText,
               style: IconButton.styleFrom(

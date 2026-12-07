@@ -186,7 +186,7 @@ Widget _well(ColorScheme colorScheme, IconData icon, Color iconColor) =>
         color: colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(DesignTokens.radiusXs2),
       ),
-      child: Icon(icon, size: 18, color: iconColor),
+      child: Icon(icon, size: DesignTokens.sizeIcon, color: iconColor),
     );
 
 /// The file as the lead, then the release it came from and the folder.

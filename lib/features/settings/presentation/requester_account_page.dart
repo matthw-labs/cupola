@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/features/discover/domain/seerr_sign_in.dart';
 import 'package:cupola/core/utils/url_utils.dart';
 import 'package:cupola/core/theme.dart';
@@ -76,7 +77,10 @@ class RequesterAccountPage extends ConsumerWidget {
                 SettingsGroupCard(
                   children: [
                     SettingsCard.grouped(
-                      leading: const Icon(Icons.logout_rounded),
+                      leading: const Icon(
+                        Icons.logout_rounded,
+                        size: DesignTokens.sizeIcon,
+                      ),
                       title: Lexicon.signOut,
                       semanticHint: 'asks before signing out',
                       onTap: () => confirmSeerrSignOut(
@@ -131,7 +135,7 @@ class RequesterAccountPage extends ConsumerWidget {
     WidgetRef ref,
     ServiceInstance connection,
   ) => SettingsCard.grouped(
-    leading: const Icon(Icons.link_off_rounded),
+    leading: const Icon(Icons.link_off_rounded, size: DesignTokens.sizeIcon),
     title: 'Remove this server',
     subtitle: 'From this device only',
     semanticHint: 'asks before removing',
@@ -214,7 +218,11 @@ class _AccountHeader extends ConsumerWidget {
               border: Border.all(color: room.edge),
             ),
             child: initial == null
-                ? Icon(Icons.person_rounded, color: room.ink, size: 36)
+                ? Icon(
+                    Icons.person_rounded,
+                    color: room.ink,
+                    size: DesignTokens.sizeIconXl,
+                  )
                 : Text(initial, style: AppType.room.copyWith(color: room.ink)),
           ),
           const SizedBox(height: AppSpacing.md),

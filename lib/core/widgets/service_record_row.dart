@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/core/widgets/pressable_scale.dart';
@@ -111,7 +112,7 @@ class ServiceRecordRow extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) => Row(
           children: [
-            art ?? Icon(icon, color: color),
+            art ?? Icon(icon, size: DesignTokens.sizeIcon, color: color),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(

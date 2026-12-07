@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/room_art.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
@@ -334,7 +335,10 @@ class StreamSessionActions extends StatelessWidget {
         if (onOpenPerson != null)
           IconButton(
             onPressed: onOpenPerson,
-            icon: const Icon(Icons.person_outline_rounded, size: 20),
+            icon: const Icon(
+              Icons.person_outline_rounded,
+              size: DesignTokens.sizeIcon,
+            ),
             color: color,
             tooltip: 'Open this person in Tracearr',
           ),
@@ -343,7 +347,7 @@ class StreamSessionActions extends StatelessWidget {
             onPressed: onTogglePause,
             icon: Icon(
               isPaused ? Icons.play_arrow_rounded : Icons.pause_rounded,
-              size: 20,
+              size: DesignTokens.sizeIcon,
             ),
             color: color,
             // Named for what the tap does, not for the state it is in: "Pause"
@@ -354,14 +358,20 @@ class StreamSessionActions extends StatelessWidget {
         if (onMessage != null)
           IconButton(
             onPressed: onMessage,
-            icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20),
+            icon: const Icon(
+              Icons.chat_bubble_outline_rounded,
+              size: DesignTokens.sizeIcon,
+            ),
             color: color,
             tooltip: 'Send a message to this player',
           ),
         if (onStop != null)
           IconButton(
             onPressed: onStop,
-            icon: const Icon(Icons.stop_circle_outlined, size: 20),
+            icon: const Icon(
+              Icons.stop_circle_outlined,
+              size: DesignTokens.sizeIcon,
+            ),
             color: color,
             tooltip: 'Stop this playback',
           ),
@@ -388,7 +398,7 @@ class _TitleRow extends StatelessWidget {
             padding: const EdgeInsets.only(right: AppSpacing.xs, top: 2),
             child: Icon(
               Icons.pause_rounded,
-              size: 16,
+              size: DesignTokens.sizeIconXs,
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
@@ -453,7 +463,7 @@ class _CostRow extends StatelessWidget {
               session.needsAttention
                   ? Icons.memory_rounded
                   : Icons.bolt_rounded,
-              size: 14,
+              size: DesignTokens.sizeIconXxs,
               color: color,
             ),
             const SizedBox(width: AppSpacing.xs),

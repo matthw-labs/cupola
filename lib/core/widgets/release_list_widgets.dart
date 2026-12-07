@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/release_utils.dart';
@@ -250,7 +251,7 @@ class _ReleaseListItemState extends State<ReleaseListItem> {
                               curve: AppAnimation.standardCurve,
                               child: Icon(
                                 Icons.expand_more_rounded,
-                                size: 20,
+                                size: DesignTokens.sizeIcon,
                                 color: room.inkTertiary,
                               ),
                             ),
@@ -332,7 +333,11 @@ class _Verdict extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 2),
-          child: Icon(Icons.block_rounded, size: 14, color: ink),
+          child: Icon(
+            Icons.block_rounded,
+            size: DesignTokens.sizeIconXs,
+            color: ink,
+          ),
         ),
         const SizedBox(width: AppSpacing.s),
         Expanded(
@@ -461,7 +466,10 @@ class _ReleaseDetails extends StatelessWidget {
               visualDensity: VisualDensity.standard,
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
             ),
-            icon: const Icon(Icons.content_copy_rounded, size: 16),
+            icon: const Icon(
+              Icons.content_copy_rounded,
+              size: DesignTokens.sizeIconS,
+            ),
             label: const Text('Copy name', semanticsLabel: 'Copy release name'),
           ),
         ),
@@ -496,7 +504,7 @@ class _ReleaseDetails extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 2),
                     child: Icon(
                       Icons.block_rounded,
-                      size: 14,
+                      size: DesignTokens.sizeIconXs,
                       color: rejectionInk,
                     ),
                   ),
@@ -577,7 +585,10 @@ class _GrabButton extends StatelessWidget {
             )
           : Center(
               child: IconButton(
-                icon: const Icon(Icons.download_rounded, size: 20),
+                icon: const Icon(
+                  Icons.download_rounded,
+                  size: DesignTokens.sizeIcon,
+                ),
                 color: ink,
                 disabledColor: ink,
                 onPressed: onPressed,
@@ -730,7 +741,7 @@ class InfoChip extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 13, color: effective),
+        Icon(icon, size: DesignTokens.sizeIconXxs, color: effective),
         const SizedBox(width: AppSpacing.xs),
         Flexible(
           child: Text(

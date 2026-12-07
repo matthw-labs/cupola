@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/core/widgets/app_dialog.dart';
@@ -43,7 +44,7 @@ class TrueNasPowerCard extends ConsumerWidget {
             children: [
               Icon(
                 Icons.power_settings_new_rounded,
-                size: 18,
+                size: DesignTokens.sizeIcon,
                 color: statusToneColor(
                   colorScheme,
                   StatusTone.warning,
@@ -88,7 +89,10 @@ class TrueNasPowerCard extends ConsumerWidget {
                       const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.restart_alt_rounded, size: 18),
+                          Icon(
+                            Icons.restart_alt_rounded,
+                            size: DesignTokens.sizeIcon,
+                          ),
                           SizedBox(width: AppSpacing.sm),
                           Flexible(child: Text('Reboot…')),
                         ],
@@ -118,7 +122,10 @@ class TrueNasPowerCard extends ConsumerWidget {
                       const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.power_settings_new_rounded, size: 18),
+                          Icon(
+                            Icons.power_settings_new_rounded,
+                            size: DesignTokens.sizeIcon,
+                          ),
                           SizedBox(width: AppSpacing.sm),
                           Flexible(child: Text('Shut down…')),
                         ],

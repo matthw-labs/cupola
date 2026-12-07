@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/arr_activity_display.dart';
 import 'package:cupola/core/utils/episode_code.dart';
@@ -491,7 +492,7 @@ class _SectionMessageContent extends StatelessWidget {
           // the sheet the transparent card sits on.
           Icon(
             Icons.warning_amber_rounded,
-            size: 18,
+            size: DesignTokens.sizeIcon,
             color: statusToneColor(
               colorScheme,
               StatusTone.warning,

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/providers/provider_retry.dart';
 import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
@@ -223,7 +224,7 @@ class _ViewerQuestion extends StatelessWidget {
         children: [
           Icon(
             Icons.person_outline_rounded,
-            size: 18,
+            size: DesignTokens.sizeIcon,
             color: room.inkSecondary,
           ),
           const SizedBox(width: AppSpacing.sm),
@@ -583,7 +584,7 @@ class _RailTile extends StatelessWidget {
                               color: room.fillQuiet,
                               child: Icon(
                                 service.icon,
-                                size: 20,
+                                size: size.shortestSide * 0.2,
                                 color: room.inkSecondary,
                               ),
                             )

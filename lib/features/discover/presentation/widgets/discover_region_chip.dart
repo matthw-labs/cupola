@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/regions.dart';
@@ -94,7 +95,7 @@ class DiscoverRegionChip extends ConsumerWidget {
                   children: [
                     Icon(
                       Icons.public_rounded,
-                      size: 14,
+                      size: DesignTokens.sizeIconXxs,
                       color: colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: AppSpacing.xs),
@@ -111,7 +112,7 @@ class DiscoverRegionChip extends ConsumerWidget {
                     // reader user would have to resolve by guessing.
                     Icon(
                       Icons.settings_rounded,
-                      size: 14,
+                      size: DesignTokens.sizeIconXxs,
                       color: colorScheme.onSurfaceVariant,
                     ),
                   ],

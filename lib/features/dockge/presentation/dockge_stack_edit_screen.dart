@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/providers/async_value_kept.dart';
 import 'package:go_router/go_router.dart';
 
@@ -243,7 +244,10 @@ class _DockgeStackEditScreenState extends ConsumerState<DockgeStackEditScreen> {
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: canSubmit ? () => _submit(deploy: false) : null,
-                icon: const Icon(Icons.save_outlined, size: 18),
+                icon: const Icon(
+                  Icons.save_outlined,
+                  size: DesignTokens.sizeIcon,
+                ),
                 label: const Text('Save'),
               ),
             ),
@@ -257,7 +261,10 @@ class _DockgeStackEditScreenState extends ConsumerState<DockgeStackEditScreen> {
                         height: 16,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Icon(Icons.rocket_launch_rounded, size: 18),
+                    : const Icon(
+                        Icons.rocket_launch_rounded,
+                        size: DesignTokens.sizeIcon,
+                      ),
                 label: const Text('Deploy'),
               ),
             ),

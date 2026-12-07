@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/features/activity/domain/fault_fact.dart';
@@ -211,7 +212,9 @@ class _FaultCardState extends State<FaultCard> {
     final source = card.source;
     final glyph = Icon(
       Icons.warning_rounded,
-      size: source != null ? 16 : (card._whole ? 20 : 16),
+      size: source != null
+          ? DesignTokens.sizeIconXs
+          : (card._whole ? DesignTokens.sizeIconL : DesignTokens.sizeIcon),
       color: amber,
     );
     final headline = Text(card.headline, style: headlineStyle);
@@ -442,7 +445,11 @@ class _FaultRow extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.only(top: 2),
-                child: Icon(Icons.warning_rounded, size: 16, color: amber),
+                child: Icon(
+                  Icons.warning_rounded,
+                  size: DesignTokens.sizeIcon,
+                  color: amber,
+                ),
               ),
               const SizedBox(width: AppSpacing.xs),
               Expanded(
@@ -579,7 +586,7 @@ class _MoreWaysOut extends StatelessWidget {
         ),
         child: Icon(
           Icons.more_horiz_rounded,
-          size: 18,
+          size: DesignTokens.sizeIcon,
           semanticLabel: 'More ways out, $about',
         ),
       ),
@@ -741,7 +748,7 @@ class _WhyLine extends StatelessWidget {
                         open
                             ? Icons.expand_less_rounded
                             : Icons.expand_more_rounded,
-                        size: 20,
+                        size: DesignTokens.sizeIconS,
                         color: room.inkSecondary,
                       ),
                     ],

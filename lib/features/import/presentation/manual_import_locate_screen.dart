@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/date_format.dart';
@@ -170,7 +171,10 @@ class _LocateBody extends ConsumerWidget {
           accentColor: service.accent,
           action: FilledButton.tonalIcon(
             onPressed: onRetry,
-            icon: const Icon(Icons.refresh_rounded, size: 18),
+            icon: const Icon(
+              Icons.refresh_rounded,
+              size: DesignTokens.sizeIcon,
+            ),
             label: const Text('Retry'),
           ),
         ),
@@ -312,7 +316,7 @@ class _RootFolderChip extends StatelessWidget {
               folder.accessible
                   ? Icons.folder_rounded
                   : Icons.folder_off_rounded,
-              size: 18,
+              size: DesignTokens.sizeIcon,
               color: folder.accessible ? accent : colorScheme.onSurfaceVariant,
             ),
             const SizedBox(width: AppSpacing.sm),
@@ -388,7 +392,7 @@ class _LastFolderShortcut extends ConsumerWidget {
           children: [
             Icon(
               Icons.history_rounded,
-              size: 18,
+              size: DesignTokens.sizeIcon,
               color: ServiceTheme.onTint(
                 service.accent,
                 surface: Theme.of(context).colorScheme.surfaceContainer,
@@ -419,7 +423,7 @@ class _LastFolderShortcut extends ConsumerWidget {
             const SizedBox(width: AppSpacing.sm),
             Icon(
               Icons.chevron_right_rounded,
-              size: 18,
+              size: DesignTokens.sizeIconXxs,
               color: colorScheme.onSurfaceVariant,
             ),
           ],
@@ -491,7 +495,7 @@ class _PathFieldState extends ConsumerState<_PathField> {
             hintText: 'Type a path…',
             prefixIcon: Icon(
               Icons.folder_open_rounded,
-              size: 18,
+              size: DesignTokens.sizeIcon,
               color: colorScheme.onSurfaceVariant,
             ),
             suffixIcon: Semantics(
@@ -503,7 +507,10 @@ class _PathFieldState extends ConsumerState<_PathField> {
                 child: IconButton(
                   tooltip: 'Go to this folder',
                   onPressed: _submit,
-                  icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+                  icon: const Icon(
+                    Icons.arrow_forward_rounded,
+                    size: DesignTokens.sizeIcon,
+                  ),
                 ),
               ),
             ),
@@ -646,7 +653,7 @@ class _DirectoryRow extends StatelessWidget {
                     ),
                     child: Icon(
                       Icons.folder_rounded,
-                      size: 18,
+                      size: DesignTokens.sizeIcon,
                       color: ServiceTheme.onTint(
                         accent,
                         surface: colorScheme.surfaceContainerHigh,
@@ -694,7 +701,7 @@ class _DirectoryRow extends StatelessWidget {
                     const SizedBox(width: AppSpacing.sm),
                     Icon(
                       Icons.check_rounded,
-                      size: 18,
+                      size: DesignTokens.sizeIconS,
                       color: ServiceTheme.onTint(
                         accent,
                         surface: colorScheme.surfaceContainerHigh,

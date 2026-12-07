@@ -4,6 +4,7 @@ import 'package:flutter/scheduler.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/count_format.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
@@ -510,7 +511,7 @@ class LibrarySelectionBar extends StatelessWidget {
   final int? busy;
 
   /// The glyph's size, the navigation bar's.
-  static const double iconSize = 20;
+  static const double iconSize = DesignTokens.sizeIcon;
 
   @override
   Widget build(BuildContext context) {

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/string_utils.dart';
@@ -99,7 +100,7 @@ class ProwlarrIndexerTile extends StatelessWidget {
               selected!
                   ? Icons.check_box_rounded
                   : Icons.check_box_outline_blank_rounded,
-              size: 20,
+              size: DesignTokens.sizeIcon,
               color: selected!
                   ? colorScheme.onSurface
                   : colorScheme.onSurfaceVariant,
@@ -147,7 +148,7 @@ class ProwlarrIndexerTile extends StatelessWidget {
               padding: const EdgeInsets.only(right: AppSpacing.sm),
               child: Icon(
                 Icons.pause_circle_outline_rounded,
-                size: 16,
+                size: DesignTokens.sizeIconS,
                 color: colorScheme.onSurfaceVariant,
               ),
             ),
@@ -176,7 +177,7 @@ class ProwlarrIndexerTile extends StatelessWidget {
             const SizedBox(width: AppSpacing.xs),
             Icon(
               Icons.chevron_right_rounded,
-              size: 18,
+              size: DesignTokens.sizeIcon,
               color: colorScheme.onSurfaceVariant,
             ),
           ],

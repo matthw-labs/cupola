@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/episode_code.dart';
 import 'package:cupola/core/widgets/media_search_popup_menu.dart';
@@ -159,7 +160,7 @@ class _SeriesBlockState extends State<_SeriesBlock> {
                   _expanded
                       ? Icons.expand_less_rounded
                       : Icons.expand_more_rounded,
-                  size: 20,
+                  size: DesignTokens.sizeIcon,
                   color: room.inkSecondary,
                 ),
               ),
@@ -302,7 +303,7 @@ class _EpisodeListTile extends ConsumerWidget {
       trailing: episodeId == null
           ? null
           : MediaSearchPopupMenu(
-              iconSize: 18,
+              iconSize: DesignTokens.sizeIcon,
               onAutoSearch: () {
                 runWantedAutoSearch(
                   context,

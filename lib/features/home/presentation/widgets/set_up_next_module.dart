@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/widgets/pressable_scale.dart';
@@ -128,7 +129,11 @@ class _SetUpRow extends StatelessWidget {
                       borderRadius: AppRadius.borderRadiusSm,
                       border: Border.all(color: room.hair),
                     ),
-                    child: Icon(icon, size: 19, color: room.ink),
+                    child: Icon(
+                      icon,
+                      size: DesignTokens.sizeIcon,
+                      color: room.ink,
+                    ),
                   ),
                   const SizedBox(width: AppSpacing.md),
                 ],
@@ -151,7 +156,7 @@ class _SetUpRow extends StatelessWidget {
                                     ),
                                     child: Icon(
                                       Icons.key_rounded,
-                                      size: 15,
+                                      size: DesignTokens.sizeIconS,
                                       color: room.inkSecondary,
                                     ),
                                   ),
@@ -168,7 +173,7 @@ class _SetUpRow extends StatelessWidget {
                 ),
                 Icon(
                   Icons.chevron_right_rounded,
-                  size: 18,
+                  size: DesignTokens.sizeIconXs,
                   color: room.inkSecondary,
                 ),
               ],
@@ -210,7 +215,11 @@ class EditHomeRow extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.tune_rounded, size: 19, color: room.inkSecondary),
+                  Icon(
+                    Icons.tune_rounded,
+                    size: DesignTokens.sizeIcon,
+                    color: room.inkSecondary,
+                  ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(
@@ -232,7 +241,7 @@ class EditHomeRow extends StatelessWidget {
                   ),
                   Icon(
                     Icons.chevron_right_rounded,
-                    size: 18,
+                    size: DesignTokens.sizeIconXs,
                     color: room.inkSecondary,
                   ),
                 ],

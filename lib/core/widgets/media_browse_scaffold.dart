@@ -13,6 +13,7 @@ import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/network/write_outcome.dart';
 import 'package:cupola/core/providers/navigation_refresh_provider.dart';
@@ -2452,7 +2453,7 @@ class MediaBrowseSortControl extends StatelessWidget {
             children: [
               Icon(
                 Icons.swap_vert_rounded,
-                size: 18,
+                size: DesignTokens.sizeIconXxs,
                 color: colorScheme.onSurfaceVariant,
               ),
               const SizedBox(width: AppSpacing.xs),

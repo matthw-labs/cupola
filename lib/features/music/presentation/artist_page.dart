@@ -1002,7 +1002,7 @@ class _Actions extends StatelessWidget {
     final buttons = [
       OutlinedButton.icon(
         onPressed: searching ? null : onSearch,
-        icon: const Icon(Icons.search_rounded, size: 17),
+        icon: const Icon(Icons.search_rounded, size: DesignTokens.sizeIcon),
         label: const Text(
           'Search albums',
           maxLines: 1,
@@ -1011,7 +1011,7 @@ class _Actions extends StatelessWidget {
       ),
       OutlinedButton.icon(
         onPressed: onManage,
-        icon: const Icon(Icons.tune_rounded, size: 17),
+        icon: const Icon(Icons.tune_rounded, size: DesignTokens.sizeIcon),
         label: const Text(
           'Manage',
           maxLines: 1,
@@ -1057,7 +1057,11 @@ class _UnmonitoredLine extends StatelessWidget {
       children: [
         Text('Show them', style: style),
         const SizedBox(width: AppSpacing.xs),
-        Icon(Icons.expand_more_rounded, size: 18, color: room.inkSecondary),
+        Icon(
+          Icons.expand_more_rounded,
+          size: DesignTokens.sizeIconS,
+          color: room.inkSecondary,
+        ),
       ],
     );
     // At a large reading size the two do not fit on one line without
@@ -1216,7 +1220,11 @@ class _AlbumPlate extends StatelessWidget {
     color: AppColors.plateWell,
     child: Center(
       // Artwork is not palette: the plate's own ink, in both rooms.
-      child: Icon(Icons.album_outlined, size: 24, color: AppColors.plateDimInk),
+      child: Icon(
+        Icons.album_outlined,
+        size: DesignTokens.sizeIconL,
+        color: AppColors.plateDimInk,
+      ),
     ),
   );
 }
@@ -1418,7 +1426,7 @@ class AlbumTracks extends ConsumerWidget {
           const SizedBox(height: AppSpacing.md),
           FilledButton.icon(
             onPressed: searching ? null : onSearch,
-            icon: const Icon(Icons.search_rounded, size: 18),
+            icon: const Icon(Icons.search_rounded, size: DesignTokens.sizeIcon),
             label: const Text('Search for this album'),
           ),
         ],

@@ -1,6 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -249,7 +250,7 @@ class _PasswordInputState extends State<_PasswordInput> {
         suffixIcon: IconButton(
           icon: Icon(
             _obscured ? Icons.visibility_rounded : Icons.visibility_off_rounded,
-            size: 18,
+            size: DesignTokens.sizeIcon,
           ),
           tooltip: _obscured ? 'Show' : 'Hide',
           onPressed: () => setState(() => _obscured = !_obscured),
@@ -351,7 +352,7 @@ class ProwlarrMessageBanner extends StatelessWidget {
           // its 10% wash over the sheet's container.
           Icon(
             Icons.info_outline_rounded,
-            size: 18,
+            size: DesignTokens.sizeIconXs,
             color: ServiceTheme.onTint(
               accent,
               surface: colorScheme.surfaceContainer,

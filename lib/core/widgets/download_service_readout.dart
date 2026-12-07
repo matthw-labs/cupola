@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/models/service_kpi.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/arr_activity_display.dart';
@@ -190,7 +191,11 @@ class _Figure extends StatelessWidget {
           Row(
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 16, color: room.inkSecondary),
+                Icon(
+                  icon,
+                  size: DesignTokens.sizeIconXxs,
+                  color: room.inkSecondary,
+                ),
                 const SizedBox(width: AppSpacing.xs),
               ],
               Flexible(

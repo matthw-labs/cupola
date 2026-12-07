@@ -11,6 +11,7 @@ import 'package:cupola/core/capability/role_gate_provider.dart';
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/platform/local_network_access.dart';
 import 'package:cupola/core/platform/secure_clipboard.dart';
@@ -1451,7 +1452,10 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
                 color: colorScheme.onSurface,
               ),
             )
-          : const Icon(Icons.wifi_tethering_rounded, size: 18),
+          : const Icon(
+              Icons.wifi_tethering_rounded,
+              size: DesignTokens.sizeIcon,
+            ),
       label: Text(_testing ? 'Testing…' : 'Test connection'),
       style: FilledButton.styleFrom(
         // Grows with the reading size instead of clipping its own label: a
@@ -1704,7 +1708,10 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
             onPressed: _openLocalNetworkSettings,
-            icon: const Icon(Icons.settings_rounded, size: 18),
+            icon: const Icon(
+              Icons.settings_rounded,
+              size: DesignTokens.sizeIconS,
+            ),
             label: const Text('Open Settings'),
           ),
         ),
@@ -1856,7 +1863,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
             'Short. This is what tells it apart in search, in the queue, and '
             'before every add.',
         helperMaxLines: 2,
-        prefixIcon: const Icon(Icons.sell_rounded),
+        prefixIcon: const Icon(Icons.sell_rounded, size: DesignTokens.sizeIcon),
       ),
       validator: (value) {
         final name = (value ?? '').trim();
@@ -1895,7 +1902,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
           children: [
             for (final sibling in siblings)
               SettingsCard.grouped(
-                leading: Icon(service.icon),
+                leading: Icon(service.icon, size: DesignTokens.sizeIcon),
                 // The app's one rule for naming a connection, never its id.
                 // A sibling that is the only other one set up has nothing to
                 // be told apart from yet, and goes by its own label or the
@@ -1913,7 +1920,10 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
                 ),
               ),
             SettingsCard.grouped(
-              leading: const Icon(Icons.add_rounded),
+              leading: const Icon(
+                Icons.add_rounded,
+                size: DesignTokens.sizeIcon,
+              ),
               title: 'Add another ${service.title}',
               subtitle: 'A second server, with its own address and key',
               accentColor: service.accent,
@@ -1946,7 +1956,10 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
         // The row's default accent, like every other settings row: red means
         // unreachable and nothing else, and the confirmation says what goes.
         SettingsCard.grouped(
-          leading: const Icon(Icons.link_off_rounded),
+          leading: const Icon(
+            Icons.link_off_rounded,
+            size: DesignTokens.sizeIcon,
+          ),
           title: 'Remove ${service.title}',
           subtitle: twoAddresses
               ? 'Deletes both addresses and credentials'
@@ -1985,7 +1998,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
               foregroundColor: CupolaThemeColors.of(context).dimText,
             )
           : null,
-      icon: const Icon(Icons.check_rounded),
+      icon: const Icon(Icons.check_rounded, size: DesignTokens.sizeIcon),
       label: const Text('Save'),
     );
   }
@@ -2028,7 +2041,11 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 18, color: colorScheme.onSurfaceVariant),
+          Icon(
+            icon,
+            size: DesignTokens.sizeIcon,
+            color: colorScheme.onSurfaceVariant,
+          ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
@@ -2214,7 +2231,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
                 padding: const EdgeInsets.only(top: 2),
                 child: Icon(
                   Icons.verified_user_rounded,
-                  size: 14,
+                  size: DesignTokens.sizeIconXs,
                   color: colorScheme.onSurfaceVariant,
                 ),
               ),
@@ -2289,7 +2306,10 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
   Widget _buildPlayWithRow() {
     final chosen = ref.watch(streamPlayerChoiceOf(service));
     return SettingsCard.grouped(
-      leading: const Icon(Icons.play_circle_rounded),
+      leading: const Icon(
+        Icons.play_circle_rounded,
+        size: DesignTokens.sizeIcon,
+      ),
       title: 'Play with',
       subtitle: chosen?.label ?? 'Ask every time',
       semanticHint: 'chooses the app a ${service.title} title plays in',
@@ -2303,7 +2323,10 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
     return SettingsGroupCard(
       children: [
         SettingsCard.grouped(
-          leading: const Icon(Icons.qr_code_2_rounded),
+          leading: const Icon(
+            Icons.qr_code_2_rounded,
+            size: DesignTokens.sizeIcon,
+          ),
           title: 'Invite someone',
           subtitle: 'A QR or a link for their own account',
           semanticHint: 'shows an invite to this Seerr',
@@ -2420,6 +2443,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
                   _revealApiKey
                       ? Icons.visibility_off_rounded
                       : Icons.visibility_rounded,
+                  size: DesignTokens.sizeIcon,
                 ),
                 onPressed: () => setState(() => _revealApiKey = !_revealApiKey),
                 tooltip: _revealApiKey
@@ -2427,7 +2451,10 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
                     : 'Show ${service.credentialLabel}',
               ),
               IconButton(
-                icon: const Icon(Icons.copy_rounded),
+                icon: const Icon(
+                  Icons.copy_rounded,
+                  size: DesignTokens.sizeIcon,
+                ),
                 onPressed: _copyApiKey,
                 tooltip: 'Copy ${service.credentialLabel}',
               ),
@@ -2656,7 +2683,7 @@ class _ResultPanel extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: 18, color: color),
+            Icon(icon, size: DesignTokens.sizeIcon, color: color),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Column(
@@ -2802,7 +2829,7 @@ class _HeaderStatus extends StatelessWidget {
               child: CircularProgressIndicator(strokeWidth: 2, color: color),
             )
           else
-            Icon(icon, size: 16, color: color),
+            Icon(icon, size: DesignTokens.sizeIconXxs, color: color),
           const SizedBox(width: AppSpacing.xs),
           Flexible(
             child: Text(
@@ -2839,7 +2866,11 @@ class _JellyfinQueryKeyWarning extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(top: 2),
-            child: Icon(Icons.info_rounded, size: 14, color: color),
+            child: Icon(
+              Icons.info_rounded,
+              size: DesignTokens.sizeIconXs,
+              color: color,
+            ),
           ),
           const SizedBox(width: AppSpacing.xs),
           Expanded(

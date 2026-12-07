@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/room_art.dart';
@@ -338,7 +339,11 @@ class HomeModuleFrame extends StatelessWidget {
         borderRadius: AppRadius.borderRadiusSm,
         border: Border.all(color: room.hair),
       ),
-      child: Icon(service.icon, size: 18, color: room.inkSecondary),
+      child: Icon(
+        service.icon,
+        size: DesignTokens.sizeIcon,
+        color: room.inkSecondary,
+      ),
     );
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/service_routes.dart';
@@ -97,7 +98,10 @@ class _AccountRow extends ConsumerWidget {
               name.characters.first.toUpperCase(),
               style: AppType.row.copyWith(color: colorScheme.onSurface),
             )
-          : Icon(signedIn ? Icons.person_rounded : Icons.logout_rounded),
+          : Icon(
+              signedIn ? Icons.person_rounded : Icons.logout_rounded,
+              size: DesignTokens.sizeIcon,
+            ),
       title: line,
       subtitle: where,
       accentColor: signedIn ? null : tone,
@@ -124,7 +128,7 @@ class _PlayerRow extends StatelessWidget {
       service.extractHost(connection.url) ?? '',
     );
     return SettingsCard.grouped(
-      leading: Icon(service.icon),
+      leading: Icon(service.icon, size: DesignTokens.sizeIcon),
       title: service.title,
       subtitle: host.isEmpty ? null : host,
       semanticHint: 'opens its settings',
@@ -144,7 +148,7 @@ class SetUpAServiceRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SettingsCard.grouped(
-      leading: const Icon(Icons.add_rounded),
+      leading: const Icon(Icons.add_rounded, size: DesignTokens.sizeIcon),
       title: 'Set up a service',
       subtitle: 'For a server you run yourself',
       accentColor: Theme.of(context).colorScheme.onSurfaceVariant,

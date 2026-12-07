@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/pinned_image_cache.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/title_light.dart';
@@ -295,7 +296,10 @@ class _MediaEpisodeSheetState extends ConsumerState<MediaEpisodeSheet> {
                       onPressed: _searching
                           ? null
                           : () => _search(sonarr, record.id),
-                      icon: const Icon(Icons.search_rounded, size: 18),
+                      icon: const Icon(
+                        Icons.search_rounded,
+                        size: DesignTokens.sizeIcon,
+                      ),
                       label: Text(label),
                     ),
                   ),
@@ -542,7 +546,10 @@ class _ServerCard extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(child: Text(item.isInProgress ? 'Resume' : 'Play')),
-                const Icon(Icons.play_arrow_rounded, size: 20),
+                const Icon(
+                  Icons.play_arrow_rounded,
+                  size: DesignTokens.sizeIcon,
+                ),
               ],
             ),
           ),
@@ -623,7 +630,7 @@ class _FileRow extends ConsumerWidget {
             ),
             child: Icon(
               Icons.folder_outlined,
-              size: 19,
+              size: DesignTokens.sizeIcon,
               color: room.inkSecondary,
             ),
           ),

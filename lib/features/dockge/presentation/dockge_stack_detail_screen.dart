@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/service_routes.dart';
@@ -387,7 +388,7 @@ class _ActionChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 16, color: color),
+              Icon(icon, size: DesignTokens.sizeIconXxs, color: color),
               const SizedBox(width: 6),
               Text(
                 label,
@@ -439,7 +440,7 @@ class _ServiceStatusList extends StatelessWidget {
               children: [
                 Icon(
                   Icons.widgets_rounded,
-                  size: 18,
+                  size: DesignTokens.sizeIcon,
                   color: colorScheme.onSurfaceVariant,
                 ),
                 const SizedBox(width: 10),

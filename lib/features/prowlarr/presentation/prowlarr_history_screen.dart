@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/widgets/widgets.dart';
@@ -242,7 +243,10 @@ class _ProwlarrHistoryScreenState extends ConsumerState<ProwlarrHistoryScreen> {
                       dimension: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Icon(Icons.expand_more_rounded),
+                  : const Icon(
+                      Icons.expand_more_rounded,
+                      size: DesignTokens.sizeIcon,
+                    ),
               label: const Text('Load more'),
             ),
           ],
@@ -280,7 +284,7 @@ class _ProwlarrHistoryRow extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(
             children: [
-              Icon(style.icon, color: style.color),
+              Icon(style.icon, color: style.color, size: DesignTokens.sizeIcon),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
@@ -349,7 +350,10 @@ class _ManualImportReviewScreenState
             onPressed: () => ref
                 .read(manualImportFlowProvider.notifier)
                 .loadSelectedFolderItems(),
-            icon: const Icon(Icons.refresh_rounded, size: 18),
+            icon: const Icon(
+              Icons.refresh_rounded,
+              size: DesignTokens.sizeIcon,
+            ),
             label: const Text('Scan again'),
           ),
         ),
@@ -367,7 +371,10 @@ class _ManualImportReviewScreenState
           accentColor: service.accent,
           action: FilledButton.tonalIcon(
             onPressed: () => context.pop(),
-            icon: const Icon(Icons.folder_open_rounded, size: 18),
+            icon: const Icon(
+              Icons.folder_open_rounded,
+              size: DesignTokens.sizeIcon,
+            ),
             label: const Text('Choose another folder'),
           ),
         ),
@@ -573,7 +580,10 @@ class _ManualImportReviewScreenState
               ? null
               : FilledButton.tonalIcon(
                   onPressed: () => setState(_hidden.clear),
-                  icon: const Icon(Icons.visibility_rounded, size: 18),
+                  icon: const Icon(
+                    Icons.visibility_rounded,
+                    size: DesignTokens.sizeIcon,
+                  ),
                   label: Text('Show all $totalCount files'),
                 ),
         ),
@@ -645,7 +655,10 @@ class _ManualImportReviewScreenState
                   service: service,
                   items: picked,
                 ),
-                icon: const Icon(Icons.auto_fix_high_rounded, size: 18),
+                icon: const Icon(
+                  Icons.auto_fix_high_rounded,
+                  size: DesignTokens.sizeIconS,
+                ),
                 label: Text('Assign ${picked.length}'),
               )
             : const SizedBox.shrink(),
@@ -906,7 +919,7 @@ class _FilterField extends StatelessWidget {
           hintText: 'Filter $total files',
           prefixIcon: Icon(
             Icons.search_rounded,
-            size: 20,
+            size: DesignTokens.sizeIcon,
             color: colorScheme.onSurfaceVariant,
           ),
           suffixIcon: ValueListenableBuilder<TextEditingValue>(
@@ -915,7 +928,10 @@ class _FilterField extends StatelessWidget {
                 ? const SizedBox.shrink()
                 : IconButton(
                     tooltip: 'Clear filter',
-                    icon: const Icon(Icons.close_rounded, size: 20),
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      size: DesignTokens.sizeIcon,
+                    ),
                     onPressed: () {
                       controller.clear();
                       onChanged('');
@@ -974,7 +990,7 @@ class _LastImportBanner extends StatelessWidget {
                   : command.isFailure
                   ? Icons.error_outline_rounded
                   : Icons.check_circle_outline_rounded,
-              size: 18,
+              size: DesignTokens.sizeIcon,
               color: tone,
             ),
             const SizedBox(width: AppSpacing.sm),
@@ -1137,7 +1153,7 @@ class _ScanningState extends StatelessWidget {
                     ),
                     child: Icon(
                       Icons.radar_rounded,
-                      size: 18,
+                      size: DesignTokens.sizeIcon,
                       color: ServiceTheme.onTint(
                         service.accent,
                         surface: theme.colorScheme.surfaceContainer,
@@ -1226,7 +1242,7 @@ class _ScannedFolderLine extends StatelessWidget {
             ExcludeSemantics(
               child: Icon(
                 Icons.folder_rounded,
-                size: 16,
+                size: DesignTokens.sizeIconXxs,
                 color: ServiceTheme.onTint(
                   service.accent,
                   surface: colorScheme.surface,
@@ -1292,7 +1308,11 @@ class _InlineError extends StatelessWidget {
           liveRegion: true,
           child: Row(
             children: [
-              Icon(Icons.error_outline_rounded, size: 18, color: tone),
+              Icon(
+                Icons.error_outline_rounded,
+                size: DesignTokens.sizeIconXs,
+                color: tone,
+              ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(

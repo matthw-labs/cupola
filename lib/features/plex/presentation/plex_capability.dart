@@ -21,6 +21,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/capability_scope.dart';
 import 'package:cupola/core/capability/connection_capability.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/features/plex/data/plex_client.dart';
@@ -160,7 +161,7 @@ class PlexOwnerOnlyNote extends StatelessWidget {
           ExcludeSemantics(
             child: Icon(
               Icons.person_outline_rounded,
-              size: 16,
+              size: DesignTokens.sizeIconXs,
               color: statusToneColor(
                 colorScheme,
                 StatusTone.info,

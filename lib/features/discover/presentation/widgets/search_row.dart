@@ -8,6 +8,7 @@ import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/role_gate.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/pinned_image_cache.dart';
 import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
@@ -384,7 +385,11 @@ class SearchRow extends StatelessWidget {
               ),
               if (_person) ...[
                 const SizedBox(width: AppSpacing.sm),
-                Icon(Icons.chevron_right_rounded, color: room.inkSecondary),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: room.inkSecondary,
+                  size: DesignTokens.sizeIcon,
+                ),
               ],
             ],
           ),
@@ -656,7 +661,11 @@ class _Plus extends StatelessWidget {
                 child: CircularProgressIndicator(strokeWidth: 2),
               ),
             )
-          : Icon(Icons.add_rounded, size: 20, color: room.ink),
+          : Icon(
+              Icons.add_rounded,
+              size: DesignTokens.sizeIcon,
+              color: room.ink,
+            ),
     );
   }
 }
@@ -805,7 +814,11 @@ class SearchNothing extends StatelessWidget {
           children: [
             if (icon != null) ...[
               ExcludeSemantics(
-                child: Icon(icon, size: 28, color: room.inkTertiary),
+                child: Icon(
+                  icon,
+                  size: DesignTokens.sizeIconXl,
+                  color: room.inkTertiary,
+                ),
               ),
               const SizedBox(height: AppSpacing.md),
             ],

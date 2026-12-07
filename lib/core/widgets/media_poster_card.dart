@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_elevation.dart';
 import 'package:cupola/core/app_radius.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/pinned_image_cache.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/artwork_decode.dart';
@@ -57,7 +58,7 @@ class MediaPosterCard extends StatelessWidget {
   /// flip to false if the interactive flight proves flaky on device.
   static const bool flightOnUserGestures = true;
 
-  static const _fallbackIconSize = 48.0;
+  static const _fallbackIconSize = DesignTokens.sizeIconXxl;
 
   @override
   Widget build(BuildContext context) {

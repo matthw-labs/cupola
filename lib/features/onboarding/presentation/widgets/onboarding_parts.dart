@@ -5,6 +5,7 @@ import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/url_utils.dart';
 import 'package:cupola/core/widgets/app_card.dart';
@@ -339,7 +340,7 @@ class OnboardingKeyboardDismiss extends StatelessWidget {
     // the route's whole scope took the focus out of the page, and on a phone
     // a tap on the field then left the keyboard down (11/10).
     onPressed: () => FocusManager.instance.primaryFocus?.unfocus(),
-    icon: const Icon(Icons.keyboard_hide_rounded, size: 18),
+    icon: const Icon(Icons.keyboard_hide_rounded, size: DesignTokens.sizeIconS),
     label: const Text('Hide keyboard'),
   );
 }
@@ -796,11 +797,14 @@ class OnboardingStart extends StatelessWidget {
       final title = named ? service.title : 'Set up ${service.title}';
       final subtitle = service.knowsOthers ?? service.role;
       return SettingsCard.grouped(
-        leading: Icon(service.icon),
+        leading: Icon(service.icon, size: DesignTokens.sizeIcon),
         title: title,
         subtitle: subtitle,
         subtitleMaxLines: 3,
-        trailing: const Icon(Icons.chevron_right_rounded),
+        trailing: const Icon(
+          Icons.chevron_right_rounded,
+          size: DesignTokens.sizeIcon,
+        ),
         semanticLabel: '$title. $subtitle',
         semanticHint: 'opens its address and key',
         onTap: () => onPick(service),
@@ -1161,7 +1165,7 @@ class _OnboardingFieldState extends State<OnboardingField> {
                       _revealed
                           ? Icons.visibility_off_rounded
                           : Icons.visibility_rounded,
-                      size: 18,
+                      size: DesignTokens.sizeIcon,
                       color: scheme.onSurfaceVariant,
                     ),
                     constraints: const BoxConstraints(

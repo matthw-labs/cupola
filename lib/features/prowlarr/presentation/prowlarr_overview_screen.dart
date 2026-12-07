@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/unit_space.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 
@@ -219,7 +220,11 @@ class _AttentionRow extends ConsumerWidget {
 
     return ServiceOverviewRow(
       spoken: row.spoken,
-      leading: Icon(Icons.error_outline_rounded, size: 18, color: tone),
+      leading: Icon(
+        Icons.error_outline_rounded,
+        size: DesignTokens.sizeIcon,
+        color: tone,
+      ),
       title: row.headline,
       detail: row.detail,
       trailing: row.trailing,

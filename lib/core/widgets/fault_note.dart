@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
 
 /// A failure sentence with no recovery verb of its own: the smallest member of
@@ -58,7 +59,7 @@ class FaultNote extends StatelessWidget {
           ExcludeSemantics(
             child: Icon(
               _icon,
-              size: 16,
+              size: DesignTokens.sizeIconXs,
               color: statusToneColor(colorScheme, _tone, surface: surface),
             ),
           ),

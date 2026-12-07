@@ -8,6 +8,7 @@ import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_elevation.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/service_routes.dart';
@@ -225,7 +226,11 @@ class _DeckField extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(Icons.search_rounded, size: 16, color: colorScheme.onSurface),
+          Icon(
+            Icons.search_rounded,
+            size: DesignTokens.sizeIconXs,
+            color: colorScheme.onSurface,
+          ),
           const SizedBox(width: AppSpacing.row),
           Expanded(
             child: TextField(
@@ -336,7 +341,7 @@ class _EntryRow extends StatelessWidget {
                           CommandDeckKind.screen => Icons.article_outlined,
                           CommandDeckKind.connection => Icons.dns_outlined,
                         },
-                    size: 15,
+                    size: DesignTokens.sizeIconXxs,
                     color: entry.kind == CommandDeckKind.connection
                         ? ServiceTheme.onTint(
                             accent,

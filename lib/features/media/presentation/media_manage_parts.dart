@@ -72,7 +72,7 @@ class _MediaManageRowState extends State<MediaManageRow> {
           if (widget.onTap != null)
             Icon(
               Icons.chevron_right_rounded,
-              size: 18,
+              size: DesignTokens.sizeIconXs,
               color: room.inkTertiary,
             ),
           if (body != null)
@@ -83,7 +83,7 @@ class _MediaManageRowState extends State<MediaManageRow> {
                   : const Duration(milliseconds: 220),
               child: Icon(
                 Icons.expand_more_rounded,
-                size: 18,
+                size: DesignTokens.sizeIcon,
                 color: room.inkTertiary,
               ),
             ),
@@ -160,7 +160,7 @@ class MediaCopyChoices<T> extends StatelessWidget {
                     ),
                     Icon(
                       Icons.chevron_right_rounded,
-                      size: 18,
+                      size: DesignTokens.sizeIconS,
                       color: room.inkTertiary,
                     ),
                   ],

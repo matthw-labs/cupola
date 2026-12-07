@@ -1,6 +1,8 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
+
 /// A reusable popup menu for media search options.
 ///
 /// Shows options for "Automatic search" and "Interactive search".
@@ -30,7 +32,7 @@ class MediaSearchPopupMenu extends StatelessWidget {
     required this.onInteractiveSearch,
     this.isLoading = false,
     this.icon = Icons.search_rounded,
-    this.iconSize = 20,
+    this.iconSize = DesignTokens.sizeIcon,
     this.tooltip = 'Search options',
   });
 

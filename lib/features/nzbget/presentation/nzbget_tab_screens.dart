@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -225,7 +226,7 @@ class _NzbgetRow extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(
             children: [
-              Icon(icon, color: color),
+              Icon(icon, color: color, size: DesignTokens.sizeIcon),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
@@ -209,7 +210,7 @@ class _Panel extends StatelessWidget {
                   fault == StatusTone.error
                       ? Icons.cloud_off_rounded
                       : Icons.warning_amber_rounded,
-                  size: 20,
+                  size: DesignTokens.sizeIcon,
                   color: tone(fault),
                 ),
                 const SizedBox(width: AppSpacing.sm),
@@ -297,7 +298,7 @@ class _Panel extends StatelessWidget {
             else
               OutlinedButton.icon(
                 onPressed: () => onAction(actions.first),
-                icon: Icon(_iconOf(actions.first), size: 18),
+                icon: Icon(_iconOf(actions.first), size: DesignTokens.sizeIcon),
                 label: Text(actions.first.label),
               ),
             if (panel.consequence case final consequence?) ...[
@@ -313,7 +314,7 @@ class _Panel extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               OutlinedButton.icon(
                 onPressed: () => onAction(action),
-                icon: Icon(_iconOf(action), size: 18),
+                icon: Icon(_iconOf(action), size: DesignTokens.sizeIcon),
                 label: Text(action.label),
               ),
             ],
@@ -323,7 +324,10 @@ class _Panel extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             OutlinedButton.icon(
               onPressed: open,
-              icon: const Icon(Icons.chevron_right_rounded, size: 18),
+              icon: const Icon(
+                Icons.chevron_right_rounded,
+                size: DesignTokens.sizeIcon,
+              ),
               label: const Text('Open download'),
             ),
           ],

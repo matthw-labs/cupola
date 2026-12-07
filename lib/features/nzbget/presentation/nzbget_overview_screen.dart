@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/features/services/domain/services_semantics.dart';
 import 'package:cupola/core/utils/sample_age.dart';
@@ -321,7 +322,7 @@ class _QueueRow extends StatelessWidget {
       spoken: lastKnown
           ? joinSpokenParts([entry.name, detail, entry.percentLabel])
           : entry.spoken,
-      leading: Icon(entry.icon, size: 18, color: tone),
+      leading: Icon(entry.icon, size: DesignTokens.sizeIcon, color: tone),
       title: entry.name,
       detail: detail,
       // The figure on the right, capped by the shared row so an accessibility

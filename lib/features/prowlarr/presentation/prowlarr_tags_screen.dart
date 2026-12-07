@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/route_utils.dart';
 import 'package:cupola/core/utils/service_action.dart';
@@ -64,7 +65,10 @@ class ProwlarrTagsScreen extends ConsumerWidget {
                       const SizedBox(height: AppSpacing.md),
                       FilledButton.icon(
                         onPressed: () => _create(context, ref),
-                        icon: const Icon(Icons.add_rounded, size: 18),
+                        icon: const Icon(
+                          Icons.add_rounded,
+                          size: DesignTokens.sizeIcon,
+                        ),
                         label: const Text('Add tag'),
                       ),
                     ],
@@ -296,7 +300,10 @@ class _TagRow extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                  icon: const Icon(
+                    Icons.delete_outline_rounded,
+                    size: DesignTokens.sizeIcon,
+                  ),
                   tooltip: 'Delete tag',
                   // Neutral: red means unreachable and nothing else, and the
                   // confirmation says what goes.

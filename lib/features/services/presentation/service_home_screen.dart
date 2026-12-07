@@ -4,6 +4,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/side_pane_route.dart';
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_breakpoints.dart';
@@ -185,7 +186,7 @@ class _ServiceDashboardAppBar extends ConsumerWidget {
               child: MediaPlate(
                 label: 'Back to Stack',
                 icon: Icons.chevron_left_rounded,
-                iconSize: 24,
+                iconSize: DesignTokens.sizeIconL,
                 // Back to Stack, as it says, when there is no page to pop:
                 // the service's own location was this very page, so the
                 // button did nothing on a service opened with nothing

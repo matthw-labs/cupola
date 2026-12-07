@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/providers/async_value_kept.dart';
 
 import 'package:cupola/core/lifecycle/page_activity.dart';
@@ -413,7 +414,7 @@ class _ShelfRow extends StatelessWidget {
 
     return ServiceOverviewRow(
       spoken: row.spoken,
-      leading: Icon(row.icon, size: 18, color: tone),
+      leading: Icon(row.icon, size: DesignTokens.sizeIcon, color: tone),
       title: row.title,
       detail: row.detail,
     );
@@ -550,7 +551,11 @@ class _ServerRow extends StatelessWidget {
       // with the figure for scanning. Read aloud, "Active" before "Plex Pass"
       // is an answer arriving before its question.
       spoken: joinSpokenParts([spokenFromDotted(label), value]),
-      leading: Icon(icon, size: 18, color: colorScheme.onSurfaceVariant),
+      leading: Icon(
+        icon,
+        size: DesignTokens.sizeIcon,
+        color: colorScheme.onSurfaceVariant,
+      ),
       title: value,
       detail: label,
     );

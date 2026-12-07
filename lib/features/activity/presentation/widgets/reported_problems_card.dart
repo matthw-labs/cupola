@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/date_format.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
@@ -82,7 +83,11 @@ class ReportedProblemsCard extends ConsumerWidget {
                   const SizedBox(height: AppSpacing.xs),
                   Row(
                     children: [
-                      Icon(Icons.flag_rounded, size: 16, color: amber),
+                      Icon(
+                        Icons.flag_rounded,
+                        size: DesignTokens.sizeIconXs,
+                        color: amber,
+                      ),
                       const SizedBox(width: AppSpacing.xs),
                       Expanded(
                         child: Text(
@@ -121,7 +126,10 @@ class ReportedProblemsCard extends ConsumerWidget {
                 onPressed: () => runDecision(context, ref, decision),
                 style: remedyFillStyle(context),
                 iconAlignment: IconAlignment.end,
-                icon: const Icon(Icons.chevron_right_rounded, size: 20),
+                icon: const Icon(
+                  Icons.chevron_right_rounded,
+                  size: DesignTokens.sizeIcon,
+                ),
                 label: Text(
                   label,
                   semanticsLabel: 'Review the reported problems',

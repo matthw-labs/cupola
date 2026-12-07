@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/date_format.dart';
@@ -190,7 +191,7 @@ class _MediaEpisodesState extends State<MediaEpisodes> {
                       if (mounted) setState(() => _asking = false);
                     }
                   },
-            icon: const Icon(Icons.search_rounded, size: 18),
+            icon: const Icon(Icons.search_rounded, size: DesignTokens.sizeIcon),
             label: Text(
               missing.length == 1
                   ? 'Search the missing one'

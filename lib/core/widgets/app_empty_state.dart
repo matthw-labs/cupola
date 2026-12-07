@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/theme.dart';
 
@@ -74,7 +75,7 @@ class AppEmptyState extends StatelessWidget {
 
     final compact = density == AppEmptyStateDensity.compact;
     final circleSize = compact ? 52.0 : 72.0;
-    final iconSize = compact ? 26.0 : 34.0;
+    final iconSize = compact ? DesignTokens.sizeIconL : DesignTokens.sizeIconXl;
 
     final column = Column(
       mainAxisSize: MainAxisSize.min,
@@ -227,7 +228,7 @@ class _InlineNote extends StatelessWidget {
             padding: const EdgeInsets.only(top: 1),
             child: Icon(
               icon,
-              size: 16,
+              size: DesignTokens.sizeIconXs,
               color: ServiceTheme.onTint(
                 accent,
                 surface: colorScheme.surface,

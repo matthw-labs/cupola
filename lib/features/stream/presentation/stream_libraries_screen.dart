@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
@@ -308,7 +309,7 @@ class _LibraryRow extends StatelessWidget {
         children: [
           Icon(
             streamLibraryGlyph(library.kind),
-            size: 20,
+            size: DesignTokens.sizeIcon,
             color: ServiceTheme.onTint(
               service.accent,
               surface: theme.colorScheme.surfaceContainer,
@@ -348,7 +349,7 @@ class _LibraryRow extends StatelessWidget {
           else
             Icon(
               Icons.chevron_right_rounded,
-              size: 20,
+              size: DesignTokens.sizeIcon,
               color: theme.colorScheme.onSurfaceVariant,
             ),
         ],

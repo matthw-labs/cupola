@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -232,7 +233,10 @@ class _DetailBody extends ConsumerWidget {
                           const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.add_rounded, size: 16),
+                              Icon(
+                                Icons.add_rounded,
+                                size: DesignTokens.sizeIcon,
+                              ),
                               SizedBox(width: AppSpacing.xs),
                               Text('New'),
                             ],
@@ -368,7 +372,10 @@ class _SnapshotTile extends ConsumerWidget {
             area: TrueNasCapabilityArea.snapshotDelete.key,
             verbPhrase: 'delete snapshots',
             // Neutral: the confirmation says what goes, in words.
-            icon: const Icon(Icons.delete_outline_rounded, size: 18),
+            icon: const Icon(
+              Icons.delete_outline_rounded,
+              size: DesignTokens.sizeIcon,
+            ),
             tooltip: 'Delete snapshot',
             onTap: () async {
               final result = await showAppConfirmDialog(

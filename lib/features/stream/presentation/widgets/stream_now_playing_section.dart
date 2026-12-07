@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/features/stream/domain/stream_server_client.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/connection_capability.dart';
@@ -616,7 +617,11 @@ class _IdleRoom extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
       child: Row(
         children: [
-          Icon(Icons.nights_stay_outlined, size: 16, color: color),
+          Icon(
+            Icons.nights_stay_outlined,
+            size: DesignTokens.sizeIconXs,
+            color: color,
+          ),
           const SizedBox(width: AppSpacing.sm),
           // The sentence takes the line before the dash does: at an even
           // split it broke in two beside half a line of scenery.

@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/readarr/presentation/readarr_overview_provider.dart';
 import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
@@ -172,7 +173,7 @@ class _RootFolderRow extends StatelessWidget {
       spoken: folder.spoken,
       leading: Icon(
         Icons.folder_outlined,
-        size: 18,
+        size: DesignTokens.sizeIcon,
         color: colorScheme.onSurfaceVariant,
       ),
       title: folder.path,

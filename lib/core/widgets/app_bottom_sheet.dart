@@ -6,6 +6,7 @@ import 'package:cupola/core/app_elevation.dart';
 import 'package:cupola/core/app_gradients.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/sheet_utils.dart';
@@ -73,7 +74,7 @@ class AppSheetHeader extends StatelessWidget {
             // own container, not painted in the raw brand byte.
             child: Icon(
               icon,
-              size: 20,
+              size: DesignTokens.sizeIcon,
               color: ServiceTheme.onTint(
                 accentColor,
                 surface: CupolaRoom.of(context).raised,

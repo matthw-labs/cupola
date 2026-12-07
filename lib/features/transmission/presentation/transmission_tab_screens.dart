@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
@@ -246,7 +247,11 @@ class _LabelsCapabilityNote extends StatelessWidget {
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Row(
               children: [
-                Icon(Icons.info_outline_rounded, color: color),
+                Icon(
+                  Icons.info_outline_rounded,
+                  color: color,
+                  size: DesignTokens.sizeIcon,
+                ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Text(message, style: theme.textTheme.bodyMedium),
@@ -292,6 +297,7 @@ class _TorrentLabelsRow extends StatelessWidget {
               child: Icon(
                 Icons.sell_outlined,
                 color: theme.colorScheme.onSurfaceVariant,
+                size: DesignTokens.sizeIcon,
               ),
             ),
             const SizedBox(width: AppSpacing.md),
@@ -332,7 +338,10 @@ class _TorrentLabelsRow extends StatelessWidget {
                 key: ValueKey('transmission-labels-edit-${torrent.rpcId}'),
                 onPressed: onEdit,
                 tooltip: 'Edit labels for ${torrent.name}',
-                icon: const Icon(Icons.edit_outlined),
+                icon: const Icon(
+                  Icons.edit_outlined,
+                  size: DesignTokens.sizeIcon,
+                ),
               ),
             ],
           ],
@@ -916,7 +925,10 @@ class _DaemonCard extends StatelessWidget {
           accentColor: ServiceKey.transmission.accent,
           child: Row(
             children: [
-              const Icon(Icons.settings_ethernet_rounded),
+              const Icon(
+                Icons.settings_ethernet_rounded,
+                size: DesignTokens.sizeIcon,
+              ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Text(
@@ -980,7 +992,7 @@ class _SessionValueRow extends StatelessWidget {
       onTap: onTap,
       child: ExcludeSemantics(
         child: SettingsCard.grouped(
-          leading: Icon(icon),
+          leading: Icon(icon, size: DesignTokens.sizeIcon),
           title: title,
           trailing: Text(
             value,
@@ -1028,7 +1040,7 @@ class _SessionToggleRow extends StatelessWidget {
       onTap: activate,
       child: ExcludeSemantics(
         child: SettingsCard.grouped(
-          leading: Icon(icon),
+          leading: Icon(icon, size: DesignTokens.sizeIcon),
           title: title,
           subtitle: subtitle,
           trailing: IgnorePointer(

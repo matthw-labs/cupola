@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/percent_format.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -87,7 +88,7 @@ class _PoolCard extends StatelessWidget {
               children: [
                 Icon(
                   pool.sound ? Icons.check_circle_rounded : Icons.error_rounded,
-                  size: 16,
+                  size: DesignTokens.sizeIcon,
                   color: pool.sound
                       ? statusToneColor(colorScheme, StatusTone.success)
                       : warning,
@@ -108,7 +109,7 @@ class _PoolCard extends StatelessWidget {
                 const SizedBox(width: AppSpacing.xs),
                 Icon(
                   Icons.chevron_right_rounded,
-                  size: 18,
+                  size: DesignTokens.sizeIcon,
                   color: colorScheme.onSurfaceVariant,
                 ),
               ],

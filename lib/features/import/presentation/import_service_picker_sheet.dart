@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/widgets/widgets.dart';
@@ -105,7 +106,7 @@ class _ImportServicePickerSheet extends ConsumerWidget {
     required String instanceId,
   }) {
     return SettingsCard.grouped(
-      leading: Icon(service.icon),
+      leading: Icon(service.icon, size: DesignTokens.sizeIcon),
       title: service.title,
       subtitle: subtitle,
       accentColor: service.accent,
@@ -135,7 +136,7 @@ class _ImportServicePickerSheet extends ConsumerWidget {
     return Opacity(
       opacity: GatedAffordance.dimmedOpacity,
       child: SettingsCard.grouped(
-        leading: Icon(service.icon),
+        leading: Icon(service.icon, size: DesignTokens.sizeIcon),
         title: service.title,
         subtitle: StateWord.notSetUp.label,
         accentColor: service.accent,

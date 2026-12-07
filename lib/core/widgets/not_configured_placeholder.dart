@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/utils/service_routes.dart';
@@ -185,7 +186,7 @@ class NotConfiguredPlaceholder extends StatelessWidget {
         onPressed: () => context.push(
           key == null ? ServiceRoutes.settings : ServiceRoutes.setUp(key),
         ),
-        icon: const Icon(Icons.add_link_rounded, size: 18),
+        icon: const Icon(Icons.add_link_rounded, size: DesignTokens.sizeIcon),
         label: Text(key == null ? 'Open Settings' : Lexicon.setUp(key.title)),
       ),
     );
@@ -221,7 +222,11 @@ class UnreadSecretState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.key_off_rounded, size: 32, color: amber),
+            Icon(
+              Icons.key_off_rounded,
+              size: DesignTokens.sizeIconXl,
+              color: amber,
+            ),
             const SizedBox(height: AppSpacing.lg),
             Text(
               words.headline,

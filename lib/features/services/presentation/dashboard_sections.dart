@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/connection_capability.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/arr_activity_display.dart';
 import 'package:cupola/core/utils/date_format.dart';
@@ -497,7 +498,7 @@ class _GlyphPlate extends StatelessWidget {
         color: colorScheme.surfaceContainerHigh,
         borderRadius: AppRadius.borderRadiusSm,
       ),
-      child: Icon(icon, size: 18, color: tone),
+      child: Icon(icon, size: DesignTokens.sizeIcon, color: tone),
     );
   }
 }

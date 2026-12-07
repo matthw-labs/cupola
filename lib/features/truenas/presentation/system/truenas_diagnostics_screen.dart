@@ -2,6 +2,7 @@ import 'dart:convert';
 
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -179,7 +180,7 @@ class _ProbeCard extends StatelessWidget {
                 result.isError
                     ? Icons.warning_amber_rounded
                     : Icons.check_circle_outline_rounded,
-                size: 16,
+                size: DesignTokens.sizeIcon,
                 // A probe that threw is a fault this screen can name, which is
                 // amber; red would claim the whole connection is gone while the
                 // other probes on the page are answering.
@@ -197,7 +198,10 @@ class _ProbeCard extends StatelessWidget {
               ),
               IconButton(
                 tooltip: 'Copy',
-                icon: const Icon(Icons.copy_rounded, size: 16),
+                icon: const Icon(
+                  Icons.copy_rounded,
+                  size: DesignTokens.sizeIcon,
+                ),
                 onPressed: () {
                   Clipboard.setData(ClipboardData(text: result.output));
                   SnackBarHelper.success(

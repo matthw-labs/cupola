@@ -33,7 +33,7 @@ The panel is `AppBottomSheet`'s (the room's raised step, handle, `AppSpacing.lg`
   - *It works at home: Seerr has no address away from home.* (`homeOnly`)
   - *It works at home: the address away asks for a token, and a link never carries one.* (`awayBehindGateway`)
   - A connection with both addresses, neither behind a gateway, has none.
-- **Copy link**, `AppSpacing.xl` below: the theme's `FilledButton` (the ink fill, 44pt, standard density), the full width, with an 18pt `link_rounded`. It copies exactly the invite's link, then for two seconds reads *Link copied* with `check_rounded`, and goes back. Enabled from the first frame.
+- **Copy link**, `AppSpacing.xl` below: the theme's `FilledButton` (the ink fill, 44pt, standard density), the full width, with a 20pt `link_rounded`. It copies exactly the invite's link, then for two seconds reads *Link copied* with `check_rounded`, and goes back. Enabled from the first frame.
 - **Where the link goes**, `AppSpacing.md` below, centred, `bodySmall` in `dimText`: *Sent as a message, they paste it where Cupola asks where their Seerr is.*
 - **The way back to the code**, `AppSpacing.lg` below, only when an address asks for a token: **Invite in person instead**, a text button in ink.
 

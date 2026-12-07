@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/features/dockge/domain/models/dockge_agent.dart';
@@ -75,7 +76,7 @@ class DockgeAgentLensButton extends ConsumerWidget {
                   if (agent.endpoint == selected.endpoint)
                     Icon(
                       Icons.check_rounded,
-                      size: 16,
+                      size: DesignTokens.sizeIcon,
                       color: colorScheme.onSurfaceVariant,
                     ),
                 ],
@@ -122,7 +123,7 @@ class DockgeAgentLensButton extends ConsumerWidget {
               ),
               Icon(
                 Icons.expand_more_rounded,
-                size: 16,
+                size: DesignTokens.sizeIconXxs,
                 color: colorScheme.onSurfaceVariant,
               ),
             ],

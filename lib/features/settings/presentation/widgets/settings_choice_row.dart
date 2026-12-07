@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 
 /// One option in a settings picker.
@@ -98,7 +99,7 @@ class SettingsChoiceRow extends StatelessWidget {
                   child: selected
                       ? Icon(
                           Icons.check_circle_rounded,
-                          size: 22,
+                          size: DesignTokens.sizeIcon,
                           color: colorScheme.primary,
                         )
                       : null,

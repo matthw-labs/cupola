@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/beside_or_below.dart';
 import 'package:cupola/core/widgets/brief_failure_line.dart';
 import 'package:cupola/core/network/connection_failure.dart';
@@ -221,4 +222,4 @@ class InlineErrorRetry extends StatelessWidget {
   }
 }
 
-const double _glyphSize = 16;
+const double _glyphSize = DesignTokens.sizeIconXs;

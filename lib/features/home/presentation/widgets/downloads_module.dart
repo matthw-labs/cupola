@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/features/activity/domain/download_page.dart'
     show downloadPageKey;
 import 'package:cupola/core/app_spacing.dart';
@@ -579,7 +580,11 @@ class _StuckRemedyState extends ConsumerState<_StuckRemedy>
                   borderRadius: BorderRadius.circular(15),
                   border: Border.all(color: room.edge),
                 ),
-                child: Icon(Icons.more_horiz_rounded, color: room.ink),
+                child: Icon(
+                  Icons.more_horiz_rounded,
+                  color: room.ink,
+                  size: DesignTokens.sizeIcon,
+                ),
               ),
             ),
           ),
@@ -644,7 +649,11 @@ class _SpeedsComeFromAClient extends StatelessWidget {
       padding: const EdgeInsets.only(top: AppSpacing.xs),
       child: Row(
         children: [
-          Icon(Icons.info_outline_rounded, size: 16, color: room.inkSecondary),
+          Icon(
+            Icons.info_outline_rounded,
+            size: DesignTokens.sizeIconXs,
+            color: room.inkSecondary,
+          ),
           const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: Text(

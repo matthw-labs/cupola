@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/service_routes.dart';
@@ -249,7 +250,7 @@ class ContinueWatchingRow extends ConsumerWidget {
                 color: room.fillQuiet,
                 child: Icon(
                   row.service.icon,
-                  size: 20,
+                  size: DesignTokens.sizeIcon,
                   color: room.inkSecondary,
                 ),
               )
@@ -391,7 +392,7 @@ class _WhoAreYou extends ConsumerWidget {
             children: [
               Icon(
                 Icons.person_outline_rounded,
-                size: 20,
+                size: DesignTokens.sizeIcon,
                 color: room.inkSecondary,
               ),
               const SizedBox(width: AppSpacing.md),
@@ -414,7 +415,7 @@ class _WhoAreYou extends ConsumerWidget {
               ),
               Icon(
                 Icons.chevron_right_rounded,
-                size: 18,
+                size: DesignTokens.sizeIcon,
                 color: room.inkSecondary,
               ),
             ],

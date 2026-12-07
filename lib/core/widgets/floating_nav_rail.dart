@@ -5,6 +5,7 @@ import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_elevation.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/front_room.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
@@ -50,7 +51,7 @@ class FloatingNavRail extends StatelessWidget {
   /// Between the glyph and its name.
   static const double _labelGap = AppSpacing.xs;
 
-  static const double _iconSize = 20;
+  static const double _iconSize = DesignTokens.sizeIcon;
 
   /// The names are the bar's: `labelMedium`, a step heavier where lit.
   static TextStyle _labelStyle(BuildContext context, {required bool lit}) =>

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/import/domain/manual_import_display.dart';
@@ -43,7 +44,10 @@ Future<void> showManualImportAdjustSheet(
     builder: (sheetContext) => SettingsGroupCard(
       children: [
         SettingsCard.grouped(
-          leading: const Icon(Icons.high_quality_rounded),
+          leading: const Icon(
+            Icons.high_quality_rounded,
+            size: DesignTokens.sizeIcon,
+          ),
           title: 'Quality',
           subtitle: item.qualityLabel,
           accentColor: service.accent,
@@ -54,7 +58,10 @@ Future<void> showManualImportAdjustSheet(
           },
         ),
         SettingsCard.grouped(
-          leading: const Icon(Icons.translate_rounded),
+          leading: const Icon(
+            Icons.translate_rounded,
+            size: DesignTokens.sizeIcon,
+          ),
           title: 'Languages',
           subtitle: item.languageLabel,
           accentColor: service.accent,
@@ -65,7 +72,10 @@ Future<void> showManualImportAdjustSheet(
           },
         ),
         SettingsCard.grouped(
-          leading: const Icon(Icons.swap_horiz_rounded),
+          leading: const Icon(
+            Icons.swap_horiz_rounded,
+            size: DesignTokens.sizeIcon,
+          ),
           title: 'Change match',
           subtitle:
               'Assign a different '

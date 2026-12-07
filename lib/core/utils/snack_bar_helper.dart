@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
@@ -189,7 +190,11 @@ class SnackBarHelper {
             // The words carry the state; the glyph is its tone, not a second
             // announcement.
             ExcludeSemantics(
-              child: Icon(failureIcon(reason), size: 18, color: glyph),
+              child: Icon(
+                failureIcon(reason),
+                size: DesignTokens.sizeIconS,
+                color: glyph,
+              ),
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(child: Text(_compose(message, detail))),

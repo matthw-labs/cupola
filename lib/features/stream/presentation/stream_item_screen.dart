@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/percent_format.dart';
 import 'package:cupola/core/utils/string_utils.dart';
 import 'package:cupola/core/widgets/widgets.dart';
@@ -372,6 +373,7 @@ class _HandoffButton extends ConsumerWidget {
       onPressed: () => _open(context, ref, baseUrl, machineId),
       icon: Icon(
         resuming ? Icons.play_arrow_rounded : Icons.open_in_new_rounded,
+        size: DesignTokens.sizeIcon,
       ),
       label: Text(label),
     );

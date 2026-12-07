@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/grab_error_utils.dart';
 import 'package:cupola/core/utils/release_utils.dart';
@@ -440,7 +441,10 @@ class _ReleaseToolbar extends StatelessWidget {
             decoration: InputDecoration(
               isDense: true,
               hintText: 'Filter releases',
-              prefixIcon: const Icon(Icons.search_rounded, size: 20),
+              prefixIcon: const Icon(
+                Icons.search_rounded,
+                size: DesignTokens.sizeIcon,
+              ),
               prefixIconConstraints: const BoxConstraints(
                 minWidth: 40,
                 minHeight: 40,
@@ -448,7 +452,10 @@ class _ReleaseToolbar extends StatelessWidget {
               suffixIcon: searchController.text.isEmpty
                   ? null
                   : IconButton(
-                      icon: const Icon(Icons.close_rounded, size: 18),
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        size: DesignTokens.sizeIcon,
+                      ),
                       tooltip: 'Clear filter',
                       onPressed: () {
                         searchController.clear();
@@ -505,7 +512,7 @@ class _ReleaseToolbar extends StatelessWidget {
                     approvedOnly
                         ? Icons.verified_rounded
                         : Icons.filter_alt_outlined,
-                    size: 18,
+                    size: DesignTokens.sizeIconS,
                   ),
                   onSelected: (value) {
                     HapticFeedback.selectionClick();
@@ -519,7 +526,7 @@ class _ReleaseToolbar extends StatelessWidget {
                       label: Text(protocol.label),
                       selected: selectedProtocol == protocol,
                       showCheckmark: false,
-                      avatar: Icon(protocol.icon, size: 18),
+                      avatar: Icon(protocol.icon, size: DesignTokens.sizeIconS),
                       onSelected: (selected) {
                         HapticFeedback.selectionClick();
                         onProtocolChanged(selected ? protocol : null);
@@ -559,7 +566,10 @@ class _ReleaseToolbar extends StatelessWidget {
               if (hasActiveFilters)
                 TextButton.icon(
                   onPressed: onClearFilters,
-                  icon: const Icon(Icons.filter_alt_off_rounded, size: 16),
+                  icon: const Icon(
+                    Icons.filter_alt_off_rounded,
+                    size: DesignTokens.sizeIconS,
+                  ),
                   label: const Text('Clear'),
                   style: TextButton.styleFrom(
                     padding: const EdgeInsets.symmetric(
@@ -624,12 +634,16 @@ class _SortChip extends StatelessWidget {
           value: type,
           child: Row(
             children: [
-              Icon(type.icon, size: 20),
+              Icon(type.icon, size: DesignTokens.sizeIcon),
               const SizedBox(width: AppSpacing.sm),
               Text(type.label),
               if (isActive) ...[
                 const Spacer(),
-                Icon(directionIcon, size: 18, color: colorScheme.primary),
+                Icon(
+                  directionIcon,
+                  size: DesignTokens.sizeIcon,
+                  color: colorScheme.primary,
+                ),
               ],
             ],
           ),
@@ -691,7 +705,7 @@ class _ChipShell extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 18, color: foreground),
+          Icon(icon, size: DesignTokens.sizeIconS, color: foreground),
           const SizedBox(width: AppSpacing.sm),
           Text(
             label,
@@ -731,7 +745,7 @@ class _ChipTrailing extends StatelessWidget {
         radius: 16,
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.xs),
-          child: Icon(icon, size: 16),
+          child: Icon(icon, size: DesignTokens.sizeIconS),
         ),
       ),
     );
@@ -766,12 +780,19 @@ class _IndexerChip extends StatelessWidget {
           value: null,
           child: Row(
             children: [
-              const Icon(Icons.all_inclusive_rounded, size: 20),
+              const Icon(
+                Icons.all_inclusive_rounded,
+                size: DesignTokens.sizeIcon,
+              ),
               const SizedBox(width: AppSpacing.sm),
               const Text('All indexers'),
               if (selected == null) ...[
                 const Spacer(),
-                Icon(Icons.check_rounded, size: 20, color: colorScheme.primary),
+                Icon(
+                  Icons.check_rounded,
+                  size: DesignTokens.sizeIcon,
+                  color: colorScheme.primary,
+                ),
               ],
             ],
           ),
@@ -782,14 +803,14 @@ class _IndexerChip extends StatelessWidget {
             value: indexer,
             child: Row(
               children: [
-                const Icon(Icons.dns_outlined, size: 20),
+                const Icon(Icons.dns_outlined, size: DesignTokens.sizeIcon),
                 const SizedBox(width: AppSpacing.sm),
                 Flexible(child: Text(indexer)),
                 if (indexer == selected) ...[
                   const SizedBox(width: AppSpacing.sm),
                   Icon(
                     Icons.check_rounded,
-                    size: 20,
+                    size: DesignTokens.sizeIcon,
                     color: colorScheme.primary,
                   ),
                 ],
@@ -954,7 +975,7 @@ class _ReasonRow extends StatelessWidget {
                     : selected
                     ? Icons.check_rounded
                     : Icons.block_rounded,
-                size: 18,
+                size: DesignTokens.sizeIcon,
                 color: selected ? room.ink : room.inkTertiary,
               ),
               const SizedBox(width: AppSpacing.row),

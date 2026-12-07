@@ -142,7 +142,7 @@ class AppIcon extends StatelessWidget {
       ),
       child: Icon(
         Icons.apps_rounded,
-        size: 20,
+        size: DesignTokens.sizeIcon,
         color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
     );
@@ -259,6 +259,7 @@ class AppLifecycleControl extends ConsumerWidget {
                     Theme.of(context).colorScheme,
                     StatusTone.success,
                   ),
+            size: DesignTokens.sizeIcon,
           ),
           tooltip: app.isRunning ? 'Stop' : 'Start',
           onTap: () => appLifecycleAction(
@@ -269,7 +270,10 @@ class AppLifecycleControl extends ConsumerWidget {
           ),
         ),
         PopupMenuButton<AppAction>(
-          icon: const Icon(Icons.more_vert_rounded),
+          icon: const Icon(
+            Icons.more_vert_rounded,
+            size: DesignTokens.sizeIcon,
+          ),
           onSelected: (action) {
             if (!trueNasWriteAllowed(
               context,

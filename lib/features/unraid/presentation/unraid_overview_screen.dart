@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
@@ -331,7 +332,11 @@ class _SystemRow extends StatelessWidget {
 
     return ServiceOverviewRow(
       spoken: fact.spoken,
-      leading: Icon(fact.icon, size: 18, color: colorScheme.onSurfaceVariant),
+      leading: Icon(
+        fact.icon,
+        size: DesignTokens.sizeIcon,
+        color: colorScheme.onSurfaceVariant,
+      ),
       // The figure in the title slot and its label beneath: the inverse of the
       // two regions above, and deliberately so. There the title is the subject
       // (a disk, a container) and the reading is secondary, which is the shape

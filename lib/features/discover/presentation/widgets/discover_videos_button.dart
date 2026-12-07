@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/core/utils/url_utils.dart';
 import 'package:cupola/core/widgets/app_bottom_sheet.dart';
@@ -29,7 +30,10 @@ class DiscoverVideosButton extends StatelessWidget {
       onPressed: videos.isEmpty
           ? null
           : () => _showVideosSheet(context, videos),
-      icon: const Icon(Icons.play_circle_outline_rounded),
+      icon: const Icon(
+        Icons.play_circle_outline_rounded,
+        size: DesignTokens.sizeIcon,
+      ),
       label: const Text('Videos'),
       style: HeaderActionRow.expandedButtonStyle(context),
     );
@@ -58,6 +62,7 @@ class _DiscoverVideosIconButton extends StatelessWidget {
         child: const Icon(
           Icons.play_circle_outline_rounded,
           semanticLabel: 'Videos',
+          size: DesignTokens.sizeIcon,
         ),
       ),
     );
@@ -83,7 +88,10 @@ void _showVideosSheet(BuildContext context, List<RelatedVideo> videos) {
           if (index > 0) const Divider(height: 1),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.play_arrow_rounded),
+            leading: const Icon(
+              Icons.play_arrow_rounded,
+              size: DesignTokens.sizeIcon,
+            ),
             title: Text(sortedVideos[index].name),
             subtitle: Text(
               '${sortedVideos[index].type}\u00A0· ${sortedVideos[index].site}',

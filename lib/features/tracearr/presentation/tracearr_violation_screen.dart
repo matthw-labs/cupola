@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/cupola_back_button.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/status/lexicon.dart';
@@ -344,7 +345,11 @@ class _Body extends ConsumerWidget {
             children: [
               ServiceOverviewRow(
                 spoken: joinSpokenParts([title, severity, stateWord]),
-                leading: Icon(Icons.flag_outlined, size: 18, color: stateTone),
+                leading: Icon(
+                  Icons.flag_outlined,
+                  size: DesignTokens.sizeIcon,
+                  color: stateTone,
+                ),
                 title: title,
                 titleColor: stateTone,
                 detail: stateWord,
@@ -355,7 +360,7 @@ class _Body extends ConsumerWidget {
                 spoken: joinSpokenParts([person, server]),
                 leading: Icon(
                   Icons.person_outline_rounded,
-                  size: 18,
+                  size: DesignTokens.sizeIcon,
                   color: colorScheme.onSurfaceVariant,
                 ),
                 title: person,
@@ -371,7 +376,7 @@ class _Body extends ConsumerWidget {
                 ]),
                 leading: Icon(
                   Icons.play_circle_outline_rounded,
-                  size: 18,
+                  size: DesignTokens.sizeIcon,
                   color: colorScheme.onSurfaceVariant,
                 ),
                 title: violation.sessionId == null
@@ -452,7 +457,10 @@ class _Body extends ConsumerWidget {
                   tracearrViolationWebPath(violation.id),
                   instanceId: instanceId,
                 ),
-                icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                icon: const Icon(
+                  Icons.open_in_new_rounded,
+                  size: DesignTokens.sizeIcon,
+                ),
                 label: Semantics(
                   hint: 'opens Tracearr in the browser',
                   child: const Text('Open in Tracearr'),
@@ -528,7 +536,7 @@ class _ActionRow extends StatelessWidget {
             : action.skipped
             ? Icons.remove_rounded
             : Icons.check_rounded,
-        size: 18,
+        size: DesignTokens.sizeIcon,
         color: failed ? amber : colorScheme.onSurfaceVariant,
       ),
       title: word,
@@ -551,7 +559,11 @@ class _TravelRows extends StatelessWidget {
     final elapsed = travel.elapsed;
     Widget place(String? label, String which) => ServiceOverviewRow(
       spoken: joinSpokenParts([which, label ?? 'Unknown place']),
-      leading: Icon(Icons.place_outlined, size: 18, color: muted),
+      leading: Icon(
+        Icons.place_outlined,
+        size: DesignTokens.sizeIcon,
+        color: muted,
+      ),
       title: label ?? Lexicon.noFigure,
       detail: which,
     );
@@ -568,7 +580,11 @@ class _TravelRows extends StatelessWidget {
               if (elapsed != null)
                 '${tracearrElapsedWord(elapsed)} between the two streams',
             ]),
-            leading: Icon(Icons.straighten_rounded, size: 18, color: muted),
+            leading: Icon(
+              Icons.straighten_rounded,
+              size: DesignTokens.sizeIcon,
+              color: muted,
+            ),
             title: '${tracearrDistanceWord(distance)} apart',
             detail: elapsed == null
                 ? ''
@@ -591,7 +607,7 @@ class _ConcurrentRows extends StatelessWidget {
       spoken: tracearrConcurrentWord(rule),
       leading: Icon(
         Icons.stacked_line_chart_rounded,
-        size: 18,
+        size: DesignTokens.sizeIcon,
         color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
       title: '${countLabel(rule.count, 'stream')} at once',

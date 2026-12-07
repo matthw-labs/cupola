@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/widgets.dart';
@@ -161,7 +162,7 @@ class _FacetChip extends StatelessWidget {
                         // blindness, and so a struck eye, not a missing chip,
                         // is what says "these are out of the list".
                         shown ? _iconFor(facet) : Icons.visibility_off_rounded,
-                        size: 14,
+                        size: DesignTokens.sizeIconXxs,
                         color: foreground,
                       ),
                       const SizedBox(width: AppSpacing.xs),

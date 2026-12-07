@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/utils/byte_format.dart';
@@ -339,7 +340,7 @@ class _TorrentMenu extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ids = [torrent.rpcId];
     return PopupMenuButton<String>(
-      icon: const Icon(Icons.more_vert_rounded, size: 18),
+      icon: const Icon(Icons.more_vert_rounded, size: DesignTokens.sizeIcon),
       tooltip: 'Actions for ${torrent.name}',
       onSelected: (value) {
         switch (value) {
