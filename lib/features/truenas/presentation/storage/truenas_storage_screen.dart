@@ -18,6 +18,7 @@ import 'package:cupola/features/truenas/domain/models/pool.dart';
 import 'package:cupola/features/truenas/presentation/storage/truenas_storage_providers.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_async_body.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
+import 'package:cupola/features/services/presentation/service_tab_well.dart';
 
 class TrueNasStorageScreen extends ConsumerWidget {
   const TrueNasStorageScreen({super.key});
@@ -40,9 +41,9 @@ class TrueNasStorageScreen extends ConsumerWidget {
             : ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
+                  AppSpacing.lg + ServiceTabWell.insetOf(context),
                   AppSpacing.md,
-                  AppSpacing.lg,
+                  AppSpacing.lg + ServiceTabWell.insetOf(context),
                   FloatingNavBarMetrics.getScrollViewBottomPadding(context),
                 ),
                 children: [

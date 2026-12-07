@@ -13,12 +13,13 @@ import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/core/widgets/app_dialog.dart';
 import 'package:cupola/core/widgets/app_empty_state.dart';
 import 'package:cupola/core/widgets/async_value_widget.dart';
+import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:cupola/core/widgets/not_configured_placeholder.dart';
 import 'package:cupola/core/widgets/section_header.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
-import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:cupola/features/bazarr/domain/models/bazarr_models.dart';
 import 'package:cupola/features/bazarr/presentation/bazarr_provider.dart';
+import 'package:cupola/features/services/presentation/service_tab_well.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
@@ -51,9 +52,11 @@ class BazarrProvidersScreen extends ConsumerWidget {
         },
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          // No side inset here: the header carries its own, and the rows
-          // take theirs below.
+          // The side inset is the reading well's only: on a phone the header
+          // carries its own gutter and the rows take theirs below.
           padding: EdgeInsets.only(
+            left: ServiceTabWell.insetOf(context),
+            right: ServiceTabWell.insetOf(context),
             // Under the host's bands, the status bar the upper one consumes
             // included: nothing on this page takes the inset off first.
             top: topPadding + MediaQuery.paddingOf(context).top + AppSpacing.md,

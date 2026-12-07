@@ -12,13 +12,14 @@ import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/core/widgets/app_empty_state.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:cupola/features/qbittorrent/domain/models/parse_utils.dart';
+import 'package:cupola/features/services/presentation/service_tab_well.dart';
 import 'package:cupola/features/truenas/domain/models/dataset.dart';
+import 'package:cupola/features/truenas/domain/truenas_capability.dart';
 import 'package:cupola/features/truenas/presentation/datasets/truenas_dataset_actions.dart';
 import 'package:cupola/features/truenas/presentation/datasets/truenas_dataset_providers.dart';
+import 'package:cupola/features/truenas/presentation/truenas_capability.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_async_body.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
-import 'package:cupola/features/truenas/presentation/truenas_capability.dart';
-import 'package:cupola/features/truenas/domain/truenas_capability.dart';
 
 class TrueNasDatasetsScreen extends ConsumerWidget {
   const TrueNasDatasetsScreen({super.key});
@@ -42,9 +43,9 @@ class TrueNasDatasetsScreen extends ConsumerWidget {
             : ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
+                  AppSpacing.lg + ServiceTabWell.insetOf(context),
                   AppSpacing.md,
-                  AppSpacing.lg,
+                  AppSpacing.lg + ServiceTabWell.insetOf(context),
                   FloatingNavBarMetrics.getScrollViewBottomPadding(context),
                 ),
                 children: [

@@ -12,6 +12,7 @@ import 'package:cupola/core/widgets/not_configured_placeholder.dart';
 import 'package:cupola/features/readarr/domain/models/readarr_models.dart';
 import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
 import 'package:cupola/features/readarr/presentation/widgets/readarr_tiles.dart';
+import 'package:cupola/features/services/presentation/service_tab_well.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
@@ -92,6 +93,7 @@ class _ReadarrHistoryScreenState extends ConsumerState<ReadarrHistoryScreen> {
     // The host's two bands and the status bar the upper one consumes: this
     // page has no `SafeArea` and no app bar to take the inset off first.
     final top = widget.topPadding + MediaQuery.paddingOf(context).top;
+    final well = ServiceTabWell.insetOf(context);
     return AmbientScaffold(
       accent: ServiceKey.readarr.accent,
       body: RefreshIndicator(
@@ -102,14 +104,14 @@ class _ReadarrHistoryScreenState extends ConsumerState<ReadarrHistoryScreen> {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.only(top: top),
+                padding: EdgeInsets.fromLTRB(well, top, well, 0),
                 children: [AppSkeleton.listRows(count: 6)],
               );
             }
             if (snapshot.hasError) {
               return ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.only(top: top),
+                padding: EdgeInsets.fromLTRB(well, top, well, 0),
                 children: [
                   AppErrorState(
                     error: snapshot.error!,
@@ -124,7 +126,7 @@ class _ReadarrHistoryScreenState extends ConsumerState<ReadarrHistoryScreen> {
             if (items.isEmpty) {
               return ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.only(top: top),
+                padding: EdgeInsets.fromLTRB(well, top, well, 0),
                 children: const [
                   AppEmptyState(
                     icon: Icons.history_rounded,
@@ -137,9 +139,9 @@ class _ReadarrHistoryScreenState extends ConsumerState<ReadarrHistoryScreen> {
             return ListView.separated(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: EdgeInsets.fromLTRB(
-                0,
+                well,
                 top + AppSpacing.md,
-                0,
+                well,
                 FloatingNavBarMetrics.getScrollViewBottomPadding(context),
               ),
               itemCount: items.length,

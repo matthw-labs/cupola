@@ -96,4 +96,47 @@ void main() {
       }
     });
   });
+
+  group('readsInWell', () {
+    // Pinned tab by tab, so a new tab or a changed screen is a decision here.
+    // True: a column of rows, read top to bottom, in the reading well.
+    // False: a poster wall, a grid, a terminal, the Overview's two columns,
+    // and TrueNAS's System hub (a grid of tiles).
+    test('every tab is decided', () {
+      final inWell = {
+        for (final tab in ServiceTab.values)
+          if (tab.readsInWell) tab,
+      };
+      final outOfWell = ServiceTab.values.toSet().difference(inWell);
+      expect(outOfWell, {
+        ServiceTab.overview,
+        ServiceTab.library,
+        ServiceTab.series,
+        ServiceTab.movies,
+        ServiceTab.terminal,
+        ServiceTab.system,
+      });
+    });
+
+    test('the lists of rows read in the well', () {
+      for (final tab in [
+        ServiceTab.requests,
+        ServiceTab.calendar,
+        ServiceTab.queue,
+        ServiceTab.wanted,
+        ServiceTab.history,
+        ServiceTab.providers,
+        ServiceTab.rss,
+        ServiceTab.indexers,
+        ServiceTab.stacks,
+        ServiceTab.live,
+        ServiceTab.violations,
+        ServiceTab.libraries,
+        ServiceTab.proxyHosts,
+        ServiceTab.apps,
+      ]) {
+        expect(tab.readsInWell, isTrue, reason: tab.name);
+      }
+    });
+  });
 }

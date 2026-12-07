@@ -18,6 +18,7 @@ import 'package:cupola/features/sabnzbd/presentation/sabnzbd_overview_provider.d
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/features/services/presentation/service_tab_well.dart';
 
 enum _SabnzbdHistoryFilter {
   all('All'),
@@ -114,6 +115,7 @@ class _SabnzbdHistoryScreenState extends ConsumerState<SabnzbdHistoryScreen> {
     String? id,
     VoidCallback refresh,
   ) {
+    final well = ServiceTabWell.insetOf(context);
     final full = id == null && history.length >= sabnzbdHistoryTabLimit;
     final visible = id != null
         ? history.where((item) => item.nzoId == id).toList()
@@ -153,9 +155,9 @@ class _SabnzbdHistoryScreenState extends ConsumerState<SabnzbdHistoryScreen> {
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg,
+          AppSpacing.lg + well,
           AppSpacing.sm,
-          AppSpacing.lg,
+          AppSpacing.lg + well,
           FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
         // A full page is a window, not the history: the last line says so.
@@ -294,6 +296,7 @@ class SabnzbdServersScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final well = ServiceTabWell.insetOf(context);
     final configured = ref.watch(
       currentSettingsProvider.select(
         (settings) => settings.isServiceConfigured(ServiceKey.sabnzbd),
@@ -334,9 +337,9 @@ class SabnzbdServersScreen extends ConsumerWidget {
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
-            0,
+            well,
             top,
-            0,
+            well,
             FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           ),
           children: [

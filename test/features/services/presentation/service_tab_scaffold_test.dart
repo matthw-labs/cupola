@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/glass_app_bar.dart';
 import 'package:cupola/core/widgets/service_tab_bar.dart';
@@ -321,47 +322,52 @@ void main() {
       });
     });
 
-    testWidgets('the hosted screen\'s first line sits right under the bar', (
-      tester,
-    ) async {
-      // A hosted screen reserves the phone's band and bar, whatever window it
-      // is in. On the desktop the band is not drawn, so the first line must
-      // land flush under the bar, not 56pt lower, where the band would be.
-      await _onPlatform(TargetPlatform.macOS, () async {
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [
-              currentSettingsProvider.overrideWith(
-                (ref) => const SettingsModel(),
-              ),
-            ],
-            child: MaterialApp(
-              theme: AppTheme.darkTheme(),
-              home: const Scaffold(
-                body: ServiceTabScaffold(
-                  service: ServiceKey.radarr,
-                  tab: ServiceTab.overview,
-                  child: SizedBox.expand(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(height: kToolbarHeight + ServiceTabBar.height),
-                        Text('first line'),
-                      ],
+    testWidgets(
+      'the hosted screen\'s first line sits under the bar, with air',
+      (tester) async {
+        // A hosted screen reserves the phone's band and bar, whatever window it
+        // is in. On the desktop the band is not drawn, so the first line must
+        // land under the bar, not 56pt lower, where the band would be: and
+        // `AppSpacing.md` below the bar's edge, so the opaque header does not
+        // sit glued to the first line.
+        await _onPlatform(TargetPlatform.macOS, () async {
+          await tester.pumpWidget(
+            ProviderScope(
+              overrides: [
+                currentSettingsProvider.overrideWith(
+                  (ref) => const SettingsModel(),
+                ),
+              ],
+              child: MaterialApp(
+                theme: AppTheme.darkTheme(),
+                home: const Scaffold(
+                  body: ServiceTabScaffold(
+                    service: ServiceKey.radarr,
+                    tab: ServiceTab.overview,
+                    child: SizedBox.expand(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            height: kToolbarHeight + ServiceTabBar.height,
+                          ),
+                          Text('first line'),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-        );
+          );
 
-        expect(
-          tester.getTopLeft(find.text('first line')).dy,
-          ServiceTabBar.height,
-        );
-      });
-    });
+          expect(
+            tester.getTopLeft(find.text('first line')).dy,
+            ServiceTabBar.height + AppSpacing.md,
+          );
+        });
+      },
+    );
 
     testWidgets('narrowed into the phone layout, the band comes back', (
       tester,

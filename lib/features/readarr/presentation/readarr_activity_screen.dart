@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
-import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/ambient_scaffold.dart';
 import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/core/widgets/app_empty_state.dart';
@@ -16,6 +16,7 @@ import 'package:cupola/core/widgets/not_configured_placeholder.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/features/activity/domain/global_activity_status.dart';
 import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
+import 'package:cupola/features/services/presentation/service_tab_well.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
@@ -86,6 +87,7 @@ class _ReadarrActivityScreenState extends ConsumerState<ReadarrActivityScreen> {
     // The host's two bands and the status bar the upper one consumes: this
     // page has no `SafeArea` and no app bar to take the inset off first.
     final top = widget.topPadding + MediaQuery.paddingOf(context).top;
+    final well = ServiceTabWell.insetOf(context);
     return AmbientScaffold(
       accent: ServiceKey.readarr.accent,
       body: RefreshIndicator(
@@ -96,14 +98,14 @@ class _ReadarrActivityScreenState extends ConsumerState<ReadarrActivityScreen> {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.only(top: top),
+                padding: EdgeInsets.fromLTRB(well, top, well, 0),
                 children: [AppSkeleton.listRows(count: 6)],
               );
             }
             if (snapshot.hasError) {
               return ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.only(top: top),
+                padding: EdgeInsets.fromLTRB(well, top, well, 0),
                 children: [
                   AppErrorState(
                     error: snapshot.error!,
@@ -118,7 +120,7 @@ class _ReadarrActivityScreenState extends ConsumerState<ReadarrActivityScreen> {
             if (items.isEmpty) {
               return ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.only(top: top),
+                padding: EdgeInsets.fromLTRB(well, top, well, 0),
                 children: [
                   AppEmptyState(
                     icon: widget.mode == ReadarrActivityMode.queue
@@ -135,9 +137,9 @@ class _ReadarrActivityScreenState extends ConsumerState<ReadarrActivityScreen> {
             return ListView.separated(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: EdgeInsets.fromLTRB(
-                0,
+                well,
                 top + AppSpacing.md,
-                0,
+                well,
                 FloatingNavBarMetrics.getScrollViewBottomPadding(context),
               ),
               itemCount: items.length,

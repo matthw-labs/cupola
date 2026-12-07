@@ -19,6 +19,7 @@ import 'package:cupola/features/dockge/presentation/dockge_provider.dart';
 import 'package:cupola/features/services/presentation/service_kpi_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/features/services/presentation/service_tab_well.dart';
 
 class DockgeScreen extends ConsumerWidget {
   const DockgeScreen({super.key, this.topPadding = 0});
@@ -65,6 +66,8 @@ class _DockgeDashboard extends ConsumerWidget {
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.only(
+          left: ServiceTabWell.insetOf(context),
+          right: ServiceTabWell.insetOf(context),
           bottom: FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
         children: [

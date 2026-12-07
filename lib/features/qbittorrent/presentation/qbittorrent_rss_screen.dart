@@ -9,6 +9,7 @@ import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/qbittorrent/domain/models/rss.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_provider.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_rss_provider.dart';
+import 'package:cupola/features/services/presentation/service_tab_well.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -56,11 +57,11 @@ class QbittorrentRssScreen extends ConsumerWidget {
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg,
+            AppSpacing.lg + ServiceTabWell.insetOf(context),
             // Under the host's bands, the status bar the upper one consumes
             // included: nothing on this page takes the inset off first.
             topPadding + MediaQuery.paddingOf(context).top + AppSpacing.md,
-            AppSpacing.lg,
+            AppSpacing.lg + ServiceTabWell.insetOf(context),
             FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           ),
           children: [

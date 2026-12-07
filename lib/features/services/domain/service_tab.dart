@@ -93,6 +93,53 @@ enum ServiceTab {
   /// Resolves a path segment back to its tab, for the breadcrumb and for a
   /// deep link that names a tab the service does not have.
   static ServiceTab? fromSegment(String segment) => _bySegment[segment];
+
+  /// Whether the tab reads as one column of rows, so it sits in the reading
+  /// well on a wide window instead of stretching across it.
+  ///
+  /// False for a poster wall, a grid or a terminal, which need the page's width,
+  /// and for the Overview, which has its own two columns. Written out per tab,
+  /// with no default arm, so a new tab has to decide.
+  bool get readsInWell => switch (this) {
+    overview || library || series || movies || terminal || system => false,
+    requests ||
+    issues ||
+    users ||
+    calendar ||
+    queue ||
+    wanted ||
+    history ||
+    providers ||
+    rss ||
+    labels ||
+    session ||
+    servers ||
+    feeds ||
+    messages ||
+    indexers ||
+    stats ||
+    libraries ||
+    devices ||
+    tasks ||
+    activity ||
+    activities ||
+    playlists ||
+    live ||
+    violations ||
+    stacks ||
+    array ||
+    docker ||
+    vms ||
+    notifications ||
+    shares ||
+    proxyHosts ||
+    certificates ||
+    accessLists ||
+    auditLog ||
+    apps ||
+    storage ||
+    protection => true,
+  };
 }
 
 /// The bar, per service, in the order it is drawn.

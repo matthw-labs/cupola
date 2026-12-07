@@ -27,6 +27,7 @@ import 'package:cupola/features/truenas/presentation/widgets/truenas_async_body.
 import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
 import 'package:cupola/features/truenas/presentation/truenas_capability.dart';
 import 'package:cupola/features/truenas/domain/truenas_capability.dart';
+import 'package:cupola/features/services/presentation/service_tab_well.dart';
 
 /// The two things Incus runs, and the only axis this section has.
 enum TrueNasVirtKind {
@@ -210,9 +211,9 @@ class _InstanceList extends ConsumerWidget {
       data: (list) => ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg,
+          AppSpacing.lg + ServiceTabWell.insetOf(context),
           AppSpacing.md,
-          AppSpacing.lg,
+          AppSpacing.lg + ServiceTabWell.insetOf(context),
           FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
         children: [

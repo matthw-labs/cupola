@@ -10,4 +10,4 @@ qBittorrent also offers its category, tag, tracker and completed views. SABnzbd 
 
 Long-press a torrent to start a selection, then tap another to add or remove it. On a phone, the bar shows the count and Cancel above four equally wide actions. Resume, Force resume, Stop and Delete torrents each have a visible label below their icon. The action cells reflow to two or one per row as the reading size grows. A wide frame fits the count, Cancel and all four actions on a single row. Delete torrents uses a neutral surface and opens the confirmation dialog.
 
-The catalog covers all four clients, Sort, and the queue at 200% reading size. The qBittorrent selection scenes use a long press and a second pick on a phone at both reading sizes and in a wide window.
+The catalog covers all four clients, Sort, and the queue at 200% reading size. The qBittorrent selection scenes use a long press and a second pick on a phone at both reading sizes and in a wide window. On a wide window the queue's rows read in the 720 reading well, not across the page, and the catalog draws it at 1280 wide and at a tablet's 1180.
