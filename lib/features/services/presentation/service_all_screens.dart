@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cupola/core/widgets/cupola_back_button.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/utils/route_utils.dart';
 import 'package:cupola/core/utils/service_routes.dart';
@@ -93,10 +94,8 @@ class _ServiceListAppBar extends StatelessWidget
   @override
   Widget build(BuildContext context) {
     return GlassAppBar(
-      leading: IconButton(
-        icon: const Icon(Icons.chevron_left_rounded),
+      leading: CupolaBackButton(
         onPressed: () => RouteUtils.popOrGo(context, backRoute),
-        tooltip: 'Back',
       ),
       title: Text(title),
     );

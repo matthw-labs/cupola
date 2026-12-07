@@ -183,9 +183,8 @@ void main() {
       expect(find.byIcon(Icons.history_rounded), findsOneWidget);
     });
 
-    testWidgets('shows grouped browse content and filters by default', (
-      tester,
-    ) async {
+    testWidgets('shows browse content and filters by default, and a short '
+        'wall is one run with no letter headings', (tester) async {
       await tester.pumpWidget(_buildTestApp());
       await tester.pumpAndSettle();
 
@@ -194,13 +193,14 @@ void main() {
       expect(find.text('Available'), findsOneWidget);
       expect(find.text('Missing'), findsOneWidget);
       expect(find.text('In queue'), findsOneWidget);
+      // Two titles are under the forty that carry letter headings.
       expect(
         find.byKey(const ValueKey('media-browse-section-A')),
-        findsOneWidget,
+        findsNothing,
       );
       expect(
         find.byKey(const ValueKey('media-browse-section-B')),
-        findsOneWidget,
+        findsNothing,
       );
       expect(find.text('Alpha'), findsOneWidget);
       expect(find.text('Beta'), findsOneWidget);
@@ -588,9 +588,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      // Two titles: no letter headings, even under Title A–Z.
       expect(
         find.byKey(const ValueKey('media-browse-section-A')),
-        findsOneWidget,
+        findsNothing,
       );
 
       await tester.tap(find.text('Title A–Z'));
@@ -1011,10 +1012,25 @@ void main() {
     });
 
     testWidgets('a section heading keeps its gaps', (tester) async {
-      await _pumpLargeWall(tester, titles: const ['A0000', 'A0001', 'B0000']);
+      // Forty titles: the headings come with the letters' rule.
+      await _pumpLargeWall(
+        tester,
+        titles: [
+          'A0000',
+          'A0001',
+          'B0000',
+          for (var i = 0; i < 37; i++) 'C${i.toString().padLeft(4, '0')}',
+        ],
+      );
 
-      final headingA = tester.getRect(find.text('A'));
-      final headingB = tester.getRect(find.text('B'));
+      // Forty titles also draw the A–Z strip, which has letters of its own: the
+      // headings are the ones inside their sections.
+      Finder heading(String letter) => find.descendant(
+        of: find.byKey(ValueKey('media-browse-section-$letter')),
+        matching: find.text(letter),
+      );
+      final headingA = tester.getRect(heading('A'));
+      final headingB = tester.getRect(heading('B'));
       final tallestA = [
         _tileRect(tester, 'A0000'),
         _tileRect(tester, 'A0001'),

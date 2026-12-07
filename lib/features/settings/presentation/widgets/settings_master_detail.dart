@@ -73,12 +73,12 @@ class SettingsMasterDetail extends ConsumerWidget {
       // match fell back to the root, and Connections could not be lit even
       // while you were standing on it.
       location: '/settings/connections',
-      icon: Icons.dns_outlined,
+      icon: Icons.dns_rounded,
     ),
     (
       label: 'Trusted certificates',
       location: '/settings/certificates',
-      icon: Icons.verified_user_outlined,
+      icon: Icons.verified_user_rounded,
     ),
     (
       label: 'Background search',
@@ -90,7 +90,7 @@ class SettingsMasterDetail extends ConsumerWidget {
       location: '/settings/appearance',
       icon: Icons.palette_rounded,
     ),
-    (label: 'Home', location: '/settings/home', icon: Icons.home_outlined),
+    (label: 'Home', location: '/settings/home', icon: Icons.home_rounded),
     (
       label: 'Region',
       location: '/settings/region',
@@ -99,7 +99,7 @@ class SettingsMasterDetail extends ConsumerWidget {
     (
       label: 'Hints',
       location: '/settings/hints',
-      icon: Icons.tips_and_updates_outlined,
+      icon: Icons.tips_and_updates_rounded,
     ),
   ];
 
@@ -111,14 +111,14 @@ class SettingsMasterDetail extends ConsumerWidget {
     (
       label: 'Account',
       location: '/settings/account',
-      icon: Icons.person_outline_rounded,
+      icon: Icons.person_rounded,
     ),
     (
       label: 'Appearance',
       location: '/settings/appearance',
       icon: Icons.palette_rounded,
     ),
-    (label: 'Home', location: '/settings/home', icon: Icons.home_outlined),
+    (label: 'Home', location: '/settings/home', icon: Icons.home_rounded),
     (
       label: 'Region',
       location: '/settings/region',

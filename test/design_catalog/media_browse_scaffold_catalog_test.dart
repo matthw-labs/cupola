@@ -903,8 +903,13 @@ Widget _lidarrWall() => MediaBrowseScaffold<LidarrArtist>(
   kpiPeek: ServiceKpiPeek(kpis: _kpis, service: ServiceKey.lidarr),
 );
 
-List<Override> _longOverrides() => [
-  musicProvider.overrideWith((ref) async => _longArtists),
+/// The first eleven of [_longArtists]: a short library, under forty titles.
+final _shortArtists = _longArtists.take(11).toList();
+
+List<Override> _longOverrides({List<LidarrArtist> artists = const []}) => [
+  musicProvider.overrideWith(
+    (ref) async => artists.isEmpty ? _longArtists : artists,
+  ),
   lidarrQueueSnapshotsProvider.overrideWith(
     (ref) async => LidarrQueueSnapshots.empty,
   ),
@@ -956,12 +961,13 @@ CatalogScene _lidarrWallScene(
   double? width,
   double? height,
   CatalogPlatform platform = CatalogPlatform.phone,
+  List<LidarrArtist> artists = const [],
 }) => CatalogScene(
   caption,
   (_) => width == null ? _phone(_lidarrWall()) : _lidarrWall(),
   id: id,
   textScale: textScale,
-  overrides: _longOverrides(),
+  overrides: _longOverrides(artists: artists),
   act: act,
   width: width,
   height: height,
@@ -1780,6 +1786,13 @@ void main() {
         height: 1000,
         platform: CatalogPlatform.desktop,
         overrides: _musicOverrides('el', MediaFindScope.library, null),
+      ),
+      _lidarrWallScene(
+        'MediaBrowseScaffold · Lidarr, Title A–Z, a short library of eleven '
+        'artists · one run with no letter headings and no A–Z strip: the '
+        'letters come with the strip, from forty titles',
+        artists: _shortArtists,
+        height: 760,
       ),
       _lidarrWallScene(
         'MediaBrowseScaffold · Lidarr, Title A–Z, long wall · the A–Z strip '

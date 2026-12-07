@@ -159,6 +159,8 @@ class _RecentlyAddedSection extends ConsumerWidget {
           titleOf: (artist) => artist.artistName,
           imagesOf: (artist) => artist.images,
           fallbackIcon: Icons.person_outline_rounded,
+          // An artist is round here as in the Library (`MediaBrowseTileShape`).
+          tileShape: MediaBrowseTileShape.circle,
           // Albums, never tracks: the two are different counts of different
           // things. Zero is silence, not a caption: `albumCount` reads
           // `statistics`, which is absent from any artist record the server

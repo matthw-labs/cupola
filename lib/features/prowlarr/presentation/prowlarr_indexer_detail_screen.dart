@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cupola/core/widgets/cupola_back_button.dart';
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -41,11 +42,9 @@ class ProwlarrIndexerDetailScreen extends ConsumerWidget {
       return Scaffold(
         appBar: GlassAppBar.inPage(
           pageTitle: 'Indexer',
-          leading: IconButton(
-            icon: const Icon(Icons.chevron_left_rounded),
+          leading: CupolaBackButton(
             onPressed: () =>
                 RouteUtils.popOrGo(context, ServiceRoutes.prowlarrIndexers),
-            tooltip: 'Back',
           ),
         ),
         body: TitledBody(
@@ -65,11 +64,9 @@ class ProwlarrIndexerDetailScreen extends ConsumerWidget {
     return Scaffold(
       appBar: GlassAppBar.inPage(
         pageTitle: title,
-        leading: IconButton(
-          icon: const Icon(Icons.chevron_left_rounded),
+        leading: CupolaBackButton(
           onPressed: () =>
               RouteUtils.popOrGo(context, ServiceRoutes.prowlarrIndexers),
-          tooltip: 'Back',
         ),
         actions: [
           indexerAsync.maybeWhen(

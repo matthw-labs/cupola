@@ -207,7 +207,7 @@ class _SettingsConnectionsScreenState
                       Padding(
                         padding: const EdgeInsets.only(top: AppSpacing.sm),
                         child: Icon(
-                          Icons.check_circle_outline_rounded,
+                          Icons.check_circle_rounded,
                           color: colorScheme.onSurfaceVariant,
                         ),
                       ),
@@ -239,7 +239,7 @@ class _SettingsConnectionsScreenState
                 SettingsGroupCard(
                   children: [
                     SettingsCard.grouped(
-                      leading: const Icon(Icons.verified_user_outlined),
+                      leading: const Icon(Icons.verified_user_rounded),
                       title: 'Trusted certificates',
                       subtitle: settings.trustedCertificates.length == 1
                           ? '1 self-signed certificate trusted'

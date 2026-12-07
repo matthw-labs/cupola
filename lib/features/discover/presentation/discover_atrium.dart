@@ -53,9 +53,10 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 /// typed into its field. The tab decides whether Seerr is there to ask; this
 /// draws the atrium once it is.
 ///
-/// From the top: the calendar's band, six doors (Trending, Genres, Networks,
-/// Studios, People, Decades), the quiet links to Moods and Languages, then
-/// the shelves, each only where it has titles. A door opens its index in
+/// From the top: the best you're missing (a poster rail, where it has titles),
+/// the calendar's band, six doors (Trending, Genres, Networks, Studios, People,
+/// Decades), the quiet links to Moods and Languages, then the shelves, each
+/// only where it has titles. A door opens its index in
 /// place, under a row that switches between the indexes and leads back.
 ///
 /// Trending is the canary. When it fails, Seerr did not give the atrium
@@ -102,6 +103,21 @@ class _DiscoverAtriumState extends ConsumerState<DiscoverAtrium> {
     final trending = ref.watch(atriumTrendingProvider);
     final failed = trending.hasError && !trending.isLoading;
 
+    // The best you're missing leads, under the field. While its read is out it
+    // draws its skeleton at the rail's real height, so the doors do not move
+    // when it lands; an answer with no titles, or Seerr not set up, collapses
+    // it to nothing. A failure keeps its line and Retry.
+    final best = ref.watch(bestMissingProvider);
+    final bestRail =
+        best.isLoading || best.hasError || (best.value?.isNotEmpty ?? false)
+        ? DiscoverCarousel(
+            title: 'The best you’re missing',
+            sectionId: 'best_missing',
+            items: best,
+            onRetry: () => ref.invalidate(bestMissingProvider),
+          )
+        : null;
+
     final List<Widget> children;
     if (failed) {
       // The calendar comes from the arrs: Seerr's silence leaves it be.
@@ -113,6 +129,7 @@ class _DiscoverAtriumState extends ConsumerState<DiscoverAtrium> {
       ];
     } else {
       children = [
+        ?bestRail,
         const DiscoverCalendarBand(),
         const _Doors(),
         const _QuietLinks(),
@@ -120,12 +137,6 @@ class _DiscoverAtriumState extends ConsumerState<DiscoverAtrium> {
         const SizedBox(height: AppSpacing.xl),
         const _CompleteTheCollection(),
         const _BecauseYouWatched(),
-        DiscoverCarousel(
-          title: 'The best you’re missing',
-          sectionId: 'best_missing',
-          items: ref.watch(bestMissingProvider),
-          onRetry: () => ref.invalidate(bestMissingProvider),
-        ),
         const MoreFromYourArtistsShelf(),
         DiscoverCarousel(
           title: 'Trending this week',

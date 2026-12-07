@@ -54,6 +54,31 @@ const d = Icon(Icons.settings_outlined);
     expect(caught, ['settings', 'delete_outline', 'home']);
   });
 
+  test('settings speaks one icon family: no outlined glyph in its list', () {
+    final offenders = <String>[];
+    for (final file in libFiles.where(
+      (f) => f.path.startsWith('lib/features/settings/'),
+    )) {
+      for (final (index, line) in file.readAsLinesSync().indexed) {
+        for (final name in _iconNames(line)) {
+          if (!name.contains('_outline')) continue;
+          // The unselected twin of a selected rounded tab, kept on purpose.
+          if (file.path.endsWith('/nav_tab.dart') && _tabTwins.contains(name)) {
+            continue;
+          }
+          offenders.add('${file.path}:${index + 1}  Icons.$name');
+        }
+      }
+    }
+    expect(
+      offenders,
+      isEmpty,
+      reason:
+          'Settings uses the filled rounded twin of every glyph (tips_and_'
+          'updates_rounded, not tips_and_updates_outlined).',
+    );
+  });
+
   test('every allowed glyph is still used', () {
     final source = libFiles.map((f) => f.readAsStringSync()).join('\n');
     final unused = [
@@ -70,6 +95,16 @@ const _allowed = <String>{
   // corner for a rounded cut to soften, and the pair is the interface list's
   // up/down marker.
   'circle',
+};
+
+/// The unselected twins of the bar's selected rounded tabs
+/// (`nav_tab.dart`): the one place outlined glyphs are a state, not a style.
+const _tabTwins = <String>{
+  'home_outlined',
+  'explore_outlined',
+  'layers_outlined',
+  'inbox_outlined',
+  'settings_outlined',
 };
 
 final _iconPattern = RegExp(r'\bIcons\.([a-z][a-z0-9_]*)');

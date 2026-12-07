@@ -155,6 +155,20 @@ Widget _scrolledUnderBar() => AmbientScaffold(
   ),
 );
 
+/// A tab root as its screen draws it, the list scrolled so its text runs
+/// under the clock: the glass `StatusBarScrim` the tab roots lay over the
+/// room (Home, Activity, Discover, Stack, Requests).
+Widget _tabRootUnderClock() => _phone(
+  AmbientScaffold(
+    body: Stack(
+      children: [
+        Positioned.fill(child: _radarrBody(offset: 110)),
+        const Positioned(top: 0, left: 0, right: 0, child: StatusBarScrim()),
+      ],
+    ),
+  ),
+);
+
 Widget _room(Color? accent, String label) => SizedBox(
   width: 170,
   height: 300,
@@ -185,6 +199,14 @@ void main() {
         (_) => _phone(_radarrHome()),
         width: 390,
         height: 640,
+      ),
+      CatalogScene(
+        'Tab root on touch · the list scrolled so its text runs under the '
+        'clock: the room is whole behind the clock and the glass is gone a '
+        'little below it, so no line of text reads through',
+        (_) => _tabRootUnderClock(),
+        width: 390,
+        height: 420,
       ),
       CatalogScene(
         'AmbientScaffold(appBar: GlassAppBar) · a TrueNAS section page at rest over '

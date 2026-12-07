@@ -102,7 +102,7 @@ class CertTrustContent extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(
-              rotated ? Icons.gpp_bad_outlined : Icons.gpp_maybe_outlined,
+              rotated ? Icons.gpp_bad_rounded : Icons.gpp_maybe_rounded,
               // The shield was red in both states, which spent the alarm on the
               // routine case: a server presenting its own certificate is the
               // normal condition on a home install, and if the first trust

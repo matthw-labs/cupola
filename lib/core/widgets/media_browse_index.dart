@@ -66,6 +66,10 @@ class MediaBrowseIndex extends StatefulWidget {
   /// by a chip (Wanted) counts what that chip shows.
   static const int minTitles = 40;
 
+  /// Whether a wall of [visibleTitles] shows its letters: the headings and the
+  /// strip come together or not at all. One helper, so the two cannot disagree.
+  static bool showsLettersFor(int visibleTitles) => visibleTitles >= minTitles;
+
   /// The strip, top to bottom, in the order of the wall's sections.
   static const List<String> letters = [
     '#',

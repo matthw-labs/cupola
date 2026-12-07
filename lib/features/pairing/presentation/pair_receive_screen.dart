@@ -10,6 +10,7 @@ import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/core/utils/url_utils.dart';
+import 'package:cupola/core/widgets/cupola_back_button.dart';
 import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/core/widgets/failure_remedy.dart';
 import 'package:cupola/core/widgets/notice_line.dart';
@@ -184,7 +185,7 @@ class _PairReceiveScreenState extends ConsumerState<PairReceiveScreen> {
                 left: AppSpacing.xs,
                 top: AppSpacing.xs,
               ),
-              child: BackButton(onPressed: _back),
+              child: CupolaBackButton(onPressed: _back),
             ),
             Expanded(
               child: Align(

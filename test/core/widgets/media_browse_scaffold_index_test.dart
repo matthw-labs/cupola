@@ -526,6 +526,38 @@ void main() {
       expect(find.byType(MediaBrowseIndex), findsOneWidget);
     });
 
+    testWidgets('a short Title A–Z wall has no letter headings, as no strip', (
+      tester,
+    ) async {
+      await _phone(tester);
+      await tester.pumpWidget(_wall(_numbered(11)));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(MediaBrowseIndex), findsNothing);
+      expect(
+        find.byKey(const ValueKey('media-browse-section-A')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('media-browse-section-K')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('from forty titles the letter headings come with the strip', (
+      tester,
+    ) async {
+      await _phone(tester);
+      await tester.pumpWidget(_wall(_numbered(MediaBrowseIndex.minTitles)));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(MediaBrowseIndex), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('media-browse-section-A')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('does not show under an order that draws no headings', (
       tester,
     ) async {
@@ -607,7 +639,14 @@ void main() {
       tester,
     ) async {
       await _phone(tester);
-      await tester.pumpWidget(_wall(names, subtitle: (_) => ''));
+      // Forty titles: the headings come with the strip. The fillers sort
+      // after the Os, under P, so the names this test reads stay on screen.
+      await tester.pumpWidget(
+        _wall([
+          ...names,
+          for (var i = 0; i < 34; i++) 'Pa ${i + 1}',
+        ], subtitle: (_) => ''),
+      );
       await tester.pumpAndSettle();
 
       Finder section(String letter) =>

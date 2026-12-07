@@ -213,7 +213,7 @@ class _AccountHeader extends ConsumerWidget {
               border: Border.all(color: room.edge),
             ),
             child: initial == null
-                ? Icon(Icons.person_outline_rounded, color: room.ink, size: 36)
+                ? Icon(Icons.person_rounded, color: room.ink, size: 36)
                 : Text(initial, style: AppType.room.copyWith(color: room.ink)),
           ),
           const SizedBox(height: AppSpacing.md),

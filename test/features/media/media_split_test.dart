@@ -589,8 +589,18 @@ void main() {
     router.go(ServiceRoutes.discover);
     await _answer(tester);
 
+    // The atrium builds its shelves as they near the fold: scroll to it.
     final invitation = find.text('Complete the collection');
-    await tester.ensureVisible(invitation);
+    await tester.scrollUntilVisible(
+      invitation,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(DiscoverAtrium),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     await _answer(tester);
     await tester.tap(invitation);
     await _answer(tester);

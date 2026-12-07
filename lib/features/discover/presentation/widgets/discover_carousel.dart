@@ -89,8 +89,13 @@ class DiscoverCarousel extends StatelessWidget {
     return items.when(
       skipLoadingOnReload: true,
       skipError: true,
+      // The skeleton holds the rail's real height, so a read that lands does not
+      // move the rows under it.
       loading: () => _shell(
-        child: AppSkeleton.posterRow(height: _posterHeight, inset: inset),
+        child: SizedBox(
+          height: CatalogPoster.heightFor(context, _posterWidth),
+          child: AppSkeleton.posterRow(height: _posterHeight, inset: inset),
+        ),
       ),
       error: (error, _) {
         // A Seerr nobody set up is the page's to say, once, not every row's.

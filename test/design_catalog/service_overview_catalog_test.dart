@@ -10,9 +10,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/api/api_client.dart';
 import 'package:cupola/core/api/base_arr_service.dart';
 import 'package:cupola/core/utils/arr_overview.dart';
+import 'package:cupola/core/widgets/media_browse_scaffold.dart'
+    show MediaBrowseTileShape;
 import 'package:cupola/core/widgets/service_overview.dart';
 import 'package:cupola/core/widgets/service_tab_bar.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
@@ -25,6 +28,7 @@ import 'package:cupola/features/discover/presentation/seerr_overview_screen.dart
 import 'package:cupola/features/movies/data/radarr_service.dart';
 import 'package:cupola/features/movies/domain/models/radarr_movie.dart';
 import 'package:cupola/features/movies/presentation/radarr_overview_screen.dart';
+import 'package:cupola/features/music/domain/models/lidarr_artist.dart';
 import 'package:cupola/features/series/presentation/sonarr_overview_provider.dart';
 import 'package:cupola/features/services/domain/service_summary.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
@@ -760,6 +764,46 @@ void main() {
     ),
     scenes: [
       CatalogScene(
+        'Lidarr Overview rail · Recently added: the artists are round, as in '
+        'the Library, with the album count under each; a rail of titles stays '
+        'rectangular',
+        (_) => Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.md),
+          child: ServicePosterRail<LidarrArtist>(
+            service: ServiceKey.lidarr,
+            items: [
+              for (final (id, name) in const [
+                (1, 'Nina Simone'),
+                (2, 'Max Richter'),
+                (3, 'Brian Eno'),
+              ])
+                LidarrArtist(
+                  id: id,
+                  artistName: name,
+                  foreignArtistId: 'mb-rail-$id',
+                  status: 'continuing',
+                  monitored: true,
+                  images: const [],
+                  genres: const [],
+                ),
+            ],
+            idOf: (artist) => artist.id,
+            titleOf: (artist) => artist.artistName,
+            imagesOf: (artist) => artist.images,
+            fallbackIcon: Icons.person_outline_rounded,
+            captionOf: (_) => '3 albums',
+            tileShape: MediaBrowseTileShape.circle,
+            onTap: (_, _, _) {},
+          ),
+        ),
+        width: 390,
+        height: 220,
+        // The rail reads no connection here: the artwork is the fallback.
+        overrides: [
+          activeInstanceProvider(ServiceKey.lidarr).overrideWithValue(null),
+        ],
+      ),
+      CatalogScene(
         'StreamOverviewScreen(service: emby) · an Emby room · the identity '
         'line and readouts, Now playing with the one session, and the '
         'Libraries the server lists, all read from the fake Emby',
@@ -818,7 +862,8 @@ void main() {
       ),
       CatalogScene(
         'TracearrHistoryScreen · day by day, with the filter row showing a '
-        'remembered filter (Anna, Last 7 days, Only watched) and Clear',
+        'remembered filter (Anna, Last 7 days, Only watched), the row opened on '
+        'its first active filter, and Clear pinned at its end',
         (_) => tracearrWorldScene(
           const TracearrHistoryScreen(),
           overrides: tracearrRememberedHistory,

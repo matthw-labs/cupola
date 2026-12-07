@@ -136,58 +136,132 @@ class _DayHeading extends StatelessWidget {
   );
 }
 
-/// The five filters, as pills on as many lines as they need: four that open a
-/// choice and one that toggles, with a `Clear` while any narrows the list.
+/// The five filters, in one row that scrolls sideways like every filter row in
+/// the app (the libraries', qBittorrent's): four that open a choice and one
+/// that toggles.
 ///
-/// Whole, not a row to scroll: a remembered filter scrolled off the edge is
-/// one the person cannot see is narrowing the list, and its `Clear` is out of
-/// reach (the Violations tab's severity pills are whole for the same reason).
-class _Filters extends ConsumerWidget {
+/// `Clear` is pinned at the row's end, outside the scroll, so it is in reach
+/// whatever the row holds: a remembered filter scrolled off the edge would be
+/// a narrowing the person could not see, with its way out beyond the edge too.
+/// The row opens scrolled to its first active filter, so a remembered one past
+/// the edge is on screen at once, and the scroll stays where the person leaves
+/// it after that.
+class _Filters extends ConsumerStatefulWidget {
   const _Filters();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_Filters> createState() => _FiltersState();
+}
+
+class _FiltersState extends ConsumerState<_Filters> {
+  /// The first active filter's pill, the one the row opens on.
+  final _firstActive = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    // Once, on the frame the row is first laid out: a remembered filter is
+    // brought to the edge with no animation, and later changes leave the scroll
+    // where the person put it.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final pill = _firstActive.currentContext;
+      if (!mounted || pill == null) return;
+      Scrollable.ensureVisible(pill, duration: Duration.zero);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final filters = ref.watch(tracearrHistoryFiltersProvider);
     final notifier = ref.read(tracearrHistoryFiltersProvider.notifier);
+    final active = [
+      filters.userId != null,
+      filters.serverId != null,
+      filters.mediaType != null,
+      filters.period != TracearrPeriod.anyTime,
+      filters.onlyWatched,
+    ];
+    final first = active.indexOf(true);
+    // The pill at [index], keyed when it is the first active one.
+    Widget slot(int index, Widget pill) => Padding(
+      key: index == first ? _firstActive : null,
+      padding: const EdgeInsets.only(right: AppSpacing.sm),
+      child: pill,
+    );
+
     return Padding(
-      padding: SelectionPills.gutter,
-      child: Wrap(
-        spacing: AppSpacing.sm,
-        runSpacing: AppSpacing.sm,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        0,
+        AppSpacing.lg,
+        AppSpacing.sm,
+      ),
+      child: Row(
         children: [
-          _pill(
-            label: filters.userName ?? 'Anyone',
-            selected: filters.userId != null,
-            onTap: () => _pickPerson(context, ref),
-            chevron: true,
-          ),
-          _pill(
-            label: filters.serverName ?? 'Any server',
-            selected: filters.serverId != null,
-            onTap: () => _pickServer(context, ref),
-            chevron: true,
-          ),
-          _pill(
-            label: filters.mediaType == null
-                ? 'Any type'
-                : tracearrHistoryTypeWord(filters.mediaType!),
-            selected: filters.mediaType != null,
-            onTap: () => _pickType(context, ref),
-            chevron: true,
-          ),
-          _pill(
-            label: filters.period.label,
-            selected: filters.period != TracearrPeriod.anyTime,
-            onTap: () => _pickPeriod(context, ref),
-            chevron: true,
-          ),
-          _pill(
-            label: 'Only watched',
-            selected: filters.onlyWatched,
-            onTap: () => notifier.onlyWatched(!filters.onlyWatched),
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  slot(
+                    0,
+                    _pill(
+                      label: filters.userName ?? 'Anyone',
+                      selected: filters.userId != null,
+                      onTap: () => _pickPerson(context, ref),
+                      chevron: true,
+                    ),
+                  ),
+                  slot(
+                    1,
+                    _pill(
+                      label: filters.serverName ?? 'Any server',
+                      selected: filters.serverId != null,
+                      onTap: () => _pickServer(context, ref),
+                      chevron: true,
+                    ),
+                  ),
+                  slot(
+                    2,
+                    _pill(
+                      label: filters.mediaType == null
+                          ? 'Any type'
+                          : tracearrHistoryTypeWord(filters.mediaType!),
+                      selected: filters.mediaType != null,
+                      onTap: () => _pickType(context, ref),
+                      chevron: true,
+                    ),
+                  ),
+                  slot(
+                    3,
+                    _pill(
+                      label: filters.period.label,
+                      selected: filters.period != TracearrPeriod.anyTime,
+                      onTap: () => _pickPeriod(context, ref),
+                      chevron: true,
+                    ),
+                  ),
+                  slot(
+                    4,
+                    _pill(
+                      label: 'Only watched',
+                      selected: filters.onlyWatched,
+                      onTap: () => notifier.onlyWatched(!filters.onlyWatched),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
           if (filters.isNarrowed)
-            _pill(label: 'Clear', selected: false, onTap: notifier.clear),
+            Padding(
+              padding: const EdgeInsets.only(left: AppSpacing.sm),
+              child: _pill(
+                label: 'Clear',
+                selected: false,
+                onTap: notifier.clear,
+              ),
+            ),
         ],
       ),
     );

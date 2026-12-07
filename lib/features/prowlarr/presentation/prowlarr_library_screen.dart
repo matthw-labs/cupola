@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:cupola/core/widgets/cupola_back_button.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
@@ -267,11 +268,9 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
       return Scaffold(
         appBar: widget.showAppBar
             ? GlassAppBar(
-                leading: IconButton(
-                  icon: const Icon(Icons.chevron_left_rounded),
+                leading: CupolaBackButton(
                   onPressed: () =>
                       RouteUtils.popOrGo(context, ServiceRoutes.prowlarr),
-                  tooltip: 'Back',
                 ),
                 title: const Text('Indexers'),
               )
@@ -383,11 +382,9 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
           ? GlassAppBar(
               leading: _selecting
                   ? cancelSelection
-                  : IconButton(
-                      icon: const Icon(Icons.chevron_left_rounded),
+                  : CupolaBackButton(
                       onPressed: () =>
                           RouteUtils.popOrGo(context, ServiceRoutes.prowlarr),
-                      tooltip: 'Back',
                     ),
               title: Text(
                 _selecting ? '${selected.length} selected' : 'Indexers',

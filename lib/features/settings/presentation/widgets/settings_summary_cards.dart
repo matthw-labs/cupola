@@ -301,7 +301,7 @@ class _TrustedCertificatesSummaryCard extends ConsumerWidget {
       label: 'Trusted certificates',
       children: [
         SettingsCard.grouped(
-          leading: const Icon(Icons.verified_user_outlined),
+          leading: const Icon(Icons.verified_user_rounded),
           title: switch (origins.length) {
             0 => 'Nothing pinned',
             1 => '1 pinned origin',
@@ -487,7 +487,7 @@ class _HintsSummaryCard extends ConsumerWidget {
       label: 'Hints',
       children: [
         SettingsCard.grouped(
-          leading: const Icon(Icons.tips_and_updates_outlined),
+          leading: const Icon(Icons.tips_and_updates_rounded),
           title: gestureHintsLine(introducing: enabled ? 1 : 0, total: 1),
           semanticHint: 'opens the gesture hint switches',
           onTap: () => context.push('/settings/hints'),

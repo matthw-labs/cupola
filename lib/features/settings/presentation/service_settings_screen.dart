@@ -1543,7 +1543,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
         : 'Cupola tries it first, and uses it whenever it answers.';
     return _ResultPanel(
       tone: StatusTone.info,
-      icon: Icons.info_outline_rounded,
+      icon: Icons.info_rounded,
       title: 'Not checked from here',
       lines: [sentence],
       addresses: [_addressLine(route, inUse)],
@@ -1625,9 +1625,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
     final other = result.isConnected ? null : result.answered;
     final banner = _ResultPanel(
       tone: tone,
-      icon: result.isConnected
-          ? Icons.check_circle_outline_rounded
-          : presentation.icon,
+      icon: result.isConnected ? Icons.check_circle_rounded : presentation.icon,
       title: result.isConnected
           ? 'Answering'
           : other != null
@@ -1857,7 +1855,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
             'Short. This is what tells it apart in search, in the queue, and '
             'before every add.',
         helperMaxLines: 2,
-        prefixIcon: const Icon(Icons.sell_outlined),
+        prefixIcon: const Icon(Icons.sell_rounded),
       ),
       validator: (value) {
         final name = (value ?? '').trim();
@@ -2015,7 +2013,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
   Widget _buildInfoNote(
     BuildContext context,
     String message, {
-    IconData icon = Icons.info_outline_rounded,
+    IconData icon = Icons.info_rounded,
   }) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
@@ -2210,7 +2208,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
               Padding(
                 padding: const EdgeInsets.only(top: 2),
                 child: Icon(
-                  Icons.verified_user_outlined,
+                  Icons.verified_user_rounded,
                   size: 14,
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -2255,7 +2253,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
 
     final result = await showAppConfirmDialog(
       context: context,
-      icon: Icons.gpp_bad_outlined,
+      icon: Icons.gpp_bad_rounded,
       title: 'Forget this certificate?',
       message: sharedWith.isEmpty
           ? 'The next connection to this address will need to be trusted '
@@ -2286,7 +2284,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
   Widget _buildPlayWithRow() {
     final chosen = ref.watch(streamPlayerChoiceOf(service));
     return SettingsCard.grouped(
-      leading: const Icon(Icons.play_circle_outline_rounded),
+      leading: const Icon(Icons.play_circle_rounded),
       title: 'Play with',
       subtitle: chosen?.label ?? 'Ask every time',
       semanticHint: 'chooses the app a ${service.title} title plays in',
@@ -2836,7 +2834,7 @@ class _JellyfinQueryKeyWarning extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(top: 2),
-            child: Icon(Icons.info_outline_rounded, size: 14, color: color),
+            child: Icon(Icons.info_rounded, size: 14, color: color),
           ),
           const SizedBox(width: AppSpacing.xs),
           Expanded(

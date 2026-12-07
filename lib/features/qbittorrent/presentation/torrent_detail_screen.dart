@@ -120,12 +120,8 @@ class _TorrentDetailScreenState extends ConsumerState<TorrentDetailScreen>
           SliverAppBar(
             floating: true,
             pinned: true,
-            leading: IconButton(
+            leading: CupolaBackButton(
               tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-              icon: Icon(
-                Icons.chevron_left_rounded,
-                color: colorScheme.onSurfaceVariant,
-              ),
               onPressed: () =>
                   RouteUtils.popOrGo(context, ServiceRoutes.qbittorrentQueue),
             ),

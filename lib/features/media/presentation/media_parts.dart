@@ -370,7 +370,7 @@ class MediaLinkRow extends StatelessWidget {
 ///
 /// The page leaves [reserve] at the head of its list where the plates rest,
 /// so nothing moves when they float.
-class MediaPinnedPlates extends StatelessWidget {
+class MediaPinnedPlates extends StatefulWidget {
   const MediaPinnedPlates({
     super.key,
     required this.inset,
@@ -381,25 +381,70 @@ class MediaPinnedPlates extends StatelessWidget {
   /// The height the page keeps at its head for the plates.
   static const double reserve = DesignTokens.sizeTouch;
 
+  /// The band under the clock the veil covers on a page with plates: the top
+  /// inset's gap, the plates, and a fade ([AppSpacing.lg]) below them.
+  static const double bandBelowClock = AppSpacing.md + reserve + AppSpacing.lg;
+
   /// From each side of the page: its column's gutter.
   final double inset;
   final Widget? trailing;
   final Widget child;
 
   @override
+  State<MediaPinnedPlates> createState() => _MediaPinnedPlatesState();
+}
+
+class _MediaPinnedPlatesState extends State<MediaPinnedPlates> {
+  /// How far the page has scrolled, 0 at rest to 1 once it has gone
+  /// [AppSpacing.xl]: the veil under the plates comes up with the scroll, so
+  /// the hero's art stays unveiled at rest.
+  final _scrolled = ValueNotifier<double>(0);
+
+  @override
+  void dispose() {
+    _scrolled.dispose();
+    super.dispose();
+  }
+
+  bool _onScroll(ScrollNotification notification) {
+    if (notification.metrics.axis == Axis.vertical) {
+      _scrolled.value = (notification.metrics.pixels / AppSpacing.xl).clamp(
+        0.0,
+        1.0,
+      );
+    }
+    return false;
+  }
+
+  @override
   Widget build(BuildContext context) => Stack(
     children: [
-      child,
+      NotificationListener<ScrollNotification>(
+        onNotification: _onScroll,
+        child: widget.child,
+      ),
+      Positioned(
+        top: 0,
+        left: 0,
+        right: 0,
+        child: ValueListenableBuilder<double>(
+          valueListenable: _scrolled,
+          builder: (context, veiled, _) => StatusBarScrim(
+            extraExtent: MediaPinnedPlates.bandBelowClock - AppSpacing.xl,
+            opacity: veiled,
+          ),
+        ),
+      ),
       PositionedDirectional(
         top: MediaQuery.paddingOf(context).top + AppSpacing.md,
-        start: inset,
-        end: inset,
+        start: widget.inset,
+        end: widget.inset,
         // Only the plates take a touch: the gap between them is the page's.
         child: Row(
           children: [
             const _Glass(child: MediaBackPlate()),
             const Spacer(),
-            if (trailing case final trailing?) _Glass(child: trailing),
+            if (widget.trailing case final trailing?) _Glass(child: trailing),
           ],
         ),
       ),
@@ -440,7 +485,7 @@ class MediaBackPlate extends StatelessWidget {
     return MediaPlate(
       label: closes ? words.closeButtonTooltip : words.backButtonTooltip,
       icon: closes ? Icons.close_rounded : Icons.chevron_left_rounded,
-      iconSize: closes ? 22 : 26,
+      iconSize: 24,
       onTap: pane?.onBack ?? () => Navigator.of(context).maybePop(),
     );
   }
