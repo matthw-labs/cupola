@@ -11,6 +11,7 @@ import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/home/data/home_live.dart';
+import 'package:cupola/features/qbittorrent/domain/picked_torrent_file.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
@@ -67,12 +68,27 @@ class _AddTorrentForm extends ConsumerStatefulWidget {
   ConsumerState<_AddTorrentForm> createState() => _AddTorrentFormState();
 }
 
+/// Reads each picked file, leaving out the ones that cannot be read.
+Future<List<PickedTorrentFile>> _readTorrents(List<PlatformFile> picked) async {
+  final files = <PickedTorrentFile>[];
+  for (final file in picked) {
+    try {
+      files.add(
+        PickedTorrentFile(name: file.name, bytes: await file.readAsBytes()),
+      );
+    } on Exception {
+      // Unreadable: left out, as a file with no bytes always was.
+    }
+  }
+  return files;
+}
+
 class _AddTorrentFormState extends ConsumerState<_AddTorrentForm> {
   final urlController = TextEditingController();
   final categoryController = TextEditingController();
   final savePathController = TextEditingController();
   final formKey = GlobalKey<FormState>();
-  final pickedFilesNotifier = ValueNotifier<List<PlatformFile>>([]);
+  final pickedFilesNotifier = ValueNotifier<List<PickedTorrentFile>>([]);
 
   @override
   void dispose() {
@@ -81,6 +97,20 @@ class _AddTorrentFormState extends ConsumerState<_AddTorrentForm> {
     savePathController.dispose();
     pickedFilesNotifier.dispose();
     super.dispose();
+  }
+
+  /// Opens the picker and adds what it reads to the files already picked. A
+  /// file that cannot be read is left out; a pick that reads nothing leaves the
+  /// sheet as it was.
+  Future<void> _pickTorrents() async {
+    final picked = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['torrent'],
+    );
+    final files = await _readTorrents(picked);
+    if (!mounted || files.isEmpty) return;
+    pickedFilesNotifier.value = [...pickedFilesNotifier.value, ...files];
+    setState(() {});
   }
 
   @override
@@ -113,7 +143,7 @@ class _AddTorrentFormState extends ConsumerState<_AddTorrentForm> {
             },
           ),
           const SizedBox(height: AppSpacing.md),
-          ValueListenableBuilder<List<PlatformFile>>(
+          ValueListenableBuilder<List<PickedTorrentFile>>(
             valueListenable: pickedFilesNotifier,
             builder: (context, files, _) {
               if (files.isEmpty) {
@@ -125,18 +155,7 @@ class _AddTorrentFormState extends ConsumerState<_AddTorrentForm> {
                       size: DesignTokens.sizeIcon,
                     ),
                     label: const Text('Pick .torrent files'),
-                    onPressed: () async {
-                      final result = await FilePicker.platform.pickFiles(
-                        allowMultiple: true,
-                        type: FileType.custom,
-                        allowedExtensions: const ['torrent'],
-                        withData: true,
-                      );
-                      if (result != null && result.files.isNotEmpty) {
-                        pickedFilesNotifier.value = result.files;
-                        setState(() {});
-                      }
-                    },
+                    onPressed: _pickTorrents,
                   ),
                 );
               }
@@ -185,18 +204,7 @@ class _AddTorrentFormState extends ConsumerState<_AddTorrentForm> {
                       size: DesignTokens.sizeIconS,
                     ),
                     label: const Text('Add more files'),
-                    onPressed: () async {
-                      final result = await FilePicker.platform.pickFiles(
-                        allowMultiple: true,
-                        type: FileType.custom,
-                        allowedExtensions: const ['torrent'],
-                        withData: true,
-                      );
-                      if (result != null && result.files.isNotEmpty) {
-                        pickedFilesNotifier.value = [...files, ...result.files];
-                        setState(() {});
-                      }
-                    },
+                    onPressed: _pickTorrents,
                   ),
                 ],
               );
@@ -240,11 +248,9 @@ class _AddTorrentFormState extends ConsumerState<_AddTorrentForm> {
                 if (files.isNotEmpty) {
                   final multipart = <MultipartFile>[];
                   for (final f in files) {
-                    if (f.bytes != null) {
-                      multipart.add(
-                        MultipartFile.fromBytes(f.bytes!, filename: f.name),
-                      );
-                    }
+                    multipart.add(
+                      MultipartFile.fromBytes(f.bytes, filename: f.name),
+                    );
                   }
                   await service.addTorrentFiles(
                     multipart,

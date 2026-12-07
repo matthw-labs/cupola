@@ -317,13 +317,18 @@ class _AddTorrentDialogState extends State<_AddTorrentDialog> {
   }
 
   Future<void> _chooseFile() async {
-    final result = await FilePicker.platform.pickFiles(
+    final file = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: const ['torrent'],
-      withData: true,
     );
-    final bytes = result?.files.singleOrNull?.bytes;
-    if (bytes == null || !mounted) return;
+    if (file == null || !mounted) return;
+    final Uint8List bytes;
+    try {
+      bytes = await file.readAsBytes();
+    } on Exception {
+      return;
+    }
+    if (!mounted) return;
     Navigator.of(context).pop(bytes);
   }
 }
