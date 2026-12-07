@@ -20,3 +20,5 @@ Drawn in the dark and the light room, on a phone.
 
 - Storage, view Pools: the bar with Pools selected, then the pools.
 - Apps, view VMs: the bar with VMs selected, then the virtual machines.
+
+On a wide window the rows read in the 720 reading well, not across the page; the catalog draws it at 1280 wide and at a tablet's 1180.

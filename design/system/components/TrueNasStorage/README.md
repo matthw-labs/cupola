@@ -21,3 +21,5 @@ Drawn in the dark and the light room, on a phone.
 
 - Storage: `tank` sound (`Healthy`) and `backup` degraded (`Degraded`), over the shell's floating bar.
 - Text at 200%: the same page at twice the reading size; each state word stays whole beside its pool's name, and the bar's own labels clamp at 1.3×.
+
+On a wide window the rows read in the 720 reading well, not across the page; the catalog draws it at 1280 wide and at a tablet's 1180.

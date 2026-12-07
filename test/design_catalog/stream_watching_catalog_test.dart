@@ -6,8 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:cupola/core/widgets/service_overview.dart';
 import 'package:cupola/features/jellyfin/presentation/jellyfin_tab_screens.dart';
 import 'package:cupola/features/plex/presentation/plex_tab_screens.dart';
+import 'package:cupola/features/services/domain/service_tab.dart';
+import 'package:cupola/features/services/presentation/service_home_screen.dart';
+import 'package:cupola/features/services/presentation/service_tab_scaffold.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/stream/presentation/stream_watching.dart';
 
@@ -22,6 +26,17 @@ void main() {
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
   });
+
+  // Emby's Activity as the router mounts it: under the service's bar, so the
+  // rows take the reading well on a wide window.
+  Widget inActivityTab(Widget child) => ServiceHomeScreen(
+    service: ServiceKey.emby,
+    child: ServiceTabScaffold(
+      service: ServiceKey.emby,
+      tab: ServiceTab.activity,
+      child: child,
+    ),
+  );
 
   Widget rails(ServiceKey service, String instanceId) => EmbyWorldScope(
     child: SingleChildScrollView(
@@ -42,6 +57,7 @@ void main() {
 
   catalogCard(
     'StreamWatching',
+    width: 1328,
     overrides: () => startEmbyWorld(
       Profiles.p1
           .withConnection(WorldConnections.emby)
@@ -95,6 +111,41 @@ void main() {
         height: 820,
         textScale: catalogTextScale,
         id: 'emby-rails-200',
+      ),
+      // The rows read in the 720 reading well on a wide window, and stand at
+      // the gutter on a tablet's (`ServiceTabWell`), not across the page.
+      CatalogScene(
+        'JellyfinActivityScreen(service: emby) on a desktop window: the rows '
+        'read in the 720 well',
+        (_) => EmbyWorldScope(
+          child: inActivityTab(
+            const JellyfinActivityScreen(
+              service: ServiceKey.emby,
+              instanceId: WorldIds.emby,
+              topPadding: ServiceOverviewPage.hostedTopPadding,
+            ),
+          ),
+        ),
+        width: 1280,
+        height: 900,
+        platform: CatalogPlatform.desktop,
+        id: 'emby-activity-desktop-1280',
+      ),
+      CatalogScene(
+        'JellyfinActivityScreen(service: emby) on a tablet window: the rows '
+        'read in the 720 well',
+        (_) => EmbyWorldScope(
+          child: inActivityTab(
+            const JellyfinActivityScreen(
+              service: ServiceKey.emby,
+              instanceId: WorldIds.emby,
+              topPadding: ServiceOverviewPage.hostedTopPadding,
+            ),
+          ),
+        ),
+        width: 1180,
+        height: 900,
+        id: 'emby-activity-tablet-1180',
       ),
     ],
   );

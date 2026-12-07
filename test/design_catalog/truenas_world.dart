@@ -5,10 +5,16 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:cupola/core/capability/audience.dart';
 import 'package:cupola/core/capability/capability_scope.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
+import 'package:cupola/core/widgets/service_overview.dart';
+import 'package:cupola/features/services/domain/service_tab.dart';
+import 'package:cupola/features/services/presentation/service_home_screen.dart';
+import 'package:cupola/features/services/presentation/service_tab_scaffold.dart';
 import 'package:cupola/features/settings/domain/nav_tab.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/truenas/data/truenas_ws_client.dart';
+import 'package:cupola/features/truenas/domain/truenas_view.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
+import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
 
 import '../test_helpers/capability_overrides.dart';
 import '../test_helpers/settings_scope.dart';
@@ -162,3 +168,24 @@ Widget trueNasShell(Widget page) => Scaffold(
     ],
   ),
 );
+
+/// A list tab of TrueNAS on a wide window, as the router mounts it: the page
+/// under the service's bar and its views bar, with the rows in the reading
+/// well (`ServiceTabScaffold` provides the well to the page's scroll view).
+Widget trueNasWindowTab(ServiceTab tab, TrueNasView view, Widget screen) =>
+    ServiceHomeScreen(
+      service: ServiceKey.truenas,
+      child: ServiceTabScaffold(
+        service: ServiceKey.truenas,
+        tab: tab,
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: TrueNasTabHost(
+            tab: tab,
+            view: view,
+            topPadding: ServiceOverviewPage.hostedTopPadding,
+            child: screen,
+          ),
+        ),
+      ),
+    );

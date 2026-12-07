@@ -30,7 +30,7 @@ Widget _tabRoot(ServiceTab tab, TrueNasView view, Widget screen) => Scaffold(
 void main() {
   catalogCard(
     'TrueNasTabViews',
-    width: 480,
+    width: 1328,
     overrides: trueNasCatalogOverrides,
     scenes: [
       CatalogScene(
@@ -72,6 +72,31 @@ void main() {
         width: 390,
         height: 844,
         textScale: catalogTextScale,
+      ),
+      // The rows read in the 720 reading well on a wide window, and stand at
+      // the gutter on a tablet's (`ServiceTabWell`), not across the page.
+      CatalogScene(
+        'Apps root, view VMs on a desktop window: the rows read in the 720 well',
+        (_) => trueNasWindowTab(
+          ServiceTab.apps,
+          TrueNasView.vms,
+          const TrueNasVirtScreen(type: 'VM'),
+        ),
+        width: 1280,
+        height: 900,
+        platform: CatalogPlatform.desktop,
+        id: 'vms-desktop-1280',
+      ),
+      CatalogScene(
+        'Apps root, view VMs on a tablet window: the rows read in the 720 well',
+        (_) => trueNasWindowTab(
+          ServiceTab.apps,
+          TrueNasView.vms,
+          const TrueNasVirtScreen(type: 'VM'),
+        ),
+        width: 1180,
+        height: 900,
+        id: 'vms-tablet-1180',
       ),
     ],
   );

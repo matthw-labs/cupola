@@ -19,3 +19,5 @@ Do: keep each shelf reading the connection the visit has in view. Don't: put the
 - Plex's Activities: *Now playing*, *On deck* and *Recently added*.
 - The Overview's rails on Emby and on Plex.
 - The rails with text at 200%.
+
+On a wide window Emby's Activity rows read in the 720 reading well, not across the page; the catalog draws it at 1280 wide and at a tablet's 1180.
