@@ -102,9 +102,11 @@ void main() {
         .toList();
     // No fault, and a count of none is not drawn under the heading.
     expect(headers[0].subtitle, isNull);
+    expect(headers[1].subtitle, '3 hosts');
+    // The coverage is one sentence under the rows, not in the header.
     expect(
-      headers[1].subtitle,
-      '3\u00A0· 2 of 3 enabled checked from this device',
+      find.text('Upstreams checked from this device: 2 of 3 enabled hosts.'),
+      findsOneWidget,
     );
   });
 
@@ -144,8 +146,9 @@ void main() {
     // No fault, and a count of none is not drawn under the heading.
     expect(attention.subtitle, isNull);
     expect(find.textContaining('nginx refused'), findsNothing);
-    // Still drawn on the host list, in the ordinary ink, with the word for it.
-    expect(find.textContaining('disabled'), findsOneWidget);
+    // Still drawn on the host list, in the ordinary ink, with the word for it:
+    // once in the header's count and once on the row.
+    expect(find.textContaining('disabled'), findsNWidgets(2));
   });
 
   testWidgets('a refused configuration quotes nginx and reads amber', (

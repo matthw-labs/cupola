@@ -347,10 +347,11 @@ class NpmCertificate {
   /// challenge. What is left is the fact itself, and the fact is enough:
   /// certbot renews from 30 days out, so a certificate still short-dated inside
   /// that window is one whose renewal is not completing. The board says exactly
-  /// that: "renewal not completing · Let's Encrypt renews from 30 days out".
+  /// that: "Expires in 9 days · not renewed", and under it "Let's Encrypt
+  /// renews 30 days ahead."
   ///
-  /// The copy stays on the safe side of the inference: "renewal has not run"
-  /// rather than "renewal failed", because the window is the only evidence
+  /// The copy stays on the safe side of the inference: "not renewed" rather
+  /// than "renewal failed", because the window is the only evidence
   /// there is. Inside it, that sentence is true whether certbot is erroring or
   /// simply never being reached.
   ///

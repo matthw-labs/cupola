@@ -29,8 +29,10 @@
 /// Three rules follow, and they are the reason this file exists rather than the
 /// fold living in the widget:
 ///
-///  * every subtitle that reports anything derived from the probe carries
-///    [NpmUpstreamReport.coverage] beside it. See [npmProxyHostsSubtitle];
+///  * every section whose rows carry a probe verdict prints
+///    [NpmUpstreamReport.coverage] as one sentence under those rows, so a
+///    partial column is never read as a complete one. See
+///    [npmProxyHostsSubtitle] for the header, which stays a bare count;
 ///  * a host with no verdict contributes **no clause at all** to its row, never
 ///    a reassuring one ([npmUpstreamClause] answers null for
 ///    [NpmUpstream.unchecked]);
@@ -325,7 +327,7 @@ List<NpmAttentionItem> npmAttentionItems({
           npmCertificateExpiryLabel(soonest, now),
           if (expiring.length > 1)
             expiring.map((c) => c.displayName).take(3).join(dotSeparator),
-          if (stalled) 'renewal has not completed',
+          if (stalled) 'not renewed',
         ]),
         door: const AttentionDoor.tab(ServiceTab.certificates),
         subject: soonest.displayName,
@@ -413,22 +415,34 @@ class NpmProxyHostRow {
     return 'serving';
   }
 
-  /// Amber for a fault, neutral for a host the user switched off. A forward
-  /// target this device could not reach is no fault of the host's: its row
-  /// says so in words ([npmUpstreamClause]) and keeps the host's own tone.
+  /// NPM serves this host, and this device could not reach its forward target.
+  ///
+  /// The probe runs from the device, so this is an observation about the
+  /// device's route, not a verdict on the host. It takes the neutral mark, not
+  /// the green check: a green tick over "not reachable from this device" reads
+  /// as all is well, which is the one reading the probe cannot support.
+  bool get unreached =>
+      host.enabled && !host.hasConfigError && upstream == NpmUpstream.down;
+
+  /// Amber for a fault, neutral for a host the user switched off or whose
+  /// upstream this device could not reach, green only for a host NPM serves
+  /// whose upstream answered or was never asked. A forward target this device
+  /// could not reach is no fault of the host's: its row says so in words
+  /// ([npmUpstreamClause]).
   ///
   /// A disabled host is **backlog**: it is doing what it was told. Amber there
   /// would put the alarm colour on the one thing working as intended and drown
   /// the row above it that is genuinely broken.
   StatusTone get tone {
     if (host.hasConfigError) return StatusTone.warning;
-    if (!host.enabled) return StatusTone.neutral;
+    if (!host.enabled || unreached) return StatusTone.neutral;
     return StatusTone.success;
   }
 
   IconData get icon {
     if (host.hasConfigError) return Icons.error_outline_rounded;
     if (!host.enabled) return Icons.pause_circle_outline_rounded;
+    if (unreached) return Icons.help_outline_rounded;
     return Icons.check_circle_outline_rounded;
   }
 
@@ -487,26 +501,19 @@ List<NpmProxyHostRow> npmProxyHostRows(
   return List.unmodifiable(rows);
 }
 
-/// `25 · 8 of 23 enabled checked from this device`.
+/// `7 hosts`, or `7 hosts · 1 disabled` when some are switched off.
 ///
-/// The second half is the whole reason this is a function and not an
-/// interpolation at the call site. The Upstream column answers for eight rows
-/// and stays silent for the rest; without the coverage line those read as
-/// healthy hosts, which is the opposite of what is known about them.
-///
-/// **The two figures count different populations, and the sentence says so.**
-/// The first is every proxy host, switched off ones included, because that is
-/// what the rows below it are. The probe's total is enabled hosts only: a
-/// disabled host is not being served, so its backend is not a fact about this
-/// screen and no socket is opened for it. Printed as `25 · … 8 of 23` the pair
-/// invites one reading, that two hosts went missing in between;
-/// [NpmUpstreamReport.coverage] carries the word `enabled` so it cannot.
-String npmProxyHostsSubtitle(
-  List<NpmProxyHost>? hosts,
-  NpmUpstreamReport? upstreams,
-) {
+/// The count only, as every other section's header is. How much of the table
+/// the probe reached is not said here: it is one sentence under the rows, from
+/// [NpmUpstreamReport.coverage], so the header never has to explain a partial
+/// column.
+String npmProxyHostsSubtitle(List<NpmProxyHost>? hosts) {
   if (hosts == null) return '—';
-  return joinDisplayParts(['${hosts.length}', upstreams?.coverage]);
+  final disabled = hosts.where((host) => !host.enabled).length;
+  return joinDisplayParts([
+    '${hosts.length} ${hosts.length == 1 ? 'host' : 'hosts'}',
+    if (disabled > 0) '$disabled disabled',
+  ]);
 }
 
 // ─── Certificates ───────────────────────────────────────────────────────────

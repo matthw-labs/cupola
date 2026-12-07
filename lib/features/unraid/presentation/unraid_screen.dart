@@ -191,7 +191,7 @@ class _UnraidSection extends ConsumerWidget {
           ...switch (section) {
             UnraidSection.array => [
               const SectionHeader(title: 'Array disks', showChevron: false),
-              const SizedBox(height: 2),
+              const SizedBox(height: AppSpacing.xxs),
               _DiskList(arrayAsync: lastSaid(ref.watch(unraidArrayProvider))),
             ],
             UnraidSection.docker => _dockerChildren(
@@ -207,7 +207,7 @@ class _UnraidSection extends ConsumerWidget {
                 title: 'Virtual machines',
                 showChevron: false,
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: AppSpacing.xxs),
               _VmList(vmsAsync: lastSaid(ref.watch(unraidVmsProvider))),
             ],
             UnraidSection.notifications => [
@@ -220,7 +220,7 @@ class _UnraidSection extends ConsumerWidget {
                 title: 'Unread notifications',
                 showChevron: false,
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: AppSpacing.xxs),
               _NotificationList(
                 notificationsAsync: lastSaid(
                   ref.watch(unraidNotificationsProvider),
@@ -229,7 +229,7 @@ class _UnraidSection extends ConsumerWidget {
             ],
             UnraidSection.shares => [
               const SectionHeader(title: 'Shares', showChevron: false),
-              const SizedBox(height: 2),
+              const SizedBox(height: AppSpacing.xxs),
               _ShareList(
                 sharesAsync: lastSaid(ref.watch(unraidSharesProvider)),
               ),
@@ -255,7 +255,7 @@ class _UnraidSection extends ConsumerWidget {
           ? null
           : _dockerTally(dockerAsync.requireValue),
     ),
-    const SizedBox(height: 2),
+    const SizedBox(height: AppSpacing.xxs),
     _DockerList(dockerAsync: dockerAsync),
   ];
 }
@@ -761,7 +761,7 @@ class _DiskTile extends StatelessWidget {
             color: colorScheme.surface,
             borderRadius: AppRadius.borderRadiusMd,
             child: Container(
-              padding: const EdgeInsets.all(11),
+              padding: const EdgeInsets.all(AppSpacing.md),
               decoration: BoxDecoration(
                 border: Border.all(color: colorScheme.outlineVariant),
                 borderRadius: AppRadius.borderRadiusMd,
@@ -782,7 +782,7 @@ class _DiskTile extends StatelessWidget {
                       color: plateInk,
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AppSpacing.row),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -925,7 +925,7 @@ class _ContainerTile extends StatelessWidget {
             color: colorScheme.surface,
             borderRadius: AppRadius.borderRadiusMd,
             child: Container(
-              padding: const EdgeInsets.all(11),
+              padding: const EdgeInsets.all(AppSpacing.md),
               decoration: BoxDecoration(
                 border: Border.all(color: colorScheme.outlineVariant),
                 borderRadius: AppRadius.borderRadiusMd,
@@ -946,7 +946,7 @@ class _ContainerTile extends StatelessWidget {
                       color: tone,
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AppSpacing.row),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
