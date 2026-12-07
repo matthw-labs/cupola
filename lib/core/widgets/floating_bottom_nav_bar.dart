@@ -169,7 +169,8 @@ class FloatingNavBarMetrics {
 ///
 /// Features:
 /// - Floating design with margins on all sides
-/// - As wide as the page, a stadium, four columns of one width: each
+/// - As wide as the page up to [DesignTokens.sizeTabbarMax] (a large phone's
+///   440), centred beyond it: a stadium, four columns of one width, each
 ///   destination its glyph over its name, the lit one a pill filling its
 ///   column, monochrome: the room's strong fill under the primary ink
 /// - Elastic drag animation (rubber band effect)
@@ -392,55 +393,68 @@ class _FloatingBottomNavBarState extends State<FloatingBottomNavBar>
           bottom: bottomPadding + FloatingNavBarMetrics.bottomPadding,
           top: FloatingNavBarMetrics.topPadding,
         ),
-        child: _dragTransform(
-          child: FloatingBarSurface(
-            surfaceKey: const ValueKey('floating-nav-surface'),
-            builder: (context, pill) => LayoutBuilder(
-              builder: (context, constraints) {
-                // Four columns of one width: every destination says its
-                // name, and the lit one is the pill that fills its column.
-                final column = count == 0 ? 0.0 : constraints.maxWidth / count;
-                return Stack(
-                  children: [
-                    if (selected != null)
-                      AnimatedPositioned(
-                        duration: AppAnimation.durationSm,
-                        curve: AppAnimation.emphasizedCurve,
-                        left: column * selected,
-                        top: 0,
-                        width: column,
-                        height: constraints.maxHeight,
-                        child: IgnorePointer(
-                          child: DecoratedBox(
-                            key: const ValueKey('floating-nav-indicator'),
-                            // The room's strong fill, tinted by the light
-                            // of the room in front, and no edge: the pill
-                            // says "you are here" and nothing about which
-                            // section "here" is.
-                            decoration: BoxDecoration(
-                              color: pill,
-                              borderRadius: AppRadius.borderRadiusFull,
-                            ),
-                          ),
-                        ),
-                      ),
-                    Row(
+        // Centred and capped: on a wider page the bar stops at a large
+        // phone's width instead of stretching into a toolbar. `heightFactor`
+        // keeps the centring from taking the whole slot's height.
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: DesignTokens.sizeTabbarMax,
+            ),
+            child: _dragTransform(
+              child: FloatingBarSurface(
+                surfaceKey: const ValueKey('floating-nav-surface'),
+                builder: (context, pill) => LayoutBuilder(
+                  builder: (context, constraints) {
+                    // Four columns of one width: every destination says its
+                    // name, and the lit one is the pill that fills its column.
+                    final column = count == 0
+                        ? 0.0
+                        : constraints.maxWidth / count;
+                    return Stack(
                       children: [
-                        for (var index = 0; index < count; index++)
-                          Expanded(
-                            child: _NavBarItem(
-                              destination: widget.destinations[index],
-                              isSelected: index == selected,
-                              index: index,
-                              destinationCount: count,
-                              onTap: () => _handleDestinationTap(index),
+                        if (selected != null)
+                          AnimatedPositioned(
+                            duration: AppAnimation.durationSm,
+                            curve: AppAnimation.emphasizedCurve,
+                            left: column * selected,
+                            top: 0,
+                            width: column,
+                            height: constraints.maxHeight,
+                            child: IgnorePointer(
+                              child: DecoratedBox(
+                                key: const ValueKey('floating-nav-indicator'),
+                                // The room's strong fill, tinted by the light
+                                // of the room in front, and no edge: the pill
+                                // says "you are here" and nothing about which
+                                // section "here" is.
+                                decoration: BoxDecoration(
+                                  color: pill,
+                                  borderRadius: AppRadius.borderRadiusFull,
+                                ),
+                              ),
                             ),
                           ),
+                        Row(
+                          children: [
+                            for (var index = 0; index < count; index++)
+                              Expanded(
+                                child: _NavBarItem(
+                                  destination: widget.destinations[index],
+                                  isSelected: index == selected,
+                                  index: index,
+                                  destinationCount: count,
+                                  onTap: () => _handleDestinationTap(index),
+                                ),
+                              ),
+                          ],
+                        ),
                       ],
-                    ),
-                  ],
-                );
-              },
+                    );
+                  },
+                ),
+              ),
             ),
           ),
         ),

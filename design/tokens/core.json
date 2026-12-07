@@ -466,6 +466,11 @@
       "$value": "62px",
       "$description": "The floating tab bar."
     },
+    "tabbar-max": {
+      "$type": "dimension",
+      "$value": "440px",
+      "$description": "Widest the floating tab bar grows: a large phone's, centred on a wider page."
+    },
     "icon-xxs": {
       "$type": "dimension",
       "$value": "14px",

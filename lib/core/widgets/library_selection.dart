@@ -519,21 +519,31 @@ class LibrarySelectionBar extends StatelessWidget {
       container: true,
       explicitChildNodes: true,
       label: label,
-      child: FloatingBarSurface(
-        surfaceKey: const ValueKey('library-selection-bar'),
-        builder: (context, pill) => Row(
-          children: [
-            for (final (index, action) in actions.indexed)
-              Expanded(
-                child: _BarAction(
-                  action: action,
-                  dimmed: dimmed,
-                  hint: dimmed ? dimmedHint : null,
-                  working: busy == index,
-                  inert: busy != null && busy != index,
-                ),
-              ),
-          ],
+      // The tab bar's width, which this bar stands in for while a library
+      // selects: as wide as the page up to a large phone's, centred beyond.
+      child: Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: DesignTokens.sizeTabbarMax,
+          ),
+          child: FloatingBarSurface(
+            surfaceKey: const ValueKey('library-selection-bar'),
+            builder: (context, pill) => Row(
+              children: [
+                for (final (index, action) in actions.indexed)
+                  Expanded(
+                    child: _BarAction(
+                      action: action,
+                      dimmed: dimmed,
+                      hint: dimmed ? dimmedHint : null,
+                      working: busy == index,
+                      inert: busy != null && busy != index,
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );
