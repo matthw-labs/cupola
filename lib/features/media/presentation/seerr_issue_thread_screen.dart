@@ -305,7 +305,11 @@ class _SeerrIssueThreadScreenState
         const SizedBox(height: AppSpacing.xl),
         Semantics(
           header: true,
-          child: Text(heading, style: AppType.room.copyWith(color: room.ink)),
+          child: Text(
+            heading,
+            textScaler: TextScaleMetrics.displayScalerOf(context),
+            style: AppType.room.copyWith(color: room.ink),
+          ),
         ),
         const SizedBox(height: AppSpacing.sm),
         Wrap(

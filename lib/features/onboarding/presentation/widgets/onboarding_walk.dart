@@ -11,6 +11,7 @@ import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/platform/local_network_access.dart';
 import 'package:cupola/core/reel_motion.dart';
 import 'package:cupola/core/service_theme.dart';
+import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/core/utils/url_utils.dart';
@@ -114,13 +115,18 @@ class OnboardingWalkSubject extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           Semantics(
             header: true,
-            child: ReelLine(
-              'Set up ${service.title}',
-              style: theme.textTheme.headlineSmall!.copyWith(
-                color: scheme.onSurface,
+            child: MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: TextScaleMetrics.displayScalerOf(context)),
+              child: ReelLine(
+                'Set up ${service.title}',
+                style: theme.textTheme.headlineSmall!.copyWith(
+                  color: scheme.onSurface,
+                ),
+                options: ReelMotion.word,
+                fallbackMaxLines: null,
               ),
-              options: ReelMotion.word,
-              fallbackMaxLines: null,
             ),
           ),
           // What the step wants, before it has been given anything to react

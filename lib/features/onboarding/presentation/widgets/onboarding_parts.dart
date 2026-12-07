@@ -6,6 +6,7 @@ import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
+import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/url_utils.dart';
 import 'package:cupola/core/widgets/app_card.dart';
@@ -750,6 +751,7 @@ class OnboardingClose extends StatelessWidget {
             header: true,
             child: Text(
               '${answering.length} of $tried answering.',
+              textScaler: TextScaleMetrics.displayScalerOf(context),
               style: theme.textTheme.displayMedium!.copyWith(
                 color: scheme.onSurface,
                 height: 1.10,
@@ -823,6 +825,7 @@ class OnboardingStart extends StatelessWidget {
           header: true,
           child: Text(
             'Start with another service',
+            textScaler: TextScaleMetrics.displayScalerOf(context),
             style: theme.textTheme.headlineMedium!.copyWith(
               color: theme.colorScheme.onSurface,
             ),

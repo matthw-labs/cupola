@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
+import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/utils/percent_format.dart';
 import 'package:cupola/core/utils/string_utils.dart';
 import 'package:cupola/core/widgets/widgets.dart';
@@ -129,7 +130,11 @@ class _Body extends ConsumerWidget {
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(item.title, style: theme.textTheme.headlineSmall),
+        Text(
+          item.title,
+          textScaler: TextScaleMetrics.displayScalerOf(context),
+          style: theme.textTheme.headlineSmall,
+        ),
         if (item.subtitle != null && item.subtitle!.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.xs),

@@ -11,6 +11,7 @@ import 'package:cupola/core/capability/audience.dart';
 import 'package:cupola/core/capability/role_gate_provider.dart';
 import 'package:cupola/core/models/media_preview.dart';
 import 'package:cupola/core/network/connection_failure.dart';
+import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/widgets/ambient_background.dart';
@@ -342,6 +343,7 @@ class _Head extends ConsumerWidget {
             title,
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
+            textScaler: TextScaleMetrics.displayScalerOf(context),
             style: (stacked ? AppType.room : AppType.screen).copyWith(
               color: room.ink,
             ),

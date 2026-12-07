@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/status/lexicon.dart';
+import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
@@ -207,6 +208,9 @@ class _PairReceiveScreenState extends ConsumerState<PairReceiveScreen> {
                             _invite(state)
                                 ? 'Your invite'
                                 : 'Copy from another device',
+                            textScaler: TextScaleMetrics.displayScalerOf(
+                              context,
+                            ),
                             style: theme.textTheme.headlineSmall!.copyWith(
                               color: theme.colorScheme.onSurface,
                             ),

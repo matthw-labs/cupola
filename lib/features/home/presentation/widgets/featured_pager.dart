@@ -689,6 +689,7 @@ class _FeaturedCopy extends StatelessWidget {
               // At a large reading size the title keeps its words whole.
               maxLines: stacked ? 3 : 2,
               overflow: TextOverflow.ellipsis,
+              textScaler: TextScaleMetrics.displayScalerOf(context),
               style: AppType.feature.copyWith(color: room.ink),
             ),
           ),

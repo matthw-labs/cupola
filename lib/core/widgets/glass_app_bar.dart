@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/ambient_background.dart';
 import 'package:cupola/core/widgets/cupola_back_button.dart';
@@ -353,9 +354,19 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
       titleTextStyle: AppType.feature.copyWith(
         color: CupolaRoom.of(context).ink,
       ),
-      title: switch (pageTitle) {
-        final name? => _ScrolledUnderTitle(name: name),
-        null => title,
+      // A display role: it stops at 1.35x the reading size, as large titles
+      // do on iOS (`TextScaleMetrics.displayScalerOf`).
+      title: switch (pageTitle ?? title) {
+        null => null,
+        _ => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaleMetrics.displayScalerOf(context)),
+          child: switch (pageTitle) {
+            final name? => _ScrolledUnderTitle(name: name),
+            null => title!,
+          },
+        ),
       },
       leading: leading ?? _impliedBack(context),
       actions: actions,

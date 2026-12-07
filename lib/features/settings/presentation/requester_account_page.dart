@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
+import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/features/discover/domain/seerr_sign_in.dart';
 import 'package:cupola/core/utils/url_utils.dart';
 import 'package:cupola/core/theme.dart';
@@ -223,12 +224,17 @@ class _AccountHeader extends ConsumerWidget {
                     color: room.ink,
                     size: DesignTokens.sizeIconXl,
                   )
-                : Text(initial, style: AppType.room.copyWith(color: room.ink)),
+                : Text(
+                    initial,
+                    textScaler: TextScaleMetrics.displayScalerOf(context),
+                    style: AppType.room.copyWith(color: room.ink),
+                  ),
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
             name,
             textAlign: TextAlign.center,
+            textScaler: TextScaleMetrics.displayScalerOf(context),
             style: AppType.feature.copyWith(color: room.ink),
           ),
           const SizedBox(height: AppSpacing.xs),

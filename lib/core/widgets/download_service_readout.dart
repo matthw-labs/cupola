@@ -6,6 +6,7 @@ import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/models/service_kpi.dart';
+import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/arr_activity_display.dart';
 import 'package:cupola/core/widgets/shimmer_placeholder.dart';
@@ -55,6 +56,7 @@ class DownloadServiceReadout extends StatelessWidget {
       icon: Icons.south_rounded,
       style: AppType.figureHero,
       loading: loading,
+      valueScaler: TextScaleMetrics.displayScalerOf(context),
     );
     final side = _Figure(
       label: torrent ? 'Upload speed' : 'Left in queue',
@@ -166,6 +168,7 @@ class _Figure extends StatelessWidget {
     required this.icon,
     required this.style,
     required this.loading,
+    this.valueScaler,
   });
 
   final String label;
@@ -173,6 +176,10 @@ class _Figure extends StatelessWidget {
   final IconData? icon;
   final TextStyle style;
   final bool loading;
+
+  /// The value's text scale. A display role passes the display ceiling; the
+  /// caption and unit stay on the reading scale.
+  final TextScaler? valueScaler;
 
   @override
   Widget build(BuildContext context) {
@@ -222,6 +229,7 @@ class _Figure extends StatelessWidget {
                     ),
                 ],
               ),
+              textScaler: valueScaler,
             ),
         ],
       ),

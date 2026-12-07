@@ -30,6 +30,20 @@ class TextScaleMetrics {
   /// same guarantee.
   static const double singleLineChromeMaxScaleFactor = 1.3;
 
+  /// Ceiling for display roles: the large titles (`AppType.screen`, `.room`,
+  /// `.feature`, `.media`, `.figureHero`, and the display and headline levels of
+  /// the text theme).
+  ///
+  /// Past this a long title takes most of the screen, and its wrap runs on
+  /// through the room a headline needs. Body text keeps following the full
+  /// reading scale; only the display roles stop here.
+  static const double displayMaxScaleFactor = 1.35;
+
+  /// The reading scale for a display role, clamped to [displayMaxScaleFactor].
+  /// Pass it as the `textScaler:` of every `Text` drawn in one.
+  static TextScaler displayScalerOf(BuildContext context) =>
+      clampedScalerOf(context, maxScaleFactor: displayMaxScaleFactor);
+
   /// The reading scale used for compact boxes, clamped to
   /// [defaultMaxScaleFactor].
   static TextScaler clampedScalerOf(

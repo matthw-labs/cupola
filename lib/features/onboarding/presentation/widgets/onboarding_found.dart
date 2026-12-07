@@ -12,6 +12,7 @@ import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/network/found_address.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/status/lexicon.dart';
+import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/url_utils.dart';
 import 'package:cupola/core/widgets/failure_remedy.dart';
@@ -712,6 +713,7 @@ class _OnboardingFoundState extends ConsumerState<OnboardingFound> {
           header: true,
           child: Text(
             headline,
+            textScaler: TextScaleMetrics.displayScalerOf(context),
             style: theme.textTheme.displaySmall!.copyWith(
               color: scheme.onSurface,
             ),

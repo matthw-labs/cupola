@@ -5,6 +5,7 @@ import 'package:cupola/core/app_gradients.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/service_theme.dart';
+import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
 
 /// The posterless hero lead: the page's own figure, standing in the poster slot.
@@ -76,6 +77,7 @@ class MediaDetailFigurePlate extends StatelessWidget {
                   Text(
                     value,
                     maxLines: 1,
+                    textScaler: TextScaleMetrics.displayScalerOf(context),
                     style: theme.textTheme.headlineSmall!.tabular.copyWith(
                       color: ServiceTheme.onTint(
                         accent,

@@ -313,6 +313,14 @@ class _FloatingBottomNavBarState extends State<FloatingBottomNavBar>
   }
 
   void _onPanEnd(DragEndDetails details) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      // Reduce Motion: back at rest at once, no elastic return.
+      setState(() => _dragOffset = Offset.zero);
+      widget.verticalDragDelegate?.onBarDragEnd(
+        details.velocity.pixelsPerSecond.dy,
+      );
+      return;
+    }
     // Animate back to original position with elastic curve
     _springAnimation = Tween<Offset>(begin: _dragOffset, end: Offset.zero)
         .animate(
