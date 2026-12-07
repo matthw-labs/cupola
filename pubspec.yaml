@@ -46,7 +46,7 @@ dependencies:
   # (`lib/demo/demo_session.dart`) can hold the app's preferences in memory
   # for as long as it runs.
   shared_preferences_platform_interface: ^2.4.2
-  flutter_secure_storage: ^10.2.0
+  flutter_secure_storage: ^11.2.0
   cached_network_image: ^4.1.1
   # Promoted from a transitive dependency of `cached_network_image` so
   # `lib/core/network/pinned_image_cache.dart` can build a per-origin
@@ -96,7 +96,7 @@ dependencies:
   # Tells the user a background search finished. Only `POST_NOTIFICATIONS` is
   # required, because `zonedSchedule` is never called, which is what keeps this
   # clear of the Play-restricted exact-alarm permissions.
-  flutter_local_notifications: ^22.2.0
+  flutter_local_notifications: ^23.0.4
   # Runs the widgets' and notifications' read with the app off the screen:
   # Android's WorkManager every 15 minutes with a network, iOS's
   # BGAppRefreshTask when the system allows.

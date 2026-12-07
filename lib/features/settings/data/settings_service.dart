@@ -26,9 +26,12 @@ import 'package:cupola/features/tracearr/domain/models/tracearr_owner_session.da
 /// the start on a page that offers to forget the keys, as a choice the person
 /// makes ([SecureStorageUnavailable]).
 const secureStorageAndroidOptions = AndroidOptions(
-  // flutter_secure_storage 10.x migrates away from the old
-  // encryptedSharedPreferences path. Keep migration enabled for existing
-  // installs and write a backup during algorithm upgrades.
+  // flutter_secure_storage 11 removed the ciphers and options v10 deprecated,
+  // and with them the way to read what they wrote. Every release since 0.7.0
+  // shipped v10, which moved that data the first time it ran: only an install
+  // never opened on any of them would read its old keys as missing.
+  // migrateWithBackup and resetOnError: false still guard any future cipher
+  // change: a backup is written first, and no secret is ever reset silently.
   migrateWithBackup: true,
   resetOnError: false,
 );
