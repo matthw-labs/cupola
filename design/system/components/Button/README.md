@@ -27,6 +27,10 @@ The theme sets a 44 minimum height (`size.button-m`); the padding is `space-md` 
 | iOS, Android | 44 | 44 | 44 | padded to 48 (`MaterialTapTargetSize.padded`) |
 | macOS, Windows, Linux | 44 | 44 | 44 | the painted box (targets shrink-wrap on a desktop): 38 is the floor for a pointer-only control |
 
+## Alignment
+
+A one-line primary centres its label. The title page's lead (*Play on Jellyfin*, *Resume S2 E3*, *Request*, *Add*) starts its label at the start edge with its glyph at the end, because it can carry a second line of detail under the label, and a centred two-line label would read as a different button.
+
 ## The consumer provides
 
 The label (sentence case, a verb) and an optional leading icon (Material Icons Round, 18px). For a gated button, the `annotate` function the gate hands the builder, applied to the button's content.

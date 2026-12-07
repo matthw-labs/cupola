@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:cupola/core/widgets/cupola_back_button.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/service_routes.dart';
@@ -715,7 +716,7 @@ void main() {
       final fixed = fixedReceive(PairReceivePreview(pairFixturePlan()));
       await _pump(tester, overrides: [fixed.override]);
 
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(find.byType(CupolaBackButton));
       expect(fixed.notifier.resets, 1);
     });
 
@@ -724,7 +725,7 @@ void main() {
     ) async {
       await _pump(tester);
 
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(find.byType(CupolaBackButton));
       await tester.pumpAndSettle();
 
       expect(find.text('Welcome'), findsOneWidget);
@@ -734,7 +735,7 @@ void main() {
         'run', (tester) async {
       await _pump(tester, onboardingCompleted: false, underTheWelcome: false);
 
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(find.byType(CupolaBackButton));
       await tester.pumpAndSettle();
 
       expect(find.byType(PairReceiveScreen), findsNothing);
@@ -744,7 +745,7 @@ void main() {
         'is over', (tester) async {
       await _pump(tester, underTheWelcome: false);
 
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(find.byType(CupolaBackButton));
       await tester.pumpAndSettle();
 
       expect(find.byKey(onboardingHomeStandIn), findsOneWidget);
@@ -859,7 +860,7 @@ void main() {
       );
       await _pump(tester, overrides: [fixed.override]);
 
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(find.byType(CupolaBackButton));
       await tester.pumpAndSettle();
       expect(fixed.notifier.resets, 0);
       expect(find.text('Welcome'), findsOneWidget);

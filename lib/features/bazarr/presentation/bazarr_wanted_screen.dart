@@ -472,10 +472,8 @@ class _BazarrDetailAppBar extends StatelessWidget
   @override
   Widget build(BuildContext context) {
     return GlassAppBar(
-      leading: IconButton(
-        icon: const Icon(Icons.chevron_left_rounded),
+      leading: CupolaBackButton(
         onPressed: () => RouteUtils.popOrGo(context, backRoute),
-        tooltip: 'Back',
       ),
       title: Text(
         title,

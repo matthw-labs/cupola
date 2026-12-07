@@ -473,7 +473,7 @@ class _ConnectionAccessFieldsState extends State<ConnectionAccessFields> {
             ),
             IconButton(
               onPressed: () => _access.removeHeader(index),
-              icon: const Icon(Icons.remove_circle_outline_rounded),
+              icon: const Icon(Icons.remove_circle_rounded),
               tooltip: 'Remove header',
             ),
           ],

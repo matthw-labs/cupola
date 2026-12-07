@@ -7,6 +7,7 @@ import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/route_utils.dart';
 import 'package:cupola/core/utils/service_routes.dart';
+import 'package:cupola/core/widgets/cupola_back_button.dart';
 import 'package:cupola/core/widgets/app_error_state.dart';
 import 'package:cupola/core/widgets/glass_app_bar.dart';
 import 'package:cupola/core/widgets/not_configured_placeholder.dart';
@@ -79,11 +80,9 @@ class BazarrLibraryScreen extends ConsumerWidget {
     return Scaffold(
       appBar: showAppBar
           ? GlassAppBar(
-              leading: IconButton(
-                icon: const Icon(Icons.chevron_left_rounded),
+              leading: CupolaBackButton(
                 onPressed: () =>
                     RouteUtils.popOrGo(context, ServiceRoutes.bazarr),
-                tooltip: 'Back',
               ),
               title: Text(kind.label),
             )

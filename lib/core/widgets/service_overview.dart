@@ -12,6 +12,8 @@ import 'package:cupola/core/utils/arr_overview.dart';
 import 'package:cupola/core/utils/image_utils.dart';
 import 'package:cupola/core/widgets/async_value_widget.dart';
 import 'package:cupola/core/widgets/beside_or_below.dart';
+import 'package:cupola/core/widgets/media_browse_scaffold.dart'
+    show MediaBrowseTileShape;
 import 'package:cupola/core/widgets/media_poster_card.dart';
 import 'package:cupola/core/widgets/pressable_scale.dart';
 import 'package:cupola/core/app_animation.dart';
@@ -1726,10 +1728,16 @@ class ServicePosterRail<T> extends ConsumerWidget {
     required this.captionOf,
     required this.onTap,
     this.fallbackIcon = Icons.movie_outlined,
+    this.tileShape = MediaBrowseTileShape.poster,
   });
 
   final ServiceKey service;
   final List<T> items;
+
+  /// A person is round everywhere: an artist or an author rail draws the
+  /// circle its library's tiles draw. A title (a movie, an episode) keeps the
+  /// 2:3 poster.
+  final MediaBrowseTileShape tileShape;
 
   /// What a poster with no artwork draws: the movie's for the video arrs, the
   /// person's for Lidarr's artists (the glyph its wall's circles carry).
@@ -1749,9 +1757,15 @@ class ServicePosterRail<T> extends ConsumerWidget {
         ? ''
         : ref.watch(connectionReachProvider(instance.id))?.url ?? '';
 
+    final circle = tileShape == MediaBrowseTileShape.circle;
     return SizedBox(
-      // 138pt poster, the gap, and two label lines.
-      height: TextScaleMetrics.boxHeight(context, base: 176, textHeight: 34),
+      // The artwork (138pt poster, or the 96pt circle), the gap, and two label
+      // lines.
+      height: TextScaleMetrics.boxHeight(
+        context,
+        base: (circle ? _circleSize : _posterHeight) + _captionBlock,
+        textHeight: 34,
+      ),
       child: MediaQuery(
         data: MediaQuery.of(
           context,
@@ -1777,6 +1791,7 @@ class ServicePosterRail<T> extends ConsumerWidget {
                 apiKey: instance?.credential ?? '',
               ),
               fallbackIcon: fallbackIcon,
+              circle: circle,
               onTap: () => onTap(context, item, heroTag),
             );
           },
@@ -1786,6 +1801,12 @@ class ServicePosterRail<T> extends ConsumerWidget {
   }
 }
 
+/// The rail's artwork heights: a 2:3 poster, or the round portrait at the
+/// same 96pt width; and the gap and two label lines under either.
+const double _posterHeight = 138;
+const double _circleSize = 96;
+const double _captionBlock = 38;
+
 class _PosterTile extends StatelessWidget {
   const _PosterTile({
     required this.title,
@@ -1793,9 +1814,11 @@ class _PosterTile extends StatelessWidget {
     required this.heroTag,
     required this.poster,
     required this.fallbackIcon,
+    required this.circle,
     required this.onTap,
   });
 
+  final bool circle;
   final IconData fallbackIcon;
   final String title;
   final String? caption;
@@ -1820,16 +1843,27 @@ class _PosterTile extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(
-              width: 96,
-              height: 138,
-              child: MediaPosterCard(
-                heroTag: heroTag,
-                imageUrl: poster.url,
-                imageHeaders: poster.headers,
-                fallbackIcon: fallbackIcon,
+            if (circle)
+              SizedBox.square(
+                dimension: _circleSize,
+                child: MediaPosterCard.circular(
+                  heroTag: heroTag,
+                  imageUrl: poster.url,
+                  imageHeaders: poster.headers,
+                  fallbackIcon: fallbackIcon,
+                ),
+              )
+            else
+              SizedBox(
+                width: 96,
+                height: _posterHeight,
+                child: MediaPosterCard(
+                  heroTag: heroTag,
+                  imageUrl: poster.url,
+                  imageHeaders: poster.headers,
+                  fallbackIcon: fallbackIcon,
+                ),
               ),
-            ),
             const SizedBox(height: AppSpacing.xs),
             Text(
               title,

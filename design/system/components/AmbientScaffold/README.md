@@ -29,6 +29,7 @@ Each sheet is drawn in the dark and the light room; the home also on the desktop
 - Radarr's service home on touch with its two glass bands, the TrueNAS hub with `GlassAppBar`, a list scrolled under a `GlassAppBar` melting into the room at its edge, `AmbientBackground` alone with and without an accent.
 - The TrueNAS hub on a 1328pt desktop window: the glass full width, the title over the well.
 - Text at 200%: the Radarr home and the TrueNAS hub.
+- A tab root on touch with its list scrolled so the text runs under the clock: the `StatusBarScrim` is whole behind the clock's band (the top inset and 24pt) and gone a little below it.
 
 ## Do / don't
 

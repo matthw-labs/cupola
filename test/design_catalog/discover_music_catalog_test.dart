@@ -388,13 +388,25 @@ void main() {
         ],
       ),
       CatalogScene(
-        'The shelf without Seerr · under the calendar, over the note about '
-        'where the catalog comes from',
+        'The shelf without Seerr · the rail first, under the field, then the '
+        'calendar, the doors and the quiet links, over the note about where '
+        'the catalog comes from',
         (_) => const DiscoverPage(),
         width: 390,
         height: 1000,
         overrides: [
           ..._world(services: const [ServiceKey.radarr, ServiceKey.lidarr]),
+          ..._atriumReads(),
+        ],
+      ),
+      CatalogScene(
+        'Discover on a phone, 390 by 844 · the first poster rail sits directly '
+        'under the search field, above the calendar band and the six doors',
+        (_) => const DiscoverPage(),
+        width: 390,
+        height: 844,
+        overrides: [
+          ..._world(services: const [ServiceKey.seerr, ServiceKey.lidarr]),
           ..._atriumReads(),
         ],
       ),

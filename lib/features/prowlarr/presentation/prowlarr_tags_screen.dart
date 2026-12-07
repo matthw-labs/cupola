@@ -8,6 +8,7 @@ import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/route_utils.dart';
 import 'package:cupola/core/utils/service_action.dart';
 import 'package:cupola/core/utils/service_routes.dart';
+import 'package:cupola/core/widgets/cupola_back_button.dart';
 import 'package:cupola/core/widgets/app_bottom_sheet.dart';
 import 'package:cupola/core/widgets/app_dialog.dart';
 import 'package:cupola/core/widgets/app_error_state.dart';
@@ -31,9 +32,7 @@ class ProwlarrTagsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: GlassAppBar.inPage(
         pageTitle: _title,
-        leading: IconButton(
-          icon: const Icon(Icons.chevron_left_rounded),
-          tooltip: 'Back',
+        leading: CupolaBackButton(
           onPressed: () =>
               RouteUtils.popOrGo(context, ServiceRoutes.prowlarrSettings),
         ),

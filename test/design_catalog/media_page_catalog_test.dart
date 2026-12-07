@@ -1013,16 +1013,28 @@ CatalogScene _scene(
   MediaKey key = _key,
   int? season,
   bool paned = false,
+  double topInset = 0,
   Future<void> Function(WidgetTester tester, Finder scene)? act,
 }) => CatalogScene(
   caption,
-  (_) => paned
-      ? MediaPane(
-          canGoBack: false,
-          onBack: () {},
-          child: MediaPage(mediaKey: key, season: season),
-        )
-      : MediaPage(mediaKey: key, season: season),
+  (context) {
+    final page = paned
+        ? MediaPane(
+            canGoBack: false,
+            onBack: () {},
+            child: MediaPage(mediaKey: key, season: season),
+          )
+        : MediaPage(mediaKey: key, season: season);
+    // The catalog's window has no status bar: a scene that shows the clock's
+    // band gives the page its top inset itself.
+    if (topInset == 0) return page;
+    return MediaQuery(
+      data: MediaQuery.of(
+        context,
+      ).copyWith(padding: EdgeInsets.only(top: topInset)),
+      child: page,
+    );
+  },
   width: width,
   height: height,
   textScale: textScale,
@@ -1165,6 +1177,22 @@ void main() {
           // The sheet settles once the act is done: no time passes here, so
           // the scenes beside it are drawn at the same turn.
           await tester.tap(row);
+        },
+      ),
+      _scene(
+        'Phone, scrolled 260pt · the title has moved up under the back plate, '
+        'and the band under the plates is veiled',
+        _household(),
+        height: 844,
+        topInset: 47,
+        act: (tester, scene) async {
+          // The page's own list: the first scrollable of the scene.
+          final list = find.descendant(
+            of: scene,
+            matching: find.byType(Scrollable),
+          );
+          tester.state<ScrollableState>(list.first).position.jumpTo(260);
+          await tester.pump();
         },
       ),
       _scene('Waiting · nobody has said who the title is yet', [

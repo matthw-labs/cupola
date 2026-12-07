@@ -28,6 +28,7 @@ Rendered from `lib/features/discover/presentation/widgets/more_from_your_artists
 Each sheet is drawn in the dark and the light room.
 
 - The shelf in the atrium with Seerr, and on the page without it.
+- The whole Discover tab on a phone at 390 by 844: the first poster rail (*The best you’re missing*) directly under the search field, above the calendar band and the six doors. While its read is out the rail holds its real height as a skeleton, so the doors do not move when it lands; an answer with no titles takes no space.
 - The shelf at 200%, and on a desktop window with its arrows.
 - See all, at 200%, and on a desktop window.
 - The search for Sintel (movie and music together), for Elbow (music alone), with Lidarr answering late, with its catalog down, the requester's, on a desktop window, at 200%.

@@ -96,9 +96,7 @@ class _AccountRow extends ConsumerWidget {
               name.characters.first.toUpperCase(),
               style: AppType.row.copyWith(color: colorScheme.onSurface),
             )
-          : Icon(
-              signedIn ? Icons.person_outline_rounded : Icons.logout_rounded,
-            ),
+          : Icon(signedIn ? Icons.person_rounded : Icons.logout_rounded),
       title: line,
       subtitle: where,
       accentColor: signedIn ? null : tone,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cupola/core/widgets/cupola_back_button.dart';
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -37,9 +38,7 @@ class ProwlarrProviderListScreen extends ConsumerWidget {
     return Scaffold(
       appBar: GlassAppBar.inPage(
         pageTitle: kind.title,
-        leading: IconButton(
-          icon: const Icon(Icons.chevron_left_rounded),
-          tooltip: 'Back',
+        leading: CupolaBackButton(
           onPressed: () =>
               RouteUtils.popOrGo(context, ServiceRoutes.prowlarrSettings),
         ),

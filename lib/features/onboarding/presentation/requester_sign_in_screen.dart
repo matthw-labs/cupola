@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:cupola/core/widgets/cupola_back_button.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/utils/url_utils.dart';
@@ -288,7 +289,7 @@ class _RequesterSignInScreenState extends ConsumerState<RequesterSignInScreen> {
                 left: AppSpacing.xs,
                 top: AppSpacing.xs,
               ),
-              child: BackButton(onPressed: _back),
+              child: CupolaBackButton(onPressed: _back),
             ),
             Expanded(
               // A form, read from the top as Connect's is: centred, it sat

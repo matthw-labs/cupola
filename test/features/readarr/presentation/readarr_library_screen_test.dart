@@ -178,7 +178,8 @@ void main() {
       expect(find.byType(ServiceKpiPeek), findsOneWidget);
     });
 
-    testWidgets('is lettered by name, A to Z, by default', (tester) async {
+    testWidgets('reads by name, A to Z, by default, and four authors are one '
+        'run with no letters', (tester) async {
       await _pump(tester, FakeApiClient()..getResponseData = _library());
 
       expect(_reading(tester, [_sanderson, _leGuin, _mccaffrey, _tolkien]), [
@@ -187,9 +188,12 @@ void main() {
         _tolkien,
         _leGuin,
       ]);
+      // The letters come with the A to Z strip, from forty titles
+      // (`MediaBrowseIndex.minTitles`): a shelf this short has nothing to
+      // jump through.
       expect(
         find.byKey(const ValueKey('media-browse-section-A')),
-        findsOneWidget,
+        findsNothing,
       );
     });
 

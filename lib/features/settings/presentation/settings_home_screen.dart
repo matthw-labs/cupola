@@ -8,6 +8,7 @@ import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/audience.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
+import 'package:cupola/core/widgets/cupola_back_button.dart';
 import 'package:cupola/core/widgets/ambient_scaffold.dart';
 import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
@@ -84,9 +85,8 @@ class SettingsHomeScreen extends ConsumerWidget {
         pageTitle: 'Settings',
         leading: from == null
             ? null
-            : IconButton(
+            : CupolaBackButton(
                 tooltip: 'Back to ${from.label}',
-                icon: const Icon(Icons.chevron_left_rounded),
                 onPressed: goBack,
               ),
       ),
@@ -215,7 +215,7 @@ class SettingsHomeScreen extends ConsumerWidget {
             onTap: () => context.push('/settings/background-search'),
           ),
           SettingsCard.grouped(
-            leading: const Icon(Icons.tips_and_updates_outlined),
+            leading: const Icon(Icons.tips_and_updates_rounded),
             title: 'Hints',
             subtitle: 'Nudges that introduce a gesture',
             semanticHint: 'opens the gesture hint switches',
@@ -246,7 +246,7 @@ class SettingsHomeScreen extends ConsumerWidget {
       SettingsGroupCard(
         children: [
           SettingsCard.grouped(
-            leading: const Icon(Icons.verified_user_outlined),
+            leading: const Icon(Icons.verified_user_rounded),
             title: 'Trusted certificates',
             subtitle: 'Pinned by address, not by service',
             semanticHint: 'opens the trusted certificates list',
@@ -333,7 +333,7 @@ class _SettingsSummary extends ConsumerWidget {
             Text(dotSeparator.trim()),
             Icon(
               where == ConnectionRoute.home
-                  ? Icons.home_outlined
+                  ? Icons.home_rounded
                   : Icons.public_rounded,
               size: 15,
               color: room.inkSecondary,

@@ -42,7 +42,7 @@ class TrustedCertificatesScreen extends ConsumerWidget {
             ? const TitledBody(
                 title: _title,
                 child: AppEmptyState(
-                  icon: Icons.verified_user_outlined,
+                  icon: Icons.verified_user_rounded,
                   title: 'Nothing trusted yet',
                   message:
                       'A self-signed certificate you choose to trust, for a '
@@ -138,7 +138,7 @@ class _TrustedOriginCard extends ConsumerWidget {
   Future<void> _forget(BuildContext context, WidgetRef ref) async {
     final result = await showAppConfirmDialog(
       context: context,
-      icon: Icons.gpp_bad_outlined,
+      icon: Icons.gpp_bad_rounded,
       title: 'Forget this certificate?',
       message: services.isEmpty
           ? 'No service currently uses this address. Forgetting it just '
@@ -173,7 +173,7 @@ class _TrustedOriginCard extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(
-                Icons.verified_user_outlined,
+                Icons.verified_user_rounded,
                 size: 18,
                 color: colorScheme.onSurfaceVariant,
               ),

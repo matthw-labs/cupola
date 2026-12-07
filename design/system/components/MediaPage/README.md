@@ -44,6 +44,7 @@ Each sheet is drawn in the dark and the light room.
 - Operator, the full household: Resume on Jellyfin lit by the backdrop, a fact with its picture, a failure with its last answer, two Radarr copies, Bazarr, Seerr not set up.
 - Requester: the media servers only, no Manage, no Metacritic; and Request, over a title not on the server yet.
 - No backdrop (the poster, veiled), no artwork (the plate), waiting.
+- A phone scrolled 260pt: the title has moved up under the back plate, and the band under the plates is veiled (the veil comes up with the scroll, from 0 at rest to full at 24pt).
 - Media server only: no Seerr, no arr; the server names the title, with its synopsis and its poster.
 - Series: Resume the episode, the next to air, Sonarr's facts one row each (a stuck import with its remedy), the episodes a season at a time.
 - Series on a season: opened from a season or an episode of a media server, the episodes open on that season, not the one Play continues.

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:cupola/core/widgets/cupola_back_button.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/utils/arr_activity_display.dart';
@@ -89,11 +90,9 @@ class _TracearrViolationScreenState
     extends ConsumerState<TracearrViolationScreen> {
   bool _busy = false;
 
-  Widget _back(BuildContext context) => IconButton(
-    icon: const Icon(Icons.chevron_left_rounded),
+  Widget _back(BuildContext context) => CupolaBackButton(
     onPressed: () =>
         RouteUtils.popOrGo(context, ServiceRoutes.tracearrViolations),
-    tooltip: 'Back',
   );
 
   @override

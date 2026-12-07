@@ -1528,7 +1528,7 @@ class _MediaBrowseScaffoldState<T>
         !_selecting &&
         sections.isNotEmpty &&
         sections.first.label.isNotEmpty &&
-        visibleItems.length >= MediaBrowseIndex.minTitles;
+        MediaBrowseIndex.showsLettersFor(visibleItems.length);
     // The strip sits in the right margin; the wall gives it that margin so no
     // tile is ever under a finger meant for a letter.
     final rightMargin = showIndex ? MediaBrowseIndex.width : AppSpacing.lg;
@@ -2024,8 +2024,11 @@ class _MediaBrowseScaffoldState<T>
   List<_MediaBrowseSection> _buildSections(List<T> items) {
     // One unlabelled run under any order but Title A–Z. The headings used to be
     // unconditional, so a date-added wall printed "A" over a section whose
-    // first title happened to start with one.
-    if (!_sortOptions[_sortIndex].lettered) {
+    // first title happened to start with one. A short Title A–Z wall (under
+    // [MediaBrowseIndex.minTitles]) is one run too: its letters would only
+    // repeat a list a flick shows whole, and the strip does not come with it.
+    if (!_sortOptions[_sortIndex].lettered ||
+        !MediaBrowseIndex.showsLettersFor(items.length)) {
       return [_MediaBrowseSection(label: '', start: 0, end: items.length)];
     }
 

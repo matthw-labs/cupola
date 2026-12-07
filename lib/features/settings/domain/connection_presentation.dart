@@ -367,7 +367,7 @@ IconData failureIcon(ServiceFailureReason reason) => switch (reason) {
   ServiceFailureReason.invalidResponse => Icons.code_off_rounded,
   ServiceFailureReason.insecureTransport =>
     Icons.no_encryption_gmailerrorred_rounded,
-  ServiceFailureReason.unknown => Icons.error_outline_rounded,
+  ServiceFailureReason.unknown => Icons.error_rounded,
 };
 
 /// The version a service reported during a connection test, resolved into a

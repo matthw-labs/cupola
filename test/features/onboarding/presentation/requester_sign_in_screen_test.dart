@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:cupola/core/widgets/cupola_back_button.dart';
 import 'package:cupola/core/capability/audience.dart';
 import 'package:cupola/core/network/cert_trust.dart';
 import 'package:cupola/core/platform/browser_opener.dart';
@@ -316,14 +317,14 @@ void main() {
     await _tap(tester, harness, find.text('Continue'));
     expect(find.text('Sign in with email'), findsOneWidget);
 
-    await _tap(tester, harness, find.byType(BackButton));
+    await _tap(tester, harness, find.byType(CupolaBackButton));
     expect(find.text('Where is your Seerr?'), findsOneWidget);
     expect(
       tester.widget<TextField>(_address()).controller!.text,
       WorldHosts.seerr,
     );
 
-    await _tap(tester, harness, find.byType(BackButton));
+    await _tap(tester, harness, find.byType(CupolaBackButton));
     expect(find.text('I have a Seerr account'), findsOneWidget);
 
     await harness.unmount(tester);
@@ -439,7 +440,7 @@ void main() {
       await harness.settle(tester);
 
       expect(find.text('Sign in with email'), findsOneWidget);
-      await _tap(tester, harness, find.byType(BackButton));
+      await _tap(tester, harness, find.byType(CupolaBackButton));
       expect(
         tester.widget<TextField>(_address()).controller!.text,
         WorldHosts.seerr,

@@ -184,7 +184,7 @@ class _ServiceDashboardAppBar extends ConsumerWidget {
               child: MediaPlate(
                 label: 'Back to Stack',
                 icon: Icons.chevron_left_rounded,
-                iconSize: 26,
+                iconSize: 24,
                 // Back to Stack, as it says, when there is no page to pop:
                 // the service's own location was this very page, so the
                 // button did nothing on a service opened with nothing

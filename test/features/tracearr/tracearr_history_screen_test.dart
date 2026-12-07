@@ -113,6 +113,14 @@ Future<void> _tapPill(WidgetTester tester, String label) async {
   await tester.pumpAndSettle();
 }
 
+/// A filter remembered from an earlier visit: only watched, which comes past
+/// the edge once the four pills before it are drawn.
+class _Remembered extends TracearrHistoryFiltersNotifier {
+  @override
+  TracearrHistoryFilters build() =>
+      const TracearrHistoryFilters(onlyWatched: true);
+}
+
 Future<ProfileHarness> _pump(
   WidgetTester tester,
   Widget screen,
@@ -526,8 +534,8 @@ void main() {
       await harness.unmount(tester);
     });
 
-    testWidgets('every active filter and Clear are on screen at 390pt, '
-        'with no scrolling', (tester) async {
+    testWidgets('the filters are one row that scrolls sideways, and Clear is '
+        'pinned at its end, in reach', (tester) async {
       final harness = await _pump(
         tester,
         const TracearrHistoryScreen(),
@@ -540,11 +548,15 @@ void main() {
         ..onlyWatched(true)
         ..period(TracearrPeriod.last7);
       await tester.pumpAndSettle();
-      const width = 390.0;
-      for (final label in ['Last 7 days', 'Only watched', 'Clear']) {
-        final box = tester.getRect(find.text(label));
-        expect(box.left, greaterThanOrEqualTo(0), reason: label);
-        expect(box.right, lessThanOrEqualTo(width), reason: label);
+      const labels = ['Last 7 days', 'Only watched'];
+      // One line: every pill sits on the same row, each at least 44 high.
+      final rowY = tester.getCenter(find.text(labels.first)).dy;
+      for (final label in [...labels, 'Clear']) {
+        expect(
+          tester.getCenter(find.text(label)).dy,
+          closeTo(rowY, 0.5),
+          reason: label,
+        );
         final pill = tester.getSize(
           find.ancestor(
             of: find.text(label),
@@ -553,17 +565,69 @@ void main() {
         );
         expect(pill.height, greaterThanOrEqualTo(44), reason: label);
       }
-      expect(
-        find.descendant(
-          of: find.byType(TracearrHistoryScreen),
-          matching: find.byWidgetPredicate(
-            (w) =>
-                w is SingleChildScrollView &&
-                w.scrollDirection == Axis.horizontal,
-          ),
+      // The scroll holds the filters; Clear sits beside it, outside it.
+      final row = find.descendant(
+        of: find.byType(TracearrHistoryScreen),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is SingleChildScrollView &&
+              w.scrollDirection == Axis.horizontal,
         ),
+      );
+      expect(row, findsOneWidget);
+      expect(
+        find.descendant(of: row, matching: find.text('Clear')),
         findsNothing,
       );
+      final clear = tester.getRect(find.text('Clear'));
+      expect(clear.left, greaterThanOrEqualTo(0));
+      expect(clear.right, lessThanOrEqualTo(390));
+      await harness.unmount(tester);
+    });
+
+    testWidgets('a wide set of active filters keeps Clear on screen at 390pt', (
+      tester,
+    ) async {
+      final harness = await _pump(
+        tester,
+        const TracearrHistoryScreen(),
+        _Client(),
+        size: const Size(390, 3000),
+      );
+      ProviderScope.containerOf(
+          tester.element(find.byType(TracearrHistoryScreen)),
+        ).read(tracearrHistoryFiltersProvider.notifier)
+        ..onlyWatched(true)
+        ..period(TracearrPeriod.last7);
+      await tester.pumpAndSettle();
+
+      final clear = tester.getRect(find.text('Clear'));
+      expect(clear.right, lessThanOrEqualTo(390));
+      // And it answers a tap, which clears every filter.
+      await tester.tap(find.text('Clear'));
+      await tester.pumpAndSettle();
+      expect(find.text('Clear'), findsNothing);
+      await harness.unmount(tester);
+    });
+
+    testWidgets('a remembered filter past the edge is scrolled into view on '
+        'open, without an animation', (tester) async {
+      final harness = await _pump(
+        tester,
+        const TracearrHistoryScreen(),
+        _Client(),
+        size: const Size(390, 3000),
+        overrides: [
+          tracearrHistoryFiltersProvider.overrideWith(_Remembered.new),
+        ],
+      );
+      await tester.pump();
+
+      // Anyone, Any server, Any type and the period come before it, so it
+      // starts past the edge; it is on screen once the row has opened.
+      final pill = tester.getRect(find.text('Only watched'));
+      expect(pill.left, greaterThanOrEqualTo(0));
+      expect(pill.right, lessThanOrEqualTo(390));
       await harness.unmount(tester);
     });
 

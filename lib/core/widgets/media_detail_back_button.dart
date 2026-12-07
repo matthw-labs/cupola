@@ -174,7 +174,7 @@ class MediaDetailBackButton extends StatelessWidget {
             visualDensity: VisualDensity.standard,
             tapTargetSize: MaterialTapTargetSize.padded,
           ),
-          icon: const Icon(Icons.chevron_left_rounded, size: 22),
+          icon: const Icon(Icons.chevron_left_rounded, size: 24),
         ),
       ),
     );

@@ -5,6 +5,7 @@ import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/ambient_background.dart';
+import 'package:cupola/core/widgets/cupola_back_button.dart';
 import 'package:cupola/core/widgets/desktop_content_well.dart';
 import 'package:cupola/core/widgets/page_title.dart';
 
@@ -80,26 +81,43 @@ class GlassSurface extends StatelessWidget {
 /// The glass under the status bar, on a page that scrolls beneath it with no
 /// bar of its own (the media page, a person's page): a heading passing under
 /// the clock fades into the room instead of colliding with it. The room's
-/// ground, nearly opaque behind the clock and gone a little below it; no
-/// blur, for the reason [GlassSurface] gives. Ignores touches, and draws
-/// nothing where there is no top inset.
+/// ground, whole behind the clock and gone a little below it (the top inset
+/// plus [AppSpacing.xl]); no blur, for the reason [GlassSurface] gives. Ignores
+/// touches, and draws nothing where there is no top inset.
+///
+/// A page with a band under the clock (pinned plates) passes [extraExtent]:
+/// the room stays whole down the band and fades over its last
+/// [AppSpacing.lg]. [opacity] fades the whole scrim, for a page that veils
+/// only once it has scrolled.
 class StatusBarScrim extends StatelessWidget {
-  const StatusBarScrim({super.key});
+  const StatusBarScrim({super.key, this.extraExtent = 0, this.opacity = 1});
+
+  /// Height added below the clock's own band, or 0 for none.
+  final double extraExtent;
+
+  /// How much of the room it paints, 0 to 1.
+  final double opacity;
 
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
     if (top <= 0) return const SizedBox.shrink();
+    final height = top + AppSpacing.xl + extraExtent;
+    final band = extraExtent > 0;
     return IgnorePointer(
-      child: SizedBox(
-        height: top + AppSpacing.lg,
-        child: _ScrimPaint(
-          alphas: const [0.92, 0.72, 0],
-          inset: top,
-          room: AmbientRoom.maybeOf(context),
-          roomBox: context
-              .getElementForInheritedWidgetOfExactType<AmbientRoom>(),
-          ground: CupolaRoom.of(context).ground,
+      child: Opacity(
+        opacity: opacity,
+        child: SizedBox(
+          height: height,
+          child: _ScrimPaint(
+            alphas: band ? const [1, 1, 0] : const [1, 0.92, 0],
+            stops: band ? [0, (height - AppSpacing.lg) / height, 1] : null,
+            inset: top,
+            room: AmbientRoom.maybeOf(context),
+            roomBox: context
+                .getElementForInheritedWidgetOfExactType<AmbientRoom>(),
+            ground: CupolaRoom.of(context).ground,
+          ),
         ),
       ),
     );
@@ -311,6 +329,19 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
+  /// The back control a bar with no [leading] implies: the shared chevron, on
+  /// every platform, exactly where Flutter would draw its platform arrow. A
+  /// drawer keeps its own button, and a full-screen dialog keeps its close
+  /// button. A route that says it implies no dismissal (a settings section
+  /// beside its list, whose list is the way back) gets none.
+  Widget? _impliedBack(BuildContext context) {
+    if (!automaticallyImplyLeading || Scaffold.hasDrawer(context)) return null;
+    final route = ModalRoute.of(context);
+    if (route == null || !route.impliesAppBarDismissal) return null;
+    if (route.fullscreenDialog) return null;
+    return const CupolaBackButton();
+  }
+
   Widget _bar({required bool glass}) => Builder(
     builder: (context) => AppBar(
       backgroundColor: Colors.transparent,
@@ -325,7 +356,7 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
         final name? => _ScrolledUnderTitle(name: name),
         null => title,
       },
-      leading: leading,
+      leading: leading ?? _impliedBack(context),
       actions: actions,
       centerTitle: centerTitle,
       bottom: bottom,
