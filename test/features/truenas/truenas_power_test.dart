@@ -118,14 +118,14 @@ void main() {
       runTrueNasDetachedAction(
         ctx,
         action: () async => throw const TrueNasException('Connection closed'),
-        message: 'Rebooting nas…',
+        message: 'Restarting nas…',
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
 
       // Present tense, and nothing else: the error is indistinguishable from
       // success here, so claiming either would be a guess.
-      expect(find.text('Rebooting nas…'), findsOneWidget);
+      expect(find.text('Restarting nas…'), findsOneWidget);
       expect(find.textContaining('Could not'), findsNothing);
       expect(find.textContaining('Failed'), findsNothing);
     });

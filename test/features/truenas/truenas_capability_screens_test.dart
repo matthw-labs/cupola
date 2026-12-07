@@ -276,7 +276,10 @@ final _pages = <(String, Widget Function(), List<_Control> Function())>[
     '11 System hub',
     () => const TrueNasSystemHubScreen(),
     () => [
-      _c(find.widgetWithText(OutlinedButton, 'Reboot…'), 'reboot this server'),
+      _c(
+        find.widgetWithText(OutlinedButton, 'Restart…'),
+        'restart this server',
+      ),
       _c(
         find.widgetWithText(OutlinedButton, 'Shut down…'),
         'shut down this server',
