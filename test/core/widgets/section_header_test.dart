@@ -21,13 +21,9 @@ void main() {
     testWidgets('the implicit chevron stays on the title line', (tester) async {
       // The chevron was counted as a trailing control, so a plain tappable
       // header stacked and left the glyph alone on a line of its own.
-      await pump(
-        tester,
-        SectionHeader(title: 'Needs attention', onTap: () {}),
-        1.6,
-      );
+      await pump(tester, SectionHeader(title: 'Needs you', onTap: () {}), 1.6);
 
-      final title = tester.getRect(find.text('Needs attention'));
+      final title = tester.getRect(find.text('Needs you'));
       final chevron = tester.getRect(find.byIcon(Icons.chevron_right_rounded));
       expect(chevron.left, greaterThan(title.left));
       expect(chevron.top, lessThan(title.bottom));

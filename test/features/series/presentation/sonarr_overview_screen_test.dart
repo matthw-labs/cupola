@@ -53,7 +53,7 @@ void main() {
 
     expect(headers.map((header) => header.semanticHint), [
       'opens the Sonarr Calendar tab',
-      // Needs attention has no single destination: its rows belong to
+      // Needs you has no single destination: its rows belong to
       // different tabs, so it offers no link at all rather than a wrong one.
       null,
       'opens the Sonarr Library tab',

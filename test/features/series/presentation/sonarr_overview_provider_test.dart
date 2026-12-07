@@ -490,7 +490,7 @@ void main() {
     });
   });
 
-  group('Needs attention, assembled', () {
+  group('Needs you, assembled', () {
     test('faults come before the backlog', () async {
       final container = _container(
         _ScriptedSonarr(

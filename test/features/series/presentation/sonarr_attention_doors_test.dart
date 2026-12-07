@@ -1,4 +1,4 @@
-/// Sonarr's Needs attention leads where the fault is fixed: a stuck season pack
+/// Sonarr's Needs you leads where the fault is fixed: a stuck season pack
 /// is one download and opens its page, several downloads in one state are one
 /// row that opens the Queue tab, and the backlog opens Wanted.
 library;
