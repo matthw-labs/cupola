@@ -133,6 +133,7 @@ class HomeDownloadsModule extends ConsumerWidget {
     final clientSetUp = downloadClients.any(settings.isServiceConfigured);
     final subtitle = downloadsSubtitle(
       moving: data.movingCount,
+      idle: data.idleCount,
       stuck: stuck.length,
       queued: data.queued.length,
       clientSetUp: clientSetUp,
@@ -238,6 +239,7 @@ class HomeDownloadsModule extends ConsumerWidget {
     }
     final subtitle = downloadsKnownSubtitle(
       moving: drawing.moving,
+      idle: drawing.idle,
       queued: drawing.queued,
       whole: drawing.whole,
       hasRows: rows.isNotEmpty,

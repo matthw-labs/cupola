@@ -58,7 +58,7 @@ void main() {
           theme: AppTheme.darkTheme(),
           home: Scaffold(
             body: SingleChildScrollView(
-              child: ArrNeedsAttentionSection<SonarrAttentionKind>(
+              child: ArrNeedsYouSection<SonarrAttentionKind>(
                 service: ServiceKey.sonarr,
                 items: _attention,
                 queueRecords: _queue,
@@ -73,9 +73,7 @@ void main() {
     expect(find.text('2'), findsOneWidget);
 
     ProviderScope.containerOf(
-      tester.element(
-        find.byType(ArrNeedsAttentionSection<SonarrAttentionKind>),
-      ),
+      tester.element(find.byType(ArrNeedsYouSection<SonarrAttentionKind>)),
     ).read(_attention.notifier).stopAnswering();
     await tester.pumpAndSettle();
 
@@ -100,7 +98,7 @@ void main() {
           theme: AppTheme.darkTheme(),
           home: Scaffold(
             body: SingleChildScrollView(
-              child: ArrNeedsAttentionSection<SonarrAttentionKind>(
+              child: ArrNeedsYouSection<SonarrAttentionKind>(
                 service: ServiceKey.sonarr,
                 items: _attention,
                 queueRecords: _queue,

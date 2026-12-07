@@ -2,7 +2,7 @@
 
 Rendered from `lib/features/services/presentation/client_queue_browser.dart` and `lib/features/qbittorrent/presentation/widgets/torrent_selection_bar.dart` by `test/design_catalog/download_client_queue_catalog_test.dart`.
 
-The four download clients open on All. Torrents group as Needs attention, Downloading, Waiting, Seeding and Stopped. Usenet clients show Processing for jobs being repaired or unpacked. Unfamiliar states go under Other. A single surface, divided into lazy rows, holds each section. The heading carries the shared status, and a row shows its own status when it adds information.
+The four download clients open on All. Torrents group as Needs you, Downloading, Waiting, Seeding and Stopped. Usenet clients show Processing for jobs being repaired or unpacked. Unfamiliar states go under Other. A single surface, divided into lazy rows, holds each section. The heading carries the shared status, and a row shows its own status when it adds information.
 
 Search and status filters narrow the view. Sort reorders rows within each section. The chosen field and direction are visible beneath the filters. Missing values follow known values in either direction. Stale speeds and estimates do not provide sort keys.
 

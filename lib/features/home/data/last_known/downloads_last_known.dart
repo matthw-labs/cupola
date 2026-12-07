@@ -34,6 +34,7 @@ import 'package:cupola/features/services/presentation/services_provider.dart';
 typedef DownloadsDrawing = ({
   List<ServiceQueueItem> rows,
   int moving,
+  int idle,
   int queued,
   bool whole,
 });
@@ -49,6 +50,7 @@ DownloadsDrawing downloadsDrawingOf(ServicesInFlight data) {
               if (isDownloadFault(item.fault)) item,
           ]),
     moving: data.movingCount,
+    idle: data.idleCount,
     queued: data.queued.length,
     whole: coverage.isWhole,
   );
@@ -87,6 +89,7 @@ final downloadsLastKnown = HomeLastKnownSlot<DownloadsDrawing>(
       'whole': drawing.whole,
       if (drawing.whole) ...{
         'moving': drawing.moving,
+        'idle': drawing.idle,
         'queued': drawing.queued,
       },
       'rows': [
@@ -108,6 +111,8 @@ final downloadsLastKnown = HomeLastKnownSlot<DownloadsDrawing>(
     // one would count and say `Nothing is downloading` over it.
     if (rows.length > downloadsRowLimit || rows.contains(null)) return null;
     final moving = whole ? _count(data['moving']) : 0;
+    // A drawing saved before idle was counted has no `idle`: none was counted.
+    final idle = whole ? (_count(data['idle']) ?? 0) : 0;
     final queued = whole ? _count(data['queued']) : 0;
     if (moving == null || queued == null) return null;
     if (rows.isEmpty && !whole) return null;
@@ -115,6 +120,7 @@ final downloadsLastKnown = HomeLastKnownSlot<DownloadsDrawing>(
     return (
       rows: [for (final row in rows) row!],
       moving: moving,
+      idle: idle,
       queued: queued,
       whole: whole,
     );

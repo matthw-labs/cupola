@@ -66,7 +66,7 @@ class LidarrOverviewScreen extends StatelessWidget {
       topPadding: topPadding,
       refresh: _refresh,
       sections: (ref) => [
-        ArrNeedsAttentionSection(
+        ArrNeedsYouSection(
           service: ServiceKey.lidarr,
           items: lidarrNeedsAttentionProvider,
           queueRecords: lidarrQueueRecordsProvider,
@@ -75,6 +75,10 @@ class LidarrOverviewScreen extends StatelessWidget {
             lidarrQueueRecordsProvider,
             lidarrMissingPageProvider,
           ],
+        ),
+        ArrWantedSection(
+          service: ServiceKey.lidarr,
+          items: lidarrNeedsAttentionProvider,
         ),
         const _RecentlyAddedSection(),
         ArrHistoryTodaySection(
@@ -109,7 +113,7 @@ void _refresh(WidgetRef ref) {
   ref.invalidate(lidarrRootFoldersProvider);
 }
 
-// ─── 1. Needs attention ─────────────────────────────────────────────────────
+// ─── 1. Needs you ───────────────────────────────────────────────────────────
 
 // ─── 2. Recently added ──────────────────────────────────────────────────────
 

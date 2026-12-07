@@ -8,6 +8,7 @@ import 'package:cupola/features/music/domain/models/lidarr_artist.dart';
 import 'package:cupola/features/music/presentation/lidarr_overview_provider.dart';
 import 'package:cupola/features/services/domain/attention_door.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
+import 'package:cupola/features/services/domain/wanted_view.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 
 import '../../../test_helpers/fake_services.dart';
@@ -188,7 +189,10 @@ void main() {
         const ArrRecordPage(records: [], total: 5),
       );
 
-      expect(item!.door, const AttentionDoor.tab(ServiceTab.wanted));
+      expect(
+        item!.door,
+        const AttentionDoor.tab(ServiceTab.wanted, view: WantedView.missing),
+      );
     });
 
     test('a floor is spoken as at least', () {

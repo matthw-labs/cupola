@@ -24,7 +24,7 @@
 /// own network (`immich.lan`, a Docker service name), so from a phone away from
 /// home every such host fails. A failed probe is therefore an observation, said
 /// with where it was made ("not reachable from this device"), and never a
-/// fault: Needs attention lists only what NPM itself declared.
+/// fault: Needs you lists only what NPM itself declared.
 ///
 /// Three rules follow, and they are the reason this file exists rather than the
 /// fold living in the widget:
@@ -65,7 +65,7 @@ import 'package:cupola/features/services/domain/attention_door.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/services/domain/services_semantics.dart';
 
-/// Fault rows the Needs attention region draws before its header's census is
+/// Fault rows the Needs you region draws before its header's census is
 /// the only place the rest are reported.
 const int npmAttentionPreviewLimit = 4;
 
@@ -128,7 +128,7 @@ String? npmUpstreamClause(NpmUpstream upstream) => switch (upstream) {
   NpmUpstream.unchecked => null,
 };
 
-// ─── Needs attention ────────────────────────────────────────────────────────
+// ─── Needs you ──────────────────────────────────────────────────────────────
 
 /// The three faults NPM itself declares, **worst first**.
 ///
@@ -169,7 +169,7 @@ enum NpmAttentionKind {
   StatusTone get tone => StatusTone.warning;
 }
 
-/// One row of Needs attention: what is wrong, to what, and the evidence.
+/// One row of Needs you: what is wrong, to what, and the evidence.
 ///
 /// Every row leads to the tab that lists it: Proxy hosts for a refused
 /// configuration, Certificates for a lapsed or lapsing one. NPM's hosts and
@@ -361,7 +361,7 @@ List<NpmAttentionItem> npmAttentionItems({
   );
 }
 
-/// The Needs attention header: the census.
+/// The Needs you header: the census.
 ///
 /// `—` while the documents are in flight or after they failed, never `0`: a
 /// zero here says "nothing is wrong", which is precisely the reading a user
@@ -597,7 +597,7 @@ StatusTone _certificateTone(NpmCertificate certificate, DateTime now) {
 /// **Lapsed and lapsing are counted apart, and worst is named first.**
 /// [NpmCertificate.isExpiringSoon] has no lower bound on purpose (see its doc),
 /// so folding both into one `N expiring` would let this header say `2 expiring`
-/// about two certificates that are already dead, while the Needs attention
+/// about two certificates that are already dead, while the Needs you
 /// region three inches above it says `Certificate expired`. One screen stating
 /// one fact at two severities, with the header stating the softer one, is the
 /// figure that lies.

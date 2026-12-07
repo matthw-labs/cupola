@@ -81,7 +81,7 @@ void main() {
     expect(
       tester
           .widget<SectionHeader>(
-            find.widgetWithText(SectionHeader, 'Needs attention'),
+            find.widgetWithText(SectionHeader, 'Needs you'),
           )
           .subtitle,
       // No fault, and a count of none is not drawn under the heading.

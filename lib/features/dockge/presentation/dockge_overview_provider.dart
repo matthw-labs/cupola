@@ -203,7 +203,7 @@ class DockgeIdleGroup {
 /// drawn under the running stacks.
 ///
 /// Every state here is **backlog**, and none is a fault, which is why the page
-/// has no Needs attention section: Dockge reports nothing that could fill it.
+/// has no Needs you section: Dockge reports nothing that could fill it.
 ///
 ///  * a stopped stack (Dockge's `EXITED`) is a stack somebody brought down, or
 ///    one that crashed, and Dockge cannot tell which. Its stack list carries no

@@ -74,6 +74,7 @@ import 'package:cupola/features/series/presentation/series_screen.dart';
 import 'package:cupola/features/transmission/presentation/transmission_screen.dart';
 import 'package:cupola/features/transmission/presentation/transmission_tab_screens.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
+import 'package:cupola/features/services/domain/wanted_view.dart';
 import 'package:cupola/features/services/presentation/service_all_screens.dart';
 import 'package:cupola/features/home/presentation/home_screen.dart';
 import 'package:cupola/features/services/presentation/stack_screen.dart';
@@ -110,6 +111,33 @@ import '../test_helpers/settings_scope.dart';
 
 void main() {
   group('routerProvider', () {
+    testWidgets('the Wanted tab reads its view from the location, and an '
+        'absent one is the first list', (tester) async {
+      final container = await _pumpRouter(tester);
+      final router = container.read(routerProvider);
+
+      router.go('${ServiceRoutes.radarr}/wanted?view=cutoff');
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<ArrTabScreen>(find.byType(ArrTabScreen)).view,
+        WantedView.cutoff,
+      );
+
+      router.go('${ServiceRoutes.sonarr}/wanted?view=missing');
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<ArrTabScreen>(find.byType(ArrTabScreen)).view,
+        WantedView.missing,
+      );
+
+      router.go('${ServiceRoutes.sonarr}/wanted');
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<ArrTabScreen>(find.byType(ArrTabScreen)).view,
+        isNull,
+      );
+    });
+
     testWidgets('starts on the Home', (tester) async {
       final container = await _pumpRouter(tester);
       final router = container.read(routerProvider);

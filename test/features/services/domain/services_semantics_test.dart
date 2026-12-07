@@ -116,13 +116,13 @@ void main() {
         clean: 0,
         total: 2,
         qualifiers: const [
-          'Radarr needs a look',
-          'Sonarr needs a look',
+          'Radarr needs you',
+          'Sonarr needs you',
           'Lidarr checking',
         ],
         onlyAtHome: 4,
       ),
-      '0 of 2 clean\u00A0· Radarr needs a look\u00A0· Sonarr needs a look\u00A0· 1 other\u00A0· '
+      '0 of 2 clean\u00A0· Radarr needs you\u00A0· Sonarr needs you\u00A0· 1 other\u00A0· '
       '4 only at home',
     );
   });

@@ -61,7 +61,7 @@ Arrived's carry back and forward at their end while the row runs past the window
   list rows unless the module passes its own skeleton, a poster row for Arrived). Never a spinner in the middle of the
   Home. Spoken `Loading downloads`.
 - **Ready** (the default constructor): the name, the line under it in `meta` and `inkSecondary` (`2 wait for you`,
-  `3 moving · 1 stuck · 40.4 MB/s`), an optional quiet link at the end of the heading, the rows. Rows are
+  `3 moving · 1 stuck · 40.4 MB/s`; an active download receiving nothing is `N idle`, said after the moving ones and never counted as moving, and the speed is shown only with at least one moving), an optional quiet link at the end of the heading, the rows. Rows are
   rows of the slab, a hairline between them, never cards inside it.
 - **Nothing to say**: no frame. The module draws nothing and the next one moves up: the Home has no empty boxes. Only
   when every source answered: a source that did not answer is not an empty one.

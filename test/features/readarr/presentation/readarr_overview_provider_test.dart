@@ -289,15 +289,14 @@ void main() {
       );
     });
 
-    test('both backlog rows open Wanted', () {
-      expect(
-        readarrBelowCutoffItem(3)!.door,
-        const AttentionDoor.tab(ServiceTab.wanted),
-      );
+    test('the missing row opens Wanted, the cutoff row is no door', () {
       expect(
         readarrMissingBooksItem([_author(books: 3, files: 1)])!.door,
         const AttentionDoor.tab(ServiceTab.wanted),
       );
+      // Readarr's Wanted tab lists missing books only: a door here would open
+      // a list without the books the row counts.
+      expect(readarrBelowCutoffItem(3)!.door, isNull);
     });
   });
 

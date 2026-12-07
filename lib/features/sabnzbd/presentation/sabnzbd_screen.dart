@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
 import 'package:cupola/core/lifecycle/page_activity.dart';
+import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
@@ -106,7 +107,7 @@ class _SabnzbdDashboard extends ConsumerWidget {
       final reading = readings[slot];
       final status = slot.status.trim().toLowerCase();
       if (reading?.fault != null || status == 'failed') {
-        return 'Needs attention';
+        return 'Needs you';
       }
       if (const {
         'repairing',
@@ -139,7 +140,7 @@ class _SabnzbdDashboard extends ConsumerWidget {
       ),
       countLabel: (count) => count == 1 ? '1 job' : '$count jobs',
       sections: [
-        'Needs attention',
+        'Needs you',
         'Downloading',
         'Waiting',
         'Processing',
@@ -166,7 +167,7 @@ class _SabnzbdDashboard extends ConsumerWidget {
           delayed ||
                   paused ||
                   sectionOf(row) == 'Stopped' ||
-                  sectionOf(row) == 'Needs attention'
+                  sectionOf(row) == 'Needs you'
               ? null
               : sabnzbdParseTimeLeft(row.timeLeft)?.inSeconds,
         DownloadQueueSort.size => row.mb,
@@ -407,9 +408,14 @@ class _QueueTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // A failed job is a fault whatever the client gave as its reason: the
+    // tone rule's amber, labelled `Failed`.
+    final failed = slot.status.trim().toLowerCase() == 'failed';
     return DownloadQueueTile.inGroup(
-      statusLabel: reason,
-      statusTone: reason == null ? StatusTone.neutral : StatusTone.warning,
+      statusLabel: reason ?? (failed ? StateWord.failed.label : null),
+      statusTone: reason == null && !failed
+          ? StatusTone.neutral
+          : StatusTone.warning,
       title: slot.filename,
       // The app's word for the state, never SABnzbd's raw `Paused`.
       subtitleLead: slot.status.trim().isEmpty

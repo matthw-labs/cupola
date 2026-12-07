@@ -41,6 +41,7 @@ ServicesInFlight _inFlight({
   preview: moving,
   activeCount: moving.length,
   movingCount: moving.length,
+  idleCount: 0,
   queued: queued,
   faults: faults,
   held: 0,

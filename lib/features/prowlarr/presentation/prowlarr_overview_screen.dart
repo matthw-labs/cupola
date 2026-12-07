@@ -71,7 +71,7 @@ void _refresh(WidgetRef ref) {
   ref.invalidate(prowlarrOverviewRecentProvider);
 }
 
-// ─── 1. Needs attention ─────────────────────────────────────────────────────
+// ─── 1. Needs you ───────────────────────────────────────────────────────────
 
 /// What needs a decision, before the inventory and before the history.
 class _AttentionSection extends ConsumerWidget {
@@ -84,7 +84,7 @@ class _AttentionSection extends ConsumerWidget {
 
     return ServiceOverviewSection(
       service: ServiceKey.prowlarr,
-      title: 'Needs attention',
+      title: 'Needs you',
       // "—" while it loads or after it failed: a "0" printed over an
       // unanswered question is a claim nobody made.
       subtitle: total == null ? '—' : '$total',
@@ -94,8 +94,8 @@ class _AttentionSection extends ConsumerWidget {
       child: AsyncValueWidget<ProwlarrOverviewSection>.section(
         value: section,
         service: ServiceKey.prowlarr,
-        consequence: 'what needs attention is not shown',
-        loadingLabel: 'Loading what needs attention',
+        consequence: 'what needs you is not shown',
+        loadingLabel: 'Loading what needs you',
         onRetry: () {
           ref.invalidate(prowlarrIndexerStatusProvider);
           ref.invalidate(prowlarrIndexersProvider);
@@ -192,7 +192,7 @@ class _RecentSection extends ConsumerWidget {
   }
 }
 
-/// A row of Needs attention: a fault, and the way to where it is fixed.
+/// A row of Needs you: a fault, and the way to where it is fixed.
 ///
 /// Several failing indexers are one row whose door is the Indexers tab; one
 /// failing indexer opens its own page and can be tested from here, through
@@ -250,7 +250,7 @@ class _AttentionRow extends ConsumerWidget {
 }
 
 /// A row of the two regions that are inventory and history: a dot in the
-/// row's tone. (Needs attention has its own, [_AttentionRow].)
+/// row's tone. (Needs you has its own, [_AttentionRow].)
 class _ProwlarrRow extends StatelessWidget {
   const _ProwlarrRow({required this.row});
 

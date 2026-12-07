@@ -635,7 +635,7 @@ class _ManualImportReviewScreenState
     // that never said what it was hiding.
     return [
       SectionHeader.action(
-        title: 'Needs attention',
+        title: 'Needs you',
         subtitle: _fileCount(attention.length, 'needs a match', 'need a match'),
         trailing: canAssignTogether
             ? TextButton.icon(

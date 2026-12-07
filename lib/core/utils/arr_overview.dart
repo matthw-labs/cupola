@@ -1,5 +1,5 @@
 /// What the four \*arr Overviews (Radarr, Sonarr, Lidarr, Readarr) read the
-/// same way, said once: the shape of a Needs attention row, of a History today
+/// same way, said once: the shape of a Needs you or Wanted row, of a History today
 /// row, and the readings of an \*arr record they are made from.
 ///
 /// Per service stay the enum of faults (its members differ), what a record's
@@ -62,7 +62,7 @@ String? historyRecordSize(Map<String, dynamic> record) {
 /// The substring `stall` in the error, the status or a status message: the
 /// \*arr's own words for it vary by client. Not `ArrQueueEntry`'s test, which
 /// looks for `stalled` or `no connections` in the error and the messages only:
-/// that one decides a queue row's colour, this one a Needs attention fault, and
+/// that one decides a queue row's colour, this one a Needs you fault, and
 /// the two do not agree on `status`.
 bool isStalledRecord(Map<String, dynamic> record) {
   final haystack = [
@@ -103,7 +103,7 @@ abstract interface class ArrAttentionKind {
   IconData get icon;
 }
 
-/// One row of Needs attention: what happened, to what, and when.
+/// One row of Needs you or Wanted: what happened, to what, and when.
 ///
 /// Every row leads somewhere: a download's own page for one stuck or failed
 /// download, the Queue tab for the several a folded row stands for, the

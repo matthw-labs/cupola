@@ -8,6 +8,7 @@ import 'package:cupola/features/series/domain/models/sonarr_series.dart';
 import 'package:cupola/features/series/presentation/sonarr_overview_provider.dart';
 import 'package:cupola/features/services/domain/attention_door.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
+import 'package:cupola/features/services/domain/wanted_view.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 
 import '../../../test_helpers/fake_services.dart';
@@ -262,15 +263,15 @@ void main() {
       expect(row.door, const AttentionDoor.tab(ServiceTab.queue));
     });
 
-    test('the backlog opens Wanted, which lists what is missing and what is '
-        'below its cutoff', () {
+    test('the backlog opens Wanted on the list it names: missing episodes on '
+        'Missing, episodes below the cutoff on Cutoff unmet', () {
       expect(
         sonarrMissingEpisodesItem(12)!.door,
-        const AttentionDoor.tab(ServiceTab.wanted),
+        const AttentionDoor.tab(ServiceTab.wanted, view: WantedView.missing),
       );
       expect(
         sonarrBelowCutoffItem(3)!.door,
-        const AttentionDoor.tab(ServiceTab.wanted),
+        const AttentionDoor.tab(ServiceTab.wanted, view: WantedView.cutoff),
       );
     });
   });

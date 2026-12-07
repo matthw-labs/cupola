@@ -243,7 +243,7 @@ void main() {
       expect(find.textContaining('not set up'), findsNothing);
       expect(find.text('Signed out'), findsOne);
       expect(find.textContaining('fault'), findsNothing);
-      expect(find.textContaining('needs a look'), findsNothing);
+      expect(find.textContaining('needs you'), findsNothing);
 
       await harness.unmount(tester);
     });
@@ -262,11 +262,11 @@ void main() {
       // Radarr and Sonarr carry the world's faults (a stall, an import),
       // which Needs you holds; Seerr is among the clean.
       expect(find.text('3 of 5 clean\u00A0·'), findsOne);
-      expect(find.text('Radarr needs a look\u00A0·'), findsOne);
-      expect(find.textContaining('Sonarr needs a look'), findsOne);
+      expect(find.text('Radarr needs you\u00A0·'), findsOne);
+      expect(find.textContaining('Sonarr needs you'), findsOne);
       expect(find.textContaining('not set up'), findsNothing);
       expect(find.textContaining('with a fault'), findsNothing);
-      expect(find.textContaining('Seerr needs a look'), findsNothing);
+      expect(find.textContaining('Seerr needs you'), findsNothing);
 
       await harness.unmount(tester);
     });

@@ -42,7 +42,7 @@ void main() {
       tester
           .widgetList<SectionHeader>(find.byType(SectionHeader))
           .map((header) => header.title),
-      ['Needs attention', 'Root folder', 'History'],
+      ['Needs you', 'Root folder', 'History'],
     );
   });
 
@@ -119,7 +119,7 @@ void main() {
     final header = tester
         .widgetList<SectionHeader>(find.byType(SectionHeader))
         .first;
-    expect(header.title, 'Needs attention');
+    expect(header.title, 'Needs you');
     // "0" here would be a claim that nothing needs the user, made about a
     // queue that was never read.
     expect(header.subtitle, '—');

@@ -35,7 +35,7 @@ void main() {
       tester
           .widgetList<SectionHeader>(find.byType(SectionHeader))
           .map((header) => header.title),
-      ['Needs attention', 'Queue', 'Categories', 'Session'],
+      ['Needs you', 'Queue', 'Categories', 'Session'],
     );
 
     // RSS is absent rather than stubbed: no `/api/v2/rss/*` call exists in
@@ -160,7 +160,7 @@ void main() {
     // length of the sample below it, which would tell a user with nine broken
     // torrents they had three.
     final header = tester.widget<SectionHeader>(
-      find.widgetWithText(SectionHeader, 'Needs attention'),
+      find.widgetWithText(SectionHeader, 'Needs you'),
     );
     expect(header.subtitle, '9');
     // Three rows, in the worst-first order the fault kinds declare.
@@ -182,7 +182,7 @@ void main() {
     );
 
     // Not in Needs attention…
-    expect(find.text('Needs attention'), findsOneWidget);
+    expect(find.text('Needs you'), findsOneWidget);
     expect(find.textContaining('Paused.Release'), findsNothing);
     // …and not in the queue preview either, but present in the census the
     // header prints, as a plain figure in the ordinary ink.

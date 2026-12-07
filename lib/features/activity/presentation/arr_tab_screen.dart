@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/api/base_arr_service.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
@@ -24,6 +25,7 @@ import 'package:cupola/features/activity/presentation/widgets/service_wanted_row
 import 'package:cupola/features/activity/presentation/widgets/sonarr_wanted_hierarchy.dart';
 import 'package:cupola/features/movies/data/radarr_service.dart';
 import 'package:cupola/features/series/data/sonarr_service.dart';
+import 'package:cupola/features/services/domain/wanted_view.dart';
 import 'package:cupola/features/services/presentation/services_history.dart';
 import 'package:cupola/features/settings/data/connection_reach_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
@@ -92,11 +94,17 @@ class ArrTabScreen extends ConsumerStatefulWidget {
     required this.serviceType,
     required this.mode,
     this.topPadding = 0,
+    this.view,
   });
 
   final ServiceType serviceType;
   final ArrTabMode mode;
   final double topPadding;
+
+  /// The Wanted list to open on, from the location's `?view=`. Read when the
+  /// tab is built and again when the location changes its view; null is the
+  /// first list.
+  final WantedView? view;
 
   @override
   ConsumerState<ArrTabScreen> createState() => _ArrTabScreenState();
@@ -138,10 +146,36 @@ class _ArrTabScreenState extends ConsumerState<ArrTabScreen> {
   @override
   void initState() {
     super.initState();
+    _wantedSegment = _segmentOf(widget.view);
     if (ref.read(currentSettingsProvider).isServiceConfigured(_service)) {
       _future = _load();
     }
   }
+
+  @override
+  void didUpdateWidget(ArrTabScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // A door that names another view moves the same tab, which is not
+    // rebuilt: the segment follows the location, which the pill also writes
+    // ([_writeView]), so a rebuild for any other reason leaves it alone.
+    final segment = _segmentOf(widget.view);
+    if (widget.view == oldWidget.view ||
+        widget.mode != ArrTabMode.wanted ||
+        segment == _wantedSegment) {
+      return;
+    }
+    // Build-time assignment, not setState: this runs while the parent builds.
+    _wantedSegment = segment;
+    _movieQualityProfiles = null;
+    if (ref.read(currentSettingsProvider).isServiceConfigured(_service)) {
+      _future = _load();
+    }
+  }
+
+  static WantedSegment _segmentOf(WantedView? view) => switch (view) {
+    WantedView.cutoff => WantedSegment.cutoffUnmet,
+    WantedView.missing || null => WantedSegment.missing,
+  };
 
   Future<List<dynamic>> _load() {
     final service = ref.read(resolvedArrServiceProvider(widget.serviceType));
@@ -174,6 +208,29 @@ class _ArrTabScreenState extends ConsumerState<ArrTabScreen> {
       _movieQualityProfiles = null;
       _future = _load();
     });
+    _writeView(segment);
+  }
+
+  /// Puts the list just chosen in the location, the one place a door names a
+  /// list. Without it the location kept the door's view after the user moved:
+  /// the same door tapped again went to the location it already held, so the
+  /// tab stayed on the list the user had picked, not the one the row names.
+  /// The rebuild this causes finds the segment already chosen and reads
+  /// nothing twice. Outside a router (a widget test) the pill only moves.
+  void _writeView(WantedSegment segment) {
+    if (GoRouter.maybeOf(context) == null) return;
+    final uri = GoRouterState.of(context).uri;
+    final view = switch (segment) {
+      WantedSegment.cutoffUnmet => WantedView.cutoff,
+      WantedSegment.missing => WantedView.missing,
+    };
+    context.go(
+      uri
+          .replace(
+            queryParameters: {...uri.queryParameters, 'view': view.query},
+          )
+          .toString(),
+    );
   }
 
   /// Where this tab's artwork is read from: the lens's connection, at the

@@ -146,6 +146,7 @@ final _evening = (
   ],
   activeCount: 3,
   movingCount: 3,
+  idleCount: 0,
   queued: [
     _download(
       'Sintel · 2160p',
@@ -879,6 +880,7 @@ void main() {
               preview: _evening.preview,
               activeCount: 3,
               movingCount: 3,
+              idleCount: 0,
               queued: const <ServiceQueueItem>[],
               faults: const <ServiceQueueItem>[],
               held: 0,
@@ -897,6 +899,82 @@ void main() {
         ],
       ),
       CatalogScene(
+        'Downloads · one moving and two idle at 4.2 MB/s: the line counts '
+        'the idle ones after the moving one, and the speed is the mover\'s '
+        'alone; the idle rows keep their place in the list',
+        (_) => const HomeDownloadsModule(),
+        width: 390,
+        overrides: [
+          currentSettingsProvider.overrideWith((ref) => _clientSettings),
+          servicesInFlightProvider.overrideWith(
+            (ref) async => (
+              preview: [
+                _download(
+                  'Sintel · 2160p',
+                  'Sintel.2010.2160p.BluRay',
+                  id: '5',
+                  progress: 0.4,
+                  eta: 360,
+                ),
+                for (final id in ['6', '7'])
+                  ServiceQueueItem(
+                    service: ServiceKey.qbittorrent,
+                    title: 'Elephants Dream',
+                    progress: 0.12,
+                    clientLabel: 'qBittorrent',
+                    id: id,
+                    rateBytesPerSecond: 0,
+                  ),
+              ],
+              activeCount: 1,
+              movingCount: 1,
+              idleCount: 2,
+              queued: const <ServiceQueueItem>[],
+              faults: const <ServiceQueueItem>[],
+              held: 0,
+              rateBytesPerSecond: 4404019,
+              clients: 1,
+              coverage: SourceCoverage.answeredBy(ServiceKey.qbittorrent),
+            ),
+          ),
+          servicesArrHistoryProvider.overrideWith((ref) async => _noHistory),
+        ],
+      ),
+      CatalogScene(
+        'Downloads · three idle and nothing moving: the line says `3 idle` '
+        'alone, with no speed beside it',
+        (_) => const HomeDownloadsModule(),
+        width: 390,
+        overrides: [
+          currentSettingsProvider.overrideWith((ref) => _clientSettings),
+          servicesInFlightProvider.overrideWith(
+            (ref) async => (
+              preview: [
+                for (final id in ['6', '7', '8'])
+                  ServiceQueueItem(
+                    service: ServiceKey.qbittorrent,
+                    title: 'Elephants Dream',
+                    progress: 0.12,
+                    clientLabel: 'qBittorrent',
+                    id: id,
+                    rateBytesPerSecond: 0,
+                  ),
+              ],
+              activeCount: 0,
+              movingCount: 0,
+              idleCount: 3,
+              queued: const <ServiceQueueItem>[],
+              faults: const <ServiceQueueItem>[],
+              held: 0,
+              rateBytesPerSecond: 0,
+              clients: 1,
+              coverage: SourceCoverage.answeredBy(ServiceKey.qbittorrent),
+            ),
+          ),
+          servicesArrHistoryProvider.overrideWith((ref) async => _noHistory),
+        ],
+      ),
+      CatalogScene(
         'Downloads · nothing moving: a calm line and when the last download '
         'finished',
         (_) => const HomeDownloadsModule(),
@@ -908,6 +986,7 @@ void main() {
               preview: const <ServiceQueueItem>[],
               activeCount: 0,
               movingCount: 0,
+              idleCount: 0,
               queued: const <ServiceQueueItem>[],
               faults: const <ServiceQueueItem>[],
               held: 0,

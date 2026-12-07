@@ -45,7 +45,7 @@ void main() {
           .map((header) => header.title),
       ['Stacks'],
     );
-    expect(find.text('Needs attention'), findsNothing);
+    expect(find.text('Needs you'), findsNothing);
   });
 
   testWidgets('nothing the protocol cannot answer is drawn', (tester) async {

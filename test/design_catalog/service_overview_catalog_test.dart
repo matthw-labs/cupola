@@ -142,8 +142,9 @@ const _oneSonarr = SettingsModel(
   ],
 );
 
-/// Sonarr's Needs attention after the queue answered once and then stopped:
-/// two faults still held, and the failure riding on top of them.
+/// Sonarr's Needs you and Wanted after the queue answered once and then
+/// stopped: two faults still held (a stalled download and a failed import),
+/// the backlog beside them, and the failure riding on top of the faults.
 class _SonarrAttention
     extends AsyncNotifier<List<ArrAttentionItem<SonarrAttentionKind>>> {
   @override
@@ -154,9 +155,19 @@ class _SonarrAttention
       detail: 'qBittorrent\u00A0· The download is stalled',
     ),
     ArrAttentionItem(
+      kind: SonarrAttentionKind.importFailed,
+      headline: 'Import failed\u00A0· Nickel Boys S01 E03',
+      detail: 'Sonarr could not move it into the library',
+    ),
+    ArrAttentionItem(
       kind: SonarrAttentionKind.missing,
       headline: '12 episodes missing',
       detail: 'Sonarr keeps searching',
+    ),
+    ArrAttentionItem(
+      kind: SonarrAttentionKind.belowCutoff,
+      headline: '3 episodes below your quality cutoff',
+      detail: 'Sonarr keeps searching for an upgrade',
     ),
   ];
 
@@ -653,7 +664,7 @@ FakeSeerrService _seerrWithProblems() {
 }
 
 /// The five shapes a [ServiceOverviewRow] takes, one under another, as a
-/// Needs attention section would draw them. Tones are walked against the
+/// Needs you section would draw them. Tones are walked against the
 /// surface the rows sit on, as the screens do.
 class _RowKinds extends StatelessWidget {
   const _RowKinds();
@@ -936,7 +947,7 @@ void main() {
       ),
       CatalogScene(
         'RadarrOverviewScreen · loaded · identity, readouts, then Coming up, '
-        'Needs attention, Recently added and History in one scroll',
+        'Needs you, Wanted, Recently added and History in one scroll',
         (_) => _radarr(
           _ScriptedRadarr(),
           const RadarrOverviewScreen(topPadding: 0),
@@ -1063,31 +1074,38 @@ void main() {
         textScale: catalogTextScale,
       ),
       CatalogScene(
-        'ArrNeedsAttentionSection · Sonarr, the queue stopped answering after '
+        'ArrNeedsYouSection · Sonarr, the queue stopped answering after '
         'it had: the header keeps counting the two faults still drawn under it '
         '(Sonarr and Lidarr printed a dash here, over rows they were showing)',
         (_) => _radarr(
           _ScriptedRadarr(),
           Padding(
             padding: const EdgeInsets.all(16),
-            child: ArrNeedsAttentionSection<SonarrAttentionKind>(
-              service: ServiceKey.sonarr,
-              items: _sonarrAttention,
-              queueRecords: _sonarrQueuePage,
-              retry: const [],
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ArrNeedsYouSection<SonarrAttentionKind>(
+                  service: ServiceKey.sonarr,
+                  items: _sonarrAttention,
+                  queueRecords: _sonarrQueuePage,
+                  retry: const [],
+                ),
+                ArrWantedSection<SonarrAttentionKind>(
+                  service: ServiceKey.sonarr,
+                  items: _sonarrAttention,
+                ),
+              ],
             ),
           ),
           settings: _oneSonarr,
         ),
         width: 390,
-        height: 440,
+        height: 640,
         id: 'arr-needs-attention-failed-after-answering',
         act: (tester, scene) async {
           final section = find.descendant(
             of: scene,
-            matching: find.byType(
-              ArrNeedsAttentionSection<SonarrAttentionKind>,
-            ),
+            matching: find.byType(ArrNeedsYouSection<SonarrAttentionKind>),
           );
           ProviderScope.containerOf(
             tester.element(section),

@@ -314,8 +314,14 @@ class ServiceQueueItem {
   /// Whether this transfer is genuinely moving, or waiting to.
   bool get isActive => fault == null && !held;
 
-  /// Whether this transfer is moving now: active, and not waiting its turn.
-  bool get isMoving => isActive && !queued;
+  /// Whether this transfer is active, not waiting its turn, and receiving
+  /// nothing right now: its own reported rate is exactly 0. A rate the source
+  /// does not report (null) is not idle, because nothing says it is idle.
+  bool get isIdle => isActive && !queued && rateBytesPerSecond == 0;
+
+  /// Whether this transfer is moving now: active, not waiting its turn, and
+  /// not [isIdle].
+  bool get isMoving => isActive && !queued && !isIdle;
 
   /// Whether this row's client dates the last byte it received (qBittorrent,
   /// Transmission), so that its own clock, not a flag, decides a stall.
@@ -773,10 +779,11 @@ typedef ServicesQueue = ({
 /// states how many transfers there are, and it used to state it by counting
 /// the capped list: thirty downloads read "5 downloading".
 ///
-/// [preview] and [activeCount] are the **moving** rows only: a download
-/// waiting its turn is not moving, and is in [queued] instead, in its
-/// client's queue order, for the page that says when it starts. [movingCount]
-/// is the same figure as [activeCount] under its honest name.
+/// [preview] holds the **moving** rows and the idle ones, and [activeCount]
+/// is the moving rows only: a download waiting its turn is not moving, and is
+/// in [queued] instead, in its client's queue order, for the page that says
+/// when it starts. [movingCount] is the same figure as [activeCount] under its
+/// honest name, and [idleCount] counts the active ones receiving nothing.
 ///
 /// [coverage] is the queue's: [activeCount] is a count over the sources that
 /// answered, and only over them.
@@ -784,6 +791,7 @@ typedef ServicesInFlight = ({
   List<ServiceQueueItem> preview,
   int activeCount,
   int movingCount,
+  int idleCount,
   List<ServiceQueueItem> queued,
   List<ServiceQueueItem> faults,
   int held,
@@ -796,6 +804,7 @@ final servicesInFlightProvider = FutureProvider<ServicesInFlight>((ref) async {
   final queue = await ref.watch(servicesQueueProvider.future);
   final items = queue.items;
   final moving = items.where((item) => item.isMoving).toList(growable: false);
+  final idle = items.where((item) => item.isIdle).length;
   final queued = items
       .where((item) => item.isActive && item.queued)
       .toList(growable: false);
@@ -823,9 +832,15 @@ final servicesInFlightProvider = FutureProvider<ServicesInFlight>((ref) async {
   }
 
   return (
-    preview: moving.take(servicesQueuePreviewLimit).toList(growable: false),
+    // Idle rows stay in the preview, so a 0% download is still listed; they
+    // are not counted as moving.
+    preview: items
+        .where((item) => item.isMoving || item.isIdle)
+        .take(servicesQueuePreviewLimit)
+        .toList(growable: false),
     activeCount: moving.length,
     movingCount: moving.length,
+    idleCount: idle,
     queued: queued,
     faults: faults,
     held: held,

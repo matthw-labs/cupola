@@ -10,6 +10,7 @@ import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/utils/arr_overview.dart';
 import 'package:cupola/core/utils/image_utils.dart';
+import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/widgets/async_value_widget.dart';
 import 'package:cupola/core/widgets/beside_or_below.dart';
 import 'package:cupola/core/widgets/media_poster_card.dart';
@@ -124,8 +125,16 @@ void openAttentionDoor(
   AttentionDoor door,
 ) {
   switch (door) {
-    case AttentionTab(:final tab):
+    case AttentionTab(:final tab, :final view):
       goToServiceTab(context, service, tab);
+      // A view the row names is in the location, so the tab opens on it. The
+      // branch is already selected, so this only sets the query on it.
+      if (view != null) {
+        GoRouter.maybeOf(context)?.go(
+          '${ServiceRoutes.stack}/${service.routeParam}/${tab.segment}'
+          '?view=${view.query}',
+        );
+      }
     case AttentionDownload(:final instanceId, :final key):
       if (GoRouter.maybeOf(context) == null) return;
       context.openDownloadAt(instanceId: instanceId, key: key);
@@ -1495,7 +1504,7 @@ class ServiceOverviewOnlyAtHome extends ConsumerWidget {
   }
 }
 
-/// One row of Needs attention: the fault's glyph and words in its tone, the
+/// One row of Needs you or Wanted: the fault's glyph and words in its tone, the
 /// evidence under them, and where it leads.
 ///
 /// **The tone is the fault's own**, through the tone rule and never a raw
@@ -1567,12 +1576,14 @@ class ServiceHistoryRow extends StatelessWidget {
   }
 }
 
-/// The Needs attention section of an \*arr's Overview: faults first, the
-/// backlog last, each row its own door.
+/// The Needs you section of an \*arr's Overview: the warning-tone items only
+/// (the four \*arrs hold faults, and no approvals), amber, each row its own
+/// door. The backlog is not here (it is [ArrWantedSection]), so
+/// this header counts faults and nothing else.
 ///
 /// **No link in the header**: every row here belongs to a different tab (a
-/// stalled download to Queue, a backlog to Wanted), and a single destination
-/// would have to lie about some of them.
+/// stalled download to Queue, a failed import to its own page), and a single
+/// destination would have to lie about some of them.
 ///
 /// **The count is read through `hasValue`, never `asData`.** `asData` is null
 /// on an `AsyncError` even when Riverpod retained the value it had, while
@@ -1589,9 +1600,8 @@ class ServiceHistoryRow extends StatelessWidget {
 ///
 /// [retry] is every source the section is folded from: the fold, the raw queue
 /// walk and whatever the backlog row is read off.
-class ArrNeedsAttentionSection<K extends ArrAttentionKind>
-    extends ConsumerWidget {
-  const ArrNeedsAttentionSection({
+class ArrNeedsYouSection<K extends ArrAttentionKind> extends ConsumerWidget {
+  const ArrNeedsYouSection({
     super.key,
     required this.service,
     required this.items,
@@ -1612,26 +1622,30 @@ class ArrNeedsAttentionSection<K extends ArrAttentionKind>
   Widget build(BuildContext context, WidgetRef ref) {
     final value = ref.watch(items);
     final count = value.hasValue
-        ? value.requireValue.fold(0, (sum, item) => sum + item.count)
+        ? value.requireValue
+              .where(_isFault)
+              .fold(0, (sum, item) => sum + item.count)
         : null;
     final floor = ref.watch(queueRecords).value?.cutShort ?? false;
 
     return ServiceOverviewSection(
       service: service,
-      title: 'Needs attention',
+      title: 'Needs you',
       subtitle: count == null ? '—' : (floor ? Lexicon.floor(count) : '$count'),
       child: AsyncValueWidget<List<ArrAttentionItem<K>>>.section(
         value: value,
         service: service,
-        consequence: 'what needs attention is not shown',
-        loadingLabel: 'Loading what needs attention',
+        // Wanted is folded from the same read and draws nothing of its own
+        // while it fails, so this line names both.
+        consequence: 'what needs you and what is wanted are not shown',
+        loadingLabel: 'Loading what needs you',
         onRetry: () {
           for (final source in retry) {
             ref.invalidate(source);
           }
         },
         skeleton: const ServiceOverviewRowsSkeleton(rows: 2),
-        isEmpty: (data) => data.isEmpty,
+        isEmpty: (data) => !data.any(_isFault),
         // A resting state wears no alarm chrome: nothing is wrong, and saying
         // so is not an error state.
         emptyBuilder: const ServiceOverviewEmpty(
@@ -1640,7 +1654,7 @@ class ArrNeedsAttentionSection<K extends ArrAttentionKind>
         ),
         data: (data) => Column(
           children: [
-            for (final item in data)
+            for (final item in data.where(_isFault))
               ServiceAttentionRow(service: service, item: item),
           ],
         ),
@@ -1648,6 +1662,59 @@ class ArrNeedsAttentionSection<K extends ArrAttentionKind>
     );
   }
 }
+
+/// The Wanted section of an \*arr's Overview: the backlog (missing, below the
+/// quality cutoff), each row its own door into the Wanted tab, drawn in its
+/// neutral tone. Right after [ArrNeedsYouSection].
+///
+/// **Drawn only over a backlog it holds.** It is folded from the same read as
+/// Needs you, which draws the one skeleton while it loads and the one failure
+/// line when it fails (its "Everything below is what it said last" covers
+/// these rows too): a second line here would state the same cause twice, with
+/// a second Retry for the same read. With no backlog there is no heading
+/// either, since `Wanted` over nothing is noise.
+///
+/// **No count in the header**: each row states its own figure in its own unit
+/// (12 episodes missing, 3 below the cutoff), and a number beside the heading
+/// could only count the rows, which reads as a count of titles.
+class ArrWantedSection<K extends ArrAttentionKind> extends ConsumerWidget {
+  const ArrWantedSection({
+    super.key,
+    required this.service,
+    required this.items,
+  });
+
+  final ServiceKey service;
+
+  final ProviderListenable<AsyncValue<List<ArrAttentionItem<K>>>> items;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final value = ref.watch(items);
+    final backlog = value.hasValue
+        ? value.requireValue.where(_isBacklog).toList()
+        : <ArrAttentionItem<K>>[];
+    if (backlog.isEmpty) return const SizedBox.shrink();
+    return ServiceOverviewSection(
+      service: service,
+      title: 'Wanted',
+      child: Column(
+        children: [
+          for (final item in backlog)
+            ServiceAttentionRow(service: service, item: item),
+        ],
+      ),
+    );
+  }
+}
+
+/// A fault: amber, the one tone Needs you holds.
+bool _isFault<K extends ArrAttentionKind>(ArrAttentionItem<K> item) =>
+    item.tone == StatusTone.warning;
+
+/// Backlog: neutral, the tone Wanted holds.
+bool _isBacklog<K extends ArrAttentionKind>(ArrAttentionItem<K> item) =>
+    item.tone == StatusTone.neutral;
 
 /// The History section of an \*arr's Overview: what happened today, with a
 /// link to the History tab. Headed `History` with the word `today` beside it,

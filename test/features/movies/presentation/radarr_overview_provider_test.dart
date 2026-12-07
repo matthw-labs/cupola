@@ -8,6 +8,7 @@ import 'package:cupola/features/movies/domain/models/radarr_movie.dart';
 import 'package:cupola/features/movies/presentation/radarr_overview_provider.dart';
 import 'package:cupola/features/services/domain/attention_door.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
+import 'package:cupola/features/services/domain/wanted_view.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 
 import '../../../test_helpers/fake_services.dart';
@@ -551,7 +552,10 @@ void main() {
       expect(item.tone, StatusTone.neutral);
       expect(item.headline, '34 movies below your quality cutoff');
       // Wanted lists what is below its cutoff beside what is missing.
-      expect(item.door, const AttentionDoor.tab(ServiceTab.wanted));
+      expect(
+        item.door,
+        const AttentionDoor.tab(ServiceTab.wanted, view: WantedView.cutoff),
+      );
     });
 
     test('no backlog, no row', () {

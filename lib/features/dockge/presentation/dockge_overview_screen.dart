@@ -21,7 +21,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 /// which instances this login can reach. The stacks region ends in a link
 /// named exactly like the tab it jumps to.
 ///
-/// There is no Needs attention region. That region holds faults, and Dockge
+/// There is no Needs you region. That region holds faults, and Dockge
 /// reports none: a stopped stack may have been brought down on purpose, and
 /// the push says nothing more. A Dockge that does not answer is the stacks
 /// region's own error.

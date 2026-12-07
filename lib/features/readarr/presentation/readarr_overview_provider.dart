@@ -85,7 +85,7 @@ String readarrRecordTitle(Map<String, dynamic> record) {
       'Unknown release';
 }
 
-// ─── Needs attention ────────────────────────────────────────────────────────
+// ─── Needs you ──────────────────────────────────────────────────────────────
 
 /// The four conditions this screen can derive today, and their tones.
 ///
@@ -118,7 +118,7 @@ enum ReadarrAttentionKind implements ArrAttentionKind {
   final IconData icon;
 }
 
-/// One row of Needs attention (`ArrAttentionItem`).
+/// One row of Needs you or Wanted (`ArrAttentionItem`).
 typedef ReadarrAttentionItem = ArrAttentionItem<ReadarrAttentionKind>;
 
 // There is no standing "upstream is archived" row here, and its absence is
@@ -280,8 +280,8 @@ ReadarrAttentionItem? readarrBelowCutoffItem(int? total) {
         ? '1 book below your quality cutoff'
         : '$total books below your quality cutoff',
     detail: 'Readarr keeps searching for an upgrade',
-    // Wanted lists what is below its cutoff beside what is missing.
-    door: const AttentionDoor.tab(ServiceTab.wanted),
+    // No door: Readarr's Wanted tab lists missing books only, so a chevron
+    // here would open a list without these books in it.
   );
 }
 

@@ -41,6 +41,7 @@ void main() {
             preview: const <ServiceQueueItem>[],
             activeCount: 0,
             movingCount: 0,
+            idleCount: 0,
             queued: const <ServiceQueueItem>[],
             faults: [item],
             held: 0,
