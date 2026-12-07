@@ -72,8 +72,12 @@ class UrlUtils {
     return uri.replace(userInfo: '').toString();
   }
 
-  static const _invalidUrl =
-      'Enter a valid URL (e.g. https://192.168.1.100:7878)';
+  /// The malformed-address message, with the service's own port when the
+  /// caller knows its service: an example that names the wrong port teaches
+  /// the wrong address.
+  static String _invalidUrl(int? defaultPort) => defaultPort == null
+      ? 'Enter an address like https://192.168.1.100'
+      : 'Enter an address like https://192.168.1.100:$defaultPort';
   static const _credentialsInUrl =
       'Remove the username:password from the URL, enter credentials in their '
       'own fields';
@@ -105,6 +109,7 @@ class UrlUtils {
   static String? validateServiceHost(
     String? value, {
     bool allowCredentials = false,
+    int? defaultPort,
   }) {
     if (value == null || value.trim().isEmpty) {
       return 'Server URL is required';
@@ -120,12 +125,16 @@ class UrlUtils {
         return 'Only http:// and https:// addresses are supported';
       }
     } else {
-      if (trimmed.contains('://')) return _invalidUrl;
+      if (trimmed.contains('://')) return _invalidUrl(defaultPort);
       // Mirror the clients: a bare host means HTTPS.
       trimmed = 'https://$trimmed';
     }
 
-    return _validateParsed(trimmed, allowCredentials: allowCredentials);
+    return _validateParsed(
+      trimmed,
+      allowCredentials: allowCredentials,
+      defaultPort: defaultPort,
+    );
   }
 
   /// The `user:password@` an address carries, decoded, or null when it
@@ -176,13 +185,17 @@ class UrlUtils {
     return '${scheme ?? ''}${rest.substring(at + 1)}';
   }
 
-  static String? _validateParsed(String url, {bool allowCredentials = false}) {
-    if (RegExp(r'\s').hasMatch(url)) return _invalidUrl;
+  static String? _validateParsed(
+    String url, {
+    bool allowCredentials = false,
+    int? defaultPort,
+  }) {
+    if (RegExp(r'\s').hasMatch(url)) return _invalidUrl(defaultPort);
 
     final uri = Uri.tryParse(url);
-    if (uri == null || uri.host.isEmpty) return _invalidUrl;
+    if (uri == null || uri.host.isEmpty) return _invalidUrl(defaultPort);
     if (uri.userInfo.isNotEmpty && !allowCredentials) return _credentialsInUrl;
-    if (!_isPlausibleHost(uri.host)) return _invalidUrl;
+    if (!_isPlausibleHost(uri.host)) return _invalidUrl(defaultPort);
 
     return null;
   }

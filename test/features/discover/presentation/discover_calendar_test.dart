@@ -22,6 +22,11 @@ import '../../../test_helpers/profiles/profiles.dart';
 /// The calendar of everything the household's arrs date: the atrium's band
 /// that opens it, and its page, on the world of the boards (Tuesday 29
 /// September, 20:53).
+/// A day's summary sentence, as a screen reader hears it: the day heading
+/// speaks it, since the rows on screen already say the same thing.
+Finder _spoken(String sentence) =>
+    find.bySemanticsLabel(RegExp(RegExp.escape(sentence)));
+
 void main() {
   final now = DateTime(2026, 9, 29, 20, 53);
 
@@ -227,7 +232,10 @@ void main() {
       expect(find.byType(CalendarMonthGrid), findsOneWidget);
       expect(find.byType(CalendarWeekStrip), findsNothing);
       expect(find.text('Selected day'), findsOneWidget);
-      expect(find.text('1 thing: Sprite Fright on digital.'), findsOneWidget);
+      // With rows, the summary is spoken by the day heading, not drawn: the
+      // rows say it on screen.
+      expect(find.text('1 thing: Sprite Fright on digital.'), findsNothing);
+      expect(_spoken('1 thing: Sprite Fright on digital.'), findsOneWidget);
       expect(find.text('Open Sprite Fright'), findsOneWidget);
       expect(
         find.text('Arrow keys move the day. Enter opens its first title.'),
@@ -245,6 +253,10 @@ void main() {
       }
       expect(
         find.text('1 thing: the premiere of Cosmos Laundromat season 3.'),
+        findsNothing,
+      );
+      expect(
+        _spoken('1 thing: the premiere of Cosmos Laundromat season 3.'),
         findsOneWidget,
       );
 
@@ -256,8 +268,40 @@ void main() {
 
       await tester.tap(find.bySemanticsLabel('Monday 12 October, 1 thing'));
       await tester.pump();
-      expect(find.text('1 thing: Sprite Fright on disc.'), findsOneWidget);
+      expect(find.text('1 thing: Sprite Fright on disc.'), findsNothing);
+      expect(_spoken('1 thing: Sprite Fright on disc.'), findsOneWidget);
     });
+  });
+
+  testWidgets('Phone, the week strip: with today selected the line under it '
+      'waits, since the headline names today; another day keeps it', (
+    tester,
+  ) async {
+    final harness = await pump(tester, Profiles.p1, const CalendarPage());
+    // The headline names today's titles.
+    expect(find.textContaining('Today: '), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) =>
+            w is Text &&
+            (w.data ?? '').startsWith('Today') &&
+            (w.data ?? '').contains('Sprite Fright, on digital'),
+      ),
+      findsNothing,
+    );
+
+    await tester.tap(find.bySemanticsLabel('Tomorrow, 1 thing'));
+    await tester.pump();
+    expect(
+      find.byWidgetPredicate(
+        (w) =>
+            w is Text &&
+            (w.data ?? '').startsWith('Wed') &&
+            (w.data ?? '').contains('Night Shift'),
+      ),
+      findsOneWidget,
+    );
+    await harness.unmount(tester);
   });
 
   testWidgets('Desktop, a wide window: the next release lights the whole '

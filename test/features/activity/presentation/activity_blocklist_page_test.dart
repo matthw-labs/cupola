@@ -101,7 +101,7 @@ void main() {
 
     expect(find.text('The blocklist is empty'), findsOneWidget);
     expect(
-      find.textContaining('A release an arr will not take again'),
+      find.textContaining('Releases the arrs will not grab again show up here'),
       findsOneWidget,
     );
 

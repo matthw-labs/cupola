@@ -106,10 +106,9 @@ class _PinnedOriginsHeader extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'A self-signed certificate you choose to trust, for a host, not '
-            'for one service. It is pinned by TLS origin (ADR-6), so every '
-            'service reached through that origin shares it, and it can be '
-            'revoked from here even after every service that used it is gone.',
+            'A self-signed certificate you trust belongs to a server address, '
+            'not to one service: every service you reach at that address uses '
+            'it, and you can remove it here even after those services are gone.',
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),

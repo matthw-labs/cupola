@@ -306,7 +306,8 @@ class CalendarEvent {
       : !day.isAfter(DateTime(now.year, now.month, now.day));
 
   /// The lead column: an episode's time, or what kind of day it is
-  /// (`Digital`, `Album`) over `all day`.
+  /// (`Digital`, `Album`). A release date has no hour, so a dated event has
+  /// no line under its word: `all day` would say nothing.
   ({String lead, String? under}) lead() {
     if (airsAt case final at?) return (lead: formatClockTime(at), under: null);
     final word = switch (kind) {
@@ -320,7 +321,7 @@ class CalendarEvent {
       CalendarKind.album => 'Album',
       CalendarKind.book => 'Book',
     };
-    return (lead: word, under: 'all day');
+    return (lead: word, under: null);
   }
 
   /// The line under the title: what it is and where it stands. `S2 E5 ·

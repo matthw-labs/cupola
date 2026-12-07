@@ -83,7 +83,7 @@ void main() {
     expect(digital.state.stand, CalendarStand.inFlight);
     expect(digital.statusLine(now), 'Out today\u00A0· downloading 62%');
     expect(digital.state.finishesAt, DateTime(2026, 9, 29, 21, 10));
-    expect(digital.lead(), (lead: 'Digital', under: 'all day'));
+    expect(digital.lead(), (lead: 'Digital', under: null));
     expect(
       digital.target,
       const CalendarMediaTarget(MediaKey.movie(508947), connectionId: 'Radarr'),
@@ -213,7 +213,7 @@ void main() {
     );
     final album = events[0];
     expect(album.statusLine(now), 'Jan Morgenstern\u00A0· not out yet');
-    expect(album.lead(), (lead: 'Album', under: 'all day'));
+    expect(album.lead(), (lead: 'Album', under: null));
     expect(
       album.target,
       const CalendarShelfTarget(ServiceKey.lidarr, 'Lidarr', 1),

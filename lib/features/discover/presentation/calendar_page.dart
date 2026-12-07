@@ -355,26 +355,32 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
           ),
         ),
       ),
-      SliverPadding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.sm,
-          AppSpacing.lg,
-          0,
-        ),
-        sliver: SliverToBoxAdapter(
-          child: Semantics(
-            liveRegion: true,
-            child: Text(
-              _selectedLine(selected, byDay, events, now),
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppType.meta.copyWith(color: room.inkSecondary),
+      // Today's titles are already named in the headline above, so the line
+      // under the strip waits for a day that is not today: it is the only
+      // place a selected other day says what it holds. Today with nothing on
+      // it keeps its line, which says there is nothing.
+      if (!(calendarDayName(selected, now) == 'Today' &&
+          (byDay[selected]?.isNotEmpty ?? false)))
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.sm,
+            AppSpacing.lg,
+            0,
+          ),
+          sliver: SliverToBoxAdapter(
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                _selectedLine(selected, byDay, events, now),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppType.meta.copyWith(color: room.inkSecondary),
+              ),
             ),
           ),
         ),
-      ),
       ?kinds,
       if (unread != null)
         unread
@@ -657,6 +663,7 @@ class _DayPanel extends StatelessWidget {
       for (final event in events ?? const <CalendarEvent>[])
         if (event.day == day) event,
     ];
+    final spokenSummary = rows.isNotEmpty;
     final first = rows.where((event) => event.target != null).firstOrNull;
     final next = events?.where((event) => event.day.isAfter(day)).firstOrNull;
     final seasons = <CalendarEvent>[];
@@ -685,9 +692,17 @@ class _DayPanel extends StatelessWidget {
             style: AppType.caption.copyWith(color: room.inkTertiary),
           ),
           const SizedBox(height: AppSpacing.xs),
+          // With rows, the summary is spoken by this live header rather than
+          // drawn: the rows say the same thing again. An empty day keeps the
+          // sentence on screen, since it is what says the day is empty.
           Semantics(
             header: true,
             liveRegion: true,
+            label: spokenSummary
+                ? '${calendarDayName(day, now)} ${calendarDayDate(day, now)}. '
+                      '${calendarDaySummary(rows)}'
+                : null,
+            excludeSemantics: spokenSummary,
             child: Text.rich(
               TextSpan(
                 children: [
@@ -707,10 +722,11 @@ class _DayPanel extends StatelessWidget {
           if (events == null)
             AppSkeleton.listRows(count: 2)
           else ...[
-            Text(
-              calendarDaySummary(rows),
-              style: AppType.body.copyWith(color: room.inkSecondary),
-            ),
+            if (rows.isEmpty)
+              Text(
+                calendarDaySummary(rows),
+                style: AppType.body.copyWith(color: room.inkSecondary),
+              ),
             if (rows.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.lg),
               Container(

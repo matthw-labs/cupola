@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/app_empty_state.dart';
+import 'package:cupola/features/activity/presentation/activity_blocklist_page.dart';
+import 'package:cupola/features/activity/presentation/activity_provider.dart';
 
 import 'catalog.dart';
 
@@ -90,6 +92,18 @@ void main() {
               'widen the date range, and the movies that were hidden come back.',
         ),
         width: 280,
+      ),
+      CatalogScene(
+        'The Blocklist, nothing blocked · the empty state says what puts a '
+        'release there, in the words of the page',
+        (_) => const ActivityBlocklistPage(),
+        width: 390,
+        height: 640,
+        overrides: [
+          globalBlocklistItemsProvider.overrideWith(
+            (ref) async => const ActivityFeed.empty(),
+          ),
+        ],
       ),
     ],
   );

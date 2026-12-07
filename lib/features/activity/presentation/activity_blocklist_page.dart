@@ -84,8 +84,8 @@ class ActivityBlocklistPage extends ConsumerWidget {
               icon: Icons.block_rounded,
               title: 'The blocklist is empty',
               message:
-                  'A release an arr will not take again, after Try another '
-                  'download or by hand, appears here.',
+                  'Releases the arrs will not grab again show up here, such as '
+                  'a download that failed or one you replaced.',
             ),
           for (final item in feed.items) GlobalActivityItemTile(item: item),
         ],

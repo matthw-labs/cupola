@@ -67,7 +67,7 @@ class CalendarRow extends StatelessWidget {
 
   static const Size _poster = Size(36, 54);
 
-  /// The lead column: an episode's `22:00`, or `Digital` over `all day`.
+  /// The Home's lead column: a day name over its date, as before.
   static const double _leadWidth = 54;
   static const Size _posterLarge = Size(44, 66);
 
@@ -240,18 +240,26 @@ class CalendarRow extends StatelessWidget {
       body = Row(
         children: [
           SizedBox(
-            width: _leadWidth,
+            width: _home ? _leadWidth : calendarLeadWidth(context),
             child: lead.under == null
-                ? Text(
-                    lead.lead,
-                    maxLines: 1,
-                    style: AppType.figureSmall.copyWith(color: room.ink),
-                  )
+                // A time is the figure; a release's word is the label, at its
+                // true size: the column is as wide as the widest of them.
+                ? event.airsAt != null
+                      ? Text(
+                          lead.lead,
+                          maxLines: 1,
+                          style: AppType.figureSmall.copyWith(color: room.ink),
+                        )
+                      : Text(
+                          lead.lead,
+                          maxLines: 1,
+                          style: AppType.label.copyWith(color: room.ink),
+                        )
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // `Cinemas` is the longest word: it scales down
-                      // rather than lose a letter.
+                      // The Home's day name: a long one scales down rather
+                      // than lose a letter.
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,
@@ -297,6 +305,46 @@ class CalendarRow extends StatelessWidget {
     );
   }
 }
+
+/// The lead column's width for the operator's rows: the widest thing a lead
+/// can say at this reading size, a time in the figure role or a release's
+/// word in the label role. Measured once per text scale and shared by every
+/// row, so `Cinemas` and `Disc` sit at their own size in one column.
+double calendarLeadWidth(BuildContext context) {
+  final scaler = MediaQuery.textScalerOf(context);
+  final memo = _leadWidthMemo;
+  if (memo != null && memo.scaler == scaler) return memo.width;
+  var widest = 0.0;
+  void measure(String text, TextStyle style) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout();
+    if (painter.width > widest) widest = painter.width;
+    painter.dispose();
+  }
+
+  // Digits as wide as a clock's; the words are every lead a release can get.
+  measure('88:88', AppType.figureSmall);
+  for (final word in const [
+    'Cinemas',
+    'Digital',
+    'Disc',
+    'Movie',
+    'Episode',
+    'Album',
+    'Book',
+  ]) {
+    measure(word, AppType.label);
+  }
+  final width = widest.ceilToDouble();
+  _leadWidthMemo = (scaler: scaler, width: width);
+  return width;
+}
+
+({TextScaler scaler, double width})? _leadWidthMemo;
 
 /// A day of the agenda: its name and date over the slab of its rows.
 /// [highlighted] rings the slab, the day the strip has selected.

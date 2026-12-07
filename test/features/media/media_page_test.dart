@@ -1045,7 +1045,7 @@ void main() {
     expect(find.text('Wed 26 Sep 2012'), findsOneWidget);
     expect(find.text('Mon 12 Nov 2012'), findsOneWidget);
     // TMDB has no disc date for it here: no row.
-    expect(find.text('Physical'), findsNothing);
+    expect(find.text('Disc'), findsNothing);
 
     await harness.unmount(tester);
   });

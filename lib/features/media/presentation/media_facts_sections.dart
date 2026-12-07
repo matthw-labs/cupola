@@ -142,7 +142,7 @@ class MediaReleaseDates extends StatelessWidget {
     final rows = [
       ('In cinemas', releases.cinemas),
       ('Digital', releases.digital),
-      ('Physical', releases.physical),
+      ('Disc', releases.physical),
     ];
     return MediaGroup(
       children: [

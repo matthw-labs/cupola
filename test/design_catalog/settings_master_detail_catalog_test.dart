@@ -9,8 +9,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/features/settings/domain/settings_model.dart';
 import 'package:cupola/features/settings/presentation/service_settings_screen.dart';
 import 'package:cupola/features/settings/presentation/settings_appearance_screen.dart';
+import 'package:cupola/features/settings/presentation/trusted_certificates_screen.dart';
 import 'package:cupola/features/settings/presentation/widgets/settings_master_detail.dart';
 
 import '../test_helpers/fake_secure_settings_store.dart';
@@ -143,6 +145,22 @@ void main() {
         },
       ),
       CatalogScene(
+        'Trusted certificates · one address pinned: the count, and the words '
+        'that say the trust belongs to an address, not to one service',
+        (_) => const TrustedCertificatesScreen(),
+        width: 390,
+        height: 720,
+        overrides: [
+          currentSettingsProvider.overrideWith(
+            (ref) => const SettingsModel(
+              trustedCertificates: {
+                'https://radarr.lan:7878': _catalogFingerprint,
+              },
+            ),
+          ),
+        ],
+      ),
+      CatalogScene(
         'Text at 200% · on its side, the list and the page at twice the '
         'reading size',
         (_) => const _Tablet(Size(1180, 820)),
@@ -153,3 +171,6 @@ void main() {
     ],
   );
 }
+
+const _catalogFingerprint =
+    'ab12cd34ef56ab12cd34ef56ab12cd34ef56ab12cd34ef56ab12cd34ef56ab1';

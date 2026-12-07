@@ -214,7 +214,10 @@ class _RequesterSignInScreenState extends ConsumerState<RequesterSignInScreen> {
     final typed = _address.text.trim();
     final problem = typed.isEmpty
         ? 'Add the address of your Seerr'
-        : UrlUtils.validateServiceHost(typed);
+        : UrlUtils.validateServiceHost(
+            typed,
+            defaultPort: ServiceKey.seerr.defaultPort,
+          );
     if (problem != null) {
       _problemOf = _address.text;
       setState(() => _addressProblem = problem);
@@ -343,6 +346,7 @@ class _RequesterSignInScreenState extends ConsumerState<RequesterSignInScreen> {
         hint: 'nas.home.arpa:5055',
         help: 'Whoever runs your server can tell you, or send you an invite.',
         isUrl: true,
+        defaultPort: ServiceKey.seerr.defaultPort,
         problem: _addressProblem,
         action: TextInputAction.go,
         onSubmitted: (_) => _continue(),
