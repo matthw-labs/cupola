@@ -25,6 +25,7 @@
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
+		4E7A1C9B3D5F2068A1B3C5D7 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 6F2B8D0E4A1C3E5F7B9D2A46 /* PrivacyInfo.xcprivacy */; };
 		9DE39C0633490C2697A72434 /* OutsideComingUp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAA99D17E7B3F79027BE43D0 /* OutsideComingUp.swift */; };
 		BCAAF6BBEF77FD882C50BAD5 /* OutsideShelf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 250CAC6C563E186E9D1DF3B7 /* OutsideShelf.swift */; };
 		C5F14938A9461AC65D203C7B /* BricolageGrotesque.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 68AD51E42472BAB7D5271B9B /* BricolageGrotesque.ttf */; };
@@ -116,6 +117,7 @@
 		97C146FD1CF9000F007C117D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		6F2B8D0E4A1C3E5F7B9D2A46 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		9A174D539461E1FF84682506 /* GeistMono.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = GeistMono.ttf; path = ../assets/fonts/GeistMono.ttf; sourceTree = "<group>"; };
 		A4383340AB82E3A725B39916 /* Onest-OFL.txt */ = {isa = PBXFileReference; includeInIndex = 1; name = "Onest-OFL.txt"; path = "../assets/fonts/Onest-OFL.txt"; sourceTree = "<group>"; };
 		AAA99D17E7B3F79027BE43D0 /* OutsideComingUp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OutsideComingUp.swift; sourceTree = "<group>"; };
@@ -224,6 +226,7 @@
 				C979C2832FB2337100E61CE8 /* cupola_icon.icon */,
 				97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */,
 				97C147021CF9000F007C117D /* Info.plist */,
+				6F2B8D0E4A1C3E5F7B9D2A46 /* PrivacyInfo.xcprivacy */,
 				1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */,
 				1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */,
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
@@ -409,6 +412,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */,
+				4E7A1C9B3D5F2068A1B3C5D7 /* PrivacyInfo.xcprivacy in Resources */,
 				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,

@@ -42,6 +42,64 @@ import workmanager_apple
     LocalNetworkAccessChannel.register(with: messenger)
     OutsideChannel.register(with: messenger)
     TestlabIdentityChannel.register(with: messenger)
+    AppearanceChannel.register(with: messenger)
+  }
+}
+
+/// The app's theme, as the platform shows it: `setTheme` on `cupola/appearance`
+/// (`lib/core/appearance_channel.dart`) sets each window's style, and
+/// `applyStored` applies the saved choice before Flutter draws its first frame.
+enum AppearanceChannel {
+  /// Where the `shared_preferences` plugin keeps the app's `theme_mode` on iOS:
+  /// `SharedPreferences.getInstance()` uses the legacy API, which writes
+  /// `UserDefaults.standard` (no suite) and prefixes every key with `flutter.`.
+  static let storedThemeKey = "flutter.theme_mode"
+
+  static func register(with messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(
+      name: "cupola/appearance",
+      binaryMessenger: messenger
+    )
+    channel.setMethodCallHandler { call, result in
+      switch call.method {
+      case "setTheme":
+        guard let name = call.arguments as? String, let style = style(for: name) else {
+          result(FlutterError(code: "unknown_theme", message: "Not a theme name", details: nil))
+          return
+        }
+        apply(style)
+        result(nil)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  /// `system` hands the choice back to the system (`.unspecified`). An absent or
+  /// unknown name is `system` too, since that is the app's default.
+  static func style(for name: String) -> UIUserInterfaceStyle? {
+    switch name {
+    case "light": return .light
+    case "dark": return .dark
+    case "system": return .unspecified
+    default: return nil
+    }
+  }
+
+  static func apply(_ style: UIUserInterfaceStyle) {
+    for scene in UIApplication.shared.connectedScenes {
+      guard let windowScene = scene as? UIWindowScene else { continue }
+      for window in windowScene.windows {
+        window.overrideUserInterfaceStyle = style
+      }
+    }
+  }
+
+  /// Applies the stored choice to `window` before anything is drawn in it.
+  static func applyStored(to window: UIWindow?) {
+    let name = UserDefaults.standard.string(forKey: storedThemeKey)
+    let style = name.flatMap { style(for: $0) } ?? .unspecified
+    window?.overrideUserInterfaceStyle = style
   }
 }
 
@@ -389,6 +447,10 @@ class SceneDelegate: FlutterSceneDelegate {
     options connectionOptions: UIScene.ConnectionOptions
   ) {
     super.scene(scene, willConnectTo: session, options: connectionOptions)
+    // Before Flutter's first frame. The launch view itself stays the dark room
+    // whatever the app's theme (the system draws it before any code runs); this
+    // sets the window's style, which the system sheets and keyboard follow.
+    AppearanceChannel.applyStored(to: window)
     guard #available(iOS 27.1, *),
       let controller = window?.rootViewController as? FlutterViewController
     else { return }

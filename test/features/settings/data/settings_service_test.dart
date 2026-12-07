@@ -165,7 +165,7 @@ void main() {
       expect(loaded.apiKeyFor(ServiceKey.lidarr), isEmpty);
       expect(loaded.urlFor(ServiceKey.bazarr), isEmpty);
       expect(loaded.apiKeyFor(ServiceKey.bazarr), isEmpty);
-      expect(loaded.themeMode, AppThemeMode.dark);
+      expect(loaded.themeMode, AppThemeMode.system);
     });
 
     test('loadSettings reads Bazarr API key from secure storage', () async {
@@ -235,7 +235,7 @@ void main() {
       expect(loaded.apiKeyFor(ServiceKey.radarr), isEmpty);
       expect(loaded.usernameFor(ServiceKey.qbittorrent), isEmpty);
       expect(loaded.apiKeyFor(ServiceKey.qbittorrent), isEmpty);
-      expect(loaded.themeMode, AppThemeMode.dark);
+      expect(loaded.themeMode, AppThemeMode.system);
 
       expect(await secureStore.read(key: 'secure_seerr_api_key'), isNull);
       expect(await secureStore.read(key: 'secure_radarr_api_key'), isNull);

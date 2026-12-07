@@ -210,11 +210,26 @@ void main() {
   });
 
   group('SettingsModel.themeMode', () {
-    test('defaults to dark appearance and resolves to ThemeMode.dark', () {
-      const settings = SettingsModel();
+    test(
+      'a fresh model follows the system and resolves to ThemeMode.system',
+      () {
+        const settings = SettingsModel();
 
-      expect(settings.themeMode, AppThemeMode.dark);
-      expect(settings.resolvedThemeMode, ThemeMode.dark);
+        expect(settings.themeMode, AppThemeMode.system);
+        expect(settings.resolvedThemeMode, ThemeMode.system);
+      },
+    );
+
+    test('fromName: an absent or unknown name is system', () {
+      expect(AppThemeMode.fromName(null), AppThemeMode.system);
+      expect(AppThemeMode.fromName(''), AppThemeMode.system);
+      expect(AppThemeMode.fromName('midnight'), AppThemeMode.system);
+    });
+
+    test('fromName: a stored dark or light still wins', () {
+      expect(AppThemeMode.fromName('dark'), AppThemeMode.dark);
+      expect(AppThemeMode.fromName('light'), AppThemeMode.light);
+      expect(AppThemeMode.fromName('system'), AppThemeMode.system);
     });
 
     test('resolves light and dark appearance modes', () {
