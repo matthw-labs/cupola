@@ -2129,7 +2129,11 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
   /// null when it can be tested and saved.
   String? _addressProblem(String raw, {required bool away}) {
     if (raw.trim().isEmpty) return away ? null : 'Add the address at home';
-    final malformed = UrlUtils.validateServiceHost(raw, allowCredentials: true);
+    final malformed = UrlUtils.validateServiceHost(
+      raw,
+      allowCredentials: true,
+      defaultPort: service.defaultPort,
+    );
     if (malformed != null) return malformed;
     if (cleartextRefusal(service, raw, optional: away) case final refused?) {
       return refused;

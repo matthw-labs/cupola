@@ -533,7 +533,11 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
   String? _addressProblem(String raw, {required bool away}) {
     final service = widget.service;
     if (raw.trim().isEmpty) return away ? null : 'Add the address at home';
-    final malformed = UrlUtils.validateServiceHost(raw, allowCredentials: true);
+    final malformed = UrlUtils.validateServiceHost(
+      raw,
+      allowCredentials: true,
+      defaultPort: service.defaultPort,
+    );
     if (malformed != null) return malformed;
     if (cleartextRefusal(service, raw, optional: away) case final refused?) {
       return refused;
@@ -805,6 +809,7 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
         label: 'Address at home',
         controller: widget.urlController,
         isUrl: true,
+        defaultPort: service.defaultPort,
         // `http://` across the internet first: refused, on every platform.
         // Then the service's own reason (TrueNAS refuses http:// outright).
         warningFor: (raw) =>
@@ -871,6 +876,7 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
           label: 'Address away\u00A0· optional',
           controller: widget.away.controller,
           isUrl: true,
+          defaultPort: service.defaultPort,
           hint: 'https://${service.routeParam}.example.com',
           warningFor: (raw) =>
               cleartextRefusal(service, raw, optional: true) ??

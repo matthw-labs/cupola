@@ -541,7 +541,14 @@ class _OnboardingFoundState extends ConsumerState<OnboardingFound> {
   void _submitAddress(_FoundRow row) {
     final raw = row.addressController.text.trim();
     // The field says what is wrong with an address while it is typed.
-    if (raw.isEmpty || UrlUtils.validateServiceHost(raw) != null) return;
+    if (raw.isEmpty ||
+        UrlUtils.validateServiceHost(
+              raw,
+              defaultPort: row.service.defaultPort,
+            ) !=
+            null) {
+      return;
+    }
     row.typedUrl = UrlUtils.normalizeBaseUrl(raw);
     unawaited(_run(row));
   }
@@ -995,6 +1002,7 @@ class _FoundTile extends StatelessWidget {
               label: "${row.name}'s address",
               controller: row.addressController,
               isUrl: true,
+              defaultPort: row.service.defaultPort,
               action: TextInputAction.go,
               onSubmitted: (_) => onSubmitAddress(),
               trailing: IconButton(

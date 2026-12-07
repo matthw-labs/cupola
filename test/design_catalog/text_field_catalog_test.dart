@@ -4,7 +4,24 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/core/utils/url_utils.dart';
+import 'package:cupola/features/onboarding/presentation/widgets/onboarding_parts.dart';
+
 import 'catalog.dart';
+
+/// An onboarding address field holding [text], its controller made by the
+/// scene. Drawn without focus: one field on a sheet holds the focus when it is
+/// drawn, and the autofocus scene already does.
+Widget _onboardingAddress(String text, {String? problem}) => OnboardingField(
+  label: 'Address at home',
+  controller: TextEditingController(text: text),
+  isUrl: true,
+  defaultPort: 7878,
+  help: "Radarr's default port is 7878.",
+  problem: problem,
+);
+
+const _malformed = 'http://radarr lan';
 
 Widget _controlled(String text, Widget Function(TextEditingController) build) {
   final controller = TextEditingController(text: text);
@@ -160,6 +177,26 @@ void main() {
         ),
         width: 360,
         platform: CatalogPlatform.desktop,
+      ),
+      CatalogScene(
+        'OnboardingField · a malformed address not yet judged: no message '
+        'while it is written, the steady note stays',
+        (_) => _onboardingAddress(_malformed),
+        width: 390,
+      ),
+      CatalogScene(
+        'OnboardingField once it is judged (left, or Continue pressed) · a '
+        'malformed address: the message in amber with the service\'s port, '
+        'never red',
+        (_) => _onboardingAddress(
+          _malformed,
+          problem: UrlUtils.validateServiceHost(
+            _malformed,
+            allowCredentials: true,
+            defaultPort: 7878,
+          ),
+        ),
+        width: 390,
       ),
     ],
   );

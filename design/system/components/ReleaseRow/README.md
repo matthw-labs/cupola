@@ -2,7 +2,7 @@
 
 One release in the Interactive Search sheet: quality and score, the release name in mono, size · seeders · age · indexer, what the *Arr decided, and a round Grab, filled only for a release it would take.
 
-Rendered from `lib/core/widgets/release_list_widgets.dart` (`ReleaseListItem`, `CustomFormatChip`, `InfoChip`) and `lib/core/widgets/interactive_search_sheet.dart` (`InteractiveSearchSheet`, its toolbar and its empty state) by `test/design_catalog/release_row_catalog_test.dart`. Release names, sizes, indexers and reasons in the catalog are illustrative; the indexer names are placeholders and the release group is `-GROUP`.
+Rendered from `lib/core/widgets/release_list_widgets.dart` (`ReleaseListItem`, `CustomFormatChip`, `InfoChip`) and `lib/core/widgets/interactive_search_sheet.dart` (`InteractiveSearchSheet`, its toolbar and its empty state) and `lib/features/release_search/presentation/release_search_sheet.dart` (`ReleaseSearchSheet`, the sheet a search opens at six seconds, its one offer line from `ReleaseSearchHandoffCopy`) by `test/design_catalog/release_row_catalog_test.dart`. Release names, sizes, indexers and reasons in the catalog are illustrative; the indexer names are placeholders and the release group is `-GROUP`.
 
 - **Card**: outer padding `AppSpacing.lg` (16) × `AppSpacing.xs` (4). `surfaceContainerHigh`, `AppRadius.md`, a 1px border in the room's `hair` (`edge` for an approved release), clipped, no shadow and no rail. Inner padding 16 left, 14 top, 4 right, 14 bottom. The whole card is an `InkWell` that toggles the details.
 - **Tone** (`ReleaseStatusTone`, via `statusToneColor`): approved `success`, not approved `info`, rejected **neutral** (17/11, decision L-rejected-tone): a refusal is the profile deciding, not a fault, so it is never amber and never red. `releaseStatusTone(release)` is the one source for the verdict and the grab.
@@ -29,4 +29,5 @@ Each sheet is drawn in the dark and the light room; the row also on the desktop.
 
 - `ReleaseListItem`: approved, not approved, rejected; the peers tones; grabbing and another row's grab in flight; expanded (rejected, approved, no custom format data).
 - `CustomFormatChip`, `InfoChip`; `InteractiveSearchSheet` with releases, with none approved (the kinds of refusal leading), and with none.
+- The release-search sheet at six seconds, under a reach that can finish in the background (`beyondTheApp`) and under one that needs Cupola open (`whileOpen`): one row, the line on the start side and *Keep searching* at the end, no card and no *Got it*.
 - Text at 200%: the three rows and the chips, a rejected row expanded, and the search sheet.

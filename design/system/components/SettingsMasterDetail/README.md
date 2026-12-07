@@ -16,6 +16,7 @@ Drawn on the touch build (`phone` sheets), dark and light.
 - A tablet on its side, 1180 × 820: the list beside Appearance, no back button.
 - A tablet upright, 820 × 1180: the drill-down, Appearance alone with its back button.
 - `ServiceSettingsScreen`, the form a section opens: Jellyfin's, tested at an Emby's address (drawn with `act`): `This is Emby`, the cause line and the amber `Set up Emby`. The closest card for the connection form, which has none of its own.
+- Trusted certificates, one address pinned: the count, and the paragraph that says trust belongs to an address, not to one service (`TrustedCertificatesScreen`, in the same master-detail body).
 - Text at 200%: on its side.
 
 ## Do / don't

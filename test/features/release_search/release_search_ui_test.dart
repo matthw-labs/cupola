@@ -538,7 +538,7 @@ void main() {
     });
 
     test(
-      'explainerBody and confirmation agree about what survives, for every reach',
+      'offerLine and confirmation agree about what survives, for every reach',
       () {
         // Two functions, not two constants, because under ADR-5 they were two
         // hard-coded strings that quietly drifted apart (one saying "runs while
@@ -548,7 +548,7 @@ void main() {
         // Cupola also cannot survive leaving the app), so the guard now checks
         // every value of ReleaseSearchReach rather than one hard-coded pair.
         for (final reach in ReleaseSearchReach.values) {
-          final body = ReleaseSearchHandoffCopy.explainerBody(reach);
+          final body = ReleaseSearchHandoffCopy.offerLine(reach);
           final confirmation = ReleaseSearchHandoffCopy.confirmation(reach);
           final survivesLeavingTheApp =
               reach == ReleaseSearchReach.beyondTheApp;
@@ -557,7 +557,7 @@ void main() {
             body.toLowerCase().contains('while cupola is open'),
             !survivesLeavingTheApp,
             reason:
-                '$reach: explainerBody claims "while Cupola is open" iff the '
+                '$reach: offerLine claims "while Cupola is open" iff the '
                 'search does NOT survive leaving the app.',
           );
           // Asserted on the *claim* rather than on the word "background",
@@ -599,6 +599,86 @@ void main() {
         isNot(contains('while you do something else')),
         reason: 'that phrasing promises an OS background Phase 1 does not have',
       );
+    });
+  });
+
+  group('the handoff offer on the sheet', () {
+    /// Mounts a sheet whose search has been running for ten seconds, past the
+    /// six-second point where the offer appears, under [reach].
+    Future<void> pumpSlowSheet(
+      WidgetTester tester,
+      ReleaseSearchReach reach,
+    ) async {
+      // The running body reads the real clock for its elapsed time, so the
+      // search is backdated rather than advanced.
+      final clock = _FakeClock()
+        ..value = DateTime.now().subtract(const Duration(seconds: 10));
+      final container = ProviderContainer(
+        overrides: [
+          currentSettingsProvider.overrideWith((ref) => const SettingsModel()),
+          releaseSearchReachProvider.overrideWith((ref, target) => reach),
+        ],
+      );
+      addTearDown(container.dispose);
+      final notifier = container.read(releaseSearchJobsProvider.notifier);
+      notifier.configure(
+        now: clock.call,
+        runner: (_, _) => Completer<List<dynamic>>().future,
+      );
+      final job = notifier.start(_season);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: AppTheme.darkTheme(),
+            home: Scaffold(
+              body: ReleaseSearchSheet(
+                jobId: job.id,
+                target: _season,
+                scrollController: ScrollController(),
+              ),
+            ),
+          ),
+        ),
+      );
+      // Not pumpAndSettle: the running body ticks every second, forever.
+      await tester.pump();
+    }
+
+    testWidgets('at six seconds: one Keep searching, no card, and the line for '
+        'its reach', (tester) async {
+      for (final reach in ReleaseSearchReach.values) {
+        await pumpSlowSheet(tester, reach);
+
+        expect(find.text(ReleaseSearchHandoffCopy.action), findsOneWidget);
+        expect(find.text('Got it'), findsNothing);
+        expect(
+          find.text(ReleaseSearchHandoffCopy.offerLine(reach)),
+          findsOneWidget,
+          reason: '$reach',
+        );
+
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('each handoff confirmation matches its reach', (tester) async {
+      for (final reach in ReleaseSearchReach.values) {
+        await pumpSlowSheet(tester, reach);
+
+        await tester.tap(find.text(ReleaseSearchHandoffCopy.action));
+        await tester.pump();
+        expect(
+          find.text(ReleaseSearchHandoffCopy.confirmation(reach)),
+          findsOneWidget,
+          reason: '$reach',
+        );
+        // Lets the sheet's delayed pop run out before the next tree.
+        await tester.pump(const Duration(seconds: 2));
+
+        await tester.pumpWidget(const SizedBox());
+      }
     });
   });
 

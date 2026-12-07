@@ -2,7 +2,7 @@
 
 A filled input with a hairline edge at rest; the quiet fill and the edge draw the boundary.
 
-Rendered from `lib/core/theme.dart` (`inputDecorationTheme`) by `test/design_catalog/text_field_catalog_test.dart`. Every `TextField` / `TextFormField` in the app takes this theme; the one deliberate exception is the Dockge compose editor, which pins its own fill and border because its panel stays dark-toned in both app themes (see `dockge_stack_edit_screen.dart`).
+Rendered from `lib/core/theme.dart` (`inputDecorationTheme`) by `test/design_catalog/text_field_catalog_test.dart`, which also draws the onboarding address field (`OnboardingField`, `lib/features/onboarding/presentation/widgets/onboarding_parts.dart`) that wraps it. Every `TextField` / `TextFormField` in the app takes this theme; the one deliberate exception is the Dockge compose editor, which pins its own fill and border because its panel stays dark-toned in both app themes (see `dockge_stack_edit_screen.dart`).
 
 ## Values
 
@@ -28,6 +28,7 @@ Each sheet is drawn in the dark and the light room.
 - A long label, value and helper on a 280pt field.
 - Text at 200%: rest with a hint, and with an error.
 - Focused and in error on the desktop sheet, where the keyboard holds focus.
+- The onboarding address field while a malformed address is written (no message yet), and once it is judged, when the field is left or Continue is pressed: the message in amber with the service's port (`https://192.168.1.100:7878`), never red. Both are drawn without focus, since the sheet's autofocus scene holds it.
 
 ## Do / don't
 

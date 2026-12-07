@@ -7,6 +7,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cupola/core/widgets/app_bottom_sheet.dart';
 import 'package:cupola/core/widgets/interactive_search_sheet.dart';
 import 'package:cupola/core/widgets/release_list_widgets.dart';
+import 'package:cupola/features/release_search/domain/release_search_job.dart';
+import 'package:cupola/features/release_search/domain/release_search_reach.dart';
+import 'package:cupola/features/release_search/domain/release_search_target.dart';
+import 'package:cupola/features/release_search/presentation/release_search_entry.dart';
+import 'package:cupola/features/release_search/presentation/release_search_jobs_provider.dart';
+import 'package:cupola/features/release_search/presentation/release_search_sheet.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 import 'catalog.dart';
@@ -196,6 +202,46 @@ final _allRefused = [
     ),
 ];
 
+/// A search that has been running for ten seconds: past the point where the
+/// sheet offers to be left, so the offer is what the scene draws.
+class _SlowSearchJobs extends ReleaseSearchJobsNotifier {
+  _SlowSearchJobs(this._job);
+
+  final ReleaseSearchJob _job;
+
+  @override
+  List<ReleaseSearchJob> build() => [_job];
+}
+
+/// The release-search sheet, at six seconds into a search, under [reach].
+CatalogScene _slowSheet(String caption, ReleaseSearchReach reach) {
+  final target = ReleaseSearchTarget.movie(
+    movieId: 1,
+    label: 'Nosferatu (1922)',
+  );
+  final job = ReleaseSearchJob(
+    id: 'catalog-slow',
+    target: target,
+    status: ReleaseSearchJobStatus.running,
+    startedAt: DateTime.now().subtract(const Duration(seconds: 10)),
+    runningSince: DateTime.now().subtract(const Duration(seconds: 10)),
+  );
+  return CatalogScene(
+    caption,
+    (_) => ReleaseSearchSheet(
+      jobId: job.id,
+      target: target,
+      scrollController: ScrollController(),
+    ),
+    width: 390,
+    height: 360,
+    overrides: [
+      releaseSearchJobsProvider.overrideWith(() => _SlowSearchJobs(job)),
+      releaseSearchReachProvider.overrideWith((ref, target) => reach),
+    ],
+  );
+}
+
 void main() {
   catalogCard(
     'ReleaseRow',
@@ -341,6 +387,16 @@ void main() {
         width: 390,
         height: 1200,
         textScale: catalogTextScale,
+      ),
+      _slowSheet(
+        'ReleaseSearchSheet at six seconds · a search that may finish in the '
+        'background: Keep searching, and its one line under it',
+        ReleaseSearchReach.beyondTheApp,
+      ),
+      _slowSheet(
+        'ReleaseSearchSheet at six seconds · a search that needs Cupola open: '
+        'the same button, and the line that says so',
+        ReleaseSearchReach.whileOpen,
       ),
     ],
   );

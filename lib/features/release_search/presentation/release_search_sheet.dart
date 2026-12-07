@@ -10,7 +10,6 @@ import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/duration_format.dart';
 import 'package:cupola/core/widgets/app_bottom_sheet.dart';
-import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/core/widgets/app_dialog.dart';
 import 'package:cupola/core/widgets/interactive_search_sheet.dart';
 import 'package:cupola/core/widgets/shimmer_placeholder.dart';
@@ -28,7 +27,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 /// The label names the **mechanism**, not a location: the search survives
 /// leaving the sheet but not always leaving the app, so "Continue in
 /// background" would promise an OS background reach this instance may not
-/// have. [explainerBody] and [confirmation] are functions of
+/// have. [offerLine] and [confirmation] are functions of
 /// [ReleaseSearchReach] rather than constants for exactly the reason this
 /// class's own history warns about: they used to be two hard-coded strings
 /// that quietly drifted apart: one saying "runs while Cupola is open", the
@@ -40,43 +39,28 @@ class ReleaseSearchHandoffCopy {
   const ReleaseSearchHandoffCopy._();
 
   static const action = 'Keep searching';
-  static const explainerTitle = "This one's taking a while.";
 
-  static String explainerBody(ReleaseSearchReach reach) => switch (reach) {
+  /// The one line under the offer, shown once the search turns slow.
+  static String offerLine(ReleaseSearchReach reach) => switch (reach) {
     ReleaseSearchReach.beyondTheApp =>
-      'Keep it running and pick the release up later in Activity. Survives '
-          'leaving the app.',
-    ReleaseSearchReach.whileOpenTrustedCert =>
-      'Keep it running and pick the release up later in Activity. Runs '
-          'while Cupola is open, background search cannot see the '
-          'certificate trusted for this instance, so it needs the app to '
-          'stay in front.',
-    ReleaseSearchReach.whileOpenCleartext =>
-      'Keep it running and pick the release up later in Activity. Runs '
-          'while Cupola is open, this instance is reached over plain '
-          'http, where a background search could be redirected into '
-          'handing its API key to another host. Switching it to https '
-          'restores background search.',
-    ReleaseSearchReach.whileOpen =>
-      'Keep it running and pick the release up later in Activity. Runs '
-          'while Cupola is open.',
-    ReleaseSearchReach.whileOpenSwitchedOff =>
-      'Keep it running and pick the release up later in Activity. Runs '
-          'while Cupola is open, Background search is switched off, so '
-          'leaving the app ends it. Settings › Background search turns it '
-          'on.',
+      'It finishes even if you leave the app, and waits for you in Activity.',
+    _ => 'It finishes while Cupola is open, and waits for you in Activity.',
   };
 
-  /// Shown on **every** handoff, which is what makes the second sentence the
-  /// discovery channel that actually works: the inline explainer above is
-  /// persisted per install, so anyone who met it before this feature existed
-  /// will never see it again. Named here rather than left implicit because it
-  /// is the one recurring mention of the setting in the whole app; and it
-  /// appears only while the user is using the handoff, which is exactly when
-  /// the limitation is about them.
+  /// Shown on **every** handoff: it is the one recurring place the reason a
+  /// search cannot run in the background is named, and it appears only while
+  /// the user is using the handoff, which is exactly when the limitation is
+  /// about them.
   static String confirmation(ReleaseSearchReach reach) => switch (reach) {
     ReleaseSearchReach.beyondTheApp =>
       "Running in the background. You'll find it in Activity.",
+    ReleaseSearchReach.whileOpenTrustedCert =>
+      'Still running. Keep Cupola open until it finishes: a background search '
+          'cannot use the certificate you trusted for this server.',
+    ReleaseSearchReach.whileOpenCleartext =>
+      'Still running. Keep Cupola open until it finishes: over plain http a '
+          'background search could give its key away. An https address lets '
+          'it run in the background.',
     ReleaseSearchReach.whileOpenSwitchedOff =>
       "Still running. You'll find it in Activity, keep Cupola open until it "
           'finishes. Background search is off; Settings › Background search '
@@ -151,9 +135,6 @@ class ReleaseSearchSheet extends ConsumerStatefulWidget {
 class _ReleaseSearchSheetState extends ConsumerState<ReleaseSearchSheet> {
   /// Set while the handoff confirmation is showing, just before the sheet leaves.
   bool _handingOff = false;
-
-  /// Dismissed for this sheet once the user acknowledges it.
-  bool _explainerDismissed = false;
 
   late String _jobId = widget.jobId;
 
@@ -272,8 +253,6 @@ class _ReleaseSearchSheetState extends ConsumerState<ReleaseSearchSheet> {
         job: job,
         reach: reach,
         adoptedFrom: widget.adoptedFrom,
-        showExplainer: !_explainerDismissed,
-        onDismissExplainer: () => setState(() => _explainerDismissed = true),
         onHandOff: _handOff,
         onCancel: _cancel,
       ),
@@ -354,8 +333,6 @@ class _RunningBody extends StatefulWidget {
   const _RunningBody({
     required this.job,
     required this.reach,
-    required this.showExplainer,
-    required this.onDismissExplainer,
     required this.onHandOff,
     required this.onCancel,
     this.adoptedFrom,
@@ -363,8 +340,6 @@ class _RunningBody extends StatefulWidget {
 
   final ReleaseSearchJob job;
   final ReleaseSearchReach reach;
-  final bool showExplainer;
-  final VoidCallback onDismissExplainer;
   final VoidCallback onHandOff;
   final VoidCallback onCancel;
   final String? adoptedFrom;
@@ -478,8 +453,6 @@ class _RunningBodyState extends State<_RunningBody> {
                   ),
                   child: _HandoffOffer(
                     reach: widget.reach,
-                    showExplainer: widget.showExplainer,
-                    onDismissExplainer: widget.onDismissExplainer,
                     onHandOff: widget.onHandOff,
                   ),
                 )
@@ -505,69 +478,32 @@ class _RunningBodyState extends State<_RunningBody> {
 }
 
 class _HandoffOffer extends StatelessWidget {
-  const _HandoffOffer({
-    required this.reach,
-    required this.showExplainer,
-    required this.onDismissExplainer,
-    required this.onHandOff,
-  });
+  const _HandoffOffer({required this.reach, required this.onHandOff});
 
   final ReleaseSearchReach reach;
-  final bool showExplainer;
-  final VoidCallback onDismissExplainer;
   final VoidCallback onHandOff;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-
-    if (!showExplainer) {
-      return Align(
-        alignment: Alignment.centerRight,
-        child: FilledButton(
+    // NoticeLine draws a tone glyph and a title, which this offer has neither
+    // of, so the row is built here from the same spacing.
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            ReleaseSearchHandoffCopy.offerLine(reach),
+            textAlign: TextAlign.start,
+            style: AppType.meta.copyWith(
+              color: CupolaRoom.of(context).inkSecondary,
+            ),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.md),
+        FilledButton(
           onPressed: onHandOff,
           child: const Text(ReleaseSearchHandoffCopy.action),
         ),
-      );
-    }
-
-    return AppCard.outlined(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            ReleaseSearchHandoffCopy.explainerTitle,
-            style: theme.textTheme.titleSmall,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            ReleaseSearchHandoffCopy.explainerBody(reach),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: colors.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          // Wraps rather than overflows: two buttons plus a reading-size label do
-          // not fit one line on a narrow sheet, and the trailing action is the one
-          // that must never be clipped.
-          Wrap(
-            alignment: WrapAlignment.end,
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
-            children: [
-              TextButton(
-                onPressed: onDismissExplainer,
-                child: const Text('Got it'),
-              ),
-              FilledButton(
-                onPressed: onHandOff,
-                child: const Text(ReleaseSearchHandoffCopy.action),
-              ),
-            ],
-          ),
-        ],
-      ),
+      ],
     );
   }
 }

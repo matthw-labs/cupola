@@ -6,6 +6,7 @@ import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/core/widgets/reel_command_button.dart';
 import 'package:cupola/core/widgets/service_ring.dart';
 import 'package:cupola/core/widgets/setup_doors.dart';
+import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/features/onboarding/presentation/widgets/onboarding_parts.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
@@ -349,15 +350,52 @@ void main() {
 
       expect(find.text('Radarr → Settings → General'), findsOneWidget);
       expect(find.text("Radarr's default port is 7878."), findsOneWidget);
-      // Whatever the validator's wording, there is a third line now, and it is
-      // the one painted in the error tone.
-      final notes = tester
-          .widgetList<Text>(find.byType(Text))
-          .where(
-            (t) => t.style?.color == AppTheme.darkTheme().colorScheme.error,
-          )
-          .toList();
-      expect(notes, isNotEmpty);
+    });
+
+    testWidgets('a malformed address says nothing while it is typed, then '
+        'says amber what to type after the field is left', (tester) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+
+      await tester.pumpWidget(
+        _host(
+          OnboardingField(
+            label: 'Address',
+            controller: controller,
+            isUrl: true,
+            defaultPort: 7878,
+          ),
+        ),
+      );
+
+      await tester.enterText(find.byType(TextField), 'http://not a host');
+      await tester.pump();
+      expect(find.textContaining('Enter an address like'), findsNothing);
+
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
+
+      final message = find.text(
+        'Enter an address like https://192.168.1.100:7878',
+      );
+      expect(message, findsOneWidget);
+      final scheme = AppTheme.darkTheme().colorScheme;
+      expect(
+        tester.widget<Text>(message).style?.color,
+        statusToneColor(scheme, StatusTone.warning),
+      );
+      expect(
+        tester.widget<Text>(message).style?.color,
+        isNot(scheme.error),
+        reason: 'red is reserved for an unreachable address',
+      );
+
+      await tester.enterText(
+        find.byType(TextField),
+        'http://192.168.1.100:7878',
+      );
+      await tester.pump();
+      expect(find.textContaining('Enter an address like'), findsNothing);
     });
   });
 }

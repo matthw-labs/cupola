@@ -102,7 +102,18 @@ void main() {
       test('rejects internal whitespace', () {
         expect(
           UrlUtils.validateServiceHost('https://not a url'),
-          'Enter a valid URL (e.g. https://192.168.1.100:7878)',
+          'Enter an address like https://192.168.1.100',
+        );
+      });
+
+      test('names the service port in the example when it is given', () {
+        expect(
+          UrlUtils.validateServiceHost('https://not a url', defaultPort: 5055),
+          'Enter an address like https://192.168.1.100:5055',
+        );
+        expect(
+          UrlUtils.validateServiceHost('radarr,example.com', defaultPort: 7878),
+          'Enter an address like https://192.168.1.100:7878',
         );
       });
 
@@ -213,7 +224,7 @@ void main() {
         ]) {
           expect(
             UrlUtils.validateServiceHost(value),
-            'Enter a valid URL (e.g. https://192.168.1.100:7878)',
+            'Enter an address like https://192.168.1.100',
             reason: '"$value" is not a host',
           );
         }

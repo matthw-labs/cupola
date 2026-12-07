@@ -874,6 +874,7 @@ class OnboardingField extends StatefulWidget {
     this.onSubmitted,
     this.validator,
     this.problem,
+    this.defaultPort,
   });
 
   final String label;
@@ -928,6 +929,10 @@ class OnboardingField extends StatefulWidget {
   /// press refused. Before what the field finds as it is typed.
   final String? problem;
 
+  /// The service's default port, named in an address that is malformed, so
+  /// the example the message gives is the port this service listens on.
+  final int? defaultPort;
+
   @override
   State<OnboardingField> createState() => _OnboardingFieldState();
 }
@@ -935,6 +940,19 @@ class OnboardingField extends StatefulWidget {
 class _OnboardingFieldState extends State<OnboardingField> {
   String? _error;
   String? _warning;
+
+  /// Set once the field has lost focus. An address is judged when the user
+  /// leaves it, never while it is being typed: a malformed address is not a
+  /// message until the user has finished with it.
+  bool _judged = false;
+
+  /// The address error the field may show: only after it has been judged.
+  String? get _judgedError => _judged ? _error : null;
+
+  void _onFocusChange(bool hasFocus) {
+    if (hasFocus || !widget.isUrl || _judged) return;
+    setState(() => _judged = true);
+  }
 
   /// Secrets start hidden but must be checkable: a 32-character key typed on a
   /// phone keyboard is unverifiable behind dots.
@@ -976,7 +994,11 @@ class _OnboardingFieldState extends State<OnboardingField> {
     // the service's own sign-in).
     final error = raw.trim().isEmpty
         ? null
-        : UrlUtils.validateServiceHost(raw, allowCredentials: true);
+        : UrlUtils.validateServiceHost(
+            raw,
+            allowCredentials: true,
+            defaultPort: widget.defaultPort,
+          );
     // The service's own reason about the scheme wins over the general one: a
     // TrueNAS address over http:// is refused, not merely risky.
     final warning = error == null
@@ -992,11 +1014,13 @@ class _OnboardingFieldState extends State<OnboardingField> {
   @override
   Widget build(BuildContext context) {
     final validator = widget.validator;
-    if (validator == null) return _build(context, widget.problem ?? _error);
+    if (validator == null) {
+      return _build(context, widget.problem ?? _judgedError);
+    }
     return FormField<String>(
       validator: (_) => validator(widget.controller.text),
       builder: (field) =>
-          _build(context, field.errorText ?? widget.problem ?? _error),
+          _build(context, field.errorText ?? widget.problem ?? _judgedError),
     );
   }
 
@@ -1004,6 +1028,9 @@ class _OnboardingFieldState extends State<OnboardingField> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final note = error ?? _warning;
+    // Amber for every message a field can carry. Red is reserved for an
+    // address that is unreachable, and a malformed one is not that.
+    final amber = statusToneColor(scheme, StatusTone.warning);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1052,96 +1079,102 @@ class _OnboardingFieldState extends State<OnboardingField> {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.xs,
-          ),
-          decoration: BoxDecoration(
-            color: scheme.surfaceContainerHighest,
-            borderRadius: AppRadius.borderRadiusMd,
-            border: error == null
-                ? null
-                : Border.all(color: scheme.error.withValues(alpha: 0.6)),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Semantics(
-                  label: widget.label,
-                  hint: widget.isUrl
-                      ? 'Enter the ${widget.label.toLowerCase()}'
-                      : (widget.hint ?? 'Enter ${widget.label.toLowerCase()}'),
-                  child: TextField(
-                    controller: widget.controller,
-                    focusNode: widget.focusNode,
-                    onSubmitted: widget.onSubmitted,
-                    obscureText: widget.isSecret && !_revealed,
-                    keyboardType: widget.isUrl
-                        ? TextInputType.url
-                        : TextInputType.text,
-                    textInputAction:
-                        widget.action ??
-                        (widget.isUrl
-                            ? TextInputAction.next
-                            : TextInputAction.done),
-                    autocorrect: false,
-                    enableSuggestions: false,
-                    // Smart substitutions off as well as autocorrect: iOS
-                    // otherwise rewrites `--` and quotes inside a typed address.
-                    smartDashesType: SmartDashesType.disabled,
-                    smartQuotesType: SmartQuotesType.disabled,
-                    style: theme.textTheme.bodyMedium!.copyWith(
-                      color: scheme.onSurface,
-                    ),
-                    decoration: InputDecoration(
-                      // https by default: the clients normalise a scheme-less
-                      // host to TLS, and an http:// placeholder taught the
-                      // opposite.
-                      hintText: widget.isUrl
-                          ? widget.hint ?? 'https://your-server:port'
-                          : widget.hint,
-                      hintStyle: theme.textTheme.bodyMedium!.copyWith(
-                        color: scheme.onSurfaceVariant,
+        Focus(
+          onFocusChange: _onFocusChange,
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.xs,
+            ),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerHighest,
+              borderRadius: AppRadius.borderRadiusMd,
+              border: error == null
+                  ? null
+                  : Border.all(color: amber.withValues(alpha: 0.6)),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    label: widget.label,
+                    hint: widget.isUrl
+                        ? 'Enter the ${widget.label.toLowerCase()}'
+                        : (widget.hint ??
+                              'Enter ${widget.label.toLowerCase()}'),
+                    child: TextField(
+                      controller: widget.controller,
+                      focusNode: widget.focusNode,
+                      onSubmitted: widget.onSubmitted,
+                      obscureText: widget.isSecret && !_revealed,
+                      keyboardType: widget.isUrl
+                          ? TextInputType.url
+                          : TextInputType.text,
+                      textInputAction:
+                          widget.action ??
+                          (widget.isUrl
+                              ? TextInputAction.next
+                              : TextInputAction.done),
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      // Smart substitutions off as well as autocorrect: iOS
+                      // otherwise rewrites `--` and quotes inside a typed address.
+                      smartDashesType: SmartDashesType.disabled,
+                      smartQuotesType: SmartQuotesType.disabled,
+                      style: theme.textTheme.bodyMedium!.copyWith(
+                        color: scheme.onSurface,
                       ),
-                      isDense: true,
-                      // Every state is borderless and unfilled: the container
-                      // draws the frame and the well, and the app-wide fill and
-                      // focused border would paint a second box inside this one.
-                      filled: false,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      errorBorder: InputBorder.none,
-                      focusedErrorBorder: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                      decoration: InputDecoration(
+                        // https by default: the clients normalise a scheme-less
+                        // host to TLS, and an http:// placeholder taught the
+                        // opposite.
+                        hintText: widget.isUrl
+                            ? widget.hint ?? 'https://your-server:port'
+                            : widget.hint,
+                        hintStyle: theme.textTheme.bodyMedium!.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                        isDense: true,
+                        // Every state is borderless and unfilled: the container
+                        // draws the frame and the well, and the app-wide fill and
+                        // focused border would paint a second box inside this one.
+                        filled: false,
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        errorBorder: InputBorder.none,
+                        focusedErrorBorder: InputBorder.none,
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: 12,
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-              if (widget.isSecret)
-                // The tooltip is the button's name; a Semantics wrapped around
-                // the button would publish a second, non-acting node.
-                IconButton(
-                  onPressed: () => setState(() => _revealed = !_revealed),
-                  icon: Icon(
-                    _revealed
-                        ? Icons.visibility_off_rounded
-                        : Icons.visibility_rounded,
-                    size: 18,
-                    color: scheme.onSurfaceVariant,
+                if (widget.isSecret)
+                  // The tooltip is the button's name; a Semantics wrapped around
+                  // the button would publish a second, non-acting node.
+                  IconButton(
+                    onPressed: () => setState(() => _revealed = !_revealed),
+                    icon: Icon(
+                      _revealed
+                          ? Icons.visibility_off_rounded
+                          : Icons.visibility_rounded,
+                      size: 18,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                    constraints: const BoxConstraints(
+                      minWidth: 44,
+                      minHeight: 44,
+                    ),
+                    padding: EdgeInsets.zero,
+                    tooltip: _revealed
+                        ? 'Hide ${widget.label}'
+                        : 'Show ${widget.label}',
                   ),
-                  constraints: const BoxConstraints(
-                    minWidth: 44,
-                    minHeight: 44,
-                  ),
-                  padding: EdgeInsets.zero,
-                  tooltip: _revealed
-                      ? 'Hide ${widget.label}'
-                      : 'Show ${widget.label}',
-                ),
-              if (widget.trailing != null) widget.trailing!,
-            ],
+                if (widget.trailing != null) widget.trailing!,
+              ],
+            ),
           ),
         ),
         // Both, never one instead of the other. The validation message comes
@@ -1154,16 +1187,10 @@ class _OnboardingFieldState extends State<OnboardingField> {
             child: Text(
               note,
               style: theme.textTheme.bodySmall!.copyWith(
-                // Error and warning are the two tones a field can carry: red
-                // is "this cannot be sent", amber is "this will work and is
-                // worth knowing about". Through `statusToneColor` rather than
-                // the raw token, which measures 1.39:1 on paper. The note it
-                // paints is the one the user is meant to read before typing
-                // anything else.
-                color: statusToneColor(
-                  scheme,
-                  error != null ? StatusTone.error : StatusTone.warning,
-                ),
+                // Through `statusToneColor` rather than the raw token, which
+                // measures 1.39:1 on paper. The note it paints is the one the
+                // user is meant to read before typing anything else.
+                color: amber,
               ),
             ),
           ),

@@ -6,8 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/status/arr_queue_snapshot.dart';
 import 'package:cupola/features/discover/domain/library_calendar.dart';
+import 'package:cupola/features/discover/presentation/calendar_page.dart';
+import 'package:cupola/features/discover/presentation/library_calendar_provider.dart';
 import 'package:cupola/features/discover/presentation/widgets/calendar_agenda.dart';
+import 'package:cupola/features/settings/data/settings_provider.dart';
+import 'package:cupola/features/settings/domain/service_key.dart';
 
+import '../test_helpers/settings_scope.dart';
 import 'calendar_world.dart';
 import 'catalog.dart';
 
@@ -119,6 +124,34 @@ void main() {
           ],
         ),
         width: 390,
+      ),
+      CatalogScene(
+        'The day panel of the calendar, a day with rows · the day heading, '
+        'then its rows: no sentence above them, since the rows say it',
+        (_) => const CalendarPage(),
+        width: 1208,
+        height: 856,
+        platform: CatalogPlatform.desktop,
+        overrides: [
+          currentSettingsProvider.overrideWith(
+            (ref) => settingsWithServices(const [
+              ServiceKey.radarr,
+              ServiceKey.sonarr,
+            ]),
+          ),
+          hasCalendarProvider.overrideWithValue(true),
+          calendarClockProvider.overrideWithValue(() => CalendarWorld.now),
+          calendarProvider.overrideWith(
+            (ref) async => LibraryCalendar(
+              window: CalendarWorld.window,
+              events: CalendarWorld.events,
+              answered: const ['Radarr', 'Sonarr'],
+              silent: const [],
+              kinds: const {},
+              readAt: CalendarWorld.now,
+            ),
+          ),
+        ],
       ),
       CatalogScene(
         'Text at 200% · the lead takes a line above the row',

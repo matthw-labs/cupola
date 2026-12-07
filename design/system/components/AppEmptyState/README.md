@@ -24,6 +24,7 @@ Each sheet is drawn in the dark and the light room.
 - Full with an action, `.compact(accentColor:)`, `.inline`.
 - Text at 200%: the three forms.
 - A long title and message on a 280pt phone.
+- The Blocklist with nothing blocked: the page's own empty state, its message on what a release becomes when the arrs refuse it.
 
 ## Do / don't
 
