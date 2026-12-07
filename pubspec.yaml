@@ -79,7 +79,7 @@ dependencies:
   # permission would ship in every Android build for a flow Android never runs.
   in_app_purchase_platform_interface: ^1.4.0
   in_app_purchase_storekit: ^0.4.8+1
-  file_picker: ^8.1.4
+  file_picker: ^13.4.1
   socket_io_client: ^3.1.0
   # Referenced directly for the custom WebSocket connector that pins a trusted
   # self-signed certificate on the Dockge Socket.IO connection.
