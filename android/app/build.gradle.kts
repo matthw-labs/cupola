@@ -141,7 +141,9 @@ androidComponents {
 
 android {
     namespace = "com.matthwlabs.cupola"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23 needs compileSdk 37; compiling against 37
+    // does not opt the app into 37's behaviour (targetSdk stays Flutter's).
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -158,10 +160,10 @@ android {
         applicationId = "com.matthwlabs.cupola"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        // flutter_secure_storage 10.x requires Android 23+;
-        // flutter_local_notifications 22.x requires 24+. Costs nothing worth
-        // keeping: 24 is Android 7.0, and everything below it is a rounding
-        // error on any current distribution.
+        // flutter_secure_storage 11 and flutter_local_notifications 23 both
+        // require Android 24+. Costs nothing worth keeping: 24 is Android 7.0,
+        // and everything below it is a rounding error on any current
+        // distribution.
         minSdk = maxOf(flutter.minSdkVersion, 24)
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

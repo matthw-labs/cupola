@@ -10,20 +10,16 @@ allprojects {
 val newBuildDir: Directory = rootProject.layout.buildDirectory.dir("../../build").get()
 rootProject.layout.buildDirectory.value(newBuildDir)
 
-// Force plugin subprojects to match the app's compileSdk so transitive
-// AAR metadata checks pass. flutter_plugin_android_lifecycle >= 2.0.35
-// requires minCompileSdk = 36, while file_picker 8.x pins compileSdk 34
-// in its own pub-cache build.gradle and the Flutter Gradle Plugin does
-// not override that for the legacy Groovy buildscript it uses.
-// Registered FIRST so the afterEvaluate callback is queued on subprojects
-// while they are still un-evaluated; the callback fires after each
-// subproject's own android { compileSdk 34 } is evaluated and overrides it.
+// Hold every plugin at compileSdk 37. A plugin compiled against an older SDK
+// fails the AAR metadata check of a plugin that needs 37 (flutter_local_
+// notifications 23 does). Registered FIRST so this afterEvaluate runs after
+// each plugin's own compileSdk is set and overrides it; keep it first.
 subprojects {
     afterEvaluate {
         if (project.hasProperty("android")) {
             val android = project.extensions.findByName("android")
             if (android is LibraryExtension) {
-                android.compileSdk = 36
+                android.compileSdk = 37
             }
         }
     }
