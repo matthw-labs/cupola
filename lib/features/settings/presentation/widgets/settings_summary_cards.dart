@@ -16,6 +16,7 @@ import 'package:cupola/features/release_search/presentation/widgets/search_headr
 import 'package:cupola/features/settings/data/service_connection_provider.dart';
 import 'package:cupola/features/settings/data/service_verification.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
+import 'package:cupola/features/settings/data/whats_new_provider.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/domain/connections_readout.dart';
 import 'package:cupola/features/settings/domain/regions.dart';
@@ -79,7 +80,11 @@ class SettingsSummaryPane extends ConsumerWidget {
           const SizedBox(height: AppSpacing.xl),
           _SummaryCard(
             label: 'About',
-            children: settingsAboutRows(context, audience: Audience.requester),
+            children: settingsAboutRows(
+              context,
+              audience: Audience.requester,
+              showsWhatsNew: ref.watch(whatsNewAvailableProvider),
+            ),
           ),
           const SizedBox(height: AppSpacing.xl),
           const SettingsGroupCard(children: [SetUpAServiceRow()]),
@@ -125,13 +130,19 @@ class SettingsSummaryPane extends ConsumerWidget {
   }
 }
 
-/// About: the same four rows the phone index draws.
-class _AboutSummaryCard extends StatelessWidget {
+/// About: the same rows the phone index draws.
+class _AboutSummaryCard extends ConsumerWidget {
   const _AboutSummaryCard();
 
   @override
-  Widget build(BuildContext context) {
-    return _SummaryCard(label: 'About', children: settingsAboutRows(context));
+  Widget build(BuildContext context, WidgetRef ref) {
+    return _SummaryCard(
+      label: 'About',
+      children: settingsAboutRows(
+        context,
+        showsWhatsNew: ref.watch(whatsNewAvailableProvider),
+      ),
+    );
   }
 }
 

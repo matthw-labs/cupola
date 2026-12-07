@@ -1,8 +1,12 @@
+import 'dart:io' show Platform;
+
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_identity.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/audience.dart';
@@ -12,13 +16,17 @@ import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/core/widgets/app_dialog.dart';
 import 'package:cupola/core/widgets/service_ring.dart';
 import 'package:cupola/core/utils/service_routes.dart';
+import 'package:cupola/demo/in_demo.dart';
 import 'package:cupola/features/onboarding/data/onboarding_provider.dart';
 import 'package:cupola/features/settings/data/donation_service.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
+import 'package:cupola/features/settings/data/whats_new_provider.dart';
+import 'package:cupola/features/settings/domain/feedback_diagnostics.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
 import 'package:cupola/features/settings/domain/trademark_notice.dart';
 import 'package:cupola/features/settings/presentation/widgets/donation_sheet.dart';
+import 'package:cupola/features/settings/presentation/widgets/whats_new_sheet.dart';
 
 /// The rows about the app rather than about the stack: About, Revisit
 /// onboarding, Reset app data.
@@ -32,18 +40,36 @@ import 'package:cupola/features/settings/presentation/widgets/donation_sheet.dar
 /// layouts build the same rows from here so they cannot drift.
 
 final Uri _githubUri = Uri.parse('https://github.com/matthw-labs/cupola');
-final Uri _feedbackUri = Uri(scheme: 'mailto', path: 'matthw.labs@gmail.com');
+final Uri _privacyUri = Uri.parse('https://get-seekarr.org/privacy');
 
-/// GitHub, Send feedback, Support development, Licenses & trademarks: the
-/// four rows of the About group, in that order. The requester's group has no
-/// GitHub: source, issues and releases are for whoever runs the app's
-/// servers, and she asks for movies.
+/// What's new (when this build has notes), Privacy, GitHub, Send feedback,
+/// Support development, Licenses & trademarks: the rows of the About group, in
+/// that order. The requester's group has no GitHub: source, issues and releases
+/// are for whoever runs the app's servers, and she asks for movies. It has the
+/// other rows, and Privacy is for her too.
+///
+/// [showsWhatsNew] is whether this build has notes, which the caller watches
+/// (`whatsNewAvailableProvider`): a row that is not there leaves no gap, where
+/// a row that is empty would leave a divider with nothing under it.
 List<Widget> settingsAboutRows(
   BuildContext context, {
   Audience audience = Audience.operator,
+  bool showsWhatsNew = false,
 }) {
   final colorScheme = Theme.of(context).colorScheme;
   return [
+    if (showsWhatsNew) const SettingsWhatsNewRow(),
+    SettingsCard.grouped(
+      leading: const Icon(Icons.privacy_tip_rounded),
+      title: 'Privacy',
+      subtitle: 'Nothing leaves your device for us',
+      semanticHint: 'opens the privacy page in your browser',
+      onTap: () => _launchExternalUri(
+        context: context,
+        uri: _privacyUri,
+        failureMessage: 'Unable to open the privacy page.',
+      ),
+    ),
     if (audience == Audience.operator)
       SettingsCard.grouped(
         leading: const Icon(Icons.code_rounded),
@@ -57,17 +83,7 @@ List<Widget> settingsAboutRows(
           failureMessage: 'Unable to open the GitHub repository.',
         ),
       ),
-    SettingsCard.grouped(
-      leading: const Icon(Icons.feedback_rounded),
-      title: 'Send feedback',
-      subtitle: 'Email us',
-      semanticHint: 'opens your email composer',
-      onTap: () => _launchExternalUri(
-        context: context,
-        uri: _feedbackUri,
-        failureMessage: 'Unable to open the email composer.',
-      ),
-    ),
+    SettingsFeedbackRow(audience: audience),
     SettingsCard.grouped(
       leading: const Icon(Icons.favorite_rounded),
       title: 'Support development',
@@ -95,6 +111,77 @@ List<Widget> settingsAboutRows(
       ),
     ),
   ];
+}
+
+/// Opens this release's notes, the same sheet the Home offers once. Built only
+/// when the build has notes (`showsWhatsNew`), so its lines are already loaded.
+class SettingsWhatsNewRow extends ConsumerWidget {
+  const SettingsWhatsNewRow({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return SettingsCard.grouped(
+      leading: const Icon(Icons.auto_awesome_rounded),
+      title: "What's new",
+      subtitle: kAppRelease,
+      semanticHint: 'opens the notes for this release',
+      onTap: () {
+        final lines = ref.read(whatsNewNotesProvider).value ?? const <String>[];
+        if (lines.isEmpty) return;
+        showWhatsNewSheet(context, lines);
+      },
+    );
+  }
+}
+
+/// Opens the email composer with a subject and the block of
+/// `feedbackDiagnostics`: the app, the platform, the theme and the kinds of
+/// service. Nothing else about the device or the connections goes in.
+class SettingsFeedbackRow extends ConsumerWidget {
+  const SettingsFeedbackRow({super.key, this.audience = Audience.operator});
+
+  /// Who the app is for: a requester's mail names no service.
+  final Audience audience;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return SettingsCard.grouped(
+      leading: const Icon(Icons.feedback_rounded),
+      title: 'Send feedback',
+      subtitle: 'Email us',
+      semanticHint: 'opens your email composer',
+      onTap: () => _sendFeedback(context, ref, audience),
+    );
+  }
+}
+
+Future<void> _sendFeedback(
+  BuildContext context,
+  WidgetRef ref,
+  Audience audience,
+) {
+  final settings = ref.read(currentSettingsProvider);
+  final os = kIsWeb ? null : Platform.operatingSystem;
+  final mobile = os == 'ios' || os == 'android';
+  final width = MediaQuery.sizeOf(context).width;
+  final body = feedbackDiagnostics(
+    release: kAppRelease,
+    build: kAppBuild,
+    operatingSystem: os,
+    operatingSystemVersion: kIsWeb ? null : Platform.operatingSystemVersion,
+    deviceClass: mobile
+        ? (width >= AppBreakpoints.touchRail ? 'tablet' : 'phone')
+        : null,
+    theme: settings.themeMode,
+    services: feedbackServiceCounts(settings),
+    demo: ref.read(inDemoProvider),
+    householdMember: audience == Audience.requester,
+  );
+  return _launchExternalUri(
+    context: context,
+    uri: feedbackMailUri(body),
+    failureMessage: 'Unable to open the email composer.',
+  );
 }
 
 /// The way to the code another device copies this one's services from. Built

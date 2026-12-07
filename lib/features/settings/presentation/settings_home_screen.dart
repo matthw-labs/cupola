@@ -18,6 +18,7 @@ import 'package:cupola/features/home/presentation/widgets/settings_home_row.dart
 import 'package:cupola/features/services/domain/services_semantics.dart';
 import 'package:cupola/features/settings/data/connection_reach_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
+import 'package:cupola/features/settings/data/whats_new_provider.dart';
 import 'package:cupola/features/settings/domain/connection_address.dart';
 import 'package:cupola/features/settings/domain/nav_tab.dart';
 import 'package:cupola/features/settings/domain/regions.dart';
@@ -101,7 +102,11 @@ class SettingsHomeScreen extends ConsumerWidget {
                     ? [
                         heading,
                         const DemoSettingsCard(),
-                        ..._requesterIndex(context, settings),
+                        ..._requesterIndex(
+                          context,
+                          settings,
+                          showsWhatsNew: ref.watch(whatsNewAvailableProvider),
+                        ),
                       ]
                     : [
                         heading,
@@ -112,7 +117,10 @@ class SettingsHomeScreen extends ConsumerWidget {
                         const SizedBox(height: AppSpacing.xl),
                         ..._buildSecuritySection(context, settings),
                         const SizedBox(height: AppSpacing.xl),
-                        ..._buildAboutSection(context),
+                        ..._buildAboutSection(
+                          context,
+                          showsWhatsNew: ref.watch(whatsNewAvailableProvider),
+                        ),
                         const SizedBox(height: AppSpacing.xl),
                         ..._buildDangerZoneSection(),
                         const SettingsSignature(),
@@ -145,7 +153,11 @@ class SettingsHomeScreen extends ConsumerWidget {
   /// the operator's app. None of the operator's rows: no connections, release
   /// search, trust store, onboarding replay or reset, and no Hints, which
   /// teach the Portal her app has not.
-  List<Widget> _requesterIndex(BuildContext context, SettingsModel settings) {
+  List<Widget> _requesterIndex(
+    BuildContext context,
+    SettingsModel settings, {
+    required bool showsWhatsNew,
+  }) {
     return [
       const RequesterAccountCard(),
       const SizedBox(height: AppSpacing.xl),
@@ -163,7 +175,11 @@ class SettingsHomeScreen extends ConsumerWidget {
       const SettingsSectionLabel('About'),
       const SizedBox(height: AppSpacing.sm),
       SettingsGroupCard(
-        children: settingsAboutRows(context, audience: Audience.requester),
+        children: settingsAboutRows(
+          context,
+          audience: Audience.requester,
+          showsWhatsNew: showsWhatsNew,
+        ),
       ),
       const SizedBox(height: AppSpacing.xl),
       const SettingsGroupCard(children: [SetUpAServiceRow()]),
@@ -264,11 +280,16 @@ class SettingsHomeScreen extends ConsumerWidget {
   // (settings_app_rows.dart): they are not pages, so the rail cannot carry
   // them, and while only this index built them a wide window had no door to
   // the licence page, feedback, the donation sheet or Reset.
-  List<Widget> _buildAboutSection(BuildContext context) {
+  List<Widget> _buildAboutSection(
+    BuildContext context, {
+    required bool showsWhatsNew,
+  }) {
     return [
       const SettingsSectionLabel('About'),
       const SizedBox(height: AppSpacing.sm),
-      SettingsGroupCard(children: settingsAboutRows(context)),
+      SettingsGroupCard(
+        children: settingsAboutRows(context, showsWhatsNew: showsWhatsNew),
+      ),
     ];
   }
 

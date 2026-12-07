@@ -18,7 +18,9 @@ Widget _foot(BuildContext context) => const Padding(
 );
 
 /// The operator's About group, the last words Cupola says about itself before
-/// Danger zone and the signature: who makes it, and how to reach them.
+/// Danger zone and the signature: this release's notes, what the app does with
+/// your data, who makes it, and how to reach them. The notes row is there
+/// because this build has notes (`showsWhatsNew`).
 Widget _about(BuildContext context) => Padding(
   padding: const EdgeInsets.symmetric(horizontal: 16),
   child: Column(
@@ -27,7 +29,9 @@ Widget _about(BuildContext context) => Padding(
     children: [
       const SettingsSectionLabel('About'),
       const SizedBox(height: AppSpacing.sm),
-      SettingsGroupCard(children: settingsAboutRows(context)),
+      SettingsGroupCard(
+        children: settingsAboutRows(context, showsWhatsNew: true),
+      ),
     ],
   ),
 );
@@ -49,8 +53,8 @@ void main() {
         textScale: catalogTextScale,
       ),
       CatalogScene(
-        'The About group above it · GitHub, feedback, support and the '
-        'licences, in the voice of the people who make Cupola',
+        'The About group above it · what is new, privacy, GitHub, feedback, '
+        'support and the licences, in the voice of the people who make Cupola',
         _about,
         width: 390,
       ),

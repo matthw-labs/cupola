@@ -34,7 +34,7 @@ unusable, and none of them know about each other. Cupola is one app that knows
 about all of them.
 
 - **The whole stack.** Seerr, the *arr family, four download clients,
-  two media servers, and the infrastructure underneath: TrueNAS, Unraid, Dockge,
+  three media servers, and the infrastructure underneath: TrueNAS, Unraid, Dockge,
   Nginx Proxy Manager, each with its own screens.
 - **No Cupola server.** No relay, no sign-up, and no telemetry of ours. The app
   speaks directly to the hosts you own, and credentials live in the device keychain.

@@ -109,6 +109,7 @@ cards live in [`../motion/`](../motion/).
 | Settings | [PairOffer](PairOffer/README.md) | `lib/features/pairing/presentation/pair_offer_screen.dart`, `lib/features/pairing/presentation/pair_words.dart` |
 | Settings | [SettingsSignature](SettingsSignature/README.md) | `lib/features/settings/presentation/widgets/settings_signature.dart` |
 | Settings | [SettingsSwitchRow](SettingsSwitchRow/README.md) | `lib/core/widgets/settings_switch_row.dart` |
+| Settings | [WhatsNew](WhatsNew/README.md) | `lib/features/settings/presentation/widgets/whats_new_sheet.dart`, `lib/features/settings/domain/whats_new.dart` |
 | Desktop shell | [CommandDeck](CommandDeck/README.md) | `lib/features/shell/presentation/desktop/command_deck.dart`, `lib/features/shell/domain/command_deck_entry.dart` |
 | Desktop shell | [DesktopNavRail](DesktopNavRail/README.md) | `lib/features/shell/presentation/desktop/desktop_nav_rail.dart`, `lib/features/shell/presentation/desktop/desktop_rail_services.dart`, `lib/features/settings/domain/nav_tab.dart` |
 | Desktop shell | [DesktopShell](DesktopShell/README.md) | `lib/features/shell/presentation/desktop/desktop_shell.dart` |
