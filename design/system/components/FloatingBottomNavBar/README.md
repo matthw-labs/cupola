@@ -7,7 +7,7 @@ Rendered from `lib/core/widgets/floating_bottom_nav_bar.dart` by `test/design_ca
 ## The bar
 
 - Height `FloatingNavBarMetrics.barHeight` (62, `size.tabbar`) at every reading size the bar allows (it would grow only if a glyph over its name did not fit). Outer padding `AppSpacing.lg` at the sides, `AppSpacing.sm` above, `AppSpacing.xs` plus the bottom safe area below.
-- The surface is as wide as the page less its two margins: a stadium (`AppRadius.full`), `CupolaThemeColors.glassSurface` fill (the enamel step, `#1A1A1F`, at 95% dark / white at 95% light, a semi-opaque tint, deliberately not a backdrop blur, because every screen scrolls under it), lit from the room in front: a 14% sheen of its light at the top, gone by 70% of the height (`RoomSheen`, `FrontRoomLight`; a lamp room casts none), drifting to a new room's over `motion.light`, `AppElevation.glass` shadow, a 1px border (white at 12% on dark, `outline` at 85% on light), 5pt inner padding.
+- The surface is as wide as the page less its two margins, up to `size.tabbar-max` (440, a large phone's width): on a wider page (an upright iPad, 820) it stops at 440 and sits centred under the page, its margins and height unchanged. A stadium (`AppRadius.full`), `CupolaThemeColors.glassSurface` fill (the enamel step, `#1A1A1F`, at 95% dark / white at 95% light, a semi-opaque tint, deliberately not a backdrop blur, because every screen scrolls under it), lit from the room in front: a 14% sheen of its light at the top, gone by 70% of the height (`RoomSheen`, `FrontRoomLight`; a lamp room casts none), drifting to a new room's over `motion.light`, `AppElevation.glass` shadow, a 1px border (white at 12% on dark, `outline` at 85% on light), 5pt inner padding.
 - **Columns of one width**, one per destination: four for the operator, three for the requester. A 320pt window narrows them and every name still fits.
 
 ## Items
@@ -46,6 +46,7 @@ One node per item: button, selected state, and the label *Home*, a new line, *Ta
 
 Each sheet is drawn in the dark and the light room.
 
+- An upright iPad (820): the bar centred at 440, Home selected.
 - The operator's bar with Home, Discover and Stack selected; Activity amber (3), blue (2 requests and a finished search), and 9+ past nine; on Activity itself, no number.
 - Settings on screen: no tab selected, every item at rest.
 - The requester's bar: Home, Discover, Requests.

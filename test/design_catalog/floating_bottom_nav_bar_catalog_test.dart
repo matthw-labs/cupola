@@ -70,7 +70,7 @@ CatalogScene _scene(
 void main() {
   catalogCard(
     'FloatingBottomNavBar',
-    width: 480,
+    width: 880,
     scenes: [
       _scene(
         'Home selected · four columns of one width, each a glyph over its '
@@ -132,6 +132,15 @@ void main() {
           ),
         ),
         width: 390,
+      ),
+      CatalogScene(
+        'An upright iPad, 820pt · the bar stops at a large phone\'s 440 and '
+        'sits centred under the page, its margins and height unchanged',
+        (_) => _bar(
+          _operatorBar.indexOf(NavTab.home),
+          activity: _activity(faults: 3),
+        ),
+        width: 820,
       ),
       CatalogScene(
         'At 2× reading size · the names and the badge clamp at 1.3×, the bar '

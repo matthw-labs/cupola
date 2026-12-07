@@ -306,6 +306,10 @@ abstract final class DesignTokens {
   /// The floating tab bar.
   static const double sizeTabbar = 62;
 
+  /// Widest the floating tab bar grows: a large phone's, centred on a wider
+  /// page.
+  static const double sizeTabbarMax = 440;
+
   /// A glyph beside micro or caption text (11 to 12): a tag chip, a release's
   /// facts, a desktop chrome line.
   static const double sizeIconXxs = 14;

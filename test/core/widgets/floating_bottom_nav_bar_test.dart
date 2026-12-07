@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 
@@ -150,6 +151,24 @@ void main() {
           expect(width, closeTo(widths.first, 0.5));
         }
       }
+    });
+
+    testWidgets('on a wide page it stops at 440 and sits centred', (
+      tester,
+    ) async {
+      // An upright iPad: the touch shell still draws the bottom bar here.
+      _setTestViewport(tester, const Size(820, 1180));
+
+      await _pumpNavBar(tester, selectedIndex: 0);
+      expect(tester.takeException(), isNull);
+
+      final surface = _navSurfaceRect(tester);
+      expect(surface.width, closeTo(DesignTokens.sizeTabbarMax, 0.5));
+      expect(
+        surface.left,
+        closeTo((820 - DesignTokens.sizeTabbarMax) / 2, 0.5),
+      );
+      expect(surface.height, FloatingNavBarMetrics.barHeight);
     });
 
     testWidgets('stays anchored near the bottom of the viewport', (
