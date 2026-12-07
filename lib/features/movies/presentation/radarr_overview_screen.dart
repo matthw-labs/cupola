@@ -68,7 +68,7 @@ class RadarrOverviewScreen extends StatelessWidget {
       topPadding: topPadding,
       refresh: _refresh,
       sections: (ref) => [
-        const _ComingUpSection(),
+        ServiceOverviewPlaced.side(child: const _ComingUpSection()),
         ArrNeedsYouSection(
           service: ServiceKey.radarr,
           items: radarrNeedsAttentionProvider,
@@ -79,15 +79,19 @@ class RadarrOverviewScreen extends StatelessWidget {
             radarrCutoffUnmetCountProvider,
           ],
         ),
-        ArrWantedSection(
-          service: ServiceKey.radarr,
-          items: radarrNeedsAttentionProvider,
+        ServiceOverviewPlaced.side(
+          child: ArrWantedSection(
+            service: ServiceKey.radarr,
+            items: radarrNeedsAttentionProvider,
+          ),
         ),
-        const _RecentlyAddedSection(),
-        ArrHistoryTodaySection(
-          service: ServiceKey.radarr,
-          entries: radarrHistoryTodayProvider,
-          retry: [radarrHistoryTodayProvider],
+        ServiceOverviewPlaced.across(child: const _RecentlyAddedSection()),
+        ServiceOverviewPlaced.side(
+          child: ArrHistoryTodaySection(
+            service: ServiceKey.radarr,
+            entries: radarrHistoryTodayProvider,
+            retry: [radarrHistoryTodayProvider],
+          ),
         ),
       ],
     );

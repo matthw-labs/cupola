@@ -7,6 +7,7 @@
 /// the same Home.
 library;
 
+import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/features/home/domain/home_module.dart';
 
 /// The three ways the Home sits on a page.
@@ -32,8 +33,8 @@ enum HomeMode {
   /// Two modules at the phone's 390pt measure.
   static const double pairsFrom = 780;
 
-  /// A main column of at least 560 beside a side one of at least 400.
-  static const double columnsFrom = 960;
+  /// The width at which the page has two columns (`AppBreakpoints.columnsFrom`).
+  static const double columnsFrom = AppBreakpoints.columnsFrom;
 }
 
 /// Where a module goes on a page wide enough to choose.

@@ -9,7 +9,11 @@ import 'package:cupola/core/widgets/setup_doors.dart';
 
 import 'catalog.dart';
 
-WidgetBuilder _doors({bool? showLines, bool demo = false}) =>
+WidgetBuilder _doors({
+  bool? showLines,
+  bool demo = false,
+  AlignmentDirectional quiet = AlignmentDirectional.center,
+}) =>
     (_) => Padding(
       padding: const EdgeInsets.all(24),
       child: SetupDoors(
@@ -18,6 +22,7 @@ WidgetBuilder _doors({bool? showLines, bool demo = false}) =>
         onSignIn: () {},
         onDemo: demo ? () {} : null,
         showLines: showLines,
+        quietAlignment: quiet,
       ),
     );
 
@@ -62,6 +67,14 @@ void main() {
         _doors(demo: true),
         width: 390,
         textScale: catalogTextScale,
+      ),
+      CatalogScene(
+        'SetupDoors · the Welcome in a window, beside the ring: the doors and '
+        'their lines start at the column\'s edge, and so do the demo\'s and '
+        'the copy\'s links',
+        _doors(demo: true, quiet: AlignmentDirectional.centerStart),
+        width: 1280,
+        platform: CatalogPlatform.desktop,
       ),
     ],
   );

@@ -93,7 +93,10 @@ class DockgeOverviewScreen extends StatelessWidget {
             ),
           ),
       refresh: _refresh,
-      sections: (ref) => [const _StacksSection(), const _AgentsSection()],
+      sections: (ref) => [
+        const _StacksSection(),
+        ServiceOverviewPlaced.side(child: const _AgentsSection()),
+      ],
     );
   }
 }

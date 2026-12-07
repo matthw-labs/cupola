@@ -286,7 +286,7 @@ void main() {
 
   catalogCard(
     'TrueNasOverview',
-    width: 480,
+    width: 1328,
     overrides: trueNasCatalogOverrides,
     scenes: [
       CatalogScene(
@@ -335,6 +335,15 @@ void main() {
         width: 390,
         height: 844,
         textScale: catalogTextScale,
+      ),
+      CatalogScene(
+        'A healthy NAS · desktop window · the Overview in two columns: needs '
+        'you, pools and running on the left, notices and machine on the right',
+        (_) => trueNasPhone(_overview()),
+        overrides: _overridesOf(healthy),
+        width: 1280,
+        height: 1000,
+        platform: CatalogPlatform.desktop,
       ),
     ],
   );

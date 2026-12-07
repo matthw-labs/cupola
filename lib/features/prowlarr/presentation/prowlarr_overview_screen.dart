@@ -55,7 +55,7 @@ class ProwlarrOverviewScreen extends StatelessWidget {
       sections: (ref) => [
         const _AttentionSection(),
         const _IndexersSection(),
-        const _RecentSection(),
+        ServiceOverviewPlaced.side(child: const _RecentSection()),
       ],
     );
   }

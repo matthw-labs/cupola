@@ -33,6 +33,8 @@ import 'package:cupola/features/music/domain/models/lidarr_artist.dart';
 import 'package:cupola/features/series/presentation/sonarr_overview_provider.dart';
 import 'package:cupola/features/services/domain/service_summary.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
+import 'package:cupola/features/qbittorrent/presentation/qbittorrent_overview_screen.dart';
+import 'package:cupola/features/services/presentation/service_home_screen.dart';
 import 'package:cupola/features/services/presentation/service_tab_scaffold.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/settings/data/connection_reach_provider.dart';
@@ -348,6 +350,22 @@ class _ScriptedRadarr extends FakeRadarrService {
     int pageSize = 20,
     Map<String, dynamic>? queryParameters,
   }) async => const ArrRecordPage(records: [], total: 3);
+}
+
+/// A Radarr with nothing in its queue and no cutoff work: Needs you has
+/// nothing to say, so the side column carries the page.
+class _QuietRadarr extends _ScriptedRadarr {
+  @override
+  Future<List<dynamic>> getQueue({
+    Map<String, dynamic>? queryParameters,
+  }) async => const [];
+
+  @override
+  Future<ArrRecordPage> getCutoffPage({
+    int page = 1,
+    int pageSize = 20,
+    Map<String, dynamic>? queryParameters,
+  }) async => const ArrRecordPage(records: [], total: 0);
 }
 
 /// A Radarr that has not answered yet.
@@ -772,7 +790,8 @@ void main() {
     overrides: () => startEmbyWorld(
       Profiles.p1
           .withConnection(WorldConnections.emby)
-          .withConnection(WorldConnections.tracearr),
+          .withConnection(WorldConnections.tracearr)
+          .withConnection(WorldConnections.qbittorrent),
     ),
     scenes: [
       CatalogScene(
@@ -824,6 +843,17 @@ void main() {
         ),
         width: 390,
         height: 700,
+      ),
+      CatalogScene(
+        'StreamOverviewScreen(service: emby) · a desktop window at 1280: Now '
+        'playing and the Libraries side by side, the watching rails across '
+        'below them',
+        (_) => const EmbyWorldScope(
+          child: StreamOverviewScreen(service: ServiceKey.emby, topPadding: 0),
+        ),
+        width: 1280,
+        height: 1000,
+        platform: CatalogPlatform.desktop,
       ),
       CatalogScene(
         'TracearrOverviewScreen · the readouts (Streams, Today with its '
@@ -1088,6 +1118,69 @@ void main() {
         width: 1280,
         height: 940,
         platform: CatalogPlatform.desktop,
+      ),
+      CatalogScene(
+        'ServiceTabScaffold + RadarrOverviewScreen · desktop window, nothing '
+        'needs you · the side column gives the main one its modules',
+        (_) => _radarr(
+          _QuietRadarr(),
+          ServiceTabScaffold(
+            service: ServiceKey.radarr,
+            tab: ServiceTab.overview,
+            child: RadarrOverviewScreen(
+              topPadding: kToolbarHeight + ServiceTabBar.height,
+            ),
+          ),
+        ),
+        width: 1280,
+        height: 800,
+        platform: CatalogPlatform.desktop,
+      ),
+      CatalogScene(
+        'ServiceTabScaffold + QbittorrentOverviewScreen · desktop window, a '
+        'queue · Needs attention and Queue on the left, Categories and Session '
+        'on the right',
+        (_) => EmbyWorldScope(
+          child: ServiceHomeScreen(
+            service: ServiceKey.qbittorrent,
+            child: ServiceTabScaffold(
+              service: ServiceKey.qbittorrent,
+              tab: ServiceTab.overview,
+              child: const QbittorrentOverviewScreen(),
+            ),
+          ),
+        ),
+        width: 1280,
+        height: 940,
+        platform: CatalogPlatform.desktop,
+      ),
+      CatalogScene(
+        'ServiceTabScaffold + SeerrOverviewScreen · desktop window, the '
+        'operator · Decisions and Reported problems on the left, Processing '
+        'on the right, Trending across',
+        (_) => _seerr(
+          _seerrWithProblems(),
+          ServiceTabScaffold(
+            service: ServiceKey.seerr,
+            tab: ServiceTab.overview,
+            child: SeerrOverviewScreen(
+              topPadding: kToolbarHeight + ServiceTabBar.height,
+            ),
+          ),
+        ),
+        width: 1280,
+        height: 1000,
+        platform: CatalogPlatform.desktop,
+      ),
+      CatalogScene(
+        'RadarrOverviewScreen · a window 900 wide · one column in the reading '
+        'well, the sections in their order',
+        (_) => _radarr(
+          _ScriptedRadarr(),
+          const RadarrOverviewScreen(topPadding: 0),
+        ),
+        width: 900,
+        height: 1400,
       ),
       CatalogScene(
         'ServiceOverviewRow · what a row can be: a plain row (only read), a '

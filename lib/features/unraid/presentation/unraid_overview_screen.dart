@@ -82,7 +82,7 @@ class UnraidOverviewScreen extends StatelessWidget {
         // last because it is the only region nobody opens the app to check.
         const _ArraySection(),
         const _DockerSection(),
-        const _SystemSection(),
+        ServiceOverviewPlaced.side(child: const _SystemSection()),
       ],
     );
   }

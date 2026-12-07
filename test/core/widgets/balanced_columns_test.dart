@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cupola/features/home/presentation/widgets/balanced_columns.dart';
+import 'package:cupola/core/widgets/balanced_columns.dart';
 
 /// The Home's two columns, evened by what the modules draw.
 void main() {

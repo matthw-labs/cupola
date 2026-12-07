@@ -83,7 +83,7 @@ class NzbgetOverviewScreen extends StatelessWidget {
 
         const _HistoryAttention(),
         const _QueueSection(),
-        const _HistorySection(),
+        ServiceOverviewPlaced.side(child: const _HistorySection()),
       ],
     );
   }

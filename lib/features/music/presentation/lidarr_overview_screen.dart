@@ -78,17 +78,21 @@ class LidarrOverviewScreen extends StatelessWidget {
             lidarrMissingPageProvider,
           ],
         ),
-        ArrWantedSection(
-          service: ServiceKey.lidarr,
-          items: lidarrNeedsAttentionProvider,
+        ServiceOverviewPlaced.side(
+          child: ArrWantedSection(
+            service: ServiceKey.lidarr,
+            items: lidarrNeedsAttentionProvider,
+          ),
         ),
-        const _RecentlyAddedSection(),
-        ArrHistoryTodaySection(
-          service: ServiceKey.lidarr,
-          entries: lidarrHistoryTodayProvider,
-          retry: [lidarrHistoryTodayProvider],
+        ServiceOverviewPlaced.across(child: const _RecentlyAddedSection()),
+        ServiceOverviewPlaced.side(
+          child: ArrHistoryTodaySection(
+            service: ServiceKey.lidarr,
+            entries: lidarrHistoryTodayProvider,
+            retry: [lidarrHistoryTodayProvider],
+          ),
         ),
-        const _RootFoldersSection(),
+        ServiceOverviewPlaced.side(child: const _RootFoldersSection()),
       ],
     );
   }

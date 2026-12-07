@@ -63,7 +63,7 @@ import 'package:cupola/features/settings/data/connection_reach_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/home/domain/home_arrangement.dart';
-import 'package:cupola/features/home/presentation/widgets/balanced_columns.dart';
+import 'package:cupola/core/widgets/balanced_columns.dart';
 import 'package:cupola/features/shell/domain/settings_return.dart';
 import 'package:cupola/features/shell/domain/shell_audience.dart';
 import 'package:cupola/features/stream/presentation/stream_activity_provider.dart';

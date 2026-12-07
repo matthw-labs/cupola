@@ -25,6 +25,7 @@ import 'package:go_router/go_router.dart';
 import 'package:cupola/core/router.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/service_routes.dart';
+import 'package:cupola/core/widgets/service_overview.dart';
 import 'package:cupola/core/widgets/service_offline_state.dart';
 import 'package:cupola/core/widgets/service_tab_bar.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
@@ -505,6 +506,45 @@ void main() {
 
       await _chooseInLensSheet(tester, 'Jellyfin 1');
       expect(_badge(tester), 'Jellyfin 1');
+
+      await _close(tester, harness, container);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+    testWidgets('the Overview names a visit to the cabin in its identity line, '
+        'and names nothing on the lens', (tester) async {
+      final (harness, router, container) = await _app(
+        tester,
+        _twoJellyfin,
+        size: const Size(1440, 900),
+      );
+      router.go(
+        ServiceRoutes.streamActivity(
+          _jellyfin,
+          instanceId: WorldIds.jellyfinCabin,
+        ),
+      );
+      await _answer(tester);
+      await _openTab(tester, ServiceTab.overview);
+      expect(find.byType(ServiceOverviewIdentity), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(ServiceOverviewIdentity),
+          matching: find.text('Cabin'),
+        ),
+        findsOneWidget,
+      );
+
+      router.go(ServiceRoutes.streamActivity(_jellyfin));
+      await _answer(tester);
+      await _openTab(tester, ServiceTab.overview);
+      expect(find.byType(ServiceOverviewIdentity), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(ServiceOverviewIdentity),
+          matching: find.text('Jellyfin 1'),
+        ),
+        findsNothing,
+      );
 
       await _close(tester, harness, container);
     }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));

@@ -12,6 +12,8 @@ Rendered from `lib/features/truenas/presentation/overview/truenas_overview_scree
 - **Running**: apps (`14 of 14 apps`, a crash first, then the updates), virtual machines and containers (only when the kind has any), and services (the running ones by their names, `SMB, NFS and 1 other`, with `2 on · 1 off`). Each line loads and fails on its own.
 - **Machine**: CPU, Memory and Uptime, each only when TrueNAS gave the figure, then the Graphs row.
 
+On a desktop window (from 960) the Overview takes the Home's two columns: Needs you, Pools and Running on the left, Notices and Machine on the right, the capability banner across the top. Below 960 it is one column in the reading well.
+
 ## Where it departs from the board
 
 No `Warmest disk` line (no read of disk temperatures yet), no replication notice and no `Clear all` (lot B), and the alert card's ghost button is `Dismiss`, not `Open disk`, because there is no disk page.
@@ -28,3 +30,4 @@ Drawn in the dark and the light room, on a phone.
 - A disk with uncorrectable errors on pool `other`: the card first, the pool drawn amber.
 - A certificate that expires: a non-disk alert with its Why?.
 - TrueNAS not answering.
+- A healthy NAS on a desktop window at 1280: the two columns.

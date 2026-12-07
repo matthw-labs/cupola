@@ -627,6 +627,11 @@ class OnboardingWelcome extends StatelessWidget {
                 constraints.maxHeight,
                 demo: onDemo != null,
               ),
+              // The window's column is start-aligned beside the ring; the
+              // phone's is the full width, under which the links are centred.
+              quietAlignment: onboardingSideBySide(context)
+                  ? AlignmentDirectional.centerStart
+                  : AlignmentDirectional.center,
             ),
             if (onBack case final back?) ...[
               const SizedBox(height: AppSpacing.sm),

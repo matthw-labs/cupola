@@ -302,6 +302,20 @@ void main() {
     expect(_sectionHeader(tester, 'Needs you').subtitle, '1+');
   });
 
+  testWidgets('on a desktop window Needs you sits left of Coming up', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      service: _scripted(movies: [_movie(id: 1)]),
+      width: 1280,
+    );
+
+    final needs = tester.getRect(_sectionHeaderFinder('Needs you'));
+    final comingUp = tester.getRect(_sectionHeaderFinder('Coming up'));
+    expect(needs.left, lessThan(comingUp.left));
+  });
+
   testWidgets('a Radarr that was never set up gets its own door', (
     tester,
   ) async {
@@ -323,14 +337,19 @@ SectionHeader _sectionHeader(WidgetTester tester, String title) => tester
     .widgetList<SectionHeader>(find.byType(SectionHeader))
     .firstWhere((header) => header.title == title);
 
+Finder _sectionHeaderFinder(String title) => find.byWidgetPredicate(
+  (widget) => widget is SectionHeader && widget.title == title,
+);
+
 Future<void> _pump(
   WidgetTester tester, {
   required RadarrService service,
   String? version = '5.4.6',
   bool configured = true,
   double textScaleFactor = 1.0,
+  double width = 420,
 }) async {
-  await tester.binding.setSurfaceSize(const Size(420, 2600));
+  await tester.binding.setSurfaceSize(Size(width, 2600));
   addTearDown(() => tester.binding.setSurfaceSize(null));
 
   await tester.pumpWidget(
