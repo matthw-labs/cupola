@@ -1,5 +1,4 @@
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -18,6 +17,7 @@ import 'package:cupola/core/capability/capability_scope.dart';
 
 import '../../test_helpers/capability_overrides.dart';
 import '../../test_helpers/settings_scope.dart';
+import '../../test_helpers/tooltip_finders.dart';
 
 /// Records every write the screen sends, by method and params. Reads answer
 /// nothing: the confirmations are about writes only.
@@ -131,7 +131,7 @@ Future<_RecordingClient> _pumpVirt(WidgetTester tester, Widget page) async {
 /// Opens the instance's actions menu and picks [item]: the list's and the
 /// detail's lifecycle control is the same widget.
 Future<void> _pickVirt(WidgetTester tester, String item) async {
-  await tester.tap(find.byTooltip('Actions for win11'));
+  await tester.tap(find.byUiTooltip('Actions for win11'));
   await tester.pumpAndSettle();
   await tester.tap(find.text(item).last);
   await tester.pumpAndSettle();
