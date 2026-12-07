@@ -1,12 +1,12 @@
 import 'dart:async';
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/widgets/app_bottom_sheet.dart';
 import 'package:cupola/core/widgets/interactive_search_sheet.dart';
 import 'package:cupola/core/widgets/release_list_widgets.dart';
+import '../../test_helpers/tooltip_finders.dart';
 
 void main() {
   group('InteractiveSearchSheet filtering', () {
@@ -241,7 +241,7 @@ void main() {
       expect(find.byType(SnackBar), findsNothing);
 
       // And the list is re-armed rather than dead for the life of the sheet.
-      expect(find.byTooltip('Another download is starting'), findsNothing);
+      expect(find.byUiTooltip('Another download is starting'), findsNothing);
       await _grabFirstRelease(tester);
       expect(attempts, 2);
     });
@@ -257,7 +257,7 @@ void main() {
       );
 
       await _startGrabInFlight(tester);
-      expect(find.byTooltip('Another download is starting'), findsWidgets);
+      expect(find.byUiTooltip('Another download is starting'), findsWidgets);
 
       // The toolbar stays live during a grab, so a filter can empty the list
       // and take the grabbing row's element with it while the request runs on.
@@ -303,9 +303,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(InteractiveSearchSheet), findsOneWidget);
-      expect(find.byTooltip('Another download is starting'), findsNothing);
-      expect(find.byTooltip('Grab release'), findsNWidgets(2));
-      expect(find.byTooltip('Grab rejected release'), findsOneWidget);
+      expect(find.byUiTooltip('Another download is starting'), findsNothing);
+      expect(find.byUiTooltip('Grab release'), findsNWidgets(2));
+      expect(find.byUiTooltip('Grab rejected release'), findsOneWidget);
     });
   });
 }
@@ -316,7 +316,7 @@ void main() {
 /// spins on an indeterminate indicator, so nothing ever settles while the
 /// request is outstanding.
 Future<void> _startGrabInFlight(WidgetTester tester) async {
-  await tester.tap(find.byTooltip('Grab release').first);
+  await tester.tap(find.byUiTooltip('Grab release').first);
   await tester.pumpAndSettle();
   await tester.tap(find.text('Download release'));
   await tester.pump();
@@ -338,7 +338,7 @@ ListView _listViewAround(WidgetTester tester, String text) =>
     );
 
 Future<void> _grabFirstRelease(WidgetTester tester) async {
-  await tester.tap(find.byTooltip('Grab release').first);
+  await tester.tap(find.byUiTooltip('Grab release').first);
   await tester.pumpAndSettle();
   await tester.tap(find.text('Download release'));
   await tester.pumpAndSettle();

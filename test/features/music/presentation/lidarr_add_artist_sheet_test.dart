@@ -5,8 +5,7 @@ library;
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -24,6 +23,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 
 import '../../../test_helpers/fake_api_client.dart';
 import '../../../test_helpers/settings_scope.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 const _home = ServiceInstance(
   id: 'lidarr',
@@ -716,7 +716,7 @@ void main() {
       final harness = _Harness(tester);
       await harness.open();
 
-      await tester.tap(find.byTooltip('Close'));
+      await tester.tap(find.byUiTooltip('Close'));
       await tester.pumpAndSettle();
 
       expect(find.byType(LidarrAddArtistSheet), findsNothing);

@@ -1,5 +1,4 @@
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:cupola/core/utils/string_utils.dart';
 import 'package:cupola/core/utils/unit_space.dart';

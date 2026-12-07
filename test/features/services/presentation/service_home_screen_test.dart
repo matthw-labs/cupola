@@ -1,5 +1,4 @@
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
@@ -9,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/features/services/presentation/service_home_screen.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 void main() {
   testWidgets('pushes a service home from the stack and pops back', (
@@ -42,7 +42,7 @@ void main() {
     // used to open was retired when the Portal became the one switcher.
     expect(find.byKey(const ValueKey('service-home-switcher')), findsNothing);
 
-    await tester.tap(find.byTooltip('Back to Stack'));
+    await tester.tap(find.byUiTooltip('Back to Stack'));
     await tester.pumpAndSettle();
 
     expect(router.state.uri.toString(), '/stack');
@@ -70,7 +70,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('open-service-lidarr')));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Activity'));
+    await tester.tap(find.byUiTooltip('Activity'));
     await tester.pumpAndSettle();
 
     expect(router.state.uri.toString(), '/activity');
@@ -79,7 +79,7 @@ void main() {
     router.go('/stack/lidarr');
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Back to Stack'));
+    await tester.tap(find.byUiTooltip('Back to Stack'));
     await tester.pumpAndSettle();
 
     expect(router.state.uri.toString(), '/stack');
@@ -117,7 +117,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Back to Stack'));
+    await tester.tap(find.byUiTooltip('Back to Stack'));
     await tester.pumpAndSettle();
 
     expect(router.state.uri.toString(), '/stack');
@@ -149,7 +149,7 @@ void main() {
 
     final action = tester.getRect(
       find.ancestor(
-        of: find.byTooltip('Activity'),
+        of: find.byUiTooltip('Activity'),
         matching: find.byType(IconButton),
       ),
     );

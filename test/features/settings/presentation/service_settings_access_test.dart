@@ -6,8 +6,7 @@ library;
 
 import 'dart:ui' show Tristate;
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,6 +26,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/presentation/service_settings_screen.dart';
 
 import '../../../test_helpers/profiles/profiles.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 const _surface = Size(430, 2600);
 
@@ -271,7 +271,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: _field('Client secret'),
-          matching: find.byTooltip('Paste'),
+          matching: find.byUiTooltip('Paste'),
         ),
       );
       await tester.pump();

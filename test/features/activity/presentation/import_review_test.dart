@@ -3,8 +3,7 @@
 /// is placed on its episode, and the import reports itself back in Needs you.
 library;
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -18,6 +17,7 @@ import 'package:cupola/features/import/presentation/blocked_import_review_page.d
 import 'package:cupola/features/services/presentation/services_provider.dart';
 
 import '../../../test_helpers/profiles/profiles.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 final _now = DateTime(2026, 10, 9, 20, 53);
 
@@ -153,7 +153,7 @@ void main() {
 
     await _tap(tester, find.text('S2'));
     for (var i = 0; i < 3; i++) {
-      await _tap(tester, find.byTooltip('Next episode'));
+      await _tap(tester, find.byUiTooltip('Next episode'));
     }
     expect(find.text('E4'), findsOneWidget);
     await _tap(tester, find.text('Add to the import'));

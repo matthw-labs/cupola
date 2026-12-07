@@ -6,8 +6,7 @@ library;
 import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_elevation.dart';

@@ -1,11 +1,11 @@
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/features/discover/presentation/seerr_overview_screen.dart';
 import 'package:cupola/features/services/presentation/service_all_screens.dart';
 
 import '../../../test_helpers/profiles/profiles.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 /// Both "N waiting" headers link to lists that can answer what they list.
 ///
@@ -24,7 +24,7 @@ void main() {
     required String tooltip,
     required String confirm,
   }) async {
-    final button = find.byTooltip(tooltip);
+    final button = find.byUiTooltip(tooltip);
     await tester.ensureVisible(button);
     // The scroll lands on the next frame: tap where the button is then.
     await tester.pump();
@@ -51,11 +51,11 @@ void main() {
       final harness = await pump(tester);
 
       for (final title in ['Charge', 'Metropolis']) {
-        expect(find.byTooltip('Approve $title'), findsOneWidget);
-        expect(find.byTooltip('Decline $title'), findsOneWidget);
+        expect(find.byUiTooltip('Approve $title'), findsOneWidget);
+        expect(find.byUiTooltip('Decline $title'), findsOneWidget);
       }
       // Processing is not a decision.
-      expect(find.byTooltip('Approve Sprite Fright'), findsNothing);
+      expect(find.byUiTooltip('Approve Sprite Fright'), findsNothing);
 
       await harness.unmount(tester);
     });
@@ -65,7 +65,7 @@ void main() {
     ) async {
       final harness = await pump(tester);
 
-      final button = find.byTooltip('Approve Charge');
+      final button = find.byUiTooltip('Approve Charge');
       await tester.ensureVisible(button);
       await tester.tap(button);
       await harness.settle(tester);
@@ -118,10 +118,10 @@ void main() {
       final harness = await pump(tester);
 
       for (final title in ['Charge', 'Metropolis']) {
-        expect(find.byTooltip('Approve $title'), findsOneWidget);
-        expect(find.byTooltip('Decline $title'), findsOneWidget);
+        expect(find.byUiTooltip('Approve $title'), findsOneWidget);
+        expect(find.byUiTooltip('Decline $title'), findsOneWidget);
       }
-      expect(find.byTooltip('Approve Sprite Fright'), findsNothing);
+      expect(find.byUiTooltip('Approve Sprite Fright'), findsNothing);
       // An approved one is deleted on its row's long press.
       final sprite = find.text('Sprite Fright');
       await tester.ensureVisible(sprite);

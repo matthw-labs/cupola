@@ -9,8 +9,7 @@ library;
 
 import 'dart:async';
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -24,6 +23,7 @@ import 'package:cupola/features/stream/presentation/widgets/stream_session_card.
 
 import '../../test_helpers/fixtures.dart';
 import '../../test_helpers/profiles/profiles.dart';
+import '../../test_helpers/tooltip_finders.dart';
 
 /// P1 with its Plex set up, on the owner's token.
 final _withPlex = Profiles.p1.withConnection(WorldConnections.plex);
@@ -112,7 +112,7 @@ Finder get _plexCard => find.ancestor(
 
 /// The Stop on the Plex session's own card.
 Finder get _plexStop =>
-    find.descendant(of: _plexCard, matching: find.byTooltip(_stopTooltip));
+    find.descendant(of: _plexCard, matching: find.byUiTooltip(_stopTooltip));
 
 /// The Plex card is on screen, so the absence of Stop is about the gate.
 void _expectAnnaWatching() => expect(_plexCard, findsOneWidget);

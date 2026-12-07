@@ -22,8 +22,7 @@
 ///   eliding at the first accessibility step.
 library;
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/text_scale.dart';

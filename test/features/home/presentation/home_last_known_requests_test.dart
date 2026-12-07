@@ -1,8 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -29,6 +28,7 @@ import 'package:cupola/features/settings/domain/settings_model.dart';
 import 'package:cupola/features/home/data/home_last_known.dart';
 
 import '../../../test_helpers/settings_scope.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 final _now = DateTime(2026, 10, 12, 20, 53);
 
@@ -184,9 +184,9 @@ void main() {
       expect(find.text('7 wait for you'), findsOne);
       expect(find.text('As of 20:53\u00A0· checking now'), findsOne);
       // Their answers stay: the server says for what is no longer valid.
-      expect(find.byTooltip('Approve Charge'), findsOne);
-      expect(find.byTooltip('Decline Charge'), findsOne);
-      expect(find.byTooltip('Approve Metropolis'), findsOne);
+      expect(find.byUiTooltip('Approve Charge'), findsOne);
+      expect(find.byUiTooltip('Decline Charge'), findsOne);
+      expect(find.byUiTooltip('Approve Metropolis'), findsOne);
       expect(find.text('See all requests'), findsOne);
       // Who asked, and how long ago, made again against now.
       expect(find.textContaining('Anna\u00A0· 2\u00A0h ago'), findsOne);
@@ -222,7 +222,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Charge'), findsOne);
-      expect(find.byTooltip('Approve Charge'), findsOne);
+      expect(find.byUiTooltip('Approve Charge'), findsOne);
       expect(find.textContaining('did not answer'), findsOne);
       expect(find.text('As of 20:53'), findsOne);
       expect(find.byType(Opacity), findsNothing);
@@ -260,7 +260,7 @@ void main() {
         customize: (_) => _account(1),
       );
       expect(find.text('Charge'), findsOne);
-      expect(find.byTooltip('Approve Charge'), findsOne);
+      expect(find.byUiTooltip('Approve Charge'), findsOne);
 
       await run(
         tester,
@@ -290,7 +290,7 @@ void main() {
       expect(find.text('Metropolis'), findsOne);
       expect(find.text('Charge'), findsNothing);
       expect(find.text('Approved\u00A0· sent to Radarr'), findsNothing);
-      expect(find.byTooltip('Approve Charge'), findsNothing);
+      expect(find.byUiTooltip('Approve Charge'), findsNothing);
     });
 
     testWidgets('a live answer with nothing waiting replaces the drawing: '

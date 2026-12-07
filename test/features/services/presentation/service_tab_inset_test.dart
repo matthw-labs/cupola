@@ -1,8 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -113,6 +112,7 @@ import '../../../test_helpers/capability_overrides.dart';
 import '../../../test_helpers/fake_api_client.dart';
 import '../../../test_helpers/fake_services.dart';
 import '../../../test_helpers/settings_scope.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 /// What the router hands every hosted tab screen as `topPadding`: the service
 /// band plus the tab bar, **without** the phone's top inset. Mirrored here
@@ -581,7 +581,7 @@ void main() {
         ),
       );
 
-      expectClearsTheBar(tester, find.byTooltip('Add indexer'));
+      expectClearsTheBar(tester, find.byUiTooltip('Add indexer'));
     });
 
     testWidgets('History draws its filter pills below the tab bar', (

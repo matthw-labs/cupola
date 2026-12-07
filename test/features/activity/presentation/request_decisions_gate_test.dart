@@ -4,8 +4,7 @@
 /// dimmed, saying why.
 library;
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +18,7 @@ import 'package:cupola/features/discover/presentation/seerr_overview_screen.dart
 import 'package:cupola/features/home/presentation/home_screen.dart';
 
 import '../../../test_helpers/profiles/profiles.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 /// P9, where the operator's account on Sara's Seerr may also see everyone's
 /// requests there: Anna's waiting Charge reaches him, and he may not decide
@@ -70,7 +70,7 @@ void main() {
       );
 
       expect(_inRequests(find.text('Charge')), findsNothing);
-      expect(find.byTooltip('Approve Charge'), findsNothing);
+      expect(find.byUiTooltip('Approve Charge'), findsNothing);
 
       await harness.unmount(tester);
     });
@@ -96,7 +96,7 @@ void main() {
             find.byKey(ValueKey('decision-seerr-$seerr-2'));
         Finder approveIn(String seerr) => find.descendant(
           of: row(seerr),
-          matching: find.byTooltip('Approve Metropolis'),
+          matching: find.byUiTooltip('Approve Metropolis'),
         );
 
         // Luca's Metropolis waits on both: the household's, and Sara's.

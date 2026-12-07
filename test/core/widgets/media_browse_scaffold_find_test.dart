@@ -2,8 +2,7 @@
 /// does not is left as it was.
 library;
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 // ignore: implementation_imports
@@ -16,6 +15,7 @@ import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/connection_access.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
+import '../../test_helpers/tooltip_finders.dart';
 
 final _queryProvider = StateProvider<String>((ref) => '');
 final _scopeProvider = StateProvider<MediaFindScope>(
@@ -184,7 +184,7 @@ void main() {
     await tester.pump();
     expect(container.read(_scopeProvider), MediaFindScope.service);
 
-    await tester.tap(find.byTooltip('Clear search'));
+    await tester.tap(find.byUiTooltip('Clear search'));
     await tester.pump();
 
     expect(find.text('service:elbo'), findsNothing);
@@ -201,7 +201,7 @@ void main() {
     await tester.tap(find.text('Lidarr'));
     await tester.pump();
 
-    await tester.tap(find.byTooltip('Exit search'));
+    await tester.tap(find.byUiTooltip('Exit search'));
     await tester.pump();
 
     expect(find.text('Alpha'), findsOneWidget);
@@ -302,7 +302,7 @@ void main() {
     expect(find.byType(MediaFindScopeControl), findsNothing);
     expect(find.text('Your library'), findsNothing);
 
-    await tester.tap(find.byTooltip('Clear search'));
+    await tester.tap(find.byUiTooltip('Clear search'));
     await tester.pump();
     expect(find.text('Alpha'), findsOneWidget);
   });

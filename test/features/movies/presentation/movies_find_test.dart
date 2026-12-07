@@ -5,8 +5,7 @@ library;
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,6 +26,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 
 import '../../../test_helpers/fake_services.dart';
 import '../../../test_helpers/settings_scope.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 RadarrMovie _movie(
   int id,
@@ -530,7 +530,7 @@ void main() {
       );
 
       // Cleared, the wall draws the title it did not have.
-      await tester.tap(find.byTooltip('Clear search'));
+      await tester.tap(find.byUiTooltip('Clear search'));
       await tester.pumpAndSettle();
       expect(find.text('Sherlock Holmes'), findsOneWidget);
     });

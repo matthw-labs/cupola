@@ -2,8 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/gestures.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // ignore: implementation_imports
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -30,6 +29,7 @@ import 'package:cupola/features/settings/data/settings_provider.dart';
 import '../../../test_helpers/fake_services.dart';
 import '../../../test_helpers/model_builders.dart';
 import '../../../test_helpers/settings_scope.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 /// The Discover tab's search: the answer by kind, one row per title whoever
 /// found it, the plus where the operator may add, a source that is silent
@@ -284,7 +284,9 @@ void main() {
       // The field took the title's place.
       expect(find.text('Discover'), findsNothing);
 
-      await tester.tap(find.byTooltip('Remove caligari from recent searches'));
+      await tester.tap(
+        find.byUiTooltip('Remove caligari from recent searches'),
+      );
       await _frames(tester);
       expect(find.text('caligari'), findsNothing);
 
@@ -328,7 +330,7 @@ void main() {
       expect(find.text('Recent searches'), findsOneWidget);
 
       await tester.tap(
-        find.byTooltip('Remove caligari from recent searches'),
+        find.byUiTooltip('Remove caligari from recent searches'),
         kind: PointerDeviceKind.mouse,
       );
       await _frames(tester);

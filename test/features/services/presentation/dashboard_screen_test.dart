@@ -23,8 +23,7 @@ library;
 import 'dart:async';
 import 'dart:io';
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -69,6 +68,7 @@ import 'package:cupola/features/settings/domain/settings_model.dart';
 import '../../../test_helpers/decision_rows.dart';
 import '../../../test_helpers/semantics_tree.dart';
 import '../../../test_helpers/settings_scope.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 void main() {
   testWidgets("the Home's modules are in the settled order", (tester) async {
@@ -690,14 +690,14 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(HomeRequestsModule),
-          matching: find.byTooltip('Approve A Quiet Place'),
+          matching: find.byUiTooltip('Approve A Quiet Place'),
         ),
         findsOneWidget,
       );
       expect(
         find.descendant(
           of: find.byType(HomeRequestsModule),
-          matching: find.byTooltip('Decline A Quiet Place'),
+          matching: find.byUiTooltip('Decline A Quiet Place'),
         ),
         findsOneWidget,
       );

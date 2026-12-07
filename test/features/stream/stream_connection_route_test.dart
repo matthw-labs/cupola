@@ -7,8 +7,7 @@
 /// that reach each server, and where the lens still rests.
 library;
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -27,6 +26,7 @@ import 'package:cupola/features/stream/presentation/stream_connection_provider.d
 import 'package:cupola/features/stream/presentation/stream_item_screen.dart';
 
 import '../../test_helpers/profiles/profiles.dart';
+import '../../test_helpers/tooltip_finders.dart';
 
 const _episode = StreamItem(
   id: 'jf-episode-7',
@@ -180,7 +180,7 @@ void main() {
       isEmpty,
     );
 
-    await tester.tap(find.byTooltip('Stop this playback').first);
+    await tester.tap(find.byUiTooltip('Stop this playback').first);
     await harness.settle(tester);
     await tester.tap(find.text('Stop playback'));
     await harness.settle(tester);

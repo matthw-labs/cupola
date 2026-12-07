@@ -1,5 +1,4 @@
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +12,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 
 import '../../test_helpers/capability_overrides.dart';
 import '../../test_helpers/settings_scope.dart';
+import '../../test_helpers/tooltip_finders.dart';
 
 /// BONUS 3, as a set of rules rather than a look.
 ///
@@ -457,7 +457,7 @@ void _gatedVariants() {
         expect(opacity.opacity, GatedAffordance.dimmedOpacity);
         // Material's 48pt target, never shrunk with the glyph.
         expect(tester.getSize(find.byType(IconButton)).height, 48);
-        expect(find.byTooltip('Start Home Assistant'), findsOneWidget);
+        expect(find.byUiTooltip('Start Home Assistant'), findsOneWidget);
 
         await tester.tap(find.byType(IconButton));
         await tester.pumpAndSettle();
@@ -689,7 +689,7 @@ void _gatedVariants() {
         grant: const CapabilityGrant.readOnly(),
         child: menu(acted),
       );
-      await tester.tap(find.byTooltip('More'));
+      await tester.tap(find.byUiTooltip('More'));
       await tester.pumpAndSettle();
 
       expect(
@@ -720,7 +720,7 @@ void _gatedVariants() {
         grant: const CapabilityGrant.readWrite(),
         child: menu(acted),
       );
-      await tester.tap(find.byTooltip('More'));
+      await tester.tap(find.byUiTooltip('More'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Stop'));
       await tester.pumpAndSettle();

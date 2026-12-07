@@ -40,14 +40,14 @@ dependencies:
   dio_cookie_manager: ^3.3.0
   cookie_jar: ^4.0.8
   flutter_riverpod: ^3.0.3
-  go_router: ^17.0.0
+  go_router: ^18.1.5
   shared_preferences: ^2.5.3
   # Promoted from a transitive dependency of `shared_preferences` so the demo
   # (`lib/demo/demo_session.dart`) can hold the app's preferences in memory
   # for as long as it runs.
   shared_preferences_platform_interface: ^2.4.2
   flutter_secure_storage: ^10.2.0
-  cached_network_image: ^3.4.1
+  cached_network_image: ^4.1.1
   # Promoted from a transitive dependency of `cached_network_image` so
   # `lib/core/network/pinned_image_cache.dart` can build a per-origin
   # `CacheManager`/`HttpFileService` pinned to a trusted self-signed
@@ -71,7 +71,7 @@ dependencies:
   # The QR of an invite: encoding only, pure Dart. The code is
   # drawn by Cupola's own painter (`lib/core/widgets/qr_code_view.dart`).
   qr: ^3.0.2
-  infinite_scroll_pagination: ^5.1.1
+  infinite_scroll_pagination: ^6.0.0
   url_launcher: ^6.3.2
   # The tip jar is App Store only (`DonationService.usesIAP`), so Cupola takes
   # the StoreKit half of in_app_purchase and not the umbrella: the umbrella
@@ -134,7 +134,7 @@ dependencies:
   # traffic lights, which the design requires inset over our strip rather than
   # replaced by lookalikes. Desktop-only by construction: every call site is
   # behind `DesktopWindow.isSupported`, so the mobile builds never touch it.
-  window_manager: ^0.5.0
+  window_manager: ^0.5.2
   material_symbols_icons: ^4.2960.0
 
   # Reads the other device's code in Copy from another device, on iOS and
@@ -153,6 +153,8 @@ dependencies:
   # `lib/core/platform/device_time_zone.dart`, and a zone it cannot give is
   # simply not sent.
   flutter_timezone: ^5.1.1
+  material_ui: ^1.12.0
+  cupertino_ui: ^1.1.7
 
 dependency_overrides:
   # path_provider_foundation 2.6.0 pulls in objective_c native assets,

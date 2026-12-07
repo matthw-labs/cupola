@@ -5,8 +5,7 @@ import 'dart:io' as io;
 import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -31,6 +30,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 import '../test_helpers/fake_api_client.dart';
 import '../test_helpers/settings_scope.dart';
 import 'catalog.dart';
+import '../test_helpers/tooltip_finders.dart';
 
 /// The artwork's light, as the app reads it.
 TitleLight? _light;
@@ -457,7 +457,7 @@ CatalogScene _scene(
 );
 
 Future<void> _openMenu(WidgetTester tester, Finder scene) async {
-  await tester.tap(_in(scene, find.byTooltip('Edit or delete your reply')));
+  await tester.tap(_in(scene, find.byUiTooltip('Edit or delete your reply')));
   await tester.pumpAndSettle();
 }
 

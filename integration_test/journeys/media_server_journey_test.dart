@@ -55,8 +55,7 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
@@ -64,6 +63,7 @@ import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 import 'testlab_journey_harness.dart';
+import '../../test/test_helpers/tooltip_finders.dart';
 
 /// A media server of the MediaBrowser family the journeys drive, and what
 /// differs between its members: where its API sits, how its key travels, the
@@ -414,16 +414,16 @@ void _mediaBrowserJourneys(
     await settle(tester, const Duration(milliseconds: 800));
 
     // Pause: the app's command, and the server's own state behind it.
-    await tester.tap(find.byTooltip('Pause this playback'));
-    await app.surface.waitFor(find.byTooltip('Resume this playback'));
+    await tester.tap(find.byUiTooltip('Pause this playback'));
+    await app.surface.waitFor(find.byUiTooltip('Resume this playback'));
     expect(
       await _isPaused(app, server, device),
       isTrue,
       reason: 'the server did not pause the session',
     );
 
-    await tester.tap(find.byTooltip('Resume this playback'));
-    await app.surface.waitFor(find.byTooltip('Pause this playback'));
+    await tester.tap(find.byUiTooltip('Resume this playback'));
+    await app.surface.waitFor(find.byUiTooltip('Pause this playback'));
     expect(
       await _isPaused(app, server, device),
       isFalse,
@@ -431,7 +431,7 @@ void _mediaBrowserJourneys(
     );
 
     // A message is the app's prompt, then the server's own channel.
-    await tester.tap(find.byTooltip('Send a message to this player'));
+    await tester.tap(find.byUiTooltip('Send a message to this player'));
     await app.surface.see('Send');
     await tester.enterText(
       find.byType(TextField).last,
@@ -442,7 +442,7 @@ void _mediaBrowserJourneys(
     await app.surface.seePart('Message sent to');
 
     // Stop: the question, the answer, and the session gone from the server.
-    await tester.tap(find.byTooltip('Stop this playback'));
+    await tester.tap(find.byUiTooltip('Stop this playback'));
     await app.surface.see('Stop playback?');
     await tester.tap(find.widgetWithText(FilledButton, 'Stop playback'));
     await _waitForNoSession(tester, app, server, device);

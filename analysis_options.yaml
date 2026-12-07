@@ -1,10 +1,3 @@
-# Flutter 3.50 deprecates package:flutter/material.dart and
-# package:flutter/cupertino.dart in favour of package:material_ui and
-# package:cupertino_ui. Our dependencies still import the old libraries, so
-# migrating now would split the theme. Each such import carries its own
-# `// ignore: deprecated_member_use` line, so every other deprecation stays
-# visible. We migrate with `dart fix` once our dependencies have moved.
-#
 # The lint set the project has always declared but never applied.
 #
 # `flutter_lints` sits in `dev_dependencies`, but a lint package only takes

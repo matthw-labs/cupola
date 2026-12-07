@@ -1,8 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -25,6 +24,7 @@ import 'package:cupola/features/settings/domain/settings_model.dart';
 import '../../../test_helpers/profiles/profiles.dart';
 import '../../../test_helpers/reel_finders.dart';
 import '../../../test_helpers/settings_scope.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 /// Stand for keys wherever one would leak: nothing drawn or spoken may
 /// contain them.
@@ -295,7 +295,7 @@ void main() {
       final rig = await _pump(tester, known: [_radarr()]);
 
       expect(find.textContaining('Skip'), findsNothing);
-      await tester.tap(find.byTooltip('Back'));
+      await tester.tap(find.byUiTooltip('Back'));
       await tester.pump();
 
       expect(rig.wentBack, [true]);
@@ -924,7 +924,7 @@ void main() {
       );
       await _settle(tester);
 
-      await tester.tap(find.byTooltip('Paste'));
+      await tester.tap(find.byUiTooltip('Paste'));
       await _settle(tester);
 
       expect(diagnose.calls, [
@@ -971,7 +971,7 @@ void main() {
       );
       await _settle(tester);
 
-      await tester.tap(find.byTooltip('Paste'));
+      await tester.tap(find.byUiTooltip('Paste'));
       await _settle(tester);
 
       expect(

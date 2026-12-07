@@ -24,8 +24,7 @@
 @Timeout(Duration(minutes: 15))
 library;
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
@@ -35,6 +34,7 @@ import 'package:cupola/features/dockge/domain/models/dockge_stack.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 import 'testlab_journey_harness.dart';
+import '../../test/test_helpers/tooltip_finders.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -202,7 +202,7 @@ void main() {
     // journey's own, and the delete at the end takes the edited file with it.
     await tester.tap(find.text(name));
     await settle(tester, const Duration(seconds: 3));
-    await tester.tap(find.byTooltip('Edit compose'));
+    await tester.tap(find.byUiTooltip('Edit compose'));
     await settle(tester, const Duration(seconds: 3));
     await app.surface.see('Edit $name');
     await tester.enterText(
@@ -216,7 +216,7 @@ void main() {
 
     // An emptied compose never reaches the server: the guard speaks before
     // the write, and the stack keeps its file.
-    await tester.tap(find.byTooltip('Edit compose'));
+    await tester.tap(find.byUiTooltip('Edit compose'));
     await settle(tester, const Duration(seconds: 3));
     await app.surface.see('Edit $name');
     await tester.enterText(find.byType(TextField).first, '   ');

@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -20,6 +19,7 @@ import 'package:cupola/features/unraid/presentation/unraid_screen.dart';
 import '../../../test_helpers/capability_overrides.dart';
 import '../../../test_helpers/capturing_http_adapter.dart';
 import '../../../test_helpers/settings_scope.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 const _array = UnraidArray(
   state: 'STARTED',
@@ -320,7 +320,7 @@ void main() {
           lessThan(tester.getTopLeft(find.byType(SectionHeader).first).dy),
         );
 
-        final control = find.byTooltip(tooltip);
+        final control = find.byUiTooltip(tooltip);
         expect(
           tester.getSemantics(control),
           isSemantics(
@@ -359,7 +359,7 @@ void main() {
       adapter: adapter,
     );
     expect(find.byType(CapabilityBanner), findsNothing);
-    await tester.tap(find.byTooltip('Archive notification'));
+    await tester.tap(find.byUiTooltip('Archive notification'));
     await tester.pumpAndSettle();
     expect(adapter.callCount, 1);
   });
@@ -367,7 +367,7 @@ void main() {
   testWidgets('an unprobed key: no banner, controls live', (tester) async {
     await _pump(tester, const UnraidScreen.vms());
     expect(find.byType(CapabilityBanner), findsNothing);
-    await tester.tap(find.byTooltip('stop Home Assistant'));
+    await tester.tap(find.byUiTooltip('stop Home Assistant'));
     await tester.pumpAndSettle();
     // Live: the stop confirmation, naming the host.
     expect(find.text('Stop Home Assistant?'), findsOneWidget);
@@ -407,7 +407,7 @@ void main() {
       },
     );
     await _pump(tester, const UnraidScreen.notifications(), adapter: adapter);
-    await tester.tap(find.byTooltip('Archive notification'));
+    await tester.tap(find.byUiTooltip('Archive notification'));
     await tester.pumpAndSettle();
 
     expect(find.text(unraidNotificationsCopy.refusal), findsOneWidget);

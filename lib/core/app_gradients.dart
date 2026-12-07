@@ -1,7 +1,6 @@
 import 'dart:ui' show lerpDouble;
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 
 /// Centralised gradient tokens for Cupola.

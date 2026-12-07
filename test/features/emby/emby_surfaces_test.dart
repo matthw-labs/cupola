@@ -8,8 +8,7 @@
 /// would draw a fault here, not the household's titles.
 library;
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -26,6 +25,7 @@ import 'package:cupola/features/stream/presentation/stream_library_screen.dart';
 import 'package:cupola/features/stream/presentation/stream_overview_screen.dart';
 
 import '../../test_helpers/profiles/profiles.dart';
+import '../../test_helpers/tooltip_finders.dart';
 
 final _withEmby = Profiles.p1.withConnection(WorldConnections.emby);
 
@@ -237,7 +237,7 @@ void main() {
       );
 
       expect(find.textContaining('Sintel'), findsWidgets);
-      expect(find.byTooltip('Pause this playback'), findsOneWidget);
+      expect(find.byUiTooltip('Pause this playback'), findsOneWidget);
       expect(_paths(harness), contains('GET /emby/Sessions'));
       await harness.unmount(tester);
     });
@@ -346,14 +346,14 @@ void main() {
         const Scaffold(body: JellyfinActivityScreen(service: ServiceKey.emby)),
       );
 
-      await tester.tap(find.byTooltip('Pause this playback'));
+      await tester.tap(find.byUiTooltip('Pause this playback'));
       await harness.settle(tester);
       // The page reads the player again to see that it paused: the world's
       // player obeys, so the page says nothing more and draws Resume.
       await tester.pump(const Duration(seconds: 7));
       await harness.settle(tester);
       expect(find.textContaining('did not pause'), findsNothing);
-      expect(find.byTooltip('Resume this playback'), findsOneWidget);
+      expect(find.byUiTooltip('Resume this playback'), findsOneWidget);
 
       expect(
         _paths(harness),
@@ -374,7 +374,7 @@ void main() {
         const Scaffold(body: JellyfinActivityScreen(service: ServiceKey.emby)),
       );
 
-      await tester.tap(find.byTooltip('Send a message to this player'));
+      await tester.tap(find.byUiTooltip('Send a message to this player'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'Dinner in ten');
       await tester.pump();

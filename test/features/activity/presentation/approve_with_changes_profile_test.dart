@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cupola/features/services/presentation/service_all_screens.dart';
 
 import '../../../test_helpers/profiles/profiles.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 /// Approve where you choose, end to end against the world's Seerr.
 ///
@@ -36,7 +37,7 @@ void main() {
       profile,
       child: const ServiceAllRequestsScreen(),
     );
-    final approve = find.byTooltip('Approve Charge');
+    final approve = find.byUiTooltip('Approve Charge');
     await tester.ensureVisible(approve);
     await tester.pump();
     await tester.tap(approve);

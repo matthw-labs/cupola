@@ -1,5 +1,4 @@
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -7,6 +6,7 @@ import 'package:cupola/features/activity/presentation/widgets/activity_actions.d
 import 'package:cupola/features/services/presentation/service_all_screens.dart';
 
 import '../../../test_helpers/profiles/profiles.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 /// An approval says it is working from the tap, and waits one budget.
 ///
@@ -27,7 +27,7 @@ void main() {
       Profiles.p6.withLatency(WorldIds.seerr, const Duration(seconds: 1)),
       child: const ServiceAllRequestsScreen(),
     );
-    final approve = find.byTooltip('Approve Charge');
+    final approve = find.byUiTooltip('Approve Charge');
     await tester.ensureVisible(approve);
     await tester.pump();
     final rect = tester.getRect(approve);
@@ -72,7 +72,7 @@ void main() {
       ),
       findsNothing,
     );
-    await tester.tap(find.byTooltip('Close'));
+    await tester.tap(find.byUiTooltip('Close'));
     // The sheet's read of the server's profiles, slow too, ends after it.
     await tester.pump(const Duration(seconds: 2));
     await harness.settle(tester);

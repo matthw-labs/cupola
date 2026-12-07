@@ -1,5 +1,4 @@
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart' show ThemeMode;
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/url_utils.dart';

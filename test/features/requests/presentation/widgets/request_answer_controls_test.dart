@@ -2,8 +2,7 @@
 /// list of waiting requests draws.
 library;
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -16,6 +15,7 @@ import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 import '../../../../test_helpers/profiles/profiles.dart';
+import '../../../../test_helpers/tooltip_finders.dart';
 
 const _seerr = WorldIds.seerr;
 
@@ -60,8 +60,8 @@ ProviderContainer _container(WidgetTester tester) => ProviderScope.containerOf(
   tester.element(find.byType(RequestAnswerControls)),
 );
 
-Finder get _approve => find.byTooltip('Approve Charge');
-Finder get _decline => find.byTooltip('Decline Charge');
+Finder get _approve => find.byUiTooltip('Approve Charge');
+Finder get _decline => find.byUiTooltip('Decline Charge');
 
 Finder _ring(Finder inside) => find.descendant(
   of: inside,
@@ -198,7 +198,7 @@ void main() {
 
       await tester.tap(_approve);
       await harness.settle(tester);
-      await tester.tap(find.byTooltip('Close'));
+      await tester.tap(find.byUiTooltip('Close'));
       await harness.settle(tester);
       await tester.tap(_decline);
       await harness.settle(tester);
@@ -305,7 +305,7 @@ void main() {
 
       // Idle again behind the sheet.
       expect(_ring(find.byType(FilledButton)), findsNothing);
-      await tester.tap(find.byTooltip('Close'));
+      await tester.tap(find.byUiTooltip('Close'));
       // The sheet's read of the server's profiles, slow too, ends after it.
       await tester.pump(const Duration(seconds: 2));
       await harness.settle(tester);

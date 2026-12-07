@@ -1,13 +1,13 @@
 import 'package:flutter/semantics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/machine_name.dart';
+import '../../test_helpers/tooltip_finders.dart';
 
 const _file = 'Avengers.Endgame.2019.2160p.UHD.BluRay.x265-GROUP.mkv';
 const _release = 'Severance.S02E05.1080p.WEB-DL.DDP5.1-GROUP';
@@ -363,7 +363,7 @@ void main() {
         machineNameWithBreaks(_file),
       );
       expect(find.semantics.byLabel('File name'), findsOne);
-      expect(find.byTooltip('Copy file name'), findsOneWidget);
+      expect(find.byUiTooltip('Copy file name'), findsOneWidget);
     });
 
     testWidgets('a caption is drawn ahead of the name and read with it', (
@@ -430,7 +430,7 @@ void main() {
       _mockClipboard(tester);
       await _pump(tester, const MachineName.fileInFull(_file));
 
-      await tester.tap(find.byTooltip('Copy file name'));
+      await tester.tap(find.byUiTooltip('Copy file name'));
       await tester.pump();
 
       expect(_clipboard, _file);

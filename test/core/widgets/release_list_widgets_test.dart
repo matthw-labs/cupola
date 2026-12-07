@@ -1,9 +1,9 @@
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/core/widgets/release_list_widgets.dart';
+import '../../test_helpers/tooltip_finders.dart';
 
 void main() {
   group('InfoChip', () {
@@ -155,7 +155,7 @@ void main() {
         onGrab: () => grabbed = true,
       );
 
-      await tester.tap(find.byTooltip('Grab release'));
+      await tester.tap(find.byUiTooltip('Grab release'));
       await tester.pump();
 
       expect(grabbed, isTrue);
@@ -174,7 +174,7 @@ void main() {
         bool isButton(Widget widget) =>
             widget is IconButton || widget is ButtonStyleButton;
         final around = find.ancestor(
-          of: find.byTooltip(tooltip),
+          of: find.byUiTooltip(tooltip),
           matching: find.byWidgetPredicate(isButton),
         );
         final size = tester.getSize(
@@ -182,7 +182,7 @@ void main() {
               ? around.first
               : find
                     .descendant(
-                      of: find.byTooltip(tooltip),
+                      of: find.byUiTooltip(tooltip),
                       matching: find.byWidgetPredicate(isButton),
                     )
                     .first,
@@ -238,7 +238,7 @@ void main() {
         settle: false,
       );
 
-      expect(find.byTooltip('Grab release'), findsNothing);
+      expect(find.byUiTooltip('Grab release'), findsNothing);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
     });
 
@@ -281,7 +281,7 @@ void main() {
         tester.widget<Icon>(find.byIcon(Icons.block_rounded)).color,
         neutral,
       );
-      expect(find.byTooltip('Grab rejected release'), findsOneWidget);
+      expect(find.byUiTooltip('Grab rejected release'), findsOneWidget);
 
       await _expandRelease(tester);
 
@@ -516,7 +516,7 @@ Color? _grabButtonFill(WidgetTester tester, String tooltip) {
   return tester
       .widget<IconButton>(
         find.ancestor(
-          of: find.byTooltip(tooltip),
+          of: find.byUiTooltip(tooltip),
           matching: find.byType(IconButton),
         ),
       )

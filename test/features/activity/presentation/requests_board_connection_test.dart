@@ -2,8 +2,7 @@
 /// `/activity/requests?i=<connection>`.
 library;
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +17,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 
 import '../../../test_helpers/fake_services.dart';
 import '../../../test_helpers/settings_scope.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 const _second = ServiceInstance(
   id: 'seerr-2222222',
@@ -207,7 +207,7 @@ void main() {
 
     await _pump(tester, container: container, instanceId: _second.id);
 
-    await tester.tap(find.byTooltip('Approve From the second'));
+    await tester.tap(find.byUiTooltip('Approve From the second'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Approve request'));
     await tester.pumpAndSettle();
@@ -231,7 +231,7 @@ void main() {
 
     await _pump(tester, container: container, instanceId: _second.id);
 
-    await tester.tap(find.byTooltip('Decline From the second'));
+    await tester.tap(find.byUiTooltip('Decline From the second'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Decline request'));
     await tester.pumpAndSettle();

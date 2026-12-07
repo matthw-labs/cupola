@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 
@@ -80,7 +79,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
       if (_nextPage > _lastPage || (total != null && _nextPage > total)) {
         return null;
       }
-      return (state.keys?.lastOrNull ?? 0) + 1;
+      return (state.keys.lastOrNull ?? 0) + 1;
     },
     fetchPage: _fetch,
   );
@@ -266,7 +265,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
                         // A first page Seerr did not give is a failure in its
                         // own words, never the "nothing here" of a list that
                         // answered empty.
-                        firstPageErrorIndicatorBuilder: (_) => AppErrorState(
+                        firstPageErrorIndicatorBuilder: (_, _) => AppErrorState(
                           error:
                               state.error ??
                               const ClassifiedFailure(

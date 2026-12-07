@@ -2,8 +2,7 @@
 /// of itself, and Resolve at its end.
 library;
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -27,6 +26,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 
 import '../../../test_helpers/fake_services.dart';
 import '../../../test_helpers/settings_scope.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 /// The day an issue was reported: five minutes past midnight of the previous
 /// calendar day.
@@ -206,7 +206,7 @@ void main() {
     await _pump(tester, issues: [_issue(1, status: 2)]);
     expect(_stateWords('Resolved'), findsOneWidget);
     expect(_stateWords('Open'), findsNothing);
-    expect(find.byTooltip('Resolve issue'), findsNothing);
+    expect(find.byUiTooltip('Resolve issue'), findsNothing);
   });
 
   testWidgets('a list cut short counts as a floor', (tester) async {
@@ -235,10 +235,10 @@ void main() {
         issues: [_issue(7, by: 'Anna')],
         service: service,
       );
-      final size = tester.getSize(find.byTooltip('Resolve issue'));
+      final size = tester.getSize(find.byUiTooltip('Resolve issue'));
       expect(size.width, greaterThanOrEqualTo(44));
       expect(size.height, greaterThanOrEqualTo(44));
-      await tester.tap(find.byTooltip('Resolve issue'));
+      await tester.tap(find.byUiTooltip('Resolve issue'));
       await tester.pumpAndSettle();
       expect(opened, isEmpty);
       expect(find.text('Resolve this issue?'), findsOneWidget);
@@ -264,7 +264,7 @@ void main() {
       gate: _cannotManage(),
       service: service,
     );
-    await tester.tap(find.byTooltip('Resolve issue'));
+    await tester.tap(find.byUiTooltip('Resolve issue'));
     await tester.pump();
     expect(
       find.text("Your account on Casa Requests can't manage issues."),

@@ -1,7 +1,6 @@
 import 'dart:async';
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -31,6 +30,7 @@ import 'package:cupola/features/truenas/presentation/virt/truenas_virt_screen.da
 
 import '../../test_helpers/capability_overrides.dart';
 import '../../test_helpers/settings_scope.dart';
+import '../../test_helpers/tooltip_finders.dart';
 
 /// Answers every read from [answers] and records every write, so a gated tap
 /// is proved to have reached nothing.
@@ -200,7 +200,7 @@ final _pages = <(String, Widget Function(), List<_Control> Function())>[
     () => const TrueNasDatasetDetailScreen(datasetId: 'tank'),
     () => [
       _c(find.widgetWithText(TextButton, 'New'), 'create snapshots'),
-      _c(find.byTooltip('Delete snapshot'), 'delete snapshots'),
+      _c(find.byUiTooltip('Delete snapshot'), 'delete snapshots'),
       _c(
         find.text('Edit'),
         'edit datasets',
@@ -216,15 +216,15 @@ final _pages = <(String, Widget Function(), List<_Control> Function())>[
   (
     '4 Pool detail',
     () => const TrueNasPoolDetailScreen(poolName: 'tank'),
-    () => [_c(find.byTooltip('Start scrub'), 'start a scrub')],
+    () => [_c(find.byUiTooltip('Start scrub'), 'start a scrub')],
   ),
   (
     '5 Shares',
     () => const TrueNasSharesScreen(),
     () => [
       _c(find.byType(Switch).first, 'start or stop the SMB service'),
-      _c(find.byTooltip('Edit'), 'edit SMB shares'),
-      _c(find.byTooltip('Delete share'), 'delete SMB shares'),
+      _c(find.byUiTooltip('Edit'), 'edit SMB shares'),
+      _c(find.byUiTooltip('Delete share'), 'delete SMB shares'),
       _c(find.byType(Switch).last, 'enable or disable SMB shares'),
       _c(find.byType(FloatingActionButton), 'create SMB shares'),
     ],
@@ -233,8 +233,8 @@ final _pages = <(String, Widget Function(), List<_Control> Function())>[
     '6 Data protection',
     () => const TrueNasDataProtectionScreen(),
     () => [
-      _c(find.byTooltip('Run now'), 'run snapshot tasks'),
-      _c(find.byTooltip('Delete task'), 'delete snapshot tasks'),
+      _c(find.byUiTooltip('Run now'), 'run snapshot tasks'),
+      _c(find.byUiTooltip('Delete task'), 'delete snapshot tasks'),
       _c(find.byType(Switch), 'enable or disable snapshot tasks'),
     ],
   ),
@@ -243,23 +243,23 @@ final _pages = <(String, Widget Function(), List<_Control> Function())>[
     () => const TrueNasVirtScreen(type: 'CONTAINER'),
     () => [
       _c(find.byType(FloatingActionButton), 'create instances'),
-      _c(find.byTooltip('Start web'), 'start instances'),
+      _c(find.byUiTooltip('Start web'), 'start instances'),
     ],
   ),
   (
     '8 Virtualization detail',
     () => const TrueNasVirtDetailScreen(id: 'web', type: 'CONTAINER'),
     () => [
-      _c(find.byTooltip('Delete instance'), 'delete instances'),
-      _c(find.byTooltip('Start web'), 'start instances'),
+      _c(find.byUiTooltip('Delete instance'), 'delete instances'),
+      _c(find.byUiTooltip('Start web'), 'start instances'),
     ],
   ),
   (
     '9 Apps',
     () => const TrueNasAppsScreen(),
     () => [
-      _c(find.byTooltip('Update all (1)'), 'update apps'),
-      _c(find.byTooltip('Stop'), 'start or stop apps'),
+      _c(find.byUiTooltip('Update all (1)'), 'update apps'),
+      _c(find.byUiTooltip('Stop'), 'start or stop apps'),
       _c(
         find.text('Upgrade'),
         'upgrade apps',
@@ -270,7 +270,7 @@ final _pages = <(String, Widget Function(), List<_Control> Function())>[
   (
     '10 App detail',
     () => const TrueNasAppDetailScreen(name: 'plex'),
-    () => [_c(find.byTooltip('Stop'), 'start or stop apps')],
+    () => [_c(find.byUiTooltip('Stop'), 'start or stop apps')],
   ),
   (
     '11 System hub',
@@ -287,7 +287,7 @@ final _pages = <(String, Widget Function(), List<_Control> Function())>[
     '12 Services',
     () => const TrueNasServicesScreen(),
     () => [
-      _c(find.byTooltip('Disable autostart'), 'change cifs'),
+      _c(find.byUiTooltip('Disable autostart'), 'change cifs'),
       _c(find.byType(Switch).first, 'start or stop cifs'),
     ],
   ),
@@ -296,25 +296,25 @@ final _pages = <(String, Widget Function(), List<_Control> Function())>[
     () => const TrueNasCredentialsScreen(),
     () => [
       _c(find.byType(FloatingActionButton), 'create users'),
-      _c(find.byTooltip('Delete user'), 'delete users'),
+      _c(find.byUiTooltip('Delete user'), 'delete users'),
     ],
   ),
   (
     '14 General',
     () => const TrueNasGeneralScreen(),
-    () => [_c(find.byTooltip('Edit'), 'change general settings')],
+    () => [_c(find.byUiTooltip('Edit'), 'change general settings')],
   ),
   (
     '14 Advanced',
     () => const TrueNasAdvancedScreen(),
-    () => [_c(find.byTooltip('Edit'), 'change advanced settings')],
+    () => [_c(find.byUiTooltip('Edit'), 'change advanced settings')],
   ),
   (
     '14 Email',
     () => const TrueNasEmailScreen(),
     () => [
-      _c(find.byTooltip('Edit'), 'change email settings'),
-      _c(find.byTooltip('Send test email'), 'send a test email'),
+      _c(find.byUiTooltip('Edit'), 'change email settings'),
+      _c(find.byUiTooltip('Send test email'), 'send a test email'),
     ],
   ),
 ];
@@ -490,7 +490,7 @@ void main() {
     );
     expect(find.byType(CapabilityBanner), findsOneWidget);
     // …and the SMB controls on screen are live.
-    await tester.tap(find.byTooltip('Edit'));
+    await tester.tap(find.byUiTooltip('Edit'));
     await tester.pumpAndSettle();
     expect(find.textContaining('This TrueNAS key can\'t'), findsNothing);
     await _unmount(tester);

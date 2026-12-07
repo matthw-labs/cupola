@@ -4,8 +4,7 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -17,6 +16,7 @@ import 'package:cupola/main.dart' as cupola;
 
 import '../../test/test_helpers/settings_scope.dart';
 import 'testlab_journey_harness.dart';
+import '../../test/test_helpers/tooltip_finders.dart';
 
 /// The Radarr manual import, driven through the app's own wizard.
 ///
@@ -67,7 +67,7 @@ void main() {
       container.read(routerProvider).go('/activity');
       await _pumpFor(tester, const Duration(seconds: 2));
 
-      await tester.tap(find.byTooltip('More'));
+      await tester.tap(find.byUiTooltip('More'));
       await _pumpFor(tester, const Duration(milliseconds: 400));
       await tester.tap(find.text('Manual import…'));
       await _pumpFor(tester, const Duration(milliseconds: 600));

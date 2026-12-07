@@ -1,5 +1,4 @@
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A control's own shape, with the keyboard's focus ring drawn [gap] outside
 /// it in [color] (`line.focus`).

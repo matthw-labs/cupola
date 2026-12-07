@@ -1,5 +1,4 @@
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -18,6 +17,7 @@ import '../../../test_helpers/fake_api_client.dart';
 import '../../../test_helpers/fake_services.dart';
 import '../../../test_helpers/fixtures.dart';
 import '../../../test_helpers/settings_scope.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 void main() {
   testWidgets('issues and users render real data and issue action', (
@@ -46,7 +46,7 @@ void main() {
     expect(find.text('Audio\u00A0· Matt'), findsOneWidget);
     // Asks first, naming the issue and who it closes it for; Cancel sends
     // nothing.
-    await tester.tap(find.byTooltip('Resolve issue'));
+    await tester.tap(find.byUiTooltip('Resolve issue'));
     await tester.pumpAndSettle();
     expect(find.text('Resolve this issue?'), findsOneWidget);
     expect(find.textContaining('Dune: Part Two\u00A0· Audio.'), findsOneWidget);
@@ -60,7 +60,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(service.resolveIssueCalled, isFalse);
 
-    await tester.tap(find.byTooltip('Resolve issue'));
+    await tester.tap(find.byUiTooltip('Resolve issue'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Resolve issue'));
     await tester.pumpAndSettle();

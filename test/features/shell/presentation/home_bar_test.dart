@@ -1,8 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // ignore: implementation_imports
@@ -39,6 +38,7 @@ import 'package:cupola/features/shell/presentation/desktop/desktop_nav_rail.dart
 import 'package:cupola/features/shell/domain/shell_audience.dart';
 
 import '../../../test_helpers/fake_services.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 /// The bar the Home arrives with: the operator's Home · Discover · Activity ·
 /// Stack, the requester's Home · Discover · Requests, Settings in neither, and
@@ -92,7 +92,7 @@ void main() {
       expect(_location(container), ServiceRoutes.stack);
       expect(find.byType(StackScreen), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Settings'));
+      await tester.tap(find.byUiTooltip('Settings'));
       await tester.pumpAndSettle();
       expect(_location(container), ServiceRoutes.settings);
       expect(find.byType(SettingsHomeScreen), findsOneWidget);
@@ -104,15 +104,15 @@ void main() {
       await tester.tap(_tab(NavTab.stack));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('Settings'));
+      await tester.tap(find.byUiTooltip('Settings'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Back to Stack'));
+      await tester.tap(find.byUiTooltip('Back to Stack'));
       await tester.pumpAndSettle();
       expect(_location(container), ServiceRoutes.stack);
 
       // Android's back on the Settings root: back to Stack, not out of the
       // app.
-      await tester.tap(find.byTooltip('Settings'));
+      await tester.tap(find.byUiTooltip('Settings'));
       await tester.pumpAndSettle();
       expect(await tester.binding.handlePopRoute(), isTrue);
       await tester.pumpAndSettle();
@@ -152,7 +152,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(_tab(NavTab.stack));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Settings'));
+      await tester.tap(find.byUiTooltip('Settings'));
       await tester.pumpAndSettle();
       expect(lastClaim(), isTrue);
 
@@ -188,7 +188,7 @@ void main() {
       final container = await _pump(tester, _operator);
       await tester.tap(_tab(NavTab.stack));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Settings'));
+      await tester.tap(find.byUiTooltip('Settings'));
       await tester.pumpAndSettle();
 
       await tester.tap(_tab(NavTab.home));
@@ -254,7 +254,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(_location(container), ServiceRoutes.settings);
 
-      await tester.tap(find.byTooltip('Back to Home'));
+      await tester.tap(find.byUiTooltip('Back to Home'));
       await tester.pumpAndSettle();
       expect(_location(container), ServiceRoutes.home);
     });

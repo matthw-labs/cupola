@@ -6,8 +6,7 @@ import 'dart:io' as io;
 import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/models/media_preview.dart';

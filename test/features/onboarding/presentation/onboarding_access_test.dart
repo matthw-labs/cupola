@@ -6,8 +6,7 @@ library;
 
 import 'dart:ui' show Tristate;
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,6 +23,7 @@ import '../../../test_helpers/fake_secure_settings_store.dart';
 import '../../../test_helpers/onboarding_router.dart';
 import '../../../test_helpers/profiles/profiles.dart';
 import '../../../test_helpers/reel_finders.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 /// A first run (nothing saved) on [profile]'s network, on Connect for Radarr
 /// with its address and key typed.
@@ -197,7 +197,7 @@ void main() {
     expect(
       find.descendant(
         of: _stepField('Client secret'),
-        matching: find.byTooltip('Paste'),
+        matching: find.byUiTooltip('Paste'),
       ),
       findsOneWidget,
     );

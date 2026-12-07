@@ -2,12 +2,10 @@ import 'dart:io' show SocketException;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-// ignore: deprecated_member_use
-import 'package:flutter/cupertino.dart' show CupertinoPageRoute;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageRoute;
 import 'package:flutter/foundation.dart'
     show debugDefaultTargetPlatformOverride;
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -24,6 +22,7 @@ import 'package:cupola/core/widgets/media_detail_section_label.dart';
 import 'package:cupola/core/widgets/media_detail_slot.dart';
 import 'package:cupola/core/widgets/media_detail_view.dart';
 import 'package:cupola/core/widgets/media_poster_card.dart';
+import '../../test_helpers/tooltip_finders.dart';
 
 const _kTitle = 'The Matrix';
 const _kTopPadding = 59.0;
@@ -148,7 +147,7 @@ void main() {
     // Expanded: back pops.
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip(backTooltip));
+    await tester.tap(find.byUiTooltip(backTooltip));
     await tester.pumpAndSettle();
     expect(find.text('open'), findsOneWidget);
 
@@ -157,7 +156,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip(backTooltip));
+    await tester.tap(find.byUiTooltip(backTooltip));
     await tester.pumpAndSettle();
     expect(find.text('open'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -200,7 +199,7 @@ void main() {
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
     await tester.pumpAndSettle();
     final backTooltip = const DefaultMaterialLocalizations().backButtonTooltip;
-    await tester.tap(find.byTooltip(backTooltip));
+    await tester.tap(find.byUiTooltip(backTooltip));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 150)); // mid-flight
     expect(tester.takeException(), isNull);

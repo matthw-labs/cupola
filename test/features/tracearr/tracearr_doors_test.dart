@@ -3,8 +3,7 @@
 /// to hold the door), each only where Tracearr is set up and knows the person.
 library;
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -19,6 +18,7 @@ import 'package:cupola/features/tracearr/domain/models/tracearr_user.dart';
 import 'package:cupola/features/tracearr/presentation/tracearr_person_provider.dart';
 
 import '../../test_helpers/profiles/profiles.dart';
+import '../../test_helpers/tooltip_finders.dart';
 
 final _withTracearr = Profiles.p1
     .withConnection(WorldConnections.plex)
@@ -114,7 +114,7 @@ void main() {
       );
 
       expect(find.textContaining('Elephants Dream'), findsWidgets);
-      final door = find.byTooltip('Open this person in Tracearr');
+      final door = find.byUiTooltip('Open this person in Tracearr');
       expect(door, findsOneWidget);
 
       await tester.tap(door);
@@ -131,7 +131,7 @@ void main() {
       );
 
       expect(find.textContaining('Elephants Dream'), findsWidgets);
-      expect(find.byTooltip('Open this person in Tracearr'), findsNothing);
+      expect(find.byUiTooltip('Open this person in Tracearr'), findsNothing);
       await harness.unmount(tester);
     });
   });

@@ -15,6 +15,7 @@ import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 import 'testlab_journey_harness.dart';
+import '../../test/test_helpers/tooltip_finders.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -43,28 +44,28 @@ void main() {
     // The only guest in this state, and the tooltip whose verb names the
     // action the state offers: together they say which row changed.
     await app.surface.see('stopped');
-    expect(find.byTooltip('start Windows 11 lab'), findsOneWidget);
+    expect(find.byUiTooltip('start Windows 11 lab'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('start Windows 11 lab'));
+    await tester.tap(find.byUiTooltip('start Windows 11 lab'));
     await settle(tester, const Duration(seconds: 1));
     await app.surface.unsee('stopped');
-    expect(find.byTooltip('stop Windows 11 lab'), findsOneWidget);
+    expect(find.byUiTooltip('stop Windows 11 lab'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('stop Windows 11 lab'));
+    await tester.tap(find.byUiTooltip('stop Windows 11 lab'));
     await settle(tester, const Duration(milliseconds: 700));
     await app.surface.see('Stop Windows 11 lab?');
     await tester.tap(find.text('Stop VM'));
     await settle(tester, const Duration(seconds: 1));
     await app.surface.see('stopped');
-    expect(find.byTooltip('start Windows 11 lab'), findsOneWidget);
+    expect(find.byUiTooltip('start Windows 11 lab'), findsOneWidget);
 
     // The paused guest is the one state whose control is Resume; pausing has
     // no control of its own, so the write the screen offers is the one proven.
     await app.surface.see('paused');
-    await tester.tap(find.byTooltip('resume NAS backup'));
+    await tester.tap(find.byUiTooltip('resume NAS backup'));
     await settle(tester, const Duration(seconds: 1));
     await app.surface.unsee('paused');
-    expect(find.byTooltip('stop NAS backup'), findsOneWidget);
+    expect(find.byUiTooltip('stop NAS backup'), findsOneWidget);
   });
 
   testWidgets('I-16/I-17 · a read-only key can read and is told what it '
@@ -82,7 +83,7 @@ void main() {
     );
     await app.surface.see('stopped');
 
-    await tester.tap(find.byTooltip('start Windows 11 lab'));
+    await tester.tap(find.byUiTooltip('start Windows 11 lab'));
     await settle(tester, const Duration(seconds: 1));
     await app.surface.see("This Unraid key can't start or stop VMs.");
     // The refusal is the answer, and the guest is where it was.
@@ -108,7 +109,7 @@ void main() {
     await app.surface.seePart('Parity check finished');
 
     for (var i = 0; i < 3; i++) {
-      final archive = find.byTooltip('Archive notification');
+      final archive = find.byUiTooltip('Archive notification');
       expect(archive, findsWidgets);
       await tester.tap(archive.first);
       await settle(tester, const Duration(seconds: 1));

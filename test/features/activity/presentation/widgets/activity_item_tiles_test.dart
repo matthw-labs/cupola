@@ -1,5 +1,4 @@
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -11,6 +10,7 @@ import 'package:cupola/features/activity/domain/service_type.dart';
 import 'package:cupola/features/activity/presentation/activity_provider.dart';
 import 'package:cupola/features/activity/presentation/widgets/activity_item_tiles.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import '../../../../test_helpers/tooltip_finders.dart';
 
 void main() {
   group('QueueItemTile', () {
@@ -155,7 +155,7 @@ void main() {
     ) async {
       await pumpRow(tester);
 
-      await tester.tap(find.byTooltip('Actions for Blade Runner 2049'));
+      await tester.tap(find.byUiTooltip('Actions for Blade Runner 2049'));
       await tester.pumpAndSettle();
 
       expect(find.text('Remove from blocklist'), findsOneWidget);

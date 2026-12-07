@@ -1,8 +1,7 @@
 import 'dart:ui' show SemanticsAction;
 
 import 'package:flutter/foundation.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // ignore: implementation_imports
@@ -17,6 +16,7 @@ import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/connection_access.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
+import '../../test_helpers/tooltip_finders.dart';
 
 final _query = StateProvider<String>((ref) => '');
 
@@ -572,7 +572,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(MediaBrowseIndex), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Change sort order'));
+      await tester.tap(find.byUiTooltip('Change sort order'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Size').last);
       await tester.pumpAndSettle();
@@ -581,7 +581,7 @@ void main() {
       final tile = tester.getRect(find.byType(AspectRatio).first).width;
       expect(tile, closeTo((390 - 32 - 2 * AppSpacing.gridGap) / 3, 0.01));
 
-      await tester.tap(find.byTooltip('Change sort order'));
+      await tester.tap(find.byUiTooltip('Change sort order'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Title A–Z').last);
       await tester.pumpAndSettle();
