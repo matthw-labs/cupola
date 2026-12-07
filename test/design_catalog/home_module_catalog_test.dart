@@ -523,6 +523,35 @@ final _week = [
   _arrival('Sintel', ago: const Duration(days: 2), tmdbId: 4),
 ];
 
+/// A title in progress for the Continue watching scenes: [fraction] of its
+/// runtime watched, last played at [playedAt].
+StreamItem _catalogProgress({
+  required String id,
+  required String title,
+  required String subtitle,
+  required StreamItemKind kind,
+  required int runtimeMinutes,
+  required double fraction,
+  required DateTime playedAt,
+  int? year,
+  int? season,
+  int? episode,
+}) => StreamItem(
+  id: id,
+  title: title,
+  subtitle: subtitle,
+  kind: kind,
+  posterPath: null,
+  year: year,
+  runtimeMs: runtimeMinutes * 60000,
+  isPlayed: false,
+  resumeOffsetMs: (runtimeMinutes * 60000 * fraction).round(),
+  unplayedChildCount: null,
+  seasonNumber: season,
+  episodeNumber: episode,
+  lastPlayedAt: playedAt,
+);
+
 ResumeRow _resume(
   String title,
   String subtitle, {
@@ -534,6 +563,7 @@ ResumeRow _resume(
   service: ServiceKey.jellyfin,
   instanceId: '',
   connectionName: null,
+  also: const <ResumeCopy>[],
   item: StreamItem(
     id: '$title-$season-$episode',
     title: title,
@@ -1159,6 +1189,92 @@ void main() {
                 ),
               ],
               coverage: SourceCoverage.answeredBy(ServiceKey.jellyfin),
+              viewerMissing: const <String>[],
+            ),
+          ),
+        ],
+      ),
+      CatalogScene(
+        'HomeContinueWatchingModule · one title on two servers is one row: '
+        'Cosmos Laundromat from Emby, where it was played last; the subtitle '
+        'names Jellyfin, Plex and Emby, in the order the servers are listed',
+        (_) => const HomeContinueWatchingModule(),
+        width: 390,
+        overrides: [
+          currentSettingsProvider.overrideWith(
+            (ref) => settingsWithServices(const [
+              ServiceKey.jellyfin,
+              ServiceKey.emby,
+              ServiceKey.plex,
+            ]),
+          ),
+          homeResumeProvider.overrideWith(
+            (ref) async => (
+              rows: [
+                // Cosmos Laundromat on Emby and Jellyfin: one row, Emby's copy
+                // (played last, 20 minutes ago, 5 minutes left), with the
+                // Jellyfin copy in `also`.
+                (
+                  service: ServiceKey.emby,
+                  instanceId: 'emby',
+                  connectionName: null,
+                  item: _catalogProgress(
+                    id: 'emby-cosmos',
+                    title: 'The Second Cycle',
+                    subtitle: 'Cosmos Laundromat',
+                    kind: StreamItemKind.episode,
+                    runtimeMinutes: 20,
+                    fraction: 0.75,
+                    playedAt: catalogNow.subtract(const Duration(minutes: 20)),
+                    season: 2,
+                    episode: 3,
+                  ),
+                  also: const <ResumeCopy>[
+                    (
+                      service: ServiceKey.jellyfin,
+                      instanceId: 'jellyfin',
+                      connectionName: null,
+                    ),
+                  ],
+                ),
+                (
+                  service: ServiceKey.plex,
+                  instanceId: 'plex',
+                  connectionName: null,
+                  item: _catalogProgress(
+                    id: 'plex-sintel',
+                    title: 'Sintel',
+                    subtitle: '2010',
+                    kind: StreamItemKind.movie,
+                    runtimeMinutes: 15,
+                    fraction: 0.4,
+                    playedAt: catalogNow.subtract(const Duration(days: 1)),
+                    year: 2010,
+                  ),
+                  also: const <ResumeCopy>[],
+                ),
+                (
+                  service: ServiceKey.jellyfin,
+                  instanceId: 'jellyfin',
+                  connectionName: null,
+                  item: _catalogProgress(
+                    id: 'jellyfin-spring',
+                    title: 'Spring',
+                    subtitle: '2014',
+                    kind: StreamItemKind.movie,
+                    runtimeMinutes: 12,
+                    fraction: 0.15,
+                    playedAt: catalogNow.subtract(const Duration(days: 3)),
+                    year: 2014,
+                  ),
+                  also: const <ResumeCopy>[],
+                ),
+              ],
+              coverage: SourceCoverage.merge([
+                SourceCoverage.answeredBy(ServiceKey.jellyfin),
+                SourceCoverage.answeredBy(ServiceKey.emby),
+                SourceCoverage.answeredBy(ServiceKey.plex),
+              ]),
               viewerMissing: const <String>[],
             ),
           ),

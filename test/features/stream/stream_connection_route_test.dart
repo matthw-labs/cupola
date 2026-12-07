@@ -255,6 +255,7 @@ void main() {
               instanceId: WorldIds.jellyfinCabin,
               connectionName: 'Jellyfin Cabin',
               item: _episode,
+              also: const [],
             )),
             child: const Text('open'),
           ),

@@ -1705,6 +1705,10 @@ class JellyfinFake extends ServiceFake {
 
   static JsonMap _item(ServerContext c, WorldTitle t, {String? type}) {
     final unverified = c.profile.unverifiedMatches.contains(t.key);
+    final backdrop = WorldArtwork.fileOf(WorldArtwork.backdropPath(t));
+    final primary = type == 'Episode'
+        ? backdrop
+        : WorldArtwork.fileOf(WorldArtwork.posterPath(t));
     return {
       'Name': t.title,
       'Id': 'jf-${t.key}',
@@ -1726,7 +1730,12 @@ class JellyfinFake extends ServiceFake {
         'PlaybackPositionTicks': 0,
         'IsFavorite': false,
       },
-      'ImageTags': const <String, Object?>{},
+      // The pictures a preloaded world reports, as Jellyfin does: a primary
+      // and a backdrop by tag. An episode's primary is a still, and it has
+      // none of its own in the assets, so the series' backdrop stands for it
+      // (16:9, as a still is).
+      'ImageTags': {'Primary': ?primary},
+      'BackdropImageTags': [?backdrop],
       'DateCreated': c.ago(const Duration(days: 30)),
       // The picture: Tears of Steel is the household's 4K HDR copy.
       if (!t.isSeries)
@@ -1863,6 +1872,7 @@ class JellyfinFake extends ServiceFake {
   NetworkReply? answer(NetworkRequest r, ServerContext c) {
     if (r.method == 'POST') _obeyRemote(c, r.path);
     if (r.method != 'GET') return const NetworkReply(204);
+    if (WorldArtwork.serverImage(r) case final picture?) return picture;
     final path = r.path;
     switch (path) {
       case '/System/Info/Public':
@@ -2029,6 +2039,8 @@ class JellyfinFake extends ServiceFake {
         path == '/UserItems/Resume') {
       return NetworkReply.json({
         'Items': [
+          // Cosmos Laundromat, on Jellyfin: older and less far in than Emby's
+          // copy of the same episode (the merge keeps Emby's).
           {
             ..._item(c, WorldTitles.cosmosLaundromat, type: 'Episode'),
             'Id': 'jf-cosmos-s02e03',
@@ -2040,12 +2052,23 @@ class JellyfinFake extends ServiceFake {
             'RunTimeTicks': 12000000000,
             'UserData': {
               'Played': false,
-              'PlaybackPositionTicks': 9000000000,
-              'PlayedPercentage': 75.0,
+              'PlaybackPositionTicks': 4800000000,
+              'PlayedPercentage': 40.0,
+              'LastPlayedDate': c.ago(const Duration(days: 2)),
+            },
+          },
+          // Spring, 15 percent in, three days ago.
+          {
+            ..._item(c, WorldTitles.spring),
+            'UserData': {
+              'Played': false,
+              'PlaybackPositionTicks': 1080000000,
+              'PlayedPercentage': 15.0,
+              'LastPlayedDate': c.ago(const Duration(days: 3)),
             },
           },
         ],
-        'TotalRecordCount': 1,
+        'TotalRecordCount': 2,
       });
     }
     if (RegExp(r'^/Users/[^/]+/Items/Latest$').hasMatch(path) ||
@@ -2276,6 +2299,7 @@ class EmbyFake extends ServiceFake {
     final path = _bare(r.path);
     if (r.method == 'POST') _obeyRemote(c, path);
     if (r.method != 'GET') return const NetworkReply(204);
+    if (WorldArtwork.serverImage(r) case final picture?) return picture;
     switch (path) {
       case '/System/Info/Public':
         return NetworkReply.json({
@@ -2417,10 +2441,13 @@ class EmbyFake extends ServiceFake {
             'ParentIndexNumber': 2,
             'IndexNumber': 3,
             'RunTimeTicks': 12000000000,
+            // Five minutes left, last played twenty minutes ago: the most
+            // recent copy of Cosmos Laundromat's episode.
             'UserData': {
               'Played': false,
               'PlaybackPositionTicks': 9000000000,
               'PlayedPercentage': 75.0,
+              'LastPlayedDate': c.ago(const Duration(minutes: 20)),
             },
           },
         ]),
@@ -2496,6 +2523,11 @@ class PlexFake extends ServiceFake {
       'type': t.isSeries ? 'show' : 'movie',
       'title': t.title,
       'year': t.year,
+      // Plex's own picture routes: a poster as `thumb`, a backdrop as `art`.
+      if (WorldArtwork.fileOf(WorldArtwork.posterPath(t)) case final f?)
+        'thumb': '/library/metadata/$key/thumb/$f',
+      if (WorldArtwork.fileOf(WorldArtwork.backdropPath(t)) case final f?)
+        'art': '/library/metadata/$key/art/$f',
       'addedAt':
           c.now.subtract(const Duration(days: 30)).millisecondsSinceEpoch ~/
           1000,
@@ -2567,6 +2599,14 @@ class PlexFake extends ServiceFake {
     'duration': 1200000,
     'viewOffset': 900000,
     'lastViewedAt': _epoch(c, const Duration(hours: 1)),
+    // An episode's thumb is the series backdrop: 16:9, and no still exists.
+    if (WorldArtwork.fileOf(
+          WorldArtwork.backdropPath(WorldTitles.cosmosLaundromat),
+        )
+        case final f?) ...{
+      'thumb': '/library/metadata/203/thumb/$f',
+      'grandparentArt': '/library/metadata/200/art/$f',
+    },
     'addedAt': _epoch(c, const Duration(days: 25)),
     'librarySectionID': 2,
     'librarySectionKey': '/library/sections/2',
@@ -2666,10 +2706,19 @@ class PlexFake extends ServiceFake {
           'style': 'hero',
           'title': 'Continue Watching',
           'type': 'mixed',
-          'Metadata': [_partWatched(c)],
+          'Metadata': [_sintelInProgress(c)],
         },
       ],
     },
+  };
+
+  /// Sintel, 40 percent in, last played yesterday: the one title Plex's
+  /// Continue watching holds (the episode is Jellyfin's and Emby's).
+  static JsonMap _sintelInProgress(ServerContext c) => {
+    ..._metadata(c, WorldTitles.sintel, 101),
+    'duration': 900000,
+    'viewOffset': 360000,
+    'lastViewedAt': _epoch(c, const Duration(days: 1)),
   };
 
   /// What Plex's matcher (the dialog of Fix Match) answers for an external
@@ -2712,6 +2761,7 @@ class PlexFake extends ServiceFake {
   @override
   NetworkReply? answer(NetworkRequest r, ServerContext c) {
     if (r.method != 'GET') return const NetworkReply(200);
+    if (WorldArtwork.serverImage(r) case final picture?) return picture;
     switch (r.path) {
       case '/identity':
         return NetworkReply.json(jsonFixtureMap('plex/identity.json'));

@@ -27,6 +27,7 @@ void main() {
     instanceId: '${service.name}-1',
     connectionName: null,
     item: item,
+    also: const <ResumeCopy>[],
   );
 
   for (final service in mediaServers) {
@@ -45,5 +46,48 @@ void main() {
         reason: service.name,
       );
     }
+  });
+
+  test('the copies and the last time played are read back', () {
+    final played = DateTime.utc(2026, 12, 4, 9, 30);
+    final row = (
+      service: ServiceKey.emby,
+      instanceId: 'emby-1',
+      connectionName: 'Upstairs',
+      item: StreamItem(
+        id: 'm1',
+        title: 'Sintel',
+        subtitle: '2010',
+        kind: StreamItemKind.movie,
+        posterPath: null,
+        year: 2010,
+        runtimeMs: 888000,
+        isPlayed: false,
+        resumeOffsetMs: 444000,
+        unplayedChildCount: null,
+        lastPlayedAt: played,
+      ),
+      also: const <ResumeCopy>[
+        (service: ServiceKey.plex, instanceId: 'plex-1', connectionName: null),
+      ],
+    );
+
+    final back = resumeRowFromJson(resumeRowToJson(row));
+    expect(back?.item.lastPlayedAt?.isAtSameMomentAs(played), isTrue);
+    expect(back?.also.single.service, ServiceKey.plex);
+    expect(back?.also.single.instanceId, 'plex-1');
+    expect(back?.also.single.connectionName, isNull);
+  });
+
+  test('a stored row without the last time played or copies still reads', () {
+    final json = resumeRowToJson(rowOn(ServiceKey.jellyfin));
+    final item = Map<String, Object?>.of(json['item'] as Map<String, Object?>)
+      ..remove('lastPlayedAt');
+    final back = resumeRowFromJson({...json, 'item': item});
+
+    expect(json.containsKey('also'), isFalse);
+    expect(back, isNotNull);
+    expect(back!.item.lastPlayedAt, isNull);
+    expect(back.also, isEmpty);
   });
 }

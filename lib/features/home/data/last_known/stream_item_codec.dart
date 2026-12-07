@@ -30,6 +30,7 @@ Map<String, Object?> streamItemToJson(StreamItem item) => {
   'runtimeMs': ?item.runtimeMs,
   'isPlayed': item.isPlayed,
   'resumeOffsetMs': ?item.resumeOffsetMs,
+  'lastPlayedAt': ?item.lastPlayedAt?.toUtc().toIso8601String(),
   'unplayedChildCount': ?item.unplayedChildCount,
   if (!item.externalIds.isEmpty)
     'externalIds': {
@@ -62,6 +63,7 @@ StreamItem? streamItemFromJson(Object? json) {
     isPlayed: isPlayed ?? false,
     resumeOffsetMs: fields.whole('resumeOffsetMs'),
     unplayedChildCount: fields.whole('unplayedChildCount'),
+    lastPlayedAt: fields.instant('lastPlayedAt'),
     externalIds: ids == null
         ? StreamExternalIds.none
         : StreamExternalIds(

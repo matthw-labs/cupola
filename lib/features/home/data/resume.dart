@@ -6,22 +6,17 @@ import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/providers/provider_retry.dart';
+import 'package:cupola/features/home/domain/continue_watching.dart';
 import 'package:cupola/features/services/domain/source_coverage.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
-import 'package:cupola/features/stream/domain/models/stream_item.dart';
 import 'package:cupola/features/stream/presentation/stream_backend.dart';
+
+export 'package:cupola/features/home/domain/continue_watching.dart'
+    show ResumeCopy, ResumeRow;
 
 /// How many titles the module draws.
 const continueWatchingRowLimit = 3;
-
-/// One title started and not finished, on the connection that holds it.
-typedef ResumeRow = ({
-  ServiceKey service,
-  String instanceId,
-  String? connectionName,
-  StreamItem item,
-});
 
 /// The rows, in connection order and each server's own order (the most
 /// recently played first); which connections answered; and the Jellyfin
@@ -75,6 +70,7 @@ final homeResumeProvider = FutureProvider.autoDispose<HomeResume>((ref) async {
                     instanceId: instance.id,
                     connectionName: name,
                     item: item,
+                    also: const <ResumeCopy>[],
                   ),
             ],
             SourceCoverage.answeredBy(
@@ -99,11 +95,11 @@ final homeResumeProvider = FutureProvider.autoDispose<HomeResume>((ref) async {
   final answers = await Future.wait(reads);
   final seen = <String>{};
   return (
-    rows: [
+    rows: mergeResumeRows([
       for (final (rows, _) in answers)
         for (final row in rows)
           if (seen.add('${row.instanceId}/${row.item.id}')) row,
-    ],
+    ]),
     coverage: SourceCoverage.merge([for (final (_, c) in answers) c]),
     viewerMissing: missing,
   );

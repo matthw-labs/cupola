@@ -104,6 +104,28 @@ abstract final class WorldArtwork {
     return NetworkReply.bytes(bytes, contentType: 'image/jpeg');
   }
 
+  /// A media server's own picture route, answered with the picture the
+  /// request names: its `tag` (Jellyfin's and Emby's `Images/{type}?tag=`),
+  /// else its last path segment (Plex's `thumb/{file}` and `art/{file}`),
+  /// whatever size the request asks for. Null for any other path.
+  static NetworkReply? serverImage(NetworkRequest request) {
+    if (!_serverImagePath.hasMatch(request.uri.path)) return null;
+    final file =
+        request.uri.queryParameters['tag'] ??
+        request.uri.pathSegments.lastOrNull;
+    final bytes = file == null ? null : _files[file];
+    if (request.method != 'GET' || bytes == null) {
+      return const NetworkReply(404, body: 'Not found');
+    }
+    return NetworkReply.bytes(bytes, contentType: 'image/jpeg');
+  }
+
+  static final _serverImagePath = RegExp(r'/Images/|/(thumb|art)/');
+
+  /// The file name a server's tag or thumb names [path] (`/sintel-poster.jpg`)
+  /// by: the picture's own name, which [serverImage] answers with.
+  static String? fileOf(String? path) => path?.substring(1);
+
   /// Puts the pictures' licence in the app's licence page.
   static void registerLicense() {
     LicenseRegistry.addLicense(() async* {

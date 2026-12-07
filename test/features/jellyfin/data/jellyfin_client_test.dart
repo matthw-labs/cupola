@@ -639,6 +639,33 @@ void main() {
       expect(items.first.resumeProgress, closeTo(0.4, 0.0001));
     });
 
+    test('the last time played is read from the user data', () async {
+      final adapter = _ConversationAdapter(
+        byPath: {
+          'UserItems/Resume': {
+            'Items': [
+              {
+                'Id': 'abc',
+                'Name': 'Arrival',
+                'Type': 'Movie',
+                'ProductionYear': 2016,
+                'RunTimeTicks': 12000000000,
+                'UserData': {
+                  'PlaybackPositionTicks': 3000000000,
+                  'Played': false,
+                  'LastPlayedDate': '2026-12-02T18:30:00.0000000Z',
+                },
+              },
+            ],
+            'TotalRecordCount': 1,
+          },
+        },
+      );
+      final items = await _client(adapter).getContinueWatching();
+
+      expect(items.single.lastPlayedAt, DateTime.utc(2026, 12, 2, 18, 30));
+    });
+
     test('with nobody chosen it says so, and asks nothing', () async {
       final adapter = resumeAdapter();
       await expectLater(

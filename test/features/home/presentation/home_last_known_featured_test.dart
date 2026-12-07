@@ -52,6 +52,7 @@ ResumeRow _row(String id, String title) => (
   service: ServiceKey.jellyfin,
   instanceId: 'jellyfin',
   connectionName: null,
+  also: const <ResumeCopy>[],
   item: _item(id, title, backdrop: '/Items/$id/Images/Backdrop/0'),
 );
 

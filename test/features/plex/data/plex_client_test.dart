@@ -1345,6 +1345,37 @@ void main() {
       expect(items.single.resumeOffsetMs, 2278500);
     });
 
+    test('the last time played is lastViewedAt, in epoch seconds', () async {
+      final adapter = CapturingHttpAdapter(
+        response: const {
+          'MediaContainer': {
+            'size': 1,
+            'Metadata': [
+              {
+                'ratingKey': '20418',
+                'key': '/library/metadata/20418',
+                'title': 'Interstellar',
+                'type': 'movie',
+                'duration': 9114000,
+                'viewOffset': 2278500,
+                'lastViewedAt': 1751490000,
+                'year': 2014,
+                'source':
+                    'server://9c8b7a6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b/'
+                    'com.plexapp.plugins.library',
+              },
+            ],
+          },
+        },
+      );
+      final items = await _client(adapter).getContinueWatching();
+
+      expect(
+        items.single.lastPlayedAt,
+        DateTime.fromMillisecondsSinceEpoch(1751490000 * 1000, isUtc: true),
+      );
+    });
+
     test(
       'search drops provider rows and always sets a per-hub limit',
       () async {

@@ -65,6 +65,7 @@ ResumeRow _row(
   service: service,
   instanceId: instanceId,
   connectionName: null,
+  also: const <ResumeCopy>[],
   item: item,
 );
 
@@ -396,6 +397,7 @@ void main() {
         instanceId: 'plex-2',
         connectionName: 'Upstairs',
         item: episode,
+        also: const <ResumeCopy>[],
       );
       final back = resumeRowFromJson(onDisk(resumeRowToJson(row)))!;
       expect(back.service, ServiceKey.plex);

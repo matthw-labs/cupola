@@ -186,6 +186,13 @@ int? _resumeOffsetMs(Map<String, dynamic> userData, Object? runtimeTicks) {
   return offset > 0 ? offset : null;
 }
 
+/// `UserData.LastPlayedDate` as a UTC instant; null when the read left it out
+/// (Emby does unless a list names it, see `EmbyDialect.browseFields`).
+DateTime? _lastPlayedAt(Map<String, dynamic> userData) {
+  final raw = userData['LastPlayedDate'];
+  return raw is String ? DateTime.tryParse(raw)?.toUtc() : null;
+}
+
 /// The server-relative path of an item's wide artwork, or null when it has
 /// none: its own backdrop, else the one it inherits (an episode's series),
 /// else a thumb, else an episode's own still. Tagged like
@@ -245,6 +252,7 @@ StreamItem jellyfinStreamItemFromJson(Map<String, dynamic> item) {
     // the honest reading of unknown for a watched flag.
     isPlayed: userData['Played'] == true,
     resumeOffsetMs: _resumeOffsetMs(userData, runtimeTicks),
+    lastPlayedAt: _lastPlayedAt(userData),
     unplayedChildCount: jellyfinInt(userData['UnplayedItemCount']),
     externalIds: jellyfinExternalIds(item['ProviderIds']),
     video: _video(item['MediaStreams']),
