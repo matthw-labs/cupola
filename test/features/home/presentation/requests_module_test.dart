@@ -1,5 +1,4 @@
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -13,6 +12,7 @@ import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 import '../../../test_helpers/settings_scope.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 DashboardDecision _request(String title, int id, {int hoursAgo = 2}) =>
     DashboardDecision(
@@ -91,9 +91,9 @@ void main() {
     expect(find.text('Approved\u00A0· sent to Radarr'), findsOne);
     expect(find.text('Metropolis'), findsOne);
     // The answered row has no buttons of its own; Metropolis keeps its.
-    expect(find.byTooltip('Approve Charge'), findsNothing);
-    expect(find.byTooltip('Decline Charge'), findsNothing);
-    expect(find.byTooltip('Approve Metropolis'), findsOne);
+    expect(find.byUiTooltip('Approve Charge'), findsNothing);
+    expect(find.byUiTooltip('Decline Charge'), findsNothing);
+    expect(find.byUiTooltip('Approve Metropolis'), findsOne);
     // Ranked with the rest as it was: the one waiting longest first.
     expect(
       tester.getTopLeft(find.text('Metropolis')).dy,
@@ -133,9 +133,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Metropolis'), findsOne);
-    expect(find.byTooltip('Approve Metropolis'), findsOne);
+    expect(find.byUiTooltip('Approve Metropolis'), findsOne);
     expect(find.text('Charge'), findsNothing);
-    expect(find.byTooltip('Approve Charge'), findsNothing);
+    expect(find.byUiTooltip('Approve Charge'), findsNothing);
     expect(find.text('Declined'), findsNothing);
   });
 

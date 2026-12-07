@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,6 +40,7 @@ import 'package:cupola/features/shell/presentation/shell_screen.dart';
 import 'package:cupola/features/search/presentation/global_search_provider.dart';
 
 import '../../../test_helpers/fake_secure_settings_store.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 /// The window shell, asked for by platform rather than by width.
 ///
@@ -186,7 +186,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.byTooltip('Inspector: choose a download in Activity'),
+        find.byUiTooltip('Inspector: choose a download in Activity'),
         findsOneWidget,
       );
       // The stack's health is the sidebar's and Stack's, not the strip's.
@@ -210,7 +210,7 @@ void main() {
         find.descendant(of: chrome, matching: find.text('Jump')),
         findsOneWidget,
       );
-      expect(find.byTooltip('Inspector  ⌥I'), findsNothing);
+      expect(find.byUiTooltip('Inspector  ⌥I'), findsNothing);
     });
   });
 
@@ -225,11 +225,11 @@ void main() {
         ],
       );
 
-      await tester.tap(find.byTooltip('Inspector  ⌥I'));
+      await tester.tap(find.byUiTooltip('Inspector  ⌥I'));
       await tester.pumpAndSettle();
       expect(find.byType(InspectorPane), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Inspector  ⌥I'));
+      await tester.tap(find.byUiTooltip('Inspector  ⌥I'));
       await tester.pumpAndSettle();
       expect(find.byType(InspectorPane), findsNothing);
       // The pane's poll stops a frame behind the pane.
@@ -492,7 +492,7 @@ void main() {
 
         expect(find.text('1 of 2 answered'), findsOneWidget);
         expect(
-          find.byTooltip(RegExp('^Sonarr did not answer')),
+          find.byUiTooltip(RegExp('^Sonarr did not answer')),
           findsOneWidget,
         );
       });

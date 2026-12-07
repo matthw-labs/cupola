@@ -1,5 +1,4 @@
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -8,6 +7,7 @@ import 'package:cupola/features/activity/presentation/widgets/activity_actions.d
 import 'package:cupola/features/activity/presentation/widgets/requests_board.dart';
 
 import '../../../test_helpers/profiles/profiles.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 /// The approve confirmation names the server a request goes to, against the
 /// servers Seerr's own settings list.
@@ -39,7 +39,7 @@ void main() {
   /// Opens the confirmation of Charge where the world's list holds it, or of
   /// the one request a scripted list holds.
   Future<void> openApprove(WidgetTester tester, ProfileHarness harness) async {
-    final charge = find.byTooltip('Approve Charge');
+    final charge = find.byUiTooltip('Approve Charge');
     final approve = charge.evaluate().isNotEmpty
         ? charge
         : find.text('Approve').first;

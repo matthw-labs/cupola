@@ -9,8 +9,7 @@
 @Timeout(Duration(minutes: 20))
 library;
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
@@ -20,6 +19,7 @@ import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 import 'testlab_journey_harness.dart';
+import '../../test/test_helpers/tooltip_finders.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -60,9 +60,9 @@ void main() {
 
     await tester.tap(find.text('tank'));
     await settle(tester, const Duration(seconds: 1));
-    expect(find.byTooltip('Start scrub'), findsOneWidget);
+    expect(find.byUiTooltip('Start scrub'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Start scrub'));
+    await tester.tap(find.byUiTooltip('Start scrub'));
     await settle(tester, const Duration(milliseconds: 700));
     await app.surface.see('Start scrub?');
     await tester.tap(find.text('Start scrub'));
@@ -106,7 +106,7 @@ void main() {
     await app.surface.see('Snapshot created');
     await app.surface.see('journey-1');
 
-    await tester.tap(find.byTooltip('Delete snapshot'));
+    await tester.tap(find.byUiTooltip('Delete snapshot'));
     await settle(tester, const Duration(milliseconds: 500));
     await app.surface.see('Delete snapshot?');
     await submit(tester, 'Delete snapshot');
@@ -128,7 +128,7 @@ void main() {
     await app.go(tester, TrueNasView.shares.location);
     await app.surface.see('Shares');
 
-    await tester.tap(find.byTooltip('New'));
+    await tester.tap(find.byUiTooltip('New'));
     await settle(tester, const Duration(seconds: 1));
     await app.surface.see('New SMB share');
     final smbFields = find.byType(TextField);
@@ -156,7 +156,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: rowOf('cupola-journey'),
-        matching: find.byTooltip('Delete share'),
+        matching: find.byUiTooltip('Delete share'),
       ),
     );
     await settle(tester, const Duration(milliseconds: 500));
@@ -169,7 +169,7 @@ void main() {
 
     await tester.tap(find.text('NFS'));
     await settle(tester, const Duration(seconds: 1));
-    await tester.tap(find.byTooltip('New'));
+    await tester.tap(find.byUiTooltip('New'));
     await settle(tester, const Duration(seconds: 1));
     await app.surface.see('New NFS export');
     await tester.enterText(find.byType(TextField).first, '/mnt/tank/journey');
@@ -179,7 +179,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: rowOf('/mnt/tank/journey'),
-        matching: find.byTooltip('Delete share'),
+        matching: find.byUiTooltip('Delete share'),
       ),
     );
     await settle(tester, const Duration(milliseconds: 500));
@@ -192,7 +192,7 @@ void main() {
     await app.go(tester, ServiceRoutes.truenasSystemSection('credentials'));
     await app.surface.see('Credentials');
 
-    await tester.tap(find.byTooltip('New'));
+    await tester.tap(find.byUiTooltip('New'));
     await settle(tester, const Duration(seconds: 1));
     await app.surface.see('New user');
     final userFields = find.byType(TextField);
@@ -206,7 +206,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: rowOf('cupola-journey'),
-        matching: find.byTooltip('Delete user'),
+        matching: find.byUiTooltip('Delete user'),
       ),
     );
     await settle(tester, const Duration(milliseconds: 500));
@@ -217,7 +217,7 @@ void main() {
 
     await tester.tap(find.text('Groups'));
     await settle(tester, const Duration(seconds: 1));
-    await tester.tap(find.byTooltip('New'));
+    await tester.tap(find.byUiTooltip('New'));
     await settle(tester, const Duration(seconds: 1));
     await app.surface.see('New group');
     await tester.enterText(
@@ -236,7 +236,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: rowOf('ssh'),
-        matching: find.byTooltip('Enable autostart'),
+        matching: find.byUiTooltip('Enable autostart'),
       ),
     );
     await app.surface.see('Autostart enabled');
@@ -252,11 +252,14 @@ void main() {
         .first;
 
     await tester.tap(
-      find.descendant(of: cardOf('Immich'), matching: find.byTooltip('Start')),
+      find.descendant(
+        of: cardOf('Immich'),
+        matching: find.byUiTooltip('Start'),
+      ),
     );
     await app.surface.see('Starting Immich');
     await tester.tap(
-      find.descendant(of: cardOf('Immich'), matching: find.byTooltip('Stop')),
+      find.descendant(of: cardOf('Immich'), matching: find.byUiTooltip('Stop')),
     );
     await app.surface.see('Stopping Immich');
 
@@ -285,9 +288,9 @@ void main() {
     await app.go(tester, TrueNasView.vms.location);
     await app.surface.see('Virtualization');
     await app.surface.see('cupola-vm');
-    await tester.tap(find.byTooltip('Start cupola-vm'));
+    await tester.tap(find.byUiTooltip('Start cupola-vm'));
     await app.surface.see('Starting cupola-vm');
-    await tester.tap(find.byTooltip('Actions for cupola-vm'));
+    await tester.tap(find.byUiTooltip('Actions for cupola-vm'));
     await settle(tester, const Duration(milliseconds: 500));
     await tester.tap(find.text('Restart'));
     await app.surface.see('Restarting');
@@ -371,7 +374,7 @@ void main() {
     await tester.tap(find.text('tank'));
     await settle(tester, const Duration(seconds: 1));
     await app.surface.seePart('This TrueNAS key can read.');
-    await tester.tap(find.byTooltip('Start scrub'));
+    await tester.tap(find.byUiTooltip('Start scrub'));
     await settle(tester, const Duration(milliseconds: 700));
     await app.surface.see("This TrueNAS key can't start a scrub.");
     expect(find.text('Start scrub?'), findsNothing);

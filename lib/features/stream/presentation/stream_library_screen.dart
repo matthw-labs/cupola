@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart' show CancelToken;
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
@@ -498,7 +497,7 @@ class _LibraryGrid extends StatelessWidget {
         // Nothing arrived *and* something went wrong. The default here is the
         // package's generic tile; this has to be the state that never says the
         // library is empty, because at this point we do not know that.
-        firstPageErrorIndicatorBuilder: (context) =>
+        firstPageErrorIndicatorBuilder: (context, _) =>
             state.error is StreamLibraryViewerRequired
             ? _NeedsViewer(service: service, onChooseViewer: onChooseViewer)
             : AppErrorState(
@@ -512,7 +511,7 @@ class _LibraryGrid extends StatelessWidget {
         // stay; this is the footer under them.
         // Worded from the classification like every other section that did
         // not load, so a refused key reads as one and offers its remedy.
-        newPageErrorIndicatorBuilder: (context) {
+        newPageErrorIndicatorBuilder: (context, _) {
           final error = state.error ?? const StreamLibraryPageFailure();
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),

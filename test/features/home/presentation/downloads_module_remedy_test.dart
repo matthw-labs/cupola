@@ -2,8 +2,7 @@
 /// choice, the same write, the same note.
 library;
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -14,6 +13,7 @@ import 'package:cupola/features/services/presentation/kept_waiting_provider.dart
 import 'package:cupola/features/services/presentation/services_provider.dart';
 
 import '../../../test_helpers/profiles/profiles.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 /// Friday 9 October 2026, 20:53: the evening the world is drawn in.
 final _now = DateTime(2026, 10, 9, 20, 53);
@@ -91,7 +91,7 @@ void main() {
       'it back', (tester) async {
     final harness = await _pump(tester);
 
-    await tester.tap(find.byTooltip('More for Big Buck Bunny'));
+    await tester.tap(find.byUiTooltip('More for Big Buck Bunny'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Keep waiting'));
     await harness.settle(tester);
@@ -111,7 +111,7 @@ void main() {
 
     // Kept again and read again: the row still says it is stuck, and offers
     // nothing until its day is up.
-    await tester.tap(find.byTooltip('More for Big Buck Bunny'));
+    await tester.tap(find.byUiTooltip('More for Big Buck Bunny'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Keep waiting'));
     await harness.settle(tester);

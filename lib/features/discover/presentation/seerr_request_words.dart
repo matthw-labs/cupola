@@ -1,5 +1,4 @@
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/features/discover/domain/seerr_request_gate.dart';

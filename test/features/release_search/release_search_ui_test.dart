@@ -2,8 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -24,6 +23,7 @@ import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
 
 import '../../test_helpers/settings_scope.dart';
+import '../../test_helpers/tooltip_finders.dart';
 
 final _season = ReleaseSearchTarget.season(
   seriesId: 1,
@@ -451,7 +451,7 @@ void main() {
     /// grabbing row spins on an indeterminate indicator, so nothing ever
     /// settles while the grab is in flight.
     Future<void> tapGrab(WidgetTester tester) async {
-      await tester.tap(find.byTooltip('Grab release').first);
+      await tester.tap(find.byUiTooltip('Grab release').first);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Download release'));
       await tester.pump();
@@ -480,7 +480,7 @@ void main() {
       // Not reported as a failure either: the prompt already said why.
       expect(find.byType(SnackBar), findsNothing);
       // Re-armed rather than dead: the row can be grabbed again.
-      expect(find.byTooltip('Grab release'), findsOneWidget);
+      expect(find.byUiTooltip('Grab release'), findsOneWidget);
     });
 
     testWidgets('the prompt promises a search and only a search', (

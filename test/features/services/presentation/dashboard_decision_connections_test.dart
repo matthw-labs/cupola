@@ -10,8 +10,7 @@
 /// leads with one line (Needs you) and no longer lists the decisions.
 library;
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -106,6 +105,16 @@ Future<(ProfileHarness, ValueGetter<String?>)> _pumpRows(
 
   await tester.binding.setSurfaceSize(const Size(430, 6000));
   addTearDown(() => tester.binding.setSurfaceSize(null));
+
+  // Navigation snapshots the whole route; at 3x a 6000pt surface is
+
+  // 18000px tall, past the GPU bitmap limit. Layout is in logical
+
+  // pixels, so drawing at 1x changes nothing these tests assert.
+
+  tester.view.devicePixelRatio = 1;
+
+  addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(
     ProviderScope(
       overrides: harness.overrides,

@@ -1,5 +1,4 @@
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +10,7 @@ import 'package:cupola/features/import/presentation/manual_import_routes.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 import '../../../test_helpers/fake_api_client.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 class _FakeManualImportService extends ManualImportService {
   _FakeManualImportService(FakeApiClient client, ServiceKey service)
@@ -557,7 +557,7 @@ void main() {
 
     // Nothing is preselected here: every ready file already has a match, so
     // they all start selected. Clear first, then take one group.
-    await tester.tap(find.byTooltip('Clear selection'));
+    await tester.tap(find.byUiTooltip('Clear selection'));
     await tester.pump();
     expect(find.text('Nothing selected to import'), findsOneWidget);
 
@@ -762,7 +762,7 @@ void main() {
     testWidgets('are never swept in by the group select-all', (tester) async {
       await _pumpReview(tester, client: _scanClientWithImported());
 
-      await tester.tap(find.byTooltip('Clear selection'));
+      await tester.tap(find.byUiTooltip('Clear selection'));
       await tester.pump();
 
       // The group holds three files; only the two not in the library are the

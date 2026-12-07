@@ -2,8 +2,7 @@ import 'package:cupola/features/services/domain/download_client_faults.dart';
 import 'package:cupola/features/services/domain/download_queue_sort.dart';
 import 'package:cupola/features/services/presentation/client_queue_browser.dart';
 import 'package:cupola/core/providers/async_value_kept.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;

@@ -7,8 +7,7 @@
 /// pull. Lidarr's grid had the same fault and already drops the family.
 library;
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/features/movies/presentation/movies_screen.dart';

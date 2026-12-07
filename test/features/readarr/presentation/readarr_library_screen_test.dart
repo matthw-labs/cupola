@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -20,6 +19,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 import '../../../test_helpers/fake_api_client.dart';
 import '../../../test_helpers/profiles/profiles.dart';
 import '../../../test_helpers/settings_scope.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 /// Four authors, one of them with no `statistics` at all (a Readarr that has
 /// not scanned them yet), written so that every order answers differently:
@@ -111,7 +111,7 @@ List<String> _reading(WidgetTester tester, List<String> names) {
 }
 
 Future<void> _sortBy(WidgetTester tester, String label) async {
-  await tester.tap(find.byTooltip('Change sort order'));
+  await tester.tap(find.byUiTooltip('Change sort order'));
   await tester.pumpAndSettle();
   await tester.tap(find.text(label).last);
   await tester.pumpAndSettle();
@@ -247,7 +247,7 @@ void main() {
         findsNothing,
       );
       // The sort control is still the strip's.
-      expect(find.byTooltip('Change sort order'), findsOneWidget);
+      expect(find.byUiTooltip('Change sort order'), findsOneWidget);
     });
 
     testWidgets('each author speaks one sentence: the name, then the counts', (

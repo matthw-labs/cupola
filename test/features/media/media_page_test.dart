@@ -2,8 +2,7 @@
 /// one lead, and every row spoken as one sentence.
 library;
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -36,6 +35,7 @@ import 'package:cupola/features/settings/data/operator_adds_via_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 import '../../test_helpers/profiles/profiles.dart';
+import '../../test_helpers/tooltip_finders.dart';
 
 Future<ProfileHarness> _pump(
   WidgetTester tester,
@@ -1255,7 +1255,7 @@ void main() {
       );
 
       // The next one, a step away.
-      await tester.tap(find.byTooltip('Next episode, E4'));
+      await tester.tap(find.byUiTooltip('Next episode, E4'));
       await _answer(tester);
       expect(find.textContaining('Season 2\u00A0· Episode 4'), findsOneWidget);
 

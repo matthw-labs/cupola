@@ -3,8 +3,7 @@
 /// may not see issues or manage users is told so instead of being refused.
 library;
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -15,6 +14,7 @@ import 'package:cupola/features/services/presentation/service_all_screens.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 import '../../../test_helpers/profiles/profiles.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 const _tall = Size(430, 3000);
 
@@ -85,7 +85,7 @@ void main() {
       // Approved already: not hers to take back from here.
       expect(actionsOf(tester, 'Sprite Fright'), isEmpty);
       expect(find.textContaining(WorldPeople.anna), findsNothing);
-      expect(find.byTooltip('Approve Charge'), findsNothing);
+      expect(find.byUiTooltip('Approve Charge'), findsNothing);
 
       await harness.unmount(tester);
     });
@@ -101,7 +101,7 @@ void main() {
 
       expect(actionsOf(tester, 'Sprite Fright'), ['Delete request']);
       // A waiting one is answered: Decline, not a delete.
-      expect(find.byTooltip('Decline Charge'), findsOneWidget);
+      expect(find.byUiTooltip('Decline Charge'), findsOneWidget);
       expect(find.textContaining(WorldPeople.anna), findsWidgets);
 
       await harness.unmount(tester);
@@ -180,7 +180,7 @@ void main() {
             child: const SeerrIssuesScreen(),
           );
 
-          final resolve = find.byTooltip('Resolve issue');
+          final resolve = find.byUiTooltip('Resolve issue');
           expect(resolve, findsOneWidget);
           await tester.tap(resolve);
           await tester.pumpAndSettle();
@@ -207,7 +207,7 @@ void main() {
           child: const SeerrIssuesScreen(),
         );
 
-        await tester.tap(find.byTooltip('Resolve issue'));
+        await tester.tap(find.byUiTooltip('Resolve issue'));
         await tester.pumpAndSettle();
         expect(find.text('Resolve this issue?'), findsOneWidget);
         await tester.tap(find.text('Resolve issue'));

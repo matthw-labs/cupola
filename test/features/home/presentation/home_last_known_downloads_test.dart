@@ -1,8 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -29,6 +28,7 @@ import 'package:cupola/features/settings/domain/settings_model.dart';
 import 'package:cupola/features/home/data/home_last_known.dart';
 
 import '../../../test_helpers/settings_scope.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 final _now = DateTime(2026, 10, 12, 20, 53);
 
@@ -253,7 +253,7 @@ void main() {
       expect(find.textContaining('Stuck'), findsNothing);
       expect(find.text('Try another download'), findsNothing);
       expect(find.byType(FilledButton), findsNothing);
-      expect(find.byTooltip('More for Big Buck Bunny'), findsNothing);
+      expect(find.byUiTooltip('More for Big Buck Bunny'), findsNothing);
       // A blocked import is Needs you's, and is no row of a drawing.
       expect(find.textContaining('manual import'), findsNothing);
       expect(find.text('Cosmos'), findsNothing);

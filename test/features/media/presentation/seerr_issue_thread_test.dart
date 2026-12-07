@@ -5,8 +5,7 @@ library;
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -42,6 +41,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 
 import '../../../test_helpers/fake_api_client.dart';
 import '../../../test_helpers/settings_scope.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 final _now = DateTime.now();
 
@@ -484,7 +484,7 @@ void main() {
       );
       expect(_text('You'), findsOneWidget);
       expect(_text('Luca'), findsOneWidget);
-      expect(find.byTooltip('Edit or delete your reply'), findsOneWidget);
+      expect(find.byUiTooltip('Edit or delete your reply'), findsOneWidget);
     });
 
     testWidgets('an episode issue names the episode', (tester) async {
@@ -1055,7 +1055,7 @@ void main() {
     ) async {
       final client = _Seerr(_issue());
       await _open(tester, client: client);
-      await tester.tap(find.byTooltip('Edit or delete your reply'));
+      await tester.tap(find.byUiTooltip('Edit or delete your reply'));
       await tester.pumpAndSettle();
       await tester.tap(_text('Edit reply'));
       await tester.pumpAndSettle();
@@ -1070,7 +1070,7 @@ void main() {
       expect(_text('Editing your reply'), findsNothing);
       expect(client.writes, isEmpty);
 
-      await tester.tap(find.byTooltip('Edit or delete your reply'));
+      await tester.tap(find.byUiTooltip('Edit or delete your reply'));
       await tester.pumpAndSettle();
       await tester.tap(_text('Edit reply'));
       await tester.pumpAndSettle();
@@ -1093,7 +1093,7 @@ void main() {
     ) async {
       final client = _Seerr(_issue())..failWrite = _timeout;
       await _open(tester, client: client);
-      await tester.tap(find.byTooltip('Edit or delete your reply'));
+      await tester.tap(find.byUiTooltip('Edit or delete your reply'));
       await tester.pumpAndSettle();
       await tester.tap(_text('Edit reply'));
       await tester.pumpAndSettle();
@@ -1113,7 +1113,7 @@ void main() {
     ) async {
       final client = _Seerr(_issue());
       await _open(tester, client: client);
-      await tester.tap(find.byTooltip('Edit or delete your reply'));
+      await tester.tap(find.byUiTooltip('Edit or delete your reply'));
       await tester.pumpAndSettle();
       await tester.tap(_text('Delete reply'));
       await tester.pumpAndSettle();
@@ -1127,7 +1127,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(client.writes, isEmpty);
 
-      await tester.tap(find.byTooltip('Edit or delete your reply'));
+      await tester.tap(find.byUiTooltip('Edit or delete your reply'));
       await tester.pumpAndSettle();
       await tester.tap(_text('Delete reply'));
       await tester.pumpAndSettle();
@@ -1150,7 +1150,7 @@ void main() {
         body: {'message': 'Issue comment not found.'},
       );
       final reads = client.issueReads;
-      await tester.tap(find.byTooltip('Edit or delete your reply'));
+      await tester.tap(find.byUiTooltip('Edit or delete your reply'));
       await tester.pumpAndSettle();
       await tester.tap(_text('Delete reply'));
       await tester.pumpAndSettle();
@@ -1430,7 +1430,7 @@ void main() {
     ) async {
       await _open(tester, client: _Seerr(_issue()));
       // One menu: the one reply that is Matt's.
-      expect(find.byTooltip('Edit or delete your reply'), findsOneWidget);
+      expect(find.byUiTooltip('Edit or delete your reply'), findsOneWidget);
     });
 
     testWidgets('an account that cannot edit sees the entry dimmed', (
@@ -1438,7 +1438,7 @@ void main() {
     ) async {
       final client = _Seerr(_issue());
       await _open(tester, client: client, gate: _cannotManage());
-      await tester.tap(find.byTooltip('Edit or delete your reply'));
+      await tester.tap(find.byUiTooltip('Edit or delete your reply'));
       await tester.pumpAndSettle();
       await tester.tap(_text('Edit reply'));
       await tester.pumpAndSettle();

@@ -36,8 +36,7 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/utils/service_routes.dart';
@@ -45,6 +44,7 @@ import 'package:cupola/features/import/presentation/manual_import_review_rows.da
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 import 'testlab_journey_harness.dart';
+import '../../test/test_helpers/tooltip_finders.dart';
 
 /// The manual import, the way a person drives it, for the journeys of
 /// catalogue M-01..M-15.
@@ -79,7 +79,7 @@ class ManualImportDriver {
   /// Activity, `More`, `Manual import…`, then the connection for [service].
   Future<void> openWizard(ServiceKey service) async {
     await app.go(tester, ServiceRoutes.activity);
-    await tester.tap(find.byTooltip('More'));
+    await tester.tap(find.byUiTooltip('More'));
     await settle(tester, const Duration(milliseconds: 500));
     await tester.tap(find.text('Manual import…'));
     await settle(tester, const Duration(milliseconds: 800));

@@ -5,13 +5,13 @@ library;
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/features/shell/domain/startup_failure.dart';
 import 'package:cupola/features/shell/presentation/startup_failure_page.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 final _failure = StartupFailure(
   step: StartupStep.connections,
@@ -111,7 +111,7 @@ void main() {
       StartupFailureApp(failure: _failure, onRetry: () async {}),
     );
 
-    final closes = find.byTooltip('Close').evaluate().length;
+    final closes = find.byUiTooltip('Close').evaluate().length;
     final exception = tester.takeException();
     // Reset inside the body: the binding checks it before any tear-down runs.
     debugDefaultTargetPlatformOverride = null;

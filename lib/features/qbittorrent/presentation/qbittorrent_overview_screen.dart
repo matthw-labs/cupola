@@ -4,8 +4,7 @@ import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/services/domain/services_semantics.dart';
 import 'package:cupola/core/utils/sample_age.dart';
 import 'package:cupola/core/status/read_age.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/status/lexicon.dart';

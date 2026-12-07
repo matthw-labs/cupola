@@ -1,5 +1,4 @@
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -24,6 +23,7 @@ import 'package:cupola/features/stream/presentation/widgets/stream_session_slab.
 import 'package:cupola/features/stream/presentation/stream_watching.dart';
 
 import '../../test_helpers/settings_scope.dart';
+import '../../test_helpers/tooltip_finders.dart';
 
 /// The Overview of a media server, on both servers.
 ///
@@ -103,9 +103,9 @@ void main() {
     expect(find.byType(StreamSessionLine), findsNothing);
     expect(find.text('Anna\u00A0· Sintel'), findsOneWidget);
     expect(find.text('9\u00A0min left'), findsOneWidget);
-    expect(find.byTooltip('Pause this playback'), findsOneWidget);
-    expect(find.byTooltip('Send a message to this player'), findsOneWidget);
-    expect(find.byTooltip('Stop this playback'), findsOneWidget);
+    expect(find.byUiTooltip('Pause this playback'), findsOneWidget);
+    expect(find.byUiTooltip('Send a message to this player'), findsOneWidget);
+    expect(find.byUiTooltip('Stop this playback'), findsOneWidget);
     // The wide picture is the server's own, through its key.
     final picture = tester.widget<StreamSessionFeature>(
       find.byType(StreamSessionFeature),
@@ -140,8 +140,8 @@ void main() {
     expect(find.text('Giulia\u00A0· Spring'), findsOneWidget);
     expect(find.text('Tom\u00A0· Big Buck Bunny'), findsOneWidget);
     // Plex stops and nothing else: no pause, no message.
-    expect(find.byTooltip('Pause this playback'), findsNothing);
-    expect(find.byTooltip('Stop this playback'), findsNWidgets(2));
+    expect(find.byUiTooltip('Pause this playback'), findsNothing);
+    expect(find.byUiTooltip('Stop this playback'), findsNWidgets(2));
     expect(
       find.semantics.byLabel('Spring'),
       findsOneWidget,

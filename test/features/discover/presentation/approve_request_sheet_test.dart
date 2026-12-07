@@ -1,5 +1,4 @@
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -9,6 +8,7 @@ import 'package:cupola/features/discover/domain/seerr_arr_server.dart';
 import 'package:cupola/features/discover/presentation/request_form_provider.dart';
 import 'package:cupola/features/discover/presentation/widgets/approve_request_sheet.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 const _radarr = SeerrArrServer(
   service: ServiceKey.radarr,
@@ -198,7 +198,7 @@ void main() {
 
   testWidgets('closed, the sheet answers nothing', (tester) async {
     final chosen = await _pump(tester);
-    await tester.tap(find.byTooltip('Close'));
+    await tester.tap(find.byUiTooltip('Close'));
     await tester.pumpAndSettle();
     expect(chosen, [null]);
   });

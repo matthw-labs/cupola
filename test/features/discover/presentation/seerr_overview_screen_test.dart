@@ -1,8 +1,7 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -25,6 +24,7 @@ import 'package:cupola/features/settings/domain/settings_model.dart';
 import '../../../test_helpers/fake_services.dart';
 import '../../../test_helpers/requester_cold_start.dart' show seerrSignedInAs;
 import '../../../test_helpers/settings_scope.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 void main() {
   testWidgets('draws the regions in the order the board draws them', (
@@ -201,7 +201,7 @@ void main() {
 
     expect(find.text('Needs a decision'), findsOneWidget);
     expect(find.text('Nothing waiting on you'), findsOneWidget);
-    expect(find.byTooltip('Approve Dune'), findsNothing);
+    expect(find.byUiTooltip('Approve Dune'), findsNothing);
   });
 
   testWidgets('a Seerr that did not answer says so, never that nothing '
@@ -234,7 +234,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     for (final verb in ['Approve', 'Decline']) {
-      final button = find.byTooltip('$verb Dune');
+      final button = find.byUiTooltip('$verb Dune');
       expect(button, findsOneWidget);
       // Reachable at 2x: a control that overflows out of the row is a
       // control nobody can press.

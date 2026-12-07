@@ -1,5 +1,4 @@
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -14,6 +13,7 @@ import 'package:cupola/features/settings/data/settings_provider.dart';
 import '../../../test_helpers/fake_services.dart';
 
 import '../../../test_helpers/settings_scope.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 void main() {
   testWidgets('the tab draws the household\'s list: the one that waits for '
@@ -23,7 +23,7 @@ void main() {
 
     expect(find.text('All requests'), findsOneWidget);
     expect(find.text('1 request waits for your approval'), findsOneWidget);
-    expect(find.byTooltip('Approve A Quiet Place'), findsOneWidget);
+    expect(find.byUiTooltip('Approve A Quiet Place'), findsOneWidget);
     expect(find.text("Everyone's requests"), findsOneWidget);
     expect(find.text('Shogun'), findsOneWidget);
     expect(find.text('james'), findsOneWidget);
@@ -38,7 +38,7 @@ void main() {
     await _pumpAsyncContent(tester);
 
     // The trap: it read "Available" beside its own Approve.
-    expect(find.byTooltip('Approve A Quiet Place'), findsOneWidget);
+    expect(find.byUiTooltip('Approve A Quiet Place'), findsOneWidget);
     expect(find.textContaining('Available'), findsNothing);
     expect(find.textContaining('Ready to watch'), findsNothing);
   });

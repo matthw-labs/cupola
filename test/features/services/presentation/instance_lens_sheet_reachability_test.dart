@@ -6,8 +6,7 @@
 /// row now carries the probe's own answer for its connection.
 library;
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/features/services/presentation/widgets/instance_lens_badge.dart';

@@ -1,5 +1,4 @@
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -8,6 +7,7 @@ import 'package:cupola/core/widgets/async_value_widget.dart';
 import 'package:cupola/core/widgets/domain_section.dart';
 import 'package:cupola/core/widgets/media_detail_section_label.dart';
 import 'package:cupola/core/widgets/section_header.dart';
+import '../../test_helpers/tooltip_finders.dart';
 
 Future<void> _pump(WidgetTester tester, Widget child) async {
   await tester.pumpWidget(MaterialApp(home: Scaffold(body: child)));
@@ -235,7 +235,7 @@ void main() {
       // if the card had absorbed this button we would get the card's node back;
       // and the card has no tooltip.
       expect(
-        tester.getSemantics(find.byTooltip('Search options')),
+        tester.getSemantics(find.byUiTooltip('Search options')),
         isSemantics(
           tooltip: 'Search options',
           isButton: true,
@@ -243,7 +243,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byTooltip('Search options'));
+      await tester.tap(find.byUiTooltip('Search options'));
       expect(menuPressed, isTrue);
     });
   });
@@ -309,7 +309,7 @@ void main() {
       // button must still be its own node. If the row had absorbed it,
       // getSemantics would return the row's node, which carries no tooltip.
       expect(
-        tester.getSemantics(find.byTooltip('Remove credentials')),
+        tester.getSemantics(find.byUiTooltip('Remove credentials')),
         isSemantics(
           tooltip: 'Remove credentials',
           isButton: true,
@@ -317,7 +317,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byTooltip('Remove credentials'));
+      await tester.tap(find.byUiTooltip('Remove credentials'));
       expect(deleted, isTrue);
       expect(opened, isFalse);
     });

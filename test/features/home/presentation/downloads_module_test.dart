@@ -1,5 +1,4 @@
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -12,6 +11,7 @@ import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 import '../../../test_helpers/settings_scope.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 ServiceQueueItem _item(
   String title, {
@@ -131,7 +131,7 @@ void main() {
     );
 
     expect(find.text('Try another download'), findsOne);
-    await tester.tap(find.byTooltip('More for Big Buck Bunny'));
+    await tester.tap(find.byUiTooltip('More for Big Buck Bunny'));
     await tester.pumpAndSettle();
     expect(find.text('Remove'), findsOne);
     expect(find.text('Keep waiting'), findsOne);
@@ -177,7 +177,7 @@ void main() {
     );
     expect(find.text('Failed'), findsOne);
     expect(find.text('Try another download'), findsOne);
-    await tester.tap(find.byTooltip('More for Big Buck Bunny'));
+    await tester.tap(find.byUiTooltip('More for Big Buck Bunny'));
     await tester.pumpAndSettle();
     expect(find.text('Remove'), findsOne);
     // Waiting does not move a failed download again.

@@ -1,7 +1,6 @@
 import 'dart:async';
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -25,6 +24,7 @@ import 'package:cupola/features/stream/presentation/widgets/stream_now_playing_s
 import 'package:cupola/features/stream/presentation/widgets/stream_session_card.dart';
 
 import '../../test_helpers/settings_scope.dart';
+import '../../test_helpers/tooltip_finders.dart';
 
 final _configured = settingsWith(
   jellyfinUrl: 'http://jelly.local:8096',
@@ -196,7 +196,7 @@ Color _toneOn(WidgetTester tester, Finder anchor, StatusTone tone) {
 /// all: the card's readout sits under `excludeSemantics`, which is exactly the
 /// thing that used to swallow these.
 void expectReachableControl(WidgetTester tester, String name) {
-  final finder = find.byTooltip(name);
+  final finder = find.byUiTooltip(name);
   expect(finder, findsOneWidget, reason: '"$name" must be on screen');
   expect(
     tester.getSemantics(finder),
@@ -205,7 +205,7 @@ void expectReachableControl(WidgetTester tester, String name) {
 }
 
 void expectNoControl(String name) => expect(
-  find.byTooltip(name),
+  find.byUiTooltip(name),
   findsNothing,
   reason: '"$name" must be absent',
 );
@@ -349,7 +349,7 @@ void main() {
         await tester.pumpWidget(const SizedBox.shrink());
         await pump();
         expect(find.byType(CapabilityGatedAction), findsNothing);
-        final stop = find.byTooltip('Stop this playback');
+        final stop = find.byUiTooltip('Stop this playback');
         if (stop.evaluate().isEmpty) continue;
         expect(tester.getSemantics(stop).hint, isEmpty);
         expect(

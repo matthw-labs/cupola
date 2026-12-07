@@ -1,5 +1,4 @@
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/widgets/ambient_background.dart';
@@ -11,6 +10,7 @@ import 'package:cupola/core/widgets/media_detail_placeholder_view.dart';
 import 'package:cupola/core/widgets/not_configured_placeholder.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/domain/service_not_configured.dart';
+import '../../test_helpers/tooltip_finders.dart';
 
 Widget _wrap(Widget child, {double textScale = 1.0}) {
   return MaterialApp(
@@ -229,7 +229,7 @@ void main() {
       expect(find.byType(MediaDetailBackButton), findsOneWidget);
 
       final tooltip = const DefaultMaterialLocalizations().backButtonTooltip;
-      await tester.tap(find.byTooltip(tooltip));
+      await tester.tap(find.byUiTooltip(tooltip));
       await tester.pumpAndSettle();
       expect(find.text('open'), findsOneWidget);
     });

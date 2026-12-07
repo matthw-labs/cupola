@@ -38,8 +38,7 @@
 @Timeout(Duration(minutes: 15))
 library;
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
@@ -48,6 +47,7 @@ import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 import 'testlab_journey_harness.dart';
+import '../../test/test_helpers/tooltip_finders.dart';
 
 /// The block the scenario itself uses for the working custom config: four
 /// lines, answered by nginx without the upstream.
@@ -64,7 +64,7 @@ const _refusedAdvanced = 'cupola_bogus_directive on;';
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  Finder hostMenu(String domain) => find.byTooltip('Actions for $domain');
+  Finder hostMenu(String domain) => find.byUiTooltip('Actions for $domain');
 
   Finder dialogField() => find.descendant(
     of: find.byType(AlertDialog),

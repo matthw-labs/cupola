@@ -1,5 +1,4 @@
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +17,7 @@ import 'package:cupola/features/settings/presentation/service_settings_screen.da
 import '../../../test_helpers/fake_secure_settings_store.dart';
 
 import '../../../test_helpers/settings_scope.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 void main() {
   String? clipboardText;
@@ -140,7 +140,7 @@ void main() {
         settings: settingsWith(radarrApiKey: 'copy-me'),
       );
 
-      await tester.tap(find.byTooltip('Copy API key'));
+      await tester.tap(find.byUiTooltip('Copy API key'));
       await tester.pumpAndSettle();
 
       expect(clipboardText, 'copy-me');
@@ -162,9 +162,9 @@ void main() {
     testWidgets('Plex\'s field names its token, not a key', (tester) async {
       await _pumpServiceSettings(tester, service: ServiceKey.plex);
 
-      expect(find.byTooltip('Copy Plex token'), findsOneWidget);
-      expect(find.byTooltip('Show Plex token'), findsOneWidget);
-      expect(find.byTooltip('Copy API key'), findsNothing);
+      expect(find.byUiTooltip('Copy Plex token'), findsOneWidget);
+      expect(find.byUiTooltip('Show Plex token'), findsOneWidget);
+      expect(find.byUiTooltip('Copy API key'), findsNothing);
     });
 
     testWidgets('a host that can hide the clip is used instead of a plain copy', (
@@ -207,7 +207,7 @@ void main() {
             return null;
           });
 
-      await tester.tap(find.byTooltip('Copy API key'));
+      await tester.tap(find.byUiTooltip('Copy API key'));
       await tester.pumpAndSettle();
 
       expect(hardenedSecret, 'copy-me');
@@ -234,7 +234,7 @@ void main() {
         settings: settingsWith(radarrApiKey: 'copy-me'),
       );
 
-      await tester.tap(find.byTooltip('Copy API key'));
+      await tester.tap(find.byUiTooltip('Copy API key'));
       await tester.pumpAndSettle();
 
       // Whatever they copied next is theirs; the expiry must never destroy it.
@@ -253,7 +253,7 @@ void main() {
         settings: settingsWith(radarrApiKey: 'copy-me'),
       );
 
-      await tester.tap(find.byTooltip('Copy API key'));
+      await tester.tap(find.byUiTooltip('Copy API key'));
       await tester.pumpAndSettle();
       expect(clipboardText, 'copy-me');
 

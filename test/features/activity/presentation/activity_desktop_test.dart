@@ -5,8 +5,7 @@
 library;
 
 import 'package:flutter/gestures.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -26,6 +25,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/shell/presentation/desktop/inspector_pane.dart';
 
 import '../../../test_helpers/profiles/profiles.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 /// Friday 9 October 2026, 20:53: the evening the world is drawn in.
 final _now = DateTime(2026, 10, 9, 20, 53);
@@ -182,7 +182,7 @@ Finder _moreOf(String title) => find.descendant(
       (widget) => widget.runtimeType.toString() == '_Row',
     ),
   ),
-  matching: find.byTooltip('More'),
+  matching: find.byUiTooltip('More'),
 );
 
 void main() {
@@ -292,7 +292,10 @@ void main() {
 
       await _tap(tester, _inTable(find.text('Sprite Fright')));
       expect(find.byType(InspectorPane), findsOneWidget);
-      await _tap(tester, find.byTooltip('Close  ${ShellShortcuts.inspector}'));
+      await _tap(
+        tester,
+        find.byUiTooltip('Close  ${ShellShortcuts.inspector}'),
+      );
       expect(container.read(selectedDownloadProvider), isNull);
       // Nothing chosen, nothing to inspect: the pane is not laid out.
       expect(find.text('Selected download'), findsNothing);
@@ -326,7 +329,7 @@ void main() {
             (widget) => widget.runtimeType.toString() == '_Row',
           ),
         ),
-        matching: find.byTooltip('More'),
+        matching: find.byUiTooltip('More'),
       );
       await _tap(tester, more);
       for (final action in ['Open download', 'Stop', 'Remove']) {

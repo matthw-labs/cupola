@@ -3,13 +3,13 @@
 /// once it went through.
 library;
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/features/activity/presentation/widgets/requests_board.dart';
 
 import '../../../test_helpers/profiles/profiles.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 void main() {
   Iterable<String> seerrWrites(ProfileHarness harness) => harness.network
@@ -34,8 +34,8 @@ void main() {
     final harness = await pump(tester);
 
     for (final title in ['Charge', 'Metropolis']) {
-      expect(find.byTooltip('Approve $title'), findsOneWidget);
-      expect(find.byTooltip('Decline $title'), findsOneWidget);
+      expect(find.byUiTooltip('Approve $title'), findsOneWidget);
+      expect(find.byUiTooltip('Decline $title'), findsOneWidget);
     }
     // One width each, side by side.
     final approve = find.widgetWithText(FilledButton, 'Approve').first;
@@ -50,7 +50,7 @@ void main() {
       'Declined in the pair\'s place', (tester) async {
     final harness = await pump(tester);
 
-    final decline = find.byTooltip('Decline Metropolis');
+    final decline = find.byUiTooltip('Decline Metropolis');
     await tester.ensureVisible(decline);
     await tester.tap(decline);
     await harness.settle(tester);
@@ -68,10 +68,10 @@ void main() {
 
     expect(seerrWrites(harness), ['POST /api/v1/request/2/decline']);
     expect(find.text('Request declined'), findsOneWidget);
-    expect(find.byTooltip('Decline Metropolis'), findsNothing);
-    expect(find.byTooltip('Approve Metropolis'), findsNothing);
+    expect(find.byUiTooltip('Decline Metropolis'), findsNothing);
+    expect(find.byUiTooltip('Approve Metropolis'), findsNothing);
     // Charge, still waiting, keeps its pair.
-    expect(find.byTooltip('Approve Charge'), findsOneWidget);
+    expect(find.byUiTooltip('Approve Charge'), findsOneWidget);
 
     await harness.unmount(tester);
   });
@@ -80,7 +80,7 @@ void main() {
       'went', (tester) async {
     final harness = await pump(tester);
 
-    final approve = find.byTooltip('Approve Charge');
+    final approve = find.byUiTooltip('Approve Charge');
     await tester.ensureVisible(approve);
     await tester.tap(approve);
     await harness.settle(tester);
@@ -90,7 +90,7 @@ void main() {
 
     expect(seerrWrites(harness), ['POST /api/v1/request/1/approve']);
     expect(find.textContaining('Approved\u00A0· '), findsOneWidget);
-    expect(find.byTooltip('Approve Charge'), findsNothing);
+    expect(find.byUiTooltip('Approve Charge'), findsNothing);
 
     await harness.unmount(tester);
   });

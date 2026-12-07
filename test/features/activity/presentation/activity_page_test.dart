@@ -5,8 +5,7 @@ library;
 
 import 'dart:async';
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -43,6 +42,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 
 import '../../../test_helpers/settings_scope.dart';
 import '../../../test_helpers/profiles/profiles.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 const _mb = 1024 * 1024;
 const _gb = 1024 * 1024 * 1024;
@@ -320,7 +320,7 @@ void main() {
       expect(find.byType(ReportedProblemsCard), findsOneWidget);
       expect(find.byType(DecisionRow), findsNWidgets(requests));
       for (final title in ['Charge', 'Metropolis', 'Night Shift']) {
-        expect(find.byTooltip('Approve $title'), findsOneWidget);
+        expect(find.byUiTooltip('Approve $title'), findsOneWidget);
       }
 
       await harness.unmount(tester);
@@ -840,7 +840,11 @@ void main() {
       expect(find.byType(RequestsBoard), findsOneWidget);
       expect(find.text('3 requests wait for your approval'), findsOneWidget);
       for (final title in ['Charge', 'Metropolis', 'Night Shift']) {
-        expect(find.byTooltip('Approve $title'), findsOneWidget, reason: title);
+        expect(
+          find.byUiTooltip('Approve $title'),
+          findsOneWidget,
+          reason: title,
+        );
       }
       expect(_titles(tester), ["Everyone's requests"]);
       // Seerr's eight less the three that wait above: what the section lists.
@@ -928,7 +932,7 @@ void main() {
       );
 
       expect(find.text('Seerr is not set up'), findsNothing);
-      expect(find.byTooltip('Approve Charge'), findsOneWidget);
+      expect(find.byUiTooltip('Approve Charge'), findsOneWidget);
       expect(find.textContaining(' only'), findsNothing);
 
       await harness.unmount(tester);
@@ -952,7 +956,7 @@ void main() {
         );
       }
       // The same world behind both: each request twice, once on each.
-      expect(find.byTooltip('Approve Charge'), findsNWidgets(2));
+      expect(find.byUiTooltip('Approve Charge'), findsNWidgets(2));
       expect(find.text('6 requests wait for your approval'), findsOneWidget);
       // Sixteen by Seerr's count, six of them waiting above the section.
       expect(
@@ -989,7 +993,7 @@ void main() {
             .where((r) => r.path == '/api/v1/request'),
         isNotEmpty,
       );
-      expect(find.byTooltip('Approve Charge'), findsOneWidget);
+      expect(find.byUiTooltip('Approve Charge'), findsOneWidget);
       expect(find.textContaining(RegExp(r'^Seerr .+ only$')), findsOneWidget);
       expect(find.text('Show every Seerr'), findsOneWidget);
 
@@ -1551,7 +1555,7 @@ void main() {
         'connection picker', (tester) async {
       final harness = await _pump(tester, Profiles.p1, ActivityTab.all);
 
-      await tester.tap(find.byTooltip('More'));
+      await tester.tap(find.byUiTooltip('More'));
       await tester.pumpAndSettle();
       expect(find.text('Manual import…'), findsOneWidget);
       // Sentence case, a word rather than an icon's tooltip.

@@ -22,6 +22,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 
 import 'manual_import_driver.dart';
 import 'testlab_journey_harness.dart';
+import '../../test/test_helpers/tooltip_finders.dart';
 
 const _root = '/downloads/manual-import';
 
@@ -106,7 +107,7 @@ void main() {
 
       // A finished import offers `Done` (to Activity); `Back to review` is
       // the failed import's. The frame's back arrow returns to the Review.
-      await tester.tap(find.byTooltip('Back').first);
+      await tester.tap(find.byUiTooltip('Back').first);
       await settle(tester, const Duration(seconds: 2));
       // Copied files stay in the folder, so the Review lists them as the
       // batch it sent, each with the command's result.

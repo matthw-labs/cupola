@@ -1,8 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart' show CancelToken;
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -25,6 +24,7 @@ import 'package:cupola/features/stream/presentation/widgets/stream_poster_tile.d
 import '../../test_helpers/fake_secure_settings_store.dart';
 
 import '../../test_helpers/settings_scope.dart';
+import '../../test_helpers/tooltip_finders.dart';
 
 /// What one request asks for: the order and whether only unplayed titles.
 typedef _Shelf = ({StreamLibrarySort sort, bool unplayedOnly});
@@ -391,7 +391,7 @@ void main() {
       // gated, so it answers straight away.
       // A spinner is on screen until the gate opens, so the menu is pumped by
       // time rather than settled.
-      await tester.tap(find.byTooltip('Change sort order'));
+      await tester.tap(find.byUiTooltip('Change sort order'));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       await tester.tap(find.text('Year').last);
@@ -572,7 +572,7 @@ void main() {
       // The bar: two chips and the sort, which says what it is sorted by.
       expect(find.text('All'), findsOneWidget);
       expect(find.text('Unplayed'), findsOneWidget);
-      expect(find.byTooltip('Change sort order'), findsOneWidget);
+      expect(find.byUiTooltip('Change sort order'), findsOneWidget);
       expect(find.text('Name'), findsOneWidget);
       // The lenses of the old page are gone.
       for (final gone in ['Continue', 'Next up', 'Recent', 'A–Z']) {
@@ -597,7 +597,7 @@ void main() {
       );
 
       await _pumpLibrary(tester, server);
-      await tester.tap(find.byTooltip('Change sort order'));
+      await tester.tap(find.byUiTooltip('Change sort order'));
       await tester.pumpAndSettle();
       // The menu lists every order the server was measured to take.
       expect(find.text('Date added'), findsOneWidget);
@@ -609,7 +609,7 @@ void main() {
       // The sort control now reads the new order.
       expect(
         find.descendant(
-          of: find.byTooltip('Change sort order'),
+          of: find.byUiTooltip('Change sort order'),
           matching: find.text('Year'),
         ),
         findsOneWidget,
