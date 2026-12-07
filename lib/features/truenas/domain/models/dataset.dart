@@ -26,7 +26,6 @@ class TrueNasDataset {
   final int? usedBytes;
   final int? availableBytes;
   final int? quotaBytes;
-  final int? refquotaBytes;
   final int? volsizeBytes;
   final String? compression;
   final String? compressionRatio;
@@ -45,7 +44,6 @@ class TrueNasDataset {
     this.usedBytes,
     this.availableBytes,
     this.quotaBytes,
-    this.refquotaBytes,
     this.volsizeBytes,
     this.compression,
     this.compressionRatio,
@@ -82,7 +80,6 @@ class TrueNasDataset {
       usedBytes: _propInt(json['used']),
       availableBytes: _propInt(json['available']),
       quotaBytes: _propInt(json['quota']),
-      refquotaBytes: _propInt(json['refquota']),
       volsizeBytes: _propInt(json['volsize']),
       compression: _propString(json['compression']),
       compressionRatio: _propString(json['compressratio']),
@@ -102,7 +99,6 @@ class TrueNasSnapshot {
   final String name;
   final String dataset;
   final int? usedBytes;
-  final int? referencedBytes;
   final int? createdMs;
 
   const TrueNasSnapshot({
@@ -110,7 +106,6 @@ class TrueNasSnapshot {
     required this.name,
     required this.dataset,
     this.usedBytes,
-    this.referencedBytes,
     this.createdMs,
   });
 
@@ -139,7 +134,6 @@ class TrueNasSnapshot {
           '',
       dataset: stringOrNull(json['dataset']) ?? '',
       usedBytes: _propInt(props?['used']),
-      referencedBytes: _propInt(props?['referenced']),
       createdMs: createdMs,
     );
   }

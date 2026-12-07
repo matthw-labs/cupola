@@ -9,6 +9,7 @@ import 'package:cupola/core/providers/provider_retry.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/core/widgets/app_dialog.dart';
+import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/core/widgets/section_header.dart';
 import 'package:cupola/features/truenas/domain/models/data_protection.dart';
 import 'package:cupola/features/truenas/presentation/truenas_actions.dart';
@@ -153,11 +154,13 @@ class _TaskTile extends ConsumerWidget {
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
-                if (task.state != null)
+                if (task.stateWord case final word?)
                   Text(
-                    task.state!,
+                    word.label,
                     style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                      color: word.tone == null
+                          ? theme.colorScheme.onSurfaceVariant
+                          : statusToneColor(theme.colorScheme, word.tone!),
                     ),
                   ),
               ],

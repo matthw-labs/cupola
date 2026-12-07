@@ -11,6 +11,32 @@ import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 
 enum AppAction { start, stop, upgrade, delete }
 
+/// The question an app action asks before it runs, or null for one that runs
+/// at once. One definition for the list, the detail page and the catalog's
+/// scene, so the words cannot drift apart.
+({String title, String message, String confirmLabel})? appActionQuestion(
+  AppAction action,
+  String title,
+) => switch (action) {
+  AppAction.start => null,
+  AppAction.stop => (
+    title: 'Stop $title?',
+    message: 'It stops serving until you start it again.',
+    confirmLabel: 'Stop app',
+  ),
+  AppAction.upgrade => (
+    title: 'Upgrade $title?',
+    message:
+        'It restarts on the new version for a moment. Its data stays where it is.',
+    confirmLabel: 'Upgrade app',
+  ),
+  AppAction.delete => (
+    title: 'Delete $title?',
+    message: 'This removes the app and its data. This cannot be undone.',
+    confirmLabel: 'Delete app',
+  ),
+};
+
 /// Upgrades every app that has an update available, one after another, then
 /// reports a combined outcome. No-op (with a friendly note) when everything is
 /// already up to date.
@@ -64,12 +90,15 @@ Future<bool> appLifecycleAction(
 }) async {
   final api = ref.read(truenasAppsApiProvider);
 
-  if (action == AppAction.delete) {
+  // Stop and upgrade interrupt the app and delete takes its data: each asks
+  // first, Cancel being the safe default. Start interrupts nothing: one tap.
+  final question = appActionQuestion(action, app.title);
+  if (question != null) {
     final result = await showAppConfirmDialog(
       context: context,
-      title: 'Delete ${app.title}?',
-      message: 'This removes the app and its data. This cannot be undone.',
-      confirmLabel: 'Delete app',
+      title: question.title,
+      message: question.message,
+      confirmLabel: question.confirmLabel,
     );
     if (!result.confirmed || !context.mounted) return false;
   }

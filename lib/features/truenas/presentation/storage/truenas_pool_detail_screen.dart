@@ -13,6 +13,7 @@ import 'package:cupola/core/widgets/app_dialog.dart';
 import 'package:cupola/core/widgets/section_header.dart';
 import 'package:cupola/features/qbittorrent/domain/models/parse_utils.dart';
 import 'package:cupola/features/truenas/domain/models/pool.dart';
+import 'package:cupola/features/truenas/domain/truenas_words.dart';
 import 'package:cupola/features/truenas/presentation/storage/truenas_storage_providers.dart';
 import 'package:cupola/features/truenas/presentation/truenas_actions.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
@@ -41,7 +42,7 @@ class TrueNasPoolDetailScreen extends ConsumerWidget {
     await runTrueNasAction(
       context,
       ref,
-      action: () => ref.read(truenasStorageApiProvider).runScrub(poolName),
+      action: () => ref.read(truenasStorageApiProvider).startScrub(poolName),
       successMessage: 'Scrub started on $poolName',
       failureMessage: 'Could not start scrub',
       invalidate: [truenasPoolProvider(poolName)],
@@ -139,8 +140,8 @@ class _PoolDetailBody extends StatelessWidget {
                 TrueNasInfoRow(
                   label: 'Last scan',
                   value: pool.scanPercentage != null
-                      ? '${pool.scanState}\u00A0· ${formatPercent(pool.scanPercentage!)}'
-                      : pool.scanState,
+                      ? '${scanStateWord(pool.scanState!).label}\u00A0· ${formatPercent(pool.scanPercentage!)}'
+                      : scanStateWord(pool.scanState!).label,
                 ),
             ],
           ),
@@ -178,7 +179,7 @@ class _TopologyCategory extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              category,
+              topologyCategoryWord(category),
               // One label introducing each topology region, in the micro role
               // and sentence case, rather than a hand-written letterSpacing.
               style: AppTheme.chrome(
@@ -191,7 +192,7 @@ class _TopologyCategory extends StatelessWidget {
               Row(
                 children: [
                   Text(
-                    vdev.type,
+                    vdevTypeWord(vdev.type),
                     style: theme.textTheme.bodyMedium!.weight(FontWeight.w600),
                   ),
                   const SizedBox(width: AppSpacing.sm),

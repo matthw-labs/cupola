@@ -14,6 +14,7 @@ import 'package:cupola/features/qbittorrent/domain/models/parse_utils.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/truenas/domain/models/virt_instance.dart';
+import 'package:cupola/features/truenas/domain/truenas_words.dart';
 import 'package:cupola/features/truenas/presentation/truenas_actions.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 import 'package:cupola/features/truenas/presentation/virt/truenas_virt_providers.dart';
@@ -121,13 +122,16 @@ class _DetailBody extends ConsumerWidget {
                   Expanded(
                     child: TrueNasInfoRow(
                       label: 'Status',
-                      value: instance.status,
+                      value: instanceStatusWord(instance.status).label,
                     ),
                   ),
                   VirtLifecycleButton(instance: instance, type: type),
                 ],
               ),
-              TrueNasInfoRow(label: 'Type', value: instance.type),
+              TrueNasInfoRow(
+                label: 'Type',
+                value: instanceTypeWord(instance.type),
+              ),
               TrueNasInfoRow(label: 'Image', value: instance.image),
               TrueNasInfoRow(
                 label: 'vCPUs',

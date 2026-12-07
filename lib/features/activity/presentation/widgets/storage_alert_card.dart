@@ -7,7 +7,6 @@ import 'package:cupola/core/capability/connection_capability.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/utils/service_routes.dart';
-import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/core/widgets/app_dialog.dart';
 import 'package:cupola/core/widgets/cross_service_action.dart';
 import 'package:cupola/core/widgets/failure_remedy.dart';
@@ -20,12 +19,11 @@ import 'package:cupola/features/home/presentation/widgets/home_module_parts.dart
 import 'package:cupola/features/services/domain/dashboard_decision.dart';
 import 'package:cupola/features/services/presentation/dashboard_sections.dart'
     show bringUnderLens;
-import 'package:cupola/features/settings/domain/connection_presentation.dart'
-    show writeFailureReason;
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/truenas/data/storage_api.dart';
 import 'package:cupola/features/truenas/domain/models/pool.dart';
 import 'package:cupola/features/truenas/domain/truenas_capability.dart';
+import 'package:cupola/features/truenas/presentation/truenas_actions.dart';
 import 'package:cupola/features/truenas/presentation/truenas_capability.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 
@@ -184,23 +182,18 @@ class _StorageAlertCardState extends ConsumerState<StorageAlertCard> {
     if (!answer.confirmed || !mounted) return;
     setState(() => _starting = true);
     final decision = widget.decision;
-    try {
-      await TrueNasStorageApi(
+    final started = await runTrueNasAction(
+      context,
+      ref,
+      connectionId: decision.instanceId,
+      action: () => TrueNasStorageApi(
         ref.read(truenasClientForProvider(decision.instanceId)),
-      ).runScrub(pool.name);
-    } catch (error) {
-      if (mounted) {
-        SnackBarHelper.error(
-          context,
-          'Could not start a scrub of ${pool.name}. '
-          '${writeFailureReason(ServiceKey.truenas, error)}',
-          cause: error,
-        );
-      }
-      return;
-    } finally {
-      if (mounted) setState(() => _starting = false);
-    }
+      ).startScrub(pool.name),
+      successMessage: 'Scrub started on ${pool.name}',
+      failureMessage: 'Could not start a scrub of ${pool.name}',
+    );
+    if (mounted) setState(() => _starting = false);
+    if (!started) return;
     ref.invalidate(
       storageAlertPoolProvider((
         instanceId: decision.instanceId,

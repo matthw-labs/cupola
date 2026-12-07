@@ -13,6 +13,7 @@ import 'package:cupola/core/widgets/app_dialog.dart';
 import 'package:cupola/features/truenas/domain/models/service_item.dart';
 import 'package:cupola/features/truenas/domain/models/share.dart';
 import 'package:cupola/features/truenas/presentation/shares/truenas_shares_providers.dart';
+import 'package:cupola/features/truenas/presentation/system/truenas_services_providers.dart';
 import 'package:cupola/features/truenas/presentation/truenas_actions.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_form_sheet.dart';
@@ -123,19 +124,11 @@ class _ServiceStateBanner extends ConsumerWidget {
               verbPhrase: 'start or stop the $label service',
               label: '$label service',
               value: running,
-              onChanged: (value) => runTrueNasAction(
+              onChanged: (value) => setTrueNasServiceRunning(
                 context,
                 ref,
-                action: () => value
-                    ? ref
-                          .read(truenasSystemApiProvider)
-                          .startService(serviceName)
-                    : ref
-                          .read(truenasSystemApiProvider)
-                          .stopService(serviceName),
-                successMessage: value ? '$label started' : '$label stopped',
-                failureMessage: 'Could not change service',
-                invalidate: [truenasServicesProvider],
+                name: serviceName,
+                start: value,
               ),
             ),
           ],

@@ -164,13 +164,17 @@ Future<void> createSnapshotFlow(
   await runTrueNasAction(
     context,
     ref,
-    action: () => ref
-        .read(truenasDatasetApiProvider)
-        .createSnapshot(
-          dataset,
-          values['name'] as String,
-          recursive: values['recursive'] == true,
-        ),
+    action: () async {
+      final namespace = await ref.read(truenasSnapshotNamespaceProvider.future);
+      await ref
+          .read(truenasDatasetApiProvider)
+          .createSnapshot(
+            dataset,
+            values['name'] as String,
+            namespace: namespace,
+            recursive: values['recursive'] == true,
+          );
+    },
     successMessage: 'Snapshot created',
     failureMessage: 'Could not create snapshot',
     invalidate: [truenasSnapshotsProvider(dataset)],

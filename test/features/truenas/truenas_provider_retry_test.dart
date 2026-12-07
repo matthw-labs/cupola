@@ -16,6 +16,7 @@ import 'package:cupola/features/truenas/presentation/reporting/truenas_metrics_p
 import 'package:cupola/features/truenas/presentation/datasets/truenas_dataset_providers.dart';
 import 'package:cupola/features/truenas/presentation/shares/truenas_shares_providers.dart';
 import 'package:cupola/features/truenas/presentation/storage/truenas_storage_providers.dart';
+import 'package:cupola/features/truenas/presentation/system/truenas_services_providers.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_system_providers.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 import 'package:cupola/features/truenas/presentation/virt/truenas_virt_providers.dart';

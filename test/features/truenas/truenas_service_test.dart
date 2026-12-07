@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/features/truenas/data/system_api.dart';
 import 'package:cupola/features/truenas/data/truenas_service.dart';
 import 'package:cupola/features/truenas/data/truenas_ws_client.dart';
 
@@ -88,12 +89,12 @@ void main() {
         'alert.dismiss': null,
         'core.ping': true,
       });
-      final service = TrueNasService(client);
+      final system = TrueNasSystemApi(client);
 
-      await service.startService('smb');
-      await service.stopService('nfs');
-      await service.dismissAlert('a1');
-      expect(await service.ping(), isTrue);
+      await system.startService('smb');
+      await system.stopService('nfs');
+      await system.dismissAlert('a1');
+      await client.call('core.ping');
 
       expect(
         client.calls,

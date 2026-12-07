@@ -18,6 +18,10 @@ import 'package:cupola/features/truenas/presentation/truenas_capability.dart';
 /// that is what wires the refusal path once for every TrueNAS write: an
 /// EACCES from the middleware marks the connection the pages read through as
 /// read-only and raises the refusal toast instead of a failure.
+///
+/// [connectionId] names the connection the call goes to when it is not the
+/// one the app reads by default (a Home card about another NAS). The
+/// refusal path marks that connection, never the default one.
 Future<bool> runTrueNasAction(
   BuildContext context,
   WidgetRef ref, {
@@ -25,6 +29,7 @@ Future<bool> runTrueNasAction(
   String? successMessage,
   required String failureMessage,
   List<ProviderOrFamily> invalidate = const [],
+  String? connectionId,
 }) {
   return runServiceAction(
     context,
@@ -34,7 +39,7 @@ Future<bool> runTrueNasAction(
     failureMessage: failureMessage,
     invalidate: invalidate,
     capability: CapabilityTarget(
-      connectionId: readTrueNasConnectionId(ref),
+      connectionId: connectionId ?? readTrueNasConnectionId(ref),
       copy: trueNasCapabilityCopy,
     ),
   );

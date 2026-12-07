@@ -21,6 +21,7 @@ import 'package:cupola/features/truenas/presentation/widgets/truenas_async_body.
 import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
 import 'package:cupola/features/truenas/presentation/truenas_capability.dart';
 import 'package:cupola/features/truenas/domain/truenas_capability.dart';
+import 'package:cupola/features/truenas/domain/truenas_words.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 /// Renders an async config map/list into a standard section scaffold.
@@ -226,7 +227,7 @@ class TrueNasAdvancedScreen extends ConsumerWidget {
         ),
         TrueNasInfoRow(
           label: 'Syslog level',
-          value: stringOrNull(data['sysloglevel']),
+          value: _orNull(stringOrNull(data['sysloglevel']), syslogLevelWord),
         ),
         TrueNasInfoRow(
           label: 'Syslog server',
@@ -298,7 +299,9 @@ class TrueNasNetworkScreen extends ConsumerWidget {
                         Flexible(
                           child: Text(
                             iface.addresses.isEmpty
-                                ? (iface.linkState ?? '—')
+                                ? (iface.linkState == null
+                                      ? '—'
+                                      : linkStateWord(iface.linkState!).label)
                                 : iface.addresses.join(', '),
                             style: Theme.of(context).textTheme.labelSmall,
                             textAlign: TextAlign.end,
@@ -417,7 +420,7 @@ class TrueNasEmailScreen extends ConsumerWidget {
         ),
         TrueNasInfoRow(
           label: 'Security',
-          value: stringOrNull(data['security']),
+          value: _orNull(stringOrNull(data['security']), mailSecurityWord),
         ),
         TrueNasInfoRow(label: 'Username', value: stringOrNull(data['user'])),
       ]),
@@ -594,3 +597,7 @@ class TrueNasAlertSettingsScreen extends ConsumerWidget {
     );
   }
 }
+
+/// [raw] read through [word], or null when there is no value.
+String? _orNull(String? raw, String Function(String) word) =>
+    raw == null ? null : word(raw);

@@ -17,6 +17,7 @@ import 'package:cupola/core/widgets/app_empty_state.dart';
 import 'package:cupola/core/widgets/pressable_scale.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/truenas/domain/models/app.dart';
+import 'package:cupola/features/truenas/domain/truenas_words.dart';
 import 'package:cupola/features/truenas/presentation/apps/truenas_app_actions.dart';
 import 'package:cupola/features/truenas/presentation/apps/truenas_apps_providers.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_async_body.dart';
@@ -177,16 +178,14 @@ class AppStateLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final upper = state.toUpperCase();
-    // CRASHED is amber, not red: the app fell over and TrueNAS told us so,
-    // which is a fault. Red is the host that told us nothing. Everything else
-    // (STOPPED, DEPLOYING) is neutral, because an app nobody started is not a
-    // problem to be fixed.
-    final color = statusToneColor(theme.colorScheme, switch (upper) {
-      'RUNNING' => StatusTone.success,
-      'CRASHED' => StatusTone.warning,
-      _ => StatusTone.neutral,
-    });
+    // The word and its tone come from one place (`appStateWord`): a crash is
+    // amber, a fault TrueNAS told us about, never red; a stopped app is
+    // neutral, because nobody has to fix an app somebody stopped.
+    final word = appStateWord(state);
+    final color = statusToneColor(
+      theme.colorScheme,
+      word.tone ?? StatusTone.neutral,
+    );
     return Row(
       children: [
         Container(
@@ -196,7 +195,7 @@ class AppStateLabel extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         Text(
-          version != null ? '$upper\u00A0· $version' : upper,
+          version != null ? '${word.label}\u00A0· $version' : word.label,
           style: theme.textTheme.labelSmall?.copyWith(color: color),
         ),
       ],

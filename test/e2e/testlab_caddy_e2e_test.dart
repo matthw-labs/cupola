@@ -11,7 +11,6 @@ import 'package:cupola/core/network/cert_trust.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/features/dockge/data/dockge_client.dart';
 import 'package:cupola/features/dockge/data/dockge_service.dart';
-import 'package:cupola/features/truenas/data/truenas_service.dart';
 import 'package:cupola/features/truenas/data/truenas_ws_client.dart';
 
 /// The lab's edge, read by the app's own code.
@@ -216,7 +215,7 @@ Future<String> _call(_Origin origin, String pin) async {
         certFingerprint: pin,
       );
       addTearDown(client.close);
-      expect(await TrueNasService(client).ping(), isTrue);
+      expect(await _truenasPing(client), isTrue);
       return 'core.ping';
   }
   throw StateError('the edge has no origin named ${origin.key}');
@@ -291,4 +290,12 @@ Map<String, String> _loadCredentials() {
     values[line.substring(0, separator)] = line.substring(separator + 1);
   }
   return values;
+}
+
+/// Whether [client] answers `core.ping`: the reachability check the transport
+/// tier makes, which takes an authenticated call, not the facade's removed
+/// `ping`.
+Future<bool> _truenasPing(TrueNasWsClient client) async {
+  await client.call('core.ping');
+  return true;
 }
