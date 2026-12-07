@@ -233,8 +233,8 @@ final _pages = <(String, Widget Function(), List<_Control> Function())>[
     '6 Data protection',
     () => const TrueNasDataProtectionScreen(),
     () => [
+      // Delete lives in a task's sheet (see the screen's own test), not here.
       _c(find.byUiTooltip('Run now'), 'run snapshot tasks'),
-      _c(find.byUiTooltip('Delete task'), 'delete snapshot tasks'),
       _c(find.byType(Switch), 'enable or disable snapshot tasks'),
     ],
   ),

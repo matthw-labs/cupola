@@ -100,6 +100,10 @@ class TrueNasPool {
   /// (`total_secs_left`), or null when none runs or it gave none.
   final int? scanSecondsLeft;
 
+  /// Errors the last scan found (`scan.errors`), or null when TrueNAS gives
+  /// no count.
+  final int? scanErrors;
+
   const TrueNasPool({
     this.id,
     required this.name,
@@ -115,6 +119,7 @@ class TrueNasPool {
     this.scanFunction,
     this.scanEndedAt,
     this.scanSecondsLeft,
+    this.scanErrors,
   });
 
   /// Whether ZFS calls it sound: TrueNAS's health flag, and `ONLINE`.
@@ -208,6 +213,7 @@ class TrueNasPool {
           ? null
           : DateTime.fromMillisecondsSinceEpoch(endMs, isUtc: true),
       scanSecondsLeft: intOrNull(scan?['total_secs_left']),
+      scanErrors: intOrNull(scan?['errors']),
     );
   }
 }

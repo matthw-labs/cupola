@@ -178,6 +178,14 @@ int _lineOf(String text, int offset) =>
 /// [uses] is how many times the file reaches for it.
 const _monoUses = <({String file, int uses, String prints})>[
   (
+    file:
+        'lib/features/truenas/presentation/data_protection/truenas_data_protection_screen.dart',
+    uses: 2,
+    prints:
+        "a task's dataset, path, replication or pool name, and a fact's "
+        'identifier, exactly as TrueNAS holds it',
+  ),
+  (
     file: 'lib/core/widgets/release_list_widgets.dart',
     uses: 1,
     prints: "a release's scene name, exactly as the indexer gave it",
