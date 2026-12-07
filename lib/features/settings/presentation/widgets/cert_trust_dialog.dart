@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import 'package:cupola/features/settings/data/service_connection_provider.dart';

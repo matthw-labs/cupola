@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 /// This class represents a [CustomPainter] that draws a [scanWindow] rectangle.

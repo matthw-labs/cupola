@@ -7,6 +7,7 @@
 /// Jellyfin, Plex and Nginx Proxy Manager, so a wrong key read as answering.
 library;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

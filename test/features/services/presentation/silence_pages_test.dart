@@ -7,6 +7,7 @@
 /// it is asked again, and the page loses it the moment the service answers.
 library;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

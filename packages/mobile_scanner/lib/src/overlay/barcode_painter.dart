@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:collection/collection.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile_scanner/src/utils/scan_window_utils.dart';

@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:cupola/core/utils/service_routes.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

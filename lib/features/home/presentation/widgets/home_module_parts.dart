@@ -3,6 +3,7 @@
 /// the art beside a row and the bar under it.
 library;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_radius.dart';

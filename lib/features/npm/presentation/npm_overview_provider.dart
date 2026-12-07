@@ -51,6 +51,7 @@
 /// emphatically not red: the server answered, it answered with bad news.
 library;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

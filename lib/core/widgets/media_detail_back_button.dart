@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_spacing.dart';

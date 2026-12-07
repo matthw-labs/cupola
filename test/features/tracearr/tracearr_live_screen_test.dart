@@ -7,6 +7,7 @@ library;
 import 'dart:async';
 
 import 'package:dio/dio.dart' show CancelToken;
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:flutter_riverpod/misc.dart' show Override;

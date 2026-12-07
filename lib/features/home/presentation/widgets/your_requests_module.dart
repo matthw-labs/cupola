@@ -1,6 +1,7 @@
 /// Your requests: what the requester asked for that is still on its way.
 library;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';

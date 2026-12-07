@@ -21,6 +21,7 @@
 /// `now`, so the boundaries are unit-testable without a clock or a container.
 library;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

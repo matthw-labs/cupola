@@ -2,6 +2,7 @@
 /// ring for the backlog, the plus while its write is out, and what they say.
 library;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

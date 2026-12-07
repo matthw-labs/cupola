@@ -25,6 +25,7 @@
 ///    is the only figure that answers the question the row asks.
 library;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

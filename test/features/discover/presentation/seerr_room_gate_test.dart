@@ -3,6 +3,7 @@
 /// may not see issues or manage users is told so instead of being refused.
 library;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
