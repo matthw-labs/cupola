@@ -10,6 +10,7 @@ import 'package:cupola/core/utils/episode_code.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/features/activity/domain/global_activity_status.dart';
 import 'package:cupola/features/media/domain/quality_words.dart';
+import 'package:cupola/core/app_animation.dart';
 
 /// The parts Manage is built from, for a movie and a series alike: a closed
 /// section, a section open on the copies it acts on, and one event of a
@@ -79,7 +80,7 @@ class _MediaManageRowState extends State<MediaManageRow> {
               turns: _open ? 0.5 : 0,
               duration: MediaQuery.disableAnimationsOf(context)
                   ? Duration.zero
-                  : const Duration(milliseconds: 220),
+                  : AppAnimation.press,
               child: Icon(
                 Icons.expand_more_rounded,
                 size: DesignTokens.sizeIcon,

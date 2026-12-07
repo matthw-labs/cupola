@@ -160,13 +160,17 @@ class _ReleaseSearchSheetState extends ConsumerState<ReleaseSearchSheet> {
     return null;
   }
 
+  /// The beat between the row's promotion and the sheet leaving: long enough to
+  /// show the object and its home before sending the user away from it.
+  static const Duration _handOffBeat = Duration(milliseconds: 1200);
+
   void _handOff() {
     HapticFeedback.selectionClick();
     setState(() => _handingOff = true);
     // The row promotes into the card the user will look for, the destination
     // badge lights, and only then does the sheet leave: showing them the object
     // and its home before sending them away from it.
-    Future.delayed(const Duration(milliseconds: 1200), () {
+    Future.delayed(_handOffBeat, () {
       if (mounted) Navigator.of(context).maybePop();
     });
   }

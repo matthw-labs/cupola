@@ -44,6 +44,7 @@ import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/domain/service_instance.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/core/app_animation.dart';
 
 /// An artist on one Lidarr: who they are, what of theirs is on disk, what is
 /// on its way, and what Lidarr does for them.
@@ -249,8 +250,8 @@ class _ArtistPageState extends ConsumerState<ArtistPage>
       Scrollable.ensureVisible(
         row,
         alignment: 0.12,
-        duration: animate ? const Duration(milliseconds: 420) : Duration.zero,
-        curve: Curves.easeOutCubic,
+        duration: animate ? AppAnimation.emphasized : Duration.zero,
+        curve: AppAnimation.standardCurve,
       );
       return;
     }
@@ -714,8 +715,8 @@ class _ArtistPageState extends ConsumerState<ArtistPage>
       target,
       duration: MediaQuery.disableAnimationsOf(context)
           ? Duration.zero
-          : const Duration(milliseconds: 420),
-      curve: Curves.easeOutCubic,
+          : AppAnimation.emphasized,
+      curve: AppAnimation.standardCurve,
     );
   }
 

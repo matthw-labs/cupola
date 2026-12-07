@@ -162,11 +162,12 @@ The room is lit from the title, not from a lamp above, so it is flat: slabs, gro
 
 ## Motion
 
-One ease carries almost everything: `motion.curve.standard` (0.2, 0.8, 0.2, 1), a fast start and a long settle. Durations are named for what moves.
+One ease carries almost all of it: `motion.curve.standard` (0.2, 0.8, 0.2, 1): a fast start, a long settle. Durations are named for what moves.
 
 | Role `motion.*` | Duration | Curve | What moves | Reduce Motion |
 |---|---|---|---|---|
 | `press` | 180 ms | standard | A pressed target dips to `press.scale` 0.96, with a light haptic. | unchanged |
+| `release` | spring 520 · 0.75 | a spring | A dragged control springs back from its release speed. | a jump |
 | `standard` | 320 ms | standard | State changes, expand, select. | a 150 ms fade |
 | `emphasized` | 420 ms | standard | The pager, the segmented thumb, the chip rail. | a 150 ms fade |
 | `enter` | 520 ms | standard | An entrance: rises 12 and fades; siblings 40 ms apart, past six together. | no rise |
@@ -175,17 +176,17 @@ One ease carries almost everything: `motion.curve.standard` (0.2, 0.8, 0.2, 1), 
 | `progress` | 600 ms | standard | A bar moves to a new value. | a jump |
 | `text-xfade` · `image-xfade` | 700 · 900 ms | standard · ease | Carousel copy (rising 10) and art. | unchanged, manual |
 | `roll` | 900 ms | easeOutCubic | A figure rolls once from `—` to its value. | the final figure |
-| `light` | 1500 ms | ease | The room light moves to a new title; the new light enters over the old, since a symmetric fade darkens the room halfway. | a jump |
+| `light` | 1500 ms | ease | The room light moves to a new title; the new light enters over the old: a symmetric fade darkens the room halfway. | a jump |
 | `shimmer` | 1600 ms loop | linear | A skeleton sweep. | the flat base |
-| `dwell` | 6000 ms | linear | A carousel slide; the pager fills; a pause control stays visible; after a touch the slide holds `dwell.hold` (1200 ms). | no auto-advance |
+| `dwell` | 6000 ms | linear | A carousel slide; the pager fills; a pause control stays visible; after a touch it holds `dwell.hold` (1200 ms). | no auto-advance |
 | `breathe` | 8000 ms | ease-in-out | One slab's light per screen, 0.42 ↔ 0.55. | still |
 | `kenburns` | 14000 ms | ease-in-out | Carousel art drifts 1.02 → 1.12. | still |
 
-- **One authored moment per screen**: the flight onto a Media page, the list rising on Home. Everything else changes state without an entrance.
-- **Events, not loops.** A glint or a pulse fires once per new sample, so a stuck feed stops moving. Figures roll once from `—` and never count up from 0.
-- **Continuous motion stops** off screen, in the background, under the Portal, with a screen reader running and under Reduce Motion. **Direction:** breathe, Ken Burns and the pager fill run on one gated 12 Hz ambient clock. **Today** that clock does not exist: the Home's Featured ([FeaturedPager](components/FeaturedPager/README.md)) runs `dwell`, `kenburns`, the two crossfades and `light` on its own ticker, stopped under those same conditions and under a finger, and nothing uses `breathe` yet; most call sites still read the older ladder (`AppAnimation.durationXs` … `durationXl`), which now resolves onto the roles, and the poster flight rides the pushed route's own transition rather than `shared`.
+- **One authored moment per screen**: the flight onto a Media page, the list rising on Home. The rest changes state, without an entrance.
+- **Events, not loops.** A glint or pulse fires once per new sample, so a stuck feed stops moving. Figures roll once from `—` and never count up from 0.
+- **Continuous motion stops** off screen, in the background, under the Portal, with a screen reader on and under Reduce Motion. **Direction:** breathe, Ken Burns and the pager fill run on one gated 12 Hz ambient clock. **Today** it does not exist: the Home's Featured ([FeaturedPager](components/FeaturedPager/README.md)) runs `dwell`, `kenburns`, the two crossfades and `light` on its ticker, stopped under the same conditions and a finger, and nothing uses `breathe` yet; most call sites still read the older ladder (`AppAnimation.durationXs` … `durationXl`), which resolves onto the roles, and the poster flight rides the pushed route's transition, not `shared`.
 - `duration.confirmation-hold` 1600 ms: a success check replaces a button's icon for that long, then reverts.
-- **The Portal's physics are hand-tuned** (`PortalPhysics`, `lib/features/shell/presentation/service_portal.dart`) and are never normalised to the motion tokens: the values are the design.
+- **The Portal's physics are hand-tuned** (`PortalPhysics`, `service_portal.dart`): the values are the design. Only its bar's release rides `release`.
 
 ## Configurations
 

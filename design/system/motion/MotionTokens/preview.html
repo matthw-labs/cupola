@@ -53,8 +53,10 @@
     standard: cubic(0.2, 0.8, 0.2, 1),
     emphasized: cubic(0.2, 0.8, 0.2, 1)
   };
-  var sine = cubic(0.445, 0.05, 0.55, 0.95);
   var linear = function (t) { return t; };
+  /* motion.release: a damped spring (k 520, ζ 0.75, mass 1) from offset 1 to rest, as the step response over the lane's 400 ms: progress is 1 − x. */
+  var RELEASE = { k: 520, zeta: 0.75, span: 400 };
+  function releaseP(p) { var tau = p * RELEASE.span / 1000, w0 = Math.sqrt(RELEASE.k), z = RELEASE.zeta, wd = w0 * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w0 * tau) * (Math.cos(wd * tau) + (z * w0 / wd) * Math.sin(wd * tau)); }
   /* AnimationController under disableAnimations: 5% of the duration (animation_controller.dart:651). */
   var REDUCED = 0.05;
   var LANES = [
@@ -62,9 +64,10 @@
     { name: 'durationSm', ms: 320, use: 'nav pill · badge · reel roll' },
     { name: 'durationMd', ms: 320, use: 'progress-ring sweep' },
     { name: 'durationLg', ms: 420, use: 'ring node states' },
-    { name: 'durationXl', ms: 520, use: 'nav bar spring-back' },
+    { name: 'durationXl', ms: 520, use: 'onboarding ring entrance' },
     { sep: true },
-    { name: 'shimmerDuration', ms: 1600, kind: 'sine', use: 'easeInOutSine · repeats' },
+    { name: 'release', ms: 400, kind: 'spring', use: 'a spring, not a curve: k 520 · ζ 0.75 · settles in about 400 ms' },
+    { name: 'shimmerDuration', ms: 1600, kind: 'sweep', use: 'linear · repeats' },
     { name: 'confirmationHold', ms: 1600, kind: 'hold', use: 'a Timer, not a curve' }
   ];
   var host = root.querySelector('[data-lanes]');
@@ -72,10 +75,10 @@
     if (l.sep) { var s = document.createElement('div'); s.className = 'cp-motion-tokens-sep'; host.appendChild(s); return; }
     var row = document.createElement('div');
     row.className = 'cp-motion-tokens-lane' + (l.kind ? ' is-' + l.kind : '');
-    var reduced = l.kind === 'sine' ? 'stopped' : l.kind === 'hold' ? l.ms + ' ms' : Math.round(l.ms * REDUCED) + ' ms';
+    var reduced = l.kind === 'sweep' ? 'stopped' : l.kind === 'spring' ? 'jump' : l.kind === 'hold' ? l.ms + ' ms' : Math.round(l.ms * REDUCED) + ' ms';
     row.innerHTML = '<div class="cp-motion-tokens-lane-name"><b>' + l.name + '</b><span>' + l.use + '</span></div>' +
       '<div class="cp-motion-tokens-track"><div class="cp-motion-tokens-fill"></div>' +
-      (l.kind === 'sine' ? '<div class="cp-motion-tokens-flat">Reduce Motion: flat base, no sweep</div>' : '') +
+      (l.kind === 'sweep' ? '<div class="cp-motion-tokens-flat">Reduce Motion: flat base, no sweep</div>' : '') +
       (l.kind === 'hold' ? '<div class="cp-motion-tokens-flat" style="display:flex"><span class="cp-motion-tokens-held"><span class="cp-icon" aria-hidden="true">search</span><span>idle</span></span></div>' : '') +
       '</div><div class="cp-motion-tokens-ms"><span class="is-full">' + l.ms + ' ms</span><span class="is-reduced">' + reduced + '</span></div>';
     l.fill = row.querySelector('.cp-motion-tokens-fill');
@@ -106,7 +109,8 @@
       if (l.sep) return;
       var ms = l.kind === 'hold' ? l.ms : l.ms * (r ? REDUCED : 1);
       var p = Math.min(1, el / ms), v;
-      if (l.kind === 'sine') { if (r) { l.fill.style.transform = 'scaleX(0)'; return; } v = sine(p); }
+      if (l.kind === 'sweep') { if (r) { l.fill.style.transform = 'scaleX(0)'; return; } v = linear(p); }
+      else if (l.kind === 'spring') { if (r) { l.fill.style.transform = 'scaleX(1)'; return; } v = releaseP(p); }
       else if (l.kind === 'hold') {
         v = linear(p);
         l.held.innerHTML = p < 1 ? '<span class="cp-icon" aria-hidden="true">check</span><span>held</span>' : '<span class="cp-icon" aria-hidden="true">search</span><span>reverted</span>';

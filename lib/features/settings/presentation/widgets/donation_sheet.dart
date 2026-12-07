@@ -8,6 +8,7 @@ import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/fault_note.dart';
 import 'package:cupola/features/settings/data/donation_service.dart';
+import 'package:cupola/core/app_animation.dart';
 
 /// Bottom sheet for in-app donations on iOS.
 ///
@@ -143,7 +144,7 @@ class _DonationSheetState extends State<DonationSheet> {
   @override
   Widget build(BuildContext context) {
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 300),
+      duration: AppAnimation.standard,
       child: _thanked ? _buildThankYou(context) : _buildMain(context),
     );
   }

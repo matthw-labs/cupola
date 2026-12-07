@@ -43,6 +43,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 
+import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_elevation.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/widgets/ambient_background.dart';
@@ -93,9 +94,18 @@ abstract final class PortalPhysics {
   /// The bar easing home after the trigger, finger still down.
   static const Duration barHome = Duration(milliseconds: 260);
 
-  /// The bar's release spring-back: same duration and curve as the bar's own
-  /// aesthetic rubber band, so the two reads are one material.
-  static const Duration barSpringBack = Duration(milliseconds: 500);
+  /// The length of the Portal's own controller. Its moves are springs, so this
+  /// only sizes the controller; nothing tweens over it.
+  static const Duration portalFallback = Duration(milliseconds: 400);
+
+  /// The demo bounce (Settings → Hints): how long the bar's lift takes, and
+  /// how long the screen's anticipation takes. Both are the gesture's own
+  /// tempo, shorter than a real release because the demo is a hint.
+  static const Duration demoLift = Duration(milliseconds: 240);
+  static const Duration demoAnticipation = Duration(milliseconds: 240);
+
+  /// The held beat between the demo's anticipation and its release.
+  static const Duration demoBeat = Duration(milliseconds: 140);
 }
 
 /// Owns the Portal state machine. The shell creates one per shell instance,
@@ -105,18 +115,20 @@ class ServicePortalController implements FloatingNavBarVerticalDragDelegate {
   ServicePortalController({required TickerProvider vsync})
     : portal = AnimationController(
         vsync: vsync,
-        duration: const Duration(milliseconds: 400),
+        duration: PortalPhysics.portalFallback,
       ),
       _barSpring = AnimationController(
         vsync: vsync,
-        duration: PortalPhysics.barSpringBack,
+        duration: PortalPhysics.barHome,
       ),
+      _barRelease = AnimationController.unbounded(vsync: vsync),
       _blend = AnimationController(
         vsync: vsync,
         duration: PortalPhysics.engageBlend,
       ) {
     portal.addListener(_onPortalTick);
     _blend.addListener(_onBlendTick);
+    _barRelease.addListener(_onBarReleaseTick);
   }
 
   /// 0 = screen full-bleed, 1 = Portal open. Listen to repaint the stage.
@@ -132,7 +144,12 @@ class ServicePortalController implements FloatingNavBarVerticalDragDelegate {
   /// lifted.
   final SnapshotController snapshot = SnapshotController();
 
+  /// The bar's tweens (the lift on trigger, the demo's lift).
   final AnimationController _barSpring;
+
+  /// The bar's release spring. Unbounded, so the spring may carry past rest.
+  final AnimationController _barRelease;
+  int _barReleaseToken = 0;
   final AnimationController _blend;
   final ValueNotifier<double> _lift = ValueNotifier<double>(0);
 
@@ -222,7 +239,7 @@ class ServicePortalController implements FloatingNavBarVerticalDragDelegate {
   // leap would only advance when new drag events happen to arrive.
   void _onBlendTick() {
     if (_closing) return;
-    final k = Curves.easeOutCubic.transform(_blend.value);
+    final k = AppAnimation.standardCurve.transform(_blend.value);
     portal.value = lerpDouble(_blendFrom, _liveT(), k)!;
   }
 
@@ -268,7 +285,7 @@ class ServicePortalController implements FloatingNavBarVerticalDragDelegate {
       _engaged = true;
       _engageLift = _lift.value;
       HapticFeedback.lightImpact();
-      _runBarAnim(PortalPhysics.barHome, Curves.easeOutCubic);
+      _runBarAnim(PortalPhysics.barHome, AppAnimation.standardCurve);
       _switchMode(engage: true);
     } else if (_engaged && _rawUp <= _engageLift) {
       // The finger is back at the height the bar had reached: immediate
@@ -309,7 +326,7 @@ class ServicePortalController implements FloatingNavBarVerticalDragDelegate {
     }
 
     final k = _blend.isAnimating
-        ? Curves.easeOutCubic.transform(_blend.value)
+        ? AppAnimation.standardCurve.transform(_blend.value)
         : 1.0;
     portal.value = lerpDouble(_blendFrom, _liveT(), k)!;
   }
@@ -330,7 +347,7 @@ class ServicePortalController implements FloatingNavBarVerticalDragDelegate {
         _releaseTarget(vUp, _rawUp >= PortalPhysics.safeZone) == 1.0;
     _engaged = false;
     if (_lift.value != 0) {
-      _runBarAnim(PortalPhysics.barSpringBack, Curves.elasticOut);
+      _runBarSpring(velocity: _liftVelocity(vUp));
     }
     if (commit) {
       HapticFeedback.mediumImpact();
@@ -346,21 +363,17 @@ class ServicePortalController implements FloatingNavBarVerticalDragDelegate {
   Future<void> playDemoBounce() async {
     if (!isIdle || reduceMotion) return;
     final anticipation = (9.0 / _travel).clamp(0.0, 0.05);
-    _runBarAnim(
-      const Duration(milliseconds: 240),
-      Curves.easeOutCubic,
-      end: 12,
-    );
+    _runBarAnim(PortalPhysics.demoLift, AppAnimation.standardCurve, end: 12);
     await portal.animateTo(
       anticipation,
-      duration: const Duration(milliseconds: 240),
-      curve: Curves.easeOutCubic,
+      duration: PortalPhysics.demoAnticipation,
+      curve: AppAnimation.standardCurve,
     );
-    await Future<void>.delayed(const Duration(milliseconds: 140));
+    await Future<void>.delayed(PortalPhysics.demoBeat);
     // The shell went away during the beat (a sign-out, the app closed).
     if (_disposed) return;
     if (_engaged || _closing) return; // a real finger arrived mid-demo
-    _runBarAnim(PortalPhysics.barSpringBack, Curves.elasticOut);
+    _runBarSpring();
     _springTo(0, 0);
   }
 
@@ -382,7 +395,7 @@ class ServicePortalController implements FloatingNavBarVerticalDragDelegate {
     if (_engaged || _closing || _springTarget == 1) return;
     _blend.stop();
     if (_lift.value != 0) {
-      _runBarAnim(PortalPhysics.barSpringBack, Curves.elasticOut);
+      _runBarSpring();
     }
     onOpened?.call();
     _springTo(1, 0);
@@ -406,7 +419,7 @@ class ServicePortalController implements FloatingNavBarVerticalDragDelegate {
     _closing = false;
     _engaged = false;
     if (_lift.value != 0) {
-      _runBarAnim(PortalPhysics.barSpringBack, Curves.elasticOut);
+      _runBarSpring();
     }
     _springTo(0, 0);
   }
@@ -479,7 +492,42 @@ class ServicePortalController implements FloatingNavBarVerticalDragDelegate {
     _barSpring.forward(from: 0).whenComplete(() => anim.removeListener(tick));
   }
 
+  /// The bar's speed at release, in the lift's own units (pt/s, positive up).
+  /// Rising, the bar moved by the elastic formula (the drag's resistance at its
+  /// current lift); descending while lifted it moved 1:1.
+  double _liftVelocity(double vUp) => vUp > 0
+      ? vUp *
+            PortalPhysics.baseResistance /
+            (1 + _lift.value / PortalPhysics.falloff)
+      : vUp;
+
+  /// Springs the bar's lift to rest from [velocity]: `motion.release`. Reduce
+  /// Motion: at rest at once. A stopped spring (see [_stopBarAnim]) never lands.
+  void _runBarSpring({double velocity = 0}) {
+    if (_lift.value == 0 && velocity == 0) return;
+    _stopBarAnim();
+    if (reduceMotion) {
+      _lift.value = 0;
+      return;
+    }
+    final token = _barReleaseToken;
+    final start = _lift.value;
+    _barRelease.value = start;
+    _barRelease
+        .animateWith(
+          SpringSimulation(AppAnimation.releaseSpring, start, 0, velocity),
+        )
+        .whenComplete(() {
+          // Exactly at rest, not within the spring's tolerance of it.
+          if (token == _barReleaseToken) _lift.value = 0;
+        });
+  }
+
+  void _onBarReleaseTick() => _lift.value = _barRelease.value;
+
   void _stopBarAnim() {
+    _barReleaseToken++;
+    if (_barRelease.isAnimating) _barRelease.stop();
     if (_barSpring.isAnimating) _barSpring.stop();
     final anim = _barAnim;
     final tick = _barAnimTick;
@@ -492,10 +540,13 @@ class ServicePortalController implements FloatingNavBarVerticalDragDelegate {
 
   void dispose() {
     _disposed = true;
+    _stopBarAnim();
     portal.removeListener(_onPortalTick);
     _blend.removeListener(_onBlendTick);
+    _barRelease.removeListener(_onBarReleaseTick);
     portal.dispose();
     _barSpring.dispose();
+    _barRelease.dispose();
     _blend.dispose();
     _lift.dispose();
     covering.dispose();

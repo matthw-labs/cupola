@@ -183,7 +183,7 @@ class OnboardingInstrument extends StatelessWidget {
               child: Opacity(
                 // Fades out ahead of the collapse so the ring reads as
                 // withdrawing rather than as being cropped by the fold.
-                opacity: Curves.easeOut.transform(t),
+                opacity: AppAnimation.standardCurve.transform(t),
                 child: Transform.scale(
                   // Contracts toward its own centre while the slot closes;
                   // scale alone would leave the gap behind, heightFactor alone
@@ -240,7 +240,9 @@ class OnboardingInstrument extends StatelessWidget {
                   // Trails the width so the two eyebrows, this one and the
                   // subject line's, which is collapsing on the same clock,
                   // are never both legible at once.
-                  opacity: Curves.easeIn.transform(
+                  // The old easeIn, as the house ease flipped: a slow start, so
+                  // the label fades in after its width has begun to open.
+                  opacity: AppAnimation.standardCurve.flipped.transform(
                     ((c - 0.4) / 0.6).clamp(0.0, 1.0),
                   ),
                   child: ExcludeSemantics(
@@ -308,7 +310,7 @@ class OnboardingCollapsible extends StatelessWidget {
             heightFactor: t,
             // Leaves ahead of the fold, for the same reason the ring does.
             child: Opacity(
-              opacity: Curves.easeOut.transform(t),
+              opacity: AppAnimation.standardCurve.transform(t),
               // Hands the spoken label over cleanly: on its way out this is no
               // longer the step's voice, and the instrument's own label has not
               // finished arriving. See [OnboardingInstrument].

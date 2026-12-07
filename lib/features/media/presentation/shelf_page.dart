@@ -20,6 +20,7 @@ import 'package:cupola/core/widgets/pressable_scale.dart';
 import 'package:cupola/core/widgets/shimmer_placeholder.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/features/media/presentation/media_parts.dart';
+import 'package:cupola/core/app_animation.dart';
 
 /// A picture on a shelf page, and what its request carries: an arr's own
 /// artwork needs its key.
@@ -736,8 +737,8 @@ class _ShelfWorkRowState extends State<ShelfWorkRow> {
               turns: _open ? 0.5 : 0,
               duration: MediaQuery.disableAnimationsOf(context)
                   ? Duration.zero
-                  : const Duration(milliseconds: 320),
-              curve: const Cubic(0.2, 0.8, 0.2, 1),
+                  : AppAnimation.standard,
+              curve: AppAnimation.standardCurve,
               child: Icon(
                 Icons.expand_more_rounded,
                 size: DesignTokens.sizeIcon,

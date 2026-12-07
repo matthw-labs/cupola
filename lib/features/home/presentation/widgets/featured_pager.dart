@@ -140,9 +140,6 @@ class FeaturedPager extends StatefulWidget {
   /// growing with the well as the Media page's backdrop does.
   static double artHeightFor(double width) => (width / 2.6).clamp(214, 420);
 
-  /// The crossfade under Reduce Motion.
-  static const quietFade = Duration(milliseconds: 150);
-
   @override
   State<FeaturedPager> createState() => _FeaturedPagerState();
 }
@@ -398,10 +395,10 @@ class _FeaturedPagerState extends State<FeaturedPager>
   }
 
   Duration get _artFade =>
-      _reduceMotion ? FeaturedPager.quietFade : AppAnimation.imageCrossfade;
+      _reduceMotion ? AppAnimation.reducedFade : AppAnimation.imageCrossfade;
 
   Duration get _copyFade =>
-      _reduceMotion ? FeaturedPager.quietFade : AppAnimation.textCrossfade;
+      _reduceMotion ? AppAnimation.reducedFade : AppAnimation.textCrossfade;
 
   Widget _art(BuildContext context, Size size) {
     final room = CupolaRoom.of(context);

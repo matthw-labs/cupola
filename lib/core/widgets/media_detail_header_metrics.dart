@@ -4,6 +4,7 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/widgets.dart';
 
 import 'package:cupola/core/text_scale.dart';
+import 'package:cupola/core/app_animation.dart';
 
 /// Extent math for the media detail pages' pinned hero header.
 ///
@@ -129,7 +130,8 @@ class MediaDetailHeroPhase {
   double get scrimDepth => _seg(t, 0.0, 0.80);
 
   /// The glass bar materialises well before the poster is fully gone.
-  double get barReveal => Curves.easeOutCubic.transform(_seg(t, 0.62, 0.92));
+  double get barReveal =>
+      AppAnimation.standardCurve.transform(_seg(t, 0.62, 0.92));
 
   /// Poster shrink while collapsing. Decorative: flat under Reduce Motion.
   double get posterScale =>
