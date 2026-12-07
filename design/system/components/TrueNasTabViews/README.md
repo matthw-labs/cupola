@@ -20,5 +20,6 @@ Drawn in the dark and the light room, on a phone.
 
 - Storage, view Pools: the bar with Pools selected, then the pools.
 - Apps, view VMs: the bar with VMs selected, then the virtual machines.
+- Apps, stopping Plex: the question an app's Stop asks before it runs (`appActionQuestion` in `lib/features/truenas/presentation/apps/truenas_app_actions.dart`, the same copy the list and the detail draw). Cancel is the safe default; nothing stops until `Stop app` is pressed. Opened in the scene's own navigator, so the sheet draws it.
 
 On a wide window the rows read in the 720 reading well, not across the page; the catalog draws it at 1280 wide and at a tablet's 1180.

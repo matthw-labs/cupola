@@ -5,14 +5,12 @@ class TrueNasInterface {
   final String name;
   final String type;
   final String? linkState;
-  final String? macAddress;
   final List<String> addresses;
 
   const TrueNasInterface({
     required this.name,
     required this.type,
     this.linkState,
-    this.macAddress,
     this.addresses = const [],
   });
 
@@ -37,7 +35,6 @@ class TrueNasInterface {
       name: stringOrNull(json['name']) ?? stringOrNull(json['id']) ?? '—',
       type: stringOrNull(json['type']) ?? 'PHYSICAL',
       linkState: stringOrNull(state?['link_state']),
-      macAddress: stringOrNull(state?['link_address']),
       addresses: addresses,
     );
   }
@@ -48,14 +45,12 @@ class TrueNasNetworkConfig {
   final String? hostname;
   final String? domain;
   final String? ipv4Gateway;
-  final String? ipv6Gateway;
   final List<String> nameservers;
 
   const TrueNasNetworkConfig({
     this.hostname,
     this.domain,
     this.ipv4Gateway,
-    this.ipv6Gateway,
     this.nameservers = const [],
   });
 
@@ -69,7 +64,6 @@ class TrueNasNetworkConfig {
       hostname: stringOrNull(json['hostname']),
       domain: stringOrNull(json['domain']),
       ipv4Gateway: stringOrNull(json['ipv4gateway']),
-      ipv6Gateway: stringOrNull(json['ipv6gateway']),
       nameservers: nameservers,
     );
   }

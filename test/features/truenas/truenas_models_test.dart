@@ -194,7 +194,7 @@ void main() {
     // `cloudsync.run` does not exist on the middleware; every "Run now"
     // against it failed server-side.
     expect(TrueNasTaskKind.cloudSync.runMethod, 'cloudsync.sync');
-    expect(TrueNasTaskKind.scrub.runMethod, 'pool.scrub.run');
+    expect(TrueNasTaskKind.scrub.runMethod, 'pool.scrub.scrub');
     expect(TrueNasTaskKind.snapshot.runMethod, 'pool.snapshottask.run');
     expect(TrueNasTaskKind.replication.runMethod, 'replication.run');
     expect(TrueNasTaskKind.rsync.runMethod, 'rsynctask.run');

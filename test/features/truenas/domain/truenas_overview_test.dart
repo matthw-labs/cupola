@@ -11,6 +11,7 @@ import 'package:cupola/features/truenas/domain/models/app.dart';
 import 'package:cupola/features/truenas/domain/models/service_item.dart';
 import 'package:cupola/features/truenas/domain/models/virt_instance.dart';
 import 'package:cupola/features/truenas/domain/truenas_overview.dart';
+import 'package:cupola/features/truenas/domain/truenas_words.dart';
 
 TrueNasApp _app(String name, {String state = 'RUNNING', bool update = false}) =>
     TrueNasApp(name: name, title: name, state: state, upgradeAvailable: update);
@@ -58,22 +59,22 @@ TrueNasAlert _alert(
 );
 
 void main() {
-  group('trueNasServiceName', () {
+  group('serviceNameWord', () {
     test('spells TrueNAS service ids in the web UI words', () {
-      expect(trueNasServiceName('cifs'), 'SMB');
-      expect(trueNasServiceName('nfs'), 'NFS');
-      expect(trueNasServiceName('ssh'), 'SSH');
-      expect(trueNasServiceName('ftp'), 'FTP');
-      expect(trueNasServiceName('iscsitarget'), 'iSCSI');
-      expect(trueNasServiceName('snmp'), 'SNMP');
-      expect(trueNasServiceName('ups'), 'UPS');
-      expect(trueNasServiceName('smartd'), 'S.M.A.R.T.');
-      expect(trueNasServiceName('nvmet'), 'NVMe-oF');
-      expect(trueNasServiceName('webshare'), 'WebShare');
+      expect(serviceNameWord('cifs'), 'SMB');
+      expect(serviceNameWord('nfs'), 'NFS');
+      expect(serviceNameWord('ssh'), 'SSH');
+      expect(serviceNameWord('ftp'), 'FTP');
+      expect(serviceNameWord('iscsitarget'), 'iSCSI');
+      expect(serviceNameWord('snmp'), 'SNMP');
+      expect(serviceNameWord('ups'), 'UPS');
+      expect(serviceNameWord('smartd'), 'S.M.A.R.T.');
+      expect(serviceNameWord('nvmet'), 'NVMe-oF');
+      expect(serviceNameWord('webshare'), 'WebShare');
     });
 
-    test('keeps an id it does not know as TrueNAS gave it', () {
-      expect(trueNasServiceName('wireguard'), 'wireguard');
+    test('sentence-cases an id it does not know, never the raw id', () {
+      expect(serviceNameWord('wireguard'), 'Wireguard');
     });
   });
 

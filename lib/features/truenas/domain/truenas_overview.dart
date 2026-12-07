@@ -11,6 +11,7 @@ import 'package:cupola/features/truenas/domain/models/alert.dart';
 import 'package:cupola/features/truenas/domain/models/app.dart';
 import 'package:cupola/features/truenas/domain/models/service_item.dart';
 import 'package:cupola/features/truenas/domain/models/virt_instance.dart';
+import 'package:cupola/features/truenas/domain/truenas_words.dart';
 
 /// The pure folds behind the TrueNAS Overview: what it says, never how it draws.
 ///
@@ -19,20 +20,6 @@ import 'package:cupola/features/truenas/domain/models/virt_instance.dart';
 
 /// One TrueNAS service's id in the web UI's words. Anything unknown is the id
 /// as TrueNAS gave it.
-String trueNasServiceName(String id) => switch (id) {
-  'cifs' => 'SMB',
-  'nfs' => 'NFS',
-  'ssh' => 'SSH',
-  'ftp' => 'FTP',
-  'iscsitarget' => 'iSCSI',
-  'snmp' => 'SNMP',
-  'ups' => 'UPS',
-  'smartd' => 'S.M.A.R.T.',
-  'nvmet' => 'NVMe-oF',
-  'webshare' => 'WebShare',
-  _ => id,
-};
-
 /// How many pools are healthy, as the Overview's Pools subtitle says it.
 String trueNasPoolsHeadline(List<StoragePool> pools) {
   if (pools.isEmpty) return 'No pools';
@@ -154,7 +141,7 @@ TrueNasLine? trueNasInstancesLine(
 TrueNasLine trueNasServicesLine(List<TrueNasServiceItem> services) {
   final running = [
     for (final service in services)
-      if (service.running) trueNasServiceName(service.name),
+      if (service.running) serviceNameWord(service.name),
   ];
   final on = running.length;
   final off = services.length - on;

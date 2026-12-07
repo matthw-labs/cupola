@@ -129,6 +129,16 @@ final truenasVersionProvider = FutureProvider.autoDispose<TrueNasVersion?>((
   return TrueNasVersion.parse(raw);
 }, retry: noProviderRetry);
 
+/// The snapshot namespace the connected server's version reads (see
+/// `snapshotNamespaceFor`): `zfs.snapshot.*` up to 25.04, `pool.snapshot.*`
+/// from 25.10.
+final truenasSnapshotNamespaceProvider =
+    FutureProvider.autoDispose<TrueNasSnapshotNamespace>((ref) async {
+      return snapshotNamespaceFor(
+        await ref.watch(truenasVersionProvider.future),
+      );
+    }, retry: noProviderRetry);
+
 /// The dashboard snapshot (system, pools, alerts, services).
 final truenasDashboardProvider = FutureProvider.autoDispose((ref) async {
   // Keep the client alive for the life of this fetch.

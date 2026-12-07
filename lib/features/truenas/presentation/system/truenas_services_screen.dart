@@ -10,7 +10,8 @@ import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/core/widgets/app_empty_state.dart';
 import 'package:cupola/features/truenas/domain/models/service_item.dart';
-import 'package:cupola/features/truenas/presentation/shares/truenas_shares_providers.dart';
+import 'package:cupola/features/truenas/domain/truenas_words.dart';
+import 'package:cupola/features/truenas/presentation/system/truenas_services_providers.dart';
 import 'package:cupola/features/truenas/presentation/truenas_actions.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_async_body.dart';
@@ -103,7 +104,7 @@ class _ServiceTile extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  item.name,
+                  serviceNameWord(item.name),
                   style: theme.textTheme.bodyMedium!.weight(FontWeight.w600),
                 ),
                 if (item.enabled)
@@ -148,21 +149,13 @@ class _ServiceTile extends ConsumerWidget {
             ref: ref,
             area: trueNasServiceArea(item.name),
             verbPhrase: 'start or stop ${item.name}',
-            label: item.name,
+            label: serviceNameWord(item.name),
             value: item.running,
-            onChanged: (value) => runTrueNasAction(
+            onChanged: (value) => setTrueNasServiceRunning(
               context,
               ref,
-              action: () => value
-                  ? api.startService(item.name)
-                  : api.stopService(item.name),
-              successMessage: value
-                  ? 'Started ${item.name}'
-                  : 'Stopped ${item.name}',
-              failureMessage: value
-                  ? 'Could not start ${item.name}'
-                  : 'Could not stop ${item.name}',
-              invalidate: [truenasServicesProvider],
+              name: item.name,
+              start: value,
             ),
           ),
         ],

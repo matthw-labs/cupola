@@ -1,3 +1,4 @@
+import 'package:cupola/features/truenas/data/storage_api.dart';
 import 'package:cupola/features/truenas/data/truenas_api_base.dart';
 import 'package:cupola/features/truenas/data/truenas_ws_client.dart';
 import 'package:cupola/features/truenas/domain/models/data_protection.dart';
@@ -29,10 +30,10 @@ class TrueNasDataProtectionApi extends TrueNasApiBase {
   /// * cloud sync: `cloudsync.sync(id)`, a job. (`cloudsync.run` does not
   ///   exist; sending it made every "Run now" fail server-side.)
   /// * snapshot: `pool.snapshottask.run(id)`, fire-and-forget.
-  /// * scrub: `pool.scrub.run(name, threshold)`, keyed by *pool name*, not by
-  ///   task id. `threshold` is "skip if scrubbed within N days", so an explicit
-  ///   0 is what makes "Run now" actually run now. Fire-and-forget: a scrub
-  ///   runs for hours and the UI must not block on it.
+  /// * scrub: the pool's scrub started now, through [TrueNasStorageApi.startScrub]
+  ///   (`pool.scrub.scrub`, START), keyed by *pool name*, not by task id. Not
+  ///   `pool.scrub.run`, whose threshold skips a pool scrubbed recently. A scrub
+  ///   runs for hours, so the call is fire-and-forget; the UI does not wait.
   Future<dynamic> run(TrueNasProtectionTask task) {
     switch (task.kind) {
       case TrueNasTaskKind.replication:
@@ -46,7 +47,7 @@ class TrueNasDataProtectionApi extends TrueNasApiBase {
         if (pool == null || pool.isEmpty) {
           throw const TrueNasException('Scrub task is missing its pool name');
         }
-        return client.call(task.kind.runMethod, [pool, 0]);
+        return TrueNasStorageApi(client).startScrub(pool);
     }
   }
 

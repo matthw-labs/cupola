@@ -86,7 +86,7 @@ void main() {
 
     // The pool page's "Start scrub": `pool.scrub.scrub` with START, fire and
     // forget, which is how the app calls it.
-    await storage.runScrub('tank');
+    await storage.startScrub('tank');
 
     final scanning = await _eventually(
       () => storage.getPool('tank'),
@@ -110,13 +110,13 @@ void main() {
     expect(progress['percent'], isA<num>());
 
     // The data protection page reads the task by pool name, from
-    // `pool.scrub.query`, and runs it with `pool.scrub.run`.
+    // `pool.scrub.query`, and starts it through the same `pool.scrub.scrub`.
     final tasks = await protection.getTasks(TrueNasTaskKind.scrub);
     final tank = tasks.firstWhere((task) => task.poolName == 'tank');
     expect(tank.title, 'tank');
     expect(tank.enabled, isTrue);
 
-    await storage.runScrub('tank', action: 'STOP');
+    await _stopScrub(client, 'tank');
     final stopped = await _eventually(
       () => storage.getPool('tank'),
       (pool) => pool != null && !pool.isScanning,
@@ -125,14 +125,14 @@ void main() {
     expect(stopped!.scanState?.toUpperCase(), 'FINISHED');
 
     // The other path the screen offers: "Run now" on the task, keyed by pool
-    // name with a threshold of 0, which the simulator starts as its own job.
+    // name, which starts the same scrub.
     await protection.run(tank);
     await _eventually(
       () => storage.getPool('tank'),
       (pool) => pool != null && pool.isScanning,
       label: 'the task to start a scrub',
     );
-    await storage.runScrub('tank', action: 'STOP');
+    await _stopScrub(client, 'tank');
     await _eventually(
       () => storage.getPool('tank'),
       (pool) => pool != null && !pool.isScanning,
@@ -173,13 +173,24 @@ void main() {
     expect(edited!.comments, 'Edited');
     expect(edited.mountpoint, '/mnt/tank/media/podcasts');
 
-    await api.createSnapshot('tank/media/podcasts', 'cupola-e2e');
-    final snapshots = await api.getSnapshots('tank/media/podcasts');
+    final namespace = await _snapshotNamespaceOf(client);
+    await api.createSnapshot(
+      'tank/media/podcasts',
+      'cupola-e2e',
+      namespace: namespace,
+    );
+    final snapshots = await api.getSnapshots(
+      'tank/media/podcasts',
+      namespace: namespace,
+    );
     expect(snapshots.map((snapshot) => snapshot.name).toList(), ['cupola-e2e']);
     expect(snapshots.single.createdMs, isNotNull);
 
-    await api.deleteSnapshot(snapshots.single.id);
-    expect(await api.getSnapshots('tank/media/podcasts'), isEmpty);
+    await api.deleteSnapshot(snapshots.single.id, namespace: namespace);
+    expect(
+      await api.getSnapshots('tank/media/podcasts', namespace: namespace),
+      isEmpty,
+    );
 
     await api.deleteDataset('tank/media/podcasts');
     expect(await api.getDataset('tank/media/podcasts'), isNull);
@@ -548,9 +559,10 @@ void main() {
       );
       await expectRefused(
         'deleting a snapshot',
-        () => TrueNasDatasetApi(
-          readonlyClient,
-        ).deleteSnapshot('tank/media@manual-2026-10-20'),
+        () async => TrueNasDatasetApi(readonlyClient).deleteSnapshot(
+          'tank/media@manual-2026-10-20',
+          namespace: await _snapshotNamespaceOf(readonlyClient),
+        ),
       );
       await expectRefused(
         'creating an SMB share',
@@ -703,3 +715,16 @@ Map<String, String> _loadCredentials() {
   _lab = values;
   return values;
 }
+
+/// The snapshot namespace of the server [client] talks to, read from its
+/// version: `zfs.snapshot.*` on 25.04, `pool.snapshot.*` from 25.10.
+Future<TrueNasSnapshotNamespace> _snapshotNamespaceOf(
+  TrueNasWsClient client,
+) async => snapshotNamespaceFor(
+  TrueNasVersion.parse(await TrueNasSystemApi(client).getVersion()),
+);
+
+/// Stops a running scrub. The app never stops one: this is the e2e tier's own
+/// cleanup, asserting the middleware's STOP path.
+Future<void> _stopScrub(TrueNasWsClient client, String pool) =>
+    client.call('pool.scrub.scrub', [pool, 'STOP']);

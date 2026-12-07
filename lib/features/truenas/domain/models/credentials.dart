@@ -42,7 +42,6 @@ class TrueNasGroup {
   final int? gid;
   final String name;
   final bool builtin;
-  final bool sudo;
   final int userCount;
 
   const TrueNasGroup({
@@ -50,7 +49,6 @@ class TrueNasGroup {
     this.gid,
     required this.name,
     this.builtin = false,
-    this.sudo = false,
     this.userCount = 0,
   });
 
@@ -61,9 +59,6 @@ class TrueNasGroup {
       gid: intOrNull(json['gid']),
       name: stringOrNull(json['group']) ?? stringOrNull(json['name']) ?? '—',
       builtin: json['builtin'] == true,
-      sudo:
-          json['sudo_commands'] is List &&
-          (json['sudo_commands'] as List).isNotEmpty,
       userCount: users is List ? users.length : 0,
     );
   }

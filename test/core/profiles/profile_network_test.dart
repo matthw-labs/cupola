@@ -359,7 +359,7 @@ void main() {
         );
 
         try {
-          await container.read(truenasServiceProvider).stopService('ssh');
+          await container.read(truenasSystemApiProvider).stopService('ssh');
           fail('expected a refused write');
         } on TrueNasException catch (error) {
           expect(error.isPermissionRefusal, isTrue);

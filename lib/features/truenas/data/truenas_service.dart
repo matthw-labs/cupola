@@ -44,16 +44,4 @@ class TrueNasService {
       services: results[3] as List<TrueNasServiceItem>,
     );
   }
-
-  /// Lightweight reachability + auth check for status/health.
-  Future<bool> ping() async {
-    await client.call('core.ping');
-    return true;
-  }
-
-  Future<void> startService(String name) => _system.startService(name);
-
-  Future<void> stopService(String name) => _system.stopService(name);
-
-  Future<void> dismissAlert(String uuid) => _system.dismissAlert(uuid);
 }

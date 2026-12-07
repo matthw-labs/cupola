@@ -60,17 +60,17 @@ void main() {
       expect(client.calls.single.asJob, isTrue);
     });
 
-    test('scrub runs pool.scrub.run by pool name, forcing the threshold', () {
-      // The real signature is `pool.scrub.run(name: str, threshold: int)`:
-      // sending the task id was rejected. Threshold 0 is what makes "Run now"
-      // run now instead of skipping a recently scrubbed pool.
+    test('scrub starts the pool now by name, through pool.scrub.scrub', () {
+      // One call for every "start a scrub": the pool page, the Home card and
+      // this "Run now". `pool.scrub.run` is the scheduled path, whose threshold
+      // would skip a recently scrubbed pool.
       final client = _RecordingClient();
       TrueNasDataProtectionApi(
         client,
       ).run(_task(TrueNasTaskKind.scrub, poolName: 'tank'));
 
-      expect(client.calls.single.method, 'pool.scrub.run');
-      expect(client.calls.single.params, ['tank', 0]);
+      expect(client.calls.single.method, 'pool.scrub.scrub');
+      expect(client.calls.single.params, ['tank', 'START']);
       expect(client.calls.single.asJob, isFalse);
     });
 

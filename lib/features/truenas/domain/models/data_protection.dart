@@ -1,4 +1,5 @@
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
+import 'package:cupola/features/truenas/domain/truenas_words.dart';
 
 /// The kind of data-protection task, each backed by a distinct RPC namespace.
 enum TrueNasTaskKind {
@@ -21,8 +22,15 @@ enum TrueNasTaskKind {
   /// Most namespaces expose `<namespace>.run`, but cloud sync is the exception:
   /// the middleware method is `cloudsync.sync`; `cloudsync.run` does not exist
   /// and every "Run now" against it failed server-side.
-  String get runMethod =>
-      this == TrueNasTaskKind.cloudSync ? 'cloudsync.sync' : '$namespace.run';
+  ///
+  /// A scrub task starts through `pool.scrub.scrub` (see `TrueNasStorageApi.startScrub`):
+  /// its own `pool.scrub.run` is the scheduled run, with a threshold this app
+  /// does not send.
+  String get runMethod => switch (this) {
+    TrueNasTaskKind.cloudSync => 'cloudsync.sync',
+    TrueNasTaskKind.scrub => 'pool.scrub.scrub',
+    _ => '$namespace.run',
+  };
 }
 
 /// A normalized data-protection task for list display + generic actions.
@@ -32,7 +40,10 @@ class TrueNasProtectionTask {
   final String title;
   final String subtitle;
   final bool enabled;
-  final String? state;
+
+  /// The job's state as the app says it (`Running`, `Failed`), or null when
+  /// the task has no job to report.
+  final TrueNasWord? stateWord;
 
   /// The pool a scrub task belongs to. `pool.scrub.run` is keyed by pool *name*
   /// (`run(name: str, threshold: int)`), not by task id, so the name has to
@@ -50,7 +61,7 @@ class TrueNasProtectionTask {
     required this.title,
     required this.subtitle,
     required this.enabled,
-    this.state,
+    this.stateWord,
     this.poolName,
     this.isPull = false,
   });
@@ -62,7 +73,7 @@ class TrueNasProtectionTask {
     final id = intOrNull(json['id']) ?? 0;
     String title;
     String subtitle;
-    String? state;
+    String? rawState;
     String? poolName;
 
     switch (kind) {
@@ -74,19 +85,19 @@ class TrueNasProtectionTask {
       case TrueNasTaskKind.replication:
         title = stringOrNull(json['name']) ?? 'Replication';
         subtitle =
-            '${stringOrNull(json['direction']) ?? ''}\u00A0· '
-            '${stringOrNull(json['transport']) ?? ''}';
-        state = stringOrNull(mapOrNull(json['state'])?['state']);
+            '${_word(json['direction'], directionWord)}\u00A0· '
+            '${_word(json['transport'], transportWord)}';
+        rawState = stringOrNull(mapOrNull(json['state'])?['state']);
       case TrueNasTaskKind.cloudSync:
         title = stringOrNull(json['description']) ?? 'Cloud sync';
         subtitle =
-            '${stringOrNull(json['direction']) ?? ''}\u00A0· '
+            '${_word(json['direction'], directionWord)}\u00A0· '
             '${stringOrNull(json['path']) ?? ''}';
-        state = stringOrNull(mapOrNull(json['job'])?['state']);
+        rawState = stringOrNull(mapOrNull(json['job'])?['state']);
       case TrueNasTaskKind.rsync:
         title = stringOrNull(json['path']) ?? 'Rsync task';
         final host = stringOrNull(json['remotehost']) ?? '';
-        subtitle = '${stringOrNull(json['direction']) ?? ''}\u00A0· $host';
+        subtitle = '${_word(json['direction'], directionWord)}\u00A0· $host';
       case TrueNasTaskKind.scrub:
         poolName =
             stringOrNull(json['pool_name']) ??
@@ -104,11 +115,17 @@ class TrueNasProtectionTask {
       title: title.isEmpty ? kind.label : title,
       subtitle: subtitle.trim().replaceAll(RegExp(r'^·\s*|\s*·$'), ''),
       enabled: json['enabled'] == true,
-      state: state,
+      stateWord: rawState == null ? null : jobStateWord(rawState),
       poolName: poolName,
       isPull:
           kind == TrueNasTaskKind.replication &&
           stringOrNull(json['direction'])?.toUpperCase() == 'PULL',
     );
   }
+}
+
+/// A raw TrueNAS value as its word, or nothing when the value is absent.
+String _word(Object? raw, String Function(String) word) {
+  final value = stringOrNull(raw);
+  return value == null ? '' : word(value);
 }

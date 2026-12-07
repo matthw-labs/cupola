@@ -294,8 +294,8 @@ void main() {
     );
     addTearDown(client.close);
     expect(client.resolveEndpoint().scheme, 'wss');
+    expect(await _truenasPing(client), isTrue);
     final service = TrueNasService(client);
-    expect(await service.ping(), isTrue);
     final dashboard = await service.loadDashboard();
     expect(dashboard.system.hostname, isNotEmpty);
     expect(dashboard.pools, isA<List>());
@@ -325,7 +325,7 @@ void main() {
       certFingerprint: pin,
     );
     addTearDown(trusted.close);
-    expect(await TrueNasService(trusted).ping(), isTrue);
+    expect(await _truenasPing(trusted), isTrue);
 
     // A pin that is one digit off: a certificate that was replaced after the
     // person trusted the old one. Never sent a key, never read as a dead host.
@@ -335,16 +335,13 @@ void main() {
       certFingerprint: _oneDigitOff(pin),
     );
     addTearDown(rotated.close);
-    await _expectUntrusted(
-      TrueNasService(rotated).ping(),
-      'a pin one digit off',
-    );
+    await _expectUntrusted(_truenasPing(rotated), 'a pin one digit off');
 
     // No pin at all: the platform's trust store does not know the lab's
     // self-signed certificate, and nothing makes an exception for it.
     final unpinned = TrueNasWsClient(baseUrl: _truenasUrl, apiKey: 'test-key');
     addTearDown(unpinned.close);
-    await _expectUntrusted(TrueNasService(unpinned).ping(), 'no pin');
+    await _expectUntrusted(_truenasPing(unpinned), 'no pin');
 
     // The contrast: where nothing listens, the same code reads unreachable.
     final dead = TrueNasWsClient(
@@ -354,7 +351,7 @@ void main() {
     );
     addTearDown(dead.close);
     await expectLater(
-      TrueNasService(dead).ping(),
+      _truenasPing(dead),
       throwsA(
         isA<TrueNasException>().having(
           (error) => classifyConnectionFailure(error),
@@ -522,7 +519,7 @@ void main() {
     );
     addTearDown(truenas.close);
     await expectLater(
-      TrueNasService(truenas).ping(),
+      _truenasPing(truenas),
       throwsA(
         isA<TrueNasException>().having(
           (error) => classifyConnectionFailure(error),
@@ -645,4 +642,12 @@ Map<String, String> _loadCredentials() {
     values[line.substring(0, separator)] = line.substring(separator + 1);
   }
   return values;
+}
+
+/// Whether [client] answers `core.ping`: the reachability check the transport
+/// tier makes, which takes an authenticated call, not the facade's removed
+/// `ping`.
+Future<bool> _truenasPing(TrueNasWsClient client) async {
+  await client.call('core.ping');
+  return true;
 }

@@ -438,7 +438,7 @@ class VirtLifecycleButton extends ConsumerWidget {
       return PopupMenuButton<String>(
         icon: const Icon(Icons.more_vert_rounded, size: DesignTokens.sizeIcon),
         tooltip: 'Actions for ${instance.name}',
-        onSelected: (value) {
+        onSelected: (value) async {
           if (!trueNasWriteAllowed(
             context,
             ref,
@@ -447,7 +447,14 @@ class VirtLifecycleButton extends ConsumerWidget {
           )) {
             return;
           }
-          runTrueNasAction(
+          final restart = value == 'restart';
+          final confirmed = await confirmInstanceStopOrRestart(
+            context,
+            name: instance.name,
+            restart: restart,
+          );
+          if (!confirmed || !context.mounted) return;
+          await runTrueNasAction(
             context,
             ref,
             action: () => value == 'restart'

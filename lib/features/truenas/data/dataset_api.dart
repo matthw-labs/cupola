@@ -1,17 +1,40 @@
 import 'package:cupola/features/truenas/data/truenas_api_base.dart';
 import 'package:cupola/features/truenas/domain/models/dataset.dart';
+import 'package:cupola/features/truenas/domain/truenas_version.dart';
 
-/// Dataset / zvol / snapshot operations (`pool.dataset.*`, `zfs.snapshot.*`).
+/// Which RPC namespace a server keeps its snapshots under.
 ///
-/// **The snapshot half is 25.04's API, and 25.10 moved it.** At tag
-/// TS-25.10.0 the `zfs.snapshot` service is declared `private = True`
-/// (`plugins/zfs_/snapshot.py`), so it cannot be called over `/api/current`;
-/// the public namespace there is `pool.snapshot.*`
-/// (`api/v25_10_0/pool_snapshot.py`). The calls below are left on
-/// `zfs.snapshot.*` because the replacement has not been exercised against a
-/// live 25.10 server. On one, [getSnapshots] fails and the dataset page's
-/// Snapshots section shows its own retry while the rest of the page reads; a
-/// create or delete reports the server's refusal like any failed write.
+/// TrueNAS 25.04 and earlier serve them from `zfs.snapshot.*`. From 25.10 the
+/// `zfs.snapshot` service is declared `private = True` (`plugins/zfs_/snapshot.py`
+/// at tag TS-25.10.0), so the call fails over `/api/current`; the public
+/// namespace there is `pool.snapshot.*` (`api/v25_10_0/pool_snapshot.py`).
+enum TrueNasSnapshotNamespace {
+  /// `zfs.snapshot.*`: 25.04 and earlier.
+  zfs('zfs.snapshot'),
+
+  /// `pool.snapshot.*`: 25.10 and later.
+  pool('pool.snapshot');
+
+  const TrueNasSnapshotNamespace(this.prefix);
+
+  /// The method prefix every snapshot call of this namespace starts with.
+  final String prefix;
+}
+
+/// The namespace a server's version reads. 25.10 is the first with the public
+/// `pool.snapshot.*`, so everything below it keeps `zfs.snapshot.*`. A version
+/// that does not parse gets `pool.snapshot.*`: every server this app meets
+/// past 25.04 uses it, and the app's floor is 25.04, which the version gate
+/// already checks.
+TrueNasSnapshotNamespace snapshotNamespaceFor(TrueNasVersion? version) {
+  if (version == null) return TrueNasSnapshotNamespace.pool;
+  return version >= const TrueNasVersion(25, 10)
+      ? TrueNasSnapshotNamespace.pool
+      : TrueNasSnapshotNamespace.zfs;
+}
+
+/// Dataset / zvol / snapshot operations (`pool.dataset.*`, `zfs.snapshot.*` or
+/// `pool.snapshot.*`, by the server's version: see [snapshotNamespaceFor]).
 class TrueNasDatasetApi extends TrueNasApiBase {
   const TrueNasDatasetApi(super.client);
 
@@ -44,21 +67,32 @@ class TrueNasDatasetApi extends TrueNasApiBase {
         {'recursive': recursive},
       ]);
 
-  Future<List<TrueNasSnapshot>> getSnapshots(String dataset) =>
-      queryList('zfs.snapshot.query', TrueNasSnapshot.fromJson, [
-        [
-          ['dataset', '=', dataset],
-        ],
-      ]);
+  /// The snapshots of [dataset].
+  ///
+  /// `pool.snapshot.query` is not yet verified against a live 25.10 server:
+  /// the 25.10 path is written from the middleware's source, and the e2e tier
+  /// exercises only the 25.04 namespace. A failure here reads as the dataset
+  /// page's own retry, while the rest of the page still reads.
+  Future<List<TrueNasSnapshot>> getSnapshots(
+    String dataset, {
+    required TrueNasSnapshotNamespace namespace,
+  }) => queryList('${namespace.prefix}.query', TrueNasSnapshot.fromJson, [
+    [
+      ['dataset', '=', dataset],
+    ],
+  ]);
 
   Future<void> createSnapshot(
     String dataset,
     String name, {
+    required TrueNasSnapshotNamespace namespace,
     bool recursive = false,
-  }) => client.call('zfs.snapshot.create', [
+  }) => client.call('${namespace.prefix}.create', [
     {'dataset': dataset, 'name': name, 'recursive': recursive},
   ]);
 
-  Future<void> deleteSnapshot(String id) =>
-      client.call('zfs.snapshot.delete', [id]);
+  Future<void> deleteSnapshot(
+    String id, {
+    required TrueNasSnapshotNamespace namespace,
+  }) => client.call('${namespace.prefix}.delete', [id]);
 }

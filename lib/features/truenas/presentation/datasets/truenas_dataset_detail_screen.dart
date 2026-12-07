@@ -27,6 +27,7 @@ import 'package:cupola/features/truenas/presentation/widgets/truenas_async_body.
 import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
 import 'package:cupola/features/truenas/presentation/truenas_capability.dart';
 import 'package:cupola/features/truenas/domain/truenas_capability.dart';
+import 'package:cupola/features/truenas/domain/truenas_words.dart';
 
 class TrueNasDatasetDetailScreen extends ConsumerWidget {
   final String datasetId;
@@ -176,7 +177,10 @@ class _DetailBody extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         TrueNasInfoRow(label: 'Path', value: dataset.id),
-                        TrueNasInfoRow(label: 'Type', value: dataset.type),
+                        TrueNasInfoRow(
+                          label: 'Type',
+                          value: datasetTypeWord(dataset.type),
+                        ),
                         TrueNasInfoRow(
                           label: 'Used',
                           value: dataset.usedBytes != null
@@ -197,7 +201,9 @@ class _DetailBody extends ConsumerWidget {
                           ),
                         TrueNasInfoRow(
                           label: 'Compression',
-                          value: dataset.compression,
+                          value: dataset.compression == null
+                              ? null
+                              : compressionWord(dataset.compression!),
                         ),
                         TrueNasInfoRow(
                           label: 'Ratio',
@@ -207,7 +213,12 @@ class _DetailBody extends ConsumerWidget {
                           label: 'Record size',
                           value: dataset.recordsize,
                         ),
-                        TrueNasInfoRow(label: 'Dedup', value: dataset.dedup),
+                        TrueNasInfoRow(
+                          label: 'Dedup',
+                          value: dataset.dedup == null
+                              ? null
+                              : dedupWord(dataset.dedup!),
+                        ),
                         TrueNasInfoRow(
                           label: 'Encrypted',
                           value: dataset.encrypted ? 'Yes' : 'No',
@@ -388,9 +399,14 @@ class _SnapshotTile extends ConsumerWidget {
               await runTrueNasAction(
                 context,
                 ref,
-                action: () => ref
-                    .read(truenasDatasetApiProvider)
-                    .deleteSnapshot(snapshot.id),
+                action: () async {
+                  final namespace = await ref.read(
+                    truenasSnapshotNamespaceProvider.future,
+                  );
+                  await ref
+                      .read(truenasDatasetApiProvider)
+                      .deleteSnapshot(snapshot.id, namespace: namespace);
+                },
                 successMessage: 'Snapshot deleted',
                 failureMessage: 'Could not delete snapshot',
                 invalidate: [truenasSnapshotsProvider(dataset)],

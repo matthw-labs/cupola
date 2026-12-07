@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cupola/features/truenas/data/dataset_api.dart';
 import 'package:cupola/features/truenas/data/sharing_api.dart';
 import 'package:cupola/features/truenas/data/truenas_ws_client.dart';
+import 'package:cupola/features/truenas/domain/truenas_version.dart';
 
 /// A [TrueNasWsClient] that records every RPC instead of opening a socket.
 class _RecordingClient extends TrueNasWsClient {
@@ -150,8 +151,15 @@ void main() {
     test('a snapshot is taken of one dataset and deleted by its id', () async {
       final api = TrueNasDatasetApi(client);
 
-      await api.createSnapshot('tank/media', 'before-upgrade');
-      await api.deleteSnapshot('tank/media@before-upgrade');
+      await api.createSnapshot(
+        'tank/media',
+        'before-upgrade',
+        namespace: TrueNasSnapshotNamespace.zfs,
+      );
+      await api.deleteSnapshot(
+        'tank/media@before-upgrade',
+        namespace: TrueNasSnapshotNamespace.zfs,
+      );
 
       expect(client.calls.map(_described), [
         _described((
@@ -166,6 +174,66 @@ void main() {
         )),
         _described(('zfs.snapshot.delete', ['tank/media@before-upgrade'])),
       ]);
+    });
+
+    test(
+      'on 25.10 the snapshot calls go to the public pool.snapshot namespace',
+      () async {
+        final api = TrueNasDatasetApi(client);
+
+        await api.createSnapshot(
+          'tank/media',
+          'before-upgrade',
+          namespace: TrueNasSnapshotNamespace.pool,
+        );
+        await api.deleteSnapshot(
+          'tank/media@before-upgrade',
+          namespace: TrueNasSnapshotNamespace.pool,
+        );
+        await api.getSnapshots(
+          'tank/media',
+          namespace: TrueNasSnapshotNamespace.pool,
+        );
+
+        expect(client.calls.map(_described), [
+          _described((
+            'pool.snapshot.create',
+            [
+              {
+                'dataset': 'tank/media',
+                'name': 'before-upgrade',
+                'recursive': false,
+              },
+            ],
+          )),
+          _described(('pool.snapshot.delete', ['tank/media@before-upgrade'])),
+          _described((
+            'pool.snapshot.query',
+            [
+              [
+                ['dataset', '=', 'tank/media'],
+              ],
+            ],
+          )),
+        ]);
+      },
+    );
+
+    test('the namespace follows the server version', () {
+      expect(
+        snapshotNamespaceFor(const TrueNasVersion(25, 4, 3)),
+        TrueNasSnapshotNamespace.zfs,
+      );
+      expect(
+        snapshotNamespaceFor(const TrueNasVersion(25, 10)),
+        TrueNasSnapshotNamespace.pool,
+      );
+      expect(
+        snapshotNamespaceFor(const TrueNasVersion(25, 10, 1)),
+        TrueNasSnapshotNamespace.pool,
+      );
+      // A version that does not parse reads as the current namespace.
+      expect(snapshotNamespaceFor(null), TrueNasSnapshotNamespace.pool);
     });
   });
 }

@@ -19,5 +19,10 @@ final truenasDatasetProvider = FutureProvider.autoDispose
 final truenasSnapshotsProvider = FutureProvider.autoDispose
     .family<List<TrueNasSnapshot>, String>((ref, dataset) async {
       ref.watch(truenasClientProvider);
-      return ref.watch(truenasDatasetApiProvider).getSnapshots(dataset);
+      final namespace = await ref.watch(
+        truenasSnapshotNamespaceProvider.future,
+      );
+      return ref
+          .watch(truenasDatasetApiProvider)
+          .getSnapshots(dataset, namespace: namespace);
     }, retry: noProviderRetry);
