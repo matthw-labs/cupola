@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
+import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/byte_format.dart' show spokenBytesPerSecond;
 import 'package:cupola/core/utils/dot_separator.dart';
@@ -74,7 +75,11 @@ class DownloadHero extends StatelessWidget {
       children: [
         Semantics(
           header: true,
-          child: Text(title, style: AppType.room.copyWith(color: room.ink)),
+          child: Text(
+            title,
+            textScaler: TextScaleMetrics.displayScalerOf(context),
+            style: AppType.room.copyWith(color: room.ink),
+          ),
         ),
         if (meta.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xs),
@@ -156,7 +161,11 @@ class DownloadReadout extends StatelessWidget {
     final word = downloadStandWord(stand);
     final figureText = percent == null
         ? null
-        : Text(percent!, style: AppType.figureHero.copyWith(color: room.ink));
+        : Text(
+            percent!,
+            textScaler: TextScaleMetrics.displayScalerOf(context),
+            style: AppType.figureHero.copyWith(color: room.ink),
+          );
     final wordText = Text(
       word,
       style: AppType.label.weight(FontWeight.w600).copyWith(color: tone),

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/app_elevation.dart';
+import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
 
 /// The A–Z strip on the right edge of a lettered wall: tap or drag on it and
@@ -383,6 +384,7 @@ class _Bubble extends StatelessWidget {
             child: Center(
               child: Text(
                 letter,
+                textScaler: TextScaleMetrics.displayScalerOf(context),
                 style: AppType.screen.copyWith(color: room.ink),
               ),
             ),

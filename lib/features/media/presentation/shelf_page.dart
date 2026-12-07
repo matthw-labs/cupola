@@ -10,6 +10,7 @@ import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/pinned_image_cache.dart';
+import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/room_art.dart';
 import 'package:cupola/core/title_light.dart';
@@ -278,6 +279,7 @@ class ShelfIdentity extends StatelessWidget {
           onDrawn: onDrawn,
           fallback: Text(
             initials,
+            textScaler: TextScaleMetrics.displayScalerOf(context),
             style: AppType.feature.copyWith(color: room.ink),
           ),
         ),
@@ -302,6 +304,7 @@ class ShelfIdentity extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             // At a large reading size the room's title role: the screen's
             // broke a long name in the middle of a word.
+            textScaler: TextScaleMetrics.displayScalerOf(context),
             style: (stacked ? AppType.room : AppType.screen).copyWith(
               color: room.ink,
             ),
@@ -467,6 +470,7 @@ class ShelfBanner extends StatelessWidget {
             name,
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
+            textScaler: TextScaleMetrics.displayScalerOf(context),
             style: (mediaStacked(context) ? AppType.room : AppType.screen)
                 .copyWith(color: room.ink),
           ),

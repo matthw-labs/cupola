@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/widgets/cupola_back_button.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/utils/service_routes.dart';
@@ -334,6 +335,7 @@ class _RequesterSignInScreenState extends ConsumerState<RequesterSignInScreen> {
         header: true,
         child: Text(
           'Where is your Seerr?',
+          textScaler: TextScaleMetrics.displayScalerOf(context),
           style: theme.textTheme.headlineSmall!.copyWith(
             color: theme.colorScheme.onSurface,
           ),

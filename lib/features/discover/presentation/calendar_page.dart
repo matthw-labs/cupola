@@ -15,6 +15,7 @@ import 'package:cupola/core/capability/audience.dart';
 import 'package:cupola/core/capability/role_gate_provider.dart';
 import 'package:cupola/core/models/media_preview.dart';
 import 'package:cupola/core/network/connection_failure.dart';
+import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/title_light.dart';
 import 'package:cupola/core/utils/arr_model_helpers.dart';
@@ -975,6 +976,7 @@ class _Head extends StatelessWidget {
       header: true,
       child: Text(
         'Calendar',
+        textScaler: TextScaleMetrics.displayScalerOf(context),
         style: (stacked ? AppType.room : AppType.screen).copyWith(
           color: room.ink,
         ),

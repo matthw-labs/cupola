@@ -1,6 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/demo/presentation/demo_mark.dart';
 
@@ -21,7 +22,11 @@ class ScreenTitle extends StatelessWidget {
         Flexible(
           child: Semantics(
             header: true,
-            child: Text(text, style: AppType.screen.copyWith(color: room.ink)),
+            child: Text(
+              text,
+              textScaler: TextScaleMetrics.displayScalerOf(context),
+              style: AppType.screen.copyWith(color: room.ink),
+            ),
           ),
         ),
         const DemoMark(),

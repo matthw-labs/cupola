@@ -212,7 +212,7 @@ class _ServiceDashboardAppBar extends ConsumerWidget {
                       service.shortTitle,
                       key: ValueKey('service-home-title-${service.routeParam}'),
                       style: AppType.feature.copyWith(color: room.ink),
-                      textScaler: TextScaleMetrics.clampedScalerOf(context),
+                      textScaler: TextScaleMetrics.displayScalerOf(context),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       softWrap: false,

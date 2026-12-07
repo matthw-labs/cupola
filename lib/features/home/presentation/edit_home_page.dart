@@ -8,6 +8,7 @@ import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/audience.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
+import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/ambient_scaffold.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
@@ -70,6 +71,7 @@ class _EditHomePageState extends ConsumerState<EditHomePage> {
                   header: true,
                   child: Text(
                     'Edit Home',
+                    textScaler: TextScaleMetrics.displayScalerOf(context),
                     style: AppType.room.copyWith(color: room.ink),
                   ),
                 ),

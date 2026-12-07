@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/ambient_scaffold.dart';
 
@@ -46,7 +47,11 @@ class PageTitle extends StatelessWidget {
         children: [
           Semantics(
             header: true,
-            child: Text(title, style: AppType.room.copyWith(color: room.ink)),
+            child: Text(
+              title,
+              textScaler: TextScaleMetrics.displayScalerOf(context),
+              style: AppType.room.copyWith(color: room.ink),
+            ),
           ),
           if (summary case final summary?) ...[
             const SizedBox(height: AppSpacing.s),

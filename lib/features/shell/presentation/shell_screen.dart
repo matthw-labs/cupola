@@ -104,6 +104,12 @@ class _ShellScreenState extends ConsumerState<ShellScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) => _armDemoBounce());
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _portal.reduceMotion = MediaQuery.disableAnimationsOf(context);
+  }
+
   /// The Portal has committed to opening, by a finger or by the tab bar's
   /// action.
   void _onPortalOpened() {

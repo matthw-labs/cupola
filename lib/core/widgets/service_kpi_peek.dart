@@ -279,13 +279,20 @@ class _HeroFigure extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.end,
             spacing: AppSpacing.sm,
             children: [
-              ReelLine(
-                kpi.value,
-                options: ReelMotion.figure,
-                style: AppType.figureHero.copyWith(
-                  color: kpi.isUnavailable ? room.inkSecondary : room.ink,
+              // ReelLine measures and paints at the scale its MediaQuery gives,
+              // so the display ceiling goes over the line itself.
+              MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  textScaler: TextScaleMetrics.displayScalerOf(context),
                 ),
-                fallbackMaxLines: 1,
+                child: ReelLine(
+                  kpi.value,
+                  options: ReelMotion.figure,
+                  style: AppType.figureHero.copyWith(
+                    color: kpi.isUnavailable ? room.inkSecondary : room.ink,
+                  ),
+                  fallbackMaxLines: 1,
+                ),
               ),
               Padding(
                 // The unit sits on the figure's baseline, not its foot.

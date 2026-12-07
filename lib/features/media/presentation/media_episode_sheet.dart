@@ -7,6 +7,7 @@ import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/pinned_image_cache.dart';
+import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/title_light.dart';
 import 'package:cupola/core/utils/date_format.dart';
@@ -214,7 +215,11 @@ class _MediaEpisodeSheetState extends ConsumerState<MediaEpisodeSheet> {
         const SizedBox(height: AppSpacing.lg),
         Semantics(
           header: true,
-          child: Text(title, style: AppType.feature.copyWith(color: room.ink)),
+          child: Text(
+            title,
+            textScaler: TextScaleMetrics.displayScalerOf(context),
+            style: AppType.feature.copyWith(color: room.ink),
+          ),
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(

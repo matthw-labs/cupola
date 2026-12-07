@@ -7,6 +7,7 @@ import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/lifecycle/gated_poll.dart';
 import 'package:cupola/core/platform/browser_opener.dart';
 import 'package:cupola/core/status/lexicon.dart';
+import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/url_utils.dart';
 import 'package:cupola/core/widgets/notice_line.dart';
@@ -108,6 +109,11 @@ class SeerrSignInSteps extends ConsumerWidget {
   TextStyle _heading(ThemeData theme) =>
       heading ?? theme.textTheme.titleSmall!.weight(FontWeight.w600);
 
+  /// A caller's heading is a display role and stops at the display ceiling; the
+  /// default heading is a title-sized line and follows the reading scale.
+  TextScaler? _headingScaler(BuildContext context) =>
+      heading == null ? null : TextScaleMetrics.displayScalerOf(context);
+
   List<Widget> _noticeActions(BuildContext context, SeerrSignInNotice notice) {
     final others = flow.offered.length;
     return [
@@ -185,7 +191,11 @@ class SeerrSignInSteps extends ConsumerWidget {
       ];
     }
     return [
-      Text('Sign in to ${facts.title}', style: _heading(theme)),
+      Text(
+        'Sign in to ${facts.title}',
+        style: _heading(theme),
+        textScaler: _headingScaler(context),
+      ),
       const SizedBox(height: AppSpacing.md),
       for (final method in flow.offered) ...[
         SeerrSignInPrimary(
@@ -224,7 +234,11 @@ class SeerrSignInSteps extends ConsumerWidget {
     }
 
     return [
-      Text('Sign in to ${facts.title}', style: _heading(theme)),
+      Text(
+        'Sign in to ${facts.title}',
+        style: _heading(theme),
+        textScaler: _headingScaler(context),
+      ),
       if (!local && serverName != null) ...[
         const SizedBox(height: AppSpacing.xs),
         Text(
@@ -270,7 +284,11 @@ class SeerrSignInSteps extends ConsumerWidget {
   List<Widget> _plexWaiting(BuildContext context) {
     final theme = Theme.of(context);
     return [
-      Text('Finish signing in with Plex', style: _heading(theme)),
+      Text(
+        'Finish signing in with Plex',
+        style: _heading(theme),
+        textScaler: _headingScaler(context),
+      ),
       const SizedBox(height: AppSpacing.xs),
       Text(
         'Approve Cupola on the Plex page, then come back here.',
@@ -296,6 +314,7 @@ class SeerrSignInSteps extends ConsumerWidget {
         child: Text(
           code.code,
           textAlign: TextAlign.center,
+          textScaler: TextScaleMetrics.displayScalerOf(context),
           style: theme.textTheme.headlineMedium!.weight(FontWeight.w600),
         ),
       ),

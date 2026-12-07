@@ -1,8 +1,10 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/text_scale.dart';
+import 'package:cupola/core/theme.dart';
 
 /// Builds a context carrying [scale] as the reading size.
 Future<BuildContext> _contextAt(WidgetTester tester, double scale) async {
@@ -108,6 +110,42 @@ void main() {
       final context = await _contextAt(tester, 0.5);
 
       expect(TextScaleMetrics.aspectRatio(context, base: 1.4), 1.4);
+    });
+  });
+
+  group('TextScaleMetrics.displayScalerOf', () {
+    testWidgets('a display title stops at 1.35x, body keeps the reading size', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(3.1)),
+            child: Builder(
+              builder: (context) => Column(
+                children: [
+                  Text(
+                    'Movies',
+                    style: AppType.screen,
+                    textScaler: TextScaleMetrics.displayScalerOf(context),
+                  ),
+                  const Text('Body', style: TextStyle(fontSize: 16)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final title = tester.renderObject<RenderParagraph>(find.text('Movies'));
+      final titleSize = AppType.screen.fontSize!;
+      expect(
+        title.textScaler.scale(titleSize),
+        closeTo(titleSize * 1.35, 0.01),
+      );
+
+      final body = tester.renderObject<RenderParagraph>(find.text('Body'));
+      expect(body.textScaler.scale(16), closeTo(16 * 3.1, 0.01));
     });
   });
 }

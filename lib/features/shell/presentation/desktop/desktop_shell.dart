@@ -99,11 +99,20 @@ class _DesktopShellState extends ConsumerState<DesktopShell>
       return;
     }
     setState(() => _deckOpen = true);
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _deck.value = 1;
+      return;
+    }
     _deck.forward();
   }
 
   void _closeDeck() {
     if (!_deckOpen) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _deck.value = 0;
+      setState(() => _deckOpen = false);
+      return;
+    }
     _deck.reverse().whenComplete(() {
       if (mounted) setState(() => _deckOpen = false);
     });

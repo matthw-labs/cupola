@@ -18,6 +18,7 @@ import 'package:cupola/core/capability/role_gate_provider.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/network/pinned_image_cache.dart';
 import 'package:cupola/core/status/lexicon.dart';
+import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/episode_code.dart';
 import 'package:cupola/features/media/domain/quality_words.dart';
@@ -1986,6 +1987,7 @@ class _Hero extends StatelessWidget {
         identity?.title ?? '',
         maxLines: stacked ? 3 : 2,
         overflow: TextOverflow.ellipsis,
+        textScaler: TextScaleMetrics.displayScalerOf(context),
         style: AppType.media.copyWith(color: room.ink),
       ),
     );
@@ -2216,6 +2218,9 @@ class _CollectionBand extends StatelessWidget {
                             collection.name,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
+                            textScaler: TextScaleMetrics.displayScalerOf(
+                              context,
+                            ),
                             style: AppType.feature.copyWith(
                               color: AppColors.plateInk,
                             ),

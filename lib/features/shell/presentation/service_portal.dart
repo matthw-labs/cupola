@@ -154,6 +154,12 @@ class ServicePortalController implements FloatingNavBarVerticalDragDelegate {
   /// Set by [PortalStage] each layout; the geometry has no other input.
   double screenHeight = 800;
 
+  /// Whether Reduce Motion is on (`MediaQuery.disableAnimationsOf`). The shell
+  /// sets it from its own context. Under it every spring, blend and bar
+  /// return reaches its end state at once, with the same listeners and
+  /// completions as an animated one, and nothing is scheduled.
+  bool reduceMotion = false;
+
   /// Fired when the Portal commits to opening: a release past the safe zone,
   /// or [openFromUi]. The shell uses it to reset the coach mark's need-counter:
   /// using the Portal is the proof the hint is no longer needed, and to say,
@@ -202,6 +208,11 @@ class ServicePortalController implements FloatingNavBarVerticalDragDelegate {
 
   void _switchMode({required bool engage}) {
     _blendFrom = portal.value;
+    if (reduceMotion) {
+      // Setting the value notifies [_onBlendTick] once, at the end of the blend.
+      _blend.value = 1;
+      return;
+    }
     _blend.duration = engage
         ? PortalPhysics.engageBlend
         : PortalPhysics.disengageBlend;
@@ -334,7 +345,7 @@ class ServicePortalController implements FloatingNavBarVerticalDragDelegate {
   /// back with the same elastic return a real release uses. No-op unless the
   /// Portal is fully idle; aborted if a real drag arrives mid-demo.
   Future<void> playDemoBounce() async {
-    if (!isIdle) return;
+    if (!isIdle || reduceMotion) return;
     final anticipation = (9.0 / _travel).clamp(0.0, 0.05);
     _runBarAnim(
       const Duration(milliseconds: 240),
@@ -416,6 +427,13 @@ class ServicePortalController implements FloatingNavBarVerticalDragDelegate {
 
   void _springTo(double target, double velocity) {
     _springTarget = target;
+    if (reduceMotion) {
+      // The end state at once. The same exact-target snap the spring's
+      // completion makes below, with nothing left to settle.
+      portal.stop();
+      portal.value = target;
+      return;
+    }
     portal
         .animateWith(
           SpringSimulation(
@@ -446,6 +464,10 @@ class ServicePortalController implements FloatingNavBarVerticalDragDelegate {
   void _runBarAnim(Duration duration, Curve curve, {double end = 0}) {
     if (_lift.value == end) return;
     _stopBarAnim();
+    if (reduceMotion) {
+      _lift.value = end;
+      return;
+    }
     _barSpring.duration = duration;
     final anim = Tween<double>(
       begin: _lift.value,

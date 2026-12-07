@@ -301,6 +301,67 @@ void main() {
     });
   });
 
+  testWidgets('under Reduce Motion the deck opens and closes in one pump', (
+    tester,
+  ) async {
+    await onPlatform(TargetPlatform.macOS, () async {
+      await _pumpShell(
+        tester,
+        overrides: await _world(),
+        disableAnimations: true,
+      );
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+      await tester.pump();
+      // Fully open at once: the fade is at its end, not on its way there.
+      expect(find.byType(CommandDeck), findsOneWidget);
+      expect(
+        tester
+            .widget<FadeTransition>(
+              find
+                  .ancestor(
+                    of: find.byType(CommandDeck),
+                    matching: find.byType(FadeTransition),
+                  )
+                  .first,
+            )
+            .opacity
+            .value,
+        1,
+      );
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      expect(find.byType(CommandDeck), findsNothing);
+    });
+  });
+
+  testWidgets('without Reduce Motion the deck fades in over its own frames', (
+    tester,
+  ) async {
+    await onPlatform(TargetPlatform.macOS, () async {
+      await _pumpShell(tester, overrides: await _world());
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+      await tester.pump();
+      expect(find.byType(CommandDeck), findsOneWidget);
+      final fade = tester.widget<FadeTransition>(
+        find
+            .ancestor(
+              of: find.byType(CommandDeck),
+              matching: find.byType(FadeTransition),
+            )
+            .first,
+      );
+      expect(fade.opacity.value, lessThan(1));
+      await tester.pumpAndSettle();
+    });
+  });
+
   testWidgets('a click on the way to anything opens the deck', (tester) async {
     await onPlatform(TargetPlatform.macOS, () async {
       await _pumpShell(tester, overrides: await _world());
@@ -891,6 +952,7 @@ Future<_Harness> _pumpShell(
   String initialLocation = '/home',
   Size viewport = const Size(1440, 900),
   List<Override> overrides = const [],
+  bool disableAnimations = false,
 }) async {
   final container = ProviderContainer(
     overrides: [
@@ -998,7 +1060,15 @@ Future<_Harness> _pumpShell(
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: MaterialApp.router(routerConfig: router),
+      child: MaterialApp.router(
+        routerConfig: router,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(disableAnimations: disableAnimations),
+          child: child!,
+        ),
+      ),
     ),
   );
   await tester.pumpAndSettle();

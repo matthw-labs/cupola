@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/status/lexicon.dart';
+import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 /// The ring gives up size as the reading size grows, so the copy beside it never
@@ -693,7 +694,14 @@ class OnePunchline extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
-        children: [for (final line in _lines) Text(line, style: style)],
+        children: [
+          for (final line in _lines)
+            Text(
+              line,
+              style: style,
+              textScaler: TextScaleMetrics.displayScalerOf(context),
+            ),
+        ],
       ),
     );
   }

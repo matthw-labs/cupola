@@ -272,6 +272,50 @@ void main() {
       expect(settled.y, closeTo(0, 0.01));
     });
 
+    testWidgets('under Reduce Motion a released drag is at rest in one pump', (
+      tester,
+    ) async {
+      await _pumpNavBar(tester, selectedIndex: 0, disableAnimations: true);
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(
+          find.byKey(const ValueKey('floating-nav-drag-transform')),
+        ),
+      );
+      await gesture.moveBy(const Offset(40, 20));
+      await tester.pump();
+      await gesture.moveBy(const Offset(40, 20));
+      await tester.pump();
+      expect(_dragTransform(tester).transform.getTranslation().x, isNot(0));
+
+      await gesture.up();
+      await tester.pump();
+      final released = _dragTransform(tester).transform.getTranslation();
+      expect(released.x, 0);
+      expect(released.y, 0);
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('without Reduce Motion the released drag springs back', (
+      tester,
+    ) async {
+      await _pumpNavBar(tester, selectedIndex: 0);
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(
+          find.byKey(const ValueKey('floating-nav-drag-transform')),
+        ),
+      );
+      await gesture.moveBy(const Offset(40, 20));
+      await tester.pump();
+      await gesture.moveBy(const Offset(40, 20));
+      await tester.pump();
+      await gesture.up();
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(_dragTransform(tester).transform.getTranslation().x, isNot(0));
+      await tester.pumpAndSettle();
+    });
+
     // Regression guard for the QA finding: the pill width was measured with a
     // TextPainter that got no textScaler, so at accessibility reading sizes the
     // label overflowed the bar on every screen of the app.
@@ -528,14 +572,16 @@ Future<void> _pumpNavBar(
   required int selectedIndex,
   bool settle = true,
   double textScale = 1.0,
+  bool disableAnimations = false,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
       theme: AppTheme.darkTheme(),
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        data: MediaQuery.of(context).copyWith(
+          textScaler: TextScaler.linear(textScale),
+          disableAnimations: disableAnimations,
+        ),
         child: child!,
       ),
       home: Scaffold(
