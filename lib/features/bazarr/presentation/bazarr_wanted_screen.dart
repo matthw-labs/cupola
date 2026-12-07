@@ -13,6 +13,7 @@ import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/bazarr/domain/models/bazarr_models.dart';
 import 'package:cupola/features/bazarr/presentation/bazarr_provider.dart';
+import 'package:cupola/features/services/presentation/service_tab_well.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -252,8 +253,8 @@ class _BazarrWantedTabState extends ConsumerState<_BazarrWantedTab> {
       child: ListView.separated(
         controller: _scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg + ServiceTabWell.insetOf(context),
           vertical: AppSpacing.md,
         ),
         itemCount: _items.length + (hasMore ? 1 : 0),
@@ -405,8 +406,8 @@ class _BazarrWantedShimmerList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg + ServiceTabWell.insetOf(context),
         vertical: AppSpacing.md,
       ),
       itemCount: 6,

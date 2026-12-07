@@ -12,6 +12,7 @@ import 'package:cupola/features/discover/domain/library_calendar.dart';
 import 'package:cupola/features/discover/presentation/calendar_page.dart';
 import 'package:cupola/features/discover/presentation/library_calendar_provider.dart';
 import 'package:cupola/features/discover/presentation/widgets/calendar_agenda.dart';
+import 'package:cupola/features/services/presentation/service_tab_well.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
@@ -130,6 +131,8 @@ class ArrCalendarScreen extends ConsumerWidget {
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.only(
+          left: ServiceTabWell.insetOf(context),
+          right: ServiceTabWell.insetOf(context),
           top: top,
           bottom:
               FloatingNavBarMetrics.getScrollViewBottomPadding(context) +

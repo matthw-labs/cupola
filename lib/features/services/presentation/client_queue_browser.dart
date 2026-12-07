@@ -3,16 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_radius.dart';
+import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/models/service_kpi.dart';
 import 'package:cupola/core/status/read_age.dart';
-import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/arr_activity_display.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/services/domain/download_queue_sort.dart';
 import 'package:cupola/features/services/domain/service_summary.dart';
-import 'package:cupola/features/services/presentation/service_kpi_provider.dart';
 import 'package:cupola/features/services/presentation/client_queue_frame.dart';
+import 'package:cupola/features/services/presentation/service_kpi_provider.dart';
+import 'package:cupola/features/services/presentation/service_tab_well.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 class _ClientQueueSortPanel extends StatelessWidget {
@@ -176,6 +177,7 @@ class _ClientQueueBrowserState<T> extends State<ClientQueueBrowser<T>> {
   Widget build(BuildContext context) {
     final topPadding = widget.topPadding;
     final room = CupolaRoom.of(context);
+    final well = ServiceTabWell.insetOf(context);
     final items = widget.value.whenOrNull(data: (data) => data);
     final query = _query.toLowerCase();
     final grouped = <String, List<T>>{};
@@ -206,10 +208,10 @@ class _ClientQueueBrowserState<T> extends State<ClientQueueBrowser<T>> {
             ),
           ),
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.lg + well,
               AppSpacing.sm,
-              AppSpacing.lg,
+              AppSpacing.lg + well,
               AppSpacing.lg,
             ),
             sliver: SliverToBoxAdapter(
@@ -302,17 +304,24 @@ class _ClientQueueBrowserState<T> extends State<ClientQueueBrowser<T>> {
             ),
           ),
           if (grouped.isEmpty)
-            clientRowsSliver<List<T>, T>(
-              service: widget.service,
-              value: widget.value,
-              rowsOf: (_) => const [],
-              emptyTitle: narrowed
-                  ? 'No matching ${widget.noun}'
-                  : widget.emptyTitle,
-              rowBuilder: (context, row) =>
-                  widget.rowBuilder(context, row, widget.sectionOf(row), _sort),
-              consequence: 'the queue is not shown',
-              onRetry: widget.onRetry,
+            SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: well),
+              sliver: clientRowsSliver<List<T>, T>(
+                service: widget.service,
+                value: widget.value,
+                rowsOf: (_) => const [],
+                emptyTitle: narrowed
+                    ? 'No matching ${widget.noun}'
+                    : widget.emptyTitle,
+                rowBuilder: (context, row) => widget.rowBuilder(
+                  context,
+                  row,
+                  widget.sectionOf(row),
+                  _sort,
+                ),
+                consequence: 'the queue is not shown',
+                onRetry: widget.onRetry,
+              ),
             ),
           for (final section in widget.sections)
             if (grouped[section] case final rows?)
@@ -375,11 +384,12 @@ class ClientQueueGroupSliver<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
+    final well = ServiceTabWell.insetOf(context);
     return SliverPadding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.lg + well,
         0,
-        AppSpacing.lg,
+        AppSpacing.lg + well,
         AppSpacing.lg,
       ),
       sliver: SliverMainAxisGroup(

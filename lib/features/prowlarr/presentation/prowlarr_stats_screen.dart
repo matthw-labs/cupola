@@ -8,6 +8,7 @@ import 'package:cupola/core/utils/unit_space.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/prowlarr/domain/models/prowlarr_models.dart';
 import 'package:cupola/features/prowlarr/presentation/prowlarr_provider.dart';
+import 'package:cupola/features/services/presentation/service_tab_well.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
@@ -101,6 +102,7 @@ class _StatsBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final well = ServiceTabWell.insetOf(context);
     final rows = [...stats.indexers]
       ..sort((a, b) {
         final failures = b.numberOfFailures.compareTo(a.numberOfFailures);
@@ -114,9 +116,9 @@ class _StatsBody extends StatelessWidget {
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg,
+          AppSpacing.lg + well,
           AppSpacing.sm,
-          AppSpacing.lg,
+          AppSpacing.lg + well,
           FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
         children: [

@@ -3,15 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/service_theme.dart';
-import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/utils/unit_space.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/jellyfin/presentation/jellyfin_admin_placeholder.dart';
 import 'package:cupola/features/jellyfin/presentation/jellyfin_provider.dart';
+import 'package:cupola/features/services/presentation/service_tab_well.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/stream/domain/models/stream_library.dart';
@@ -158,9 +159,9 @@ class _LibrariesBody extends ConsumerWidget {
       onRefresh: () async => reload(),
       child: ListView(
         padding: EdgeInsets.fromLTRB(
-          0,
+          ServiceTabWell.insetOf(context),
           topPadding,
-          0,
+          ServiceTabWell.insetOf(context),
           // The nav bar floats over content and grows with the reading size, so
           // a constant here leaves the last library unreachable at large text.
           FloatingNavBarMetrics.getScrollViewBottomPadding(context),

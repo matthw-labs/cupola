@@ -27,6 +27,7 @@ import 'package:cupola/features/activity/presentation/widgets/sonarr_wanted_hier
 import 'package:cupola/features/movies/data/radarr_service.dart';
 import 'package:cupola/features/series/data/sonarr_service.dart';
 import 'package:cupola/features/services/domain/wanted_view.dart';
+import 'package:cupola/features/services/presentation/service_tab_well.dart';
 import 'package:cupola/features/services/presentation/services_history.dart';
 import 'package:cupola/features/settings/data/connection_reach_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
@@ -282,12 +283,13 @@ class _ArrTabScreenState extends ConsumerState<ArrTabScreen> {
   }
 
   EdgeInsets _padding(BuildContext context) => EdgeInsets.fromLTRB(
-    0,
+    // The rows stand in the reading well on a wide window; 0 on a phone.
+    ServiceTabWell.insetOf(context),
     // The inset is part of the room the host's bands take: the band consumes
     // it, so the tab bar under it sits an inset lower than `topPadding` alone
     // says, and nothing here (no `SafeArea`, no app bar) takes it off first.
     widget.topPadding + MediaQuery.paddingOf(context).top,
-    0,
+    ServiceTabWell.insetOf(context),
     FloatingNavBarMetrics.getScrollViewBottomPadding(context),
   );
 

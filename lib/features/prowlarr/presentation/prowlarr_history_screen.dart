@@ -10,6 +10,7 @@ import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/prowlarr/domain/models/prowlarr_models.dart';
 import 'package:cupola/features/prowlarr/presentation/prowlarr_history_format.dart';
 import 'package:cupola/features/prowlarr/presentation/prowlarr_provider.dart';
+import 'package:cupola/features/services/presentation/service_tab_well.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -166,6 +167,7 @@ class _ProwlarrHistoryScreenState extends ConsumerState<ProwlarrHistoryScreen> {
   }
 
   Widget _body() {
+    final well = ServiceTabWell.insetOf(context);
     if (_loading && _items.isEmpty) {
       return const ShimmerList.page(itemCount: 6);
     }
@@ -194,9 +196,9 @@ class _ProwlarrHistoryScreenState extends ConsumerState<ProwlarrHistoryScreen> {
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg,
+          AppSpacing.lg + well,
           AppSpacing.sm,
-          AppSpacing.lg,
+          AppSpacing.lg + well,
           FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
         itemCount: _items.length + 1,

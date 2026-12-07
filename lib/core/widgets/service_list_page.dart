@@ -10,6 +10,7 @@ import 'package:cupola/core/widgets/async_value_widget.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:cupola/core/widgets/list_rows_shimmer.dart';
 import 'package:cupola/core/widgets/staggered_entrance.dart';
+import 'package:cupola/features/services/presentation/service_tab_well.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 /// One tab whose whole content is a flat list of records a service answered
@@ -131,6 +132,9 @@ class ServiceListPage<T> extends StatelessWidget {
     final summary = _summary;
     final leading = (banner == null ? 0 : 1) + (summary == null ? 0 : 1);
     final trailing = footer == null ? 0 : 1;
+    // The rows stand in the reading well on a wide window (a service tab
+    // provides it); 0 everywhere else.
+    final well = ServiceTabWell.insetOf(context);
 
     final page = AsyncValueWidget<List<T>>(
       value: value,
@@ -156,9 +160,9 @@ class ServiceListPage<T> extends StatelessWidget {
         child: ListView.separated(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg,
+            AppSpacing.lg + well,
             AppSpacing.md,
-            AppSpacing.lg,
+            AppSpacing.lg + well,
             // Not `AppSpacing.xxl`: the nav bar floats, so the last row
             // needs its measured height cleared or it sits underneath.
             FloatingNavBarMetrics.getScrollViewBottomPadding(context),
@@ -196,17 +200,21 @@ class ServiceListPage<T> extends StatelessWidget {
         padding: EdgeInsets.only(
           top: topPadding + MediaQuery.paddingOf(context).top,
         ),
-        child: _withHeader(coldPage),
+        child: _withHeader(coldPage, well),
       ),
     );
   }
 
-  Widget _withHeader(Widget child) => header == null
+  Widget _withHeader(Widget child, double well) => header == null
       ? child
       : Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            header!,
+            // The filter or segment row lines up with the rows beneath it.
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: well),
+              child: header!,
+            ),
             Expanded(child: child),
           ],
         );

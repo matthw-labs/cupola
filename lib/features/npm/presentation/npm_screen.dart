@@ -28,6 +28,7 @@ import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/features/services/presentation/service_tab_well.dart';
 
 /// Which part of the old Nginx Proxy Manager dashboard a page lists.
 ///
@@ -225,6 +226,8 @@ class _NpmSection extends ConsumerWidget {
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.only(
+          left: ServiceTabWell.insetOf(context),
+          right: ServiceTabWell.insetOf(context),
           bottom: FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
         children: [

@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cupola/core/capability/audience.dart';
 import 'package:cupola/core/capability/role_gate.dart';
 import 'package:cupola/core/capability/role_gate_provider.dart';
+import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/models/service_kpi.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/app_empty_state.dart';
@@ -421,9 +422,11 @@ void main() {
         );
 
         expect(find.text('Nothing in the queue'), findsOneWidget);
+        // Under the tab row with `AppSpacing.md` of air, since the desktop
+        // branch of the scaffold lowers the content by it.
         expect(
           tester.getTopLeft(find.byType(AppEmptyState)).dy,
-          ServiceTabBar.height,
+          ServiceTabBar.height + AppSpacing.md,
         );
       } finally {
         debugDefaultTargetPlatformOverride = null;

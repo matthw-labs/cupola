@@ -17,6 +17,7 @@ import 'package:cupola/core/utils/service_action.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/services/presentation/service_kpi_provider.dart';
+import 'package:cupola/features/services/presentation/service_tab_well.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
@@ -132,6 +133,7 @@ class _UnraidSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final well = ServiceTabWell.insetOf(context);
     final summaryAsync = ref.watch(serviceSummaryProvider(ServiceKey.unraid));
     // A failed probe, in its own words: "did not answer" only when nothing did,
     // the refusal and its remedy when the key was refused.
@@ -173,9 +175,11 @@ class _UnraidSection extends ConsumerWidget {
       },
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.only(
-          top: topPadding,
-          bottom: FloatingNavBarMetrics.getScrollViewBottomPadding(context),
+        padding: EdgeInsets.fromLTRB(
+          well,
+          topPadding,
+          well,
+          FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
         children: [
           if (failed != null)

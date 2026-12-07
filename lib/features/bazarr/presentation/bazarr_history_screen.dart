@@ -11,6 +11,7 @@ import 'package:cupola/features/bazarr/data/bazarr_service.dart';
 import 'package:cupola/features/bazarr/domain/models/bazarr_models.dart';
 import 'package:cupola/features/bazarr/presentation/bazarr_overview_provider.dart';
 import 'package:cupola/features/bazarr/presentation/bazarr_provider.dart';
+import 'package:cupola/features/services/presentation/service_tab_well.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
@@ -238,9 +239,9 @@ class _BazarrHistoryScreenState extends ConsumerState<BazarrHistoryScreen> {
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg,
+          AppSpacing.lg + ServiceTabWell.insetOf(context),
           AppSpacing.sm,
-          AppSpacing.lg,
+          AppSpacing.lg + ServiceTabWell.insetOf(context),
           FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
         itemCount: items.length + 1,

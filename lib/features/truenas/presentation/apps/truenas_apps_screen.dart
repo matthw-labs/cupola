@@ -23,6 +23,7 @@ import 'package:cupola/features/truenas/presentation/widgets/truenas_async_body.
 import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
 import 'package:cupola/features/truenas/presentation/truenas_capability.dart';
 import 'package:cupola/features/truenas/domain/truenas_capability.dart';
+import 'package:cupola/features/services/presentation/service_tab_well.dart';
 
 class TrueNasAppsScreen extends ConsumerWidget {
   const TrueNasAppsScreen({super.key});
@@ -62,9 +63,9 @@ class TrueNasAppsScreen extends ConsumerWidget {
             : ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
+                  AppSpacing.lg + ServiceTabWell.insetOf(context),
                   AppSpacing.md,
-                  AppSpacing.lg,
+                  AppSpacing.lg + ServiceTabWell.insetOf(context),
                   FloatingNavBarMetrics.getScrollViewBottomPadding(context),
                 ),
                 children: [

@@ -2,12 +2,15 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:cupola/core/app_breakpoints.dart';
+import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/widgets/glass_app_bar.dart';
 import 'package:cupola/core/widgets/library_selection.dart';
 import 'package:cupola/core/widgets/service_tab_bar.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/services/presentation/service_bar_action.dart';
 import 'package:cupola/features/services/presentation/service_home_screen.dart';
+import 'package:cupola/features/services/presentation/service_tab_well.dart';
 import 'package:cupola/features/services/presentation/widgets/instance_lens_badge.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
@@ -48,6 +51,19 @@ class ServiceTabScaffold extends StatelessWidget {
     // drawn rather than an empty strip.
     if (tabsFor(service) == null) return child;
 
+    // The well is read from the width this tab is given, so a list tab's rows
+    // stand in the reading well on a wide window and at the page's gutter on
+    // a phone (`wellInset` is 0 up to the well). The background is not inset:
+    // the well only reaches the tab's own scroll views (`ServiceTabWell`).
+    return LayoutBuilder(
+      builder: (context, box) => ServiceTabWell(
+        inset: tab.readsInWell ? AppBreakpoints.wellInset(box.maxWidth) : 0,
+        child: _tabBody(context),
+      ),
+    );
+  }
+
+  Widget _tabBody(BuildContext context) {
     if (!ServiceHomeScreen.drawsBand(context, service)) {
       final action = serviceBarAction(service);
       return Stack(
@@ -60,8 +76,14 @@ class ServiceTabScaffold extends StatelessWidget {
           // is lifted by the band this window does not draw: its reserved band
           // falls above the edge instead of standing as a 56pt gap. Decided
           // here, per build, because only here is there a context to ask.
+          //
+          // Lowered by `AppSpacing.md` so a tab's first line (an overview's
+          // identity line, a queue's first card) does not sit glued under the
+          // opaque header band: the header is a lit surface, not glass, and
+          // its edge needs air beneath it. Phones keep the glass bar above and
+          // do not take this branch.
           Positioned(
-            top: -kToolbarHeight,
+            top: -kToolbarHeight + AppSpacing.md,
             left: 0,
             right: 0,
             bottom: 0,

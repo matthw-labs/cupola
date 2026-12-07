@@ -2,15 +2,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:cupola/core/widgets/cupola_back_button.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/utils/route_utils.dart';
 import 'package:cupola/core/utils/service_routes.dart';
+import 'package:cupola/core/widgets/cupola_back_button.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:cupola/core/widgets/glass_app_bar.dart';
 import 'package:cupola/features/activity/domain/request_filters.dart';
 import 'package:cupola/features/activity/presentation/widgets/requests_board.dart';
 import 'package:cupola/features/discover/presentation/discover_provider.dart';
+import 'package:cupola/features/services/presentation/service_tab_well.dart';
 
 /// Seerr's Requests tab: the household's requests on the Seerr the room is
 /// on, the same list as Activity's Requests view (`RequestsBoard`), those
@@ -62,6 +63,8 @@ class ServiceAllRequestsScreen extends ConsumerWidget {
           // consumes it. Standalone this page draws its own app bar, which owns
           // the inset.
           padding: EdgeInsets.only(
+            left: ServiceTabWell.insetOf(context),
+            right: ServiceTabWell.insetOf(context),
             top:
                 topPadding +
                 (topPadding > 0 ? MediaQuery.paddingOf(context).top : 0),

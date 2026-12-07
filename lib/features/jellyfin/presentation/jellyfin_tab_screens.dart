@@ -2,8 +2,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/utils/date_format.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/duration_format.dart';
@@ -14,11 +14,12 @@ import 'package:cupola/features/jellyfin/domain/models/jellyfin_models.dart';
 import 'package:cupola/features/jellyfin/presentation/jellyfin_admin_placeholder.dart';
 import 'package:cupola/features/jellyfin/presentation/jellyfin_provider.dart';
 import 'package:cupola/features/services/domain/services_semantics.dart';
+import 'package:cupola/features/services/presentation/service_tab_well.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
-import 'package:cupola/features/stream/presentation/stream_watching.dart';
 import 'package:cupola/features/stream/presentation/stream_activity_provider.dart';
 import 'package:cupola/features/stream/presentation/stream_connection_provider.dart';
+import 'package:cupola/features/stream/presentation/stream_watching.dart';
 import 'package:cupola/features/stream/presentation/widgets/stream_now_playing_section.dart';
 import 'package:cupola/features/tracearr/presentation/tracearr_navigation.dart';
 import 'package:cupola/features/tracearr/presentation/tracearr_person_provider.dart';
@@ -291,9 +292,9 @@ class _JellyfinActivityBody extends ConsumerWidget {
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
-            0,
+            ServiceTabWell.insetOf(context),
             top + AppSpacing.md,
-            0,
+            ServiceTabWell.insetOf(context),
             FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           ),
           children: [

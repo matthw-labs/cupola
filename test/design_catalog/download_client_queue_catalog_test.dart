@@ -84,6 +84,33 @@ void main() {
         id: 'qbittorrent-queue-selection-desktop',
         act: _selectTwo,
       ),
+      // The rows read in the 720 reading well on a wide window, and stand at
+      // the gutter on a tablet's (`ServiceTabWell`), not across the page.
+      CatalogScene(
+        'qBittorrent Queue · desktop window',
+        (_) => _serviceQueue(
+          ServiceKey.qbittorrent,
+          const QbittorrentScreen(
+            topPadding: ServiceOverviewPage.hostedTopPadding,
+          ),
+        ),
+        width: 1280,
+        height: 900,
+        platform: CatalogPlatform.desktop,
+        id: 'qbittorrent-queue-desktop-1280',
+      ),
+      CatalogScene(
+        'qBittorrent Queue · tablet window',
+        (_) => _serviceQueue(
+          ServiceKey.qbittorrent,
+          const QbittorrentScreen(
+            topPadding: ServiceOverviewPage.hostedTopPadding,
+          ),
+        ),
+        width: 1180,
+        height: 900,
+        id: 'qbittorrent-queue-tablet-1180',
+      ),
       CatalogScene(
         'SABnzbd Queue',
         (_) => _serviceQueue(

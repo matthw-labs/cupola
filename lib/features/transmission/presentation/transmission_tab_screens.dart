@@ -8,6 +8,7 @@ import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/widgets.dart';
+import 'package:cupola/features/services/presentation/service_tab_well.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -86,6 +87,7 @@ class _TransmissionLabelsScreenState
     List<TransmissionTorrent> torrents,
     AsyncValue<TransmissionSession> session,
   ) {
+    final well = ServiceTabWell.insetOf(context);
     final tallies = transmissionLabelTallies(torrents);
     final labels = tallies.map((item) => item.label).toList(growable: false);
     final selected = labels.contains(_selectedLabel) ? _selectedLabel : null;
@@ -122,58 +124,61 @@ class _TransmissionLabelsScreenState
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
-          SliverList.list(
-            children: [
-              if (session.hasError)
-                InlineErrorRetry(
-                  message: sectionFailureMessage(
-                    ServiceKey.transmission,
-                    session.error,
-                    consequence:
-                        'Cupola cannot tell whether it can change labels, '
-                        'and editing them is off',
-                  ),
-                  error: session.error,
-                  service: ServiceKey.transmission,
-                  onRetry: () => ref.invalidate(transmissionSessionProvider),
-                )
-              else if (rpcVersion != null && rpcVersion < _labelsRpcVersion)
-                const _LabelsCapabilityNote(),
-              SectionHeader(
-                title: 'Labels',
-                subtitle: tallies.isEmpty
-                    ? 'None in use'
-                    : '${tallies.length} in use',
-                showChevron: false,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              SelectionPills<String?>(
-                values: [null, ...labels],
-                selected: selected,
-                labelBuilder: (label) {
-                  if (label == null) return 'All\u00A0· ${torrents.length}';
-                  final count = tallies
-                      .firstWhere((item) => item.label == label)
-                      .count;
-                  return '$label\u00A0· $count';
-                },
-                onSelected: (label) => setState(() => _selectedLabel = label),
-              ),
-              SectionHeader(
-                title: 'Torrents',
-                subtitle: selected == null
-                    ? '${torrents.length}'
-                    : '${visible.length} of ${torrents.length}',
-                showChevron: false,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-            ],
+          SliverPadding(
+            padding: EdgeInsets.symmetric(horizontal: well),
+            sliver: SliverList.list(
+              children: [
+                if (session.hasError)
+                  InlineErrorRetry(
+                    message: sectionFailureMessage(
+                      ServiceKey.transmission,
+                      session.error,
+                      consequence:
+                          'Cupola cannot tell whether it can change labels, '
+                          'and editing them is off',
+                    ),
+                    error: session.error,
+                    service: ServiceKey.transmission,
+                    onRetry: () => ref.invalidate(transmissionSessionProvider),
+                  )
+                else if (rpcVersion != null && rpcVersion < _labelsRpcVersion)
+                  const _LabelsCapabilityNote(),
+                SectionHeader(
+                  title: 'Labels',
+                  subtitle: tallies.isEmpty
+                      ? 'None in use'
+                      : '${tallies.length} in use',
+                  showChevron: false,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                SelectionPills<String?>(
+                  values: [null, ...labels],
+                  selected: selected,
+                  labelBuilder: (label) {
+                    if (label == null) return 'All\u00A0· ${torrents.length}';
+                    final count = tallies
+                        .firstWhere((item) => item.label == label)
+                        .count;
+                    return '$label\u00A0· $count';
+                  },
+                  onSelected: (label) => setState(() => _selectedLabel = label),
+                ),
+                SectionHeader(
+                  title: 'Torrents',
+                  subtitle: selected == null
+                      ? '${torrents.length}'
+                      : '${visible.length} of ${torrents.length}',
+                  showChevron: false,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+            ),
           ),
           SliverPadding(
             padding: EdgeInsets.fromLTRB(
-              AppSpacing.lg,
+              AppSpacing.lg + well,
               0,
-              AppSpacing.lg,
+              AppSpacing.lg + well,
               FloatingNavBarMetrics.getScrollViewBottomPadding(context),
             ),
             sliver: visible.isEmpty
@@ -481,6 +486,7 @@ class _TransmissionSessionBodyState
 
   @override
   Widget build(BuildContext context) {
+    final well = ServiceTabWell.insetOf(context);
     return RefreshIndicator(
       onRefresh: () async {
         ref.invalidate(transmissionSessionProvider);
@@ -489,9 +495,9 @@ class _TransmissionSessionBodyState
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg,
+          AppSpacing.lg + well,
           AppSpacing.sm,
-          AppSpacing.lg,
+          AppSpacing.lg + well,
           FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
         children: [

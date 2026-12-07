@@ -3,25 +3,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:cupola/core/generated/design_tokens.g.dart';
-import 'package:cupola/core/widgets/cupola_back_button.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/route_utils.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/widgets/app_bottom_sheet.dart';
 import 'package:cupola/core/widgets/app_empty_state.dart';
 import 'package:cupola/core/widgets/app_error_state.dart';
+import 'package:cupola/core/widgets/cupola_back_button.dart';
+import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:cupola/core/widgets/glass_app_bar.dart';
 import 'package:cupola/core/widgets/not_configured_placeholder.dart';
-import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:cupola/features/prowlarr/domain/models/prowlarr_models.dart';
 import 'package:cupola/features/prowlarr/presentation/prowlarr_indexer_actions.dart';
 import 'package:cupola/features/prowlarr/presentation/prowlarr_provider.dart';
 import 'package:cupola/features/prowlarr/presentation/widgets/prowlarr_category_picker.dart';
 import 'package:cupola/features/prowlarr/presentation/widgets/prowlarr_indexer_tile.dart';
 import 'package:cupola/features/prowlarr/presentation/widgets/prowlarr_list_shimmer.dart';
+import 'package:cupola/features/services/presentation/service_tab_well.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
@@ -264,6 +265,7 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final well = ServiceTabWell.insetOf(context);
     // Asked before anything is read, and that is new with the tab model. This
     // page used to be reachable only by tapping through a configured service,
     // so an unconfigured Prowlarr could only arrive here by deep link and got
@@ -418,7 +420,7 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
             // cancel appear only while selecting, when they are the only thing
             // saying the list is in that mode.
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs + well),
               child: Row(
                 children: [
                   if (_selecting) ...[
@@ -432,10 +434,10 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
             ),
           ],
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.lg + well,
               AppSpacing.sm,
-              AppSpacing.lg,
+              AppSpacing.lg + well,
               0,
             ),
             child: TextField(
@@ -465,23 +467,26 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
               ),
             ),
           ),
-          _FilterBar(
-            protocol: _protocol,
-            status: _status,
-            categoryCount: _categories.length,
-            sortKey: _sortKey,
-            ascending: _ascending,
-            onProtocol: (value) => _changeFilter(() => _protocol = value),
-            onStatus: (value) => _changeFilter(() => _status = value),
-            onCategories: _pickCategories,
-            onSort: (key) => setState(() {
-              if (_sortKey == key) {
-                _ascending = !_ascending;
-              } else {
-                _sortKey = key;
-                _ascending = true;
-              }
-            }),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: well),
+            child: _FilterBar(
+              protocol: _protocol,
+              status: _status,
+              categoryCount: _categories.length,
+              sortKey: _sortKey,
+              ascending: _ascending,
+              onProtocol: (value) => _changeFilter(() => _protocol = value),
+              onStatus: (value) => _changeFilter(() => _status = value),
+              onCategories: _pickCategories,
+              onSort: (key) => setState(() {
+                if (_sortKey == key) {
+                  _ascending = !_ascending;
+                } else {
+                  _sortKey = key;
+                  _ascending = true;
+                }
+              }),
+            ),
           ),
           Expanded(
             child: indexersAsync.when(
@@ -542,6 +547,8 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
                   child: ListView.builder(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: EdgeInsets.only(
+                      left: well,
+                      right: well,
                       top: AppSpacing.sm,
                       bottom: FloatingNavBarMetrics.getScrollViewBottomPadding(
                         context,
