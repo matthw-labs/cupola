@@ -29,6 +29,9 @@ Each sheet is drawn in the dark and the light room, on a phone.
 - Shares · SMB: the SMB service running, the `media` and `backups` shares, the enabled and the disabled row, and the `New` FAB over the shell's floating bar.
 - Text at 200%: the same page at twice the reading size; the bar's own labels clamp at 1.3×, the FAB keeps its clearance.
 
+On a wide window the rows read in the 720 reading well, not across the page; the catalog draws it at 1280 wide and at a tablet's 1180.
+
+
 ## Do / don't
 
 - Do keep the FAB's bottom on `FloatingNavBarMetrics`, never a bare 16: the shell's bar is translucent, and a FAB under it is neither readable nor reliably tappable.

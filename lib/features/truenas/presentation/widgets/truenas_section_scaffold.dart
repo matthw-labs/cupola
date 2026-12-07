@@ -11,6 +11,7 @@ import 'package:cupola/core/widgets/capability_banner.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:cupola/core/widgets/glass_app_bar.dart';
 import 'package:cupola/core/widgets/page_tabs.dart';
+import 'package:cupola/features/services/presentation/service_tab_well.dart';
 import 'package:cupola/core/widgets/page_title.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -127,6 +128,9 @@ class TrueNasSectionScaffold extends StatelessWidget {
   /// banners and body as they are.
   Widget _hosted(BuildContext context, TrueNasTabHost host) {
     final views = TrueNasView.of(host.tab);
+    // The views bar and the banners belong to the rows under them: on a wide
+    // window they stand in the same reading well (`ServiceTabWell`).
+    final well = ServiceTabWell.insetOf(context);
     final padding = EdgeInsets.only(
       top: host.topPadding + MediaQuery.paddingOf(context).top,
     );
@@ -147,7 +151,7 @@ class TrueNasSectionScaffold extends StatelessWidget {
           children: [
             if (views.length > 1)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg + well),
                 child: PageTabs<TrueNasView>(
                   values: views,
                   selected: host.view ?? views.first,
@@ -156,13 +160,23 @@ class TrueNasSectionScaffold extends StatelessWidget {
                   onSelected: (view) => context.go(view.location),
                 ),
               ),
-            if (showVersionBanner) const TrueNasVersionBanner(),
+            if (showVersionBanner)
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: well),
+                child: const TrueNasVersionBanner(),
+              ),
             if (capabilityAreas case final areas?)
-              Consumer(
-                builder: (context, ref, _) => CapabilityBannerSlot(
-                  connectionId: capabilityConnectionId(ref, ServiceKey.truenas),
-                  copy: trueNasCapabilityCopy,
-                  resources: areas,
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: well),
+                child: Consumer(
+                  builder: (context, ref, _) => CapabilityBannerSlot(
+                    connectionId: capabilityConnectionId(
+                      ref,
+                      ServiceKey.truenas,
+                    ),
+                    copy: trueNasCapabilityCopy,
+                    resources: areas,
+                  ),
                 ),
               ),
             Expanded(child: body),
