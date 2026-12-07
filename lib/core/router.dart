@@ -84,6 +84,7 @@ import 'package:cupola/features/import/presentation/manual_import_routes.dart';
 import 'package:cupola/features/onboarding/data/onboarding_provider.dart';
 import 'package:cupola/features/home/presentation/edit_home_page.dart';
 import 'package:cupola/features/home/presentation/home_screen.dart';
+import 'package:cupola/features/home/presentation/whats_new_on_home.dart';
 import 'package:cupola/features/requests/presentation/requests_screen.dart';
 import 'package:cupola/features/shell/domain/shell_audience.dart';
 import 'package:cupola/core/capability/audience.dart';
@@ -1942,7 +1943,8 @@ Page<void> _activityPage(GoRouterState state, ActivityTab tab) => _tabPage(
 RouteBase _branchRootFor(NavTab tab) => switch (tab) {
   NavTab.home => GoRoute(
     path: ServiceRoutes.home,
-    pageBuilder: (context, state) => _tabPage(state, const HomeScreen()),
+    pageBuilder: (context, state) =>
+        _tabPage(state, const WhatsNewOnHome(child: HomeScreen())),
     routes: [_page('edit', (state) => const EditHomePage()), ..._mediaRoutes()],
   ),
   NavTab.stack => GoRoute(

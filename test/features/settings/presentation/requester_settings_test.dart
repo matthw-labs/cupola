@@ -12,6 +12,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/presentation/requester_account_page.dart';
 import 'package:cupola/features/settings/presentation/settings_home_screen.dart';
 import 'package:cupola/features/settings/presentation/widgets/settings_master_detail.dart';
+import 'package:cupola/features/settings/presentation/widgets/settings_summary_cards.dart';
 import 'package:cupola/features/shell/presentation/portal_coach_mark.dart';
 
 import '../../../test_helpers/profiles/profiles.dart';
@@ -383,6 +384,16 @@ void main() {
         );
       }
       expect(find.text('Signed in as ${WorldPeople.anna}'), findsOne);
+      // The pane is a lazy list, and its About group (What's new, Privacy)
+      // now sits above the last row: scroll to it before it is looked for.
+      await tester.scrollUntilVisible(
+        find.text('Set up a service'),
+        300,
+        scrollable: find.descendant(
+          of: find.byType(SettingsSummaryPane),
+          matching: find.byType(Scrollable),
+        ),
+      );
       expect(find.text('Set up a service'), findsOne);
       for (final row in operatorsRows) {
         expect(find.text(row), findsNothing, reason: row);

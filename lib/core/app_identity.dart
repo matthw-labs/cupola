@@ -36,6 +36,14 @@ const String kAppName = 'Cupola';
 /// reading it.
 const String kAppVersion = '1.3.0';
 
+/// The store's build number, mirroring `pubspec.yaml`'s `+N`.
+///
+/// It is the one number the store changelog files are named by: the notes
+/// for this build are `fastlane/metadata/android/en-US/changelogs/<kAppBuild>.txt`,
+/// which "What's new" reads. `test/core/app_identity_test.dart` fails when it
+/// falls behind the pubspec, so a release bumps it with the version.
+const int kAppBuild = 4;
+
 /// The prerelease this build is, without its dash (`beta`), or empty for a
 /// stable release.
 ///

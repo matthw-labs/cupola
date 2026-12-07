@@ -10,6 +10,7 @@ import 'package:cupola/features/activity/data/activity_live.dart';
 import 'package:cupola/features/home/data/home_live.dart';
 import 'package:cupola/features/npm/presentation/npm_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
+import 'package:cupola/features/settings/data/whats_new_provider.dart';
 
 import 'package:cupola/demo/world/config_profile.dart';
 import 'package:cupola/demo/world/profile_network.dart';
@@ -62,6 +63,10 @@ class ProfileHarness {
       // Featured standing still, for the same reason: its slides move on a
       // timer of their own, which the pager's own test drives.
       featuredAdvancesProvider.overrideWithValue(false),
+      // No release notes: a profile opened on the Home is an install that has
+      // been here before, so What's new would otherwise offer its sheet over
+      // the page. The sheet has its own test.
+      whatsNewNotesProvider.overrideWith((ref) async => const <String>[]),
       ...overrides,
     ]);
   }

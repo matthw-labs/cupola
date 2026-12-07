@@ -35,6 +35,25 @@ void main() {
       );
     });
 
+    // The store's build number names the changelog file "What's new" reads, so
+    // a release that moves the pubspec's `+N` without `kAppBuild` would show
+    // the previous release's notes, or none.
+    test('the build matches the pubspec +N the store reads', () {
+      final pubspec = File('pubspec.yaml').readAsLinesSync();
+      final versionLine = pubspec.firstWhere(
+        (line) => line.startsWith('version:'),
+        orElse: () => '',
+      );
+      final declared = versionLine.split('+').last.trim();
+      expect(
+        kAppBuild.toString(),
+        declared,
+        reason:
+            'kAppBuild tracks the pubspec build number by hand; update it in '
+            'lib/core/app_identity.dart when the pubspec +N moves',
+      );
+    });
+
     // Apache-2.0 rather than MIT is load-bearing rather than decorative: the
     // relicense landed on this branch only, so a footer hardcoding the other one
     // would make a legal claim about the wrong tree. `LICENSE` at the root is

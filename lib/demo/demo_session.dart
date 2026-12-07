@@ -15,6 +15,7 @@ import 'package:cupola/core/network/pinned_image_cache.dart';
 import 'package:cupola/core/network/route_poster.dart';
 import 'package:cupola/core/network/unanswered_addresses.dart';
 import 'package:cupola/core/startup/startup_overrides.dart';
+import 'package:cupola/demo/in_demo.dart';
 import 'package:cupola/demo/world/artwork.dart';
 import 'package:cupola/demo/world/fixtures.dart';
 import 'package:cupola/demo/world/profiles.dart';
@@ -155,6 +156,7 @@ class DemoSession {
         (ref, target) => ReleaseSearchReach.whileOpen,
       ),
       demoSessionProvider.overrideWith((ref) => session),
+      inDemoProvider.overrideWithValue(true),
     ];
     return session = DemoSession._(network, overrides, ends);
   }
