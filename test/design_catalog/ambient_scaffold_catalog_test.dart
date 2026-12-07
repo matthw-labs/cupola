@@ -95,7 +95,7 @@ Widget _radarrHome({double offset = 72}) => ServiceHomeScreen(
   ),
 );
 
-Widget _truenasHub() => AmbientScaffold(
+Widget _truenasSection() => AmbientScaffold(
   accent: ServiceKey.truenas.accent,
   appBar: const GlassAppBar(title: Text('TrueNAS')),
   body: ListView(
@@ -187,9 +187,9 @@ void main() {
         height: 640,
       ),
       CatalogScene(
-        'AmbientScaffold(appBar: GlassAppBar) · the TrueNAS hub at rest over '
+        'AmbientScaffold(appBar: GlassAppBar) · a TrueNAS section page at rest over '
         'the bare room',
-        (_) => _phone(_truenasHub()),
+        (_) => _phone(_truenasSection()),
         width: 390,
         height: 420,
       ),
@@ -229,7 +229,7 @@ void main() {
         'AmbientScaffold(appBar: GlassAppBar) on a wide desktop window · the '
         'glass runs the full width, the title lines up with the content well '
         'under it',
-        (_) => _truenasHub(),
+        (_) => _truenasSection(),
         width: 1328,
         height: 300,
         platform: CatalogPlatform.desktop,
@@ -244,8 +244,8 @@ void main() {
         textScale: catalogTextScale,
       ),
       CatalogScene(
-        'Text at 200% · AmbientScaffold(appBar: GlassAppBar): the TrueNAS hub',
-        (_) => _phone(_truenasHub()),
+        'Text at 200% · AmbientScaffold(appBar: GlassAppBar): a TrueNAS section page',
+        (_) => _phone(_truenasSection()),
         width: 390,
         height: 560,
         textScale: catalogTextScale,

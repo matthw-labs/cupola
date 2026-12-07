@@ -12,7 +12,6 @@ import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 import 'package:cupola/features/truenas/presentation/widgets/charts/line_area_chart.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_async_body.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
-import 'package:cupola/features/truenas/presentation/truenas_console_shell.dart';
 
 /// Reporting graphs to show, in order.
 ///
@@ -74,50 +73,48 @@ class _TrueNasReportingScreenState
 
     return TrueNasSectionScaffold(
       title: 'Reporting',
-      body: TrueNasConsoleShell(
-        child: RefreshIndicator(
-          onRefresh: () async => ref.invalidate(_reportingProvider(query)),
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
-              FloatingNavBarMetrics.getScrollViewBottomPadding(context),
-            ),
-            children: [
-              Center(
-                child: SegmentedButton<String>(
-                  showSelectedIcon: false,
-                  segments: [
-                    for (final entry in _units.entries)
-                      ButtonSegment(value: entry.key, label: Text(entry.value)),
-                  ],
-                  selected: {_unit},
-                  onSelectionChanged: (value) =>
-                      setState(() => _unit = value.first),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              TrueNasAsyncBody.inline(
-                value: graphs,
-                onRetry: () => ref.invalidate(_reportingProvider(query)),
-                skeleton: AppSkeleton.listRows(count: 4),
-                data: (list) => list.isEmpty
-                    ? AppCard.surfaceOutlined(
-                        child: Text(
-                          'No reporting data available.',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      )
-                    : Column(
-                        children: [
-                          for (final graph in list) _GraphCard(graph: graph),
-                        ],
-                      ),
-              ),
-            ],
+      body: RefreshIndicator(
+        onRefresh: () async => ref.invalidate(_reportingProvider(query)),
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           ),
+          children: [
+            Center(
+              child: SegmentedButton<String>(
+                showSelectedIcon: false,
+                segments: [
+                  for (final entry in _units.entries)
+                    ButtonSegment(value: entry.key, label: Text(entry.value)),
+                ],
+                selected: {_unit},
+                onSelectionChanged: (value) =>
+                    setState(() => _unit = value.first),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            TrueNasAsyncBody.inline(
+              value: graphs,
+              onRetry: () => ref.invalidate(_reportingProvider(query)),
+              skeleton: AppSkeleton.listRows(count: 4),
+              data: (list) => list.isEmpty
+                  ? AppCard.surfaceOutlined(
+                      child: Text(
+                        'No reporting data available.',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    )
+                  : Column(
+                      children: [
+                        for (final graph in list) _GraphCard(graph: graph),
+                      ],
+                    ),
+            ),
+          ],
         ),
       ),
     );

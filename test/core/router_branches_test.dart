@@ -52,8 +52,8 @@ const _secondSeerr = ServiceInstance(
 /// case here loops over this list, so a service missing from it is a service
 /// whose branch order, nesting and detail placement nothing checks.
 ///
-/// Eighteen and not nineteen because TrueNAS is the console exception by
-/// design: ten sections do not fit a bar, and `tabsFor` returns null for it.
+/// Nineteen: TrueNAS joined the model with five tabs, its views are the query
+/// values of two of them.
 const List<ServiceKey> _tabbedServices = [
   ServiceKey.seerr,
   ServiceKey.radarr,
@@ -73,6 +73,7 @@ const List<ServiceKey> _tabbedServices = [
   ServiceKey.dockge,
   ServiceKey.unraid,
   ServiceKey.nginxProxyManager,
+  ServiceKey.truenas,
 ];
 
 /// Every page pushed from inside a tab's branch, by the branch that owns it, in
@@ -94,6 +95,22 @@ const List<ServiceKey> _tabbedServices = [
 /// `'<record>/:id'` where it does not.
 const List<({ServiceKey service, ServiceTab tab, String path})>
 _tabDetailPaths = [
+  (service: ServiceKey.truenas, tab: ServiceTab.overview, path: 'graphs'),
+  (service: ServiceKey.truenas, tab: ServiceTab.apps, path: 'app/:name'),
+  (service: ServiceKey.truenas, tab: ServiceTab.apps, path: 'containers/:id'),
+  (service: ServiceKey.truenas, tab: ServiceTab.apps, path: 'vms/:id'),
+  (service: ServiceKey.truenas, tab: ServiceTab.storage, path: 'pool/:name'),
+  (service: ServiceKey.truenas, tab: ServiceTab.storage, path: 'dataset'),
+  (service: ServiceKey.truenas, tab: ServiceTab.system, path: 'general'),
+  (service: ServiceKey.truenas, tab: ServiceTab.system, path: 'advanced'),
+  (service: ServiceKey.truenas, tab: ServiceTab.system, path: 'services'),
+  (service: ServiceKey.truenas, tab: ServiceTab.system, path: 'network'),
+  (service: ServiceKey.truenas, tab: ServiceTab.system, path: 'credentials'),
+  (service: ServiceKey.truenas, tab: ServiceTab.system, path: 'certificates'),
+  (service: ServiceKey.truenas, tab: ServiceTab.system, path: 'email'),
+  (service: ServiceKey.truenas, tab: ServiceTab.system, path: 'update'),
+  (service: ServiceKey.truenas, tab: ServiceTab.system, path: 'ntp'),
+  (service: ServiceKey.truenas, tab: ServiceTab.system, path: 'alert-settings'),
   (service: ServiceKey.radarr, tab: ServiceTab.library, path: 'movie/:id'),
   (service: ServiceKey.sonarr, tab: ServiceTab.library, path: 'series/:id'),
   (service: ServiceKey.lidarr, tab: ServiceTab.library, path: 'artist/:id'),

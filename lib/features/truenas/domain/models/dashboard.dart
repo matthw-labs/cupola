@@ -17,7 +17,8 @@ class TrueNasDashboard {
     required this.services,
   });
 
-  /// Active (non-dismissed) alerts.
+  /// The alerts that need somebody (`trueNasAlertNeedsSomebody`): the set
+  /// Needs you lists, and the Alerts count the Overview and the Stack row show.
   List<TrueNasAlert> get activeAlerts =>
-      alerts.where((a) => !a.dismissed).toList(growable: false);
+      alerts.where(trueNasAlertNeedsSomebody).toList(growable: false);
 }

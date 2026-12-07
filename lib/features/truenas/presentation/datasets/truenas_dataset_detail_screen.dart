@@ -23,7 +23,6 @@ import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_info_row.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_async_body.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
-import 'package:cupola/features/truenas/presentation/truenas_console_shell.dart';
 import 'package:cupola/features/truenas/presentation/truenas_capability.dart';
 import 'package:cupola/features/truenas/domain/truenas_capability.dart';
 
@@ -119,28 +118,26 @@ class TrueNasDatasetDetailScreen extends ConsumerWidget {
           orElse: () => const SizedBox.shrink(),
         ),
       ],
-      body: TrueNasConsoleShell(
-        child: TrueNasAsyncBody(
-          value: dataset,
-          onRetry: () {
-            ref.invalidate(truenasDatasetProvider(datasetId));
-            ref.invalidate(truenasSnapshotsProvider(datasetId));
-          },
-          skeleton: ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            children: [AppSkeleton.detailBody()],
-          ),
-          data: (d) => d == null
-              ? ListView(
-                  children: const [
-                    Padding(
-                      padding: EdgeInsets.all(AppSpacing.xl),
-                      child: Text('Dataset not found.'),
-                    ),
-                  ],
-                )
-              : _DetailBody(dataset: d),
+      body: TrueNasAsyncBody(
+        value: dataset,
+        onRetry: () {
+          ref.invalidate(truenasDatasetProvider(datasetId));
+          ref.invalidate(truenasSnapshotsProvider(datasetId));
+        },
+        skeleton: ListView(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          children: [AppSkeleton.detailBody()],
         ),
+        data: (d) => d == null
+            ? ListView(
+                children: const [
+                  Padding(
+                    padding: EdgeInsets.all(AppSpacing.xl),
+                    child: Text('Dataset not found.'),
+                  ),
+                ],
+              )
+            : _DetailBody(dataset: d),
       ),
     );
   }

@@ -59,9 +59,8 @@ import 'package:cupola/features/truenas/data/truenas_ws_client.dart';
 ///    [AppErrorState], which leads with the remedy where the form holds one
 ///    (`Paste the key again`) and with Retry where retrying can work.
 ///
-/// The well lives *inside* the console pane, so the 232 rail stays visible and
-/// live beside it at every width: callers put this under
-/// `TrueNasConsoleShell(child: …)`, never around it.
+/// The well lives inside the page's own body, under the tab bar: callers put
+/// this as the body, never around the bar.
 class TrueNasAsyncBody<T> extends StatelessWidget {
   /// A section's whole body: pull-to-refresh, a list-shaped skeleton.
   const TrueNasAsyncBody({

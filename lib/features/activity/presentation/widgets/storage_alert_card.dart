@@ -32,14 +32,16 @@ import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 ///
 /// The pool is read on the TrueNAS that raised the alert. Scrub tank asks
 /// first, then the card says how far the scrub has got, read again every
-/// minute while it runs. Open alert is always beside it. An alert that names
-/// no disk, or a disk no pool holds, is the plain card with Open alert.
+/// minute while it runs. Open alert is beside it when the alert has a route
+/// (an alert shown where it lives, with no route, has none). An alert that
+/// names no disk, or a disk no pool holds, is the plain card with Open alert.
 class StorageAlertCard extends ConsumerStatefulWidget {
   const StorageAlertCard({
     super.key,
     required this.decision,
     this.divided = false,
     this.whole = false,
+    this.onDismiss,
   }) : _row = false;
 
   /// A line of a wide list ([FaultCard.row]).
@@ -47,6 +49,7 @@ class StorageAlertCard extends ConsumerStatefulWidget {
     super.key,
     required this.decision,
     this.divided = false,
+    this.onDismiss,
   }) : whole = false,
        _row = true;
 
@@ -55,6 +58,10 @@ class StorageAlertCard extends ConsumerStatefulWidget {
 
   /// The Needs you page's card: a slab of its own, the pool's evidence.
   final bool whole;
+
+  /// Dismisses an alert shown where it lives (the Overview's); null draws no
+  /// Dismiss. Passed on to the plain card as well.
+  final Future<void> Function()? onDismiss;
 
   final bool _row;
 
@@ -70,11 +77,16 @@ class _StorageAlertCardState extends ConsumerState<StorageAlertCard> {
     final decision = widget.decision;
     final disk = decision.subject;
     final plain = widget._row
-        ? DecisionFaultCard.row(decision: decision, divided: widget.divided)
+        ? DecisionFaultCard.row(
+            decision: decision,
+            divided: widget.divided,
+            onDismiss: widget.onDismiss,
+          )
         : DecisionFaultCard(
             decision: decision,
             divided: widget.divided,
             whole: widget.whole,
+            onDismiss: widget.onDismiss,
           );
     if (disk == null) return plain;
     final key = (instanceId: decision.instanceId, disk: disk);
@@ -140,7 +152,17 @@ class _StorageAlertCardState extends ConsumerState<StorageAlertCard> {
       facts: poolEvidence(disk, pool),
       primary: scrub,
       running: running,
-      secondary: [openAlert],
+      // An alert with no route is shown where it lives: nothing to open.
+      secondary: [
+        if (decision.route != null) openAlert,
+        if (widget.onDismiss case final dismiss?)
+          trueNasDismissAction(
+            context,
+            ref,
+            connectionId: decision.instanceId,
+            onDismiss: dismiss,
+          ),
+      ],
       divided: widget.divided,
     );
   }
@@ -185,6 +207,6 @@ class _StorageAlertCardState extends ConsumerState<StorageAlertCard> {
   Future<void> _openAlert() async {
     await bringUnderLens(ref, ServiceKey.truenas, widget.decision.instanceId);
     if (!mounted) return;
-    context.go(ServiceRoutes.truenasDashboard);
+    context.go(ServiceRoutes.truenasOverview);
   }
 }

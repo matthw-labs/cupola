@@ -100,9 +100,8 @@ class ServiceTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tabs = tabsFor(service);
-    // TrueNAS. Ten sections are too many for a bar, so it keeps its console:
-    // and a console is not an empty bar, so nothing is drawn rather than an
-    // empty strip that would read as tabs that failed to load.
+    // A service not in [serviceTabs] has no bar. Nothing is drawn rather than
+    // an empty strip that would read as tabs that failed to load.
     if (tabs == null) return const SizedBox.shrink();
 
     final theme = Theme.of(context);

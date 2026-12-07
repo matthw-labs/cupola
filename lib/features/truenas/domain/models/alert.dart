@@ -58,6 +58,12 @@ class TrueNasAlert {
   }
 }
 
+/// Whether [alert] is a fault somebody must act on: not dismissed, and at
+/// warning or worse. The one definition Needs you and the Alerts count both
+/// read; an INFO or NOTICE alert is news, never a fault.
+bool trueNasAlertNeedsSomebody(TrueNasAlert alert) =>
+    !alert.dismissed && alert.needsAttention;
+
 final _uncorrected = RegExp(r'^(\d+) uncorrectable errors? reported for (\S+)');
 
 /// The disk [alert] reports uncorrectable errors on, and how many: from its

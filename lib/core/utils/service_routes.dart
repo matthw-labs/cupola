@@ -37,9 +37,7 @@ class ServiceRoutes {
   static const legacyOnboarding = '/onboarding';
 
   /// The Stack tab, and the prefix every service's room hangs off: one
-  /// service is a *service home* at `/stack/{key}`. TrueNAS keeps the word
-  /// "dashboard" for its own console section because the app does not rename
-  /// another product's furniture.
+  /// service is a *service home* at `/stack/{key}`.
   static const stack = '/stack';
 
   /// The requester's own requests: her third tab.
@@ -310,39 +308,39 @@ class ServiceRoutes {
   static ArgumentError _notAMediaServer(ServiceKey service) =>
       ArgumentError.value(service.name, 'service', 'has no media server route');
 
-  // ── TrueNAS sections ──────────────────────────────────────────────────────
-  static const truenasDashboard = '$truenas/dashboard';
-  static const truenasStorage = '$truenas/storage';
-  static const truenasPoolBase = '$truenasStorage/pool';
-  static const truenasDatasets = '$truenas/datasets';
-  static const truenasDatasetDetail = '$truenasDatasets/detail';
-  static const truenasShares = '$truenas/shares';
-  static const truenasDataProtection = '$truenas/data-protection';
-  static const truenasContainers = '$truenas/containers';
-  static const truenasContainerBase = '$truenasContainers/instance';
-  static const truenasVms = '$truenas/vms';
-  static const truenasVmBase = '$truenasVms/instance';
+  // ── TrueNAS, under the tab model: five tab roots and the pages inside them.
+  // The views of Apps and Storage are query values of their roots
+  // (`TrueNasView`), so no view has an address of its own.
+  static const truenasOverview = '$truenas/overview';
   static const truenasApps = '$truenas/apps';
-  static const truenasAppBase = '$truenasApps/app';
-  static const truenasReporting = '$truenas/reporting';
+  static const truenasStorage = '$truenas/storage';
+  static const truenasProtection = '$truenas/protection';
   static const truenasSystem = '$truenas/system';
 
-  /// Pool detail, e.g. `/services/truenas/storage/pool/tank`.
-  static String truenasPool(String name) => '$truenasPoolBase/$name';
+  /// The reporting graphs, pushed on the Overview.
+  static const truenasGraphs = '$truenasOverview/graphs';
+  static const _truenasPoolBase = '$truenasStorage/pool';
+  static const _truenasDatasetDetail = '$truenasStorage/dataset';
+  static const _truenasAppBase = '$truenasApps/app';
+  static const _truenasContainerBase = '$truenasApps/containers';
+  static const _truenasVmBase = '$truenasApps/vms';
+
+  /// Pool detail, e.g. `/stack/truenas/storage/pool/tank`.
+  static String truenasPool(String name) => '$_truenasPoolBase/$name';
 
   /// Dataset detail. ZFS ids contain `/`, so the id travels as a query
   /// parameter rather than a path segment.
   static String truenasDataset(String id) =>
-      _withQuery(truenasDatasetDetail, {'id': id});
+      _withQuery(_truenasDatasetDetail, {'id': id});
 
   /// Container/VM instance detail (Incus instance name is a single segment).
-  static String truenasContainer(String id) => '$truenasContainerBase/$id';
-  static String truenasVm(String id) => '$truenasVmBase/$id';
+  static String truenasContainer(String id) => '$_truenasContainerBase/$id';
+  static String truenasVm(String id) => '$_truenasVmBase/$id';
 
   /// Installed app detail by app name.
-  static String truenasApp(String name) => '$truenasAppBase/$name';
+  static String truenasApp(String name) => '$_truenasAppBase/$name';
 
-  /// A System sub-section, e.g. `/services/truenas/system/network`.
+  /// A System sub-section, e.g. `/stack/truenas/system/network`.
   static String truenasSystemSection(String section) =>
       '$truenasSystem/$section';
 

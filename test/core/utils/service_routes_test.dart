@@ -776,7 +776,36 @@ void main() {
       expect(ServiceRoutes.npmAuditLog, '/stack/npm/audit-log');
     });
 
-    test('every tab of the three infrastructure services has a constant', () {
+    test('the TrueNAS tab roots are spelled by the tabs they mount', () {
+      // Five roots, one per tab of its bar. The views of Apps and Storage are
+      // query values of these roots, so no view has a constant of its own.
+      expect(
+        ServiceRoutes.truenasOverview,
+        '${ServiceRoutes.truenas}/${ServiceTab.overview.segment}',
+      );
+      expect(
+        ServiceRoutes.truenasApps,
+        '${ServiceRoutes.truenas}/${ServiceTab.apps.segment}',
+      );
+      expect(
+        ServiceRoutes.truenasStorage,
+        '${ServiceRoutes.truenas}/${ServiceTab.storage.segment}',
+      );
+      expect(
+        ServiceRoutes.truenasProtection,
+        '${ServiceRoutes.truenas}/${ServiceTab.protection.segment}',
+      );
+      expect(
+        ServiceRoutes.truenasSystem,
+        '${ServiceRoutes.truenas}/${ServiceTab.system.segment}',
+      );
+      expect(
+        ServiceRoutes.truenasGraphs,
+        '${ServiceRoutes.truenasOverview}/graphs',
+      );
+    });
+
+    test('every tab of the infrastructure services has a constant', () {
       // The other half of the tie above: those cases prove each constant is
       // spelled by a tab, this one proves no tab was left without one. A bar
       // entry with no route constant is a link nobody can build.
@@ -800,6 +829,13 @@ void main() {
           ServiceRoutes.npmCertificates,
           ServiceRoutes.npmAccessLists,
           ServiceRoutes.npmAuditLog,
+        ],
+        ServiceKey.truenas: [
+          ServiceRoutes.truenasOverview,
+          ServiceRoutes.truenasApps,
+          ServiceRoutes.truenasStorage,
+          ServiceRoutes.truenasProtection,
+          ServiceRoutes.truenasSystem,
         ],
       };
 

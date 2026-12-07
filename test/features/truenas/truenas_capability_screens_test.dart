@@ -1,14 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/features/services/domain/service_summary.dart';
+import 'package:cupola/features/services/presentation/services_probe.dart';
 import 'package:cupola/core/capability/capability_scope.dart';
 import 'package:cupola/core/widgets/capability_banner.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/truenas/data/truenas_ws_client.dart';
+import 'package:cupola/features/truenas/presentation/overview/truenas_overview_screen.dart';
 import 'package:cupola/features/truenas/presentation/apps/truenas_app_detail_screen.dart';
 import 'package:cupola/features/truenas/presentation/apps/truenas_apps_screen.dart';
-import 'package:cupola/features/truenas/presentation/dashboard/truenas_dashboard_screen.dart';
 import 'package:cupola/features/truenas/presentation/data_protection/truenas_data_protection_screen.dart';
 import 'package:cupola/features/truenas/presentation/datasets/truenas_dataset_detail_screen.dart';
 import 'package:cupola/features/truenas/presentation/datasets/truenas_datasets_screen.dart';
@@ -20,7 +24,6 @@ import 'package:cupola/features/truenas/presentation/system/truenas_services_scr
 import 'package:cupola/features/truenas/presentation/system/truenas_system_config_screens.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_system_hub_screen.dart';
 import 'package:cupola/features/truenas/presentation/truenas_capability.dart';
-import 'package:cupola/features/truenas/presentation/truenas_console_shell.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 import 'package:cupola/features/truenas/presentation/virt/truenas_virt_detail_screen.dart';
 import 'package:cupola/features/truenas/presentation/virt/truenas_virt_screen.dart';
@@ -160,6 +163,9 @@ Future<_FakeNas> _pump(
         ...await settingsScopeOverrides(configured: const [ServiceKey.truenas]),
         truenasClientProvider.overrideWithValue(nas),
         capabilityOverride({_id: grant}),
+        serviceSummaryProvider.overrideWith(
+          (ref, service) => Completer<ServiceSummary>().future,
+        ),
       ],
       child: MaterialApp(home: page),
     ),
@@ -183,11 +189,6 @@ _Control _c(Finder control, String verb, {Finder? menu}) =>
 
 /// Rows 1–14 of the write inventory.
 final _pages = <(String, Widget Function(), List<_Control> Function())>[
-  (
-    '1 Dashboard',
-    () => const TrueNasDashboardScreen(),
-    () => [_c(find.widgetWithText(TextButton, 'Dismiss'), 'dismiss alerts')],
-  ),
   (
     '2 Datasets',
     () => const TrueNasDatasetsScreen(),
@@ -339,6 +340,49 @@ void _clearToasts(WidgetTester tester) {
 }
 
 void main() {
+  // The Overview's Dismiss is a way out, not a gated button: a secondary
+  // action cannot be dimmed, so it answers on the tap instead. Outside the
+  // table, which asserts a dimmed hint on every write.
+  group('1 Overview', () {
+    testWidgets(
+      'a read-only key: Dismiss answers on the tap and makes no call',
+      (tester) async {
+        final nas = await _pump(
+          tester,
+          const TrueNasOverviewScreen(),
+          grant: const CapabilityGrant.readOnly(),
+        );
+        final dismiss = find.widgetWithText(OutlinedButton, 'Dismiss');
+        await tester.ensureVisible(dismiss);
+        await tester.tap(dismiss);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text(trueNasBlockedMessage('dismiss alerts')),
+          findsOneWidget,
+        );
+        expect(nas.writes, isEmpty);
+        await _unmount(tester);
+      },
+    );
+
+    testWidgets('a read-write key: Dismiss makes the call', (tester) async {
+      final nas = await _pump(
+        tester,
+        const TrueNasOverviewScreen(),
+        grant: const CapabilityGrant.readWrite(),
+      );
+      final dismiss = find.widgetWithText(OutlinedButton, 'Dismiss');
+      await tester.ensureVisible(dismiss);
+      await tester.tap(dismiss);
+      await tester.pumpAndSettle();
+
+      expect(nas.writes, contains('alert.dismiss'));
+      expect(find.text(trueNasBlockedMessage('dismiss alerts')), findsNothing);
+      await _unmount(tester);
+    });
+  });
+
   for (final (name, page, controls) in _pages) {
     group(name, () {
       testWidgets('a read-only key: one banner, first; every write dimmed, '
@@ -351,13 +395,6 @@ void main() {
 
         expect(find.byType(CapabilityBanner), findsOneWidget);
         expect(find.text(trueNasCapabilityCopy.answered), findsOneWidget);
-        final shell = find.byType(TrueNasConsoleShell);
-        if (shell.evaluate().isNotEmpty) {
-          expect(
-            tester.getBottomLeft(find.byType(CapabilityBanner)).dy,
-            lessThanOrEqualTo(tester.getTopLeft(shell.first).dy),
-          );
-        }
 
         for (final c in controls()) {
           await _open(tester, c);
@@ -474,14 +511,17 @@ void main() {
           ),
           truenasClientProvider.overrideWithValue(nas),
           capabilityOverride(),
+          serviceSummaryProvider.overrideWith(
+            (ref, service) => Completer<ServiceSummary>().future,
+          ),
         ],
-        child: const MaterialApp(home: TrueNasDashboardScreen()),
+        child: MaterialApp(home: const TrueNasOverviewScreen()),
       ),
     );
     await tester.pumpAndSettle();
     expect(find.byType(CapabilityBanner), findsNothing);
 
-    await tester.tap(find.widgetWithText(TextButton, 'Dismiss'));
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Dismiss'));
     await tester.pumpAndSettle();
 
     expect(find.text(trueNasCapabilityCopy.refusal), findsOneWidget);

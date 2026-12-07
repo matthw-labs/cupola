@@ -16,7 +16,6 @@ import 'package:cupola/features/truenas/domain/models/pool.dart';
 import 'package:cupola/features/truenas/presentation/storage/truenas_storage_providers.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_async_body.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
-import 'package:cupola/features/truenas/presentation/truenas_console_shell.dart';
 
 class TrueNasStorageScreen extends ConsumerWidget {
   const TrueNasStorageScreen({super.key});
@@ -27,33 +26,31 @@ class TrueNasStorageScreen extends ConsumerWidget {
 
     return TrueNasSectionScaffold(
       title: 'Storage',
-      body: TrueNasConsoleShell(
-        child: TrueNasAsyncBody(
-          value: pools,
-          onRetry: () => ref.invalidate(truenasPoolsProvider),
-          data: (data) => data.isEmpty
-              ? const AppEmptyState(
-                  icon: Icons.dns_rounded,
-                  title: 'No pools',
-                  message: 'This system has no storage pools.',
-                )
-              : ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    AppSpacing.md,
-                    AppSpacing.lg,
-                    FloatingNavBarMetrics.getScrollViewBottomPadding(context),
-                  ),
-                  children: [
-                    for (final pool in data)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                        child: _PoolCard(pool: pool),
-                      ),
-                  ],
+      body: TrueNasAsyncBody(
+        value: pools,
+        onRetry: () => ref.invalidate(truenasPoolsProvider),
+        data: (data) => data.isEmpty
+            ? const AppEmptyState(
+                icon: Icons.dns_rounded,
+                title: 'No pools',
+                message: 'This system has no storage pools.',
+              )
+            : ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.md,
+                  AppSpacing.lg,
+                  FloatingNavBarMetrics.getScrollViewBottomPadding(context),
                 ),
-        ),
+                children: [
+                  for (final pool in data)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                      child: _PoolCard(pool: pool),
+                    ),
+                ],
+              ),
       ),
     );
   }

@@ -68,6 +68,11 @@ const trueNasWorld = <String, Object?>{
       'smb': true,
     },
   ],
+  'virt.global.config': {'pool': 'tank', 'state': 'INITIALIZED'},
+  'virt.instance.query': [
+    {'id': 'web', 'name': 'web', 'type': 'VM', 'status': 'RUNNING'},
+    {'id': 'win11', 'name': 'win11', 'type': 'VM', 'status': 'STOPPED'},
+  ],
   'group.query': [
     {
       'id': 7,

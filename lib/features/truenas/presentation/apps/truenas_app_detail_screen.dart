@@ -15,7 +15,6 @@ import 'package:cupola/features/truenas/presentation/apps/truenas_apps_screen.da
 import 'package:cupola/features/truenas/presentation/widgets/truenas_info_row.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_async_body.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
-import 'package:cupola/features/truenas/presentation/truenas_console_shell.dart';
 import 'package:cupola/features/truenas/domain/truenas_capability.dart';
 
 class TrueNasAppDetailScreen extends ConsumerWidget {
@@ -29,21 +28,19 @@ class TrueNasAppDetailScreen extends ConsumerWidget {
     return TrueNasSectionScaffold(
       title: name,
       capabilityAreas: {TrueNasCapabilityArea.apps.key},
-      body: TrueNasConsoleShell(
-        child: TrueNasAsyncBody(
-          value: app,
-          onRetry: () => ref.invalidate(truenasAppProvider(name)),
-          data: (data) => data == null
-              ? ListView(
-                  children: const [
-                    Padding(
-                      padding: EdgeInsets.all(AppSpacing.xl),
-                      child: Text('App not found.'),
-                    ),
-                  ],
-                )
-              : _AppDetailBody(app: data),
-        ),
+      body: TrueNasAsyncBody(
+        value: app,
+        onRetry: () => ref.invalidate(truenasAppProvider(name)),
+        data: (data) => data == null
+            ? ListView(
+                children: const [
+                  Padding(
+                    padding: EdgeInsets.all(AppSpacing.xl),
+                    child: Text('App not found.'),
+                  ),
+                ],
+              )
+            : _AppDetailBody(app: data),
       ),
     );
   }

@@ -73,7 +73,7 @@ void main() {
       expect(dashboard.pools[1].healthy, isFalse);
       expect(dashboard.pools[1].usedFraction, isNull);
 
-      // Only non-dismissed alerts are "active".
+      // "Active" is a fault nobody dismissed (trueNasAlertNeedsSomebody).
       expect(dashboard.alerts, hasLength(2));
       expect(dashboard.activeAlerts, hasLength(1));
       expect(dashboard.activeAlerts.first.id, 'a1');

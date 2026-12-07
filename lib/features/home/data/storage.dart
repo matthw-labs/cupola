@@ -52,7 +52,7 @@ final homeStorageProvider = FutureProvider.autoDispose<HomeStorage>((
     // of its own.
     final service = TrueNasService(ref.watch(truenasClientForProvider(id)));
     reads.add(
-      _truenasPools(service, instanceId: id, now: now).then(
+      trueNasStoragePools(service, instanceId: id, now: now).then(
         (pools) => (pools, answered(ServiceKey.truenas, id)),
         onError: (Object error) =>
             (const <StoragePool>[], failed(ServiceKey.truenas, id, error)),
@@ -83,7 +83,7 @@ final homeStorageProvider = FutureProvider.autoDispose<HomeStorage>((
   );
 }, retry: noProviderRetry);
 
-Future<List<StoragePool>> _truenasPools(
+Future<List<StoragePool>> trueNasStoragePools(
   TrueNasService service, {
   required String instanceId,
   required DateTime now,

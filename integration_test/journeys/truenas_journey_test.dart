@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
 import 'package:cupola/core/utils/service_routes.dart';
+import 'package:cupola/features/truenas/domain/truenas_view.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
@@ -71,7 +72,7 @@ void main() {
     tester,
   ) async {
     final app = await openTrueNas(tester);
-    await app.go(tester, ServiceRoutes.truenasDatasets);
+    await app.go(tester, TrueNasView.datasets.location);
     await app.surface.see('Datasets');
 
     await tester.tap(find.text('New dataset'));
@@ -123,7 +124,7 @@ void main() {
     tester,
   ) async {
     final app = await openTrueNas(tester);
-    await app.go(tester, ServiceRoutes.truenasShares);
+    await app.go(tester, TrueNasView.shares.location);
     await app.surface.see('Shares');
 
     await tester.tap(find.byTooltip('New'));
@@ -280,7 +281,7 @@ void main() {
     await submit(tester, 'Delete app');
     await app.surface.see('Deleting Immich');
 
-    await app.go(tester, ServiceRoutes.truenasVms);
+    await app.go(tester, TrueNasView.vms.location);
     await app.surface.see('Virtualization');
     await app.surface.see('cupola-vm');
     await tester.tap(find.byTooltip('Start cupola-vm'));
@@ -295,7 +296,7 @@ void main() {
     tester,
   ) async {
     final app = await openTrueNas(tester);
-    await app.go(tester, ServiceRoutes.truenasDashboard);
+    await app.go(tester, ServiceRoutes.truenasOverview);
     await app.surface.see('Dashboard');
     // The header alone does not build the alert cards under it: scroll to the
     // first alert's own line, which also brings its Dismiss into the tree.

@@ -17,7 +17,6 @@ import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_info_row.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_async_body.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
-import 'package:cupola/features/truenas/presentation/truenas_console_shell.dart';
 import 'package:cupola/features/truenas/presentation/truenas_capability.dart';
 import 'package:cupola/features/truenas/domain/truenas_capability.dart';
 
@@ -64,21 +63,19 @@ class TrueNasPoolDetailScreen extends ConsumerWidget {
           onTap: () => _runScrub(context, ref),
         ),
       ],
-      body: TrueNasConsoleShell(
-        child: TrueNasAsyncBody(
-          value: pool,
-          onRetry: () => ref.invalidate(truenasPoolProvider(poolName)),
-          data: (data) => data == null
-              ? ListView(
-                  children: const [
-                    Padding(
-                      padding: EdgeInsets.all(AppSpacing.xl),
-                      child: Text('Pool not found.'),
-                    ),
-                  ],
-                )
-              : _PoolDetailBody(pool: data),
-        ),
+      body: TrueNasAsyncBody(
+        value: pool,
+        onRetry: () => ref.invalidate(truenasPoolProvider(poolName)),
+        data: (data) => data == null
+            ? ListView(
+                children: const [
+                  Padding(
+                    padding: EdgeInsets.all(AppSpacing.xl),
+                    child: Text('Pool not found.'),
+                  ),
+                ],
+              )
+            : _PoolDetailBody(pool: data),
       ),
     );
   }

@@ -252,12 +252,6 @@ const _gluedAllowed = <({String file, String literal, String reason})>[
     reason: 'the plural s of a noun in lidarrCountLabel, not seconds',
   ),
   (
-    file:
-        'lib/features/truenas/presentation/dashboard/truenas_dashboard_screen.dart',
-    literal: 'load 1m',
-    reason: 'the name of the one-minute load average, a caption and not a span',
-  ),
-  (
     file: 'lib/features/npm/presentation/npm_screen.dart',
     literal: 'Redirections, 404s and streams',
     reason: 'the plural of an HTTP status, not seconds',

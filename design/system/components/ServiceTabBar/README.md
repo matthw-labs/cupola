@@ -12,7 +12,7 @@ Rendered from `lib/core/widgets/service_tab_bar.dart` by `test/design_catalog/se
 
 ## `.header`, the desktop service header
 
-Used on a desktop window 720 wide or more, for every tabbed service (TrueNAS draws its own console). It replaces the phone's band and is the one lit surface on a service page.
+Used on a desktop window 720 wide or more, for every service with a bar, TrueNAS included. It replaces the phone's band and is the one lit surface on a service page.
 
 - **Room light.** A service room has no artwork, so it is lit by the neutral lamp: the band is opaque, the service's accent (the lamp, for every service) at 12% (`roomLightAlpha`) composited over `surface`, across the full 44. A bloom fills its lower 11px (`bloomHeight`), a vertical gradient from the lamp at 0 to the lamp at 30% (`bloomAlpha`), painted under the row so the labels are drawn crisp above it. No border: the selected pill already marks the row.
 - **Ink is measured against the lit band.** The labels are the room's inks, and every one clears 4.5:1 on the band in both themes. The composite is published to descendants through `ServiceBandSurface`, so the connection lens and any action placed in the header measure against the band too (`ServiceBandSurface.of(context)`; outside a header it answers `surface`).
@@ -31,15 +31,15 @@ Used on a desktop window 720 wide or more, for every tabbed service (TrueNAS dra
 
 ## Real bars
 
-The four *arr: `Overview · Library · Calendar · Queue · Wanted · History`. Seerr: `Overview · Requests · Issues · Discover · Users`. qBittorrent: `Overview · Queue · RSS`. Transmission: `Overview · Queue · Labels · Session`. Nginx Proxy Manager: `Overview · Proxy hosts · Certificates · Access lists · Audit log`. Every bar starts with Overview and holds at most six. TrueNAS has no bar: `tabsFor` returns null and nothing is drawn.
+The four *arr: `Overview · Library · Calendar · Queue · Wanted · History`. Seerr: `Overview · Requests · Issues · Discover · Users`. qBittorrent: `Overview · Queue · RSS`. Transmission: `Overview · Queue · Labels · Session`. Nginx Proxy Manager: `Overview · Proxy hosts · Certificates · Access lists · Audit log`. Every bar starts with Overview and holds at most six. TrueNAS: `Overview · Apps · Storage · Protection · System`. A service not in `serviceTabs` has no bar: `tabsFor` returns null and nothing is drawn.
 
 ## States in the catalog
 
 Each sheet is drawn in the dark and the light room.
 
-- `ServiceTabBar.header` on the desktop: Radarr with the instance lens, Transmission without.
-- `ServiceTabBar` on the phone: Radarr with Queue selected, Nginx Proxy Manager scrolling from the start.
-- Text at 200%: the phone bar and the desktop header, the labels at their 1.3× ceiling.
+- `ServiceTabBar.header` on the desktop: Radarr with the instance lens, Transmission without, TrueNAS Overview with the lens.
+- `ServiceTabBar` on the phone: Radarr with Queue selected, TrueNAS Overview (its five tabs do not fit 390pt: System is cut at the edge and the row scrolls, as Nginx Proxy Manager's does), Nginx Proxy Manager scrolling from the start.
+- Text at 200%: the phone bar (Radarr Overview, TrueNAS Storage) and the desktop header, the labels at their 1.3× ceiling.
 
 ## Do / don't
 

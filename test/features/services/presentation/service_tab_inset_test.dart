@@ -69,6 +69,18 @@ import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_provider.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_tab_screens.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
+import 'package:cupola/features/home/domain/storage.dart';
+import 'package:cupola/features/truenas/domain/models/app.dart';
+import 'package:cupola/features/truenas/domain/models/dashboard.dart';
+import 'package:cupola/features/truenas/domain/models/virt_instance.dart';
+import 'package:cupola/features/truenas/domain/truenas_view.dart';
+import 'package:cupola/features/truenas/presentation/apps/truenas_apps_providers.dart';
+import 'package:cupola/features/truenas/presentation/overview/truenas_overview_providers.dart';
+import 'package:cupola/features/truenas/presentation/overview/truenas_overview_screen.dart';
+import 'package:cupola/features/truenas/presentation/reporting/truenas_metrics_provider.dart';
+import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
+import 'package:cupola/features/truenas/presentation/virt/truenas_virt_providers.dart';
+import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
 import 'package:cupola/features/services/presentation/service_all_screens.dart';
 import 'package:cupola/features/services/presentation/service_home_screen.dart';
 import 'package:cupola/features/services/presentation/service_kpi_provider.dart';
@@ -316,6 +328,64 @@ void main() {
 
       expectClearsTheBar(tester, find.byType(ServiceOverviewIdentity));
       expectClearsTheBar(tester, find.text('First region'));
+    });
+  });
+
+  group('TrueNAS tab roots clear the glass bars', () {
+    testWidgets('the Overview\'s first region starts below the tab bar', (
+      tester,
+    ) async {
+      await pumpHosted(
+        tester,
+        service: ServiceKey.truenas,
+        tab: ServiceTab.overview,
+        overrides: [
+          truenasDashboardProvider.overrideWith(
+            (ref) => Completer<TrueNasDashboard>().future,
+          ),
+          truenasOverviewPoolsProvider.overrideWith(
+            (ref) => Completer<List<StoragePool>>().future,
+          ),
+          truenasAppsProvider.overrideWith(
+            (ref) => Completer<List<TrueNasApp>>().future,
+          ),
+          truenasVirtInstancesProvider.overrideWith(
+            (ref, type) => Completer<List<TrueNasVirtInstance>>().future,
+          ),
+          truenasDashboardMetricsProvider.overrideWith(
+            (ref) => Completer<TrueNasDashboardMetrics>().future,
+          ),
+          capabilityOverride(),
+          serviceSummaryProvider.overrideWith(
+            (ref, service) => Completer<ServiceSummary>().future,
+          ),
+        ],
+        child: const TrueNasOverviewScreen(topPadding: _hostedTopPadding),
+      );
+
+      expectClearsTheBar(tester, find.byType(ServiceOverviewIdentity));
+    });
+
+    testWidgets('a hosted section draws its first line below the tab bar', (
+      tester,
+    ) async {
+      await pumpHosted(
+        tester,
+        service: ServiceKey.truenas,
+        tab: ServiceTab.storage,
+        child: const TrueNasTabHost(
+          tab: ServiceTab.storage,
+          view: TrueNasView.pools,
+          topPadding: _hostedTopPadding,
+          child: TrueNasSectionScaffold(
+            title: 'Pools',
+            showVersionBanner: false,
+            body: Text('first line'),
+          ),
+        ),
+      );
+
+      expectClearsTheBar(tester, find.text('first line'));
     });
   });
 

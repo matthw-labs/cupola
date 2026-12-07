@@ -14,7 +14,6 @@ import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_form_sheet.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_async_body.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
-import 'package:cupola/features/truenas/presentation/truenas_console_shell.dart';
 import 'package:cupola/features/truenas/presentation/truenas_capability.dart';
 import 'package:cupola/features/truenas/domain/truenas_capability.dart';
 
@@ -49,11 +48,9 @@ class _TrueNasCredentialsScreenState
           Tab(text: 'Groups'),
         ],
       ),
-      body: TrueNasConsoleShell(
-        child: TabBarView(
-          controller: _tab,
-          children: const [_UsersTab(), _GroupsTab()],
-        ),
+      body: TabBarView(
+        controller: _tab,
+        children: const [_UsersTab(), _GroupsTab()],
       ),
     );
   }

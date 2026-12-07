@@ -43,8 +43,8 @@ class ServiceTabScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // TrueNAS keeps its console, so it has no bar to draw and no branch to
-    // switch. Nothing is drawn rather than an empty strip.
+    // A service with no bar in [serviceTabs] has nothing to draw. Nothing is
+    // drawn rather than an empty strip.
     if (tabsFor(service) == null) return child;
 
     if (!ServiceHomeScreen.drawsBand(context, service)) {

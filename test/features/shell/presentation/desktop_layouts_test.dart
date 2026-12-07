@@ -12,8 +12,10 @@ import 'package:cupola/core/widgets/desktop_content_well.dart';
 import 'package:cupola/core/widgets/glass_app_bar.dart';
 import 'package:cupola/core/widgets/media_detail_slot.dart';
 import 'package:cupola/core/widgets/media_detail_view.dart';
+import 'package:cupola/core/widgets/service_tab_bar.dart';
+import 'package:cupola/features/services/domain/service_tab.dart';
+import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/presentation/widgets/settings_master_detail.dart';
-import 'package:cupola/features/truenas/presentation/truenas_console_shell.dart';
 
 /// The layouts the window shell hosts: a well, a two-track spine, and the two
 /// master-detail consoles.
@@ -181,7 +183,7 @@ void main() {
     });
   });
 
-  group('the settings and TrueNAS consoles', () {
+  group('the settings console and the TrueNAS tab header', () {
     testWidgets('settings shows its sections beside the page', (tester) async {
       await _onPlatform(TargetPlatform.macOS, () async {
         await _pump(
@@ -216,30 +218,28 @@ void main() {
       });
     });
 
-    testWidgets('TrueNAS trades its section list for a chip row when narrow', (
-      tester,
-    ) async {
-      await _onPlatform(TargetPlatform.macOS, () async {
-        await _pump(
-          tester,
-          const Size(1440, 900),
-          const TrueNasConsoleShell(child: Text('an area')),
-          location: '/stack/truenas/storage',
-        );
-        // Full window: the list carries each area's second line.
-        expect(find.text('Pools & topology'), findsOneWidget);
-
-        await _pump(
-          tester,
-          const Size(720, 450),
-          const TrueNasConsoleShell(child: Text('an area')),
-          location: '/stack/truenas/storage',
-        );
-        // Compact: the same nine doors, one line, no subtitles.
-        expect(find.text('Storage'), findsOneWidget);
-        expect(find.text('Pools & topology'), findsNothing);
-      });
-    });
+    testWidgets(
+      'TrueNAS has five tabs on the desktop header, and no console rail',
+      (tester) async {
+        await _onPlatform(TargetPlatform.macOS, () async {
+          await _pump(
+            tester,
+            const Size(1440, 900),
+            ServiceTabBar.header(
+              service: ServiceKey.truenas,
+              current: ServiceTab.storage,
+              onSelected: (_) {},
+            ),
+            location: '/stack/truenas/storage',
+          );
+          // The bar is the navigation: its five tabs, each one word.
+          for (final tab in tabsFor(ServiceKey.truenas)!) {
+            expect(find.text(tab.label), findsWidgets);
+          }
+          expect(find.text('Pools & topology'), findsNothing);
+        });
+      },
+    );
   });
 }
 

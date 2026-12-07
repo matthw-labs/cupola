@@ -5,6 +5,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/features/truenas/presentation/datasets/truenas_datasets_screen.dart';
+import 'package:cupola/features/truenas/presentation/datasets/truenas_dataset_detail_screen.dart';
+import 'package:cupola/features/truenas/presentation/shares/truenas_shares_screen.dart';
+import 'package:cupola/features/truenas/presentation/virt/truenas_virt_screen.dart';
+import 'package:cupola/features/truenas/presentation/virt/truenas_virt_detail_screen.dart';
+import 'package:cupola/features/truenas/presentation/storage/truenas_pool_detail_screen.dart';
+import 'package:cupola/features/truenas/presentation/apps/truenas_app_detail_screen.dart';
+import 'package:cupola/features/truenas/presentation/reporting/truenas_reporting_screen.dart';
+import 'package:cupola/features/truenas/presentation/overview/truenas_overview_screen.dart';
+import 'package:cupola/features/truenas/presentation/apps/truenas_apps_screen.dart';
+import 'package:cupola/features/truenas/presentation/data_protection/truenas_data_protection_screen.dart';
+import 'package:cupola/features/truenas/presentation/storage/truenas_storage_screen.dart';
+import 'package:cupola/features/truenas/presentation/system/truenas_system_hub_screen.dart';
 import 'package:cupola/core/router.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/features/discover/data/seerr_service.dart';
@@ -1012,11 +1025,9 @@ void main() {
       // the widget each Overview must build, and the `findsNothing` on the
       // placeholder is what fails when a screen is unmounted again.
       //
-      // Every one of the sixteen services on the tab model is listed, which
-      // it can be now that the last five Overviews are mounted: nothing on
-      // this model draws a placeholder on its first tab any more. TrueNAS is
-      // absent because it has no bar at all: `tabsFor` returns null for it by
-      // design, the console being ten sections that do not fit on one.
+      // Every service on the tab model is listed, which it can be now that the
+      // last Overviews are mounted: nothing on this model draws a placeholder
+      // on its first tab any more. TrueNAS's Overview is the last of them.
       //
       // Jellyfin and Plex both name `StreamOverviewScreen`, and that is the
       // assertion rather than an accident of the table: one screen serves both
@@ -1048,6 +1059,7 @@ void main() {
         ServiceRoutes.plexOverview: StreamOverviewScreen,
         ServiceRoutes.embyOverview: StreamOverviewScreen,
         ServiceRoutes.tracearrOverview: TracearrOverviewScreen,
+        ServiceRoutes.truenasOverview: TrueNasOverviewScreen,
       };
 
       for (final entry in overviews.entries) {
@@ -1949,12 +1961,183 @@ void main() {
   //    without an entry here fails rather than going unchecked. That is the
   //    same shape as the router's own wildcard `throw`, in the test.
   //
-  // TrueNAS is absent because it has no bar at all: `tabsFor` returns null
-  // for it by design, ten sections not fitting on one.
+  // TrueNAS has five tabs, each a root that draws its own screen.
   //
   // No fake is needed: the harness leaves every service unconfigured and each
   // of these screens checks `isServiceConfigured` before it reaches a
   // provider, so nothing is requested and no retry timer outlives the case.
+  // The TrueNAS addresses the app handed out before the five tabs: Home's
+  // storage module, the notifications, the old Open alert. Each lands on the
+  // tab and view that draws it, and the route test asserts the screen drawn,
+  // not only the location it resolves to.
+  group('TrueNAS legacy addresses land on the tab and view that draw them', () {
+    Future<void> lands(
+      WidgetTester tester,
+      String from, {
+      required String at,
+      required Finder drawn,
+    }) async {
+      final container = await _pumpRouter(tester);
+      final router = container.read(routerProvider);
+      router.go(from);
+      await tester.pumpAndSettle();
+      expect(router.state.uri.toString(), at, reason: from);
+      expect(drawn, findsOneWidget, reason: from);
+    }
+
+    testWidgets('dashboard is the Overview', (tester) async {
+      await lands(
+        tester,
+        '/stack/truenas/dashboard',
+        at: '/stack/truenas/overview',
+        drawn: find.byType(TrueNasOverviewScreen),
+      );
+    });
+
+    testWidgets('reporting is the Overview\'s graphs', (tester) async {
+      await lands(
+        tester,
+        '/stack/truenas/reporting',
+        at: '/stack/truenas/overview/graphs',
+        drawn: find.byType(TrueNasReportingScreen),
+      );
+    });
+
+    testWidgets('data-protection is the Protection tab', (tester) async {
+      await lands(
+        tester,
+        '/stack/truenas/data-protection',
+        at: '/stack/truenas/protection',
+        drawn: find.byType(TrueNasDataProtectionScreen),
+      );
+    });
+
+    testWidgets('datasets is the Datasets view of Storage', (tester) async {
+      await lands(
+        tester,
+        '/stack/truenas/datasets',
+        at: '/stack/truenas/storage?view=datasets',
+        drawn: find.byType(TrueNasDatasetsScreen),
+      );
+    });
+
+    testWidgets('datasets/detail keeps its id on the dataset page', (
+      tester,
+    ) async {
+      await lands(
+        tester,
+        '/stack/truenas/datasets/detail?id=tank/media',
+        at: '/stack/truenas/storage/dataset?id=tank/media',
+        drawn: find.byWidgetPredicate(
+          (w) => w is TrueNasDatasetDetailScreen && w.datasetId == 'tank/media',
+        ),
+      );
+    });
+
+    testWidgets('datasets/detail with no id goes to the Datasets view', (
+      tester,
+    ) async {
+      await lands(
+        tester,
+        '/stack/truenas/datasets/detail',
+        at: '/stack/truenas/storage?view=datasets',
+        drawn: find.byType(TrueNasDatasetsScreen),
+      );
+    });
+
+    testWidgets('shares is the Shares view of Storage', (tester) async {
+      await lands(
+        tester,
+        '/stack/truenas/shares',
+        at: '/stack/truenas/storage?view=shares',
+        drawn: find.byType(TrueNasSharesScreen),
+      );
+    });
+
+    testWidgets('a source query survives beside the view the target names', (
+      tester,
+    ) async {
+      await lands(
+        tester,
+        '/stack/truenas/datasets?instance=Y',
+        at: '/stack/truenas/storage?view=datasets&instance=Y',
+        drawn: find.byType(TrueNasDatasetsScreen),
+      );
+    });
+
+    testWidgets('containers is the Containers view of Apps', (tester) async {
+      await lands(
+        tester,
+        '/stack/truenas/containers',
+        at: '/stack/truenas/apps?view=containers',
+        drawn: find.byWidgetPredicate(
+          (w) => w is TrueNasVirtScreen && w.type == 'CONTAINER',
+        ),
+      );
+    });
+
+    testWidgets('a container instance is its detail under Apps', (
+      tester,
+    ) async {
+      await lands(
+        tester,
+        '/stack/truenas/containers/instance/c1',
+        at: '/stack/truenas/apps/containers/c1',
+        drawn: find.byWidgetPredicate(
+          (w) =>
+              w is TrueNasVirtDetailScreen &&
+              w.id == 'c1' &&
+              w.type == 'CONTAINER',
+        ),
+      );
+    });
+
+    testWidgets('vms is the VMs view of Apps', (tester) async {
+      await lands(
+        tester,
+        '/stack/truenas/vms',
+        at: '/stack/truenas/apps?view=vms',
+        drawn: find.byWidgetPredicate(
+          (w) => w is TrueNasVirtScreen && w.type == 'VM',
+        ),
+      );
+    });
+
+    testWidgets('a VM instance is its detail under Apps', (tester) async {
+      await lands(
+        tester,
+        '/stack/truenas/vms/instance/vm1',
+        at: '/stack/truenas/apps/vms/vm1',
+        drawn: find.byWidgetPredicate(
+          (w) =>
+              w is TrueNasVirtDetailScreen && w.id == 'vm1' && w.type == 'VM',
+        ),
+      );
+    });
+
+    testWidgets('a pool is its page under Storage, unchanged', (tester) async {
+      await lands(
+        tester,
+        '/stack/truenas/storage/pool/tank',
+        at: '/stack/truenas/storage/pool/tank',
+        drawn: find.byWidgetPredicate(
+          (w) => w is TrueNasPoolDetailScreen && w.poolName == 'tank',
+        ),
+      );
+    });
+
+    testWidgets('an app is its page under Apps, unchanged', (tester) async {
+      await lands(
+        tester,
+        '/stack/truenas/apps/app/plex',
+        at: '/stack/truenas/apps/app/plex',
+        drawn: find.byWidgetPredicate(
+          (w) => w is TrueNasAppDetailScreen && w.name == 'plex',
+        ),
+      );
+    });
+  });
+
   group('every tab draws the screen it names', () {
     Finder drawsArrTab(ServiceType serviceType, ArrTabMode mode) =>
         find.byWidgetPredicate(
@@ -2085,6 +2268,13 @@ void main() {
             (widget) => widget is UnraidScreen && widget.section == entry.value,
             description: 'UnraidScreen(${entry.value.name})',
           ),
+      },
+      ServiceKey.truenas: {
+        ServiceTab.overview: find.byType(TrueNasOverviewScreen),
+        ServiceTab.apps: find.byType(TrueNasAppsScreen),
+        ServiceTab.storage: find.byType(TrueNasStorageScreen),
+        ServiceTab.protection: find.byType(TrueNasDataProtectionScreen),
+        ServiceTab.system: find.byType(TrueNasSystemHubScreen),
       },
       ServiceKey.nginxProxyManager: {
         ServiceTab.overview: find.byType(NpmOverviewScreen),

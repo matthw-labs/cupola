@@ -13,6 +13,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:cupola/features/discover/domain/catalog_query.dart';
 import 'package:cupola/core/router.dart';
 import 'package:cupola/core/utils/service_routes.dart';
+import 'package:cupola/features/truenas/domain/truenas_view.dart';
 import 'package:cupola/features/media/domain/media_key.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/prowlarr/domain/models/prowlarr_models.dart';
@@ -282,15 +283,15 @@ List<String> _routes() {
     ServiceRoutes.embyItem('15'),
     ServiceRoutes.plexLibrary('1', title: 'Films'),
     ServiceRoutes.plexItem('9421'),
-    ServiceRoutes.truenasDashboard,
+    ServiceRoutes.truenasOverview,
     ServiceRoutes.truenasStorage,
-    ServiceRoutes.truenasDatasets,
-    ServiceRoutes.truenasShares,
-    ServiceRoutes.truenasDataProtection,
-    ServiceRoutes.truenasContainers,
-    ServiceRoutes.truenasVms,
+    TrueNasView.datasets.location,
+    TrueNasView.shares.location,
+    ServiceRoutes.truenasProtection,
+    TrueNasView.containers.location,
+    TrueNasView.vms.location,
     ServiceRoutes.truenasApps,
-    ServiceRoutes.truenasReporting,
+    ServiceRoutes.truenasGraphs,
     ServiceRoutes.truenasSystem,
     ServiceRoutes.truenasPool('tank'),
     ServiceRoutes.truenasDataset('tank/media'),

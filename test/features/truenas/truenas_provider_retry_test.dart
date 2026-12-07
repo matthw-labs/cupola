@@ -11,8 +11,8 @@ import 'package:cupola/features/settings/domain/settings_model.dart';
 import 'package:cupola/features/truenas/data/truenas_ws_client.dart';
 import 'package:cupola/features/truenas/domain/models/data_protection.dart';
 import 'package:cupola/features/truenas/presentation/apps/truenas_apps_providers.dart';
-import 'package:cupola/features/truenas/presentation/dashboard/truenas_dashboard_screen.dart';
 import 'package:cupola/features/truenas/presentation/data_protection/truenas_data_protection_screen.dart';
+import 'package:cupola/features/truenas/presentation/reporting/truenas_metrics_provider.dart';
 import 'package:cupola/features/truenas/presentation/datasets/truenas_dataset_providers.dart';
 import 'package:cupola/features/truenas/presentation/shares/truenas_shares_providers.dart';
 import 'package:cupola/features/truenas/presentation/storage/truenas_storage_providers.dart';
@@ -44,7 +44,6 @@ typedef _Source = (String, ProviderListenable<AsyncValue<Object?>>);
 final List<_Source> _sources = [
   ('version', truenasVersionProvider),
   ('dashboard', truenasDashboardProvider),
-  ('dashboard interfaces', truenasDashboardInterfacesProvider),
   ('dataset tree', truenasDatasetTreeProvider),
   ('dataset', truenasDatasetProvider('tank/media')),
   ('snapshots', truenasSnapshotsProvider('tank/media')),

@@ -149,8 +149,9 @@ import 'package:cupola/features/dockge/presentation/dockge_screen.dart';
 import 'package:cupola/features/dockge/presentation/dockge_stack_detail_screen.dart';
 import 'package:cupola/features/dockge/presentation/dockge_stack_edit_screen.dart';
 import 'package:cupola/features/dockge/presentation/dockge_terminal_screen.dart';
-import 'package:cupola/features/truenas/presentation/truenas_hub_screen.dart';
-import 'package:cupola/features/truenas/presentation/dashboard/truenas_dashboard_screen.dart';
+import 'package:cupola/features/truenas/domain/truenas_view.dart';
+import 'package:cupola/features/truenas/presentation/overview/truenas_overview_screen.dart';
+import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
 import 'package:cupola/features/truenas/presentation/storage/truenas_storage_screen.dart';
 import 'package:cupola/features/truenas/presentation/storage/truenas_pool_detail_screen.dart';
 import 'package:cupola/features/truenas/presentation/datasets/truenas_datasets_screen.dart';
@@ -1719,103 +1720,140 @@ Widget _streamCapabilityScreen(
   };
 }
 
-GoRoute _truenasRoutes({required String path}) {
-  return _page(
-    path,
-    (state) => ServiceHomeScreen(
-      service: ServiceKey.truenas,
-      child: const TrueNasHubScreen(topPadding: _serviceHomeTopPadding),
-    ),
-    routes: _truenasSectionRoutes(),
+/// TrueNAS: five tabs under the tab model. Each tab root is hosted by
+/// [TrueNasTabHost], so the page draws the bands the bar floats above it and
+/// Apps and Storage show their views beneath.
+RouteBase _truenasRoutes() {
+  return _serviceRoutes(
+    ServiceKey.truenas,
+    roots: {
+      ServiceTab.overview: (state) =>
+          const TrueNasOverviewScreen(topPadding: _serviceTabTopPadding),
+      ServiceTab.apps: (state) => _truenasHosted(
+        state,
+        ServiceTab.apps,
+        (view) => switch (view) {
+          TrueNasView.containers => const TrueNasVirtScreen(type: 'CONTAINER'),
+          TrueNasView.vms => const TrueNasVirtScreen(type: 'VM'),
+          _ => const TrueNasAppsScreen(),
+        },
+      ),
+      ServiceTab.storage: (state) => _truenasHosted(
+        state,
+        ServiceTab.storage,
+        (view) => switch (view) {
+          TrueNasView.datasets => const TrueNasDatasetsScreen(),
+          TrueNasView.shares => const TrueNasSharesScreen(),
+          _ => const TrueNasStorageScreen(),
+        },
+      ),
+      ServiceTab.protection: (state) => _truenasHosted(
+        state,
+        ServiceTab.protection,
+        (_) => const TrueNasDataProtectionScreen(),
+      ),
+      ServiceTab.system: (state) => _truenasHosted(
+        state,
+        ServiceTab.system,
+        (_) => const TrueNasSystemHubScreen(),
+      ),
+    },
+    inside: {
+      ServiceTab.overview: [
+        _page('graphs', (state) => const TrueNasReportingScreen()),
+      ],
+      ServiceTab.apps: [
+        _page(
+          'app/:name',
+          (state) =>
+              TrueNasAppDetailScreen(name: state.pathParameters['name']!),
+        ),
+        _page(
+          'containers/:id',
+          (state) => TrueNasVirtDetailScreen(
+            id: state.pathParameters['id']!,
+            type: 'CONTAINER',
+          ),
+        ),
+        _page(
+          'vms/:id',
+          (state) => TrueNasVirtDetailScreen(
+            id: state.pathParameters['id']!,
+            type: 'VM',
+          ),
+        ),
+      ],
+      ServiceTab.storage: [
+        _page(
+          'pool/:name',
+          (state) =>
+              TrueNasPoolDetailScreen(poolName: state.pathParameters['name']!),
+        ),
+        _page(
+          'dataset',
+          (state) => TrueNasDatasetDetailScreen(
+            datasetId: state.uri.queryParameters['id']!,
+          ),
+          redirect: (context, state) =>
+              (state.uri.queryParameters['id'] ?? '').isEmpty
+              ? TrueNasView.datasets.location
+              : null,
+        ),
+      ],
+      ServiceTab.system: [
+        _page('general', (state) => const TrueNasGeneralScreen()),
+        _page('advanced', (state) => const TrueNasAdvancedScreen()),
+        _page('services', (state) => const TrueNasServicesScreen()),
+        _page('network', (state) => const TrueNasNetworkScreen()),
+        _page('credentials', (state) => const TrueNasCredentialsScreen()),
+        _page('certificates', (state) => const TrueNasCertificatesScreen()),
+        _page('email', (state) => const TrueNasEmailScreen()),
+        _page('update', (state) => const TrueNasUpdateScreen()),
+        _page('ntp', (state) => const TrueNasNtpScreen()),
+        _page('alert-settings', (state) => const TrueNasAlertSettingsScreen()),
+      ],
+    },
+    // The addresses of the pre-tab-model console, each landing in one hop on
+    // the page that now draws what it named. The query survives the hop.
+    tails: [
+      _tail('dashboard', (_) => ServiceRoutes.truenasOverview),
+      _tail('reporting', (_) => ServiceRoutes.truenasGraphs),
+      _tail('data-protection', (_) => ServiceRoutes.truenasProtection),
+      _tail('datasets', (_) => TrueNasView.datasets.location),
+      _tail(
+        'datasets/detail',
+        (_) => '${ServiceRoutes.truenasStorage}/dataset',
+      ),
+      _tail('shares', (_) => TrueNasView.shares.location),
+      _tail('containers', (_) => TrueNasView.containers.location),
+      _tail(
+        'containers/instance/:id',
+        (s) => ServiceRoutes.truenasContainer(s.pathParameters['id']!),
+      ),
+      _tail('vms', (_) => TrueNasView.vms.location),
+      _tail(
+        'vms/instance/:id',
+        (s) => ServiceRoutes.truenasVm(s.pathParameters['id']!),
+      ),
+    ],
   );
 }
 
-/// Child routes for each TrueNAS management section.
-List<GoRoute> _truenasSectionRoutes() => <GoRoute>[
-  _page('dashboard', (state) => const TrueNasDashboardScreen()),
-  _page(
-    'storage',
-    (state) => const TrueNasStorageScreen(),
-    routes: [
-      _page(
-        'pool/:name',
-        (state) =>
-            TrueNasPoolDetailScreen(poolName: state.pathParameters['name']!),
-      ),
-    ],
-  ),
-  _page(
-    'datasets',
-    (state) => const TrueNasDatasetsScreen(),
-    routes: [
-      _page(
-        'detail',
-        (state) => TrueNasDatasetDetailScreen(
-          datasetId: state.uri.queryParameters['id']!,
-        ),
-        redirect: (context, state) =>
-            (state.uri.queryParameters['id'] ?? '').isEmpty
-            ? ServiceRoutes.truenasDatasets
-            : null,
-      ),
-    ],
-  ),
-  _page('shares', (state) => const TrueNasSharesScreen()),
-  _page('data-protection', (state) => const TrueNasDataProtectionScreen()),
-  _page(
-    'containers',
-    (state) => const TrueNasVirtScreen(type: 'CONTAINER'),
-    routes: [
-      _page(
-        'instance/:id',
-        (state) => TrueNasVirtDetailScreen(
-          id: state.pathParameters['id']!,
-          type: 'CONTAINER',
-        ),
-      ),
-    ],
-  ),
-  _page(
-    'vms',
-    (state) => const TrueNasVirtScreen(type: 'VM'),
-    routes: [
-      _page(
-        'instance/:id',
-        (state) => TrueNasVirtDetailScreen(
-          id: state.pathParameters['id']!,
-          type: 'VM',
-        ),
-      ),
-    ],
-  ),
-  _page(
-    'apps',
-    (state) => const TrueNasAppsScreen(),
-    routes: [
-      _page(
-        'app/:name',
-        (state) => TrueNasAppDetailScreen(name: state.pathParameters['name']!),
-      ),
-    ],
-  ),
-  _page('reporting', (state) => const TrueNasReportingScreen()),
-  _page(
-    'system',
-    (state) => const TrueNasSystemHubScreen(),
-    routes: [
-      _page('general', (state) => const TrueNasGeneralScreen()),
-      _page('advanced', (state) => const TrueNasAdvancedScreen()),
-      _page('services', (state) => const TrueNasServicesScreen()),
-      _page('network', (state) => const TrueNasNetworkScreen()),
-      _page('credentials', (state) => const TrueNasCredentialsScreen()),
-      _page('certificates', (state) => const TrueNasCertificatesScreen()),
-      _page('email', (state) => const TrueNasEmailScreen()),
-      _page('update', (state) => const TrueNasUpdateScreen()),
-      _page('ntp', (state) => const TrueNasNtpScreen()),
-      _page('alert-settings', (state) => const TrueNasAlertSettingsScreen()),
-    ],
-  ),
-];
+/// A TrueNAS tab root: [screen] of the view the address names, under a
+/// [TrueNasTabHost] that carries the tab, the view and the band's room.
+Widget _truenasHosted(
+  GoRouterState state,
+  ServiceTab tab,
+  Widget Function(TrueNasView? view) screen,
+) {
+  final view = TrueNasView.fromQuery(tab, state.uri.queryParameters['view']);
+  return TrueNasTabHost(
+    tab: tab,
+    view: view,
+    topPadding: _serviceTabTopPadding,
+    child: screen(view),
+  );
+}
 
 /// The pre-tab-model `/movies`, `/series` and `/music` trees, which exist only
 /// to redirect, as [_rewriteTree] does for `/search`. Every node is
@@ -1842,8 +1880,21 @@ GoRoute _legacyLibraryTree(
 }
 
 String _preserveQuery(Uri source, String path) {
-  final query = source.hasQuery ? '?${source.query}' : '';
-  return '$path$query';
+  if (!source.hasQuery) return path;
+  // A target that carries its own query (`?view=`) keeps its keys: the source's
+  // keys are added to it, never in front of it, so a second `?` cannot appear.
+  final at = path.indexOf('?');
+  final base = at < 0 ? path : path.substring(0, at);
+  final targetQuery = at < 0 ? '' : path.substring(at + 1);
+  final taken = {
+    for (final pair in targetQuery.split('&')) pair.split('=').first,
+  };
+  final kept = [
+    for (final pair in source.query.split('&'))
+      if (!taken.contains(pair.split('=').first)) pair,
+  ];
+  final joined = [if (targetQuery.isNotEmpty) targetQuery, ...kept].join('&');
+  return joined.isEmpty ? base : '$base?$joined';
 }
 
 /// Activity's views besides All, each at its own address and beside All in
@@ -1906,7 +1957,7 @@ RouteBase _branchRootFor(NavTab tab) => switch (tab) {
       _lidarrRoutes(),
       _qbittorrentRoutes(),
       _bazarrRoutes(),
-      _truenasRoutes(path: ServiceKey.truenas.routeParam),
+      _truenasRoutes(),
       _dockgeRoutes(),
       _prowlarrRoutes(),
       _readarrRoutes(),
