@@ -18,8 +18,9 @@ class StaggeredEntrance extends StatefulWidget {
   final int index;
 
   /// The delay pattern resets every [wrapCount] items so off-screen items
-  /// don't accumulate large delays. Set to 0 to disable wrapping.
-  final int wrapCount;
+  /// don't accumulate large delays. Null: `motion.enter.stagger-max`
+  /// ([AppAnimation.enterStaggerMax]). Set to 0 to disable wrapping.
+  final int? wrapCount;
 
   /// Extra base delay added before the per-index stagger begins.
   ///
@@ -32,15 +33,9 @@ class StaggeredEntrance extends StatefulWidget {
     super.key,
     required this.child,
     this.index = 0,
-    this.wrapCount = 12,
+    this.wrapCount,
     this.delay = Duration.zero,
   });
-
-  /// Delay increment per index step.
-  static const Duration _step = Duration(milliseconds: 45);
-
-  /// Vertical travel distance of the slide-up, in logical pixels.
-  static const double _offset = 16;
 
   @override
   State<StaggeredEntrance> createState() => _StaggeredEntranceState();
@@ -63,10 +58,9 @@ class _StaggeredEntranceState extends State<StaggeredEntrance>
   @override
   void initState() {
     super.initState();
-    final effectiveIndex = widget.wrapCount > 0
-        ? widget.index % widget.wrapCount
-        : widget.index;
-    final delay = widget.delay + StaggeredEntrance._step * effectiveIndex;
+    final wrap = widget.wrapCount ?? AppAnimation.enterStaggerMax;
+    final effectiveIndex = wrap > 0 ? widget.index % wrap : widget.index;
+    final delay = widget.delay + AppAnimation.enterStagger * effectiveIndex;
     if (delay == Duration.zero) {
       _controller.forward();
     } else {
@@ -99,7 +93,7 @@ class _StaggeredEntranceState extends State<StaggeredEntrance>
       child: AnimatedBuilder(
         animation: _fade,
         builder: (context, child) => Transform.translate(
-          offset: Offset(0, (1 - _fade.value) * StaggeredEntrance._offset),
+          offset: Offset(0, (1 - _fade.value) * AppAnimation.enterRise),
           child: child,
         ),
         child: widget.child,

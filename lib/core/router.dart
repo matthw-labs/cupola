@@ -212,7 +212,9 @@ Page<void> _tabPage(GoRouterState state, Widget child, {LocalKey? key}) =>
       reverseTransitionDuration: AppAnimation.durationSm,
       transitionsBuilder: (context, animation, secondaryAnimation, child) =>
           FadeTransition(
-            opacity: animation.drive(CurveTween(curve: Curves.easeOut)),
+            opacity: animation.drive(
+              CurveTween(curve: AppAnimation.standardCurve),
+            ),
             child: child,
           ),
       child: child,

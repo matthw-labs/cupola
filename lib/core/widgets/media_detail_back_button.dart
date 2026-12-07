@@ -122,13 +122,13 @@ class MediaDetailBackButton extends StatelessWidget {
   ///
   /// Held at full strength until here, then released to nothing by `reveal` 1,
   /// because that window is the only part of the range where the chrome can
-  /// take over: `barReveal` 0.82 corresponds to collapse `t` 0.75, where
+  /// take over: `barReveal` 0.92 is the house ease at collapse `t` 0.75, where
   /// `AppGradients.heroScrim` measures ~95% opaque behind the button (the
   /// header is short by then, so the button sits in the scrim's deep end
   /// rather than its transparent top). A plate that faded linearly from
   /// `reveal` 0 would be at half strength around `reveal` 0.5, where the scrim
   /// behind the button is still thin enough for bright artwork to read through.
-  static const double plateReleaseStart = 0.82;
+  static const double plateReleaseStart = 0.92;
 
   /// Plate fill at [reveal], over whatever is behind it.
   ///

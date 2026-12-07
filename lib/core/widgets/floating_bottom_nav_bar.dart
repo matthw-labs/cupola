@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/physics.dart';
 import 'package:flutter/semantics.dart';
 
 import 'package:cupola/core/app_animation.dart';
@@ -235,15 +236,20 @@ class FloatingBottomNavBar extends StatefulWidget {
 }
 
 class _FloatingBottomNavBarState extends State<FloatingBottomNavBar>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   /// Current drag offset from original position.
   Offset _dragOffset = Offset.zero;
 
-  /// Animation controller for spring-back animation.
-  late AnimationController _springController;
+  /// The spring-back, one controller per axis. Unbounded: a spring released
+  /// with speed may carry past its rest point, and a bounded controller would
+  /// clamp that overshoot away.
+  late AnimationController _springX;
+  late AnimationController _springY;
 
-  /// Animation for returning to original position.
-  Animation<Offset>? _springAnimation;
+  /// Bumped by every release and every new drag. A spring that finishes
+  /// without being superseded lands the bar at rest; one that was stopped by a
+  /// new drag does not.
+  int _releaseToken = 0;
 
   // === Elastic drag physics parameters ===
 
@@ -259,26 +265,70 @@ class _FloatingBottomNavBarState extends State<FloatingBottomNavBar>
   @override
   void initState() {
     super.initState();
-    _springController = AnimationController(
-      vsync: this,
-      duration: AppAnimation.durationXl,
-    );
+    _springX = AnimationController.unbounded(vsync: this)
+      ..addListener(_onSpringTick);
+    _springY = AnimationController.unbounded(vsync: this)
+      ..addListener(_onSpringTick);
   }
 
   @override
   void dispose() {
-    _springController.dispose();
+    _springX.dispose();
+    _springY.dispose();
     super.dispose();
   }
 
+  /// The resistance a drag meets at [currentOffset]. Resistance increases as
+  /// the offset grows, creating a "rubber band" feel.
+  double _resistanceAt(double currentOffset) =>
+      _baseResistance / (1 + (currentOffset.abs() / _resistanceFalloff));
+
   /// Applies elastic resistance to drag delta.
+  double _applyElasticResistance(double delta, double currentOffset) =>
+      delta * _resistanceAt(currentOffset);
+
+  /// Stops any spring and makes its completion a no-op.
+  void _stopSpring() {
+    _releaseToken++;
+    _springX.stop();
+    _springY.stop();
+  }
+
+  void _onSpringTick() {
+    setState(() => _dragOffset = Offset(_springX.value, _springY.value));
+  }
+
+  /// Springs the bar back to rest from the speed it was let go at.
   ///
-  /// Resistance increases as offset grows, creating a "rubber band" feel.
-  double _applyElasticResistance(double delta, double currentOffset) {
-    // Resistance increases exponentially as we get further from origin
-    final resistance =
-        _baseResistance / (1 + (currentOffset.abs() / _resistanceFalloff));
-    return delta * resistance;
+  /// The pointer's speed is turned into the bar's: while the drag was elastic
+  /// the bar moved by the pointer's delta times the resistance at its offset,
+  /// so the release carries that same ratio. Vertically the bar is the
+  /// delegate's when one is attached, so its axis stays at rest.
+  void _releaseSpring(Offset pointerVelocity) {
+    _stopSpring();
+    final token = _releaseToken;
+    final start = _dragOffset;
+    final vertical = widget.verticalDragDelegate == null;
+    final velocityX = pointerVelocity.dx * _resistanceAt(start.dx);
+    final velocityY = vertical
+        ? pointerVelocity.dy * _resistanceAt(start.dy)
+        : 0.0;
+    _springX.value = start.dx;
+    _springY.value = start.dy;
+    Future.wait<void>([
+      _springX.animateWith(
+        SpringSimulation(AppAnimation.releaseSpring, start.dx, 0, velocityX),
+      ),
+      _springY.animateWith(
+        SpringSimulation(AppAnimation.releaseSpring, start.dy, 0, velocityY),
+      ),
+    ]).then((_) {
+      // A spring that finished on its own rests exactly at zero, not within
+      // its tolerance of it.
+      if (mounted && token == _releaseToken) {
+        setState(() => _dragOffset = Offset.zero);
+      }
+    });
   }
 
   void _onPanStart(DragStartDetails details) {
@@ -286,10 +336,8 @@ class _FloatingBottomNavBarState extends State<FloatingBottomNavBar>
   }
 
   void _onPanUpdate(DragUpdateDetails details) {
-    // Stop any running spring animation
-    if (_springController.isAnimating) {
-      _springController.stop();
-    }
+    // A new drag takes the bar back from any running spring.
+    _stopSpring();
 
     final delegate = widget.verticalDragDelegate;
     setState(() {
@@ -312,27 +360,15 @@ class _FloatingBottomNavBarState extends State<FloatingBottomNavBar>
   }
 
   void _onPanEnd(DragEndDetails details) {
+    final velocity = details.velocity.pixelsPerSecond;
     if (MediaQuery.disableAnimationsOf(context)) {
-      // Reduce Motion: back at rest at once, no elastic return.
+      // Reduce Motion: back at rest at once, no spring.
+      _stopSpring();
       setState(() => _dragOffset = Offset.zero);
-      widget.verticalDragDelegate?.onBarDragEnd(
-        details.velocity.pixelsPerSecond.dy,
-      );
-      return;
+    } else {
+      _releaseSpring(velocity);
     }
-    // Animate back to original position with elastic curve
-    _springAnimation = Tween<Offset>(begin: _dragOffset, end: Offset.zero)
-        .animate(
-          CurvedAnimation(parent: _springController, curve: Curves.elasticOut),
-        );
-
-    _springAnimation!.addListener(_onSpringAnimation);
-    _springController.forward(from: 0).whenComplete(() {
-      _springAnimation?.removeListener(_onSpringAnimation);
-    });
-    widget.verticalDragDelegate?.onBarDragEnd(
-      details.velocity.pixelsPerSecond.dy,
-    );
+    widget.verticalDragDelegate?.onBarDragEnd(velocity.dy);
   }
 
   void _handleDestinationTap(int index) {
@@ -340,14 +376,6 @@ class _FloatingBottomNavBarState extends State<FloatingBottomNavBar>
     // is the only call site that covers both this bar and the wide-window rail.
     // Firing here as well buzzed twice on a tab change.
     widget.onDestinationSelected(index);
-  }
-
-  void _onSpringAnimation() {
-    if (_springAnimation != null) {
-      setState(() {
-        _dragOffset = _springAnimation!.value;
-      });
-    }
   }
 
   /// The drag translate. With a vertical delegate attached the lift comes from

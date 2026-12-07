@@ -51,7 +51,7 @@
         <dt>card</dt><dd data-out="card">top 0.0 · scale 1.000 · radius 0.0</dd>
         <dt>release</dt><dd data-out="release">—</dd>
         <dt>spring</dt><dd data-out="spring">k 520 · ζ 0.95 · m 1</dd>
-        <dt>blends</dt><dd data-out="blends">engage 160 · disengage 220 · bar home 260 · spring-back 500</dd>
+        <dt>blends</dt><dd data-out="blends">engage 160 · disengage 220 · bar home 260 · release k 520 · ζ 0.75</dd>
       </dl>
       <div class="cp-service-portal-physics-haptics">
         <span class="cp-motion-haptic" data-haptic="lightImpact"><span class="cp-icon" aria-hidden="true">vibration</span>lightImpact</span>
@@ -69,12 +69,11 @@
     function ev(p, q, m) { return 3 * p * (1 - m) * (1 - m) * m + 3 * q * (1 - m) * m * m + m * m * m; }
     return function (t) { if (t <= 0) return 0; if (t >= 1) return 1; var lo = 0, hi = 1; for (;;) { var m = (lo + hi) / 2, x = ev(a, c, m); if (Math.abs(t - x) < 0.001) return ev(b, d, m); if (x < t) lo = m; else hi = m; } };
   }
-  var easeOutCubic = cubic(0.215, 0.61, 0.355, 1);
-  function elasticOut(t) { if (t <= 0) return 0; if (t >= 1) return 1; return Math.pow(2, -10 * t) * Math.sin((t - 0.1) * (Math.PI * 2) / 0.4) + 1; }
+  var standard = cubic(0.2, 0.8, 0.2, 1); /* motion.curve.standard: AppAnimation.standardCurve */
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function lerp(a, b, t) { return a + (b - a) * t; }
   /* PortalPhysics (service_portal.dart): hand-tuned literals, not motion tokens. */
-  var PP = { threshold: 75, baseResistance: 0.60, falloff: 7, cardAnticipation: 0.80, safeZone: 140, springStiffness: 520, springDampingRatio: 0.95, flickGate: 700, cardTopInset: 34, cardScale: 0.42, cardCornerRadius: 22, engageBlend: 160, disengageBlend: 220, barHome: 260, barSpringBack: 500 };
+  var PP = { threshold: 75, baseResistance: 0.60, falloff: 7, cardAnticipation: 0.80, safeZone: 140, springStiffness: 520, springDampingRatio: 0.95, flickGate: 700, cardTopInset: 34, cardScale: 0.42, cardCornerRadius: 22, engageBlend: 160, disengageBlend: 220, barHome: 260, demoLift: 240, demoAnticipation: 240, demoBeat: 140, releaseK: 520, releaseZeta: 0.75 };
   var NAV_MAX_DRAG = 15, NAV_RESISTANCE = 0.15, NAV_FALLOFF = 30, NAV_SPRING = 520;
   var REDUCED = 0.05; /* AnimationController.forward/animateTo under disableAnimations; animateWith (the spring) is not scaled */
   var H = 580;
@@ -108,8 +107,9 @@
     this.raf = requestAnimationFrame(f);
   };
   /* SpringSimulation(SpringDescription.withDampingRatio(mass 1, stiffness 520, ratio 0.95)); underdamped solution, Tolerance 1e-3 */
-  function spring(start, end, velocity) {
-    var m = 1, k = PP.springStiffness, c = PP.springDampingRatio * 2 * Math.sqrt(m * k);
+  function spring(start, end, velocity, k, ratio) {
+    var m = 1; k = k || PP.springStiffness; ratio = ratio || PP.springDampingRatio;
+    var c = ratio * 2 * Math.sqrt(m * k);
     var r = -c / (2 * m), w = Math.sqrt(4 * m * k - c * c) / (2 * m), c1 = start - end, c2 = (velocity - r * c1) / w;
     function x(t) { return Math.exp(r * t) * (c1 * Math.cos(w * t) + c2 * Math.sin(w * t)); }
     function dx(t) { var p = Math.exp(r * t); return p * (c2 * w * Math.cos(w * t) - c1 * w * Math.sin(w * t)) + r * p * (c2 * Math.sin(w * t) + c1 * Math.cos(w * t)); }
@@ -123,7 +123,7 @@
   function tGlued(raw) { var bottom = clamp(dragStartY - raw, finalBottom, H); return clamp((H - bottom) / travel, 0, 1); }
   function liveT() { return engaged ? tGlued(rawUp) : tCalm(rawUp); }
   function switchMode(engage) { blendFrom = portal.value; blend.tween(0, 1, scaled(engage ? PP.engageBlend : PP.disengageBlend), null); }
-  function onBlendTick() { if (closing) return; var k = easeOutCubic(blend.value); portal.set(lerp(blendFrom, liveT(), k)); }
+  function onBlendTick() { if (closing) return; var k = standard(blend.value); portal.set(lerp(blendFrom, liveT(), k)); }
   function runBarAnim(ms, curve, end) {
     end = end || 0; if (lift === end) return;
     stopBarAnim(); var from = lift;
@@ -131,6 +131,20 @@
     barSpring.tween(0, 1, scaled(ms), null);
   }
   function stopBarAnim() { barSpring.stop(); barSpring.onTick = function () {}; }
+  /* The bar's release (motion.release): a spring from the release speed, to rest. Reduce Motion: a jump. */
+  function runBarSpring(velocity) {
+    stopBarAnim();
+    if (reduce()) { lift = 0; render(); return; }
+    var sim = spring(lift, 0, velocity || 0, PP.releaseK, PP.releaseZeta), t0 = performance.now();
+    barSpring.animating = true;
+    (function f(now) {
+      var s = (now - t0) / 1000;
+      if (sim.done(s)) { lift = 0; barSpring.animating = false; barSpring.raf = 0; render(); return; }
+      lift = sim.x(s); render(); barSpring.raf = requestAnimationFrame(f);
+    })(t0);
+  }
+  /* The bar's speed at release, in its own units: rising, the elastic formula; descending while lifted, 1:1. */
+  function liftVelocity(vUp) { return vUp > 0 ? vUp * PP.baseResistance / (1 + lift / PP.falloff) : vUp; }
   function onBarDragStart(y) {
     portal.stop(); stopBarAnim(); blend.stop();
     springTarget = null; closing = portal.value > 0.5; dragStartY = y; engaged = false; rawUp = 0;
@@ -141,7 +155,7 @@
     rawUp = Math.max(0, rawUp - dy);
     if (!engaged && rawUp >= PP.threshold) {
       engaged = true; engageLift = lift; haptic('lightImpact');
-      runBarAnim(PP.barHome, easeOutCubic); switchMode(true); mode('engaged: card glued to the finger');
+      runBarAnim(PP.barHome, standard); switchMode(true); mode('engaged: card glued to the finger');
     } else if (engaged && rawUp <= engageLift) {
       engaged = false; haptic('selectionClick'); stopBarAnim(); lift = rawUp; switchMode(false); mode('re-grabbed the bar');
     }
@@ -152,7 +166,7 @@
       var resistance = PP.baseResistance / (1 + lift / PP.falloff);
       lift = clamp(lift - dy * resistance, 0, PP.threshold);
     } else if (lift > 0) lift = Math.max(0, lift - dy);
-    var k = blend.animating ? easeOutCubic(blend.value) : 1;
+    var k = blend.animating ? standard(blend.value) : 1;
     portal.set(lerp(blendFrom, liveT(), k));
   }
   function releaseTarget(vUp, positionSaysOpen) { if (vUp <= -PP.flickGate) return 0; if (vUp >= PP.flickGate) return 1; return positionSaysOpen ? 1 : 0; }
@@ -161,7 +175,7 @@
     if (closing) { closing = false; var tg = releaseTarget(vUp, portal.value > 0.6); release(vUp, tg); springTo(tg, vUp / travel); return; }
     var commit = engaged && releaseTarget(vUp, rawUp >= PP.safeZone) === 1;
     engaged = false;
-    if (lift !== 0) runBarAnim(PP.barSpringBack, elasticOut);
+    if (lift !== 0) runBarSpring(liftVelocity(vUp));
     if (commit) haptic('mediumImpact');
     release(vUp, commit ? 1 : 0);
     springTo(commit ? 1 : 0, vUp / travel);
@@ -178,7 +192,7 @@
   function closeFromUi() {
     if (springTarget === 0 && !engaged && !closing) return;
     blend.stop(); closing = false; engaged = false;
-    if (lift !== 0) runBarAnim(PP.barSpringBack, elasticOut);
+    if (lift !== 0) runBarSpring(0);
     springTo(0, 0);
   }
   var demoTimer = 0;
@@ -186,13 +200,13 @@
     if (engaged || closing || portal.animating || portal.value > 0) return;
     var anticipation = clamp(9 / travel, 0, 0.05);
     mode('demo bounce');
-    runBarAnim(240, easeOutCubic, 12);
+    runBarAnim(PP.demoLift, standard, 12);
     var from = portal.value;
-    portal.tween(from, anticipation, scaled(240), easeOutCubic, function () {
+    portal.tween(from, anticipation, scaled(PP.demoAnticipation), standard, function () {
       demoTimer = setTimeout(function () {
         if (engaged || closing) return;
-        runBarAnim(PP.barSpringBack, elasticOut); springTo(0, 0);
-      }, 140);
+        runBarSpring(0); springTo(0, 0);
+      }, PP.demoBeat);
     });
   }
   /* ---- the bar's own elastic (dx only: the vertical axis belongs to the delegate) ---- */
@@ -200,31 +214,32 @@
   function resist(delta, cur) { return delta * (NAV_RESISTANCE / (1 + Math.abs(cur) / NAV_FALLOFF)); }
   /* ---- VelocityTracker: quadratic least squares over the last 100 ms, stop after 40 ms still ---- */
   var samples = [];
-  function velocityY(now) {
+  function velocityOf(axis, now) {
     if (!samples.length || now - samples[samples.length - 1].t > 40) return 0;
     var newest = samples[samples.length - 1], pts = [];
     for (var i = samples.length - 1, prev = newest; i >= 0; i--) { var s = samples[i]; if (newest.t - s.t > 100 || Math.abs(prev.t - s.t) > 40) break; pts.push(s); prev = s; }
     if (pts.length < 3) return 0;
     var S = [0, 0, 0, 0, 0], T = [0, 0, 0];
-    pts.forEach(function (p) { var t = p.t - newest.t, y = p.y; var pw = 1; for (var k = 0; k < 5; k++) { S[k] += pw; if (k < 3) T[k] += pw * y; pw *= t; } });
+    pts.forEach(function (p) { var t = p.t - newest.t, y = p[axis]; var pw = 1; for (var k = 0; k < 5; k++) { S[k] += pw; if (k < 3) T[k] += pw * y; pw *= t; } });
     var A = [[S[0], S[1], S[2]], [S[1], S[2], S[3]], [S[2], S[3], S[4]]];
     function det3(m) { return m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]); }
     var D = det3(A); if (Math.abs(D) < 1e-12) return 0;
     var A1 = A.map(function (r, i) { return [r[0], T[i], r[2]]; });
-    var v = det3(A1) / D * 1000, dist = Math.abs(newest.y - pts[pts.length - 1].y);
+    var v = det3(A1) / D * 1000, dist = Math.abs(newest[axis] - pts[pts.length - 1][axis]);
     if (Math.abs(v) <= 50 || dist <= (pointerKind === 'mouse' ? 1 : 18)) return 0;   /* isFlingGesture */
     return clamp(v, -8000, 8000);
   }
+  function velocityY(now) { return velocityOf('y', now); }
   var pan = null, pointerKind = 'mouse';
   function localY(e) { return e.clientY - phone.getBoundingClientRect().top; }
   nav.addEventListener('pointerdown', function (e) {
     pointerKind = e.pointerType; nav.setPointerCapture(e.pointerId);
     pan = { id: e.pointerId, x: e.clientX, y: e.clientY, accepted: false, slop: e.pointerType === 'mouse' ? 2 : 36, tab: e.target.closest('[data-tab]') };
-    samples = [{ t: performance.now(), y: e.clientY }];
+    samples = [{ t: performance.now(), x: e.clientX, y: e.clientY }];
   });
   nav.addEventListener('pointermove', function (e) {
     if (!pan || e.pointerId !== pan.id) return;
-    samples.push({ t: performance.now(), y: e.clientY }); if (samples.length > 20) samples.shift();
+    samples.push({ t: performance.now(), x: e.clientX, y: e.clientY }); if (samples.length > 20) samples.shift();
     var ddx = e.clientX - pan.x, ddy = e.clientY - pan.y;
     if (!pan.accepted) {
       if (Math.hypot(ddx, ddy) <= pan.slop) return;
@@ -239,9 +254,18 @@
     if (!pan || e.pointerId !== pan.id) return;
     var p = pan; pan = null; nav.classList.remove('is-dragging');
     if (!p.accepted) { if (!cancel && p.tab) { haptic('selectionClick'); closeFromUi(); } return; }   /* a tab tap closes the Portal */
-    var from = dx;
-    dxSpring.onTick = function () { dx = from * (1 - elasticOut(dxSpring.value)); render(); };
-    dxSpring.tween(0, 1, scaled(NAV_SPRING), null);
+    dxSpring.stop();
+    if (reduce()) { dx = 0; render(); }
+    else {
+      var vx = cancel ? 0 : velocityOf('x', performance.now()) * NAV_RESISTANCE / (1 + Math.abs(dx) / NAV_FALLOFF);
+      var dxSim = spring(dx, 0, vx, PP.releaseK, PP.releaseZeta), t0 = performance.now();
+      dxSpring.animating = true;
+      (function f(now) {
+        var s = (now - t0) / 1000;
+        if (dxSim.done(s)) { dx = 0; dxSpring.animating = false; dxSpring.raf = 0; render(); return; }
+        dx = dxSim.x(s); render(); dxSpring.raf = requestAnimationFrame(f);
+      })(t0);
+    }
     onBarDragEnd(cancel ? 0 : velocityY(performance.now()));
   }
   nav.addEventListener('pointerup', function (e) { endPan(e, false); });
@@ -307,7 +331,7 @@
   function applyK() {
     var r = reduce();
     root.style.setProperty('--k', r ? String(REDUCED) : '1');
-    out.blends.textContent = r ? 'engage 8 · disengage 11 · bar home 13 · spring-back 25 (5%)' : 'engage 160 · disengage 220 · bar home 260 · spring-back 500';
+    out.blends.textContent = r ? 'engage 8 · disengage 11 · bar home 13 · release jump' : 'engage 160 · disengage 220 · bar home 260 · release k 520 · ζ 0.75';
     out.spring.textContent = 'k 520 · ζ 0.95 · m 1' + (r ? ' · unscaled under Reduce Motion' : '');
   }
   var sw = q('[data-reduce-switch]');

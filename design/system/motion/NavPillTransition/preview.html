@@ -33,7 +33,7 @@
         <dt>icon</dt><dd data-out="swap">fade 320 ms</dd>
         <dt>name</dt><dd data-out="name">ink and weight at once</dd>
         <dt>drag offset</dt><dd data-out="drag">0.0, 0.0</dd>
-        <dt>spring-back</dt><dd data-out="spring">520 ms · elasticOut(0.4)</dd>
+        <dt>spring-back</dt><dd data-out="spring">spring · k 520, ζ 0.75</dd>
       </dl>
       <span class="cp-motion-haptic" data-haptic><span class="cp-icon" aria-hidden="true">vibration</span>HapticFeedback.selectionClick</span>
       <p class="cp-motion-note">Four columns of one width, each a glyph over its name; the pill is the room's strong fill and fills the lit column, so only its position animates. Drag: resistance 0.15 ÷ (1 + |offset| ÷ 30), clamped to ±15 on each axis.</p>
@@ -52,7 +52,9 @@
   ];
   /* floating_bottom_nav_bar.dart at text scale 1.0: FloatingNavBarMetrics.barHeight (size.tabbar) and surfacePadding, the 1pt border, the AppSpacing.lg side margins. */
   var BAR_HEIGHT = 62, SURFACE_PAD = 5, BORDER = 1, SIDE = 16;
-  var MAX_DRAG = 15, BASE_RESISTANCE = 0.15, FALLOFF = 30, SPRING_MS = 520;
+  var MAX_DRAG = 15, BASE_RESISTANCE = 0.15, FALLOFF = 30;
+  /* motion.release: stiffness and damping ratio (mass 1), the spring the release runs */
+  var RELEASE_K = 520, RELEASE_ZETA = 0.75, SETTLE_S = 0.6;
   var REDUCED = 0.05; /* AnimationController under disableAnimations (animation_controller.dart:651) */
   var inner = root.querySelector('[data-inner]'), ind = root.querySelector('[data-ind]'), bar = root.querySelector('[data-bar]'), wrap = root.querySelector('[data-wrap]');
   var out = {}; root.querySelectorAll('[data-out]').forEach(function (el) { out[el.dataset.out] = el; });
@@ -100,16 +102,31 @@
     root.style.setProperty('--k', r ? String(REDUCED) : '1');
     out.geo.textContent = r ? '16 ms (5% of 320) · cubic-bezier(0.2, 0.8, 0.2, 1)' : '320 ms · cubic-bezier(0.2, 0.8, 0.2, 1)';
     out.swap.textContent = r ? 'fade 16 ms' : 'fade 320 ms';
-    out.spring.textContent = r ? '26 ms · elasticOut(0.4)' : '520 ms · elasticOut(0.4)';
+    out.spring.textContent = r ? 'jump' : 'spring · k 520, ζ 0.75';
   }
-  /* ---- elastic drag: _applyElasticResistance, clamp, then Tween(offset → 0) on elasticOut ---- */
+  /* ---- elastic drag: _applyElasticResistance, clamp, then a damped spring to rest on release ---- */
   var off = { x: 0, y: 0 }, spring = 0, pan = null;
-  function elasticOut(t) { if (t <= 0) return 0; if (t >= 1) return 1; var s = 0.4 / 4; return Math.pow(2, -10 * t) * Math.sin((t - s) * (Math.PI * 2) / 0.4) + 1; }
+  /* A damped spring to rest (mass 1) at t seconds, from offset x0 at speed v0 (pt/s): the closed form of SpringSimulation. */
+  function springAt(x0, v0, t) {
+    var w0 = Math.sqrt(RELEASE_K), z = RELEASE_ZETA, wd = w0 * Math.sqrt(1 - z * z);
+    var b = (v0 + z * w0 * x0) / wd;
+    return Math.exp(-z * w0 * t) * (x0 * Math.cos(wd * t) + b * Math.sin(wd * t));
+  }
+  /* The pointer's speed over its last 100 ms, zero once it has been still 40 ms (Flutter's VelocityTracker, roughly). */
+  function pointerVelocity(samples, now) {
+    var last = samples[samples.length - 1];
+    if (!last || now - last.t > 40) return { x: 0, y: 0 };
+    var first = samples[0];
+    for (var i = 0; i < samples.length; i++) { if (now - samples[i].t <= 100) { first = samples[i]; break; } }
+    var dt = (last.t - first.t) / 1000;
+    if (dt <= 0) return { x: 0, y: 0 };
+    return { x: (last.x - first.x) / dt, y: (last.y - first.y) / dt };
+  }
   function paintDrag() { bar.style.transform = 'translate(' + off.x + 'px,' + off.y + 'px)'; out.drag.textContent = off.x.toFixed(1) + ', ' + off.y.toFixed(1); }
   function resist(delta, cur) { return delta * (BASE_RESISTANCE / (1 + Math.abs(cur) / FALLOFF)); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   wrap.addEventListener('pointerdown', function (e) {
-    pan = { id: e.pointerId, x: e.clientX, y: e.clientY, accepted: false, slop: e.pointerType === 'mouse' ? 2 : 36, target: e.target.closest('.cp-nav-pill-transition-item') };
+    pan = { id: e.pointerId, x: e.clientX, y: e.clientY, accepted: false, slop: e.pointerType === 'mouse' ? 2 : 36, target: e.target.closest('.cp-nav-pill-transition-item'), samples: [] };
     wrap.setPointerCapture(e.pointerId);
   });
   wrap.addEventListener('pointermove', function (e) {
@@ -123,20 +140,28 @@
       return;
     }
     pan.x = e.clientX; pan.y = e.clientY;
+    pan.samples.push({ t: e.timeStamp, x: e.clientX, y: e.clientY });
+    if (pan.samples.length > 12) pan.samples.shift();
     off.x = clamp(off.x + resist(dx, off.x), -MAX_DRAG, MAX_DRAG);
     off.y = clamp(off.y + resist(dy, off.y), -MAX_DRAG, MAX_DRAG);
     paintDrag();
   });
   function endPan(e) {
     if (!pan || e.pointerId !== pan.id) return;
-    var accepted = pan.accepted; pan = null; wrap.classList.remove('is-dragging');
+    var accepted = pan.accepted, samples = pan.samples; pan = null; wrap.classList.remove('is-dragging');
     if (!accepted) return;
-    var from = { x: off.x, y: off.y }, ms = SPRING_MS * (reduce() ? REDUCED : 1), t0 = performance.now();
     cancelAnimationFrame(spring);
+    /* Reduce Motion: a jump, the bar at rest at once (the token's Reduce Motion answer). */
+    if (reduce()) { off.x = 0; off.y = 0; paintDrag(); return; }
+    /* The bar's speed in its own units: the pointer's, times the resistance the drag met at the offset. */
+    var pv = pointerVelocity(samples, performance.now());
+    var v = { x: pv.x * BASE_RESISTANCE / (1 + Math.abs(off.x) / FALLOFF), y: pv.y * BASE_RESISTANCE / (1 + Math.abs(off.y) / FALLOFF) };
+    var from = { x: off.x, y: off.y }, t0 = performance.now();
     (function f(now) {
-      var p = Math.min(1, (now - t0) / ms), k = elasticOut(p);
-      off.x = from.x * (1 - k); off.y = from.y * (1 - k); paintDrag();
-      if (p < 1) spring = requestAnimationFrame(f);
+      var t = Math.max(0, (now - t0) / 1000);
+      if (t >= SETTLE_S) { off.x = 0; off.y = 0; paintDrag(); return; }
+      off.x = springAt(from.x, v.x, t); off.y = springAt(from.y, v.y, t); paintDrag();
+      spring = requestAnimationFrame(f);
     })(t0);
   }
   wrap.addEventListener('pointerup', endPan);

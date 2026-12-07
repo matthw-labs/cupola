@@ -11,6 +11,7 @@ import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/features/discover/domain/library_calendar.dart';
 import 'package:cupola/features/media/presentation/shelf_page.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/core/app_animation.dart';
 
 /// Past this reading size the lead column cannot hold its time beside the
 /// row: it takes a line of its own above it.
@@ -401,8 +402,8 @@ class CalendarDayGroup extends StatelessWidget {
         AnimatedContainer(
           duration: MediaQuery.disableAnimationsOf(context)
               ? Duration.zero
-              : const Duration(milliseconds: 320),
-          curve: Curves.easeOutCubic,
+              : AppAnimation.standard,
+          curve: AppAnimation.standardCurve,
           margin: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(

@@ -39,6 +39,53 @@ class AppAnimation {
   /// are kept so the call sites stand.
   static const Curve emphasizedCurve = DesignTokens.motionCurveStandard;
 
+  /// `motion.curve.sheet-in`: sheets and dialogs arriving.
+  static const Curve sheetInCurve = DesignTokens.motionCurveSheetIn;
+
+  /// `motion.curve.sheet-out`: sheets and dialogs leaving.
+  static const Curve sheetOutCurve = DesignTokens.motionCurveSheetOut;
+
+  /// `motion.curve.roll`: a figure rolling into place.
+  static const Curve rollCurve = DesignTokens.motionCurveRoll;
+
+  /// `motion.curve.ease`: CSS `ease`, for cross-fades of artwork and of the
+  /// room light.
+  static const Curve easeCurve = DesignTokens.motionCurveEase;
+
+  /// `motion.curve.linear`: loops, a dwell, a scroll step.
+  static const Curve linearCurve = DesignTokens.motionCurveLinear;
+
+  /// `motion.curve.ease-in-out`: the ambient loops (breathe, Ken Burns).
+  static const Curve easeInOutCurve = DesignTokens.motionCurveEaseInOut;
+
+  /// `motion.shimmer`: a skeleton sweep, linear.
+  static const Curve shimmerCurve = DesignTokens.motionShimmerCurve;
+
+  // === SPRING ===
+
+  /// `motion.release`: a dragged control let go. A damped spring (mass 1)
+  /// that starts from the release velocity and settles at rest with one small
+  /// overshoot. Build a `SpringSimulation` from it; Reduce Motion skips it.
+  static final SpringDescription releaseSpring =
+      SpringDescription.withDampingRatio(
+        mass: 1,
+        stiffness: DesignTokens.motionReleaseStiffness,
+        ratio: DesignTokens.motionReleaseDampingRatio,
+      );
+
+  // === ENTRANCE ===
+
+  /// 40ms - The delay between siblings entering. [enterStaggerMax] siblings
+  /// enter together, then the pattern starts again.
+  static const Duration enterStagger = DesignTokens.motionEnterStagger;
+
+  /// Siblings past this many enter together: the stagger wraps here. A count,
+  /// so it is the token read as a whole number.
+  static final int enterStaggerMax = DesignTokens.motionEnterStaggerMax.round();
+
+  /// 12 - How far an entering element rises, in logical pixels.
+  static const double enterRise = DesignTokens.motionEnterRise;
+
   // === ROLES ===
 
   /// 180ms - The press dip.

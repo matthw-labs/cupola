@@ -405,6 +405,16 @@ abstract final class DesignTokens {
   /// CSS `ease-in-out`: the ambient loops (breathe, Ken Burns).
   static const Cubic motionCurveEaseInOut = Cubic(0.42, 0, 0.58, 1);
 
+  // motion.release
+  /// A dragged control let go: it springs back to rest from the speed it was
+  /// released at, one small overshoot, never a wobble. The Portal's own spring
+  /// shares the stiffness. Reduce Motion: a jump.
+  static const double motionReleaseStiffness = 520;
+
+  /// Damping ratio of the release spring (mass 1). Below 1 it overshoots once,
+  /// slightly. Reduce Motion: a jump.
+  static const double motionReleaseDampingRatio = 0.75;
+
   // motion.press
   /// The press dip. Unchanged under Reduce Motion.
   static const Duration motionPressDuration = Duration(milliseconds: 180);

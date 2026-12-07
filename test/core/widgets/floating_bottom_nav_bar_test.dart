@@ -315,6 +315,66 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    testWidgets('the release spring settles at rest, overshooting under 5%', (
+      tester,
+    ) async {
+      await _pumpNavBar(tester, selectedIndex: 0);
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(
+          find.byKey(const ValueKey('floating-nav-drag-transform')),
+        ),
+      );
+      await gesture.moveBy(const Offset(40, 20));
+      await tester.pump();
+      await gesture.moveBy(const Offset(40, 20));
+      await tester.pump();
+      final released = _dragTransform(tester).transform.getTranslation().x;
+      expect(released, greaterThan(0));
+
+      await gesture.up();
+      var least = 0.0;
+      for (var frame = 0; frame < 120; frame++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        final x = _dragTransform(tester).transform.getTranslation().x;
+        if (x < least) least = x;
+      }
+      await tester.pumpAndSettle();
+
+      expect(
+        _dragTransform(tester).transform.getTranslation().x,
+        closeTo(0, 0.01),
+      );
+      expect(
+        _dragTransform(tester).transform.getTranslation().y,
+        closeTo(0, 0.01),
+      );
+      // The overshoot of the token spring (ζ 0.75) is about 3% of the offset;
+      // a bound under 5% holds the damping, not the exact figure.
+      expect(-least, lessThan(released * 0.05));
+    });
+
+    testWidgets('a fling release, with speed, settles at rest', (tester) async {
+      await _pumpNavBar(tester, selectedIndex: 0);
+
+      await tester.fling(
+        find.byKey(const ValueKey('floating-nav-drag-transform')),
+        const Offset(40, 0),
+        1200,
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        _dragTransform(tester).transform.getTranslation().x,
+        closeTo(0, 0.01),
+      );
+      expect(
+        _dragTransform(tester).transform.getTranslation().y,
+        closeTo(0, 0.01),
+      );
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
     // Regression guard for the QA finding: the pill width was measured with a
     // TextPainter that got no textScaler, so at accessibility reading sizes the
     // label overflowed the bar on every screen of the app.

@@ -8,6 +8,7 @@ import 'package:cupola/core/network/pinned_image_cache.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/artwork_decode.dart';
 import 'package:cupola/core/widgets/poster_glow.dart';
+import 'package:cupola/core/app_animation.dart';
 
 /// A reusable poster card for media detail screens.
 ///
@@ -183,7 +184,7 @@ class MediaPosterCard extends StatelessWidget {
                 final shadow = BoxShadow.lerpList(
                   AppElevation.poster(scheme, light: light),
                   AppElevation.level3(scheme),
-                  Curves.easeOut.transform(lift),
+                  AppAnimation.standardCurve.transform(lift),
                 )!;
                 return Material(
                   type: MaterialType.transparency,

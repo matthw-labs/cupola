@@ -98,6 +98,7 @@ import 'package:cupola/features/media/presentation/media_manage_summaries.dart';
 import 'package:cupola/features/settings/domain/service_instance.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
+import 'package:cupola/core/app_animation.dart';
 
 /// The canonical Media page: one title, the same page from every entry
 /// point.
@@ -562,6 +563,10 @@ class _MediaPageState extends ConsumerState<MediaPage> {
     return null;
   }
 
+  /// One scroll step toward Manage while the list builds it: short and linear,
+  /// so a long series reads as the page running down, not as a jump.
+  static const Duration _manageStep = Duration(milliseconds: 120);
+
   /// Brings Manage into view.
   ///
   /// A long series builds its seasons first, and the list builds Manage only
@@ -586,8 +591,8 @@ class _MediaPageState extends ConsumerState<MediaPage> {
       } else {
         await position.animateTo(
           next,
-          duration: const Duration(milliseconds: 120),
-          curve: Curves.linear,
+          duration: _manageStep,
+          curve: AppAnimation.linearCurve,
         );
       }
       if (!mounted) return;
@@ -596,8 +601,8 @@ class _MediaPageState extends ConsumerState<MediaPage> {
     if (target == null || !target.mounted) return;
     await Scrollable.ensureVisible(
       target,
-      duration: still ? Duration.zero : const Duration(milliseconds: 420),
-      curve: Curves.easeOutCubic,
+      duration: still ? Duration.zero : AppAnimation.emphasized,
+      curve: AppAnimation.standardCurve,
     );
   }
 

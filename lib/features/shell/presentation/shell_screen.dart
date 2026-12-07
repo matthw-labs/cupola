@@ -187,6 +187,10 @@ class _ShellScreenState extends ConsumerState<ShellScreen>
   /// while the Portal is idle. A cancellable timer, not a bare delay: the shell
   /// may be torn down first.
   ///
+  /// The breath between the first frame and the demo: long enough that the
+  /// bounce reads as a gesture of the bar, not as a startup glitch.
+  static const Duration _demoDelay = Duration(milliseconds: 700);
+
   /// It is marked seen only when it plays. It used to be marked on the timer
   /// whatever the window was, so a desktop window between 720 and 839 spent the
   /// one demo on a bar it does not draw, and the lesson never came back.
@@ -194,7 +198,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen>
     if (!_demoCanPlay()) return;
     // A breath after the first frame: the bounce has to read as a gesture of
     // the bar, not as a startup glitch.
-    _demoTimer = Timer(const Duration(milliseconds: 700), () {
+    _demoTimer = Timer(_demoDelay, () {
       // Asked again: the window may have been resized in the breath, and a
       // finger may already be on the bar. Either way the demo stays owed.
       if (!_demoCanPlay() || !_portal.isIdle) return;

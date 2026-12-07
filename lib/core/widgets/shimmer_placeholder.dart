@@ -59,7 +59,7 @@ class _ShimmerPlaceholderState extends State<ShimmerPlaceholder>
     )..repeat();
 
     _animation = Tween<double>(begin: -1.0, end: 2.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOutSine),
+      CurvedAnimation(parent: _controller, curve: AppAnimation.shimmerCurve),
     );
   }
 

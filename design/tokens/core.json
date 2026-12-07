@@ -649,6 +649,18 @@
         "$description": "CSS `ease-in-out`: the ambient loops (breathe, Ken Burns)."
       }
     },
+    "release": {
+      "stiffness": {
+        "$type": "number",
+        "$value": 520,
+        "$description": "A dragged control let go: it springs back to rest from the speed it was released at, one small overshoot, never a wobble. The Portal's own spring shares the stiffness. Reduce Motion: a jump."
+      },
+      "damping-ratio": {
+        "$type": "number",
+        "$value": 0.75,
+        "$description": "Damping ratio of the release spring (mass 1). Below 1 it overshoots once, slightly. Reduce Motion: a jump."
+      }
+    },
     "press": {
       "duration": {
         "$type": "duration",

@@ -17,6 +17,7 @@ import 'package:cupola/features/home/data/home_layout_provider.dart';
 import 'package:cupola/features/home/domain/home_module.dart';
 import 'package:cupola/features/media/presentation/media_parts.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
+import 'package:cupola/core/app_animation.dart';
 
 /// Edit Home: the person's own Home, reordered and hidden.
 ///
@@ -255,7 +256,7 @@ class _Words extends ConsumerWidget {
     final room = CupolaRoom.of(context);
     return AnimatedOpacity(
       opacity: dimmed ? 0.5 : 1,
-      duration: const Duration(milliseconds: 320),
+      duration: AppAnimation.standard,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
@@ -312,8 +313,8 @@ class _ModuleRow extends ConsumerWidget {
     return Semantics(
       container: true,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 320),
-        curve: Curves.easeOutCubic,
+        duration: AppAnimation.standard,
+        curve: AppAnimation.standardCurve,
         decoration: BoxDecoration(
           color: lifted ? room.fillQuiet : null,
           border: index > 0 ? Border(top: BorderSide(color: room.hair)) : null,
