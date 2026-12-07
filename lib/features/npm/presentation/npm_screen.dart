@@ -15,14 +15,14 @@ import 'package:cupola/core/utils/date_format.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/widgets/widgets.dart';
-import 'package:cupola/features/npm/data/npm_upstream_probe.dart';
 import 'package:cupola/features/npm/domain/models/npm_models.dart';
 import 'package:cupola/features/npm/presentation/npm_access.dart';
 import 'package:cupola/features/npm/presentation/npm_actions.dart';
 import 'package:cupola/features/npm/presentation/npm_capability.dart';
 import 'package:cupola/features/npm/presentation/npm_overview_provider.dart'
-    show NpmProxyHostRow;
+    show NpmProxyHostRow, npmProxyHostsSubtitle;
 import 'package:cupola/features/npm/presentation/npm_provider.dart';
+import 'package:cupola/features/npm/presentation/npm_upstream_coverage_line.dart';
 import 'package:cupola/features/services/presentation/service_kpi_provider.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
@@ -162,14 +162,11 @@ void _invalidate(WidgetRef ref, NpmSection section) {
   invalidateServiceReadout(ref, ServiceKey.nginxProxyManager);
 }
 
-/// `25 · 8 of 23 enabled checked from this device`, and
-/// nothing before either answers.
-String? _proxyHostSubtitle(
-  List<NpmProxyHost>? hosts,
-  NpmUpstreamReport? report,
-) {
+/// The count, and nothing before the list answers. The probe's coverage is
+/// not in the header: it is one sentence under the rows.
+String? _proxyHostSubtitle(List<NpmProxyHost>? hosts) {
   if (hosts == null) return null;
-  return ['${hosts.length}', ?report?.coverage].join(dotSeparator);
+  return npmProxyHostsSubtitle(hosts);
 }
 
 class _NpmSection extends ConsumerWidget {
@@ -268,27 +265,33 @@ class _NpmSection extends ConsumerWidget {
       ref.watch(npmProxyHostsProvider),
       banded: banded,
     );
+    final report = ref.watch(npmUpstreamReportProvider).asData?.value;
     return [
       SectionHeader(
         title: 'Proxy hosts',
         showChevron: false,
-        // "25 · 8 of 23 enabled checked from this device":
-        // the coverage is drawn because the Upstream column is partial by
-        // design. Without it a column that answered for eight rows and stayed
-        // blank for fifteen would read as fifteen healthy hosts.
-        subtitle: _proxyHostSubtitle(
-          hostsAsync.asData?.value,
-          ref.watch(npmUpstreamReportProvider).asData?.value,
+        subtitle: _proxyHostSubtitle(hostsAsync.asData?.value),
+      ),
+      const SizedBox(height: AppSpacing.xxs),
+      _ProxyHostList(hostsAsync: hostsAsync),
+      // The probe is partial by design: without this sentence a verdict column
+      // that answered for eight rows and stayed blank for fifteen would read as
+      // fifteen healthy hosts.
+      NpmUpstreamCoverageLine(
+        report: report,
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.xs,
+          AppSpacing.lg,
+          0,
         ),
       ),
-      const SizedBox(height: 2),
-      _ProxyHostList(hostsAsync: hostsAsync),
       const SizedBox(height: AppSpacing.sm),
       const SectionHeader(
         title: 'Redirections, 404s and streams',
         showChevron: false,
       ),
-      const SizedBox(height: 2),
+      const SizedBox(height: AppSpacing.xxs),
       _SimpleHostList(
         hostsAsync: lastReadUnderBand(
           ref.watch(npmOtherHostsProvider),
@@ -300,7 +303,7 @@ class _NpmSection extends ConsumerWidget {
 
   List<Widget> _certificateChildren(WidgetRef ref, {required bool banded}) => [
     const SectionHeader(title: 'Certificates', showChevron: false),
-    const SizedBox(height: 2),
+    const SizedBox(height: AppSpacing.xxs),
     _CertificateList(
       certsAsync: lastReadUnderBand(
         ref.watch(npmCertificatesProvider),
@@ -311,7 +314,7 @@ class _NpmSection extends ConsumerWidget {
 
   List<Widget> _accessListChildren(WidgetRef ref, {required bool banded}) => [
     const SectionHeader(title: 'Access lists', showChevron: false),
-    const SizedBox(height: 2),
+    const SizedBox(height: AppSpacing.xxs),
     _AccessListList(
       listsAsync: lastReadUnderBand(
         ref.watch(npmAccessListsProvider),
@@ -324,7 +327,7 @@ class _NpmSection extends ConsumerWidget {
     final account = ref.watch(npmAccountProvider).asData?.value;
     return [
       const SectionHeader(title: 'Audit log', showChevron: false),
-      const SizedBox(height: 2),
+      const SizedBox(height: AppSpacing.xxs),
       if (account != null && !account.isAdmin)
         const _NpmCapabilityNote(
           message:
@@ -540,7 +543,7 @@ class NpmDefaultAdminWarning extends ConsumerWidget {
               color: tone,
               size: DesignTokens.sizeIcon,
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppSpacing.row),
             Expanded(
               child: Text(
                 'Version ${info.version} still ships the default '
@@ -619,27 +622,22 @@ class _ProxyHostTile extends ConsumerWidget {
     final colorScheme = Theme.of(context).colorScheme;
     // NPM answered and told us this host's config is refused: a fault, not
     // silence. Red on this screen belongs to an NPM that did not answer.
-    final (Color tone, IconData glyph) = host.hasConfigError
-        ? (
-            statusToneColor(colorScheme, StatusTone.warning),
-            Icons.error_outline_rounded,
-          )
-        : host.enabled
-        ? (
-            statusToneColor(colorScheme, StatusTone.success),
-            Icons.check_circle_rounded,
-          )
-        : (colorScheme.onSurfaceVariant, Icons.pause_circle_rounded);
-
     final upstream =
         ref.watch(npmUpstreamReportProvider).asData?.value.forHost(host.id) ??
         NpmUpstream.unchecked;
-
-    // The same words, in the same order, as this host's row on the Overview:
-    // the state, what the probe saw and from where, then TLS and access list.
-    // One host read two ways on two tabs of one service is a reader asking
-    // which of them is true.
-    final detail = NpmProxyHostRow(host: host, upstream: upstream).detail;
+    // The same row the Overview draws, so the tone, the glyph and the words
+    // (the state, what the probe saw and from where, then TLS and access list)
+    // cannot disagree between the two places a host is listed.
+    final row = NpmProxyHostRow(host: host, upstream: upstream);
+    final tone = statusToneColor(colorScheme, row.tone);
+    final glyph = row.unreached
+        ? Icons.help_outline_rounded
+        : host.hasConfigError
+        ? Icons.error_outline_rounded
+        : host.enabled
+        ? Icons.check_circle_rounded
+        : Icons.pause_circle_rounded;
+    final detail = row.detail;
 
     final hasFault = host.errorText.isNotEmpty;
     final detailText = host.errorText.isNotEmpty ? host.errorText : detail;
@@ -659,7 +657,7 @@ class _ProxyHostTile extends ConsumerWidget {
           color: colorScheme.surface,
           borderRadius: AppRadius.borderRadiusMd,
           child: Container(
-            padding: const EdgeInsets.all(11),
+            padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
               border: Border.all(color: colorScheme.outlineVariant),
               borderRadius: AppRadius.borderRadiusMd,
@@ -682,7 +680,7 @@ class _ProxyHostTile extends ConsumerWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSpacing.row),
                 Expanded(
                   child: ExcludeSemantics(
                     child: Column(
@@ -905,7 +903,10 @@ class _CertificateTile extends ConsumerWidget {
     // failed-renewal reason this app can honestly give: NPM keeps no error on
     // the certificate record, and the renew call's own output is never
     // rendered because certbot failures carry the DNS-provider credentials
-    // used for the challenge.
+    // used for the challenge. The amber line says what was found; the dim
+    // line under it says why it counts as stalled, so neither is cut on a
+    // phone.
+    final stalled = cert.renewalNotCompleting(now);
     final detail = [
       if (days == null)
         cert.provider
@@ -913,8 +914,7 @@ class _CertificateTile extends ConsumerWidget {
         (-days <= 0 ? 'Expired today' : 'Expired ${-days} days ago')
       else
         'Expires in $days days',
-      if (cert.renewalNotCompleting(now))
-        'renewal has not run, Let\'s Encrypt renews from 30 days out',
+      if (stalled) 'not renewed',
     ].join(dotSeparator);
 
     return Padding(
@@ -926,7 +926,7 @@ class _CertificateTile extends ConsumerWidget {
         color: colorScheme.surface,
         borderRadius: AppRadius.borderRadiusMd,
         child: Container(
-          padding: const EdgeInsets.all(11),
+          padding: const EdgeInsets.all(AppSpacing.md),
           decoration: BoxDecoration(
             border: Border.all(color: colorScheme.outlineVariant),
             borderRadius: AppRadius.borderRadiusMd,
@@ -938,7 +938,7 @@ class _CertificateTile extends ConsumerWidget {
                 size: DesignTokens.sizeIcon,
                 color: tone,
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpacing.row),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -961,6 +961,15 @@ class _CertificateTile extends ConsumerWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
+                    if (stalled)
+                      Text(
+                        "Let's Encrypt renews 30 days ahead.",
+                        style: AppType.meta.copyWith(
+                          color: CupolaThemeColors.of(context).dimText,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                   ],
                 ),
               ),
@@ -1061,7 +1070,7 @@ class _SimpleHostTile extends StatelessWidget {
         color: colorScheme.surface,
         borderRadius: AppRadius.borderRadiusMd,
         child: Container(
-          padding: const EdgeInsets.all(11),
+          padding: const EdgeInsets.all(AppSpacing.md),
           decoration: BoxDecoration(
             border: Border.all(color: colorScheme.outlineVariant),
             borderRadius: AppRadius.borderRadiusMd,
@@ -1077,7 +1086,7 @@ class _SimpleHostTile extends StatelessWidget {
                     ? statusToneColor(colorScheme, StatusTone.warning)
                     : colorScheme.onSurfaceVariant,
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpacing.row),
               Expanded(
                 child: Text(
                   host.label,

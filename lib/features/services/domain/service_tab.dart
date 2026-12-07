@@ -61,7 +61,7 @@ enum ServiceTab {
 
   // ── Infrastructure ───────────────────────────────────────────────────────
   stacks('stacks', 'Stacks'),
-  terminal('terminal', 'Terminal'),
+  terminal('terminal', 'Log'),
   array('array', 'Array'),
   docker('docker', 'Docker'),
   vms('vms', 'VMs'),

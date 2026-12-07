@@ -1,3 +1,5 @@
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/status/media_status.dart';
@@ -174,7 +176,8 @@ void main() {
         row.detail,
         'http://immich.lan:2283\u00A0· serving\u00A0· not reachable from this device',
       );
-      expect(row.tone, StatusTone.success);
+      // Neutral, not the green check: the probe ran from this device.
+      expect(row.tone, StatusTone.neutral);
     });
 
     test('an expired certificate is amber, never red', () {
@@ -245,7 +248,7 @@ void main() {
       expect(
         items.single.detail,
         '9 days left\u00A0· seerr.example.net\u00A0· photos.example.net\u00A0· '
-        'renewal has not completed',
+        'not renewed',
       );
     });
 
@@ -450,7 +453,7 @@ void main() {
       ]);
       expect(rows.map((r) => r.tone), [
         StatusTone.warning,
-        StatusTone.success,
+        StatusTone.neutral,
         StatusTone.success,
         StatusTone.neutral,
       ]);
@@ -495,32 +498,97 @@ void main() {
   });
 
   group('npmProxyHostsSubtitle', () {
-    test('the coverage is printed beside the count', () {
+    test('the header is the bare count, as every other section is', () {
       expect(
-        npmProxyHostsSubtitle([
-          for (var i = 0; i < 23; i++) _host(id: i),
-        ], _report(const {}, checked: 8, total: 23)),
-        '23\u00A0· 8 of 23 enabled checked from this device',
+        npmProxyHostsSubtitle([for (var i = 0; i < 23; i++) _host(id: i)]),
+        '23 hosts',
       );
+      expect(npmProxyHostsSubtitle([_host(id: 1)]), '1 host');
     });
 
-    test('the coverage names the population it counted, and it is narrower', () {
-      // 25 hosts, two of them switched off, so the probe had 23 to look at and
-      // reached 8. `25 · 8 of 23 checked from this device` would read as two
-      // hosts going missing between the two figures; the word `enabled` is what
-      // stops the pair lying.
+    test('a switched-off host is named in the header, not hidden', () {
       expect(
         npmProxyHostsSubtitle([
           for (var i = 0; i < 23; i++) _host(id: i),
           _host(id: 23, enabled: false),
           _host(id: 24, enabled: false),
-        ], _report(const {}, checked: 8, total: 23)),
-        '25\u00A0· 8 of 23 enabled checked from this device',
+        ]),
+        '25 hosts\u00A0· 2 disabled',
       );
     });
 
     test('a host list that has not answered reads an em dash', () {
-      expect(npmProxyHostsSubtitle(null, null), '—');
+      expect(npmProxyHostsSubtitle(null), '—');
+    });
+  });
+
+  group('NpmUpstreamReport.coverage', () {
+    // The sentence names the population the probe counted. `enabled` is what
+    // keeps `6 of 6` from being read as six hosts missing from a bigger table.
+    test('is one plain sentence under the rows', () {
+      expect(
+        _report(const {}, checked: 8, total: 23).coverage,
+        'Upstreams checked from this device: 8 of 23 enabled hosts.',
+      );
+    });
+
+    test('a single enabled host reads singular', () {
+      expect(
+        _report(
+          const {1: NpmUpstream.answering},
+          checked: 1,
+          total: 1,
+        ).coverage,
+        'Upstreams checked from this device: 1 of 1 enabled host.',
+      );
+    });
+
+    test('nothing checked draws no line at all', () {
+      expect(_report(const {}, checked: 0, total: 23).coverage, isNull);
+    });
+  });
+
+  group('NpmProxyHostRow upstream verdict', () {
+    test(
+      'a host NPM serves whose upstream this device could not reach draws no green check',
+      () {
+        final row = NpmProxyHostRow(
+          host: _host(id: 1),
+          upstream: NpmUpstream.down,
+        );
+        expect(row.tone, StatusTone.neutral);
+        expect(row.icon, Icons.help_outline_rounded);
+        // NPM's own verdict stays in the line; only the mark changes.
+        expect(row.detail, contains('serving'));
+        expect(row.detail, contains('not reachable from this device'));
+      },
+    );
+
+    test('an upstream that answered keeps the green check', () {
+      final row = NpmProxyHostRow(
+        host: _host(id: 1),
+        upstream: NpmUpstream.answering,
+      );
+      expect(row.tone, StatusTone.success);
+      expect(row.icon, Icons.check_circle_outline_rounded);
+    });
+
+    test('a host nobody probed keeps NPM\'s verdict', () {
+      final row = NpmProxyHostRow(
+        host: _host(id: 1),
+        upstream: NpmUpstream.unchecked,
+      );
+      expect(row.tone, StatusTone.success);
+      expect(row.icon, Icons.check_circle_outline_rounded);
+    });
+
+    test('a refused configuration stays amber whatever the probe saw', () {
+      final row = NpmProxyHostRow(
+        host: _host(id: 1, configLoaded: false),
+        upstream: NpmUpstream.down,
+      );
+      expect(row.tone, StatusTone.warning);
+      expect(row.icon, Icons.error_outline_rounded);
     });
   });
 

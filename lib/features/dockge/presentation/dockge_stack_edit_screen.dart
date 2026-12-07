@@ -217,28 +217,33 @@ class _DockgeStackEditScreenState extends ConsumerState<DockgeStackEditScreen> {
   Widget _editor(BuildContext context) {
     final canSubmit = !_busy && _hasContent;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        0,
+        AppSpacing.lg,
+        AppSpacing.xxl,
+      ),
       children: [
         PageTitle.flush(_title),
         if (widget.isNew) ...[
           _Label('Stack name'),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpacing.s),
           TextField(
             controller: _nameCtrl,
             decoration: _inputDecoration(context, 'my-stack'),
             autocorrect: false,
             enableSuggestions: false,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.lg),
         ],
         _Label('compose.yaml'),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpacing.s),
         _CodeField(controller: _yamlCtrl, minLines: 14),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.lg),
         _Label('.env (optional)'),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpacing.s),
         _CodeField(controller: _envCtrl, minLines: 4),
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpacing.xl),
         Row(
           children: [
             Expanded(
@@ -251,7 +256,7 @@ class _DockgeStackEditScreenState extends ConsumerState<DockgeStackEditScreen> {
                 label: const Text('Save'),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpacing.md),
             Expanded(
               child: FilledButton.icon(
                 onPressed: canSubmit ? () => _submit(deploy: true) : null,
@@ -279,7 +284,10 @@ class _DockgeStackEditScreenState extends ConsumerState<DockgeStackEditScreen> {
       hintText: hint,
       filled: true,
       fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.slabY,
+        vertical: AppSpacing.md,
+      ),
       border: OutlineInputBorder(
         borderRadius: AppRadius.borderRadiusMd,
         borderSide: BorderSide.none,
@@ -333,7 +341,7 @@ class _CodeField extends StatelessWidget {
       decoration: InputDecoration(
         filled: true,
         fillColor: Theme.of(context).colorScheme.surface,
-        contentPadding: const EdgeInsets.all(14),
+        contentPadding: const EdgeInsets.all(AppSpacing.slabY),
         border: OutlineInputBorder(
           borderRadius: AppRadius.borderRadiusMd,
           borderSide: BorderSide(

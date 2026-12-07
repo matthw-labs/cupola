@@ -294,7 +294,7 @@ class _Identity extends StatelessWidget {
           child: Semantics(
             header: true,
             child: Text(
-              service.title,
+              service.shortTitle,
               key: ValueKey('service-bar-title-${service.routeParam}'),
               style: AppTheme.rowTitle(
                 theme.brightness,

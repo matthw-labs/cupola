@@ -44,7 +44,10 @@ void main() {
       // The word `enabled` is part of the sentence: the total is the probe's
       // own population, and it is printed beside a header count of the whole
       // host table.
-      expect(report.coverage, '2 of 5 enabled checked from this device');
+      expect(
+        report.coverage,
+        'Upstreams checked from this device: 2 of 5 enabled hosts.',
+      );
     });
 
     test(
@@ -177,7 +180,10 @@ void main() {
         }
         // Unchecked inside the total, like a host outside the budget: the
         // coverage line still counts them as hosts nobody measured.
-        expect(report.coverage, '1 of 9 enabled checked from this device');
+        expect(
+          report.coverage,
+          'Upstreams checked from this device: 1 of 9 enabled hosts.',
+        );
       },
     );
 

@@ -10,6 +10,7 @@ import 'package:cupola/features/npm/presentation/npm_access.dart';
 import 'package:cupola/features/npm/presentation/npm_capability.dart';
 import 'package:cupola/features/npm/presentation/npm_overview_provider.dart';
 import 'package:cupola/features/npm/presentation/npm_provider.dart';
+import 'package:cupola/features/npm/presentation/npm_upstream_coverage_line.dart';
 import 'package:cupola/features/npm/presentation/npm_screen.dart'
     show NpmDefaultAdminWarning;
 import 'package:cupola/features/services/domain/service_tab.dart';
@@ -61,14 +62,13 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 /// ## The coverage figure, which is the one thing that must never disappear
 ///
 /// The upstream probe is partial **by design**: eight hosts of however many
-/// the box fronts. Every region here that reports anything derived from it
-/// prints `8 of 23 enabled checked from this device` beside
-/// the figure, and a host with no verdict contributes no clause to its row. That last word is not
-/// padding: the probe never opens a socket for a disabled host, so its total is
-/// a narrower population than the host count printed beside it, and unnamed the
-/// pair reads as two hosts having gone missing in between. See `npm_overview_provider.dart`
-/// for the three rules and the reason: a coverage line that quietly vanishes
-/// turns fifteen unchecked hosts into fifteen healthy ones.
+/// the box fronts. The region that draws probe verdicts ends with one sentence
+/// under its rows, `Upstreams checked from this device: 8 of 23 enabled hosts.`,
+/// and a host with no verdict contributes no clause to its row. The sentence
+/// names the population it counted (enabled hosts), because the probe never
+/// opens a socket for a disabled host. See `npm_overview_provider.dart` for the
+/// rules and the reason: a coverage line that quietly vanishes turns fifteen
+/// unchecked hosts into fifteen healthy ones.
 ///
 /// Sections load and fail independently. An NPM answering `/nginx/proxy-hosts`
 /// but not `/nginx/certificates` still draws two regions, and the third says so
@@ -221,11 +221,7 @@ class _ProxyHostsSection extends ConsumerWidget {
     return ServiceOverviewSection(
       service: ServiceKey.nginxProxyManager,
       title: 'Proxy hosts',
-      // `25 · 8 of 23 enabled checked from this device`. The
-      // second half is the difference between a partial probe and silent green
-      // ticks, and its last word is what keeps the two counts from
-      // contradicting each other.
-      subtitle: npmProxyHostsSubtitle(hosts.asData?.value, report),
+      subtitle: npmProxyHostsSubtitle(hosts.asData?.value),
       destination: ServiceTab.proxyHosts,
       child: AsyncValueWidget<List<NpmProxyHost>>.section(
         value: hosts,
@@ -246,6 +242,10 @@ class _ProxyHostsSection extends ConsumerWidget {
               report,
             ).take(npmProxyHostPreviewLimit))
               _ProxyHostRow(row: row),
+            NpmUpstreamCoverageLine(
+              report: report,
+              padding: npmUpstreamCoverageInset,
+            ),
           ],
         ),
       ),

@@ -10,8 +10,8 @@ typedef NpmUpstreamConnector =
 /// What one pass of the probe found, plus how much of the table it covered.
 ///
 /// The coverage is part of the result rather than a detail of the run, because
-/// the screen has to print it: the board heads the table "23 · 8 of 23 enabled
-/// checked from this device". A column that silently showed a verdict for
+/// the screen has to print it: the board ends the table with "Upstreams checked
+/// from this device: 8 of 23 enabled hosts.". A column that silently showed a verdict for
 /// eight rows and nothing for fifteen would read as fifteen healthy hosts.
 class NpmUpstreamReport {
   const NpmUpstreamReport({
@@ -51,21 +51,22 @@ class NpmUpstreamReport {
   int get downCount =>
       byHostId.values.where((u) => u == NpmUpstream.down).length;
 
-  /// `8 of 23 enabled checked from this device`, or null when nothing was
-  /// checked: a coverage line reading "0 of 23" is noise on a screen that has
-  /// not probed anything yet. It says where the check ran,
-  /// because that is half of what it found.
+  /// `Upstreams checked from this device: 6 of 6 enabled hosts.`, or null when
+  /// nothing was checked: a coverage line reading "0 of 6" is noise on a screen
+  /// that has not probed anything yet. It says where the check ran, because
+  /// that is half of what it found.
   ///
-  /// The word `enabled` is load-bearing and not padding. This line is printed
-  /// beside a header count of the **whole** host table, and [total] counts only
-  /// the hosts the probe is willing to look at. On a box with 25 hosts of which
-  /// two are switched off, `25 · 8 of 23 checked from this device` invites
-  /// exactly one reading: that two hosts went missing between the two
-  /// figures, and the sentence has no way to say otherwise. Naming the
-  /// population is what makes the pair honest.
+  /// It is one plain sentence, drawn under the rows it describes, and it never
+  /// rides the header count. The header counts the **whole** host table, and
+  /// [total] counts only the hosts the probe is willing to look at, so the
+  /// word `enabled` is load-bearing: on a box with 25 hosts of which two are
+  /// switched off, `6 of 23 hosts` beside `25 hosts` invites the reading that
+  /// two hosts went missing. Naming the population is what keeps the two
+  /// figures honest.
   String? get coverage => checked == 0
       ? null
-      : '$checked of $total enabled checked from this device';
+      : 'Upstreams checked from this device: $checked of $total enabled '
+            '${total == 1 ? 'host' : 'hosts'}.';
 }
 
 /// Asks, from **this device**, whether anything is listening where each proxy

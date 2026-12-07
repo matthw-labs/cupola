@@ -147,7 +147,7 @@ class _DetailBody extends ConsumerWidget {
             summary: _StatusHeader(status: detail.status),
           ),
           _ActionBar(name: detail.name),
-          const SizedBox(height: 20),
+          const SizedBox(height: AppSpacing.scaleXl),
           Text(
             'Services',
             style: Theme.of(
@@ -161,7 +161,7 @@ class _DetailBody extends ConsumerWidget {
             error: (error, _) =>
                 AppErrorState.compact(error: error, service: ServiceKey.dockge),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: AppSpacing.scaleXl),
           _TerminalLog(stackName: detail.name),
         ],
       ),
@@ -188,7 +188,7 @@ class _StatusHeader extends StatelessWidget {
           height: 7,
           decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: AppSpacing.s),
         Text(
           status.label,
           style: AppType.meta
@@ -222,8 +222,8 @@ class _ActionBar extends ConsumerWidget {
       tintAlpha: 0.12,
     );
     return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
       children: [
         _ActionChip(
           icon: Icons.play_arrow_rounded,
@@ -389,7 +389,7 @@ class _ActionChip extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(icon, size: DesignTokens.sizeIconXxs, color: color),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpacing.s),
               Text(
                 label,
                 style: Theme.of(context).textTheme.labelMedium!
@@ -428,7 +428,7 @@ class _ServiceStatusList extends StatelessWidget {
           service.isRunning ? StatusTone.success : StatusTone.neutral,
         );
         return Padding(
-          padding: const EdgeInsets.only(bottom: 6),
+          padding: const EdgeInsets.only(bottom: AppSpacing.s),
           child: Container(
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
@@ -443,7 +443,7 @@ class _ServiceStatusList extends StatelessWidget {
                   size: DesignTokens.sizeIcon,
                   color: colorScheme.onSurfaceVariant,
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSpacing.row),
                 Expanded(
                   child: Text(
                     service.serviceName,
@@ -455,7 +455,7 @@ class _ServiceStatusList extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.sm,
-                    vertical: 3,
+                    vertical: AppSpacing.xs,
                   ),
                   decoration: BoxDecoration(
                     color: color.withValues(alpha: 0.12),
@@ -584,7 +584,7 @@ class _TerminalLogState extends ConsumerState<_TerminalLog> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Terminal',
+          'Log',
           style: Theme.of(
             context,
           ).textTheme.titleSmall!.weight(FontWeight.w600),
