@@ -201,6 +201,7 @@ List<OutsideFrame>? downloadsFrames(
     title: 'Downloads',
     subtitle: downloadsSubtitle(
       moving: data.movingCount,
+      idle: data.idleCount,
       stuck: stuck.length,
       queued: data.queued.length,
       clientSetUp: clientSetUp,
@@ -226,6 +227,7 @@ List<OutsideFrame>? downloadsFrames(
     title: 'Downloads',
     subtitle: downloadsKnownSubtitle(
       moving: data.movingCount,
+      idle: data.idleCount,
       queued: data.queued.length,
       whole: whole,
       hasRows: rows.isNotEmpty,

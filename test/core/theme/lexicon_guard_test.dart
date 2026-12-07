@@ -398,6 +398,11 @@ final _never = <String, RegExp>{
   'Connect X → Set up X': RegExp(r'\bConnect (\S)|^Connect$'),
   'Try again → Retry': RegExp(r'\btry again\b', caseSensitive: false),
   'Film → Movie': RegExp(r'\bfilms?\b', caseSensitive: false),
+  'Needs attention → Needs you': RegExp(
+    r'\bneeds? attention\b',
+    caseSensitive: false,
+  ),
+  'needs a look → Needs you': RegExp(r'\bneeds a look\b', caseSensitive: false),
   'X copied to clipboard → Copied': RegExp(
     r'\b(name|hash) copied\b|\bcopied to (the )?clipboard\b',
     caseSensitive: false,

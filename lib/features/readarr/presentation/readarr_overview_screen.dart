@@ -49,7 +49,7 @@ class ReadarrOverviewScreen extends StatelessWidget {
       topPadding: topPadding,
       refresh: _refresh,
       sections: (ref) => [
-        ArrNeedsAttentionSection(
+        ArrNeedsYouSection(
           service: ServiceKey.readarr,
           items: readarrNeedsAttentionProvider,
           queueRecords: readarrQueueRecordsProvider,
@@ -60,6 +60,10 @@ class ReadarrOverviewScreen extends StatelessWidget {
             // fold alone read its cached failure straight back.
             readarrAuthorsProvider,
           ],
+        ),
+        ArrWantedSection(
+          service: ServiceKey.readarr,
+          items: readarrNeedsAttentionProvider,
         ),
         const _RootFolderSection(),
         ArrHistoryTodaySection(

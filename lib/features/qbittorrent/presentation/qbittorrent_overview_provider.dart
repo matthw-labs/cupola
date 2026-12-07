@@ -56,7 +56,7 @@ import 'package:cupola/features/services/domain/services_semantics.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
-/// Fault rows the Needs attention section draws before the count in its header
+/// Fault rows the Needs you section draws before the count in its header
 /// is the only place the rest are reported.
 const int qbittorrentAttentionLimit = 4;
 
@@ -76,7 +76,7 @@ const int qbittorrentCategoryLimit = 5;
 /// torrents disagrees with the one the Queue tab shows two taps away.
 const String qbittorrentNoCategoryLabel = 'No category';
 
-// ─── Needs attention ────────────────────────────────────────────────────────
+// ─── Needs you ──────────────────────────────────────────────────────────────
 
 /// The three conditions this page treats as needing a decision.
 ///
@@ -115,7 +115,7 @@ enum QbittorrentFaultKind {
   StatusTone get tone => StatusTone.warning;
 }
 
-/// One row of Needs attention: what broke, on what, and the evidence.
+/// One row of Needs you: what broke, on what, and the evidence.
 ///
 /// Every row leads somewhere: the torrent's own page for one torrent, the
 /// Queue tab for the several a folded row stands for. A single stalled
@@ -380,7 +380,7 @@ class QbittorrentTransferRow {
 ///
 /// Faults are **absent by construction**: `stalledDL`, `error` and
 /// `missingFiles` all fail the active test, so nothing appears both here and in
-/// Needs attention above. Paused and queued torrents are absent too; they are
+/// Needs you above. Paused and queued torrents are absent too; they are
 /// backlog, they are reported as counts, and a queue preview is a list of what
 /// is happening rather than of what exists.
 List<QbittorrentTransferRow> qbittorrentTransferRows(

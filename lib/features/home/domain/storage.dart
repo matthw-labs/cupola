@@ -145,7 +145,7 @@ String _zfsDisk(TrueNasVdevMember disk) {
     'REMOVED' => '$name was removed',
     _ when errors > 0 =>
       '$name reports $errors ${errors == 1 ? 'error' : 'errors'}',
-    _ => '$name needs a look',
+    _ => '$name needs you',
   };
 }
 
@@ -158,7 +158,7 @@ String _unraidDisk(UnraidDisk disk) {
     'DISK_NP_MISSING' || 'DISK_NP_DSBL' => '$name is missing',
     'DISK_INVALID' => '$name is not valid',
     'DISK_WRONG' => '$name is not the disk the array expects',
-    _ => '$name needs a look',
+    _ => '$name needs you',
   };
 }
 

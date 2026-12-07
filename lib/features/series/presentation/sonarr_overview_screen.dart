@@ -84,7 +84,7 @@ class SonarrOverviewScreen extends StatelessWidget {
       refresh: _refresh,
       sections: (ref) => [
         const _AiringSection(),
-        ArrNeedsAttentionSection(
+        ArrNeedsYouSection(
           service: ServiceKey.sonarr,
           items: sonarrNeedsAttentionProvider,
           queueRecords: sonarrQueueRecordsProvider,
@@ -93,6 +93,10 @@ class SonarrOverviewScreen extends StatelessWidget {
             sonarrQueueRecordsProvider,
             sonarrBacklogProvider,
           ],
+        ),
+        ArrWantedSection(
+          service: ServiceKey.sonarr,
+          items: sonarrNeedsAttentionProvider,
         ),
         const _RecentlyDownloadedSection(),
         ArrHistoryTodaySection(
@@ -241,7 +245,7 @@ class _AiringRow extends StatelessWidget {
   }
 }
 
-// ─── 3. Needs attention ─────────────────────────────────────────────────────
+// ─── 3. Needs you ───────────────────────────────────────────────────────────
 
 // ─── 4. Recently downloaded ─────────────────────────────────────────────────
 

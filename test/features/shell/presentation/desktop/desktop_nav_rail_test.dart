@@ -180,7 +180,7 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('a light only where a service needs a look, and it says so', (
+    testWidgets('a light only where a service needs you, and it says so', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();

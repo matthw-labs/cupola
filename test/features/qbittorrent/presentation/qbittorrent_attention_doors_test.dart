@@ -121,10 +121,7 @@ void main() {
       isSemantics(isButton: true, hint: 'opens the qBittorrent Queue tab'),
     );
     // The header counts the torrents, not the one row.
-    expect(
-      find.semantics.byLabel(RegExp(r'^Needs attention, 3')),
-      findsWidgets,
-    );
+    expect(find.semantics.byLabel(RegExp(r'^Needs you, 3')), findsWidgets);
 
     await tester.tap(find.text('3 downloads stuck'));
     await harness.settle(tester);

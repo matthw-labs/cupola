@@ -102,7 +102,8 @@ InFlightGlanceData inFlightGlanceOf(ServicesInFlight inFlight) {
       if (isDownloadFault(item.fault)) item,
   ];
   final moving = inFlight.movingCount;
-  final total = moving + stuckItems.length;
+  final idle = inFlight.idleCount;
+  final total = moving + idle + stuckItems.length;
   if (total == 0) {
     final queued = inFlight.queued.length;
     return InFlightGlanceData(
@@ -117,9 +118,14 @@ InFlightGlanceData inFlightGlanceOf(ServicesInFlight inFlight) {
   ].take(InFlightGlance.maxBars).toList(growable: false);
   final rate = inFlight.rateBytesPerSecond;
   return InFlightGlanceData(
-    // The readout's own words (`4 moving · 1 stuck`): a stuck transfer is in
+    // The readout's own words (`4 moving · 1 idle`): a stuck transfer is in
     // flight, but it is not moving, and the title says what moves.
-    title: moving > 0 ? '$moving moving' : 'Nothing moving',
+    title: moving == 0 && idle == 0
+        ? 'Nothing moving'
+        : [
+            if (moving > 0) '$moving moving',
+            if (idle > 0) '$idle idle',
+          ].join(dotSeparator),
     rate: moving > 0 && rate != null ? formatBytesPerSecond(rate) : null,
     bars: drawn,
     more: total - drawn.length,

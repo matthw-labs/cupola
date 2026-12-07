@@ -19,7 +19,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 /// Certificates are each a view of one kind of record, and then three regions
 /// in the order the **mobile** board draws them: what is wrong, what is being
 /// fronted, what is about to lapse. That order is the board's answer rather
-/// than a preference: `HomeNpmMobile` promotes Needs attention above the host
+/// than a preference: `HomeNpmMobile` promotes Needs you above the host
 /// table, because the narrow column cannot draw a table and a person who opens
 /// a reverse proxy on a phone is almost always there because something stopped
 /// answering.
@@ -118,7 +118,7 @@ void _refresh(WidgetRef ref) {
   ref.invalidate(npmOverviewAttentionProvider);
 }
 
-// ─── 1. Needs attention ─────────────────────────────────────────────────────
+// ─── 1. Needs you ───────────────────────────────────────────────────────────
 
 /// What is wrong, before what is working.
 class _NeedsAttentionSection extends ConsumerWidget {
@@ -130,7 +130,7 @@ class _NeedsAttentionSection extends ConsumerWidget {
 
     return ServiceOverviewSection(
       service: ServiceKey.nginxProxyManager,
-      title: 'Needs attention',
+      title: 'Needs you',
       // The **census**. `npmAttentionItems` returns the whole list and the cap
       // is applied below at draw time, so this number can never be the length
       // of the sample.
@@ -141,8 +141,8 @@ class _NeedsAttentionSection extends ConsumerWidget {
       child: AsyncValueWidget<List<NpmAttentionItem>>.section(
         value: items,
         service: ServiceKey.nginxProxyManager,
-        consequence: 'what needs attention is not shown',
-        loadingLabel: 'Loading what needs attention',
+        consequence: 'what needs you is not shown',
+        loadingLabel: 'Loading what needs you',
         onRetry: () {
           ref.invalidate(npmOverviewAttentionProvider);
           ref.invalidate(npmProxyHostsProvider);

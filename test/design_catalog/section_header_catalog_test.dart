@@ -15,7 +15,7 @@ void main() {
       CatalogScene(
         'SectionHeader() · default, tappable · "See all" through a primary '
         'chevron, floored at 44pt',
-        (_) => SectionHeader(title: 'Needs attention', onTap: () {}),
+        (_) => SectionHeader(title: 'Needs you', onTap: () {}),
         width: 360,
       ),
       CatalogScene(

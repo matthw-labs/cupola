@@ -66,6 +66,10 @@ List<T> downloadRowsOf<T>(
 /// up did not answer, since the sum of the others would understate it, and it
 /// is left out when no client is set up at all ([clientSetUp]): the module
 /// then says where speeds come from.
+///
+/// [idle] is the active downloads receiving nothing (`3 idle`), said after the
+/// moving ones and before what is stuck. The speed is shown only with at least
+/// one moving: `3 idle` alone, never `3 idle · 0 B/s`.
 String downloadsSubtitle({
   required int moving,
   required int stuck,
@@ -74,9 +78,12 @@ String downloadsSubtitle({
   bool clientSilent = false,
   int? rateBytesPerSecond,
   SourceCoverage coverage = SourceCoverage.none,
+  int idle = 0,
 }) {
-  if (moving == 0 && stuck == 0 && queued == 0) return 'Nothing moving';
-  final speed = !clientSetUp
+  if (moving == 0 && idle == 0 && stuck == 0 && queued == 0) {
+    return 'Nothing moving';
+  }
+  final speed = moving == 0 || !clientSetUp
       ? null
       : clientSilent
       ? Lexicon.noFigure
@@ -85,6 +92,7 @@ String downloadsSubtitle({
       : formatBytesPerSecond(rateBytesPerSecond);
   return [
     if (moving > 0) '${coveredFigure(moving, coverage)} moving',
+    if (idle > 0) '${coveredFigure(idle, coverage)} idle',
     if (stuck > 0) '${coveredFigure(stuck, coverage)} stuck',
     if (queued > 0) '${coveredFigure(queued, coverage)} queued',
     ?speed,
@@ -105,14 +113,18 @@ String? downloadsKnownSubtitle({
   required int queued,
   required bool whole,
   required bool hasRows,
+  int idle = 0,
 }) {
   if (!whole) return null;
-  if (moving == 0 && queued == 0) return hasRows ? null : 'Nothing moving';
+  if (moving == 0 && idle == 0 && queued == 0) {
+    return hasRows ? null : 'Nothing moving';
+  }
   return downloadsSubtitle(
     moving: moving,
     stuck: 0,
     queued: queued,
     clientSetUp: false,
+    idle: idle,
   );
 }
 

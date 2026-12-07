@@ -30,7 +30,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 ///
 /// ## Where this departs from the board, and why
 ///
-/// **Needs attention is promoted out of the queue.** The desktop board folds
+/// **Needs you is promoted out of the queue.** The desktop board folds
 /// the stalled and errored torrents into the queue table, which works there
 /// because that table draws all eighteen rows. An Overview preview draws five,
 /// and on a real server the broken torrent is rarely in the first five: it is
@@ -103,7 +103,7 @@ void _refresh(WidgetRef ref) {
   ref.invalidate(qbittorrentOverviewSessionProvider);
 }
 
-// ─── 1. Needs attention ─────────────────────────────────────────────────────
+// ─── 1. Needs you ───────────────────────────────────────────────────────────
 
 /// What is broken, before what is working.
 class _NeedsAttentionSection extends ConsumerWidget {
@@ -146,7 +146,7 @@ class _NeedsAttentionSection extends ConsumerWidget {
 
     return ServiceOverviewSection(
       service: ServiceKey.qbittorrent,
-      title: 'Needs attention',
+      title: 'Needs you',
       // `—` while the list is in flight or after it failed. A `0` printed over
       // an unanswered question is a claim nobody made, and the claim it makes
       // ("nothing is wrong") is the one the user would act on.
@@ -157,8 +157,8 @@ class _NeedsAttentionSection extends ConsumerWidget {
       child: AsyncValueWidget<List<QbittorrentAttentionItem>>.section(
         value: items,
         service: ServiceKey.qbittorrent,
-        consequence: 'what needs attention is not shown',
-        loadingLabel: 'Loading what needs attention',
+        consequence: 'what needs you is not shown',
+        loadingLabel: 'Loading what needs you',
         onRetry: () {
           clearQbittorrentLoginRefusal(ref);
           ref.invalidate(qbittorrentOverviewAttentionProvider);
@@ -180,7 +180,7 @@ class _NeedsAttentionSection extends ConsumerWidget {
   }
 }
 
-/// A row of Needs attention: a fault, and the way to where it is fixed.
+/// A row of Needs you: a fault, and the way to where it is fixed.
 ///
 /// One torrent opens its own page; the several a folded row stands for open
 /// the Queue tab, which lists them all. One stalled torrent can be asked for

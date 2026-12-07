@@ -10,6 +10,7 @@ import 'package:cupola/core/status/media_names.dart';
 import 'package:cupola/features/services/domain/in_flight.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/features/services/presentation/services_queue.dart';
 
 import '../../../test_helpers/profiles/profiles.dart';
 
@@ -479,6 +480,33 @@ void main() {
       final order = queue.items.map((item) => item.queued).toList();
       expect(order.indexOf(true), order.length - 2);
       expect(order.skip(order.indexOf(true)), everyElement(isTrue));
+    });
+  });
+  group('idle transfers', () {
+    ServiceQueueItem item(int? rate) => ServiceQueueItem(
+      service: ServiceKey.qbittorrent,
+      title: 'Slow Horses S04 E02',
+      progress: 0.1,
+      clientLabel: 'qBittorrent',
+      rateBytesPerSecond: rate,
+    );
+
+    test('a download at 0 B/s is idle, not moving', () {
+      final torrent = item(0);
+      expect(torrent.isIdle, isTrue);
+      expect(torrent.isMoving, isFalse);
+    });
+
+    test('a download at 1 B/s is moving', () {
+      final torrent = item(1);
+      expect(torrent.isIdle, isFalse);
+      expect(torrent.isMoving, isTrue);
+    });
+
+    test('a download with no reported rate is moving: nothing says idle', () {
+      final torrent = item(null);
+      expect(torrent.isIdle, isFalse);
+      expect(torrent.isMoving, isTrue);
     });
   });
 }

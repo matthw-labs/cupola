@@ -39,7 +39,7 @@ void main() {
       tester
           .widgetList<SectionHeader>(find.byType(SectionHeader))
           .map((header) => header.title),
-      ['Needs attention', 'Proxy hosts', 'Certificates'],
+      ['Needs you', 'Proxy hosts', 'Certificates'],
     );
 
     // Absent rather than stubbed: `NpmClient` calls neither `/api/audit-log`
@@ -116,7 +116,7 @@ void main() {
     // from home, every LAN host fails the probe.
     expect(find.textContaining('Upstream down'), findsNothing);
     final attention = tester.widget<SectionHeader>(
-      find.widgetWithText(SectionHeader, 'Needs attention'),
+      find.widgetWithText(SectionHeader, 'Needs you'),
     );
     // No fault, and a count of none is not drawn under the heading.
     expect(attention.subtitle, isNull);
@@ -138,7 +138,7 @@ void main() {
     );
 
     final attention = tester.widget<SectionHeader>(
-      find.widgetWithText(SectionHeader, 'Needs attention'),
+      find.widgetWithText(SectionHeader, 'Needs you'),
     );
     // No fault, and a count of none is not drawn under the heading.
     expect(attention.subtitle, isNull);
@@ -277,7 +277,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.textContaining(", so what needs attention is not shown."),
+      find.textContaining(", so what needs you is not shown."),
       findsOneWidget,
     );
     // …and all three still drew their headings.

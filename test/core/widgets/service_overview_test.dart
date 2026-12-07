@@ -556,7 +556,7 @@ void main() {
         _host(
           const ServiceOverviewSection(
             service: ServiceKey.bazarr,
-            title: 'Needs attention',
+            title: 'Needs you',
             child: Text('body'),
           ),
         ),

@@ -25,7 +25,7 @@ The catalog test is `test/design_catalog/manual_import_catalog_test.dart`. The b
 
 - The folder scanned, `Choose another folder`, the filters (`3 ready`, `1 needs a match`, `2 other`).
 - **Matched files**, grouped by title, each file with its checkbox, its identity and `Ready`. A sample reads `Sample`: the scan does not tick it, and neither do `Select all ready files` (the icon button in the bar) nor a title's own checkbox. It is ticked by hand, on its row.
-- **Needs attention**: the files without an identity (`No match`, `Needs match`), each opening the match sheet.
+- **Needs you**: the files without an identity (`No match`, `Needs match`), each opening the match sheet.
 - **Other files**: what the arr does not import, hidden by default.
 - **The foot**: `Import N files` in the service's ink, the mode (`Auto`, `Move`, `Copy`), and a confirmation `Import N files into <Service>?`.
 

@@ -7,6 +7,7 @@ import 'package:cupola/core/network/route_poster.dart';
 import 'package:cupola/core/platform/secure_screen.dart';
 import 'package:cupola/core/widgets/service_tab_bar.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
+import 'package:cupola/features/services/domain/wanted_view.dart';
 import 'package:cupola/features/services/presentation/service_bar_action.dart';
 import 'package:cupola/features/services/presentation/connection_in_view.dart';
 import 'package:cupola/features/services/presentation/service_tab_scaffold.dart';
@@ -789,9 +790,10 @@ RouteBase _radarrRoutes() => _serviceRoutes(
       mode: ArrTabMode.queue,
       topPadding: _serviceTabTopPadding,
     ),
-    ServiceTab.wanted: (state) => const ArrTabScreen(
+    ServiceTab.wanted: (state) => ArrTabScreen(
       serviceType: ServiceType.movies,
       mode: ArrTabMode.wanted,
+      view: WantedView.fromQuery(state.uri.queryParameters['view']),
       topPadding: _serviceTabTopPadding,
     ),
     ServiceTab.history: (state) => const ArrTabScreen(
@@ -843,9 +845,10 @@ RouteBase _sonarrRoutes() => _serviceRoutes(
       mode: ArrTabMode.queue,
       topPadding: _serviceTabTopPadding,
     ),
-    ServiceTab.wanted: (state) => const ArrTabScreen(
+    ServiceTab.wanted: (state) => ArrTabScreen(
       serviceType: ServiceType.series,
       mode: ArrTabMode.wanted,
+      view: WantedView.fromQuery(state.uri.queryParameters['view']),
       topPadding: _serviceTabTopPadding,
     ),
     ServiceTab.history: (state) => const ArrTabScreen(
@@ -895,9 +898,10 @@ RouteBase _lidarrRoutes() => _serviceRoutes(
       mode: ArrTabMode.queue,
       topPadding: _serviceTabTopPadding,
     ),
-    ServiceTab.wanted: (state) => const ArrTabScreen(
+    ServiceTab.wanted: (state) => ArrTabScreen(
       serviceType: ServiceType.music,
       mode: ArrTabMode.wanted,
+      view: WantedView.fromQuery(state.uri.queryParameters['view']),
       topPadding: _serviceTabTopPadding,
     ),
     ServiceTab.history: (state) => const ArrTabScreen(

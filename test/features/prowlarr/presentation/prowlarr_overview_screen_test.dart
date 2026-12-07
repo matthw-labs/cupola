@@ -33,7 +33,7 @@ void main() {
       tester
           .widgetList<SectionHeader>(find.byType(SectionHeader))
           .map((header) => header.title),
-      ['Needs attention', 'Indexers', 'Recent'],
+      ['Needs you', 'Indexers', 'Recent'],
     );
     // Apps is absent, not stubbed: the applications endpoint carries neither a
     // sync timestamp nor a per-app failure.

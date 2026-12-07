@@ -392,7 +392,7 @@ void main() {
     });
 
     testWidgets('P1 on the Stack: the Downloads band names qBittorrent as '
-        'needing a look, not clean, for its stuck torrent', (tester) async {
+        'needing you, not clean, for its stuck torrent', (tester) async {
       final harness = await pumpWithProfile(
         tester,
         Profiles.p1,
@@ -400,7 +400,7 @@ void main() {
         surfaceSize: const Size(430, 2400),
       );
 
-      expect(find.textContaining('qBittorrent needs a look'), findsOneWidget);
+      expect(find.textContaining('qBittorrent needs you'), findsOneWidget);
 
       await harness.unmount(tester);
     });

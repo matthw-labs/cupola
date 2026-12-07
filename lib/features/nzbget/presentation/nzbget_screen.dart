@@ -104,7 +104,7 @@ class _NzbgetDashboard extends ConsumerWidget {
     };
     String sectionOf(NzbgetGroup group) {
       final reading = readings[group];
-      if (reading?.fault != null) return 'Needs attention';
+      if (reading?.fault != null) return 'Needs you';
       if (reading?.held ?? false) return 'Stopped';
       return switch (nzbgetGroupState(group.status)) {
         NzbgetGroupState.downloading ||
@@ -128,7 +128,7 @@ class _NzbgetDashboard extends ConsumerWidget {
       ),
       countLabel: (count) => count == 1 ? '1 job' : '$count jobs',
       sections: [
-        'Needs attention',
+        'Needs you',
         'Downloading',
         'Waiting',
         'Processing',

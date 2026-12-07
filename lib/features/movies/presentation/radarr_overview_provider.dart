@@ -3,7 +3,7 @@
 /// The Overview is the one tab that carries the identity block and the
 /// readouts, so everything else on it is derived rather than fetched twice:
 /// Coming up and Recently added both fall out of [radarrOverviewMoviesProvider],
-/// and Needs attention reads the *raw* queue records
+/// and Needs you reads the *raw* queue records
 /// rather than [ArrQueueSnapshot], the snapshot collapses to one headline per
 /// media id and drops the titles and timestamps the fault rows are made of.
 ///
@@ -31,6 +31,7 @@ import 'package:cupola/features/services/domain/attention_door.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/features/services/domain/wanted_view.dart';
 
 /// How far ahead "Coming up" looks.
 const int radarrComingUpDays = 7;
@@ -183,7 +184,7 @@ final radarrRecentlyAddedProvider =
       return radarrRecentlyAdded(movies);
     }, retry: noProviderRetry);
 
-// ─── Needs attention ────────────────────────────────────────────────────────
+// ─── Needs you ──────────────────────────────────────────────────────────────
 
 /// The three conditions this screen can derive today.
 ///
@@ -211,7 +212,7 @@ enum RadarrAttentionKind implements ArrAttentionKind {
   final IconData icon;
 }
 
-/// One row of Needs attention (`ArrAttentionItem`).
+/// One row of Needs you or Wanted (`ArrAttentionItem`).
 typedef RadarrAttentionItem = ArrAttentionItem<RadarrAttentionKind>;
 
 /// Reads the faults out of a page of **raw** `/queue` records.
@@ -315,7 +316,7 @@ RadarrAttentionItem? radarrBelowCutoffItem(int? count) {
     // is simply still looking.
     detail: 'Radarr keeps searching for an upgrade',
     // Wanted lists what is below its cutoff beside what is missing.
-    door: const AttentionDoor.tab(ServiceTab.wanted),
+    door: const AttentionDoor.tab(ServiceTab.wanted, view: WantedView.cutoff),
   );
 }
 

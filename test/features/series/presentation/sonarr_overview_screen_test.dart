@@ -38,7 +38,7 @@ void main() {
       tester
           .widgetList<SectionHeader>(find.byType(SectionHeader))
           .map((header) => header.title),
-      ['Airing this week', 'Needs attention', 'Recently downloaded', 'History'],
+      ['Airing this week', 'Needs you', 'Recently downloaded', 'History'],
     );
   });
 
@@ -221,8 +221,10 @@ void main() {
       ),
       findsOneWidget,
     );
-    // Three rows drawn, three counted.
-    expect(_subtitleOf(tester, 'Needs attention'), '3');
+    // One fault, and two backlog rows: Needs you counts the fault, and Wanted
+    // prints no count, since its rows state theirs in their own units.
+    expect(_subtitleOf(tester, 'Needs you'), '1');
+    expect(_subtitleOf(tester, 'Wanted'), isNull);
   });
 
   testWidgets('a backlog nobody answered is absent, not zero', (tester) async {

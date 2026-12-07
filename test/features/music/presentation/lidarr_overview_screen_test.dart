@@ -41,7 +41,7 @@ void main() {
       // No "Coming up": the week the board opens on needs `/api/v1/calendar`,
       // which this client does not call, and an artist row carries no dates to
       // derive it from the way a Radarr film does.
-      ['Needs attention', 'Recently added', 'History', 'Root folders'],
+      ['Needs you', 'Recently added', 'History', 'Root folders'],
     );
   });
 
@@ -88,10 +88,13 @@ void main() {
       ),
     );
 
-    // The failed region says so in its own slot…
+    // The failed region says so once, in its own slot: Wanted is folded from
+    // the same read, so the one line names both and Wanted draws nothing.
     expect(find.byType(InlineErrorRetry), findsOneWidget);
     expect(
-      find.textContaining(", so what needs attention is not shown."),
+      find.textContaining(
+        ", so what needs you and what is wanted are not shown.",
+      ),
       findsOneWidget,
     );
 
@@ -101,10 +104,12 @@ void main() {
     // …its count is the unanswered figure and not a reassuring zero, which is
     // the whole of the em dash rule: "nobody answered" must not be spelled the
     // way "the server said none" is…
-    expect(headers.first.title, 'Needs attention');
+    expect(headers.first.title, 'Needs you');
     expect(headers.first.subtitle, '—');
     expect(headers.first.subtitle, isNot('0'));
-    // …and the other three still drew.
+    // …and the others still drew, with no Wanted heading over a backlog
+    // nobody read.
+    expect(headers.map((header) => header.title), isNot(contains('Wanted')));
     expect(headers, hasLength(4));
     expect(find.text('Alvvays'), findsOneWidget);
   });

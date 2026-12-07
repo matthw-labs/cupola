@@ -43,7 +43,7 @@ const int prowlarrRecentPreviewLimit = 3;
 
 /// Health checks whose subject is an indexer's failure state.
 ///
-/// Excluded from Needs attention because the indexer-status rows already say
+/// Excluded from Needs you because the indexer-status rows already say
 /// the same thing with the indexer's own name on it; left in, every failing
 /// indexer would appear twice: once by name and once as "Indexers unavailable
 /// due to failures".
@@ -104,7 +104,7 @@ typedef ProwlarrOverviewSection = ({List<ProwlarrOverviewRow> rows, int total});
 /// What an unmeasured figure prints. An em dash, never `0`.
 const String prowlarrNoSample = '—';
 
-// ─── Needs attention ────────────────────────────────────────────────────────
+// ─── Needs you ──────────────────────────────────────────────────────────────
 
 /// `disabled until 15:40` while the block is in force, `retrying now` after.
 ///

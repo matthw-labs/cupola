@@ -370,6 +370,7 @@ class _Readout extends ConsumerWidget {
         .length;
     final parts = activityReadoutParts(
       moving: data.movingCount,
+      idle: data.idleCount,
       stuck: stuck,
       rateBytesPerSecond: data.rateBytesPerSecond,
       coverage: coverage,

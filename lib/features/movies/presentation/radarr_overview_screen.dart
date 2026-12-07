@@ -68,7 +68,7 @@ class RadarrOverviewScreen extends StatelessWidget {
       refresh: _refresh,
       sections: (ref) => [
         const _ComingUpSection(),
-        ArrNeedsAttentionSection(
+        ArrNeedsYouSection(
           service: ServiceKey.radarr,
           items: radarrNeedsAttentionProvider,
           queueRecords: radarrQueueRecordsProvider,
@@ -77,6 +77,10 @@ class RadarrOverviewScreen extends StatelessWidget {
             radarrQueueRecordsProvider,
             radarrCutoffUnmetCountProvider,
           ],
+        ),
+        ArrWantedSection(
+          service: ServiceKey.radarr,
+          items: radarrNeedsAttentionProvider,
         ),
         const _RecentlyAddedSection(),
         ArrHistoryTodaySection(

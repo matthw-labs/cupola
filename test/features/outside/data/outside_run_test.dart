@@ -77,6 +77,7 @@ void main() {
     ],
     activeCount: 1,
     movingCount: 1,
+    idleCount: 0,
     queued: const [],
     faults: const [],
     held: 0,

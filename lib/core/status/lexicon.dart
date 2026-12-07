@@ -23,11 +23,16 @@ enum StateWord {
   /// ([Lexicon.setUp]).
   notSetUp('Not set up', null),
 
-  /// The group of faults and approvals waiting for the operator.
+  /// The group of faults and approvals waiting for the operator. Never
+  /// backlog: a missing or below-cutoff title is [wanted].
   needsYou('Needs you', StatusTone.warning),
 
   /// Nothing has arrived for a while.
   stuck('Stuck', StatusTone.warning),
+
+  /// An active download receiving nothing right now. After thirty minutes it
+  /// is [stuck]; until then it is a wait, not a fault.
+  idle('Idle', StatusTone.neutral),
 
   /// It ended and cannot finish by itself.
   failed('Failed', StatusTone.warning),

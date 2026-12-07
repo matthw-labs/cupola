@@ -26,7 +26,7 @@ import 'package:cupola/features/settings/data/settings_provider.dart';
 /// board's stacking order here: a failed download is the only thing on an
 /// NZBGet page that needs a person, and a queue that is 56% of the way through
 /// needs nobody. What needs a decision comes before what is merely outstanding
-/// That is the rule the \*arr Overviews follow when they put Needs attention
+/// That is the rule the \*arr Overviews follow when they put Needs you
 /// above Recently added, and the same call the SABnzbd twin makes. The board's
 /// own "failed first" instruction inside the History region is that rule one
 /// level down; this applies it one level up.
@@ -103,8 +103,8 @@ class _HistoryAttention extends ConsumerWidget {
     final job = count == 1 ? first?.jobId : null;
     final instance = ref.watch(activeInstanceProvider(ServiceKey.nzbget))?.id;
     final headline = count == 1
-        ? '1 download needs attention'
-        : '$count downloads need attention';
+        ? '1 download needs you'
+        : '$count downloads need you';
     return DownloadOverviewNotice(
       title: headline,
       detail: count == 1 ? first?.detail : null,

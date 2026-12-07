@@ -48,6 +48,7 @@ import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/services/domain/services_semantics.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/features/services/domain/wanted_view.dart';
 
 /// Artists on the Recently added rail.
 const int lidarrRecentlyAddedLimit = 6;
@@ -154,7 +155,7 @@ final lidarrRecentlyAddedProvider =
       // Its source carries the flag, so this does.
     }, retry: noProviderRetry);
 
-// ─── Needs attention ────────────────────────────────────────────────────────
+// ─── Needs you ──────────────────────────────────────────────────────────────
 
 /// The three conditions this screen can derive today.
 ///
@@ -184,7 +185,7 @@ enum LidarrAttentionKind implements ArrAttentionKind {
   final IconData icon;
 }
 
-/// One row of Needs attention (`ArrAttentionItem`).
+/// One row of Needs you or Wanted (`ArrAttentionItem`).
 typedef LidarrAttentionItem = ArrAttentionItem<LidarrAttentionKind>;
 
 /// Reads the faults out of a page of **raw** `/queue` records.
@@ -199,7 +200,7 @@ typedef LidarrAttentionItem = ArrAttentionItem<LidarrAttentionKind>;
 ///
 /// An in-flight import is **not** a row here, although the board draws one.
 /// A healthy import is informational (blue, by the tone rule), and a blue row
-/// under a heading that says "Needs attention" is the heading lying about its
+/// under a heading that says "Needs you" is the heading lying about its
 /// own contents. It belongs to the Queue tab, which is where the header's link
 /// would send you and where the same record is already drawn with its progress.
 ///
@@ -320,7 +321,7 @@ LidarrAttentionItem? lidarrMissingAlbumsItem(ArrRecordPage page) {
     // Names the mechanism rather than an instruction: nothing is wrong, Lidarr
     // is simply still looking.
     detail: joinDisplayParts([spread, 'Lidarr keeps searching for them']),
-    door: const AttentionDoor.tab(ServiceTab.wanted),
+    door: const AttentionDoor.tab(ServiceTab.wanted, view: WantedView.missing),
   );
 }
 

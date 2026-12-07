@@ -632,7 +632,7 @@ void main() {
       // unmatched files navigable, while the count itself stays on screen, so
       // what is hidden is still stated rather than merely absent.
       expect(find.text('1 needs a match'), findsOneWidget);
-      expect(find.text('Needs attention'), findsNothing);
+      expect(find.text('Needs you'), findsNothing);
       expect(find.text('Unable to determine series'), findsNothing);
       // The matched list is still reachable behind it.
       expect(find.text('Matched files'), findsOneWidget);

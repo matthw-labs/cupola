@@ -153,7 +153,7 @@ void main() {
     expect(
       tester
           .widget<SectionHeader>(
-            find.widgetWithText(SectionHeader, 'Needs attention'),
+            find.widgetWithText(SectionHeader, 'Needs you'),
           )
           .subtitle,
       '3',

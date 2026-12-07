@@ -42,6 +42,7 @@ import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/services/domain/services_semantics.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/features/services/domain/wanted_view.dart';
 
 /// How far ahead the week window looks.
 const int sonarrAiringDays = 7;
@@ -215,7 +216,7 @@ final sonarrAiringWeekProvider = FutureProvider.autoDispose<SonarrAiringWeek>((
   return sonarrAiringWeek(series, now: DateTime.now());
 }, retry: noProviderRetry);
 
-// ─── Needs attention ────────────────────────────────────────────────────────
+// ─── Needs you ──────────────────────────────────────────────────────────────
 
 /// The four conditions this screen can derive today.
 ///
@@ -247,7 +248,7 @@ enum SonarrAttentionKind implements ArrAttentionKind {
   final IconData icon;
 }
 
-/// One row of Needs attention (`ArrAttentionItem`).
+/// One row of Needs you or Wanted (`ArrAttentionItem`).
 typedef SonarrAttentionItem = ArrAttentionItem<SonarrAttentionKind>;
 
 /// The slot a queue or history record is about: `S2 E5`, or `S4` for a season
@@ -439,7 +440,7 @@ SonarrAttentionItem? sonarrMissingEpisodesItem(int? total, {int? seriesCount}) {
         : seriesCount == 1
         ? 'in 1 series'
         : 'across $seriesCount series',
-    door: const AttentionDoor.tab(ServiceTab.wanted),
+    door: const AttentionDoor.tab(ServiceTab.wanted, view: WantedView.missing),
   );
 }
 
@@ -454,7 +455,7 @@ SonarrAttentionItem? sonarrBelowCutoffItem(int? total) {
         : '$total episodes below your quality cutoff',
     detail: 'Sonarr keeps searching for an upgrade',
     // Wanted lists what is below its cutoff beside what is missing.
-    door: const AttentionDoor.tab(ServiceTab.wanted),
+    door: const AttentionDoor.tab(ServiceTab.wanted, view: WantedView.cutoff),
   );
 }
 

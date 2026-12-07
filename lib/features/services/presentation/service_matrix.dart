@@ -321,7 +321,7 @@ final domainHealthLineProvider = Provider.autoDispose.family<String?, ServiceDom
       // holds, named as one; a Seerr account that signed out is not.
       qualifiers.add(
         settings.unreadConnectionOf(service) != null
-            ? '${service.title} needs a look'
+            ? '${service.title} needs you'
             : '${service.title} signed out',
       );
       continue;
@@ -355,7 +355,7 @@ final domainHealthLineProvider = Provider.autoDispose.family<String?, ServiceDom
     if (reachability == ServiceReachability.fault ||
         folded.faulted > 0 ||
         faulted.contains(service)) {
-      qualifiers.add('${service.title} needs a look');
+      qualifiers.add('${service.title} needs you');
       continue;
     }
     if (reachability == ServiceReachability.onlyAtHome) {
@@ -396,7 +396,7 @@ final domainHealthLineProvider = Provider.autoDispose.family<String?, ServiceDom
         (signal.primary.tone == StatusTone.warning ||
             signal.secondary?.tone == StatusTone.warning);
     if (flagged) {
-      qualifiers.add('${service.title} needs a look');
+      qualifiers.add('${service.title} needs you');
     } else {
       clean++;
     }

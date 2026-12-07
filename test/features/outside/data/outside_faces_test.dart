@@ -185,6 +185,7 @@ void main() {
       preview: moving,
       activeCount: moving.length,
       movingCount: moving.length,
+      idleCount: 0,
       queued: const [],
       faults: faults,
       held: 0,

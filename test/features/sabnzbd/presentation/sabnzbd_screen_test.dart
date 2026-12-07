@@ -8,8 +8,10 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/models/service_kpi.dart';
+import 'package:cupola/core/status/media_status.dart';
 import 'package:cupola/core/status/read_age.dart';
 import 'package:cupola/core/status/read_clock.dart';
+import 'package:cupola/core/widgets/download_queue_tile.dart';
 import 'package:cupola/core/widgets/fault_band.dart';
 import 'package:cupola/core/widgets/not_configured_placeholder.dart';
 import 'package:cupola/core/widgets/section_header.dart';
@@ -341,6 +343,40 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('a failed job with no reason is amber, labelled Failed, under '
+      'Needs you', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          currentSettingsProvider.overrideWith((ref) => _configured),
+          ..._ambient(),
+          sabnzbdQueueProvider.overrideWith(
+            (ref) async =>
+                _queue(slots: [_slot(mbLeft: 0, mb: 4096, status: 'Failed')]),
+          ),
+          sabnzbdCategoriesProvider.overrideWith(
+            (ref) async => const <String>[],
+          ),
+        ],
+        child: const MaterialApp(home: SabnzbdScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is SectionHeader && w.title == 'Needs you',
+      ),
+      findsOneWidget,
+    );
+    final tile = tester.widget<DownloadQueueTile>(
+      find.byWidgetPredicate(
+        (w) => w is DownloadQueueTile && w.statusLabel == 'Failed',
+      ),
+    );
+    expect(tile.statusTone, StatusTone.warning);
   });
 
   testWidgets('a slot with no total drops the clause instead of faking it', (

@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/api/api_client.dart';
+import 'package:cupola/core/widgets/selection_pills.dart';
 import 'package:cupola/core/widgets/inline_error_retry.dart';
 import 'package:cupola/core/widgets/shimmer_placeholder.dart';
 import 'package:cupola/features/activity/domain/service_type.dart';
@@ -14,6 +16,7 @@ import 'package:cupola/features/movies/data/radarr_service.dart';
 import 'package:cupola/features/music/data/lidarr_service.dart';
 import 'package:cupola/features/series/data/sonarr_service.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
+import 'package:cupola/features/services/domain/wanted_view.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 import '../../../../test_helpers/settings_scope.dart';
@@ -315,6 +318,142 @@ void main() {
 
       expect(find.text('Cutoff Show'), findsOneWidget);
       expect(service.cutoffCalls, 1);
+    });
+  });
+
+  group('the Wanted tab opens on the view its door names', () {
+    WantedSegment selectedOf(WidgetTester tester) => tester
+        .widget<SelectionPills<WantedSegment>>(
+          find.byType(SelectionPills<WantedSegment>),
+        )
+        .selected;
+
+    testWidgets('Radarr: view=cutoff draws the cutoff list, selected', (
+      tester,
+    ) async {
+      final service = _FakeRadarrActivityService();
+      await _pumpWithRadarrService(
+        tester,
+        service: service,
+        child: const ArrTabScreen(
+          serviceType: ServiceType.movies,
+          mode: ArrTabMode.wanted,
+          view: WantedView.cutoff,
+        ),
+      );
+
+      expect(selectedOf(tester), WantedSegment.cutoffUnmet);
+      expect(service.cutoffCalls, 1);
+      expect(service.missingCalls, 0);
+    });
+
+    testWidgets('Sonarr: view=cutoff draws the cutoff list, selected', (
+      tester,
+    ) async {
+      final service = _FakeSonarrActivityService();
+      await _pumpWithSonarrService(
+        tester,
+        service: service,
+        child: const ArrTabScreen(
+          serviceType: ServiceType.series,
+          mode: ArrTabMode.wanted,
+          view: WantedView.cutoff,
+        ),
+      );
+
+      expect(selectedOf(tester), WantedSegment.cutoffUnmet);
+      expect(service.cutoffCalls, 1);
+      expect(service.missingCalls, 0);
+    });
+
+    testWidgets('view=missing draws the missing list, selected', (
+      tester,
+    ) async {
+      final service = _FakeSonarrActivityService();
+      await _pumpWithSonarrService(
+        tester,
+        service: service,
+        child: const ArrTabScreen(
+          serviceType: ServiceType.series,
+          mode: ArrTabMode.wanted,
+          view: WantedView.missing,
+        ),
+      );
+
+      expect(selectedOf(tester), WantedSegment.missing);
+      expect(service.missingCalls, 1);
+      expect(service.cutoffCalls, 0);
+    });
+
+    testWidgets('the same door again after a change of list still moves it', (
+      tester,
+    ) async {
+      // The cutoff row, then the Missing pill, then the cutoff row again: the
+      // pill writes its list into the location, so the second door goes to a
+      // location the tab does not hold yet and the tab follows it.
+      final service = _FakeSonarrActivityService();
+      final router = GoRouter(
+        initialLocation: '/wanted?view=cutoff',
+        routes: [
+          GoRoute(
+            path: '/wanted',
+            builder: (context, state) => Scaffold(
+              body: ArrTabScreen(
+                serviceType: ServiceType.series,
+                mode: ArrTabMode.wanted,
+                view: WantedView.fromQuery(state.uri.queryParameters['view']),
+              ),
+            ),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            currentSettingsProvider.overrideWith(
+              (ref) => settingsWithServices([ServiceKey.sonarr]),
+            ),
+            sonarrServiceProvider.overrideWith((ref) => service),
+          ],
+          child: MaterialApp.router(routerConfig: router),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(selectedOf(tester), WantedSegment.cutoffUnmet);
+
+      await tester.tap(find.text('Missing'));
+      await tester.pumpAndSettle();
+      expect(selectedOf(tester), WantedSegment.missing);
+      expect(
+        router.routerDelegate.currentConfiguration.uri.toString(),
+        '/wanted?view=missing',
+      );
+      // Moved once, read once: the rebuild the location causes reads nothing.
+      expect(service.missingCalls, 1);
+
+      router.go('/wanted?view=cutoff');
+      await tester.pumpAndSettle();
+      expect(selectedOf(tester), WantedSegment.cutoffUnmet);
+      expect(service.cutoffCalls, 2);
+    });
+
+    testWidgets('with no view the first list, Missing, is the one drawn', (
+      tester,
+    ) async {
+      final service = _FakeRadarrActivityService();
+      await _pumpWithRadarrService(
+        tester,
+        service: service,
+        child: const ArrTabScreen(
+          serviceType: ServiceType.movies,
+          mode: ArrTabMode.wanted,
+        ),
+      );
+
+      expect(selectedOf(tester), WantedSegment.missing);
+      expect(service.missingCalls, 1);
+      expect(service.cutoffCalls, 0);
     });
   });
 

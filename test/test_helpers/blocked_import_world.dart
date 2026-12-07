@@ -150,6 +150,7 @@ ServicesInFlight inFlightWithFaults(List<ServiceQueueItem> faults) => (
   preview: const [],
   activeCount: 0,
   movingCount: 0,
+  idleCount: 0,
   queued: const [],
   faults: faults,
   held: 0,

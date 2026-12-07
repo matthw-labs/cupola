@@ -169,7 +169,7 @@ class _QbittorrentScreenState extends ConsumerState<QbittorrentScreen> {
             : torrent.parsedState,
     };
     String sectionOf(Torrent torrent) => switch (states[torrent]!) {
-      TorrentState.error || TorrentState.stalled => 'Needs attention',
+      TorrentState.error || TorrentState.stalled => 'Needs you',
       TorrentState.downloading || TorrentState.metaDownloading => 'Downloading',
       TorrentState.queuedDl ||
       TorrentState.queuedUp ||
@@ -221,7 +221,7 @@ class _QbittorrentScreenState extends ConsumerState<QbittorrentScreen> {
             ),
             countLabel: _count,
             sections: [
-              'Needs attention',
+              'Needs you',
               'Downloading',
               'Waiting',
               if (states.containsValue(TorrentState.movingFiles)) 'Processing',

@@ -5,6 +5,8 @@ import 'package:cupola/features/home/domain/downloads.dart';
 import 'package:cupola/features/services/domain/in_flight.dart';
 import 'package:cupola/features/services/domain/source_coverage.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/core/utils/byte_format.dart';
+import 'package:cupola/core/utils/dot_separator.dart';
 
 /// The words of the Home's Downloads module.
 void main() {
@@ -105,8 +107,8 @@ void main() {
       );
     });
 
-    test('with nothing moving or stuck, queued stands alone, and the speed '
-        'follows it', () {
+    test('with nothing moving or stuck, queued stands alone: no speed, since '
+        'only a moving download has one', () {
       expect(
         downloadsSubtitle(moving: 0, stuck: 0, queued: 1, clientSetUp: true),
         '1 queued',
@@ -119,7 +121,7 @@ void main() {
           clientSetUp: true,
           rateBytesPerSecond: 2000000,
         ),
-        matches(RegExp('^1 queued\u00A0· \\d+(\\.\\d)?\\u00A0MB/\u2060s\$')),
+        '1 queued',
       );
       expect(
         downloadsSubtitle(moving: 0, stuck: 2, queued: 1, clientSetUp: true),
@@ -235,5 +237,42 @@ void main() {
       const ClassifiedFailure(ServiceFailureReason.unreachable),
     );
     expect(coveredFigure(3, coverage), '—');
+  });
+  group('idle downloads', () {
+    test('idle is said alone, with no speed of its own', () {
+      expect(
+        downloadsSubtitle(
+          moving: 0,
+          stuck: 0,
+          queued: 0,
+          clientSetUp: true,
+          idle: 3,
+          rateBytesPerSecond: 0,
+        ),
+        '3 idle',
+      );
+    });
+
+    test('moving, then idle, then the speed, which counts only movers', () {
+      const rate = 4404019;
+      expect(
+        downloadsSubtitle(
+          moving: 1,
+          stuck: 0,
+          queued: 0,
+          clientSetUp: true,
+          idle: 2,
+          rateBytesPerSecond: rate,
+        ),
+        '1 moving${dotSeparator}2 idle$dotSeparator${formatBytesPerSecond(rate)}',
+      );
+    });
+
+    test('idle counts as something moving only when nothing else is', () {
+      expect(
+        downloadsSubtitle(moving: 0, stuck: 0, queued: 0, clientSetUp: true),
+        'Nothing moving',
+      );
+    });
   });
 }

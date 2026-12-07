@@ -3,7 +3,7 @@ import 'package:cupola/features/transmission/domain/models/transmission_models.d
 import 'package:cupola/features/services/domain/download_client_faults.dart';
 
 enum TransmissionQueueGroup {
-  attention('Needs attention'),
+  attention('Needs you'),
   downloading('Downloading'),
   waiting('Waiting'),
   seeding('Seeding'),

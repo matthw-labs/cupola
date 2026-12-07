@@ -18,6 +18,7 @@ import 'package:flutter/foundation.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
+import 'package:cupola/features/services/domain/wanted_view.dart';
 
 /// The place an attention row leads. See the library doc.
 @immutable
@@ -25,8 +26,10 @@ sealed class AttentionDoor {
   const AttentionDoor();
 
   /// A tab of the service the Overview belongs to: the list that shows what
-  /// the row is about. Switches branch, as the tab bar does.
-  const factory AttentionDoor.tab(ServiceTab tab) = AttentionTab;
+  /// the row is about. Switches branch, as the tab bar does. [view] is the
+  /// list of that tab the row names (the Wanted tab's cutoff), opened on.
+  const factory AttentionDoor.tab(ServiceTab tab, {WantedView? view}) =
+      AttentionTab;
 
   /// One download's own page (`/activity/download`): [instanceId] the
   /// connection the page reads it from, [key] the client's id for the
@@ -46,18 +49,23 @@ sealed class AttentionDoor {
 
 /// [AttentionDoor.tab].
 final class AttentionTab extends AttentionDoor {
-  const AttentionTab(this.tab);
+  const AttentionTab(this.tab, {this.view});
 
   final ServiceTab tab;
 
-  @override
-  bool operator ==(Object other) => other is AttentionTab && other.tab == tab;
+  /// The list of [tab] the door opens on, or null for the tab's first.
+  final WantedView? view;
 
   @override
-  int get hashCode => Object.hash(AttentionTab, tab);
+  bool operator ==(Object other) =>
+      other is AttentionTab && other.tab == tab && other.view == view;
 
   @override
-  String toString() => 'AttentionDoor.tab(${tab.segment})';
+  int get hashCode => Object.hash(AttentionTab, tab, view);
+
+  @override
+  String toString() =>
+      'AttentionDoor.tab(${tab.segment}${view == null ? '' : ', ${view!.query}'})';
 }
 
 /// [AttentionDoor.download].

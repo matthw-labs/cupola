@@ -59,8 +59,8 @@ void main() {
     // of the others.
     for (final part in [
       '2 of 5 clean\u00A0·',
-      'Radarr needs a look\u00A0·',
-      'Sonarr needs a look\u00A0·',
+      'Radarr needs you\u00A0·',
+      'Sonarr needs you\u00A0·',
     ]) {
       expect(find.text(part), findsOneWidget, reason: part);
     }
@@ -92,7 +92,7 @@ void main() {
     );
     await harness.settle(tester);
 
-    expect(find.textContaining('Seerr needs a look'), findsNothing);
+    expect(find.textContaining('Seerr needs you'), findsNothing);
     final container = ProviderScope.containerOf(
       tester.element(find.byType(StackScreen)),
     );

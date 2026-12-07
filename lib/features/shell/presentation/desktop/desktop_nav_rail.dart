@@ -274,7 +274,7 @@ class DesktopNavRail extends StatelessWidget {
   );
 }
 
-/// A service of the sidebar: its tone, if it needs a look, what that says
+/// A service of the sidebar: its tone, if it needs you, what that says
 /// aloud, and the number it prints, when there is one to print.
 typedef DesktopRailService = ({
   ServiceKey service,

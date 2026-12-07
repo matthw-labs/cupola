@@ -54,8 +54,9 @@ List<ActivityReadoutPart> activityReadoutParts({
   required int stuck,
   int? rateBytesPerSecond,
   SourceCoverage coverage = SourceCoverage.none,
+  int idle = 0,
 }) {
-  if (moving == 0 && stuck == 0) {
+  if (moving == 0 && idle == 0 && stuck == 0) {
     // Nobody answered: nothing was counted, which is not nothing moving.
     return coverage.everySourceFailed
         ? [ActivityReadoutPart(Lexicon.noFigure, 'moving')]
@@ -69,6 +70,9 @@ List<ActivityReadoutPart> activityReadoutParts({
   return [
     if (moving > 0)
       ActivityReadoutPart(coveredFigure(moving, coverage), 'moving'),
+    // Idle is said before the speed and never with a speed of its own: `2 idle`
+    // alone is a true line, `2 idle · 0 B/s` is not.
+    if (idle > 0) ActivityReadoutPart(coveredFigure(idle, coverage), 'idle'),
     if (speed != null && space > 0)
       ActivityReadoutPart(
         speed.substring(0, space),

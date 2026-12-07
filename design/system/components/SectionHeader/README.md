@@ -13,7 +13,7 @@ Rendered from `lib/core/widgets/section_header.dart` by `test/design_catalog/sec
 
 ## The consumer provides
 
-A sentence-case title (`Needs attention`, `Pool health`, `Array disks`), an optional subtitle, the `rail` arrows when it heads a row of posters, and either nothing (default chevron), an `onTap` with `showChevron: false`, or `.action`'s own `trailing` control. `semanticLabel` overrides the spoken name when the visible title folds in a count or the trailing carries information (a non-interactive trailing is otherwise silenced); `semanticHint` says where a tap leads.
+A sentence-case title (`Needs you`, `Pool health`, `Array disks`), an optional subtitle, the `rail` arrows when it heads a row of posters, and either nothing (default chevron), an `onTap` with `showChevron: false`, or `.action`'s own `trailing` control. `semanticLabel` overrides the spoken name when the visible title folds in a count or the trailing carries information (a non-interactive trailing is otherwise silenced); `semanticHint` says where a tap leads.
 
 ## Semantics
 

@@ -38,7 +38,7 @@ void main() {
       tester
           .widgetList<SectionHeader>(find.byType(SectionHeader))
           .map((header) => header.title),
-      ['Coming up', 'Needs attention', 'Recently added', 'History'],
+      ['Coming up', 'Needs you', 'Recently added', 'History'],
     );
   });
 
@@ -266,7 +266,7 @@ void main() {
       ],
     );
     await _pump(tester, service: service);
-    expect(_sectionHeader(tester, 'Needs attention').subtitle, '1');
+    expect(_sectionHeader(tester, 'Needs you').subtitle, '1');
 
     service.failFromNowOn = true;
     unawaited(
@@ -277,7 +277,7 @@ void main() {
     // The row is still on screen…
     expect(find.text('Import failed\u00A0· Nickel Boys'), findsOneWidget);
     // …so the figure above it still has to count it.
-    expect(_sectionHeader(tester, 'Needs attention').subtitle, '1');
+    expect(_sectionHeader(tester, 'Needs you').subtitle, '1');
   });
 
   testWidgets('faults found in a queue walk that stopped short are a floor', (
@@ -298,7 +298,7 @@ void main() {
       ),
     );
 
-    expect(_sectionHeader(tester, 'Needs attention').subtitle, '1+');
+    expect(_sectionHeader(tester, 'Needs you').subtitle, '1+');
   });
 
   testWidgets('a Radarr that was never set up gets its own door', (

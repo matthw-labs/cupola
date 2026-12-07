@@ -92,8 +92,8 @@ class _TransmissionAttention extends ConsumerWidget {
         : const AttentionDoor.tab(ServiceTab.queue);
     return DownloadOverviewNotice(
       title: single == null
-          ? '${faults.length} torrents need attention'
-          : '1 torrent needs attention',
+          ? '${faults.length} torrents need you'
+          : '1 torrent needs you',
       detail: single == null
           ? null
           : joinDisplayParts([single.name, single.warning]),

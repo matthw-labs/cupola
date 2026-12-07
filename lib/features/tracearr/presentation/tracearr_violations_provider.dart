@@ -24,7 +24,7 @@ enum TracearrViolationScope {
 }
 
 /// The scope the Violations tab is on. Not remembered across launches: the
-/// tab opens on what needs a look.
+/// tab opens on what needs you.
 final tracearrViolationScopeProvider =
     NotifierProvider<TracearrViolationScopeNotifier, TracearrViolationScope>(
       TracearrViolationScopeNotifier.new,

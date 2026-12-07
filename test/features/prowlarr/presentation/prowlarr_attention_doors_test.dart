@@ -66,10 +66,7 @@ Future<(ProfileHarness, OverviewShell)> _pump(
 
 /// The Needs attention region's rows, not the indexer table under it.
 Finder get _attentionRows => find.descendant(
-  of: find.ancestor(
-    of: find.text('Needs attention'),
-    matching: find.byType(Column),
-  ),
+  of: find.ancestor(of: find.text('Needs you'), matching: find.byType(Column)),
   matching: find.byType(ServiceOverviewRow),
 );
 
