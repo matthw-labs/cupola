@@ -127,6 +127,35 @@ void main() {
     });
   });
 
+  group('a container in an app', () {
+    test('its state, the same words an app takes', () {
+      expect(containerStateWord('running'), (
+        label: 'Running',
+        tone: StatusTone.success,
+      ));
+      expect(containerStateWord('starting'), (
+        label: 'Starting',
+        tone: StatusTone.info,
+      ));
+      expect(containerStateWord('created'), (
+        label: 'Created',
+        tone: StatusTone.neutral,
+      ));
+      expect(containerStateWord('exited'), (
+        label: 'Stopped',
+        tone: StatusTone.neutral,
+      ));
+      expect(containerStateWord('crashed'), (
+        label: 'Crashed',
+        tone: StatusTone.warning,
+      ));
+      expect(containerStateWord('restarting'), (
+        label: 'Restarting',
+        tone: null,
+      ));
+    });
+  });
+
   group('kinds and settings take their name', () {
     test('an instance type', () {
       expect(instanceTypeWord('VM'), 'VM');

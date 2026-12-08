@@ -16,3 +16,19 @@ final truenasAppProvider = FutureProvider.autoDispose
       ref.watch(truenasClientProvider);
       return ref.watch(truenasAppsApiProvider).getApp(name);
     }, retry: noProviderRetry);
+
+/// The next version's changelog, read only for an app with an update. A
+/// failure is the card's business: it still offers the update, without text.
+final truenasAppUpgradeSummaryProvider = FutureProvider.autoDispose
+    .family<TrueNasUpgradeSummary, String>((ref, name) async {
+      ref.watch(truenasClientProvider);
+      return ref.watch(truenasAppsApiProvider).upgradeSummary(name);
+    }, retry: noProviderRetry);
+
+/// Versions the app can go back to. A failure hides the earlier-versions row
+/// rather than promising a rollback the app cannot do.
+final truenasAppRollbackVersionsProvider = FutureProvider.autoDispose
+    .family<List<String>, String>((ref, name) async {
+      ref.watch(truenasClientProvider);
+      return ref.watch(truenasAppsApiProvider).rollbackVersions(name);
+    }, retry: noProviderRetry);

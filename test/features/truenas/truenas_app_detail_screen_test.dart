@@ -49,6 +49,12 @@ Future<void> _pump(WidgetTester tester, TrueNasApp app) async {
         ...await settingsScopeOverrides(configured: const [ServiceKey.truenas]),
         capabilityOverride(),
         truenasAppProvider.overrideWith((ref, name) async => app),
+        truenasAppUpgradeSummaryProvider.overrideWith(
+          (ref, name) async => throw StateError('no changelog in this test'),
+        ),
+        truenasAppRollbackVersionsProvider.overrideWith(
+          (ref, name) async => const [],
+        ),
         // The section chrome asks for the server version; the test has no
         // server.
         truenasVersionProvider.overrideWith((ref) async => null),
@@ -65,7 +71,7 @@ void main() {
     final launched = _installLauncherSpy();
     await _pump(tester, _app({'Web UI': 'https://nas.local:32400/web'}));
 
-    await tester.tap(find.text('Web UI'));
+    await tester.tap(find.text('Open Plex'));
     await tester.pumpAndSettle();
 
     expect(launched, ['https://nas.local:32400/web']);
@@ -78,7 +84,7 @@ void main() {
     final launched = _installLauncherSpy();
     await _pump(tester, _app({'Web UI': 'intent://evil#Intent;end'}));
 
-    await tester.tap(find.text('Web UI'));
+    await tester.tap(find.text('Open Plex'));
     await tester.pumpAndSettle();
 
     expect(launched, isEmpty);
@@ -91,7 +97,7 @@ void main() {
     final launched = _installLauncherSpy();
     await _pump(tester, _app({'Portal': '::not a uri::'}));
 
-    await tester.tap(find.text('Portal'));
+    await tester.tap(find.text('Open Plex'));
     await tester.pumpAndSettle();
 
     expect(launched, isEmpty);
@@ -102,7 +108,7 @@ void main() {
     final launched = _installLauncherSpy();
     await _pump(tester, _app({'Config': 'file:///etc/passwd'}));
 
-    await tester.tap(find.text('Config'));
+    await tester.tap(find.text('Open Plex'));
     await tester.pumpAndSettle();
 
     expect(launched, isEmpty);

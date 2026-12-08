@@ -1,0 +1,60 @@
+[
+  {
+    "name": "jellyfin",
+    "id": "jellyfin",
+    "state": "RUNNING",
+    "upgrade_available": false,
+    "latest_version": null,
+    "image_updates_available": false,
+    "custom_app": false,
+    "migrated": false,
+    "human_version": "10.10.6",
+    "version": "1.2.4",
+    "metadata": {
+      "title": "Jellyfin",
+      "train": "community",
+      "icon": "https://nas.home.arpa/icons/jellyfin.png"
+    },
+    "portals": {
+      "Web UI": "https://nas.home.arpa:8096"
+    },
+    "notes": "Hardware transcoding uses the GPU passed to the app.\n\nSecond paragraph.",
+    "active_workloads": {
+      "containers": 1,
+      "used_ports": [
+        {
+          "container_port": 8096,
+          "protocol": "tcp",
+          "host_ports": [
+            { "host_port": 30013, "host_ip": "0.0.0.0" },
+            { "host_port": 30013, "host_ip": "::" }
+          ]
+        },
+        {
+          "container_port": 7359,
+          "protocol": "udp",
+          "host_ports": []
+        }
+      ],
+      "container_details": [
+        {
+          "id": "9f1c",
+          "service_name": "jellyfin",
+          "image": "jellyfin/jellyfin:10.10.6",
+          "port_config": [],
+          "state": "running",
+          "volume_mounts": [
+            { "source": "/mnt/data/media", "destination": "/media", "mode": "ro", "type": "bind" },
+            { "source": "/mnt/.ix-apps/app_mounts/jellyfin/config", "destination": "/config", "mode": "rw", "type": "bind" }
+          ]
+        }
+      ],
+      "volumes": [
+        { "source": "/mnt/data/media", "destination": "/media", "mode": "ro", "type": "bind" },
+        { "source": "/mnt/.ix-apps/app_mounts/jellyfin/config", "destination": "/config", "mode": "rw", "type": "bind" }
+      ],
+      "images": ["jellyfin/jellyfin:10.10.6"],
+      "networks": [{ "Name": "jellyfin_default", "Id": "a1b2", "Labels": {} }]
+    }
+  }
+]

@@ -5,15 +5,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/core/theme.dart';
+import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/core/utils/url_utils.dart';
 import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/core/widgets/section_header.dart';
+import 'package:cupola/features/truenas/domain/app_plain_text.dart';
 import 'package:cupola/features/truenas/domain/models/app.dart';
+import 'package:cupola/features/truenas/domain/truenas_words.dart';
+import 'package:cupola/features/truenas/presentation/apps/truenas_app_actions.dart';
 import 'package:cupola/features/truenas/presentation/apps/truenas_apps_providers.dart';
 import 'package:cupola/features/truenas/presentation/apps/truenas_apps_screen.dart';
-import 'package:cupola/features/truenas/presentation/widgets/truenas_info_row.dart';
+import 'package:cupola/features/truenas/presentation/truenas_capability.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_async_body.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
 import 'package:cupola/features/truenas/domain/truenas_capability.dart';
@@ -86,12 +91,42 @@ Future<void> _openPortal(BuildContext context, String rawUrl) async {
   }
 }
 
+/// The newest version an app can go back to: the list is oldest first, so
+/// its last entry. Null when there is none.
+String? appNewestEarlierVersion(List<String>? versions) =>
+    versions == null || versions.isEmpty ? null : versions.last;
+
+/// The state's version line: the installed version, then `up to date` when
+/// no update is waiting (an update has its own card).
+String _versionLine(TrueNasApp app) => [
+  if (app.humanVersion != null) app.humanVersion!,
+  if (!app.upgradeAvailable) 'up to date',
+].join(dotSeparator);
+
 class _AppDetailBody extends ConsumerWidget {
   final TrueNasApp app;
   const _AppDetailBody({required this.app});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final summary = app.upgradeAvailable
+        ? switch (ref.watch(truenasAppUpgradeSummaryProvider(app.name))) {
+            AsyncData(:final value) => value,
+            _ => null,
+          }
+        : null;
+    // The middleware refuses a rollback only for a STOPPED app
+    // (plugins/apps/rollback.py:38, release/25.10.9 and release/25.04.2.6).
+    final earlier = app.isStopped
+        ? null
+        : appNewestEarlierVersion(switch (ref.watch(
+            truenasAppRollbackVersionsProvider(app.name),
+          )) {
+            AsyncData(:final value) => value,
+            _ => null,
+          });
+    final portals = app.portals.entries.toList(growable: false);
+
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
@@ -101,50 +136,14 @@ class _AppDetailBody extends ConsumerWidget {
         FloatingNavBarMetrics.getScrollViewBottomPadding(context),
       ),
       children: [
-        AppCard.surfaceOutlined(
-          child: Row(
-            children: [
-              AppIcon(iconUrl: app.iconUrl, size: 48),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      app.title,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.titleMedium!.weight(FontWeight.w600),
-                    ),
-                    const SizedBox(height: 2),
-                    AppStateLabel(state: app.state, version: app.humanVersion),
-                  ],
-                ),
-              ),
-              AppLifecycleControl(app: app),
-            ],
-          ),
-        ),
+        _Header(app: app),
         const SizedBox(height: AppSpacing.md),
-        AppCard.surfaceOutlined(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TrueNasInfoRow(label: 'Name', value: app.name),
-              TrueNasInfoRow(label: 'Catalog train', value: app.train),
-              TrueNasInfoRow(label: 'Version', value: app.humanVersion),
-              TrueNasInfoRow(
-                label: 'Update',
-                value: app.upgradeAvailable ? 'Available' : 'Up to date',
-              ),
-            ],
-          ),
-        ),
-        if (app.portals.isNotEmpty) ...[
+        _Actions(app: app, portals: portals),
+        if (portals.length > 1) ...[
           const SizedBox(height: AppSpacing.md),
           const SectionHeader.flush(title: 'Portals', showChevron: false),
           const SizedBox(height: AppSpacing.sm),
-          for (final entry in app.portals.entries)
+          for (final entry in portals)
             AppCard.surfaceOutlined(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.md,
@@ -175,6 +174,703 @@ class _AppDetailBody extends ConsumerWidget {
               ),
             ),
         ],
+        if (app.upgradeAvailable) ...[
+          const SizedBox(height: AppSpacing.md),
+          _UpdateCard(app: app, summary: summary),
+        ],
+        if (earlier != null) ...[
+          const SizedBox(height: AppSpacing.md),
+          const SectionHeader.flush(
+            title: 'Earlier versions',
+            showChevron: false,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          _EarlierVersionRow(app: app, version: earlier),
+        ],
+        if (app.containers.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.md),
+          const SectionHeader.flush(title: 'Containers', showChevron: false),
+          const SizedBox(height: AppSpacing.sm),
+          _ContainersCard(containers: app.containers),
+        ],
+        if (app.ports.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.md),
+          const SectionHeader.flush(title: 'Ports', showChevron: false),
+          const SizedBox(height: AppSpacing.sm),
+          _PortsCard(ports: app.ports),
+        ],
+        if (app.folders.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.md),
+          const SectionHeader.flush(title: 'Folders', showChevron: false),
+          const SizedBox(height: AppSpacing.sm),
+          _FoldersCard(folders: app.folders),
+        ],
+        if (app.notes != null) ...[
+          const SizedBox(height: AppSpacing.md),
+          const SectionHeader.flush(title: 'Notes', showChevron: false),
+          const SizedBox(height: AppSpacing.sm),
+          _NotesCard(notes: appPlainText(app.notes!)),
+        ],
+      ],
+    );
+  }
+}
+
+/// The app's icon, name, and its state line: the word with its tone dot, the
+/// version, and `up to date` when nothing waits.
+class _Header extends StatelessWidget {
+  final TrueNasApp app;
+  const _Header({required this.app});
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard.surfaceOutlined(
+      child: Row(
+        children: [
+          AppIcon(iconUrl: app.iconUrl, size: 48),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  app.title,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleMedium!.weight(FontWeight.w600),
+                ),
+                const SizedBox(height: 2),
+                _StateLine(
+                  word: appStateWord(app.state),
+                  detail: _versionLine(app),
+                  wrap: true,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Start or stop, the app's web page, and Delete in an overflow menu. Start
+/// and stop keep their confirmation (stop asks, start runs at once).
+class _Actions extends ConsumerWidget {
+  final TrueNasApp app;
+  final List<MapEntry<String, String>> portals;
+  const _Actions({required this.app, required this.portals});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final stopping = app.isRunning;
+    // Past 130% text the buttons stack full width, one under the other, as the
+    // brand book stacks FaultCard's actions: a label is never clipped.
+    final stacked = MediaQuery.textScalerOf(context).scale(16) > 16 * 1.3;
+
+    final lifecycle = trueNasGatedButton(
+      ref: ref,
+      area: TrueNasCapabilityArea.apps.key,
+      verbPhrase: 'start or stop apps',
+      onTap: () => appLifecycleAction(
+        context,
+        ref,
+        app: app,
+        action: stopping ? AppAction.stop : AppAction.start,
+      ),
+      builder: (context, onPressed, annotate) => OutlinedButton(
+        onPressed: onPressed,
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(44, 44),
+          visualDensity: VisualDensity.standard,
+        ),
+        child: annotate(
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                stopping ? Icons.stop_rounded : Icons.play_arrow_rounded,
+                size: DesignTokens.sizeIconXs,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Text(stopping ? 'Stop' : 'Start'),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final open = portals.length == 1
+        ? OutlinedButton(
+            onPressed: () => _openPortal(context, portals.single.value),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(44, 44),
+              visualDensity: VisualDensity.standard,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Wraps rather than ends in an ellipsis: the whole name stays.
+                Flexible(child: Text('Open ${app.title}')),
+                const SizedBox(width: AppSpacing.xs),
+                const Icon(
+                  Icons.open_in_new_rounded,
+                  size: DesignTokens.sizeIconXs,
+                ),
+              ],
+            ),
+          )
+        : null;
+
+    final more = PopupMenuButton<AppAction>(
+      tooltip: 'More',
+      // A 24 pt icon with 10 pt around it is a 44 pt target.
+      padding: const EdgeInsets.all(10),
+      icon: const Icon(Icons.more_vert_rounded),
+      onSelected: (action) async {
+        if (!trueNasWriteAllowed(
+          context,
+          ref,
+          area: TrueNasCapabilityArea.apps.key,
+          verbPhrase: 'delete apps',
+        )) {
+          return;
+        }
+        final deleted = await appLifecycleAction(
+          context,
+          ref,
+          app: app,
+          action: action,
+        );
+        // The app is gone: leave its page rather than show "not found".
+        if (deleted && context.mounted) {
+          Navigator.of(context).maybePop();
+        }
+      },
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: AppAction.delete,
+          child: trueNasGatedMenuLabel(
+            ref: ref,
+            area: TrueNasCapabilityArea.apps.key,
+            text: 'Delete app',
+          ),
+        ),
+      ],
+    );
+
+    if (stacked) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(child: lifecycle),
+              const SizedBox(width: AppSpacing.sm),
+              more,
+            ],
+          ),
+          if (open != null) ...[const SizedBox(height: AppSpacing.sm), open],
+        ],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(child: lifecycle),
+        if (open != null) ...[
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(child: open),
+        ],
+        more,
+      ],
+    );
+  }
+}
+
+/// `Update available`, the versions, the changelog as plain text (four lines,
+/// then expandable), the stop sentence and the one action. Without a summary
+/// (still loading, or the read failed) the versions it knows and no text.
+class _UpdateCard extends ConsumerWidget {
+  final TrueNasApp app;
+  final TrueNasUpgradeSummary? summary;
+  const _UpdateCard({required this.app, required this.summary});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final target = summary?.upgradeHumanVersion ?? app.latestVersion;
+    final from = app.humanVersion;
+    final versions = from != null && target != null ? '$from to $target' : null;
+    final changelog = summary?.changelog == null
+        ? null
+        : appPlainText(summary!.changelog!);
+    final blue = statusToneColor(theme.colorScheme, StatusTone.info);
+
+    return AppCard.surfaceOutlined(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(color: blue, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                'Update available',
+                style: theme.textTheme.labelSmall?.copyWith(color: blue),
+              ),
+            ],
+          ),
+          if (versions != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              versions,
+              style: theme.textTheme.titleMedium!.weight(FontWeight.w600),
+            ),
+          ],
+          if (changelog != null && changelog.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              'From the changelog',
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: CupolaThemeColors.of(context).dimText,
+              ),
+            ),
+            const SizedBox(height: 4),
+            _ExpandableText(
+              text: changelog,
+              style: theme.textTheme.bodySmall!.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              collapsedLines: 4,
+            ),
+          ],
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            '${app.title} stops while it updates, usually under a minute.',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          SizedBox(
+            width: double.infinity,
+            child: trueNasGatedButton(
+              ref: ref,
+              area: TrueNasCapabilityArea.apps.key,
+              verbPhrase: 'upgrade apps',
+              onTap: () => appLifecycleAction(
+                context,
+                ref,
+                app: app,
+                action: AppAction.upgrade,
+              ),
+              builder: (context, onPressed, annotate) => FilledButton(
+                onPressed: onPressed,
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(44, 44),
+                  visualDensity: VisualDensity.standard,
+                ),
+                child: annotate(
+                  Text(target == null ? 'Update' : 'Update to $target'),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A changelog or any long plain text: [collapsedLines] lines, then a
+/// `Show more` target that reveals the rest. The toggle only appears when the
+/// text does overflow.
+class _ExpandableText extends StatefulWidget {
+  final String text;
+  final TextStyle style;
+  final int collapsedLines;
+  const _ExpandableText({
+    required this.text,
+    required this.style,
+    required this.collapsedLines,
+  });
+
+  @override
+  State<_ExpandableText> createState() => _ExpandableTextState();
+}
+
+class _ExpandableTextState extends State<_ExpandableText> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final painter = TextPainter(
+          text: TextSpan(text: widget.text, style: widget.style),
+          maxLines: widget.collapsedLines,
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout(maxWidth: constraints.maxWidth);
+        final overflows = painter.didExceedMaxLines;
+        painter.dispose();
+        final collapsed = overflows && !_expanded;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              widget.text,
+              style: widget.style,
+              maxLines: collapsed ? widget.collapsedLines : null,
+              overflow: collapsed ? TextOverflow.ellipsis : null,
+            ),
+            if (overflows)
+              TextButton(
+                onPressed: () => setState(() => _expanded = !_expanded),
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(44, 44),
+                  padding: EdgeInsets.zero,
+                  alignment: Alignment.centerLeft,
+                  visualDensity: VisualDensity.standard,
+                ),
+                child: Text(_expanded ? 'Show less' : 'Show more'),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// `Go back to <version>` with what it keeps. Opens the question first.
+class _EarlierVersionRow extends ConsumerWidget {
+  final TrueNasApp app;
+  final String version;
+  const _EarlierVersionRow({required this.app, required this.version});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    return AppCard.surfaceOutlined(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xs,
+      ),
+      onTap: () {
+        if (!trueNasWriteAllowed(
+          context,
+          ref,
+          area: TrueNasCapabilityArea.apps.key,
+          verbPhrase: 'go back to an earlier version',
+        )) {
+          return;
+        }
+        appRollbackAction(context, ref, app: app, version: version);
+      },
+      child: Row(
+        children: [
+          Icon(
+            Icons.history_rounded,
+            size: DesignTokens.sizeIcon,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Go back to $version', style: theme.textTheme.bodyMedium),
+                Text(
+                  "The app's data stays as it is",
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Icon(
+            Icons.chevron_right_rounded,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One row per container: its service name, its state word with the dot, and
+/// its image in the mono face. Rows speak as one sentence.
+class _ContainersCard extends StatelessWidget {
+  final List<TrueNasAppContainer> containers;
+  const _ContainersCard({required this.containers});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return AppCard.surfaceOutlined(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xs,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < containers.length; i++) ...[
+            if (i > 0) const Divider(height: 1),
+            MergeSemantics(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      containers[i].serviceName,
+                      style: theme.textTheme.bodyMedium,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 2),
+                    _StateLine(
+                      word: containerStateWord(containers[i].state),
+                      detail: containers[i].image,
+                      detailMono: true,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// `host → container · protocol`, the host side first. Port numbers are
+/// machine strings, so they take the mono face, never tabular figures.
+class _PortsCard extends StatelessWidget {
+  final List<TrueNasAppPort> ports;
+  const _PortsCard({required this.ports});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    return AppCard.surfaceOutlined(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xs,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < ports.length; i++) ...[
+            if (i > 0) const Divider(height: 1),
+            MergeSemantics(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                child: Row(
+                  children: [
+                    Text(
+                      '${ports[i].hostPort}',
+                      style: theme.textTheme.bodyMedium!.mono,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Icon(
+                      Icons.arrow_forward_rounded,
+                      size: DesignTokens.sizeIconXs,
+                      color: muted,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        ports[i].protocol == null
+                            ? '${ports[i].containerPort}'
+                            : '${ports[i].containerPort}$dotSeparator${ports[i].protocol}',
+                        style: theme.textTheme.labelSmall!.mono.copyWith(
+                          color: muted,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// A folder's host path in the mono face, `as <container path>`, and
+/// `read only` when mounted so. TrueNAS's own volume reads `App data` and
+/// says it is kept by TrueNAS.
+class _FoldersCard extends StatelessWidget {
+  final List<TrueNasAppFolder> folders;
+  const _FoldersCard({required this.folders});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    return AppCard.surfaceOutlined(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xs,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < folders.length; i++) ...[
+            if (i > 0) const Divider(height: 1),
+            MergeSemantics(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                child: _FolderLine(folder: folders[i], muted: muted),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _FolderLine extends StatelessWidget {
+  final TrueNasAppFolder folder;
+  final Color muted;
+  const _FolderLine({required this.folder, required this.muted});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final small = theme.textTheme.labelSmall!.copyWith(color: muted);
+    final detail = Text.rich(
+      TextSpan(
+        style: small,
+        children: [
+          const TextSpan(text: 'as '),
+          TextSpan(text: folder.destination, style: small.mono),
+          if (folder.readOnly) TextSpan(text: '${dotSeparator}read only'),
+          if (folder.keptByTrueNas)
+            TextSpan(text: '${dotSeparator}kept by TrueNAS'),
+        ],
+      ),
+      overflow: TextOverflow.ellipsis,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        folder.keptByTrueNas
+            ? Text('App data', style: theme.textTheme.bodyMedium)
+            : Text(
+                folder.source,
+                style: theme.textTheme.bodyMedium!.mono,
+                overflow: TextOverflow.ellipsis,
+              ),
+        detail,
+      ],
+    );
+  }
+}
+
+/// The notes: the first line, and a tap shows all of them. Plain text only.
+class _NotesCard extends StatefulWidget {
+  final String notes;
+  const _NotesCard({required this.notes});
+
+  @override
+  State<_NotesCard> createState() => _NotesCardState();
+}
+
+class _NotesCardState extends State<_NotesCard> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    final first = appPlainFirstLine(widget.notes) ?? '';
+    return AppCard.surfaceOutlined(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xs,
+      ),
+      onTap: () => setState(() => _expanded = !_expanded),
+      child: Row(
+        children: [
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              child: Text(
+                _expanded ? widget.notes : first,
+                style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                maxLines: _expanded ? null : 1,
+                overflow: _expanded ? null : TextOverflow.ellipsis,
+              ),
+            ),
+          ),
+          Icon(
+            _expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+            color: muted,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A state word with its tone dot, then a detail in the muted line.
+class _StateLine extends StatelessWidget {
+  final TrueNasWord word;
+  final String detail;
+  final bool detailMono;
+
+  /// Whether the line may wrap onto a second line (the header, at large text)
+  /// instead of ending in an ellipsis (a list row).
+  final bool wrap;
+  const _StateLine({
+    required this.word,
+    required this.detail,
+    this.detailMono = false,
+    this.wrap = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = statusToneColor(
+      theme.colorScheme,
+      word.tone ?? StatusTone.neutral,
+    );
+    final muted = theme.colorScheme.onSurfaceVariant;
+    final style = theme.textTheme.labelSmall?.copyWith(color: muted);
+    return Row(
+      children: [
+        Container(
+          width: 7,
+          height: 7,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text.rich(
+            TextSpan(
+              style: theme.textTheme.labelSmall?.copyWith(color: color),
+              children: [
+                TextSpan(text: word.label),
+                TextSpan(text: dotSeparator, style: style),
+                TextSpan(text: detail, style: detailMono ? style?.mono : style),
+              ],
+            ),
+            overflow: wrap ? null : TextOverflow.ellipsis,
+          ),
+        ),
       ],
     );
   }

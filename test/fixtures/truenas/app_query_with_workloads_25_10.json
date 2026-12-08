@@ -1,0 +1,53 @@
+[
+  {
+    "name": "radarr",
+    "id": "radarr",
+    "state": "RUNNING",
+    "upgrade_available": true,
+    "latest_version": "6.1.0",
+    "image_updates_available": false,
+    "custom_app": false,
+    "migrated": false,
+    "human_version": "6.0.4",
+    "version": "6.0.4_1",
+    "metadata": { "title": "Radarr", "train": "community" },
+    "portals": { "Web UI": "https://nas.home.arpa:7878" },
+    "notes": null,
+    "active_workloads": {
+      "containers": 2,
+      "used_ports": [
+        {
+          "container_port": 7878,
+          "protocol": "tcp",
+          "host_ports": [{ "host_port": 7878, "host_ip": "0.0.0.0" }]
+        }
+      ],
+      "used_host_ips": ["0.0.0.0"],
+      "container_details": [
+        {
+          "id": "c1",
+          "service_name": "radarr",
+          "image": "linuxserver/radarr:6.0.4",
+          "port_config": [],
+          "state": "running",
+          "volume_mounts": [
+            { "source": "/mnt/.ix-apps/app_mounts/radarr/config", "destination": "/config", "mode": "rw", "type": "bind" }
+          ]
+        },
+        {
+          "id": "c2",
+          "service_name": "vpn",
+          "image": "qmcgaw/gluetun:v3.40",
+          "port_config": [],
+          "state": "crashed",
+          "volume_mounts": []
+        }
+      ],
+      "volumes": [
+        { "source": "/mnt/.ix-apps/app_mounts/radarr/config", "destination": "/config", "mode": "rw", "type": "bind" }
+      ],
+      "images": ["linuxserver/radarr:6.0.4", "qmcgaw/gluetun:v3.40"],
+      "networks": []
+    }
+  }
+]
