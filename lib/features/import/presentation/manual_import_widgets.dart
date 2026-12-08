@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/cupola_back_button.dart';
+import 'package:cupola/core/widgets/failure_remedy.dart';
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -16,6 +19,7 @@ import 'package:cupola/core/widgets/ambient_scaffold.dart';
 import 'package:cupola/core/widgets/app_dialog.dart';
 import 'package:cupola/core/widgets/glass_app_bar.dart';
 import 'package:cupola/core/widgets/page_title.dart';
+import 'package:cupola/features/import/domain/blocked_import.dart';
 import 'package:cupola/features/import/domain/manual_import_models.dart';
 import 'package:cupola/features/import/presentation/manual_import_provider.dart';
 import 'package:cupola/features/import/presentation/manual_import_routes.dart';
@@ -296,58 +300,118 @@ class ImportBreadcrumb extends StatelessWidget {
     final pathSegments = segments ?? _segmentsFor(path ?? '');
     final isRoot = path == '/' || pathSegments.isEmpty;
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        0,
-        AppSpacing.lg,
-        AppSpacing.sm,
-      ),
-      child: Row(
-        children: [
-          IconButton(
-            tooltip: 'Root folder',
-            onPressed: onSegmentTap == null ? null : () => onSegmentTap!('/'),
-            icon: Icon(
-              Icons.home_rounded,
-              size: DesignTokens.sizeIcon,
-              color: isRoot
-                  ? colorScheme.onSurface
-                  : colorScheme.onSurfaceVariant,
-            ),
-          ),
-          for (var index = 0; index < pathSegments.length; index++) ...[
-            ExcludeSemantics(
-              child: Icon(
-                Icons.chevron_right_rounded,
-                size: DesignTokens.sizeIconXxs,
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-            TextButton(
-              onPressed: onSegmentTap == null || path == null
-                  ? null
-                  : () => onSegmentTap!(_pathForSegment(path!, index)),
-              style: TextButton.styleFrom(
-                minimumSize: const Size(44, 44),
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                foregroundColor: index == pathSegments.length - 1
+    return _ScrollsToEnd(
+      anchor: pathSegments.join('/'),
+      builder: (controller) => SingleChildScrollView(
+        controller: controller,
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          0,
+          AppSpacing.lg,
+          AppSpacing.sm,
+        ),
+        child: Row(
+          children: [
+            IconButton(
+              tooltip: 'Root folder',
+              onPressed: onSegmentTap == null ? null : () => onSegmentTap!('/'),
+              icon: Icon(
+                Icons.home_rounded,
+                size: DesignTokens.sizeIcon,
+                color: isRoot
                     ? colorScheme.onSurface
                     : colorScheme.onSurfaceVariant,
-                textStyle: theme.textTheme.labelMedium!.weight(
-                  index == pathSegments.length - 1
-                      ? FontWeight.w600
-                      : FontWeight.w500,
+              ),
+            ),
+            for (var index = 0; index < pathSegments.length; index++) ...[
+              ExcludeSemantics(
+                child: Icon(
+                  Icons.chevron_right_rounded,
+                  size: DesignTokens.sizeIconXxs,
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
-              child: Text(pathSegments[index]),
-            ),
+              TextButton(
+                onPressed: onSegmentTap == null || path == null
+                    ? null
+                    : () => onSegmentTap!(_pathForSegment(path!, index)),
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(44, 44),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                  ),
+                  foregroundColor: index == pathSegments.length - 1
+                      ? colorScheme.onSurface
+                      : colorScheme.onSurfaceVariant,
+                  textStyle: theme.textTheme.labelMedium!.weight(
+                    index == pathSegments.length - 1
+                        ? FontWeight.w600
+                        : FontWeight.w500,
+                  ),
+                ),
+                child: Text(pathSegments[index]),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
+}
+
+/// A horizontal scroll that moves to its end whenever [anchor] changes, so the
+/// last item (the folder being looked at) is the one on screen. A deep path
+/// otherwise opens at its root and cuts the current folder off at the edge.
+class _ScrollsToEnd extends StatefulWidget {
+  const _ScrollsToEnd({required this.anchor, required this.builder});
+
+  final String anchor;
+  final Widget Function(ScrollController controller) builder;
+
+  @override
+  State<_ScrollsToEnd> createState() => _ScrollsToEndState();
+}
+
+class _ScrollsToEndState extends State<_ScrollsToEnd> {
+  final _controller = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollToEnd();
+  }
+
+  @override
+  void didUpdateWidget(_ScrollsToEnd oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.anchor != widget.anchor) _scrollToEnd();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _scrollToEnd() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_controller.hasClients) return;
+      final end = _controller.position.maxScrollExtent;
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _controller.jumpTo(end);
+      } else {
+        _controller.animateTo(
+          end,
+          duration: AppAnimation.durationSm,
+          curve: AppAnimation.emphasizedCurve,
+        );
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(_controller);
 }
 
 /// The station's single primary action, pinned above the home indicator.
@@ -484,29 +548,28 @@ class ImportFooterNote extends StatelessWidget {
 
 /// What the import button is about to spend, in words, above the button.
 ///
-/// `3 of 5 selected · 1 re-import · 1 needs an identity · 39.9 GB`. The button
-/// itself can only carry the count; this line carries the shape of the scan:
-/// how much of it is ticked, how much of it is a replacement rather than a new
-/// file, how much of it is still waiting for an identity, and how many bytes
-/// are about to move on the user's own disk.
+/// `1 selected · 1 re-import · 1 needs an identity · 39.9 GB`. The button
+/// itself can only carry the count; this line carries what the selection
+/// spends: how many of it are replacements rather than new files, how many are
+/// still waiting for an identity, and how many bytes are about to move on the
+/// user's own disk.
 ///
-/// The denominator is the files this service could take: ready, unmatched, and
-/// the ones it already holds. The unimportable remainder of a real downloads
-/// folder (artwork, playlists, NFOs, dozens of them) is deliberately outside
-/// it, because a line reading "3 of 61 selected" describes a problem the user
-/// does not have.
+/// No denominator on purpose. The Review header above the list already reads
+/// the fraction ("1 of 4 selected", counted under its own header), and a second
+/// total on the foot told the user two different numbers for one selection.
 ///
 /// Every segment is dropped when its figure is zero rather than printed as a
-/// zero: "0 re-imports" is a fact about nothing.
+/// zero: "0 re-imports" is a fact about nothing. An empty selection reads
+/// "Nothing selected" and nothing else.
 String manualImportSelectionSummary({
   required int selected,
-  required int selectable,
   required int reimports,
   required int needingIdentity,
   required int selectedBytes,
 }) {
+  if (selected == 0) return 'Nothing selected';
   return [
-    '$selected of $selectable selected',
+    '$selected selected',
     if (reimports > 0) reimports == 1 ? '1 re-import' : '$reimports re-imports',
     if (needingIdentity > 0)
       needingIdentity == 1
@@ -514,7 +577,7 @@ String manualImportSelectionSummary({
           : '$needingIdentity need an identity',
     // The sentinel, not a zero: a selection whose sizes the service did not
     // report is not a zero-byte import.
-    if (selected > 0) formatImportBytes(selectedBytes),
+    formatImportBytes(selectedBytes),
   ].join(dotSeparator);
 }
 
@@ -627,7 +690,6 @@ class ManualImportReviewFooter extends ConsumerWidget {
 
     final summary = manualImportSelectionSummary(
       selected: count,
-      selectable: state.importableCount,
       reimports: state.selectedReimportItems.length,
       needingIdentity: state.attentionItems.length,
       selectedBytes: state.selectedBytes,
@@ -836,4 +898,165 @@ String _pathForSegment(String path, int segmentIndex) {
   final prefix = path.startsWith('/') ? '/' : '';
   final segments = _segmentsFor(path).take(segmentIndex + 1).join('/');
   return '$prefix$segments';
+}
+
+/// The wait while Lidarr, Sonarr or Radarr lists a folder's files: the
+/// sentence, the progress, the clock from three seconds, the explanation from
+/// ten, and Cancel. Shared by the Review of a blocked download and the scan of
+/// a manual import, so both waits read alike.
+///
+/// The words come from the domain ([readingMeta], [readingSpoken]); this widget
+/// owns only the ticking clock and the layout. [note] is shown once the wait
+/// has gone on for ten seconds.
+class ImportReadingWait extends StatefulWidget {
+  const ImportReadingWait({
+    super.key,
+    required this.sentence,
+    required this.note,
+    required this.onCancel,
+    this.progress,
+  });
+
+  /// The sentence, ending in its ellipsis.
+  final String sentence;
+
+  /// `3 of 5 read`, or null when there is no count to show.
+  final String? progress;
+
+  /// The explanation from ten seconds on.
+  final String note;
+
+  final VoidCallback onCancel;
+
+  @override
+  State<ImportReadingWait> createState() => _ImportReadingWaitState();
+}
+
+class _ImportReadingWaitState extends State<ImportReadingWait> {
+  Timer? _ticker;
+  int _seconds = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() => _seconds++);
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final room = CupolaRoom.of(context);
+    final seconds = _seconds;
+    final meta = readingMeta(seconds: seconds, progress: widget.progress);
+    final showNote = Duration(seconds: seconds) >= blockedReadingNoteAfter;
+    // The spinner's width and the gap after it: where every line starts.
+    const indent = EdgeInsets.only(left: 14 + AppSpacing.md);
+    // The spinner sits on the sentence's first line, not centred on the block.
+    final bodyStyle = AppType.body;
+    final firstLine = (bodyStyle.fontSize ?? 16) * (bodyStyle.height ?? 1.2);
+    final reduce = MediaQuery.disableAnimationsOf(context);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.gutter,
+        AppSpacing.sm,
+        AppSpacing.gutter,
+        0,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            container: true,
+            excludeSemantics: true,
+            label: readingSpoken(
+              sentence: widget.sentence,
+              progress: widget.progress,
+              seconds: seconds,
+              note: widget.note,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 14,
+                      height: firstLine,
+                      child: Center(
+                        child: SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Text(
+                        widget.sentence,
+                        style: bodyStyle.copyWith(color: room.ink),
+                      ),
+                    ),
+                  ],
+                ),
+                if (meta != null)
+                  Padding(
+                    padding: indent,
+                    child: Text(
+                      meta,
+                      style: AppType.meta.tabular.copyWith(
+                        color: room.inkSecondary,
+                      ),
+                    ),
+                  ),
+                AnimatedSize(
+                  duration: reduce ? Duration.zero : AppAnimation.durationMd,
+                  curve: AppAnimation.emphasizedCurve,
+                  alignment: Alignment.topCenter,
+                  child: showNote
+                      ? Padding(
+                          padding: indent.add(
+                            const EdgeInsets.only(top: AppSpacing.xs),
+                          ),
+                          child: Text(
+                            widget.note,
+                            style: AppType.meta.copyWith(
+                              color: room.inkSecondary,
+                            ),
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: indent.add(const EdgeInsets.only(top: AppSpacing.sm)),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                style: retryInkStyle(Theme.of(context).colorScheme).copyWith(
+                  padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+                  // The box keeps its 44pt target; the word sits on its left
+                  // edge, not centred in a box wider than it.
+                  alignment: AlignmentDirectional.centerStart,
+                ),
+                onPressed: widget.onCancel,
+                child: const Text('Cancel'),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

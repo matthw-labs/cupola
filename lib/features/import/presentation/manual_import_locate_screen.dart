@@ -9,8 +9,10 @@ import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/date_format.dart';
+import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/activity/presentation/widgets/activity_formatters.dart';
+import 'package:cupola/features/import/domain/manual_import_display.dart';
 import 'package:cupola/features/import/domain/manual_import_models.dart';
 import 'package:cupola/features/import/presentation/manual_import_provider.dart';
 import 'package:cupola/features/import/presentation/manual_import_routes.dart';
@@ -98,8 +100,8 @@ class _ManualImportLocateScreenState
           // decision is while the user is still choosing the folder.
           const ImportFooterNote(
             text:
-                'Scanning parses and probes every file on the server, '
-                'large folders take minutes.',
+                'Scanning reads every file on the server. Large folders take '
+                'minutes.',
           ),
           Padding(
             padding: const EdgeInsets.only(left: AppSpacing.lg),
@@ -190,7 +192,7 @@ class _LocateBody extends ConsumerWidget {
       padding: EdgeInsets.zero,
       children: [
         ImportStationBar(service: service, activeIndex: 0),
-        if (state.rootFolders.isNotEmpty)
+        if (state.rootFolders.isNotEmpty || state.downloadFolders.isNotEmpty)
           _RootFolderRail(service: service, state: state),
         if (showLastFolder)
           _LastFolderShortcut(service: service, folder: lastFolder),
@@ -211,7 +213,8 @@ class _LocateBody extends ConsumerWidget {
   }
 }
 
-/// The service's root folders as one horizontal rail of jump points.
+/// The jump points of the folder browser as one horizontal rail: the download
+/// folders the queue writes to first, then the service's library roots.
 class _RootFolderRail extends ConsumerWidget {
   final ServiceKey service;
   final ManualImportFlowState state;
@@ -220,6 +223,9 @@ class _RootFolderRail extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    void jumpTo(String path) =>
+        ref.read(manualImportFlowProvider.notifier).selectFolder(path);
+
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.fromLTRB(
@@ -230,14 +236,31 @@ class _RootFolderRail extends ConsumerWidget {
       ),
       child: Row(
         children: [
-          for (final folder in state.rootFolders) ...[
-            _RootFolderChip(
+          for (final path in state.downloadFolders) ...[
+            _FolderShortcutChip(
               service: service,
-              folder: folder,
+              icon: Icons.download_rounded,
+              accessible: true,
+              title: 'Downloads',
+              subtitle: _lastSegment(path),
+              semanticLabel: 'Downloads folder ${_lastSegment(path)}',
+              selected: _isWithin(state.currentPath, path),
+              onTap: () => jumpTo(path),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+          ],
+          for (final folder in state.rootFolders) ...[
+            _FolderShortcutChip(
+              service: service,
+              icon: folder.accessible
+                  ? Icons.folder_rounded
+                  : Icons.folder_off_rounded,
+              accessible: folder.accessible,
+              title: folder.displayName,
+              subtitle: _libraryLine(folder),
+              semanticLabel: 'Root folder ${folder.displayName}',
               selected: _isWithin(state.currentPath, folder.path),
-              onTap: () => ref
-                  .read(manualImportFlowProvider.notifier)
-                  .selectFolder(folder.path),
+              onTap: () => jumpTo(folder.path),
             ),
             const SizedBox(width: AppSpacing.sm),
           ],
@@ -246,21 +269,48 @@ class _RootFolderRail extends ConsumerWidget {
     );
   }
 
+  /// `Library · 4.7 TB free`, or the reason the service cannot open it.
+  String _libraryLine(ManualImportRootFolder folder) {
+    if (!folder.accessible) {
+      return 'Library$dotSeparator${service.title} cannot open it';
+    }
+    final freeSpace = folder.freeSpace;
+    return [
+      'Library',
+      if (freeSpace != null) '${formatImportBytes(freeSpace)} free',
+    ].join(dotSeparator);
+  }
+
+  String _lastSegment(String path) {
+    final trimmed = path.replaceFirst(RegExp(r'[\\/]+$'), '');
+    final cut = trimmed.lastIndexOf(RegExp(r'[\\/]'));
+    return cut < 0 ? trimmed : trimmed.substring(cut + 1);
+  }
+
   bool _isWithin(String? currentPath, String rootPath) {
     if (currentPath == null) return false;
     return currentPath == rootPath || currentPath.startsWith(rootPath);
   }
 }
 
-class _RootFolderChip extends StatelessWidget {
+/// One jump point in the rail: an icon, a title, and a second line.
+class _FolderShortcutChip extends StatelessWidget {
   final ServiceKey service;
-  final ManualImportRootFolder folder;
+  final IconData icon;
+  final bool accessible;
+  final String title;
+  final String? subtitle;
+  final String semanticLabel;
   final bool selected;
   final VoidCallback onTap;
 
-  const _RootFolderChip({
+  const _FolderShortcutChip({
     required this.service,
-    required this.folder,
+    required this.icon,
+    required this.accessible,
+    required this.title,
+    required this.subtitle,
+    required this.semanticLabel,
     required this.selected,
     required this.onTap,
   });
@@ -270,12 +320,6 @@ class _RootFolderChip extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final accent = service.accent;
-    final freeSpace = folder.freeSpace;
-    final subtitle = !folder.accessible
-        ? '${service.title} cannot open it'
-        : freeSpace == null
-        ? null
-        : '${formatImportBytes(freeSpace)} free';
     final labelColor = selected
         ? ServiceTheme.onTint(
             accent,
@@ -286,7 +330,7 @@ class _RootFolderChip extends StatelessWidget {
 
     return PressableScale(
       onTap: onTap,
-      semanticLabel: 'Root folder ${folder.displayName}',
+      semanticLabel: semanticLabel,
       semanticValue: [?subtitle, if (selected) 'selected'].join(', '),
       excludeChildSemantics: true,
       child: AnimatedContainer(
@@ -312,11 +356,9 @@ class _RootFolderChip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              folder.accessible
-                  ? Icons.folder_rounded
-                  : Icons.folder_off_rounded,
+              icon,
               size: DesignTokens.sizeIcon,
-              color: folder.accessible ? accent : colorScheme.onSurfaceVariant,
+              color: accessible ? accent : colorScheme.onSurfaceVariant,
             ),
             const SizedBox(width: AppSpacing.sm),
             Column(
@@ -324,14 +366,14 @@ class _RootFolderChip extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  folder.displayName,
+                  title,
                   style: theme.textTheme.labelMedium!
                       .weight(FontWeight.w600)
                       .copyWith(color: labelColor),
                 ),
                 if (subtitle != null)
                   Text(
-                    subtitle,
+                    subtitle!,
                     // Reports free space, which moves as the import runs.
                     style: theme.textTheme.labelSmall!.tabular.copyWith(
                       color: colorScheme.onSurfaceVariant,
@@ -554,10 +596,11 @@ class _DirectoryCard extends ConsumerWidget {
     final directories = state.fileSystem?.directories ?? const [];
 
     if (directories.isEmpty) {
+      final files = state.fileSystem?.files.length ?? 0;
       return AppEmptyState.compact(
         icon: Icons.folder_off_rounded,
-        title: 'No subfolders here',
-        message: 'You can still scan this folder as the import source.',
+        title: files == 0 ? 'This folder is empty' : 'No subfolders here',
+        message: manualImportFolderFilesLine(files),
         accentColor: service.accent,
       );
     }

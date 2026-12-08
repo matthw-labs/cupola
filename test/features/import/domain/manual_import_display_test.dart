@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/features/import/domain/manual_import_display.dart';
 import 'package:cupola/features/import/domain/manual_import_models.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -194,7 +195,8 @@ void main() {
         }),
       );
       expect(identity.code, 'Tracks 3–5');
-      expect(identity.title, 'From Zero');
+      expect(identity.title, 'A + B');
+      expect(identity.album, 'From Zero');
     });
   });
 
@@ -363,7 +365,8 @@ void main() {
       );
       // The filename says 09; the matched track is 4.
       expect(identity.code, 'Track 4');
-      expect(identity.title, 'Meteora');
+      expect(identity.title, 'Somewhere I Belong');
+      expect(identity.album, 'Meteora');
     });
   });
 
@@ -431,6 +434,160 @@ void main() {
       expect(
         manualImportMatchesQuery(ServiceKey.sonarr, unmatched, 'boruto'),
         isTrue,
+      );
+    });
+  });
+
+  group('lidarr rows name the track, the disc when there is more than one', () {
+    ManualImportItem track({
+      required String album,
+      required int number,
+      int? disc,
+      String? title,
+      int? albumId,
+    }) => _item({
+      'album': {'id': albumId ?? (album == 'Meteora' ? 1 : 2), 'title': album},
+      'tracks': [
+        {
+          'id': number,
+          'trackNumber': number,
+          'mediumNumber': ?disc,
+          'title': ?title,
+        },
+      ],
+    });
+
+    test('a track with no title known falls back to the album title', () {
+      final identity = manualImportIdentityFor(
+        ServiceKey.lidarr,
+        track(album: 'From Zero', number: 1),
+      );
+      expect(identity.title, 'From Zero');
+      expect(identity.album, 'From Zero');
+    });
+
+    test('two titles join as the episode titles do, then a count', () {
+      final identity = manualImportIdentityFor(
+        ServiceKey.lidarr,
+        _item({
+          'album': {'id': 1, 'title': 'Hybrid Theory'},
+          'tracks': [
+            {'id': 1, 'trackNumber': 1, 'title': 'A'},
+            {'id': 2, 'trackNumber': 2, 'title': 'B'},
+            {'id': 3, 'trackNumber': 3, 'title': 'C'},
+          ],
+        }),
+      );
+      expect(identity.title, 'A + B +1');
+    });
+
+    test('the track code names the disc only when the album spans discs', () {
+      final item = track(album: 'Meteora', number: 1, disc: 2, title: 'X');
+      expect(manualImportIdentityFor(ServiceKey.lidarr, item).code, 'Track 1');
+      expect(
+        manualImportIdentityFor(ServiceKey.lidarr, item, multiDisc: true).code,
+        'Disc 2$dotSeparator'
+        'Track 1',
+      );
+    });
+
+    test('an album on one medium is multi-disc only with two media', () {
+      final one = [
+        track(album: 'Meteora', number: 1, disc: 1),
+        track(album: 'Meteora', number: 2, disc: 1),
+      ];
+      expect(manualImportMultiDiscAlbums(ServiceKey.lidarr, one), isEmpty);
+
+      final two = [
+        track(album: 'Meteora', number: 1, disc: 1),
+        track(album: 'Meteora', number: 1, disc: 2),
+        track(album: 'Hybrid Theory', number: 1, disc: 1),
+      ];
+      expect(manualImportMultiDiscAlbums(ServiceKey.lidarr, two), {
+        manualImportAlbumKey(two.first),
+      });
+      expect(manualImportMultiDiscAlbums(ServiceKey.radarr, two), isEmpty);
+    });
+
+    test('two albums sharing a title stay apart by their id', () {
+      final items = [
+        track(album: 'Greatest Hits', number: 1, disc: 1, albumId: 7),
+        track(album: 'Greatest Hits', number: 1, disc: 2, albumId: 8),
+      ];
+      expect(manualImportMultiDiscAlbums(ServiceKey.lidarr, items), isEmpty);
+    });
+
+    test('files of disc 1 sort before disc 2, then by track', () {
+      final order = [
+        track(album: 'Meteora', number: 1, disc: 2),
+        track(album: 'Meteora', number: 2, disc: 1),
+        track(album: 'Meteora', number: 1, disc: 1),
+      ]..sort((a, b) => compareManualImportOrder(ServiceKey.lidarr, a, b));
+      expect(
+        order.map(
+          (item) => (
+            item.tracks.first['mediumNumber'],
+            item.tracks.first['trackNumber'],
+          ),
+        ),
+        [(1, 1), (1, 2), (2, 1)],
+      );
+    });
+  });
+
+  group('the wizard words', () {
+    test('download folders are the parents, most used first, two at most', () {
+      expect(
+        manualImportDownloadFolders([
+          '/downloads/incomplete/A',
+          '/downloads/complete/B',
+          '/downloads/complete/C/',
+          '/downloads/complete/D',
+          '/srv/torrents/E',
+          '/Album',
+          'no-slash',
+        ]),
+        ['/downloads/complete', '/downloads/incomplete'],
+      );
+    });
+
+    test('no queue, no shortcut', () {
+      expect(manualImportDownloadFolders(const []), isEmpty);
+    });
+
+    test('a folder with no subfolders counts its files, and says so', () {
+      expect(manualImportFolderFilesLine(0), 'Nothing to scan here.');
+      expect(manualImportFolderFilesLine(1), '1 file to scan in this folder.');
+      expect(
+        manualImportFolderFilesLine(19),
+        '19 files to scan in this folder.',
+      );
+    });
+
+    test('the scan sentence names the folder, with no quotes', () {
+      expect(
+        manualImportScanSentence('From Zero'),
+        'Reading the files in From Zero…',
+      );
+    });
+
+    test('the scan note names the service the folder is read by', () {
+      expect(
+        manualImportScanNote(ServiceKey.lidarr),
+        'Lidarr checks every file before it answers. A large folder can take '
+        'a few minutes.',
+      );
+    });
+
+    test('the mode subtitles say what each mode does to the files', () {
+      expect(
+        ManualImportMode.auto.subtitle,
+        'Move, or copy while the download client still needs the files',
+      );
+      expect(ManualImportMode.move.subtitle, 'Move the files into the library');
+      expect(
+        ManualImportMode.copy.subtitle,
+        'Leave the files here and copy them into the library',
       );
     });
   });

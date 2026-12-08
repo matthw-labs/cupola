@@ -235,22 +235,27 @@ String _readingWords(int? total) => switch (total) {
 String? blockedReadingProgress(int done, int total) =>
     total <= 1 ? null : '$done of $total read';
 
-/// The line under the sentence: the count and the clock joined by a dot. The
-/// clock joins from three seconds on; the count is left out for one download.
-/// Null when neither is shown, so the page draws no line.
-String? blockedReadingMeta({
-  required int? total,
-  required int done,
-  required int seconds,
-}) {
+/// The line under a reading sentence: the progress and the clock joined by a
+/// dot. The clock joins from three seconds on. Null when neither is shown, so
+/// the page draws no line.
+String? readingMeta({required int seconds, String? progress}) {
   final elapsed = Duration(seconds: seconds);
-  final progress = total == null ? null : blockedReadingProgress(done, total);
   final parts = [
     ?progress,
     if (elapsed >= blockedReadingClockAfter) formatElapsed(elapsed),
   ];
   return parts.isEmpty ? null : parts.join(dotSeparator);
 }
+
+/// The line under the sentence for a blocked Review's read.
+String? blockedReadingMeta({
+  required int? total,
+  required int done,
+  required int seconds,
+}) => readingMeta(
+  seconds: seconds,
+  progress: total == null ? null : blockedReadingProgress(done, total),
+);
 
 /// What the page says under the sentence once the read has gone on for ten
 /// seconds: an arr reads every file of a big download before it answers.
@@ -261,22 +266,37 @@ String blockedReadingNote(ServiceKey service) =>
 /// The whole waiting row as a screen reader hears it: the sentence without
 /// its ellipsis, the progress, the clock from three seconds on, and the
 /// explanation from ten.
+String readingSpoken({
+  required String sentence,
+  required int seconds,
+  required String note,
+  String? progress,
+}) {
+  final elapsed = Duration(seconds: seconds);
+  final words = sentence.endsWith('…')
+      ? sentence.substring(0, sentence.length - 1)
+      : sentence;
+  return [
+    '$words.',
+    if (progress != null) '$progress.',
+    if (elapsed >= blockedReadingClockAfter)
+      '${formatElapsedForSpeech(elapsed)} elapsed.',
+    if (elapsed >= blockedReadingNoteAfter) note,
+  ].join(' ');
+}
+
+/// The blocked Review's waiting row as a screen reader hears it.
 String blockedReadingSpoken({
   required int? total,
   required int done,
   required int seconds,
   required ServiceKey service,
-}) {
-  final elapsed = Duration(seconds: seconds);
-  final progress = total == null ? null : blockedReadingProgress(done, total);
-  return [
-    '${_readingWords(total)}.',
-    if (progress != null) '$progress.',
-    if (elapsed >= blockedReadingClockAfter)
-      '${formatElapsedForSpeech(elapsed)} elapsed.',
-    if (elapsed >= blockedReadingNoteAfter) blockedReadingNote(service),
-  ].join(' ');
-}
+}) => readingSpoken(
+  sentence: blockedReadingSentence(total),
+  progress: total == null ? null : blockedReadingProgress(done, total),
+  seconds: seconds,
+  note: blockedReadingNote(service),
+);
 
 /// `Review 18 imports`: one import per file.
 String blockedImportTitle(int files) =>

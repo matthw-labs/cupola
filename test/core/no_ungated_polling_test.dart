@@ -34,11 +34,12 @@ void main() {
   /// ago the stack was last checked. It reads the time of a check already made
   /// and asks no server, so a stale minute under a pushed page costs nothing.
   ///
-  /// The fifth is the wait of a blocked import, a once-a-second repaint of how
-  /// long the page has waited for the service to read the files. The read is
-  /// one request already in flight: the clock asks nothing and ends with it.
+  /// The fifth is the wait while a service reads the files (`ImportReadingWait`,
+  /// a blocked import's check and a manual import's scan), a once-a-second
+  /// repaint of how long the page has waited. The read is one request already
+  /// in flight: the clock asks nothing and ends with it.
   const uiClocks = {
-    'lib/features/import/presentation/blocked_import_review_page.dart',
+    'lib/features/import/presentation/manual_import_widgets.dart',
     'lib/features/pairing/presentation/pair_code.dart',
     'lib/features/release_search/presentation/release_search_sheet.dart',
     'lib/features/services/presentation/stack_screen.dart',

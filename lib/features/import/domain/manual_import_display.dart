@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/core/utils/episode_code.dart';
 import 'package:cupola/features/import/domain/manual_import_models.dart';
@@ -178,19 +179,28 @@ class ManualImportIdentity {
   /// Short positional code: `S2 E1`, a release year, a track number.
   final String? code;
 
-  /// The name of the matched child: episode title, album title.
+  /// The name of the matched child: episode title, track title (the album's
+  /// title when no track title is known).
   final String? title;
+
+  /// The album a Lidarr file belongs to. Null for every other service: the
+  /// album reads on the row's meta line, where a track title is the headline.
+  final String? album;
 
   /// Quality, and language when it is not the default.
   final String? quality;
 
-  const ManualImportIdentity({this.code, this.title, this.quality});
+  const ManualImportIdentity({this.code, this.title, this.album, this.quality});
 }
 
+/// [multiDisc] is true when the album's scanned files span more than one disc:
+/// a Lidarr track code then names its disc, since "Track 1" twice means two
+/// different songs. See [manualImportMultiDiscAlbums].
 ManualImportIdentity manualImportIdentityFor(
   ServiceKey service,
-  ManualImportItem item,
-) {
+  ManualImportItem item, {
+  bool multiDisc = false,
+}) {
   final quality = item.qualityLabel == 'Unknown' ? null : item.qualityLabel;
 
   return switch (service) {
@@ -200,12 +210,13 @@ ManualImportIdentity manualImportIdentityFor(
     ),
     ServiceKey.sonarr => ManualImportIdentity(
       code: _episodeCode(item.episodes),
-      title: _episodeTitles(item.episodes),
+      title: _joinTitles(item.episodes),
       quality: quality,
     ),
     ServiceKey.lidarr => ManualImportIdentity(
-      code: _trackCode(item.tracks),
-      title: stringOrNull(item.album?['title']),
+      code: _trackCode(item.tracks, withDisc: multiDisc),
+      title: _joinTitles(item.tracks) ?? stringOrNull(item.album?['title']),
+      album: stringOrNull(item.album?['title']),
       quality: quality,
     ),
     _ => ManualImportIdentity(quality: quality),
@@ -287,11 +298,18 @@ int _compareEpisodes(
   );
 }
 
+/// Album, then disc, then track: files of disc 1 sort before disc 2, and a
+/// file with no disc (a single-disc album, or an unknown number) sorts first.
 int _compareTracks(ManualImportItem a, ManualImportItem b) {
   final byAlbum = (stringOrNull(a.album?['title']) ?? '')
       .toLowerCase()
       .compareTo((stringOrNull(b.album?['title']) ?? '').toLowerCase());
   if (byAlbum != 0) return byAlbum;
+  final byDisc = _compareNumbers(
+    _firstMediumNumber(a.tracks),
+    _firstMediumNumber(b.tracks),
+  );
+  if (byDisc != 0) return byDisc;
   return _compareNumbers(
     _firstTrackNumber(a.tracks),
     _firstTrackNumber(b.tracks),
@@ -307,9 +325,50 @@ int? _firstTrackNumber(List<Map<String, dynamic>> tracks) => tracks
     .whereType<int>()
     .firstOrNull;
 
-String? _episodeTitles(List<Map<String, dynamic>> episodes) {
-  final titles = episodes
-      .map((episode) => stringOrNull(episode['title']))
+int? _firstMediumNumber(List<Map<String, dynamic>> tracks) => tracks
+    .map((track) => intOrNull(track['mediumNumber']))
+    .whereType<int>()
+    .firstOrNull;
+
+/// The album keys ([manualImportAlbumKey]) whose scanned files span more than one
+/// disc. Computed over the whole scan, not per row: the chip on one file names
+/// its disc only because another file of the same album sits on a different one.
+Set<String> manualImportMultiDiscAlbums(
+  ServiceKey service,
+  Iterable<ManualImportItem> items,
+) {
+  if (service != ServiceKey.lidarr) return const {};
+  final media = <String, Set<int>>{};
+  for (final item in items) {
+    final key = manualImportAlbumKey(item);
+    if (key == null) continue;
+    media
+        .putIfAbsent(key, () => {})
+        .addAll(
+          item.tracks
+              .map((track) => intOrNull(track['mediumNumber']))
+              .whereType<int>(),
+        );
+  }
+  return {
+    for (final entry in media.entries)
+      if (entry.value.length > 1) entry.key,
+  };
+}
+
+/// The album key [manualImportMultiDiscAlbums] uses for [item], or null: the
+/// album's id, so two albums sharing a title (two "Greatest Hits") stay apart;
+/// its lowercase title only when the service named no id.
+String? manualImportAlbumKey(ManualImportItem item) {
+  final id = intOrNull(item.album?['id']);
+  if (id != null && id > 0) return 'id:$id';
+  return stringOrNull(item.album?['title'])?.toLowerCase();
+}
+
+/// Joins the titles of a file's episodes or tracks: `A + B`, then `A + B +N`.
+String? _joinTitles(List<Map<String, dynamic>> children) {
+  final titles = children
+      .map((child) => stringOrNull(child['title']))
       .whereType<String>()
       .where((title) => title.trim().isNotEmpty)
       .toList(growable: false);
@@ -318,7 +377,8 @@ String? _episodeTitles(List<Map<String, dynamic>> episodes) {
   return '${titles.take(2).join(' + ')} +${titles.length - 2}';
 }
 
-String? _trackCode(List<Map<String, dynamic>> tracks) {
+/// `Track 3`, `Tracks 3–5`, and with [withDisc] the disc first: `Disc 2 · Track 3`.
+String? _trackCode(List<Map<String, dynamic>> tracks, {bool withDisc = false}) {
   final numbers = tracks
       .map(
         (track) =>
@@ -327,9 +387,14 @@ String? _trackCode(List<Map<String, dynamic>> tracks) {
       )
       .whereType<int>()
       .toList(growable: false);
-  if (numbers.isEmpty) return tracks.isEmpty ? null : '${tracks.length} tracks';
-  if (numbers.length == 1) return 'Track ${numbers.first}';
-  return 'Tracks ${numbers.first}–${numbers.last}';
+  final trackPart = numbers.isEmpty
+      ? (tracks.isEmpty ? null : '${tracks.length} tracks')
+      : numbers.length == 1
+      ? 'Track ${numbers.first}'
+      : 'Tracks ${numbers.first}–${numbers.last}';
+  if (trackPart == null) return null;
+  final disc = withDisc ? _firstMediumNumber(tracks) : null;
+  return disc == null ? trackPart : 'Disc $disc$dotSeparator$trackPart';
 }
 
 /// Does this file match the user's filter text?
@@ -350,6 +415,7 @@ bool manualImportMatchesQuery(
     manualImportGroupTitle(service, item),
     identity.code,
     identity.title,
+    identity.album,
     identity.quality,
     // The name as rendered, not the service's `name` field: the \*arrs strip
     // the extension there, so filtering on `.mkv` would have found nothing.
@@ -359,3 +425,41 @@ bool manualImportMatchesQuery(
 
   return haystack.contains(normalized);
 }
+
+/// The folders a service's downloads land in, from the output paths of its
+/// queue: the parent of each path, most used first, at most two. A path with no
+/// parent below the root (`/Album`) names no folder worth a shortcut.
+List<String> manualImportDownloadFolders(Iterable<String> outputPaths) {
+  final counts = <String, int>{};
+  for (final raw in outputPaths) {
+    final path = raw.trim().replaceFirst(RegExp(r'[\\/]+$'), '');
+    final cut = path.lastIndexOf(RegExp(r'[\\/]'));
+    if (cut <= 0) continue;
+    counts.update(path.substring(0, cut), (n) => n + 1, ifAbsent: () => 1);
+  }
+  final ordered = counts.keys.toList(growable: false)
+    ..sort((a, b) {
+      final byCount = counts[b]!.compareTo(counts[a]!);
+      return byCount != 0 ? byCount : a.compareTo(b);
+    });
+  return ordered.take(2).toList(growable: false);
+}
+
+/// What a folder with no subfolders says about its files: how many the scan
+/// will read, or that there is nothing to read.
+String manualImportFolderFilesLine(int files) => switch (files) {
+  0 => 'Nothing to scan here.',
+  1 => '1 file to scan in this folder.',
+  _ => '$files files to scan in this folder.',
+};
+
+/// The sentence while the wizard's scan reads a folder's files:
+/// `Reading the files in From Zero…`.
+String manualImportScanSentence(String folderName) =>
+    'Reading the files in $folderName…';
+
+/// What the scan says once it has gone on for ten seconds. The service checks
+/// every file of the folder before it answers, so a big one takes minutes.
+String manualImportScanNote(ServiceKey service) =>
+    '${service.title} checks every file before it answers. A large folder can '
+    'take a few minutes.';

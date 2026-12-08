@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/api/api_client.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
+import 'package:cupola/features/import/domain/manual_import_display.dart';
 import 'package:cupola/features/import/domain/manual_import_models.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -88,7 +89,9 @@ class ManualImportService {
       '$_prefix/filesystem',
       queryParameters: {
         'path': path,
-        'includeFiles': false,
+        // Files too, so a folder with no subfolders can say how many it holds.
+        // The folder list still shows directories only.
+        'includeFiles': true,
         'allowFoldersWithoutTrailingSlashes': true,
       },
       // Listing a directory on a spun-down or network-mounted volume can stall
@@ -98,6 +101,28 @@ class ManualImportService {
     return ManualImportFileSystemResult.fromJson(stringKeyMap(response.data));
   }
 
+  /// The folders this service's downloads land in, read from its queue: the
+  /// parent of each queued output path. Never throws. A queue that cannot be
+  /// read means no shortcut, never a failed Locate.
+  Future<List<String>> getDownloadFolders() async {
+    try {
+      final response = await client.get(
+        '$_prefix/queue',
+        queryParameters: {'pageSize': 100},
+      );
+      final body = response.data is Map
+          ? stringKeyMap(response.data)
+          : const <String, dynamic>{};
+      final outputPaths = [
+        for (final record in jsonObjects(body['records'], (each) => each))
+          ?stringOrNull(record['outputPath']),
+      ];
+      return manualImportDownloadFolders(outputPaths);
+    } catch (_) {
+      return const [];
+    }
+  }
+
   /// Scans [folder] for importable files.
   ///
   /// [filterExistingFiles] is the service's own switch for hiding files it has
@@ -105,9 +130,14 @@ class ManualImportService {
   /// simply never comes back, which is usually what you want, and is also why
   /// "is this one already imported?" had no visible answer. Turn it off to have
   /// the service report them, flagged with the library file they belong to.
+  ///
+  /// [cancelToken] stops the scan for real: a cancelled request throws a
+  /// `DioExceptionType.cancel`, and the Lidarr track-file lookup that follows
+  /// is cancelled with it.
   Future<List<ManualImportItem>> getManualImportItems({
     required String folder,
     bool filterExistingFiles = true,
+    CancelToken? cancelToken,
   }) async {
     final response = await client.get(
       '$_prefix/manualimport',
@@ -116,13 +146,14 @@ class ManualImportService {
         'filterExistingFiles': filterExistingFiles,
         if (service == ServiceKey.lidarr) 'replaceExistingFiles': false,
       },
+      cancelToken: cancelToken,
       // The server walks the folder, parses each release name and probes every
       // file with MediaInfo before it answers: minutes, not seconds.
       receiveTimeout: kSlowScanReceiveTimeout,
     );
     final items = jsonObjects(response.data, ManualImportItem.fromJson);
     if (service != ServiceKey.lidarr) return items;
-    return _markLibraryTrackFiles(items);
+    return _markLibraryTrackFiles(items, cancelToken: cancelToken);
   }
 
   /// Track files read per `GET trackfile` request.
@@ -138,8 +169,9 @@ class ManualImportService {
   /// decides from the paths the scan already carries. Offering a library file as
   /// new is the one outcome this must not produce.
   Future<List<ManualImportItem>> _markLibraryTrackFiles(
-    List<ManualImportItem> items,
-  ) async {
+    List<ManualImportItem> items, {
+    CancelToken? cancelToken,
+  }) async {
     final ids = <int>{
       for (final item in items)
         for (final track in item.tracks)
@@ -149,7 +181,10 @@ class ManualImportService {
 
     final Map<int, String> pathById;
     try {
-      pathById = await _trackFilePaths(ids.toList(growable: false));
+      pathById = await _trackFilePaths(
+        ids.toList(growable: false),
+        cancelToken: cancelToken,
+      );
     } catch (error) {
       if (error is DioException && error.type == DioExceptionType.cancel) {
         rethrow;
@@ -166,11 +201,15 @@ class ManualImportService {
     ];
   }
 
-  Future<Map<int, String>> _trackFilePaths(List<int> ids) async {
+  Future<Map<int, String>> _trackFilePaths(
+    List<int> ids, {
+    CancelToken? cancelToken,
+  }) async {
     final pages = await Future.wait([
       for (var i = 0; i < ids.length; i += _trackFileIdChunk)
         client.get(
           '$_prefix/trackfile',
+          cancelToken: cancelToken,
           queryParameters: {
             'trackFileIds': ListParam<int>(
               ids.sublist(

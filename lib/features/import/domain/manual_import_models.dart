@@ -790,9 +790,11 @@ enum ManualImportMode {
   };
 
   String get subtitle => switch (this) {
-    ManualImportMode.auto => 'Let the service choose the best mode',
-    ManualImportMode.move => 'Move files into the library path',
-    ManualImportMode.copy => 'Keep source files and copy them',
+    ManualImportMode.auto =>
+      'Move, or copy while the download client still needs the files',
+    ManualImportMode.move => 'Move the files into the library',
+    ManualImportMode.copy =>
+      'Leave the files here and copy them into the library',
   };
 }
 

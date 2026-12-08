@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/service_theme.dart';
@@ -316,13 +315,18 @@ class _ManualImportReviewScreenState
                     .loadSelectedFolderItems(),
         ),
       ],
-      bottomBar: ManualImportReviewFooter(
-        service: widget.service,
-        targetId: widget.targetId,
-        // The import button spends the whole selection, not the part of it on
-        // screen, so a filtered view has to say how much of that it is hiding.
-        offScreenSelectedCount: offScreen,
-      ),
+      // Not drawn while the scan has not answered: the mode, the selection and
+      // the button all describe files the screen does not have yet.
+      bottomBar: state.isLoadingItems
+          ? null
+          : ManualImportReviewFooter(
+              service: widget.service,
+              targetId: widget.targetId,
+              // The import button spends the whole selection, not the part of
+              // it on screen, so a filtered view has to say how much of that it
+              // is hiding.
+              offScreenSelectedCount: offScreen,
+            ),
       child: _buildBody(state, view, offScreen),
     );
   }
@@ -335,7 +339,11 @@ class _ManualImportReviewScreenState
     final service = widget.service;
 
     if (state.isLoadingItems) {
-      return _ScanningState(service: service, state: state);
+      return _ScanningState(
+        service: service,
+        state: state,
+        onCancel: _cancelScan,
+      );
     }
 
     if (state.error != null && state.items.isEmpty) {
@@ -685,6 +693,27 @@ class _ManualImportReviewScreenState
   }
 
   /// Opens Track, then re-reads the folder on the way back.
+  /// Stops the scan and goes back to Locate on the same folder. Nothing it
+  /// would have answered reaches the screen, and no error is shown.
+  void _cancelScan() {
+    final notifier = ref.read(manualImportFlowProvider.notifier);
+    final folder = ref.read(manualImportFlowProvider).selectedFolder;
+    notifier.cancelScan();
+    if (context.canPop()) {
+      context.pop();
+      return;
+    }
+    context.pushReplacement(
+      manualImportLocation(
+        manualImportBrowsePath,
+        widget.service,
+        targetId: widget.targetId,
+        folderPath: folder,
+        instanceId: widget.instanceId,
+      ),
+    );
+  }
+
   Future<void> _openTrack() async {
     await context.push(
       manualImportLocation(
@@ -758,6 +787,15 @@ class _ManualImportReviewScreenState
     }
 
     final total = ready.length + imported.length;
+    final multiDiscAlbums = manualImportMultiDiscAlbums(service, [
+      ...ready,
+      ...imported,
+    ]);
+    bool multiDiscOf(ManualImportItem item) {
+      final key = manualImportAlbumKey(item);
+      return key != null && multiDiscAlbums.contains(key);
+    }
+
     final defaultExpanded =
         total <= _autoCollapseThreshold || titles.length == 1;
     final anyCollapsed = titles.any(
@@ -856,6 +894,7 @@ class _ManualImportReviewScreenState
                   groupTitle: title,
                   underGroupHeader: hasHeader,
                   selected: selected,
+                  multiDisc: multiDiscOf(item),
                   // An imported file whose payload no longer carries a usable
                   // identity cannot be sent anywhere, so it keeps the row and
                   // loses the tick rather than offering an import that would
@@ -871,6 +910,7 @@ class _ManualImportReviewScreenState
                   groupTitle: title,
                   underGroupHeader: hasHeader,
                   selected: selected,
+                  multiDisc: multiDiscOf(item),
                   onSelectedChanged: toggle,
                   onOpenOptions: openOptions,
                 ),
@@ -1114,79 +1154,31 @@ class _AssignHint extends StatelessWidget {
 class _ScanningState extends StatelessWidget {
   final ServiceKey service;
   final ManualImportFlowState state;
+  final VoidCallback onCancel;
 
-  const _ScanningState({required this.service, required this.state});
+  const _ScanningState({
+    required this.service,
+    required this.state,
+    required this.onCancel,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final folder = state.selectedFolder;
     final folderName = folder == null
         ? 'this folder'
-        : '"${manualImportPathName(folder)}"';
+        : manualImportPathName(folder);
 
     return ListView(
       padding: EdgeInsets.zero,
       children: [
         ImportStationBar(service: service, activeIndex: 1),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            0,
-            AppSpacing.lg,
-            AppSpacing.lg,
-          ),
-          child: AppCard.filled(
-            accentColor: service.accent,
-            child: Semantics(
-              container: true,
-              liveRegion: true,
-              child: Row(
-                children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: serviceThemeFor(service).softContainer,
-                      borderRadius: AppRadius.borderRadiusSm,
-                    ),
-                    child: Icon(
-                      Icons.radar_rounded,
-                      size: DesignTokens.sizeIcon,
-                      color: ServiceTheme.onTint(
-                        service.accent,
-                        surface: theme.colorScheme.surfaceContainer,
-                        tintAlpha: 0.14,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${service.title} is scanning $folderName',
-                          style: theme.textTheme.titleSmall!.weight(
-                            FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          'Every file gets parsed and probed on the server, '
-                          'large folders can take a few minutes.',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+        ImportReadingWait(
+          sentence: manualImportScanSentence(folderName),
+          note: manualImportScanNote(service),
+          onCancel: onCancel,
         ),
+        const SizedBox(height: AppSpacing.lg),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
           child: ExcludeSemantics(
