@@ -106,6 +106,71 @@ const _empty = <String, dynamic>{
   'files': <dynamic>[],
 };
 
+/// Lidarr's folder of one album in the library: three tracks are already
+/// its library files, the fourth is a new track no file holds yet.
+const _fromZero = '/mnt/Music/Library/Linkin Park/From Zero';
+
+Map<String, dynamic> _track(int number, String title, int trackFileId) => {
+  'id': 100 + number,
+  'title': title,
+  'trackNumber': number,
+  'trackFileId': trackFileId,
+};
+
+Map<String, dynamic> _albumFile(
+  String name,
+  List<Map<String, dynamic>> tracks,
+) => {
+  'path': '$_fromZero/$name.flac',
+  'name': name,
+  'size': 32000000,
+  'artist': {
+    'id': 7,
+    'artistName': 'Linkin Park',
+    'path': '/mnt/Music/Library/Linkin Park',
+  },
+  'album': {'id': 9, 'title': 'From Zero'},
+  'tracks': tracks,
+  'quality': {
+    'quality': {'id': 6, 'name': 'FLAC'},
+  },
+};
+
+List<dynamic> _fromZeroScan() => [
+  _albumFile('01 Foo', [_track(1, 'Foo', 5)]),
+  _albumFile('02 Bar', [_track(2, 'Bar', 6)]),
+  _albumFile('03 Baz', [_track(3, 'Baz', 7)]),
+  _albumFile('04 Bonus', [_track(4, 'Bonus', 0)]),
+];
+
+/// Answers the Lidarr wizard's reads: the folder, its scan, and the library
+/// files the scan's tracks point at.
+class _Lidarr extends FakeApiClient {
+  @override
+  Future<Response<dynamic>> get(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+    CancelToken? cancelToken,
+    Duration? receiveTimeout,
+  }) async {
+    final data = path.endsWith('/filesystem')
+        ? _empty
+        : path.endsWith('/manualimport')
+        ? _fromZeroScan()
+        : path.endsWith('/trackfile')
+        ? [
+            {'id': 5, 'path': '$_fromZero/01 Foo.flac'},
+            {'id': 6, 'path': '$_fromZero/02 Bar.flac'},
+            {'id': 7, 'path': '$_fromZero/03 Baz.flac'},
+          ]
+        : const <dynamic>[];
+    return Response(
+      data: data,
+      requestOptions: RequestOptions(path: path),
+    );
+  }
+}
+
 CatalogScene _locate(String caption, {double textScale = 1}) => CatalogScene(
   caption,
   (_) => const ManualImportLocateScreen(service: ServiceKey.radarr),
@@ -169,6 +234,24 @@ void main() {
           );
           await tester.pump();
         },
+      ),
+      CatalogScene(
+        'ManualImportReviewScreen() · Lidarr, a library folder: three tracks '
+        'already in the library read Imported, the new one reads Ready',
+        (_) => const ManualImportReviewScreen(
+          service: ServiceKey.lidarr,
+          initialPath: _fromZero,
+        ),
+        width: 390,
+        height: 844,
+        overrides: [
+          manualImportServiceProvider(ServiceKey.lidarr).overrideWith(
+            (ref) => ManualImportService(
+              client: _Lidarr(),
+              service: ServiceKey.lidarr,
+            ),
+          ),
+        ],
       ),
     ],
   );

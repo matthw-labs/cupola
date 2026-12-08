@@ -1,4 +1,5 @@
-import 'package:dio/dio.dart' show CancelToken;
+import 'package:dio/dio.dart'
+    show CancelToken, DioException, DioExceptionType, ListFormat, ListParam;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/api/api_client.dart';
@@ -119,7 +120,118 @@ class ManualImportService {
       // file with MediaInfo before it answers: minutes, not seconds.
       receiveTimeout: kSlowScanReceiveTimeout,
     );
-    return jsonObjects(response.data, ManualImportItem.fromJson);
+    final items = jsonObjects(response.data, ManualImportItem.fromJson);
+    if (service != ServiceKey.lidarr) return items;
+    return _markLibraryTrackFiles(items);
+  }
+
+  /// Track files read per `GET trackfile` request.
+  static const _trackFileIdChunk = 100;
+
+  /// Lidarr names no library file on a scanned item, only the `trackFileId` of
+  /// each of its tracks. This reads the paths of those files and marks every
+  /// item that its own track already points at, by path. A file whose tracks
+  /// point at a different file (a better rip beside the library copy) is a real
+  /// import, an upgrade, and stays as it is.
+  ///
+  /// If the lookup fails, the scan still answers, and [_markInsideArtistFolder]
+  /// decides from the paths the scan already carries. Offering a library file as
+  /// new is the one outcome this must not produce.
+  Future<List<ManualImportItem>> _markLibraryTrackFiles(
+    List<ManualImportItem> items,
+  ) async {
+    final ids = <int>{
+      for (final item in items)
+        for (final track in item.tracks)
+          if (_trackFileIdOf(track) > 0) _trackFileIdOf(track),
+    };
+    if (ids.isEmpty) return items;
+
+    final Map<int, String> pathById;
+    try {
+      pathById = await _trackFilePaths(ids.toList(growable: false));
+    } catch (error) {
+      if (error is DioException && error.type == DioExceptionType.cancel) {
+        rethrow;
+      }
+      return _markInsideArtistFolder(items);
+    }
+
+    return [
+      for (final item in items)
+        if (_libraryFileOf(item, pathById) case final id?)
+          item.withLibraryTrackFile(id)
+        else
+          item,
+    ];
+  }
+
+  Future<Map<int, String>> _trackFilePaths(List<int> ids) async {
+    final pages = await Future.wait([
+      for (var i = 0; i < ids.length; i += _trackFileIdChunk)
+        client.get(
+          '$_prefix/trackfile',
+          queryParameters: {
+            'trackFileIds': ListParam<int>(
+              ids.sublist(
+                i,
+                i + _trackFileIdChunk < ids.length
+                    ? i + _trackFileIdChunk
+                    : ids.length,
+              ),
+              ListFormat.multi,
+            ),
+          },
+        ),
+    ]);
+    final paths = <int, String>{};
+    for (final page in pages) {
+      for (final file in jsonObjects(page.data, (each) => each)) {
+        final id = intOrNull(file['id']) ?? 0;
+        final path = stringOrNull(file['path']);
+        if (id > 0 && path != null) paths[id] = path;
+      }
+    }
+    return paths;
+  }
+
+  /// Fallback when the trackfile lookup fails: an item inside its artist's
+  /// folder whose every matched track already has a file is the library
+  /// itself. Compared with a trailing slash, so `/Music/Linkin Park 2` is not
+  /// taken for a file of `/Music/Linkin Park`.
+  List<ManualImportItem> _markInsideArtistFolder(List<ManualImportItem> items) {
+    return [
+      for (final item in items)
+        if (_artistFolderFileOf(item) case final id?)
+          item.withLibraryTrackFile(id)
+        else
+          item,
+    ];
+  }
+
+  static int _trackFileIdOf(Map<String, dynamic> track) =>
+      intOrNull(track['trackFileId']) ?? 0;
+
+  /// The track file one of [item]'s own tracks points at, when its path is that
+  /// file's path.
+  static int? _libraryFileOf(ManualImportItem item, Map<int, String> pathById) {
+    for (final track in item.tracks) {
+      final id = _trackFileIdOf(track);
+      if (id <= 0) continue;
+      if (pathById[id] == item.path) return id;
+    }
+    return null;
+  }
+
+  static int? _artistFolderFileOf(ManualImportItem item) {
+    final folder = stringOrNull(item.artist?['path']);
+    if (folder == null || folder.isEmpty || item.tracks.isEmpty) return null;
+    final root = folder.endsWith('/') ? folder : '$folder/';
+    if (!item.path.startsWith(root)) return null;
+    final first = _trackFileIdOf(item.tracks.first);
+    if (first <= 0) return null;
+    final complete = item.tracks.every((track) => _trackFileIdOf(track) > 0);
+    return complete ? first : null;
   }
 
   /// The files of one download the arr finished, as it would import them:
