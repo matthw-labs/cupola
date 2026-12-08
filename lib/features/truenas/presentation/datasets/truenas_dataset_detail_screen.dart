@@ -7,16 +7,19 @@ import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
+import 'package:cupola/core/utils/byte_format.dart';
 import 'package:cupola/core/utils/date_format.dart';
 import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/core/widgets/app_dialog.dart';
 import 'package:cupola/core/widgets/app_skeleton.dart';
 import 'package:cupola/core/widgets/inline_error_retry.dart';
+import 'package:cupola/core/widgets/pressable_scale.dart';
 import 'package:cupola/core/widgets/section_header.dart';
 import 'package:cupola/features/qbittorrent/domain/models/parse_utils.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/truenas/domain/models/dataset.dart';
+import 'package:cupola/features/truenas/domain/truenas_dataset_words.dart';
 import 'package:cupola/features/truenas/presentation/datasets/truenas_dataset_actions.dart';
 import 'package:cupola/features/truenas/presentation/datasets/truenas_dataset_providers.dart';
 import 'package:cupola/features/truenas/presentation/truenas_actions.dart';
@@ -36,8 +39,19 @@ class TrueNasDatasetDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final dataset = ref.watch(truenasDatasetProvider(datasetId));
 
+    final loaded = dataset.value;
     return TrueNasSectionScaffold(
       title: datasetId.split('/').last,
+      subtitle: loaded == null
+          ? null
+          : datasetSpaceLine(
+              used: loaded.usedBytes == null
+                  ? null
+                  : formatBytes(loaded.usedBytes!),
+              available: loaded.availableBytes == null
+                  ? null
+                  : formatBytes(loaded.availableBytes!),
+            ),
       capabilityAreas: {
         TrueNasCapabilityArea.datasetWrite.key,
         TrueNasCapabilityArea.datasetDelete.key,
@@ -171,27 +185,14 @@ class _DetailBody extends ConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  _UsedBySection(dataset: dataset),
+                  _PermissionsSection(dataset: dataset),
+                  SectionHeader.flush(title: 'Dataset'),
+                  const SizedBox(height: AppSpacing.sm),
                   AppCard.surfaceOutlined(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        TrueNasInfoRow(label: 'Path', value: dataset.id),
-                        TrueNasInfoRow(
-                          label: 'Type',
-                          value: datasetTypeWord(dataset.type),
-                        ),
-                        TrueNasInfoRow(
-                          label: 'Used',
-                          value: dataset.usedBytes != null
-                              ? formatSize(dataset.usedBytes!)
-                              : null,
-                        ),
-                        TrueNasInfoRow(
-                          label: 'Available',
-                          value: dataset.availableBytes != null
-                              ? formatSize(dataset.availableBytes!)
-                              : null,
-                        ),
                         if (dataset.quotaBytes != null &&
                             dataset.quotaBytes! > 0)
                           TrueNasInfoRow(
@@ -199,14 +200,18 @@ class _DetailBody extends ConsumerWidget {
                             value: formatSize(dataset.quotaBytes!),
                           ),
                         TrueNasInfoRow(
-                          label: 'Compression',
-                          value: dataset.compression == null
-                              ? null
-                              : compressionWord(dataset.compression!),
+                          label: 'Encryption',
+                          value: datasetEncryptionWord(
+                            encrypted: dataset.encrypted,
+                            locked: dataset.locked,
+                          ),
                         ),
                         TrueNasInfoRow(
-                          label: 'Ratio',
-                          value: dataset.compressionRatio,
+                          label: 'Compression',
+                          value: datasetCompressionWord(
+                            dataset.compression,
+                            dataset.compressionRatio,
+                          ),
                         ),
                         TrueNasInfoRow(
                           label: 'Record size',
@@ -219,12 +224,13 @@ class _DetailBody extends ConsumerWidget {
                               : dedupWord(dataset.dedup!),
                         ),
                         TrueNasInfoRow(
-                          label: 'Encrypted',
-                          value: dataset.encrypted ? 'Yes' : 'No',
-                        ),
-                        TrueNasInfoRow(
                           label: 'Comment',
                           value: dataset.comments,
+                        ),
+                        TrueNasInfoRow(label: 'Path', value: dataset.id),
+                        TrueNasInfoRow(
+                          label: 'Type',
+                          value: datasetTypeWord(dataset.type),
                         ),
                       ],
                     ),
@@ -413,6 +419,190 @@ class _SnapshotTile extends ConsumerWidget {
             },
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Who uses the dataset: one row per share, app, VM or task on it. A read that
+/// fails leaves the section out, and the page reads on without it.
+class _UsedBySection extends ConsumerWidget {
+  final TrueNasDataset dataset;
+  const _UsedBySection({required this.dataset});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final attachments = ref.watch(
+      truenasDatasetAttachmentsProvider(dataset.id),
+    );
+    return attachments.when(
+      loading: () => _DatasetSection(
+        title: 'Used by',
+        children: [AppSkeleton.listRows(count: 1)],
+      ),
+      error: (_, _) => const SizedBox.shrink(),
+      data: (list) {
+        final rows = datasetUsedBy(list);
+        return _DatasetSection(
+          title: 'Used by',
+          children: rows.isEmpty
+              ? [
+                  Text(
+                    'Nothing uses this dataset',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ]
+              : [
+                  for (final row in rows)
+                    if (row.route case final route?)
+                      _ActionRow(
+                        label: row.label,
+                        icon: Icons.chevron_right_rounded,
+                        onTap: () => context.push(route),
+                      )
+                    else
+                      _PlainRow(label: row.label),
+                ],
+        );
+      },
+    );
+  }
+}
+
+/// Owner, access in words, and the way to change them. The stat is of the
+/// dataset's mountpoint; a volume has none, and a failed stat leaves the
+/// section out.
+class _PermissionsSection extends ConsumerWidget {
+  final TrueNasDataset dataset;
+  const _PermissionsSection({required this.dataset});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mountpoint = dataset.mountpoint;
+    if (mountpoint == null || mountpoint.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final stat = ref.watch(truenasDatasetStatProvider(mountpoint));
+    return stat.when(
+      loading: () => _DatasetSection(
+        title: 'Permissions',
+        children: [AppSkeleton.listRows(count: 2)],
+      ),
+      error: (_, _) => const SizedBox.shrink(),
+      data: (s) => _DatasetSection(
+        title: 'Permissions',
+        children: [
+          TrueNasInfoRow(
+            label: 'Owner',
+            value: datasetOwnerWord(s),
+            machine: true,
+          ),
+          TrueNasInfoRow(
+            label: 'Access',
+            value: datasetAccessWord(s.mode, acl: s.acl),
+          ),
+          _ActionRow(
+            label: 'Edit permissions in TrueNAS',
+            hint: 'Opens TrueNAS in the browser',
+            icon: Icons.open_in_new_rounded,
+            onTap: () => openTrueNasWebUi(
+              context,
+              ref,
+              datasetPermissionsPath(dataset.id),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A titled section: its header, and its rows in one card.
+class _DatasetSection extends StatelessWidget {
+  final String title;
+  final List<Widget> children;
+  const _DatasetSection({required this.title, required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader.flush(title: title),
+        const SizedBox(height: AppSpacing.sm),
+        AppCard.surfaceOutlined(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: children,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+      ],
+    );
+  }
+}
+
+/// A row that says one sentence and acts on it: a 44pt target, the label as
+/// the whole of what a screen reader hears.
+class _ActionRow extends StatelessWidget {
+  final String label;
+  final String? hint;
+  final IconData icon;
+  final VoidCallback onTap;
+  const _ActionRow({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+    this.hint,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      button: true,
+      container: true,
+      excludeSemantics: true,
+      label: label,
+      hint: hint,
+      child: PressableScale(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  style: theme.textTheme.bodyMedium!.weight(FontWeight.w600),
+                ),
+              ),
+              Icon(icon, size: DesignTokens.sizeIcon),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A row that says a fact and opens nothing.
+class _PlainRow extends StatelessWidget {
+  final String label;
+  const _PlainRow({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 44),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(
+          label,
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium!.weight(FontWeight.w600),
+        ),
       ),
     );
   }

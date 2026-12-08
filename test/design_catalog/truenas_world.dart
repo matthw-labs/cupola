@@ -88,6 +88,58 @@ const trueNasWorld = <String, Object?>{
       'users': ['matt'],
     },
   ],
+  // ── Dataset detail page (lot B3c): tank/media ──────────────────────────
+  'pool.dataset.query': [
+    {
+      'id': 'tank/media',
+      'name': 'tank/media',
+      'pool': 'tank',
+      'type': 'FILESYSTEM',
+      'mountpoint': '/mnt/tank/media',
+      'encrypted': false,
+      'used': {
+        'value': '1.80 TiB',
+        'rawvalue': '1979120929075',
+        'parsed': 1979120929075,
+      },
+      'available': {
+        'value': '4.10 TiB',
+        'rawvalue': '4508876713984',
+        'parsed': 4508876713984,
+      },
+      'quota': {'value': '0 B', 'rawvalue': '0', 'parsed': 0},
+      'compression': {'value': 'LZ4'},
+      'compressratio': {'value': '1.02x'},
+      'recordsize': {'value': '128K'},
+      'deduplication': {'value': 'OFF'},
+      'comments': {'value': ''},
+      'children': [],
+    },
+  ],
+  'pool.dataset.attachments': [
+    {
+      'type': 'SMB Share',
+      'service': 'cifs',
+      'attachments': ['media'],
+    },
+    {
+      'type': 'Apps',
+      'service': null,
+      'attachments': ['jellyfin', 'radarr'],
+    },
+  ],
+  'filesystem.stat': {
+    'realpath': '/mnt/tank/media',
+    'type': 'DIRECTORY',
+    'mode': 16888,
+    'uid': 568,
+    'gid': 568,
+    'acl': false,
+    'user': 'apps',
+    'group': 'apps',
+  },
+  'zfs.snapshot.query': <Object>[],
+  // ── end of the dataset detail block ───────────────────────────────────
 };
 
 /// Answers every read from [trueNasWorld]; nothing is written while a sheet

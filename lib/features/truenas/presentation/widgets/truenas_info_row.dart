@@ -9,11 +9,16 @@ class TrueNasInfoRow extends StatelessWidget {
   final String? value;
   final Color? valueColor;
 
+  /// The value is a machine string (a user or group name, a path) and sets in
+  /// the mono face, exactly as the server holds it. Figures never do.
+  final bool machine;
+
   const TrueNasInfoRow({
     super.key,
     required this.label,
     required this.value,
     this.valueColor,
+    this.machine = false,
   });
 
   @override
@@ -41,14 +46,25 @@ class TrueNasInfoRow extends StatelessWidget {
               // This one row carries most of TrueNAS' readouts: capacity,
               // free, used %, uptime, temperatures, so the digits are locked
               // to a single advance width here rather than at each call site.
-              style: theme.textTheme.bodyMedium!
-                  .weight(FontWeight.w600)
-                  .tabular
-                  .copyWith(color: valueColor),
+              style: machine
+                  ? _machineValue(theme, valueColor)
+                  : _figureValue(theme, valueColor),
             ),
           ),
         ],
       ),
     );
   }
+}
+
+/// A machine string in the mono face: a name or a path as the server holds it.
+TextStyle _machineValue(ThemeData theme, Color? color) {
+  final base = theme.textTheme.bodyMedium!.weight(FontWeight.w600);
+  return base.mono.copyWith(color: color);
+}
+
+/// A figure in the text face, its digits locked to one advance width.
+TextStyle _figureValue(ThemeData theme, Color? color) {
+  final base = theme.textTheme.bodyMedium!.weight(FontWeight.w600);
+  return base.tabular.copyWith(color: color);
 }

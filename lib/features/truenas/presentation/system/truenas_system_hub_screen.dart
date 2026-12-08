@@ -5,24 +5,20 @@ import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
-import 'package:cupola/core/platform/browser_opener.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/utils/service_routes.dart';
-import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:cupola/core/widgets/section_header.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/features/services/presentation/service_tab_well.dart';
-import 'package:cupola/features/settings/data/connection_reach_provider.dart';
-import 'package:cupola/features/settings/data/settings_provider.dart';
-import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/truenas/domain/truenas_capability.dart';
 import 'package:cupola/features/truenas/domain/truenas_system_lines.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_diagnostics_screen.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_power_card.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_services_providers.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_system_providers.dart';
+import 'package:cupola/features/truenas/presentation/truenas_actions.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
 
 /// The System tab: every setting of the server as one line each, in the order
@@ -167,7 +163,7 @@ class TrueNasSystemHubScreen extends ConsumerWidget {
                 for (final page in _webUiPages)
                   _WebUiRow(
                     title: page.title,
-                    onTap: () => _openWebUi(context, ref, page.path),
+                    onTap: () => openTrueNasWebUi(context, ref, page.path),
                   ),
               ],
             ),
@@ -223,31 +219,6 @@ class TrueNasSystemHubScreen extends ConsumerWidget {
     await Future.wait([
       for (final read in reads) read().then<void>((_) {}, onError: (_) {}),
     ]);
-  }
-
-  /// Opens TrueNAS's web UI at [path] in the browser, at the address the
-  /// connection reaches now. A SnackBar when nothing opens.
-  Future<void> _openWebUi(
-    BuildContext context,
-    WidgetRef ref,
-    String path,
-  ) async {
-    final instance = ref.read(activeInstanceProvider(ServiceKey.truenas));
-    final reached = instance == null
-        ? null
-        : ref.read(connectionReachProvider(instance.id))?.url;
-    final uri = trueNasWebUiUri(reached ?? '', path);
-    var opened = false;
-    if (uri != null) {
-      try {
-        opened = await ref.read(browserOpenerProvider).open(uri);
-      } catch (_) {
-        opened = false;
-      }
-    }
-    if (!opened && context.mounted) {
-      SnackBarHelper.error(context, "Could not open TrueNAS's web UI");
-    }
   }
 }
 
