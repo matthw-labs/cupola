@@ -7,21 +7,21 @@ void main() {
     test('is the detail pages one date voice', () {
       // The drift this ends: Radarr printed `2019-05-22` in its Details grid
       // while Seerr printed `May 22, 2019` for the same film, two taps away.
-      expect(formatMediumDate('2019-05-22'), 'May 22, 2019');
+      expect(formatMediumDate('2019-05-22'), '22 May 2019');
       expect(formatIsoDate('2019-05-22'), '2019-05-22');
     });
 
     test('does not pad a single-digit day', () {
-      expect(formatMediumDate('1965-06-09'), 'Jun 9, 1965');
+      expect(formatMediumDate('1965-06-09'), '9 Jun 1965');
     });
 
     test('ignores a time component', () {
-      expect(formatMediumDate('2026-07-17T20:00:00.000Z'), 'Jul 17, 2026');
+      expect(formatMediumDate('2026-07-17T20:00:00.000Z'), '17 Jul 2026');
     });
 
     test('covers both ends of the month table', () {
-      expect(formatMediumDate('2020-01-31'), 'Jan 31, 2020');
-      expect(formatMediumDate('2020-12-01'), 'Dec 1, 2020');
+      expect(formatMediumDate('2020-01-31'), '31 Jan 2020');
+      expect(formatMediumDate('2020-12-01'), '1 Dec 2020');
     });
 
     test('returns what the service said when it cannot be parsed', () {

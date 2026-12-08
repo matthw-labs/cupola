@@ -26,6 +26,8 @@ import 'package:cupola/core/router.dart';
 import 'package:cupola/core/startup/startup_overrides.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/a11y_announce.dart';
+import 'package:cupola/core/utils/date_format.dart';
+import 'package:cupola/core/utils/phone_formats.dart';
 import 'package:cupola/core/widgets/app_snapshot_cover.dart';
 import 'package:cupola/core/widgets/themed_system_bars.dart';
 import 'package:cupola/demo/demo_door.dart';
@@ -76,6 +78,9 @@ Future<void> _start() async {
   final lastKnown = _openLastKnown();
   final outcome = await attemptStartup((reach) async {
     reach(StartupStep.preferences);
+    // The phone's 12 or 24 hour clock and day-month order, before any screen
+    // formats a date (`phone_formats.dart`). Never throws: the defaults stand.
+    AppFormats.apply(await readPlatformFormats());
     final prefs = await SharedPreferences.getInstance();
     // Once per install, in the background: the default cache's posters are
     // not reachable through the artwork cache any more.
@@ -244,6 +249,9 @@ class CupolaApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
     final themeMode = ref.watch(themeModeProvider);
+    // Keeps the listener for the phone's clock and day order alive: a real
+    // change rebuilds the whole tree from the notifier (`phone_formats.dart`).
+    ref.watch(phoneFormatsProvider);
     // The platform hears the theme once at start and again each time it
     // changes: the one place that tells it (`appearance_channel.dart`).
     ref.watch(appearanceKeeperProvider);

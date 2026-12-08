@@ -318,8 +318,11 @@ class CalendarRow extends StatelessWidget {
 /// row, so `Cinemas` and `Disc` sit at their own size in one column.
 double calendarLeadWidth(BuildContext context) {
   final scaler = MediaQuery.textScalerOf(context);
+  final use24 = AppFormats.use24HourClock;
   final memo = _leadWidthMemo;
-  if (memo != null && memo.scaler == scaler) return memo.width;
+  if (memo != null && memo.scaler == scaler && memo.use24 == use24) {
+    return memo.width;
+  }
   var widest = 0.0;
   void measure(String text, TextStyle style) {
     final painter = TextPainter(
@@ -332,8 +335,13 @@ double calendarLeadWidth(BuildContext context) {
     painter.dispose();
   }
 
-  // Digits as wide as a clock's; the words are every lead a release can get.
+  // The widest time the phone can show: digits as wide as a 24 hour clock's,
+  // and on a 12 hour phone the noon that ends in `PM`, which is wider still.
+  // The words are every lead a release can get.
   measure('88:88', AppType.figureSmall);
+  if (!use24) {
+    measure(formatClockTime(DateTime(2026, 1, 1, 12)), AppType.figureSmall);
+  }
   for (final word in const [
     'Cinemas',
     'Digital',
@@ -346,11 +354,11 @@ double calendarLeadWidth(BuildContext context) {
     measure(word, AppType.label);
   }
   final width = widest.ceilToDouble();
-  _leadWidthMemo = (scaler: scaler, width: width);
+  _leadWidthMemo = (scaler: scaler, use24: use24, width: width);
   return width;
 }
 
-({TextScaler scaler, double width})? _leadWidthMemo;
+({TextScaler scaler, bool use24, double width})? _leadWidthMemo;
 
 /// A day of the agenda: its name and date over the slab of its rows.
 /// [highlighted] rings the slab, the day the strip has selected.

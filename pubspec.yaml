@@ -68,6 +68,10 @@ dependencies:
   # cache folder, where a file that may be purged and is never backed up
   # belongs (`lib/core/last_known/last_known_store.dart`).
   path_provider: ^2.1.5
+  # Promoted from a transitive dependency (already resolved at 0.20.2): the
+  # day and month order and the date patterns of the phone's region, read once
+  # at start (`lib/core/utils/date_format.dart`, `readPhoneFormats`).
+  intl: ^0.20.2
   # The QR of an invite: encoding only, pure Dart. The code is
   # drawn by Cupola's own painter (`lib/core/widgets/qr_code_view.dart`).
   qr: ^3.0.2

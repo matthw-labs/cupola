@@ -7,13 +7,113 @@
 /// one list of weekday names, one list of month names, one clock. A screen that
 /// needs one of them calls it from here instead of spelling the names again.
 ///
-/// Every function is pure and top-level, so it can run inside `compute` and
-/// `Isolate.run`. English names are hard-coded: English-only is a decision, not
-/// debt, so there is no `intl` dependency to reach for.
+/// The names are English whatever the phone's language: `Tue`, `Sep`. Two
+/// conventions follow the phone instead, and only these two ([AppFormats]):
+/// the 12 or 24 hour clock, and whether the day or the month comes first. The
+/// setting is process-wide, so the formatters here are pure functions of their
+/// arguments and the setting, and they must run where the setting was read:
+/// the UI isolate, not a `compute` or `Isolate.run` that starts with the
+/// defaults.
 library;
+
+import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:intl/date_symbol_data_local.dart' show initializeDateFormatting;
+import 'package:intl/intl.dart' show DateFormat;
 
 import 'package:cupola/core/utils/sample_age.dart';
 import 'package:cupola/core/utils/unit_space.dart';
+
+/// The two conventions the phone sets: [use24HourClock] for `21:00` against
+/// `9:00 PM`, and [monthFirst] for `Sep 29` against `29 Sep`.
+typedef PhoneFormats = ({bool use24HourClock, bool monthFirst});
+
+/// The phone's clock and day-month order, held process-wide.
+///
+/// Defaults are the app's output before the phone was read, so a test that
+/// never sets it sees the same text it always did. The startup read
+/// (`lib/main.dart`) applies what the phone says, and the root applies it again
+/// when the phone's settings change while the app runs
+/// (`phone_formats.dart`).
+abstract final class AppFormats {
+  static const PhoneFormats defaults = (
+    use24HourClock: true,
+    monthFirst: false,
+  );
+
+  static PhoneFormats _current = defaults;
+
+  /// What the formatters below draw with now.
+  static PhoneFormats get current => _current;
+
+  static bool get use24HourClock => _current.use24HourClock;
+
+  static bool get monthFirst => _current.monthFirst;
+
+  /// Replaces the conventions. Called with what the phone says, once at start
+  /// and again on each change.
+  static void apply(PhoneFormats formats) => _current = formats;
+
+  /// Sets the conventions for one test; [debugReset] puts the defaults back.
+  @visibleForTesting
+  static void debugOverride({bool? use24HourClock, bool? monthFirst}) {
+    _current = (
+      use24HourClock: use24HourClock ?? _current.use24HourClock,
+      monthFirst: monthFirst ?? _current.monthFirst,
+    );
+  }
+
+  /// Puts the defaults back after a test that used [debugOverride].
+  @visibleForTesting
+  static void debugReset() => _current = defaults;
+}
+
+/// What the phone says of its clock and region, as the app reads it: the
+/// 24-hour setting as the platform reports it ([alwaysUse24HourFormat]), and
+/// the order of day and month from [countryCode], the region of the phone's
+/// locale (`US`, `GB`).
+///
+/// The order follows intl's own patterns for `en_<region>`: month first when
+/// the region's `MMMEd`, `MMMd` and `yMMMd` all put the month before the day.
+/// A region intl has no English data for (or no region at all) keeps the day
+/// first. Takes the values rather than reading the platform, so a test can
+/// inject them.
+Future<PhoneFormats> readPhoneFormats({
+  required bool alwaysUse24HourFormat,
+  required String? countryCode,
+}) async {
+  return (
+    use24HourClock: alwaysUse24HourFormat,
+    monthFirst: await _monthFirstIn(countryCode),
+  );
+}
+
+var _dateSymbolsReady = false;
+
+Future<bool> _monthFirstIn(String? countryCode) async {
+  final region = countryCode?.trim() ?? '';
+  if (region.isEmpty) return false;
+  try {
+    if (!_dateSymbolsReady) {
+      await initializeDateFormatting();
+      _dateSymbolsReady = true;
+    }
+    final locale = 'en_$region';
+    if (!DateFormat.localeExists(locale)) return false;
+    final patterns = [
+      DateFormat.MMMEd(locale).pattern,
+      DateFormat.MMMd(locale).pattern,
+      DateFormat.yMMMd(locale).pattern,
+    ];
+    return patterns.every(
+      (pattern) =>
+          pattern != null &&
+          pattern.contains('M') &&
+          pattern.indexOf('d') > pattern.indexOf('M'),
+    );
+  } catch (_) {
+    return false;
+  }
+}
 
 /// Formats an ISO-8601 date string to `YYYY-MM-DD`.
 ///
@@ -50,9 +150,11 @@ String formatIsoDay(DateTime day) =>
 ///
 /// Returns the input unchanged when it cannot be parsed, so a service that
 /// answers with something unexpected still shows what it actually said rather
-/// than an empty cell. English month names are hard-coded on purpose:
-/// English-only is a decision here, not debt, so there is no `intl` dependency
-/// to reach for.
+/// than an empty cell.
+///
+/// Follows the phone's day and month order ([AppFormats.monthFirst]): `17 Jul
+/// 2026` day first, `Jul 17, 2026` month first. The detail pages' voice is the
+/// prose form in either order, not the sortable [formatIsoDate].
 String formatMediumDate(String isoDate) {
   final trimmed = isoDate.trim();
   if (trimmed.isEmpty) return trimmed;
@@ -60,12 +162,16 @@ String formatMediumDate(String isoDate) {
   final parsed = DateTime.tryParse(trimmed);
   if (parsed == null) return isoDate;
 
-  return '${_shortMonthNames[parsed.month - 1]} ${parsed.day}, ${parsed.year}';
+  final month = _shortMonthNames[parsed.month - 1];
+  return AppFormats.monthFirst
+      ? '$month ${parsed.day}, ${parsed.year}'
+      : '${parsed.day} $month ${parsed.year}';
 }
 
 /// Formats an ISO-8601 date as `Tue 29 Sep`, and as `Tue 29 Sep 2025` when it
 /// is not in [now]'s year: the brand book's date, a year only when it is
-/// another year.
+/// another year. On a month-first phone it reads `Tue, Sep 29` and
+/// `Tue, Sep 29, 2025` ([AppFormats.monthFirst]).
 ///
 /// A row that says *when* a thing is due or was released speaks this voice. It
 /// sits beside [formatIsoDate], the sortable `YYYY-MM-DD` of the dense feed
@@ -76,8 +182,8 @@ String formatMediumDate(String isoDate) {
 /// The day is the one the string states: the components of the parsed value,
 /// with no shift into the reader's timezone, so a release dated the 29th reads
 /// the 29th everywhere. [now] is for tests; it defaults to the clock. Returns
-/// the input unchanged when it cannot be parsed, like its siblings. English
-/// names are hard-coded for the reason [formatMediumDate] gives.
+/// the input unchanged when it cannot be parsed, like its siblings. Names are
+/// English (see the library note).
 String formatShortDate(String isoDate, {DateTime? now}) {
   final parsed = DateTime.tryParse(isoDate.trim());
   if (parsed == null) return isoDate;
@@ -95,28 +201,38 @@ String formatShortDay(DateTime day, {DateTime? now}) {
   final words = formatWeekdayDayMonth(day);
   return day.year == (now ?? DateTime.now()).year
       ? words
-      : '$words ${day.year}';
+      : _withYear(words, day);
 }
 
 /// `Wed 21 Oct`: the weekday, the day and the month, and never a year. The
-/// piece [formatShortDay] adds its year to.
-String formatWeekdayDayMonth(DateTime day) =>
-    '${shortWeekdayName(day)} ${formatDayMonthNoYear(day)}';
+/// piece [formatShortDay] adds its year to. Month first on a month-first phone:
+/// `Wed, Oct 21`.
+String formatWeekdayDayMonth(DateTime day) => AppFormats.monthFirst
+    ? '${shortWeekdayName(day)}, ${formatDayMonthNoYear(day)}'
+    : '${shortWeekdayName(day)} ${formatDayMonthNoYear(day)}';
 
 /// [day] as a day and a month, `12 Sep`, with the year only when it is not
 /// [now]'s: `12 Sep 2025`. For a day that is past and named with no weekday,
-/// as `On the server since 12 Sep`.
+/// as `On the server since 12 Sep`. `Sep 12` and `Sep 12, 2025` on a
+/// month-first phone.
 String formatDayMonth(DateTime day, {DateTime? now}) {
   final words = formatDayMonthNoYear(day);
   return day.year == (now ?? DateTime.now()).year
       ? words
-      : '$words ${day.year}';
+      : _withYear(words, day);
 }
 
 /// `12 Sep`: the day and the month, and never a year. For a cell of a calendar
-/// or a window of a few weeks, where the year would only be noise.
-String formatDayMonthNoYear(DateTime day) =>
-    '${day.day} ${_shortMonthNames[day.month - 1]}';
+/// or a window of a few weeks, where the year would only be noise. `Sep 12` on
+/// a month-first phone ([AppFormats.monthFirst]).
+String formatDayMonthNoYear(DateTime day) => AppFormats.monthFirst
+    ? '${_shortMonthNames[day.month - 1]} ${day.day}'
+    : '${day.day} ${_shortMonthNames[day.month - 1]}';
+
+/// [words] with the year of [day] after it: `29 Sep 2025`, or `Sep 29, 2025`
+/// where the month comes first.
+String _withYear(String words, DateTime day) =>
+    AppFormats.monthFirst ? '$words, ${day.year}' : '$words ${day.year}';
 
 /// The weekday of [day] in full: `Thursday`. For the Home's date and for
 /// what a screen reader says of a day, where `Thu` would be read as letters.
@@ -198,20 +314,25 @@ int calendarDaysBetween(DateTime from, DateTime to) => DateTime.utc(
   to.day,
 ).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
 
-/// A time of day as the brand book writes one: 24 h, `20:41`, on this
-/// device's clock.
-///
-/// Zero-padded, so a column of them stays a column, and 24 h unconditionally:
-/// the app has no locale layer to ask, so a 12 h form would be a guess wearing
-/// the authority of a formatted time.
+/// A time of day as the brand book writes one, on this device's clock: 24 h,
+/// `20:41`, zero-padded so a column of them stays a column. On a phone set to
+/// 12 hours ([AppFormats.use24HourClock]) it reads `8:41 PM`: no leading zero,
+/// uppercase `AM` or `PM`, and a no-break space before the period so the two
+/// never split.
 String formatClockTime(DateTime time) {
   final local = time.toLocal();
+  if (!AppFormats.use24HourClock) {
+    final hour = local.hour % 12 == 0 ? 12 : local.hour % 12;
+    final period = local.hour < 12 ? 'AM' : 'PM';
+    return '$hour:${local.minute.toString().padLeft(2, '0')}$unitSpace$period';
+  }
   return '${local.hour.toString().padLeft(2, '0')}:'
       '${local.minute.toString().padLeft(2, '0')}';
 }
 
 /// `2026-09-20 14:03`: a timestamp on this device's clock, the sortable day and
-/// the 24 h clock, or `—` when there is none.
+/// the clock ([formatClockTime]), or `—` when there is none. The day stays ISO
+/// on every phone.
 ///
 /// The dense-row stamp of a feed row or a detail grid. Written twice verbatim
 /// (NZBGet and SABnzbd), then a third time for qBittorrent's epoch dates, which
