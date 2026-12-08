@@ -17,6 +17,9 @@ import 'package:cupola/features/truenas/presentation/system/truenas_system_provi
 import 'package:cupola/features/truenas/presentation/truenas_actions.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_form_sheet.dart';
+import 'package:cupola/features/truenas/presentation/widgets/truenas_settings_form.dart';
+import 'package:cupola/features/truenas/domain/truenas_settings_form.dart';
+import 'package:cupola/features/truenas/data/system_api.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_info_row.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_async_body.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
@@ -98,27 +101,19 @@ class TrueNasGeneralScreen extends ConsumerWidget {
           tooltip: 'Edit',
           onTap: () {
             final data = config.asData?.value ?? const {};
-            editTrueNasConfig(
-              context: context,
-              ref: ref,
-              title: 'Edit general',
-              current: data,
-              labels: const {'timezone': 'Timezone', 'language': 'Language'},
-              fields: [
-                TrueNasFormField(
-                  key: 'timezone',
-                  label: 'Timezone',
-                  initialValue: stringOrNull(data['timezone']),
+            final api = ref.read(truenasSystemApiProvider);
+            Navigator.of(context, rootNavigator: true).push(
+              MaterialPageRoute<void>(
+                builder: (_) => TrueNasSettingsForm(
+                  title: 'General',
+                  summary: 'TrueNAS\u00A0· System',
+                  config: data,
+                  sections: trueNasGeneralSections(data, api),
+                  save: (patch) => trueNasGeneralSave(api, patch),
+                  reread: api.getGeneralConfig,
+                  invalidate: [truenasGeneralConfigProvider],
                 ),
-                TrueNasFormField(
-                  key: 'language',
-                  label: 'Language',
-                  initialValue: stringOrNull(data['language']),
-                ),
-              ],
-              apply: (patch) =>
-                  ref.read(truenasSystemApiProvider).updateGeneralConfig(patch),
-              invalidate: [truenasGeneralConfigProvider],
+              ),
             );
           },
         ),
@@ -128,10 +123,12 @@ class TrueNasGeneralScreen extends ConsumerWidget {
           label: 'Timezone',
           value: stringOrNull(data['timezone']),
         ),
-        TrueNasInfoRow(
-          label: 'Language',
-          value: stringOrNull(data['language']),
-        ),
+        // 25.10 dropped the setting: a key the config does not carry is no row.
+        if (data.containsKey('language'))
+          TrueNasInfoRow(
+            label: 'Language',
+            value: stringOrNull(data['language']),
+          ),
         TrueNasInfoRow(label: 'Keyboard', value: stringOrNull(data['kbdmap'])),
         TrueNasInfoRow(
           label: 'UI HTTP port',
@@ -145,6 +142,104 @@ class TrueNasGeneralScreen extends ConsumerWidget {
     );
   }
 }
+
+/// Writes a General patch, then restarts the web UI when the patch needs it.
+///
+/// A certificate or a redirect takes effect only after the web UI restarts,
+/// on both lines (the update itself does not restart it). The restart waits 3
+/// seconds, so the read-back that follows the save still gets through. When
+/// the write landed and the restart did not, the save still counts: the
+/// returned sentence is what the closing toast says instead of `Settings
+/// saved`, and nothing is reported as a failure.
+Future<String?> trueNasGeneralSave(
+  TrueNasSystemApi api,
+  Map<String, Object?> patch,
+) async {
+  await api.updateGeneralConfig(patch);
+  if (!patch.containsKey('ui_certificate') &&
+      !patch.containsKey('ui_httpsredirect')) {
+    return null;
+  }
+  try {
+    await api.restartGeneralUi();
+    return null;
+  } on Object {
+    return 'Settings saved. TrueNAS applies the change when its web UI next restarts.';
+  }
+}
+
+// The General form's sections. A key the config does not carry is not drawn:
+// 25.10 dropped `language`, so its form has no Language row at all.
+// TrueNAS's Web UI route of this page on both lines: admin.routes.ts:24-25 mounts
+// system.routes.ts, whose `general` child (line 31) holds the General settings
+// card (gui, localization, email) on release/25.04.2.6 and release/25.10.9.
+const _generalWebPath = '/ui/system/general';
+const _restartSentence =
+    'TrueNAS restarts its web UI. Cupola reconnects in a few seconds.';
+
+List<TrueNasSettingSection> trueNasGeneralSections(
+  Map<String, Object?> config,
+  TrueNasSystemApi api,
+) => [
+  TrueNasSettingSection('Place and language', [
+    TrueNasChoiceField(
+      key: 'timezone',
+      label: 'Time zone',
+      loadChoices: () => _labelled(api.getTimezoneChoices),
+    ),
+    if (config.containsKey('language'))
+      TrueNasChoiceField(
+        key: 'language',
+        label: 'Language',
+        loadChoices: () => _labelled(api.getLanguageChoices),
+      ),
+    TrueNasChoiceField(
+      key: 'kbdmap',
+      label: 'Console keyboard',
+      loadChoices: () => _labelled(api.getKbdmapChoices),
+    ),
+  ]),
+  TrueNasSettingSection('Web UI', [
+    TrueNasReadOnlyField(
+      key: 'ui_httpsport',
+      label: 'HTTPS port',
+      webPath: _generalWebPath,
+    ),
+    TrueNasReadOnlyField(
+      key: 'ui_port',
+      label: 'HTTP port',
+      webPath: _generalWebPath,
+    ),
+    TrueNasChoiceField(
+      key: 'ui_certificate',
+      label: 'Certificate',
+      readFrom: (c) {
+        final value = c['ui_certificate'];
+        return value is Map ? value['id'] : value;
+      },
+      loadChoices: () async => [
+        for (final entry in (await api.getUiCertificateChoices()).entries)
+          TrueNasChoice(entry.key, entry.value),
+      ],
+      consequences: const [
+        'TrueNAS presents the new certificate. Cupola asks you to trust it the next time it connects.',
+        _restartSentence,
+      ],
+    ),
+    TrueNasToggleField(
+      key: 'ui_httpsredirect',
+      label: 'Send HTTP to HTTPS',
+      consequences: const [_restartSentence],
+    ),
+  ]),
+];
+
+Future<List<TrueNasChoice>> _labelled(
+  Future<Map<String, String>> Function() load,
+) async => [
+  for (final entry in (await load()).entries)
+    TrueNasChoice(entry.key, entry.value),
+];
 
 // ── Advanced ─────────────────────────────────────────────────────────────
 class TrueNasAdvancedScreen extends ConsumerWidget {

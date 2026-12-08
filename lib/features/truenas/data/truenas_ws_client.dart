@@ -110,6 +110,50 @@ class TrueNasFieldError {
   String toString() => 'TrueNasFieldError: $attribute: $message';
 }
 
+/// The refusal [errors] holds for the form field [key], or `null`. A form
+/// names its fields bare (`ui_httpsport`); the middleware prefixes the
+/// attribute with the argument wrapper it validated (`general_settings.`,
+/// `data.`, the plugin's `ssh_update.`), so one leading segment is dropped
+/// before the comparison. A bare attribute (a 25.10 plugin check) matches as
+/// it is. Only one leading segment is ever dropped, so a nested attribute
+/// (`syslogservers.0.host`) never matches a bare field of the same last name.
+TrueNasFieldError? fieldErrorFor(
+  Iterable<TrueNasFieldError> errors,
+  String key,
+) {
+  for (final error in errors) {
+    if (error.attribute == key || _withoutWrapper(error.attribute) == key) {
+      return error;
+    }
+  }
+  return null;
+}
+
+String _withoutWrapper(String attribute) {
+  final dot = attribute.indexOf('.');
+  if (dot < 0) return attribute;
+  final head = attribute.substring(0, dot);
+  final wrapper =
+      head == 'general_settings' ||
+      head == 'data' ||
+      head.endsWith('_update') ||
+      head.endsWith('_create');
+  return wrapper ? attribute.substring(dot + 1) : attribute;
+}
+
+/// The refusals [errors] holds that no field of a form claims: the ones a
+/// banner names, in the order the middleware sent them.
+List<TrueNasFieldError> unmappedFieldErrors(
+  Iterable<TrueNasFieldError> errors,
+  Iterable<String> keys,
+) {
+  final claimed = {for (final key in keys) key};
+  return [
+    for (final error in errors)
+      if (!claimed.any((key) => fieldErrorFor([error], key) != null)) error,
+  ];
+}
+
 /// Reads `data.extra` defensively. Anything that is not a list, or an entry
 /// that is shorter than two, has a non-string attribute or message, or names
 /// no field, is skipped: a malformed entry must never turn the refusal it

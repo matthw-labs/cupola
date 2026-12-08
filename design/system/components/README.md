@@ -109,6 +109,7 @@ cards live in [`../motion/`](../motion/).
 | Service surfaces | [TrueNasDisk](TrueNasDisk/README.md) | `lib/features/truenas/presentation/storage/truenas_disk_screen.dart`, `lib/features/truenas/domain/truenas_disk_words.dart`, `lib/core/widgets/floating_bottom_nav_bar.dart` |
 | Service surfaces | [TrueNasPool](TrueNasPool/README.md) | `lib/features/truenas/presentation/storage/truenas_pool_detail_screen.dart`, `lib/features/truenas/presentation/storage/truenas_storage_actions.dart`, `lib/core/widgets/floating_bottom_nav_bar.dart` |
 | Service surfaces | [TrueNasTabViews](TrueNasTabViews/README.md) | `lib/features/truenas/presentation/widgets/truenas_section_scaffold.dart`, `lib/core/widgets/page_tabs.dart` |
+| Service surfaces | [TrueNasSettingsForm](TrueNasSettingsForm/README.md) | `lib/features/truenas/presentation/widgets/truenas_settings_form.dart`, `lib/features/truenas/domain/truenas_settings_form.dart` |
 | Service surfaces | [TrueNasSystem](TrueNasSystem/README.md) | `lib/features/truenas/presentation/system/truenas_system_hub_screen.dart`, `lib/features/truenas/presentation/system/truenas_power_card.dart` |
 | Service surfaces | [TrueNasOverview](TrueNasOverview/README.md) | `lib/features/truenas/presentation/overview/truenas_overview_screen.dart`, `lib/core/widgets/service_overview.dart` |
 | Service surfaces | [TrueNasAppDetail](TrueNasAppDetail/README.md) | `lib/features/truenas/presentation/apps/truenas_app_detail_screen.dart`, `lib/features/truenas/domain/models/app.dart` |
