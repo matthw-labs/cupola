@@ -71,6 +71,15 @@ void main() {
         overrides: trueNasAppWorldOverrides(jellyfinApp),
       ),
       CatalogScene(
+        'Two containers on one folder · Vaultwarden: postgres and a stopped '
+        'permissions helper mount PostgresData; each folder line starts with '
+        'its container name',
+        (_) => trueNasShell(const TrueNasAppDetailScreen(name: 'vaultwarden')),
+        width: 390,
+        height: 1250,
+        overrides: trueNasAppWorldOverrides(vaultwardenApp),
+      ),
+      CatalogScene(
         'Update available, changelog unreadable · the card still offers the '
         'update with the package versions the app row knows and no text',
         (_) => trueNasShell(const TrueNasAppDetailScreen(name: 'radarr')),

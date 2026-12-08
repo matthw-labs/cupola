@@ -215,7 +215,10 @@ class _AppDetailBody extends ConsumerWidget {
           const SizedBox(height: AppSpacing.md),
           const SectionHeader.flush(title: 'Folders', showChevron: false),
           const SizedBox(height: AppSpacing.sm),
-          _FoldersCard(folders: app.folders),
+          _FoldersCard(
+            folders: app.folders,
+            showContainers: app.containers.length > 1,
+          ),
         ],
         if (app.notes != null) ...[
           const SizedBox(height: AppSpacing.md),
@@ -780,10 +783,12 @@ class _PortsCard extends StatelessWidget {
 
 /// A folder's host path in the mono face, `as <container path>`, and
 /// `read only` when mounted so. TrueNAS's own volume reads `App data` and
-/// says it is kept by TrueNAS.
+/// says it is kept by TrueNAS. With [showContainers] (an app of more than one
+/// container) each line starts with the container that mounts it.
 class _FoldersCard extends StatelessWidget {
   final List<TrueNasAppFolder> folders;
-  const _FoldersCard({required this.folders});
+  final bool showContainers;
+  const _FoldersCard({required this.folders, required this.showContainers});
 
   @override
   Widget build(BuildContext context) {
@@ -802,7 +807,11 @@ class _FoldersCard extends StatelessWidget {
             MergeSemantics(
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                child: _FolderLine(folder: folders[i], muted: muted),
+                child: _FolderLine(
+                  folder: folders[i],
+                  muted: muted,
+                  showContainers: showContainers,
+                ),
               ),
             ),
           ],
@@ -815,16 +824,23 @@ class _FoldersCard extends StatelessWidget {
 class _FolderLine extends StatelessWidget {
   final TrueNasAppFolder folder;
   final Color muted;
-  const _FolderLine({required this.folder, required this.muted});
+  final bool showContainers;
+  const _FolderLine({
+    required this.folder,
+    required this.muted,
+    required this.showContainers,
+  });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final small = theme.textTheme.labelSmall!.copyWith(color: muted);
+    final owners = showContainers ? folder.containersLabel : null;
     final detail = Text.rich(
       TextSpan(
         style: small,
         children: [
+          if (owners != null) TextSpan(text: '$owners$dotSeparator'),
           const TextSpan(text: 'as '),
           TextSpan(text: folder.destination, style: small.mono),
           if (folder.readOnly) TextSpan(text: '${dotSeparator}read only'),
