@@ -11,6 +11,8 @@ import 'package:cupola/features/truenas/presentation/shares/truenas_shares_scree
 import 'package:cupola/features/truenas/presentation/virt/truenas_virt_screen.dart';
 import 'package:cupola/features/truenas/presentation/virt/truenas_virt_detail_screen.dart';
 import 'package:cupola/features/truenas/presentation/storage/truenas_pool_detail_screen.dart';
+import 'package:cupola/features/truenas/presentation/storage/truenas_disk_screen.dart';
+import 'package:cupola/features/truenas/presentation/storage/truenas_disks_screen.dart';
 import 'package:cupola/features/truenas/presentation/apps/truenas_app_detail_screen.dart';
 import 'package:cupola/features/truenas/presentation/reporting/truenas_reporting_screen.dart';
 import 'package:cupola/features/truenas/presentation/overview/truenas_overview_screen.dart';
@@ -2075,6 +2077,40 @@ void main() {
               w.key == const ValueKey('backup/copies') &&
               w.datasetId == 'backup/copies',
         ),
+      );
+    });
+
+    testWidgets('a disk is its page under Storage, keyed by its name', (
+      tester,
+    ) async {
+      await lands(
+        tester,
+        '/stack/truenas/storage/disk?name=sda',
+        at: '/stack/truenas/storage/disk?name=sda',
+        drawn: find.byWidgetPredicate(
+          (w) =>
+              w is TrueNasDiskScreen &&
+              w.key == const ValueKey('sda') &&
+              w.diskName == 'sda',
+        ),
+      );
+    });
+
+    testWidgets('disk with no name goes to the Disks view', (tester) async {
+      await lands(
+        tester,
+        '/stack/truenas/storage/disk',
+        at: '/stack/truenas/storage?view=disks',
+        drawn: find.byType(TrueNasDisksScreen),
+      );
+    });
+
+    testWidgets('the Disks view draws the disks list', (tester) async {
+      await lands(
+        tester,
+        '/stack/truenas/storage?view=disks',
+        at: '/stack/truenas/storage?view=disks',
+        drawn: find.byType(TrueNasDisksScreen),
       );
     });
 

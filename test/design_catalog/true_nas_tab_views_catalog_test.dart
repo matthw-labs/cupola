@@ -117,8 +117,8 @@ void main() {
         },
       ),
       CatalogScene(
-        'Text at 200% · Storage, view Pools: the views bar keeps its three '
-        'labels whole at twice the reading size',
+        'Text at 200% · Storage, view Pools: the views bar keeps its four '
+        'labels whole at twice the reading size, laid two by two',
         (_) => trueNasPhone(
           _tabRoot(
             ServiceTab.storage,

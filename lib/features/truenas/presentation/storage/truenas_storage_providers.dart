@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/providers/provider_retry.dart';
+import 'package:cupola/features/truenas/domain/models/alert.dart';
+import 'package:cupola/features/truenas/domain/models/disk.dart';
 import 'package:cupola/features/truenas/domain/models/pool.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 
@@ -18,3 +20,41 @@ final truenasPoolProvider = FutureProvider.autoDispose
       ref.watch(truenasClientProvider);
       return ref.watch(truenasStorageApiProvider).getPool(name);
     }, retry: noProviderRetry);
+
+/// Every disk, with the pool each one is in.
+final truenasDisksProvider = FutureProvider.autoDispose<List<TrueNasDisk>>((
+  ref,
+) async {
+  ref.watch(truenasClientProvider);
+  return ref.watch(truenasDiskApiProvider).getDisks();
+}, retry: noProviderRetry);
+
+/// The current temperature of every disk, keyed by device name. A disk the
+/// server gave no reading for is null.
+final truenasDiskTemperaturesProvider =
+    FutureProvider.autoDispose<Map<String, double?>>((ref) async {
+      ref.watch(truenasClientProvider);
+      final disks = await ref.watch(truenasDisksProvider.future);
+      return ref.watch(truenasDiskApiProvider).getTemperatures([
+        for (final disk in disks) disk.name,
+      ]);
+    }, retry: noProviderRetry);
+
+/// One disk's lowest, highest and mean temperature over the last
+/// [truenasTemperatureDays] days, or null when the server gave none.
+final truenasDiskTemperatureRangeProvider = FutureProvider.autoDispose
+    .family<TrueNasTemperatureRange?, String>((ref, name) async {
+      ref.watch(truenasClientProvider);
+      final ranges = await ref
+          .watch(truenasDiskApiProvider)
+          .getTemperatureRange([name]);
+      return ranges[name];
+    }, retry: noProviderRetry);
+
+/// The alerts the server holds, read for a disk's reported errors.
+final truenasAlertsProvider = FutureProvider.autoDispose<List<TrueNasAlert>>((
+  ref,
+) async {
+  ref.watch(truenasClientProvider);
+  return ref.watch(truenasSystemApiProvider).getAlerts();
+}, retry: noProviderRetry);

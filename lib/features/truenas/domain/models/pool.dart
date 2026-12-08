@@ -104,6 +104,11 @@ class TrueNasPool {
   /// no count.
   final int? scanErrors;
 
+  /// Whether the running scan is paused (`scan.pause`, set by `zpool scrub -p`).
+  /// ZFS keeps the state `SCANNING` while paused, so this flag is the only
+  /// place the pause shows.
+  final bool scanPaused;
+
   const TrueNasPool({
     this.id,
     required this.name,
@@ -120,6 +125,7 @@ class TrueNasPool {
     this.scanEndedAt,
     this.scanSecondsLeft,
     this.scanErrors,
+    this.scanPaused = false,
   });
 
   /// Whether ZFS calls it sound: TrueNAS's health flag, and `ONLINE`.
@@ -147,6 +153,15 @@ class TrueNasPool {
 
   /// Whether a scrub or a resilver is running now.
   bool get isScanning => scanState?.toUpperCase() == 'SCANNING';
+
+  /// Whether a scrub is running and not paused: the scrub card's live state.
+  bool get scrubRunning =>
+      isScanning && !scanPaused && scanFunction?.toUpperCase() == 'SCRUB';
+
+  /// Whether a scrub was started and then paused, and has not run on since.
+  bool get scrubPaused =>
+      scanFunction?.toUpperCase() == 'SCRUB' &&
+      (scanPaused || scanState?.toUpperCase() == 'PAUSED');
 
   /// The disk named [disk] (`sdd`) among its vdevs, or null when the
   /// topology holds none by that name.
@@ -214,9 +229,14 @@ class TrueNasPool {
           : DateTime.fromMillisecondsSinceEpoch(endMs, isUtc: true),
       scanSecondsLeft: intOrNull(scan?['total_secs_left']),
       scanErrors: intOrNull(scan?['errors']),
+      scanPaused: _truthy(scan?['pause']),
     );
   }
 }
+
+/// Whether a scan's `pause` says it is paused: ZFS sends a flag, or a number
+/// that is zero when the scan runs.
+bool _truthy(Object? value) => value == true || (value is num && value != 0);
 
 /// ZFS's [status] of a pool, a vdev or a disk, as a word: `Healthy`,
 /// `Degraded`, `Faulted`. [errors] is whether ZFS still counts errors on

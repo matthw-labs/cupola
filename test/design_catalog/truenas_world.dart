@@ -39,6 +39,7 @@ const trueNasWorld = <String, Object?>{
       'healthy': true,
       'size': 47960000000000,
       'allocated': 34300000000000,
+      'free': 12400000000000,
     },
     {
       'id': 2,
@@ -47,6 +48,7 @@ const trueNasWorld = <String, Object?>{
       'healthy': false,
       'size': 15990000000000,
       'allocated': 6400000000000,
+      'free': 9590000000000,
     },
   ],
   'sharing.smb.query': [
@@ -277,3 +279,32 @@ Widget trueNasWindowTab(ServiceTab tab, TrueNasView view, Widget screen) =>
         ),
       ),
     );
+
+/// Answers the methods [world] names, and the rest from [trueNasWorld]: one
+/// scene's own server, for the pages whose state the shared world does not
+/// hold (a scrub, a disk's errors).
+class TrueNasSceneCatalogBackend extends TrueNasCatalogBackend {
+  TrueNasSceneCatalogBackend(this.world);
+
+  final Map<String, Object?> world;
+
+  @override
+  Future<dynamic> call(
+    String method, [
+    List<dynamic> params = const [],
+    Duration? timeout,
+  ]) async => world.containsKey(method) ? world[method] : trueNasWorld[method];
+}
+
+/// The overrides every scene of a disk or pool card shares: a configured NAS
+/// and a key that may write. A scene adds its own server with
+/// [trueNasSceneWorld].
+Future<List<Override>> trueNasSceneBase() async => [
+  ...await settingsScopeOverrides(configured: const [ServiceKey.truenas]),
+  capabilityOverride({trueNasConnectionId: const CapabilityGrant.readWrite()}),
+];
+
+/// One scene's own server, drawn in place of the shared world.
+List<Override> trueNasSceneWorld(Map<String, Object?> world) => [
+  truenasClientProvider.overrideWithValue(TrueNasSceneCatalogBackend(world)),
+];

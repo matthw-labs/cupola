@@ -34,4 +34,28 @@ class TrueNasStorageApi extends TrueNasApiBase {
   /// is the only one this app makes for both versions.
   Future<void> startScrub(String poolName) =>
       client.call('pool.scrub.scrub', [poolName, 'START']);
+
+  /// Pauses the running scrub of [poolName] (`zpool scrub -p`). The scrub keeps
+  /// its place, and [resumeScrub] or [stopScrub] follows.
+  ///
+  /// `pool.scrub.scrub` with `PAUSE` runs `zpool scrub -p <pool>` on the
+  /// server (`plugins/zfs_/pool_actions.py:28-36`, release/25.10.9).
+  Future<void> pauseScrub(String poolName) =>
+      client.call('pool.scrub.scrub', [poolName, 'PAUSE']);
+
+  /// Stops the scrub of [poolName] where it is. The next scrub starts from the
+  /// beginning (`pool.scrub.scrub` with `STOP` calls libzfs `stop_scrub`,
+  /// `plugins/zfs_/pool_actions.py:24-25`, release/25.10.9).
+  Future<void> stopScrub(String poolName) =>
+      client.call('pool.scrub.scrub', [poolName, 'STOP']);
+
+  /// Resumes a paused scrub of [poolName]: the same `START` a new scrub sends.
+  ///
+  /// The middleware has no separate resume. `START` calls libzfs
+  /// `start_scrub` (`plugins/zfs_/pool_actions.py:12-23`, release/25.10.9),
+  /// and the scrub job's loop stops at `scrub['pause']`
+  /// (`plugins/pool_/scrub.py:199-206`). Whether libzfs resumes a paused scan
+  /// rather than refusing it is not in this source: confirm on a live 25.10
+  /// server before trusting the button.
+  Future<void> resumeScrub(String poolName) => startScrub(poolName);
 }
