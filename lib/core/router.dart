@@ -156,6 +156,8 @@ import 'package:cupola/features/truenas/presentation/overview/truenas_overview_s
 import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
 import 'package:cupola/features/truenas/presentation/storage/truenas_storage_screen.dart';
 import 'package:cupola/features/truenas/presentation/storage/truenas_pool_detail_screen.dart';
+import 'package:cupola/features/truenas/presentation/storage/truenas_disk_screen.dart';
+import 'package:cupola/features/truenas/presentation/storage/truenas_disks_screen.dart';
 import 'package:cupola/features/truenas/presentation/datasets/truenas_datasets_screen.dart';
 import 'package:cupola/features/truenas/presentation/datasets/truenas_dataset_detail_screen.dart';
 import 'package:cupola/features/truenas/presentation/shares/truenas_shares_screen.dart';
@@ -1751,6 +1753,7 @@ RouteBase _truenasRoutes() {
         (view) => switch (view) {
           TrueNasView.datasets => const TrueNasDatasetsScreen(),
           TrueNasView.shares => const TrueNasSharesScreen(),
+          TrueNasView.disks => const TrueNasDisksScreen(),
           _ => const TrueNasStorageScreen(),
         },
       ),
@@ -1795,6 +1798,20 @@ RouteBase _truenasRoutes() {
           'pool/:name',
           (state) =>
               TrueNasPoolDetailScreen(poolName: state.pathParameters['name']!),
+        ),
+        _page(
+          'disk',
+          (state) {
+            // The device name is a query parameter, so the page key is the same
+            // for every disk: keyed by name, one disk's scroll offset and state
+            // never reach another's page.
+            final name = state.uri.queryParameters['name']!;
+            return TrueNasDiskScreen(key: ValueKey(name), diskName: name);
+          },
+          redirect: (context, state) =>
+              (state.uri.queryParameters['name'] ?? '').isEmpty
+              ? TrueNasView.disks.location
+              : null,
         ),
         _page(
           'dataset',

@@ -321,6 +321,7 @@ class ServiceRoutes {
   static const truenasGraphs = '$truenasOverview/graphs';
   static const _truenasPoolBase = '$truenasStorage/pool';
   static const _truenasDatasetDetail = '$truenasStorage/dataset';
+  static const _truenasDiskDetail = '$truenasStorage/disk';
   static const _truenasAppBase = '$truenasApps/app';
   static const _truenasContainerBase = '$truenasApps/containers';
   static const _truenasVmBase = '$truenasApps/vms';
@@ -332,6 +333,12 @@ class ServiceRoutes {
   /// parameter rather than a path segment.
   static String truenasDataset(String id) =>
       _withQuery(_truenasDatasetDetail, {'id': id});
+
+  /// Disk detail. Device names (`sda`, `nvme0n1`) are a query parameter, the
+  /// same as a dataset id, so the route's key can tell one disk's page from
+  /// another's.
+  static String truenasDisk(String name) =>
+      _withQuery(_truenasDiskDetail, {'name': name});
 
   /// Container/VM instance detail (Incus instance name is a single segment).
   static String truenasContainer(String id) => '$_truenasContainerBase/$id';

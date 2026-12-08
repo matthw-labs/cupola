@@ -178,6 +178,21 @@ int _lineOf(String text, int offset) =>
 /// [uses] is how many times the file reaches for it.
 const _monoUses = <({String file, int uses, String prints})>[
   (
+    file: 'lib/features/truenas/presentation/storage/truenas_disks_screen.dart',
+    uses: 1,
+    prints:
+        'a disk\'s device name as a row title (`sda`, `nvme0n1`): a machine '
+        'string, exactly as the kernel names it',
+  ),
+  (
+    file:
+        'lib/features/truenas/presentation/storage/truenas_pool_detail_screen.dart',
+    uses: 1,
+    prints:
+        'a pool member\'s device name in its topology row (`sdb`): a machine '
+        'string, exactly as the kernel names it',
+  ),
+  (
     file: 'lib/features/truenas/presentation/widgets/truenas_info_row.dart',
     uses: 1,
     prints:

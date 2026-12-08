@@ -8,6 +8,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/truenas/data/apps_api.dart';
 import 'package:cupola/features/truenas/data/credentials_api.dart';
 import 'package:cupola/features/truenas/data/data_protection_api.dart';
+import 'package:cupola/features/truenas/data/disk_api.dart';
 import 'package:cupola/features/truenas/data/dataset_api.dart';
 import 'package:cupola/features/truenas/data/network_api.dart';
 import 'package:cupola/features/truenas/data/reporting_api.dart';
@@ -95,6 +96,9 @@ final truenasSystemApiProvider = Provider<TrueNasSystemApi>(
 );
 final truenasStorageApiProvider = Provider<TrueNasStorageApi>(
   (ref) => TrueNasStorageApi(ref.watch(truenasClientProvider)),
+);
+final truenasDiskApiProvider = Provider<TrueNasDiskApi>(
+  (ref) => TrueNasDiskApi(ref.watch(truenasClientProvider)),
 );
 final truenasDatasetApiProvider = Provider<TrueNasDatasetApi>(
   (ref) => TrueNasDatasetApi(ref.watch(truenasClientProvider)),

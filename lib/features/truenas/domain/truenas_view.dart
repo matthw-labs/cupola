@@ -2,7 +2,7 @@ import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 
 /// A view inside one of TrueNAS's tabs: the Apps tab holds three (Apps,
-/// Containers, VMs), the Storage tab three (Pools, Datasets, Shares).
+/// Containers, VMs), the Storage tab four (Pools, Datasets, Shares, Disks).
 ///
 /// A view is a query value of its tab's root (`?view=containers`), so the
 /// bar's views and the deep links to them are one address each and the tab's
@@ -13,7 +13,8 @@ enum TrueNasView {
   vms(ServiceTab.apps, 'VMs'),
   pools(ServiceTab.storage, 'Pools'),
   datasets(ServiceTab.storage, 'Datasets'),
-  shares(ServiceTab.storage, 'Shares');
+  shares(ServiceTab.storage, 'Shares'),
+  disks(ServiceTab.storage, 'Disks');
 
   const TrueNasView(this.tab, this.label);
 
