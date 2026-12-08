@@ -2,7 +2,7 @@
 
 The views bar a TrueNAS tab root draws above its page: Storage's Pools, Datasets and Shares, and Apps' Apps, Containers and VMs, with the one in view selected.
 
-Rendered from `lib/features/truenas/presentation/widgets/truenas_section_scaffold.dart` (the `TrueNasTabHost` and the hosted layout of `TrueNasSectionScaffold`, which draws `PageTabs` over `TrueNasView.of(tab)`), with the real `TrueNasStorageScreen` and `TrueNasVirtScreen` under it, by `test/design_catalog/true_nas_tab_views_catalog_test.dart`. The bar's own widget is `lib/core/widgets/page_tabs.dart`.
+Rendered from `lib/features/truenas/presentation/widgets/truenas_section_scaffold.dart` (the `TrueNasTabHost` and the hosted layout of `TrueNasSectionScaffold`, which draws `PageTabs` over `TrueNasView.of(tab)`), with the real `TrueNasStorageScreen`, `TrueNasVirtScreen` and `TrueNasDatasetDetailScreen` under it, by `test/design_catalog/true_nas_tab_views_catalog_test.dart`. The bar's own widget is `lib/core/widgets/page_tabs.dart`.
 
 ## Values
 
@@ -20,6 +20,7 @@ Drawn in the dark and the light room, on a phone.
 
 - Storage, view Pools: the bar with Pools selected, then the pools.
 - Apps, view VMs: the bar with VMs selected, then the virtual machines.
+- A page pushed over the tabs (no views bar), scrolled: the dataset `tank/media` drawn under the bar with its heading scrolled away. The name is said once, small, in the bar; the heading is not drawn. Unhosted, the page's name is the first thing in its scroll (`TrueNasSectionScaffold` puts the heading in a `NestedScrollView`).
 - Apps, stopping Plex: the question an app's Stop asks before it runs (`appActionQuestion` in `lib/features/truenas/presentation/apps/truenas_app_actions.dart`, the same copy the list and the detail draw). Cancel is the safe default; nothing stops until `Stop app` is pressed. Opened in the scene's own navigator, so the sheet draws it.
 
 On a wide window the rows read in the 720 reading well, not across the page; the catalog draws it at 1280 wide and at a tablet's 1180.
