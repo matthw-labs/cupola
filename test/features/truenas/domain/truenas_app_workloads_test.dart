@@ -106,6 +106,119 @@ void main() {
     });
   });
 
+  group('folders name the containers that mount them', () {
+    const data = '/mnt/data/AppsData/VaultWarden/PostgresData';
+    Map<String, dynamic> container(
+      String service,
+      String image,
+      List<Map<String, String>>? mounts,
+    ) => {
+      'service_name': service,
+      'image': image,
+      'state': 'running',
+      'volume_mounts': ?mounts,
+    };
+    Map<String, String> mount(String source, String destination) => {
+      'source': source,
+      'destination': destination,
+      'mode': 'rw',
+      'type': 'bind',
+    };
+    TrueNasApp appWith(List<Map<String, dynamic>> containers) =>
+        TrueNasApp.fromJson({
+          'name': 'vaultwarden',
+          'state': 'RUNNING',
+          'active_workloads': {
+            'container_details': containers,
+            'volumes': [
+              for (final row in containers)
+                for (final m in (row['volume_mounts'] as List? ?? const [])) m,
+            ],
+          },
+        });
+
+    test('two containers, one source at two destinations: each folder '
+        'names its own container', () {
+      final app = appWith([
+        container('postgres', 'postgres:17', [
+          mount(data, '/var/lib/postgresql'),
+        ]),
+        container('permissions', 'busybox', [
+          mount(data, '/mnt/permission/postgres_postgres_data'),
+        ]),
+      ]);
+      expect(app.folders, hasLength(2));
+      expect(app.folders[0].containers, ['postgres']);
+      expect(app.folders[0].containersLabel, 'postgres');
+      expect(app.folders[1].containers, ['permissions']);
+      expect(app.folders[1].containersLabel, 'permissions');
+    });
+
+    test('one source and destination in two containers names both, '
+        'joined with and', () {
+      final app = appWith([
+        container('app', 'app:1', [mount(data, '/data')]),
+        container('sidecar', 'sidecar:1', [mount(data, '/data')]),
+      ]);
+      expect(app.folders, hasLength(1));
+      expect(app.folders.single.containers, ['app', 'sidecar']);
+      expect(app.folders.single.containersLabel, 'app and sidecar');
+    });
+
+    test('three containers on one folder join with a comma and and', () {
+      final app = appWith([
+        container('a', 'a:1', [mount(data, '/data')]),
+        container('b', 'b:1', [mount(data, '/data')]),
+        container('c', 'c:1', [mount(data, '/data')]),
+      ]);
+      expect(app.folders.single.containersLabel, 'a, b and c');
+    });
+
+    test('a single-container app still names its one owner in the model', () {
+      final app = appWith([
+        container('web', 'nginx:1', [mount('/mnt/data/web', '/usr/share')]),
+      ]);
+      expect(app.containers.single.mounts, hasLength(1));
+      expect(app.folders.single.containers, ['web']);
+    });
+
+    test('an older payload without volume_mounts names no container', () {
+      final app = TrueNasApp.fromJson({
+        'name': 'old',
+        'state': 'RUNNING',
+        'active_workloads': {
+          'container_details': [
+            {
+              'service_name': 'postgres',
+              'image': 'postgres:17',
+              'state': 'running',
+            },
+            {
+              'service_name': 'permissions',
+              'image': 'busybox',
+              'state': 'exited',
+            },
+          ],
+          'volumes': [mount(data, '/var/lib/postgresql')],
+        },
+      });
+      expect(app.containers.first.mounts, isNull);
+      expect(app.folders.single.containers, isEmpty);
+      expect(app.folders.single.containersLabel, isNull);
+    });
+
+    test('one row without mounts means no folder names an owner', () {
+      final app = appWith([
+        container('postgres', 'postgres:17', [
+          mount(data, '/var/lib/postgresql'),
+        ]),
+        container('permissions', 'busybox', null),
+      ]);
+      expect(app.folders.single.containers, isEmpty);
+      expect(app.folders.single.containersLabel, isNull);
+    });
+  });
+
   group('defensive parsing', () {
     test('a missing active_workloads yields no sections, never a crash', () {
       final app = TrueNasApp.fromJson({

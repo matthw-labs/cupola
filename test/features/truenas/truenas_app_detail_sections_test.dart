@@ -362,6 +362,154 @@ void main() {
     });
   });
 
+  group('a folder line names its container when the app has several', () {
+    const pgData = '/mnt/data/AppsData/VaultWarden/PostgresData';
+    const vaultwarden = TrueNasApp(
+      name: 'vaultwarden',
+      title: 'Vaultwarden',
+      state: 'RUNNING',
+      containers: [
+        TrueNasAppContainer(
+          serviceName: 'postgres',
+          image: 'postgres:17',
+          state: 'running',
+        ),
+        TrueNasAppContainer(
+          serviceName: 'permissions',
+          image: 'busybox',
+          state: 'exited',
+        ),
+      ],
+      folders: [
+        TrueNasAppFolder(
+          source: pgData,
+          destination: '/var/lib/postgresql',
+          containers: ['postgres'],
+        ),
+        TrueNasAppFolder(
+          source: pgData,
+          destination: '/mnt/permission/postgres_postgres_data',
+          readOnly: true,
+          containers: ['permissions'],
+        ),
+      ],
+    );
+
+    testWidgets('each line starts with the container that mounts it', (
+      tester,
+    ) async {
+      await _pump(tester, vaultwarden);
+      expect(
+        find.text('postgres${dotSeparator}as /var/lib/postgresql'),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          'permissions${dotSeparator}as /mnt/permission/postgres_postgres_data'
+          '${dotSeparator}read only',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a folder two containers share joins their names with and', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        const TrueNasApp(
+          name: 'shared',
+          title: 'Shared',
+          state: 'RUNNING',
+          containers: [
+            TrueNasAppContainer(
+              serviceName: 'app',
+              image: 'a',
+              state: 'running',
+            ),
+            TrueNasAppContainer(
+              serviceName: 'sidecar',
+              image: 'b',
+              state: 'running',
+            ),
+          ],
+          folders: [
+            TrueNasAppFolder(
+              source: pgData,
+              destination: '/data',
+              containers: ['app', 'sidecar'],
+            ),
+          ],
+        ),
+      );
+      expect(
+        find.text('app and sidecar${dotSeparator}as /data'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a single-container app keeps today\'s subtitle', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        const TrueNasApp(
+          name: 'web',
+          title: 'Web',
+          state: 'RUNNING',
+          containers: [
+            TrueNasAppContainer(
+              serviceName: 'web',
+              image: 'nginx',
+              state: 'running',
+            ),
+          ],
+          folders: [
+            TrueNasAppFolder(
+              source: '/mnt/data/web',
+              destination: '/usr/share',
+              containers: ['web'],
+            ),
+          ],
+        ),
+      );
+      expect(find.text('as /usr/share'), findsOneWidget);
+      expect(find.textContaining('web$dotSeparator'), findsNothing);
+    });
+
+    testWidgets('no known owner falls back to today\'s subtitle', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        const TrueNasApp(
+          name: 'old',
+          title: 'Old',
+          state: 'RUNNING',
+          containers: [
+            TrueNasAppContainer(
+              serviceName: 'postgres',
+              image: 'p',
+              state: 'running',
+            ),
+            TrueNasAppContainer(
+              serviceName: 'permissions',
+              image: 'b',
+              state: 'exited',
+            ),
+          ],
+          folders: [
+            TrueNasAppFolder(
+              source: pgData,
+              destination: '/var/lib/postgresql',
+            ),
+          ],
+        ),
+      );
+      expect(find.text('as /var/lib/postgresql'), findsOneWidget);
+    });
+  });
+
   group('folders wrap, never ellipsis', () {
     // The end of a path is what tells two folders apart, so both must read
     // whole, on one screen, at the phone width the app is designed for.

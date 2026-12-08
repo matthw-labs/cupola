@@ -74,6 +74,7 @@ class TrueNasApp {
       }
     }
     final workloads = mapOrNull(json['active_workloads']);
+    final containers = _containersOf(workloads);
     final name = stringOrNull(json['name']) ?? stringOrNull(json['id']) ?? '—';
     final isCustom = json['custom_app'] == true;
     return TrueNasApp(
@@ -95,9 +96,9 @@ class TrueNasApp {
       train: stringOrNull(metadata?['train']),
       portals: portals,
       notes: _trimmedOrNull(json['notes']),
-      containers: _containersOf(workloads),
+      containers: containers,
       ports: _portsOf(workloads),
-      folders: _foldersOf(workloads),
+      folders: _foldersOf(workloads, containers),
     );
   }
 }
@@ -109,11 +110,25 @@ class TrueNasAppContainer {
   final String image;
   final String state;
 
+  /// The mounts the container reports (`volume_mounts`), or null when the
+  /// payload did not carry them (an older server).
+  final List<TrueNasAppMount>? mounts;
+
   const TrueNasAppContainer({
     required this.serviceName,
     required this.image,
     required this.state,
+    this.mounts,
   });
+}
+
+/// One mount of a container: the [source] on the host and the [destination]
+/// inside the container, the pair that identifies a folder.
+class TrueNasAppMount {
+  final String source;
+  final String destination;
+
+  const TrueNasAppMount({required this.source, required this.destination});
 }
 
 /// A published port: the host side that answers and the container side it
@@ -145,15 +160,38 @@ class TrueNasAppFolder {
   /// anonymous volume, the given name for a named one. Null for any other path.
   final String? dockerVolume;
 
+  /// The service names of the containers that mount this folder, in container
+  /// order. Empty when the payload did not say which container mounts what.
+  final List<String> containers;
+
   const TrueNasAppFolder({
     required this.source,
     required this.destination,
     this.readOnly = false,
     this.keptByTrueNas = false,
     this.dockerVolume,
+    this.containers = const [],
   });
 
   bool get keptByDocker => dockerVolume != null;
+
+  TrueNasAppFolder withContainers(List<String> containers) => TrueNasAppFolder(
+    source: source,
+    destination: destination,
+    readOnly: readOnly,
+    keptByTrueNas: keptByTrueNas,
+    dockerVolume: dockerVolume,
+    containers: containers,
+  );
+
+  /// [containers] as the page reads them: `postgres`, `postgres and
+  /// permissions`, `a, b and c`. Null when no container is known to mount it.
+  String? get containersLabel {
+    if (containers.isEmpty) return null;
+    if (containers.length == 1) return containers.single;
+    final head = containers.sublist(0, containers.length - 1).join(', ');
+    return '$head and ${containers.last}';
+  }
 
   /// An anonymous volume: Docker names it by a 64-character hex id, which
   /// tells the reader nothing, so the page does not show it.
@@ -256,10 +294,26 @@ List<TrueNasAppContainer> _containersOf(Map<String, dynamic>? workloads) {
         serviceName: service == null || service.isEmpty ? image! : service,
         image: image ?? '',
         state: stringOrNull(row['state']) ?? 'unknown',
+        mounts: _mountsOf(row['volume_mounts']),
       ),
     );
   }
   return containers;
+}
+
+/// A container's `volume_mounts`, or null when the field is absent or not a
+/// list. Rows without a source or destination are skipped.
+List<TrueNasAppMount>? _mountsOf(dynamic value) {
+  if (value is! List) return null;
+  final mounts = <TrueNasAppMount>[];
+  for (final row in _rows(value)) {
+    final source = stringOrNull(row['source'])?.trim();
+    final destination = stringOrNull(row['destination'])?.trim();
+    if (source == null || source.isEmpty) continue;
+    if (destination == null || destination.isEmpty) continue;
+    mounts.add(TrueNasAppMount(source: source, destination: destination));
+  }
+  return mounts;
 }
 
 /// One row per host port: a container port published on IPv4 and IPv6 (or on
@@ -291,17 +345,47 @@ List<TrueNasAppPort> _portsOf(Map<String, dynamic>? workloads) {
   return ports;
 }
 
-List<TrueNasAppFolder> _foldersOf(Map<String, dynamic>? workloads) {
+/// The folders of `active_workloads.volumes`, each with the containers that
+/// mount it. The owners are named only when every container row reports its
+/// mounts: one row without them could mount the folder too, and a guess would
+/// hide it.
+List<TrueNasAppFolder> _foldersOf(
+  Map<String, dynamic>? workloads,
+  List<TrueNasAppContainer> containers,
+) {
+  final rows = _rows(workloads?['container_details']);
+  final mountsReported =
+      rows.isNotEmpty && rows.every((row) => row['volume_mounts'] is List);
   final seen = <String>{};
   final folders = <TrueNasAppFolder>[];
   for (final row in _rows(workloads?['volumes'])) {
     final folder = _folderOf(row);
-    if (folder != null && seen.add('${folder.source}>${folder.destination}')) {
-      folders.add(folder);
-    }
+    if (folder == null) continue;
+    if (!seen.add('${folder.source}>${folder.destination}')) continue;
+    folders.add(
+      mountsReported
+          ? folder.withContainers(_mountersOf(folder, containers))
+          : folder,
+    );
   }
   return folders;
 }
+
+/// The service names of the containers that mount [folder] at the same
+/// source and destination, in container order.
+List<String> _mountersOf(
+  TrueNasAppFolder folder,
+  List<TrueNasAppContainer> containers,
+) => [
+  for (final container in containers)
+    if (container.mounts?.any(
+          (mount) =>
+              mount.source == folder.source &&
+              mount.destination == folder.destination,
+        ) ??
+        false)
+      container.serviceName,
+];
 
 TrueNasAppFolder? _folderOf(Map<String, dynamic> row) {
   final source = stringOrNull(row['source'])?.trim();

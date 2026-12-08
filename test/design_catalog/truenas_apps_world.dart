@@ -84,6 +84,40 @@ const radarrApp = TrueNasApp(
   ],
 );
 
+/// Two containers on one host folder: Postgres keeps its data at its own path,
+/// and a stopped `permissions` helper mounts the same folder at another, so
+/// each folder line names the container that mounts it.
+const vaultwardenApp = TrueNasApp(
+  name: 'vaultwarden',
+  title: 'Vaultwarden',
+  state: 'RUNNING',
+  containers: [
+    TrueNasAppContainer(
+      serviceName: 'postgres',
+      image: 'postgres:17',
+      state: 'running',
+    ),
+    TrueNasAppContainer(
+      serviceName: 'permissions',
+      image: 'busybox:1.37',
+      state: 'exited',
+    ),
+  ],
+  folders: [
+    TrueNasAppFolder(
+      source: '/mnt/data/AppsData/VaultWarden/PostgresData',
+      destination: '/var/lib/postgresql',
+      containers: ['postgres'],
+    ),
+    TrueNasAppFolder(
+      source: '/mnt/data/AppsData/VaultWarden/PostgresData',
+      destination: '/mnt/permission/postgres_postgres_data',
+      readOnly: true,
+      containers: ['permissions'],
+    ),
+  ],
+);
+
 /// An app version change with its package: 6.0.4 to 6.1.0, in package 2.5.0.
 const radarrChangelog = TrueNasUpgradeSummary(
   upgradeHumanVersion: '6.1.0_2.5.0',
