@@ -119,6 +119,11 @@ class ManualImportItem {
   final Map<String, dynamic>? album;
   final int? albumReleaseId;
   final List<Map<String, dynamic>> tracks;
+
+  /// The Lidarr track file this very file already is, set by the service when a
+  /// scan of a library folder matches it (see `ManualImportService`). Lidarr
+  /// sends no such field on an item, so [fromJson] never reads it.
+  final int? trackFileId;
   final Map<String, dynamic>? quality;
   final List<dynamic> languages;
   final String? releaseGroup;
@@ -145,6 +150,7 @@ class ManualImportItem {
     this.album,
     this.albumReleaseId,
     this.tracks = const [],
+    this.trackFileId,
     this.quality,
     this.languages = const [],
     this.releaseGroup,
@@ -209,9 +215,14 @@ class ManualImportItem {
   /// [path] fallback kicks in. One label cannot mean two things.
   String get fileName => path.isEmpty ? name : manualImportPathName(path);
 
+  /// The service already holds this very file: Radarr and Sonarr say so with
+  /// the library file's id on the item, Lidarr with [trackFileId], which the
+  /// service fills in from the item's tracks and their files.
   bool get isAlreadyImported {
     // Radarr/Sonarr use 0 for "no existing file" in manual import payloads.
-    return (movieFileId ?? 0) > 0 || (episodeFileId ?? 0) > 0;
+    return (movieFileId ?? 0) > 0 ||
+        (episodeFileId ?? 0) > 0 ||
+        (trackFileId ?? 0) > 0;
   }
 
   /// The arr says this very file went in already (`Episode file already
@@ -364,6 +375,7 @@ class ManualImportItem {
       album: album,
       albumReleaseId: resolvedAlbumReleaseId,
       tracks: tracks,
+      trackFileId: trackFileId,
       quality: quality,
       languages: languages,
       releaseGroup: releaseGroup,
@@ -395,6 +407,7 @@ class ManualImportItem {
       album: resolved.album,
       albumReleaseId: resolved.albumReleaseId,
       tracks: resolved.tracks,
+      trackFileId: resolved.trackFileId,
       quality: resolved.quality,
       languages: resolved.languages,
       releaseGroup: resolved.releaseGroup,
@@ -467,8 +480,41 @@ class ManualImportItem {
       album: album,
       albumReleaseId: albumReleaseId,
       tracks: tracks,
+      trackFileId: trackFileId,
       quality: quality ?? this.quality,
       languages: languages ?? this.languages,
+      releaseGroup: releaseGroup,
+      downloadId: downloadId,
+      indexerFlags: indexerFlags,
+      releaseType: releaseType,
+      disableReleaseSwitching: disableReleaseSwitching,
+      rejections: rejections,
+    );
+  }
+
+  /// This file, marked as the Lidarr track file it already is. Returns a copy
+  /// with [trackFileId] set and every other field untouched.
+  ManualImportItem withLibraryTrackFile(int trackFileId) {
+    return ManualImportItem(
+      id: id,
+      path: path,
+      relativePath: relativePath,
+      folderName: folderName,
+      name: name,
+      size: size,
+      movie: movie,
+      movieFileId: movieFileId,
+      series: series,
+      seasonNumber: seasonNumber,
+      episodes: episodes,
+      episodeFileId: episodeFileId,
+      artist: artist,
+      album: album,
+      albumReleaseId: albumReleaseId,
+      tracks: tracks,
+      trackFileId: trackFileId,
+      quality: quality,
+      languages: languages,
       releaseGroup: releaseGroup,
       downloadId: downloadId,
       indexerFlags: indexerFlags,
