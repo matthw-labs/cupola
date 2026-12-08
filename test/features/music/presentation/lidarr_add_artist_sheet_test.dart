@@ -740,6 +740,7 @@ class _Slow extends FakeApiClient {
     dynamic data,
     Map<String, dynamic>? queryParameters,
     Duration? receiveTimeout,
+    CancelToken? cancelToken,
   }) async {
     await release.future;
     return super.post(

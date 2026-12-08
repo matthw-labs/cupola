@@ -8,6 +8,7 @@ Rendered from:
 - `lib/features/import/presentation/manual_import_review_screen.dart` (`ManualImportReviewScreen`) and `manual_import_review_rows.dart`;
 - `lib/features/import/presentation/manual_import_progress_screen.dart` (`ManualImportProgressScreen`);
 - `lib/features/import/presentation/manual_import_provider.dart` (`ManualImportFlowNotifier`, the flow's state).
+- `lib/features/import/presentation/manual_import_edition_rows.dart` (`ManualImportEditionRows`, the album's edition lines) and `manual_import_edition_sheet.dart` (`ManualImportEditionSheet`, the edition picker).
 
 The catalog test is `test/design_catalog/manual_import_catalog_test.dart`. The blocked downloads' Review, which Needs you opens, is its own card: `ImportReview`.
 
@@ -32,6 +33,15 @@ The catalog test is `test/design_catalog/manual_import_catalog_test.dart`. The b
 - **The foot**, drawn only once the scan has answered: the mode (`Auto`, `Move`, `Copy`), the selection line `N selected · re-imports · identities · size` (no denominator: the header above carries `N of M selected`; an empty selection reads `Nothing selected`), and `Import N files` in the service's ink, with a confirmation `Import N files into <Service>?`.
 - **A Lidarr row** titles the matched track (`Papercut`, `Track A + B`), and its meta line leads with the album: `From Zero · FLAC · Original · 2.5 MB`. The track code reads `Track 1`, or `Disc 2 · Track 1` when the album's scanned files span more than one disc. Files sort by disc, then track.
 - **The scan's wait**: `Reading the files in <folder>…`, the clock from three seconds, the explanation from ten (`<Service> checks every file before it answers. A large folder can take a few minutes.`), and `Cancel`, which stops the request and returns to Locate on the same folder with no error. The Review of a blocked download waits in the same widget.
+
+## Edition (Lidarr)
+
+An album's release (edition) is a choice Lidarr makes for the files, and the Review lets the user change it when Lidarr refused them:
+
+- **The offer**, under the refused files of the album, in `Needs you` or its matched group: the reason the arr gave, one line on what it compared them with (`Lidarr compared them with Meteora, 13 tracks. The download has 89 files: another edition of the album may fit.`), and `Choose the edition`. Offered only when the album has more than one release, the compared release is listed, and the download holds more files than that release has tracks. Nowhere else.
+- **The sheet** `Which edition is this?`: one radio row per release, its title with the disambiguation in brackets, and a second line of format, tracks, country and label, with what Lidarr did not send left out. `Compared now` marks the release it compared with, and `89 tracks, like the download` marks the one with as many tracks as the download has files. The sheet starts on that one when exactly one has them, else on the compared one. `Check against this edition` checks the files; choosing alone imports nothing.
+- **The wait** while Lidarr checks them: `Checking 89 files against the 20th Anniversary Edition…`, the clock, the note `Lidarr checks every file before it answers. A large download can take a few minutes.`, and `Cancel`, which keeps the files as they were.
+- **The result**: `All 89 files match the 20th Anniversary Edition.` or `86 files match the 20th Anniversary Edition. Lidarr still refuses 3.`, above the album's edition line (`20th Anniversary Edition · 5 CD · 89 of 89 selected`) with `Change`. A refused file keeps Lidarr's reason under `Choose another edition`. A failure says why and offers `Retry`.
 
 ## Track
 

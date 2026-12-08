@@ -524,6 +524,72 @@ class ManualImportItem {
     );
   }
 
+  /// This file as a copy with the given album map, release or release switch.
+  /// Every other field is kept.
+  ManualImportItem copyWith({
+    Map<String, dynamic>? album,
+    int? albumReleaseId,
+    bool? disableReleaseSwitching,
+  }) {
+    return ManualImportItem(
+      id: id,
+      path: path,
+      relativePath: relativePath,
+      folderName: folderName,
+      name: name,
+      size: size,
+      movie: movie,
+      movieFileId: movieFileId,
+      series: series,
+      seasonNumber: seasonNumber,
+      episodes: episodes,
+      episodeFileId: episodeFileId,
+      artist: artist,
+      album: album ?? this.album,
+      albumReleaseId: albumReleaseId ?? this.albumReleaseId,
+      tracks: tracks,
+      trackFileId: trackFileId,
+      quality: quality,
+      languages: languages,
+      releaseGroup: releaseGroup,
+      downloadId: downloadId,
+      indexerFlags: indexerFlags,
+      releaseType: releaseType,
+      disableReleaseSwitching:
+          disableReleaseSwitching ?? this.disableReleaseSwitching,
+      rejections: rejections,
+    );
+  }
+
+  /// This file, compared with [albumReleaseId] from now on: the release, and the
+  /// switch that keeps Lidarr to it when the file is imported.
+  ManualImportItem withAlbumRelease(int albumReleaseId) =>
+      copyWith(albumReleaseId: albumReleaseId, disableReleaseSwitching: true);
+
+  /// The body of one entry of `POST /api/v1/manualimport`, the call Lidarr's
+  /// own Review makes when a file's release changes (facts 2.1). Every field is
+  /// the item's as the scan returned it. `trackIds` goes empty, so Lidarr
+  /// matches the tracks of the release named.
+  Map<String, dynamic> toRecheckJson(int albumReleaseId) {
+    final body = <String, dynamic>{
+      'id': id,
+      'path': path,
+      'artistId': intOrNull(artist?['id']),
+      'albumId': intOrNull(album?['id']),
+      'albumReleaseId': albumReleaseId,
+      'trackIds': const <int>[],
+      'quality': quality,
+      'releaseGroup': releaseGroup,
+      'indexerFlags': indexerFlags,
+      'downloadId': downloadId,
+      'additionalFile': false,
+      'replaceExistingFiles': false,
+      'disableReleaseSwitching': true,
+    };
+    body.removeWhere((_, value) => value == null);
+    return body;
+  }
+
   Map<String, dynamic> toCommandFileJson(ServiceKey service) {
     final base = <String, dynamic>{
       'path': path,

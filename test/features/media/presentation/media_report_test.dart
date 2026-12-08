@@ -206,6 +206,7 @@ class _Client extends FakeApiClient {
     dynamic data,
     Map<String, dynamic>? queryParameters,
     Duration? receiveTimeout,
+    CancelToken? cancelToken,
   }) {
     posts.add(data);
     if (hang) return Completer<Response<dynamic>>().future;

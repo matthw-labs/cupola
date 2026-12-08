@@ -197,6 +197,7 @@ class _Reports extends FakeApiClient {
     dynamic data,
     Map<String, dynamic>? queryParameters,
     Duration? receiveTimeout,
+    CancelToken? cancelToken,
   }) {
     final error = this.error;
     if (error == null) return Completer<Response<dynamic>>().future;

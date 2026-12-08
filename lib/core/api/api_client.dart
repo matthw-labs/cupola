@@ -206,11 +206,13 @@ class ApiClient {
     dynamic data,
     Map<String, dynamic>? queryParameters,
     Duration? receiveTimeout,
+    CancelToken? cancelToken,
   }) {
     return _dio.post(
       path,
       data: data,
       queryParameters: queryParameters,
+      cancelToken: cancelToken,
       options: receiveTimeout == null
           ? null
           : Options(receiveTimeout: receiveTimeout),

@@ -194,6 +194,7 @@ class _Seerr extends FakeApiClient {
     dynamic data,
     Map<String, dynamic>? queryParameters,
     Duration? receiveTimeout,
+    CancelToken? cancelToken,
   }) async {
     _note('POST', path, data);
     _checkWrite();
