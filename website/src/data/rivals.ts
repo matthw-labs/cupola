@@ -40,12 +40,12 @@ export const rivals: Rival[] = [
   {
     id: 'nzb360',
     name: 'nzb360',
-    title: 'An nzb360 alternative for iPhone, Android and Mac · Cupola',
+    title: 'nzb360 for iOS? A free alternative for iPhone · Cupola',
     heading: 'Looking for nzb360 on iPhone?',
     description:
-      'nzb360 is Android only, with a paid Pro upgrade. Cupola is free and open source, on iPhone, iPad, Mac and Android.',
-    lede: 'nzb360 is Android only. Cupola does much of the same on iPhone, iPad and Mac as well as Android, and it is free and open source.',
-    checked: '25 October 2026',
+      'There is no nzb360 for iOS: it is Android only, with a paid Pro upgrade. Cupola is free and open source, on iPhone, iPad, Mac and Android.',
+    lede: 'There is no nzb360 for iPhone or iPad: it runs only on Android. Cupola does much of the same on iPhone, iPad and Mac as well as Android, and it is free and open source.',
+    checked: '8 December 2026',
     facts: [
       { label: 'Platforms', them: 'Android', cupola: cupola.platforms },
       { label: 'Price', them: 'Free to install, with a paid Pro upgrade', cupola: cupola.price },
@@ -69,7 +69,7 @@ export const rivals: Rival[] = [
       },
     ],
     ahead: [
-      'Around since 2012, with more than 800,000 downloads on Google Play.',
+      'Around since 2012, with more than 800,000 downloads and a 4.9 rating on Google Play.',
       'More download clients and indexers: Deluge, µTorrent, rTorrent, NZBHydra2, Jackett and Newznab.',
       'Wake-on-LAN and Tautulli.',
     ],
@@ -91,18 +91,18 @@ export const rivals: Rival[] = [
   {
     id: 'helmarr',
     name: 'Helmarr',
-    title: 'A free Helmarr alternative, also on Android · Cupola',
-    heading: 'Comparing Helmarr and Cupola.',
+    title: 'Helmarr for Android? A free alternative · Cupola',
+    heading: 'Looking for Helmarr on Android?',
     description:
-      'Helmarr is Apple-only, with paid tiers and iOS 26 or later. Cupola is free and open source, on iPhone, Android and Mac from iOS 17.',
-    lede: 'Helmarr runs only on Apple devices, needs iOS 26, and charges for its Pro and Ultra tiers. Cupola is free and open source, runs on Android too, and works back to iOS 17.',
-    checked: '25 October 2026',
+      'There is no Helmarr for Android: it is Apple only, needs iOS 26 and sells paid tiers. Cupola is free and open source, on Android, iPhone and Mac from iOS 17.',
+    lede: 'There is no Helmarr for Android: it runs only on Apple devices, needs iOS 26, and charges for its paid tiers. Cupola is free and open source, runs on Android as well as iPhone, iPad and Mac, and works back to iOS 17.',
+    checked: '8 December 2026',
     facts: [
-      { label: 'Platforms', them: 'iPhone, iPad, Mac (Apple silicon) and Vision Pro', cupola: cupola.platforms },
+      { label: 'Platforms', them: 'iPhone, iPad and Mac', cupola: cupola.platforms },
       { label: 'Oldest system', them: 'iOS 26', cupola: 'iOS 17, Android 7, macOS 12 (Apple silicon)' },
       {
         label: 'Price',
-        them: 'Free to install. Pro at $3.99 a month or $34.99 once, Ultra at $4.99 a month, or single services from $3.99',
+        them: 'Free to install, with paid in-app purchases',
         cupola: cupola.price,
       },
       { label: 'Source code', them: 'No public source found', cupola: cupola.source },
@@ -129,12 +129,12 @@ export const rivals: Rival[] = [
     ],
     ahead: [
       'More services in places: Tdarr, Deluge, rTorrent, NZBHydra2, Jackett, Tautulli, Jellystat and Wizarr.',
-      'An SSH and SFTP client, and a Vision Pro app.',
-      'A large App Store following, rated 4.8.',
+      'An SSH client built in.',
+      'A strong App Store record: 4.7 out of 5 from 202 ratings when we checked.',
     ],
     differs: [
       'On Android as well as iPhone, iPad and Mac, and on iOS 17 or later.',
-      'Free and open source: no subscription, no per-service unlocks.',
+      'Free and open source: no subscription, nothing to unlock.',
       'On iPhone, iPad and Mac, collects nothing, not even anonymous analytics.',
       'Reaches TrueNAS, Dockge and Nginx Proxy Manager, and family members can request with their own Seerr account.',
     ],
@@ -155,7 +155,7 @@ export const rivals: Rival[] = [
     description:
       'LunaSea published its final release and was archived. Cupola covers the same services and more, and it is free, open source and still developed.',
     lede: 'LunaSea is no longer developed: it published a final release and was archived. Cupola does the same job for Radarr, Sonarr and the download clients, goes further, and keeps improving.',
-    checked: '25 October 2026',
+    checked: '8 December 2026',
     facts: [
       { label: 'Status', them: 'Final release, v11.0.0, on 3 April 2025; repository archived', cupola: 'Actively developed' },
       { label: 'Source code', them: 'On GitHub, archived', cupola: cupola.source },
@@ -182,7 +182,7 @@ export const rivals: Rival[] = [
     description:
       'Ruddarr covers Radarr and Sonarr on iOS 26. Cupola covers nineteen services, runs on Android and iOS 17, and is free with no subscription.',
     lede: 'Ruddarr is a polished, open-source app for Radarr and Sonarr on iPhone and iPad, from iOS 26. Cupola covers seventeen more services, runs on Android and older iPhones, and is free with nothing to subscribe to.',
-    checked: '30 October 2026',
+    checked: '8 December 2026',
     facts: [
       {
         label: 'Platforms',
@@ -190,7 +190,7 @@ export const rivals: Rival[] = [
         cupola: cupola.platforms,
       },
       { label: 'Oldest system', them: 'iOS 26', cupola: 'iOS 17, Android 7, macOS 12 (Apple silicon)' },
-      { label: 'Price', them: 'Free. Notifications need Ruddarr+, a $5.99 in-app subscription', cupola: cupola.price },
+      { label: 'Price', them: 'Free. Notifications need Ruddarr+, a paid in-app subscription', cupola: cupola.price },
       { label: 'Source code', them: 'Open source, MIT License', cupola: cupola.source },
       { label: 'Around since', them: '2024 (first release in April)', cupola: '2026 as Cupola, earlier as Seekarr' },
       {
@@ -203,7 +203,7 @@ export const rivals: Rival[] = [
     ahead: [
       'Fine-grained push notifications (with Ruddarr+), Siri Shortcuts, Spotlight and iCloud sync.',
       'Translated into eight languages; Cupola is English only.',
-      'A long App Store record: 4.9 out of 5 from 767 ratings when we checked.',
+      'A long App Store record: 4.9 out of 5 from 798 ratings when we checked.',
     ],
     differs: [
       'Nineteen services instead of two: Seerr, Lidarr, Bazarr, Prowlarr, download clients, Jellyfin, Plex, Emby, Tracearr and your server.',
@@ -227,38 +227,38 @@ export const rivals: Rival[] = [
     title: 'An ArrMatey alternative for iPhone, Android and Mac · Cupola',
     heading: 'Comparing ArrMatey and Cupola.',
     description:
-      'ArrMatey ships as an Android APK, and its iOS app is built from source. Cupola installs on iPhone, iPad, Mac and Android today, free and open source.',
-    lede: 'ArrMatey is an open-source arr client for Android; on iOS you build it yourself in Xcode. Cupola installs on iPhone, iPad and Mac from a public beta and on Android from an APK, and reaches further into downloads, streaming and your server.',
-    checked: '30 October 2026',
+      'ArrMatey is on Android, and on iPhone as a file you sideload. Cupola installs on iPhone, iPad and Mac from a public beta, on Android from an APK, and reaches your server.',
+    lede: 'ArrMatey is an open-source arr client for Android, also offered for iPhone as an .ipa file you sideload. Cupola installs on iPhone, iPad and Mac from a public TestFlight beta and on Android from an APK, and reaches the server underneath: TrueNAS, Unraid, Dockge and Nginx Proxy Manager.',
+    checked: '8 December 2026',
     facts: [
-      { label: 'Platforms', them: 'Android; iOS when built from source', cupola: cupola.platforms },
+      { label: 'Platforms', them: 'Android (F-Droid, Obtainium or the APK); iPhone as an .ipa file you sideload', cupola: cupola.platforms },
       { label: 'Price', them: 'No price stated; donation links', cupola: cupola.price },
       { label: 'Source code', them: 'Open source, MIT License', cupola: cupola.source },
-      { label: 'Around since', them: '2026 (first release in February), still before 1.0', cupola: '2026 as Cupola, earlier as Seekarr' },
+      { label: 'Around since', them: '2026 (first release in February, 1.0 in November)', cupola: '2026 as Cupola, earlier as Seekarr' },
       {
         label: 'Media and requests',
-        them: 'Sonarr, Radarr, Lidarr, Bookshelf, Listenarr, Seerr, Bazarr',
+        them: 'Sonarr, Radarr, Lidarr, Bookshelf, Listenarr, Kapowarr, Chaptarr, Seerr, Bazarr',
         cupola: 'Sonarr, Radarr, Lidarr, Readarr, Bazarr, Seerr (with sign-in for household members)',
       },
       {
         label: 'Download clients and indexers',
-        them: 'qBittorrent, Transmission, Deluge, SABnzbd, Prowlarr',
+        them: 'qBittorrent, Transmission, Deluge, rTorrent, SABnzbd, NZBGet, Prowlarr',
         cupola: 'SABnzbd, NZBGet, qBittorrent, Transmission, Prowlarr',
       },
       {
         label: 'Streaming and server',
-        them: 'Tracearr',
+        them: 'Plex, Jellyfin and Emby libraries, Tautulli, Tracearr',
         cupola: 'Jellyfin, Plex and Emby sessions, Tracearr, TrueNAS, Unraid, Dockge, Nginx Proxy Manager',
       },
     ],
     ahead: [
-      'Book and audiobook apps, Bookshelf and Listenarr, plus Deluge.',
+      'More media apps: Bookshelf, Listenarr, Kapowarr and Chaptarr, plus Deluge, rTorrent and Tautulli.',
+      'Browses your Plex, Jellyfin and Emby libraries, with playback controls.',
       'A dashboard you arrange yourself, and import and export of settings.',
     ],
     differs: [
-      'Installs on iPhone, iPad and Mac from a public TestFlight beta, no Xcode needed.',
+      'Installs on iPhone, iPad and Mac from a public TestFlight beta, with no sideloading.',
       'Reaches your server: TrueNAS, Unraid, Dockge and Nginx Proxy Manager.',
-      'Jellyfin, Plex and Emby sessions, and NZBGet.',
       'Family members can request with their own Seerr account.',
     ],
     moving: [
@@ -268,6 +268,7 @@ export const rivals: Rival[] = [
     sources: [
       { label: 'ArrMatey on GitHub', url: 'https://github.com/owenlejeune/arrmatey' },
       { label: 'ArrMatey releases', url: 'https://github.com/owenlejeune/arrmatey/releases' },
+      { label: 'ArrMatey on F-Droid', url: 'https://f-droid.org/packages/com.dnfapps.arrmatey/' },
     ],
   },
 ];
