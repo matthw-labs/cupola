@@ -4,6 +4,7 @@ import 'package:cupola/features/truenas/data/disk_api.dart';
 import 'package:cupola/features/truenas/data/storage_api.dart';
 import 'package:cupola/features/truenas/data/truenas_ws_client.dart';
 import 'package:cupola/features/truenas/domain/models/disk.dart';
+import 'package:cupola/features/truenas/domain/truenas_version.dart';
 
 /// Answers each method from a map and records each call, so the request's
 /// shape is checked as well as the reading of the reply.
@@ -91,13 +92,80 @@ void main() {
       expect(ws.calls.single.$2, [
         ['sda', 'sdb'],
       ]);
-      expect(temps, {'sda': 34.0, 'sdb': null});
+      expect(temps['sda']!.celsius, 34.0);
+      expect(temps['sdb']!.celsius, isNull);
+      expect(temps['sda']!.critical, isNull);
+    });
+
+    test('25.10 asks for the thresholds as a second argument and reads each '
+        "disk's [temp, critical] pair", () async {
+      final ws = _FakeWs({
+        'disk.temperatures': {
+          'sdb': [72, 70],
+          'sdc': [36, null],
+        },
+      });
+
+      final temps = await TrueNasDiskApi(
+        ws,
+      ).getTemperatures(['sdb', 'sdc'], includeThresholds: true);
+
+      expect(ws.calls.single.$2, [
+        ['sdb', 'sdc'],
+        true,
+      ]);
+      expect(temps['sdb']!.celsius, 72);
+      expect(temps['sdb']!.critical, 70);
+      expect(temps['sdb']!.isHot, isTrue);
+      expect(temps['sdc']!.celsius, 36);
+      expect(temps['sdc']!.critical, isNull);
+      expect(temps['sdc']!.isHot, isFalse);
+    });
+
+    test('a disk is hot at its own threshold and not a degree below it', () {
+      expect(
+        const TrueNasDiskTemperature(celsius: 70, critical: 70).isHot,
+        isTrue,
+      );
+      expect(
+        const TrueNasDiskTemperature(celsius: 69, critical: 70).isHot,
+        isFalse,
+      );
+      expect(const TrueNasDiskTemperature(celsius: 90).isHot, isFalse);
+      expect(
+        const TrueNasDiskTemperature(critical: 70).isHot,
+        isFalse,
+        reason: 'no reading is never hot',
+      );
+    });
+
+    test('thresholds are read on 25.10 and later, never on 25.04 or an '
+        'unreadable version', () {
+      expect(diskThresholdsOn(null), isFalse);
+      expect(diskThresholdsOn(const TrueNasVersion(25, 4, 1)), isFalse);
+      expect(diskThresholdsOn(const TrueNasVersion(25, 10)), isTrue);
+      expect(diskThresholdsOn(const TrueNasVersion(25, 10, 9)), isTrue);
+    });
+
+    test('25.04 sends no second argument and reads no threshold', () async {
+      final ws = _FakeWs({
+        'disk.temperatures': {'sdb': 72},
+      });
+
+      final temps = await TrueNasDiskApi(ws).getTemperatures(['sdb']);
+
+      expect(ws.calls.single.$2, [
+        ['sdb'],
+      ]);
+      expect(temps['sdb']!.celsius, 72);
+      expect(temps['sdb']!.critical, isNull);
+      expect(temps['sdb']!.isHot, isFalse);
     });
 
     test('a disk the reply does not name reads as no reading', () async {
       final ws = _FakeWs({'disk.temperatures': <String, Object?>{}});
       final temps = await TrueNasDiskApi(ws).getTemperatures(['sdz']);
-      expect(temps, {'sdz': null});
+      expect(temps['sdz']!.celsius, isNull);
     });
 
     test('no names asks the server for nothing', () async {

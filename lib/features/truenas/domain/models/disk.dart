@@ -66,6 +66,25 @@ class TrueNasDisk {
   }
 }
 
+/// A disk's temperature now, and the critical threshold TrueNAS reports for
+/// it. [critical] is null when the release gives none (25.04, or a disk that
+/// reports no threshold): such a disk is never hot, because nothing sets the
+/// line for it.
+class TrueNasDiskTemperature {
+  final double? celsius;
+  final double? critical;
+
+  const TrueNasDiskTemperature({this.celsius, this.critical});
+
+  /// At or above the disk's own critical threshold. A disk with no reading or
+  /// no threshold is never hot.
+  bool get isHot {
+    final now = celsius;
+    final crit = critical;
+    return now != null && crit != null && now >= crit;
+  }
+}
+
 /// The lowest, highest and mean temperature a disk read over
 /// [truenasTemperatureDays], each null when the server gave none.
 class TrueNasTemperatureRange {

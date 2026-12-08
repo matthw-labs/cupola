@@ -1,6 +1,7 @@
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/features/truenas/data/truenas_api_base.dart';
 import 'package:cupola/features/truenas/domain/models/disk.dart';
+import 'package:cupola/features/truenas/domain/truenas_version.dart';
 
 /// Disk reads (`disk.query`, `disk.temperatures`, `disk.temperature_agg`).
 ///
@@ -22,24 +23,48 @@ class TrueNasDiskApi extends TrueNasApiBase {
         },
       ]);
 
-  /// The current temperature of each of [names] in degrees Celsius, or null
-  /// for a disk that reported none.
+  /// The current temperature of each of [names], and on 25.10 the critical
+  /// threshold TrueNAS reports for it (see [diskThresholdsOn]). A disk the
+  /// reply does not name, or that reported none, reads as no temperature.
   ///
-  /// One positional argument works on both middleware releases:
-  /// `disk.temperatures(names)`. On 25.10 the second parameter,
-  /// `include_thresholds`, defaults to false (`api/v25_10_0/disk.py:135-141`).
-  /// On 25.04 the second parameter, `options`, is a `Dict` that defaults to
-  /// `{}` (`schema/dict_schema.py:33-34`), so the cache and power mode take
-  /// their defaults (`plugins/disk_/temperature.py:93-118`). Sending a bool
-  /// or a dict in that slot would fail one release or the other.
-  Future<Map<String, double?>> getTemperatures(List<String> names) async {
+  /// The call is one positional list of names on both releases:
+  /// `disk.temperatures(names)`. 25.10's second parameter,
+  /// `include_thresholds`, defaults to false (`api/v25_10_0/disk.py:135-141`),
+  /// so the thresholds ride only on a true there and a 25.04 server never sees
+  /// the second argument. On 25.04 the second parameter is an `options` dict
+  /// that defaults to `{}` (`schema/dict_schema.py:33-34`), so a bool sent
+  /// there would fail. With thresholds on, a disk's value is `[temp_c, crit]`
+  /// (`plugins/disk_/temperature.py:40-50`); without, a bare number.
+  Future<Map<String, TrueNasDiskTemperature>> getTemperatures(
+    List<String> names, {
+    bool includeThresholds = false,
+  }) async {
     if (names.isEmpty) return const {};
     final result =
         mapOrNull(
-          await client.call('disk.temperatures', [names], _temperatureTimeout),
+          await client.call('disk.temperatures', [
+            names,
+            if (includeThresholds) true,
+          ], _temperatureTimeout),
         ) ??
         const {};
-    return {for (final name in names) name: doubleOrNull(result[name])};
+    return {
+      for (final name in names)
+        name: _temperatureOf(result[name], thresholds: includeThresholds),
+    };
+  }
+
+  static TrueNasDiskTemperature _temperatureOf(
+    Object? raw, {
+    required bool thresholds,
+  }) {
+    if (thresholds && raw is List) {
+      return TrueNasDiskTemperature(
+        celsius: raw.isNotEmpty ? doubleOrNull(raw[0]) : null,
+        critical: raw.length > 1 ? doubleOrNull(raw[1]) : null,
+      );
+    }
+    return TrueNasDiskTemperature(celsius: doubleOrNull(raw));
   }
 
   /// The lowest, highest and mean temperature of each of [names] over the last
@@ -78,3 +103,9 @@ class TrueNasDiskApi extends TrueNasApiBase {
     };
   }
 }
+
+/// Whether the release reports each disk's critical threshold with its
+/// temperature: 25.10 onward (`include_thresholds`). Null, unreadable or
+/// older versions get none, so a disk is never drawn hot on a guessed line.
+bool diskThresholdsOn(TrueNasVersion? version) =>
+    version != null && version >= const TrueNasVersion(25, 10);

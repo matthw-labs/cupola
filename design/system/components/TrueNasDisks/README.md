@@ -6,9 +6,9 @@ Rendered from `lib/features/truenas/presentation/storage/truenas_disks_screen.da
 
 ## Values
 
-- Two section headers, `In pools` and `Not in a pool`, each with its count on the right in the data role.
+- Two section headers, `In pools` and `Not in a pool`, each with its count on the right in the data role. A section with no disk is left out, not drawn empty: when every disk is in a pool there is no `Not in a pool`, and the page's own empty state (`No disks`) shows only when the server holds no disk at all.
 - Row: the device name in mono (`sdb`), then `4.0 TB · HDD · pool tank`, or `2.0 TB · SSD · unused` for a disk in no pool. A disk that reported uncorrectable errors appends `reported 1 error` (or `N errors`), and only that clause is amber.
-- Trailing: the current temperature (`34 °C`), or the em dash when the disk reported none. A chevron.
+- Trailing: the current temperature (`34 °C`), or the em dash when the disk reported none. At or above the disk's own critical threshold, on 25.10, it is amber (`72 °C` against a critical `70 °C`). A chevron.
 - Order within a section is by name as a person counts (`sdb` before `sdc`, `nvme0n1` before `nvme10n1`).
 
 ## Tone
@@ -25,5 +25,6 @@ Drawn in the dark and the light room, on a phone, and on a desktop window:
 
 - Disks: two disks in `tank` and two in no pool, each with its temperature.
 - A disk reporting an uncorrectable error: its clause alone is amber.
+- Hot disk: `sdb` at 72 °C against its critical 70 °C; its temperature is amber, the rest of the row neutral.
 - Text at 200%: the rows at twice the reading size.
 - On a desktop window the rows read in the 720 reading well.

@@ -221,7 +221,12 @@ class TrueNasPool {
       path: stringOrNull(json['path']),
       topology: topology,
       scanState: stringOrNull(scan?['state']),
-      scanPercentage: doubleOrNull(scan?['percentage']),
+      // TrueNAS reports a finished scan above 100 (101 live): a percent is
+      // 0 to 100 wherever it is drawn, so the clamp lives in the one parse.
+      scanPercentage: switch (doubleOrNull(scan?['percentage'])) {
+        final percent? => percent.clamp(0, 100).toDouble(),
+        null => null,
+      },
       scanFunction: stringOrNull(scan?['function']),
       // A pool never scanned can carry the epoch: no finish to tell.
       scanEndedAt: endMs == null || endMs <= 0

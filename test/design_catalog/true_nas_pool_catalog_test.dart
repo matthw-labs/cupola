@@ -48,6 +48,17 @@ void main() {
         overrides: trueNasSceneWorld(diskWorld(scan: pausedScan)),
       ),
       CatalogScene(
+        'Finished scrub · the last scan ended Sun 7 Dec 2025 and TrueNAS '
+        'reports it at 101%: the row reads Finished with the date, and no '
+        'percentage',
+        (_) => trueNasPhone(
+          trueNasShell(const TrueNasPoolDetailScreen(poolName: 'tank')),
+        ),
+        width: 390,
+        height: 844,
+        overrides: trueNasSceneWorld(diskWorld(scan: finishedScan)),
+      ),
+      CatalogScene(
         'Disks with temperatures · a healthy pool with no scan: each disk row '
         'names its size, type and state, with its temperature, and opens the '
         'disk’s page',

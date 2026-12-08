@@ -386,4 +386,37 @@ void main() {
       expect(zfsStateWord('online'), 'Healthy');
     });
   });
+
+  group('a scan percentage, as the page may print it', () {
+    TrueNasPool poolWith(double percentage) => TrueNasPool.fromJson({
+      'name': 'tank',
+      'status': 'ONLINE',
+      'healthy': true,
+      'scan': {
+        'function': 'SCRUB',
+        'state': 'FINISHED',
+        'percentage': percentage,
+      },
+    });
+
+    test('a finished scan above 100 is read as 100, never more', () {
+      expect(poolWith(101).scanPercentage, 100);
+      expect(poolWith(100.4).scanPercentage, 100);
+    });
+
+    test('a percentage inside 0 to 100 is kept, and below 0 is 0', () {
+      expect(poolWith(42).scanPercentage, 42);
+      expect(poolWith(-1).scanPercentage, 0);
+    });
+
+    test('no percentage stays no percentage', () {
+      expect(
+        TrueNasPool.fromJson({
+          'name': 'tank',
+          'status': 'ONLINE',
+        }).scanPercentage,
+        isNull,
+      );
+    });
+  });
 }

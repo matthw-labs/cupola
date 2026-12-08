@@ -26,6 +26,24 @@ void main() {
         overrides: trueNasSceneWorld(diskWorld()),
       ),
       CatalogScene(
+        'Hot disk · sdb reads 72 °C against the 70 °C limit it reports: its '
+        'temperature is amber in the pool section, the rest stays neutral',
+        (_) => trueNasPhone(trueNasShell(const TrueNasDisksScreen())),
+        width: 390,
+        height: 844,
+        overrides: trueNasSceneWorld(
+          diskWorld(
+            temperatures: const {
+              'sdb': [72, 70],
+              'sdc': 36,
+              'sde': 33,
+              'nvme0n1': 41,
+              'sdd': 29,
+            },
+          ),
+        ),
+      ),
+      CatalogScene(
         'Disks · a disk that reported an uncorrectable error: only its '
         'clause, reported 1 error, is amber; the rest of the row is plain',
         (_) => trueNasPhone(trueNasShell(const TrueNasDisksScreen())),

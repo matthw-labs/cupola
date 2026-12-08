@@ -9,6 +9,10 @@ class TrueNasInfoRow extends StatelessWidget {
   final String? value;
   final Color? valueColor;
 
+  /// What a screen reader says for the value, when the figure alone does not
+  /// say enough (a hot temperature names its limit). Null speaks the value.
+  final String? valueSemanticsLabel;
+
   /// The value is a machine string (a user or group name, a path) and sets in
   /// the mono face, exactly as the server holds it. Figures never do.
   final bool machine;
@@ -18,6 +22,7 @@ class TrueNasInfoRow extends StatelessWidget {
     required this.label,
     required this.value,
     this.valueColor,
+    this.valueSemanticsLabel,
     this.machine = false,
   });
 
@@ -43,6 +48,7 @@ class TrueNasInfoRow extends StatelessWidget {
           Expanded(
             child: Text(
               value?.isNotEmpty == true ? value! : '—',
+              semanticsLabel: valueSemanticsLabel,
               // This one row carries most of TrueNAS' readouts: capacity,
               // free, used %, uptime, temperatures, so the digits are locked
               // to a single advance width here rather than at each call site.
