@@ -59,6 +59,9 @@ class TrueNasTabHost extends InheritedWidget {
 /// place it second. Null is a page with no writes, and draws no slot.
 class TrueNasSectionScaffold extends StatelessWidget {
   final String title;
+
+  /// The line under the title, in words (a dataset's space). Null for none.
+  final String? subtitle;
   final List<Widget>? actions;
   final Widget body;
   final Widget? floatingActionButton;
@@ -71,6 +74,7 @@ class TrueNasSectionScaffold extends StatelessWidget {
   const TrueNasSectionScaffold({
     super.key,
     required this.title,
+    this.subtitle,
     required this.body,
     this.actions,
     this.floatingActionButton,
@@ -104,7 +108,7 @@ class TrueNasSectionScaffold extends StatelessWidget {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PageTitle(title),
+          PageTitle(title, summary: subtitle == null ? null : Text(subtitle!)),
           // A section's tabs sit under its name, not over it.
           ?appBarBottom,
           if (showVersionBanner) const TrueNasVersionBanner(),

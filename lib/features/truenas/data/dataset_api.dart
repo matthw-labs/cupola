@@ -67,6 +67,19 @@ class TrueNasDatasetApi extends TrueNasApiBase {
         {'recursive': recursive},
       ]);
 
+  /// What uses [dataset]: its shares, apps, VMs and tasks, one entry per
+  /// service with the names under it (`pool.dataset.attachments`, the same
+  /// shape on 25.04 and 25.10).
+  Future<List<TrueNasDatasetAttachment>> getAttachments(String dataset) =>
+      queryList('pool.dataset.attachments', TrueNasDatasetAttachment.fromJson, [
+        dataset,
+      ]);
+
+  /// `filesystem.stat` of [path] (a dataset's mountpoint): owner, mode bits
+  /// and whether an access list is set.
+  Future<TrueNasFileStat> statPath(String path) =>
+      fetchObject('filesystem.stat', TrueNasFileStat.fromJson, [path]);
+
   /// The snapshots of [dataset].
   ///
   /// `pool.snapshot.query` is not yet verified against a live 25.10 server:

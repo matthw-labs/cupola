@@ -1,0 +1,138 @@
+import 'package:cupola/core/utils/dot_separator.dart';
+import 'package:cupola/core/utils/service_routes.dart';
+import 'package:cupola/features/truenas/domain/models/dataset.dart';
+import 'package:cupola/features/truenas/domain/truenas_words.dart';
+
+/// One row of a dataset's "Used by" list: the sentence it reads, and the route
+/// it opens (null when no page of this app shows that thing).
+typedef TrueNasUsedBy = ({String label, String? route});
+
+/// The "Used by" rows for [attachments], one per name, in the order TrueNAS
+/// gives them. A share has no page of its own in this app (its edit sheet
+/// sits on the Shares tab, keyed by nothing a route can name), so a share
+/// row is plain; an app opens its page.
+List<TrueNasUsedBy> datasetUsedBy(List<TrueNasDatasetAttachment> attachments) {
+  return [
+    for (final attachment in attachments)
+      for (final name in attachment.names)
+        if (_usedByLabel(attachment.type, name) case final label?)
+          (
+            label: label,
+            route: _isApp(attachment.type) && name.isNotEmpty
+                ? ServiceRoutes.truenasApp(name)
+                : null,
+          ),
+  ];
+}
+
+bool _isApp(String type) => type.trim() == 'Apps';
+
+/// The sentence for one attachment, or null when there is nothing to say.
+String? _usedByLabel(String type, String name) {
+  final kind = switch (type.trim()) {
+    'SMB Share' => 'SMB share',
+    'NFS Share' => 'NFS share',
+    'iSCSI Extent' => 'iSCSI extent',
+    'NVMe-oF Namespace' => 'NVMe-oF namespace',
+    'Apps' => 'App',
+    'VM' => 'VM',
+    'Virtualization' => 'Virtual machine or container',
+    'Replication' => 'Replication task',
+    'CloudSync Task' => 'Cloud sync task',
+    'Rsync Task' => 'Rsync task',
+    'Docker' => 'Docker',
+    final other => other,
+  };
+  // A row names the thing: without a name there is nothing to say.
+  final trimmedName = name.trim();
+  if (trimmedName.isEmpty) return null;
+  return kind.isEmpty ? trimmedName : '$kind $trimmedName';
+}
+
+/// The access a mode's permission bits grant, in words. Execute is left out:
+/// on a dataset's mountpoint it is the right to enter a folder, which the
+/// words for read and write already imply for anyone who can use the share.
+///
+/// [acl] set means an access list decides, and the bits do not say who can
+/// do what, so the words say so instead.
+String datasetAccessWord(int mode, {bool acl = false}) {
+  if (acl) return 'Set by an access list';
+  final owner = (mode >> 6) & 7;
+  final group = (mode >> 3) & 7;
+  final others = mode & 7;
+  if (owner == 0 && group == 0 && others == 0) return 'No one has access';
+  if (owner == group && group == others) return 'Everyone ${_bitsWord(owner)}';
+  if (owner == group) {
+    return 'Owner and group ${_bitsWord(owner)}; '
+        'others ${_bitsWord(others)}';
+  }
+  if (group == others) {
+    return 'Owner ${_bitsWord(owner)}; '
+        'group and others ${_bitsWord(group)}';
+  }
+  return 'Owner ${_bitsWord(owner)}; '
+      'group ${_bitsWord(group)}; '
+      'others ${_bitsWord(others)}';
+}
+
+/// One class's read and write bits (the 3-bit value [bits]) in words.
+String _bitsWord(int bits) {
+  final read = bits & 4 != 0;
+  final write = bits & 2 != 0;
+  return switch ((read, write)) {
+    (true, true) => 'read and write',
+    (true, false) => 'read',
+    (false, true) => 'write',
+    _ => 'none',
+  };
+}
+
+/// The owner as `user · group`: the names, or the numeric ids when a name
+/// does not resolve on the server.
+String datasetOwnerWord(TrueNasFileStat stat) {
+  final user = stat.user ?? stat.uid?.toString() ?? '—';
+  final group = stat.group ?? stat.gid?.toString() ?? '—';
+  return '$user$dotSeparator$group';
+}
+
+/// The encryption row: `Not encrypted`, or the key state of an encrypted
+/// dataset. Locked is a neutral state (the key is simply not loaded), not a
+/// fault.
+String datasetEncryptionWord({required bool encrypted, bool? locked}) {
+  if (!encrypted) return 'Not encrypted';
+  return switch (locked) {
+    true => 'Encrypted\u00A0· locked',
+    false => 'Encrypted\u00A0· unlocked',
+    null => 'Encrypted',
+  };
+}
+
+/// Compression and ratio on one line: `LZ4 · 1.02×`. The server's `1.02x`
+/// reads with the multiplication sign. Null when neither is known.
+String? datasetCompressionWord(String? compression, String? ratio) {
+  final parts = [
+    if (compression != null && compression.trim().isNotEmpty)
+      compressionWord(compression),
+    if (ratio != null && ratio.trim().isNotEmpty) _ratioWord(ratio.trim()),
+  ];
+  return parts.isEmpty ? null : parts.join(dotSeparator);
+}
+
+String _ratioWord(String ratio) =>
+    ratio.endsWith('x') ? '${ratio.substring(0, ratio.length - 1)}×' : ratio;
+
+/// The header line under a dataset's name: its used and available space, from
+/// the sizes the page already formatted. Null when neither is known.
+String? datasetSpaceLine({String? used, String? available}) {
+  final parts = [
+    if (used != null) '$used used',
+    if (available != null) '$available available',
+  ];
+  return parts.isEmpty ? null : parts.join(dotSeparator);
+}
+
+/// The web UI path of a dataset's permissions editor (TrueNAS keeps it under
+/// `/ui/datasets/<id>/permissions/edit`). The id is one path segment, so its
+/// slashes are escaped: `tank/media` reads `tank%2Fmedia`.
+String datasetPermissionsPath(String datasetId) =>
+    '/ui/datasets/${Uri.encodeComponent(datasetId)}/permissions/edit';

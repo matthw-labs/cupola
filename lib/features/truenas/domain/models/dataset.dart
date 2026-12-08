@@ -34,6 +34,10 @@ class TrueNasDataset {
   final String? comments;
   final String? mountpoint;
   final bool encrypted;
+
+  /// Whether an encrypted dataset's key is not loaded. Null when the server
+  /// did not say, or when the dataset is not encrypted.
+  final bool? locked;
   final List<TrueNasDataset> children;
 
   const TrueNasDataset({
@@ -52,6 +56,7 @@ class TrueNasDataset {
     this.comments,
     this.mountpoint,
     this.encrypted = false,
+    this.locked,
     this.children = const [],
   });
 
@@ -65,6 +70,7 @@ class TrueNasDataset {
 
   factory TrueNasDataset.fromJson(Map<String, dynamic> json) {
     final childrenJson = json['children'];
+    final keyLoaded = json['key_loaded'];
     final children = <TrueNasDataset>[];
     if (childrenJson is List) {
       for (final child in childrenJson) {
@@ -88,6 +94,13 @@ class TrueNasDataset {
       comments: _propString(json['comments']),
       mountpoint: stringOrNull(json['mountpoint']),
       encrypted: json['encrypted'] == true,
+      // The middleware derives `locked` from `key_loaded`; read the flag when
+      // it is there, and the key state when only that is.
+      locked: switch ((json['locked'], keyLoaded)) {
+        (final bool locked, _) => locked,
+        (_, final bool loaded) => !loaded,
+        _ => null,
+      },
       children: children,
     );
   }
@@ -135,6 +148,68 @@ class TrueNasSnapshot {
       dataset: stringOrNull(json['dataset']) ?? '',
       usedBytes: _propInt(props?['used']),
       createdMs: createdMs,
+    );
+  }
+}
+
+/// One thing that uses a dataset, from `pool.dataset.attachments`: a share
+/// service ([type], e.g. `SMB Share`), the service's key ([service]), and the
+/// names of the attachments under it (a share's path, an app's name, a VM's).
+class TrueNasDatasetAttachment {
+  final String type;
+  final String? service;
+  final List<String> names;
+
+  const TrueNasDatasetAttachment({
+    required this.type,
+    this.service,
+    this.names = const [],
+  });
+
+  factory TrueNasDatasetAttachment.fromJson(Map<String, dynamic> json) {
+    final raw = json['attachments'];
+    return TrueNasDatasetAttachment(
+      type: stringOrNull(json['type']) ?? '',
+      service: stringOrNull(json['service']),
+      names: raw is List
+          ? [for (final name in raw) ?stringOrNull(name)]
+          : const [],
+    );
+  }
+}
+
+/// The parts of `filesystem.stat` the dataset page reads: who owns the
+/// mountpoint, its permission bits, and whether an access list is set (then
+/// the bits do not describe the access).
+class TrueNasFileStat {
+  final int mode;
+  final int? uid;
+  final int? gid;
+  final String? user;
+  final String? group;
+  final bool acl;
+
+  const TrueNasFileStat({
+    required this.mode,
+    this.uid,
+    this.gid,
+    this.user,
+    this.group,
+    this.acl = false,
+  });
+
+  factory TrueNasFileStat.fromJson(Map<String, dynamic> json) {
+    final mode = intOrNull(json['mode']);
+    if (mode == null) {
+      throw const FormatException('filesystem.stat without a mode');
+    }
+    return TrueNasFileStat(
+      mode: mode,
+      uid: intOrNull(json['uid']),
+      gid: intOrNull(json['gid']),
+      user: stringOrNull(json['user']),
+      group: stringOrNull(json['group']),
+      acl: json['acl'] == true,
     );
   }
 }

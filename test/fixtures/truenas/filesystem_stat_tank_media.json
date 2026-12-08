@@ -1,0 +1,16 @@
+{
+  "realpath": "/mnt/tank/media",
+  "type": "DIRECTORY",
+  "size": 2,
+  "allocation_size": 2,
+  "mode": 16888,
+  "mount_id": 31,
+  "uid": 568,
+  "gid": 568,
+  "acl": false,
+  "is_mountpoint": true,
+  "is_ctldir": false,
+  "attributes": [],
+  "user": "apps",
+  "group": "apps"
+}

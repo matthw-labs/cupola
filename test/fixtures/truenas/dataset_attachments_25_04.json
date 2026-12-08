@@ -1,0 +1,17 @@
+[
+  {
+    "type": "SMB Share",
+    "service": "cifs",
+    "attachments": ["media"]
+  },
+  {
+    "type": "NFS Share",
+    "service": "nfs",
+    "attachments": ["/mnt/tank/media"]
+  },
+  {
+    "type": "Apps",
+    "service": null,
+    "attachments": ["jellyfin", "radarr"]
+  }
+]

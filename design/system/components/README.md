@@ -103,6 +103,7 @@ cards live in [`../motion/`](../motion/).
 | Service surfaces | [TrueNasShares](TrueNasShares/README.md) | `lib/features/truenas/presentation/shares/truenas_shares_screen.dart`, `lib/core/widgets/floating_bottom_nav_bar.dart` |
 | Service surfaces | [TrueNasProtection](TrueNasProtection/README.md) | `lib/features/truenas/presentation/data_protection/truenas_data_protection_screen.dart`, `lib/features/truenas/domain/truenas_protection.dart` |
 | Service surfaces | [TrueNasCredentials](TrueNasCredentials/README.md) | `lib/features/truenas/presentation/system/truenas_credentials_screen.dart`, `lib/core/widgets/floating_bottom_nav_bar.dart` |
+| Service surfaces | [TrueNasDataset](TrueNasDataset/README.md) | `lib/features/truenas/presentation/datasets/truenas_dataset_detail_screen.dart`, `lib/features/truenas/domain/truenas_dataset_words.dart`, `lib/core/widgets/floating_bottom_nav_bar.dart` |
 | Service surfaces | [TrueNasStorage](TrueNasStorage/README.md) | `lib/features/truenas/presentation/storage/truenas_storage_screen.dart`, `lib/core/widgets/floating_bottom_nav_bar.dart` |
 | Service surfaces | [TrueNasTabViews](TrueNasTabViews/README.md) | `lib/features/truenas/presentation/widgets/truenas_section_scaffold.dart`, `lib/core/widgets/page_tabs.dart` |
 | Service surfaces | [TrueNasSystem](TrueNasSystem/README.md) | `lib/features/truenas/presentation/system/truenas_system_hub_screen.dart`, `lib/features/truenas/presentation/system/truenas_power_card.dart` |

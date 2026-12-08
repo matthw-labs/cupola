@@ -26,3 +26,18 @@ final truenasSnapshotsProvider = FutureProvider.autoDispose
           .watch(truenasDatasetApiProvider)
           .getSnapshots(dataset, namespace: namespace);
     }, retry: noProviderRetry);
+
+/// What uses a dataset. A failure leaves the page's "Used by" section out; the
+/// rest of the page still reads.
+final truenasDatasetAttachmentsProvider = FutureProvider.autoDispose
+    .family<List<TrueNasDatasetAttachment>, String>((ref, id) async {
+      ref.watch(truenasClientProvider);
+      return ref.watch(truenasDatasetApiProvider).getAttachments(id);
+    }, retry: noProviderRetry);
+
+/// The stat of a dataset's mountpoint, for the Permissions section.
+final truenasDatasetStatProvider = FutureProvider.autoDispose
+    .family<TrueNasFileStat, String>((ref, path) async {
+      ref.watch(truenasClientProvider);
+      return ref.watch(truenasDatasetApiProvider).statPath(path);
+    }, retry: noProviderRetry);
