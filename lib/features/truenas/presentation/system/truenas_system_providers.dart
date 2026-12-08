@@ -4,6 +4,7 @@ import 'package:cupola/core/providers/provider_retry.dart';
 import 'package:cupola/features/truenas/domain/models/credentials.dart';
 import 'package:cupola/features/truenas/domain/models/system_info.dart';
 import 'package:cupola/features/truenas/domain/models/network.dart';
+import 'package:cupola/features/truenas/domain/truenas_update.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 
 /// `system.info`, on its own rather than through the dashboard snapshot.
@@ -36,9 +37,9 @@ final truenasMailConfigProvider =
     }, retry: noProviderRetry);
 
 final truenasUpdateStatusProvider =
-    FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
+    FutureProvider.autoDispose<TrueNasUpdateState?>((ref) async {
       ref.watch(truenasClientProvider);
-      return ref.watch(truenasSystemApiProvider).checkUpdateAvailable();
+      return ref.watch(truenasSystemApiProvider).getUpdateState();
     }, retry: noProviderRetry);
 
 final truenasNtpServersProvider =

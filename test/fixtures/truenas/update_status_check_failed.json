@@ -1,0 +1,6 @@
+{
+  "code": "ERROR",
+  "status": null,
+  "error": {"errname": "ENOPKG", "reason": "[ENOPKG] No releases match specified update profile"},
+  "update_download_progress": null
+}

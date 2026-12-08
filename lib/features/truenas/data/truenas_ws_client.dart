@@ -69,12 +69,18 @@ class TrueNasRpcException extends TrueNasException {
     super.reason,
     super.forbidden,
     this.fieldErrors = const [],
+    this.unknownMethod = false,
   });
 
   /// The attributes the middleware refused, one per readable `data.extra`
   /// entry. Empty when the refusal named none, so a caller that ignores it
   /// behaves exactly as before.
   final List<TrueNasFieldError> fieldErrors;
+
+  /// The build has no method by this name (`ENOMETHOD`, or JSON-RPC's
+  /// `-32601`): a version gap, not a failure of the call. Lets a read try the
+  /// older method of the same name family.
+  final bool unknownMethod;
 }
 
 /// One attribute the middleware refused on a `*.create` or `*.update`, read
@@ -201,13 +207,21 @@ TrueNasRpcException trueNasRpcError(Object? error, {required String method}) {
   if (error is! Map) return TrueNasRpcException(error.toString());
   final data = error['data'];
   final message = error['message']?.toString() ?? 'RPC error';
-  if (data is! Map) return TrueNasRpcException(message);
+  final dataMap = data is Map ? data : null;
+  final errname = dataMap?['errname']?.toString().toUpperCase();
+  // The middleware's own ENOMETHOD, or the bare JSON-RPC "method not found".
+  final unknown =
+      errname == 'ENOMETHOD' ||
+      error['code'] == -32601 ||
+      (dataMap == null && message.toLowerCase() == 'method not found');
+  if (dataMap == null) {
+    return TrueNasRpcException(message, unknownMethod: unknown);
+  }
 
-  final reason = data['reason']?.toString();
-  final errname = data['errname']?.toString().toUpperCase();
-  final errno = data['error'];
+  final reason = dataMap['reason']?.toString();
+  final errno = dataMap['error'];
   final text = (reason == null || reason.isEmpty) ? message : reason;
-  final fieldErrors = _fieldErrorsIn(data['extra']);
+  final fieldErrors = _fieldErrorsIn(dataMap['extra']);
 
   final eacces = errname == 'EACCES' || (errname == null && errno == 13);
   final eperm = errname == 'EPERM' || (errname == null && errno == 1);
@@ -221,7 +235,11 @@ TrueNasRpcException trueNasRpcError(Object? error, {required String method}) {
   if (eacces || (eperm && method.startsWith('service.'))) {
     return TrueNasRpcException(text, forbidden: true, fieldErrors: fieldErrors);
   }
-  return TrueNasRpcException(text, fieldErrors: fieldErrors);
+  return TrueNasRpcException(
+    text,
+    fieldErrors: fieldErrors,
+    unknownMethod: unknown,
+  );
 }
 
 /// An RPC error frame, held until [TrueNasWsClient._rawCall] knows which

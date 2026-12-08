@@ -16,7 +16,8 @@ import '../test_helpers/settings_scope.dart';
 import 'truenas_world.dart';
 
 /// A machine every System line can answer: two valid certificates, three
-/// time servers, an update check that finds nothing, mail sent through
+/// time servers, a 25.04 machine that finds no update (its `update.status`
+/// is unknown, so the read falls back to `update.check_available`), mail sent through
 /// `smtp.example.com`, and twelve system services of which three run.
 ///
 /// Dates are built from the clock at the moment the world is made, so the
@@ -105,11 +106,29 @@ Map<String, Object?> trueNasSystemSettledWorld() => {
   ],
 };
 
-/// Settled, with an update to 25.10.7, one certificate expiring in 21 days,
-/// and no mail server set up.
+/// Settled, on 25.10 with an update to 25.10.1 (`update.status` answers, so the
+/// 25.04 read is never made), one certificate expiring in 21 days, and no mail
+/// server set up.
 Map<String, Object?> trueNasSystemAttentionWorld() => {
   ...trueNasSystemSettledWorld(),
-  'update.check_available': {'status': 'AVAILABLE', 'version': '25.10.7'},
+  'update.status': {
+    'code': 'NORMAL',
+    'status': {
+      'current_version': {
+        'train': 'TrueNAS-SCALE-Fangtooth',
+        'profile': 'stable',
+        'matches_profile': true,
+      },
+      'new_version': {
+        'version': '25.10.1',
+        'manifest': null,
+        'release_notes': null,
+        'release_notes_url': null,
+      },
+    },
+    'error': null,
+    'update_download_progress': null,
+  },
   'certificate.query': [
     {
       'id': 1,
@@ -127,6 +146,49 @@ Map<String, Object?> trueNasSystemAttentionWorld() => {
     },
   ],
   'mail.config': <String, Object?>{},
+};
+
+/// Settled, on 25.10, with the update check failed: the server answers
+/// `ERROR` with `ENOPKG` (no release on the profile), as the middleware does
+/// for a refused check, not as a JSON-RPC error frame.
+Map<String, Object?> trueNasSystemUpdateFailedWorld() => {
+  ...trueNasSystemSettledWorld(),
+  'system.version': 'TrueNAS-SCALE-25.10.1',
+  'system.info': {'hostname': 'nas', 'version': '25.10.1'},
+  'update.status': {
+    'code': 'ERROR',
+    'status': null,
+    'error': {
+      'errname': 'ENOPKG',
+      'reason': '[ENOPKG] No releases match specified update profile',
+    },
+    'update_download_progress': null,
+  },
+};
+
+/// Settled, on 25.10, with 25.10.1 downloading at 40 percent.
+Map<String, Object?> trueNasSystemUpdateDownloadingWorld() => {
+  ...trueNasSystemSettledWorld(),
+  'system.version': 'TrueNAS-SCALE-25.10.1',
+  'system.info': {'hostname': 'nas', 'version': '25.10.1'},
+  'update.status': {
+    'code': 'NORMAL',
+    'status': {
+      'current_version': {'profile': 'stable', 'matches_profile': true},
+      'new_version': {
+        'version': '25.10.1',
+        'manifest': null,
+        'release_notes': null,
+        'release_notes_url': null,
+      },
+    },
+    'error': null,
+    'update_download_progress': {
+      'percent': 40,
+      'description': 'Downloading update',
+      'version': '25.10.1',
+    },
+  },
 };
 
 String _in(Duration ahead) => DateTime.now().add(ahead).toIso8601String();
@@ -198,6 +260,14 @@ class TrueNasSystemCatalogBackend extends TrueNasWsClient {
   Object? _answer(String method) {
     if (unreachable && method != 'system.info' && method != 'system.version') {
       throw StateError('catalog: the server does not answer');
+    }
+    // A 25.04 world has no `update.status`: the server says so, as the
+    // middleware does, and the read falls back to `update.check_available`.
+    if (method == 'update.status' && !world.containsKey(method)) {
+      throw const TrueNasRpcException(
+        '[ENOMETHOD] Method update.status not found',
+        unknownMethod: true,
+      );
     }
     return world[method];
   }
