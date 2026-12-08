@@ -13,8 +13,9 @@ abstract class TrueNasApiBase {
     String method,
     T Function(Map<String, dynamic>) fromJson, [
     List<dynamic> params = const [],
+    Duration? timeout,
   ]) async {
-    final result = await client.call(method, params);
+    final result = await client.call(method, params, timeout);
     return jsonObjects(result, fromJson);
   }
 
@@ -23,8 +24,9 @@ abstract class TrueNasApiBase {
   Future<List<Map<String, dynamic>>> queryRawList(
     String method, [
     List<dynamic> params = const [],
+    Duration? timeout,
   ]) async {
-    final result = await client.call(method, params);
+    final result = await client.call(method, params, timeout);
     return jsonObjects(result, (row) => row);
   }
 
@@ -34,9 +36,10 @@ abstract class TrueNasApiBase {
   Future<T?> queryFirst<T>(
     String method,
     T Function(Map<String, dynamic>) fromJson,
-    List<dynamic> params,
-  ) async {
-    final rows = await queryRawList(method, params);
+    List<dynamic> params, [
+    Duration? timeout,
+  ]) async {
+    final rows = await queryRawList(method, params, timeout);
     return rows.isEmpty ? null : fromJson(rows.first);
   }
 
@@ -46,8 +49,9 @@ abstract class TrueNasApiBase {
     String method,
     T Function(Map<String, dynamic>) fromJson, [
     List<dynamic> params = const [],
+    Duration? timeout,
   ]) async {
-    final result = await client.call(method, params);
+    final result = await client.call(method, params, timeout);
     final map = mapOrNull(result);
     if (map == null) {
       throw TrueNasException('Unexpected $method response');

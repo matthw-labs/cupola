@@ -32,7 +32,11 @@ class _Nas extends TrueNasWsClient {
   final Object? check;
 
   @override
-  Future<dynamic> call(String method, [List<dynamic> params = const []]) async {
+  Future<dynamic> call(
+    String method, [
+    List<dynamic> params = const [],
+    Duration? timeout,
+  ]) async {
     final answer = switch (method) {
       'update.status' => status,
       'update.check_available' => check,

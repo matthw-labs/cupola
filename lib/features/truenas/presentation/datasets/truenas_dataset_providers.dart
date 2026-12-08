@@ -27,6 +27,19 @@ final truenasSnapshotsProvider = FutureProvider.autoDispose
           .getSnapshots(dataset, namespace: namespace);
     }, retry: noProviderRetry);
 
+/// One snapshot's used space and creation date, read row by row as the list
+/// draws it. A failure is the row's own `used —`; the list still reads.
+final truenasSnapshotDetailProvider = FutureProvider.autoDispose
+    .family<TrueNasSnapshot?, String>((ref, id) async {
+      ref.watch(truenasClientProvider);
+      final namespace = await ref.watch(
+        truenasSnapshotNamespaceProvider.future,
+      );
+      return ref
+          .watch(truenasDatasetApiProvider)
+          .getSnapshotDetail(id, namespace: namespace);
+    }, retry: noProviderRetry);
+
 /// What uses a dataset. A failure leaves the page's "Used by" section out; the
 /// rest of the page still reads.
 final truenasDatasetAttachmentsProvider = FutureProvider.autoDispose

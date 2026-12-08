@@ -7,46 +7,77 @@ import 'package:cupola/features/truenas/domain/truenas_words.dart';
 /// it opens (null when no page of this app shows that thing).
 typedef TrueNasUsedBy = ({String label, String? route});
 
-/// The "Used by" rows for [attachments], one per name, in the order TrueNAS
-/// gives them. A share has no page of its own in this app (its edit sheet
-/// sits on the Shares tab, keyed by nothing a route can name), so a share
-/// row is plain; an app opens its page.
-List<TrueNasUsedBy> datasetUsedBy(List<TrueNasDatasetAttachment> attachments) {
-  return [
-    for (final attachment in attachments)
-      for (final name in attachment.names)
-        if (_usedByLabel(attachment.type, name) case final label?)
-          (
-            label: label,
-            route: _isApp(attachment.type) && name.isNotEmpty
-                ? ServiceRoutes.truenasApp(name)
-                : null,
-          ),
-  ];
+/// What the `virt` attachment means. TrueNAS keys containers and VMs on the
+/// pool by that name, not by a machine: it means the pool holds their disks.
+const _containersAndVms = 'Containers and VMs keep their disks here';
+
+/// The "Used by" rows for [attachments], in the order TrueNAS gives them. A
+/// share has no page of its own in this app (its edit sheet sits on the
+/// Shares tab, keyed by nothing a route can name), so a share row is plain;
+/// an app opens its page.
+///
+/// [appTitles] maps an app's id to its title, when the apps list has loaded:
+/// an app reads its title, and its id until then. The route always uses the
+/// id.
+List<TrueNasUsedBy> datasetUsedBy(
+  List<TrueNasDatasetAttachment> attachments, {
+  Map<String, String> appTitles = const {},
+}) {
+  final rows = <TrueNasUsedBy>[];
+  var sawVirtualization = false;
+  for (final attachment in attachments) {
+    final type = attachment.type.trim();
+    if (type == 'Virtualization') {
+      // One sentence whatever the name: the attachment is the pool itself.
+      final named = attachment.names.any((name) => name.trim().isNotEmpty);
+      if (named && !sawVirtualization) {
+        sawVirtualization = true;
+        rows.add((label: _containersAndVms, route: null));
+      }
+      continue;
+    }
+    for (final name in attachment.names) {
+      final label = _usedByLabel(type, name, appTitles: appTitles);
+      if (label == null) continue;
+      rows.add((
+        label: label,
+        route: _isApp(type) && name.isNotEmpty
+            ? ServiceRoutes.truenasApp(name)
+            : null,
+      ));
+    }
+  }
+  return rows;
 }
 
 bool _isApp(String type) => type.trim() == 'Apps';
 
 /// The sentence for one attachment, or null when there is nothing to say.
-String? _usedByLabel(String type, String name) {
-  final kind = switch (type.trim()) {
+String? _usedByLabel(
+  String type,
+  String name, {
+  required Map<String, String> appTitles,
+}) {
+  final kind = switch (type) {
     'SMB Share' => 'SMB share',
     'NFS Share' => 'NFS share',
     'iSCSI Extent' => 'iSCSI extent',
     'NVMe-oF Namespace' => 'NVMe-oF namespace',
     'Apps' => 'App',
     'VM' => 'VM',
-    'Virtualization' => 'Virtual machine or container',
     'Replication' => 'Replication task',
     'CloudSync Task' => 'Cloud sync task',
     'Rsync Task' => 'Rsync task',
+    'Snapshot Task' => 'Snapshot task',
     'Docker' => 'Docker',
     final other => other,
   };
   // A row names the thing: without a name there is nothing to say.
   final trimmedName = name.trim();
   if (trimmedName.isEmpty) return null;
-  return kind.isEmpty ? trimmedName : '$kind $trimmedName';
+  final title = _isApp(type) ? appTitles[trimmedName]?.trim() : null;
+  final shown = title != null && title.isNotEmpty ? title : trimmedName;
+  return kind.isEmpty ? shown : '$kind $shown';
 }
 
 /// The access a mode's permission bits grant, in words. Execute is left out:
@@ -131,8 +162,19 @@ String? datasetSpaceLine({String? used, String? available}) {
   return parts.isEmpty ? null : parts.join(dotSeparator);
 }
 
-/// The web UI path of a dataset's permissions editor (TrueNAS keeps it under
-/// `/ui/datasets/<id>/permissions/edit`). The id is one path segment, so its
-/// slashes are escaped: `tank/media` reads `tank%2Fmedia`.
-String datasetPermissionsPath(String datasetId) =>
-    '/ui/datasets/${Uri.encodeComponent(datasetId)}/permissions/edit';
+/// The web UI path of a dataset's permissions editor. An access list is
+/// edited by TrueNAS's ACL editor, which takes the mountpoint as its `path`
+/// query: `/ui/datasets/acl/edit?path=/mnt/tank/media`. Otherwise the simple
+/// editor, under `/ui/datasets/<id>/permissions/edit`, where the id is one
+/// path segment, so its slashes are escaped: `tank/media` reads
+/// `tank%2Fmedia`.
+String datasetPermissionsPath(
+  String datasetId, {
+  String? mountpoint,
+  bool acl = false,
+}) {
+  if (acl && mountpoint != null && mountpoint.isNotEmpty) {
+    return '/ui/datasets/acl/edit?path=${Uri.encodeQueryComponent(mountpoint)}';
+  }
+  return '/ui/datasets/${Uri.encodeComponent(datasetId)}/permissions/edit';
+}

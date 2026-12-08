@@ -194,6 +194,16 @@ void main() {
       expect(rows.every((row) => row.route == null), isTrue);
     });
 
+    test('a snapshot task reads in sentence case', () {
+      final rows = datasetUsedBy(const [
+        TrueNasDatasetAttachment(
+          type: 'Snapshot Task',
+          names: ['data/AppsData'],
+        ),
+      ]);
+      expect(rows.single.label, 'Snapshot task data/AppsData');
+    });
+
     test('nothing used, or only blank names, gives no rows', () {
       expect(datasetUsedBy(const []), isEmpty);
       expect(
@@ -202,6 +212,48 @@ void main() {
         ]),
         isEmpty,
       );
+    });
+  });
+
+  group('datasetUsedBy with what the server calls it', () {
+    test(
+      'Virtualization is the pool holding containers and VMs: one plain row',
+      () {
+        final rows = datasetUsedBy(const [
+          TrueNasDatasetAttachment(type: 'Virtualization', names: ['tank']),
+          TrueNasDatasetAttachment(type: 'Virtualization', names: ['other']),
+        ]);
+        expect(rows, [
+          (label: 'Containers and VMs keep their disks here', route: null),
+        ]);
+      },
+    );
+
+    test('an app reads its title when the apps list knows it, else its id', () {
+      final rows = datasetUsedBy(
+        const [
+          TrueNasDatasetAttachment(
+            type: 'Apps',
+            names: ['syncthing', 'radarr'],
+          ),
+        ],
+        appTitles: const {'syncthing': 'Syncthing'},
+      );
+      expect(
+        [for (final row in rows) row.label],
+        ['App Syncthing', 'App radarr'],
+      );
+      expect(rows[0].route, '/stack/truenas/apps/app/syncthing');
+    });
+
+    test('a blank app title falls back to the id', () {
+      final rows = datasetUsedBy(
+        const [
+          TrueNasDatasetAttachment(type: 'Apps', names: ['syncthing']),
+        ],
+        appTitles: const {'syncthing': '  '},
+      );
+      expect(rows.single.label, 'App syncthing');
     });
   });
 
@@ -215,5 +267,34 @@ void main() {
         'https://nas.local:8443/ui/datasets/tank%2Fmedia/permissions/edit',
       );
     });
+
+    test('an access list opens the ACL editor on the mountpoint', () {
+      final path = datasetPermissionsPath(
+        'tank/media',
+        mountpoint: '/mnt/tank/media',
+        acl: true,
+      );
+      expect(path, '/ui/datasets/acl/edit?path=%2Fmnt%2Ftank%2Fmedia');
+      final uri = trueNasWebUiUri('https://nas.local:8443/ui', path);
+      expect(
+        uri?.toString(),
+        'https://nas.local:8443/ui/datasets/acl/edit?path=%2Fmnt%2Ftank%2Fmedia',
+      );
+      expect(uri?.queryParameters['path'], '/mnt/tank/media');
+    });
+
+    test(
+      'without an access list, or without a mountpoint, the simple editor',
+      () {
+        expect(
+          datasetPermissionsPath('tank/media', mountpoint: '/mnt/tank/media'),
+          '/ui/datasets/tank%2Fmedia/permissions/edit',
+        );
+        expect(
+          datasetPermissionsPath('tank/media', acl: true),
+          '/ui/datasets/tank%2Fmedia/permissions/edit',
+        );
+      },
+    );
   });
 }

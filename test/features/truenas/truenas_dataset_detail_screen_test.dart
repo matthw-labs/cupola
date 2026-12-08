@@ -2,11 +2,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'dart:async';
+
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/byte_format.dart';
 import 'package:cupola/core/widgets/pressable_scale.dart';
+import 'package:cupola/core/widgets/shimmer_placeholder.dart';
+import 'package:cupola/features/qbittorrent/domain/models/parse_utils.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/features/truenas/domain/models/app.dart';
 import 'package:cupola/features/truenas/domain/models/dataset.dart';
+import 'package:cupola/features/truenas/presentation/apps/truenas_apps_providers.dart';
 import 'package:cupola/features/truenas/presentation/datasets/truenas_dataset_detail_screen.dart';
 import 'package:cupola/features/truenas/presentation/datasets/truenas_dataset_providers.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
@@ -52,6 +58,10 @@ Future<void> _pump(
   TrueNasDataset dataset = _media,
   Object attachments = _attachments,
   Object stat = _stat,
+  List<TrueNasApp> apps = const [],
+  List<TrueNasSnapshot> snapshots = const [],
+  Future<TrueNasSnapshot?> Function(String id)? snapshotDetail,
+  void Function()? onAppsRead,
 }) async {
   tester.view.physicalSize = const Size(390 * 3, 844 * 3);
   tester.view.devicePixelRatio = 3;
@@ -69,7 +79,14 @@ Future<void> _pump(
         capabilityOverride(),
         truenasVersionProvider.overrideWith((ref) async => null),
         truenasDatasetProvider.overrideWith((ref, id) async => dataset),
-        truenasSnapshotsProvider.overrideWith((ref, id) async => const []),
+        truenasSnapshotsProvider.overrideWith((ref, id) async => snapshots),
+        truenasSnapshotDetailProvider.overrideWith(
+          (ref, id) => (snapshotDetail ?? (_) async => null)(id),
+        ),
+        truenasAppsProvider.overrideWith((ref) async {
+          onAppsRead?.call();
+          return apps;
+        }),
         truenasDatasetAttachmentsProvider.overrideWith(
           (ref, id) => answer<List<TrueNasDatasetAttachment>>(attachments),
         ),
@@ -84,7 +101,18 @@ Future<void> _pump(
   );
   await tester.pump();
   await tester.pump();
+  // The apps list is read once the attachments say an app is there.
+  await tester.pump();
 }
+
+/// Scrolls the page until the snapshot rows, which the lazy list builds only
+/// on screen, carry [name].
+Future<void> _scrollToSnapshots(WidgetTester tester, String name) =>
+    tester.dragUntilVisible(
+      find.text(name),
+      find.byType(CustomScrollView),
+      const Offset(0, -200),
+    );
 
 /// The vertical position of [text], to check the order sections read in.
 double _top(WidgetTester tester, String text) =>
@@ -242,4 +270,212 @@ void main() {
     await _pump(tester);
     expect(find.text('LZ4${dotSeparator}1.02×'), findsOneWidget);
   });
+
+  testWidgets(
+    'Used by reads an app by its title, and the containers line once',
+    (tester) async {
+      await _pump(
+        tester,
+        attachments: const [
+          TrueNasDatasetAttachment(type: 'Apps', names: ['jellyfin', 'radarr']),
+          TrueNasDatasetAttachment(type: 'Virtualization', names: ['tank']),
+        ],
+        apps: const [
+          TrueNasApp(name: 'jellyfin', title: 'Jellyfin', state: 'RUNNING'),
+        ],
+      );
+      expect(find.text('App Jellyfin'), findsOneWidget);
+      expect(find.text('App radarr'), findsOneWidget);
+      expect(
+        find.text('Containers and VMs keep their disks here'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('a snapshot row shows its name, then its used space and date', (
+    tester,
+  ) async {
+    final detail = Completer<TrueNasSnapshot?>();
+    // A past year, so the year shows whatever today is: the widget path takes
+    // no `now`, and 12 Mar 2024 was a Tuesday.
+    final created = DateTime(2024, 3, 12);
+    await _pump(
+      tester,
+      snapshots: const [
+        TrueNasSnapshot(
+          id: 'tank/media@daily',
+          name: 'daily',
+          dataset: 'tank/media',
+        ),
+      ],
+      snapshotDetail: (_) => detail.future,
+    );
+    await _scrollToSnapshots(tester, 'daily');
+    expect(find.text('daily'), findsOneWidget);
+    // The second line is a skeleton of the text's height until the read lands.
+    expect(find.byType(ShimmerPlaceholder), findsOneWidget);
+
+    detail.complete(
+      TrueNasSnapshot(
+        id: 'tank/media@daily',
+        name: 'daily',
+        dataset: 'tank/media',
+        usedBytes: 1073741824,
+        createdMs: created.millisecondsSinceEpoch,
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(
+      find.text(
+        'used ${formatSize(1073741824)}$dotSeparator'
+        'Tue 12 Mar 2024',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a failed snapshot read reads used em dash, never 0', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      snapshots: const [
+        TrueNasSnapshot(
+          id: 'tank/media@daily',
+          name: 'daily',
+          dataset: 'tank/media',
+        ),
+      ],
+      snapshotDetail: (_) async => throw Exception('no reply'),
+    );
+    await _scrollToSnapshots(tester, 'daily');
+    expect(find.text('daily'), findsOneWidget);
+    expect(find.text('used —'), findsOneWidget);
+    expect(find.text('used 0 B'), findsNothing);
+  });
+
+  testWidgets('a dataset with no app never reads the apps list', (
+    tester,
+  ) async {
+    var appReads = 0;
+    await _pump(
+      tester,
+      attachments: const [
+        TrueNasDatasetAttachment(type: 'SMB Share', names: ['media']),
+      ],
+      onAppsRead: () => appReads++,
+    );
+    expect(find.text('SMB share media'), findsOneWidget);
+    expect(appReads, 0);
+  });
+
+  testWidgets('a dataset with an app reads the apps list for its titles', (
+    tester,
+  ) async {
+    var appReads = 0;
+    await _pump(tester, onAppsRead: () => appReads++);
+    expect(appReads, greaterThan(0));
+  });
+
+  testWidgets('a snapshot of 0 bytes reads used 0 B, not an unknown figure', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      snapshots: const [
+        TrueNasSnapshot(
+          id: 'tank/media@new',
+          name: 'new',
+          dataset: 'tank/media',
+        ),
+      ],
+      snapshotDetail: (_) async => const TrueNasSnapshot(
+        id: 'tank/media@new',
+        name: 'new',
+        dataset: 'tank/media',
+        usedBytes: 0,
+      ),
+    );
+    await _scrollToSnapshots(tester, 'new');
+    await tester.pump();
+    expect(find.text('used ${formatBytes(0)}'), findsOneWidget);
+    expect(find.text('used —'), findsNothing);
+  });
+
+  testWidgets(
+    'another dataset on the same route starts at the top of its page',
+    (tester) async {
+      tester.view.physicalSize = const Size(390 * 3, 844 * 3);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+
+      // The route keys the page by its id (router.dart), so the second dataset
+      // is a fresh page rather than the first one scrolled.
+      final overrides = [
+        ...await settingsScopeOverrides(configured: const [ServiceKey.truenas]),
+        capabilityOverride(),
+        truenasVersionProvider.overrideWith((ref) async => null),
+        truenasDatasetProvider.overrideWith(
+          (ref, id) async => TrueNasDataset(
+            id: id,
+            name: id,
+            pool: id.split('/').first,
+            type: 'FILESYSTEM',
+            mountpoint: '/mnt/$id',
+          ),
+        ),
+        truenasSnapshotsProvider.overrideWith((ref, id) async => const []),
+        truenasAppsProvider.overrideWith((ref) async => const []),
+        truenasDatasetAttachmentsProvider.overrideWith(
+          (ref, id) async => const <TrueNasDatasetAttachment>[],
+        ),
+        truenasDatasetStatProvider.overrideWith((ref, path) async => _stat),
+      ];
+      Widget page(String id) =>
+          TrueNasDatasetDetailScreen(key: ValueKey(id), datasetId: id);
+      final offset = find.descendant(
+        of: find.byType(CustomScrollView),
+        matching: find.byType(Scrollable),
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: overrides,
+          child: MaterialApp(home: page('tank/media')),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
+      await tester.pump();
+      expect(
+        tester.state<ScrollableState>(offset).position.pixels,
+        greaterThan(0),
+      );
+      final first = tester.state<State>(
+        find.byType(TrueNasDatasetDetailScreen),
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: overrides,
+          child: MaterialApp(home: page('backup/copies')),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      // The page is a new State, not the first dataset's scrolled one.
+      expect(
+        identical(
+          first,
+          tester.state<State>(find.byType(TrueNasDatasetDetailScreen)),
+        ),
+        isFalse,
+      );
+      expect(tester.state<ScrollableState>(offset).position.pixels, 0);
+      expect(find.text('copies'), findsWidgets);
+    },
+  );
 }

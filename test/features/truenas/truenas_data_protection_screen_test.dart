@@ -23,7 +23,11 @@ class _ProtectionClient extends TrueNasWsClient {
   final List<String> calls = [];
 
   @override
-  Future<dynamic> call(String method, [List<dynamic> params = const []]) async {
+  Future<dynamic> call(
+    String method, [
+    List<dynamic> params = const [],
+    Duration? timeout,
+  ]) async {
     calls.add(method);
     if (failing.contains(method)) throw StateError('no answer from $method');
     return world[method];

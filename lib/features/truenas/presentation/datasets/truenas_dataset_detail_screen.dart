@@ -12,14 +12,17 @@ import 'package:cupola/core/utils/date_format.dart';
 import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/core/widgets/app_dialog.dart';
 import 'package:cupola/core/widgets/app_skeleton.dart';
+import 'package:cupola/core/widgets/shimmer_placeholder.dart';
 import 'package:cupola/core/widgets/inline_error_retry.dart';
 import 'package:cupola/core/widgets/pressable_scale.dart';
 import 'package:cupola/core/widgets/section_header.dart';
 import 'package:cupola/features/qbittorrent/domain/models/parse_utils.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/features/truenas/domain/models/app.dart';
 import 'package:cupola/features/truenas/domain/models/dataset.dart';
 import 'package:cupola/features/truenas/domain/truenas_dataset_words.dart';
+import 'package:cupola/features/truenas/presentation/apps/truenas_apps_providers.dart';
 import 'package:cupola/features/truenas/presentation/datasets/truenas_dataset_actions.dart';
 import 'package:cupola/features/truenas/presentation/datasets/truenas_dataset_providers.dart';
 import 'package:cupola/features/truenas/presentation/truenas_actions.dart';
@@ -365,21 +368,7 @@ class _SnapshotTile extends ConsumerWidget {
                   snapshot.name,
                   style: theme.textTheme.bodyMedium!.weight(FontWeight.w600),
                 ),
-                Text(
-                  [
-                    'used ${snapshot.usedBytes != null ? formatSize(snapshot.usedBytes!) : '—'}',
-                    // The dense-row date voice, matching the activity feed.
-                    if (snapshot.createdMs != null)
-                      formatIsoDate(
-                        DateTime.fromMillisecondsSinceEpoch(
-                          snapshot.createdMs!,
-                        ).toIso8601String(),
-                      ),
-                  ].join(dotSeparator),
-                  style: theme.textTheme.labelSmall!.tabular.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
+                _SnapshotDetailLine(snapshotId: snapshot.id),
               ],
             ),
           ),
@@ -424,6 +413,58 @@ class _SnapshotTile extends ConsumerWidget {
   }
 }
 
+/// The second line of a snapshot row: its used space and creation date. The
+/// list reads names only, so this is one read per row, drawn as a skeleton
+/// line of the text's height until it lands. A failed read reads `used —`:
+/// an unknown figure is never 0.
+class _SnapshotDetailLine extends ConsumerWidget {
+  final String snapshotId;
+  const _SnapshotDetailLine({required this.snapshotId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final style = theme.textTheme.labelSmall!.tabular.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    final detail = ref.watch(truenasSnapshotDetailProvider(snapshotId));
+    return detail.when(
+      loading: () => Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: ShimmerPlaceholder.text(
+          width: 132,
+          height: (style.fontSize ?? 12) * (style.height ?? 1.2),
+        ),
+      ),
+      error: (_, _) => Text(_snapshotDetailWords(null), style: style),
+      data: (read) => Text(_snapshotDetailWords(read), style: style),
+    );
+  }
+}
+
+/// `used 1.2 GB · Thu 12 Mar`, or `used 1.2 GB · Tue 12 Mar 2024` in another
+/// year: the used space and the creation date of a
+/// snapshot; the date is left out when the server did not say.
+String _snapshotDetailWords(TrueNasSnapshot? read) {
+  final used = read?.usedBytes;
+  final created = read?.createdMs;
+  // A snapshot of 0 bytes is a known 0; only a missing figure is `—`.
+  final usedWord = switch (used) {
+    null => '—',
+    0 => formatBytes(0),
+    final bytes => formatSize(bytes),
+  };
+  return [
+    'used $usedWord',
+    // The lexicon's list date (`Tue 29 Sep`, the year only in another year),
+    // in the phone's day and month order.
+    if (created != null)
+      formatShortDate(
+        DateTime.fromMillisecondsSinceEpoch(created).toIso8601String(),
+      ),
+  ].join(dotSeparator);
+}
+
 /// Who uses the dataset: one row per share, app, VM or task on it. A read that
 /// fails leaves the section out, and the page reads on without it.
 class _UsedBySection extends ConsumerWidget {
@@ -435,6 +476,15 @@ class _UsedBySection extends ConsumerWidget {
     final attachments = ref.watch(
       truenasDatasetAttachmentsProvider(dataset.id),
     );
+    // An app reads its title once the apps list has loaded, and its id until
+    // then: the page never waits on the list. A dataset with no app never
+    // reads the list at all.
+    final hasApps =
+        attachments.asData?.value.any((a) => a.type.trim() == 'Apps') ?? false;
+    final List<TrueNasApp> apps = hasApps
+        ? ref.watch(truenasAppsProvider).asData?.value ?? const []
+        : const [];
+    final appTitles = {for (final app in apps) app.name: app.title};
     return attachments.when(
       loading: () => _DatasetSection(
         title: 'Used by',
@@ -442,7 +492,7 @@ class _UsedBySection extends ConsumerWidget {
       ),
       error: (_, _) => const SizedBox.shrink(),
       data: (list) {
-        final rows = datasetUsedBy(list);
+        final rows = datasetUsedBy(list, appTitles: appTitles);
         return _DatasetSection(
           title: 'Used by',
           children: rows.isEmpty
@@ -508,7 +558,11 @@ class _PermissionsSection extends ConsumerWidget {
             onTap: () => openTrueNasWebUi(
               context,
               ref,
-              datasetPermissionsPath(dataset.id),
+              datasetPermissionsPath(
+                dataset.id,
+                mountpoint: dataset.mountpoint,
+                acl: s.acl,
+              ),
             ),
           ),
         ],

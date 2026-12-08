@@ -106,7 +106,11 @@ class TrueNasDataset {
   }
 }
 
-/// A ZFS snapshot from `zfs.snapshot.query`.
+/// A ZFS snapshot from `zfs.snapshot.query` / `pool.snapshot.query`.
+///
+/// The list call reads names only (`select: ['name']`), so a list row carries
+/// just [id], [name] and [dataset]; its used space and creation date come from
+/// the one-snapshot read, see `getSnapshotDetail`.
 class TrueNasSnapshot {
   final String id;
   final String name;
@@ -139,17 +143,37 @@ class TrueNasSnapshot {
         if (seconds != null) createdMs = seconds * 1000;
       }
     }
+    // A full name is `dataset@snapshot`; the list shape carries the parts as
+    // their own keys, and either way the pieces are read the same.
+    final fullName = stringOrNull(json['name']) ?? '';
+    final at = fullName.indexOf('@');
     return TrueNasSnapshot(
-      id: stringOrNull(json['id']) ?? stringOrNull(json['name']) ?? '',
+      id: stringOrNull(json['id']) ?? fullName,
       name:
           stringOrNull(json['snapshot_name']) ??
-          stringOrNull(json['name']) ??
-          '',
-      dataset: stringOrNull(json['dataset']) ?? '',
+          (at >= 0 ? fullName.substring(at + 1) : fullName),
+      dataset:
+          stringOrNull(json['dataset']) ??
+          (at >= 0 ? fullName.substring(0, at) : ''),
       usedBytes: _propInt(props?['used']),
       createdMs: createdMs,
     );
   }
+}
+
+/// Newest name first, the order TrueNAS's own snapshot page reads. Names that
+/// are automatic timestamps (`auto-2026-12-08_00-00`) sort newest first by
+/// their text; a manual name sorts among them by its plain text. Equal names
+/// keep the server's order (a stable sort over the indexes).
+List<TrueNasSnapshot> snapshotsByNameNewestFirst(
+  List<TrueNasSnapshot> snapshots,
+) {
+  final order = List<int>.generate(snapshots.length, (i) => i)
+    ..sort((a, b) {
+      final byName = snapshots[b].name.compareTo(snapshots[a].name);
+      return byName != 0 ? byName : a.compareTo(b);
+    });
+  return [for (final i in order) snapshots[i]];
 }
 
 /// One thing that uses a dataset, from `pool.dataset.attachments`: a share

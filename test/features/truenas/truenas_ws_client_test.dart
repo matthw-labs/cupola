@@ -263,6 +263,56 @@ void main() {
     },
   );
 
+  // Scaled to the real windows: the default call timeout (15 s) is 300 ms here,
+  // and a heavy read's reply after 20 s is 600 ms, so the ratio is kept.
+  test(
+    'a call with a longer timeout waits for a reply the default would miss',
+    () async {
+      server.delayedMethods['pool.dataset.query'] = const Duration(
+        milliseconds: 600,
+      );
+      final client = _LoopbackClient(
+        baseUrl: server.url,
+        callTimeout: const Duration(milliseconds: 300),
+      );
+      addTearDown(client.close);
+
+      expect(
+        await client.call(
+          'pool.dataset.query',
+          const [],
+          const Duration(seconds: 2),
+        ),
+        'ok',
+      );
+    },
+  );
+
+  test(
+    'the default call timeout still ends a call that the reply misses',
+    () async {
+      server.delayedMethods['pool.dataset.query'] = const Duration(
+        milliseconds: 600,
+      );
+      final client = _LoopbackClient(
+        baseUrl: server.url,
+        callTimeout: const Duration(milliseconds: 300),
+      );
+      addTearDown(client.close);
+
+      await expectLater(
+        client.call('pool.dataset.query'),
+        throwsA(
+          isA<TrueNasException>().having(
+            (e) => e.reason,
+            'reason',
+            ServiceFailureReason.timeout,
+          ),
+        ),
+      );
+    },
+  );
+
   test('in-flight calls fail when the connection is dropped', () async {
     server.silentMethods.addAll({'a.slow', 'b.slow'});
     final client = _LoopbackClient(

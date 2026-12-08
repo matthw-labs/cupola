@@ -2062,6 +2062,22 @@ void main() {
       );
     });
 
+    testWidgets('another dataset in the same route is a fresh page', (
+      tester,
+    ) async {
+      await lands(
+        tester,
+        '/stack/truenas/datasets/detail?id=backup/copies',
+        at: '/stack/truenas/storage/dataset?id=backup/copies',
+        drawn: find.byWidgetPredicate(
+          (w) =>
+              w is TrueNasDatasetDetailScreen &&
+              w.key == const ValueKey('backup/copies') &&
+              w.datasetId == 'backup/copies',
+        ),
+      );
+    });
+
     testWidgets('datasets/detail with no id goes to the Datasets view', (
       tester,
     ) async {

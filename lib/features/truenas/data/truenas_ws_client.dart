@@ -261,6 +261,12 @@ class _RpcError {
 typedef TrueNasJobProgress =
     void Function(double? percent, String? description);
 
+/// How long a heavy read may go unanswered. TrueNAS answers these slowly while
+/// it is busy (a full dataset tree, every attachment of a dataset, a snapshot
+/// list); a slow server is not a dead one. The socket's half-open check still
+/// uses [TrueNasWsClient.callTimeout].
+const Duration truenasHeavyReadTimeout = Duration(seconds: 45);
+
 class TrueNasWsClient {
   final String baseUrl;
   final String apiKey;
@@ -538,10 +544,15 @@ class TrueNasWsClient {
     }
   }
 
-  /// Calls a JSON-RPC method, connecting/authenticating on first use.
-  Future<dynamic> call(String method, [List<dynamic> params = const []]) async {
+  /// Calls a JSON-RPC method, connecting/authenticating on first use. [timeout]
+  /// is how long this call may go unanswered; null takes [callTimeout].
+  Future<dynamic> call(
+    String method, [
+    List<dynamic> params = const [],
+    Duration? timeout,
+  ]) async {
     await _ensureConnected();
-    return _rawCall(method, params);
+    return _rawCall(method, params, timeout);
   }
 
   /// Invokes a *job* method (one that returns an integer job id) and waits for
@@ -603,7 +614,11 @@ class TrueNasWsClient {
     }
   }
 
-  Future<dynamic> _rawCall(String method, List<dynamic> params) {
+  Future<dynamic> _rawCall(
+    String method,
+    List<dynamic> params, [
+    Duration? timeout,
+  ]) {
     final socket = _socket;
     if (socket == null) {
       return Future.error(const TrueNasException('No open connection'));
@@ -627,7 +642,7 @@ class TrueNasWsClient {
           test: (e) => e is _RpcError,
         )
         .timeout(
-          callTimeout,
+          timeout ?? callTimeout,
           onTimeout: () {
             _pending.remove(id);
             // A call that never came back means one of two things. If the socket

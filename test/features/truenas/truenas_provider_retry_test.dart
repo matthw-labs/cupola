@@ -29,7 +29,11 @@ class _DarkNas extends TrueNasWsClient {
   int calls = 0;
 
   @override
-  Future<dynamic> call(String method, [List<dynamic> params = const []]) async {
+  Future<dynamic> call(
+    String method, [
+    List<dynamic> params = const [],
+    Duration? timeout,
+  ]) async {
     calls++;
     throw const TrueNasException(
       'connection refused',

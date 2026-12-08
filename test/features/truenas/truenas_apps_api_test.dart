@@ -12,7 +12,11 @@ class _Nas extends TrueNasWsClient {
   final List<(String, List<dynamic>)> calls = [];
 
   @override
-  Future<dynamic> call(String method, [List<dynamic> params = const []]) async {
+  Future<dynamic> call(
+    String method, [
+    List<dynamic> params = const [],
+    Duration? timeout,
+  ]) async {
     calls.add((method, params));
     return answers[method];
   }
