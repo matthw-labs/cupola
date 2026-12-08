@@ -9,6 +9,7 @@ import 'package:cupola/core/widgets/service_overview.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/truenas/domain/truenas_view.dart';
 import 'package:cupola/features/truenas/presentation/apps/truenas_app_actions.dart';
+import 'package:cupola/features/truenas/presentation/datasets/truenas_dataset_detail_screen.dart';
 import 'package:cupola/features/truenas/presentation/storage/truenas_storage_screen.dart';
 import 'package:cupola/features/truenas/presentation/virt/truenas_virt_screen.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
@@ -94,6 +95,26 @@ void main() {
         ),
         width: 390,
         height: 844,
+      ),
+      // A page pushed over the tabs has no views bar: its name is in the page,
+      // and once the list has scrolled the bar says it, small, once.
+      CatalogScene(
+        'Dataset pushed and scrolled · the heading has gone under the bar, and '
+        'the bar names the page once',
+        (_) => trueNasPhone(
+          trueNasShell(
+            const TrueNasDatasetDetailScreen(datasetId: 'tank/media'),
+          ),
+        ),
+        width: 390,
+        height: 844,
+        act: (tester, scene) async {
+          await tester.drag(
+            find.descendant(of: scene, matching: find.byType(CustomScrollView)),
+            const Offset(0, -400),
+          );
+          await tester.pumpAndSettle();
+        },
       ),
       CatalogScene(
         'Text at 200% · Storage, view Pools: the views bar keeps its three '

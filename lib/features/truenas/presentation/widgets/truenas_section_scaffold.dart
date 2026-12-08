@@ -105,23 +105,38 @@ class TrueNasSectionScaffold extends StatelessWidget {
               ),
               child: floatingActionButton,
             ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          PageTitle(title, summary: subtitle == null ? null : Text(subtitle!)),
-          // A section's tabs sit under its name, not over it.
-          ?appBarBottom,
-          if (showVersionBanner) const TrueNasVersionBanner(),
-          if (capabilityAreas case final areas?)
-            Consumer(
-              builder: (context, ref, _) => CapabilityBannerSlot(
-                connectionId: capabilityConnectionId(ref, ServiceKey.truenas),
-                copy: trueNasCapabilityCopy,
-                resources: areas,
-              ),
+      // The name is the first thing in the scroll, so it scrolls away under the
+      // bar, and the bar says it once it has (`PageScrollScope`). The body's
+      // lists attach to this view's primary controller and scroll as one page.
+      body: NestedScrollView(
+        headerSliverBuilder: (context, innerBoxIsScrolled) => [
+          SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                PageTitle(
+                  title,
+                  summary: subtitle == null ? null : Text(subtitle!),
+                ),
+                // A section's tabs sit under its name, not over it.
+                ?appBarBottom,
+                if (showVersionBanner) const TrueNasVersionBanner(),
+                if (capabilityAreas case final areas?)
+                  Consumer(
+                    builder: (context, ref, _) => CapabilityBannerSlot(
+                      connectionId: capabilityConnectionId(
+                        ref,
+                        ServiceKey.truenas,
+                      ),
+                      copy: trueNasCapabilityCopy,
+                      resources: areas,
+                    ),
+                  ),
+              ],
             ),
-          Expanded(child: body),
+          ),
         ],
+        body: body,
       ),
     );
   }
