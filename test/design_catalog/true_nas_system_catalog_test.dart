@@ -4,9 +4,11 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/features/truenas/presentation/system/truenas_system_hub_screen.dart';
+import 'package:cupola/features/truenas/presentation/system/truenas_system_config_screens.dart';
 
 import 'catalog.dart';
 import 'truenas_system_world.dart';
+import 'truenas_world.dart';
 
 void main() {
   catalogCard(
@@ -23,12 +25,34 @@ void main() {
         overrides: [trueNasSystemWorldOverride(trueNasSystemSettledWorld())],
       ),
       CatalogScene(
-        'Something to see · an update to 25.10.7, one certificate expiring '
-        'in 21 days (amber), and email not set up',
+        'Something to see · an update to 25.10.1 on 25.10, one certificate '
+        'expiring in 21 days (amber), and email not set up',
         (_) => trueNasSystemPhone(const TrueNasSystemHubScreen()),
         width: 390,
         height: 1250,
         overrides: [trueNasSystemWorldOverride(trueNasSystemAttentionWorld())],
+      ),
+      CatalogScene(
+        'Update page, check failed · on 25.10 the check answers ENOPKG (no '
+        'release on the profile): Status reads Could not check for updates, '
+        'and Reason the server sentence with its [ENOPKG] prefix removed',
+        (_) => trueNasPhone(trueNasShell(const TrueNasUpdateScreen())),
+        width: 390,
+        height: 844,
+        overrides: [
+          trueNasSystemWorldOverride(trueNasSystemUpdateFailedWorld()),
+        ],
+      ),
+      CatalogScene(
+        'Update page, downloading · on 25.10 the 25.10.1 release is at 40 '
+        'percent: Status reads Downloading 25.10.1 · 40%, and nothing sits '
+        'under it',
+        (_) => trueNasPhone(trueNasShell(const TrueNasUpdateScreen())),
+        width: 390,
+        height: 844,
+        overrides: [
+          trueNasSystemWorldOverride(trueNasSystemUpdateDownloadingWorld()),
+        ],
       ),
       CatalogScene(
         'Reads failed · every value read fails, so each row shows its '

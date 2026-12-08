@@ -1,0 +1,9 @@
+{
+  "code": "NORMAL",
+  "status": {
+    "current_version": {"train": "TrueNAS-SCALE-Fangtooth", "profile": "stable", "matches_profile": true},
+    "new_version": {"version": "25.10.1", "manifest": null, "release_notes": null, "release_notes_url": null}
+  },
+  "error": null,
+  "update_download_progress": null
+}

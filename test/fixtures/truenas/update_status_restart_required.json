@@ -1,0 +1,6 @@
+{
+  "code": "ERROR",
+  "status": null,
+  "error": {"errname": "EREBOOTREQUIRED", "reason": "[EREBOOTREQUIRED] Update already applied, reboot required"},
+  "update_download_progress": null
+}

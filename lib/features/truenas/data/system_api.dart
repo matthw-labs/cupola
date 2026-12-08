@@ -1,8 +1,10 @@
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/features/truenas/data/truenas_api_base.dart';
+import 'package:cupola/features/truenas/data/truenas_ws_client.dart';
 import 'package:cupola/features/truenas/domain/models/alert.dart';
 import 'package:cupola/features/truenas/domain/models/service_item.dart';
 import 'package:cupola/features/truenas/domain/models/system_info.dart';
+import 'package:cupola/features/truenas/domain/truenas_update.dart';
 
 /// System info, services, alerts, and system-configuration operations.
 class TrueNasSystemApi extends TrueNasApiBase {
@@ -75,6 +77,21 @@ class TrueNasSystemApi extends TrueNasApiBase {
 
   // ── Updates ──────────────────────────────────────────────────────────────
 
+  /// The update state, read version-proof. TrueNAS 25.10 and later answer
+  /// `update.status`; 25.04 has no such method and answers "method not found",
+  /// and only that answer sends the read to `update.check_available`. Any other
+  /// failure is a failure: it propagates, and the row shows its description.
+  Future<TrueNasUpdateState?> getUpdateState() async {
+    try {
+      return updateStateFromStatus(await client.call('update.status'));
+    } on TrueNasRpcException catch (e) {
+      if (!e.unknownMethod) rethrow;
+    }
+    return updateStateFromCheckAvailable(await checkUpdateAvailable());
+  }
+
+  /// `update.check_available`, the 25.04 read. Kept for the builds that lack
+  /// `update.status`; [getUpdateState] is the one read the app makes.
   Future<Map<String, dynamic>> checkUpdateAvailable() async =>
       mapOrNull(await client.call('update.check_available')) ?? const {};
 

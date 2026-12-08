@@ -5,6 +5,7 @@ import 'package:cupola/features/truenas/domain/models/credentials.dart';
 import 'package:cupola/features/truenas/domain/models/network.dart';
 import 'package:cupola/features/truenas/domain/models/service_item.dart';
 import 'package:cupola/features/truenas/domain/truenas_system_lines.dart';
+import 'package:cupola/features/truenas/domain/truenas_update.dart';
 
 TrueNasServiceItem _service(String name, {required bool running}) =>
     TrueNasServiceItem(
@@ -54,35 +55,67 @@ void main() {
   String at(Duration ahead) => now.add(ahead).toIso8601String();
 
   group('update', () {
-    test('an available update names its version, in blue', () {
-      final line = updateLine({'status': 'AVAILABLE', 'version': '25.10.7'});
-      expect(line, (text: '25.10.7 is available', tone: StatusTone.info));
-    });
-
-    test('the version may come nested under new_version', () {
-      final line = updateLine({
-        'status': 'AVAILABLE',
-        'new_version': {'version': '25.10.7'},
-      });
-      expect(line?.text, '25.10.7 is available');
-    });
-
-    test('an available update with no version still says so', () {
-      final line = updateLine({'available': true});
-      expect(line, (text: 'An update is available', tone: StatusTone.info));
-    });
-
-    test('no update has no dot', () {
-      expect(updateLine({'status': 'UNAVAILABLE'}), (
+    test('up to date is green', () {
+      expect(updateLine(const TrueNasUpToDate()), (
         text: 'Up to date',
-        tone: null,
+        tone: StatusTone.success,
       ));
     });
 
-    test('an empty or unknown answer is no value', () {
+    test('an available update names its version, in blue', () {
+      expect(updateLine(const TrueNasUpdateAvailable(version: '25.10.1')), (
+        text: '25.10.1 available',
+        tone: StatusTone.info,
+      ));
+    });
+
+    test('an available update with no version still says so', () {
+      expect(updateLine(const TrueNasUpdateAvailable()), (
+        text: 'An update is available',
+        tone: StatusTone.info,
+      ));
+    });
+
+    test('a download names its version and percent, in blue', () {
+      expect(
+        updateLine(
+          const TrueNasUpdateDownloading(version: '25.10.1', percent: 40),
+        ),
+        (text: 'Downloading 25.10.1\u00A0· 40%', tone: StatusTone.info),
+      );
+    });
+
+    test('a download without a percent or version still reads', () {
+      expect(updateLine(const TrueNasUpdateDownloading()), (
+        text: 'Downloading an update',
+        tone: StatusTone.info,
+      ));
+      expect(updateLine(const TrueNasUpdateDownloading(version: '25.10.1')), (
+        text: 'Downloading 25.10.1',
+        tone: StatusTone.info,
+      ));
+    });
+
+    test('a restart to finish is blue: it waits on the person', () {
+      expect(updateLine(const TrueNasUpdateRestartNeeded()), (
+        text: 'Restart to finish the update',
+        tone: StatusTone.info,
+      ));
+    });
+
+    test('a failed check is amber, and names no reason on the row', () {
+      expect(updateLine(const TrueNasUpdateCheckFailed(reason: 'Nope')), (
+        text: 'Could not check for updates',
+        tone: StatusTone.warning,
+      ));
+    });
+
+    test('no state, or one this app does not name, is no value', () {
       expect(updateLine(null), isNull);
-      expect(updateLine(const {}), isNull);
-      expect(updateLine({'status': 'REBOOT_REQUIRED'}), isNull);
+      expect(
+        updateLine(const TrueNasUpdateOther('Maintenance window')),
+        isNull,
+      );
     });
   });
 

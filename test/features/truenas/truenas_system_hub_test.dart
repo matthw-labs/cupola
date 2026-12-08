@@ -21,7 +21,15 @@ const _id = 'truenas';
 /// connection answers at `https://truenas.test`.
 final Map<String, Object?> _answers = {
   'system.info': {'hostname': 'nas', 'version': '25.04.1'},
-  'update.check_available': {'status': 'AVAILABLE', 'version': '25.10.7'},
+  'update.status': {
+    'code': 'NORMAL',
+    'status': {
+      'current_version': {'profile': 'stable', 'matches_profile': true},
+      'new_version': {'version': '25.10.7'},
+    },
+    'error': null,
+    'update_download_progress': null,
+  },
   'service.query': [
     {'id': 1, 'service': 'cifs', 'state': 'RUNNING', 'enable': true},
     {'id': 2, 'service': 'nfs', 'state': 'RUNNING', 'enable': true},
@@ -138,7 +146,7 @@ void main() {
       await _pumpHub(tester, nas: _Nas(_answers), browser: _Browser());
 
       for (final line in const [
-        '25.10.7 is available',
+        '25.10.7 available',
         'SMB, NFS and SSH on\u00A0· 1 off',
         'Europe/Rome\u00A0· web UI on port 443',
         'nas.local\u00A0· 1 interface',
@@ -157,10 +165,7 @@ void main() {
     ) async {
       await _pumpHub(
         tester,
-        nas: _Nas(
-          _answers,
-          failing: const {'update.check_available', 'mail.config'},
-        ),
+        nas: _Nas(_answers, failing: const {'update.status', 'mail.config'}),
         browser: _Browser(),
       );
 

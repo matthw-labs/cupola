@@ -64,6 +64,7 @@ class TrueNasPeer extends WebSocketPeer {
         'core.get_jobs',
         'reporting.get_data',
         'update.check_available',
+        'update.status',
         'virt.instance.device_list',
       }.contains(method);
 
@@ -165,6 +166,16 @@ class TrueNasPeer extends WebSocketPeer {
         ];
       case 'update.check_available':
         return {'status': 'AVAILABLE', 'version': '25.10.7'};
+      case 'update.status':
+        return {
+          'code': 'NORMAL',
+          'status': {
+            'current_version': {'train': 'stable', 'profile': 'stable'},
+            'new_version': {'version': '25.10.7'},
+          },
+          'error': null,
+          'update_download_progress': null,
+        };
       case 'core.ping':
         return 'pong';
       case 'system.general.config':

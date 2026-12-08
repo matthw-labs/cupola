@@ -14,7 +14,13 @@ Three groups, each a flush section title over one outlined list of rows.
 
 ## What each line says
 
-- Update: `25.10.7 is available` (blue dot), or `Up to date`.
+- Update, one state at a time, read from `update.status` (25.10 and later), or from `update.check_available` on 25.04 when the NAS does not know `update.status`:
+  - `Up to date` (green dot);
+  - `25.10.1 available` (blue dot: an update is not a fault);
+  - `Downloading 25.10.1 · 40%` (blue; no percent until TrueNAS reports one);
+  - `Restart to finish the update` (blue: it waits on the person);
+  - `Could not check for updates` (amber dot); the server's reason is on the Update page, not on the row.
+  - An unknown state shows the description, never its raw code.
 - Services: the running ones by name, `SMB, NFS and SSH on · 9 off`; more than three, `SMB, NFS, SSH and 2 more on · 7 off`; none, `All 12 off`.
 - General: `Europe/Rome · web UI on port 443`.
 - Network: `nas.local · 3 interfaces · 2 name servers`.
@@ -34,7 +40,9 @@ Descriptions: Update `Check for a new version`, Services `Start and stop`, Gener
 ## States in the catalog
 
 - Settled, on a phone: every line answered, up to date, SMB, NFS and SSH on, two valid certificates.
-- Something to see: an update to 25.10.7, one certificate expiring in 21 days (amber), email not set up.
+- Something to see: on 25.10 with an update to 25.10.1, one certificate expiring in 21 days (amber), email not set up.
+- Update page, check failed: on 25.10 the check answers ENOPKG; Status reads `Could not check for updates` (amber), Reason the server sentence with its `[ENOPKG]` prefix removed.
+- Update page, downloading: on 25.10 the 25.10.1 release is at 40 percent; Status reads `Downloading 25.10.1 · 40%` (blue), with no row under it.
 - Reads failed: every value fails, so each row shows its description.
 - Text at 200%: the settled page at twice the reading size; the power buttons stack full width past 130%.
 - Settled on a desktop window: the rows read in the reading well.

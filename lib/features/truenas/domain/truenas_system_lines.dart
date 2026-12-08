@@ -1,10 +1,12 @@
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/status/media_status.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
+import 'package:cupola/core/utils/percent_format.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/features/truenas/domain/models/credentials.dart';
 import 'package:cupola/features/truenas/domain/models/network.dart';
 import 'package:cupola/features/truenas/domain/models/service_item.dart';
+import 'package:cupola/features/truenas/domain/truenas_update.dart';
 import 'package:cupola/features/truenas/domain/truenas_words.dart';
 
 /// One row's value on the System page: the words, and the tone of its dot
@@ -14,28 +16,33 @@ typedef TrueNasSystemLine = ({String text, StatusTone? tone});
 /// Certificates expiring within this many days read as a fault (amber).
 const _expiringWithin = Duration(days: 30);
 
-/// `update.check_available` as the Update page reads it. On 25.10 that method
-/// is gone (`update.status` replaced it) and the read fails there, so the row
-/// shows its description; lot D moves the check to the new method.
-TrueNasSystemLine? updateLine(Map<String, dynamic>? raw) {
-  if (raw == null || raw.isEmpty) return null;
-  final status = stringOrNull(raw['status'])?.toUpperCase();
-  if (status == 'AVAILABLE' || raw['available'] == true) {
-    final version =
-        stringOrNull(raw['version']) ??
-        stringOrNull(mapOrNull(raw['new_version'])?['version']);
-    return (
-      text: version == null
-          ? 'An update is available'
-          : '$version is available',
-      tone: StatusTone.info,
-    );
-  }
-  if (status == 'UNAVAILABLE' || raw['available'] == false) {
-    return (text: 'Up to date', tone: null);
-  }
-  return null;
-}
+/// The Update row: green when up to date, blue for what waits on the person
+/// (an update to install, a download, a restart), amber only when the check
+/// itself failed. Null (the row shows its description) when there is no state
+/// or the state is one this app does not know.
+TrueNasSystemLine? updateLine(TrueNasUpdateState? state) => switch (state) {
+  null || TrueNasUpdateOther() => null,
+  TrueNasUpToDate() => (text: 'Up to date', tone: StatusTone.success),
+  TrueNasUpdateAvailable(:final version) => (
+    text: version == null ? 'An update is available' : '$version available',
+    tone: StatusTone.info,
+  ),
+  TrueNasUpdateDownloading(:final version, :final percent) => (
+    text: [
+      version == null ? 'Downloading an update' : 'Downloading $version',
+      if (percent != null) formatPercent(percent),
+    ].join(dotSeparator),
+    tone: StatusTone.info,
+  ),
+  TrueNasUpdateRestartNeeded() => (
+    text: 'Restart to finish the update',
+    tone: StatusTone.info,
+  ),
+  TrueNasUpdateCheckFailed() => (
+    text: 'Could not check for updates',
+    tone: StatusTone.warning,
+  ),
+};
 
 /// The running system services by name, in the order `service.query` lists
 /// them, then how many are off.
