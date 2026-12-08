@@ -115,7 +115,10 @@ class _AppCard extends ConsumerWidget {
                       ],
                     ],
                   ),
-                  AppStateLabel(state: app.state, version: app.humanVersion),
+                  AppStateLabel(
+                    state: app.state,
+                    version: app.appVersion ?? app.humanVersion,
+                  ),
                 ],
               ),
             ),

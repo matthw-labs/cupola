@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -66,6 +68,51 @@ Future<void> _pump(WidgetTester tester, TrueNasApp app) async {
   await tester.pump();
 }
 
+/// Pumps the page with the app read and the apps list as given. [app] may
+/// never complete (a page still loading), and [listed] null leaves the list
+/// unanswered.
+Future<void> _pumpTitled(
+  WidgetTester tester, {
+  required Future<TrueNasApp?> app,
+  List<TrueNasApp>? listed,
+}) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        ...await settingsScopeOverrides(configured: const [ServiceKey.truenas]),
+        capabilityOverride(),
+        truenasAppProvider.overrideWith((ref, name) => app),
+        truenasAppsProvider.overrideWith((ref) async => listed ?? const []),
+        truenasAppUpgradeSummaryProvider.overrideWith(
+          (ref, name) async => throw StateError('no changelog in this test'),
+        ),
+        truenasAppRollbackVersionsProvider.overrideWith(
+          (ref, name) async => const [],
+        ),
+        truenasVersionProvider.overrideWith((ref) async => null),
+      ],
+      child: MaterialApp(
+        home: Stack(
+          children: [
+            // The apps list screen, alive beside the page as it is when a
+            // title is opened from the list.
+            if (listed != null)
+              Consumer(
+                builder: (context, ref, _) {
+                  ref.watch(truenasAppsProvider);
+                  return const SizedBox.shrink();
+                },
+              ),
+            const TrueNasAppDetailScreen(name: 'plex'),
+          ],
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
+  await tester.pump();
+}
+
 void main() {
   testWidgets('opens an http portal', (tester) async {
     final launched = _installLauncherSpy();
@@ -112,5 +159,36 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(launched, isEmpty);
+  });
+
+  group('title', () {
+    testWidgets('is the app title once the app loads, never its id', (
+      tester,
+    ) async {
+      await _pumpTitled(tester, app: Future.value(_app({})));
+      expect(find.text('Plex'), findsWidgets);
+      expect(find.text('plex'), findsNothing);
+    });
+
+    testWidgets(
+      'while loading, the title comes from the apps list already in memory',
+      (tester) async {
+        await _pumpTitled(
+          tester,
+          app: Completer<TrueNasApp?>().future,
+          listed: [_app({})],
+        );
+        expect(find.text('Plex'), findsOneWidget);
+        expect(find.text('plex'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'while loading with no list in memory, the route name is the fallback',
+      (tester) async {
+        await _pumpTitled(tester, app: Completer<TrueNasApp?>().future);
+        expect(find.text('plex'), findsOneWidget);
+      },
+    );
   });
 }

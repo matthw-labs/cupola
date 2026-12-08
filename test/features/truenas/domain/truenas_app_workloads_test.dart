@@ -79,6 +79,33 @@ void main() {
     });
   });
 
+  group('a custom app (installed from a compose file)', () {
+    final app = TrueNasApp.fromJson(
+      _fixture('app_query_custom_app.json').single,
+    );
+
+    test('its title is the name the owner chose, not Custom App', () {
+      expect(app.title, 'pihole-stack');
+      expect(app.name, 'pihole-stack');
+      expect(app.isCustom, isTrue);
+    });
+
+    test('its containers still read from the workloads', () {
+      expect(app.containers.single.serviceName, 'pihole');
+    });
+  });
+
+  group('a catalog app keeps its metadata title', () {
+    final app = TrueNasApp.fromJson(
+      _fixture('app_query_with_workloads_25_04.json').single,
+    );
+
+    test('Jellyfin reads its catalog title and is not custom', () {
+      expect(app.title, 'Jellyfin');
+      expect(app.isCustom, isFalse);
+    });
+  });
+
   group('defensive parsing', () {
     test('a missing active_workloads yields no sections, never a crash', () {
       final app = TrueNasApp.fromJson({
@@ -170,7 +197,7 @@ void main() {
         'upgrade_version': '6.1.0',
         'changelog': null,
       });
-      expect(summary.upgradeHumanVersion, '6.1.0');
+      expect(summary.upgradeVersion, '6.1.0');
       expect(summary.changelog, isNull);
     });
   });

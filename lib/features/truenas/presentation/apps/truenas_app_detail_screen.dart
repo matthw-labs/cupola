@@ -12,6 +12,7 @@ import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/core/utils/url_utils.dart';
 import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/core/widgets/section_header.dart';
+import 'package:cupola/core/widgets/shimmer_placeholder.dart';
 import 'package:cupola/features/truenas/domain/app_plain_text.dart';
 import 'package:cupola/features/truenas/domain/models/app.dart';
 import 'package:cupola/features/truenas/domain/truenas_words.dart';
@@ -30,9 +31,23 @@ class TrueNasAppDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final app = ref.watch(truenasAppProvider(name));
+    // The title is the app's name, never its id. Until the app loads, the
+    // apps list answers when it is already alive (arriving from the list):
+    // it is watched only where it exists, so this page never starts a list
+    // read of its own, and a cold deep link shows the route's name.
+    final listedTitle = ref.exists(truenasAppsProvider)
+        ? ref
+              .watch(truenasAppsProvider)
+              .asData
+              ?.value
+              .where((item) => item.name == name)
+              .firstOrNull
+              ?.title
+        : null;
+    final knownTitle = app.asData?.value?.title ?? listedTitle;
 
     return TrueNasSectionScaffold(
-      title: name,
+      title: knownTitle ?? name,
       capabilityAreas: {TrueNasCapabilityArea.apps.key},
       body: TrueNasAsyncBody(
         value: app,
@@ -99,7 +114,7 @@ String? appNewestEarlierVersion(List<String>? versions) =>
 /// The state's version line: the installed version, then `up to date` when
 /// no update is waiting (an update has its own card).
 String _versionLine(TrueNasApp app) => [
-  if (app.humanVersion != null) app.humanVersion!,
+  ?(app.appVersion ?? app.humanVersion),
   if (!app.upgradeAvailable) 'up to date',
 ].join(dotSeparator);
 
@@ -109,12 +124,6 @@ class _AppDetailBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final summary = app.upgradeAvailable
-        ? switch (ref.watch(truenasAppUpgradeSummaryProvider(app.name))) {
-            AsyncData(:final value) => value,
-            _ => null,
-          }
-        : null;
     // The middleware refuses a rollback only for a STOPPED app
     // (plugins/apps/rollback.py:38, release/25.10.9 and release/25.04.2.6).
     final earlier = app.isStopped
@@ -176,7 +185,10 @@ class _AppDetailBody extends ConsumerWidget {
         ],
         if (app.upgradeAvailable) ...[
           const SizedBox(height: AppSpacing.md),
-          _UpdateCard(app: app, summary: summary),
+          _UpdateCard(
+            app: app,
+            summary: ref.watch(truenasAppUpgradeSummaryProvider(app.name)),
+          ),
         ],
         if (earlier != null) ...[
           const SizedBox(height: AppSpacing.md),
@@ -387,23 +399,64 @@ class _Actions extends ConsumerWidget {
   }
 }
 
-/// `Update available`, the versions, the changelog as plain text (four lines,
-/// then expandable), the stop sentence and the one action. Without a summary
-/// (still loading, or the read failed) the versions it knows and no text.
+/// The update card: `Update available`, the versions, the changelog as plain
+/// text (four lines, then expandable), the stop sentence and the one action.
+///
+/// Its words name what moves. When the app's own version moves, the headline
+/// is that version (`1.37.5 to 1.38.0`). When only TrueNAS's package moves, the
+/// headline says so (`Package 1.6.58 to 1.6.59`) and a line says the app stays
+/// at its version. While the next version loads, the headline is a shimmer,
+/// never a version that can still change. When it fails, the card names the
+/// package versions the app row already knows.
 class _UpdateCard extends ConsumerWidget {
   final TrueNasApp app;
-  final TrueNasUpgradeSummary? summary;
+  final AsyncValue<TrueNasUpgradeSummary> summary;
   const _UpdateCard({required this.app, required this.summary});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final target = summary?.upgradeHumanVersion ?? app.latestVersion;
-    final from = app.humanVersion;
-    final versions = from != null && target != null ? '$from to $target' : null;
-    final changelog = summary?.changelog == null
+    final muted = theme.colorScheme.onSurfaceVariant;
+    final loaded = summary.asData?.value;
+    final loading = loaded == null && summary.isLoading;
+    final installedApp = app.appVersion;
+    final installedPackage = app.version;
+
+    // The versions line, the dim line under it, and the action's words.
+    String? headline;
+    String? staysLine;
+    String buttonLabel = 'Update';
+    if (loaded != null) {
+      final nextApp = loaded.upgradeAppVersion;
+      final nextPackage = loaded.upgradeVersion;
+      final appMoves =
+          nextApp != null && installedApp != null && nextApp != installedApp;
+      if (appMoves) {
+        headline = '$installedApp to $nextApp';
+        buttonLabel = 'Update to $nextApp';
+      } else {
+        if (installedPackage != null && nextPackage != null) {
+          headline = 'Package $installedPackage to $nextPackage';
+        }
+        if (nextPackage != null) {
+          buttonLabel = 'Update package to $nextPackage';
+        }
+        if (installedApp != null && nextApp != null) {
+          staysLine = '${app.title} itself stays at $installedApp.';
+        }
+      }
+    } else if (!loading) {
+      // The summary failed: the package versions the app row already knows.
+      final to = app.latestVersion;
+      if (installedPackage != null && to != null) {
+        headline = 'Package $installedPackage to $to';
+        buttonLabel = 'Update package to $to';
+      }
+    }
+
+    final changelog = loaded?.changelog == null
         ? null
-        : appPlainText(summary!.changelog!);
+        : appPlainText(loaded!.changelog!);
     final blue = statusToneColor(theme.colorScheme, StatusTone.info);
 
     return AppCard.surfaceOutlined(
@@ -424,11 +477,21 @@ class _UpdateCard extends ConsumerWidget {
               ),
             ],
           ),
-          if (versions != null) ...[
+          if (loading) ...[
+            const SizedBox(height: 6),
+            ShimmerPlaceholder.text(width: 180, height: 20),
+          ] else if (headline != null) ...[
             const SizedBox(height: 6),
             Text(
-              versions,
+              headline,
               style: theme.textTheme.titleMedium!.weight(FontWeight.w600),
+            ),
+          ],
+          if (staysLine != null) ...[
+            const SizedBox(height: 2),
+            Text(
+              staysLine,
+              style: theme.textTheme.bodySmall?.copyWith(color: muted),
             ),
           ],
           if (changelog != null && changelog.isNotEmpty) ...[
@@ -442,18 +505,14 @@ class _UpdateCard extends ConsumerWidget {
             const SizedBox(height: 4),
             _ExpandableText(
               text: changelog,
-              style: theme.textTheme.bodySmall!.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
+              style: theme.textTheme.bodySmall!.copyWith(color: muted),
               collapsedLines: 4,
             ),
           ],
           const SizedBox(height: AppSpacing.md),
           Text(
             '${app.title} stops while it updates, usually under a minute.',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+            style: theme.textTheme.bodySmall?.copyWith(color: muted),
           ),
           const SizedBox(height: AppSpacing.md),
           SizedBox(
@@ -474,9 +533,7 @@ class _UpdateCard extends ConsumerWidget {
                   minimumSize: const Size(44, 44),
                   visualDensity: VisualDensity.standard,
                 ),
-                child: annotate(
-                  Text(target == null ? 'Update' : 'Update to $target'),
-                ),
+                child: annotate(Text(buttonLabel)),
               ),
             ),
           ),
@@ -546,6 +603,17 @@ class _ExpandableTextState extends State<_ExpandableText> {
   }
 }
 
+/// What a rollback keeps, and the version the app runs now when the server
+/// said it. The rollback list speaks in the catalog's versions, so `Now` names
+/// that same number, not the header's `<upstream>_<catalog>` line.
+String _rollbackSubtitle(TrueNasApp app) {
+  const keeps = "the app's data stays as it is";
+  final now = app.version;
+  return now == null
+      ? "The app's data stays as it is"
+      : 'Now $now$dotSeparator$keeps';
+}
+
 /// `Go back to <version>` with what it keeps. Opens the question first.
 class _EarlierVersionRow extends ConsumerWidget {
   final TrueNasApp app;
@@ -583,9 +651,12 @@ class _EarlierVersionRow extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Go back to $version', style: theme.textTheme.bodyMedium),
                 Text(
-                  "The app's data stays as it is",
+                  'Go back to package $version',
+                  style: theme.textTheme.bodyMedium,
+                ),
+                Text(
+                  _rollbackSubtitle(app),
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -759,20 +830,29 @@ class _FolderLine extends StatelessWidget {
           if (folder.readOnly) TextSpan(text: '${dotSeparator}read only'),
           if (folder.keptByTrueNas)
             TextSpan(text: '${dotSeparator}kept by TrueNAS'),
+          if (folder.keptByDocker)
+            TextSpan(text: '${dotSeparator}kept by Docker'),
         ],
       ),
-      overflow: TextOverflow.ellipsis,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        folder.keptByTrueNas
-            ? Text('App data', style: theme.textTheme.bodyMedium)
-            : Text(
-                folder.source,
-                style: theme.textTheme.bodyMedium!.mono,
-                overflow: TextOverflow.ellipsis,
-              ),
+        if (folder.keptByTrueNas)
+          Text('App data', style: theme.textTheme.bodyMedium)
+        else if (folder.keptByDocker)
+          // An anonymous volume's id is 64 hex characters that say nothing,
+          // so it reads as the kind of volume it is.
+          Text(
+            folder.isAnonymousVolume
+                ? 'Docker volume'
+                : 'Docker volume ${folder.dockerVolume}',
+            style: theme.textTheme.bodyMedium,
+          )
+        // No ellipsis: the path is what tells two folders apart, so it
+        // wraps onto as many lines as it needs.
+        else
+          Text(folder.source, style: theme.textTheme.bodyMedium!.mono),
         detail,
       ],
     );
