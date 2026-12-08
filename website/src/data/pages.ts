@@ -164,25 +164,42 @@ const serviceLight: Record<Category, LightId> = { Media: 'tos', Downloads: 'char
 
 // Where people search for a service in their own words, its page answers in
 // them. Seerr's searches ask for an iOS app or an APK, because Seerr itself
-// runs in the browser.
+// runs in the browser. Download clients are searched as "<client> android":
+// most of those people want the client itself, so the title says remote and
+// the description says the client stays on the server. Searches name Android
+// first and often ask for an APK, so the default does too.
 const serviceSearch: Partial<Record<string, Pick<Page, 'title' | 'description'>>> = {
   seerr: {
     title: 'Seerr app for iOS and Android · Cupola',
     description:
       'Seerr runs in the browser; Cupola is a free, open-source app for it on iPhone, iPad, Android (APK) and Mac. Discover, requests and approvals, with Overseerr and Jellyseerr too.',
   },
+  ...remote('qbittorrent', 'speed limits, categories, tags'),
+  ...remote('transmission', 'labels, Slow mode'),
+  ...remote('sabnzbd', 'history, servers'),
+  ...remote('nzbget', 'history, feeds'),
 };
+
+function remote(id: string, also: string): Record<string, Pick<Page, 'title' | 'description'>> {
+  const name = services().find((s) => s.id === id)?.name ?? id;
+  return {
+    [id]: {
+      title: `${name} remote for Android and iPhone · Cupola`,
+      description: `${name} stays on your server; Cupola is a free, open-source remote for it on Android (APK), iPhone and Mac: live queue, ${also}.`,
+    },
+  };
+}
 
 /** One page per service in the README, at /services/<id>/. */
 export const servicePages: Page[] = services().map((s) => ({
   path: `/services/${s.id}/`,
   slug: `service-${s.id}`,
   name: s.name,
-  title: serviceSearch[s.id]?.title ?? `${s.name} app for iPhone and Android · Cupola`,
+  title: serviceSearch[s.id]?.title ?? `${s.name} app for Android and iPhone · Cupola`,
   heading: `${s.name}, from your phone.`,
   description:
     serviceSearch[s.id]?.description ??
-    `Manage ${s.name} from iPhone, Android or Mac with Cupola, free and open source: what it can do, how to connect it, and how well it is tested.`,
+    `Manage ${s.name} from Android (APK), iPhone or Mac with Cupola, free and open source: what it can do, how to connect it, and how well it is tested.`,
   light: serviceLight[s.category],
 }));
 
