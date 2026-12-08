@@ -55,8 +55,8 @@ void main() {
       expect(find.text('Subject'), findsOneWidget);
       expect(find.text('SHA-256'), findsOneWidget);
       // Dates as a person reads them, not as `DateTime.toString` prints them.
-      expect(find.text('Oct 13, 2026'), findsOneWidget);
-      expect(find.text('Oct 13, 2027'), findsOneWidget);
+      expect(find.text('13 Oct 2026'), findsOneWidget);
+      expect(find.text('13 Oct 2027'), findsOneWidget);
       expect(find.textContaining('20:41:18'), findsNothing);
       // Nothing to compare against on a first trust.
       expect(find.text('Previously trusted'), findsNothing);

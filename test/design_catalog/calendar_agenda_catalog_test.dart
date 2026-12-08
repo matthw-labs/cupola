@@ -162,6 +162,18 @@ void main() {
         width: 390,
         textScale: catalogTextScale,
       ),
+      // Drawn in a pump of its own with the phone's clock and day order, so
+      // the scenes above keep the defaults (see `CatalogScene.phone`).
+      CatalogScene(
+        'The phone set to 12 hours and month first · the day heading and the '
+        'times follow it, the 21:00 premiere reads 9:00 PM',
+        (_) => _day(friday, [
+          for (final event in CalendarWorld.events)
+            if (event.day == friday) event,
+        ]),
+        width: 390,
+        phone: (use24HourClock: false, monthFirst: true),
+      ),
     ],
   );
 }

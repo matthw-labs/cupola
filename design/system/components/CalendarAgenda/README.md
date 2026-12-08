@@ -7,7 +7,7 @@ Rendered from `lib/features/discover/presentation/widgets/calendar_agenda.dart` 
 ## CalendarRow
 
 - **The operator's** (`CalendarRow`): a 54pt lead column, then the poster, then the words.
-  - The lead: an episode's time in the small figure role (`22:00`, on the device's clock, from Sonarr's `airDateUtc`); anything else what kind of day it is in the label role (`Digital`, `Disc`, `Cinemas`, `Album`, `Book`), alone: a release date has no hour, so no `all day` sits under it. The lead column is as wide as the widest lead at the device's reading size (a clock's figure or `Cinemas`, the longest word), measured once per text scale, so every lead sits at its own true size in one column. Movies, albums and books have a date and never a time.
+  - The lead: an episode's time in the small figure role (`22:00`, or `10:00 PM` on a phone set to 12 hours; the device's clock, from Sonarr's `airDateUtc`); anything else what kind of day it is in the label role (`Digital`, `Disc`, `Cinemas`, `Album`, `Book`), alone: a release date has no hour, so no `all day` sits under it. The lead column is as wide as the widest lead at the device's reading size (a clock's figure or `Cinemas`, the longest word), measured once per text scale, so every lead sits at its own true size in one column. Movies, albums and books have a date and never a time.
   - The poster: 36 × 54 (an album's cover square), `AppRadius.thumb`, from the arr's own artwork; the title's initials on the plate without one.
   - The title in the row role; under it where the thing stands after a 7pt dot; under that the connections that hold it after the service's glyph, `Radarr · Radarr 4K`, in `inkTertiary`.
 - **The requester's** (`CalendarRow.requester`): no lead column and no service name; the poster 44 × 66; her note in the connections' place, `On digital in Italy today`, `You asked for season 3 on Sat 26 Sep`.
@@ -29,7 +29,7 @@ A run of a series' episodes that air together (one season, one after another, th
 
 ## CalendarDayGroup
 
-The day's name in the small figure role, `Today`, `Tomorrow`, `Thu`, beside its date in the meta role (`Tue 29 Sep` beside `Today` and `Tomorrow`, `1 Oct` beside a weekday), over a `slab` with `AppRadius.group`, a hairline edge and a hairline between rows. The day the strip selects rings its slab in `inkSecondary` (320 ms, instant with Reduce Motion). Within a day the things with a date lead, then the episodes by their time.
+The day's name in the small figure role, `Today`, `Tomorrow`, `Thu`, beside its date in the meta role (`Tue 29 Sep` beside `Today` and `Tomorrow`, `1 Oct` beside a weekday; `Tue, Sep 29` and `Oct 1` where the phone's region writes the month first), over a `slab` with `AppRadius.group`, a hairline edge and a hairline between rows. The day the strip selects rings its slab in `inkSecondary` (320 ms, instant with Reduce Motion). Within a day the things with a date lead, then the episodes by their time.
 
 ## CalendarQuietLine
 
@@ -55,6 +55,7 @@ Each sheet is drawn in the dark and the light room.
 - The day panel with rows: the day's heading, then its rows, with no sentence above them (`CalendarPage`, the page's own panel).
 - The week view with today selected: the headline names today's titles, so the line under the strip waits; another day keeps it.
 - Text at 200%: the lead takes a line above the row.
+- The phone set to 12 hours and month first (its own pump, the card's last scene): the day heading and the 21:00 premiere read `9:00 PM`, drawn in a pump of its own with `CatalogScene.phone`, so the sheet's other scenes keep the 24 hour clock.
 
 ## Do / don't
 

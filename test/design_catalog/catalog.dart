@@ -66,6 +66,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' show Client;
 
 import 'package:cupola/core/network/pinned_image_cache.dart';
+import 'package:cupola/core/utils/date_format.dart';
 import 'package:cupola/core/status/read_clock.dart';
 import 'package:cupola/core/theme.dart';
 
@@ -102,6 +103,7 @@ class CatalogScene {
     this.textScale = 1,
     String? id,
     this.act,
+    this.phone,
   }) : _id = id;
 
   /// What the scene shows: the constructor or variant, and the state. Written
@@ -109,6 +111,12 @@ class CatalogScene {
   final String caption;
 
   final WidgetBuilder build;
+
+  /// The phone's clock and day order this scene is drawn with, when they are
+  /// not the defaults. Such a scene is built on its own, in a pump of its own,
+  /// with the setting applied only while it builds and paints; the rest of the
+  /// sheet keeps the defaults (see `_paintPhoneScene`).
+  final PhoneFormats? phone;
 
   /// The box the scene is laid out in. When [width] is given the scene also
   /// sees a `MediaQuery` of that size, so breakpoint-driven layouts draw the
@@ -347,6 +355,7 @@ void catalogCard(
         ...?await overrides?.call(),
       ];
       debugDefaultTargetPlatformOverride = platform.target;
+      addTearDown(AppFormats.debugReset);
       try {
         // Built after the override: ThemeData reads the platform for its
         // density and tap-target size when it is constructed.
@@ -381,6 +390,9 @@ Future<void> _render(
   // to hand the flag back before the test body ends: the painting invariants
   // are checked before any tear-down runs.
   debugDisableShadows = false;
+  // Each sheet starts from the defaults. A scene with its own phone formats is
+  // drawn in a pump of its own (`_paintPhoneScene`), never in this one.
+  AppFormats.debugReset();
   // A scene that overflows is a finding, not a failure: the sheet still draws
   // (with Flutter's yellow and black stripe over the overflow), and the line is
   // written beside it. Any other error is the test's to fail.
@@ -517,19 +529,8 @@ Future<void> _paint(
     ),
   );
 
-  // No pumpAndSettle: spinners and shimmers never settle. Pump a fixed stretch
-  // of time instead, with real time in between so artwork read from disk
-  // decodes.
-  Future<void> settle() async {
-    for (var i = 0; i < 12; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
-      );
-      await tester.pump(const Duration(milliseconds: 400));
-    }
-  }
-
-  await settle();
+  // No pumpAndSettle: spinners and shimmers never settle; see `_settleSheet`.
+  await _settleSheet(tester);
 
   if (scenes.any((scene) => scene.act != null)) {
     // A pointer reaches only what lies inside the window, and a long sheet
@@ -545,39 +546,248 @@ Future<void> _paint(
   }
   // Every sheet, acted or not, is drawn after the same stretch of time, so a
   // spinner stands at the same turn whether or not a scene beside it acted.
-  await settle();
+  await _settleSheet(tester);
 
   final origin = tester.getTopLeft(find.byKey(sheet));
-  final manifest = [
-    for (final (index, scene) in scenes.indexed)
+  // Each scene as it sits on the sheet, in pixels: `[left, top, width, height]`.
+  final rects = <int, List<int>>{
+    for (var index = 0; index < scenes.length; index++)
       if (tester.getRect(find.byKey(_sceneKey(index))).shift(-origin)
           case final rect)
-        {
-          'index': index,
-          'id': scene.id,
-          'caption': scene.caption,
-          'rect': [
-            for (final v in [rect.left, rect.top, rect.width, rect.height])
-              (v * 2).round(),
-          ],
-        },
+        index: [
+          for (final v in [rect.left, rect.top, rect.width, rect.height])
+            (v * 2).round(),
+        ],
+  };
+  final phoneScenes = [
+    for (final (index, scene) in scenes.indexed)
+      if (scene.phone != null) (index: index, scene: scene),
   ];
-  io.File('$catalogOutput/$card/${platform.name}.$themeName.scenes.json')
-    ..createSync(recursive: true)
-    ..writeAsStringSync(
-      '${const JsonEncoder.withIndent('  ').convert(manifest)}\n',
-    );
-
-  await tester.runAsync(() async {
+  var png = (await tester.runAsync(() async {
     final render = tester.renderObject<RenderRepaintBoundary>(
       find.byKey(sheet),
     );
     final image = await render.toImage(pixelRatio: 2);
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-    io.File('$catalogOutput/$card/${platform.name}.$themeName.png')
-      ..createSync(recursive: true)
-      ..writeAsBytesSync(bytes!.buffer.asUint8List());
-  });
+    return bytes!.buffer.asUint8List();
+  }))!;
+  // A scene with its own phone formats is drawn in a pump of its own, and
+  // laid over its place: it may come out taller, so the sheet below it moves
+  // down by the difference. The rest of the sheet is the default one.
+  for (final phone in phoneScenes) {
+    final box = rects[phone.index]!;
+    final part = await _paintPhoneScene(
+      tester,
+      phone.scene,
+      theme,
+      width,
+      overrides,
+    );
+    final drawn = (await tester.runAsync(
+      () => _composeScene(png, part, box, theme.colorScheme.surface),
+    ))!;
+    png = drawn.png;
+    for (final entry in rects.entries) {
+      final r = entry.value;
+      if (entry.key == phone.index) {
+        r[3] = drawn.partHeight;
+      } else if (r[1] >= box[1] + box[3]) {
+        r[1] += drawn.shift;
+      }
+    }
+  }
+  io.File('$catalogOutput/$card/${platform.name}.$themeName.scenes.json')
+    ..createSync(recursive: true)
+    ..writeAsStringSync(
+      '${const JsonEncoder.withIndent('  ').convert([
+        for (final (index, scene) in scenes.indexed) {'index': index, 'id': scene.id, 'caption': scene.caption, 'rect': rects[index]!},
+      ])}\n',
+    );
+  io.File('$catalogOutput/$card/${platform.name}.$themeName.png')
+    ..createSync(recursive: true)
+    ..writeAsBytesSync(png);
+}
+
+/// Lets a sheet settle the way every sheet does: artwork decodes on real time,
+/// then a fixed stretch of fake time passes, so a spinner stands at the same
+/// turn on every sheet.
+Future<void> _settleSheet(WidgetTester tester) async {
+  for (var i = 0; i < 12; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+}
+
+/// Draws one scene alone, in the sheet's own structure (a column that takes its
+/// children's height, in an unbounded box), with the phone formats it names
+/// applied only while it builds. Returns its PNG at the sheet's pixel ratio:
+/// the scene at the height it takes with those formats.
+Future<Uint8List> _paintPhoneScene(
+  WidgetTester tester,
+  CatalogScene scene,
+  ThemeData theme,
+  double width,
+  List<Override> shared,
+) async {
+  const windowHeight = 4000.0;
+  const key = ValueKey('catalog-phone-scene');
+  final formats = scene.phone!;
+  AppFormats.debugReset();
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [...shared, ...scene.overrides],
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: theme,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(size: Size(width, windowHeight)),
+          child: DefaultTextHeightBehavior(
+            textHeightBehavior: const TextHeightBehavior(
+              applyHeightToFirstAscent: false,
+              applyHeightToLastDescent: false,
+            ),
+            child: child!,
+          ),
+        ),
+        home: Material(
+          color: theme.colorScheme.surface,
+          child: OverflowBox(
+            alignment: Alignment.topLeft,
+            minWidth: 0,
+            minHeight: 0,
+            maxHeight: double.infinity,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                RepaintBoundary(
+                  key: key,
+                  child: ClipRect(
+                    clipper: const _SceneClip(),
+                    child: SizedBox(
+                      width: scene.width,
+                      height: scene.height,
+                      child: Builder(
+                        builder: (context) {
+                          final media = MediaQuery.of(context);
+                          final body = _PhoneFormatsAt(
+                            formats: formats,
+                            child: Builder(builder: scene.build),
+                          );
+                          if (scene.width == null && scene.textScale == 1) {
+                            return body;
+                          }
+                          return MediaQuery(
+                            data: media.copyWith(
+                              size: scene.width == null
+                                  ? media.size
+                                  : Size(
+                                      scene.width!,
+                                      scene.height ?? media.size.height,
+                                    ),
+                              textScaler: scene.textScale == 1
+                                  ? media.textScaler
+                                  : TextScaler.linear(scene.textScale),
+                            ),
+                            child: body,
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await _settleSheet(tester);
+  final bytes = (await tester.runAsync(() async {
+    final render = tester.renderObject<RenderRepaintBoundary>(find.byKey(key));
+    final image = await render.toImage(pixelRatio: 2);
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    return data!.buffer.asUint8List();
+  }))!;
+  AppFormats.debugReset();
+  return bytes;
+}
+
+Future<ui.Image> _decode(Uint8List png) async {
+  final codec = await ui.instantiateImageCodec(png);
+  return (await codec.getNextFrame()).image;
+}
+
+/// What [_composeScene] made of the sheet: its PNG, the pixel height the scene
+/// now takes, and how far the sheet below it moved.
+typedef _Composed = ({Uint8List png, int partHeight, int shift});
+
+/// [sheet] with the scene [part] laid over the pixel box [box] (`[left, top,
+/// width, height]`). The sheet from the box's bottom on moves down by however
+/// much taller the scene came out, so nothing overlaps.
+Future<_Composed> _composeScene(
+  Uint8List sheet,
+  Uint8List part,
+  List<int> box,
+  Color background,
+) async {
+  final baseImage = await _decode(sheet);
+  final partImage = await _decode(part);
+  final [left, top, boxWidth, boxHeight] = box;
+  final partHeight = partImage.height;
+  final shift = partHeight - boxHeight;
+  final baseWidth = baseImage.width.toDouble();
+  final baseHeight = baseImage.height.toDouble();
+  final recorder = ui.PictureRecorder();
+  final canvas = ui.Canvas(
+    recorder,
+    Rect.fromLTWH(0, 0, baseWidth, baseHeight + shift),
+  );
+  canvas.drawRect(
+    Rect.fromLTWH(0, 0, baseWidth, baseHeight + shift),
+    ui.Paint()..color = background,
+  );
+  // The sheet above the scene.
+  canvas.drawImageRect(
+    baseImage,
+    Rect.fromLTWH(0, 0, baseWidth, top.toDouble()),
+    Rect.fromLTWH(0, 0, baseWidth, top.toDouble()),
+    ui.Paint(),
+  );
+  canvas.drawImageRect(
+    partImage,
+    Rect.fromLTWH(0, 0, partImage.width.toDouble(), partHeight.toDouble()),
+    Rect.fromLTWH(
+      left.toDouble(),
+      top.toDouble(),
+      boxWidth.toDouble(),
+      partHeight.toDouble(),
+    ),
+    ui.Paint(),
+  );
+  // The sheet below the scene, moved down by the difference.
+  final belowTop = (top + boxHeight).toDouble();
+  canvas.drawImageRect(
+    baseImage,
+    Rect.fromLTWH(0, belowTop, baseWidth, baseHeight - belowTop),
+    Rect.fromLTWH(0, belowTop + shift, baseWidth, baseHeight - belowTop),
+    ui.Paint(),
+  );
+  final image = await recorder.endRecording().toImage(
+    baseImage.width,
+    (baseHeight + shift).round(),
+  );
+  final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+  return (
+    png: bytes!.buffer.asUint8List(),
+    partHeight: partHeight,
+    shift: shift,
+  );
 }
 
 /// The key of the [index]th scene on a sheet: what [CatalogScene.act] finds
@@ -665,6 +875,21 @@ class _SceneClip extends CustomClipper<Rect> {
 
   @override
   bool shouldReclip(_SceneClip oldClipper) => false;
+}
+
+/// Applies [formats] while its [child] builds, and only then: a scene drawn
+/// with a phone's conventions is the only thing in its own pump.
+class _PhoneFormatsAt extends StatelessWidget {
+  const _PhoneFormatsAt({required this.formats, required this.child});
+
+  final PhoneFormats formats;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    AppFormats.apply(formats);
+    return child;
+  }
 }
 
 /// A scene's own provider container, when it overrides anything; retries are

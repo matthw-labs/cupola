@@ -145,37 +145,40 @@ void main() {
       expect(find.text('The request to Seerr did not complete'), findsNothing);
     });
 
-    testWidgets('dates speak the detail pages one date voice', (tester) async {
-      await _pump(
-        tester,
-        (ref, id) async => const PersonDetail(
-          id: _personId,
-          name: 'Robert Downey Jr.',
-          knownForDepartment: 'Acting',
-          birthday: '1965-04-04',
-          deathday: '2099-01-09',
-          placeOfBirth: 'Manhattan, New York, USA',
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text('About'),
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.pumpAndSettle();
+    testWidgets(
+      'dates speak the detail pages one date voice, in the phone order',
+      (tester) async {
+        await _pump(
+          tester,
+          (ref, id) async => const PersonDetail(
+            id: _personId,
+            name: 'Robert Downey Jr.',
+            knownForDepartment: 'Acting',
+            birthday: '1965-04-04',
+            deathday: '2099-01-09',
+            placeOfBirth: 'Manhattan, New York, USA',
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          find.text('About'),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
 
-      // TMDB answers with `1965-04-04`; the page used to print it raw, on a
-      // surface where the Seerr title one tap away said `Apr 4, 1965`.
-      expect(
-        find.text('Born Apr 4, 1965\u00A0· Manhattan, New York, USA'),
-        findsOneWidget,
-      );
-      expect(find.text('Died Jan 9, 2099'), findsOneWidget);
-      expect(find.textContaining('1965-04-04'), findsNothing);
-      // Under the name, what they do.
-      expect(find.text('Actor'), findsOneWidget);
-    });
+        // TMDB answers with `1965-04-04`; the page used to print it raw, on a
+        // surface where the Seerr title one tap away said `Apr 4, 1965`.
+        expect(
+          find.text('Born 4 Apr 1965\u00A0· Manhattan, New York, USA'),
+          findsOneWidget,
+        );
+        expect(find.text('Died 9 Jan 2099'), findsOneWidget);
+        expect(find.textContaining('1965-04-04'), findsNothing);
+        // Under the name, what they do.
+        expect(find.text('Actor'), findsOneWidget);
+      },
+    );
   });
 
   group('on the profiles', () {
