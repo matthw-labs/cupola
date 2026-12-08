@@ -95,12 +95,26 @@ Future<void> editDatasetFlow(
   );
 }
 
+/// Whether [id] has children. A failed check offers no recursive option.
+Future<bool> _hasChildDatasets(WidgetRef ref, String id) async {
+  try {
+    return await ref.read(truenasDatasetApiProvider).hasChildDatasets(id);
+  } on Object {
+    return false;
+  }
+}
+
 /// Deletes a dataset after confirmation. Returns true if deleted.
 Future<bool> deleteDatasetFlow(
   BuildContext context,
   WidgetRef ref,
   TrueNasDataset dataset,
 ) async {
+  // The page's dataset is read without its children, so one that reaches
+  // here from the page asks the server with a single cheap read.
+  final hasChildren =
+      dataset.children.isNotEmpty || await _hasChildDatasets(ref, dataset.id);
+  if (!context.mounted) return false;
   final result = await showAppConfirmDialog(
     context: context,
     title: 'Delete ${dataset.shortName}?',
@@ -110,7 +124,7 @@ Future<bool> deleteDatasetFlow(
     confirmLabel: 'Delete dataset',
     confirmLabelFor: (checked) =>
         checked('recursive') ? 'Delete dataset and children' : 'Delete dataset',
-    options: dataset.children.isNotEmpty
+    options: hasChildren
         ? const [
             AppConfirmOption(
               key: 'recursive',

@@ -265,7 +265,9 @@ String _joinWithMore(List<String> names) {
 /// The address of TrueNAS's own web UI at [path], built from the address the
 /// connection reaches (`ws`/`wss` read as `http`/`https`). Only the origin is
 /// kept: the path, the query and any user part of [reachedUrl] are dropped.
-/// Null when [reachedUrl] is not an address the browser can open.
+/// [path] may carry its own query (`/ui/x?y=z`), which stays a query and is
+/// not escaped as part of the path. Null when [reachedUrl] is not an address
+/// the browser can open.
 Uri? trueNasWebUiUri(String reachedUrl, String path) {
   final reached = Uri.tryParse(reachedUrl);
   if (reached == null || reached.host.isEmpty) return null;
@@ -275,10 +277,12 @@ Uri? trueNasWebUiUri(String reachedUrl, String path) {
     _ => null,
   };
   if (scheme == null) return null;
+  final target = Uri.parse(path);
   return Uri(
     scheme: scheme,
     host: reached.host,
     port: reached.hasPort ? reached.port : null,
-    path: path,
+    path: target.path,
+    query: target.hasQuery ? target.query : null,
   );
 }

@@ -69,6 +69,7 @@ class _FakeNas extends TrueNasWsClient {
   Future<dynamic> call(
     String method, [
     List<dynamic> params = const [],
+    Duration? timeout,
   ]) async => _answer(method);
 
   @override

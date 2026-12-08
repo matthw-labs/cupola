@@ -26,7 +26,11 @@ class _FakeNas extends TrueNasWsClient {
   final List<String> calls = [];
 
   @override
-  Future<dynamic> call(String method, [List<dynamic> params = const []]) async {
+  Future<dynamic> call(
+    String method, [
+    List<dynamic> params = const [],
+    Duration? timeout,
+  ]) async {
     calls.add(method);
     final answer = answers[method];
     if (answer == null) throw const TrueNasException('no such method');

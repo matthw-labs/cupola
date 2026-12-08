@@ -152,6 +152,7 @@ class TrueNasCatalogBackend extends TrueNasWsClient {
   Future<dynamic> call(
     String method, [
     List<dynamic> params = const [],
+    Duration? timeout,
   ]) async => trueNasWorld[method];
 
   @override
@@ -162,6 +163,42 @@ class TrueNasCatalogBackend extends TrueNasWsClient {
     Duration timeout = const Duration(minutes: 5),
     Duration pollInterval = const Duration(seconds: 1),
   ]) async => trueNasWorld[method];
+}
+
+/// A server whose dataset holds snapshots. The list answers the names-only
+/// read ([listed]); one snapshot's used space and creation answer the id read
+/// ([details], keyed by the snapshot's id). The two are told apart by the filter
+/// shape, not by the method alone: both calls are `zfs.snapshot.query`.
+class TrueNasSnapshotCatalogBackend extends TrueNasCatalogBackend {
+  TrueNasSnapshotCatalogBackend({required this.listed, required this.details});
+
+  /// The rows of the names-only list, in the order the server gives them.
+  final List<Map<String, Object?>> listed;
+
+  /// One read's row per snapshot id.
+  final Map<String, Map<String, Object?>> details;
+
+  @override
+  Future<dynamic> call(
+    String method, [
+    List<dynamic> params = const [],
+    Duration? timeout,
+  ]) async {
+    if (!method.endsWith('.snapshot.query')) {
+      return super.call(method, params, timeout);
+    }
+    final filter = params.isEmpty ? const [] : params.first as List;
+    final byId =
+        filter.isNotEmpty &&
+        filter.first is List &&
+        (filter.first as List).first == 'id';
+    if (byId) {
+      final id = (filter.first as List)[2] as String;
+      final row = details[id];
+      return row == null ? <Object>[] : <Object>[row];
+    }
+    return listed;
+  }
 }
 
 /// The overrides a TrueNAS section card needs: a configured connection, the

@@ -1798,9 +1798,13 @@ RouteBase _truenasRoutes() {
         ),
         _page(
           'dataset',
-          (state) => TrueNasDatasetDetailScreen(
-            datasetId: state.uri.queryParameters['id']!,
-          ),
+          (state) {
+            // The id is a query parameter, so the route's page key is the same
+            // for every dataset: the key keeps one dataset's page (its scroll
+            // offset and state) from being reused for another.
+            final id = state.uri.queryParameters['id']!;
+            return TrueNasDatasetDetailScreen(key: ValueKey(id), datasetId: id);
+          },
           redirect: (context, state) =>
               (state.uri.queryParameters['id'] ?? '').isEmpty
               ? TrueNasView.datasets.location

@@ -18,7 +18,11 @@ class _FakeNas extends TrueNasWsClient {
   final List<List<dynamic>> calls = [];
 
   @override
-  Future<dynamic> call(String method, [List<dynamic> params = const []]) async {
+  Future<dynamic> call(
+    String method, [
+    List<dynamic> params = const [],
+    Duration? timeout,
+  ]) async {
     calls.add(params);
     if (fails) throw const TrueNasException('connection refused');
     if (method != 'pool.query') throw const TrueNasException('no such method');

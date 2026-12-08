@@ -13,7 +13,11 @@ class _RecordingClient extends TrueNasWsClient {
   final List<String> methods = [];
 
   @override
-  Future<dynamic> call(String method, [List<dynamic> params = const []]) async {
+  Future<dynamic> call(
+    String method, [
+    List<dynamic> params = const [],
+    Duration? timeout,
+  ]) async {
     methods.add(method);
     if (responses.containsKey(method)) return responses[method];
     throw TrueNasException('no stub for $method');

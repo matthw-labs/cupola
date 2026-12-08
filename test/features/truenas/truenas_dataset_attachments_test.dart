@@ -16,7 +16,11 @@ class _FakeWs extends TrueNasWsClient {
   final List<(String, List<dynamic>)> calls = [];
 
   @override
-  Future<dynamic> call(String method, [List<dynamic> params = const []]) async {
+  Future<dynamic> call(
+    String method, [
+    List<dynamic> params = const [],
+    Duration? timeout,
+  ]) async {
     calls.add((method, params));
     final answer = answers[method];
     if (answer is Exception) throw answer;

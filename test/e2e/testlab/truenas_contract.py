@@ -61,10 +61,26 @@ EXPECTATIONS: list[tuple[str, list[Any], str]] = [
         [[["name", "=", "tank"]], {"extra": {"topology": True}}],
         "pool_tank.json",
     ),
-    ("pool.dataset.query", [[], {"extra": {"flat": False}}], "datasets.json"),
+    (
+        "pool.dataset.query",
+        [
+            [],
+            {
+                "extra": {
+                    "flat": False,
+                    "properties": ["used", "volsize"],
+                    "retrieve_user_props": False,
+                }
+            },
+        ],
+        "datasets.json",
+    ),
     (
         "zfs.snapshot.query",
-        [[["dataset", "=", "tank/media"]]],
+        [
+            [["dataset", "=", "tank/media"]],
+            {"select": ["name"]},
+        ],
         "snapshots_tank_media.json",
     ),
     ("sharing.smb.query", [], "sharing_smb.json"),
@@ -529,7 +545,17 @@ def check_datasets(contract: Contract) -> None:
             f"{created!r}",
         )
         tree = session.call(
-            "pool.dataset.query", [[], {"extra": {"flat": False}}]
+            "pool.dataset.query",
+            [
+                [],
+                {
+                    "extra": {
+                        "flat": False,
+                        "properties": ["used", "volsize"],
+                        "retrieve_user_props": False,
+                    }
+                },
+            ],
         )
 
         def child_ids(node: dict[str, Any]) -> list[str]:
@@ -561,6 +587,46 @@ def check_datasets(contract: Contract) -> None:
             "the change is read back by pool.dataset.query",
             f"{read_back!r}",
         )
+        # The page's read: its properties, no subtree.
+        page = session.call(
+            "pool.dataset.query",
+            [[["id", "=", "tank/media/podcasts"]], {"extra": {"retrieve_children": False}}],
+        )
+        contract.expect(
+            len(page) == 1
+            and page[0]["comments"]["value"] == "Updated"
+            and not page[0].get("children"),
+            "the dataset page read keeps its properties and no children",
+            f"{page!r}",
+        )
+        # The delete flow's child check: a child of tank/media, none under podcasts.
+        child_check = {
+            "extra": {
+                "flat": True,
+                "retrieve_children": False,
+                "properties": [],
+                "retrieve_user_props": False,
+            },
+            "select": ["id"],
+            "limit": 1,
+        }
+        contract.expect(
+            len(
+                session.call(
+                    "pool.dataset.query", [[["id", "^", "tank/media/"]], child_check]
+                )
+            )
+            == 1,
+            "hasChildDatasets finds the child of tank/media",
+        )
+        contract.expect(
+            session.call(
+                "pool.dataset.query",
+                [[["id", "^", "tank/media/podcasts/"]], child_check],
+            )
+            == [],
+            "hasChildDatasets finds no child under podcasts",
+        )
 
         snapshot = session.call(
             "zfs.snapshot.create",
@@ -573,12 +639,30 @@ def check_datasets(contract: Contract) -> None:
             f"{snapshot!r}",
         )
         listed = session.call(
-            "zfs.snapshot.query", [[["dataset", "=", "tank/media/podcasts"]]]
+            "zfs.snapshot.query",
+            [
+                [["dataset", "=", "tank/media/podcasts"]],
+                {"select": ["name"]},
+            ],
         )
         contract.expect(
             [row["snapshot_name"] for row in listed] == ["contract"],
-            "zfs.snapshot.query lists the snapshot",
+            "zfs.snapshot.query lists the snapshot by name",
             f"{listed!r}",
+        )
+        detail = session.call(
+            "zfs.snapshot.query",
+            [
+                [["id", "=", "tank/media/podcasts@contract"]],
+                {"extra": {"properties": ["used", "creation"]}},
+            ],
+        )
+        contract.expect(
+            len(detail) == 1
+            and "used" in detail[0]["properties"]
+            and "creation" in detail[0]["properties"],
+            "the snapshot detail read answers used and creation",
+            f"{detail!r}",
         )
         contract.expect(
             session.call(

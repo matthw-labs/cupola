@@ -15,7 +15,11 @@ class _FakeClient extends TrueNasWsClient {
   final List<Map<String, Object?>> queries = [];
 
   @override
-  Future<dynamic> call(String method, [List<dynamic> params = const []]) async {
+  Future<dynamic> call(
+    String method, [
+    List<dynamic> params = const [],
+    Duration? timeout,
+  ]) async {
     expect(method, 'reporting.get_data');
     final query = Map<String, Object?>.from(params[1] as Map);
     queries.add(query);

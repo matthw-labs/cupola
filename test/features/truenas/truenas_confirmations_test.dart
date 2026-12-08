@@ -27,7 +27,11 @@ class _RecordingClient extends TrueNasWsClient {
   final List<String> calls = [];
 
   @override
-  Future<dynamic> call(String method, [List<dynamic> params = const []]) async {
+  Future<dynamic> call(
+    String method, [
+    List<dynamic> params = const [],
+    Duration? timeout,
+  ]) async {
     calls.add(method);
     return null;
   }

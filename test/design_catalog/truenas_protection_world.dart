@@ -123,6 +123,7 @@ class ProtectionCatalogBackend extends TrueNasWsClient {
   Future<dynamic> call(
     String method, [
     List<dynamic> params = const [],
+    Duration? timeout,
   ]) async => world[method];
 
   @override
