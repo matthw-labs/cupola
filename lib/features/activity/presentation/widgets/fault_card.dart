@@ -766,7 +766,7 @@ class _WhyLine extends StatelessWidget {
 
 /// The facts a fault stands on, side by side in cells on a quiet fill, a
 /// label over its value: `Pool` · `Healthy`, `Last scrub` · `Tue 29 Sep`,
-/// `Errors on sdd` · `8`. Three a row; a fourth starts another.
+/// `ZFS errors` · `8`. Three a row; a fourth starts another.
 class FaultEvidence extends StatelessWidget {
   const FaultEvidence({super.key, required this.facts});
 

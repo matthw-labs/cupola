@@ -127,7 +127,7 @@ void main() {
     expect(find.text('Review'), findsWidgets);
     // The pool's facts in cells, and TrueNAS's own words already open.
     expect(find.text('Healthy'), findsOneWidget);
-    expect(find.text('Errors on sdd'), findsOneWidget);
+    expect(find.text('ZFS errors'), findsOneWidget);
     expect(find.text('8'), findsWidgets);
     expect(
       find.text('8 uncorrectable errors reported for sdd (ZL2PQR7T).'),

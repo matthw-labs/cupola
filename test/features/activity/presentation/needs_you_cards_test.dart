@@ -275,7 +275,7 @@ void main() {
     // The pool's facts, in cells: its state is no longer a sentence.
     expect(find.text('Pool'), findsOneWidget);
     expect(find.text('Healthy'), findsOneWidget);
-    expect(find.text('Errors on sdd'), findsOneWidget);
+    expect(find.text('ZFS errors'), findsOneWidget);
     expect(find.text('Start scrub'), findsOneWidget);
     expect(find.text('Open alert'), findsOneWidget);
 
