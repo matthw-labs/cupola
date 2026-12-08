@@ -46,6 +46,20 @@ npm run indexnow
 
 It submits every page of the live sitemap to IndexNow (Bing, Yandex, Seznam, Naver and the engines that share with them). The key is public by design: `public/indexnow-key.txt` holds it, and the site serves it so IndexNow can check the site is ours. Google is not part of IndexNow: it reads `sitemap-index.xml` through Search Console.
 
+## How it is doing
+
+```bash
+npm run report
+```
+
+It reads GitHub (views, referrers, stars, downloads, through `gh`), Cloudflare (visits and AI crawlers), Google Search Console (queries, pages, and each sitemap page's indexing) and Bing Webmaster Tools, read-only, and compares them with the last run. Each run is kept in `~/.local/state/cupola-site-report`, never in the repository. The credentials live in the macOS Keychain under the service `cupola-site-report` (accounts `cloudflare`, `google`, `bing`), and a source without one is skipped:
+
+- **Cloudflare**: a custom API token with Account Analytics Read, Zone Analytics Read and Zone Read on `get-seekarr.org`. `security add-generic-password -U -s cupola-site-report -a cloudflare -w` asks for it.
+- **Bing**: the API key from Webmaster Tools, Settings, API Access. Same command with `-a bing`.
+- **Google**: a service account (Google Cloud project with the Search Console API on, no roles), added to the Search Console property as a Restricted user. Its JSON key goes in base64: `security add-generic-password -U -s cupola-site-report -a google -w "$(base64 -i key.json)"`, then delete the file.
+
+Google has no API for asking it to index a page: that stays a click in Search Console, and the report says which pages need it.
+
 ## Artwork
 
 The posters and stills are Blender open movies under Creative Commons Attribution, credited on `/credits/`. `scripts/build_art.py` bakes them into `public/art/` (WebP), `src/og/` (JPEG for the social cards) and `src/data/light.json` (each title's light); it needs Pillow and a folder of the original images.
