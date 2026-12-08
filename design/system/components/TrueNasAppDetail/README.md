@@ -8,7 +8,7 @@ Rendered from `lib/features/truenas/presentation/apps/truenas_app_detail_screen.
 
 Each section appears only when it has something to show.
 
-1. **Header**: the icon, the app's name, then its state line: the word with its tone dot, the version, and `up to date` when no update waits.
+1. **Header**: the icon, the app's name (the page title is the same name, never the id), then its state line: the word with its tone dot, the app's own version (`1.37.5`, the package's `_1.6.58` left out), and `up to date` when no update waits.
 2. **Actions**: Start or Stop (Stop asks first), `Open <app>` when the app has one web page, and a `More` menu holding Delete app.
 3. **Update card**, when an update waits (see below).
 4. **Earlier versions**, when the app can go back and is not stopped.
@@ -20,17 +20,19 @@ Several web pages (portals) replace the single `Open` button with a **Portals** 
 
 - Containers: `active_workloads.container_details`. The service name, the state word with its dot (`Running`, `Starting`, `Created`, `Stopped`, `Crashed` in amber), and the image in the mono face.
 - Ports: `active_workloads.used_ports`, one row per host port: `8096` host port, an arrow, then `8096 · TCP` container side. A published port with no host binding has no row.
-- Folders: `active_workloads.volumes`. The host path in the mono face, then `as /container/path`, `read only` when mounted so. A volume TrueNAS manages (under `/mnt/.ix-apps/app_mounts`) reads `App data`, `as /config · kept by TrueNAS`.
+- Folders: `active_workloads.volumes`. The host path in the mono face, then `as /container/path`, `read only` when mounted so. Paths wrap onto as many lines as they need and never end in an ellipsis, since the end of a path is what tells two folders apart. A volume TrueNAS manages (under `/mnt/.ix-apps/app_mounts`) reads `App data`, `as /config · kept by TrueNAS`. A Docker volume under `/mnt/.ix-apps/docker/volumes/<name>/_data` reads `Docker volume <name>`, or `Docker volume` for an anonymous one (its 64-character id tells the reader nothing), then `as /container/path · kept by Docker`, with `read only` before it when mounted so.
 - Notes: `notes`, markup stripped. The first line shows; a tap shows all of it.
-- Update card: `Update available` (blue dot), `6.0.4 to 6.1.0`, `From the changelog` with `upgrade_summary`'s changelog stripped to plain text (four lines, then `Show more`), `<app> stops while it updates, usually under a minute.`, and `Update to 6.1.0`. When the changelog read fails, the card keeps the versions it knows and no text.
-- Earlier versions: `app.rollback_versions`, the newest one, as `Go back to 6.0.3` with `The app's data stays as it is`. It asks first: `Go back to 6.0.3?`, a neutral confirmation.
+- Update card: `Update available` (blue dot), then the versions. The app's own version moving reads `6.0.4 to 6.1.0` with `Update to 6.1.0`. Only TrueNAS's package moving reads `Package 1.6.58 to 1.6.59`, a dim line `Plex itself stays at 1.37.5.`, and `Update package to 1.6.59`. Both come from `upgrade_summary`, and the app's version is `human_version` without its `_<package>` suffix (`appVersionOf`). Then `From the changelog` with the changelog stripped to plain text (four lines, then `Show more`), `<app> stops while it updates, usually under a minute.`, and the action. While the summary loads, the versions are a shimmer and the action reads `Update`: never a provisional version. When the summary fails, the card names the package versions the app row knows (`app.version` to `app.latestVersion`), `Package 1.6.58 to 1.6.59`, with `Update package to 1.6.59`, and no changelog. The action sends no version: it upgrades the app as TrueNAS offers it.
+- Earlier versions: `app.rollback_versions`, the newest one, as `Go back to package 6.0.3`: TrueNAS lists rollbacks by package (see `Package` in `words.md`), and the question says so too (`Go back to package 6.0.3?`). Its subtitle reads `Now 2.4.1 · the app's data stays as it is` (the package it runs now) when the app's catalog `version` is known (the rollback list speaks in that number, not the header's `<upstream>_<catalog>`), else `The app's data stays as it is`. It asks first: `Go back to 6.0.3?`, a neutral confirmation.
 
 ## States in the catalog
 
-- Running: a container, a port, two folders and notes.
-- Update available: 6.0.4 to 6.1.0 with the changelog, the stop sentence, and an earlier version to go back to.
-- Changelog unreadable: the card keeps the update and its versions, with no text.
-- Text at 200%: the running app at twice the reading size.
+- Running: a container, a port, five folders (two long paths that differ only at the end, an anonymous Docker volume) and notes, with an earlier version (`Go back to package 1.12.3`, `Now 1.12.4 · …`).
+- Update available, the app moves: 6.0.4 to 6.1.0 with its package (2.4.1 to 2.5.0) under the changelog, the stop sentence, and an earlier package to go back to.
+- Update available, package only: `Package 1.6.58 to 1.6.59`, the line that Plex itself stays at 1.37.5, and `Update package to 1.6.59`.
+- Update available, summary loading: a shimmer where the versions go, and `Update`, never a version that can still change.
+- Changelog unreadable: the card keeps the update, naming the package versions the app row knows, with no text.
+- Text at 200%: the running app at twice the reading size; the long folder paths wrap line by line.
 
 ## Do / don't
 

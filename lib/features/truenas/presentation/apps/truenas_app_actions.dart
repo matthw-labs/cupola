@@ -42,9 +42,9 @@ enum AppAction { start, stop, upgrade, delete }
   String appTitle,
   String version,
 ) => (
-  title: 'Go back to $version?',
+  title: 'Go back to package $version?',
   message:
-      '$appTitle stops, goes back to $version and starts again. Its data stays as it is.',
+      '$appTitle stops, goes back to package $version and starts again. Its data stays as it is.',
   confirmLabel: 'Go back',
 );
 
@@ -173,8 +173,8 @@ Future<bool> appRollbackAction(
     context,
     ref,
     action: () => api.rollback(app.name, version),
-    successMessage: 'Going back to $version',
-    failureMessage: 'Could not go back to $version',
+    successMessage: 'Going back to package $version',
+    failureMessage: 'Could not go back to package $version',
     invalidate: [
       truenasAppsProvider,
       truenasAppProvider(app.name),

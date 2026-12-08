@@ -1,0 +1,33 @@
+[
+  {
+    "name": "pihole-stack",
+    "id": "pihole-stack",
+    "state": "RUNNING",
+    "upgrade_available": false,
+    "latest_version": null,
+    "image_updates_available": false,
+    "custom_app": true,
+    "migrated": false,
+    "human_version": "2025.11.1",
+    "version": "1.0.0",
+    "metadata": {
+      "title": "Custom App",
+      "train": "",
+      "icon": ""
+    },
+    "portals": {},
+    "notes": null,
+    "active_workloads": {
+      "containers": 1,
+      "used_ports": [],
+      "container_details": [
+        {
+          "service_name": "pihole",
+          "image": "pihole/pihole:2025.11.1",
+          "state": "running"
+        }
+      ],
+      "volumes": []
+    }
+  }
+]

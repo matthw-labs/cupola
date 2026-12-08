@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/core/utils/dot_separator.dart';
+import 'package:cupola/core/widgets/shimmer_placeholder.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/truenas/data/apps_api.dart';
 import 'package:cupola/features/truenas/data/truenas_ws_client.dart';
@@ -46,11 +50,12 @@ class _Nas extends TrueNasWsClient {
 }
 
 /// Jellyfin: running, with a container, a port, two folders and notes.
-TrueNasApp _jellyfin({bool stopped = false}) => TrueNasApp(
+TrueNasApp _jellyfin({bool stopped = false, String? version}) => TrueNasApp(
   name: 'jellyfin',
   title: 'Jellyfin',
   state: stopped ? 'STOPPED' : 'RUNNING',
   humanVersion: '10.10.6',
+  version: version,
   portals: const {'Web UI': 'https://nas.home.arpa:8096'},
   notes: '# Hardware\nHardware transcoding uses the GPU.\n\nSecond paragraph.',
   containers: const [
@@ -82,9 +87,10 @@ const _radarr = TrueNasApp(
   name: 'radarr',
   title: 'Radarr',
   state: 'RUNNING',
-  humanVersion: '6.0.4',
+  humanVersion: '6.0.4_2.4.1',
+  version: '2.4.1',
   upgradeAvailable: true,
-  latestVersion: '6.1.0',
+  latestVersion: '2.5.0',
   containers: [
     TrueNasAppContainer(
       serviceName: 'vpn',
@@ -95,7 +101,8 @@ const _radarr = TrueNasApp(
 );
 
 const _changelog = TrueNasUpgradeSummary(
-  upgradeHumanVersion: '6.1.0',
+  upgradeHumanVersion: '6.1.0_2.5.0',
+  upgradeVersion: '2.5.0',
   changelog:
       "<h2>What's new</h2><ul><li>Custom formats can match on release year.</li>"
       '<li>Faster queue refresh.</li></ul>',
@@ -106,6 +113,7 @@ Future<_Nas> _pump(
   TrueNasApp app, {
   TrueNasUpgradeSummary? summary,
   bool summaryFails = false,
+  bool summaryLoads = false,
   List<String> rollback = const [],
   bool refuseRollback = false,
   Size size = const Size(1000, 3200),
@@ -124,6 +132,8 @@ Future<_Nas> _pump(
         truenasAppsApiProvider.overrideWithValue(TrueNasAppsApi(client)),
         truenasAppProvider.overrideWith((ref, name) async => app),
         truenasAppUpgradeSummaryProvider.overrideWith((ref, name) async {
+          // Never answers while [summaryLoads]: the card holds its placeholder.
+          if (summaryLoads) return Completer<TrueNasUpgradeSummary>().future;
           if (summaryFails) throw StateError('the changelog did not answer');
           return summary!;
         }),
@@ -143,7 +153,12 @@ Future<_Nas> _pump(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  // A placeholder that shimmers never settles: pump one frame instead.
+  if (summaryLoads) {
+    await tester.pump();
+  } else {
+    await tester.pumpAndSettle();
+  }
   return client;
 }
 
@@ -157,6 +172,26 @@ void main() {
         find.text('Running\u00A0· 10.10.6\u00A0· up to date'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('the header shows the app version, not the package', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        const TrueNasApp(
+          name: 'plex',
+          title: 'Plex',
+          state: 'RUNNING',
+          humanVersion: '1.37.5_1.6.58',
+          version: '1.6.58',
+        ),
+      );
+      expect(
+        find.text('Running\u00A0· 1.37.5\u00A0· up to date'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('1.6.58'), findsNothing);
     });
 
     testWidgets('an update waiting: no up to date, the version stays', (
@@ -239,6 +274,169 @@ void main() {
     });
   });
 
+  group('Docker volumes Docker keeps under TrueNAS', () {
+    const anon =
+        '/mnt/.ix-apps/docker/volumes/'
+        'f5615c76b9d722d8018c31aff93f20f2b5e29086a15d0a8f96a163b04d910706'
+        '/_data';
+
+    testWidgets('an anonymous volume reads Docker volume, kept by Docker', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        const TrueNasApp(
+          name: 'vaultwarden',
+          title: 'Vaultwarden',
+          state: 'RUNNING',
+          folders: [
+            TrueNasAppFolder(
+              source: anon,
+              destination: '/var/lib/postgresql/data',
+              keptByTrueNas: false,
+              dockerVolume:
+                  'f5615c76b9d722d8018c31aff93f20f2b5e29086a15d0a8f96a163b04d910706',
+            ),
+          ],
+        ),
+      );
+      expect(find.text('Docker volume'), findsOneWidget);
+      expect(
+        find.text('as /var/lib/postgresql/data${dotSeparator}kept by Docker'),
+        findsOneWidget,
+      );
+      expect(find.text(anon), findsNothing);
+    });
+
+    testWidgets('a named volume reads its name, read only in the same order', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        const TrueNasApp(
+          name: 'db',
+          title: 'Db',
+          state: 'RUNNING',
+          folders: [
+            TrueNasAppFolder(
+              source: '/mnt/.ix-apps/docker/volumes/pgdata/_data',
+              destination: '/var/lib/postgresql/data',
+              readOnly: true,
+              dockerVolume: 'pgdata',
+            ),
+          ],
+        ),
+      );
+      expect(find.text('Docker volume pgdata'), findsOneWidget);
+      expect(
+        find.text(
+          'as /var/lib/postgresql/data'
+          '${dotSeparator}read only${dotSeparator}kept by Docker',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a look-alike path stays a plain path', (tester) async {
+      await _pump(
+        tester,
+        const TrueNasApp(
+          name: 'x',
+          title: 'X',
+          state: 'RUNNING',
+          folders: [
+            TrueNasAppFolder(
+              source: '/mnt/data/docker/volumes/x/_data',
+              destination: '/data',
+            ),
+          ],
+        ),
+      );
+      expect(find.text('/mnt/data/docker/volumes/x/_data'), findsOneWidget);
+      expect(find.textContaining('kept by Docker'), findsNothing);
+      expect(find.text('Docker volume'), findsNothing);
+    });
+  });
+
+  group('folders wrap, never ellipsis', () {
+    // The end of a path is what tells two folders apart, so both must read
+    // whole, on one screen, at the phone width the app is designed for.
+    const shared = '/mnt/data/AppsData/VaultWarden/Postgres';
+    const data = '$shared/Data';
+    const dump = '$shared/Dump/nightly-backup-2026-12-08-archive';
+    const hash =
+        '/mnt/data/AppsData/0123456789abcdef0123456789abcdef'
+        '0123456789abcdef0123456789abcdef';
+    const hashApp = TrueNasApp(
+      name: 'vaultwarden',
+      title: 'Vaultwarden',
+      state: 'RUNNING',
+      folders: [
+        TrueNasAppFolder(source: data, destination: '/data'),
+        TrueNasAppFolder(source: dump, destination: '/dump'),
+        // One line of the same mono face, the height a line must beat.
+        TrueNasAppFolder(source: '/mnt/x', destination: '/x'),
+      ],
+    );
+
+    testWidgets('two folders differing only at the end both read whole', (
+      tester,
+    ) async {
+      await _pump(tester, hashApp);
+      expect(find.text(data), findsOneWidget);
+      expect(find.text(dump), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a path wraps onto more lines than a one-line label', (
+      tester,
+    ) async {
+      await _pump(tester, hashApp, size: const Size(390, 844));
+      final oneLine = tester.getSize(find.text('/mnt/x')).height;
+      expect(tester.getSize(find.text(dump)).height, greaterThan(oneLine * 2));
+    });
+
+    testWidgets(
+      'a 64-character unbroken segment wraps at 390 pt, no overflow',
+      (tester) async {
+        final app = TrueNasApp(
+          name: 'vaultwarden',
+          title: 'Vaultwarden',
+          state: 'RUNNING',
+          folders: const [
+            TrueNasAppFolder(source: hash, destination: '/data'),
+            TrueNasAppFolder(source: '/mnt/x', destination: '/x'),
+          ],
+        );
+        await _pump(tester, app, size: const Size(390, 844));
+        expect(tester.takeException(), isNull);
+        expect(find.text(hash), findsOneWidget);
+        final oneLine = tester.getSize(find.text('/mnt/x')).height;
+        expect(
+          tester.getSize(find.text(hash)).height,
+          greaterThan(oneLine * 2),
+        );
+      },
+    );
+
+    testWidgets('the same segment at 200% text wraps, no overflow', (
+      tester,
+    ) async {
+      final app = TrueNasApp(
+        name: 'vaultwarden',
+        title: 'Vaultwarden',
+        state: 'RUNNING',
+        folders: const [
+          TrueNasAppFolder(source: hash, destination: '/data'),
+          TrueNasAppFolder(source: '/mnt/x', destination: '/x'),
+        ],
+      );
+      await _pump(tester, app, size: const Size(390, 844), textScale: 2);
+      expect(tester.takeException(), isNull);
+      expect(find.text(hash), findsOneWidget);
+    });
+  });
+
   group('notes', () {
     testWidgets('the first line shows, markup stripped, and a tap expands', (
       tester,
@@ -281,14 +479,51 @@ void main() {
       expect(find.text('Update to 6.1.0'), findsOneWidget);
     });
 
+    testWidgets(
+      'a package-only update names the package and says the app stays',
+      (tester) async {
+        const plex = TrueNasApp(
+          name: 'plex',
+          title: 'Plex',
+          state: 'RUNNING',
+          humanVersion: '1.37.5_1.6.58',
+          version: '1.6.58',
+          upgradeAvailable: true,
+          latestVersion: '1.6.59',
+        );
+        await _pump(
+          tester,
+          plex,
+          summary: TrueNasUpgradeSummary.fromJson(const {
+            'upgrade_human_version': '1.37.5_1.6.59',
+            'upgrade_version': '1.6.59',
+          }),
+        );
+        expect(find.text('Package 1.6.58 to 1.6.59'), findsOneWidget);
+        expect(find.text('Plex itself stays at 1.37.5.'), findsOneWidget);
+        expect(find.text('Update package to 1.6.59'), findsOneWidget);
+        expect(find.textContaining('1.37.5 to'), findsNothing);
+      },
+    );
+
+    testWidgets('while the summary loads, a placeholder and the plain Update', (
+      tester,
+    ) async {
+      await _pump(tester, _radarr, summaryLoads: true);
+      expect(find.byType(ShimmerPlaceholder), findsOneWidget);
+      expect(find.text('Update'), findsOneWidget);
+      expect(find.textContaining('to 6'), findsNothing);
+      expect(find.textContaining('Package'), findsNothing);
+    });
+
     testWidgets('without a changelog it still offers the update', (
       tester,
     ) async {
       await _pump(tester, _radarr, summaryFails: true);
       expect(find.text('Update available'), findsOneWidget);
-      expect(find.text('6.0.4 to 6.1.0'), findsOneWidget);
+      expect(find.text('Package 2.4.1 to 2.5.0'), findsOneWidget);
       expect(find.text('From the changelog'), findsNothing);
-      expect(find.text('Update to 6.1.0'), findsOneWidget);
+      expect(find.text('Update package to 2.5.0'), findsOneWidget);
     });
 
     testWidgets('a long changelog folds to four lines, with Show more', (
@@ -333,12 +568,12 @@ void main() {
         rollback: const ['10.9.0', '10.9.7'],
       );
       expect(find.text('Earlier versions'), findsOneWidget);
-      expect(find.text('Go back to 10.9.7'), findsOneWidget);
+      expect(find.text('Go back to package 10.9.7'), findsOneWidget);
       expect(find.text("The app's data stays as it is"), findsOneWidget);
 
-      await tester.tap(find.text('Go back to 10.9.7'));
+      await tester.tap(find.text('Go back to package 10.9.7'));
       await tester.pumpAndSettle();
-      expect(find.text('Go back to 10.9.7?'), findsOneWidget);
+      expect(find.text('Go back to package 10.9.7?'), findsOneWidget);
       expect(client.calls, isEmpty);
 
       await tester.tap(find.text('Go back'));
@@ -356,7 +591,7 @@ void main() {
         _jellyfin(),
         rollback: const ['10.9.7'],
       );
-      await tester.tap(find.text('Go back to 10.9.7'));
+      await tester.tap(find.text('Go back to package 10.9.7'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
@@ -372,14 +607,38 @@ void main() {
         rollback: const ['10.9.7'],
         refuseRollback: true,
       );
-      await tester.tap(find.text('Go back to 10.9.7'));
+      await tester.tap(find.text('Go back to package 10.9.7'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Go back'));
       await tester.pumpAndSettle();
       expect(
-        find.textContaining('Could not go back to 10.9.7'),
+        find.textContaining('Could not go back to package 10.9.7'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('the subtitle names the version the app runs now', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _jellyfin(version: '1.6.58'),
+        rollback: const ['1.6.52', '1.6.53'],
+      );
+      expect(find.text('Go back to package 1.6.53'), findsOneWidget);
+      expect(
+        find.text("Now 1.6.58${dotSeparator}the app's data stays as it is"),
+        findsOneWidget,
+      );
+      expect(find.text("The app's data stays as it is"), findsNothing);
+    });
+
+    testWidgets('without a known version, the subtitle is the plain one', (
+      tester,
+    ) async {
+      await _pump(tester, _jellyfin(), rollback: const ['10.9.7']);
+      expect(find.text("The app's data stays as it is"), findsOneWidget);
+      expect(find.textContaining('Now '), findsNothing);
     });
 
     testWidgets('a stopped app offers no rollback: the middleware refuses it', (
@@ -403,7 +662,7 @@ void main() {
           ),
           rollback: const ['10.9.7'],
         );
-        expect(find.text('Go back to 10.9.7'), findsOneWidget);
+        expect(find.text('Go back to package 10.9.7'), findsOneWidget);
       },
     );
 
@@ -421,7 +680,7 @@ void main() {
           ),
           rollback: const ['10.9.7'],
         );
-        expect(find.text('Go back to 10.9.7'), findsOneWidget);
+        expect(find.text('Go back to package 10.9.7'), findsOneWidget);
       },
     );
 

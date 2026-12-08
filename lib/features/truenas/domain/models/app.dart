@@ -6,6 +6,16 @@ class TrueNasApp {
   final String title;
   final String state; // RUNNING | STOPPED | DEPLOYING | CRASHED | STOPPING
   final String? humanVersion;
+
+  /// Whether the app was installed from a compose file rather than a catalog
+  /// (`custom_app`). TrueNAS gives every such app the same generic catalog
+  /// title, so its title is its [name] instead.
+  final bool isCustom;
+
+  /// The catalog's own version of the app (`version`, e.g. `1.6.58`): the
+  /// number rollbacks are listed by. The header shows [humanVersion], which
+  /// joins the upstream version and this one. Null when the server did not say.
+  final String? version;
   final bool upgradeAvailable;
 
   /// The version an update would move to (`latest_version`), or null.
@@ -31,6 +41,8 @@ class TrueNasApp {
     required this.title,
     required this.state,
     this.humanVersion,
+    this.isCustom = false,
+    this.version,
     this.upgradeAvailable = false,
     this.latestVersion,
     this.iconUrl,
@@ -41,6 +53,11 @@ class TrueNasApp {
     this.ports = const [],
     this.folders = const [],
   });
+
+  /// The app's own version, `humanVersion` without the package suffix
+  /// (`1.37.5` of `1.37.5_1.6.58`). See [appVersionOf]. Null when there is no
+  /// human version.
+  String? get appVersion => appVersionOf(humanVersion, version);
 
   bool get isRunning => state.toUpperCase() == 'RUNNING';
 
@@ -57,12 +74,21 @@ class TrueNasApp {
       }
     }
     final workloads = mapOrNull(json['active_workloads']);
+    final name = stringOrNull(json['name']) ?? stringOrNull(json['id']) ?? '—';
+    final isCustom = json['custom_app'] == true;
     return TrueNasApp(
-      name: stringOrNull(json['name']) ?? stringOrNull(json['id']) ?? '—',
-      title:
-          stringOrNull(metadata?['title']) ?? stringOrNull(json['name']) ?? '—',
+      name: name,
+      // A custom app's catalog metadata is the generic one ("Custom App") for
+      // every custom app, so the name the owner chose is its title.
+      title: isCustom
+          ? name
+          : stringOrNull(metadata?['title']) ??
+                stringOrNull(json['name']) ??
+                '—',
+      isCustom: isCustom,
       state: stringOrNull(json['state']) ?? 'UNKNOWN',
       humanVersion: stringOrNull(json['human_version']),
+      version: stringOrNull(json['version']),
       upgradeAvailable: json['upgrade_available'] == true,
       latestVersion: stringOrNull(json['latest_version']),
       iconUrl: stringOrNull(metadata?['icon']),
@@ -114,13 +140,38 @@ class TrueNasAppFolder {
   final bool readOnly;
   final bool keptByTrueNas;
 
+  /// The Docker volume's name when the source is one Docker keeps under TrueNAS
+  /// (`/mnt/.ix-apps/docker/volumes/<name>/_data`): a 64-character id for an
+  /// anonymous volume, the given name for a named one. Null for any other path.
+  final String? dockerVolume;
+
   const TrueNasAppFolder({
     required this.source,
     required this.destination,
     this.readOnly = false,
     this.keptByTrueNas = false,
+    this.dockerVolume,
   });
+
+  bool get keptByDocker => dockerVolume != null;
+
+  /// An anonymous volume: Docker names it by a 64-character hex id, which
+  /// tells the reader nothing, so the page does not show it.
+  bool get isAnonymousVolume =>
+      dockerVolume != null && _anonymousVolumeId.hasMatch(dockerVolume!);
 }
+
+/// `/mnt/.ix-apps/docker/volumes/<name>/_data`: the data of a volume Docker
+/// keeps under TrueNAS's apps dataset.
+final _dockerVolumeSource = RegExp(
+  r'^/mnt/\.ix-apps/docker/volumes/([^/]+)/_data$',
+);
+
+/// Docker's anonymous volume name: 64 lower-case hex characters.
+final _anonymousVolumeId = RegExp(r'^[0-9a-f]{64}$');
+
+String? _dockerVolumeOf(String source) =>
+    _dockerVolumeSource.firstMatch(source)?.group(1);
 
 /// The path prefix of the volumes TrueNAS manages for an app
 /// (`IX_APPS_MOUNT_PATH`/`app_mounts`).
@@ -130,18 +181,57 @@ const _ixAppMountsPrefix = '/mnt/.ix-apps/app_mounts/';
 /// the changelog as the catalog wrote it (markdown or HTML; the screen strips
 /// it).
 class TrueNasUpgradeSummary {
+  /// The next version as TrueNAS joins it, `<app>_<package>`
+  /// (`1.37.5_1.6.59`).
   final String? upgradeHumanVersion;
+
+  /// The next package version (`1.6.59`), the number rollbacks are listed by.
+  final String? upgradeVersion;
+
   final String? changelog;
 
-  const TrueNasUpgradeSummary({this.upgradeHumanVersion, this.changelog});
+  const TrueNasUpgradeSummary({
+    this.upgradeHumanVersion,
+    this.upgradeVersion,
+    this.changelog,
+  });
 
-  factory TrueNasUpgradeSummary.fromJson(Map<String, dynamic> json) =>
-      TrueNasUpgradeSummary(
-        upgradeHumanVersion:
-            stringOrNull(json['upgrade_human_version']) ??
-            stringOrNull(json['upgrade_version']),
-        changelog: _trimmedOrNull(json['changelog']),
-      );
+  /// The next app version (`1.37.5`): [upgradeHumanVersion] without the
+  /// package suffix, see [appVersionOf].
+  String? get upgradeAppVersion =>
+      appVersionOf(upgradeHumanVersion, upgradeVersion);
+
+  factory TrueNasUpgradeSummary.fromJson(Map<String, dynamic> json) {
+    final human =
+        stringOrNull(json['upgrade_human_version']) ??
+        stringOrNull(json['latest_human_version']);
+    final package =
+        stringOrNull(json['upgrade_version']) ??
+        stringOrNull(json['latest_version']);
+    return TrueNasUpgradeSummary(
+      upgradeHumanVersion: human,
+      upgradeVersion: package,
+      changelog: _trimmedOrNull(json['changelog']),
+    );
+  }
+}
+
+/// The app's own version out of TrueNAS's `human_version`, which joins the
+/// app's version and its package's with an underscore: `1.37.5_1.6.58` is app
+/// `1.37.5` in package `1.6.58`. Only the `_<package>` suffix goes, so an app
+/// version with an underscore of its own keeps it. With no package to match,
+/// or no such suffix (a custom app), the human version is the app's version as
+/// given. Null when there is no human version.
+String? appVersionOf(String? humanVersion, String? packageVersion) {
+  final human = humanVersion?.trim();
+  if (human == null || human.isEmpty) return null;
+  final package = packageVersion?.trim();
+  if (package == null || package.isEmpty) return human;
+  final suffix = '_$package';
+  if (human.length > suffix.length && human.endsWith(suffix)) {
+    return human.substring(0, human.length - suffix.length);
+  }
+  return human;
 }
 
 String? _trimmedOrNull(dynamic value) {
@@ -223,6 +313,7 @@ TrueNasAppFolder? _folderOf(Map<String, dynamic> row) {
     destination: destination,
     readOnly: (stringOrNull(row['mode']) ?? '').trim().toLowerCase() == 'ro',
     keptByTrueNas: source.startsWith(_ixAppMountsPrefix),
+    dockerVolume: _dockerVolumeOf(source),
   );
 }
 

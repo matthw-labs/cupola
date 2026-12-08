@@ -133,6 +133,138 @@ void main() {
     expect(app.portals['Web UI'], 'https://host:32400');
   });
 
+  test('TrueNasApp reads the catalog version apart from the human one', () {
+    final app = TrueNasApp.fromJson({
+      'name': 'vaultwarden',
+      'state': 'RUNNING',
+      'human_version': '1.37.5_1.6.58',
+      'version': '1.6.58',
+    });
+    expect(app.humanVersion, '1.37.5_1.6.58');
+    expect(app.version, '1.6.58');
+  });
+
+  group('a folder source under Docker\'s volumes', () {
+    TrueNasAppFolder folderOf(String source) => TrueNasApp.fromJson({
+      'name': 'x',
+      'state': 'RUNNING',
+      'active_workloads': {
+        'volumes': [
+          {'source': source, 'destination': '/d'},
+        ],
+      },
+    }).folders.single;
+
+    test('an anonymous volume is kept by Docker and is anonymous', () {
+      final folder = folderOf(
+        '/mnt/.ix-apps/docker/volumes/'
+        'f5615c76b9d722d8018c31aff93f20f2b5e29086a15d0a8f96a163b04d910706'
+        '/_data',
+      );
+      expect(folder.keptByDocker, isTrue);
+      expect(folder.isAnonymousVolume, isTrue);
+      expect(folder.keptByTrueNas, isFalse);
+    });
+
+    test('a named volume keeps its name and is not anonymous', () {
+      final folder = folderOf('/mnt/.ix-apps/docker/volumes/pgdata/_data');
+      expect(folder.dockerVolume, 'pgdata');
+      expect(folder.isAnonymousVolume, isFalse);
+    });
+
+    test('a look-alike path is not a Docker volume', () {
+      final folder = folderOf('/mnt/data/docker/volumes/x/_data');
+      expect(folder.keptByDocker, isFalse);
+      expect(folder.dockerVolume, isNull);
+    });
+  });
+
+  group('appVersionOf', () {
+    test('strips the package suffix from a human version', () {
+      expect(appVersionOf('1.37.5_1.6.58', '1.6.58'), '1.37.5');
+    });
+
+    test('a version with no underscore is the app version as given', () {
+      expect(appVersionOf('6.0.4', '2.4.1'), '6.0.4');
+      expect(appVersionOf('6.0.4', null), '6.0.4');
+    });
+
+    test('a custom app, whose human version is its own, is kept whole', () {
+      expect(appVersionOf('2025.11.1', '1.0.0'), '2025.11.1');
+    });
+
+    test('an app version with an underscore of its own keeps it', () {
+      expect(appVersionOf('2.0_rc1_1.6.58', '1.6.58'), '2.0_rc1');
+    });
+
+    test(
+      'a human version that only equals the package is not stripped to empty',
+      () {
+        expect(appVersionOf('_1.6.58', '1.6.58'), '_1.6.58');
+      },
+    );
+
+    test('no human version is null, and a blank one too', () {
+      expect(appVersionOf(null, '1.6.58'), isNull);
+      expect(appVersionOf('  ', '1.6.58'), isNull);
+    });
+
+    test('a package that does not match the suffix changes nothing', () {
+      expect(appVersionOf('1.37.5_1.6.58', '1.6.59'), '1.37.5_1.6.58');
+    });
+  });
+
+  test('TrueNasUpgradeSummary reads the next app and package versions', () {
+    final summary = TrueNasUpgradeSummary.fromJson({
+      'upgrade_human_version': '1.37.5_1.6.59',
+      'upgrade_version': '1.6.59',
+    });
+    expect(summary.upgradeVersion, '1.6.59');
+    expect(summary.upgradeAppVersion, '1.37.5');
+  });
+
+  test('TrueNasUpgradeSummary falls back to the latest_ fields', () {
+    final summary = TrueNasUpgradeSummary.fromJson({
+      'latest_human_version': '1.37.5_1.6.59',
+      'latest_version': '1.6.59',
+    });
+    expect(summary.upgradeHumanVersion, '1.37.5_1.6.59');
+    expect(summary.upgradeVersion, '1.6.59');
+    expect(summary.upgradeAppVersion, '1.37.5');
+  });
+
+  test('a custom app is titled by its name, whatever the catalog says', () {
+    final app = TrueNasApp.fromJson({
+      'name': 'my-stack',
+      'state': 'STOPPED',
+      'custom_app': true,
+      'metadata': {'title': 'Custom App'},
+    });
+    expect(app.title, 'my-stack');
+    expect(app.isCustom, isTrue);
+  });
+
+  test('a catalog app keeps its metadata title when custom_app is false', () {
+    final app = TrueNasApp.fromJson({
+      'name': 'plex',
+      'state': 'RUNNING',
+      'custom_app': false,
+      'metadata': {'title': 'Plex'},
+    });
+    expect(app.title, 'Plex');
+    expect(app.isCustom, isFalse);
+  });
+
+  test('TrueNasApp without a catalog version reads it as null', () {
+    final app = TrueNasApp.fromJson({
+      'name': 'plex',
+      'state': 'RUNNING',
+      'human_version': '1.40.0',
+      'version': '  ',
+    });
+    expect(app.version, isNull);
+  });
+
   test('TrueNasSnapshot decodes the {\$date: ms} creation shape', () {
     final snapshot = TrueNasSnapshot.fromJson({
       'id': 'tank/media@auto-2026-08-06',

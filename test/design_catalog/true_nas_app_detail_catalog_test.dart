@@ -16,24 +16,50 @@ void main() {
     overrides: trueNasCatalogOverrides,
     scenes: [
       CatalogScene(
-        'Running · an app with a container, a port, two folders and notes; '
-        'Stop is the action, Open Jellyfin the page',
+        'Running · an app with a container, a port, five folders (two long '
+        'paths that differ only at the end, an anonymous Docker volume) and '
+        'notes; Stop is the action, '
+        'Open Jellyfin the page; Go back to 1.12.3 reads Now 1.12.4 under it',
         (_) => trueNasShell(const TrueNasAppDetailScreen(name: 'jellyfin')),
         width: 390,
         height: 1250,
-        overrides: trueNasAppWorldOverrides(jellyfinApp),
+        overrides: trueNasAppWorldOverrides(
+          jellyfinApp,
+          rollback: const ['1.12.3'],
+        ),
       ),
       CatalogScene(
-        'Update available · 6.0.4 to 6.1.0 with the changelog, the stop '
-        'sentence and one update action; Go back to an earlier version below',
+        'Update available · the app moves, 6.0.4 to 6.1.0 with its package '
+        '(2.4.1 to 2.5.0) under the changelog; one update action, Update to '
+        '6.1.0; Go back to package 2.4.0 below',
         (_) => trueNasShell(const TrueNasAppDetailScreen(name: 'radarr')),
         width: 390,
         height: 1250,
         overrides: trueNasAppWorldOverrides(
           radarrApp,
           summary: radarrChangelog,
-          rollback: const ['6.0.2', '6.0.3'],
+          rollback: const ['2.3.0', '2.4.0'],
         ),
+      ),
+      CatalogScene(
+        'Update available, package only · Package 1.6.58 to 1.6.59 with a '
+        'line that the app stays at 1.37.5; Update package to 1.6.59',
+        (_) => trueNasShell(const TrueNasAppDetailScreen(name: 'plex')),
+        width: 390,
+        height: 1250,
+        overrides: trueNasAppWorldOverrides(
+          plexApp,
+          summary: plexPackageSummary,
+        ),
+      ),
+      CatalogScene(
+        'Update available, summary loading · the versions are a placeholder '
+        'until TrueNAS answers, never a version that can still change; the '
+        'button reads Update',
+        (_) => trueNasShell(const TrueNasAppDetailScreen(name: 'plex')),
+        width: 390,
+        height: 1250,
+        overrides: trueNasAppWorldOverrides(plexApp, summaryLoading: true),
       ),
       CatalogScene(
         'Text at 200% · the running app at twice the reading size; each row '
@@ -46,7 +72,7 @@ void main() {
       ),
       CatalogScene(
         'Update available, changelog unreadable · the card still offers the '
-        'update with the versions it knows and no text',
+        'update with the package versions the app row knows and no text',
         (_) => trueNasShell(const TrueNasAppDetailScreen(name: 'radarr')),
         width: 390,
         height: 1250,
