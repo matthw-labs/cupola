@@ -9,6 +9,7 @@ import 'package:cupola/features/import/data/manual_import_service.dart';
 import 'package:cupola/features/import/domain/blocked_import.dart';
 import 'package:cupola/features/import/domain/manual_import_display.dart';
 import 'package:cupola/features/import/domain/manual_import_errors.dart';
+import 'package:cupola/features/import/domain/manual_import_edition.dart';
 import 'package:cupola/features/import/domain/manual_import_models.dart';
 import 'package:cupola/features/services/domain/in_flight.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart';
@@ -212,6 +213,14 @@ class ManualImportFlowState {
   final ManualImportMode importMode;
   final String? error;
 
+  /// The release each album was last re-checked against, by album key. The
+  /// Review names the edition on that album's group from it.
+  final Map<String, int> editionByAlbum;
+
+  /// The album re-check in flight, or the last one that failed. Null when none
+  /// is pending.
+  final ManualImportEditionCheck? editionCheck;
+
   /// Set when this flow is the Review of a connection's blocked imports
   /// ([ManualImportFlowNotifier.startBlocked]) rather than a scan of a folder.
   final BlockedImportReview? blocked;
@@ -243,6 +252,8 @@ class ManualImportFlowState {
     this.isSubmitting = false,
     this.importMode = ManualImportMode.auto,
     this.error,
+    this.editionByAlbum = const {},
+    this.editionCheck,
     this.blocked,
     this.commandEndedAt,
   });
@@ -379,6 +390,8 @@ class ManualImportFlowState {
     Object? error = _noValue,
     Object? blocked = _noValue,
     Object? commandEndedAt = _noValue,
+    Map<String, int>? editionByAlbum,
+    Object? editionCheck = _noValue,
   }) {
     return ManualImportFlowState(
       service: identical(service, _noValue)
@@ -414,6 +427,10 @@ class ManualImportFlowState {
       isSubmitting: isSubmitting ?? this.isSubmitting,
       importMode: importMode ?? this.importMode,
       error: identical(error, _noValue) ? this.error : error as String?,
+      editionByAlbum: editionByAlbum ?? this.editionByAlbum,
+      editionCheck: identical(editionCheck, _noValue)
+          ? this.editionCheck
+          : editionCheck as ManualImportEditionCheck?,
       blocked: identical(blocked, _noValue)
           ? this.blocked
           : blocked as BlockedImportReview?,
@@ -927,9 +944,18 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
     // would come back selectable mid-flight.
     final Object? commandArg = preserveCommand ? _noValue : null;
     final blocked = preserveCommand ? state.blockedPaths : const <String>{};
+    // An edition chosen on the last scan does not carry into a new one, and a
+    // re-check still running answers for files that are no longer there.
+    if (!preserveCommand) {
+      _editionReads++;
+      _editionCancel?.cancel();
+      _editionCancel = null;
+    }
 
     state = state.copyWith(
       isLoadingItems: true,
+      editionByAlbum: preserveCommand ? null : const {},
+      editionCheck: preserveCommand ? _noValue : null,
       items: clearItems ? const [] : null,
       selectedPaths: preserveSelection ? null : const {},
       fixSelectionPaths: const {},
@@ -1014,6 +1040,99 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
     _scanCancel?.cancel();
     _scanCancel = null;
     state = state.copyWith(isLoadingItems: false);
+  }
+
+  /// The token of the album re-check in flight. [_editionReads] tells a
+  /// finished re-check from one that was cancelled or overtaken.
+  CancelToken? _editionCancel;
+  int _editionReads = 0;
+
+  /// Re-checks the files of one album against [release]: Lidarr answers each
+  /// file again, matched to that edition, and nothing is imported. The files
+  /// the answer names are replaced by it; the matched ones are ticked, as the
+  /// scan ticks ready files. A failure leaves the files as they were and says
+  /// so in [ManualImportFlowState.editionCheck].
+  Future<void> checkAlbumEdition(
+    String albumKey,
+    ManualImportRelease release,
+  ) async {
+    final service = state.service;
+    if (service == null || service != ServiceKey.lidarr) return;
+    if (state.editionCheck?.isRunning ?? false) return;
+
+    final blocked = state.blockedPaths;
+    final files = [
+      for (final item in state.items)
+        if (manualImportAlbumKey(item) == albumKey &&
+            !item.isAlreadyImported &&
+            !blocked.contains(item.path))
+          item,
+    ];
+    if (files.isEmpty) return;
+    final paths = {for (final file in files) file.path};
+
+    final read = ++_editionReads;
+    final cancel = _editionCancel = CancelToken();
+    state = state.copyWith(
+      editionCheck: ManualImportEditionCheck.running(
+        albumKey: albumKey,
+        release: release,
+        fileCount: files.length,
+      ),
+    );
+    try {
+      final answers = await _api(service).recheckAlbumRelease(
+        files,
+        albumReleaseId: release.id,
+        cancelToken: cancel,
+      );
+      if (read != _editionReads) return;
+      _editionCancel = null;
+      final items = manualImportReplaceRechecked(
+        items: state.items,
+        answers: answers,
+        paths: paths,
+        albumReleaseId: release.id,
+      );
+      final matched = {
+        for (final item in items)
+          if (paths.contains(item.path) &&
+              item.isReadyForImportFor(service) &&
+              !item.isSample)
+            item.path,
+      };
+      state = state.copyWith(
+        items: items,
+        selectedPaths: {
+          ...state.selectedPaths.where((path) => !paths.contains(path)),
+          ...matched,
+        },
+        editionByAlbum: {...state.editionByAlbum, albumKey: release.id},
+        editionCheck: null,
+      );
+    } catch (error) {
+      if (read != _editionReads) return;
+      _editionCancel = null;
+      state = state.copyWith(
+        editionCheck: ManualImportEditionCheck.failed(
+          albumKey: albumKey,
+          release: release,
+          fileCount: files.length,
+          error: error,
+          message: mapImportError(error, service),
+        ),
+      );
+    }
+  }
+
+  /// Stops an album re-check in flight. The files stay as they were, and no
+  /// error is left behind. Does nothing when no re-check is running.
+  void cancelAlbumEdition() {
+    if (!(state.editionCheck?.isRunning ?? false)) return;
+    _editionReads++;
+    _editionCancel?.cancel();
+    _editionCancel = null;
+    state = state.copyWith(editionCheck: null);
   }
 
   void toggleItem(ManualImportItem item, bool selected) {

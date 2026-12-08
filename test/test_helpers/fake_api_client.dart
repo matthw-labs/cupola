@@ -38,6 +38,7 @@ class FakeApiClient extends ApiClient {
   dynamic lastPostData;
   Map<String, dynamic>? lastPostQueryParameters;
   Duration? lastPostReceiveTimeout;
+  CancelToken? lastPostCancelToken;
   int postCallCount = 0;
 
   String? lastPutPath;
@@ -98,11 +99,13 @@ class FakeApiClient extends ApiClient {
     dynamic data,
     Map<String, dynamic>? queryParameters,
     Duration? receiveTimeout,
+    CancelToken? cancelToken,
   }) async {
     lastPostPath = path;
     lastPostData = data;
     lastPostQueryParameters = queryParameters;
     lastPostReceiveTimeout = receiveTimeout;
+    lastPostCancelToken = cancelToken;
     postCallCount++;
 
     if (postException != null) throw postException!;

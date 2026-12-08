@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cupola/core/api/api_client.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/features/import/domain/manual_import_display.dart';
+import 'package:cupola/features/import/domain/manual_import_edition.dart';
 import 'package:cupola/features/import/domain/manual_import_models.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -153,7 +154,63 @@ class ManualImportService {
     );
     final items = jsonObjects(response.data, ManualImportItem.fromJson);
     if (service != ServiceKey.lidarr) return items;
-    return _markLibraryTrackFiles(items, cancelToken: cancelToken);
+    final marked = await _markLibraryTrackFiles(
+      items,
+      cancelToken: cancelToken,
+    );
+    return _withAlbumReleases(marked, cancelToken: cancelToken);
+  }
+
+  /// The releases of an album that has a refused file, when the scan answered
+  /// without them. Whether Lidarr's scan carries `releases` at all is not
+  /// verified against a live server, so the album list is asked once per
+  /// artist, and only when a file of that album was refused: the edition
+  /// picker is the only reader of them. A failed read leaves the files as they
+  /// are, and no edition is offered for them.
+  Future<List<ManualImportItem>> _withAlbumReleases(
+    List<ManualImportItem> items, {
+    CancelToken? cancelToken,
+  }) async {
+    final artistIds = <int>{
+      for (final item in items)
+        if (manualImportRefusedByLidarr(item) &&
+            item.album != null &&
+            item.album!['releases'] is! List)
+          intOrNull(item.artist?['id']) ?? 0,
+    }..remove(0);
+    if (artistIds.isEmpty) return items;
+
+    final releasesByAlbum = <int, List<dynamic>>{};
+    for (final artistId in artistIds) {
+      try {
+        final response = await client.get(
+          '$_prefix/album',
+          queryParameters: {'artistId': artistId},
+          cancelToken: cancelToken,
+        );
+        for (final album in jsonObjects(response.data, (each) => each)) {
+          final id = intOrNull(album['id']);
+          final releases = album['releases'];
+          if (id != null && releases is List) releasesByAlbum[id] = releases;
+        }
+      } catch (error) {
+        if (error is DioException && error.type == DioExceptionType.cancel) {
+          rethrow;
+        }
+      }
+    }
+
+    return [
+      for (final item in items)
+        if (intOrNull(item.album?['id']) case final id?
+            when item.album!['releases'] is! List &&
+                releasesByAlbum.containsKey(id))
+          item.copyWith(
+            album: {...item.album!, 'releases': releasesByAlbum[id]},
+          )
+        else
+          item,
+    ];
   }
 
   /// Track files read per `GET trackfile` request.
@@ -419,6 +476,27 @@ class ManualImportService {
       },
     );
     return ManualImportCommandStatus.fromJson(stringKeyMap(response.data));
+  }
+
+  /// Re-checks [files] against one of their album's releases, the way Lidarr's
+  /// own Review does when a file's edition changes (facts 2.1). Lidarr answers
+  /// each file again, matched to that release; nothing is imported by it.
+  Future<List<ManualImportItem>> recheckAlbumRelease(
+    List<ManualImportItem> files, {
+    required int albumReleaseId,
+    CancelToken? cancelToken,
+  }) async {
+    if (service != ServiceKey.lidarr) {
+      throw ArgumentError('${service.title} has no album releases');
+    }
+    final response = await client.post(
+      '$_prefix/manualimport',
+      data: [for (final file in files) file.toRecheckJson(albumReleaseId)],
+      cancelToken: cancelToken,
+      // Lidarr reads every file of the download again before it answers.
+      receiveTimeout: kSlowScanReceiveTimeout,
+    );
+    return jsonObjects(response.data, ManualImportItem.fromJson);
   }
 
   Future<ManualImportCommandStatus> getCommand(int commandId) async {

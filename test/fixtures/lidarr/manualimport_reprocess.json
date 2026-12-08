@@ -1,0 +1,163 @@
+[
+  {
+    "id": 301,
+    "path": "/mnt/Downloads/Linkin Park - Meteora/01 Foreword.flac",
+    "relativePath": "01 Foreword.flac",
+    "name": "01 Foreword",
+    "size": 31699000,
+    "artist": {
+      "id": 7,
+      "artistName": "Linkin Park",
+      "path": "/mnt/Music/Linkin Park"
+    },
+    "album": {
+      "id": 9,
+      "title": "Meteora"
+    },
+    "albumReleaseId": 12,
+    "tracks": [
+      {
+        "id": 1201,
+        "title": "Foreword",
+        "trackNumber": 1,
+        "mediumNumber": 1,
+        "trackFileId": 0
+      }
+    ],
+    "quality": {
+      "quality": {
+        "id": 6,
+        "name": "FLAC"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "releaseGroup": "GROUP",
+    "indexerFlags": 0,
+    "disableReleaseSwitching": true,
+    "rejections": []
+  },
+  {
+    "id": 302,
+    "path": "/mnt/Downloads/Linkin Park - Meteora/02 Dont Stay.flac",
+    "relativePath": "02 Dont Stay.flac",
+    "name": "02 Dont Stay",
+    "size": 31698000,
+    "artist": {
+      "id": 7,
+      "artistName": "Linkin Park",
+      "path": "/mnt/Music/Linkin Park"
+    },
+    "album": {
+      "id": 9,
+      "title": "Meteora"
+    },
+    "albumReleaseId": 12,
+    "tracks": [
+      {
+        "id": 1202,
+        "title": "Don't Stay",
+        "trackNumber": 2,
+        "mediumNumber": 1,
+        "trackFileId": 0
+      }
+    ],
+    "quality": {
+      "quality": {
+        "id": 6,
+        "name": "FLAC"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "releaseGroup": "GROUP",
+    "indexerFlags": 0,
+    "disableReleaseSwitching": true,
+    "rejections": []
+  },
+  {
+    "id": 303,
+    "path": "/mnt/Downloads/Linkin Park - Meteora/03 Somewhere I Belong.flac",
+    "relativePath": "03 Somewhere I Belong.flac",
+    "name": "03 Somewhere I Belong",
+    "size": 31697000,
+    "artist": {
+      "id": 7,
+      "artistName": "Linkin Park",
+      "path": "/mnt/Music/Linkin Park"
+    },
+    "album": {
+      "id": 9,
+      "title": "Meteora"
+    },
+    "albumReleaseId": 12,
+    "tracks": [
+      {
+        "id": 1203,
+        "title": "Somewhere I Belong",
+        "trackNumber": 3,
+        "mediumNumber": 1,
+        "trackFileId": 0
+      }
+    ],
+    "quality": {
+      "quality": {
+        "id": 6,
+        "name": "FLAC"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "releaseGroup": "GROUP",
+    "indexerFlags": 0,
+    "disableReleaseSwitching": true,
+    "rejections": []
+  },
+  {
+    "id": 304,
+    "path": "/mnt/Downloads/Linkin Park - Meteora/04 Unknown.flac",
+    "relativePath": "04 Unknown.flac",
+    "name": "04 Unknown",
+    "size": 31696000,
+    "artist": {
+      "id": 7,
+      "artistName": "Linkin Park",
+      "path": "/mnt/Music/Linkin Park"
+    },
+    "album": {
+      "id": 9,
+      "title": "Meteora"
+    },
+    "albumReleaseId": 12,
+    "tracks": [],
+    "quality": {
+      "quality": {
+        "id": 6,
+        "name": "FLAC"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "releaseGroup": "GROUP",
+    "indexerFlags": 0,
+    "disableReleaseSwitching": true,
+    "rejections": [
+      {
+        "reason": "Unable to determine track",
+        "type": "permanent"
+      }
+    ]
+  }
+]

@@ -2,15 +2,23 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/core/widgets/app_bottom_sheet.dart';
 import 'package:cupola/features/import/data/manual_import_service.dart';
+import 'package:cupola/features/import/domain/manual_import_edition.dart';
+import 'package:cupola/features/import/domain/manual_import_models.dart';
+import 'package:cupola/features/import/presentation/manual_import_provider.dart';
 import 'package:cupola/features/import/presentation/manual_import_locate_screen.dart';
 import 'package:cupola/features/import/presentation/manual_import_review_rows.dart';
+import 'package:cupola/features/import/presentation/manual_import_edition_sheet.dart';
 import 'package:cupola/features/import/presentation/manual_import_review_screen.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
@@ -255,6 +263,184 @@ Future<void> _tenSeconds(WidgetTester tester, Finder scene) async {
   }
 }
 
+/// Meteora's album as Lidarr's album map names its releases: the fixture
+/// is constructed from the source shapes (see its README), not recorded.
+Map<String, dynamic> _meteoraAlbum() =>
+    jsonDecode(
+          File(
+            'test/fixtures/lidarr/album_with_releases.json',
+          ).readAsStringSync(),
+        )
+        as Map<String, dynamic>;
+
+const _meteoraFolder = '/mnt/Downloads/Linkin Park - Meteora';
+
+/// Meteora's track titles on disc 1; the rest read `Track N`, over five discs
+/// of eighteen tracks, so a multi-disc album reads `Disc N · Track M`.
+const _meteoraTitles = ['Foreword', "Don't Stay", 'Somewhere I Belong'];
+
+String _meteoraTitle(int number) => number <= _meteoraTitles.length
+    ? _meteoraTitles[number - 1]
+    : 'Track $number';
+
+Map<String, dynamic> _meteoraTrack(int number) {
+  final disc = (number - 1) ~/ 18 + 1;
+  final position = (number - 1) % 18 + 1;
+  return {
+    'id': 1500 + number,
+    'title': _meteoraTitle(number),
+    'trackNumber': position,
+    'mediumNumber': disc,
+    'trackFileId': 0,
+  };
+}
+
+/// The releases of Meteora, as the album map of the fixture names them.
+List<ManualImportRelease> _meteoraReleases() =>
+    ManualImportItem.fromJson(_meteoraFile(1, matched: false)).albumReleases;
+
+/// One file of the Meteora download, compared with the standard release. A
+/// refused file has no track of its own and Lidarr's permanent rejection.
+Map<String, dynamic> _meteoraFile(int number, {required bool matched}) {
+  final name = '${number.toString().padLeft(2, '0')} ${_meteoraTitle(number)}';
+  return {
+    'id': 500 + number,
+    'path': '$_meteoraFolder/$name.flac',
+    'name': name,
+    'size': 31000000,
+    'artist': {
+      'id': 7,
+      'artistName': 'Linkin Park',
+      'path': '/mnt/Music/Library/Linkin Park',
+    },
+    'album': _meteoraAlbum(),
+    'albumReleaseId': 11,
+    'tracks': matched ? [_meteoraTrack(number)] : <dynamic>[],
+    'quality': {
+      'quality': {'id': 6, 'name': 'FLAC'},
+    },
+    'rejections': matched
+        ? <dynamic>[]
+        : [
+            {'reason': 'Unable to determine track', 'type': 'permanent'},
+          ],
+  };
+}
+
+/// The download's 89 files, all refused against the 13-track release.
+List<dynamic> _meteoraScan() => [
+  for (var number = 1; number <= 89; number++)
+    _meteoraFile(number, matched: false),
+];
+
+/// Lidarr's answer to the re-check: the first [matched] files match the
+/// 20th Anniversary Edition, the rest stay refused.
+List<dynamic> _meteoraReply({required int matched}) => [
+  for (var number = 1; number <= 89; number++)
+    {..._meteoraFile(number, matched: number <= matched), 'albumReleaseId': 12},
+];
+
+/// Answers the re-check at once with [reply], or never when [held], so the
+/// wait stays on screen.
+class _Recheck extends _Lidarr {
+  _Recheck({required List<dynamic> scan, this.reply, this.held = false})
+    : super(scan: scan);
+
+  final List<dynamic>? reply;
+  final bool held;
+
+  @override
+  Future<Response<dynamic>> post(
+    String path, {
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+    Duration? receiveTimeout,
+    CancelToken? cancelToken,
+  }) {
+    if (!path.endsWith('/manualimport')) {
+      return super.post(
+        path,
+        data: data,
+        queryParameters: queryParameters,
+        receiveTimeout: receiveTimeout,
+        cancelToken: cancelToken,
+      );
+    }
+    if (held) return Completer<Response<dynamic>>().future;
+    return Future.value(
+      Response(
+        data: reply,
+        requestOptions: RequestOptions(path: path),
+      ),
+    );
+  }
+}
+
+List<Override> _lidarr(FakeApiClient client) => [
+  manualImportServiceProvider(ServiceKey.lidarr).overrideWith(
+    (ref) => ManualImportService(client: client, service: ServiceKey.lidarr),
+  ),
+];
+
+/// Lets the sheet open, or a check answer, and the screen settle.
+Future<void> _settleEdition(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 200));
+  }
+}
+
+/// The sheet as the card draws a sheet: a modal opened by the Review would sit
+/// on the root navigator, which the card does not draw, so the sheet's own
+/// frame stands on the scrim instead (as the TrueNAS sheets do).
+Widget _sheetFrame(Widget sheet) => Builder(
+  builder: (context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      ColoredBox(color: Theme.of(context).colorScheme.surface),
+      const ColoredBox(color: Colors.black54),
+      Align(alignment: Alignment.bottomCenter, child: sheet),
+    ],
+  ),
+);
+
+/// Checks the files against the 20th Anniversary Edition, the release the
+/// sheet hands over when its one button is pressed. The sheet itself is the
+/// scene that opens it: a route of its own, outside any scene's subtree.
+Future<void> _checkAnniversary(WidgetTester tester, Finder scene) async {
+  final review = find.descendant(
+    of: scene,
+    matching: find.byType(ManualImportReviewScreen),
+  );
+  final container = ProviderScope.containerOf(tester.element(review));
+  final anniversary = ManualImportItem.fromJson(
+    _meteoraFile(1, matched: false),
+  ).albumReleases.firstWhere((release) => release.id == 12);
+  // Not awaited: a held re-check answers never, and the scene is drawn while
+  // it runs. The provider reports a failure in its own state.
+  unawaited(
+    container
+        .read(manualImportFlowProvider.notifier)
+        .checkAlbumEdition('id:9', anniversary),
+  );
+  await _settleEdition(tester);
+}
+
+CatalogScene _meteoraReview(
+  String caption, {
+  required FakeApiClient client,
+  Future<void> Function(WidgetTester tester, Finder scene)? act,
+}) => CatalogScene(
+  caption,
+  (_) => const ManualImportReviewScreen(
+    service: ServiceKey.lidarr,
+    initialPath: _meteoraFolder,
+  ),
+  width: 390,
+  height: 844,
+  overrides: _lidarr(client),
+  act: act,
+);
+
 void main() {
   catalogCard(
     'ManualImport',
@@ -435,6 +621,57 @@ void main() {
             ),
           ),
         ],
+      ),
+      _meteoraReview(
+        'ManualImportReviewScreen() · Lidarr, 89 files refused against Meteora '
+        '(13 tracks): the offer sits above them, and no edition is chosen',
+        client: _Recheck(scan: _meteoraScan()),
+      ),
+      CatalogScene(
+        'ManualImportEditionSheet · Which edition is this?: five radio rows, '
+        'Compared now on Meteora, the 5 CD with 89 tracks, like the download, '
+        'picked, and Check against this edition',
+        (_) => _sheetFrame(
+          AppBottomSheet(
+            title: 'Which edition is this?',
+            icon: Icons.album_rounded,
+            accent: ServiceKey.lidarr.accent,
+            child: ManualImportEditionSheet(
+              service: ServiceKey.lidarr,
+              albumTitle: 'Meteora',
+              releases: _meteoraReleases(),
+              comparedId: 11,
+              fileCount: 89,
+            ),
+          ),
+        ),
+        width: 390,
+        height: 844,
+      ),
+      _meteoraReview(
+        'ManualImportReviewScreen() · the re-check of 89 files against the 20th '
+        'Anniversary Edition, under way: the sentence, the clock, Cancel',
+        client: _Recheck(scan: _meteoraScan(), held: true),
+        act: _checkAnniversary,
+      ),
+      _meteoraReview(
+        'ManualImportReviewScreen() · all 89 files match the 20th Anniversary '
+        'Edition: the headline, the edition line with Change',
+        client: _Recheck(
+          scan: _meteoraScan(),
+          reply: _meteoraReply(matched: 89),
+        ),
+        act: _checkAnniversary,
+      ),
+      _meteoraReview(
+        'ManualImportReviewScreen() · 86 of 89 match the 20th Anniversary '
+        'Edition and Lidarr still refuses 3: the refused ones keep their reason, '
+        'and the button reads Choose another edition',
+        client: _Recheck(
+          scan: _meteoraScan(),
+          reply: _meteoraReply(matched: 86),
+        ),
+        act: _checkAnniversary,
       ),
     ],
   );

@@ -13,6 +13,7 @@ import 'package:cupola/features/import/domain/manual_import_display.dart';
 import 'package:cupola/features/import/domain/manual_import_models.dart';
 import 'package:cupola/features/import/domain/manual_import_status.dart';
 import 'package:cupola/features/import/presentation/manual_import_adjust_sheet.dart';
+import 'package:cupola/features/import/presentation/manual_import_edition_rows.dart';
 import 'package:cupola/features/import/presentation/manual_import_fix_sheet.dart';
 import 'package:cupola/features/import/presentation/manual_import_provider.dart';
 import 'package:cupola/features/import/presentation/manual_import_review_facets.dart';
@@ -598,8 +599,12 @@ class _ManualImportReviewScreenState
       return rows;
     }
 
+    // An album's edition block sits above its first row, in "Needs you" when
+    // it has a file there (the refused ones are), else in its matched group.
+    final albumFiles = _albumFilesOf(state);
+    final editionAlbums = <String>{};
     if (attention.isNotEmpty) {
-      rows.addAll(_attentionRows(state, attention));
+      rows.addAll(_attentionRows(state, attention, albumFiles, editionAlbums));
     }
     if (ready.isNotEmpty || imported.isNotEmpty) {
       rows.addAll(
@@ -609,6 +614,8 @@ class _ManualImportReviewScreenState
           ready: ready,
           imported: imported,
           offScreenSelected: offScreen,
+          albumFiles: albumFiles,
+          editionAlbums: editionAlbums,
         ),
       );
     }
@@ -635,6 +642,8 @@ class _ManualImportReviewScreenState
   List<Widget> _attentionRows(
     ManualImportFlowState state,
     List<ManualImportItem> attention,
+    Map<String, List<ManualImportItem>> albumFiles,
+    Set<String> editionAlbums,
   ) {
     final service = widget.service;
     final picked = state.fixSelectionItems
@@ -675,7 +684,8 @@ class _ManualImportReviewScreenState
           onClear: () =>
               ref.read(manualImportFlowProvider.notifier).clearFixSelection(),
         ),
-      for (final item in attention)
+      for (final item in attention) ...[
+        ?_editionBlockFor(state, item, albumFiles, editionAlbums),
         AttentionFileRow(
           service: service,
           item: item,
@@ -689,7 +699,56 @@ class _ManualImportReviewScreenState
             item: item,
           ),
         ),
+      ],
     ];
+  }
+
+  /// Lidarr's files by album, the ones the scan holds that can still be handed
+  /// over, whatever the filter shows: an edition line names the whole album,
+  /// not the rows the filter lets through.
+  Map<String, List<ManualImportItem>> _albumFilesOf(
+    ManualImportFlowState state,
+  ) {
+    final albumFiles = <String, List<ManualImportItem>>{};
+    if (widget.service != ServiceKey.lidarr) return albumFiles;
+    final blocked = state.blockedPaths;
+    for (final item in state.items) {
+      final key = manualImportAlbumKey(item);
+      if (key == null ||
+          item.isAlreadyImported ||
+          blocked.contains(item.path)) {
+        continue;
+      }
+      albumFiles.putIfAbsent(key, () => []).add(item);
+    }
+    return albumFiles;
+  }
+
+  /// The edition block of [item]'s album, the first time the album is drawn;
+  /// null for every later file of it, and for every service but Lidarr.
+  Widget? _editionBlockFor(
+    ManualImportFlowState state,
+    ManualImportItem item,
+    Map<String, List<ManualImportItem>> albumFiles,
+    Set<String> editionAlbums,
+  ) {
+    if (widget.service != ServiceKey.lidarr) return null;
+    final key = manualImportAlbumKey(item);
+    if (key == null || !editionAlbums.add(key)) return null;
+    final check = state.editionCheck;
+    return ManualImportEditionRows(
+      service: widget.service,
+      instanceId: state.instanceId.isEmpty ? null : state.instanceId,
+      albumFiles: albumFiles[key] ?? const [],
+      selectedPaths: state.selectedPaths,
+      check: check?.albumKey == key ? check : null,
+      chosenId: state.editionByAlbum[key],
+      onCheck: (release) => ref
+          .read(manualImportFlowProvider.notifier)
+          .checkAlbumEdition(key, release),
+      onCancelCheck: () =>
+          ref.read(manualImportFlowProvider.notifier).cancelAlbumEdition(),
+    );
   }
 
   /// Opens Track, then re-reads the folder on the way back.
@@ -770,6 +829,8 @@ class _ManualImportReviewScreenState
     required List<ManualImportItem> ready,
     required List<ManualImportItem> imported,
     required int offScreenSelected,
+    required Map<String, List<ManualImportItem>> albumFiles,
+    required Set<String> editionAlbums,
   }) {
     final service = widget.service;
 
@@ -880,6 +941,13 @@ class _ManualImportReviewScreenState
       if (!expanded) continue;
 
       for (final item in group) {
+        final edition = _editionBlockFor(
+          state,
+          item,
+          albumFiles,
+          editionAlbums,
+        );
+        if (edition != null) rows.add(edition);
         final selected = state.selectedPaths.contains(item.path);
         void toggle(bool value) =>
             ref.read(manualImportFlowProvider.notifier).toggleItem(item, value);
