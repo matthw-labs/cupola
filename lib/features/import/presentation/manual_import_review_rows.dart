@@ -257,6 +257,10 @@ class MatchedFileRow extends StatelessWidget {
   /// Whether the service already holds this file.
   final bool imported;
 
+  /// Whether this file's album spans more than one disc, so its track code
+  /// names the disc. See [manualImportMultiDiscAlbums].
+  final bool multiDisc;
+
   const MatchedFileRow.ready({
     super.key,
     required this.service,
@@ -266,6 +270,7 @@ class MatchedFileRow extends StatelessWidget {
     required this.selected,
     required this.onSelectedChanged,
     required this.onOpenOptions,
+    this.multiDisc = false,
   }) : imported = false;
 
   const MatchedFileRow.imported({
@@ -277,6 +282,7 @@ class MatchedFileRow extends StatelessWidget {
     required this.selected,
     required this.onSelectedChanged,
     required this.onOpenOptions,
+    this.multiDisc = false,
   }) : imported = true;
 
   @override
@@ -292,7 +298,11 @@ class MatchedFileRow extends StatelessWidget {
       item,
       reimportSelected: reimporting,
     );
-    final identity = manualImportIdentityFor(service, item);
+    final identity = manualImportIdentityFor(
+      service,
+      item,
+      multiDisc: multiDisc,
+    );
     final warning = info.hasWarning ? info.detail : null;
 
     final dimStyle = theme.textTheme.labelSmall?.copyWith(
@@ -367,6 +377,7 @@ class MatchedFileRow extends StatelessWidget {
           groupTitle,
           if (identity.code != null) identity.code!,
           if (identity.title != null) identity.title!,
+          if (identity.album != null) identity.album!,
         ].join(', '),
         semanticValue: [
           item.fileName,
@@ -441,6 +452,8 @@ class MatchedFileRow extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       [
+                        // Lidarr only: the album under its track title.
+                        if (identity.album != null) identity.album!,
                         if (identity.quality != null) identity.quality!,
                         item.languageLabel,
                         formatImportBytes(item.size),

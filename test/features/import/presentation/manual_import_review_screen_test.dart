@@ -62,6 +62,7 @@ FakeApiClient _scanClient() {
     [
       {'id': 1, 'path': '/downloads', 'accessible': true},
     ],
+    {'records': <dynamic>[]},
     {'parent': null, 'directories': <dynamic>[], 'files': <dynamic>[]},
     [
       _episode(
@@ -141,6 +142,7 @@ FakeApiClient _scanClientWithImported() {
     [
       {'id': 1, 'path': '/downloads', 'accessible': true},
     ],
+    {'records': <dynamic>[]},
     {'parent': null, 'directories': <dynamic>[], 'files': <dynamic>[]},
     [
       _episode(
@@ -179,6 +181,7 @@ FakeApiClient _scanClientAcrossTens() {
     [
       {'id': 1, 'path': '/downloads', 'accessible': true},
     ],
+    {'records': <dynamic>[]},
     {'parent': null, 'directories': <dynamic>[], 'files': <dynamic>[]},
     [
       for (final (season, episode) in [
@@ -580,6 +583,7 @@ void main() {
       [
         {'id': 1, 'path': '/downloads', 'accessible': true},
       ],
+      {'records': <dynamic>[]},
       {'parent': null, 'directories': <dynamic>[], 'files': <dynamic>[]},
       [
         _episode(

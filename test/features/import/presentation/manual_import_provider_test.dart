@@ -457,6 +457,7 @@ void main() {
         [
           {'id': 1, 'path': '/downloads', 'accessible': true},
         ],
+        {'records': <dynamic>[]},
         {'parent': null, 'directories': <dynamic>[], 'files': <dynamic>[]},
         items,
         library,
@@ -636,6 +637,7 @@ void main() {
         [
           {'id': 1, 'path': '/downloads', 'accessible': true},
         ],
+        {'records': <dynamic>[]},
         // getFileSystem for '/'
         {'parent': null, 'directories': <dynamic>[], 'files': <dynamic>[]},
         // getManualImportItems
@@ -902,6 +904,7 @@ void main() {
         [
           {'id': 1, 'path': '/downloads', 'accessible': true},
         ],
+        {'records': <dynamic>[]},
         {'parent': null, 'directories': <dynamic>[], 'files': <dynamic>[]},
         [
           {
@@ -1009,6 +1012,7 @@ void main() {
         [
           {'id': 1, 'path': '/media/movies', 'accessible': true},
         ],
+        {'records': <dynamic>[]},
         {
           'parent': null,
           'directories': [
@@ -1062,6 +1066,7 @@ void main() {
         [
           {'id': 1, 'path': '/mnt/hd', 'accessible': true},
         ],
+        {'records': <dynamic>[]},
         {'parent': null, 'directories': <dynamic>[], 'files': <dynamic>[]},
       ]);
 
@@ -1094,6 +1099,7 @@ void main() {
         [
           {'id': 1, 'path': '/downloads', 'accessible': true},
         ],
+        {'records': <dynamic>[]},
         {'parent': null, 'directories': <dynamic>[], 'files': <dynamic>[]},
       ]);
       final container = _container(client: client, service: ServiceKey.radarr);

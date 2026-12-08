@@ -14,10 +14,11 @@ The catalog test is `test/design_catalog/manual_import_catalog_test.dart`. The b
 ## Locate
 
 - **The station bar**: `1 Locate · 2 Review · 3 Track`.
-- **The root folders** of the arr, each with its free space, as the quick way in.
+- **The jump points**, one rail: the download folders the queue writes to first (`Downloads` over the folder's last segment, at most two, none when the queue cannot be read), then the root folders (the name over `Library · <free> free`).
 - **`Folder path`**: a field that goes to the folder typed, with `Go to this folder`.
-- **The folder's subfolders**, one row each (the name, the path, when it changed); a tap opens the folder and chooses it. `No subfolders here` when there are none, with `You can still scan this folder as the import source.`
-- **The foot**: `Scanning parses and probes every file on the server, large folders take minutes.`, then `Cancel` and the primary, `Scan "<folder>"` for the chosen folder.
+- **The breadcrumb** opens at its end, so the folder being looked at is on screen however deep the path.
+- **The folder's subfolders**, one row each (the name, the path, when it changed); a tap opens the folder and chooses it. With none: `No subfolders here` over `<n> files to scan in this folder.`, or `This folder is empty` over `Nothing to scan here.`
+- **The foot**: `Scanning reads every file on the server. Large folders take minutes.`, then `Cancel` and the primary, `Scan "<folder>"` for the chosen folder.
 - **Opening without a path**, the top of the server is listed to browse and nothing is chosen: the primary reads `Choose a folder`, disabled. `/` holds the system's folders, and scanning it would probe every file on the server. A path that came with the link (a queue row's download, a title's folder) is chosen as it opens.
 - **A Review reached with no folder chosen** (an old link, a flow that started over) goes to Locate instead of scanning anything.
 
@@ -28,7 +29,9 @@ The catalog test is `test/design_catalog/manual_import_catalog_test.dart`. The b
 - **Needs you**: the files without an identity (`No match`, `Needs match`), each opening the match sheet.
 - **Already in the library**: a file the service already holds reads `Imported`, is never ticked, and can be sent again by hand. Lidarr marks it when its own track points at that file.
 - **Other files**: what the arr does not import, hidden by default.
-- **The foot**: `Import N files` in the service's ink, the mode (`Auto`, `Move`, `Copy`), and a confirmation `Import N files into <Service>?`.
+- **The foot**, drawn only once the scan has answered: the mode (`Auto`, `Move`, `Copy`), the selection line `N selected · re-imports · identities · size` (no denominator: the header above carries `N of M selected`; an empty selection reads `Nothing selected`), and `Import N files` in the service's ink, with a confirmation `Import N files into <Service>?`.
+- **A Lidarr row** titles the matched track (`Papercut`, `Track A + B`), and its meta line leads with the album: `From Zero · FLAC · Original · 2.5 MB`. The track code reads `Track 1`, or `Disc 2 · Track 1` when the album's scanned files span more than one disc. Files sort by disc, then track.
+- **The scan's wait**: `Reading the files in <folder>…`, the clock from three seconds, the explanation from ten (`<Service> checks every file before it answers. A large folder can take a few minutes.`), and `Cancel`, which stops the request and returns to Locate on the same folder with no error. The Review of a blocked download waits in the same widget.
 
 ## Track
 

@@ -171,6 +171,11 @@ class ManualImportFlowState {
 
   final int? targetId;
   final List<ManualImportRootFolder> rootFolders;
+
+  /// The download folders of the service's queue, read after the root folders
+  /// and never awaited by them: empty until the read answers, and stays empty
+  /// when it fails.
+  final List<String> downloadFolders;
   final ManualImportFileSystemResult? fileSystem;
   final String? currentPath;
   final String? selectedFolder;
@@ -221,6 +226,7 @@ class ManualImportFlowState {
     this.instanceId = '',
     this.targetId,
     this.rootFolders = const [],
+    this.downloadFolders = const [],
     this.fileSystem,
     this.currentPath,
     this.selectedFolder,
@@ -354,6 +360,7 @@ class ManualImportFlowState {
     String? instanceId,
     Object? targetId = _noValue,
     List<ManualImportRootFolder>? rootFolders,
+    List<String>? downloadFolders,
     Object? fileSystem = _noValue,
     Object? currentPath = _noValue,
     Object? selectedFolder = _noValue,
@@ -382,6 +389,7 @@ class ManualImportFlowState {
           ? this.targetId
           : targetId as int?,
       rootFolders: rootFolders ?? this.rootFolders,
+      downloadFolders: downloadFolders ?? this.downloadFolders,
       fileSystem: identical(fileSystem, _noValue)
           ? this.fileSystem
           : fileSystem as ManualImportFileSystemResult?,
@@ -489,6 +497,9 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
       final api = _api(service);
       final rootFolders = await api.getRootFolders();
       if (read != _browses) return;
+      // Not awaited: the shortcut to the downloads may arrive after Locate has
+      // drawn, and it must never hold Locate up or fail it.
+      unawaited(_loadDownloadFolders(service, api, connection));
       // A path that came with the link (a queue row's download) is the
       // folder to scan. Without one, Locate opens the server's top folder to
       // browse and chooses nothing: `/` holds the system's folders, and a
@@ -733,6 +744,19 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
     }
   }
 
+  Future<void> _loadDownloadFolders(
+    ServiceKey service,
+    ManualImportService api,
+    String connection,
+  ) async {
+    final folders = await api.getDownloadFolders();
+    // The notifier may have been disposed while the queue was read, and a
+    // different service or connection may have taken over.
+    if (!ref.mounted) return;
+    if (state.service != service || state.instanceId != connection) return;
+    state = state.copyWith(downloadFolders: folders);
+  }
+
   /// Opens [path] in Locate and, unless [choose] is false, makes it the folder
   /// to scan.
   Future<void> selectFolder(String path, {bool choose = true}) async {
@@ -882,6 +906,10 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
     }
   }
 
+  /// The token of the folder scan in flight: cancelled by [cancelScan], or by
+  /// the next scan that replaces it.
+  CancelToken? _scanCancel;
+
   /// Null when a later read took over before this one answered: nothing was
   /// written, and the caller has nothing more to do for it.
   Future<List<ManualImportItem>?> _refreshSelectedFolderItems({
@@ -910,6 +938,8 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
       error: null,
     );
     final read = ++_scans;
+    _scanCancel?.cancel();
+    final cancel = _scanCancel = CancelToken();
 
     try {
       final api = _api(service);
@@ -921,6 +951,7 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
         // came to have no answer, and how a folder that looked half-empty was
         // actually reporting a successful earlier import.
         filterExistingFiles: false,
+        cancelToken: cancel,
       );
       if (read != _scans) return null;
       // Only files that are actually importable are preselected. Selecting the
@@ -971,6 +1002,18 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
       );
       return const [];
     }
+  }
+
+  /// Stops the folder scan the user is waiting on. Its request is cancelled
+  /// and whatever it would have answered is dropped: no error is left behind,
+  /// and the screen goes back to the folder it was reading. Does nothing when
+  /// no scan is running.
+  void cancelScan() {
+    if (!state.isLoadingItems) return;
+    _scans++;
+    _scanCancel?.cancel();
+    _scanCancel = null;
+    state = state.copyWith(isLoadingItems: false);
   }
 
   void toggleItem(ManualImportItem item, bool selected) {

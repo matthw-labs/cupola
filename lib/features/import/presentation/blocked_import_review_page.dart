@@ -21,6 +21,7 @@ import 'package:cupola/features/import/domain/manual_import_display.dart';
 import 'package:cupola/features/import/domain/manual_import_models.dart';
 import 'package:cupola/features/import/presentation/blocked_import_parts.dart';
 import 'package:cupola/features/import/presentation/manual_import_provider.dart';
+import 'package:cupola/features/import/presentation/manual_import_widgets.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart'
     show servicesInFlightProvider;
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -189,11 +190,21 @@ class _BlockedImportReviewPageState
     var titleInBody = false;
     final Widget body;
     if ((!read && state.error == null) || _leaving) {
-      body = _Reading(
-        service: service,
-        total: review?.readTotal,
-        done: review?.readDone ?? 0,
-        onCancel: _cancelRead,
+      final total = review?.readTotal;
+      final done = review?.readDone ?? 0;
+      body = ListView(
+        padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+        children: [
+          ImportReadingWait(
+            sentence: blockedReadingSentence(total),
+            progress: total == null
+                ? null
+                : blockedReadingProgress(done, total),
+            note: blockedReadingNote(service),
+            onCancel: _cancelRead,
+          ),
+          AppSkeleton.listRows(count: 5, rowHeight: 64),
+        ],
       );
     } else if (state.error != null && state.items.isEmpty) {
       body = AppErrorState(
@@ -526,172 +537,6 @@ class _BlockedImportReviewPageState
           ],
         ),
       ),
-    );
-  }
-}
-
-/// While the arr lists each download's files: the sentence, how far the read
-/// has got, the clock, and the skeleton of the page to come.
-class _Reading extends StatefulWidget {
-  const _Reading({
-    required this.service,
-    required this.total,
-    required this.done,
-    required this.onCancel,
-  });
-
-  final ServiceKey service;
-
-  /// Null until the queue has said how many downloads there are.
-  final int? total;
-  final int done;
-  final VoidCallback onCancel;
-
-  @override
-  State<_Reading> createState() => _ReadingState();
-}
-
-class _ReadingState extends State<_Reading> {
-  Timer? _ticker;
-  int _seconds = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() => _seconds++);
-    });
-  }
-
-  @override
-  void dispose() {
-    _ticker?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final room = CupolaRoom.of(context);
-    final total = widget.total;
-    final seconds = _seconds;
-    final meta = blockedReadingMeta(
-      total: total,
-      done: widget.done,
-      seconds: seconds,
-    );
-    final showNote = Duration(seconds: seconds) >= blockedReadingNoteAfter;
-    // The spinner's width and the gap after it: where every line starts.
-    const indent = EdgeInsets.only(left: 14 + AppSpacing.md);
-    // The spinner sits on the sentence's first line, not centred on the block.
-    final bodyStyle = AppType.body;
-    final firstLine = (bodyStyle.fontSize ?? 16) * (bodyStyle.height ?? 1.2);
-    final reduce = MediaQuery.disableAnimationsOf(context);
-
-    return ListView(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.gutter,
-            AppSpacing.sm,
-            AppSpacing.gutter,
-            0,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Semantics(
-                container: true,
-                excludeSemantics: true,
-                label: blockedReadingSpoken(
-                  total: total,
-                  done: widget.done,
-                  seconds: seconds,
-                  service: widget.service,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(
-                          width: 14,
-                          height: firstLine,
-                          child: Center(
-                            child: SizedBox(
-                              width: 14,
-                              height: 14,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: Text(
-                            blockedReadingSentence(total),
-                            style: bodyStyle.copyWith(color: room.ink),
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (meta != null)
-                      Padding(
-                        padding: indent,
-                        child: Text(
-                          meta,
-                          style: AppType.meta.tabular.copyWith(
-                            color: room.inkSecondary,
-                          ),
-                        ),
-                      ),
-                    AnimatedSize(
-                      duration: reduce
-                          ? Duration.zero
-                          : AppAnimation.durationMd,
-                      curve: AppAnimation.emphasizedCurve,
-                      alignment: Alignment.topCenter,
-                      child: showNote
-                          ? Padding(
-                              padding: indent.add(
-                                const EdgeInsets.only(top: AppSpacing.xs),
-                              ),
-                              child: Text(
-                                blockedReadingNote(widget.service),
-                                style: AppType.meta.copyWith(
-                                  color: room.inkSecondary,
-                                ),
-                              ),
-                            )
-                          : const SizedBox.shrink(),
-                    ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: indent.add(const EdgeInsets.only(top: AppSpacing.sm)),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton(
-                    style: retryInkStyle(Theme.of(context).colorScheme)
-                        .copyWith(
-                          padding: const WidgetStatePropertyAll(
-                            EdgeInsets.zero,
-                          ),
-                          // The box keeps its 44pt target; the word sits on
-                          // its left edge, not centred in a box wider than it.
-                          alignment: AlignmentDirectional.centerStart,
-                        ),
-                    onPressed: widget.onCancel,
-                    child: const Text('Cancel'),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        AppSkeleton.listRows(count: 5, rowHeight: 64),
-      ],
     );
   }
 }

@@ -7,6 +7,7 @@ library;
 
 import 'dart:async';
 
+import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -44,6 +45,7 @@ class _HeldService extends ManualImportService {
   Future<List<ManualImportItem>> getManualImportItems({
     required String folder,
     bool filterExistingFiles = true,
+    CancelToken? cancelToken,
   }) {
     final held = Completer<List<ManualImportItem>>();
     (scans[folder] ??= []).add(held);
