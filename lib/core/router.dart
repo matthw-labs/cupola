@@ -171,6 +171,7 @@ import 'package:cupola/features/truenas/presentation/system/truenas_system_hub_s
 import 'package:cupola/features/truenas/presentation/system/truenas_services_screen.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_credentials_screen.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_system_config_screens.dart';
+import 'package:cupola/features/truenas/presentation/system/truenas_update_page.dart';
 import 'package:cupola/features/discover/presentation/collection_page.dart';
 import 'package:cupola/features/discover/presentation/person_page.dart';
 

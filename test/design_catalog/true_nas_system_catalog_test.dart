@@ -2,9 +2,10 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:cupola/features/truenas/presentation/system/truenas_system_hub_screen.dart';
-import 'package:cupola/features/truenas/presentation/system/truenas_system_config_screens.dart';
+import 'package:cupola/features/truenas/presentation/system/truenas_update_page.dart';
 
 import 'catalog.dart';
 import 'truenas_system_world.dart';
@@ -53,6 +54,83 @@ void main() {
         overrides: [
           trueNasSystemWorldOverride(trueNasSystemUpdateDownloadingWorld()),
         ],
+      ),
+      CatalogScene(
+        'Update page, available · on 25.10.6 the 25.10.7 release is offered: '
+        'the card reads 25.10.7 is available, then 25.10.6 to 25.10.7, with '
+        'Release notes and Download and install',
+        (_) => trueNasPhone(trueNasShell(const TrueNasUpdateScreen())),
+        width: 390,
+        height: 844,
+        overrides: [
+          trueNasSystemWorldOverride(trueNasSystemUpdateAvailableWorld()),
+        ],
+      ),
+      CatalogScene(
+        'Update page, install failed · the 25.10.7 install stops on a checksum: '
+        'Could not install 25.10.7, the job\'s own sentence, and Retry in the '
+        'amber fill',
+        (_) => trueNasPhone(trueNasShell(const TrueNasUpdateScreen())),
+        width: 390,
+        height: 844,
+        overrides: [
+          trueNasSystemWorldOverride(trueNasSystemInstallFailedWorld()),
+        ],
+        act: (tester, scene) async {
+          await tester.tap(
+            find.descendant(
+              of: scene,
+              matching: find.text('Download and install'),
+            ),
+          );
+          await tester.pump(const Duration(seconds: 3));
+        },
+      ),
+      CatalogScene(
+        'Update page, installing · the 25.10.7 install is at 62 percent, a '
+        'job the page found on open: Installing 25.10.7 · 62%, a determinate '
+        'bar, and Apps and shares keep running.',
+        (_) => trueNasPhone(trueNasShell(const TrueNasUpdateScreen())),
+        width: 390,
+        height: 844,
+        overrides: [
+          trueNasSystemWorldOverride(trueNasSystemUpdateInstallingWorld()),
+        ],
+      ),
+      CatalogScene(
+        'Update page, restart to finish · the install is applied: Restart to '
+        'finish the update, 25.10.7 is installed, TrueNAS runs 25.10.6 until '
+        'it restarts, with Restart now and Later',
+        (_) => trueNasPhone(trueNasShell(const TrueNasUpdateScreen())),
+        width: 390,
+        height: 844,
+        overrides: [
+          trueNasSystemWorldOverride(trueNasSystemUpdateRestartWorld()),
+        ],
+      ),
+      CatalogScene(
+        'Update page, restart to finish at 200 percent text · the same card '
+        'with its two buttons at twice the text size',
+        (_) => trueNasPhone(trueNasShell(const TrueNasUpdateScreen())),
+        width: 390,
+        height: 844,
+        textScale: 2,
+        overrides: [
+          trueNasSystemWorldOverride(trueNasSystemUpdateRestartWorld()),
+        ],
+      ),
+      CatalogScene(
+        'Restart sheet · drawn whole, as the question before a restart: the '
+        'title Restart TrueNAS now?, the body naming 25.10.7 and what stops, '
+        'then Later and Restart now, neutral and never red',
+        (_) => trueNasPhone(
+          const Align(
+            alignment: Alignment.bottomCenter,
+            child: TrueNasRestartSheet(version: '25.10.7'),
+          ),
+        ),
+        width: 390,
+        height: 520,
       ),
       CatalogScene(
         'Reads failed · every value read fails, so each row shows its '

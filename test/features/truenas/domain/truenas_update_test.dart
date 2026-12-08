@@ -36,13 +36,22 @@ void main() {
       expect((state as TrueNasUpdateDownloading).percent, isNull);
     });
 
-    test('a percent outside 0 to 100 is clamped', () {
-      final state = updateStateFromStatus({
-        'code': 'NORMAL',
-        'update_download_progress': {'percent': 104.6, 'version': '25.10.1'},
-      });
-      expect((state as TrueNasUpdateDownloading).percent, 100);
-    });
+    test(
+      'a fetch reported past 100 has finished, not clamped into a download',
+      () {
+        final state = updateStateFromStatus({
+          'code': 'NORMAL',
+          'status': {
+            'new_version': {
+              'version': '25.10.1',
+              'manifest': {'train': 'STABLE'},
+            },
+          },
+          'update_download_progress': {'percent': 104.6, 'version': '25.10.1'},
+        });
+        expect(state, isA<TrueNasUpdateAvailable>());
+      },
+    );
 
     test('EREBOOTREQUIRED is a restart, not a failure', () {
       expect(

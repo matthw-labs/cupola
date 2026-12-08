@@ -2,7 +2,7 @@
 
 The System tab of the TrueNAS console: every setting of the server as one line each, in the order TrueNAS's own web UI keeps them, with the machine's power at the top.
 
-Rendered from `lib/features/truenas/presentation/system/truenas_system_hub_screen.dart` by `test/design_catalog/true_nas_system_catalog_test.dart`, with its world in `test/design_catalog/truenas_system_world.dart`. The lines are pure functions in `lib/features/truenas/domain/truenas_system_lines.dart`, tested value by value in `test/features/truenas/domain/truenas_system_lines_test.dart`.
+Rendered from `lib/features/truenas/presentation/system/truenas_system_hub_screen.dart` (the row) and `lib/features/truenas/presentation/system/truenas_update_page.dart` (the Update page and its restart sheet) by `test/design_catalog/true_nas_system_catalog_test.dart`, with its world in `test/design_catalog/truenas_system_world.dart`. The lines are pure functions in `lib/features/truenas/domain/truenas_system_lines.dart`, tested value by value in `test/features/truenas/domain/truenas_system_lines_test.dart`.
 
 ## Order
 
@@ -43,6 +43,11 @@ Descriptions: Update `Check for a new version`, Services `Start and stop`, Gener
 - Something to see: on 25.10 with an update to 25.10.1, one certificate expiring in 21 days (amber), email not set up.
 - Update page, check failed: on 25.10 the check answers ENOPKG; Status reads `Could not check for updates` (amber), Reason the server sentence with its `[ENOPKG]` prefix removed.
 - Update page, downloading: on 25.10 the 25.10.1 release is at 40 percent; Status reads `Downloading 25.10.1 · 40%` (blue), with no row under it.
+- Update page, available: on 25.10.6 the 25.10.7 release is offered with its notes; the card reads `25.10.7 is available`, `25.10.6 to 25.10.7`, `Release notes`, and `Download and install`.
+- Update page, installing: a job the page finds on open, at 62 percent; `Installing 25.10.7 · 62%` over a determinate bar, and `Apps and shares keep running.`
+- Update page, restart to finish: the install is applied; `Restart to finish the update`, `25.10.7 is installed`, `TrueNAS runs 25.10.6 until it restarts.`, `Restart now` and `Later`.
+- Update page, restart to finish at 200%: the same card at twice the reading size.
+- Restart sheet: the question before a restart, drawn whole (`Restart TrueNAS now?`, the body naming 25.10.7, `Later` and `Restart now`).
 - Reads failed: every value fails, so each row shows its description.
 - Text at 200%: the settled page at twice the reading size; the power buttons stack full width past 130%.
 - Settled on a desktop window: the rows read in the reading well.

@@ -42,6 +42,15 @@ final truenasUpdateStatusProvider =
       return ref.watch(truenasSystemApiProvider).getUpdateState();
     }, retry: noProviderRetry);
 
+/// The release the NAS runs now (`25.10.6`), for the Update page's "from"
+/// and "runs until it restarts" words.
+final truenasRunningVersionProvider = FutureProvider.autoDispose<String?>((
+  ref,
+) async {
+  ref.watch(truenasClientProvider);
+  return ref.watch(truenasSystemApiProvider).getRunningVersion();
+}, retry: noProviderRetry);
+
 final truenasNtpServersProvider =
     FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
       ref.watch(truenasClientProvider);
