@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
+import 'package:cupola/core/lifecycle/gated_poll.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/percent_format.dart';
 import 'package:cupola/core/utils/service_routes.dart';
@@ -32,79 +31,54 @@ import 'package:cupola/features/truenas/presentation/widgets/truenas_section_sca
 /// estimate move while the page is open.
 const truenasScanRefresh = Duration(seconds: 10);
 
-class TrueNasPoolDetailScreen extends ConsumerStatefulWidget {
+class TrueNasPoolDetailScreen extends ConsumerWidget {
   final String poolName;
   const TrueNasPoolDetailScreen({super.key, required this.poolName});
 
   @override
-  ConsumerState<TrueNasPoolDetailScreen> createState() =>
-      _TrueNasPoolDetailScreenState();
-}
-
-class _TrueNasPoolDetailScreenState
-    extends ConsumerState<TrueNasPoolDetailScreen> {
-  Timer? _refresh;
-
-  @override
-  void dispose() {
-    _refresh?.cancel();
-    super.dispose();
-  }
-
-  /// Refreshes the pool every [truenasScanRefresh] while a scan runs, and only
-  /// then. A paused scan is not running, so it is not polled.
-  void _syncRefresh(bool scanning) {
-    if (scanning) {
-      _refresh ??= Timer.periodic(truenasScanRefresh, (_) {
-        if (mounted) ref.invalidate(truenasPoolProvider(widget.poolName));
-      });
-    } else {
-      _refresh?.cancel();
-      _refresh = null;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final poolName = widget.poolName;
+  Widget build(BuildContext context, WidgetRef ref) {
     final pool = ref.watch(truenasPoolProvider(poolName));
     final loaded = pool.value;
     final scanning = loaded?.isScanning ?? false;
-    // Read after the frame, so a rebuild never starts or stops a timer
-    // mid-build. Idempotent: a timer that is already running is left alone.
-    final polling = scanning && loaded != null && !loaded.scanPaused;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _syncRefresh(polling);
-    });
 
-    return TrueNasSectionScaffold(
-      title: poolName,
-      capabilityAreas: {TrueNasCapabilityArea.scrubRun.key},
-      actions: [
-        // A scan that is running or paused has its own controls in the card.
-        if (!scanning)
-          trueNasGatedIcon(
-            ref: ref,
-            area: TrueNasCapabilityArea.scrubRun.key,
-            verbPhrase: 'start a scrub',
-            tooltip: 'Start scrub',
-            icon: const Icon(Icons.cleaning_services_outlined),
-            onTap: () => runPoolScrub(context, ref, poolName),
-          ),
-      ],
-      body: TrueNasAsyncBody(
-        value: pool,
-        onRetry: () => ref.invalidate(truenasPoolProvider(poolName)),
-        data: (data) => data == null
-            ? ListView(
-                children: const [
-                  Padding(
-                    padding: EdgeInsets.all(AppSpacing.xl),
-                    child: Text('Pool not found.'),
-                  ),
-                ],
-              )
-            : _PoolDetailBody(pool: data),
+    // The pool is read again every [truenasScanRefresh] while a scrub runs
+    // unpaused, and only while this page is on screen (the gate pauses it
+    // in the background and under a pushed page). One id per pool: the
+    // poller's last-tick record is per unit of work.
+    return VisibilityPoller(
+      id: 'truenas.pool.$poolName',
+      interval: truenasScanRefresh,
+      enabled: loaded?.scrubRunning ?? false,
+      onTick: () => ref.invalidate(truenasPoolProvider(poolName)),
+      child: TrueNasSectionScaffold(
+        title: poolName,
+        capabilityAreas: {TrueNasCapabilityArea.scrubRun.key},
+        actions: [
+          // A scan that is running or paused has its own controls in the card.
+          if (!scanning)
+            trueNasGatedIcon(
+              ref: ref,
+              area: TrueNasCapabilityArea.scrubRun.key,
+              verbPhrase: 'start a scrub',
+              tooltip: 'Start scrub',
+              icon: const Icon(Icons.cleaning_services_outlined),
+              onTap: () => runPoolScrub(context, ref, poolName),
+            ),
+        ],
+        body: TrueNasAsyncBody(
+          value: pool,
+          onRetry: () => ref.invalidate(truenasPoolProvider(poolName)),
+          data: (data) => data == null
+              ? ListView(
+                  children: const [
+                    Padding(
+                      padding: EdgeInsets.all(AppSpacing.xl),
+                      child: Text('Pool not found.'),
+                    ),
+                  ],
+                )
+              : _PoolDetailBody(pool: data),
+        ),
       ),
     );
   }

@@ -100,6 +100,7 @@ _tabDetailPaths = [
   (service: ServiceKey.truenas, tab: ServiceTab.apps, path: 'containers/:id'),
   (service: ServiceKey.truenas, tab: ServiceTab.apps, path: 'vms/:id'),
   (service: ServiceKey.truenas, tab: ServiceTab.storage, path: 'pool/:name'),
+  (service: ServiceKey.truenas, tab: ServiceTab.storage, path: 'disk'),
   (service: ServiceKey.truenas, tab: ServiceTab.storage, path: 'dataset'),
   (service: ServiceKey.truenas, tab: ServiceTab.system, path: 'general'),
   (service: ServiceKey.truenas, tab: ServiceTab.system, path: 'advanced'),
