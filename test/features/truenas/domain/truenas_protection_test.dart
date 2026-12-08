@@ -156,7 +156,7 @@ void main() {
   });
 
   group('protectionOutcome', () {
-    test('a disabled task reads Paused, whatever ran before', () {
+    test('a disabled task reads Off, whatever ran before', () {
       final outcome = protectionOutcome(
         _task(
           TrueNasTaskKind.replication,
@@ -165,9 +165,9 @@ void main() {
           at: _now,
         ),
       );
-      expect(outcome.label, 'Paused');
-      expect(outcome.tone, StateWord.paused.tone);
-      expect(_plain(outcome.text(now: _now)), 'Paused');
+      expect(outcome.label, 'Off');
+      expect(outcome.tone, StateWord.stopped.tone);
+      expect(_plain(outcome.text(now: _now)), 'Off');
     });
 
     test('a replication that finished reads Succeeded with its time', () {
@@ -219,13 +219,13 @@ void main() {
       }
     });
 
-    test('RUNNING reads Running in blue, with no time', () {
+    test('RUNNING reads In progress in blue, with no time', () {
       final outcome = protectionOutcome(
         _task(TrueNasTaskKind.replication, rawState: 'RUNNING', at: _now),
       );
-      expect(outcome.label, 'Running');
+      expect(outcome.label, 'In progress');
       expect(outcome.tone, StatusTone.info);
-      expect(_plain(outcome.text(now: _now)), 'Running');
+      expect(_plain(outcome.text(now: _now)), 'In progress');
     });
 
     test('WAITING, PENDING and HOLD read Waiting in blue, with no time', () {
@@ -539,7 +539,7 @@ void main() {
       expect(_plain(summary.lead), '1 task failed.');
     });
 
-    test('running tasks read Running now and name them', () {
+    test('running tasks read In progress and name them', () {
       final running = TrueNasProtectionTask.fromJson(
         TrueNasTaskKind.replication,
         {
@@ -554,7 +554,7 @@ void main() {
         pools: const [],
         now: _now,
       )!;
-      expect(_plain(summary.lead), 'Running now:');
+      expect(_plain(summary.lead), 'In progress:');
       expect(_plain(summary.rest), ' flash-to-data.');
     });
 
@@ -682,7 +682,7 @@ void main() {
         pools: const [],
         now: _now,
       )!;
-      expect(_plain(one.rest).endsWith(' 1 paused.'), isTrue);
+      expect(_plain(one.rest).endsWith(' 1 off.'), isTrue);
 
       final three = protectionSummary(
         tasks: _tasks(
@@ -693,7 +693,7 @@ void main() {
         pools: const [],
         now: _now,
       )!;
-      expect(_plain(three.rest).endsWith(' 3 paused.'), isTrue);
+      expect(_plain(three.rest).endsWith(' 3 off.'), isTrue);
     });
 
     test(
@@ -753,7 +753,7 @@ void main() {
       )!;
       final text = summary.toString();
       expect(text, contains('2\u00A0pools'));
-      expect(text, contains('1\u00A0paused.'));
+      expect(text, contains('1\u00A0off.'));
       expect(text, isNot(matches(RegExp(r'\d '))));
     });
 
@@ -771,9 +771,9 @@ void main() {
         pools: const [],
         now: _now,
       )!;
-      // The failed one is disabled, so it reads Paused and not failed.
+      // The failed one is disabled, so it reads Off and not failed.
       expect(_plain(summary.lead), 'Everything ran.');
-      expect(_plain(summary.rest).endsWith(' 1 paused.'), isTrue);
+      expect(_plain(summary.rest).endsWith(' 1 off.'), isTrue);
     });
   });
 }

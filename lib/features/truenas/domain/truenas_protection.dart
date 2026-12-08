@@ -148,8 +148,8 @@ const _plurals = {
   'year': 'years',
 };
 
-/// The lexicon's `Paused`, in the lower case a sentence wants.
-String _pausedWord() => StateWord.paused.label.toLowerCase();
+/// `Off`, in the lower case a sentence wants.
+String _offWord() => 'off';
 
 /// A snapshot task's retention in words: `kept 2 weeks`, `kept 1 day`. Null
 /// when either the value or the unit is missing.
@@ -176,7 +176,7 @@ enum ProtectionState {
   running,
   waiting,
   stopped,
-  paused,
+  off,
   notRun,
   unknown,
   scrubbing,
@@ -213,14 +213,14 @@ class ProtectionOutcome {
   }
 }
 
-/// A task's outcome. A disabled task reads `Paused` whatever ran before. A
+/// A task's outcome. A disabled task reads `Off` whatever ran before. A
 /// snapshot task that finished reads `Taken`; anything else `Succeeded`.
 ProtectionOutcome protectionOutcome(TrueNasProtectionTask task) {
   if (!task.enabled) {
     return ProtectionOutcome(
-      state: ProtectionState.paused,
-      label: StateWord.paused.label,
-      tone: StateWord.paused.tone,
+      state: ProtectionState.off,
+      label: 'Off',
+      tone: StateWord.stopped.tone,
     );
   }
   final raw = task.rawState?.trim().toUpperCase();
@@ -249,7 +249,7 @@ ProtectionOutcome protectionOutcome(TrueNasProtectionTask task) {
     case 'RUNNING':
       return const ProtectionOutcome(
         state: ProtectionState.running,
-        label: 'Running',
+        label: 'In progress',
         tone: StatusTone.info,
       );
     case 'WAITING' || 'PENDING' || 'HOLD':
@@ -385,7 +385,7 @@ String _names(List<String> titles) {
   return '${titles[0]}, ${titles[1]} and ${titles.length - 2} more';
 }
 
-/// A count or a figure stays on its word's line: `1 paused`, `41 days`.
+/// A count or a figure stays on its word's line: `1 off`, `41 days`.
 String _glued(String text) =>
     text.replaceAllMapped(RegExp(r'(\d) '), (m) => '${m[1]}\u00A0');
 
@@ -450,7 +450,7 @@ ProtectionSummary? protectionSummary({
         : '${failed.length} tasks failed.';
     rest = ' ${_names(failed)}.';
   } else if (running.isNotEmpty) {
-    lead = 'Running now:';
+    lead = 'In progress:';
     rest = ' ${_names(running)}.';
   } else if (ranTimes.isNotEmpty) {
     // Everything ran only when every enabled task has a run. One still waiting,
@@ -505,8 +505,8 @@ ProtectionSummary? protectionSummary({
     rest += ' ${never.length} pools have never been scrubbed.';
   }
 
-  final paused = all.where((t) => !t.enabled).length;
-  if (paused > 0) rest += ' $paused ${_pausedWord()}.';
+  final off = all.where((t) => !t.enabled).length;
+  if (off > 0) rest += ' $off ${_offWord()}.';
 
   return ProtectionSummary(lead: _glued(lead), rest: _glued(rest));
 }

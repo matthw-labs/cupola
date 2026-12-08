@@ -41,7 +41,7 @@ class TrueNasProtectionTask {
   final String subtitle;
   final bool enabled;
 
-  /// The job's state as the app says it (`Running`, `Failed`), or null when
+  /// The job's state as the app says it (`In progress`, `Failed`), or null when
   /// the task has no job to report.
   final TrueNasWord? stateWord;
 
