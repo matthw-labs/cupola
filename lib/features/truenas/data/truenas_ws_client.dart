@@ -64,7 +64,71 @@ class TrueNasException
 /// by one; a dead socket fails every shape the same way, so asking again only
 /// delays the failure the screen is waiting to show.
 class TrueNasRpcException extends TrueNasException {
-  const TrueNasRpcException(super.message, {super.reason, super.forbidden});
+  const TrueNasRpcException(
+    super.message, {
+    super.reason,
+    super.forbidden,
+    this.fieldErrors = const [],
+  });
+
+  /// The attributes the middleware refused, one per readable `data.extra`
+  /// entry. Empty when the refusal named none, so a caller that ignores it
+  /// behaves exactly as before.
+  final List<TrueNasFieldError> fieldErrors;
+}
+
+/// One attribute the middleware refused on a `*.create` or `*.update`, read
+/// from a `data.extra` entry `[attribute, message, errno]`.
+///
+/// [attribute] is exactly as the middleware sent it: `general_settings.ui_httpsport`
+/// on 25.10, `ssh_update.tcpport` on 25.04. The wrapper prefix differs by
+/// release and by which check raised it (a 25.10 plugin check sends the bare
+/// `ui_port`), so a form matches on [field], the last dotted segment. [message]
+/// is the server's sentence and nothing the user typed is added to it.
+class TrueNasFieldError {
+  const TrueNasFieldError({
+    required this.attribute,
+    required this.field,
+    required this.message,
+    this.errno,
+  });
+
+  final String attribute;
+  final String field;
+  final String message;
+
+  /// The errno the middleware attached, when it sent one.
+  final int? errno;
+
+  @override
+  String toString() => 'TrueNasFieldError: $attribute: $message';
+}
+
+/// Reads `data.extra` defensively. Anything that is not a list, or an entry
+/// that is shorter than two, has a non-string attribute or message, or names
+/// no field, is skipped: a malformed entry must never turn the refusal it
+/// rides on into a parser failure.
+List<TrueNasFieldError> _fieldErrorsIn(Object? extra) {
+  if (extra is! List) return const [];
+  final out = <TrueNasFieldError>[];
+  for (final entry in extra) {
+    if (entry is! List || entry.length < 2) continue;
+    final attribute = entry[0];
+    final message = entry[1];
+    if (attribute is! String || message is! String) continue;
+    final field = attribute.split('.').last;
+    if (field.isEmpty) continue;
+    final errno = entry.length > 2 ? entry[2] : null;
+    out.add(
+      TrueNasFieldError(
+        attribute: attribute,
+        field: field,
+        message: message,
+        errno: errno is int ? errno : null,
+      ),
+    );
+  }
+  return out;
 }
 
 /// A call that was still waiting when the client was closed under it: its
@@ -128,6 +192,10 @@ class TrueNasInsecureTransportException extends TrueNasException
 ///    session expired, which reuses the errno and is a login problem;
 ///  * `EPERM` (errno 1) from a `service.*` method is the second, in-body check
 ///    those methods make for the service being changed, and is a refusal too.
+///
+/// A validation refusal also carries `data.extra`, a list of
+/// `[attribute, message, errno]`: each becomes a [TrueNasFieldError] on
+/// [TrueNasRpcException.fieldErrors] (see [_fieldErrorsIn]).
 @visibleForTesting
 TrueNasRpcException trueNasRpcError(Object? error, {required String method}) {
   if (error is! Map) return TrueNasRpcException(error.toString());
@@ -139,16 +207,21 @@ TrueNasRpcException trueNasRpcError(Object? error, {required String method}) {
   final errname = data['errname']?.toString().toUpperCase();
   final errno = data['error'];
   final text = (reason == null || reason.isEmpty) ? message : reason;
+  final fieldErrors = _fieldErrorsIn(data['extra']);
 
   final eacces = errname == 'EACCES' || (errname == null && errno == 13);
   final eperm = errname == 'EPERM' || (errname == null && errno == 1);
   if (eacces && text.toLowerCase().contains('session is expired')) {
-    return TrueNasRpcException(text, reason: ServiceFailureReason.unauthorized);
+    return TrueNasRpcException(
+      text,
+      reason: ServiceFailureReason.unauthorized,
+      fieldErrors: fieldErrors,
+    );
   }
   if (eacces || (eperm && method.startsWith('service.'))) {
-    return TrueNasRpcException(text, forbidden: true);
+    return TrueNasRpcException(text, forbidden: true, fieldErrors: fieldErrors);
   }
-  return TrueNasRpcException(text);
+  return TrueNasRpcException(text, fieldErrors: fieldErrors);
 }
 
 /// An RPC error frame, held until [TrueNasWsClient._rawCall] knows which
