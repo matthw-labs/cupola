@@ -37,6 +37,17 @@ TrueNasWord appStateWord(String raw) => switch (_key(raw)) {
   _ => _state(trueNasSentenceCase(raw), null),
 };
 
+/// A container's `state` inside an app (`active_workloads.container_details`).
+/// `crashed` is amber, a fault TrueNAS reported; `exited` reads as stopped.
+TrueNasWord containerStateWord(String raw) => switch (_key(raw)) {
+  'RUNNING' => _state('Running', StatusTone.success),
+  'STARTING' => _state('Starting', StatusTone.info),
+  'CREATED' => _state('Created', StateWord.stopped.tone),
+  'EXITED' => _state(StateWord.stopped.label, StateWord.stopped.tone),
+  'CRASHED' => _state('Crashed', StatusTone.warning),
+  _ => _state(trueNasSentenceCase(raw), null),
+};
+
 /// An Incus instance's `status` (`virt.instance.query`). A container or a VM
 /// that failed reads `Failed`, the fault the lexicon already carries.
 TrueNasWord instanceStatusWord(String raw) => switch (_key(raw)) {

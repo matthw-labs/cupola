@@ -179,6 +179,15 @@ int _lineOf(String text, int offset) =>
 const _monoUses = <({String file, int uses, String prints})>[
   (
     file:
+        'lib/features/truenas/presentation/apps/truenas_app_detail_screen.dart',
+    uses: 5,
+    prints:
+        "an app's container image, a published port (part of an address: the "
+        "host port and the container port, a machine string, not a figure) and "
+        "a folder's host or container path, exactly as TrueNAS returned them",
+  ),
+  (
+    file:
         'lib/features/truenas/presentation/data_protection/truenas_data_protection_screen.dart',
     uses: 2,
     prints:

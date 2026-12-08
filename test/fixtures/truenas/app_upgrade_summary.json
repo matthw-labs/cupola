@@ -1,0 +1,8 @@
+{
+  "latest_version": "6.1.0",
+  "latest_human_version": "6.1.0",
+  "upgrade_version": "6.1.0",
+  "upgrade_human_version": "6.1.0",
+  "available_versions_for_upgrade": [{ "version": "6.1.0", "human_version": "6.1.0" }],
+  "changelog": "<h2>What's new</h2><ul><li>Custom formats can match on <b>release year</b>.</li><li>Faster queue refresh.</li></ul>"
+}

@@ -36,6 +36,18 @@ enum AppAction { start, stop, upgrade, delete }
   ),
 };
 
+/// The question a rollback asks before it runs. Neutral in style, like the
+/// other confirmations: going back is not a fault, and the data stays.
+({String title, String message, String confirmLabel}) appRollbackQuestion(
+  String appTitle,
+  String version,
+) => (
+  title: 'Go back to $version?',
+  message:
+      '$appTitle stops, goes back to $version and starts again. Its data stays as it is.',
+  confirmLabel: 'Go back',
+);
+
 /// Upgrades every app that has an update available, one after another, then
 /// reports a combined outcome. No-op (with a friendly note) when everything is
 /// already up to date.
@@ -135,5 +147,39 @@ Future<bool> appLifecycleAction(
     successMessage: '${messages[action]} ${app.title}',
     failureMessage: 'Could not ${verbs[action]} ${app.title}',
     invalidate: [truenasAppsProvider, truenasAppProvider(app.name)],
+  );
+}
+
+/// Goes back to an earlier [version] of [app], behind its question. The job
+/// keeps the app's data (`app.rollback` with `rollback_snapshot: false`, see
+/// `TrueNasAppsApi.rollback`). Returns true when the rollback finished.
+Future<bool> appRollbackAction(
+  BuildContext context,
+  WidgetRef ref, {
+  required TrueNasApp app,
+  required String version,
+}) async {
+  final question = appRollbackQuestion(app.title, version);
+  final result = await showAppConfirmDialog(
+    context: context,
+    title: question.title,
+    message: question.message,
+    confirmLabel: question.confirmLabel,
+  );
+  if (!result.confirmed || !context.mounted) return false;
+
+  final api = ref.read(truenasAppsApiProvider);
+  return runTrueNasAction(
+    context,
+    ref,
+    action: () => api.rollback(app.name, version),
+    successMessage: 'Going back to $version',
+    failureMessage: 'Could not go back to $version',
+    invalidate: [
+      truenasAppsProvider,
+      truenasAppProvider(app.name),
+      truenasAppRollbackVersionsProvider(app.name),
+      truenasAppUpgradeSummaryProvider(app.name),
+    ],
   );
 }

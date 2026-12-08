@@ -270,7 +270,9 @@ final _pages = <(String, Widget Function(), List<_Control> Function())>[
   (
     '10 App detail',
     () => const TrueNasAppDetailScreen(name: 'plex'),
-    () => [_c(find.byUiTooltip('Stop'), 'start or stop apps')],
+    () => [
+      _c(find.widgetWithText(OutlinedButton, 'Stop'), 'start or stop apps'),
+    ],
   ),
   (
     '11 System hub',
