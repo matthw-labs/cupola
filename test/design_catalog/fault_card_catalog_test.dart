@@ -181,7 +181,7 @@ void main() {
               facts: [
                 (label: 'Pool', value: 'Healthy', tone: StatusTone.success),
                 (label: 'Last scrub', value: 'Tue 29 Sep', tone: null),
-                (label: 'Errors on sdd', value: '8', tone: null),
+                (label: 'ZFS errors', value: '8', tone: null),
               ],
               primary: _Fill('Start scrub'),
               secondary: [

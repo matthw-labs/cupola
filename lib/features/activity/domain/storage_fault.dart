@@ -45,7 +45,7 @@ List<FaultFact> poolEvidence(String disk, TrueNasPool pool, {DateTime? now}) {
     ),
     if (member != null)
       (
-        label: 'Errors on $disk',
+        label: 'ZFS errors',
         value: errors == null ? '\u2014' : '$errors',
         tone: null,
       ),

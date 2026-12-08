@@ -68,7 +68,7 @@ void main() {
     expect(poolEvidence('sdd', _tank(), now: now), [
       (label: 'Pool', value: 'Healthy', tone: StatusTone.success),
       (label: 'Last scrub', value: 'Tue 29 Sep', tone: null),
-      (label: 'Errors on sdd', value: '8', tone: null),
+      (label: 'ZFS errors', value: '8', tone: null),
     ]);
     expect(
       poolEvidence('sdd', _tank(healthy: false, status: 'DEGRADED')).first,
