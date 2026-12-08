@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/providers/provider_retry.dart';
-import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/core/widgets/app_dialog.dart';
@@ -433,7 +432,7 @@ class _ScrubRow extends ConsumerWidget {
     final detail = task == null
         ? 'No schedule'
         : !task!.enabled
-        ? 'Schedule ${StateWord.paused.label.toLowerCase()}'
+        ? 'Schedule off'
         : scheduleWords(task!.schedule) ?? 'No schedule';
     final outcomeText = outcome.text(now: now);
     // The area a scrub's run is gated on, read from the pool's own task or a
@@ -733,7 +732,7 @@ class TrueNasTaskSheet extends ConsumerWidget {
       (
         'Schedule',
         task.kind == TrueNasTaskKind.scrub && task.enabled == false
-            ? 'Schedule ${StateWord.paused.label.toLowerCase()}'
+            ? 'Schedule off'
             : schedule ?? 'No schedule',
         false,
       ),

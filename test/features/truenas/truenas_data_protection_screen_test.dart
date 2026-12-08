@@ -206,7 +206,7 @@ void main() {
     // flash-to-data, flash-to-other, tank, archive.
     expect(runButtons, findsNWidgets(4));
     expect(
-      find.bySemanticsLabel(RegExp('photos-to-offsite, Running')),
+      find.bySemanticsLabel(RegExp('photos-to-offsite, In progress')),
       findsOneWidget,
     );
   });
@@ -269,7 +269,7 @@ void main() {
     await _pump(tester, failing: const {'replication.query'});
     expect(find.textContaining('task failed.'), findsNothing);
     expect(find.textContaining('Everything ran.'), findsNothing);
-    expect(find.textContaining('Running now:'), findsNothing);
+    expect(find.textContaining('In progress:'), findsNothing);
     // The other groups still answer.
     expect(find.text('Scrub'), findsOneWidget);
   });

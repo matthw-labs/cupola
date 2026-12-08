@@ -62,7 +62,7 @@ void main() {
   final now = DateTime.now();
 
   // Scene 1: all ran. Three replications succeeded, two snapshot tasks (one
-  // paused), two pools scrubbed and scheduled, no cloud sync or rsync.
+  // off), two pools scrubbed and scheduled, no cloud sync or rsync.
   final allRan = protectionWorld(
     pools: [
       protectionPool(
@@ -253,7 +253,7 @@ void main() {
     scenes: [
       CatalogScene(
         'Protection · all ran: three replications succeeded, two snapshot '
-        'tasks (one paused), two pools scrubbed and scheduled',
+        'tasks (one off), two pools scrubbed and scheduled',
         (_) => trueNasPhone(_protectionTab()),
         width: 390,
         height: 844,

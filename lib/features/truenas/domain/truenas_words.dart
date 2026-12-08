@@ -89,7 +89,7 @@ TrueNasWord scanStateWord(String raw) => switch (_key(raw)) {
   'FINISHED' => _state('Finished', StatusTone.success),
   'CANCELED' ||
   'CANCELLED' => _state(StateWord.stopped.label, StateWord.stopped.tone),
-  'PAUSED' => _state(StateWord.paused.label, StateWord.paused.tone),
+  'PAUSED' => _state(StateWord.stopped.label, StateWord.stopped.tone),
   _ => _state(trueNasSentenceCase(raw), null),
 };
 
@@ -152,15 +152,15 @@ String dedupWord(String raw) => switch (_key(raw)) {
 };
 
 /// The state of a data-protection job (a replication or a cloud sync):
-/// `Running`, `Finished`, `Failed`, `Stopped`, `Waiting`, `Never run`.
-/// `SUCCESS` reads as `Finished`; `HOLD` as `Waiting`.
+/// `In progress`, `Succeeded`, `Failed`, `Stopped`, `Waiting`, `Not run yet`.
+/// `SUCCESS` reads as `Succeeded`; `HOLD` as `Waiting`.
 TrueNasWord jobStateWord(String raw) => switch (_key(raw)) {
-  'RUNNING' => _state('Running', StatusTone.info),
+  'RUNNING' => _state('In progress', StatusTone.info),
   'WAITING' || 'PENDING' || 'HOLD' => _state('Waiting', StatusTone.info),
-  'FINISHED' || 'SUCCESS' => _state('Finished', StatusTone.success),
+  'FINISHED' || 'SUCCESS' => _state('Succeeded', StatusTone.success),
   'ERROR' || 'FAILED' => _state(StateWord.failed.label, StateWord.failed.tone),
   'ABORTED' => _state(StateWord.stopped.label, StateWord.stopped.tone),
-  'NEVER' => _state('Never run', StateWord.stopped.tone),
+  'NEVER' => _state('Not run yet', StateWord.stopped.tone),
   _ => _state(trueNasSentenceCase(raw), null),
 };
 

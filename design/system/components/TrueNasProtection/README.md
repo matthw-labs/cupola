@@ -6,15 +6,15 @@ Rendered from `lib/features/truenas/presentation/data_protection/truenas_data_pr
 
 ## What the tab answers first
 
-The summary sentence. Its bold lead comes first: `1 task failed.` names the failure, then `Running now:`, then `Everything ran.` with the last run's time, then `Nothing has run yet.` or `No tasks yet.`. Overdue pools and paused tasks follow in the dim rest. No sentence while a read is loading or has failed: each group shows its own failure.
+The summary sentence. Its bold lead comes first: `1 task failed.` names the failure, then `In progress:`, then `Everything ran.` with the last run's time, then `Nothing has run yet.` or `No tasks yet.`. Overdue pools and switched-off tasks follow in the dim rest. No sentence while a read is loading or has failed: each group shows its own failure.
 
 ## Values
 
 - Each group is a heading over one card of rows: Replication, Snapshots, Scrub, Cloud sync and rsync.
-- A row's outcome is a 7pt dot in its tone and the words: `Succeeded 3 h ago`, `Taken 20 min ago`, `Failed 2 h ago`, `Running`, `Waiting`, `Stopped 1 day ago`, `Paused`, `Not run yet`.
+- A row's outcome is a 7pt dot in its tone and the words: `Succeeded 3 h ago`, `Taken 20 min ago`, `Failed 2 h ago`, `In progress`, `Waiting`, `Stopped 1 day ago`, `Off`, `Not run yet`.
 - A pool's scrub reads `Scrubbing · 42%`, `Clean 2 days ago`, `Found 3 errors`, `Never scrubbed`, or `Not scrubbed for 41 days` when the last finished scrub is older than the threshold (35 days, or the scrub task's own).
 - The dim line is the schedule in words (`Every day at 03:00`, `Weekdays at 00:00`), or for a snapshot the schedule, the retention and `with children`. A replication with no schedule reads `After each snapshot` or `Run by hand`.
-- Tone: green is a run that finished or a snapshot taken, clean; amber is a fault (a failed run, errors found, a scrub overdue, a pool never scrubbed with no task to scrub it); blue is a run in progress or queued; neutral is paused, stopped, or not run yet. Red never appears: the NAS answered.
+- Tone: green is a run that finished or a snapshot taken, clean; amber is a fault (a failed run, errors found, a scrub overdue, a pool never scrubbed with no task to scrub it); blue is a run in progress or queued; neutral is off, stopped, or not run yet. Red never appears: the NAS answered.
 
 ## Semantics
 
@@ -28,7 +28,7 @@ The row opens a task sheet: the outcome, the failure text in full (selectable), 
 
 Drawn on a phone in the dark and the light room, and on a desktop window.
 
-- All ran: three replications succeeded, two snapshot tasks (one paused), two pools scrubbed and scheduled.
+- All ran: three replications succeeded, two snapshot tasks (one off), two pools scrubbed and scheduled.
 - A failure and an overdue pool: one replication failed, one pool not scrubbed for 41 days with no task, one replication running.
 - No tasks at all: the pools are present and never scrubbed.
 - The task sheet of the failed replication, opened by a tap on its row.

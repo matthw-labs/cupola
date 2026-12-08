@@ -83,14 +83,14 @@ void main() {
         tone: StatusTone.neutral,
       ));
       expect(scanStateWord('PAUSED'), (
-        label: 'Paused',
+        label: 'Stopped',
         tone: StatusTone.neutral,
       ));
     });
 
     test('a job, a replication or a cloud sync', () {
       expect(jobStateWord('RUNNING'), (
-        label: 'Running',
+        label: 'In progress',
         tone: StatusTone.info,
       ));
       expect(jobStateWord('WAITING'), (
@@ -98,7 +98,7 @@ void main() {
         tone: StatusTone.info,
       ));
       expect(jobStateWord('FINISHED'), (
-        label: 'Finished',
+        label: 'Succeeded',
         tone: StatusTone.success,
       ));
       expect(jobStateWord('ERROR'), (
@@ -110,7 +110,7 @@ void main() {
         tone: StatusTone.neutral,
       ));
       expect(jobStateWord('NEVER'), (
-        label: 'Never run',
+        label: 'Not run yet',
         tone: StatusTone.neutral,
       ));
     });
