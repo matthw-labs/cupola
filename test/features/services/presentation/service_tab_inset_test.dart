@@ -856,7 +856,9 @@ void main() {
         child: const UnraidScreen.array(topPadding: _hostedTopPadding),
       );
 
-      expectClearsTheBar(tester, find.byType(SectionHeader));
+      // No tab root prints a heading (the tab bar names the place), so the
+      // first thing on the page is the slots' skeleton.
+      expectClearsTheBar(tester, find.byType(ListRowsShimmer));
     });
 
     testWidgets('Nginx Proxy Manager Proxy hosts starts below the tab bar', (

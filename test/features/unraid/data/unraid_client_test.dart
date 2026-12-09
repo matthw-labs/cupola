@@ -45,6 +45,36 @@ void main() {
       expect(array.disks[1].temp, 47);
     });
 
+    test('getArray asks for the check, and each slot\'s size, device and '
+        'errors', () async {
+      final adapter = CapturingHttpAdapter(
+        response: jsonFixtureMap('unraid/array.json'),
+      );
+      final array = await _client(adapter).getArray();
+
+      final query = (adapter.lastBody as Map)['query'] as String;
+      expect(query, contains('parityCheckStatus {'));
+      for (final field in [
+        'progress',
+        'errors',
+        'date',
+        'duration',
+        'speed',
+        'correcting',
+      ]) {
+        expect(query, contains(field), reason: field);
+      }
+      expect(query, contains('device'));
+      expect(query, contains('numErrors'));
+
+      expect(array.parityCheck!.neverRun, isFalse);
+      expect(array.parityCheck!.errors, 0);
+      expect(array.disks[1].device, 'sdc');
+      expect(array.disks[1].sizeKilobytes, 17179869184);
+      expect(array.disks[1].numErrors, 3);
+      expect(array.disks[1].hasErrors, isTrue);
+    });
+
     test(
       'getDockerContainers strips the leading slash and flags running',
       () async {
@@ -161,6 +191,87 @@ void main() {
       expect(body['query'], contains(r'start(id: $id)'));
       expect(body['variables'], {'id': 'vm:abc'});
     });
+
+    test('a container start sends its document and answers the row', () async {
+      final adapter = CapturingHttpAdapter(
+        response: jsonFixtureMap('unraid/docker_start.json'),
+      );
+      final row = await _client(
+        adapter,
+      ).runContainerAction('def456', UnraidDockerAction.start);
+
+      final body = adapter.lastBody as Map<String, dynamic>;
+      expect(body['query'], contains(r'docker { start(id: $id)'));
+      expect(body['query'], contains('isUpdateAvailable'));
+      expect(body['variables'], {'id': 'def456'});
+      // The mutation returns the container, which is what lets the row redraw
+      // from this answer rather than from a second read of the list.
+      expect(row.running, isTrue);
+      expect(row.name, 'sonarr');
+      expect(row.isUpdateAvailable, isTrue);
+    });
+
+    test('a container mutation that answers nothing is invalidResponse, never '
+        'an empty row', () async {
+      final adapter = CapturingHttpAdapter(
+        response: {
+          'data': {
+            'docker': {'stop': null},
+          },
+        },
+      );
+      await expectLater(
+        _client(adapter).runContainerAction('abc123', UnraidDockerAction.stop),
+        throwsA(
+          isA<UnraidException>().having(
+            (e) => e.reason,
+            'reason',
+            ServiceFailureReason.invalidResponse,
+          ),
+        ),
+      );
+    });
+
+    for (final (action, document, variables) in [
+      (
+        UnraidParityAction.start,
+        r'parityCheck { start(correct: $correct) }',
+        {'correct': true},
+      ),
+      (UnraidParityAction.pause, 'parityCheck { pause }', null),
+      (UnraidParityAction.resume, 'parityCheck { resume }', null),
+      (UnraidParityAction.cancel, 'parityCheck { cancel }', null),
+    ]) {
+      test('the parity ${action.name} sends ${action.graphQl} and nothing '
+          'else', () async {
+        final adapter = CapturingHttpAdapter(
+          response: jsonFixtureMap('unraid/parity_check.json'),
+        );
+        await _client(
+          adapter,
+        ).runParityAction(action, correct: variables?['correct'] ?? false);
+
+        final body = adapter.lastBody as Map<String, dynamic>;
+        expect(body['query'], contains(document));
+        expect(body['variables'], variables);
+      });
+    }
+
+    test(
+      'archive all sends the mutation with no importance: all means all',
+      () async {
+        final adapter = CapturingHttpAdapter(
+          response: jsonFixtureMap('unraid/archive_all.json'),
+        );
+        await _client(adapter).archiveAllNotifications();
+
+        final body = adapter.lastBody as Map<String, dynamic>;
+        expect(body['query'], contains(r'archiveAll {'));
+        // The argument is optional at the floor, and left out it takes every
+        // band: an `ALERT` here would archive a third of them.
+        expect(body['query'], isNot(contains('importance')));
+      },
+    );
   });
 
   group('UnraidClient: containers on the current schema', () {

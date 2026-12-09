@@ -87,6 +87,7 @@ export 'themed_system_bars.dart';
 
 // Status & Tags
 export 'status_badge.dart';
+export 'update_badge.dart';
 export 'tag_chip.dart';
 export 'release_list_widgets.dart';
 export 'file_info_section.dart';
@@ -101,6 +102,7 @@ export 'not_configured_placeholder.dart';
 // Dialogs & Sheets
 export 'app_bottom_sheet.dart';
 export 'app_dialog.dart';
+export 'instance_questions.dart';
 export 'delete_media_dialog.dart';
 export 'interactive_search_sheet.dart';
 export 'media_value_sheet.dart';

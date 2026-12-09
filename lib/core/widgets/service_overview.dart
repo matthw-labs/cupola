@@ -477,6 +477,7 @@ class ServiceOverviewRow extends StatelessWidget {
     required this.leading,
     required this.title,
     required this.detail,
+    this.detailSpans,
     this.titleColor,
     this.trailing,
     this.progress,
@@ -511,6 +512,14 @@ class ServiceOverviewRow extends StatelessWidget {
   final Widget leading;
   final String title;
   final String detail;
+
+  /// The detail line drawn in parts, where one of them carries its own tone: a
+  /// disk's `reported 8 errors` in amber under the rest of the clause. [detail]
+  /// stays the whole sentence, and stays what [spoken] says.
+  ///
+  /// Null draws [detail] as one string, which is every row that has no clause
+  /// worth a tone of its own.
+  final List<TextSpan>? detailSpans;
 
   /// Ink for the title where a row states its own tone; otherwise
   /// `onSurface`. It is passed already resolved, because the tone a row is
@@ -547,14 +556,24 @@ class ServiceOverviewRow extends StatelessWidget {
               ),
               if (detail.isNotEmpty) ...[
                 const SizedBox(height: 2),
-                Text(
-                  detail,
-                  style: AppTheme.chrome(
-                    context,
-                    size: 11,
-                    color: colorScheme.onSurfaceVariant,
+                if (detailSpans case final spans?)
+                  Text.rich(
+                    TextSpan(children: spans),
+                    style: AppTheme.chrome(
+                      context,
+                      size: 11,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  )
+                else
+                  Text(
+                    detail,
+                    style: AppTheme.chrome(
+                      context,
+                      size: 11,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                ),
               ],
               if (progress case final value?) ...[
                 const SizedBox(height: AppSpacing.sm),

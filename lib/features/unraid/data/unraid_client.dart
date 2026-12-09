@@ -250,18 +250,37 @@ class UnraidClient {
   }
 
   static const _infoQuery = 'query { info { os { distro release uptime } } }';
+  // The fields one slot's row reads. Parity, data and cache slots are the same
+  // type, so they ask for the same ones.
+  static const _arrayDiskFields = 'name status temp size device numErrors';
   // Parity and cache slots are their own lists in Unraid's schema, beside
   // `disks`, which holds the data drives only. Asked for disks alone, a
   // disabled parity drive, the fault Unraid users fear most, was invisible.
+  //
+  // `parityCheckStatus` is the check itself: its state, how far it got, the
+  // errors it found, and the last one's date, length and speed. It is a field
+  // of `array` at the floor (4.25.3), not a document of its own, so it costs
+  // the Array tab nothing to read.
+  // The check's fields, in a pattern string: `paused` is Unraid's own field
+  // name, read off the wire and never shown (`Paused → Stopped` is a word for
+  // copy, and this is not copy).
+  static const _parityFields =
+      r'status progress errors date duration speed running paused correcting';
   static const _arrayQuery =
       'query { array { state capacity { kilobytes { free used total } } '
-      'parities { name status temp } disks { name status temp } '
-      'caches { name status temp } } }';
+      'parityCheckStatus { $_parityFields } '
+      'parities { $_arrayDiskFields } disks { $_arrayDiskFields } '
+      'caches { $_arrayDiskFields } } }';
+  // The fields one container's row reads, in one place: the list and every
+  // container mutation ask for the same ones, which is what lets the reply
+  // redraw the row instead of the app reading the whole list again.
+  static const _containerFields =
+      'id names state status autoStart isUpdateAvailable';
   // `docker { containers }` from API 4.0.0 on. The root `dockerContainers`
   // that Unraid's own API guide still shows left the schema before 4.9.0, so
   // every Unraid from 7.2 on rejected the whole document with a 400.
   static const _dockerQuery =
-      'query { docker { containers { id names state status autoStart } } }';
+      'query { docker { containers { $_containerFields } } }';
   // CPU and memory only. `metrics` is in the schema from API 4.15.0, and
   // `network` and `temperature` only after 4.25.3 (Unraid 7.2.0): asked for
   // here, they would take CPU and memory down with them on 7.2.
@@ -296,10 +315,52 @@ class UnraidClient {
       r'mutation VmAction($id: PrefixedID!) { vm { '
       '${action.graphQl}(id: \$id) } }';
 
+  /// The document [runContainerAction] sends for [action].
+  ///
+  /// Built rather than written out for the reason [vmActionDocument] is: the
+  /// field name varies and GraphQL has no variable for one. [UnraidDockerAction]
+  /// is a closed enum, so only `start` and `stop` can reach the document.
+  @visibleForTesting
+  static String containerActionDocument(UnraidDockerAction action) =>
+      r'mutation ContainerAction($id: PrefixedID!) { docker { '
+      '${action.graphQl}(id: \$id) { $_containerFields } } }';
+
+  /// The document [runParityAction] sends for [action].
+  ///
+  /// `start` is the only one that takes an argument: `correct`, which decides
+  /// whether the check writes what it can repair back to parity. The others
+  /// take none, and all four answer the schema's `JSON` scalar, so they select
+  /// no fields at all.
+  @visibleForTesting
+  static String parityActionDocument(UnraidParityAction action) =>
+      switch (action) {
+        UnraidParityAction.start =>
+          r'mutation ParityCheckStart($correct: Boolean!) { parityCheck { '
+              r'start(correct: $correct) } }',
+        UnraidParityAction.pause =>
+          'mutation ParityCheckPause { parityCheck { pause } }',
+        UnraidParityAction.resume =>
+          'mutation ParityCheckResume { parityCheck { resume } }',
+        UnraidParityAction.cancel =>
+          'mutation ParityCheckCancel { parityCheck { cancel } }',
+      };
+
   static const _archiveNotificationMutation =
       r'mutation ArchiveNotification($id: PrefixedID!) { '
       r'archiveNotification(id: $id) { id title subject description '
       'importance link type timestamp formattedTimestamp } }';
+
+  /// Archives every notification, of every importance.
+  ///
+  /// `archiveAll(importance: NotificationImportance)` takes one argument at the
+  /// floor, and it is optional: left out, Unraid archives the lot, which is the
+  /// promise the button makes. The reply is the new overview, which the caller
+  /// does not read: the list is read again, because archiving one notification
+  /// changes the unread and the archived lists at once.
+  static const _archiveAllMutation =
+      'mutation ArchiveAll { archiveAll { '
+      'unread { info warning alert total } archive { info warning alert total } '
+      '} }';
 
   /// Every document this client can send, keyed by the call that sends it.
   ///
@@ -320,8 +381,13 @@ class UnraidClient {
     'getNotifications': _notificationsQuery,
     'getShares': _sharesQuery,
     'archiveNotification': _archiveNotificationMutation,
+    'archiveAll': _archiveAllMutation,
     for (final action in UnraidVmAction.values)
       'runVmAction(${action.name})': vmActionDocument(action),
+    for (final action in UnraidDockerAction.values)
+      'runContainerAction(${action.name})': containerActionDocument(action),
+    for (final action in UnraidParityAction.values)
+      'runParityAction(${action.name})': parityActionDocument(action),
   };
 
   Future<UnraidInfo> getInfo() async {
@@ -423,6 +489,51 @@ class UnraidClient {
     return UnraidNotification.fromJson(
       (data['archiveNotification'] as Map?)?.cast<String, dynamic>() ??
           const {},
+    );
+  }
+
+  /// Archives every notification there is, unread ones included.
+  Future<void> archiveAllNotifications() async {
+    await _query(_archiveAllMutation);
+  }
+
+  /// Starts or stops one container, and answers the row the server sent back.
+  ///
+  /// The mutation returns the container, so the caller redraws one row from
+  /// this answer rather than reading the whole list again. A reply without the
+  /// container is [ServiceFailureReason.invalidResponse]: the write may have
+  /// landed, and an empty row would say it did not.
+  Future<UnraidDockerContainer> runContainerAction(
+    String id,
+    UnraidDockerAction action,
+  ) async {
+    final data = await _query(
+      containerActionDocument(action),
+      variables: {'id': id},
+    );
+    final answer = (data['docker'] as Map?)?[action.graphQl];
+    if (answer is! Map) {
+      throw const UnraidException(
+        'Unraid answered without the container',
+        reason: ServiceFailureReason.invalidResponse,
+      );
+    }
+    return UnraidDockerContainer.fromJson(answer.cast<String, dynamic>());
+  }
+
+  /// Runs one parity check mutation. [correct] applies to
+  /// [UnraidParityAction.start] only: whether a block the check can rebuild is
+  /// written back to parity. The answers are the schema's `JSON` scalar, which
+  /// this client does not read: the check's state is read from `array` again.
+  Future<void> runParityAction(
+    UnraidParityAction action, {
+    bool correct = false,
+  }) async {
+    await _query(
+      parityActionDocument(action),
+      variables: action == UnraidParityAction.start
+          ? {'correct': correct}
+          : null,
     );
   }
 

@@ -14,6 +14,7 @@ import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/core/widgets/app_empty_state.dart';
 import 'package:cupola/core/widgets/pressable_scale.dart';
+import 'package:cupola/core/widgets/update_badge.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/truenas/domain/models/app.dart';
 import 'package:cupola/features/truenas/domain/truenas_words.dart';
@@ -111,7 +112,7 @@ class _AppCard extends ConsumerWidget {
                       ),
                       if (app.upgradeAvailable) ...[
                         const SizedBox(width: 6),
-                        const _UpgradeBadge(),
+                        const UpdateBadge(),
                       ],
                     ],
                   ),
@@ -201,38 +202,6 @@ class AppStateLabel extends StatelessWidget {
           style: theme.textTheme.labelSmall?.copyWith(color: color),
         ),
       ],
-    );
-  }
-}
-
-class _UpgradeBadge extends StatelessWidget {
-  const _UpgradeBadge();
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: statusToneColor(
-          colorScheme,
-          StatusTone.info,
-        ).withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(DesignTokens.radiusXs2),
-      ),
-      child: Text(
-        'Update',
-        style: Theme.of(context).textTheme.labelSmall!
-            .weight(FontWeight.w600)
-            // The ink walks against the tint it sits on, not against the page.
-            .copyWith(
-              color: statusToneColor(
-                colorScheme,
-                StatusTone.info,
-                surface: colorScheme.surface,
-              ),
-            ),
-      ),
     );
   }
 }

@@ -635,6 +635,18 @@ class UnraidFake extends ServiceFake {
     final query = _query(r);
     final body = r.json;
     final variables = body is Map ? body['variables'] : null;
+    if (query.contains('archiveAll')) {
+      // Inline rather than a fixture: `pubspec.yaml` hands the demo exactly the
+      // fixtures its world names, and this answer is three numbers.
+      return NetworkReply.json({
+        'data': {
+          'archiveAll': {
+            'unread': {'info': 0, 'warning': 0, 'alert': 0, 'total': 0},
+            'archive': {'info': 2, 'warning': 1, 'alert': 0, 'total': 3},
+          },
+        },
+      });
+    }
     if (query.contains('archiveNotification')) {
       final id = variables is Map ? '${variables['id']}' : '';
       return NetworkReply.json({
@@ -654,11 +666,59 @@ class UnraidFake extends ServiceFake {
       });
     }
     final action = RegExp(r'vm \{\s*(\w+)\(').firstMatch(query)?.group(1);
-    return NetworkReply.json({
-      'data': {
-        'vm': {?action: true},
-      },
-    });
+    if (action != null) {
+      return NetworkReply.json({
+        'data': {
+          'vm': {action: true},
+        },
+      });
+    }
+    // A container's start or stop answers the container, which is what the row
+    // is redrawn from: the demo holds the list still, as it does for a VM.
+    final container = RegExp(
+      r'docker \{\s*(\w+)\(id:',
+    ).firstMatch(query)?.group(1);
+    if (container != null) {
+      final id = variables is Map ? '${variables['id']}' : '';
+      return NetworkReply.json({
+        'data': {
+          'docker': {container: _containerAfter(id, container)},
+        },
+      });
+    }
+    // The parity check's four verbs answer the schema's `JSON` scalar, which
+    // the client does not read: the check's state is read from `array` again.
+    final parity = RegExp(
+      r'parityCheck \{\s*(\w+)',
+    ).firstMatch(query)?.group(1);
+    if (parity != null) {
+      return NetworkReply.json({
+        'data': {
+          'parityCheck': {parity: true},
+        },
+      });
+    }
+    return NetworkReply.json({'data': const <String, Object?>{}});
+  }
+
+  /// The container [id] as the server would answer after [action], from the
+  /// demo's own list.
+  Map<String, Object?> _containerAfter(String id, String action) {
+    final listed =
+        (((jsonFixtureMap('unraid/docker.json')['data'] as Map)['docker']
+                    as Map)['containers']
+                as List)
+            .cast<Map>();
+    final row = listed.firstWhere(
+      (container) => '${container['id']}' == id,
+      orElse: () => listed.first,
+    );
+    final running = action == 'start';
+    return {
+      ...row.cast<String, Object?>(),
+      'state': running ? 'RUNNING' : 'EXITED',
+      'status': running ? 'Up 1 second' : 'Exited (0) 1 second ago',
+    };
   }
 }
 

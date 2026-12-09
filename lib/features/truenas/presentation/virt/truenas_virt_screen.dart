@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
+import 'package:cupola/core/widgets/instance_questions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 

@@ -1,10 +1,12 @@
 /// What an Unraid API key may change, and the sentences that say so.
 ///
-/// Cupola writes two Unraid resources: VMs (start, stop, resume) and
-/// notifications (archive). An `ADMIN` key writes both. Any other key writes a
-/// resource only if its **explicit** permissions grant an `_ANY` write action
-/// on it: the roles `VIEWER`, `CONNECT` and `GUEST` imply none. A write the
-/// key may not make is refused as a GraphQL `FORBIDDEN` error on HTTP 200.
+/// Cupola writes four Unraid resources: VMs (start, stop, resume, reboot, force
+/// stop), containers (start, stop), the array (a parity check's start, pause,
+/// resume and cancel) and notifications (archive, one or all). An `ADMIN` key
+/// writes all four. Any other key writes a resource only if its **explicit**
+/// permissions grant an `_ANY` write action on it: the roles `VIEWER`, `CONNECT`
+/// and `GUEST` imply none. A write the key may not make is refused as a GraphQL
+/// `FORBIDDEN` error on HTTP 200.
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,7 +18,16 @@ import 'package:cupola/features/unraid/domain/models/unraid_models.dart';
 import 'package:cupola/features/unraid/presentation/unraid_provider.dart';
 
 /// The resources Cupola writes, by their capability key.
-const unraidGatedResources = {UnraidResource.vms, UnraidResource.notifications};
+///
+/// Shares are deliberately absent: the SDL declares the resource and the probe
+/// parses it ([UnraidResource.share]), but nothing in this app writes a share
+/// yet, so a page gated on one would dim a control that does not exist.
+const unraidGatedResources = {
+  UnraidResource.vms,
+  UnraidResource.notifications,
+  UnraidResource.array,
+  UnraidResource.docker,
+};
 
 /// Asks Unraid what the key saved for [connectionId] may change:
 /// `query { me { roles permissions { resource actions } } }`.
@@ -58,6 +69,26 @@ const unraidVmsCopy = CapabilityCopy(
       'write access to VMs.',
   scope: 'write access to VMs',
   hint: 'requires a key that can write VMs',
+);
+
+/// The Docker page's sentences.
+const unraidDockerCopy = CapabilityCopy(
+  service: ServiceKey.unraid,
+  answered:
+      'This Unraid key can read. Starting and stopping containers needs a key '
+      'with write access to Docker.',
+  scope: 'write access to Docker',
+  hint: 'requires a key that can write Docker',
+);
+
+/// The Array page's sentences.
+const unraidArrayCopy = CapabilityCopy(
+  service: ServiceKey.unraid,
+  answered:
+      'This Unraid key can read. Running a parity check needs a key with '
+      'write access to the array.',
+  scope: 'write access to the array',
+  hint: 'requires a key that can write the array',
 );
 
 /// The Notifications page's sentences.

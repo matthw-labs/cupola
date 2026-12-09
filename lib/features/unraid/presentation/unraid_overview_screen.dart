@@ -1,13 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cupola/core/capability/connection_capability.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/lifecycle/page_activity.dart';
+import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/widgets/widgets.dart';
+import 'package:cupola/features/services/domain/attention_door.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/unraid/domain/unraid_alerts.dart';
 import 'package:cupola/features/unraid/domain/models/unraid_models.dart';
+import 'package:cupola/features/unraid/domain/unraid_array_words.dart';
+import 'package:cupola/features/unraid/presentation/unraid_actions.dart';
 import 'package:cupola/features/unraid/presentation/unraid_overview_provider.dart';
 import 'package:cupola/features/unraid/presentation/unraid_provider.dart';
 
@@ -35,8 +40,12 @@ import 'package:cupola/features/unraid/presentation/unraid_provider.dart';
 /// current GraphQL contract. They are intentionally not duplicated in this
 /// Overview, which remains the server summary; mutation controls on those
 /// tabs are shown only when the instance advertises the matching capability.
-///  * **Parity**: `valid · checked 12 days ago · 0 errors` needs the parity
-///    history the `array` document does not carry.
+///  * **Parity**: one line, under the array it belongs to. A check that is
+///    running reads `Parity check · 42%`, and a finished one that found errors
+///    reads how many; a check that found none says nothing here, because the
+///    Array tab is where it is read in full. The check comes from
+///    `array { parityCheckStatus }`, which is a field of the document this page
+///    already reads.
 ///  * **The System strip**: `CPU 12% · RAM 41% · Net 84 Mb/s` is drawn as
 ///    CPU and Memory rows at the top of the System section, from `metrics`.
 ///    The network figure is absent: `metrics.network` is not in the API Unraid
@@ -46,9 +55,11 @@ import 'package:cupola/features/unraid/presentation/unraid_provider.dart';
 /// represented by invented zeroes. That distinction keeps the dashboard's
 /// figures honest while the tab bar still offers complete navigation.
 ///
-/// **Per-disk device and size are absent** (`sdc · 6 TB` on the board): the
-/// `ArrayDisk` type this app queries carries `name`, `status` and `temp`, and
-/// nothing else. **SMART verdicts** likewise.
+/// **A slot's device and size are read** (`ArrayDisk { device size }`), and so
+/// are the unrecoverable errors its driver reported (`numErrors`): the row says
+/// `Healthy · 18.0 TB · sdc`, and `reported 3 errors` in amber when there are
+/// any. **SMART verdicts** are not on `ArrayDisk`; the SDL carries one on
+/// `Disk` (the physical devices), which this page does not read.
 ///
 /// Nothing on this page is inferred from a field the committed queries do not
 /// name: each is held to the upstream schema captures by the contract test.
@@ -76,7 +87,9 @@ class UnraidOverviewScreen extends StatelessWidget {
       topPadding: topPadding,
       refresh: _refresh,
       sections: (ref) => [
-        // The order the mobile board keeps once the regions with no read
+        // What needs a decision comes first, as TrueNAS's Needs you does.
+        const _NeedsYouSection(),
+        // Then the order the mobile board keeps once the regions with no read
         // layer fall away: the array, then the containers. System comes
         // last because it is the only region nobody opens the app to check.
         const _ArraySection(),
@@ -89,14 +102,145 @@ class UnraidOverviewScreen extends StatelessWidget {
 
 /// What a pull re-reads besides the readout (`ServiceOverviewPage`).
 void _refresh(WidgetRef ref) {
-  // The three documents, and then the folds derived from them.
+  // The documents, and then the folds derived from them.
   ref.invalidate(unraidArrayProvider);
   ref.invalidate(unraidDockerProvider);
   ref.invalidate(unraidInfoProvider);
   ref.invalidate(unraidMetricsProvider);
+  ref.invalidate(unraidNotificationsProvider);
   ref.invalidate(unraidOverviewArrayProvider);
   ref.invalidate(unraidOverviewDockerProvider);
   ref.invalidate(unraidOverviewSystemProvider);
+}
+
+// ─── 0. Needs you ───────────────────────────────────────────────────────────
+
+/// Every slot the array has flagged and every warning or alert nobody has read,
+/// as `unraidAlerts` pairs them.
+///
+/// Nothing while nothing does, and nothing while the two documents are still on
+/// their way: a section drawn from silence would be a claim that the server has
+/// no faults. One of them having answered is enough to draw what it holds, so a
+/// failed notifications read does not hide a disabled disk.
+class _NeedsYouSection extends ConsumerWidget {
+  const _NeedsYouSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final array = ref.watch(unraidArrayProvider).asData?.value;
+    final notifications = ref.watch(unraidNotificationsProvider).asData?.value;
+    if (array == null && notifications == null) return const SizedBox.shrink();
+
+    final alerts = unraidAlerts(array: array, notifications: notifications);
+    if (alerts.isEmpty) return const SizedBox.shrink();
+    final colorScheme = Theme.of(context).colorScheme;
+    final connectionId = capabilityConnectionId(ref, ServiceKey.unraid);
+
+    return ServiceOverviewSection(
+      service: ServiceKey.unraid,
+      title: 'Needs you',
+      subtitle: alerts.length == 1 ? '1 fault' : '${alerts.length} faults',
+      child: Column(
+        children: [
+          for (final alert in alerts)
+            ServiceOverviewRow(
+              key: ValueKey(alert.id),
+              // A slot's headline already says what happened to it; the token
+              // behind it (`DISK_DSBL`) is no word a person reads, so it stays
+              // in the model and off the page.
+              spoken: alert.isDisk
+                  ? alert.title
+                  : [alert.title, ?alert.reason].join(', '),
+              leading: _Dot(tone: StatusTone.warning, colorScheme: colorScheme),
+              title: alert.title,
+              detail: alert.isDisk ? '' : alert.reason ?? '',
+              // A flagged slot's place is the array; a notification's is on the
+              // document Unraid raised it in, so its one control is Archive.
+              onTap: alert.isDisk
+                  ? () => openAttentionDoor(
+                      context,
+                      ServiceKey.unraid,
+                      _arrayDoor,
+                    )
+                  : null,
+              doorHint: alert.isDisk
+                  ? attentionDoorHint(ServiceKey.unraid, _arrayDoor)
+                  : null,
+              action: alert.isDisk
+                  ? null
+                  : ServiceOverviewRowAction(
+                      label: 'Archive',
+                      hint: 'archives ${alert.title}',
+                      onPressed: () =>
+                          _archive(context, ref, alert, connectionId),
+                    ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  static const _arrayDoor = AttentionDoor.tab(ServiceTab.array);
+
+  void _archive(
+    BuildContext context,
+    WidgetRef ref,
+    UnraidAlert alert,
+    String connectionId,
+  ) {
+    // The same call and the same gate as the Notifications tab: the row is
+    // drawn by the same rule, so a read-only key gets the same sentence here.
+    UnraidNotification? item;
+    for (final notification
+        in ref.read(unraidNotificationsProvider).value?.items ??
+            const <UnraidNotification>[]) {
+      if ('notification-${notification.id}' == alert.id) {
+        item = notification;
+        break;
+      }
+    }
+    if (item == null) return;
+    if (!capabilityWriteAllowed(
+      context,
+      ref,
+      service: ServiceKey.unraid,
+      connectionId: connectionId,
+      resource: UnraidResource.notifications.name,
+      blockedMessage: 'This Unraid key can\'t archive notifications.',
+    )) {
+      return;
+    }
+    archiveUnraidNotification(
+      context,
+      ref,
+      notification: item,
+      connectionId: connectionId,
+    );
+  }
+}
+
+/// The dot a Needs you row leads with: the fault tone, and nothing else. The
+/// words carry the state, the dot carries which kind of line it is.
+class _Dot extends StatelessWidget {
+  const _Dot({required this.tone, required this.colorScheme});
+
+  final StatusTone tone;
+  final ColorScheme colorScheme;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 8,
+    height: 8,
+    margin: const EdgeInsets.only(top: 5),
+    decoration: BoxDecoration(
+      color: statusToneColor(
+        colorScheme,
+        tone,
+        surface: colorScheme.surfaceContainerLow,
+      ),
+      shape: BoxShape.circle,
+    ),
+  );
 }
 
 // ─── 1. Array ───────────────────────────────────────────────────────────────
@@ -114,6 +258,15 @@ class _ArraySection extends ConsumerWidget {
     // an unanswered question is a claim nobody made, and the claim it makes:
     // "there is no array" is the one a user would act on.
     final headline = data?.headline ?? '';
+    // The check behind the parity slot: one line, and only when there is
+    // something to say about it (a running check's progress, or the errors the
+    // last one found).
+    final check = ref.watch(unraidArrayProvider).asData?.value.parityCheck;
+    final parityDetail = unraidParityOverviewDetail(check);
+    final parityTone =
+        check != null && !check.running && (check.errors ?? 0) > 0
+        ? StatusTone.warning
+        : StatusTone.info;
 
     return ServiceOverviewSection(
       service: ServiceKey.unraid,
@@ -136,7 +289,19 @@ class _ArraySection extends ConsumerWidget {
           label: 'No disks reported',
         ),
         data: (value) => Column(
-          children: [for (final disk in value.preview) _DiskRow(disk: disk)],
+          children: [
+            for (final disk in value.preview) _DiskRow(disk: disk),
+            if (parityDetail != null)
+              ServiceOverviewRow(
+                spoken: 'Parity check, $parityDetail',
+                leading: _Dot(
+                  tone: parityTone,
+                  colorScheme: Theme.of(context).colorScheme,
+                ),
+                title: 'Parity check',
+                detail: parityDetail,
+              ),
+          ],
         ),
       ),
     );
@@ -163,6 +328,14 @@ class _DiskRow extends StatelessWidget {
       disk.tone,
       surface: colorScheme.surfaceContainerLow,
     );
+    // `Healthy · 18.0 TB · sdc`, and `reported 3 errors` after it in amber: the
+    // same clauses, in the same order, as the Array tab's slot rows.
+    final sizeLine = unraidDiskSizeLine(disk);
+    final details = [
+      unraidDiskStatusWords(disk.status),
+      if (sizeLine.isNotEmpty) sizeLine,
+      if (disk.hasErrors) unraidDiskErrorsClause(disk.numErrors!),
+    ];
 
     return ServiceOverviewRow(
       spoken: unraidDiskSpoken(disk),
@@ -178,7 +351,20 @@ class _DiskRow extends StatelessWidget {
       // app's words, the same as the Array tab and Needs you say them; Unraid's
       // token (`DISK_OK`) is no word a person reads.
       title: unraidSlotName(disk.name),
-      detail: unraidDiskStatusWords(disk.status),
+      detail: details.join(dotSeparator),
+      detailSpans: [
+        for (final (index, part) in details.indexed) ...[
+          if (index > 0) const TextSpan(text: dotSeparator),
+          TextSpan(
+            // Only the errors clause takes the tone: an 18 TB drive is not a
+            // fault, and amber on the whole line would say it was.
+            text: part,
+            style: disk.hasErrors && index == details.length - 1
+                ? TextStyle(color: tone)
+                : null,
+          ),
+        ],
+      ],
       // `spun down` in the figure's place, never `0 °C` and never an em dash:
       // we know precisely why there is no reading, and saying so is the rule
       // the Array tab already states.

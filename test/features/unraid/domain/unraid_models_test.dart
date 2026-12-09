@@ -187,6 +187,37 @@ void main() {
       expect(disk('DISK_NP').flagged, isFalse);
       expect(disk('DISK_NP_MISSING').flagged, isTrue);
     });
+
+    test('a size, a device and a count of errors are read, and absent is not '
+        'zero', () {
+      // `ArrayDisk.size` is kilobytes and `numErrors` a BigInt, which crosses
+      // the wire as a number or as a string by server.
+      final reported = UnraidDisk.fromJson(const {
+        'name': 'disk2',
+        'status': 'DISK_OK',
+        'temp': 38,
+        'size': '17179869184',
+        'device': 'sdc',
+        'numErrors': '3',
+      });
+      expect(reported.sizeKilobytes, 17179869184);
+      expect(reported.device, 'sdc');
+      expect(reported.numErrors, 3);
+      expect(reported.hasErrors, isTrue);
+      // A drive that logged unrecoverable errors is an amber fault on its row,
+      // before the array gets round to disabling it.
+      expect(reported.tone, StatusTone.warning);
+
+      // A slot nobody counted has not reported no errors.
+      final silent = UnraidDisk.fromJson(const {
+        'name': 'disk1',
+        'status': 'DISK_OK',
+      });
+      expect(silent.sizeKilobytes, isNull);
+      expect(silent.device, '');
+      expect(silent.numErrors, isNull);
+      expect(silent.hasErrors, isFalse);
+    });
   });
 
   group('UnraidInfo.fromJson', () {
@@ -243,6 +274,50 @@ void main() {
       expect(empty.reportedDisks, isTrue);
       expect(empty.disks, isEmpty);
     });
+
+    test('the parity check is read, and its state is the booleans with the '
+        'status as the fallback', () {
+      final running = UnraidArray.fromJson(const {
+        'state': 'STARTED',
+        'parityCheckStatus': {
+          'status': 'RUNNING',
+          'progress': 42,
+          'errors': 2,
+          'speed': '146.5',
+          'correcting': true,
+        },
+      }).parityCheck!;
+      expect(running.running, isTrue);
+      expect(running.paused, isFalse);
+      expect(running.active, isTrue);
+      expect(running.progress, 42);
+      expect(running.errors, 2);
+      expect(running.speed, '146.5');
+      expect(running.correcting, isTrue);
+
+      // A server that sent only the status still answers the question.
+      final paused = UnraidArray.fromJson(const {
+        'state': 'STARTED',
+        'parityCheckStatus': {'status': 'PAUSED'},
+      }).parityCheck!;
+      expect(paused.paused, isTrue);
+      expect(paused.progress, isNull);
+
+      final never = UnraidArray.fromJson(const {
+        'state': 'STARTED',
+        'parityCheckStatus': {'status': 'NEVER_RUN'},
+      }).parityCheck!;
+      expect(never.neverRun, isTrue);
+      expect(never.active, isFalse);
+    });
+
+    test('an array that answered without a check says so rather than '
+        'inventing one', () {
+      expect(
+        UnraidArray.fromJson(const {'state': 'STARTED'}).parityCheck,
+        isNull,
+      );
+    });
   });
 
   test('only the _ANY write actions count as a write', () {
@@ -288,6 +363,27 @@ void main() {
     expect(capabilities.canWrite(UnraidResource.vms), isTrue);
     expect(capabilities.canWrite(UnraidResource.share), isFalse);
     expect(capabilities.canWrite(UnraidResource.notifications), isFalse);
+  });
+
+  test('the array and Docker are resources too, at the floor', () {
+    // The parity check and a container's start are guarded on ARRAY and DOCKER,
+    // so a key holding them is a key that may write them, and one holding
+    // neither must not draw their controls live.
+    final capabilities = UnraidCapabilities.fromJson({
+      'roles': ['VIEWER'],
+      'permissions': [
+        {
+          'resource': 'ARRAY',
+          'actions': ['READ_ANY', 'UPDATE_ANY'],
+        },
+        {
+          'resource': 'DOCKER',
+          'actions': ['READ_ANY'],
+        },
+      ],
+    });
+    expect(capabilities.canWrite(UnraidResource.array), isTrue);
+    expect(capabilities.canWrite(UnraidResource.docker), isFalse);
   });
 
   test('incomplete share capacity stays unknown instead of becoming zero', () {

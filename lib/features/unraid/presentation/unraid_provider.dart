@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cupola/core/lifecycle/gated_poll.dart';
 import 'package:cupola/core/providers/provider_retry.dart';
 import 'package:cupola/features/settings/data/connection_providers.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
@@ -46,23 +47,89 @@ final unraidArrayProvider = FutureProvider<UnraidArray>((ref) async {
   return ref.watch(unraidClientProvider).getArray();
 }, retry: noProviderRetry);
 
-/// Docker containers. `noProviderRetry` for the reason [unraidArrayProvider]
-/// states: these two are read side by side and must fail on one clock.
-final unraidDockerProvider = FutureProvider<List<UnraidDockerContainer>>((
-  ref,
-) async {
-  return ref.watch(unraidClientProvider).getDockerContainers();
-}, retry: noProviderRetry);
+/// How often a running parity check is read again while the Array tab draws it.
+///
+/// The Overview's five seconds (`unraidMetricsInterval`), for the same reason:
+/// one figure the user is watching, asked of the server that is doing the work.
+const unraidParityInterval = Duration(seconds: 5);
+
+/// Reads [unraidArrayProvider] again every [unraidParityInterval] while a check
+/// the Array tab is showing is running, and never while a read is still out.
+///
+/// Watched only from the parity section, and only while that check runs
+/// (`watchWhileLive`), so a finished check costs no request at all.
+final unraidParityPollProvider = Provider.autoDispose<void>((ref) {
+  ref.gatedPoll(
+    id: 'unraid.parity',
+    interval: unraidParityInterval,
+    onTick: () => ref.readAgainUnlessInFlight([unraidArrayProvider]),
+  );
+});
+
+/// Docker containers, as `docker { containers }` answers them.
+///
+/// A notifier rather than the `FutureProvider` this was, for one reason: a
+/// start or a stop answers **the container** it changed, and the row is redrawn
+/// from that reply ([replace]) rather than the app reading the whole list
+/// again. Everything else is unchanged, `noProviderRetry` included, for the
+/// reason [unraidArrayProvider] states: this and the array are read side by
+/// side and must fail on one clock.
+final unraidDockerProvider =
+    AsyncNotifierProvider<UnraidDockerNotifier, List<UnraidDockerContainer>>(
+      UnraidDockerNotifier.new,
+      retry: noProviderRetry,
+    );
+
+class UnraidDockerNotifier extends AsyncNotifier<List<UnraidDockerContainer>> {
+  @override
+  Future<List<UnraidDockerContainer>> build() {
+    return ref.watch(unraidClientProvider).getDockerContainers();
+  }
+
+  /// Puts [container] where the list holds it, keeping the server's order.
+  ///
+  /// Called with the answer of a start or a stop. A container the list did not
+  /// hold is appended rather than dropped: the mutation named it, so the server
+  /// has it. Nothing happens before the first read has answered, because there
+  /// is no list to place it in; the read that lands next is newer than this
+  /// reply and replaces it anyway.
+  void replace(UnraidDockerContainer container) {
+    final current = state.value;
+    if (current == null) return;
+    if (!current.any((item) => item.id == container.id)) {
+      state = AsyncData([...current, container]);
+      return;
+    }
+    state = AsyncData([
+      for (final item in current) item.id == container.id ? container : item,
+    ]);
+  }
+}
 
 final unraidVmsProvider = FutureProvider<List<UnraidVm>>((ref) async {
   return ref.watch(unraidClientProvider).getVms();
 }, retry: noProviderRetry);
 
+/// The unread notifications, which the Notifications tab draws and which
+/// Unraid's alerts are judged from.
 final unraidNotificationsProvider = FutureProvider<UnraidNotifications>((
   ref,
 ) async {
   return ref.watch(unraidClientProvider).getNotifications();
 }, retry: noProviderRetry);
+
+/// The archived ones, read only when the Notifications tab's Archived pill is
+/// chosen. Its own provider rather than a family over the notification type:
+/// the unread list is read by the Overview as well, and a family would make
+/// every caller name a type it does not care about.
+final unraidArchivedNotificationsProvider = FutureProvider<UnraidNotifications>(
+  (ref) async {
+    return ref
+        .watch(unraidClientProvider)
+        .getNotifications(type: UnraidNotificationType.archive);
+  },
+  retry: noProviderRetry,
+);
 
 final unraidSharesProvider = FutureProvider<List<UnraidShare>>((ref) async {
   return ref.watch(unraidClientProvider).getShares();

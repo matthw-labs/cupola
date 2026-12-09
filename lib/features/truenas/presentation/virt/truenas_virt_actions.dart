@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
-import 'package:cupola/core/widgets/app_dialog.dart';
 import 'package:cupola/features/truenas/presentation/truenas_actions.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 import 'package:cupola/features/truenas/presentation/virt/truenas_virt_providers.dart';
@@ -62,29 +61,4 @@ Future<void> createInstanceFlow(
     failureMessage: 'Could not create instance',
     invalidate: [truenasVirtInstancesProvider(type)],
   );
-}
-
-/// Asks before an instance is stopped or restarted: both interrupt whatever
-/// runs inside it. Starting is one tap (it interrupts nothing). Returns true
-/// when the person confirmed; Cancel is the safe default.
-Future<bool> confirmInstanceStopOrRestart(
-  BuildContext context, {
-  required String name,
-  required bool restart,
-}) async {
-  final result = restart
-      ? await showAppConfirmDialog(
-          context: context,
-          title: 'Restart $name?',
-          message:
-              'It goes down and comes back up. Anything running inside it stops for a moment.',
-          confirmLabel: 'Restart instance',
-        )
-      : await showAppConfirmDialog(
-          context: context,
-          title: 'Stop $name?',
-          message: 'It stops running until you start it again.',
-          confirmLabel: 'Stop instance',
-        );
-  return result.confirmed;
 }
