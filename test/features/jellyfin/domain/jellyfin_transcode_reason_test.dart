@@ -81,6 +81,28 @@ void main() {
     });
   });
 
+  group('jellyfinHardwareEncoderPhrase', () {
+    test('names the encoder the server says it used', () {
+      // Plex's phrase for the same fact, on the same row.
+      expect(jellyfinHardwareEncoderPhrase('Qsv'), 'hardware encoder');
+      expect(jellyfinHardwareEncoderPhrase('nvenc'), 'hardware encoder');
+      // A newer server's accelerator is still an accelerator: the names are not
+      // enumerated.
+      expect(jellyfinHardwareEncoderPhrase('rkmpp'), 'hardware encoder');
+    });
+
+    test('absence is unknown, never software', () {
+      // The fallback to software is a fact about the server's configuration,
+      // which `TranscodingInfo` does not carry: a transcode without the field
+      // says nothing rather than accusing a hardware path of failing.
+      expect(jellyfinHardwareEncoderPhrase(null), isNull);
+      expect(jellyfinHardwareEncoderPhrase(''), isNull);
+      expect(jellyfinHardwareEncoderPhrase('   '), isNull);
+      expect(jellyfinHardwareEncoderPhrase('none'), isNull);
+      expect(jellyfinHardwareEncoderPhrase('None'), isNull);
+    });
+  });
+
   group('jellyfinHumanisedEnumName', () {
     test('splits PascalCase, including acronym runs', () {
       expect(jellyfinHumanisedEnumName('DirectPlayError'), 'Direct play error');

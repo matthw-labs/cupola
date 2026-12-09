@@ -49,7 +49,6 @@ enum ServiceTab {
   devices('devices', 'Devices'),
   tasks('tasks', 'Tasks'),
   activity('activity', 'Activity'),
-  activities('activities', 'Activities'),
   playlists('playlists', 'Playlists'),
 
   // ── Tracearr ─────────────────────────────────────────────────────────────
@@ -122,7 +121,6 @@ enum ServiceTab {
     devices ||
     tasks ||
     activity ||
-    activities ||
     playlists ||
     live ||
     violations ||
@@ -241,12 +239,12 @@ const Map<ServiceKey, List<ServiceTab>> serviceTabs = {
     ServiceTab.users,
     ServiceTab.violations,
   ],
-  // Five tabs: the drawn set (decision 17), with On deck moved into
-  // Activities beside who is watching (decision `P-stream-library-browse`).
+  // Five tabs: the drawn set (decision 17), with On deck moved into Activity
+  // beside who is watching (decision `P-stream-library-browse`).
   ServiceKey.plex: [
     ServiceTab.overview,
     ServiceTab.libraries,
-    ServiceTab.activities,
+    ServiceTab.activity,
     ServiceTab.devices,
     ServiceTab.playlists,
   ],

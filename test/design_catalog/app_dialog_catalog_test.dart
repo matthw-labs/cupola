@@ -70,18 +70,28 @@ Future<AppConfirmResult> _approveByEnter(BuildContext context) =>
       enterConfirms: true,
     );
 
-/// Tracearr's Stop: a verb, the other button saying the stream goes on, and
-/// an optional word for the viewer.
-Future<AppConfirmResult> _stop(BuildContext context) => showAppConfirmDialog(
-  context: context,
-  useRootNavigator: false,
-  title: 'Stop this stream?',
-  message: 'Anna is watching Nosferatu. They can start it again straight away.',
-  icon: Icons.stop_circle_outlined,
-  confirmLabel: 'Stop stream',
-  cancelLabel: 'Keep playing',
-  field: const AppConfirmField(label: 'Message for Anna\u00A0· optional'),
-);
+/// The Stop a media server and Tracearr share: a verb, the other button saying
+/// the stream goes on, and an optional word for the viewer where the player
+/// takes one.
+Future<AppConfirmResult> _stop(BuildContext context, {bool field = true}) =>
+    showAppConfirmDialog(
+      context: context,
+      useRootNavigator: false,
+      title: 'Stop playback?',
+      message:
+          'Anna is watching Nosferatu. They can start it again straight away.',
+      icon: Icons.stop_circle_outlined,
+      confirmLabel: 'Stop playback',
+      cancelLabel: 'Keep playing',
+      field: field
+          ? const AppConfirmField(label: 'Message for Anna\u00A0· optional')
+          : null,
+    );
+
+/// The same Stop on a Plex, which has no message route: the same words, no
+/// field.
+Future<AppConfirmResult> _stopPlex(BuildContext context) =>
+    _stop(context, field: false);
 
 /// Removing a movie from Radarr, with what Tracearr knows of who watched it:
 /// a quiet line under the sentence, and nothing of it when Tracearr is silent.
@@ -217,10 +227,16 @@ void main() {
         height: 300,
       ),
       _scene(
-        'With a field · Stop this stream? · an optional word for the viewer, '
-        'the other button saying the stream goes on',
+        'With a field · Stop playback? · an optional word for the viewer on a '
+        'Jellyfin or an Emby, the other button saying the stream goes on',
         _stop,
         height: 400,
+      ),
+      _scene(
+        'No field · Stop playback? on a Plex, which takes no message: the same '
+        'two buttons and the same sentence',
+        _stopPlex,
+        height: 320,
       ),
       _scene(
         'With a note · the removal of a movie · Watched by 3 and when, from '

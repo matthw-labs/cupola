@@ -132,3 +132,25 @@ List<String> jellyfinTranscodeReasonPhrases(Object? raw) {
   }
   return List.unmodifiable(phrases);
 }
+
+/// `TranscodingInfo.HardwareAccelerationType` → the phrase Plex uses for the
+/// same fact (`hardware encoder`), or null when the server did not name an
+/// accelerator.
+///
+/// **Absent is unknown, never software.** The one field this repo can confirm
+/// is `HardwareAccelerationType` (`Qsv` in `sessions_active.json`), and a
+/// present value names the accelerator that encodes the stream. A transcode
+/// without it says nothing rather than claiming a hardware path was requested
+/// and missed: falling back to software is a fact about the server's encoding
+/// configuration, which `TranscodingInfo` does not carry, and this surface does
+/// not invent one from a silence. The enum's own `none` is treated the same way
+/// for the same reason.
+///
+/// The accelerator names are not enumerated: `qsv`, `nvenc`, `vaapi`,
+/// `videotoolbox`, `amf` and whatever a newer server adds all mean the same
+/// thing to the row, and an unknown name is still an encoder's name.
+String? jellyfinHardwareEncoderPhrase(Object? raw) {
+  final value = raw?.toString().trim() ?? '';
+  if (value.isEmpty || value.toLowerCase() == 'none') return null;
+  return 'hardware encoder';
+}

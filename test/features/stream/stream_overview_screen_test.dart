@@ -78,10 +78,10 @@ void main() {
           .map((header) => header.semanticHint),
       [
         // Now playing leads to the tab that lists the playbacks.
-        'opens the Plex Activities tab',
-        // On deck and what was added are whole in Activities.
-        'opens the Plex Activities tab',
-        'opens the Plex Activities tab',
+        'opens the Plex Activity tab',
+        // On deck and what was added are whole in Activity.
+        'opens the Plex Activity tab',
+        'opens the Plex Activity tab',
         'opens the Plex Libraries tab',
         // Server has nowhere to go: Plex's bar has no tab that owns connection
         // settings, and a link named after a tab that does not exist is a

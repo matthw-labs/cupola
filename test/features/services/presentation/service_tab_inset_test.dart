@@ -1228,13 +1228,13 @@ void main() {
       expectClearsTheBar(tester, find.byType(StreamNowPlayingSection));
     });
 
-    testWidgets('Plex Activities starts below the tab bar', (tester) async {
+    testWidgets('Plex Activity starts below the tab bar', (tester) async {
       await pumpHosted(
         tester,
         service: ServiceKey.plex,
-        tab: ServiceTab.activities,
+        tab: ServiceTab.activity,
         overrides: [plexSessionsProvider.overrideWith((ref) => _pending())],
-        child: const PlexActivitiesScreen(topPadding: _hostedTopPadding),
+        child: const PlexActivityScreen(topPadding: _hostedTopPadding),
       );
 
       expectClearsTheBar(tester, find.byType(StreamNowPlayingSection));

@@ -188,4 +188,39 @@ void main() {
       await harness.unmount(tester);
     });
   });
+
+  group('two Jellyfins, one of them a member\'s', () {
+    const named =
+        'Other people\'s sessions on Cabin need an administrator to see.';
+
+    testWidgets('the Overview names the server whose token shows only its own '
+        'playback', (tester) async {
+      final harness = await _pump(
+        tester,
+        _memberAtTheCabin,
+        const Scaffold(
+          body: StreamOverviewScreen(
+            service: ServiceKey.jellyfin,
+            instanceId: WorldIds.jellyfinCabin,
+          ),
+        ),
+      );
+
+      expect(find.text(_ownPlayback), findsOneWidget);
+      expect(find.text(named), findsOneWidget);
+      await harness.unmount(tester);
+    });
+
+    testWidgets('the Activity tab names it too', (tester) async {
+      final harness = await _pump(
+        tester,
+        _memberAtTheCabin,
+        const JellyfinActivityScreen(instanceId: WorldIds.jellyfinCabin),
+      );
+
+      expect(find.text(_ownPlayback), findsOneWidget);
+      expect(find.text(named), findsOneWidget);
+      await harness.unmount(tester);
+    });
+  });
 }

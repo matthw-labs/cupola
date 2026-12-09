@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/title_light.dart';
 import 'package:cupola/core/widgets/service_overview.dart';
+import 'package:cupola/features/jellyfin/presentation/jellyfin_admin_placeholder.dart';
+import 'package:cupola/features/plex/presentation/plex_capability.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/stream/domain/models/stream_session.dart';
@@ -72,6 +74,21 @@ StreamSession _session({
 
 void _noop() {}
 
+/// The two narrowed-credential notes, each naming the connection when the
+/// household has two of the server: the Plex token of a shared account, and
+/// Jellyfin's own-playback line under Now playing.
+Widget _notes(BuildContext context) => const Padding(
+  padding: EdgeInsets.all(16),
+  child: Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      PlexOwnerOnlyNote(server: 'Cabin'),
+      SizedBox(height: 16),
+      JellyfinOwnPlaybackNote(server: 'Cabin', padding: EdgeInsets.zero),
+    ],
+  ),
+);
+
 /// One playback, as a Jellyfin room draws it: large, with every control.
 Widget _one(BuildContext context) => ServiceOverviewSection(
   service: ServiceKey.jellyfin,
@@ -91,7 +108,7 @@ Widget _one(BuildContext context) => ServiceOverviewSection(
 Widget _several(BuildContext context) => ServiceOverviewSection(
   service: ServiceKey.plex,
   title: 'Now playing',
-  destination: ServiceTab.activities,
+  destination: ServiceTab.activity,
   light: _lights[CatalogArt.poster]?.art,
   child: Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -117,7 +134,7 @@ Widget _several(BuildContext context) => ServiceOverviewSection(
           title: 'Big Buck Bunny',
           device: 'iPhone',
           method: StreamPlayMethod.transcode,
-          reasons: const ['1080p → 720p'],
+          reasons: const ['video H.264 → HEVC', 'hardware encoder'],
           progress: 0.8,
           remaining: const Duration(minutes: 4),
         ),
@@ -154,6 +171,13 @@ void main() {
         _one,
         width: 390,
         textScale: 2,
+      ),
+      CatalogScene(
+        'The narrowed-credential notes, naming the connection \'Cabin\': the '
+        'Plex owner-only line and Jellyfin\'s own-playback line',
+        _notes,
+        width: 390,
+        height: 260,
       ),
     ],
   );

@@ -1514,7 +1514,7 @@ _streamPaths(ServiceKey service) => switch (service) {
 /// Stream surface is written against `StreamServerClient` and takes the service
 /// as a parameter, so there is nothing per-service to fork here. The bars
 /// are genuinely different: Jellyfin and Emby have Users, Devices, Tasks and
-/// Activity; Plex has Activities, Devices and Playlists, and that difference
+/// Activity; Plex has Activity, Devices and Playlists, and that difference
 /// lives in `tabsFor`, which this reads. Forking the routes to express it would
 /// put the same list in two places and let them drift.
 ///
@@ -1560,11 +1560,16 @@ RouteBase _streamRoutes(ServiceKey service) {
         (s) => '${paths.libraries}/${s.pathParameters['id']}',
       ),
       _tail('item/:id', (s) => '${paths.itemBase}/${s.pathParameters['id']}'),
-      // Plex's On deck was a tab of its own; it lives in Activities now
+      // Plex's On deck was a tab of its own; it lives in Activity now
       // (decision `P-stream-library-browse`), and the spelling it shipped
       // under still lands there.
-      if (service == ServiceKey.plex)
-        _tail('on-deck', (_) => ServiceRoutes.plexActivities),
+      if (service == ServiceKey.plex) ...[
+        _tail('on-deck', (_) => ServiceRoutes.plexActivity),
+        // The playback tab was spelled `activities` on Plex until the three
+        // servers shared one word for it: Activity. The old spelling, query
+        // included, still lands on the tab.
+        _tail('activities', (_) => ServiceRoutes.plexActivity),
+      ],
     ],
     roots: {
       for (final tab in tabsFor(service)!) tab: _streamRoot(service, tab),
@@ -1618,8 +1623,8 @@ RouteBase _streamRoutes(ServiceKey service) {
 /// Every other tab is a stream capability tab. Jellyfin Users, Devices and
 /// Tasks use their corresponding client reads; its Activity tab deliberately
 /// presents live sessions because the historical activity-log contract is not
-/// exposed by this client. Plex On deck uses the continue-watching hub, Devices
-/// and Playlists use their client reads, and Activities likewise presents live
+/// exposed by this client. Plex Activity uses the continue-watching hub, Devices
+/// and Playlists use their client reads, and Activity likewise presents live
 /// sessions because Plex has no supported historical activity endpoint here.
 ///
 /// A tab's `?i=` is a hint and not the answer: a tab's root reads the
@@ -1643,7 +1648,6 @@ _TabScreen _streamRoot(ServiceKey service, ServiceTab tab) => switch (tab) {
   ServiceTab.devices ||
   ServiceTab.tasks ||
   ServiceTab.activity ||
-  ServiceTab.activities ||
   ServiceTab.playlists => _streamCapabilityRoot(service, tab),
   _ => throw UnsupportedError(
     'ServiceTab.${tab.name} is on ${service.name}\'s bar with no branch root',
@@ -1653,7 +1657,7 @@ _TabScreen _streamRoot(ServiceKey service, ServiceTab tab) => switch (tab) {
 /// The root of a stream capability tab.
 ///
 /// The screen is resolved **here**, not inside the page builder: this one arm
-/// accepts the union of seven tabs across two services, so a pair that is on
+/// accepts the union of five tabs across three services, so a pair that is on
 /// neither bar: `(plex, users)`, or a stream tab added to `serviceTabs` before
 /// its screen exists, would otherwise build a perfectly valid route and throw
 /// `UnsupportedError` only when the user taps it. Every other root fails while
@@ -1712,7 +1716,7 @@ Widget _streamCapabilityScreen(
       instanceId: instanceId,
       service: ServiceKey.emby,
     ),
-    (ServiceKey.plex, ServiceTab.activities) => PlexActivitiesScreen(
+    (ServiceKey.plex, ServiceTab.activity) => PlexActivityScreen(
       topPadding: _serviceTabTopPadding,
       instanceId: instanceId,
     ),

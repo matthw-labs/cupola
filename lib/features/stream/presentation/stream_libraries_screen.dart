@@ -39,13 +39,14 @@ import 'package:cupola/features/stream/presentation/stream_overview_provider.dar
 /// surfaces in tests as a pending timer. Letting `AsyncValueWidget` catch the
 /// throw would draw the same pixels and leave that timer running.
 ///
-/// **No per-library item count, and that absence is honest rather than lazy.**
-/// Both servers can answer a count only as its own request per library
-/// (`/Items?limit=0`, `X-Plex-Container-Size=0`), and the design puts that cost
-/// here rather than on the Overview, but nothing calls
-/// `StreamServerClient.getLibraryItemCount` yet, so the card says what the one
-/// `getLibraries` response actually contains. A fabricated zero is the one thing
-/// it must not say.
+/// **A per-library item count is the browse page's, not this list's.** Both
+/// servers can answer a count only as its own request per library
+/// (`/Items?limit=0`, `X-Plex-Container-Size=0`), so the room here says what the
+/// one `getLibraries` response actually contains: the count would be a request
+/// per room on a page that is a map of them. `StreamLibraryScreen` makes that
+/// one request for the one library it opens (`getLibraryItemCount`, through
+/// `streamLibraryItemCountProvider`), and a count the server did not give is
+/// absent rather than zero. A fabricated zero is the one thing it must not say.
 ///
 /// **One connection per page**: the one the visit has in view
 /// (`streamInstanceOf`), else the lens. Every room opens on it.

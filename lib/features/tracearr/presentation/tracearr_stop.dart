@@ -17,9 +17,11 @@ import 'package:cupola/features/tracearr/presentation/tracearr_session.dart';
 ///
 /// A write, so nothing happens before the person says so: a neutral
 /// confirmation whose button names what will happen, and whose other button
-/// says the stream goes on. The word for the viewer is optional and is handed
-/// to Tracearr as it is typed; the sheet never claims it arrived, because
-/// Tracearr relays it and the player decides whether it can show one.
+/// says the stream goes on. The words are the media servers' own Stop, so the
+/// same courtesy reads the same wherever Cupola offers it. The word for the
+/// viewer is optional and is handed to Tracearr as it is typed; the sheet never
+/// claims it arrived, because Tracearr relays it and the player decides whether
+/// it can show one.
 ///
 /// What comes back decides what is said:
 ///
@@ -43,12 +45,12 @@ Future<void> stopTracearrStream(
   final who = tracearrPersonOf(session.person);
   final result = await showAppConfirmDialog(
     context: context,
-    title: 'Stop this stream?',
+    title: 'Stop playback?',
     message:
         '$who is watching ${tracearrMediaTitleOf(session.media)}. They can '
         'start it again straight away.',
     icon: Icons.stop_circle_outlined,
-    confirmLabel: 'Stop stream',
+    confirmLabel: 'Stop playback',
     cancelLabel: 'Keep playing',
     field: AppConfirmField(label: 'Message for $who\u00A0· optional'),
   );

@@ -505,6 +505,33 @@ StreamSession? jellyfinStreamSessionFromJson(Map<String, dynamic> session) {
   final isEpisode = kind == StreamItemKind.episode && seriesName.isNotEmpty;
   final episodeCode = jellyfinEpisodeCode(nowPlaying);
 
+  // What is being done to the file, in the order it is paid for: the server's
+  // own reasons first, then the encoder's hardware.
+  //
+  // A direct stream has reasons too, and dropping them was the bug: Jellyfin
+  // remuxes *because of something* (an unsupported container, an external
+  // subtitle track), and reports it in the same `TranscodeReasons` array. The
+  // model says so at `StreamSession.transcodeReasons`, and Plex has always
+  // passed its decisions through unconditionally, so the byte-identical
+  // session explained itself on one server and not the other.
+  //
+  // Only a direct play is gated, and on the play method rather than on the
+  // array being empty: nothing is being done to the file, so an array that
+  // arrived anyway (a stale session row mid-transition) would explain
+  // something that is not happening.
+  //
+  // Hardware is named only for a re-encode: a remux has no encoder to put on a
+  // GPU, whatever the field says.
+  final transcodeReasons = playMethod == StreamPlayMethod.directPlay
+      ? const <String>[]
+      : <String>[
+          ...jellyfinTranscodeReasonPhrases(transcoding?['TranscodeReasons']),
+          if (playMethod == StreamPlayMethod.transcode)
+            ?jellyfinHardwareEncoderPhrase(
+              transcoding?['HardwareAccelerationType'],
+            ),
+        ];
+
   return StreamSession(
     // `Id`, never `DeviceId`: the stop command 404s on any other identifier.
     id: session['Id']?.toString() ?? '',
@@ -517,20 +544,7 @@ StreamSession? jellyfinStreamSessionFromJson(Map<String, dynamic> session) {
     posterPath: jellyfinPosterPath(nowPlaying),
     backdropPath: jellyfinBackdropPath(nowPlaying),
     playMethod: playMethod,
-    // A direct stream has reasons too, and dropping them was the bug: Jellyfin
-    // remuxes *because of something* (an unsupported container, an external
-    // subtitle track), and reports it in the same `TranscodeReasons` array. The
-    // model says so at `StreamSession.transcodeReasons`, and Plex has always
-    // passed its decisions through unconditionally, so the byte-identical
-    // session explained itself on one server and not the other.
-    //
-    // Only a direct play is gated, and on the play method rather than on the
-    // array being empty: nothing is being done to the file, so an array that
-    // arrived anyway (a stale session row mid-transition) would explain
-    // something that is not happening.
-    transcodeReasons: playMethod == StreamPlayMethod.directPlay
-        ? const []
-        : jellyfinTranscodeReasonPhrases(transcoding?['TranscodeReasons']),
+    transcodeReasons: transcodeReasons,
     bitrate: bitrate,
     bitrateIsNominal: transcodeBitrate == null,
     progress: jellyfinFractionFromTicks(

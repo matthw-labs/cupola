@@ -1610,22 +1610,38 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         tester
-            .widget<PlexActivitiesScreen>(find.byType(PlexActivitiesScreen))
+            .widget<PlexActivityScreen>(find.byType(PlexActivityScreen))
             .instanceId,
         'plex-2',
       );
 
-      // On deck was a tab of Plex's own; it lives in Activities now, and the
+      // On deck was a tab of Plex's own; it lives in Activity now, and the
       // address it shipped under lands there with its connection.
       router.go('${ServiceRoutes.plex}/on-deck?i=plex-2');
       await tester.pumpAndSettle();
       expect(
         router.state.uri.toString(),
-        '${ServiceRoutes.plexActivities}?i=plex-2',
+        '${ServiceRoutes.plexActivity}?i=plex-2',
       );
       expect(
         tester
-            .widget<PlexActivitiesScreen>(find.byType(PlexActivitiesScreen))
+            .widget<PlexActivityScreen>(find.byType(PlexActivityScreen))
+            .instanceId,
+        'plex-2',
+      );
+
+      // The playback tab itself was spelled `activities` until the three
+      // servers shared one word for it: that address, its query intact, lands
+      // on Activity and draws the same screen.
+      router.go('${ServiceRoutes.plex}/activities?i=plex-2');
+      await tester.pumpAndSettle();
+      expect(
+        router.state.uri.toString(),
+        '${ServiceRoutes.plexActivity}?i=plex-2',
+      );
+      expect(
+        tester
+            .widget<PlexActivityScreen>(find.byType(PlexActivityScreen))
             .instanceId,
         'plex-2',
       );
@@ -2436,7 +2452,7 @@ void main() {
               widget.service == ServiceKey.plex,
           description: 'StreamLibrariesScreen(plex)',
         ),
-        ServiceTab.activities: find.byType(PlexActivitiesScreen),
+        ServiceTab.activity: find.byType(PlexActivityScreen),
         ServiceTab.devices: find.byType(PlexDevicesScreen),
         ServiceTab.playlists: find.byType(PlexPlaylistsScreen),
       },

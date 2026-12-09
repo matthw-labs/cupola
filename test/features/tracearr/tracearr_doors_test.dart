@@ -110,7 +110,7 @@ void main() {
       final (:harness, :visited) = await _pump(
         tester,
         _withTracearr,
-        const PlexActivitiesScreen(),
+        const PlexActivityScreen(),
       );
 
       expect(find.textContaining('Elephants Dream'), findsWidgets);
@@ -127,7 +127,7 @@ void main() {
       final (:harness, :visited) = await _pump(
         tester,
         Profiles.p1.withConnection(WorldConnections.plex),
-        const PlexActivitiesScreen(),
+        const PlexActivityScreen(),
       );
 
       expect(find.textContaining('Elephants Dream'), findsWidgets);

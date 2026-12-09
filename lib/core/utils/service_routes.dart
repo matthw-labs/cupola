@@ -99,8 +99,8 @@ class ServiceRoutes {
   // the two blocks below are spelled out separately rather than factored into a
   // shared shape: the surfaces are written against `StreamServerClient` and take
   // the service as a parameter, but the tabs come from what each API can answer
-  // (Jellyfin has users, devices and scheduled tasks, Plex has an on-deck hub,
-  // its own activities and playlists), and a shared spelling would have to
+  // (Jellyfin has users, devices and scheduled tasks, Plex has on deck inside
+  // its Activity, devices and playlists), and a shared spelling would have to
   // invent a name one of them does not use.
   //
   // Both route shapes stay uniform in the way the arrs are not: a Jellyfin
@@ -205,7 +205,7 @@ class ServiceRoutes {
   static const plexLibraries = '$plex/libraries';
   static const plexItemBase = '$plexLibraries/item';
 
-  static const plexActivities = '$plex/activities';
+  static const plexActivity = '$plex/activity';
   static const plexDevices = '$plex/devices';
   static const plexPlaylists = '$plex/playlists';
 
@@ -296,7 +296,7 @@ class ServiceRoutes {
       _withQuery(
         switch (service) {
           ServiceKey.jellyfin => jellyfinActivity,
-          ServiceKey.plex => plexActivities,
+          ServiceKey.plex => plexActivity,
           ServiceKey.emby => embyActivity,
           _ => throw _notAMediaServer(service),
         },

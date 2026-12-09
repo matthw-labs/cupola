@@ -39,7 +39,7 @@ void main() {
     ];
 
     for (final screen in const <Widget>[
-      PlexActivitiesScreen(),
+      PlexActivityScreen(),
       PlexDevicesScreen(),
       PlexPlaylistsScreen(),
     ]) {
@@ -60,7 +60,7 @@ void main() {
       'playing, the on deck rows with how far in', (tester) async {
     await _pump(
       tester,
-      screen: const PlexActivitiesScreen(),
+      screen: const PlexActivityScreen(),
       overrides: [
         plexSessionsProvider.overrideWith((ref) async => const []),
         streamWatchingProvider.overrideWith(
@@ -99,7 +99,7 @@ void main() {
   ) async {
     await _pump(
       tester,
-      screen: const PlexActivitiesScreen(),
+      screen: const PlexActivityScreen(),
       overrides: [
         plexSessionsProvider.overrideWith((ref) async => const []),
         streamWatchingProvider.overrideWith((ref, key) async => const []),
@@ -113,7 +113,7 @@ void main() {
   testWidgets('activities reuse the live-session idle state', (tester) async {
     await _pump(
       tester,
-      screen: const PlexActivitiesScreen(),
+      screen: const PlexActivityScreen(),
       overrides: [
         plexSessionsProvider.overrideWith((ref) async => const []),
         streamWatchingProvider.overrideWith((ref, key) async => const []),

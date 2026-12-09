@@ -11,7 +11,7 @@ Rendered from `lib/core/widgets/app_dialog.dart` (`showAppConfirmDialog`, `showA
 - **Message**: `bodyMedium`.
 - **Note** (`note`): `AppSpacing.sm` under the message, one line of what another service knows about the thing the action touches, `bodySmall` in `on-surface-variant`: the removal of a movie or a series says `Watched by 3 people · last 12 days ago` or `Nobody has watched it` from Tracearr, and nothing when Tracearr did not answer for the title. It informs the choice and is no part of it: no checkbox, no effect on the confirm.
 - **Options**: `AppSpacing.md` above, one `CheckboxListTile` each: leading checkbox, zero content padding, the tile's own `bodyLarge` title and a `bodySmall` subtitle in `on-surface-variant`, the secondary ink.
-- **Field** (`field: AppConfirmField`): `AppSpacing.md` under the message, one text field with a floating label and no counter, limit held at `maxLength` (200). For a word to whoever the action lands on, optional by nature: the dialog confirms with it empty, and the label says so (`Message for Anna · optional`, Tracearr's Stop). The result carries it trimmed in `text`.
+- **Field** (`field: AppConfirmField`): `AppSpacing.md` under the message, one text field with a floating label and no counter, limit held at `maxLength` (200). For a word to whoever the action lands on, optional by nature: the dialog confirms with it empty, and the label says so (`Message for Anna · optional`, the Stop a media server and Tracearr share). The result carries it trimmed in `text`.
 - **Actions**: a `TextButton` Cancel (`cancelLabel`, the theme's `primary` and `labelLarge` 600) and the theme's own `FilledButton` confirm (`confirmLabel`; the ink fill, `primary`, padding 16 × 12, `AppRadius.control` (14)). No style of its own. A label too long to sit beside Cancel makes the pair stack rather than truncate, with the confirm on top and Cancel beneath it, 8 apart (`actionsOverflowDirection: VerticalDirection.up`, Material's stacked order).
 - **Typed variant** (`showAppTypedConfirmDialog`): the same title row and message, then `AppSpacing.md`, the phrase on a `surfaceContainerHighest` plate (`AppRadius.borderRadiusSm`, padding 12 × 8, `bodyMedium` 600, selectable), `AppSpacing.md`, a text field labelled *Type it to confirm*, autofocused. The confirm stays disabled until the field matches the phrase, trimmed and case-insensitive.
 
@@ -47,7 +47,7 @@ Material's: a dialog route, checkbox tiles that announce their state, two button
 
 Each sheet is drawn in the dark and the light room; the delete dialog also on the desktop.
 
-- Standard, with an icon, with a field for a word to the viewer (Stop this stream?), Enter confirms with the confirm focused, a delete with its options ticked and unticked, a delete with no options, a delete with a note (Watched by 3 people, and Nobody has watched it), a long title, the typed confirmation.
+- Standard, with an icon, with a field for a word to the viewer (`Stop playback?` on a Jellyfin or an Emby), the same confirm without a field (on a Plex, which takes no message), Enter confirms with the confirm focused, a delete with its options ticked and unticked, a delete with no options, a delete with a note (Watched by 3 people, and Nobody has watched it), a long title, the typed confirmation.
 - Text at 200%: the grab confirmation, the delete with two options, the typed confirmation.
 
 ## Keyboard

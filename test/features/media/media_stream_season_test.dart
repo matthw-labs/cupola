@@ -450,8 +450,8 @@ void main() {
           _plexOnDeck(harness, _plexEpisode(1, 4, 'The Seventh Cycle'));
         },
       );
-      // On deck is in Activities, a row named by its series.
-      router.go(ServiceRoutes.plexActivities);
+      // On deck is in Activity, a row named by its series.
+      router.go(ServiceRoutes.plexActivity);
       await _answer(tester);
 
       await _tap(tester, RegExp('^Cosmos Laundromat'));
@@ -459,7 +459,7 @@ void main() {
       // Under the tab it was opened from.
       expect(
         router.state.uri.path,
-        '${ServiceRoutes.plexActivities}/media/tv/${_cosmos.tmdbId}',
+        '${ServiceRoutes.plexActivity}/media/tv/${_cosmos.tmdbId}',
       );
       expect(router.state.uri.queryParameters, {
         'i': WorldIds.plex,
@@ -508,7 +508,7 @@ void main() {
           _plexShow(harness, ['plex://show/5d9c081b170e910020f16a4f']);
         },
       );
-      router.go(ServiceRoutes.plexActivities);
+      router.go(ServiceRoutes.plexActivity);
       await _answer(tester);
 
       await _tap(tester, RegExp('^Cosmos Laundromat'));

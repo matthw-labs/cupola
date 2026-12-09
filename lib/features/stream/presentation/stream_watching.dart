@@ -60,9 +60,8 @@ List<StreamWatchingShelf> streamWatchingShelvesOf(ServiceKey service) =>
       ]
     : StreamWatchingShelf.values;
 
-/// The tab a shelf's heading leads to: the server's Activity.
-ServiceTab streamWatchingTabOf(ServiceKey service) =>
-    service == ServiceKey.plex ? ServiceTab.activities : ServiceTab.activity;
+/// The tab a shelf's heading leads to: the server's Activity, on all three.
+const ServiceTab streamWatchingTab = ServiceTab.activity;
 
 /// One shelf of one connection.
 typedef StreamWatchingKey = ({
@@ -377,7 +376,7 @@ class StreamWatchingRail extends ConsumerWidget {
     final key = (service: service, instanceId: instanceId, shelf: shelf);
     final value = ref.watch(streamWatchingProvider(key));
     final wide = shelf != StreamWatchingShelf.recentlyAdded;
-    final tab = streamWatchingTabOf(service);
+    const tab = streamWatchingTab;
 
     return ServiceOverviewSection.bleed(
       service: service,

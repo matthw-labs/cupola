@@ -295,6 +295,60 @@ void main() {
       expect(mapped.isPaused, isFalse);
     });
 
+    test('a transcode on an accelerator says so, in Plex\'s words', () {
+      // The one line that explains why one stream flattens the box: Plex has
+      // always said it, and Jellyfin's `TranscodingInfo` carries the same fact.
+      final mapped = jellyfinStreamSessionFromJson(
+        session(
+          playMethod: 'Transcode',
+          transcodingInfo: {
+            'TranscodeReasons': ['VideoCodecNotSupported'],
+            'HardwareAccelerationType': 'Qsv',
+          },
+        ),
+      )!;
+
+      expect(mapped.playMethod, StreamPlayMethod.transcode);
+      expect(mapped.transcodeReasons, [
+        'Client cannot decode this video codec',
+        'hardware encoder',
+      ]);
+    });
+
+    test('a transcode with no accelerator named says nothing of hardware', () {
+      // Absent is unknown, never software: the fallback to a software encoder
+      // is a fact about the server's encoding configuration, which
+      // `TranscodingInfo` does not carry.
+      final mapped = jellyfinStreamSessionFromJson(
+        session(
+          playMethod: 'Transcode',
+          transcodingInfo: {
+            'TranscodeReasons': ['VideoCodecNotSupported'],
+          },
+        ),
+      )!;
+
+      expect(mapped.transcodeReasons, [
+        'Client cannot decode this video codec',
+      ]);
+    });
+
+    test('a remux is not hardware-encoded, whatever the field says', () {
+      // A direct stream is a container rewrap: no encoder runs, so there is no
+      // encoder on a GPU to name.
+      final mapped = jellyfinStreamSessionFromJson(
+        session(
+          playMethod: 'DirectStream',
+          transcodingInfo: {
+            'TranscodeReasons': ['ContainerNotSupported'],
+            'HardwareAccelerationType': 'Qsv',
+          },
+        ),
+      )!;
+
+      expect(mapped.transcodeReasons, ['Client cannot play this container']);
+    });
+
     test('a direct play explains nothing, even carrying a stale reason', () {
       // Some clients leave the previous stream's reasons on the payload. Rendering
       // them would explain a cost that is not being paid.

@@ -78,10 +78,10 @@ void main() {
         id: 'emby-activity',
       ),
       CatalogScene(
-        'PlexActivitiesScreen · On deck (in progress and up next at once) '
+        'PlexActivityScreen · On deck (in progress and up next at once) '
         'and Recently added, with no Next up of its own',
         (_) => const EmbyWorldScope(
-          child: PlexActivitiesScreen(instanceId: WorldIds.plex),
+          child: PlexActivityScreen(instanceId: WorldIds.plex),
         ),
         width: 390,
         height: 900,

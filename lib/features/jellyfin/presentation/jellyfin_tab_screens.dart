@@ -307,7 +307,13 @@ class _JellyfinActivityBody extends ConsumerWidget {
                 service,
               ).lacksAdministratorFor(instanceId),
             ))
-              const JellyfinOwnPlaybackNote(),
+              JellyfinOwnPlaybackNote(
+                server: ref.watch(
+                  connectionNameProvider(
+                    streamConnectionIdOf(ref, service, instanceId),
+                  ),
+                ),
+              ),
             for (final shelf in shelves) ...[
               const SizedBox(height: AppSpacing.lg),
               StreamWatchingSection(

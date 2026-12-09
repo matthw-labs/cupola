@@ -6,11 +6,11 @@ Rendered from `lib/features/stream/presentation/widgets/stream_session_slab.dart
 
 ## The slab
 
-- A `ServiceOverviewSection` headed *Now playing*, linked to the tab that lists the playbacks: Jellyfin's and Emby's *Activity ›*, Plex's *Activities ›* (`opens the Jellyfin Activity tab`, or Emby's). It glows with the light of its first title (`SlabLight`), read from the public poster the arrs hold for it (`streamSessionPosterProvider`); a title no arr holds leaves it unlit.
+- A `ServiceOverviewSection` headed *Now playing*, linked to the tab that lists the playbacks: Jellyfin's, Emby's and Plex's *Activity ›* (`opens the Jellyfin Activity tab`, or Emby's). It glows with the light of its first title (`SlabLight`), read from the public poster the arrs hold for it (`streamSessionPosterProvider`); a title no arr holds leaves it unlit.
 - **One playback** (`StreamSessionFeature`): the title's wide picture across the slab (16:9, `radius-md`): the server's backdrop or an episode's still through its key, else the public poster, else the server's poster, cropped to fill. Then `space-md`, *Anna · Sintel* (`nowPlayingTitle`: who, the title and an episode's code) in `title-medium` 600, two lines at most; `space-xs`; the screen in `body-small` in the secondary ink and, beside it, a 6pt dot and how the file goes out in `label-medium` 600, both in the delivery's tone (`StreamSession.deliveryTone`: green for a direct play or stream, amber for a transcode, with the server's reasons after a `·`; *Paused* first while the player holds it). Then `space-sm`, the bar (3pt, `radius-xs`, the ink on `fill.track`: watching is not a status) and *9 min left* in `label-medium` tabular in the secondary ink. Under it the controls the server allows, right-aligned.
 - **Several** (`StreamSessionLine`, one per playback, a hairline and `space-md` either side between them): a 112 × 63 thumbnail of the same picture beside the words (title in `title-small` 600 on one line, the screen on its own line, the delivery under it), then the bar and what is left across the slab, then the controls.
-- **Controls** (`StreamSessionActions`, shared with the Activity tab's cards): Pause or Resume and Message on Jellyfin and Emby, Stop on all three (on Plex only with Plex Pass, absent otherwise); each a 48pt `IconButton` in the secondary ink with its tooltip as its name. None drawn when the server allows none. A Plex card on the Activities tab (`StreamSessionCard`) also carries `Open this person in Tracearr` first among them, a 48pt `IconButton`, where Tracearr is set up and knows the viewer (Plex has no Users tab to hold that door, as Jellyfin's and Emby's do); the slab never draws it.
-- **Nobody watching**: the quiet line, *Nobody is watching right now* and a dashed rule. A Plex token of a shared account: the blue owner-only note. A read that failed: its own line in the slab, as every Overview section.
+- **Controls** (`StreamSessionActions`, shared with the Activity tab's cards): Pause or Resume and Message on Jellyfin and Emby, Stop on all three (on Plex only with Plex Pass, absent otherwise); each a 48pt `IconButton` in the secondary ink with its tooltip as its name. None drawn when the server allows none. A Plex card on the Activity tab (`StreamSessionCard`) also carries `Open this person in Tracearr` first among them, a 48pt `IconButton`, where Tracearr is set up and knows the viewer (Plex has no Users tab to hold that door, as Jellyfin's and Emby's do); the slab never draws it.
+- **Nobody watching**: the quiet line, *Nobody is watching right now* and a dashed rule. A Plex token of a shared account: the blue owner-only note, naming the connection when the household has two Plex servers. Stop asks in the same words as Tracearr's, with an optional *Message for Anna* where the player takes one (Jellyfin, Emby; never Plex), and *Keep playing* as the way out. A read that failed: its own line in the slab, as every Overview section.
 
 ## Freshness
 
@@ -25,8 +25,9 @@ Each playback is one node: its title as the label and the sentence `Anna, Sintel
 Each sheet is drawn in the dark and the light room.
 
 - One playback on Jellyfin, with every control.
-- Two playbacks on Plex, Stop alone, one transcoding.
+- Two playbacks on Plex, Stop alone, one transcoding that also names its hardware encoder.
 - One playback at 200%.
+- The two narrowed-credential notes, each naming the connection (`Cabin`) it is about.
 
 ## Do / don't
 

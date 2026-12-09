@@ -199,6 +199,45 @@ void main() {
     await harness.unmount(tester);
   });
 
+  testWidgets('the stop dialog carries the word for the viewer, sent before '
+      'the stop', (tester) async {
+    final harness = await ProfileHarness.start(_twoJellyfin);
+    await _pumpScreen(
+      tester,
+      harness,
+      const JellyfinActivityScreen(instanceId: WorldIds.jellyfinCabin),
+    );
+
+    await tester.tap(find.byUiTooltip('Stop this playback').first);
+    await harness.settle(tester);
+
+    // The same four words Tracearr's Stop uses, and the field a Jellyfin's
+    // player takes.
+    expect(find.text('Stop playback?'), findsOneWidget);
+    expect(find.text('Keep playing'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'Dinner in ten minutes');
+    await tester.tap(find.widgetWithText(FilledButton, 'Stop playback'));
+    await harness.settle(tester);
+    await tester.pump(const Duration(seconds: 7));
+
+    final writes = [
+      for (final r in harness.network.requestsTo(WorldIds.jellyfinCabin))
+        if (r.method == 'POST' &&
+            (r.path.endsWith('/Message') || r.path.endsWith('/Playing/Stop')))
+          r,
+    ];
+    expect(writes, hasLength(2));
+    // The word goes first: a player that is already stopped has no screen to
+    // draw it on.
+    expect(writes.first.path, endsWith('/Message'));
+    expect((writes.first.json as Map)['Text'], 'Dinner in ten minutes');
+    expect(writes.last.path, endsWith('/Playing/Stop'));
+
+    await harness.unmount(tester);
+  });
+
   group('Home opens a row on its own connection', () {
     /// Pumps [child] under a router that records where it was sent.
     Future<({ProviderContainer container, List<String> visited})> pumpHome(

@@ -285,7 +285,13 @@ class _OverviewBody extends ConsumerWidget {
                             service,
                           ).lacksAdministratorFor(instanceId),
                         ))
-                      const JellyfinOwnPlaybackNote(),
+                      JellyfinOwnPlaybackNote(
+                        server: ref.watch(
+                          connectionNameProvider(
+                            streamConnectionIdOf(ref, service, instanceId),
+                          ),
+                        ),
+                      ),
                     // The gap and the glance sit under the columns: the rails
                     // span the page (decision `P-stream-library-browse`): what
                     // the viewer is partway through, and what was added, each
