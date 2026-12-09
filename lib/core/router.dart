@@ -96,6 +96,7 @@ import 'package:cupola/features/pairing/presentation/pair_offer_screen.dart';
 import 'package:cupola/features/pairing/presentation/pair_receive_screen.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_overview_screen.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_screen.dart';
+import 'package:cupola/features/qbittorrent/presentation/qbittorrent_session_screen.dart';
 import 'package:cupola/features/qbittorrent/presentation/torrent_detail_screen.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_rss_screen.dart';
 import 'package:cupola/features/bazarr/domain/models/bazarr_models.dart';
@@ -126,6 +127,7 @@ import 'package:cupola/features/npm/presentation/npm_screen.dart';
 import 'package:cupola/features/transmission/presentation/transmission_overview_screen.dart';
 import 'package:cupola/features/transmission/presentation/transmission_screen.dart';
 import 'package:cupola/features/transmission/presentation/transmission_tab_screens.dart';
+import 'package:cupola/features/transmission/presentation/transmission_torrent_detail_screen.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_overview_screen.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_screen.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_tab_screens.dart';
@@ -1003,8 +1005,9 @@ RouteBase _readarrRoutes() => _serviceRoutes(
 /// detail hangs. And the transfer controls stay on the band as a
 /// `trailingAction` (`serviceBarAction`): they are alternative-speed-limit and
 /// add-torrent, which belong to the connection rather than to any one tab, so
-/// the band carries them on all three. `torrent/:hash` is the only shape it
-/// ever shipped besides its root.
+/// the band carries them on all four. `torrent/:hash` is the only shape it ever
+/// shipped besides its root, and Session is the settings surface it gained:
+/// its global limits were text on the Overview with no way to change them.
 RouteBase _qbittorrentRoutes() => _serviceRoutes(
   ServiceKey.qbittorrent,
   tails: [
@@ -1021,6 +1024,8 @@ RouteBase _qbittorrentRoutes() => _serviceRoutes(
         const QbittorrentScreen(topPadding: _serviceTabTopPadding),
     ServiceTab.rss: (state) =>
         const QbittorrentRssScreen(topPadding: _serviceTabTopPadding),
+    ServiceTab.session: (state) =>
+        const QbittorrentSessionScreen(topPadding: _serviceTabTopPadding),
   },
   inside: {
     ServiceTab.queue: [
@@ -1339,9 +1344,10 @@ RouteBase _unraidRoutes() => _serviceRoutes(
   },
 );
 
-/// Transmission. Its own difference is that it needs **no compatibility tail
-/// at all**: the only path it ever shipped is its bare root, because its
-/// torrent list expands rows in place and never had a detail page to push.
+/// Transmission. Like qBittorrent it keeps no compatibility tail: the only path
+/// it ever shipped is its bare root. What it gained is the torrent page inside
+/// its Queue branch, the same shape qBittorrent's queue has, so a torrent's own
+/// facts are reachable without opening Transmission's Web UI.
 RouteBase _transmissionRoutes() => _serviceRoutes(
   ServiceKey.transmission,
   roots: {
@@ -1355,6 +1361,16 @@ RouteBase _transmissionRoutes() => _serviceRoutes(
         const TransmissionLabelsScreen(topPadding: _serviceTabTopPadding),
     ServiceTab.session: (state) =>
         const TransmissionSessionScreen(topPadding: _serviceTabTopPadding),
+  },
+  inside: {
+    ServiceTab.queue: [
+      _page(
+        'torrent/:hash',
+        (state) => TransmissionTorrentDetailScreen(
+          id: state.pathParameters['hash'] ?? '',
+        ),
+      ),
+    ],
   },
 );
 

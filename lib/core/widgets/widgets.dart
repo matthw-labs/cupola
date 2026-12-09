@@ -74,6 +74,7 @@ export 'media_metadata_line.dart';
 export 'header_action_row.dart';
 export 'media_detail_actions.dart';
 export 'download_queue_tile.dart';
+export 'queue_selection_bar.dart';
 export 'balanced_columns.dart';
 
 // Form & Input

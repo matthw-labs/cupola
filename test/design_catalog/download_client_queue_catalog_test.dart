@@ -1,13 +1,15 @@
 @Tags(['catalog'])
 library;
 
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/widgets/service_overview.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_screen.dart';
+import 'package:cupola/features/qbittorrent/presentation/qbittorrent_session_screen.dart';
 import 'package:cupola/features/qbittorrent/presentation/widgets/torrent_tile.dart';
+import 'package:cupola/features/services/domain/download_queue_sort.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_screen.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_screen.dart';
 import 'package:cupola/features/services/presentation/service_bar_action.dart';
@@ -17,6 +19,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/transmission/domain/models/transmission_models.dart';
 import 'package:cupola/features/transmission/presentation/transmission_provider.dart';
 import 'package:cupola/features/transmission/presentation/transmission_screen.dart';
+import 'package:cupola/features/transmission/presentation/widgets/transmission_torrent_tile.dart';
 
 import '../test_helpers/profiles/profiles.dart';
 import 'catalog.dart';
@@ -42,6 +45,36 @@ void main() {
         ),
         width: 390,
         height: 1000,
+      ),
+      CatalogScene(
+        'qBittorrent Queue · Queue order',
+        (_) => _withLocalNavigator(
+          _serviceQueue(
+            ServiceKey.qbittorrent,
+            const QbittorrentScreen(
+              topPadding: ServiceOverviewPage.hostedTopPadding,
+            ),
+          ),
+        ),
+        width: 390,
+        height: 1000,
+        id: 'qbittorrent-queue-order',
+        act: _openSortMenu,
+      ),
+      CatalogScene(
+        'qBittorrent Queue · row menu with the moves',
+        (_) => _withLocalNavigator(
+          _serviceQueue(
+            ServiceKey.qbittorrent,
+            const QbittorrentScreen(
+              topPadding: ServiceOverviewPage.hostedTopPadding,
+            ),
+          ),
+        ),
+        width: 390,
+        height: 1000,
+        id: 'qbittorrent-row-menu',
+        act: _openFirstRowMenu,
       ),
       CatalogScene(
         'qBittorrent Queue · selection',
@@ -112,6 +145,18 @@ void main() {
         id: 'qbittorrent-queue-tablet-1180',
       ),
       CatalogScene(
+        'qBittorrent Session',
+        (_) => _serviceQueue(
+          ServiceKey.qbittorrent,
+          const QbittorrentSessionScreen(
+            topPadding: ServiceOverviewPage.hostedTopPadding,
+          ),
+          tab: ServiceTab.session,
+        ),
+        width: 390,
+        height: 1500,
+      ),
+      CatalogScene(
         'SABnzbd Queue',
         (_) => _serviceQueue(
           ServiceKey.sabnzbd,
@@ -162,6 +207,14 @@ void main() {
         act: _openSort,
       ),
       CatalogScene(
+        'Transmission Queue · selection',
+        (_) => _queue(),
+        width: 390,
+        height: 1000,
+        id: 'transmission-queue-selection',
+        act: _selectTransmissionTwo,
+      ),
+      CatalogScene(
         'Transmission Queue at 200%',
         (_) => _queue(),
         width: 390,
@@ -176,6 +229,37 @@ void main() {
 Future<void> _openSort(WidgetTester tester, Finder scene) async {
   final sort = find.descendant(of: scene, matching: find.text('Sort'));
   if (sort.evaluate().isNotEmpty) await tester.tap(sort);
+}
+
+/// A scene whose menus are drawn inside its own box.
+///
+/// A popup or a dropdown is a route on the nearest navigator, and the sheet is
+/// captured as a repaint boundary: over the app's own navigator the menu would
+/// be drawn above it and lost. A navigator of the scene's own puts it inside.
+Widget _withLocalNavigator(Widget child) => Navigator(
+  onGenerateRoute: (_) =>
+      PageRouteBuilder<void>(pageBuilder: (context, _, _) => child),
+);
+
+/// The sort panel with its field open: the list of orders, Queue order among
+/// them while the server is ordering its queue.
+Future<void> _openSortMenu(WidgetTester tester, Finder scene) async {
+  await _openSort(tester, scene);
+  await tester.pumpAndSettle();
+  final field = find.byType(DropdownButton<DownloadQueueSort>);
+  if (field.evaluate().isNotEmpty) await tester.tap(field);
+  await tester.pumpAndSettle();
+}
+
+/// The first row's ⋯, where the four queue moves live beside the commands.
+/// Scoped to the row: the band above it carries a ⋯ of its own.
+Future<void> _openFirstRowMenu(WidgetTester tester, Finder scene) async {
+  final menu = find.descendant(
+    of: find.descendant(of: scene, matching: find.byType(TorrentTile)).first,
+    matching: find.byIcon(Icons.more_vert_rounded),
+  );
+  await tester.tap(menu);
+  await tester.pumpAndSettle();
 }
 
 /// Starts a queue selection with the long press the screen listens for, then
@@ -214,15 +298,37 @@ Future<void> _selectTwo(WidgetTester tester, Finder scene) async {
   );
 }
 
-Widget _serviceQueue(ServiceKey service, Widget child) => EmbyWorldScope(
+/// Transmission's selection, made the way the screen listens for it: a long
+/// press on the first row, then a tap on the second.
+Future<void> _selectTransmissionTwo(WidgetTester tester, Finder scene) async {
+  final tiles = find.descendant(
+    of: scene,
+    matching: find.byType(TransmissionTorrentTile),
+  );
+  await tester.longPress(tiles.at(0));
+  await tester.pump(const Duration(milliseconds: 100));
+  final second = tiles.at(1);
+  if (second.hitTestable().evaluate().isEmpty) {
+    await Scrollable.ensureVisible(tester.element(second), alignment: 0.5);
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  await tester.tap(second);
+  await tester.pump(const Duration(milliseconds: 100));
+  expect(
+    find.descendant(of: scene, matching: find.text('2 selected')),
+    findsOneWidget,
+  );
+}
+
+Widget _serviceQueue(
+  ServiceKey service,
+  Widget child, {
+  ServiceTab tab = ServiceTab.queue,
+}) => EmbyWorldScope(
   child: ServiceHomeScreen(
     service: service,
     trailingAction: serviceBarAction(service),
-    child: ServiceTabScaffold(
-      service: service,
-      tab: ServiceTab.queue,
-      child: child,
-    ),
+    child: ServiceTabScaffold(service: service, tab: tab, child: child),
   ),
 );
 
@@ -248,9 +354,10 @@ Widget _queue() => EmbyWorldScope(
       ],
     ),
   ],
-  child: const ServiceHomeScreen(
+  child: ServiceHomeScreen(
     service: ServiceKey.transmission,
-    child: ServiceTabScaffold(
+    trailingAction: serviceBarAction(ServiceKey.transmission),
+    child: const ServiceTabScaffold(
       service: ServiceKey.transmission,
       tab: ServiceTab.queue,
       child: TransmissionScreen(

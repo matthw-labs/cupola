@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/misc.dart' show ProviderBase;
 import 'package:cupola/features/qbittorrent/data/qbittorrent_client_provider.dart';
 import 'package:cupola/features/qbittorrent/data/qbittorrent_service.dart';
 import 'package:cupola/features/qbittorrent/domain/torrent_list_order.dart';
+import 'package:cupola/features/qbittorrent/domain/models/qbittorrent_preferences.dart';
 import 'package:cupola/features/qbittorrent/domain/models/torrent.dart';
 import 'package:cupola/features/qbittorrent/domain/models/torrent_file.dart';
 import 'package:cupola/features/qbittorrent/domain/models/torrent_properties.dart';
@@ -243,6 +244,22 @@ final torrentPropertiesProvider =
       final service = ref.watch(qbittorrentServiceProvider);
       return service.getTorrentProperties(hash);
     }, retry: noProviderRetry);
+
+/// The daemon's application preferences: the ten settings this app reads and
+/// writes, from `/api/v2/app/preferences` (WebUI API, *Get application
+/// preferences*).
+///
+/// One read of its own, not part of the list's poll: a preference changes when
+/// a person changes it, and the page that shows them reads again after each
+/// write. The answer carries this server's credentials and paths; the model
+/// keeps them out (`QbittorrentPreferences`). `retry: noProviderRetry` for the
+/// reason every provider in this feature carries it.
+final qbittorrentPreferencesProvider = FutureProvider<QbittorrentPreferences>((
+  ref,
+) async {
+  final service = ref.watch(qbittorrentServiceProvider);
+  return service.getPreferences();
+}, retry: noProviderRetry);
 
 /// The session's figures, from the same answer as the list: the poll ticks
 /// both together, and the connection's copy asks once for the two

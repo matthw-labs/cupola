@@ -1,8 +1,12 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 
 import 'package:cupola/features/qbittorrent/data/qbittorrent_client.dart';
 import 'package:cupola/features/qbittorrent/data/qbittorrent_sync.dart';
+import 'package:cupola/features/qbittorrent/domain/models/qbittorrent_preferences.dart';
 import 'package:cupola/features/qbittorrent/domain/models/torrent_file.dart';
+import 'package:cupola/features/qbittorrent/domain/queue_order.dart';
 import 'package:cupola/features/qbittorrent/domain/models/torrent_properties.dart';
 import 'package:cupola/features/qbittorrent/domain/models/torrent_tracker.dart';
 import 'package:cupola/features/qbittorrent/domain/models/rss.dart';
@@ -228,6 +232,27 @@ class QbittorrentService {
     await _write('/api/v2/transfer/toggleSpeedLimitsMode');
   }
 
+  /// The session's own download limit, in bytes per second; `0` is *no limit*,
+  /// the same sentinel `/transfer/info` reports on `dl_rate_limit`.
+  ///
+  /// `/api/v2/transfer/setDownloadLimit` and `/api/v2/transfer/setUploadLimit`
+  /// are the endpoints that figure is written back through, and their `limit`
+  /// field is in the same unit the reading is; see
+  /// `qbittorrentGlobalLimitLabel`, which names them beside the two readings.
+  Future<void> setGlobalDownloadLimit(int limitBytesPerSecond) async {
+    await _write(
+      '/api/v2/transfer/setDownloadLimit',
+      data: {'limit': limitBytesPerSecond},
+    );
+  }
+
+  Future<void> setGlobalUploadLimit(int limitBytesPerSecond) async {
+    await _write(
+      '/api/v2/transfer/setUploadLimit',
+      data: {'limit': limitBytesPerSecond},
+    );
+  }
+
   Future<void> filePrio({
     required String hash,
     required List<int> fileIndexes,
@@ -246,6 +271,56 @@ class QbittorrentService {
   Future<void> reannounce(List<String> hashes) async {
     await _write(
       '/api/v2/torrents/reannounce',
+      data: {'hashes': hashes.join('|')},
+    );
+  }
+
+  /// The application preferences this app reads, from `/api/v2/app/preferences`
+  /// (WebUI API, *Get application preferences*).
+  ///
+  /// The answer also carries this server's credentials and paths; the model
+  /// keeps only the fields it names and the answer is dropped here, so nothing
+  /// else can be stored or printed.
+  Future<QbittorrentPreferences> getPreferences() async {
+    final response = await _client.get('/api/v2/app/preferences');
+    return QbittorrentPreferences.fromJson(
+      response.data is Map
+          ? (response.data as Map).cast<String, dynamic>()
+          : const <String, dynamic>{},
+    );
+  }
+
+  /// Changes [values] through `/api/v2/app/setPreferences` (WebUI API, *Set
+  /// application preferences*).
+  ///
+  /// **One form field, `json`, holding only the keys being changed**: the wiki
+  /// says "There is no need to pass all possible preferences' `token:value`
+  /// pairs if you only want to change one option", and sending the whole
+  /// document back would write the server's secrets through this app. Integers
+  /// and booleans stay unquoted inside the object, as the wiki's third note
+  /// requires.
+  Future<void> setPreferences(Map<String, Object> values) async {
+    if (values.isEmpty) return;
+    await _write(
+      '/api/v2/app/setPreferences',
+      data: {'json': jsonEncode(values)},
+    );
+  }
+
+  /// One move in qBittorrent's own queue, for the given torrents.
+  ///
+  /// Built from the qBittorrent 5.0 WebUI API wiki's *Increase torrent
+  /// priority*, *Decrease torrent priority*, *Maximal torrent priority* and
+  /// *Minimal torrent priority* sections: `/api/v2/torrents/<name>` with
+  /// `hashes`, pipes between them, like every other torrent write here. Those
+  /// sections document one refusal, **409 when torrent queueing is not
+  /// enabled**, which [runTorrentQueueMove] in the presentation layer reads.
+  Future<void> moveInQueue(
+    List<String> hashes,
+    QbittorrentQueueMove move,
+  ) async {
+    await _write(
+      '/api/v2/torrents/${move.endpoint}',
       data: {'hashes': hashes.join('|')},
     );
   }

@@ -29,6 +29,9 @@ class TransmissionTorrentTile extends StatelessWidget {
     required this.torrent,
     this.actions,
     this.sampleAge,
+    this.selected = false,
+    this.onTap,
+    this.onLongPress,
   }) : _inGroup = false,
        sortDetail = null,
        highlightWarning = true,
@@ -42,7 +45,10 @@ class TransmissionTorrentTile extends StatelessWidget {
        actions = null,
        sortDetail = null,
        highlightWarning = true,
-       showStatusMarker = true;
+       showStatusMarker = true,
+       selected = false,
+       onTap = null,
+       onLongPress = null;
 
   const TransmissionTorrentTile.inGroup({
     super.key,
@@ -52,6 +58,9 @@ class TransmissionTorrentTile extends StatelessWidget {
     this.sortDetail,
     required this.highlightWarning,
     required this.showStatusMarker,
+    this.selected = false,
+    this.onTap,
+    this.onLongPress,
   }) : _inGroup = true;
 
   final String? sortDetail;
@@ -71,11 +80,19 @@ class TransmissionTorrentTile extends StatelessWidget {
   ///
   /// A slot rather than a menu built here, for the reason the plate takes one:
   /// the commands dispatch through the screen's `ref`, and a tile that reached
-  /// for a provider would be a screen again. Transmission is the one client on
-  /// this plate that has per-torrent commands wired, and they sit behind a 44pt
+  /// for a provider would be a screen again. The commands sit behind a 44pt
   /// trailing target rather than a long-press: a menu reachable only by
   /// long-press is a menu a pointer user and a switch user cannot reach at all.
   final Widget? actions;
+
+  /// Whether this row is part of a multi-select; the plate draws the fill and
+  /// the border.
+  final bool selected;
+
+  /// A tap opens the torrent's own page, or adds the row to a selection already
+  /// being made; a long press starts one.
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -128,11 +145,9 @@ class TransmissionTorrentTile extends StatelessWidget {
       ],
       actions: actions,
       sampleAge: sampleAge,
-      // No tap and no long-press on purpose: this dashboard has no torrent
-      // detail page to open and no multi-select, and a row that highlights and
-      // goes nowhere is worse than one that does not invite the press. The
-      // plate omits its InkWell, and its inner semantics node, when both are
-      // null, so the row stays one thing a screen reader can act on.
+      selected: selected,
+      onTap: onTap,
+      onLongPress: onLongPress,
     );
   }
 

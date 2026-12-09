@@ -179,10 +179,13 @@ const Map<ServiceKey, List<ServiceTab>> serviceTabs = {
     ServiceTab.history,
     ServiceTab.providers,
   ],
+  // Session is the settings surface the Overview read its limits as text and
+  // could not change: the queue, the feeds, then the daemon's own numbers.
   ServiceKey.qbittorrent: [
     ServiceTab.overview,
     ServiceTab.queue,
     ServiceTab.rss,
+    ServiceTab.session,
   ],
   ServiceKey.transmission: [
     ServiceTab.overview,

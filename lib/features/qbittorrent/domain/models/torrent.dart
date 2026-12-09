@@ -116,6 +116,20 @@ class Torrent {
   final int upLimit;
   final int lastActivity;
 
+  /// The torrent's place in qBittorrent's own queue, from `priority` on
+  /// `/torrents/info` (WebUI API, *Get torrent list*: "Torrent priority.
+  /// Returns -1 if queuing is disabled or torrent is in seed mode").
+  ///
+  /// **`-1` is a sentinel, not a position**: queueing switched off and a
+  /// seeding torrent both read -1, so a negative value is "no place" and the
+  /// queue order sort puts it after the ones that have one. Absence in the
+  /// answer (a daemon that never sends the key) parses to the same -1.
+  final int priority;
+
+  /// Whether this torrent has a real queue position: queueing is on and it is
+  /// not sitting in seed mode.
+  bool get hasQueuePriority => priority >= 0;
+
   /// When Cupola saw this torrent leave a stopped state, in epoch seconds; 0
   /// when it never did. Not a qBittorrent field: the sync writes it down
   /// ([kQbittorrentResumedOn]), because the server keeps no restart date.
@@ -180,6 +194,7 @@ class Torrent {
     this.ratioLimit = -1,
     this.maxSeedingTime = -1,
     this.completionOn = 0,
+    this.priority = -1,
   });
 
   factory Torrent.fromJson(Map<String, dynamic> json) {
@@ -222,6 +237,12 @@ class Torrent {
       maxRatio: parseDouble(json['max_ratio']),
       ratioLimit: parseDouble(json['ratio_limit']),
       maxSeedingTime: parseInt(json['max_seeding_time']),
+      // Absent is -1, never 0: 0 is a real position the wiki does not explain,
+      // and a torrent without the key has not been given one.
+      priority: switch (json['priority']) {
+        final num value => value.toInt(),
+        _ => -1,
+      },
     );
   }
 

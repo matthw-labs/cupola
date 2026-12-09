@@ -16,6 +16,7 @@ import 'package:cupola/core/widgets/async_value_widget.dart';
 import 'package:cupola/core/widgets/not_configured_placeholder.dart';
 import 'package:cupola/core/widgets/service_kpi_peek.dart';
 import 'package:cupola/features/qbittorrent/domain/models/torrent.dart';
+import 'package:cupola/features/qbittorrent/domain/queue_order.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_provider.dart';
 import 'package:cupola/features/qbittorrent/presentation/widgets/torrent_list_controls.dart';
 import 'package:cupola/features/services/presentation/service_kpi_provider.dart';
@@ -188,7 +189,15 @@ class _QbittorrentScreenState extends ConsumerState<QbittorrentScreen> {
         listRef.watch(torrentSearchQueryProvider).trim().isNotEmpty;
     final figures = listRef.watch(serviceKpiProvider(service));
     final delayed = staleAge != null || sampleAge != null;
-    final total = listRef.watch(allTorrentsProvider).value?.length;
+    final allTorrents = listRef.watch(allTorrentsProvider).value;
+    final all = allTorrents ?? const <Torrent>[];
+    // Null, not 0, while the list has not answered: the header still states no
+    // count rather than a total nobody read.
+    final total = allTorrents?.length;
+    // Queueing is read off the whole list, not the narrowed one: a torrent in
+    // seed mode reports -1 even with queueing on, so any real position proves
+    // the server is ordering its queue.
+    final queueOrdering = qbittorrentQueueOrderingAvailable(all);
     final band = staleAge != null
         ? clientQueueBand(
             service: service,
@@ -235,7 +244,10 @@ class _QbittorrentScreenState extends ConsumerState<QbittorrentScreen> {
                 torrent.name.toLowerCase().contains(query) ||
                 torrent.category.toLowerCase().contains(query) ||
                 torrent.tags.any((tag) => tag.toLowerCase().contains(query)),
-            sorts: const [
+            // Queue order joins the list only when the server has a queue to
+            // order: the API's four moves answer 409 without queueing, and a
+            // sort over a column of -1s would be a field that reorders nothing.
+            sorts: [
               DownloadQueueSort.name,
               DownloadQueueSort.progress,
               DownloadQueueSort.eta,
@@ -243,6 +255,7 @@ class _QbittorrentScreenState extends ConsumerState<QbittorrentScreen> {
               DownloadQueueSort.upload,
               DownloadQueueSort.size,
               DownloadQueueSort.added,
+              if (queueOrdering) DownloadQueueSort.queue,
             ],
             sortValue: (torrent, sort) => switch (sort) {
               DownloadQueueSort.name => torrent.name,
@@ -256,7 +269,10 @@ class _QbittorrentScreenState extends ConsumerState<QbittorrentScreen> {
               DownloadQueueSort.size => torrent.size <= 0 ? null : torrent.size,
               DownloadQueueSort.added =>
                 torrent.addedOn <= 0 ? null : torrent.addedOn,
-              DownloadQueueSort.queue => null,
+              // Ascending by `priority`, with -1 (no place: queueing off, or a
+              // seeding torrent) last, which the shared list already does with
+              // a null key in either direction.
+              DownloadQueueSort.queue => qbittorrentQueueSortKey(torrent),
             },
             extraFilters: const Column(
               children: [TorrentFilterChipsRow(), TorrentFilterPillsRow()],
@@ -281,7 +297,10 @@ class _QbittorrentScreenState extends ConsumerState<QbittorrentScreen> {
               // Not while a selection is being made: the bar acts on the
               // selection then, and a menu on one row would act on another set.
               actions: selectedHashes.isEmpty
-                  ? TorrentRowMenu(torrent: torrent)
+                  ? TorrentRowMenu(
+                      torrent: torrent,
+                      queueOrdering: queueOrdering,
+                    )
                   : null,
               onTap: () {
                 if (selectedHashes.isNotEmpty) {

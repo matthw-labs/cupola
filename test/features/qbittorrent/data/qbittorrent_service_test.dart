@@ -7,7 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/features/qbittorrent/data/qbittorrent_client.dart';
 import 'package:cupola/features/qbittorrent/data/qbittorrent_service.dart';
+import 'package:cupola/features/qbittorrent/domain/models/qbittorrent_preferences.dart';
 import 'package:cupola/features/qbittorrent/domain/models/torrent.dart';
+import 'package:cupola/features/qbittorrent/domain/queue_order.dart';
 
 /// In-memory [HttpClientAdapter] keyed by request path. Decodes the request
 /// stream to expose form-urlencoded bodies as a Map for easier assertions.
@@ -301,6 +303,27 @@ void main() {
       expect(adapter.requestBodies.last, {'hashes': 'h', 'limit': '2048'});
     });
 
+    test(
+      'the session limits post to the transfer endpoints, in bytes',
+      () async {
+        // The two endpoints `/transfer/info`'s `dl_rate_limit` / `up_rate_limit`
+        // are written back through, with the same unit and the same `0` for *no
+        // limit* (`qbittorrentGlobalLimitLabel`).
+        final adapter = _StubAdapter()
+          ..setText('/api/v2/transfer/setDownloadLimit', '')
+          ..setText('/api/v2/transfer/setUploadLimit', '');
+        final service = _service(adapter);
+
+        await service.setGlobalDownloadLimit(2 * 1024 * 1024);
+        expect(adapter.requests.last.path, '/api/v2/transfer/setDownloadLimit');
+        expect(adapter.requestBodies.last, {'limit': '${2 * 1024 * 1024}'});
+
+        await service.setGlobalUploadLimit(0);
+        expect(adapter.requests.last.path, '/api/v2/transfer/setUploadLimit');
+        expect(adapter.requestBodies.last, {'limit': '0'});
+      },
+    );
+
     test('setForceStart posts value as true/false string', () async {
       final adapter = _StubAdapter()
         ..setText('/api/v2/torrents/setForceStart', '');
@@ -492,6 +515,97 @@ void main() {
       await service.recheck('h1');
       expect(adapter.requests.last.path, '/api/v2/torrents/recheck');
       expect(adapter.requestBodies.last, {'hashes': 'h1'});
+    });
+
+    test(
+      'getPreferences reads the document and keeps only its ten fields',
+      () async {
+        final adapter = _StubAdapter()
+          ..setJson('/api/v2/app/preferences', {
+            'queueing_enabled': true,
+            'max_active_downloads': 5,
+            'max_ratio': 1.5,
+            'max_ratio_act': 0,
+            'encryption': 1,
+            // The document's secrets: they never reach the model.
+            'proxy_password': 'proxy-secret',
+            'web_ui_username': 'admin',
+            'save_path': '/mnt/tank/downloads',
+          });
+        final service = _service(adapter);
+
+        final prefs = await service.getPreferences();
+
+        expect(adapter.requests.last.path, '/api/v2/app/preferences');
+        expect(prefs.queueingEnabled, isTrue);
+        expect(prefs.maxActiveDownloads, 5);
+        expect(prefs.maxRatio, 1.5);
+        expect(prefs.maxRatioAct, QbittorrentRatioAction.pause);
+        expect(prefs.encryption, QbittorrentEncryption.forceOn);
+      },
+    );
+
+    test('setPreferences sends one json field with only the changed keys, '
+        'numbers and booleans unquoted', () async {
+      // WebUI API, *Set application preferences*: "A json object with key-value
+      // pairs of the settings you want to change and their new values", and
+      // "no need to pass all possible preferences' token:value pairs".
+      final adapter = _StubAdapter()..setText('/api/v2/app/setPreferences', '');
+      final service = _service(adapter);
+
+      await service.setPreferences({
+        'max_active_downloads': 8,
+        'queueing_enabled': false,
+        'encryption': 2,
+      });
+
+      expect(adapter.requests.last.path, '/api/v2/app/setPreferences');
+      // One form field, exactly.
+      expect(adapter.requestBodies.last.keys, ['json']);
+      final sent =
+          jsonDecode(adapter.requestBodies.last['json']!)
+              as Map<String, dynamic>;
+      expect(sent, {
+        'max_active_downloads': 8,
+        'queueing_enabled': false,
+        'encryption': 2,
+      });
+      // Unquoted in the JSON itself, as the wiki's third note requires.
+      expect(
+        adapter.requestBodies.last['json'],
+        contains('"queueing_enabled":false'),
+      );
+      expect(adapter.requestBodies.last['json'], isNot(contains('"8"')));
+    });
+
+    test('an empty preference write sends nothing at all', () async {
+      final adapter = _StubAdapter()..setText('/api/v2/app/setPreferences', '');
+      final service = _service(adapter);
+
+      await service.setPreferences(const {});
+
+      expect(adapter.requests, isEmpty);
+    });
+
+    test('the four queue moves post to the endpoints the wiki names', () async {
+      // WebUI API 5.0, *Increase/Decrease/Maximal/Minimal torrent priority*:
+      // `/api/v2/torrents/<name>` with `hashes`, pipes between them.
+      final adapter = _StubAdapter()
+        ..setText('/api/v2/torrents/increasePrio', '')
+        ..setText('/api/v2/torrents/decreasePrio', '')
+        ..setText('/api/v2/torrents/topPrio', '')
+        ..setText('/api/v2/torrents/bottomPrio', '');
+      final service = _service(adapter);
+
+      for (final move in QbittorrentQueueMove.values) {
+        await service.moveInQueue(['h1', 'h2'], move);
+        expect(
+          adapter.requests.last.path,
+          '/api/v2/torrents/${move.endpoint}',
+          reason: move.name,
+        );
+        expect(adapter.requestBodies.last, {'hashes': 'h1|h2'});
+      }
     });
 
     test('reannounce joins hashes with pipe', () async {

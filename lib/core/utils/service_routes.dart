@@ -490,13 +490,17 @@ class ServiceRoutes {
   /// still under it on the same Navigator.
   static const qbittorrentTorrentBase = '$qbittorrentQueue/torrent';
 
-  /// Transmission has no detail route to move, and that absence is the shape
-  /// rather than an omission: the torrent list is expandable rows and there has
-  /// never been a page to push, so Queue is a leaf branch.
+  /// Transmission has no legacy detail route, and that absence is the shape
+  /// rather than an omission: the torrent list expands rows in place, so nothing
+  /// ever shipped a page to forward from.
   static const transmissionOverview = '$transmission/overview';
   static const transmissionQueue = '$transmission/queue';
   static const transmissionLabels = '$transmission/labels';
   static const transmissionSession = '$transmission/session';
+
+  /// One torrent, inside the Queue tab's branch, as qBittorrent's is: the page
+  /// that opens a torrent's own facts, pushed from the row it belongs to.
+  static const transmissionTorrentBase = '$transmissionQueue/torrent';
 
   /// SABnzbd and NZBGet both keep a History tab, and neither has a job detail:
   /// a queue slot and a history slot are each one row that expands, so both
@@ -732,6 +736,12 @@ class ServiceRoutes {
 
   static String qbittorrentTorrent(String hash) {
     return '$qbittorrentTorrentBase/$hash';
+  }
+
+  /// A Transmission torrent's page, keyed by its `rpcId` (the hash, or the
+  /// session id for one that has none yet).
+  static String transmissionTorrent(String id) {
+    return '$transmissionTorrentBase/$id';
   }
 
   /// No `i` on the two Bazarr routes, and that is the honest shape rather than

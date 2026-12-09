@@ -13,6 +13,19 @@ import 'package:cupola/features/transmission/data/transmission_client.dart';
 import 'package:cupola/features/transmission/domain/models/transmission_models.dart';
 import 'package:cupola/features/transmission/presentation/transmission_provider.dart';
 
+/// The providers a queue write moves, named once: the list, the daemon's
+/// counters and its session settings.
+///
+/// Transmission's write methods return an empty `arguments` with no per-id
+/// outcome and no echo of what was applied, so re-reading is the only way to
+/// know what actually happened: every torrent command in the queue and on the
+/// detail page passes these.
+final transmissionReadAfterWrite = <ProviderOrFamily>[
+  transmissionTorrentsProvider,
+  transmissionStatsProvider,
+  transmissionSessionProvider,
+];
+
 /// Runs a [TransmissionClient] mutation with the shared plumbing: resolve the
 /// client, await [action], invalidate [invalidate] providers and report the
 /// outcome. Returns whether the mutation was accepted.

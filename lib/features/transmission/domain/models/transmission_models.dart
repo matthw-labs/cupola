@@ -1,5 +1,7 @@
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
+import 'package:cupola/core/utils/percent_format.dart';
+import 'package:cupola/core/utils/unit_space.dart';
 import 'package:cupola/features/qbittorrent/domain/models/parse_utils.dart';
 
 /// Transmission's `status` field.
@@ -218,6 +220,27 @@ class TransmissionTorrent {
   double get progress => percentDone.clamp(0, 1).toDouble();
 
   String get remainingLabel => formatSize(leftUntilDone);
+
+  String get sizeLabel => formatSize(totalSize);
+
+  String get downloadedLabel => formatSize(downloadedEver);
+
+  String get uploadedLabel => formatSize(uploadedEver);
+
+  String get progressPercentLabel => formatPercent(progress * 100, decimals: 1);
+
+  /// The torrent's own download limit **as it applies**, or `No limit` when the
+  /// daemon's flag is off.
+  ///
+  /// The daemon keeps the number while the limit is switched off, exactly as it
+  /// keeps a session limit that is not in force, so the bare figure would claim
+  /// a cap nobody is applying.
+  String get downloadLimitLabel => _limitLabel(downloadLimit, downloadLimited);
+
+  String get uploadLimitLabel => _limitLabel(uploadLimit, uploadLimited);
+
+  static String _limitLabel(int kbPerSec, bool limited) =>
+      limited && kbPerSec > 0 ? withUnit(kbPerSec, 'KB/s') : 'No limit';
 
   String get downloadSpeedLabel => formatSpeed(rateDownload);
 
