@@ -559,8 +559,8 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
             UrlUtils.withoutCredentials(widget.urlController.text),
           ),
         )) {
-      return 'This is the address at home. Use the one you reach from '
-          'outside, or leave this empty.';
+      return 'This is the address at home. With one address, Cupola uses it '
+          'everywhere: leave this empty.';
     }
     return null;
   }

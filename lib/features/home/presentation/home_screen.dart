@@ -427,15 +427,15 @@ bool _isOn(WidgetRef ref, HomeModule module) =>
     ref.read(homeLayoutProvider).isOn(module);
 
 /// Whether Tracearr can be asked at all from here: it is set up, and either
-/// it has an address away or the app is at home. A pull does not ask a
-/// connection that is not set up, or one the app is away from and that has no
-/// address away: the read would only be refused.
+/// it has an address away or its one address answers from anywhere, or the app
+/// is at home. A pull does not ask a connection that is not set up, or one
+/// held at home while the app is away from it: the read would only be refused.
 bool _tracearrReadable(WidgetRef ref) {
   final settings = ref.read(currentSettingsProvider);
   if (!settings.isServiceConfigured(ServiceKey.tracearr)) return false;
   final instance = ref.read(activeInstanceProvider(ServiceKey.tracearr));
   if (instance == null) return false;
-  return instance.away != null || !ref.read(awayFromHomeProvider);
+  return !connectionHeldAtHome(instance) || !ref.read(awayFromHomeProvider);
 }
 
 void _invalidateHome(WidgetRef ref) {

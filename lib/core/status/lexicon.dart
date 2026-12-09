@@ -87,9 +87,10 @@ enum StateWord {
   /// The remedy is [Lexicon.signInAgain].
   signedOut('Signed out', StatusTone.info),
 
-  /// Away from home, a connection with no address away: nothing was asked,
-  /// so nothing failed to answer. The state; the setup it comes from is
-  /// [Lexicon.homeOnly].
+  /// Away from home, a connection whose one address can only be on the local
+  /// network: nothing was asked, so nothing failed to answer. The state; the
+  /// setup it comes from is [Lexicon.homeOnly]. A Tailscale or public address
+  /// answers from anywhere, so such a connection is asked and never reads this.
   onlyAtHome('Only at home', StatusTone.neutral);
 
   const StateWord(this.label, this.tone);

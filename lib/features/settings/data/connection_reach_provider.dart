@@ -128,10 +128,13 @@ ConnectionUnanswered? connectionUnansweredOf(ServiceInstance instance) {
 /// because the one at home did not answer, **and no connection whose home
 /// address is on the local network still answers there**.
 ///
-/// What makes a connection with no address away read `Only at home` instead
-/// of `Did not answer`, and never asked meanwhile (`OnlyAtHomeRefusal`), so a
-/// wrong answer here is worse than a wrong word: at home, on Wi-Fi, the
-/// home-only connections stop being read. One connection moving is not enough
+/// What makes a connection whose one address can only be on the local network
+/// ([connectionHeldAtHome]) read `Only at home` instead of `Did not answer`,
+/// and never asked meanwhile (`OnlyAtHomeRefusal`), so a wrong answer here is
+/// worse than a wrong word: at home, on Wi-Fi, the home-only connections stop
+/// being read. A Tailscale address and a public name answer from anywhere, so
+/// a connection holding one is asked whatever this says: see
+/// [connectionHeldAtHome]. One connection moving is not enough
 /// to say so. Its home address may simply be wrong, or be a name that resolves
 /// only through a VPN that is off: a qBittorrent saved with a mistyped home
 /// address used to move away on the home Wi-Fi and take the whole app with it.
@@ -157,7 +160,7 @@ final awayFromHomeProvider = Provider<bool>((ref) {
       (s) => [
         for (final instance in s.instances)
           if (instance.away?.url.trim().isNotEmpty ?? false)
-            '${instance.id}=${_homeIsLocal(instance) ? 'l' : 'r'}',
+            '${instance.id}=${homeAddressIsLocalOnly(instance) ? 'l' : 'r'}',
       ].join(' '),
     ),
   );
@@ -189,11 +192,33 @@ final awayFromHomeProvider = Provider<bool>((ref) {
   );
 });
 
-/// Whether [instance]'s home address can only be on the local network.
-bool _homeIsLocal(ServiceInstance instance) {
+/// Whether [instance]'s home address can only be on the local network: a
+/// private address, a `.local` or `.home.arpa` name, a bare name, which
+/// [localNetworkHostVerdict] answers true for.
+///
+/// The one reading of that rule: [awayFromHomeProvider] takes such an address
+/// still answering as evidence that the phone is at home, and
+/// [connectionHeldAtHome] takes it as the only kind of one-address connection
+/// nothing may be sent to away from home. A Tailscale address (`100.64/10`,
+/// `*.ts.net`), a public name, and a name the verdict does not know answer
+/// null or false here: they are reached from anywhere, a VPN included, so
+/// they are asked wherever the app is.
+bool homeAddressIsLocalOnly(ServiceInstance instance) {
   final host = Uri.tryParse(UrlUtils.normalizeBaseUrl(instance.url))?.host;
   return host != null && localNetworkHostVerdict(host) == true;
 }
+
+/// Whether [instance] is held back away from home: it has one address, and
+/// that address can only be on the local network
+/// ([homeAddressIsLocalOnly]).
+///
+/// Away from home such a connection cannot answer, so it reads `Only at home`
+/// and every request of it is refused before it is dialled
+/// (`OnlyAtHomeRefusal`). A connection holding a Tailscale or a public address
+/// is not: its one address answers from anywhere, so it is asked at home and
+/// away, and a failure says what it really is.
+bool connectionHeldAtHome(ServiceInstance instance) =>
+    instance.away == null && homeAddressIsLocalOnly(instance);
 
 /// The route connection [id] is on: [ConnectionRoute.home] for one without
 /// an address away, whatever is remembered for its id, so a connection with

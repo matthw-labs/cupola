@@ -97,11 +97,15 @@ enum ServiceFailureReason {
   /// whose remedy is a key nobody pasted.
   sessionEnded,
 
-  /// The connection has no address away from home and the app is away: at
-  /// least one other connection moved to its address away because the one at
-  /// home did not answer (`awayFromHomeProvider`). Nothing was asked, so
-  /// nothing failed to answer: the request never left the device
+  /// The connection's one address can only be on the local network, and the
+  /// app is away: at least one other connection moved to its address away
+  /// because the one at home did not answer (`awayFromHomeProvider`). Nothing
+  /// was asked, so nothing failed to answer: the request never left the device
   /// ([ServiceOnlyAtHome]).
+  ///
+  /// A connection holding a Tailscale address or a public name is never this,
+  /// even with one address: it answers from anywhere, so it is asked and a
+  /// failure says what it really is.
   ///
   /// Neutral, never red and never in Needs you: a server reached only on the
   /// home network is a setup, not a fault (Q1, 13/10). The remedy is the

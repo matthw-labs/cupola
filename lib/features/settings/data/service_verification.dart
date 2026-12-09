@@ -98,8 +98,10 @@ class ServiceDiagnosis {
 
   const ServiceDiagnosis.checking() : this(ServiceConnectionStatus.checking);
 
-  /// Away from home, a connection with no address away: nothing was asked
-  /// ([ServiceFailureReason.onlyAtHome]). Neutral, never a fault.
+  /// Away from home, a connection whose one address can only be on the local
+  /// network: nothing was asked ([ServiceFailureReason.onlyAtHome]). Neutral,
+  /// never a fault. A Tailscale or public address is not this: it answers from
+  /// anywhere, so the connection is asked and a failure says what it is.
   const ServiceDiagnosis.onlyAtHome()
     : this(
         ServiceConnectionStatus.disconnected,
@@ -893,10 +895,11 @@ Future<ServiceDiagnosis> diagnoseSavedInstance(
   ServiceInstance instance,
   SettingsModel settings,
 ) {
-  // Away from home, a connection reached only there is not asked: the route
-  // already says what a timeout would.
-  if (instance.away == null &&
-      instance.isConfigured &&
+  // Away from home, a connection held at home (one address that can only be
+  // on the local network) is not asked: the route already says what a timeout
+  // would.
+  if (instance.isConfigured &&
+      connectionHeldAtHome(instance) &&
       ref.watch(awayFromHomeProvider)) {
     return Future.value(const ServiceDiagnosis.onlyAtHome());
   }

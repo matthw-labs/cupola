@@ -12,6 +12,7 @@ import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/connection_failure.dart';
+import 'package:cupola/core/network/local_network_target.dart';
 import 'package:cupola/core/platform/local_network_access.dart';
 import 'package:cupola/core/platform/secure_clipboard.dart';
 import 'package:cupola/core/service_theme.dart';
@@ -1129,9 +1130,9 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
               const SizedBox(height: AppSpacing.sm),
               _buildAccessRow(away: false),
               const SizedBox(height: AppSpacing.xl),
-              // Away from home, a connection with no address away is reached
-              // only on the home network: said here, above the field that
-              // changes it, and nowhere as a fault.
+              // Away from home, a connection held at home (one address that
+              // can only be on the local network) is reached only there: said
+              // here, above the field that changes it, and nowhere as a fault.
               if (_onlyAtHomeNow(saved)) ...[
                 _buildInfoNote(
                   context,
@@ -2000,14 +2001,16 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
               'Paste its key, test it, then save.';
   }
 
-  /// Whether the app is away from home and this saved connection, with no
-  /// address away, is reached only at home: `Only at home`, whose fix is the
-  /// address away. True until one is saved, so the note does not fold away
-  /// at the first letter typed and pull the field out from under the caret.
+  /// Whether the app is away from home and this saved connection is held at
+  /// home (one address that can only be on the local network): `Only at home`,
+  /// whose fix is the address away. True until one is saved, so the note does
+  /// not fold away at the first letter typed and pull the field out from under
+  /// the caret. A Tailscale or public address is not this: it answers from
+  /// anywhere, so the connection is reached away too and nothing is said.
   bool _onlyAtHomeNow(ServiceInstance? saved) =>
       saved != null &&
       saved.isConfigured &&
-      saved.away == null &&
+      connectionHeldAtHome(saved) &&
       ref.watch(awayFromHomeProvider);
 
   Widget _buildInfoNote(
@@ -2061,9 +2064,34 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
         // Then the service's own reason (TrueNAS refuses http:// outright).
         final refusal = cleartextRefusal(service, value.text, optional: away);
         final warning = refusal ?? transportWarningFor(service, value.text);
+        // A tailnet address answers from anywhere, so it needs no address
+        // away: said in the field's own helper slot, in neutral ink, while
+        // there is no address away to say it a second way.
+        final reachesEverywhere =
+            !away &&
+            !_hasAway &&
+            UrlUtils.isTailnetHost(
+              Uri.tryParse(UrlUtils.normalizeBaseUrl(value.text))?.host ?? '',
+            );
+        // Leaving the address away empty keeps a connection at home only when
+        // the address at home can only be on the local network: a Tailscale
+        // or public one answers from anywhere, and the sentence would deny
+        // the line above it.
+        final homeHost =
+            Uri.tryParse(
+              UrlUtils.normalizeBaseUrl(_urlController.text),
+            )?.host ??
+            '';
+        final homeLocalOnly =
+            homeHost.isEmpty || localNetworkHostVerdict(homeHost) == true;
         final help = away
-            ? "Used when the home address doesn't answer. Leave it empty to "
-                  'reach ${service.title} only at home.'
+            ? homeLocalOnly
+                  ? "Used when the home address doesn't answer. Leave it "
+                        'empty to reach ${service.title} only at home.'
+                  : "Used when the home address doesn't answer."
+            : reachesEverywhere
+            ? 'Tailscale reaches it from anywhere, so this address works away '
+                  'too.'
             // The default port comes from the registry, so this screen and
             // onboarding cannot disagree about it.
             : "Used on your home Wi-Fi. ${service.title}'s default port is "
@@ -2149,8 +2177,8 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
             UrlUtils.withoutCredentials(_urlController.text),
           ),
         )) {
-      return 'This is the address at home. Use the one you reach from '
-          'outside, or leave this empty.';
+      return 'This is the address at home. With one address, Cupola uses it '
+          'everywhere: leave this empty.';
     }
     return null;
   }
