@@ -1,4 +1,9 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart'
+    show debugDefaultTargetPlatformOverride;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,8 +12,10 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
 import 'package:cupola/features/truenas/domain/models/network.dart';
 import 'package:cupola/features/truenas/domain/truenas_interface.dart';
+import 'package:cupola/features/truenas/domain/truenas_version.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_interface_page.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_interface_trial.dart';
+import 'package:cupola/features/truenas/presentation/system/truenas_system_providers.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 
 import '../../design_catalog/truenas_world.dart' show trueNasConnectionId;
@@ -16,11 +23,8 @@ import '../../test_helpers/capability_overrides.dart';
 import '../../test_helpers/settings_scope.dart';
 import '../../test_helpers/truenas_interface_fakes.dart';
 
-SettingsModel _home(SettingsModel s) => s.copyWithService(
-  ServiceKey.truenas,
-  url: 'https://192.168.1.10',
-  apiKey: 'k',
-);
+SettingsModel Function(SettingsModel) _at(String url) =>
+    (s) => s.copyWithService(ServiceKey.truenas, url: url, apiKey: 'k');
 
 class _Rig {
   _Rig(this.container, this.clock, this.device);
@@ -29,7 +33,10 @@ class _Rig {
   final TrialDevice device;
 }
 
-Future<_Rig> _rig() async {
+Future<_Rig> _rig({
+  String url = 'https://192.168.1.10',
+  List<Override> extra = const [],
+}) async {
   final clock = TrialClock();
   final device = TrialDevice(clock, oldHost: '192.168.1.10');
   final main = TrialMainClient(device, version: '25.04.2.6');
@@ -37,7 +44,7 @@ Future<_Rig> _rig() async {
     overrides: [
       ...await settingsScopeOverrides(
         configured: const [ServiceKey.truenas],
-        customize: _home,
+        customize: _at(url),
       ),
       truenasClientProvider.overrideWithValue(main),
       truenasProbeFactoryProvider.overrideWithValue(
@@ -47,6 +54,7 @@ Future<_Rig> _rig() async {
       capabilityOverride({
         trueNasConnectionId: const CapabilityGrant.readWrite(),
       }),
+      ...extra,
     ],
   );
   addTearDown(container.dispose);
@@ -259,5 +267,143 @@ void main() {
     await _transition(tester);
     expect(find.textContaining('keep or undo'), findsWidgets);
     semantics.dispose();
+  });
+
+  test('the Network page path: the top level below 25.10, under System from '
+      '25.10, the newer path when the version is unknown', () {
+    expect(
+      trueNasNetworkWebPath(const TrueNasVersion(25, 4, 2)),
+      '/ui/network',
+    );
+    expect(
+      trueNasNetworkWebPath(const TrueNasVersion(25, 10)),
+      '/ui/system/network',
+    );
+    expect(
+      trueNasNetworkWebPath(const TrueNasVersion(25, 10, 6)),
+      '/ui/system/network',
+    );
+    expect(trueNasNetworkWebPath(null), '/ui/system/network');
+  });
+
+  testWidgets('a review of a change Cupola does not reach through this '
+      'interface says the host stays, and that the change does not touch it', (
+    tester,
+  ) async {
+    final rig = await _rig(url: 'https://nas.local');
+    await _pumpPage(tester, rig);
+
+    await tester.enterText(find.byType(TextField), '192.168.1.30/24');
+    await tester.pump();
+    await tester.tap(find.text('Review changes'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining(
+        'TrueNAS tries them for 60 seconds. Cupola reaches it at nas.local, '
+        'which this change does not touch;',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('where DHCP may put it again'), findsNothing);
+  });
+
+  testWidgets('an interface with no address reads No address, not fixed '
+      'address', (tester) async {
+    final rig = await _rig(
+      extra: [
+        truenasInterfacesProvider.overrideWith(
+          (ref) async => const [
+            TrueNasInterface(
+              name: 'enp3s0',
+              type: 'PHYSICAL',
+              addresses: [],
+              ipv4Dhcp: false,
+              configuredAliases: [],
+            ),
+          ],
+        ),
+      ],
+    );
+    await _pumpPage(tester, rig);
+
+    expect(find.text('No address'), findsOneWidget);
+    expect(find.text('fixed address'), findsNothing);
+  });
+
+  testWidgets('after TrueNAS goes back by itself, the form takes the held old '
+      'settings: the switch and the address, and Review changes is off', (
+    tester,
+  ) async {
+    final rig = await _rig();
+    await _pumpPage(tester, rig);
+
+    await tester.enterText(find.byType(TextField), '192.168.1.30/24');
+    await tester.pump();
+    await tester.tap(find.text('Review changes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Try for 60 seconds'));
+    await _transition(tester);
+    await _seconds(tester, rig, 75);
+
+    expect(find.text(TrueNasInterfaceTrial.wentBackNotice), findsOneWidget);
+    expect(
+      tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+      isFalse,
+    );
+    expect(find.widgetWithText(TextField, '192.168.1.10/24'), findsOneWidget);
+    expect(find.text('Review changes'), findsNothing);
+  });
+
+  testWidgets('Review changes shows a spinner while the review reads what '
+      'TrueNAS keeps, and a second tap does nothing', (tester) async {
+    final kept = Completer<TrueNasVersion?>();
+    final rig = await _rig(
+      extra: [truenasVersionProvider.overrideWith((ref) => kept.future)],
+    );
+    await _pumpPage(tester, rig);
+
+    await tester.enterText(find.byType(TextField), '192.168.1.30/24');
+    await tester.pump();
+    await tester.tap(find.text('Review changes'));
+    await tester.pump();
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Review changes'),
+          )
+          .onPressed,
+      isNull,
+    );
+    expect(find.text('Try the new settings on enp3s0?'), findsNothing);
+
+    kept.complete(null);
+    await _transition(tester);
+
+    expect(find.text('Try the new settings on enp3s0?'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
+  testWidgets('the address keyboard opens on digits on iOS, and on the url '
+      'keyboard elsewhere', (tester) async {
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final rig = await _rig();
+
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    await _pumpPage(tester, rig);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).keyboardType,
+      const TextInputType.numberWithOptions(signed: true, decimal: true),
+    );
+
+    await tester.pumpWidget(const SizedBox());
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    await _pumpPage(tester, rig);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).keyboardType,
+      TextInputType.url,
+    );
   });
 }

@@ -81,25 +81,42 @@ TrueNasAlias? firstIpv4Alias(List<TrueNasAlias> configured) {
   return null;
 }
 
-/// The host Cupola reconnects at after the trial, and whether the server can
-/// say which one that is.
+/// What a trial does to the address Cupola reaches TrueNAS at.
+enum TrialPath {
+  /// The change does not move the address Cupola reaches TrueNAS at: another
+  /// interface, a name, the address away from home, or a fixed change with no
+  /// new address to move to. The host stays, and the change does not touch
+  /// Cupola's way in.
+  untouched,
+
+  /// The interface carries that address and goes to DHCP. The new address is
+  /// not known, so Cupola tries the old host, where DHCP may put the machine
+  /// again.
+  dhcp,
+
+  /// The interface carries that address and takes a new fixed address. Cupola
+  /// reconnects at the new address, which is known.
+  moved,
+}
+
+/// The host Cupola reconnects at after the trial, and what the trial does to
+/// it (see [TrialPath]).
 ///
-/// DHCP after the change: the new address is not known, so Cupola tries the
-/// old host, where DHCP may put the machine again. Otherwise, when Cupola
-/// reaches TrueNAS at home through an address this interface carries now, the
-/// new first IPv4 address. In every other case (a name, another interface,
-/// the address away) the host stays the same.
-({String host, bool known}) trialHostFor({
+/// The classification comes first: when Cupola reaches TrueNAS at home through
+/// an address this interface carries now, the change is DHCP or a move; in any
+/// other case the host stays and the path is [TrialPath.untouched].
+({String host, TrialPath path}) trialHostFor({
   required String oldHost,
   required bool dhcpAfter,
   required bool onHome,
   required TrueNasInterface iface,
   required String? newAddress,
 }) {
-  if (dhcpAfter) return (host: oldHost, known: false);
   final carried = onHome && interfaceCarrying(oldHost, [iface]) != null;
-  if (carried && newAddress != null) return (host: newAddress, known: true);
-  return (host: oldHost, known: true);
+  if (!carried) return (host: oldHost, path: TrialPath.untouched);
+  if (dhcpAfter) return (host: oldHost, path: TrialPath.dhcp);
+  if (newAddress == null) return (host: oldHost, path: TrialPath.untouched);
+  return (host: newAddress, path: TrialPath.moved);
 }
 
 /// [url] with its host replaced by [host], keeping the scheme and the port,
@@ -128,21 +145,29 @@ String? keptNetworkSentence({
 }
 
 /// The blue line under the trial's review: what TrueNAS does, and where Cupola
-/// goes, when the new host is known or when DHCP may change it.
+/// goes. [newHost] is the host the trial reaches (see [trialHostFor]); [oldHost]
+/// is the host it reached before, which DHCP may give back on [TrialPath.dhcp].
 String trialInfoLine({
   required String newHost,
   required String oldHost,
-  required bool known,
+  required TrialPath path,
 }) {
   const tail =
       'if it reaches TrueNAS there, you choose to keep them. If not, TrueNAS '
       'goes back to the old settings by itself.';
-  if (!known) {
-    return 'TrueNAS tries them for $trueNasTrialSeconds seconds. Cupola tries '
-        '$oldHost, where DHCP may put it again; $tail';
-  }
-  return 'TrueNAS tries them for $trueNasTrialSeconds seconds. Cupola '
-      'reconnects at $newHost; $tail';
+  return switch (path) {
+    TrialPath.untouched =>
+      'TrueNAS tries them for $trueNasTrialSeconds seconds. Cupola reaches it '
+          'at $newHost, which this change does not touch; if it still reaches '
+          'TrueNAS, you choose to keep them. If not, TrueNAS goes back to the '
+          'old settings by itself.',
+    TrialPath.dhcp =>
+      'TrueNAS tries them for $trueNasTrialSeconds seconds. Cupola tries '
+          '$oldHost, where DHCP may put it again; $tail',
+    TrialPath.moved =>
+      'TrueNAS tries them for $trueNasTrialSeconds seconds. Cupola reconnects '
+          'at $newHost; $tail',
+  };
 }
 
 /// The first IPv4 alias as `address/prefix`, or null when there is none or the

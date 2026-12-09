@@ -220,9 +220,10 @@ class _AvailableCard extends ConsumerWidget {
         ],
         const SizedBox(height: AppSpacing.sm),
         Text(
-          'TrueNAS downloads it and installs it beside the running system. '
-          'Nothing stops until you restart; then apps and shares are away for '
-          'about 10 minutes.',
+          'TrueNAS downloads it and installs it beside the running system, and '
+          'starts on it at the next restart, whenever that comes. Nothing stops '
+          'until then; at that restart apps and shares are away for about 10 '
+          'minutes.',
           style: _bodyStyle(context),
         ),
         const SizedBox(height: AppSpacing.md),

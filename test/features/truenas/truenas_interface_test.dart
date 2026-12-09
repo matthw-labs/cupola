@@ -116,6 +116,11 @@ void main() {
       type: 'PHYSICAL',
       addresses: ['192.168.1.10/24'],
     );
+    const other = TrueNasInterface(
+      name: 'enp2s0',
+      type: 'PHYSICAL',
+      addresses: ['192.168.1.50/24'],
+    );
 
     test(
       'at home, through an address this interface carries: the new address',
@@ -128,11 +133,12 @@ void main() {
           newAddress: '192.168.1.30',
         );
         expect(host.host, '192.168.1.30');
-        expect(host.known, isTrue);
+        expect(host.path, TrialPath.moved);
       },
     );
 
-    test('DHCP after the change: the old host, and not known', () {
+    test('DHCP after the change on the carrying interface: the old host, and '
+        'the DHCP path', () {
       final host = trialHostFor(
         oldHost: '192.168.1.10',
         dhcpAfter: true,
@@ -141,10 +147,35 @@ void main() {
         newAddress: null,
       );
       expect(host.host, '192.168.1.10');
-      expect(host.known, isFalse);
+      expect(host.path, TrialPath.dhcp);
     });
 
-    test('a name, another interface or the address away: the same host', () {
+    test('DHCP on another interface: the host stays, and the change does not '
+        'touch it', () {
+      final host = trialHostFor(
+        oldHost: '192.168.1.10',
+        dhcpAfter: true,
+        onHome: true,
+        iface: const TrueNasInterface(name: 'enp2s0', type: 'PHYSICAL'),
+        newAddress: null,
+      );
+      expect(host.host, '192.168.1.10');
+      expect(host.path, TrialPath.untouched);
+    });
+
+    test('a fixed address on another interface: the host stays, untouched', () {
+      final host = trialHostFor(
+        oldHost: '192.168.1.10',
+        dhcpAfter: false,
+        onHome: true,
+        iface: other,
+        newAddress: '192.168.1.60',
+      );
+      expect(host.host, '192.168.1.10');
+      expect(host.path, TrialPath.untouched);
+    });
+
+    test('a name, the address away from home: the host stays, untouched', () {
       final name = trialHostFor(
         oldHost: 'nas.local',
         dhcpAfter: false,
@@ -153,15 +184,7 @@ void main() {
         newAddress: '192.168.1.30',
       );
       expect(name.host, 'nas.local');
-
-      final other = trialHostFor(
-        oldHost: '10.9.9.9',
-        dhcpAfter: false,
-        onHome: true,
-        iface: iface,
-        newAddress: '192.168.1.30',
-      );
-      expect(other.host, '10.9.9.9');
+      expect(name.path, TrialPath.untouched);
 
       final away = trialHostFor(
         oldHost: '192.168.1.10',
@@ -171,6 +194,19 @@ void main() {
         newAddress: '192.168.1.30',
       );
       expect(away.host, '192.168.1.10');
+      expect(away.path, TrialPath.untouched);
+    });
+
+    test('a name with DHCP on the interface: still untouched, not DHCP', () {
+      final name = trialHostFor(
+        oldHost: 'nas.local',
+        dhcpAfter: true,
+        onHome: true,
+        iface: iface,
+        newAddress: null,
+      );
+      expect(name.host, 'nas.local');
+      expect(name.path, TrialPath.untouched);
     });
   });
 
@@ -230,7 +266,7 @@ void main() {
       trialInfoLine(
         newHost: '192.168.1.30',
         oldHost: '192.168.1.10',
-        known: true,
+        path: TrialPath.moved,
       ),
       'TrueNAS tries them for 60 seconds. Cupola reconnects at 192.168.1.30; '
       'if it reaches TrueNAS there, you choose to keep them. If not, TrueNAS '
@@ -240,11 +276,26 @@ void main() {
       trialInfoLine(
         newHost: '192.168.1.10',
         oldHost: '192.168.1.10',
-        known: false,
+        path: TrialPath.dhcp,
       ),
       'TrueNAS tries them for 60 seconds. Cupola tries 192.168.1.10, where DHCP '
       'may put it again; if it reaches TrueNAS there, you choose to keep them. '
       'If not, TrueNAS goes back to the old settings by itself.',
+    );
+  });
+
+  test('the trial line of an untouched change names the host it reaches and '
+      'says the change does not touch it', () {
+    expect(
+      trialInfoLine(
+        newHost: '192.168.1.10',
+        oldHost: '192.168.1.10',
+        path: TrialPath.untouched,
+      ),
+      'TrueNAS tries them for 60 seconds. Cupola reaches it at 192.168.1.10, '
+      'which this change does not touch; if it still reaches TrueNAS, you '
+      'choose to keep them. If not, TrueNAS goes back to the old settings by '
+      'itself.',
     );
   });
 }
