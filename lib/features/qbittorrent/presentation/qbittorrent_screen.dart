@@ -20,6 +20,7 @@ import 'package:cupola/features/qbittorrent/presentation/qbittorrent_provider.da
 import 'package:cupola/features/qbittorrent/presentation/widgets/torrent_list_controls.dart';
 import 'package:cupola/features/services/presentation/service_kpi_provider.dart';
 import 'package:cupola/features/qbittorrent/presentation/widgets/torrent_selection_bar.dart';
+import 'package:cupola/features/qbittorrent/presentation/widgets/torrent_row_menu.dart';
 import 'package:cupola/features/qbittorrent/presentation/widgets/torrent_tile.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -109,7 +110,7 @@ class _QbittorrentScreenState extends ConsumerState<QbittorrentScreen> {
           ),
           TorrentSelectionBar(
             onConfirmDelete: () =>
-                confirmDeleteTorrents(context, ref, selectedHashes),
+                confirmRemoveTorrents(context, ref, selectedHashes),
           ),
         ],
       ),
@@ -277,6 +278,11 @@ class _QbittorrentScreenState extends ConsumerState<QbittorrentScreen> {
               showStatusMarker: states[torrent]!.label != section,
               selected: selectedHashes.contains(torrent.hash),
               sampleAge: sampleAge,
+              // Not while a selection is being made: the bar acts on the
+              // selection then, and a menu on one row would act on another set.
+              actions: selectedHashes.isEmpty
+                  ? TorrentRowMenu(torrent: torrent)
+                  : null,
               onTap: () {
                 if (selectedHashes.isNotEmpty) {
                   _toggleSelection(ref, torrent.hash);

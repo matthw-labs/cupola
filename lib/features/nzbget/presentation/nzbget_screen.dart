@@ -400,7 +400,7 @@ class _QueueTile extends ConsumerWidget {
           failureMessage: 'Could not resume the job',
           invalidate: _nzbgetInvalidateAfterAction,
         );
-      case DownloadQueueCommand.delete:
+      case DownloadQueueCommand.remove:
         _confirmDelete(context, ref);
     }
   }
@@ -412,15 +412,18 @@ class _QueueTile extends ConsumerWidget {
   /// and whether it clears what was already downloaded depends on the
   /// server's own settings and version: a checkbox here would be a promise
   /// this app cannot check. The sentence says only what the API does say.
+  ///
+  /// The verb is the lexicon's *Remove download*, as on the other three
+  /// clients and on Activity.
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
     final result = await showAppConfirmDialog(
       context: context,
       icon: Icons.delete_outline_rounded,
-      title: 'Delete this job?',
+      title: 'Remove this job?',
       message:
           '${group.name} leaves the NZBGet queue and stops downloading. '
           'NZBGet moves it to its history.',
-      confirmLabel: 'Delete job',
+      confirmLabel: 'Remove job',
     );
     if (!result.confirmed || !context.mounted) return;
 
@@ -428,7 +431,7 @@ class _QueueTile extends ConsumerWidget {
       context,
       ref,
       action: (c) => c.deleteGroup(group.nzbId),
-      successMessage: 'Job removed',
+      successMessage: 'Removed',
       failureMessage: 'Could not remove the job',
       invalidate: _nzbgetInvalidateAfterAction,
     );

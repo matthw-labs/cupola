@@ -164,6 +164,50 @@ void main() {
       },
     );
 
+    test('the list asks for the per-torrent limits, so the menu can start '
+        'from them', () async {
+      final adapter = ScriptedHttpAdapter([
+        _ok({
+          'torrents': [
+            {
+              'id': 1,
+              'hashString': 'h1',
+              'name': 'Torrent 1',
+              'downloadLimit': 1500,
+              'downloadLimited': true,
+              'uploadLimit': 500,
+              'uploadLimited': false,
+            },
+          ],
+        }),
+      ]);
+      final client = TransmissionClient(
+        url: 'https://nas.local:9091',
+        dio: _dio(adapter),
+      );
+
+      final torrent = (await client.torrents()).single;
+
+      final fields =
+          ((adapter.lastRequest.body as Map)['arguments'] as Map)['fields']
+              as List;
+      // A field the list does not ask for is a field the limit dialog cannot
+      // start from: it would open on 0 over a torrent capped at 1500.
+      expect(
+        fields,
+        containsAll(<String>[
+          'downloadLimit',
+          'downloadLimited',
+          'uploadLimit',
+          'uploadLimited',
+        ]),
+      );
+      expect(torrent.downloadLimit, 1500);
+      expect(torrent.downloadLimited, isTrue);
+      expect(torrent.uploadLimit, 500);
+      expect(torrent.uploadLimited, isFalse);
+    });
+
     test('a seedbox\'s worth of torrents reads the same off the UI '
         'isolate', () async {
       final adapter = ScriptedHttpAdapter([

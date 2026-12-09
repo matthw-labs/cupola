@@ -77,6 +77,18 @@ class _ScriptedClient extends TransmissionClient {
   @override
   Future<TransmissionSession> session() async => scriptedSession;
 
+  /// The same `session-stats` answer the rail reads, so a Session region built
+  /// here has its three counters rather than an answer nobody scripted.
+  @override
+  Future<TransmissionStats> stats() async => TransmissionStats.fromJson({
+    'downloadSpeed': 0,
+    'uploadSpeed': 0,
+    'torrentCount': 0,
+    'activeTorrentCount': 0,
+    'pausedTorrentCount': 0,
+    'current-stats': {'downloadedBytes': 1024, 'uploadedBytes': 2048},
+  });
+
   @override
   Future<int?> freeSpace(String path) async {
     freeSpaceCalls.add(path);
@@ -303,9 +315,30 @@ void main() {
       'speed-limit-up-enabled': false,
     });
 
+    TransmissionStats stats({int downloaded = 0, int uploaded = 0}) =>
+        TransmissionStats.fromJson({
+          'downloadSpeed': 0,
+          'uploadSpeed': 0,
+          'torrentCount': 0,
+          'activeTorrentCount': 0,
+          'pausedTorrentCount': 0,
+          'current-stats': {
+            'downloadedBytes': downloaded,
+            'uploadedBytes': uploaded,
+          },
+        });
+
+    TransmissionSessionFact fact(
+      List<TransmissionSessionFact> facts,
+      String label,
+    ) => facts.firstWhere((f) => f.label == label);
+
     test('slow mode is informational, never a fault', () {
-      final facts = transmissionSessionFacts(session(alt: true));
-      final slowMode = facts.first;
+      final facts = transmissionSessionFacts(
+        session(alt: true),
+        stats: stats(),
+      );
+      final slowMode = fact(facts, 'Slow mode');
 
       expect(slowMode.label, 'Slow mode');
       expect(slowMode.value, 'On');
@@ -315,8 +348,45 @@ void main() {
       expect(slowMode.tone, isNot(StatusTone.warning));
     });
 
+    test('the session totals lead the region, as qBittorrent\'s do', () {
+      final facts = transmissionSessionFacts(
+        session(),
+        stats: stats(downloaded: 3 * 1024 * 1024, uploaded: 6 * 1024 * 1024),
+      );
+
+      // The same three rows qBittorrent's Session region opens with, in the
+      // same order and words: one question, two clients.
+      expect(facts.take(3).map((f) => f.label), [
+        'Downloaded this session',
+        'Uploaded this session',
+        'Session ratio',
+      ]);
+      expect(facts.take(3).map((f) => f.value), [
+        '3.0\u00A0MB',
+        '6.0\u00A0MB',
+        '2.00',
+      ]);
+    });
+
+    test(
+      'a session that has downloaded nothing reads no ratio, never 0.00',
+      () {
+        final facts = transmissionSessionFacts(
+          session(),
+          stats: stats(uploaded: 1024),
+        );
+
+        expect(fact(facts, 'Session ratio').value, '—');
+        // A counter that answered 0 is an answer, not a missing figure.
+        expect(fact(facts, 'Downloaded this session').value, '0\u00A0B');
+      },
+    );
+
     test('slow mode off is neutral and explains what does apply', () {
-      final slowMode = transmissionSessionFacts(session()).first;
+      final slowMode = fact(
+        transmissionSessionFacts(session(), stats: stats()),
+        'Slow mode',
+      );
 
       expect(slowMode.value, 'Off');
       expect(slowMode.tone, StatusTone.neutral);
@@ -324,9 +394,10 @@ void main() {
     });
 
     test('free space nobody could measure reads an em dash, never 0 B', () {
-      final free = transmissionSessionFacts(
-        session(),
-      ).firstWhere((f) => f.label == 'Free space');
+      final free = fact(
+        transmissionSessionFacts(session(), stats: stats()),
+        'Free space',
+      );
 
       expect(free.value, '—');
       expect(free.value, isNot(contains('0')));
@@ -337,24 +408,32 @@ void main() {
     });
 
     test('free space that was measured prints a size', () {
-      final free = transmissionSessionFacts(
-        session(),
-        freeSpaceBytes: 2 * 1024 * 1024 * 1024 * 1024,
-      ).firstWhere((f) => f.label == 'Free space');
+      final free = fact(
+        transmissionSessionFacts(
+          session(),
+          stats: stats(),
+          freeSpaceBytes: 2 * 1024 * 1024 * 1024 * 1024,
+        ),
+        'Free space',
+      );
 
       expect(free.value, '2.0\u00A0TB');
     });
 
     test('a daemon that named no download directory says so', () {
-      final free = transmissionSessionFacts(
-        session(downloadDir: '   '),
-      ).firstWhere((f) => f.label == 'Free space');
+      final free = fact(
+        transmissionSessionFacts(session(downloadDir: '   '), stats: stats()),
+        'Free space',
+      );
 
       expect(free.detail, 'download directory unknown');
     });
 
     test('each row speaks as one sentence', () {
-      final slowMode = transmissionSessionFacts(session(alt: true)).first;
+      final slowMode = fact(
+        transmissionSessionFacts(session(alt: true), stats: stats()),
+        'Slow mode',
+      );
 
       expect(slowMode.spoken, 'Slow mode, On, alternative limits are in force');
     });
@@ -717,9 +796,12 @@ void main() {
         transmissionSessionFactsProvider.future,
       );
 
-      // Three good rows survive the fourth call failing, taking the region
+      // Every other row survives the fourth call failing; taking the region
       // down to report a missing figure is the trade the em-dash rule refuses.
       expect(facts.map((f) => f.label), [
+        'Downloaded this session',
+        'Uploaded this session',
+        'Session ratio',
         'Slow mode',
         'Download limit',
         'Upload limit',

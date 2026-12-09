@@ -223,6 +223,31 @@ void main() {
     });
   });
 
+  group('sabnzbdDiskFact: the free space the queue already answers', () {
+    test('reads the download folder\'s free space in the house units', () {
+      final fact = sabnzbdDiskFact(_queue(diskFreeGb: 500));
+
+      expect(fact.titleLine, 'Free space\u00A0· 500\u00A0GB');
+      expect(fact.detail, 'the download folder');
+      expect(fact.full, isFalse);
+      expect(fact.spoken, startsWith('Free space, 500\u00A0GB'));
+    });
+
+    test('a payload without diskspace1 reads an em dash, never 0 B', () {
+      final fact = sabnzbdDiskFact(_queue());
+      // 0 B on this row would say "full", which is the reading a person acts
+      // on and the one nobody established.
+      expect(fact.value, '—');
+      expect(fact.full, isFalse);
+    });
+
+    test('a full disk is 0 B and the region\'s one fault', () {
+      final fact = sabnzbdDiskFact(_queue(diskFreeGb: 0));
+      expect(fact.value, '0\u00A0B');
+      expect(fact.full, isTrue);
+    });
+  });
+
   group('sabnzbdQueuePreview', () {
     test('keeps SABnzbd\'s own order and caps the preview', () {
       final section = sabnzbdQueuePreview(

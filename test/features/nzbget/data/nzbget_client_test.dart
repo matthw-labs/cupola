@@ -55,6 +55,9 @@ void main() {
       expect(status.remainingSizeMb, 1500);
       expect(status.paused, isFalse);
       expect(status.rateLabel, '2.0\u00A0MB/\u2060s');
+      // The Disk region's figure, which the daemon has always reported beside
+      // the rate.
+      expect(status.writingDiskFreeMb, 3200000);
     });
 
     test('listGroups parses queue progress', () async {

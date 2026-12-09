@@ -78,6 +78,7 @@ export 'balanced_columns.dart';
 
 // Form & Input
 export 'search_bar_header.dart';
+export 'value_field_dialog.dart';
 
 // Artwork
 export 'artwork_decode.dart';

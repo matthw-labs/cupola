@@ -15,9 +15,9 @@
 /// one that is missing:
 ///
 ///  * **Disk free** as a figure of its own: [NzbgetStatus] parses it
-///    (`writingDiskFreeMb`), and it is read where it changes what is true,
-///    the Status figure saying `Disk full` for a queue the disk stopped
-///    (`nzbgetQueueStoppedByDisk`), not drawn as a number beside it.
+///    (`writingDiskFreeMb`), and it is drawn by the Disk region, where it is
+///    also read where it changes what is true: the Status figure saying `Disk
+///    full` for a queue the disk stopped (`nzbgetQueueStoppedByDisk`).
 ///  * **The speed limit** ("no limit" under the Speed tile): same call, same
 ///    gap: `DownloadLimit` is dropped by the model. The client can *set* a rate
 ///    (`rate`) and cannot read the one in force.
@@ -37,6 +37,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/providers/provider_retry.dart';
+import 'package:cupola/core/models/service_kpi.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/status/media_status.dart';
 import 'package:cupola/core/utils/arr_activity_display.dart'
@@ -362,6 +363,65 @@ final nzbgetOverviewQueueProvider =
       }
       return nzbgetQueueSection(groups, status: status);
     }, retry: noProviderRetry);
+
+// ─── Disk ───────────────────────────────────────────────────────────────────
+
+/// The Disk region's one row: how much room is left where NZBGet writes.
+///
+/// The same figure Transmission's Session region draws under `Free space`, and
+/// drawn the same way: the value on the title line with its label, the folder it
+/// measured underneath. The result also decides a paused queue's reason
+/// ([nzbgetQueueStoppedByDisk]), so the row and the Status readout cannot
+/// disagree about whether the disk is the cause.
+@immutable
+class NzbgetDiskFact {
+  const NzbgetDiskFact({
+    required this.value,
+    required this.detail,
+    required this.full,
+  });
+
+  /// `1.2 TB`, or `—` when `status` carried neither free-space field: a figure
+  /// nobody reported is never a zero, which on this row would say "full".
+  final String value;
+
+  /// Which folder was measured, in the words of the answer.
+  final String detail;
+
+  /// Whether the disk is out of room: the one fault this row can carry, and the
+  /// reason a queue stopped on its own.
+  final bool full;
+
+  String get titleLine => 'Free space\u00A0· $value';
+
+  String get spoken => joinSpokenParts(['Free space', value, detail]);
+}
+
+/// The Disk row, from the `status` NZBGet already answers.
+///
+/// [NzbgetStatus.writingDiskFreeMb] already prefers `InterDir` (where a running
+/// download is written) over `DestDir` (where it lands), so the row measures the
+/// volume the next grab actually fills, exactly as Transmission's row measures
+/// its incomplete directory when one is in force. Neither path is in the
+/// payload, so the detail says which of the two was measured rather than
+/// pretending to know the folder.
+NzbgetDiskFact nzbgetDiskFact(NzbgetStatus status) {
+  final mb = status.writingDiskFreeMb;
+  return NzbgetDiskFact(
+    value: mb == null ? ServiceKpi.unavailableValue : formatMegabytes(mb),
+    detail: status.freeInterDiskSpaceMb != null
+        ? 'where it writes while downloading'
+        : 'the destination folder',
+    full: mb != null && mb <= 0,
+  );
+}
+
+/// The Disk region, from the `status` the rail already loaded.
+final nzbgetOverviewDiskProvider = FutureProvider.autoDispose<NzbgetDiskFact>((
+  ref,
+) async {
+  return nzbgetDiskFact(await ref.watch(nzbgetStatusProvider.future));
+}, retry: noProviderRetry);
 
 // ─── History ────────────────────────────────────────────────────────────────
 

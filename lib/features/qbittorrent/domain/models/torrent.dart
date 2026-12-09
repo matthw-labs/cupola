@@ -133,6 +133,16 @@ class Torrent {
   final double ratioLimit;
   final int maxSeedingTime;
 
+  /// `completion_on`: epoch **seconds** when the download finished, or a
+  /// non-positive sentinel (`-1`, and `0` from a payload that omitted the
+  /// field) for one that has not.
+  ///
+  /// **Not [completed].** qBittorrent's `completed` on the same answer is a
+  /// *byte count*, the amount downloaded so far; reading it as a date is how a
+  /// "finished today" list ends up full of torrents that never finished (or
+  /// empty of the ones that did). The timestamp is parsed here and only here.
+  final int completionOn;
+
   const Torrent({
     required this.hash,
     required this.name,
@@ -169,6 +179,7 @@ class Torrent {
     this.maxRatio = -1,
     this.ratioLimit = -1,
     this.maxSeedingTime = -1,
+    this.completionOn = 0,
   });
 
   factory Torrent.fromJson(Map<String, dynamic> json) {
@@ -188,6 +199,7 @@ class Torrent {
       ratio: parseDouble(json['ratio']),
       addedOn: parseInt(json['added_on']),
       completed: parseInt(json['completed']),
+      completionOn: parseInt(json['completion_on']),
       leechers: parseInt(json['num_leechs']),
       seeders: parseInt(json['num_seeds']),
       swarmSeeds: json['num_complete'] is num

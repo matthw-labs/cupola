@@ -239,6 +239,66 @@ void main() {
     });
   });
 
+  group('nzbgetDiskFact: the free space status already answers', () {
+    test('measures the destination folder when that is all NZBGet says', () {
+      final fact = nzbgetDiskFact(
+        const NzbgetStatus(
+          downloadRateBytes: 0,
+          remainingSizeMb: 0,
+          paused: false,
+          freeDiskSpaceMb: 9000,
+        ),
+      );
+
+      expect(fact.titleLine, 'Free space\u00A0· 8.8\u00A0GB');
+      expect(fact.detail, 'the destination folder');
+      expect(fact.full, isFalse);
+    });
+
+    test('prefers InterDir, where a running download is written', () {
+      final fact = nzbgetDiskFact(
+        const NzbgetStatus(
+          downloadRateBytes: 0,
+          remainingSizeMb: 0,
+          paused: false,
+          freeDiskSpaceMb: 9000,
+          freeInterDiskSpaceMb: 180,
+        ),
+      );
+
+      // The volume a grab is filling right now, not the one it lands on when
+      // it finishes: the same reading Transmission's row makes of its
+      // incomplete directory.
+      expect(fact.value, '180\u00A0MB');
+      expect(fact.detail, 'where it writes while downloading');
+    });
+
+    test('a status without either field reads an em dash, never 0 B', () {
+      final fact = nzbgetDiskFact(
+        const NzbgetStatus(
+          downloadRateBytes: 0,
+          remainingSizeMb: 0,
+          paused: false,
+        ),
+      );
+      expect(fact.value, '—');
+      expect(fact.full, isFalse);
+    });
+
+    test('a full disk is 0 B and the region\'s one fault', () {
+      final fact = nzbgetDiskFact(
+        const NzbgetStatus(
+          downloadRateBytes: 0,
+          remainingSizeMb: 0,
+          paused: false,
+          freeDiskSpaceMb: 0,
+        ),
+      );
+      expect(fact.value, '0\u00A0B');
+      expect(fact.full, isTrue);
+    });
+  });
+
   group('nzbgetHistoryOutcome', () {
     test('a failure names the reason in words, not in NZBGet\'s code', () {
       expect(nzbgetHistoryOutcome('FAILURE/PAR'), (

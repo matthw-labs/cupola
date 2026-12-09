@@ -118,6 +118,10 @@ class TransmissionTorrent {
     required this.isStalled,
     required this.labels,
     required this.recheckProgress,
+    this.downloadLimit = 0,
+    this.downloadLimited = false,
+    this.uploadLimit = 0,
+    this.uploadLimited = false,
     this.missingSortFields = const {},
   });
 
@@ -190,6 +194,19 @@ class TransmissionTorrent {
 
   /// 0..1 while [TransmissionStatus.check] is running.
   final double recheckProgress;
+
+  /// This torrent's own speed limits, in **kilobytes** per second: the unit
+  /// every *limit* in this API uses even though every *rate* it reports is
+  /// bytes per second. [downloadLimited] is the flag that makes the figure
+  /// apply, and Transmission keeps the number while it is false, so a limit
+  /// that is off must be read as off rather than as the value beside it.
+  ///
+  /// The torrent menu starts its limit dialog from these
+  /// ([TransmissionClient.setSpeedLimits] writes them back).
+  final int downloadLimit;
+  final bool downloadLimited;
+  final int uploadLimit;
+  final bool uploadLimited;
 
   /// The durable identifier to send in an RPC `ids` array.
   ///
@@ -283,6 +300,10 @@ class TransmissionTorrent {
           ? rawLabels.map((e) => e.toString()).toList(growable: false)
           : const [],
       recheckProgress: parseDouble(json['recheckProgress']),
+      downloadLimit: parseInt(json['downloadLimit']),
+      downloadLimited: parseBool(json['downloadLimited']),
+      uploadLimit: parseInt(json['uploadLimit']),
+      uploadLimited: parseBool(json['uploadLimited']),
     );
   }
 }

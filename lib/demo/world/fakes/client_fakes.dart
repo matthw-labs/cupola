@@ -373,12 +373,23 @@ class TransmissionFake extends ServiceFake {
           'alt-speed-enabled': false,
         });
       case 'session-stats':
+        final moved = rows.fold<int>(
+          0,
+          (sum, d) => sum + (d.size - d.sizeLeft),
+        );
         return ok({
           'downloadSpeed': rows.fold<int>(0, (sum, d) => sum + d.speed),
           'uploadSpeed': 0,
           'activeTorrentCount': rows.length,
           'pausedTorrentCount': 0,
           'torrentCount': rows.length,
+          // The counters the Session region leads with. A daemon that has been
+          // up for three hours and given back part of what it took.
+          'current-stats': {
+            'downloadedBytes': moved,
+            'uploadedBytes': (moved * 0.42).round(),
+            'secondsActive': 3 * 3600,
+          },
         });
       case 'torrent-get':
         final now = c.now.millisecondsSinceEpoch ~/ 1000;

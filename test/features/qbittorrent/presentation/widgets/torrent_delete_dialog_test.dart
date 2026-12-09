@@ -18,7 +18,7 @@ Future<void> _open(
           onPressed: () async {
             final result = await showTorrentDeleteDialog(
               context: context,
-              title: multi ? 'Delete 3 torrents?' : 'Delete torrent?',
+              title: multi ? 'Remove 3 torrents?' : 'Remove torrent?',
               message: 'It leaves qBittorrent.',
               multi: multi,
             );
@@ -40,7 +40,7 @@ void main() {
     await _open(tester);
 
     final confirm = find.byType(FilledButton);
-    expect(find.widgetWithText(FilledButton, 'Delete torrent'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Remove torrent'), findsOneWidget);
     // The theme's own button: nothing here is red any more.
     expect(tester.widget<FilledButton>(confirm).style, isNull);
     // The one sentence about what cannot come back sits on the option.
@@ -54,7 +54,7 @@ void main() {
     await tester.tap(find.byType(Checkbox));
     await tester.pumpAndSettle();
     expect(
-      find.widgetWithText(FilledButton, 'Delete torrent and files'),
+      find.widgetWithText(FilledButton, 'Remove torrent and files'),
       findsOneWidget,
     );
   });
@@ -62,7 +62,7 @@ void main() {
   testWidgets('a selection of several says torrents', (tester) async {
     await _open(tester, multi: true);
     expect(
-      find.widgetWithText(FilledButton, 'Delete torrents'),
+      find.widgetWithText(FilledButton, 'Remove torrents'),
       findsOneWidget,
     );
   });
@@ -74,7 +74,7 @@ void main() {
     await _open(tester, onResult: (r) => result = r);
     await tester.tap(find.byType(Checkbox));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Delete torrent and files'));
+    await tester.tap(find.text('Remove torrent and files'));
     await tester.pumpAndSettle();
 
     expect(result?.confirmed, isTrue);

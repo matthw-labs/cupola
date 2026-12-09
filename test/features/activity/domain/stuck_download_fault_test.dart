@@ -158,9 +158,11 @@ void main() {
   });
 
   group('the ways out', () {
-    test('a torrent added to qBittorrent by hand asks for peers again; one '
-        "in Transmission opens its client, the app's only way in", () {
-      // qBittorrent 5, live: a magnet nobody shares, no arr behind it.
+    test('a torrent added by hand asks its client for peers again, on either '
+        'torrent client', () {
+      // qBittorrent 5 and Transmission 4, live: a magnet nobody shares, no arr
+      // behind it. Both re-announce a torrent by hash; the two usenet clients
+      // have no such call.
       final byHand = _stuck(
         service: ServiceKey.qbittorrent,
         id: '0123456789abcdef0123456789abcdef01234567',
@@ -177,7 +179,11 @@ void main() {
         id: '89abcdef0123456789abcdef0123456789abcdef',
         downloadId: null,
       );
-      expect(stuckActionsFor(transmission).primary, StuckAction.openClient);
+      expect(canLookForPeers(transmission), isTrue);
+      expect(stuckActionsFor(transmission).primary, StuckAction.lookForPeers);
+      expect(stuckActionsFor(transmission).secondary, [
+        StuckAction.keepWaiting,
+      ]);
     });
 
     test('nobody has the file: another download first, then Remove and '
@@ -208,7 +214,7 @@ void main() {
       expect(actions.primary, StuckAction.tryAnotherDownload);
     });
 
-    test('a torrent no arr asked for: peers, or its client', () {
+    test('a torrent no arr asked for asks for peers, or waits', () {
       expect(
         stuckActionsFor(
           _stuck(service: ServiceKey.qbittorrent, id: 'abc123'),
@@ -222,7 +228,7 @@ void main() {
           clientLabel: 'Transmission',
         ),
       );
-      expect(transmission.primary, StuckAction.openClient);
+      expect(transmission.primary, StuckAction.lookForPeers);
       expect(transmission.secondary, [StuckAction.keepWaiting]);
     });
 

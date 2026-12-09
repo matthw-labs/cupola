@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/features/services/domain/services_semantics.dart';
 import 'package:cupola/core/utils/sample_age.dart';
@@ -22,9 +23,9 @@ import 'package:cupola/features/settings/data/settings_provider.dart';
 /// The first tab of SABnzbd's service home.
 ///
 /// Overview alone carries the identity block and the readouts: Queue, History
-/// and Servers are each one kind of record, and then the two regions this
-/// client can actually fill: **what is downloading now**, and **what finished
-/// today, failures first**.
+/// and Servers are each one kind of record, and then the three regions this
+/// client can actually fill: **what is downloading now**, **what finished
+/// today, failures first**, and **the disk the next grab will fill**.
 ///
 /// **Queue before History**, which is the board's order and the spine's: the
 /// service's own work first, history last. On the wide artboard the queue is
@@ -83,6 +84,7 @@ class SabnzbdOverviewScreen extends StatelessWidget {
         const _HistoryAttention(),
         const _QueueSection(),
         ServiceOverviewPlaced.side(child: const _HistoryTodaySection()),
+        ServiceOverviewPlaced.side(child: const _DiskSection()),
       ],
     );
   }
@@ -134,6 +136,7 @@ void _refresh(WidgetRef ref) {
   ref.invalidate(sabnzbdOverviewHistoryPageProvider);
   ref.invalidate(sabnzbdOverviewQueueProvider);
   ref.invalidate(sabnzbdOverviewHistoryProvider);
+  ref.invalidate(sabnzbdOverviewDiskProvider);
 }
 
 // ─── 1. Queue ───────────────────────────────────────────────────────────────
@@ -364,6 +367,76 @@ class _HistoryRow extends StatelessWidget {
       // announcement.
       titleColor: entry.failed ? tone : null,
       detail: entry.detail,
+    );
+  }
+}
+
+// ─── 3. Disk ────────────────────────────────────────────────────────────────
+
+/// How much room is left where the next download lands.
+///
+/// The row every torrent Overview has had from the start, and the one figure a
+/// usenet user reads before starting a 40 GB grab. It was already in the
+/// payload the Queue section reads (it is what tells a paused queue apart from
+/// one the disk stopped), so drawing it costs no request.
+///
+/// No link: SABnzbd's bar has no Disk tab, and a heading over nothing is a
+/// promise the app cannot keep.
+class _DiskSection extends ConsumerWidget {
+  const _DiskSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final disk = ref.watch(sabnzbdOverviewDiskProvider);
+    // Folded from the queue's own answer, so a queue that failed is said once,
+    // by the Queue section above this one: a second line naming the same cause
+    // in the same page is the page repeating itself.
+    if (disk.hasError) return const SizedBox.shrink();
+
+    return ServiceOverviewSection(
+      service: ServiceKey.sabnzbd,
+      title: 'Disk',
+      child: AsyncValueWidget<SabnzbdDiskFact>.section(
+        value: disk,
+        service: ServiceKey.sabnzbd,
+        consequence: 'the free space is not shown',
+        loadingLabel: 'Loading free space',
+        onRetry: () => ref.invalidate(sabnzbdQueueProvider),
+        skeleton: const ServiceOverviewRowsSkeleton(rows: 1),
+        data: (fact) => _DiskRow(fact: fact),
+      ),
+    );
+  }
+}
+
+class _DiskRow extends StatelessWidget {
+  const _DiskRow({required this.fact});
+
+  final SabnzbdDiskFact fact;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    // Through the tone rule: a full disk is the one fault here, and the same
+    // amber the Status readout would wear for it.
+    final tone = statusToneColor(
+      colorScheme,
+      fact.full ? StatusTone.warning : StatusTone.neutral,
+      surface: colorScheme.surfaceContainerLow,
+    );
+
+    return ServiceOverviewRow(
+      spoken: fact.spoken,
+      leading: Icon(
+        Icons.sd_storage_outlined,
+        size: DesignTokens.sizeIcon,
+        color: tone,
+      ),
+      // The value rides the title line, as Transmission's Session region draws
+      // the same fact: the trailing slot is one line and ellipsises, and these
+      // values are prose beside a folder name.
+      title: fact.titleLine,
+      detail: fact.detail,
     );
   }
 }

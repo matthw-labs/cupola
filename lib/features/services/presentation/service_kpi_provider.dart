@@ -1831,6 +1831,9 @@ List<ServiceKpi> _transmissionKpisFrom(
   List<TransmissionTorrent> torrents,
 ) {
   final downloading = torrents.where((t) => t.status.isIncoming).length;
+  final seeding = torrents
+      .where((t) => t.status == TransmissionStatus.seed)
+      .length;
   final stalled = torrents.where((t) => t.warning != null).length;
 
   return [
@@ -1849,6 +1852,14 @@ List<ServiceKpi> _transmissionKpisFrom(
       label: 'Active',
       value: formatCount(stats.activeTorrentCount),
       icon: Icons.bolt_rounded,
+    ),
+    // qBittorrent's rail carries the same figure in the same place: a seedbox
+    // that is doing exactly what it was asked to looks idle on a rail that
+    // counts only what is downloading.
+    ServiceKpi(
+      label: 'Seeding',
+      value: formatCount(seeding),
+      icon: Icons.upload_rounded,
     ),
     ServiceKpi(
       label: 'Downloading',

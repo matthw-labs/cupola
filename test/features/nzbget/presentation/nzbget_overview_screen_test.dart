@@ -38,7 +38,7 @@ void main() {
       tester
           .widgetList<SectionHeader>(find.byType(SectionHeader))
           .map((header) => header.title),
-      ['Queue', 'History'],
+      ['Queue', 'History', 'Disk'],
     );
     // Absent rather than stubbed: the client has no `config`, no `listfeeds`
     // and no `log`.
@@ -56,7 +56,7 @@ void main() {
       tester
           .widgetList<SectionHeader>(find.byType(SectionHeader))
           .map((header) => header.semanticHint),
-      [null, 'opens the NZBGet History tab'],
+      [null, 'opens the NZBGet History tab', null],
     );
   });
 
@@ -83,6 +83,34 @@ void main() {
       );
     },
   );
+
+  testWidgets('the Disk section draws the free space status answered', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      status: const NzbgetStatus(
+        downloadRateBytes: 0,
+        remainingSizeMb: 0,
+        paused: false,
+        freeDiskSpaceMb: 9000,
+      ),
+    );
+
+    expect(find.text('Disk'), findsOneWidget);
+    expect(find.text('Free space\u00A0· 8.8\u00A0GB'), findsOneWidget);
+    expect(find.text('the destination folder'), findsOneWidget);
+  });
+
+  testWidgets('a status that did not answer costs the disk, not the history', (
+    tester,
+  ) async {
+    await _pump(tester, failStatus: true);
+
+    expect(find.text('Disk'), findsOneWidget);
+    // One failed document never turns the sections beside it into an error.
+    expect(find.text('History'), findsOneWidget);
+  });
 
   testWidgets('a queue row is spoken as one sentence', (tester) async {
     await _pump(
@@ -160,8 +188,8 @@ void main() {
       find.textContaining(", so today's downloads are not shown."),
       findsOneWidget,
     );
-    // …and the other one still drew its heading.
-    expect(find.byType(SectionHeader), findsNWidgets(2));
+    // …and the other two still drew their headings.
+    expect(find.byType(SectionHeader), findsNWidgets(3));
   });
 
   testWidgets('an idle queue prints a sentence, never a blank line', (

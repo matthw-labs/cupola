@@ -100,6 +100,104 @@ void main() {
     );
   });
 
+  group('the history filter', () {
+    const items = [
+      NzbgetHistoryItem(
+        id: 1,
+        name: 'Good',
+        status: 'SUCCESS/ALL',
+        category: 'movies',
+      ),
+      NzbgetHistoryItem(
+        id: 2,
+        name: 'Broken',
+        status: 'FAILURE/UNPACK',
+        category: 'movies',
+      ),
+      NzbgetHistoryItem(
+        id: 3,
+        name: 'Damaged',
+        status: 'WARNING/HEALTH',
+        category: 'movies',
+      ),
+      NzbgetHistoryItem(
+        id: 4,
+        name: 'Thrown away',
+        status: 'DELETED/DUPE',
+        category: 'movies',
+      ),
+    ];
+
+    test('Failed is the two fault arms; Completed is everything else', () {
+      expect(nzbgetHistoryFiltered(items, NzbgetHistoryFilter.all).length, 4);
+      expect(
+        nzbgetHistoryFiltered(
+          items,
+          NzbgetHistoryFilter.failed,
+        ).map((item) => item.name),
+        ['Broken', 'Damaged'],
+      );
+      // A dupe rule doing what it was told is not a failure: it reads as
+      // completed, exactly as SABnzbd's own filter reads its rows.
+      expect(
+        nzbgetHistoryFiltered(
+          items,
+          NzbgetHistoryFilter.completed,
+        ).map((item) => item.name),
+        ['Good', 'Thrown away'],
+      );
+    });
+
+    testWidgets('the pills narrow the list and say why it is empty', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        screen: const NzbgetHistoryScreen(),
+        overrides: [nzbgetHistoryProvider.overrideWith((ref) async => items)],
+      );
+
+      expect(find.text('Good'), findsWidgets);
+      expect(find.text('Broken'), findsWidgets);
+
+      await tester.tap(find.widgetWithText(SelectionPill, 'Failed'));
+      await tester.pumpAndSettle();
+      expect(find.text('Broken'), findsWidgets);
+      expect(find.text('Good'), findsNothing);
+
+      await tester.tap(find.widgetWithText(SelectionPill, 'Completed'));
+      await tester.pumpAndSettle();
+      expect(find.text('Good'), findsWidgets);
+      expect(find.text('Broken'), findsNothing);
+    });
+
+    testWidgets('a filter that matches nothing says so in its own words', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        screen: const NzbgetHistoryScreen(),
+        overrides: [
+          nzbgetHistoryProvider.overrideWith(
+            (ref) async => const [
+              NzbgetHistoryItem(
+                id: 1,
+                name: 'Good',
+                status: 'SUCCESS/ALL',
+                category: 'movies',
+              ),
+            ],
+          ),
+        ],
+      );
+
+      await tester.tap(find.widgetWithText(SelectionPill, 'Failed'));
+      await tester.pumpAndSettle();
+      expect(find.text('No failed downloads'), findsOneWidget);
+      expect(find.text('Nothing has failed.'), findsOneWidget);
+    });
+  });
+
   testWidgets('feeds render configured records without inventing feed items', (
     tester,
   ) async {

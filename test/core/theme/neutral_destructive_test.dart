@@ -133,7 +133,7 @@ void main() {
   });
 
   test('every confirm label names what will happen', () {
-    // A verb and its object (*Delete job*, *Take down*, *Remove from Radarr*)
+    // A verb and its object (*Remove job*, *Take down*, *Remove from Radarr*)
     // is never a bare verb, and never one of the words that say nothing.
     const vague = {
       'confirm',
@@ -203,7 +203,7 @@ void main() {
       offenders,
       isEmpty,
       reason:
-          'A confirm label names the action and its object: "Delete job", '
+          'A confirm label names the action and its object: "Remove job", '
           '"Remove from Radarr", "Stop playback"; so the button says what the '
           'tap does without the title above it.',
     );

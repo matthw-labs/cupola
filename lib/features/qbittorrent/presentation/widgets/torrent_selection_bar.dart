@@ -215,8 +215,8 @@ class TorrentSelectionBar extends ConsumerWidget {
         // words. The fill is the low-emphasis one every quiet action uses, not
         // a tone: red means unreachable and nothing else.
         icon: Icons.delete_outline_rounded,
-        label: 'Delete torrents',
-        semanticLabel: 'Delete selected torrents',
+        label: 'Remove torrents',
+        semanticLabel: 'Remove selected torrents',
         filled: true,
         onPressed: onConfirmDelete,
       ),
@@ -335,7 +335,7 @@ class _TorrentSelectionAction extends StatelessWidget {
   }
 }
 
-Future<bool> confirmDeleteTorrents(
+Future<bool> confirmRemoveTorrents(
   BuildContext context,
   WidgetRef ref,
   Set<String> hashes,
@@ -343,7 +343,7 @@ Future<bool> confirmDeleteTorrents(
   final count = hashes.length;
   final result = await showTorrentDeleteDialog(
     context: context,
-    title: count > 1 ? 'Delete $count torrents?' : 'Delete this torrent?',
+    title: count > 1 ? 'Remove $count torrents?' : 'Remove this torrent?',
     message: count > 1 ? 'They leave qBittorrent.' : 'It leaves qBittorrent.',
     multi: count > 1,
   );
@@ -359,9 +359,9 @@ Future<bool> confirmDeleteTorrents(
       deleteFiles: result.deleteFiles,
     ),
     successMessage: result.deleteFiles
-        ? 'Deleted $count torrent$plural and files'
-        : 'Deleted $count torrent$plural',
-    failureMessage: 'Could not delete',
+        ? 'Removed $count torrent$plural and files'
+        : 'Removed $count torrent$plural',
+    failureMessage: 'Could not remove the torrents',
     invalidate: [torrentsProvider, allTorrentsProvider],
   );
   if (ok) {

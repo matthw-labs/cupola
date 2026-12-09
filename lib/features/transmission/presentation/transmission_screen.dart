@@ -5,10 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
+import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/utils/byte_format.dart';
 import 'package:cupola/core/utils/date_format.dart';
+import 'package:cupola/core/utils/unit_space.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/services/presentation/client_queue_frame.dart';
 import 'package:cupola/features/services/presentation/client_queue_browser.dart';
@@ -20,6 +22,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/transmission/domain/models/transmission_models.dart';
 import 'package:cupola/features/transmission/domain/transmission_queue_order.dart';
 import 'package:cupola/features/transmission/presentation/transmission_actions.dart';
+import 'package:cupola/features/transmission/presentation/transmission_overview_provider.dart';
 import 'package:cupola/features/transmission/presentation/transmission_provider.dart';
 import 'package:cupola/features/transmission/presentation/widgets/transmission_torrent_tile.dart';
 
@@ -241,14 +244,12 @@ class _TransmissionActionsBar extends ConsumerWidget {
 /// Prompts for a magnet link, a `.torrent` URL or a `.torrent` file on this
 /// device, and hands it to the daemon.
 Future<void> _showAddTorrentDialog(BuildContext context, WidgetRef ref) async {
-  final picked = await showDialog<Object>(
+  final request = await showDialog<_AddTorrentRequest>(
     context: context,
     builder: (context) => const _AddTorrentDialog(),
   );
-  if (!context.mounted) return;
-  final file = picked is Uint8List ? picked : null;
-  final link = picked is String ? picked.trim() : '';
-  if (file == null && link.isEmpty) return;
+  if (!context.mounted || request == null) return;
+  if (request.file == null && request.link.isEmpty) return;
 
   // Not [runTransmissionAction]: its yes/no cannot say "already there" or
   // "may have been added", and this flow used to print "Torrent added" after
@@ -256,47 +257,185 @@ Future<void> _showAddTorrentDialog(BuildContext context, WidgetRef ref) async {
   await runTransmissionAdd(
     context,
     ref,
-    link,
-    file: file,
+    request.link,
+    file: request.file,
+    downloadDir: request.downloadDir,
+    labels: request.labels,
     invalidate: _invalidateAfterAction,
   );
 }
 
-/// The link field of the add flow. Pops with the text on Add, a file's bytes
-/// once one is chosen, null on Cancel.
+/// What the add dialog hands back once the user commits: a link or a file's
+/// bytes, the download directory and the labels it should wear.
+@immutable
+class _AddTorrentRequest {
+  const _AddTorrentRequest({
+    required this.link,
+    required this.file,
+    required this.downloadDir,
+    required this.labels,
+  });
+
+  final String link;
+  final Uint8List? file;
+  final String? downloadDir;
+  final List<String> labels;
+}
+
+/// The labels an add carries: the ones picked from the queue's own, then any
+/// typed in the field, trimmed, without blanks and without duplicates.
 ///
-/// A widget of its own so the field's controller lives exactly as long as the
-/// field. It used to be disposed the moment `showDialog` returned, which is
-/// when the route *starts* its exit animation, with the field still on screen
-/// and still listening to it.
-class _AddTorrentDialog extends StatefulWidget {
+/// Public so the rule is testable without a widget tree. Order is kept: the
+/// daemon stores labels in the order it is sent them, and the Labels tab lists
+/// them in that order.
+List<String> transmissionAddLabels({
+  required Iterable<String> picked,
+  required String typed,
+}) {
+  final labels = <String>[];
+  void add(String raw) {
+    final label = raw.trim();
+    if (label.isEmpty || labels.contains(label)) return;
+    labels.add(label);
+  }
+
+  for (final label in picked) {
+    add(label);
+  }
+  for (final label in typed.split(',')) {
+    add(label);
+  }
+  return List.unmodifiable(labels);
+}
+
+/// The link, folder and label fields of the add flow. Pops with the request on
+/// Add, null on Cancel.
+///
+/// A widget of its own so the fields' controllers live exactly as long as the
+/// dialog. The link field used to be disposed the moment `showDialog`
+/// returned, which is when the route *starts* its exit animation, with the
+/// field still on screen and still listening to it.
+///
+/// The save path starts at the daemon's own `download-dir` (read from the
+/// session the page already holds) rather than empty: a field that starts empty
+/// says "the default folder" only by accident, and the folder it names is the
+/// one thing an added torrent cannot be asked about afterwards without opening
+/// Transmission.
+class _AddTorrentDialog extends ConsumerStatefulWidget {
   const _AddTorrentDialog();
 
   @override
-  State<_AddTorrentDialog> createState() => _AddTorrentDialogState();
+  ConsumerState<_AddTorrentDialog> createState() => _AddTorrentDialogState();
 }
 
-class _AddTorrentDialogState extends State<_AddTorrentDialog> {
-  final _controller = TextEditingController();
+class _AddTorrentDialogState extends ConsumerState<_AddTorrentDialog> {
+  final _linkController = TextEditingController();
+  final _newLabelController = TextEditingController();
+  late final TextEditingController _pathController;
+  final _pickedLabels = <String>{};
+
+  @override
+  void initState() {
+    super.initState();
+    // The daemon's own folder, read once: the field is the user's from here
+    // on, and a session answer that landed while the dialog was open must not
+    // overwrite what they typed.
+    _pathController = TextEditingController(
+      text:
+          ref.read(transmissionSessionProvider).value?.downloadDir.trim() ?? '',
+    );
+  }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _linkController.dispose();
+    _newLabelController.dispose();
+    _pathController.dispose();
     super.dispose();
+  }
+
+  /// The labels the queue already uses, busiest first: the only registry this
+  /// API has (a label exists exactly as long as a torrent carries it).
+  List<String> get _knownLabels => [
+    for (final tally in ref.watch(transmissionLabelsProvider).value ?? const [])
+      tally.label,
+  ];
+
+  void _submit() {
+    final downloadDir = _pathController.text.trim();
+    Navigator.of(context).pop(
+      _AddTorrentRequest(
+        link: _linkController.text.trim(),
+        file: null,
+        downloadDir: downloadDir.isEmpty ? null : downloadDir,
+        labels: transmissionAddLabels(
+          picked: _pickedLabels,
+          typed: _newLabelController.text,
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final known = _knownLabels;
     return AlertDialog(
       title: const Text('Add torrent'),
-      content: TextField(
-        controller: _controller,
-        autofocus: true,
-        keyboardType: TextInputType.url,
-        decoration: const InputDecoration(
-          labelText: 'Magnet link or .torrent URL',
-          hintText: 'magnet:?xt=urn:btih:…',
-        ),
+      scrollable: true,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            controller: _linkController,
+            autofocus: true,
+            keyboardType: TextInputType.url,
+            textInputAction: TextInputAction.next,
+            decoration: const InputDecoration(
+              labelText: 'Magnet link or .torrent URL',
+              hintText: 'magnet:?xt=urn:btih:…',
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TextField(
+            controller: _pathController,
+            decoration: const InputDecoration(
+              labelText: 'Save path (optional)',
+              hintText: 'The daemon downloads into its own folder',
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TextField(
+            controller: _newLabelController,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _submit(),
+            decoration: const InputDecoration(
+              labelText: 'Labels (optional)',
+              hintText: 'movies, italian',
+            ),
+          ),
+          if (known.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xxs,
+              children: [
+                for (final label in known)
+                  FilterChip(
+                    label: Text(label),
+                    selected: _pickedLabels.contains(label),
+                    onSelected: (selected) => setState(() {
+                      if (selected) {
+                        _pickedLabels.add(label);
+                      } else {
+                        _pickedLabels.remove(label);
+                      }
+                    }),
+                  ),
+              ],
+            ),
+          ],
+        ],
       ),
       actions: [
         TextButton(
@@ -307,10 +446,7 @@ class _AddTorrentDialogState extends State<_AddTorrentDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Cancel'),
         ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(_controller.text),
-          child: const Text('Add'),
-        ),
+        FilledButton(onPressed: _submit, child: const Text('Add')),
       ],
     );
   }
@@ -328,7 +464,18 @@ class _AddTorrentDialogState extends State<_AddTorrentDialog> {
       return;
     }
     if (!mounted) return;
-    Navigator.of(context).pop(bytes);
+    final downloadDir = _pathController.text.trim();
+    Navigator.of(context).pop(
+      _AddTorrentRequest(
+        link: '',
+        file: bytes,
+        downloadDir: downloadDir.isEmpty ? null : downloadDir,
+        labels: transmissionAddLabels(
+          picked: _pickedLabels,
+          typed: _newLabelController.text,
+        ),
+      ),
+    );
   }
 }
 
@@ -396,6 +543,10 @@ class _TorrentMenu extends ConsumerWidget {
               failureMessage: 'Could not move the torrent',
               invalidate: _invalidateAfterAction,
             );
+          case 'downloadLimit':
+            _setLimit(context, ref, isDownload: true);
+          case 'uploadLimit':
+            _setLimit(context, ref, isDownload: false);
           case 'remove':
             _confirmRemove(context, ref, torrent);
         }
@@ -411,8 +562,58 @@ class _TorrentMenu extends ConsumerWidget {
           child: Text('Look for peers again'),
         ),
         const PopupMenuItem(value: 'top', child: Text('Move to top')),
+        // The two limits live beside the commands rather than behind the
+        // torrent's page: qBittorrent offers the same pair, and a cap on one
+        // torrent is a thing to reach for while looking at the queue.
+        const PopupMenuItem(
+          value: 'downloadLimit',
+          child: Text('Download limit'),
+        ),
+        const PopupMenuItem(value: 'uploadLimit', child: Text('Upload limit')),
         const PopupMenuItem(value: 'remove', child: Text('Remove…')),
       ],
+    );
+  }
+
+  /// Asks for this torrent's own limit and writes it, in the API's KB/s.
+  ///
+  /// The field starts from the limit the daemon reported when there is one in
+  /// force. Transmission keeps the number while the `*Limited` flag is off, so
+  /// a limit that is switched off starts empty rather than at a figure that is
+  /// not being applied. Zero is how *no limit* is written.
+  Future<void> _setLimit(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool isDownload,
+  }) async {
+    final currentKb = isDownload ? torrent.downloadLimit : torrent.uploadLimit;
+    final inForce = isDownload
+        ? torrent.downloadLimited
+        : torrent.uploadLimited;
+    final result = await showSpeedLimitDialog(
+      context,
+      title: isDownload ? 'Download limit' : 'Upload limit',
+      currentLimitBytes: inForce && currentKb > 0 ? currentKb * 1024 : 0,
+    );
+    if (result == null || !context.mounted) return;
+    final bytes = result.bytesPerSecond;
+    // Not a figure: nothing is written rather than clearing a live limit.
+    if (bytes == null) return;
+    final kb = (bytes / 1024).round();
+    final label = kb == 0 ? 'cleared' : withUnit(kb, 'KB/s');
+    await runTransmissionAction(
+      context,
+      ref,
+      action: (c) => isDownload
+          ? c.setSpeedLimits([torrent.rpcId], downloadKbPerSec: kb)
+          : c.setSpeedLimits([torrent.rpcId], uploadKbPerSec: kb),
+      successMessage: isDownload
+          ? 'Download limit set to $label'
+          : 'Upload limit set to $label',
+      failureMessage: isDownload
+          ? 'Could not set the download limit'
+          : 'Could not set the upload limit',
+      invalidate: _invalidateAfterAction,
     );
   }
 }

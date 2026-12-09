@@ -31,7 +31,7 @@
 /// a sentinel helper applied to a field that has no sentinel prints "we could
 /// not ask" over an answer that arrived. `/transfer/info`'s session counters
 /// are plain counters: `0` is a fresh daemon, not a missing figure, so they
-/// go through [qbittorrentSessionTotalLabel] and never through `formatSize`.
+/// go through [sessionBytesLabel] and never through `formatSize`.
 /// Free space is the same: `0` is a full disk, which is exactly the figure a
 /// person needs to read.
 library;
@@ -43,12 +43,14 @@ import 'package:cupola/core/providers/provider_retry.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/status/media_status.dart';
 import 'package:cupola/core/utils/arr_activity_display.dart';
-import 'package:cupola/core/utils/byte_format.dart';
 import 'package:cupola/core/utils/percent_format.dart';
+import 'package:cupola/core/utils/sample_age.dart';
+import 'package:cupola/core/utils/session_totals.dart';
 import 'package:cupola/core/utils/unit_space.dart';
 import 'package:cupola/features/qbittorrent/domain/models/parse_utils.dart';
 import 'package:cupola/features/qbittorrent/domain/models/torrent.dart';
 import 'package:cupola/features/qbittorrent/domain/models/transfer_info.dart';
+import 'package:cupola/features/qbittorrent/domain/torrent_tone.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_provider.dart';
 import 'package:cupola/features/services/domain/attention_door.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
@@ -630,37 +632,6 @@ class QbittorrentSessionFact {
 String qbittorrentGlobalLimitLabel(int bytesPerSecond) =>
     bytesPerSecond <= 0 ? 'no limit' : formatSpeed(bytesPerSecond);
 
-/// A session byte counter, where `0` is an answer.
-///
-/// **Not [formatSize].** That helper is qB's *torrent-size* sentinel wrapper:
-/// `bytes <= 0 ? '—'`, and it is right there, because a magnet with no
-/// metadata reports size `0` and "zero bytes" is not a size any torrent has.
-/// `dl_info_data` / `up_info_data` are counters on `/transfer/info`: a daemon
-/// restarted ten minutes ago that has not moved anything reports `0` and means
-/// it. Rendering that as `—` would say `/transfer/info` had not answered while
-/// five rows beside it prove it did: the page inverting its own rule, refusing
-/// to print `0` for an unanswered question and then printing "unanswered" for a
-/// genuine zero.
-///
-/// Negatives are folded to zero defensively; no qB version is known to send one
-/// on these fields, and a counter that went backwards is still not an em dash.
-String qbittorrentSessionTotalLabel(int bytes) =>
-    formatBytes(bytes < 0 ? 0 : bytes);
-
-/// `1.83`, or `—` when the ratio is not a number yet.
-///
-/// Undefined rather than zero when nothing has been downloaded this session:
-/// dividing by zero gives `Infinity`, and rounding it to `0.00` would claim a
-/// session that has uploaded 8 TB gave nothing back. `—` is the honest answer
-/// to "what is x over nothing".
-String qbittorrentSessionRatioLabel({
-  required int downloaded,
-  required int uploaded,
-}) {
-  if (downloaded <= 0) return '—';
-  return (uploaded / downloaded).toStringAsFixed(2);
-}
-
 /// What the session's figures can honestly say.
 ///
 /// Six facts, and a seventh when the server says how much room is left where
@@ -677,17 +648,17 @@ List<QbittorrentSessionFact> qbittorrentSessionFacts(TransferInfo info) {
   return List.unmodifiable([
     QbittorrentSessionFact(
       label: 'Downloaded this session',
-      value: qbittorrentSessionTotalLabel(info.dlInfoData),
+      value: sessionBytesLabel(info.dlInfoData),
       icon: Icons.south_rounded,
     ),
     QbittorrentSessionFact(
       label: 'Uploaded this session',
-      value: qbittorrentSessionTotalLabel(info.upInfoData),
+      value: sessionBytesLabel(info.upInfoData),
       icon: Icons.north_rounded,
     ),
     QbittorrentSessionFact(
       label: 'Session ratio',
-      value: qbittorrentSessionRatioLabel(
+      value: sessionRatioLabel(
         downloaded: info.dlInfoData,
         uploaded: info.upInfoData,
       ),
@@ -707,18 +678,122 @@ List<QbittorrentSessionFact> qbittorrentSessionFacts(TransferInfo info) {
       label: 'Alternative limits',
       // A bool that arrived is a bool: on or off, never `—`. The whole object
       // is missing when `/transfer/info` did not answer, and the section says
-      // so once for all six rows.
+      // so once for every row.
       value: info.altSpeedEnabled ? 'on' : 'off',
       icon: Icons.schedule_rounded,
     ),
     if (info.freeSpace case final bytes?)
       QbittorrentSessionFact(
         label: 'Free space',
-        value: qbittorrentSessionTotalLabel(bytes),
+        value: sessionBytesLabel(bytes),
         icon: Icons.storage_rounded,
       ),
   ]);
 }
+
+// ─── Finished today ─────────────────────────────────────────────────────────
+
+/// Rows the Finished today region draws.
+const int qbittorrentFinishedTodayLimit = 3;
+
+/// One torrent that finished downloading today.
+@immutable
+class QbittorrentFinishedItem {
+  const QbittorrentFinishedItem({
+    required this.name,
+    required this.detail,
+    required this.ratioLabel,
+    required this.tone,
+    required this.doneAt,
+  });
+
+  final String name;
+
+  /// Size, how long ago, and what it is doing now.
+  final String detail;
+
+  /// `ratio 2.60`, or `—` when qBittorrent did not report one.
+  final String ratioLabel;
+
+  final StatusTone tone;
+
+  final DateTime doneAt;
+
+  String get spoken =>
+      joinSpokenParts([name, spokenFromDotted(detail), ratioLabel]);
+}
+
+/// The torrents whose download completed on the local calendar day of [now].
+///
+/// **Local, and a calendar day rather than a rolling twenty-four hours**, for
+/// the reason the region is headed `today`: a heading is a promise, and a
+/// torrent that finished at 23:50 last night is not today's news however recent
+/// it feels. qBittorrent reports the moment as `completion_on`, epoch
+/// **seconds**, non-positive for a torrent that never finished: unguarded that
+/// renders as 31 December 1969 on this device's clock, which is how a "finished
+/// today" list fills up with torrents that never did.
+///
+/// **Not `completed`**, which sits beside it on the same answer and is a byte
+/// count, the amount downloaded so far. The two names are one letter apart and
+/// mean a number and a date.
+///
+/// Sorted newest first, capped at [limit]. The same rule as Transmission's
+/// region, which has `doneDate` for this, so the two torrent clients read
+/// alike.
+List<QbittorrentFinishedItem> qbittorrentFinishedToday(
+  List<Torrent> torrents, {
+  required DateTime now,
+  int limit = qbittorrentFinishedTodayLimit,
+}) {
+  final local = now.toLocal();
+  final items = <QbittorrentFinishedItem>[];
+
+  for (final torrent in torrents) {
+    if (torrent.completionOn <= 0) continue;
+    final doneAt = DateTime.fromMillisecondsSinceEpoch(
+      torrent.completionOn * 1000,
+    ).toLocal();
+    if (doneAt.year != local.year ||
+        doneAt.month != local.month ||
+        doneAt.day != local.day) {
+      continue;
+    }
+
+    items.add(
+      QbittorrentFinishedItem(
+        name: torrent.name,
+        detail: joinDisplayParts([
+          // The size on disk, not what is left: nothing is left.
+          formatSize(torrent.size),
+          // The app's one vocabulary for an age: `just now`, `14 min ago`,
+          // `2 h ago`, so this row compares with every other aged figure.
+          formatSampleAge(doneAt, now: now),
+          // The daemon's own state word, lower-cased for the dotted line.
+          torrent.parsedState.label.toLowerCase(),
+        ]),
+        // qBittorrent's `-1` is "no ratio yet", an em dash alone.
+        ratioLabel: torrent.ratio < 0
+            ? '—'
+            : 'ratio ${torrent.ratio.toStringAsFixed(2)}',
+        // The app's one reading of qBittorrent's states, shared with the queue
+        // plate above: a torrent queued to seed is blue there and would have
+        // been green here if this region guessed.
+        tone: qbittorrentStateTone(torrent.parsedState),
+        doneAt: doneAt,
+      ),
+    );
+  }
+
+  items.sort((a, b) => b.doneAt.compareTo(a.doneAt));
+  return List.unmodifiable(items.take(limit));
+}
+
+/// What finished today, from the same list every other region is folded from.
+final qbittorrentFinishedTodayProvider =
+    FutureProvider.autoDispose<List<QbittorrentFinishedItem>>((ref) async {
+      final torrents = await ref.watch(allTorrentsProvider.future);
+      return qbittorrentFinishedToday(torrents, now: DateTime.now());
+    }, retry: noProviderRetry);
 
 // ─── Providers ──────────────────────────────────────────────────────────────
 //

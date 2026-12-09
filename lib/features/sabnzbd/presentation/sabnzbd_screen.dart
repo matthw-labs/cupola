@@ -464,7 +464,7 @@ class _QueueTile extends ConsumerWidget {
           failureMessage: 'Could not resume the job',
           invalidate: _sabnzbdInvalidateAfterAction,
         );
-      case DownloadQueueCommand.delete:
+      case DownloadQueueCommand.remove:
         _confirmDelete(context, ref);
     }
   }
@@ -476,16 +476,21 @@ class _QueueTile extends ConsumerWidget {
   /// files question is SABnzbd's own: it keeps what it downloaded unless told
   /// otherwise, so the box starts unticked, and ticking it is the one way here
   /// to lose them.
+  ///
+  /// The verb is the lexicon's *Remove download*, as on the other three
+  /// clients and on Activity: one act, one word. The option that erases the
+  /// files keeps its own words (*Delete files*), because that is the part that
+  /// cannot be undone.
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
     final result = await showAppConfirmDialog(
       context: context,
       icon: Icons.delete_outline_rounded,
-      title: 'Delete this job?',
+      title: 'Remove this job?',
       message:
           '${slot.filename} leaves the SABnzbd queue and stops downloading.',
-      confirmLabel: 'Delete job',
+      confirmLabel: 'Remove job',
       confirmLabelFor: (checked) =>
-          checked(_deleteFilesOption) ? 'Delete job and files' : 'Delete job',
+          checked(_deleteFilesOption) ? 'Remove job and files' : 'Remove job',
       options: const [
         AppConfirmOption(
           key: _deleteFilesOption,
@@ -503,7 +508,7 @@ class _QueueTile extends ConsumerWidget {
       context,
       ref,
       action: (c) => c.deleteJob(slot.nzoId, deleteFiles: deleteFiles),
-      successMessage: deleteFiles ? 'Job and its files deleted' : 'Job removed',
+      successMessage: deleteFiles ? 'Removed and files deleted' : 'Removed',
       failureMessage: 'Could not remove the job',
       invalidate: _sabnzbdInvalidateAfterAction,
     );

@@ -760,17 +760,17 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Delete job'));
+      await tester.tap(find.text('Remove job'));
       await tester.pumpAndSettle();
       return client;
     }
 
     testWidgets('asks first, and Cancel sends nothing', (tester) async {
-      // It fired on the menu tap, one row below Pause, and "Job removed" was
+      // It fired on the menu tap, one row below Pause, and "Removed" was
       // the only word about it.
       final client = await pumpAndOpen(tester);
 
-      expect(find.text('Delete this job?'), findsOneWidget);
+      expect(find.text('Remove this job?'), findsOneWidget);
       expect(
         find.textContaining(
           'Dune.Part.Two.2024.2160p leaves the SABnzbd queue',
@@ -781,18 +781,18 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(client.deletes, isEmpty);
-      expect(find.text('Job removed'), findsNothing);
+      expect(find.text('Removed'), findsNothing);
     });
 
     testWidgets('keeps the downloaded files unless asked to delete them', (
       tester,
     ) async {
       final client = await pumpAndOpen(tester);
-      await tester.tap(find.widgetWithText(FilledButton, 'Delete job'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Remove job'));
       await tester.pumpAndSettle();
 
       expect(client.deletes, [(id: 'SABnzbd_nzo_1', deleteFiles: false)]);
-      expect(find.text('Job removed'), findsOneWidget);
+      expect(find.text('Removed'), findsOneWidget);
     });
 
     testWidgets('the files go only when the box is ticked', (tester) async {
@@ -800,14 +800,14 @@ void main() {
       await tester.tap(find.text('Also delete downloaded files'));
       await tester.pumpAndSettle();
       // Ticking the box rewrites the verb, so the button says what goes.
-      expect(find.widgetWithText(FilledButton, 'Delete job'), findsNothing);
+      expect(find.widgetWithText(FilledButton, 'Remove job'), findsNothing);
       await tester.tap(
-        find.widgetWithText(FilledButton, 'Delete job and files'),
+        find.widgetWithText(FilledButton, 'Remove job and files'),
       );
       await tester.pumpAndSettle();
 
       expect(client.deletes, [(id: 'SABnzbd_nzo_1', deleteFiles: true)]);
-      expect(find.text('Job and its files deleted'), findsOneWidget);
+      expect(find.text('Removed and files deleted'), findsOneWidget);
     });
   });
 

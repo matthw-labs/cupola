@@ -8,6 +8,7 @@ import 'package:cupola/core/utils/service_action.dart';
 
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
+import 'package:cupola/features/home/data/home_live.dart';
 import 'package:cupola/features/transmission/data/transmission_client.dart';
 import 'package:cupola/features/transmission/domain/models/transmission_models.dart';
 import 'package:cupola/features/transmission/presentation/transmission_provider.dart';
@@ -172,11 +173,16 @@ class TransmissionAddReport {
 /// [TransmissionAddReport.from]. The queue is re-read whatever the outcome.
 ///
 /// [file], when given, is a `.torrent` file's bytes and [link] is ignored.
+/// [downloadDir] is the folder the torrent lands in, on the daemon's
+/// filesystem, and [labels] the labels it wears from the first tick: both are
+/// left to the daemon's own defaults when null or empty.
 Future<TransmissionAddVerdict> runTransmissionAdd(
   BuildContext context,
   WidgetRef ref,
   String link, {
   Uint8List? file,
+  String? downloadDir,
+  List<String>? labels,
   List<ProviderOrFamily> invalidate = const [],
 }) async {
   // Not [ref] after the `await`: it dies with the page that asked.
@@ -187,8 +193,16 @@ Future<TransmissionAddVerdict> runTransmissionAdd(
     try {
       report = TransmissionAddReport.from(
         outcome: file != null
-            ? await client.addTorrentFile(file)
-            : await client.addTorrent(link),
+            ? await client.addTorrentFile(
+                file,
+                downloadDir: downloadDir,
+                labels: labels,
+              )
+            : await client.addTorrent(
+                link,
+                downloadDir: downloadDir,
+                labels: labels,
+              ),
       );
     } catch (e) {
       report = TransmissionAddReport.from(error: e);
@@ -204,6 +218,10 @@ Future<TransmissionAddVerdict> runTransmissionAdd(
   for (final provider in invalidate) {
     container.invalidate(provider);
   }
+  // The Home and Activity read the queue rather than watching it, so a torrent
+  // that was added is missing from both until their own poll: the other three
+  // clients' adds re-read it here, and this one used to leave it to the clock.
+  readDownloadsAfterWrite(container, invalidate);
   if (context.mounted) {
     switch (report.verdict) {
       case TransmissionAddVerdict.added:

@@ -596,6 +596,10 @@ class TransmissionClient {
     'isStalled',
     'labels',
     'recheckProgress',
+    'downloadLimit',
+    'downloadLimited',
+    'uploadLimit',
+    'uploadLimited',
   ];
 
   /// Free space at [path] on the **daemon's** filesystem, or null when the

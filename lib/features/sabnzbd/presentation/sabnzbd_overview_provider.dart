@@ -39,9 +39,11 @@
 ///
 ///  * **Servers**: needs `mode=status`, which carries the per-server
 ///    connection counts and the SSL flag. [SabnzbdClient] never calls it.
-///  * **Warnings** ("Disk space low on /incomplete"): needs `mode=warnings`,
-///    and the disk figures beside it need `diskspace1`/`diskspacetotal1`, which
-///    `mode=queue` does return but [SabnzbdQueue] does not parse.
+///  * **Warnings** ("Disk space low on /incomplete"): needs `mode=warnings`.
+///    The figures beside one are answers this client does have: `diskspace1`
+///    (free space in the download folder) is parsed into
+///    [SabnzbdQueue.downloadDiskFreeGb] and drawn by the Disk region, and
+///    `diskspacetotal1` is still unparsed, so a percentage full is not shown.
 ///  * **The speed limit under the speed readout** ("limit 60 · 80%"): needs
 ///    `speedlimit`/`speedlimit_abs` off the same unparsed queue payload.
 ///  * **Retry / Delete on a failed history row**: needs `mode=retry` and
@@ -244,11 +246,13 @@ ServiceKpi sabnzbdEtaKpi(SabnzbdQueue queue) {
 /// The readout band: Speed, Queue, Left, ETA.
 ///
 /// Four figures, like the board, but not the board's four. It draws **Disk
-/// free** in the fourth slot, and the client never asks for it (see the library
-/// note), so the slot carries the size still to fetch instead of a fabricated
-/// terabyte count. `Left` is a figure SABnzbd actually answers, sits in the
-/// same identity line on the board (`18.6 GB left`), and is what the fourth
-/// tile was there to support: how much is still coming.
+/// free** in the fourth slot, and this band has no room for a fifth, so the
+/// slot carries the size still to fetch instead of the terabyte count the board
+/// prints there. That figure is not lost: the Disk region below draws it, in
+/// the words Transmission's Session region uses. `Left` is a figure SABnzbd
+/// actually answers, sits in the same identity line on the board (`18.6 GB
+/// left`), and is what the fourth tile was there to support: how much is still
+/// coming.
 ///
 /// This page builds its own list rather than taking `serviceKpiProvider`'s,
 /// which for SABnzbd is Down/Queue/Remaining/Status/Total. It has no ETA,
@@ -404,6 +408,66 @@ final sabnzbdOverviewQueueProvider =
       final queue = await ref.watch(sabnzbdQueueProvider.future);
       return sabnzbdQueuePreview(queue);
     }, retry: noProviderRetry);
+
+// ─── Disk ───────────────────────────────────────────────────────────────────
+
+/// The Disk region's one row: how much room is left where SABnzbd writes.
+///
+/// The same figure Transmission's Session region draws under `Free space`, and
+/// drawn the same way: the value on the title line with its label, the folder it
+/// measured underneath. The result also decides a paused queue's reason
+/// ([sabnzbdQueueStoppedByDisk]), so the row and the Status readout cannot
+/// disagree about whether the disk is the cause.
+@immutable
+class SabnzbdDiskFact {
+  const SabnzbdDiskFact({
+    required this.value,
+    required this.detail,
+    required this.full,
+  });
+
+  /// `1.2 TB`, or `—` when `mode=queue` carried no `diskspace1`: a figure
+  /// nobody reported is never a zero, which on this row would say "full".
+  final String value;
+
+  /// Which folder was measured, in the words of the answer.
+  final String detail;
+
+  /// Whether the disk is out of room: the one fault this row can carry, and the
+  /// reason a queue stopped on its own.
+  final bool full;
+
+  String get titleLine => 'Free space\u00A0· $value';
+
+  String get spoken => joinSpokenParts(['Free space', value, detail]);
+}
+
+/// The Disk row, from the queue payload SABnzbd already answers.
+///
+/// `diskspace1` is the free space in the **download** folder, in GB: the one
+/// SABnzbd itself pauses on when it runs out, so it is the volume a user needs
+/// to see before starting a large job. The payload does not name the path, so
+/// the detail says what was measured rather than pretending to know it.
+SabnzbdDiskFact sabnzbdDiskFact(SabnzbdQueue queue) {
+  const gigabyte = 1024 * 1024 * 1024;
+  final gb = queue.downloadDiskFreeGb;
+  return SabnzbdDiskFact(
+    value: gb == null
+        ? ServiceKpi.unavailableValue
+        : formatBytes(gb * gigabyte),
+    detail: 'the download folder',
+    full: gb != null && gb <= 0,
+  );
+}
+
+/// The Disk region, from the queue the rail and the Queue section already read.
+final sabnzbdOverviewDiskProvider = FutureProvider.autoDispose<SabnzbdDiskFact>(
+  (ref) async {
+    final queue = await ref.watch(sabnzbdQueueProvider.future);
+    return sabnzbdDiskFact(queue);
+  },
+  retry: noProviderRetry,
+);
 
 // ─── History today ──────────────────────────────────────────────────────────
 

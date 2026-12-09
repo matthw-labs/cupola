@@ -19,10 +19,10 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 /// The first tab of qBittorrent's service home.
 ///
 /// Overview alone carries the identity block and the readouts: Queue and RSS
-/// are each a view of one kind of record, and then four regions: what is
-/// broken, what is moving, how the library is filed, and what the session has
-/// done. Each region that has a tab to go to ends in a link named exactly like
-/// that tab.
+/// are each a view of one kind of record, and then five regions: what is
+/// broken, what is moving, how the library is filed, what the session has
+/// done, and what landed today. Each region that has a tab to go to ends in a
+/// link named exactly like that tab.
 ///
 /// **It draws neither the app bar nor the tab bar.** `ServiceHomeScreen` owns
 /// the first and `ServiceTabScaffold` the second, both floated above this page
@@ -85,6 +85,7 @@ class QbittorrentOverviewScreen extends StatelessWidget {
         const _QueueSection(),
         ServiceOverviewPlaced.side(child: const _CategoriesSection()),
         ServiceOverviewPlaced.side(child: const _SessionSection()),
+        ServiceOverviewPlaced.side(child: const _FinishedTodaySection()),
       ],
     );
   }
@@ -102,6 +103,7 @@ void _refresh(WidgetRef ref) {
   ref.invalidate(qbittorrentOverviewCategoriesProvider);
   ref.invalidate(qbittorrentOverviewCategoryCountProvider);
   ref.invalidate(qbittorrentOverviewSessionProvider);
+  ref.invalidate(qbittorrentFinishedTodayProvider);
 }
 
 // ─── 1. Needs you ───────────────────────────────────────────────────────────
@@ -522,6 +524,85 @@ class _SessionRow extends StatelessWidget {
       // word describing it.
       title: fact.value,
       detail: fact.label,
+    );
+  }
+}
+
+// ─── 5. Finished today ──────────────────────────────────────────────────────
+
+/// What landed today, from the list every other region already holds.
+///
+/// The same section Transmission's Overview draws, over the same field
+/// (`completed`): the queue tab can filter to *Completed*, but that lists what
+/// has completed at any point, and a heading over a rolling filter is not the
+/// question this region answers.
+///
+/// No link, deliberately. qBittorrent's bar is Overview, Queue and RSS, and the
+/// queue's own *Completed* filter is a chip rather than a tab: a link named
+/// after a tab that does not exist is a promise the app cannot keep.
+class _FinishedTodaySection extends ConsumerWidget {
+  const _FinishedTodaySection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final finished = ref.watch(qbittorrentFinishedTodayProvider);
+    final count = finished.asData?.value.length;
+
+    return ServiceOverviewSection(
+      service: ServiceKey.qbittorrent,
+      title: 'Finished today',
+      subtitle: count == null ? '—' : '$count',
+      child: AsyncValueWidget<List<QbittorrentFinishedItem>>.section(
+        value: finished,
+        service: ServiceKey.qbittorrent,
+        consequence: 'what finished today is not shown',
+        loadingLabel: 'Loading what finished today',
+        onRetry: () {
+          clearQbittorrentLoginRefusal(ref);
+          ref.invalidate(qbittorrentFinishedTodayProvider);
+          ref.invalidate(allTorrentsProvider);
+        },
+        skeleton: const ServiceOverviewRowsSkeleton(rows: 2),
+        isEmpty: (items) => items.isEmpty,
+        emptyBuilder: const ServiceOverviewEmpty(
+          icon: Icons.done_all_rounded,
+          label: 'Nothing finished today',
+        ),
+        data: (items) => Column(
+          children: [for (final item in items) _FinishedRow(item: item)],
+        ),
+      ),
+    );
+  }
+}
+
+class _FinishedRow extends StatelessWidget {
+  const _FinishedRow({required this.item});
+
+  final QbittorrentFinishedItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final tone = statusToneColor(
+      colorScheme,
+      item.tone,
+      surface: colorScheme.surfaceContainerLow,
+    );
+
+    return ServiceOverviewRow(
+      spoken: item.spoken,
+      // A dot and not a glyph: the row's state is already a word in its detail
+      // line, so the mark's only job is to let the eye group the rows by tone.
+      leading: Container(
+        width: 8,
+        height: 8,
+        margin: const EdgeInsets.only(top: 5),
+        decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
+      ),
+      title: item.name,
+      detail: item.detail,
+      trailing: item.ratioLabel,
     );
   }
 }

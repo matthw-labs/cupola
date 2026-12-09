@@ -50,7 +50,7 @@ void main() {
       tester
           .widgetList<SectionHeader>(find.byType(SectionHeader))
           .map((header) => header.title),
-      ['Queue', 'History'],
+      ['Queue', 'History', 'Disk'],
     );
   });
 
@@ -63,7 +63,7 @@ void main() {
       tester
           .widgetList<SectionHeader>(find.byType(SectionHeader))
           .map((header) => header.semanticHint),
-      [null, 'opens the SABnzbd History tab'],
+      [null, 'opens the SABnzbd History tab', null],
     );
   });
 
@@ -128,16 +128,19 @@ void main() {
     // gets less than a viewer, who at least sees the error state below it.
     await _pump(tester, historyFails: true);
 
-    final subtitles = tester
-        .widgetList<SectionHeader>(find.byType(SectionHeader))
-        .map((header) => header.subtitle);
+    final headers = tester.widgetList<SectionHeader>(
+      find.byType(SectionHeader),
+    );
     // Classified: an error nobody can attribute did not complete; only
     // silence says "did not answer".
-    expect(subtitles.last, 'did not complete');
+    expect(
+      headers.firstWhere((header) => header.title == 'History').subtitle,
+      'did not complete',
+    );
     // The em dash still belongs to the readout band, where `ServiceKpi`
     // speaks it as "unavailable", never to a header a reader hears as a title
     // and a piece of punctuation.
-    expect(subtitles, isNot(contains('—')));
+    expect(headers.map((header) => header.subtitle), isNot(contains('—')));
   });
 
   testWidgets(
@@ -257,9 +260,27 @@ void main() {
       find.textContaining(", so today's downloads are not shown."),
       findsOneWidget,
     );
-    // …and the other one still drew.
-    expect(find.byType(SectionHeader), findsNWidgets(2));
+    // …and the others still drew.
+    expect(find.byType(SectionHeader), findsNWidgets(3));
     expect(find.text('still here'), findsOneWidget);
+  });
+
+  testWidgets('the Disk section draws the queue\'s own free space', (
+    tester,
+  ) async {
+    await _pump(tester, queue: _queue(diskFreeGb: 500));
+
+    expect(find.text('Disk'), findsOneWidget);
+    expect(find.text('Free space\u00A0· 500\u00A0GB'), findsOneWidget);
+    expect(find.text('the download folder'), findsOneWidget);
+  });
+
+  testWidgets('a queue that never reported free space reads an em dash', (
+    tester,
+  ) async {
+    await _pump(tester);
+    // A figure nobody reported is never 0, which on this row says "full".
+    expect(find.text('Free space\u00A0· —'), findsOneWidget);
   });
 
   testWidgets(
@@ -424,6 +445,7 @@ SabnzbdQueue _queue({
   double mbLeft = 0,
   String timeLeft = '0:00:00',
   List<SabnzbdQueueSlot> slots = const [],
+  double? diskFreeGb,
 }) => SabnzbdQueue(
   paused: paused,
   status: paused ? 'Paused' : 'Downloading',
@@ -432,6 +454,7 @@ SabnzbdQueue _queue({
   mb: mbLeft,
   timeLeft: timeLeft,
   slots: slots,
+  downloadDiskFreeGb: diskFreeGb,
 );
 
 SabnzbdQueueSlot _slot({

@@ -11,11 +11,45 @@ import 'package:cupola/core/utils/date_format.dart';
 import 'package:cupola/core/utils/unit_space.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/nzbget/domain/models/nzbget_models.dart';
+import 'package:cupola/features/nzbget/presentation/nzbget_overview_provider.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
-class NzbgetHistoryScreen extends ConsumerWidget {
+/// What NZBGet's History tab is narrowed to.
+///
+/// The same three pills SABnzbd's history has, over outcomes NZBGet already
+/// classifies ([NzbgetHistoryOutcome]): *Failed* is the two fault arms
+/// (`FAILURE/*` and `WARNING/*`), the records that need a person; *Completed*
+/// is everything that is not one, which includes a job the user or a dupe rule
+/// removed on purpose, exactly as SABnzbd's own filter reads its rows.
+///
+/// Client-side, over the one `history` answer the client makes: NZBGet has no
+/// filtered history call.
+enum NzbgetHistoryFilter {
+  all('All'),
+  completed('Completed'),
+  failed('Failed');
+
+  const NzbgetHistoryFilter(this.label);
+
+  final String label;
+}
+
+/// [items] narrowed to [filter], in the order NZBGet keeps them.
+List<NzbgetHistoryItem> nzbgetHistoryFiltered(
+  List<NzbgetHistoryItem> items,
+  NzbgetHistoryFilter filter,
+) {
+  if (filter == NzbgetHistoryFilter.all) return items;
+  final faults = filter == NzbgetHistoryFilter.failed;
+  return [
+    for (final item in items)
+      if (nzbgetHistoryOutcome(item.status).$1.isFault == faults) item,
+  ];
+}
+
+class NzbgetHistoryScreen extends ConsumerStatefulWidget {
   const NzbgetHistoryScreen({
     super.key,
     this.topPadding = 0,
@@ -29,31 +63,58 @@ class NzbgetHistoryScreen extends ConsumerWidget {
   final double topPadding;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<NzbgetHistoryScreen> createState() =>
+      _NzbgetHistoryScreenState();
+}
+
+class _NzbgetHistoryScreenState extends ConsumerState<NzbgetHistoryScreen> {
+  NzbgetHistoryFilter _filter = NzbgetHistoryFilter.all;
+
+  @override
+  Widget build(BuildContext context) {
     if (!_isConfigured(ref)) return _notConfigured();
     final history = ref.watch(nzbgetHistoryProvider);
     final instance = ref.watch(activeInstanceProvider(ServiceKey.nzbget));
-    final id = instance?.id == jobInstance ? jobId : null;
+    final id = instance?.id == widget.jobInstance ? widget.jobId : null;
     return ServiceListPage<NzbgetHistoryItem>.unsummarised(
       header: id == null
-          ? null
+          ? SelectionPills<NzbgetHistoryFilter>(
+              values: NzbgetHistoryFilter.values,
+              selected: _filter,
+              labelBuilder: (value) => value.label,
+              onSelected: (value) => setState(() => _filter = value),
+            )
           : TextButton(
               onPressed: () => context.go(ServiceRoutes.nzbgetHistory),
               child: const Text('Show all history'),
             ),
       service: ServiceKey.nzbget,
-      topPadding: topPadding,
+      topPadding: widget.topPadding,
       value: id == null
-          ? history
+          ? history.whenDataKept(
+              (items) => nzbgetHistoryFiltered(items, _filter),
+            )
           : history.whenDataKept(
               (items) =>
                   items.where((item) => item.id.toString() == id).toList(),
             ),
       serviceName: 'NZBGet history',
       emptyIcon: Icons.history_rounded,
-      emptyTitle: id == null ? 'No download history' : 'Download not found',
+      emptyTitle: id == null
+          ? switch (_filter) {
+              NzbgetHistoryFilter.all => 'No download history',
+              NzbgetHistoryFilter.completed => 'No completed downloads',
+              NzbgetHistoryFilter.failed => 'No failed downloads',
+            }
+          : 'Download not found',
       emptyMessage: id == null
-          ? 'Completed and failed jobs will appear here.'
+          ? switch (_filter) {
+              NzbgetHistoryFilter.all =>
+                'Completed and failed jobs will appear here.',
+              NzbgetHistoryFilter.completed =>
+                'NZBGet has finished nothing without a fault.',
+              NzbgetHistoryFilter.failed => 'Nothing has failed.',
+            }
           : 'This job is missing from recent history.',
       onRetry: () => ref.invalidate(nzbgetHistoryProvider),
       rowBuilder: (item) => _HistoryRow(item: item),
