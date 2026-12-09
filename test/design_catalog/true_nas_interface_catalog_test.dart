@@ -73,7 +73,7 @@ final _run = TrialRun(
   interfaceName: 'enp3s0',
   oldHost: '192.168.1.10',
   newHost: '192.168.1.30',
-  known: true,
+  path: TrialPath.moved,
   sentAt: DateTime.now(),
 );
 
@@ -149,7 +149,7 @@ void main() {
               info: trialInfoLine(
                 newHost: '192.168.1.30',
                 oldHost: '192.168.1.10',
-                known: true,
+                path: TrialPath.moved,
               ),
               onTry: () {},
               onKeep: () {},
@@ -185,6 +185,50 @@ void main() {
           trueNasSystemWorldOverride(trueNasNetworkWorld()),
           _reach(_byAddress),
           _trial(TrialNotReached(_run)),
+        ],
+      ),
+      CatalogScene(
+        'The review of a change on another interface · Try the new settings '
+        'on enp2s0, and the blue line that says Cupola reaches TrueNAS at '
+        '192.168.1.10, which this change does not touch',
+        (_) => trueNasPhone(
+          _sheetOver(
+            _page(),
+            'Try the new settings on enp2s0?',
+            TrueNasInterfaceReviewSheet(
+              changes: const [('Address', 'No address', '192.168.1.60/24')],
+              info: trialInfoLine(
+                newHost: '192.168.1.10',
+                oldHost: '192.168.1.10',
+                path: TrialPath.untouched,
+              ),
+              onTry: () {},
+              onKeep: () {},
+            ),
+          ),
+        ),
+        width: 390,
+        height: 844,
+        overrides: [
+          trueNasSystemWorldOverride(trueNasNetworkWorld()),
+          _reach(_byAddress),
+        ],
+      ),
+      CatalogScene(
+        'after Go back now: the old settings, the switch back as TrueNAS holds '
+        'it, and the blue line',
+        (_) => _page(),
+        width: 390,
+        height: 844,
+        overrides: [
+          trueNasSystemWorldOverride(trueNasNetworkWorld()),
+          _reach(_byAddress),
+          _trial(
+            const TrialIdle(
+              notice: TrueNasInterfaceTrial.wentBackNotice,
+              reverted: true,
+            ),
+          ),
         ],
       ),
       CatalogScene(

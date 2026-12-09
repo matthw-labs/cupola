@@ -232,7 +232,7 @@ void main() {
       await trial.start(iface: _enp3s0, ipv4Dhcp: true, address: null);
 
       final trying = c.read(truenasInterfaceTrialProvider) as TrialTrying;
-      expect(trying.run.known, isFalse);
+      expect(trying.run.path, TrialPath.dhcp);
       expect(trying.run.newHost, '192.168.1.10');
 
       await trial.poll();

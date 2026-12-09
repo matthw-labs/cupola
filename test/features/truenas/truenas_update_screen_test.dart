@@ -282,7 +282,12 @@ void main() {
       expect(find.text('Release notes'), findsOneWidget);
       expect(find.text('Download and install'), findsOneWidget);
       expect(
-        find.textContaining('TrueNAS downloads it and installs it beside'),
+        find.text(
+          'TrueNAS downloads it and installs it beside the running system, and '
+          'starts on it at the next restart, whenever that comes. Nothing stops '
+          'until then; at that restart apps and shares are away for about 10 '
+          'minutes.',
+        ),
         findsOneWidget,
       );
     });

@@ -25,7 +25,7 @@ class TrialRun {
     required this.interfaceName,
     required this.oldHost,
     required this.newHost,
-    required this.known,
+    required this.path,
     required this.sentAt,
   });
 
@@ -37,9 +37,9 @@ class TrialRun {
   /// The host Cupola reconnects at. Equal to [oldHost] when it does not move.
   final String newHost;
 
-  /// False when DHCP may give TrueNAS another address and the server cannot
-  /// say which: Cupola then tries [oldHost] (see [trialHostFor]).
-  final bool known;
+  /// What the trial does to the address Cupola reaches TrueNAS at (see
+  /// [trialHostFor]).
+  final TrialPath path;
 
   /// When the commit was sent: the start of TrueNAS's countdown.
   final DateTime sentAt;
@@ -53,11 +53,13 @@ sealed class TrueNasTrial {
 }
 
 /// Nothing in flight. [notice] is what the last trial said, in blue, or in
-/// amber when [amber].
+/// amber when [amber]. [reverted] is set once when TrueNAS went back to the
+/// old settings: the page then takes the settings TrueNAS holds again.
 final class TrialIdle extends TrueNasTrial {
-  const TrialIdle({this.notice, this.amber = false});
+  const TrialIdle({this.notice, this.amber = false, this.reverted = false});
   final String? notice;
   final bool amber;
+  final bool reverted;
 }
 
 /// Changes are staged in TrueNAS and no trial runs: a trial from the web UI,
@@ -177,7 +179,8 @@ class TrueNasInterfaceTrial extends Notifier<TrueNasTrial> {
   /// fail: a failure inside this window is still trying, not amber.
   static const graceAfterCommit = Duration(seconds: 15);
 
-  static const _wentBack = 'TrueNAS went back to the old settings.';
+  /// The blue line after TrueNAS went back by itself or on `Go back now`.
+  static const wentBackNotice = 'TrueNAS went back to the old settings.';
   static const _keptNotice = 'TrueNAS keeps the new settings.';
   static const _notConfirmed = 'TrueNAS did not confirm. Press Keep again.';
   static const _unread =
@@ -326,7 +329,7 @@ class TrueNasInterfaceTrial extends Notifier<TrueNasTrial> {
           interfaceName: iface.name,
           oldHost: oldHost,
           newHost: target.host,
-          known: target.known,
+          path: target.path,
           sentAt: sentAt,
         ),
       );
@@ -531,7 +534,7 @@ class TrueNasInterfaceTrial extends Notifier<TrueNasTrial> {
       await _kept(run);
       return;
     }
-    state = const TrialIdle(notice: _wentBack);
+    state = const TrialIdle(notice: wentBackNotice, reverted: true);
     ref.invalidate(truenasInterfacesProvider);
   }
 

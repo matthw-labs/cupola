@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -55,6 +56,10 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
   bool _touched = false;
   String? _refusal;
   bool _sheetOpen = false;
+
+  /// True while the review reads what TrueNAS keeps; the button shows a spinner
+  /// and a second tap does nothing.
+  bool _reviewing = false;
 
   static const _whyBlocked =
       'Cupola is waiting for TrueNAS to keep or undo this change. '
@@ -135,6 +140,8 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
     final trial = ref.watch(truenasInterfaceTrialProvider);
     final every = truenasTrialPollEvery(trial);
     ref.listen<TrueNasTrial>(truenasInterfaceTrialProvider, (_, next) {
+      // TrueNAS holds the old settings again: the form takes them back, once.
+      if (next is TrialIdle && next.reverted) _seededFor = null;
       if (next is TrialKept && mounted) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _showOthers(next);
@@ -195,10 +202,12 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
     final state = iface.linkState == null
         ? null
         : linkStateWord(iface.linkState!).label;
+    // An interface with no address holds none: the same rule as the Network
+    // page's `No address`, so a fixed mode never reads over nothing.
     final mode = switch (iface.ipv4Dhcp) {
       true => 'DHCP',
-      false => 'fixed address',
-      null => null,
+      false => iface.addresses.isEmpty ? 'No address' : 'fixed address',
+      null => iface.addresses.isEmpty ? 'No address' : null,
     };
     return [?state, ?mode].join(dotSeparator);
   }
@@ -466,7 +475,7 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
       visualDensity: VisualDensity.standard,
       alignment: Alignment.centerLeft,
     ),
-    onPressed: () => openTrueNasWebUi(context, ref, trueNasNetworkWebPath),
+    onPressed: () => unawaited(_openNetworkPage()),
     icon: const Icon(Icons.open_in_new_rounded, size: DesignTokens.sizeIconS),
     label: const Text('Change in TrueNAS'),
   );
@@ -529,8 +538,17 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
                     TextField(
                       controller: _address,
                       enabled: iface.configuredAliases != null,
-                      keyboardType: TextInputType.url,
+                      // iOS's url keyboard opens on letters; its numbers page
+                      // has the digits, the dot and the slash. Other platforms
+                      // keep the url keyboard, whose number pad has no slash.
+                      keyboardType: defaultTargetPlatform == TargetPlatform.iOS
+                          ? const TextInputType.numberWithOptions(
+                              signed: true,
+                              decimal: true,
+                            )
+                          : TextInputType.url,
                       autocorrect: false,
+                      enableSuggestions: false,
                       inputFormatters: [
                         FilteringTextInputFormatter.allow(RegExp(r'[0-9./]')),
                       ],
@@ -561,8 +579,26 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
               onTap: () => unawaited(_review(iface, cidr)),
               builder: (context, onPressed, annotate) => annotate(
                 FilledButton(
-                  onPressed: canTry ? onPressed : null,
-                  child: const Text('Review changes'),
+                  onPressed: canTry && !_reviewing ? onPressed : null,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (_reviewing) ...[
+                        SizedBox(
+                          width: DesignTokens.sizeIconXs,
+                          height: DesignTokens.sizeIconXs,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurface.withValues(alpha: 0.38),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                      ],
+                      const Text('Review changes'),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -636,7 +672,22 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
 
   // ── Review and start ─────────────────────────────────────────────────
 
+  Future<void> _openNetworkPage() async {
+    final version = await _versionOrNull();
+    if (!mounted) return;
+    await openTrueNasWebUi(context, ref, trueNasNetworkWebPath(version));
+  }
+
+  Future<TrueNasVersion?> _versionOrNull() async {
+    try {
+      return await ref.read(truenasVersionProvider.future);
+    } on Object {
+      return null;
+    }
+  }
+
   Future<void> _review(TrueNasInterface iface, Ipv4Cidr? cidr) async {
+    if (_reviewing) return;
     final oldAddress = firstIpv4Text(iface.configuredAliases);
     final newAddress = _dhcp ? null : cidr?.toString();
     final reach = _reachHost();
@@ -660,10 +711,12 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
     final info = trialInfoLine(
       newHost: host.host,
       oldHost: reach ?? '',
-      known: host.known,
+      path: host.path,
     );
+    setState(() => _reviewing = true);
     final keeps = await _keptSentence();
     if (!mounted) return;
+    setState(() => _reviewing = false);
     final confirmed = await AppBottomSheet.show<bool>(
       context: context,
       title: 'Try the new settings on ${iface.name}?',
@@ -730,8 +783,12 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
 }
 
 /// The path of TrueNAS's Network page in its web UI, for the `Change in
-/// TrueNAS` links.
-const trueNasNetworkWebPath = '/ui/network';
+/// TrueNAS` links. Below 25.10 it sits at the top level; from 25.10 it is under
+/// System. An unknown version gets the newer path.
+String trueNasNetworkWebPath(TrueNasVersion? version) =>
+    version != null && version < const TrueNasVersion(25, 10)
+    ? '/ui/network'
+    : '/ui/system/network';
 
 /// The review of an interface change before it is tried: the changed fields,
 /// struck from their old value, the blue line that says what TrueNAS does, and
