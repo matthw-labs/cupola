@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/api/base_arr_service.dart';
+import 'package:cupola/core/lifecycle/gated_poll.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/core/widgets/ambient_scaffold.dart';
 import 'package:cupola/core/widgets/app_empty_state.dart';
@@ -34,6 +35,11 @@ import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 enum ArrTabMode { queue, wanted, history }
+
+/// How often a service's Queue is read again while the tab is on screen: as
+/// Activity's downloads are, since an import in flight is what the person
+/// came to watch.
+const arrQueueInterval = Duration(seconds: 15);
 
 enum WantedSegment {
   missing('Missing'),
@@ -133,6 +139,15 @@ class _ArrTabScreenState extends ConsumerState<ArrTabScreen> {
   /// The rows on screen, while the list they were built from is unchanged.
   _RowsCache? _cache;
 
+  /// Whether a Queue read is still out. The tick does not restart it: a read
+  /// thrown away before it answers is never drawn, and against a server that
+  /// takes the connection and says nothing it would never answer.
+  bool _queueInFlight = false;
+
+  /// The last Queue list drawn, so a tick that fails over rows on screen keeps
+  /// them and says nothing.
+  List<dynamic>? _lastQueue;
+
   ServiceKey get _service => switch (widget.serviceType) {
     ServiceType.movies => ServiceKey.radarr,
     ServiceType.series => ServiceKey.sonarr,
@@ -182,7 +197,7 @@ class _ArrTabScreenState extends ConsumerState<ArrTabScreen> {
     final service = ref.read(resolvedArrServiceProvider(widget.serviceType));
     final read = ++_read;
     _partial = null;
-    return switch (widget.mode) {
+    final future = switch (widget.mode) {
       ArrTabMode.queue => service.getQueue(),
       ArrTabMode.history => service.getAllHistory(
         onProgress: (records) {
@@ -195,12 +210,55 @@ class _ArrTabScreenState extends ConsumerState<ArrTabScreen> {
         WantedSegment.cutoffUnmet => service.getAllCutoff(),
       },
     };
+    if (widget.mode == ArrTabMode.queue) {
+      _queueInFlight = true;
+      // Listened to only to clear the flag: the error is the FutureBuilder's.
+      future.then<void>(
+        (_) => _settleQueue(read),
+        onError: (Object _) => _settleQueue(read),
+      );
+    }
+    return future;
+  }
+
+  void _settleQueue(int read) {
+    if (read == _read) _queueInFlight = false;
   }
 
   void _reload() => setState(() {
     _movieQualityProfiles = null;
     _future = _load();
   });
+
+  /// The Queue's gated tick. Its read is held apart from [_future] until it
+  /// answers, so the page never sees a failed tick: over rows on screen it
+  /// keeps them silently, and the error page is for the first read, a pull,
+  /// and a tick over no rows.
+  void _tickQueue() {
+    if (_queueInFlight || !mounted) return;
+    final read = _read;
+    _queueInFlight = true;
+    final service = ref.read(resolvedArrServiceProvider(widget.serviceType));
+    service.getQueue().then<void>(
+      (rows) {
+        // Superseded by a pull or a reload, which has its own read.
+        if (read != _read) return;
+        _queueInFlight = false;
+        if (!mounted) return;
+        setState(() {
+          _future = Future.value(rows);
+        });
+      },
+      onError: (Object error) {
+        if (read != _read) return;
+        _queueInFlight = false;
+        if (!mounted || _lastQueue != null) return;
+        setState(() {
+          _future = Future.error(error);
+        });
+      },
+    );
+  }
 
   void _selectWanted(WantedSegment segment) {
     if (_wantedSegment == segment) return;
@@ -269,13 +327,23 @@ class _ArrTabScreenState extends ConsumerState<ArrTabScreen> {
       body: RefreshIndicator(
         // Awaited: `_reload` is synchronous, so returning straight from it
         // snapped the spinner away before the new request had left the device.
+        // A failed read is drawn by the page itself, so the pull does not
+        // raise it again.
         onRefresh: () async {
           _reload();
-          await _future;
+          try {
+            await _future;
+          } catch (_) {}
         },
-        child: FutureBuilder<List<dynamic>>(
-          future: future,
-          builder: (context, snapshot) => _content(context, snapshot, reach),
+        child: VisibilityPoller(
+          id: 'activity.arr.queue.${widget.serviceType.name}',
+          interval: arrQueueInterval,
+          enabled: widget.mode == ArrTabMode.queue,
+          onTick: _tickQueue,
+          child: FutureBuilder<List<dynamic>>(
+            future: future,
+            builder: (context, snapshot) => _content(context, snapshot, reach),
+          ),
         ),
       ),
     );
@@ -319,7 +387,13 @@ class _ArrTabScreenState extends ConsumerState<ArrTabScreen> {
     _Reach reach,
   ) {
     final service = ref.read(resolvedArrServiceProvider(widget.serviceType));
-    if (snapshot.connectionState == ConnectionState.waiting) {
+    // A Queue re-read keeps the rows it has until the answer comes, so the
+    // tick does not blank the list every fifteen seconds.
+    final keepRows = widget.mode == ArrTabMode.queue && snapshot.hasData;
+    if (widget.mode == ArrTabMode.queue && snapshot.hasData) {
+      _lastQueue = snapshot.data;
+    }
+    if (snapshot.connectionState == ConnectionState.waiting && !keepRows) {
       final partial = _partial;
       // The newest page is on screen while the older ones are read, with the
       // same skeleton rows under it that stood in for the whole list.

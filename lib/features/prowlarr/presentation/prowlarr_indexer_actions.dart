@@ -157,11 +157,14 @@ Future<void> testIndexerFlow(
 
 /// Tests every indexer and reports how many came back healthy.
 Future<void> testAllIndexersFlow(BuildContext context, WidgetRef ref) async {
+  // Not [ref] after the `await`: the test runs for seconds, and the page that
+  // asked may have gone by then.
+  final container = ProviderScope.containerOf(context, listen: false);
   SnackBarHelper.info(context, 'Testing all indexers…');
   try {
     final results = await ref.read(prowlarrServiceProvider).testAllIndexers();
-    ref.invalidate(prowlarrIndexerStatusProvider);
-    ref.invalidate(prowlarrHealthProvider);
+    container.invalidate(prowlarrIndexerStatusProvider);
+    container.invalidate(prowlarrHealthProvider);
     if (!context.mounted) return;
 
     final failed = results.where((result) => !result.isValid).toList();
@@ -195,6 +198,8 @@ Future<void> testAllIndexersFlow(BuildContext context, WidgetRef ref) async {
 /// "started" for a failure would be worse than saying nothing.
 Future<void> syncAppIndexersFlow(BuildContext context, WidgetRef ref) async {
   final service = ref.read(prowlarrServiceProvider);
+  // Not [ref] after the polling: it dies with the page that asked.
+  final container = ProviderScope.containerOf(context, listen: false);
   try {
     final queued = await service.syncAppIndexers();
     var command = queued;
@@ -203,7 +208,9 @@ Future<void> syncAppIndexersFlow(BuildContext context, WidgetRef ref) async {
       command = await service.getCommand(queued.id);
     }
     // The source list, which the Apps screen reads directly.
-    ref.invalidate(prowlarrProvidersProvider(ProwlarrProviderKind.application));
+    container.invalidate(
+      prowlarrProvidersProvider(ProwlarrProviderKind.application),
+    );
     if (!context.mounted) return;
 
     if (command.isFailed) {

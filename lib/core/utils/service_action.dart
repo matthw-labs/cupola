@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:cupola/core/capability/capability_copy.dart';
 import 'package:cupola/core/capability/capability_scope.dart';
 import 'package:cupola/core/capability/permission_refusal.dart';
+import 'package:cupola/core/network/write_outcome.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/features/home/data/home_live.dart';
@@ -22,12 +23,14 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 /// detail screen after a delete) only on success.
 ///
 /// A failure that the same request can get past carries `Retry`, which runs
-/// [action] again with the same follow-up: not a refusal of the request as
-/// made (a 4xx other than a timeout or too many requests), which the service
-/// would answer the same way. The outcome is said even when the page that
-/// asked has gone: the app's own navigator says it instead, and `Retry` runs
-/// from there. That is why the follow-up goes through the provider container
-/// [context] reads rather than through [ref], which dies with its widget.
+/// [action] again with the same follow-up: not a refusal of the request as made
+/// (a 4xx other than a timeout or too many requests), which the service would
+/// answer the same way, and not a write that may have landed (see
+/// [writeMayHaveLanded]), which is read back rather than sent again. The
+/// outcome is said even when the page that asked has gone: the app's own
+/// navigator says it instead, and `Retry` runs from there. That is why the
+/// follow-up goes through the provider container [context] reads rather than
+/// through [ref], which dies with its widget.
 ///
 /// With [refreshOnFailure], [invalidate] runs on a failure too: for a client
 /// whose write answers nothing about what it did (Transmission's, NPM's), or
@@ -82,9 +85,14 @@ Future<bool> _run(
     }
     return true;
   } catch (e) {
+    // A write that may have landed (a timeout after it was sent, a 5xx, an
+    // unreadable reply) is read back before anything is offered again, and is
+    // not offered again as made: the services take no idempotency key, so a
+    // second send of a delete that landed reads as a failure.
+    final mayHaveLanded = writeMayHaveLanded(e);
     // A write that failed may still have moved what the page shows (a queue
     // that changed under the tap): [refreshOnFailure] re-reads it either way.
-    if (refreshOnFailure) {
+    if (refreshOnFailure || mayHaveLanded) {
       for (final provider in invalidate) {
         container.invalidate(provider);
       }
@@ -99,9 +107,12 @@ Future<bool> _run(
     say(
       (at) => SnackBarHelper.error(
         at,
-        failureMessage,
+        mayHaveLanded
+            ? '$failureMessage. It may still have gone through, so the page '
+                  'reads it again.'
+            : failureMessage,
         detail: e,
-        onRetry: host == null || _refusedAsMade(e)
+        onRetry: host == null || _refusedAsMade(e) || mayHaveLanded
             ? null
             : () => _run(
                 host,

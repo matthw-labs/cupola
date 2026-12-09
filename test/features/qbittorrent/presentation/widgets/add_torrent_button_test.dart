@@ -8,6 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/features/qbittorrent/data/qbittorrent_service.dart';
+import 'package:cupola/features/qbittorrent/data/qbittorrent_sync.dart';
+import 'package:cupola/features/qbittorrent/domain/models/torrent.dart';
+import 'package:cupola/features/qbittorrent/domain/models/transfer_info.dart';
 import 'package:cupola/features/qbittorrent/domain/picked_torrent_file.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_provider.dart';
 import 'package:cupola/features/qbittorrent/presentation/widgets/add_torrent_button.dart';
@@ -70,6 +73,68 @@ void main() {
       );
     });
   }
+
+  group('an add whose reply was lost', () {
+    Future<_AddingQbittorrent> open(
+      WidgetTester tester,
+      _AddingQbittorrent service,
+    ) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [qbittorrentServiceProvider.overrideWithValue(service)],
+          child: MaterialApp(
+            theme: AppTheme.darkTheme(),
+            home: const Scaffold(body: Center(child: AddTorrentButton())),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(AddTorrentButton));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Magnet / URL'),
+        'magnet:?xt=urn:btih:new',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Add torrent'));
+      await tester.pumpAndSettle();
+      return service;
+    }
+
+    testWidgets('that the list shows is said to be added, and the sheet '
+        'closes', (tester) async {
+      final service = _AddingQbittorrent(
+        landOnFailure: true,
+        failure: _timedOut(),
+      );
+      await open(tester, service);
+
+      expect(find.byType(Form), findsNothing);
+      expect(find.text('Torrent added'), findsOneWidget);
+      expect(find.textContaining('Could not add the torrent'), findsNothing);
+    });
+
+    testWidgets('that the list does not show is reported as not added', (
+      tester,
+    ) async {
+      final service = _AddingQbittorrent(failure: _timedOut());
+      await open(tester, service);
+
+      expect(find.byType(Form), findsOneWidget);
+      expect(find.textContaining('Could not add the torrent.'), findsOneWidget);
+      expect(find.textContaining('may still have been added'), findsNothing);
+    });
+
+    testWidgets('that cannot be read back says it may still have been '
+        'added', (tester) async {
+      final service = _AddingQbittorrent(
+        failure: _timedOut(),
+        listUnreadable: true,
+      );
+      await open(tester, service);
+
+      expect(find.byType(Form), findsOneWidget);
+      expect(find.textContaining('may still have been added'), findsOneWidget);
+    });
+  });
 
   group('the add sheet lets go of what it made', () {
     // Three field controllers and the picked-files notifier were created each
@@ -209,10 +274,56 @@ base class _PickedFile extends PlatformFile {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// Records the links an add handed qBittorrent.
+DioException _timedOut() => DioException(
+  requestOptions: RequestOptions(path: '/api/v2/torrents/add'),
+  type: DioExceptionType.receiveTimeout,
+);
+
+Torrent _torrent(String hash) => Torrent(
+  hash: hash,
+  name: hash,
+  size: 1024,
+  progress: 0,
+  state: 'downloading',
+  parsedState: TorrentState.fromString('downloading'),
+  dlSpeed: 0,
+  upSpeed: 0,
+  eta: 0,
+  category: '',
+  tracker: '',
+  tags: const [],
+  ratio: 0,
+  addedOn: 0,
+  completed: 0,
+  leechers: 0,
+  seeders: 0,
+  lastActivity: 0,
+);
+
+/// Records the links an add handed qBittorrent. Its list is what the read-back
+/// sees: an add with [landOnFailure] puts the torrent there before it fails.
 class _AddingQbittorrent implements QbittorrentService {
+  _AddingQbittorrent({
+    this.failure,
+    this.landOnFailure = false,
+    this.listUnreadable = false,
+  });
+
   final added = <String>[];
   final addedFiles = <({String name, List<int> bytes})>[];
+  final Object? failure;
+  final bool landOnFailure;
+  final bool listUnreadable;
+  final _held = <Torrent>[];
+
+  @override
+  Future<QbittorrentMainData> mainData() async {
+    if (listUnreadable) throw _timedOut();
+    return QbittorrentMainData(
+      torrents: List.of(_held),
+      transfer: TransferInfo.fromJson(const {}),
+    );
+  }
 
   @override
   Future<void> addTorrentUrl(
@@ -221,6 +332,8 @@ class _AddingQbittorrent implements QbittorrentService {
     String? savePath,
   }) async {
     added.add(url);
+    if (landOnFailure) _held.add(_torrent('new'));
+    if (failure != null) throw failure!;
   }
 
   @override

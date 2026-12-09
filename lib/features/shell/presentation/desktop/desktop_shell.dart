@@ -11,6 +11,7 @@ import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:cupola/features/activity/data/selected_download.dart';
+import 'package:cupola/features/search/presentation/global_search_provider.dart';
 import 'package:cupola/features/settings/data/connection_test_command.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/nav_tab.dart';
@@ -156,6 +157,12 @@ class _DesktopShellState extends ConsumerState<DesktopShell>
   /// off screen, and a command whose only feedback is below the fold is a
   /// command people press twice.
   void _refreshAll() {
+    // Discover's own command runs the query in the field again. The tab
+    // re-tap channel clears it, so sending ⌘R there would erase what was typed.
+    if (widget.currentTab == NavTab.discover) {
+      ref.read(globalSearchRerunProvider.notifier).state++;
+      return;
+    }
     final section = widget.currentTab.refreshSection;
     if (section != null) {
       ref.triggerNavigationRefresh(section);

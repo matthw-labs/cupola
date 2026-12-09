@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
+import 'package:cupola/core/lifecycle/pull_settle.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/service_routes.dart';
@@ -155,7 +156,13 @@ class _LibrariesBody extends ConsumerWidget {
     }
 
     return RefreshIndicator(
-      onRefresh: () async => reload(),
+      onRefresh: () async {
+        reload();
+        final libraries = streamLibrariesForProvider(key);
+        if (ref.exists(libraries)) {
+          await settlePull(ref.read(libraries.future));
+        }
+      },
       child: ListView(
         padding: EdgeInsets.fromLTRB(
           ServiceTabWell.insetOf(context),

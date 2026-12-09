@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderBase, ProviderOrFamily;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
@@ -29,15 +30,38 @@ DioException _status(int code) {
   );
 }
 
+/// A request that never reached the service: nothing was written, so it may be
+/// sent again.
+DioException _unreached() {
+  final request = RequestOptions(path: '/graphql');
+  return DioException(
+    requestOptions: request,
+    type: DioExceptionType.connectionTimeout,
+  );
+}
+
+/// A request that went out and never answered in time: the write may have
+/// landed.
+DioException _timedOut() {
+  final request = RequestOptions(path: '/graphql');
+  return DioException(
+    requestOptions: request,
+    type: DioExceptionType.receiveTimeout,
+  );
+}
+
 /// Pumps a button that runs [error] through [runServiceAction], under a
 /// router so the fix action has somewhere to land. With [action], the button
-/// runs that instead.
+/// runs that instead. [invalidate] goes to the action, and [watch] is read by
+/// the button, so a test can see whether the page re-read it.
 Future<(ProviderContainer, GoRouter)> _pump(
   WidgetTester tester, {
   Object? error,
   Future<void> Function()? action,
   String? successMessage,
   CapabilityTarget? capability,
+  List<ProviderOrFamily> invalidate = const [],
+  ProviderBase<Object?>? watch,
 }) async {
   final container = ProviderContainer(
     overrides: await settingsScopeOverrides(
@@ -52,17 +76,21 @@ Future<(ProviderContainer, GoRouter)> _pump(
         path: '/',
         builder: (context, state) => Scaffold(
           body: Consumer(
-            builder: (context, ref, _) => TextButton(
-              onPressed: () => runServiceAction(
-                context,
-                ref,
-                action: action ?? () async => throw error!,
-                successMessage: successMessage,
-                failureMessage: 'Could not start the VM',
-                capability: capability,
-              ),
-              child: const Text('Start'),
-            ),
+            builder: (context, ref, _) {
+              if (watch != null) ref.watch(watch);
+              return TextButton(
+                onPressed: () => runServiceAction(
+                  context,
+                  ref,
+                  action: action ?? () async => throw error!,
+                  successMessage: successMessage,
+                  failureMessage: 'Could not start the VM',
+                  capability: capability,
+                  invalidate: invalidate,
+                ),
+                child: const Text('Start'),
+              );
+            },
           ),
         ),
       ),
@@ -131,13 +159,12 @@ void main() {
           if (calls.length == 1) throw first;
         };
 
-    testWidgets('a server that failed is asked again, and says so', (
-      tester,
-    ) async {
+    testWidgets('a write that never reached the service is asked again, and '
+        'says so', (tester) async {
       final calls = <int>[];
       await _pump(
         tester,
-        action: failingOnce(_status(503), calls),
+        action: failingOnce(_unreached(), calls),
         successMessage: 'VM started',
       );
       expect(find.textContaining('Could not start the VM'), findsOneWidget);
@@ -155,7 +182,7 @@ void main() {
       final calls = <int>[];
       final (_, router) = await _pump(
         tester,
-        action: failingOnce(_status(503), calls),
+        action: failingOnce(_unreached(), calls),
         successMessage: 'VM started',
       );
 
@@ -176,6 +203,45 @@ void main() {
 
       expect(find.textContaining('Could not start the VM'), findsOneWidget);
       expect(find.widgetWithText(SnackBarAction, 'Retry'), findsNothing);
+    });
+
+    testWidgets('a server error may have landed: no Retry, the page reads it '
+        'again, and it says so', (tester) async {
+      var reads = 0;
+      final probe = Provider<Object?>((ref) => ++reads);
+
+      await _pump(
+        tester,
+        error: _status(503),
+        invalidate: [probe],
+        watch: probe,
+      );
+
+      expect(
+        find.textContaining(
+          'Could not start the VM. It may still have gone through, so the '
+          'page reads it again.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.widgetWithText(SnackBarAction, 'Retry'), findsNothing);
+      // The build, then the read the failure asked for.
+      expect(reads, 2);
+    });
+
+    testWidgets('a timeout after the request went out is not sent again', (
+      tester,
+    ) async {
+      final calls = <int>[];
+      await _pump(
+        tester,
+        action: failingOnce(_timedOut(), calls),
+        successMessage: 'VM started',
+      );
+
+      expect(find.textContaining('may still have gone through'), findsOne);
+      expect(find.widgetWithText(SnackBarAction, 'Retry'), findsNothing);
+      expect(calls, hasLength(1));
     });
   });
 

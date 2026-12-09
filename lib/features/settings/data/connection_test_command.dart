@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cupola/features/qbittorrent/data/qbittorrent_client_provider.dart';
 import 'package:cupola/features/settings/data/route_probe.dart';
 import 'package:cupola/features/settings/data/service_verification.dart';
+import 'package:cupola/features/services/presentation/services_probe.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 
 /// Re-tests every saved connection, at once.
@@ -47,6 +48,11 @@ int testAllConnections(WidgetRef ref) {
   for (final instance in connections) {
     ref.invalidate(instanceDiagnosisProvider(instance.id));
   }
+  // The reachability readout the Stack, the Home header and the desktop rail
+  // draw. Their figures come from `instanceSummaryProvider`, not from the
+  // diagnosis above, so a server fixed at the server stayed red there until
+  // the next poll. `serviceSummaryProvider` only delegates to it.
+  ref.invalidate(instanceSummaryProvider);
 
   return connections.length;
 }
