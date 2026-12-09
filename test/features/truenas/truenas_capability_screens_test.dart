@@ -3,13 +3,15 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:cupola/features/truenas/data/truenas_ws_client.dart';
+import 'package:cupola/features/truenas/domain/models/app_live.dart';
+import 'package:cupola/features/truenas/presentation/apps/truenas_apps_providers.dart';
 
 import 'package:cupola/features/services/domain/service_summary.dart';
 import 'package:cupola/features/services/presentation/services_probe.dart';
 import 'package:cupola/core/capability/capability_scope.dart';
 import 'package:cupola/core/widgets/capability_banner.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
-import 'package:cupola/features/truenas/data/truenas_ws_client.dart';
 import 'package:cupola/features/truenas/presentation/overview/truenas_overview_screen.dart';
 import 'package:cupola/features/truenas/presentation/apps/truenas_app_detail_screen.dart';
 import 'package:cupola/features/truenas/presentation/apps/truenas_apps_screen.dart';
@@ -165,6 +167,11 @@ Future<_FakeNas> _pump(
         ...await settingsScopeOverrides(configured: const [ServiceKey.truenas]),
         truenasClientProvider.overrideWithValue(nas),
         capabilityOverride({_id: grant}),
+        truenasAppStatsProvider.overrideWith(
+          (ref, name) => Stream<TrueNasAppStats?>.error(
+            const TrueNasException('no live figures in this test'),
+          ),
+        ),
         serviceSummaryProvider.overrideWith(
           (ref, service) => Completer<ServiceSummary>().future,
         ),

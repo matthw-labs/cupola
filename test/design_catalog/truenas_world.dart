@@ -165,6 +165,13 @@ class TrueNasCatalogBackend extends TrueNasWsClient {
     Duration timeout = const Duration(minutes: 5),
     Duration pollInterval = const Duration(seconds: 1),
   ]) async => trueNasWorld[method];
+
+  /// No socket in the catalog: a scene that wants live figures overrides the
+  /// provider that reads them. Any other subscription fails at once, rather
+  /// than dialling the catalog's placeholder address.
+  @override
+  Stream<Map<String, dynamic>> subscribe(String event, [Object? arg]) =>
+      Stream.error(const TrueNasException('The catalog has no live events'));
 }
 
 /// A server whose dataset holds snapshots. The list answers the names-only

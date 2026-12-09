@@ -28,6 +28,8 @@ One word per state, the same on every screen. The tone follows the tone rule bel
 | `Failed` | amber | It ended and cannot finish by itself. |
 | `Stopped` | neutral | Someone stopped it on purpose. Not a fault, never "stuck". |
 | `Paused` | neutral | A viewer's pause in a player: the session is still listed and holds its place (`Paused · Direct play`). Playback only: `Stopped` would say they ended it, and a download someone halted stays `Stopped`. |
+| `Follow new lines` | — | The switch of a live log. On, the list keeps its newest line in view; a scroll up turns it off, and turning it on again jumps to the newest line. |
+| `The log ended here.` | — | The last line of a log the server ended cleanly: the container stopped, or its follow finished. A failure is never this line; it is the retry. |
 | `Disk full` | amber | A usenet client paused itself because the next job does not fit where it downloads. Not `Stopped`, which someone chose: Home and the client's room read it from one rule. |
 | `Blocklisted` | neutral | The operator put the title on Seerr's blocklist, so Seerr takes no request for it. A deliberate choice, not a fault. The state, never the action: `Blocklist and search` stays banned. |
 | `Missing` · `Wanted` · `Cutoff unmet` · `Not aired` · `Not out yet` | neutral | The backlog: released and not on disk, still looked for, below its profile, not yet out. |

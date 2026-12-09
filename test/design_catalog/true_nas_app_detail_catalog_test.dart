@@ -3,6 +3,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/features/truenas/domain/models/app_live.dart';
 import 'package:cupola/features/truenas/presentation/apps/truenas_app_detail_screen.dart';
 
 import 'catalog.dart';
@@ -26,6 +27,24 @@ void main() {
         overrides: trueNasAppWorldOverrides(
           jellyfinApp,
           rollback: const ['1.12.3'],
+        ),
+      ),
+      CatalogScene(
+        'Running, live figures · the resource line under the state, in the '
+        'data voice: CPU 3%, Memory 612 MB, Network 1.2 MB/s',
+        (_) => trueNasShell(const TrueNasAppDetailScreen(name: 'jellyfin')),
+        width: 390,
+        height: 1250,
+        overrides: trueNasAppWorldOverrides(
+          jellyfinApp,
+          rollback: const ['1.12.3'],
+          stats: const TrueNasAppStats(
+            appName: 'jellyfin',
+            cpuPercent: 3.4,
+            memoryBytes: 642252800,
+            rxBytesPerSecond: 1000000,
+            txBytesPerSecond: 200000,
+          ),
         ),
       ),
       CatalogScene(

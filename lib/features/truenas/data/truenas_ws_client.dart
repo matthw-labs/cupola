@@ -288,6 +288,11 @@ class TrueNasWsClient {
   /// fails as [ServiceOnlyAtHome].
   final ServiceKey? onlyAtHome;
 
+  /// How often a `core.ping` goes out while a subscription is live, so a
+  /// half-open socket that carries no calls is noticed the way a timed-out
+  /// call notices one.
+  final Duration subscriptionPingInterval;
+
   WebSocket? _socket;
   HttpClient? _httpClient;
   bool _authed = false;
@@ -306,8 +311,18 @@ class TrueNasWsClient {
   /// Every read here is a call, none a subscription, so a socket with no
   /// call in flight is closed after this.
   final Duration idleTimeout;
+
+  /// Live event subscriptions by their exact collection string. Kept across a
+  /// dropped socket so the next connect can replay them ([_connect]).
+  final Map<String, _LiveSubscription> _subscriptions = {};
+  Timer? _keepAlive;
+  Timer? _resubscribeTimer;
+
   late final IdleClose _idle = IdleClose(
     after: idleTimeout,
+    // A subscription is not a call, but it holds the socket open just as one
+    // does: nothing idles while one is live.
+    quiet: () => _subscriptions.isEmpty,
     onIdle: () {
       final socket = _socket;
       if (socket == null || _closed) return;
@@ -323,6 +338,7 @@ class TrueNasWsClient {
     this.idleTimeout = const Duration(seconds: 60),
     this.accessHeaders = const {},
     this.onlyAtHome,
+    this.subscriptionPingInterval = const Duration(seconds: 30),
   });
 
   /// Derives the `wss://host:port/api/current` endpoint from the base URL.
@@ -382,7 +398,12 @@ class TrueNasWsClient {
     _connecting = completer;
     _connect()
         .then((_) => completer.complete())
-        .catchError((Object e) => completer.completeError(e))
+        .catchError((Object e) {
+          // A reconnect that failed ends the live streams with the error the
+          // caller gets, so the stream and the call report the same thing.
+          _failSubscriptions(e);
+          completer.completeError(e);
+        })
         .whenComplete(() => _connecting = null);
     return completer.future;
   }
@@ -501,6 +522,9 @@ class TrueNasWsClient {
         );
       }
       _authed = true;
+      // The server forgets every subscription with its socket: replay the live
+      // ones on this one. A failure to replay one fails that stream alone.
+      await _resubscribeAll(socket);
     } catch (e) {
       _authed = false;
       final socket = _socket;
@@ -696,6 +720,21 @@ class TrueNasWsClient {
     _httpClient = null;
     _failAll(error);
     _closeQuietly(socket);
+    _scheduleResubscribe();
+  }
+
+  /// A dropped socket with live subscriptions is reconnected at once, not on
+  /// the next call: a log that nothing asks for would otherwise stay silent.
+  /// One attempt; if it fails, [_connect] ends the live streams with its error.
+  void _scheduleResubscribe() {
+    if (_subscriptions.isEmpty || _closed || _resubscribeTimer != null) return;
+    _resubscribeTimer = Timer(Duration.zero, () {
+      _resubscribeTimer = null;
+      if (_subscriptions.isEmpty || _closed) return;
+      unawaited(
+        _ensureConnected().catchError((Object e) => _failSubscriptions(e)),
+      );
+    });
   }
 
   /// Closes a socket without waiting on it: a half-open connection may never
@@ -715,7 +754,12 @@ class TrueNasWsClient {
     } catch (_) {
       return;
     }
-    if (decoded is! Map || decoded['id'] == null) return;
+    if (decoded is! Map) return;
+    if (decoded['id'] == null) {
+      // A notification: no JSON-RPC id, routed by its collection instead.
+      _onNotification(decoded);
+      return;
+    }
     final id = decoded['id'];
     if (id is! int) return;
     final completer = _pending.remove(id);
@@ -736,10 +780,201 @@ class TrueNasWsClient {
     _pending.clear();
   }
 
+  /// Subscribes to a server event. [event] is the event name and [arg], when
+  /// given, its argument, sent as `event:<json>` exactly as the server echoes
+  /// it back. The stream carries each frame's `params` (msg, collection, id,
+  /// fields, extra).
+  ///
+  /// The first listener opens the server subscription; further listeners of the
+  /// same string share it. Cancelling the last one unsubscribes while the
+  /// socket is connected. A refusal, or a subscription the server ends with an
+  /// error, is the stream's error, a [TrueNasException]. A stream the server
+  /// ends cleanly closes. A cancelled stream is not reopened: subscribe again.
+  ///
+  /// A reconnect replays the subscription on the new socket, and the server
+  /// sends that subscription's tail again (`tail_lines`). Before the replayed
+  /// subscription is sent, the stream carries one marker, `{'msg':
+  /// 'resubscribed'}` with no `fields`, so a consumer that accumulates frames
+  /// can reset. The first subscription never emits it.
+  Stream<Map<String, dynamic>> subscribe(String event, [Object? arg]) {
+    final collection = arg == null ? event : '$event:${jsonEncode(arg)}';
+    final existing = _subscriptions[collection];
+    if (existing != null) return existing.controller.stream;
+    final sub = _LiveSubscription(collection, event);
+    sub.controller = StreamController<Map<String, dynamic>>.broadcast(
+      onListen: () => _start(sub),
+      onCancel: () => _stop(sub),
+    );
+    _subscriptions[collection] = sub;
+    return sub.controller.stream;
+  }
+
+  void _start(_LiveSubscription sub) {
+    if (sub.closed || sub.started) return;
+    sub.started = true;
+    _idle.hold();
+    _keepAlive ??= Timer.periodic(subscriptionPingInterval, (_) => _pingLive());
+    unawaited(_bind(sub));
+  }
+
+  void _stop(_LiveSubscription sub) {
+    if (sub.closed) return;
+    final uuid = sub.uuid;
+    final bound = identical(sub.bound, _socket) && _authed;
+    sub.closed = true;
+    _remove(sub);
+    if (uuid != null && bound) {
+      unawaited(
+        _rawCall('core.unsubscribe', [
+          uuid,
+        ]).then<void>((_) {}, onError: (Object _) {}),
+      );
+    }
+  }
+
+  /// Opens [sub] on the current socket, connecting first if needed.
+  Future<void> _bind(_LiveSubscription sub) async {
+    try {
+      await _ensureConnected();
+    } catch (e) {
+      _fail(sub, e);
+      return;
+    }
+    if (sub.closed) return;
+    await _subscribeOn(sub);
+  }
+
+  /// Sends `core.subscribe` for [sub] on the open socket, unless it already
+  /// holds one. A failure ends [sub] with that error; a socket that dropped
+  /// meanwhile is left to the replay on the next connect.
+  Future<void> _subscribeOn(_LiveSubscription sub) async {
+    final socket = _socket;
+    if (socket == null || !_authed || sub.closed) return;
+    if (identical(sub.bound, socket)) return;
+    // Bound before, on a socket that is gone: its replay follows this marker.
+    if (sub.bound != null) {
+      sub.controller.add(<String, dynamic>{'msg': truenasResubscribedMarker});
+    }
+    final Object? reply;
+    try {
+      reply = await _rawCall('core.subscribe', [sub.collection]);
+    } catch (e) {
+      if (identical(_socket, socket)) _fail(sub, e);
+      return;
+    }
+    if (reply is! String) {
+      if (identical(_socket, socket)) {
+        _fail(sub, const TrueNasException('core.subscribe gave no id'));
+      }
+      return;
+    }
+    if (sub.closed) {
+      // Cancelled while the subscribe was in flight: give the id back.
+      if (identical(_socket, socket)) {
+        unawaited(
+          _rawCall('core.unsubscribe', [
+            reply,
+          ]).then<void>((_) {}, onError: (Object _) {}),
+        );
+      }
+      return;
+    }
+    if (!identical(_socket, socket)) return;
+    sub.uuid = reply;
+    sub.bound = socket;
+  }
+
+  /// Replays every live subscription on a socket that replaced the old one.
+  Future<void> _resubscribeAll(WebSocket socket) async {
+    for (final sub in _subscriptions.values.toList(growable: false)) {
+      if (sub.started && !sub.closed && !identical(sub.bound, socket)) {
+        await _subscribeOn(sub);
+      }
+    }
+  }
+
+  void _onNotification(Map<dynamic, dynamic> frame) {
+    final method = frame['method'];
+    final params = frame['params'];
+    if (params is! Map) return;
+    final collection = params['collection'];
+    if (collection is! String) return;
+    final sub = _subscriptions[collection];
+    if (sub == null || sub.closed) return;
+    if (method == 'collection_update') {
+      sub.controller.add(Map<String, dynamic>.from(params));
+    } else if (method == 'notify_unsubscribed') {
+      final error = params['error'];
+      if (error != null) {
+        _fail(
+          sub,
+          trueNasRpcError({
+            'message': 'Subscription ended',
+            'data': error,
+          }, method: sub.event),
+        );
+      } else {
+        _end(sub);
+      }
+    }
+  }
+
+  /// Ends [sub] with [error] and closes it.
+  void _fail(_LiveSubscription sub, Object error) {
+    if (sub.closed) return;
+    sub.closed = true;
+    _remove(sub);
+    sub.controller.addError(error);
+    unawaited(sub.controller.close());
+  }
+
+  /// Ends [sub] cleanly.
+  void _end(_LiveSubscription sub) {
+    if (sub.closed) return;
+    sub.closed = true;
+    _remove(sub);
+    unawaited(sub.controller.close());
+  }
+
+  void _failSubscriptions(Object error) {
+    for (final sub in _subscriptions.values.toList(growable: false)) {
+      _fail(sub, error);
+    }
+  }
+
+  void _remove(_LiveSubscription sub) {
+    if (!identical(_subscriptions[sub.collection], sub)) return;
+    _subscriptions.remove(sub.collection);
+    if (_subscriptions.isEmpty) {
+      _keepAlive?.cancel();
+      _keepAlive = null;
+      _resubscribeTimer?.cancel();
+      _resubscribeTimer = null;
+      _idle.settle();
+    }
+  }
+
+  /// A `core.ping` while subscriptions are live. Goes through [_rawCall], so a
+  /// silent socket is dropped the way a timed-out call drops it.
+  void _pingLive() {
+    if (_socket == null || !_authed) return;
+    unawaited(
+      _rawCall(
+        'core.ping',
+        const [],
+      ).then<void>((_) {}, onError: (Object _) {}),
+    );
+  }
+
   Future<void> close() async {
     _closed = true;
     _idle.dispose();
+    _keepAlive?.cancel();
+    _keepAlive = null;
+    _resubscribeTimer?.cancel();
+    _resubscribeTimer = null;
     _failAll(const TrueNasClientClosed());
+    _failSubscriptions(const TrueNasClientClosed());
     _authed = false;
     final socket = _socket;
     _socket = null;
@@ -747,4 +982,29 @@ class TrueNasWsClient {
     _httpClient = null;
     await socket?.close();
   }
+}
+
+/// The `msg` of the marker a subscription's stream carries before its replay
+/// after a reconnect (see [TrueNasWsClient.subscribe]).
+const truenasResubscribedMarker = 'resubscribed';
+
+/// One live event subscription: the server's uuid once it is bound to a
+/// socket, and the broadcast controller its listeners share.
+class _LiveSubscription {
+  _LiveSubscription(this.collection, this.event);
+
+  /// The exact string the server echoes on each frame.
+  final String collection;
+  final String event;
+  late final StreamController<Map<String, dynamic>> controller;
+
+  /// The uuid `core.subscribe` returned, and the socket it was made on.
+  String? uuid;
+  WebSocket? bound;
+
+  /// A listener has opened it (the server side may still be pending).
+  bool started = false;
+
+  /// Ended, cancelled or failed: nothing is delivered or sent for it again.
+  bool closed = false;
 }

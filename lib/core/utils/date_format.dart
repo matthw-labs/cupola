@@ -330,6 +330,21 @@ String formatClockTime(DateTime time) {
       '${local.minute.toString().padLeft(2, '0')}';
 }
 
+/// [formatClockTime] with the seconds: `20:41:07`, or `8:41:07 PM` on a phone
+/// set to 12 hours. The clock of a live line, where the minute alone repeats.
+String formatClockTimeWithSeconds(DateTime time) {
+  final local = time.toLocal();
+  final seconds = local.second.toString().padLeft(2, '0');
+  if (!AppFormats.use24HourClock) {
+    final hour = local.hour % 12 == 0 ? 12 : local.hour % 12;
+    final period = local.hour < 12 ? 'AM' : 'PM';
+    return '$hour:${local.minute.toString().padLeft(2, '0')}:$seconds'
+        '$unitSpace$period';
+  }
+  return '${local.hour.toString().padLeft(2, '0')}:'
+      '${local.minute.toString().padLeft(2, '0')}:$seconds';
+}
+
 /// `2026-09-20 14:03`: a timestamp on this device's clock, the sortable day and
 /// the clock ([formatClockTime]), or `—` when there is none. The day stays ISO
 /// on every phone.

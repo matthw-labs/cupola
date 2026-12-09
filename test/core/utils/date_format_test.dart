@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/utils/date_format.dart';
+import 'package:cupola/core/utils/unit_space.dart';
 
 void main() {
   group('formatMediumDate', () {
@@ -147,6 +148,36 @@ void main() {
     test('reads this device\'s clock, whatever zone the value carries', () {
       final utc = DateTime.utc(2026, 9, 2, 9, 5);
       expect(formatClockTime(utc), formatClockTime(utc.toLocal()));
+    });
+  });
+
+  group('formatClockTimeWithSeconds', () {
+    setUp(() => AppFormats.debugOverride(use24HourClock: true));
+    tearDown(AppFormats.debugReset);
+
+    test('is 24 h with the seconds, zero-padded', () {
+      expect(
+        formatClockTimeWithSeconds(DateTime(2026, 9, 2, 9, 5, 7)),
+        '09:05:07',
+      );
+      expect(
+        formatClockTimeWithSeconds(DateTime(2026, 9, 2, 20, 41, 59)),
+        '20:41:59',
+      );
+    });
+
+    test('is 12 h with the period when the phone says so', () {
+      AppFormats.debugOverride(use24HourClock: false);
+      expect(
+        formatClockTimeWithSeconds(DateTime(2026, 9, 2, 20, 41, 7)),
+        '8:41:07$unitSpace'
+        'PM',
+      );
+      expect(
+        formatClockTimeWithSeconds(DateTime(2026, 9, 2, 0, 3, 0)),
+        '12:03:00$unitSpace'
+        'AM',
+      );
     });
   });
 

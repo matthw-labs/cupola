@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
@@ -13,8 +17,14 @@ import 'package:cupola/core/utils/url_utils.dart';
 import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/core/widgets/section_header.dart';
 import 'package:cupola/core/widgets/shimmer_placeholder.dart';
+import 'package:cupola/core/utils/byte_format.dart';
+import 'package:cupola/core/utils/percent_format.dart';
+import 'package:cupola/core/utils/unit_space.dart';
+import 'package:cupola/core/utils/service_routes.dart';
+import 'package:cupola/features/qbittorrent/domain/models/parse_utils.dart';
 import 'package:cupola/features/truenas/domain/app_plain_text.dart';
 import 'package:cupola/features/truenas/domain/models/app.dart';
+import 'package:cupola/features/truenas/domain/models/app_live.dart';
 import 'package:cupola/features/truenas/domain/truenas_words.dart';
 import 'package:cupola/features/truenas/presentation/apps/truenas_app_actions.dart';
 import 'package:cupola/features/truenas/presentation/apps/truenas_apps_providers.dart';
@@ -203,7 +213,7 @@ class _AppDetailBody extends ConsumerWidget {
           const SizedBox(height: AppSpacing.md),
           const SectionHeader.flush(title: 'Containers', showChevron: false),
           const SizedBox(height: AppSpacing.sm),
-          _ContainersCard(containers: app.containers),
+          _ContainersCard(appName: app.name, containers: app.containers),
         ],
         if (app.ports.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.md),
@@ -260,6 +270,7 @@ class _Header extends StatelessWidget {
                   detail: _versionLine(app),
                   wrap: true,
                 ),
+                if (app.isRunning) _ResourceLine(name: app.name),
               ],
             ),
           ),
@@ -267,6 +278,97 @@ class _Header extends StatelessWidget {
       ),
     );
   }
+}
+
+/// How long the resource line shimmers while the first figures are awaited.
+/// Past it, nothing is drawn until the first frame arrives.
+const _resourceLineShimmer = Duration(seconds: 10);
+
+/// The running app's figures, one line in the dim data voice:
+/// `CPU 3% · Memory 612 MB · Network 1.2 MB/s`. Extra information, not a
+/// fault: a failed or refused stream draws nothing at all.
+class _ResourceLine extends ConsumerStatefulWidget {
+  const _ResourceLine({required this.name});
+
+  final String name;
+
+  @override
+  ConsumerState<_ResourceLine> createState() => _ResourceLineState();
+}
+
+class _ResourceLineState extends ConsumerState<_ResourceLine> {
+  /// Set once the shimmer has run its [_resourceLineShimmer]: from then until
+  /// the first frame, the line draws nothing.
+  bool _waitedLongEnough = false;
+  Timer? _patience;
+
+  /// The last figures shown. The subscription lives only while the page is on
+  /// screen, so a new one starts with no value: until its first frame the line
+  /// keeps these instead of shimmering.
+  bool _hasLast = false;
+  TrueNasAppStats? _last;
+
+  @override
+  void initState() {
+    super.initState();
+    _patience = Timer(_resourceLineShimmer, () {
+      if (mounted) setState(() => _waitedLongEnough = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _patience?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final style = AppTheme.data(
+      theme.brightness,
+    ).copyWith(color: CupolaThemeColors.of(context).dimText);
+    // Only while the page is live: a pushed page, a hidden tab or a
+    // backgrounded app drops the subscription (and the socket's ping with it).
+    final live = watchPageActivity(context, ref).isLive;
+    final stats = live ? ref.watch(truenasAppStatsProvider(widget.name)) : null;
+    if (stats != null && stats.hasError) return const SizedBox.shrink();
+    if (stats != null && stats.hasValue) {
+      _hasLast = true;
+      _last = stats.requireValue;
+    }
+    if (!_hasLast) {
+      if (_waitedLongEnough) return const SizedBox.shrink();
+      // The line's own height, so the card does not jump when the figures land.
+      final size = style.fontSize ?? 12;
+      return Padding(
+        padding: const EdgeInsets.only(top: 2),
+        child: ShimmerPlaceholder.text(
+          width: 180,
+          height: size * (style.height ?? 1.3),
+        ),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 2),
+      // Wraps at its separators and never cuts a figure: no ellipsis.
+      child: Text(_resourceLine(_last), style: style),
+    );
+  }
+}
+
+/// The figures of [stats] in the header's order. A figure the event lacks is
+/// an em dash, never a zero.
+String _resourceLine(TrueNasAppStats? stats) {
+  final cpu = formatPercent(stats?.cpuPercent ?? double.nan);
+  final memory = formatSize(stats?.memoryBytes ?? 0);
+  final network = stats?.networkBytesPerSecond;
+  final networkText = network == null ? '—' : formatBytesPerSecond(network);
+  return [
+    'CPU$unitSpace$cpu',
+    'Memory$unitSpace$memory',
+    'Network$unitSpace$networkText',
+  ].join(dotSeparator);
 }
 
 /// Start or stop, the app's web page, and Delete in an overflow menu. Start
@@ -680,8 +782,9 @@ class _EarlierVersionRow extends ConsumerWidget {
 /// One row per container: its service name, its state word with the dot, and
 /// its image in the mono face. Rows speak as one sentence.
 class _ContainersCard extends StatelessWidget {
+  final String appName;
   final List<TrueNasAppContainer> containers;
-  const _ContainersCard({required this.containers});
+  const _ContainersCard({required this.appName, required this.containers});
 
   @override
   Widget build(BuildContext context) {
@@ -696,29 +799,87 @@ class _ContainersCard extends StatelessWidget {
         children: [
           for (var i = 0; i < containers.length; i++) ...[
             if (i > 0) const Divider(height: 1),
-            MergeSemantics(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      containers[i].serviceName,
-                      style: theme.textTheme.bodyMedium,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 2),
-                    _StateLine(
-                      word: containerStateWord(containers[i].state),
-                      detail: containers[i].image,
-                      detailMono: true,
-                    ),
-                  ],
-                ),
-              ),
+            _ContainerRow(
+              appName: appName,
+              container: containers[i],
+              theme: theme,
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// One container: its name and state, and a chevron to its Logs page. A row
+/// the server sent no id for has nothing to open, so it draws no chevron.
+class _ContainerRow extends StatelessWidget {
+  const _ContainerRow({
+    required this.appName,
+    required this.container,
+    required this.theme,
+  });
+
+  final String appName;
+  final TrueNasAppContainer container;
+  final ThemeData theme;
+
+  @override
+  Widget build(BuildContext context) {
+    final id = container.id;
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          container.serviceName,
+          style: theme.textTheme.bodyMedium,
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: 2),
+        _StateLine(
+          word: containerStateWord(container.state),
+          detail: container.image,
+          detailMono: true,
+        ),
+      ],
+    );
+    final padding = const EdgeInsets.symmetric(vertical: AppSpacing.sm);
+    if (id == null) {
+      return MergeSemantics(
+        child: Padding(padding: padding, child: text),
+      );
+    }
+    // One node for the whole row: the sentence, a button, and what it does.
+    // The parts beneath are excluded, so a screen reader never reads them twice.
+    final sentence = [
+      container.serviceName,
+      containerStateWord(container.state).label,
+      container.image,
+    ].where((part) => part.isNotEmpty).join(', ');
+    void open() => context.push(ServiceRoutes.truenasAppLogs(appName, id));
+    return Semantics(
+      container: true,
+      excludeSemantics: true,
+      button: true,
+      label: sentence,
+      hint: 'Opens its log',
+      onTap: open,
+      child: InkWell(
+        onTap: open,
+        child: Padding(
+          padding: padding,
+          child: Row(
+            children: [
+              Expanded(child: text),
+              const SizedBox(width: AppSpacing.sm),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: DesignTokens.sizeIconXs,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

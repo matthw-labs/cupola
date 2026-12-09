@@ -347,6 +347,11 @@ class ServiceRoutes {
   /// Installed app detail by app name.
   static String truenasApp(String name) => '$_truenasAppBase/$name';
 
+  /// The logs of one container of an app, keyed by the container's id
+  /// (`?container=<id>`): the id is a query value, never a path segment.
+  static String truenasAppLogs(String name, String containerId) =>
+      _withQuery('$_truenasAppBase/$name/logs', {'container': containerId});
+
   /// A System sub-section, e.g. `/stack/truenas/system/network`.
   static String truenasSystemSection(String section) =>
       '$truenasSystem/$section';

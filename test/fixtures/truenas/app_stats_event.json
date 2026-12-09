@@ -1,0 +1,28 @@
+{
+  "_built_from": "Built from middleware release/25.10.9 plugins/apps/stats_util.py and stats.py (the fields list in a collection_update frame). Not recorded from a NAS.",
+  "jsonrpc": "2.0",
+  "method": "collection_update",
+  "params": {
+    "msg": "added",
+    "collection": "app.stats:{\"interval\": 5}",
+    "fields": [
+      {
+        "app_name": "jellyfin",
+        "memory": 642252800,
+        "cpu_usage": 3.4167,
+        "networks": [
+          {"interface_name": "eth0", "rx_bytes": 1048576, "tx_bytes": 65536},
+          {"interface_name": "eth1", "rx_bytes": 2048, "tx_bytes": 1024}
+        ],
+        "blkio": {"read": 10485760, "write": 2097152}
+      },
+      {
+        "app_name": "plex",
+        "memory": 0,
+        "cpu_usage": 0,
+        "networks": [],
+        "blkio": {"read": 0, "write": 0}
+      }
+    ]
+  }
+}
