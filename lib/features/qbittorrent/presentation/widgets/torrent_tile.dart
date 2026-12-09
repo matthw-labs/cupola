@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cupola/core/status/media_status.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/percent_format.dart';
 import 'package:cupola/core/widgets/download_queue_tile.dart';
 import 'package:cupola/features/qbittorrent/domain/models/torrent.dart';
+import 'package:cupola/features/qbittorrent/domain/torrent_tone.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 /// A torrent, on the app's one queue plate.
@@ -37,10 +37,10 @@ class TorrentTile extends StatelessWidget {
   ///
   /// A slot rather than a menu built here: decision 28 puts the per-torrent
   /// commands behind a 44pt trailing target and leaves long-press to selection,
-  /// and the commands themselves need the screen's `ref` to dispatch. Nothing
-  /// passes it yet: the qBittorrent screen still reaches its commands through
-  /// the detail page's Actions tab, so the slot exists and stays empty rather
-  /// than the plate growing a menu it cannot wire.
+  /// and the commands themselves need the screen's `ref` to dispatch. The
+  /// qBittorrent screen passes [TorrentRowMenu], the same commands its detail
+  /// page's Actions tab runs, so a torrent is stopped or removed in place as it
+  /// is on the other three clients.
   final Widget? actions;
 
   const TorrentTile({
@@ -101,7 +101,7 @@ class TorrentTile extends StatelessWidget {
       percentage: wholePercent(torrent.progress * 100),
       accent: ServiceKey.qbittorrent.accent,
       statusLabel: state.label,
-      statusTone: _toneFor(state),
+      statusTone: qbittorrentStateTone(state),
       metrics: [
         if (torrent.dlSpeed > 0)
           DownloadQueueMetric(
@@ -136,39 +136,3 @@ class TorrentTile extends StatelessWidget {
       state != TorrentState.queuedUp &&
       state != TorrentState.error;
 }
-
-/// qBittorrent's states, in the app's five tones.
-///
-/// The private tile painted these from the palette directly: accent for
-/// downloading, `AppColors.success` for seeding, `AppColors.warning` for
-/// stalled, which is both a contrast bug and a vocabulary one. Going through
-/// [StatusTone] means the tone rule decides, in the five arms it has everywhere
-/// else:
-///
-///  * **green** for seeding, the only state that means "this one is done";
-///  * **amber** for stalled and error, both *faults*: something that should be
-///    moving and is not. Red would claim the client did not answer, and it did:
-///    it answered by telling us the torrent is stuck;
-///  * **blue** for a live download, which is work in flight, for files on
-///    their way to another folder, and for a torrent queued for its turn: it
-///    is in line, as a queued grab is in an arr's queue, a queued job in
-///    SABnzbd's and NZBGet's. It used to be neutral here and in Transmission
-///    alone, so one word read in two tones;
-///  * **neutral** for paused and unknown: deliberate stops, which are the
-///    normal resting state of a torrent client and must not compete for
-///    attention with the two states that are actually wrong.
-///
-/// `error` losing its red is the one that will look like a regression and is
-/// not: a torrent qB reports as errored is a fault it reported, and red in this
-/// app is reserved for a connection that never replied at all.
-StatusTone _toneFor(TorrentState state) => switch (state) {
-  TorrentState.seeding => StatusTone.success,
-  TorrentState.stalled || TorrentState.error => StatusTone.warning,
-  TorrentState.downloading ||
-  TorrentState.metaDownloading ||
-  TorrentState.checking ||
-  TorrentState.movingFiles ||
-  TorrentState.queuedDl ||
-  TorrentState.queuedUp => StatusTone.info,
-  TorrentState.paused || TorrentState.unknown => StatusTone.neutral,
-};

@@ -48,11 +48,17 @@ const _arrs = {ServiceKey.radarr, ServiceKey.sonarr, ServiceKey.lidarr};
 bool hasArrRecord(ServiceQueueItem item) =>
     _arrs.contains(item.service) && (int.tryParse(item.id) ?? 0) > 0;
 
-/// Whether qBittorrent can be asked for peers again for [item]: a torrent of
-/// a qBittorrent connection, known by its hash, an \*arr's or one added by
-/// hand.
-bool canLookForPeers(ServiceQueueItem item) =>
-    downloadClientOf(item)?.client == ServiceKey.qbittorrent;
+/// Whether a torrent client can be asked for peers again for [item]: a torrent
+/// of a qBittorrent or Transmission connection, known by its hash, an \*arr's
+/// or one added by hand.
+///
+/// Both clients re-announce a single torrent by hash (`/torrents/reannounce`,
+/// `torrent-reannounce`); the two usenet clients have no such call, and a
+/// remedy a client cannot take is worse than the quieter way out beside it.
+bool canLookForPeers(ServiceQueueItem item) {
+  final client = downloadClientOf(item)?.client;
+  return client == ServiceKey.qbittorrent || client == ServiceKey.transmission;
+}
 
 /// The ways out of [item], first the one the trackers point to
 /// ([stuckRemedyFor]) where it can be taken.

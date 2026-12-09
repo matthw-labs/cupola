@@ -34,9 +34,10 @@ import 'package:cupola/features/settings/data/settings_provider.dart';
 ///
 /// Feeds and Messages now have dedicated tab screens backed by the client.
 /// They are intentionally not duplicated in this Overview, which stays a
-/// compact queue/history summary. The Servers readout and Disk free figure
-/// remain unavailable where the current NZBGet contract does not provide a
-/// trustworthy value; the UI uses an em dash rather than manufacturing zero.
+/// compact queue/history summary. Disk free is drawn by the Disk region from
+/// the `status` field it is already parsed from; there is still no Servers tab
+/// (the client reads the `config` document for feeds only), so this page says
+/// nothing about the news servers rather than inventing a list.
 ///
 /// **It draws neither the app bar nor the tab bar.** The host owns both as
 /// glass bands floated above this page so the ambient gradient reads
@@ -76,13 +77,15 @@ class NzbgetOverviewScreen extends StatelessWidget {
         // The shared rail, not a private one: Speed, Queue, Remaining and
         // Status are the same four figures the stack matrix shows for this
         // service, and a second copy computed here would be free to drift.
-        // The board's fifth and sixth tiles (Disk free, and "no limit"
-        // under Speed) are not drawn: the free space speaks through Status,
-        // which says `Disk full` when the disk stopped the queue.
+        // The board's sixth tile ("no limit" under Speed) is not drawn: the
+        // client can set a rate and cannot read the one in force. Disk free is
+        // the Disk region below, in the same words the two torrent Overviews
+        // use, so a queue stopped by a full disk has both readings on one page.
 
         const _HistoryAttention(),
         const _QueueSection(),
         ServiceOverviewPlaced.side(child: const _HistorySection()),
+        ServiceOverviewPlaced.side(child: const _DiskSection()),
       ],
     );
   }
@@ -138,6 +141,7 @@ void _refresh(WidgetRef ref) {
   ref.invalidate(nzbgetHistoryProvider);
   ref.invalidate(nzbgetOverviewHistoryProvider);
   ref.invalidate(nzbgetOverviewQueueProvider);
+  ref.invalidate(nzbgetOverviewDiskProvider);
 }
 
 // ─── 1. History ─────────────────────────────────────────────────────────────
@@ -329,6 +333,71 @@ class _QueueRow extends StatelessWidget {
       // when NZBGet reported no size for the job.
       trailing: entry.percentLabel,
       progress: entry.progress,
+    );
+  }
+}
+
+// ─── 3. Disk ────────────────────────────────────────────────────────────────
+
+/// How much room is left where the next download lands.
+///
+/// Both torrent Overviews have drawn this from the start, and it is the figure
+/// a user reads before starting a large grab. NZBGet answers it on the `status`
+/// call the rail already makes (it is also what tells a paused queue apart from
+/// one the disk stopped), so drawing it costs no request.
+///
+/// No link: NZBGet's bar has no Disk tab.
+class _DiskSection extends ConsumerWidget {
+  const _DiskSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final disk = ref.watch(nzbgetOverviewDiskProvider);
+
+    return ServiceOverviewSection(
+      service: ServiceKey.nzbget,
+      title: 'Disk',
+      child: AsyncValueWidget<NzbgetDiskFact>.section(
+        value: disk,
+        service: ServiceKey.nzbget,
+        consequence: 'the free space is not shown',
+        loadingLabel: 'Loading free space',
+        onRetry: () => ref.invalidate(nzbgetStatusProvider),
+        skeleton: const ServiceOverviewRowsSkeleton(rows: 1),
+        data: (fact) => _DiskRow(fact: fact),
+      ),
+    );
+  }
+}
+
+class _DiskRow extends StatelessWidget {
+  const _DiskRow({required this.fact});
+
+  final NzbgetDiskFact fact;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    // Through the tone rule: a full disk is the one fault here, and the same
+    // amber the Status readout would wear for it.
+    final tone = statusToneColor(
+      colorScheme,
+      fact.full ? StatusTone.warning : StatusTone.neutral,
+      surface: colorScheme.surfaceContainerLow,
+    );
+
+    return ServiceOverviewRow(
+      spoken: fact.spoken,
+      leading: Icon(
+        Icons.sd_storage_outlined,
+        size: DesignTokens.sizeIcon,
+        color: tone,
+      ),
+      // The value rides the title line, as Transmission's Session region draws
+      // the same fact: the trailing slot is one line and ellipsises, and these
+      // values are prose beside a folder name.
+      title: fact.titleLine,
+      detail: fact.detail,
     );
   }
 }

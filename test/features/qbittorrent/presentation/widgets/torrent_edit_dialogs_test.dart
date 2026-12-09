@@ -3,7 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/features/qbittorrent/presentation/widgets/torrent_edit_dialogs.dart';
 
-/// The three edit dialogs of a torrent's page (category, tags, speed limit).
+/// The two text edit dialogs of a torrent's page (category and tags).
+///
+/// The speed-limit dialog they used to share a file with now lives in
+/// `core/widgets/value_field_dialog.dart`, with the same field widget, and is
+/// held by `test/core/widgets/value_field_dialog_test.dart`.
 ///
 /// What is held here is what they return, and that each one's field controller
 /// is owned by the dialog's own `State`: a `showDialog` future completes as the
@@ -107,47 +111,6 @@ void main() {
     });
   });
 
-  group('speed limit', () {
-    Future<Object?> answerFor(WidgetTester tester, String typed) async {
-      Object? answer = 'unset';
-      await pumpHost(
-        tester,
-        open: (context) => showSpeedLimitDialog(
-          context,
-          title: 'Download limit',
-          currentLimitBytes: 2048,
-        ),
-        onAnswer: (value) => answer = value,
-      );
-      expect(fieldController(tester).text, '2');
-      await tester.enterText(find.byType(TextField), typed);
-      await tester.tap(find.text('Save'));
-      await tester.pumpAndSettle();
-      return answer;
-    }
-
-    testWidgets('a figure is KB/\u2060s, a comma is a decimal point', (
-      tester,
-    ) async {
-      final answer = await answerFor(tester, '1,5') as SpeedLimitResult;
-      expect(answer.bytesPerSecond, 1536);
-    });
-
-    testWidgets('empty and zero both clear the limit', (tester) async {
-      final empty = await answerFor(tester, '') as SpeedLimitResult;
-      expect(empty.bytesPerSecond, 0);
-      final zero = await answerFor(tester, '0') as SpeedLimitResult;
-      expect(zero.bytesPerSecond, 0);
-    });
-
-    testWidgets('something that is not a figure changes nothing', (
-      tester,
-    ) async {
-      final answer = await answerFor(tester, 'fast') as SpeedLimitResult;
-      expect(answer.bytesPerSecond, isNull);
-    });
-  });
-
   group('the controller', () {
     final dialogs =
         <(String, Future<Object?> Function(BuildContext context), String)>[
@@ -159,15 +122,6 @@ void main() {
           (
             'tags',
             (context) => showEditTagsDialog(context, currentTags: const ['a']),
-            'Save',
-          ),
-          (
-            'speed limit',
-            (context) => showSpeedLimitDialog(
-              context,
-              title: 'Upload limit',
-              currentLimitBytes: 0,
-            ),
             'Save',
           ),
           (

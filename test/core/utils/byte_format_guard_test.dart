@@ -106,8 +106,7 @@ const _allowed = <({String file, String excerpt, String reason})>[
         'they typed it in: a setting echoed back, not a measurement',
   ),
   (
-    file:
-        'lib/features/qbittorrent/presentation/widgets/torrent_edit_dialogs.dart',
+    file: 'lib/core/widgets/value_field_dialog.dart',
     excerpt: '(currentLimitBytes / 1024).toStringAsFixed(0)',
     reason:
         'pre-fills the limit field in the KB/s the field is labelled in: '

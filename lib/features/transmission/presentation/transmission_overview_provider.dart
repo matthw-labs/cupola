@@ -18,14 +18,13 @@
 ///
 /// ## What the board asks for that is not here
 ///
-/// The designed Session region draws a peer-port test, a blocklist size with an
-/// Update control, and the seed-ratio/idle/encryption triple. None of the three
-/// is reachable: `TransmissionSession` keeps ten of the sixty keys
-/// `session-get` returns: no `peer-port`, `blocklist-size`, `seedRatioLimit`,
-/// `idle-seeding-limit` or `encryption`, and `TransmissionClient` calls
-/// neither `port-test` nor `blocklist-update`. So the region draws the four
-/// facts the daemon *did* report and says nothing about the three it did not,
-/// rather than printing a zero-rule blocklist or a port state nobody tested.
+/// The designed Session region draws a peer-port test, and a blocklist size with
+/// an Update control. Neither is reachable: `TransmissionClient` calls neither
+/// `port-test` nor `blocklist-update`, and the peer port `session-get` reports
+/// is the setting in force rather than a connection anybody tested. So the
+/// region draws the facts the daemon *did* report and says nothing about what
+/// nobody measured, rather than printing a zero-rule blocklist or a port state
+/// nobody tested.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -36,6 +35,7 @@ import 'package:cupola/core/status/media_status.dart';
 import 'package:cupola/core/utils/arr_activity_display.dart';
 import 'package:cupola/core/utils/byte_format.dart';
 import 'package:cupola/core/utils/sample_age.dart';
+import 'package:cupola/core/utils/session_totals.dart';
 import 'package:cupola/core/utils/unit_space.dart';
 import 'package:cupola/features/qbittorrent/domain/models/parse_utils.dart';
 import 'package:cupola/features/services/domain/services_semantics.dart';
@@ -266,8 +266,13 @@ String transmissionLimitLabel(int kbPerSec, {required bool enabled}) {
   return withUnit(kbPerSec, 'KB/s');
 }
 
-/// The Session region's rows, from what `session-get` and `free-space`
-/// answered.
+/// The Session region's rows, from what `session-get`, `session-stats` and
+/// `free-space` answered.
+///
+/// The first three are the counters qBittorrent's Session region leads with:
+/// what this run of the daemon has moved, and the ratio between the two. They
+/// come from the same `session-stats` the rail reads, so the two surfaces
+/// cannot disagree about the same run.
 ///
 /// [freeSpaceBytes] is null when the free-space call was never made or came
 /// back unusable; it renders `—` and not `0 B`, because "the disk is full" and
@@ -276,11 +281,33 @@ String transmissionLimitLabel(int kbPerSec, {required bool enabled}) {
 /// rather than folding into silence.
 List<TransmissionSessionFact> transmissionSessionFacts(
   TransmissionSession session, {
+  required TransmissionStats stats,
   int? freeSpaceBytes,
 }) {
   final measuredDir = session.activeDownloadDir;
 
   return List.unmodifiable([
+    TransmissionSessionFact(
+      label: 'Downloaded this session',
+      value: sessionBytesLabel(stats.downloadedBytes),
+      detail: '',
+      icon: Icons.south_rounded,
+    ),
+    TransmissionSessionFact(
+      label: 'Uploaded this session',
+      value: sessionBytesLabel(stats.uploadedBytes),
+      detail: '',
+      icon: Icons.north_rounded,
+    ),
+    TransmissionSessionFact(
+      label: 'Session ratio',
+      value: sessionRatioLabel(
+        downloaded: stats.downloadedBytes,
+        uploaded: stats.uploadedBytes,
+      ),
+      detail: '',
+      icon: Icons.balance_rounded,
+    ),
     TransmissionSessionFact(
       label: 'Slow mode',
       value: session.altSpeedEnabled ? 'On' : 'Off',
@@ -386,8 +413,13 @@ final transmissionFreeSpaceProvider = FutureProvider.autoDispose<int?>((
 final transmissionSessionFactsProvider =
     FutureProvider.autoDispose<List<TransmissionSessionFact>>((ref) async {
       final session = await ref.watch(transmissionSessionProvider.future);
+      final stats = await ref.watch(transmissionStatsProvider.future);
       final free = await ref.watch(transmissionFreeSpaceProvider.future);
-      return transmissionSessionFacts(session, freeSpaceBytes: free);
+      return transmissionSessionFacts(
+        session,
+        stats: stats,
+        freeSpaceBytes: free,
+      );
     }, retry: noProviderRetry);
 
 // ─── Finished today ─────────────────────────────────────────────────────────

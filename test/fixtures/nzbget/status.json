@@ -5,7 +5,9 @@
     "RemainingSizeMB": 1500,
     "RemainingSizeLo": 0,
     "RemainingSizeHi": 0,
-    "DownloadPaused": false
+    "DownloadPaused": false,
+    "FreeDiskSpaceMB": 3200000,
+    "FreeInterDiskSpaceMB": 3200000
   },
   "id": 1
 }

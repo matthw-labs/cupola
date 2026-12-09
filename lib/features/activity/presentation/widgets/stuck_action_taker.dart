@@ -28,6 +28,7 @@ import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart'
     show writeFailureReason;
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/features/transmission/presentation/transmission_provider.dart';
 
 /// Takes [stuckActionsFor]'s ways out for the widget that offers them.
 ///
@@ -97,16 +98,23 @@ mixin StuckActionTaker<T extends ConsumerStatefulWidget> on ConsumerState<T> {
           ),
         );
       case StuckAction.lookForPeers:
+        final torrent = downloadClientOf(item)!;
         await _write(
           action,
           item,
-          service: ServiceKey.qbittorrent,
+          // The client that was asked, not the arr that asked for the
+          // transfer: it is the one whose answer or silence this is.
+          service: torrent.client,
           failure: 'Could not ask the trackers again',
-          call: () {
-            final torrent = downloadClientOf(item)!;
-            return ref
-                .read(qbittorrentServiceForProvider(torrent.instanceId))
-                .reannounce([torrent.id]);
+          call: () => switch (torrent.client) {
+            ServiceKey.transmission =>
+              ref
+                  .read(transmissionClientForProvider(torrent.instanceId))
+                  .reannounce([torrent.id]),
+            _ =>
+              ref
+                  .read(qbittorrentServiceForProvider(torrent.instanceId))
+                  .reannounce([torrent.id]),
           },
         );
     }

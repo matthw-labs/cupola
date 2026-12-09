@@ -90,6 +90,33 @@ void main() {
   });
 
   group('Torrent.fromJson', () {
+    test('`completed` is a byte count and `completion_on` the date', () {
+      // One letter apart on the same answer, and the two mean a number and a
+      // date. Reading `completed` as an epoch is how a "finished today" list
+      // fills with torrents that never finished.
+      final t = Torrent.fromJson({
+        'hash': 'h',
+        'name': 'X',
+        'size': 4096,
+        'progress': 1,
+        'state': 'uploading',
+        'completed': 4096,
+        'completion_on': 1758000000,
+      });
+
+      expect(t.completed, 4096);
+      expect(t.completionOn, 1758000000);
+      // A payload with neither reads no date at all, never 1 January 1970.
+      final unfinished = Torrent.fromJson({
+        'hash': 'h2',
+        'name': 'Y',
+        'size': 4096,
+        'progress': 0.2,
+        'state': 'downloading',
+      });
+      expect(unfinished.completionOn, 0);
+    });
+
     test('parses canonical payload', () {
       final t = Torrent.fromJson({
         'hash': 'abc123',

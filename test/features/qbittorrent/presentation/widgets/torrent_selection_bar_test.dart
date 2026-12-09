@@ -18,6 +18,7 @@ import 'package:cupola/features/settings/data/settings_provider.dart';
 
 import '../../../../test_helpers/profiles/profiles.dart';
 import '../../../../test_helpers/settings_scope.dart';
+import '../../../../test_helpers/tooltip_finders.dart';
 
 const _deleteKey = ValueKey('torrent-selection-delete');
 const _resumeKey = ValueKey('torrent-selection-resume');
@@ -117,6 +118,21 @@ void _expectActionInBounds(
 }
 
 void main() {
+  testWidgets('a row offers its own menu until a selection starts, and none '
+      'while one is being made', (tester) async {
+    await _pumpQueue(tester, width: 390, textScale: 1);
+
+    expect(find.byUiTooltip('Actions for Alpha.Release'), findsOneWidget);
+
+    await tester.longPress(find.text('Alpha.Release'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 selected'), findsOneWidget);
+
+    // The bar acts on the selection now: a row's menu would act on another set.
+    expect(find.byUiTooltip('Actions for Alpha.Release'), findsNothing);
+    expect(find.byUiTooltip('Actions for Bravo.Release'), findsNothing);
+  });
+
   for (final width in <double>[320, 390]) {
     testWidgets(
       'at ${width.toInt()}pt and 200% text, two long-pressed torrents open the '
@@ -139,7 +155,7 @@ void main() {
           'Resume',
           'Force resume',
           'Stop',
-          'Delete torrents',
+          'Remove torrents',
         ]) {
           expect(find.text(label), findsOneWidget, reason: label);
         }
@@ -148,12 +164,12 @@ void main() {
         }
         expect(tester.takeException(), isNull);
 
-        // Delete opens the one confirmation, with the files choice intact.
+        // Remove opens the one confirmation, with the files choice intact.
         await tester.tap(find.byKey(_deleteKey));
         await tester.pumpAndSettle();
-        expect(find.text('Delete 2 torrents?'), findsOneWidget);
+        expect(find.text('Remove 2 torrents?'), findsOneWidget);
         expect(
-          find.widgetWithText(FilledButton, 'Delete torrents'),
+          find.widgetWithText(FilledButton, 'Remove torrents'),
           findsOneWidget,
         );
         expect(find.text('Delete files'), findsOneWidget);
@@ -374,13 +390,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Force resume was the icon with a tooltip, and Delete named itself only
+    // Force resume was the icon with a tooltip, and Remove named itself only
     // in a tooltip too: both now say their name to assistive tech.
     for (final label in [
       'Resume',
       'Force resume',
       'Stop',
-      'Delete selected torrents',
+      'Remove selected torrents',
     ]) {
       expect(
         find.semantics.byLabel(label),
@@ -413,7 +429,7 @@ void main() {
 
     await tester.tap(find.byKey(_deleteKey));
     await harness.settle(tester);
-    expect(find.text('Delete 2 torrents?'), findsOneWidget);
+    expect(find.text('Remove 2 torrents?'), findsOneWidget);
     await tester.tap(
       find.descendant(
         of: find.byType(AlertDialog),

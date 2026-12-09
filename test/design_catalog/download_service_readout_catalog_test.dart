@@ -55,11 +55,48 @@ void main() {
         height: 650,
       ),
       CatalogScene(
+        'Transmission Overview at 200%',
+        (_) =>
+            _room(ServiceKey.transmission, const TransmissionOverviewScreen()),
+        width: 390,
+        height: 950,
+        textScale: catalogTextScale,
+      ),
+      CatalogScene(
         'NZBGet Overview at 200%',
         (_) => _room(ServiceKey.nzbget, const NzbgetOverviewScreen()),
         width: 390,
         height: 740,
         textScale: catalogTextScale,
+      ),
+      CatalogScene(
+        'Transmission Overview · the session totals and what finished today',
+        (_) =>
+            _room(ServiceKey.transmission, const TransmissionOverviewScreen()),
+        width: 390,
+        height: 1150,
+        id: 'transmission-overview-session',
+      ),
+      CatalogScene(
+        'qBittorrent Overview · what landed today',
+        (_) => _room(ServiceKey.qbittorrent, const QbittorrentOverviewScreen()),
+        width: 390,
+        height: 1700,
+        id: 'qbittorrent-overview-finished-today',
+      ),
+      CatalogScene(
+        'SABnzbd Overview · the disk the next grab fills',
+        (_) => _room(ServiceKey.sabnzbd, const SabnzbdOverviewScreen()),
+        width: 390,
+        height: 900,
+        id: 'sabnzbd-overview-disk',
+      ),
+      CatalogScene(
+        'NZBGet Overview · the disk the next grab fills',
+        (_) => _room(ServiceKey.nzbget, const NzbgetOverviewScreen()),
+        width: 390,
+        height: 960,
+        id: 'nzbget-overview-disk',
       ),
     ],
   );

@@ -184,8 +184,8 @@ void main() {
     expect(find.text('Keep waiting'), findsNothing);
   });
 
-  testWidgets('a torrent no arr asked for: qBittorrent asks for peers again, '
-      'another client opens', (tester) async {
+  testWidgets('a torrent no arr asked for: either torrent client asks for '
+      'peers again', (tester) async {
     await pump(
       tester,
       _inFlight(
@@ -210,8 +210,10 @@ void main() {
       ),
       configured: const [ServiceKey.qbittorrent, ServiceKey.transmission],
     );
-    expect(find.text('Look for peers again'), findsOne);
-    expect(find.text('Open in Transmission'), findsOne);
+    // Both torrent clients offer the one-tap remedy; neither is sent to its
+    // own page to find it.
+    expect(find.text('Look for peers again'), findsNWidgets(2));
+    expect(find.text('Open in Transmission'), findsNothing);
     expect(find.text('Try another download'), findsNothing);
   });
 

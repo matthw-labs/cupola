@@ -575,7 +575,11 @@ class _TransferStatus extends StatelessWidget {
 }
 
 /// The three commands a Usenet download client offers on a single job.
-enum DownloadQueueCommand { pause, resume, delete }
+///
+/// `remove`, not `delete`: the act is the lexicon's *Remove download* on every
+/// client and on Activity, and the word in the menu is what this enum is named
+/// after (design/system/words.md).
+enum DownloadQueueCommand { pause, resume, remove }
 
 /// The per-job overflow menu shared by the Usenet dashboards.
 ///
@@ -615,8 +619,8 @@ class DownloadQueueActionsMenu extends StatelessWidget {
             child: Text('Stop'),
           ),
         const PopupMenuItem(
-          value: DownloadQueueCommand.delete,
-          child: Text('Delete job'),
+          value: DownloadQueueCommand.remove,
+          child: Text('Remove job'),
         ),
       ],
     );

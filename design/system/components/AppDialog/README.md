@@ -23,7 +23,7 @@ It used to have a `destructive` variant (red fill, red title and glyph, a red *T
 
 ## The weight is carried by words
 
-- **The confirm label is a verb and its object**: *Delete job*, *Take down*, *Remove from Radarr*, *Stop playback*, never *Confirm*, *OK*, *Yes*, or a bare *Delete*. `confirmLabel` is required; the scan above rejects a single word.
+- **The confirm label is a verb and its object**: *Remove job*, *Take down*, *Remove from Radarr*, *Stop playback*, never *Confirm*, *OK*, *Yes*, or a bare *Delete*. `confirmLabel` is required; the scan above rejects a single word.
 - **When an option changes what the action does, the label says so** (`confirmLabelFor`): *Remove from queue* becomes *Remove and delete files* when *Delete from download client* is ticked. `confirmLabel` must be the label for the options' initial values; the helper asserts it.
 - **If it cannot be undone, one neutral sentence says so**, in the message (*This cannot be undone.*), or in the subtitle of the option that makes it so. An action that can be undone says nothing of the sort: *Forget certificate*, *Stop playback*.
 

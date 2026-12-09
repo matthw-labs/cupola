@@ -256,12 +256,13 @@ class _SessionSection extends ConsumerWidget {
         loadingLabel: 'Loading Transmission session settings',
         onRetry: () {
           ref.invalidate(transmissionSessionProvider);
+          ref.invalidate(transmissionStatsProvider);
           ref.invalidate(transmissionFreeSpaceProvider);
         },
         skeleton: const ServiceOverviewRowsSkeleton(rows: 3),
-        // No empty state: `session-get` either answers or throws, and a daemon
-        // that answered always has these four settings. An `isEmpty` here would
-        // be a branch nothing can reach.
+        // No empty state: `session-get` and `session-stats` either answer or
+        // throw, and a daemon that answered always has these settings. An
+        // `isEmpty` here would be a branch nothing can reach.
         data: (items) => Column(
           children: [for (final fact in items) _SessionRow(fact: fact)],
         ),

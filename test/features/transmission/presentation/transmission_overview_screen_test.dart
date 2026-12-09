@@ -180,7 +180,8 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Upload limit\u00A0· Not limited'), findsOneWidget);
-    expect(sessionRows, hasLength(4));
+    // Three session totals, slow mode, two limits and free space.
+    expect(sessionRows, hasLength(7));
     for (final row in sessionRows) {
       expect(
         row.trailing,

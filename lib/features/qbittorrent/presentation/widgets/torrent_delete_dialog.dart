@@ -18,14 +18,16 @@ class TorrentDeleteResult {
   );
 }
 
-/// Shows a confirmation dialog for deleting one or more torrents, with the
+/// Shows a confirmation dialog for removing one or more torrents, with the
 /// option to delete their files too. Returns [TorrentDeleteResult.cancelled]
 /// when the user dismisses the dialog.
 ///
 /// Built on the shared [showAppConfirmDialog], so it is neutral like every
-/// other confirmation: the button says *Delete torrent* until *Delete files* is
-/// ticked and *Delete torrent and files* after, and the option's subtitle is
-/// the one sentence saying the files cannot come back.
+/// other confirmation: the button says *Remove torrent* until *Delete files* is
+/// ticked and *Remove torrent and files* after, and the option's subtitle is
+/// the one sentence saying the files cannot come back. The verb is the
+/// lexicon's *Remove download*, as on the other three clients and on Activity;
+/// only the files choice keeps the word *Delete*.
 Future<TorrentDeleteResult> showTorrentDeleteDialog({
   required BuildContext context,
   required String title,
@@ -37,9 +39,9 @@ Future<TorrentDeleteResult> showTorrentDeleteDialog({
     context: context,
     title: title,
     message: message,
-    confirmLabel: 'Delete $noun',
+    confirmLabel: 'Remove $noun',
     confirmLabelFor: (checked) =>
-        checked('deleteFiles') ? 'Delete $noun and files' : 'Delete $noun',
+        checked('deleteFiles') ? 'Remove $noun and files' : 'Remove $noun',
     options: [
       AppConfirmOption(
         key: 'deleteFiles',

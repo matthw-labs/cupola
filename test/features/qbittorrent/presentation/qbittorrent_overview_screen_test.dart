@@ -29,13 +29,13 @@ void main() {
     // carries them.
     expect(find.text('Download speed'), findsOneWidget);
 
-    // What is broken first, then what is moving, then how it is filed, then
-    // what the session has done.
+    // What is broken first, then what is moving, then how it is filed, what
+    // the session has done, and what landed today.
     expect(
       tester
           .widgetList<SectionHeader>(find.byType(SectionHeader))
           .map((header) => header.title),
-      ['Needs you', 'Queue', 'Categories', 'Session'],
+      ['Needs you', 'Queue', 'Categories', 'Session', 'Finished today'],
     );
 
     // RSS is absent rather than stubbed: no `/api/v2/rss/*` call exists in
@@ -55,9 +55,10 @@ void main() {
       [
         'opens the qBittorrent Queue tab',
         null,
-        // Categories and Session have nowhere to go: qBittorrent's bar is
-        // Overview, Queue and RSS, and a link named after a tab that does not
-        // exist is a promise the app cannot keep.
+        // Categories, Session and Finished today have nowhere to go:
+        // qBittorrent's bar is Overview, Queue and RSS, and a link named after
+        // a tab that does not exist is a promise the app cannot keep.
+        null,
         null,
         null,
       ],
@@ -194,6 +195,47 @@ void main() {
     );
   });
 
+  testWidgets('Finished today lists what landed today, newest first', (
+    tester,
+  ) async {
+    final now = DateTime.now();
+    int at(DateTime when) => when.millisecondsSinceEpoch ~/ 1000;
+    final today = DateTime(now.year, now.month, now.day, 9);
+    await _pump(
+      tester,
+      // Stopped, so neither one is also a row in the Queue preview above:
+      // what this test is about is the Finished today list.
+      torrents: [
+        _torrent(
+          name: 'Spring',
+          state: 'pausedUP',
+          completionOn: at(today),
+          ratio: 2.6,
+        ),
+        _torrent(
+          name: 'Yesterday',
+          state: 'pausedUP',
+          completionOn: at(today.subtract(const Duration(days: 1))),
+        ),
+      ],
+    );
+
+    expect(find.text('Finished today'), findsOneWidget);
+    expect(find.text('Spring'), findsOneWidget);
+    expect(find.text('Yesterday'), findsNothing);
+    expect(find.text('ratio 2.60'), findsOneWidget);
+  });
+
+  testWidgets('a quiet day says so, and does not count nothing', (
+    tester,
+  ) async {
+    await _pump(tester);
+    expect(
+      find.widgetWithText(ServiceOverviewEmpty, 'Nothing finished today'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a fresh session reads `—` for its ratio, never 0.00', (
     tester,
   ) async {
@@ -281,8 +323,8 @@ void main() {
       find.textContaining(", so its session figures are not shown."),
       findsOneWidget,
     );
-    // …and the other three still drew their headings.
-    expect(find.byType(SectionHeader), findsNWidgets(4));
+    // …and the other four still drew their headings.
+    expect(find.byType(SectionHeader), findsNWidgets(5));
   });
 
   testWidgets('nothing overflows at an accessibility reading size', (
@@ -427,6 +469,9 @@ Torrent _torrent({
   int upSpeed = 0,
   int seeders = 0,
   int lastActivity = 0,
+  int completed = 0,
+  int completionOn = 0,
+  double ratio = 0,
 }) {
   return Torrent(
     hash: name,
@@ -441,9 +486,10 @@ Torrent _torrent({
     category: category,
     tracker: '',
     tags: const [],
-    ratio: 0,
+    ratio: ratio,
     addedOn: 0,
-    completed: 0,
+    completed: completed,
+    completionOn: completionOn,
     leechers: 0,
     seeders: seeders,
     lastActivity: lastActivity,

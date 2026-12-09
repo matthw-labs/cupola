@@ -765,14 +765,14 @@ class _ActionsTab extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         // The theme's own fill, like Stop above it: red means unreachable
-        // and nothing else, and the confirmation says what Delete will do.
+        // and nothing else, and the confirmation says what Remove will do.
         FilledButton.icon(
           onPressed: () => _confirmDeleteSingle(context, ref, torrent),
           icon: const Icon(
             Icons.delete_outline_rounded,
             size: DesignTokens.sizeIcon,
           ),
-          label: const Text('Delete torrent'),
+          label: const Text('Remove torrent'),
         ),
         const SizedBox(height: AppSpacing.lg),
         OutlinedButton.icon(
@@ -867,16 +867,27 @@ class _ActionsTab extends ConsumerWidget {
     Torrent torrent, {
     required bool isDownload,
   }) async {
-    // qB doesn't expose per-torrent current limits directly; we use 0 as a
-    // best-effort starting point (the user can re-type the actual value).
+    // The torrent's own limit, which `/torrents/info` reports on `dl_limit` /
+    // `up_limit`: positive is the cap, `0` a cleared one and `-1` no limit, so
+    // every non-positive value starts the field empty (empty is *no limit*).
+    // It used to start at 0 always, which made re-capping a torrent re-type
+    // the figure it was already capped at.
     final result = await showSpeedLimitDialog(
       context,
       title: isDownload ? 'Download limit' : 'Upload limit',
-      currentLimitBytes: 0,
+      currentLimitBytes: switch (isDownload
+          ? torrent.dlLimit
+          : torrent.upLimit) {
+        final limit when limit > 0 => limit,
+        _ => 0,
+      },
     );
     if (result == null) return;
     if (!context.mounted) return;
-    final bytes = result.bytesPerSecond!;
+    // What was typed was not a figure: nothing is written, and the field asked
+    // again rather than clearing a limit on a typo.
+    final bytes = result.bytesPerSecond;
+    if (bytes == null) return;
     final label = bytes == 0
         ? 'cleared'
         : withUnit((bytes / 1024).toStringAsFixed(0), 'KB/s');
@@ -889,7 +900,9 @@ class _ActionsTab extends ConsumerWidget {
       successMessage: isDownload
           ? 'Download limit set to $label'
           : 'Upload limit set to $label',
-      failureMessage: 'Could not set limit',
+      failureMessage: isDownload
+          ? 'Could not set the download limit'
+          : 'Could not set the upload limit',
       invalidate: [torrentsProvider, allTorrentsProvider],
     );
   }
@@ -912,7 +925,7 @@ class _ActionsTab extends ConsumerWidget {
   ) {
     showTorrentDeleteDialog(
       context: context,
-      title: 'Delete torrent?',
+      title: 'Remove torrent?',
       message: '"${torrent.name}" leaves qBittorrent.',
     ).then((result) async {
       if (!result.confirmed) return;
@@ -924,9 +937,9 @@ class _ActionsTab extends ConsumerWidget {
           torrent.hash,
         ], deleteFiles: result.deleteFiles),
         successMessage: result.deleteFiles
-            ? 'Deleted torrent and files'
-            : 'Deleted torrent',
-        failureMessage: 'Could not delete',
+            ? 'Removed and files deleted'
+            : 'Removed',
+        failureMessage: 'Could not remove the torrent',
         invalidate: [torrentsProvider, allTorrentsProvider],
       );
       if (ok && context.mounted) context.pop();

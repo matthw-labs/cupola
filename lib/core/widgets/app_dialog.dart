@@ -144,7 +144,7 @@ typedef AppConfirmLabelFor = String Function(bool Function(String key) checked);
 /// used to fill its button red, turn its title and glyph red and add a red
 /// *cannot be undone* banner; now the weight is carried by words:
 ///
-/// - [confirmLabel] is a verb that names what will happen: *Delete job*,
+/// - [confirmLabel] is a verb that names what will happen: *Remove job*,
 ///   *Take down*, *Remove from Radarr*, never *Confirm*, *OK*, *Yes* or a bare
 ///   *Delete*. `test/core/theme/neutral_destructive_test.dart` scans `lib/`
 ///   for that, and for any button or dialog painted with the error colour.

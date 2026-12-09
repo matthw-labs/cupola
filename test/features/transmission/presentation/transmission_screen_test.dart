@@ -15,6 +15,7 @@ import 'package:cupola/core/status/read_clock.dart';
 import 'package:cupola/core/widgets/fault_band.dart';
 import 'package:cupola/core/widgets/section_header.dart';
 import 'package:cupola/features/services/domain/service_summary.dart';
+import 'package:cupola/features/services/domain/source_coverage.dart';
 import 'package:cupola/features/services/presentation/service_kpi_provider.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
@@ -23,11 +24,13 @@ import 'package:cupola/features/transmission/data/transmission_client.dart';
 import 'package:cupola/features/transmission/domain/models/transmission_models.dart';
 import 'package:cupola/features/transmission/domain/transmission_queue_order.dart';
 import 'package:cupola/features/transmission/presentation/transmission_actions.dart';
+import 'package:cupola/features/transmission/presentation/transmission_overview_provider.dart';
 import 'package:cupola/features/transmission/presentation/transmission_provider.dart';
 import 'package:cupola/features/transmission/presentation/transmission_screen.dart';
 
 import '../../../test_helpers/scripted_http_adapter.dart';
 import '../../../test_helpers/settings_scope.dart';
+import '../../../test_helpers/tooltip_finders.dart';
 
 final _configured = settingsWith(
   transmissionUrl: 'https://transmission.test',
@@ -423,11 +426,14 @@ void main() {
       ]);
       await tester.tap(find.text('Add torrent'));
       await tester.pumpAndSettle();
+      // The first field is the link; the folder and the labels follow it.
       await tester.enterText(
-        find.descendant(
-          of: find.byType(AlertDialog),
-          matching: find.byType(TextField),
-        ),
+        find
+            .descendant(
+              of: find.byType(AlertDialog),
+              matching: find.byType(TextField),
+            )
+            .first,
         'magnet:?xt=urn:btih:aa',
       );
       await tester.tap(find.text('Add'));
@@ -499,6 +505,276 @@ void main() {
     });
   });
 
+  group('the add request', () {
+    TransmissionClient clientWith(ScriptedHttpAdapter adapter) =>
+        TransmissionClient(
+          url: 'https://transmission.test',
+          dio: Dio(
+            BaseOptions(
+              baseUrl: 'https://transmission.test',
+              followRedirects: false,
+              validateStatus: allowRedirectStatus,
+            ),
+          )..httpClientAdapter = adapter,
+        );
+
+    List<TransmissionLabelTally> labelsOf(List<String> names) => [
+      for (final name in names) TransmissionLabelTally(label: name, count: 2),
+    ];
+
+    /// One of the dialog's fields, in order: the link, the folder, the labels.
+    /// Scoped to the dialog because the queue behind it has a search field of
+    /// its own.
+    Finder dialogField(int index) => find
+        .descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(TextField),
+        )
+        .at(index);
+
+    test('labels are the picked ones, then the typed ones, trimmed and '
+        'unique', () {
+      expect(
+        transmissionAddLabels(
+          picked: const ['movies', '4k'],
+          typed: ' italian ,movies,, ',
+        ),
+        ['movies', '4k', 'italian'],
+      );
+      expect(transmissionAddLabels(picked: const [], typed: '   '), isEmpty);
+    });
+
+    testWidgets('the folder and the labels travel with the torrent', (
+      tester,
+    ) async {
+      final adapter = ScriptedHttpAdapter(const [
+        ScriptedReply(
+          body: {
+            'result': 'success',
+            'arguments': {
+              'torrent-added': {'id': 5, 'hashString': 'aa', 'name': 'Sintel'},
+            },
+          },
+        ),
+      ]);
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          // Spelled out rather than [_ambient]: the session below replaces
+          // the one that list already names.
+          overrides: [
+            currentSettingsProvider.overrideWith((ref) => _configured),
+            serviceSummaryProvider.overrideWith(
+              (ref, service) async => ServiceSummary(
+                service: service,
+                status: ServiceSummaryStatus.online,
+                host: 'transmission.test',
+                version: '4.0.6',
+              ),
+            ),
+            serviceKpiProvider.overrideWith(
+              (ref, service) async => const <ServiceKpi>[],
+            ),
+            transmissionTorrentsProvider.overrideWith((ref) async => const []),
+            transmissionLabelsProvider.overrideWith(
+              (ref) async => labelsOf(['movies', '4k']),
+            ),
+            transmissionSessionProvider.overrideWith(
+              (ref) async => TransmissionSession.fromJson(const {
+                'version': '4.0.6',
+                'rpc-version': 17,
+                'download-dir': '/downloads/movies',
+              }),
+            ),
+            transmissionClientProvider.overrideWith(
+              (ref) => clientWith(adapter),
+            ),
+          ],
+          child: const MaterialApp(home: TransmissionScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add torrent'));
+      await tester.pumpAndSettle();
+
+      // The save path starts where the daemon downloads: the folder the user
+      // would otherwise have to open Transmission to remember.
+      expect(
+        tester.widget<TextField>(dialogField(1)).controller!.text,
+        '/downloads/movies',
+      );
+      await tester.enterText(dialogField(0), 'magnet:?xt=urn:btih:aa');
+      // One of the queue's own labels, and one that is new.
+      await tester.tap(find.widgetWithText(FilterChip, 'movies'));
+      await tester.pumpAndSettle();
+      await tester.enterText(dialogField(2), 'italian');
+      await tester.tap(find.text('Add'));
+      await tester.pumpAndSettle();
+
+      final arguments =
+          (adapter.lastRequest.body as Map<String, dynamic>)['arguments']
+              as Map<String, dynamic>;
+      expect(arguments['download-dir'], '/downloads/movies');
+      expect(arguments['labels'], ['movies', 'italian']);
+      expect(find.text('Torrent added'), findsOneWidget);
+    });
+
+    testWidgets('an add re-reads the queue the Home and Activity draw', (
+      tester,
+    ) async {
+      var queueReads = 0;
+      final adapter = ScriptedHttpAdapter(const [
+        ScriptedReply(
+          body: {
+            'result': 'success',
+            'arguments': {
+              'torrent-added': {'id': 5, 'hashString': 'aa', 'name': 'Sintel'},
+            },
+          },
+        ),
+      ]);
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          overrides: [
+            ..._ambient(),
+            transmissionTorrentsProvider.overrideWith((ref) async => const []),
+            transmissionClientProvider.overrideWith(
+              (ref) => clientWith(adapter),
+            ),
+            // The Home reads the queue rather than watching it, so the only
+            // way a torrent added here is on it before the next poll is this
+            // read.
+            servicesQueueProvider.overrideWith((ref) async {
+              queueReads++;
+              return (
+                items: const <ServiceQueueItem>[],
+                coverage: SourceCoverage.none,
+              );
+            }),
+          ],
+          child: const MaterialApp(
+            home: Stack(children: [TransmissionScreen(), _QueueWatcher()]),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final before = queueReads;
+      expect(before, greaterThan(0));
+
+      await tester.tap(find.text('Add torrent'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find
+            .descendant(
+              of: find.byType(AlertDialog),
+              matching: find.byType(TextField),
+            )
+            .first,
+        'magnet:?xt=urn:btih:aa',
+      );
+      await tester.tap(find.text('Add'));
+      await tester.pumpAndSettle();
+
+      expect(queueReads, greaterThan(before));
+    });
+  });
+
+  group('per-torrent speed limits', () {
+    testWidgets('the menu starts from the limit in force and writes it in '
+        'KB/s', (tester) async {
+      final adapter = ScriptedHttpAdapter(const [
+        ScriptedReply(body: {'result': 'success', 'arguments': {}}),
+      ]);
+      final limited = TransmissionTorrent.fromJson({
+        'id': 1,
+        'hashString': 'hash1',
+        'name': 'Download 1',
+        'status': 4,
+        'percentDone': 0.4,
+        'totalSize': 1024 * 1024 * 1024,
+        'leftUntilDone': 512 * 1024 * 1024,
+        'downloadLimit': 1500,
+        'downloadLimited': true,
+        'uploadLimit': 500,
+        'uploadLimited': false,
+      });
+      await _pump(tester, [
+        transmissionTorrentsProvider.overrideWith((ref) async => [limited]),
+        transmissionClientProvider.overrideWith(
+          (ref) => TransmissionClient(
+            url: 'https://transmission.test',
+            dio: Dio(
+              BaseOptions(
+                baseUrl: 'https://transmission.test',
+                followRedirects: false,
+                validateStatus: allowRedirectStatus,
+              ),
+            )..httpClientAdapter = adapter,
+          ),
+        ),
+      ]);
+
+      await tester.tap(find.byUiTooltip('Actions for Download 1'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Download limit'));
+      await tester.pumpAndSettle();
+
+      // The limit in force, in this API's KB/s.
+      final field = find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextField),
+      );
+      expect(tester.widget<TextField>(field).controller!.text, '1500');
+      await tester.enterText(field, '2000');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      final body = adapter.lastRequest.body as Map<String, dynamic>;
+      expect(body['method'], 'torrent-set');
+      final arguments = body['arguments'] as Map<String, dynamic>;
+      expect(arguments['ids'], ['hash1']);
+      expect(arguments['downloadLimit'], 2000);
+      expect(arguments['downloadLimited'], isTrue);
+      // Only the half that was asked for is written.
+      expect(arguments.containsKey('uploadLimit'), isFalse);
+    });
+
+    testWidgets('a limit that is switched off starts the field empty', (
+      tester,
+    ) async {
+      final stored = TransmissionTorrent.fromJson({
+        'id': 1,
+        'hashString': 'hash1',
+        'name': 'Download 1',
+        'status': 4,
+        'downloadLimit': 1500,
+        'downloadLimited': false,
+      });
+      await _pump(tester, [
+        transmissionTorrentsProvider.overrideWith((ref) async => [stored]),
+      ]);
+      await tester.tap(find.byUiTooltip('Actions for Download 1'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Download limit'));
+      await tester.pumpAndSettle();
+      // Transmission keeps the number while the flag is false: printing it
+      // would claim a ceiling that is not being applied.
+      expect(
+        tester
+            .widget<TextField>(
+              find.descendant(
+                of: find.byType(AlertDialog),
+                matching: find.byType(TextField),
+              ),
+            )
+            .controller!
+            .text,
+        isEmpty,
+      );
+    });
+  });
+
   group('TransmissionAddReport.from', () {
     test('a timeout does not claim the torrent was added or not', () {
       final report = TransmissionAddReport.from(
@@ -525,4 +801,15 @@ void main() {
       expect(report.detail, 'Connection refused');
     });
   });
+}
+
+/// Watches the queue the Home draws, so a test can see it re-read.
+class _QueueWatcher extends ConsumerWidget {
+  const _QueueWatcher();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(servicesQueueProvider);
+    return const SizedBox.shrink();
+  }
 }

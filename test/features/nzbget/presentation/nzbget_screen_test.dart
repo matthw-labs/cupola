@@ -460,7 +460,7 @@ void main() {
   testWidgets('deleting a job asks first, and only a confirm sends it', (
     tester,
   ) async {
-    // It fired on the menu tap and toasted "Job removed". No files question
+    // It fired on the menu tap and toasted "Removed". No files question
     // here: `GroupDelete` is documented only as "delete and put to history".
     final client = _DeletingNzbget();
     await tester.pumpWidget(
@@ -484,12 +484,12 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Delete job'));
+      await tester.tap(find.text('Remove job'));
       await tester.pumpAndSettle();
     }
 
     await openDelete();
-    expect(find.text('Delete this job?'), findsOneWidget);
+    expect(find.text('Remove this job?'), findsOneWidget);
     expect(
       find.textContaining('NZBGet moves it to its history'),
       findsOneWidget,
@@ -500,10 +500,10 @@ void main() {
     expect(client.deleted, isEmpty);
 
     await openDelete();
-    await tester.tap(find.widgetWithText(FilledButton, 'Delete job'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Remove job'));
     await tester.pumpAndSettle();
     expect(client.deleted, [12]);
-    expect(find.text('Job removed'), findsOneWidget);
+    expect(find.text('Removed'), findsOneWidget);
   });
 
   group('the add dialog', () {

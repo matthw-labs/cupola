@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/status/media_status.dart';
+import 'package:cupola/core/utils/session_totals.dart';
 import 'package:cupola/features/qbittorrent/domain/models/torrent.dart';
 import 'package:cupola/features/qbittorrent/domain/models/transfer_info.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_overview_provider.dart';
@@ -503,6 +504,95 @@ void main() {
     });
   });
 
+  group('qbittorrentFinishedToday', () {
+    int at(DateTime when) => when.millisecondsSinceEpoch ~/ 1000;
+
+    Torrent finished(
+      String name,
+      DateTime when, {
+      String state = 'uploading',
+      double ratio = 1.5,
+    }) => _torrent(
+      name: name,
+      state: state,
+      ratio: ratio,
+      completionOn: at(when),
+    );
+
+    test('is the local calendar day of the clock it is given', () {
+      final items = qbittorrentFinishedToday([
+        finished('today', DateTime(2026, 9, 16, 9)),
+        finished('yesterday', DateTime(2026, 9, 15, 23, 50)),
+      ], now: now);
+
+      expect(items.map((item) => item.name), ['today']);
+    });
+
+    test('a torrent that never finished is not today\'s news', () {
+      // -1 is the sentinel for "not complete"; read as an epoch it is 31
+      // December 1969, which on a clock in Sydney is a torrent "finished
+      // today" every day. A payload with no field at all reads 0, and that is
+      // no date either.
+      final never = _torrent(
+        name: 'never',
+        state: 'downloading',
+        completionOn: -1,
+      );
+      final absent = _torrent(name: 'absent', state: 'downloading');
+      expect(absent.completionOn, 0);
+      expect(qbittorrentFinishedToday([never, absent], now: now), isEmpty);
+    });
+
+    test('newest first, capped, with its size, age, state and ratio', () {
+      final items = qbittorrentFinishedToday(
+        [
+          finished('older', DateTime(2026, 9, 16, 8)),
+          finished('newer', DateTime(2026, 9, 16, 13), ratio: 2.6),
+          finished('middle', DateTime(2026, 9, 16, 10)),
+          finished('newest', DateTime(2026, 9, 16, 14, 30)),
+        ],
+        now: now,
+        limit: 2,
+      );
+
+      expect(items.map((item) => item.name), ['newest', 'newer']);
+      expect(items.first.detail, contains('30\u00A0min ago'));
+      expect(items.first.detail, contains('seeding'));
+      expect(items.first.ratioLabel, 'ratio 1.50');
+      expect(items[1].ratioLabel, 'ratio 2.60');
+    });
+
+    test('a ratio nobody reported reads an em dash, never 0.00', () {
+      final items = qbittorrentFinishedToday([
+        finished('a', DateTime(2026, 9, 16, 9), ratio: -1),
+      ], now: now);
+      expect(items.single.ratioLabel, '—');
+    });
+
+    test('the tone is the queue plate\'s own reading of the state', () {
+      final items = qbittorrentFinishedToday([
+        finished('seeding', DateTime(2026, 9, 16, 9)),
+        finished('stopped', DateTime(2026, 9, 16, 10), state: 'pausedUP'),
+        finished('queued', DateTime(2026, 9, 16, 11), state: 'queuedUP'),
+      ], now: now);
+
+      expect(items.map((item) => item.tone), [
+        StatusTone.info,
+        StatusTone.neutral,
+        StatusTone.success,
+      ]);
+    });
+
+    test('a row speaks one sentence', () {
+      final items = qbittorrentFinishedToday([
+        finished('Spring', DateTime(2026, 9, 16, 9), ratio: 2.6),
+      ], now: now);
+      expect(items.single.spoken, startsWith('Spring, '));
+      expect(items.single.spoken, endsWith('ratio 2.60'));
+      expect(items.single.spoken, isNot(contains('\u00A0·')));
+    });
+  });
+
   group('qbittorrentGlobalLimitLabel: the OTHER 0 sentinel', () {
     test('0 is NO LIMIT globally, and must never print as a bare 0', () {
       // The per-torrent `dl_limit` reads 0 as "limit cleared" and -1 as
@@ -520,17 +610,14 @@ void main() {
     });
   });
 
-  group('qbittorrentSessionRatioLabel', () {
+  group('sessionRatioLabel', () {
     test('nothing downloaded reads —, never 0.00 and never Infinity', () {
-      expect(qbittorrentSessionRatioLabel(downloaded: 0, uploaded: 8000), '—');
-      expect(qbittorrentSessionRatioLabel(downloaded: 0, uploaded: 0), '—');
+      expect(sessionRatioLabel(downloaded: 0, uploaded: 8000), '—');
+      expect(sessionRatioLabel(downloaded: 0, uploaded: 0), '—');
     });
 
     test('a real ratio is two decimals', () {
-      expect(
-        qbittorrentSessionRatioLabel(downloaded: 100, uploaded: 214),
-        '2.14',
-      );
+      expect(sessionRatioLabel(downloaded: 100, uploaded: 214), '2.14');
     });
   });
 
@@ -597,10 +684,10 @@ void main() {
       // zero bytes. A session counter is not a size: a daemon restarted ten
       // minutes ago has genuinely moved nothing, and the server answered to
       // say so.
-      expect(qbittorrentSessionTotalLabel(0), '0\u00A0B');
-      expect(qbittorrentSessionTotalLabel(1024 * 1024), '1.0\u00A0MB');
+      expect(sessionBytesLabel(0), '0\u00A0B');
+      expect(sessionBytesLabel(1024 * 1024), '1.0\u00A0MB');
       // Defensive only; no qB version is known to send one.
-      expect(qbittorrentSessionTotalLabel(-1), '0\u00A0B');
+      expect(sessionBytesLabel(-1), '0\u00A0B');
 
       final facts = qbittorrentSessionFacts(
         const TransferInfo(
@@ -666,6 +753,8 @@ Torrent _torrent({
   int seeders = 0,
   double ratio = 0,
   int lastActivity = 0,
+  int completed = 0,
+  int completionOn = 0,
 }) {
   return Torrent(
     hash: hash ?? name,
@@ -682,7 +771,8 @@ Torrent _torrent({
     tags: const [],
     ratio: ratio,
     addedOn: 0,
-    completed: 0,
+    completed: completed,
+    completionOn: completionOn,
     leechers: 0,
     seeders: seeders,
     lastActivity: lastActivity,
