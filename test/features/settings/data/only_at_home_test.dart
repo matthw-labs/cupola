@@ -1,7 +1,10 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:cupola/core/api/api_client.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/features/services/domain/service_summary.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart';
@@ -16,11 +19,14 @@ import 'package:cupola/features/settings/domain/settings_model.dart';
 
 import '../../../test_helpers/fake_secure_settings_store.dart';
 
-/// Away from home, a connection with no address away is not asked: it reads
-/// `Only at home`, neutral (Q1, 13/10).
+/// Away from home, a connection whose one address can only be on the local
+/// network is not asked: it reads `Only at home`, neutral (Q1, 13/10). One
+/// holding a Tailscale or a public address is asked, because it answers from
+/// anywhere: see `connectionHeldAtHome`.
 ///
-/// Every address here is a TEST-NET one nothing answers: a probe that went
-/// out would hang the case until its timeout rather than pass it.
+/// Every address a probe would really reach is one nothing answers: a
+/// TEST-NET or link-local one, so a case that went out by mistake fails at
+/// once rather than passing for the wrong reason.
 const _radarr = ServiceInstance(
   id: 'radarr',
   service: ServiceKey.radarr,
@@ -31,13 +37,14 @@ const _radarr = ServiceInstance(
 const _sabnzbd = ServiceInstance(
   id: 'sabnzbd',
   service: ServiceKey.sabnzbd,
-  url: 'http://192.0.2.10:8080',
+  url: 'http://169.254.10.20:8080',
   credential: 'sab-key',
 );
 
 Future<ProviderContainer> _container({
   List<ServiceInstance> instances = const [_radarr, _sabnzbd],
   Map<String, Object> prefs = const {},
+  List<Override> overrides = const [],
 }) async {
   SharedPreferences.setMockInitialValues(prefs);
   final store = await SharedPreferences.getInstance();
@@ -49,6 +56,7 @@ Future<ProviderContainer> _container({
         (ref) => SettingsModel(instances: instances),
       ),
       initialActiveInstancesProvider.overrideWithValue(const {}),
+      ...overrides,
     ],
   );
   addTearDown(container.dispose);
@@ -190,7 +198,7 @@ void main() {
     );
   });
 
-  group('away from home, a connection with no address away', () {
+  group('away from home, a connection held at home', () {
     test('reads only at home, and is not asked', () async {
       final container = await _container();
       await _away(container);
@@ -212,7 +220,7 @@ void main() {
       expect(summary.didNotAnswer, isFalse);
       expect(summary.isFault, isFalse);
       expect(summary.failureReason, ServiceFailureReason.onlyAtHome);
-      expect(summary.host, '192.0.2.10:8080');
+      expect(summary.host, '169.254.10.20:8080');
     });
 
     test('folds apart from silence and faults', () async {
@@ -250,4 +258,121 @@ void main() {
       );
     });
   });
+
+  group('away from home, the address decides who is held back', () {
+    // The app is away because Radarr, which has an address away, moved to it.
+    // The connection under test is Sonarr's, alone at [url].
+    ServiceInstance alone(String url) => ServiceInstance(
+      id: 'sonarr',
+      service: ServiceKey.sonarr,
+      url: url,
+      credential: 'sonarr-key',
+    );
+
+    /// The app away, with what the probe asked for in [asked]: a client
+    /// built is a request sent, and none is built for a connection held at
+    /// home.
+    Future<(ProviderContainer, List<String>)> awayWith(String url) async {
+      final asked = <String>[];
+      final container = await _container(
+        instances: [_radarr, alone(url)],
+        overrides: [
+          serviceStatusClientFactoryProvider.overrideWith(
+            (ref) =>
+                ({
+                  required String baseUrl,
+                  required String apiKey,
+                  String? pinnedCertFingerprint,
+                  Map<String, String> accessHeaders = const {},
+                }) {
+                  asked.add(baseUrl);
+                  return _AnsweringClient(baseUrl);
+                },
+          ),
+        ],
+      );
+      await _away(container);
+      return (container, asked);
+    }
+
+    Future<ServiceSummary> summaryOf(ProviderContainer container) =>
+        container.read(
+          instanceSummaryProvider((
+            service: ServiceKey.sonarr,
+            instanceId: 'sonarr',
+          )).future,
+        );
+
+    for (final url in const [
+      'http://100.101.102.103:7878',
+      'https://nas.tail1234.ts.net',
+      'https://radarr.example.com',
+    ]) {
+      test('$url answers from anywhere, so it is asked away', () async {
+        final (container, asked) = await awayWith(url);
+        final summary = await summaryOf(container);
+
+        expect(asked, [url], reason: 'the client sent its request');
+        expect(summary.isOnlyAtHome, isFalse);
+        expect(summary.status, ServiceSummaryStatus.online);
+      });
+    }
+
+    for (final url in const [
+      'http://192.168.1.10:7878',
+      'http://nas.local:7878',
+    ]) {
+      test(
+        '$url can only be on the local network, so it is held at home',
+        () async {
+          final (container, asked) = await awayWith(url);
+          final summary = await summaryOf(container);
+
+          expect(asked, isEmpty, reason: 'nothing was dialled');
+          expect(summary.isOnlyAtHome, isTrue);
+          expect(summary.status, ServiceSummaryStatus.onlyAtHome);
+        },
+      );
+    }
+
+    test('the rule: one address, and only a local one is held', () {
+      expect(
+        connectionHeldAtHome(alone('http://100.101.102.103:7878')),
+        isFalse,
+      );
+      expect(
+        connectionHeldAtHome(alone('https://nas.tail1234.ts.net')),
+        isFalse,
+      );
+      expect(
+        connectionHeldAtHome(alone('https://radarr.example.com')),
+        isFalse,
+      );
+      expect(connectionHeldAtHome(alone('http://192.168.1.10:7878')), isTrue);
+      expect(connectionHeldAtHome(alone('http://nas.local:7878')), isTrue);
+      // An address away is always somewhere to go: never held.
+      expect(connectionHeldAtHome(_radarr), isFalse);
+    });
+  });
+}
+
+/// An arr that answers its status: the probe's client with no socket under
+/// it, so a case that asks a server goes nowhere.
+class _AnsweringClient extends ApiClient {
+  _AnsweringClient(String baseUrl) : super(baseUrl: baseUrl, apiKey: 'test');
+
+  @override
+  Future<Response> get(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+    CancelToken? cancelToken,
+    Duration? receiveTimeout,
+  }) async => Response(
+    requestOptions: RequestOptions(path: path),
+    statusCode: 200,
+    data: {'appName': 'Sonarr', 'version': '4.0.0'},
+  );
+
+  @override
+  void close({bool force = false}) {}
 }

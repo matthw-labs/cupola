@@ -1151,12 +1151,13 @@ class _LensChip extends StatelessWidget {
 /// when every section is bound to fail for one reason the page can name
 /// before asking:
 ///
-///  * away from home, for a lens connection with no address away: every
-///    request is refused before it is sent ([ServiceOnlyAtHome]), and each
-///    section said so in the same sentence with the same remedy, three times
-///    in Seerr's first screen under a figure peek of dashes. Said once
-///    instead, under the identity line that already reads `Only at home`,
-///    with `Add an address away` as its one action;
+///  * away from home, for a lens connection held at home (one address that can
+///    only be on the local network): every request is refused before it is
+///    sent ([ServiceOnlyAtHome]), and each section said so in the same
+///    sentence with the same remedy, three times in Seerr's first screen
+///    under a figure peek of dashes. Said once instead, under the identity
+///    line that already reads `Only at home`, with `Add an address away` as
+///    its one action;
 ///  * for a lens connection neither of whose addresses answered the route
 ///    probe ([ServiceFailureReason.unreachableAtBoth]): the red names both
 ///    addresses once, and its Retry knocks at both;
@@ -1636,8 +1637,8 @@ class ServiceOverviewOnlyAtHome extends ConsumerWidget {
 
   final ServiceKey service;
 
-  /// The connection with no address away when it is not the lens's; null or
-  /// empty is the lens.
+  /// The connection held at home when it is not the lens's; null or empty is
+  /// the lens.
   final String? instanceId;
 
   @override

@@ -2,7 +2,8 @@ import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 /// A request to [service] while the app is away from home, for a connection
-/// with no address away: refused before it was sent.
+/// whose one address can only be on the local network: refused before it was
+/// sent.
 ///
 /// The error of every request such a client makes (`OnlyAtHomeRefusal`, which
 /// `guardedDio` installs first), and of the TrueNAS and Dockge connections,

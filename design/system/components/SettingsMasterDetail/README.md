@@ -16,6 +16,7 @@ Drawn on the touch build (`phone` sheets), dark and light.
 - A tablet on its side, 1180 × 820: the list beside Appearance, no back button.
 - A tablet upright, 820 × 1180: the drill-down, Appearance alone with its back button.
 - `ServiceSettingsScreen`, the form a section opens: Jellyfin's, tested at an Emby's address (drawn with `act`): `This is Emby`, the cause line and the amber `Set up Emby`. The closest card for the connection form, which has none of its own.
+- A connection form at a Tailscale address with no address away: the field's own helper slot says `Tailscale reaches it from anywhere, so this address works away too`, in neutral ink and never a warning, and the address away's line is only `Used when the home address doesn't answer.`: leaving it empty keeps a connection at home only when the address at home can only be on the local network.
 - Trusted certificates, one address pinned: the count, and the paragraph that says trust belongs to an address, not to one service (`TrustedCertificatesScreen`, in the same master-detail body).
 - Text at 200%: on its side.
 

@@ -171,11 +171,11 @@ final instanceSummaryProvider =
       if (instance == null) {
         return _offlineSummary(key.service, host: '');
       }
-      // Away from home, a connection reached only there is not asked: the
-      // route already says what a timeout would, and silence it could not
-      // have broken is not red.
-      if (instance.away == null &&
-          instance.isConfigured &&
+      // Away from home, a connection held at home (one address that can only
+      // be on the local network) is not asked: the route already says what a
+      // timeout would, and silence it could not have broken is not red.
+      if (instance.isConfigured &&
+          connectionHeldAtHome(instance) &&
           ref.watch(awayFromHomeProvider)) {
         return ServiceSummary(
           service: key.service,

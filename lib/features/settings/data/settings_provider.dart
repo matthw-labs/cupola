@@ -93,9 +93,10 @@ typedef ServiceTransport = ({
   /// someone is mid-edit adding the second one.
   String instanceId,
 
-  /// The app is away from home and this connection has no address away, so
-  /// nothing may be sent ([awayFromHomeProvider]). Handed to the client
-  /// through [AskableTransport.onlyAtHomeOf].
+  /// The app is away from home and this connection's one address can only be
+  /// on the local network, so nothing may be sent (`awayFromHomeProvider`,
+  /// `connectionHeldAtHome`). Handed to the client through
+  /// [AskableTransport.onlyAtHomeOf].
   bool onlyAtHome,
 });
 
@@ -106,9 +107,10 @@ extension AskableTransport on ServiceTransport {
     if (!configured) throw ServiceNotConfigured(service);
   }
 
-  /// [service] away from home for a connection reached only there, else
-  /// null: what a client takes as `onlyAtHome`, refusing every request with
-  /// [ServiceOnlyAtHome] and dialling nothing (`OnlyAtHomeRefusal`).
+  /// [service] away from home for a connection held at home ([onlyAtHome]: one
+  /// address that can only be on the local network), else null: what a client
+  /// takes as `onlyAtHome`, refusing every request with [ServiceOnlyAtHome]
+  /// and dialling nothing (`OnlyAtHomeRefusal`).
   ///
   /// The client is still built, and fails where a request fails: a client
   /// that refused to build took every reader down with it, an aggregate of
@@ -225,6 +227,9 @@ ServiceTransport watchTransport(
         username: instance.username,
         session: instance.account?.session ?? '',
         instanceId: instance.id,
+        // Whether one address that can only be on the local network is all it
+        // has: away from home, such a connection is not asked.
+        heldAtHome: connectionHeldAtHome(instance),
         home: reachOf(s, instance, ConnectionRoute.home),
         away: instance.away == null
             ? null
@@ -258,10 +263,13 @@ ServiceTransport watchTransport(
   final reach = route == ConnectionRoute.away && away != null
       ? away
       : resolved.home;
-  // Watched only for a configured connection with one address: away from
-  // home, it is the one nothing may be sent to.
+  // Watched only for a configured connection held at home (one address that
+  // can only be on the local network): away from home, it is the one nothing
+  // may be sent to.
   final onlyAtHome =
-      away == null && resolved.configured && ref.watch(awayFromHomeProvider);
+      resolved.heldAtHome &&
+      resolved.configured &&
+      ref.watch(awayFromHomeProvider);
   return (
     configured: resolved.configured,
     url: reach.url,

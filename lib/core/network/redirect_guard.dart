@@ -356,13 +356,16 @@ Dio guardedDio({
   return dio;
 }
 
-/// Refuses every request of a connection the app may not ask: away from
-/// home, with no address away. Nothing is dialled, and the request fails the
+/// Refuses every request of a connection the app may not ask: away from home,
+/// with one address that can only be on the local network
+/// (`connectionHeldAtHome`). Nothing is dialled, and the request fails the
 /// way any failed request does, as [ServiceOnlyAtHome], so every reader that
 /// already copes with a server that is down says `Only at home` instead,
 /// and a client is still built: a poster's address, a link, a row drawn from
-/// the last answer keep working. The refusal skips the error interceptors, so
-/// it is never reported to [UnreachedOrigins].
+/// the last answer keep working. A Tailscale or public address is never this
+/// connection: it reaches the server from anywhere, so its requests go out.
+/// The refusal skips the error interceptors, so it is never reported to
+/// [UnreachedOrigins].
 class OnlyAtHomeRefusal extends Interceptor {
   const OnlyAtHomeRefusal(this.service);
 

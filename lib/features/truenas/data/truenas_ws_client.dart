@@ -334,8 +334,9 @@ class TrueNasWsClient {
   /// upgrade (and on the one HTTP request that names a gateway refusing it).
   final Map<String, String> accessHeaders;
 
-  /// Away from home with no address away: no socket is opened, and every call
-  /// fails as [ServiceOnlyAtHome].
+  /// Away from home for a connection whose one address can only be on the
+  /// local network: no socket is opened, and every call fails as
+  /// [ServiceOnlyAtHome].
   final ServiceKey? onlyAtHome;
 
   /// How often a `core.ping` goes out while a subscription is live, so a

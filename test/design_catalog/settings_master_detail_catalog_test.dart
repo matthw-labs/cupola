@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:cupola/features/settings/data/settings_provider.dart';
+import 'package:cupola/features/settings/data/service_verification.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
 import 'package:cupola/features/settings/presentation/service_settings_screen.dart';
@@ -143,6 +144,30 @@ void main() {
             await tester.pump(const Duration(milliseconds: 100));
           }
         },
+      ),
+      CatalogScene(
+        'ServiceSettingsScreen · a Tailscale address at home and no address '
+        'away · under the field, in neutral ink, Tailscale reaches it from '
+        'anywhere, so this address works away too',
+        (_) => const ServiceSettingsScreen(
+          service: ServiceKey.radarr,
+          instanceId: 'radarr',
+        ),
+        width: 390,
+        height: 900,
+        overrides: [
+          currentSettingsProvider.overrideWith(
+            (ref) => settingsWith(
+              radarrUrl: 'http://100.101.102.103:7878',
+              radarrApiKey: 'radarr-key',
+            ),
+          ),
+          // It answers, and no socket is opened to say so: a catalog draws,
+          // it never dials.
+          instanceDiagnosisProvider.overrideWith(
+            (ref, id) async => const ServiceDiagnosis.connectedAs('5.4.6'),
+          ),
+        ],
       ),
       CatalogScene(
         'Trusted certificates · one address pinned: the count, and the words '

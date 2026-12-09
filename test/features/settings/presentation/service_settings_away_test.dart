@@ -108,6 +108,22 @@ const _onlyAtHomeNote =
     'Radarr has no address away, so Cupola reaches it only on your home '
     'Wi-Fi.';
 
+/// The line under the address at home when it is a Tailscale one and there is
+/// no address away: it answers from anywhere, so it needs none.
+const _tailnetLine =
+    'Tailscale reaches it from anywhere, so this address works away too.';
+
+/// The line under the address away while the one at home can only be on the
+/// local network, and while it answers from anywhere.
+const _awayLocal =
+    "Used when the home address doesn't answer. Leave it empty to reach Radarr "
+    'only at home.';
+const _awayAnywhere = "Used when the home address doesn't answer.";
+
+const _sameAddress =
+    'This is the address at home. With one address, Cupola uses it '
+    'everywhere: leave this empty.';
+
 const _refusedHome =
     "Cupola doesn't send your key over plain http across the internet. "
     'Use its https address.';
@@ -210,14 +226,74 @@ void main() {
       await _type(tester, _away, home);
       await _tap(tester, find.text('Save'), harness);
 
-      expect(
-        find.text(
-          'This is the address at home. Use the one you reach from outside, '
-          'or leave this empty.',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text(_sameAddress), findsOneWidget);
       expect(_saved(container)!.away, isNull);
+
+      await harness.unmount(tester);
+    });
+  });
+
+  group('an address that answers from anywhere', () {
+    testWidgets('a tailnet address says it works away too, and says it once '
+        'an address away is typed', (tester) async {
+      final (harness, _) = await _pumpForm(tester);
+      expect(find.text(_tailnetLine), findsNothing);
+
+      await _type(tester, _home, 'http://100.101.102.103:7878');
+      expect(find.text(_tailnetLine), findsOneWidget);
+      // The address away no longer says leaving it empty keeps Radarr at
+      // home: that would deny the line above it.
+      expect(find.text(_awayLocal), findsNothing);
+      expect(find.text(_awayAnywhere), findsOneWidget);
+
+      await _type(tester, _home, 'https://nas.tail1234.ts.net');
+      expect(find.text(_tailnetLine), findsOneWidget);
+      expect(find.text(_awayAnywhere), findsOneWidget);
+
+      // A public name answers from anywhere too: no Tailscale line, and no
+      // `only at home` under the address away either.
+      await _type(tester, _home, 'https://radarr.example.com');
+      expect(find.text(_tailnetLine), findsNothing);
+      expect(find.text(_awayAnywhere), findsOneWidget);
+
+      await _type(tester, _away, 'https://radarr.example.net');
+      expect(find.text(_tailnetLine), findsNothing);
+
+      await harness.unmount(tester);
+    });
+
+    testWidgets('a local address says nothing: it may really only be at '
+        'home', (tester) async {
+      final (harness, _) = await _pumpForm(tester);
+
+      await _type(tester, _home, 'http://192.168.1.10:7878');
+      expect(find.text(_tailnetLine), findsNothing);
+      expect(find.text(_awayLocal), findsOneWidget);
+      expect(
+        find.text("Used on your home Wi-Fi. Radarr's default port is 7878."),
+        findsOneWidget,
+        reason: 'the field keeps its ordinary helper',
+      );
+
+      await harness.unmount(tester);
+    });
+
+    testWidgets('away from home, a tailnet-only connection is not said to be '
+        'only at home', (tester) async {
+      final (harness, _) = await _pumpForm(
+        tester,
+        profile: Profiles.p3.withConnection(
+          ProfileConnection(
+            WorldConnections.radarr.instance.copyWith(
+              url: 'http://100.101.102.103:7878',
+            ),
+          ),
+        ),
+        overrides: [awayFromHomeProvider.overrideWithValue(true)],
+      );
+
+      expect(find.text(_onlyAtHomeNote), findsNothing);
+      expect(find.text(_tailnetLine), findsOneWidget);
 
       await harness.unmount(tester);
     });

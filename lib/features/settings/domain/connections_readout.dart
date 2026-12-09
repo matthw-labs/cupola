@@ -130,8 +130,9 @@ class ConnectionsReadout {
   final int answering;
   final int checking;
 
-  /// Services not asked because the app is away from home and they have no
-  /// address away: `· 11 only at home`, neutral, never a fault group.
+  /// Services held at home (one address that can only be on the local network)
+  /// so the app, away from home, does not ask them: `· 11 only at home`,
+  /// neutral, never a fault group.
   final int onlyAtHome;
 
   /// One group per distinct failing state, worst first is **not** imposed here:

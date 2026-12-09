@@ -149,7 +149,8 @@ class TracearrOwnerAccounts {
   /// be renewed, when it was last read longer ago than
   /// [kTracearrOwnerRenewEvery] (always, with [force]). Quiet: a Tracearr that
   /// does not answer leaves the session as it was; one that says it knows none
-  /// ends it. Never dials a connection reached only at home while away.
+  /// ends it. Never dials a connection held at home (one address that can only
+  /// be on the local network) while away.
   Future<void> renew(String connectionId, {bool force = false}) async {
     final settings = _ref.read(currentSettingsProvider);
     final instance = settings.instanceById(connectionId);
@@ -161,7 +162,9 @@ class TracearrOwnerAccounts {
         _now().difference(checked) < kTracearrOwnerRenewEvery) {
       return;
     }
-    if (instance.away == null && _ref.read(awayFromHomeProvider)) return;
+    if (connectionHeldAtHome(instance) && _ref.read(awayFromHomeProvider)) {
+      return;
+    }
     final client = _ref.read(tracearrOwnerClientFactoryProvider)(
       reach: _reachOf(connectionId),
       token: owner.token,
