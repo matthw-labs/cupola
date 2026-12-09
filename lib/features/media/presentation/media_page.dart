@@ -532,6 +532,24 @@ class _MediaPageState extends ConsumerState<MediaPage> {
     return null;
   }
 
+  /// The pull: reads every row's connection again, and the queues a Radarr
+  /// copy's download draws from. The spinner holds until those reads answer;
+  /// each row shows its own failure.
+  Future<void> _refreshTitle() async {
+    final rows = ref.read(mediaRowsProvider(mediaKey));
+    await Future.wait([
+      for (final row in rows) retryMediaRow(ref, mediaKey, row),
+      for (final row in rows)
+        if (row is MediaConnectionRow && row.service == ServiceKey.radarr)
+          if (_radarrMovieOf(rows, row.connection.id) case final movie?)
+            readRadarrCopyQueueAgain(
+              ref,
+              connectionId: row.connection.id,
+              movieId: movie.id,
+            ),
+    ]);
+  }
+
   /// Reads every Radarr and Sonarr again, after something here changed what
   /// they hold.
   void _readArrsAgain(List<MediaRow> rows) {
@@ -1158,55 +1176,59 @@ class _MediaPageState extends ConsumerState<MediaPage> {
         // the status bar both find it there.
         return MediaPinnedPlates(
           inset: gutter,
-          child: CustomScrollView(
-            primary: true,
-            slivers: [
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(
-                  gutter,
-                  top + AppSpacing.md,
-                  gutter,
-                  more.isEmpty ? bottom : 0,
-                ),
-                sliver: SliverList.list(
-                  children: [
-                    ...head,
-                    if (box.maxWidth >= AppBreakpoints.touchRail)
-                      // Two tracks: who the title is and what to do with it
-                      // on the left, the servers and Manage beside it.
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [...act, ...reference],
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.xl),
-                          SizedBox(
-                            width: _sideTrack,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: serve,
-                            ),
-                          ),
-                        ],
-                      )
-                    else ...[
-                      ...act,
-                      ...serve,
-                      ...reference,
-                    ],
-                  ],
-                ),
-              ),
-              if (more.isNotEmpty)
+          child: RefreshIndicator(
+            onRefresh: _refreshTitle,
+            child: CustomScrollView(
+              primary: true,
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
                 SliverPadding(
-                  padding: EdgeInsets.only(bottom: bottom),
-                  sliver: SliverList.list(children: more),
+                  padding: EdgeInsets.fromLTRB(
+                    gutter,
+                    top + AppSpacing.md,
+                    gutter,
+                    more.isEmpty ? bottom : 0,
+                  ),
+                  sliver: SliverList.list(
+                    children: [
+                      ...head,
+                      if (box.maxWidth >= AppBreakpoints.touchRail)
+                        // Two tracks: who the title is and what to do with it
+                        // on the left, the servers and Manage beside it.
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [...act, ...reference],
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.xl),
+                            SizedBox(
+                              width: _sideTrack,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: serve,
+                              ),
+                            ),
+                          ],
+                        )
+                      else ...[
+                        ...act,
+                        ...serve,
+                        ...reference,
+                      ],
+                    ],
+                  ),
                 ),
-            ],
+                if (more.isNotEmpty)
+                  SliverPadding(
+                    padding: EdgeInsets.only(bottom: bottom),
+                    sliver: SliverList.list(children: more),
+                  ),
+              ],
+            ),
           ),
         );
       },

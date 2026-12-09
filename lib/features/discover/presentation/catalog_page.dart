@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -129,7 +130,23 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
     _paging.refresh();
   }
 
-  void _restart() => _ask(_query);
+  /// Asks the query's first page again, and holds the spinner until it has
+  /// answered: the paging state leaves loading with its pages or its error.
+  Future<void> _restart() {
+    final answered = Completer<void>();
+    void check() {
+      final state = _paging.value;
+      if (answered.isCompleted || state.isLoading) return;
+      if (state.pages.isNotEmpty || state.error != null) {
+        _paging.removeListener(check);
+        answered.complete();
+      }
+    }
+
+    _paging.addListener(check);
+    _ask(_query);
+    return answered.future;
+  }
 
   @override
   void dispose() {
@@ -224,7 +241,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
       inset: gutter,
       child: RefreshIndicator(
         edgeOffset: top,
-        onRefresh: () async => _restart(),
+        onRefresh: _restart,
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [

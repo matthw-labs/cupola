@@ -49,10 +49,23 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
     });
   }
 
-  void _readAgain() {
+  /// Reads the collection again; the spinner holds until the reads answer. A
+  /// failure is each section's own to show.
+  Future<void> _readAgain() async {
     ref.invalidate(collectionDetailProvider(widget.collectionId));
     final seerr = ref.read(activeInstanceProvider(ServiceKey.seerr))?.id;
     if (seerr != null) ref.invalidate(activeRequestsForProvider(seerr));
+    Future<void> settle(Future<Object?> pending) async {
+      try {
+        await pending;
+      } catch (_) {}
+    }
+
+    await Future.wait([
+      settle(ref.read(collectionDetailProvider(widget.collectionId).future)),
+      if (seerr != null)
+        settle(ref.read(activeRequestsForProvider(seerr).future)),
+    ]);
   }
 
   @override
@@ -130,7 +143,7 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
       light: light,
       heroTag: heroTag,
       onArtDrawn: _stillDrawn,
-      onRefresh: () async => _readAgain(),
+      onRefresh: _readAgain,
       slivers: [
         if (shelf.parts.isNotEmpty)
           SliverToBoxAdapter(

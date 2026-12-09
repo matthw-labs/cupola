@@ -65,9 +65,21 @@ class _PersonPageState extends ConsumerState<PersonPage> {
     });
   }
 
-  void _readAgain() {
+  /// Reads the person again; the pull's spinner holds until both answer. A
+  /// failure is each section's own to show.
+  Future<void> _readAgain() async {
     ref.invalidate(personDetailProvider(widget.personId));
     ref.invalidate(personCreditsProvider(widget.personId));
+    Future<void> settle(Future<Object?> pending) async {
+      try {
+        await pending;
+      } catch (_) {}
+    }
+
+    await Future.wait([
+      settle(ref.read(personDetailProvider(widget.personId).future)),
+      settle(ref.read(personCreditsProvider(widget.personId).future)),
+    ]);
   }
 
   @override
@@ -153,7 +165,7 @@ class _PersonPageState extends ConsumerState<PersonPage> {
       light: light,
       heroTag: heroTag,
       onArtDrawn: _photoDrawn,
-      onRefresh: () async => _readAgain(),
+      onRefresh: _readAgain,
       slivers: [
         ...switch (creditsAsync) {
           AsyncValue(:final error?) when credits == null => [

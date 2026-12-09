@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_radius.dart';
+import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
@@ -12,6 +13,7 @@ import 'package:cupola/core/utils/string_utils.dart';
 import 'package:cupola/core/widgets/failure_remedy.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/activity/domain/service_type.dart';
+import 'package:cupola/features/activity/presentation/download_actions.dart';
 import 'package:cupola/features/activity/presentation/widgets/activity_actions.dart';
 import 'package:cupola/features/import/presentation/manual_import_routes.dart';
 import 'package:cupola/features/media/domain/media_copy_panel.dart';
@@ -20,6 +22,8 @@ import 'package:cupola/features/movies/data/radarr_service.dart';
 import 'package:cupola/features/movies/domain/models/radarr_movie.dart';
 import 'package:cupola/features/release_search/domain/release_search_target.dart';
 import 'package:cupola/features/release_search/presentation/release_search_entry.dart';
+import 'package:cupola/features/services/presentation/services_queue.dart';
+import 'package:cupola/features/services/presentation/services_queue_snapshots.dart';
 import 'package:cupola/features/settings/domain/service_instance.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
@@ -62,6 +66,11 @@ class MediaCopyPanelCard extends ConsumerWidget {
     final record = downloading
         ? ref.watch(mediaRadarrQueueProvider(_copy)).value?.firstOrNull
         : null;
+    // The search is re-asked only while it runs, and only while this page is
+    // the one on screen (`mediaRadarrSearchPollProvider`).
+    if (!downloading) {
+      ref.watchWhileLive(context, mediaRadarrSearchPollProvider(_copy));
+    }
     // A search ending changes what the copy holds: the page reads it again.
     ref.listen(mediaRadarrSearchProvider(_copy), (previous, next) {
       if (previous?.value != null && next.hasValue && next.value == null) {
@@ -104,6 +113,11 @@ class MediaCopyPanelCard extends ConsumerWidget {
           recordId: recordId,
           title: release,
         );
+        readRadarrCopyQueueAgain(
+          ref,
+          connectionId: connection.id,
+          movieId: movie.id,
+        );
         onChanged();
       case MediaCopyAction.removeDownload when recordId != null:
         await ActivityActions.removeFromQueue(
@@ -113,6 +127,11 @@ class MediaCopyPanelCard extends ConsumerWidget {
           instanceId: connection.id,
           recordId: recordId,
           title: release,
+        );
+        readRadarrCopyQueueAgain(
+          ref,
+          connectionId: connection.id,
+          movieId: movie.id,
         );
         onChanged();
       case MediaCopyAction.finishImport:
@@ -169,6 +188,31 @@ class MediaCopyPanelCard extends ConsumerWidget {
         break;
     }
   }
+}
+
+/// Reads one Radarr copy's download again, and every download line the page
+/// draws from the client queues: what a removal or a retry of it changes. The
+/// future answers once those reads have, failures included.
+Future<void> readRadarrCopyQueueAgain(
+  WidgetRef ref, {
+  required String connectionId,
+  required int movieId,
+}) async {
+  final copy = (connectionId: connectionId, movieId: movieId);
+  ref.invalidate(radarrQueueSnapshotForProvider(connectionId));
+  ref.invalidate(mediaRadarrQueueProvider(copy));
+  invalidateDownloads(ref);
+  Future<void> settle(Future<Object?> pending) async {
+    try {
+      await pending;
+    } catch (_) {}
+  }
+
+  await Future.wait([
+    settle(ref.read(radarrQueueSnapshotForProvider(connectionId).future)),
+    settle(ref.read(mediaRadarrQueueProvider(copy).future)),
+    settle(ref.read(servicesQueueProvider.future)),
+  ]);
 }
 
 /// The panel itself: a slab with the headline, the source and the status,
