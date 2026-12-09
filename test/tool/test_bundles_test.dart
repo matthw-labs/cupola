@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../tool/test_bundles/bundle_durations.dart';
 import '../../tool/test_bundles/test_bundles.dart';
 
 /// The real tree, as the runner reads it.
@@ -39,6 +40,15 @@ void main() {
           everyElement(isIn(skipped)),
           reason: path,
         );
+      }
+    });
+
+    test('every calibrated duration names a bundle of the real suite', () {
+      // A renamed or deleted bundle would leave a stale span ordering
+      // nothing, and a new bundle with no span orders as zero until it is
+      // calibrated (see bundle_durations.dart for how).
+      for (final stem in bundleDurationsMs.keys) {
+        expect(plan.bundles.keys, contains(stem), reason: stem);
       }
     });
 
@@ -168,6 +178,49 @@ void main() {}
 
     test('one shard is everything', () {
       expect(shardOf(weights, 1, 1).toSet(), weights.keys.toSet());
+    });
+  });
+
+  group('orderByDuration', () {
+    const durations = {'features_settings': 90000, 'demo': 40000, 'core': 1000};
+    final targets = [
+      '$bundleDirPath/core_test.dart',
+      'test/lone_test.dart',
+      '$bundleDirPath/features_settings_test.dart',
+      '$bundleDirPath/demo_test.dart',
+      '$bundleDirPath/zz_unknown_test.dart',
+    ];
+
+    test('the longest bundles start first, the rest by name', () {
+      expect(orderByDuration(targets, durations), [
+        '$bundleDirPath/features_settings_test.dart',
+        '$bundleDirPath/demo_test.dart',
+        '$bundleDirPath/core_test.dart',
+        '$bundleDirPath/zz_unknown_test.dart',
+        'test/lone_test.dart',
+      ]);
+    });
+
+    test('ties break by name, and the input is left alone', () {
+      final before = [...targets];
+      expect(
+        orderByDuration(targets, durations),
+        orderByDuration(targets, durations),
+      );
+      expect(targets, before);
+      expect(
+        orderByDuration([
+          '$bundleDirPath/b_test.dart',
+          '$bundleDirPath/a_test.dart',
+        ], const {}),
+        ['$bundleDirPath/a_test.dart', '$bundleDirPath/b_test.dart'],
+      );
+    });
+
+    test('ordering keeps every target exactly once', () {
+      final ordered = orderByDuration(targets, durations);
+      expect(ordered.toSet(), targets.toSet());
+      expect(ordered.length, targets.length);
     });
   });
 }

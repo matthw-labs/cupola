@@ -16,18 +16,29 @@ import 'dart:io';
 /// One Dart file under `lib/`: its path, and its code as [codeOf] reads it.
 typedef LibCode = ({String path, String code});
 
+/// The one scan of `lib/` this isolate makes, held by [libCode].
+List<LibCode>? _libCodeCache;
+
 /// Every Dart file under `lib/` through [codeOf], for a guard to scan.
+///
+/// Computed once per isolate and then held: bundles put a folder's files in
+/// one isolate, and `lib/` does not change during a run, so re-walking and
+/// re-lexing it for every guard file (and again for every test that calls
+/// this inside its body) bought nothing. The list is unmodifiable, and no
+/// caller mutates it or writes under `lib/`: a guard that ever must read
+/// `lib/` fresh, because it changed a file itself first, has to say so here
+/// and take a fresh scan instead of this cache.
 ///
 /// The generated design tokens are left out: they are written by a tool whose
 /// own test holds them, and a rule about hand-written code has no business
 /// reading them. Paths use `/`, as the other guards' do.
-List<LibCode> libCode() => [
+List<LibCode> libCode() => _libCodeCache ??= List.unmodifiable([
   for (final file in Directory('lib').listSync(recursive: true))
     if (file is File &&
         file.path.endsWith('.dart') &&
         !file.path.startsWith('lib/core/generated/'))
       (path: file.path, code: codeOf(file.readAsStringSync())),
-];
+]);
 
 /// [source] with every comment, and the text of every string literal,
 /// replaced by spaces.

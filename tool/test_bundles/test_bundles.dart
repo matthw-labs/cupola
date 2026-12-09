@@ -31,10 +31,20 @@
 /// design catalog) is left out, as `flutter test` would only skip it after
 /// compiling it.
 ///
+/// Targets run longest first, by the calibrated spans in
+/// `bundle_durations.dart`: suites start in the order they are given, so
+/// alphabetical order used to start the bundles that finish last
+/// (`features_settings`, `features_tracearr`, `features_stream`,
+/// `features_media`) in the last waves of slots. Ordering only: which
+/// shard a bundle lands in still follows source length ([shardOf]), so
+/// every CI machine plans the same shards from the same tree.
+///
 /// Pure Dart on purpose (`dart:io` only), like the design-token generator.
 library;
 
 import 'dart:io';
+
+import 'bundle_durations.dart';
 
 /// The folder every test file lives under, relative to the package root.
 const String testDirPath = 'test';
@@ -186,6 +196,31 @@ List<String> shardOf(Map<String, int> weights, int index, int count) {
   return shards[index - 1]..sort();
 }
 
+/// [targets] longest first by [durationsMs] (bundle stem to milliseconds,
+/// see `bundle_durations.dart`), ties and uncalibrated targets by name, so
+/// the order is a pure function of the targets and the table: the same
+/// tree and table give the same order on every machine. The input list is
+/// not modified.
+List<String> orderByDuration(
+  List<String> targets,
+  Map<String, int> durationsMs,
+) {
+  int spanOf(String target) {
+    // A bundle target's stem is its calibrated name; any other target
+    // (a file run on its own) reads as zero unless its stem happens to
+    // match, which only moves it earlier among equals.
+    final stem = target
+        .substring(target.lastIndexOf('/') + 1)
+        .replaceFirst(RegExp(r'_test\.dart$'), '');
+    return durationsMs[stem] ?? 0;
+  }
+
+  return [...targets]..sort((a, b) {
+    final bySpan = spanOf(b).compareTo(spanOf(a));
+    return bySpan != 0 ? bySpan : a.compareTo(b);
+  });
+}
+
 Future<void> main(List<String> args) async {
   final split = args.indexOf('--');
   final own = split < 0 ? args : args.sublist(0, split);
@@ -240,7 +275,12 @@ Future<void> main(List<String> args) async {
     weights['$testDirPath/$path'] = sources[path]!.length;
   }
 
-  final targets = shardOf(weights, shardIndex, shardCount);
+  // Shard assignment above is unchanged (source length); only the order
+  // the chosen targets start in follows the calibrated spans.
+  final targets = orderByDuration(
+    shardOf(weights, shardIndex, shardCount),
+    bundleDurationsMs,
+  );
   stdout.writeln(
     'test_bundles: ${plan.bundles.length} bundles over '
     '${plan.bundles.values.fold(0, (sum, paths) => sum + paths.length)} files, '
