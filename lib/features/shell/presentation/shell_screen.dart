@@ -219,6 +219,9 @@ class _ShellScreenState extends ConsumerState<ShellScreen>
 
   @override
   Widget build(BuildContext context) {
+    // The badge's figures are read again while the app is on screen, on every
+    // tab: a number left on Discover or Settings does not freeze.
+    ref.watchWhileLive(context, activityBadgePollProvider);
     // Straight off the shell, which is the authority: with four stacks the
     // location and the visible branch can disagree: an imperative push from
     // another tab lands on this branch while the path reads like somebody

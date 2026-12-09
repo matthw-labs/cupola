@@ -1,8 +1,7 @@
-import 'dart:async';
-
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cupola/core/lifecycle/gated_poll.dart';
 import 'package:cupola/core/models/media_preview.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/providers/provider_retry.dart';
@@ -701,19 +700,29 @@ final mediaRadarrQueueProvider = FutureProvider.autoDispose
     }, retry: noProviderRetry);
 
 /// When a search for one Radarr copy was asked, while it runs; null when none
-/// does. Asked again every few seconds while one does, so the panel turns from
-/// searching to what Radarr found.
+/// does. [mediaRadarrSearchPollProvider] asks again while one does, so the
+/// panel turns from searching to what Radarr found.
 final mediaRadarrSearchProvider = FutureProvider.autoDispose
-    .family<DateTime?, ({String connectionId, int movieId})>((ref, copy) async {
-      final since = await ref
+    .family<DateTime?, ({String connectionId, int movieId})>((ref, copy) {
+      return ref
           .watch(radarrServiceForProvider(copy.connectionId))
           .searchingSince(copy.movieId);
-      if (since != null) {
-        final again = Timer(const Duration(seconds: 4), ref.invalidateSelf);
-        ref.onDispose(again.cancel);
-      }
-      return since;
     }, retry: noProviderRetry);
+
+/// The four-second re-ask of a running Radarr search, for the copy panel to
+/// watch with `watchWhileLive`: it runs only while the title page is on
+/// screen, and only while a search is running. Off screen it stops with the
+/// page's watch; on return the gated clock decides whether it is due at once.
+final mediaRadarrSearchPollProvider = Provider.autoDispose
+    .family<void, ({String connectionId, int movieId})>((ref, copy) {
+      final since = ref.watch(mediaRadarrSearchProvider(copy)).value;
+      if (since == null) return;
+      ref.gatedPoll(
+        id: 'media.radarr.search',
+        interval: const Duration(seconds: 4),
+        onTick: () => ref.invalidate(mediaRadarrSearchProvider(copy)),
+      );
+    });
 
 /// One Radarr's quality profiles, by id: read when a copy's Files & quality
 /// opens. Empty when Radarr did not answer.
@@ -735,24 +744,37 @@ final mediaSeerrNumberingProvider = FutureProvider.autoDispose
       return ref.watch(seerrServiceForProvider(connectionId)).numbering();
     }, retry: noProviderRetry);
 
-/// Asks [row]'s connection again, and only it: a failed row's `Retry`.
-void retryMediaRow(WidgetRef ref, MediaKey key, MediaRow row) {
+/// Asks [row]'s connection again, and only it: a failed row's `Retry`. The
+/// future answers once the read has, failures included: each row shows its own.
+Future<void> retryMediaRow(WidgetRef ref, MediaKey key, MediaRow row) async {
   if (row is! MediaConnectionRow) return;
   final source = (key: key, connectionId: row.connection.id);
+  Future<Object?>? pending;
   if (row.service.isMediaServer) {
     ref.invalidate(mediaStreamCopyProvider(source));
-    return;
+    pending = ref.read(mediaStreamCopyProvider(source).future);
+  } else {
+    switch (row.service) {
+      case ServiceKey.radarr:
+        ref.invalidate(mediaRadarrCopyProvider(source));
+        pending = ref.read(mediaRadarrCopyProvider(source).future);
+      case ServiceKey.sonarr:
+        ref.invalidate(mediaSonarrCopyProvider(source));
+        pending = ref.read(mediaSonarrCopyProvider(source).future);
+      case ServiceKey.bazarr:
+        ref.invalidate(mediaBazarrCopyProvider(source));
+        pending = ref.read(mediaBazarrCopyProvider(source).future);
+      case ServiceKey.seerr:
+        ref.invalidate(mediaSeerrRecordProvider(source));
+        pending = ref.read(mediaSeerrRecordProvider(source).future);
+      default:
+        break;
+    }
   }
-  switch (row.service) {
-    case ServiceKey.radarr:
-      ref.invalidate(mediaRadarrCopyProvider(source));
-    case ServiceKey.sonarr:
-      ref.invalidate(mediaSonarrCopyProvider(source));
-    case ServiceKey.bazarr:
-      ref.invalidate(mediaBazarrCopyProvider(source));
-    case ServiceKey.seerr:
-      ref.invalidate(mediaSeerrRecordProvider(source));
-    default:
-      break;
+  if (pending == null) return;
+  try {
+    await pending;
+  } catch (_) {
+    // The row shows its own failure.
   }
 }

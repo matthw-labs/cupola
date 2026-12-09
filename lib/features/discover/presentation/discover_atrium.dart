@@ -94,6 +94,29 @@ class DiscoverAtrium extends ConsumerStatefulWidget {
       ..invalidate(moreFromYourArtistsProvider);
   }
 
+  /// [invalidate], then the spinner held until the shelves it dropped have
+  /// answered. A failure is the shelf's own to show, so it is swallowed here.
+  static Future<void> refresh(WidgetRef ref) async {
+    invalidate(ref);
+    Future<void> settle(Future<Object?> pending) async {
+      try {
+        await pending;
+      } catch (_) {}
+    }
+
+    await Future.wait([
+      settle(ref.read(atriumTrendingProvider.future)),
+      settle(ref.read(bestMissingProvider.future)),
+      settle(ref.read(comingSoonProvider.future)),
+      settle(ref.read(atriumFacesProvider.future)),
+      settle(ref.read(trendingPeopleProvider.future)),
+      settle(ref.read(completeTheCollectionProvider.future)),
+      settle(ref.read(becauseYouWatchedProvider.future)),
+      settle(ref.read(musicAlbumsProvider.future)),
+      settle(ref.read(moreFromYourArtistsProvider.future)),
+    ]);
+  }
+
   @override
   ConsumerState<DiscoverAtrium> createState() => _DiscoverAtriumState();
 }
@@ -164,7 +187,7 @@ class _DiscoverAtriumState extends ConsumerState<DiscoverAtrium> {
     // The route's primary list: the tab tapped again brings it back to the
     // top (`ShellScreen`).
     return RefreshIndicator(
-      onRefresh: () async => DiscoverAtrium.invalidate(ref),
+      onRefresh: () => DiscoverAtrium.refresh(ref),
       child: SideBleed(
         child: ListView(
           clipBehavior: Clip.none,
@@ -585,7 +608,7 @@ class _DiscoverIndexPageState extends ConsumerState<DiscoverIndexPage> {
       contentWellWidth: AppBreakpoints.contentWell,
       appBar: GlassAppBar.inPage(pageTitle: _open.label),
       body: RefreshIndicator(
-        onRefresh: () async => DiscoverAtrium.invalidate(ref),
+        onRefresh: () => DiscoverAtrium.refresh(ref),
         child: ListView(
           primary: true,
           physics: const AlwaysScrollableScrollPhysics(),

@@ -60,11 +60,24 @@ class _Albums extends ConsumerWidget {
     final read = ref.watch(moreFromYourArtistsProvider);
     final bottom = FloatingNavBarMetrics.getScrollViewBottomPadding(context);
 
-    void readAgain() {
+    // The spinner holds until the reads have answered; a failure is the
+    // shelf's own (`read`), so it is swallowed here.
+    Future<void> readAgain() async {
       ref
         ..invalidate(musicProvider)
         ..invalidate(musicAlbumsProvider)
         ..invalidate(moreFromYourArtistsProvider);
+      Future<void> settle(Future<Object?> pending) async {
+        try {
+          await pending;
+        } catch (_) {}
+      }
+
+      await Future.wait([
+        settle(ref.read(musicProvider.future)),
+        settle(ref.read(musicAlbumsProvider.future)),
+        settle(ref.read(moreFromYourArtistsProvider.future)),
+      ]);
     }
 
     final shelf = read.value;
@@ -85,7 +98,7 @@ class _Albums extends ConsumerWidget {
     }
     if (shelf.isEmpty) {
       return RefreshIndicator(
-        onRefresh: () async => readAgain(),
+        onRefresh: readAgain,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.only(bottom: bottom),
@@ -115,7 +128,7 @@ class _Albums extends ConsumerWidget {
     };
     final artists = {for (final group in groups) group.artist.id: group.artist};
     return RefreshIndicator(
-      onRefresh: () async => readAgain(),
+      onRefresh: readAgain,
       child: LayoutBuilder(
         builder: (context, box) => ListView.builder(
           primary: true,

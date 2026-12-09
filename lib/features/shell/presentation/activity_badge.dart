@@ -2,8 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/capability/audience.dart';
 import 'package:cupola/core/capability/role_gate_provider.dart';
+import 'package:cupola/core/lifecycle/gated_poll.dart';
+import 'package:cupola/core/lifecycle/poll_clock.dart';
 import 'package:cupola/core/status/media_status.dart';
 import 'package:cupola/features/release_search/presentation/release_search_jobs_provider.dart';
+import 'package:cupola/features/activity/data/activity_live.dart';
+import 'package:cupola/features/home/data/home_live.dart';
+import 'package:cupola/features/services/presentation/services_decisions.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/shell/presentation/desktop/desktop_rail_services.dart'
     show faultCountsByService;
@@ -93,5 +98,44 @@ final activityBadgeProvider = Provider<ActivityBadge?>((ref) {
     requests: waiting?.count ?? 0,
     requestsFloor: waiting?.floor ?? false,
     searches: ref.watch(unseenReleaseSearchCountProvider),
+  );
+});
+
+/// How often the badge's own figures are read again while the shell is live.
+const activityBadgeInterval = Duration(seconds: 60);
+
+/// The window in which a read by Home or Activity counts as this one: the
+/// slower of their two live polls, plus a margin, so a tick that lands just
+/// after one of theirs still stands aside. Derived from their intervals, never
+/// a literal.
+final Duration _standAside =
+    Duration(seconds: 5) +
+    (homeLiveInterval > activityLiveInterval
+        ? homeLiveInterval
+        : activityLiveInterval);
+
+/// The badge's clock: the decisions and the requests waiting, read again every
+/// [activityBadgeInterval] while the app is on screen, so a number left on
+/// Discover or Settings does not freeze. The shell watches it with
+/// `watchWhileLive`; a glance away costs nothing.
+///
+/// It stands aside whenever Home or Activity has read these sources within
+/// [_standAside], since their own polls drop the same providers.
+final activityBadgePollProvider = Provider.autoDispose<void>((ref) {
+  ref.gatedPoll(
+    id: 'shell.badge',
+    interval: activityBadgeInterval,
+    onTick: () {
+      final clock = ref.read(pollClockProvider);
+      if (clock.ranWithin('home.live', _standAside) ||
+          clock.ranWithin('activity.live', _standAside) ||
+          clock.ranWithin('activity.requests', _standAside)) {
+        return;
+      }
+      ref.readAgainUnlessInFlight([
+        dashboardDecisionSourceProvider,
+        pendingRequestCountProvider,
+      ]);
+    },
   );
 });

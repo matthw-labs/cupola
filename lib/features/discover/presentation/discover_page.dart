@@ -22,6 +22,7 @@ import 'package:cupola/core/utils/unit_space.dart';
 import 'package:cupola/core/widgets/ambient_scaffold.dart';
 import 'package:cupola/core/widgets/brief_failure_line.dart';
 import 'package:cupola/core/widgets/failure_remedy.dart';
+import 'package:cupola/core/lifecycle/refresh_on_return.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:cupola/core/widgets/glass_app_bar.dart';
 import 'package:cupola/core/widgets/not_configured_placeholder.dart';
@@ -78,6 +79,9 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
   /// once, every prefix the debounce let through ("dun", then "dune") would
   /// be a search of its own.
   static const recentAfter = Duration(seconds: 2);
+
+  /// How long away before a return reads the Discover again.
+  static const _staleAfter = Duration(minutes: 2);
   Timer? _recentTimer;
 
   @override
@@ -212,40 +216,52 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
     // The room takes the most coloured light of the band's next thing and
     // Trending's first titles.
     final light = ref.watch(discoverRoomLightProvider);
-    return AmbientScaffold(
-      accent: light?.light,
-      art: light?.art,
-      accentDuration: AppAnimation.light,
-      // The tab's well on a desktop window is measured on the catalogue's
-      // columns: at 1140 the atrium's grids and the catalogue page they open
-      // hold seven posters at 148, the library's grid at the same window. The
-      // answers to a search are rows, and take the reading well inside it
-      // (`_rowsPadding`).
-      contentWellWidth: AppBreakpoints.contentWell,
-      body: Stack(
-        children: [
-          if (engaged)
-            // Engaged, the field takes the title's place, as drawn, and with
-            // its Cancel takes the column its answers read in.
-            Column(
-              children: [
-                SizedBox(height: MediaQuery.paddingOf(context).top),
-                LayoutBuilder(
-                  builder: (context, box) => Padding(
-                    padding: EdgeInsets.only(
-                      right: searchRowsInset(box.maxWidth),
+    return RefreshOnReturn(
+      id: 'discover',
+      maxAge: _staleAfter,
+      // The same reads the atrium's pull drops: the shelves are app-lifetime,
+      // so a return after a while would otherwise show the morning's titles.
+      onStale: () => DiscoverAtrium.invalidate(ref),
+      child: AmbientScaffold(
+        accent: light?.light,
+        art: light?.art,
+        accentDuration: AppAnimation.light,
+        // The tab's well on a desktop window is measured on the catalogue's
+        // columns: at 1140 the atrium's grids and the catalogue page they open
+        // hold seven posters at 148, the library's grid at the same window. The
+        // answers to a search are rows, and take the reading well inside it
+        // (`_rowsPadding`).
+        contentWellWidth: AppBreakpoints.contentWell,
+        body: Stack(
+          children: [
+            if (engaged)
+              // Engaged, the field takes the title's place, as drawn, and with
+              // its Cancel takes the column its answers read in.
+              Column(
+                children: [
+                  SizedBox(height: MediaQuery.paddingOf(context).top),
+                  LayoutBuilder(
+                    builder: (context, box) => Padding(
+                      padding: EdgeInsets.only(
+                        right: searchRowsInset(box.maxWidth),
+                      ),
+                      child: field,
                     ),
-                    child: field,
                   ),
-                ),
-                Expanded(child: body),
-              ],
-            )
-          else
-            body,
-          // The doors pass under the clock, as every tab root's content does.
-          const Positioned(top: 0, left: 0, right: 0, child: StatusBarScrim()),
-        ],
+                  Expanded(child: body),
+                ],
+              )
+            else
+              body,
+            // The doors pass under the clock, as every tab root's content does.
+            const Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: StatusBarScrim(),
+            ),
+          ],
+        ),
       ),
     );
   }

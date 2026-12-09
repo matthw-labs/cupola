@@ -6,6 +6,8 @@ import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/role_gate_provider.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
+import 'package:cupola/core/lifecycle/gated_poll.dart';
+import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/lifecycle/refresh_on_return.dart';
 import 'package:cupola/core/providers/navigation_refresh_provider.dart';
 import 'package:cupola/core/status/lexicon.dart';
@@ -19,6 +21,7 @@ import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:cupola/core/widgets/glass_app_bar.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/features/discover/presentation/discover_provider.dart';
+import 'package:cupola/features/activity/data/activity_live.dart';
 import 'package:cupola/features/discover/presentation/library_calendar_provider.dart'
     show calendarClockProvider;
 import 'package:cupola/features/requests/data/my_requests_provider.dart';
@@ -44,6 +47,28 @@ import 'package:cupola/core/widgets/screen_title.dart';
 /// When the server does not answer, one line with its time and Retry, and
 /// the list stays as it last was, in full ink, without a figure that no
 /// longer moves.
+/// The requester's own requests, read again every [activityRequestsInterval]
+/// while the tab is on screen: she waits on them, as the operator's board
+/// does. Watched with `watchWhileLive`, so a glance elsewhere costs nothing.
+final requesterRequestsPollProvider = Provider.autoDispose<void>((ref) {
+  final configured = ref.watch(
+    currentSettingsProvider.select(
+      (s) => s.isServiceConfigured(ServiceKey.seerr),
+    ),
+  );
+  if (!configured) return;
+  ref.gatedPoll(
+    id: 'requests.mine',
+    interval: activityRequestsInterval,
+    onTick: () {
+      // A read still in flight is left to answer, not thrown away. The rows
+      // are dropped, as the pull drops them: the list derives from them.
+      if (ref.read(requestRowsProvider).isLoading) return;
+      invalidateSeerrRequestsOf(ref.container, '');
+    },
+  );
+});
+
 class RequestsScreen extends ConsumerWidget {
   const RequestsScreen({super.key});
 
@@ -68,6 +93,7 @@ class RequestsScreen extends ConsumerWidget {
         (s) => s.isServiceConfigured(ServiceKey.seerr),
       ),
     );
+    if (configured) ref.watchWhileLive(context, requesterRequestsPollProvider);
 
     return RefreshOnReturn(
       id: 'requests',

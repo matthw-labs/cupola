@@ -6,6 +6,7 @@ import 'package:cupola/core/capability/audience.dart';
 import 'package:cupola/core/capability/role_gate_provider.dart';
 import 'package:cupola/core/providers/provider_retry.dart';
 import 'package:cupola/core/status/arr_queue_snapshot.dart';
+import 'package:cupola/core/status/read_age.dart';
 import 'package:cupola/core/utils/image_utils.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/features/discover/data/seerr_service.dart';
@@ -173,9 +174,14 @@ final calendarClockProvider = Provider<DateTime Function()>(
   (ref) => DateTime.now,
 );
 
-/// The day the calendar's thirty days start from: today, read once, so
-/// every connection is asked the same window and the rows agree.
+/// The day the calendar's thirty days start from: today, so every connection
+/// is asked the same window and the rows agree.
+///
+/// Rebuilt with [minuteNowProvider], so the window rolls over at midnight while
+/// the calendar is open. The day is compared by value (`!=`), so dependents are
+/// notified only when it changes, never on the minute's tick.
 final calendarDayProvider = Provider.autoDispose<DateTime>((ref) {
+  ref.watch(minuteNowProvider);
   final now = ref.watch(calendarClockProvider)();
   return DateTime(now.year, now.month, now.day);
 });
