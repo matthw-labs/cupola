@@ -1,14 +1,21 @@
 import Cocoa
 import FlutterMacOS
 import Network
-import window_manager
 
 class MainFlutterWindow: NSWindow {
-  // Hidden until Flutter has drawn into it: `DesktopWindow.showWhenDrawn`
-  // shows it. Shown at launch, it was black for as long as the start took.
+  private var hiddenAtLaunch = false
+
+  // Hidden until Flutter has drawn into it: `DesktopWindow.showWhenDrawn` shows
+  // it. Shown at launch, it was black for as long as the start took. The nib
+  // still orders it in, and it is hidden right after that first order: a window
+  // the nib never orders in (`visibleAtLaunch="NO"`) never shows its Flutter
+  // view, the engine never starts, and Dart never runs to show it.
   override public func order(_ place: NSWindow.OrderingMode, relativeTo otherWin: Int) {
     super.order(place, relativeTo: otherWin)
-    hiddenWindowAtLaunch()
+    if !hiddenAtLaunch {
+      hiddenAtLaunch = true
+      setIsVisible(false)
+    }
   }
 
   override func awakeFromNib() {
@@ -17,13 +24,14 @@ class MainFlutterWindow: NSWindow {
 
     // A small phone's width: below the 720pt compact artboard the window paints
     // the phone layout rather than stopping. Mirrors
-    // `AppBreakpoints.desktopMinimumWindow`, which window_manager applies too.
+    // `AppBreakpoints.desktopMinimumWindow`, which `DesktopWindow.ensureReady`
+    // applies too.
     self.minSize = NSSize(width: 360, height: 450)
 
     // The strip Flutter draws under the traffic lights, set before the saved
-    // frame is restored. `DesktopWindow.ensureReady` asks window_manager for the
-    // same style once Dart runs; applied only then, the frame restored for a
-    // titled window lost the title bar's height on every launch.
+    // frame is restored. `DesktopWindow.ensureReady` sets the same style through
+    // the native window API once Dart runs; applied only then, the frame restored
+    // for a titled window lost the title bar's height on every launch.
     self.titleVisibility = .hidden
     self.titlebarAppearsTransparent = true
     self.styleMask.insert(.fullSizeContentView)
