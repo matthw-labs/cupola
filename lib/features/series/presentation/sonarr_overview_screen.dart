@@ -30,8 +30,6 @@ import 'package:cupola/features/services/domain/service_tab.dart';
 
 import 'package:cupola/features/services/domain/services_semantics.dart';
 
-import 'package:cupola/features/services/presentation/service_kpi_provider.dart';
-
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 /// The first tab of Sonarr's service home.
@@ -125,8 +123,6 @@ void _refresh(WidgetRef ref) {
   // (`sonarrKpiLibraryProvider` and `sonarrOverviewSeriesProvider` are
   // names for it): invalidating it moves all three.
   ref.invalidate(seriesProvider);
-  ref.invalidate(sonarrKpiLibraryProvider);
-  ref.invalidate(sonarrOverviewSeriesProvider);
   ref.invalidate(sonarrAiringWeekProvider);
   ref.invalidate(sonarrNeedsAttentionProvider);
   ref.invalidate(sonarrQueueRecordsProvider);

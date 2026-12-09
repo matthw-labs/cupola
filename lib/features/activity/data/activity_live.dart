@@ -48,13 +48,17 @@ bool _requestsInFlight(Ref ref) =>
 
 /// The poll of [tab], for the page to watch while it is the page on screen
 /// (`watchWhileLive`). History has none.
+///
+/// Each view that reads the queues has its own clock id: All and Downloads are
+/// two family entries, and sharing one id would let each reset the other's
+/// catch-up (`PollClock.note`) while both read the same queues.
 final activityLivePollProvider = Provider.autoDispose.family<void, ActivityTab>(
   (ref, tab) {
     final queues = tab == ActivityTab.all || tab == ActivityTab.downloads;
     final requests = tab == ActivityTab.all || tab == ActivityTab.requests;
     if (queues) {
       ref.gatedPoll(
-        id: 'activity.live',
+        id: tab == ActivityTab.all ? 'activity.live' : 'activity.downloads',
         interval: activityLiveInterval,
         // As the Home's: a queue still being read is left to answer.
         onTick: () {

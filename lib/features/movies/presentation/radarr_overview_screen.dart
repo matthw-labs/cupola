@@ -25,8 +25,6 @@ import 'package:cupola/features/services/domain/service_tab.dart';
 
 import 'package:cupola/features/services/domain/services_semantics.dart';
 
-import 'package:cupola/features/services/presentation/service_kpi_provider.dart';
-
 import 'package:cupola/features/services/presentation/services_provider.dart';
 
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -107,13 +105,10 @@ void _refresh(WidgetRef ref) {
   // and re-read the rail off the same cached list again. A pull that
   // refetched nothing: a film that landed, one that was added or a
   // release date that moved never appeared.
+  // One invalidation reaches every name of the library: the Overview's
+  // throwing read (`radarrOverviewMoviesProvider`) and the rail's own
+  // (`radarrKpiLibraryProvider`) are both `moviesProvider` under another name.
   ref.invalidate(moviesProvider);
-  // The Overview's own throwing read of it. See
-  // `radarrOverviewMoviesProvider`.
-  ref.invalidate(radarrOverviewMoviesProvider);
-  // And the rail's own non-swallowing read of it. See
-  // `radarrKpiLibraryProvider`.
-  ref.invalidate(radarrKpiLibraryProvider);
   // And the queue snapshot behind the rail's fourth figure, for the same
   // reason: `serviceKpiProvider` is autoDispose, this one is not, so
   // Queued stayed frozen for the life of the scope while the three

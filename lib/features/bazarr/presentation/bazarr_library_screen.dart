@@ -8,14 +8,17 @@ import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/route_utils.dart';
 import 'package:cupola/core/utils/service_routes.dart';
+import 'package:cupola/core/widgets/app_empty_state.dart';
 import 'package:cupola/core/widgets/cupola_back_button.dart';
 import 'package:cupola/core/widgets/app_error_state.dart';
+import 'package:cupola/core/widgets/inline_error_retry.dart';
 import 'package:cupola/core/widgets/glass_app_bar.dart';
 import 'package:cupola/core/widgets/not_configured_placeholder.dart';
 import 'package:cupola/core/widgets/shimmer_placeholder.dart';
 import 'package:cupola/features/bazarr/domain/models/bazarr_models.dart';
 import 'package:cupola/features/bazarr/presentation/bazarr_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
+import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 /// Which half of Bazarr's library a page lists.
@@ -128,6 +131,15 @@ class _BazarrLibraryTabState extends ConsumerState<_BazarrLibraryTab> {
   Object? _error;
   String? _errorKey;
 
+  /// Whether [_error] came from a page after the first, so the line offers to
+  /// read that page again rather than the whole list.
+  bool _errorOnMore = false;
+
+  /// Set by a failed page, so the scroll events of the same gesture do not ask
+  /// the failing server again: paging resumes once the list is scrolled away
+  /// from the foot.
+  bool _pausedAtFoot = false;
+
   @override
   void dispose() {
     _scrollController.dispose();
@@ -168,6 +180,7 @@ class _BazarrLibraryTabState extends ConsumerState<_BazarrLibraryTab> {
       setState(() {
         _error = e;
         _errorKey = '${_providerKey}_init_${identityHashCode(e)}';
+        _errorOnMore = false;
         _initialLoading = false;
       });
     }
@@ -176,7 +189,11 @@ class _BazarrLibraryTabState extends ConsumerState<_BazarrLibraryTab> {
   Future<void> _loadMore() async {
     if (_loadingMore) return;
     if (_total != null && _items.length >= _total!) return;
-    setState(() => _loadingMore = true);
+    _pausedAtFoot = false;
+    setState(() {
+      _loadingMore = true;
+      _error = null;
+    });
     try {
       final service = ref.read(bazarrServiceProvider);
       final page = widget.kind == BazarrLibraryKind.series
@@ -194,22 +211,59 @@ class _BazarrLibraryTabState extends ConsumerState<_BazarrLibraryTab> {
       setState(() {
         _error = e;
         _errorKey = '${_providerKey}_more_${identityHashCode(e)}';
+        _errorOnMore = true;
         _loadingMore = false;
+        _pausedAtFoot = true;
       });
     }
   }
 
+  /// A failed page does not end paging: the next scroll away from the foot and
+  /// back asks for it again, and the line at the foot offers Retry.
   void _maybeLoadMore() {
     if (_initialLoading || _loadingMore) return;
-    if (_error != null) return;
-    if (_scrollController.position.pixels >=
-        _scrollController.position.maxScrollExtent - 240) {
-      _loadMore();
+    final position = _scrollController.position;
+    if (position.pixels < position.maxScrollExtent - 240) {
+      _pausedAtFoot = false;
+      return;
     }
+    if (_pausedAtFoot) return;
+    _loadMore();
   }
+
+  /// The rows belong to one connection: a lens move drops them before the
+  /// read of the new one, so a failing server cannot leave the old rows up.
+  void _resetForConnection() {
+    setState(() {
+      _items.clear();
+      _start = 0;
+      _total = null;
+    });
+    _loadInitial();
+  }
+
+  /// The line for [_error]: a failed pull retries the list, a failed page
+  /// retries that page.
+  Widget _failureLine() => InlineErrorRetry(
+    message: sectionFailureMessage(
+      ServiceKey.bazarr,
+      _error,
+      consequence: _errorOnMore
+          ? 'the next page did not arrive'
+          : 'the list did not refresh',
+    ),
+    error: _error,
+    service: ServiceKey.bazarr,
+    onRetry: _errorOnMore ? _loadMore : _loadInitial,
+  );
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(activeInstanceProvider(ServiceKey.bazarr), (previous, next) {
+      if (previous?.id == next?.id) return;
+      _resetForConnection();
+    });
+
     if (_initialLoading) {
       return ListView.separated(
         padding: EdgeInsets.fromLTRB(
@@ -240,18 +294,29 @@ class _BazarrLibraryTabState extends ConsumerState<_BazarrLibraryTab> {
     }
 
     if (_items.isEmpty) {
-      return Center(
-        child: Text(
-          'No items found in your Bazarr library.',
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
+      // Scrollable, so a pull can look again: the titles a fresh library
+      // gets arrive server-side with no other way to show here.
+      final series = widget.kind == BazarrLibraryKind.series;
+      return RefreshIndicator(
+        onRefresh: _loadInitial,
+        child: AppEmptyStatePage(
+          emptyState: AppEmptyState(
+            icon: series ? Icons.tv_rounded : Icons.movie_rounded,
+            title: 'No items found',
+            message:
+                'Bazarr has no ${series ? 'series' : 'movies'} in its library '
+                'yet. Pull down to look again.',
           ),
         ),
       );
     }
 
     final hasMore = _total == null ? false : _items.length < _total!;
+    // A failed pull reads at the top; a failed page reads at the foot, where
+    // the user was when it failed.
+    final headerError = _error != null && !_errorOnMore;
+    final footerError = _error != null && _errorOnMore;
+    final header = headerError ? 1 : 0;
     return RefreshIndicator(
       onRefresh: _loadInitial,
       child: ListView.separated(
@@ -263,10 +328,15 @@ class _BazarrLibraryTabState extends ConsumerState<_BazarrLibraryTab> {
           AppSpacing.lg,
           AppSpacing.md,
         ),
-        itemCount: _items.length + (hasMore ? 1 : 0),
+        itemCount: header + _items.length + (hasMore || footerError ? 1 : 0),
         separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
         itemBuilder: (context, index) {
-          if (index >= _items.length) {
+          // The rows stay up under the line: a failed pull or page says so
+          // rather than leaving the list to look current.
+          if (headerError && index == 0) return _failureLine();
+          final rowIndex = index - header;
+          if (rowIndex >= _items.length) {
+            if (footerError) return _failureLine();
             return Padding(
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
               child: Center(
@@ -281,7 +351,7 @@ class _BazarrLibraryTabState extends ConsumerState<_BazarrLibraryTab> {
               ),
             );
           }
-          return _BazarrLibraryRow(entry: _items[index]);
+          return _BazarrLibraryRow(entry: _items[rowIndex]);
         },
       ),
     );

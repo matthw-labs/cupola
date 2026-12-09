@@ -335,7 +335,7 @@ final radarrQueueRecordsProvider = FutureProvider.autoDispose<ArrRecordPage>((
   ref,
 ) {
   return ref.watch(radarrServiceProvider).getQueuePage();
-});
+}, retry: noProviderRetry);
 
 /// How many library files sit below the configured quality cutoff, or null
 /// when the server did not say.
@@ -359,7 +359,7 @@ final radarrCutoffUnmetCountProvider = FutureProvider.autoDispose<int?>((
       .watch(radarrServiceProvider)
       .getCutoffPage(page: 1, pageSize: 1);
   return page.total;
-});
+}, retry: noProviderRetry);
 
 /// Faults first, backlog last.
 ///
@@ -388,7 +388,7 @@ final radarrNeedsAttentionProvider =
         ),
         ?backlog,
       ];
-    });
+    }, retry: noProviderRetry);
 
 // ─── History today ──────────────────────────────────────────────────────────
 
@@ -421,6 +421,6 @@ final radarrHistoryTodayProvider =
           .watch(radarrServiceProvider)
           .getHistory(page: 1, pageSize: radarrHistoryPageSize);
       return radarrHistoryToday(records, now: DateTime.now());
-    });
+    }, retry: noProviderRetry);
 
 // ─── Shared parsing ─────────────────────────────────────────────────────────

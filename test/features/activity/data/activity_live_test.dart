@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/core/lifecycle/poll_clock.dart';
 import 'package:cupola/features/activity/data/activity_live.dart';
 import 'package:cupola/features/activity/domain/activity_tab.dart';
 import 'package:cupola/features/discover/domain/models/seerr_request.dart';
@@ -218,6 +219,34 @@ void main() {
       expect(rig['pending'], 0);
 
       poll.close();
+      await tester.pump(const Duration(milliseconds: 1));
+    });
+
+    // All and Downloads both read the queues. Sharing one clock id let each
+    // reset the other's catch-up, so each view notes its own.
+    testWidgets('Downloads and All keep separate clock ids', (tester) async {
+      final rig = await _start(tester);
+      final clock = rig.container.read(pollClockProvider);
+      final downloads = rig.container.listen(
+        activityLivePollProvider(ActivityTab.downloads),
+        (_, _) {},
+      );
+
+      await tester.pump(activityLiveInterval);
+      await _flush(tester);
+      expect(clock.hasRun('activity.downloads'), isTrue);
+      expect(clock.hasRun('activity.live'), isFalse);
+      downloads.close();
+      await tester.pump(const Duration(milliseconds: 1));
+
+      final all = rig.container.listen(
+        activityLivePollProvider(ActivityTab.all),
+        (_, _) {},
+      );
+      await tester.pump(activityLiveInterval);
+      await _flush(tester);
+      expect(clock.hasRun('activity.live'), isTrue);
+      all.close();
       await tester.pump(const Duration(milliseconds: 1));
     });
 

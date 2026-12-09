@@ -21,8 +21,6 @@ import 'package:cupola/features/services/domain/service_tab.dart';
 
 import 'package:cupola/features/services/domain/services_semantics.dart';
 
-import 'package:cupola/features/services/presentation/service_kpi_provider.dart';
-
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 /// The first tab of Lidarr's service home.
@@ -105,11 +103,9 @@ void _refresh(WidgetRef ref) {
   // these a pull-to-refresh re-sorts the same six artists and reports
   // itself finished. Both reads: the grid's degrading one and this
   // screen's own. See `lidarrOverviewArtistsProvider`.
+  // `lidarrOverviewArtistsProvider` and `lidarrKpiLibraryProvider` are
+  // `musicProvider` under other names: one invalidation reaches all three.
   ref.invalidate(musicProvider);
-  ref.invalidate(lidarrOverviewArtistsProvider);
-  // And the rail's own non-swallowing read of it. See
-  // `sonarrKpiLibraryProvider`.
-  ref.invalidate(lidarrKpiLibraryProvider);
   ref.invalidate(lidarrRecentlyAddedProvider);
   ref.invalidate(lidarrQueueRecordsProvider);
   ref.invalidate(lidarrMissingPageProvider);

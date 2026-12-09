@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/status/arr_queue_snapshot.dart';
 import 'package:cupola/core/providers/navigation_refresh_provider.dart';
+import 'package:cupola/core/providers/provider_retry.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/movies/data/radarr_service.dart';
@@ -44,7 +45,7 @@ final radarrCutoffUnmetIdsProvider = FutureProvider.autoDispose<Set<int>>((
     for (final record in records.whereType<Map>())
       if (record['id'] case final int id) id,
   };
-});
+}, retry: noProviderRetry);
 
 /// A movie's state on the wall: the word its badge says it in, over the queue,
 /// so a title has one word on the wall and in the find.

@@ -280,4 +280,27 @@ void main() {
     expect(reads.virt, greaterThan(before.$4));
     expect(reads.metrics, greaterThan(before.$5));
   });
+
+  testWidgets(
+    'the Machine figures are read again on the 5 s tick while the Overview is on screen',
+    (tester) async {
+      final reads = _Reads();
+      await _pump(
+        tester,
+        dashboard: _dashboard(),
+        pools: [_pool('tank', healthy: true)],
+        reads: reads,
+      );
+      final afterOpen = reads.metrics;
+
+      await tester.pump(truenasMetricsInterval - const Duration(seconds: 1));
+      expect(reads.metrics, afterOpen, reason: 'not yet due');
+
+      await tester.pump(const Duration(seconds: 1));
+      expect(reads.metrics, afterOpen + 1);
+
+      await tester.pump(truenasMetricsInterval);
+      expect(reads.metrics, afterOpen + 2);
+    },
+  );
 }

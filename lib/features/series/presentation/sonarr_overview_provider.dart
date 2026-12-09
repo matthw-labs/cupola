@@ -495,7 +495,7 @@ final sonarrQueueRecordsProvider = FutureProvider.autoDispose<ArrRecordPage>((
   ref,
 ) {
   return ref.watch(sonarrServiceProvider).getQueuePage();
-});
+}, retry: noProviderRetry);
 
 /// The two backlog rows, or as many of them as the server would answer.
 ///
@@ -529,7 +529,7 @@ final sonarrBacklogProvider =
       final missing = await missingRead;
       final cutoff = await cutoffRead;
       return [?missing, ?cutoff];
-    });
+    }, retry: noProviderRetry);
 
 /// Faults first, backlog last.
 ///
@@ -553,7 +553,7 @@ final sonarrNeedsAttentionProvider =
         ),
         ...backlog,
       ];
-    });
+    }, retry: noProviderRetry);
 
 // ─── History, and the two sections built from it ────────────────────────────
 
@@ -561,15 +561,14 @@ final sonarrNeedsAttentionProvider =
 ///
 /// Recently downloaded and History today are two readings of the same rows, so
 /// they take one request between them rather than one each. Both derive with
-/// `ref.watch(...future)`, which is also why neither needs a `retry:` of its
-/// own: this source declares none, so there is none to drop.
+/// `ref.watch(...future)`, and carry `noProviderRetry` as this source does.
 final sonarrHistoryPageProvider = FutureProvider.autoDispose<List<dynamic>>((
   ref,
 ) async {
   return ref
       .watch(sonarrServiceProvider)
       .getHistory(page: 1, pageSize: sonarrHistoryPageSize);
-});
+}, retry: noProviderRetry);
 
 /// One imported episode, resolved into the tile the rail draws.
 @immutable
@@ -680,7 +679,7 @@ final sonarrRecentlyDownloadedProvider =
     FutureProvider.autoDispose<List<SonarrDownloadedEpisode>>((ref) async {
       final records = await ref.watch(sonarrHistoryPageProvider.future);
       return sonarrRecentlyDownloaded(records, now: DateTime.now());
-    });
+    }, retry: noProviderRetry);
 
 /// One history record, resolved into the two lines the row draws.
 typedef SonarrHistoryEntry = OverviewHistoryEntry;
@@ -705,6 +704,6 @@ final sonarrHistoryTodayProvider =
     FutureProvider.autoDispose<List<SonarrHistoryEntry>>((ref) async {
       final records = await ref.watch(sonarrHistoryPageProvider.future);
       return sonarrHistoryToday(records, now: DateTime.now());
-    });
+    }, retry: noProviderRetry);
 
 // ─── Shared parsing ─────────────────────────────────────────────────────────

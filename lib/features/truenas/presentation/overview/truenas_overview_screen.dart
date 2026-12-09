@@ -59,6 +59,7 @@ class TrueNasOverviewScreen extends StatelessWidget {
       service: ServiceKey.truenas,
       topPadding: topPadding,
       refresh: invalidateTrueNasOverview,
+      poller: truenasMetricsPollProvider,
       sections: (ref) => const [
         // The key's banner, first, when it may not write what this page does.
         ServiceOverviewPlaced.across(child: _CapabilitySection()),
