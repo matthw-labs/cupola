@@ -185,6 +185,20 @@ final _reads = <({String name, RegExp pattern})>[
 /// names the connection rather than reaching it.
 const _exceptions = <String, ({int count, String reason})>{
   // === Identity: the connection as it is saved and known ===================
+  'lib/features/truenas/presentation/system/truenas_interface_trial.dart  .url': (
+    count: 2,
+    reason:
+        'A move of a saved address: the trial rewrites the saved home URL of '
+        'TrueNAS and of the services at the old host, through the connection '
+        'editor\'s path. Reach for the probes is taken from the connection '
+        'reach (connectionReachProvider), never from these reads.',
+  ),
+  'lib/features/truenas/presentation/system/truenas_interface_trial.dart  pinForUrl(': (
+    count: 1,
+    reason:
+        'The pin of the address the move leaves, carried to the new one before '
+        'the old origin is forgotten.',
+  ),
   'lib/core/capability/capability_scope.dart  .url': (
     count: 1,
     reason:
@@ -420,7 +434,7 @@ const _exceptions = <String, ({int count, String reason})>{
     reason: 'The certificate trusted for the form\'s address, for its probe.',
   ),
   'lib/features/settings/presentation/service_settings_screen.dart  .url': (
-    count: 8,
+    count: 7,
     reason:
         'The form: its field, the address it tests and asks to trust, the '
         'labels it derives for siblings and the hosts it lists them by, and '

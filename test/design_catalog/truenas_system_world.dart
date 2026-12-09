@@ -340,6 +340,62 @@ List<Map<String, Object?>> _services({required Set<String> running}) {
   ];
 }
 
+/// A machine whose Network page has every figure: a name and a domain, an
+/// IPv4 and an IPv6 gateway, three name servers, and three interfaces: one on a
+/// fixed address (`enp3s0`, the address Cupola reaches it at), one with no
+/// address and no link (`enp1s0`), and a bridge on DHCP (`br0`).
+Map<String, Object?> trueNasNetworkWorld() => {
+  ...trueNasSystemSettledWorld(),
+  'network.configuration.config': {
+    'hostname': 'nas',
+    'domain': 'local',
+    'ipv4gateway': '192.168.1.1',
+    'ipv6gateway': 'fe80::1',
+    'nameserver1': '192.168.1.1',
+    'nameserver2': '1.1.1.1',
+    'nameserver3': '',
+  },
+  'interface.query': [
+    {
+      'name': 'enp3s0',
+      'type': 'PHYSICAL',
+      'ipv4_dhcp': false,
+      'ipv6_auto': false,
+      'mtu': 1500,
+      'aliases': [
+        {'type': 'INET', 'address': '192.168.1.10', 'netmask': 24},
+        {'type': 'INET6', 'address': 'fe80::10', 'netmask': 64},
+      ],
+      'state': {
+        'link_state': 'LINK_STATE_UP',
+        'aliases': [
+          {'type': 'INET', 'address': '192.168.1.10', 'netmask': 24},
+          {'type': 'INET6', 'address': 'fe80::10', 'netmask': 64},
+        ],
+      },
+    },
+    {
+      'name': 'enp1s0',
+      'type': 'PHYSICAL',
+      'ipv4_dhcp': true,
+      'ipv6_auto': false,
+      'state': {'link_state': 'LINK_STATE_DOWN', 'aliases': <Object>[]},
+    },
+    {
+      'name': 'br0',
+      'type': 'BRIDGE',
+      'ipv4_dhcp': true,
+      'ipv6_auto': false,
+      'state': {
+        'link_state': 'LINK_STATE_UP',
+        'aliases': [
+          {'type': 'INET', 'address': '192.168.1.20', 'netmask': 24},
+        ],
+      },
+    },
+  ],
+};
+
 /// Answers the reads of the System page from [world]. With [unreachable], every
 /// read but the power card's `system.info` fails, the way a server that stopped
 /// answering does.

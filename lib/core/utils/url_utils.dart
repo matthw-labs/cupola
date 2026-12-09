@@ -3,6 +3,15 @@ import 'dart:io' show InternetAddress, InternetAddressType;
 import 'package:cupola/core/network/local_network_target.dart';
 
 class UrlUtils {
+  /// Whether [a] and [b] are addresses on one host, whatever the scheme, port
+  /// or path. An address that does not parse is the same only as itself.
+  static bool sameHost(String a, String b) {
+    final left = Uri.tryParse(a);
+    final right = Uri.tryParse(b);
+    if (left == null || right == null || left.host.isEmpty) return a == b;
+    return left.host == right.host;
+  }
+
   /// [host] as it goes into a sentence: never broken after one of its
   /// hyphens.
   ///

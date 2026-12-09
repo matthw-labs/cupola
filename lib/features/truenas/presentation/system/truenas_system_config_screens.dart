@@ -8,9 +8,16 @@ import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/core/widgets/app_error_state.dart';
+import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/widgets/app_skeleton.dart';
 import 'package:cupola/core/widgets/section_header.dart';
+import 'package:cupola/core/widgets/status_badge.dart';
+import 'package:cupola/features/truenas/data/network_api.dart';
+import 'package:cupola/features/truenas/domain/models/network.dart';
+import 'package:cupola/features/truenas/domain/truenas_network.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_config_edit.dart';
+import 'package:cupola/features/truenas/presentation/system/truenas_interface_page.dart';
+import 'package:cupola/features/truenas/presentation/system/truenas_network_forms.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_system_providers.dart';
 import 'package:cupola/features/truenas/presentation/truenas_actions.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
@@ -341,77 +348,305 @@ class TrueNasNetworkScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final config = ref.watch(truenasNetworkConfigProvider);
     final interfaces = ref.watch(truenasInterfacesProvider);
-    return _AsyncSection(
+    final host = watchTrueNasReachedHost(ref);
+    return _AsyncSection<TrueNasNetworkConfig>(
       title: 'Network',
+      capabilityAreas: {TrueNasCapabilityArea.networkConfig.key},
       value: config,
       onRefresh: () {
         ref.invalidate(truenasNetworkConfigProvider);
         ref.invalidate(truenasInterfacesProvider);
       },
-      builder: (data) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _infoCard([
-            TrueNasInfoRow(label: 'Hostname', value: data.hostname),
-            TrueNasInfoRow(label: 'Domain', value: data.domain),
-            TrueNasInfoRow(label: 'IPv4 gateway', value: data.ipv4Gateway),
-            TrueNasInfoRow(
-              label: 'Nameservers',
-              value: data.nameservers.isEmpty
-                  ? null
-                  : data.nameservers.join(', '),
+      builder: (data) {
+        final list = interfaces.asData?.value ?? const <TrueNasInterface>[];
+        final reach = host == null ? null : reachLine(host, list);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SectionHeader.flush(
+              title: 'This machine',
+              showChevron: false,
             ),
-          ]),
-          const SizedBox(height: AppSpacing.md),
-          const SectionHeader.flush(title: 'Interfaces', showChevron: false),
-          const SizedBox(height: AppSpacing.sm),
-          interfaces.when(
-            loading: () => AppSkeleton.listRows(count: 2),
-            error: (e, _) => AppErrorState(
-              error: e,
-              service: ServiceKey.truenas,
-              onRetry: () => ref.invalidate(truenasInterfacesProvider),
-            ),
-            data: (list) => Column(
-              children: [
-                for (final iface in list)
-                  AppCard.surfaceOutlined(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.sm,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            iface.name,
-                            style: Theme.of(
-                              context,
-                            ).textTheme.bodyMedium!.weight(FontWeight.w600),
-                          ),
-                        ),
-                        Flexible(
-                          child: Text(
-                            iface.addresses.isEmpty
-                                ? (iface.linkState == null
-                                      ? '—'
-                                      : linkStateWord(iface.linkState!).label)
-                                : iface.addresses.join(', '),
-                            style: Theme.of(context).textTheme.labelSmall,
-                            textAlign: TextAlign.end,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
+            const SizedBox(height: AppSpacing.sm),
+            _networkCard([
+              _editRow(
+                ref: ref,
+                label: 'Name',
+                value: data.hostname,
+                verb: 'change the name of this machine',
+                onOpen: () => _openNetworkForm(
+                  context,
+                  ref,
+                  (api) => trueNasThisMachineForm(
+                    config: data.raw,
+                    api: api,
+                    host: host,
                   ),
+                ),
+              ),
+              _editRow(
+                ref: ref,
+                label: 'Domain',
+                value: data.domain,
+                verb: 'change the domain of this machine',
+                onOpen: () => _openNetworkForm(
+                  context,
+                  ref,
+                  (api) => trueNasThisMachineForm(
+                    config: data.raw,
+                    api: api,
+                    host: host,
+                  ),
+                ),
+              ),
+            ]),
+            const SizedBox(height: AppSpacing.md),
+            const SectionHeader.flush(title: 'The way out', showChevron: false),
+            const SizedBox(height: AppSpacing.sm),
+            _networkCard([
+              _editRow(
+                ref: ref,
+                label: 'Gateway',
+                value: data.ipv4Gateway,
+                verb: 'change the gateway',
+                onOpen: () => _openNetworkForm(
+                  context,
+                  ref,
+                  (api) => trueNasWayOutForm(config: data.raw, api: api),
+                ),
+              ),
+              _editRow(
+                ref: ref,
+                label: 'Name servers',
+                value: data.nameservers.isEmpty
+                    ? null
+                    : nameServersText(data.nameservers),
+                verb: 'change the name servers',
+                onOpen: () => _openNetworkForm(
+                  context,
+                  ref,
+                  (api) => trueNasWayOutForm(config: data.raw, api: api),
+                ),
+              ),
+              if (data.ipv6Gateway != null)
+                _editRow(
+                  ref: ref,
+                  label: 'IPv6 gateway',
+                  value: data.ipv6Gateway,
+                  verb: 'change the IPv6 gateway',
+                  onOpen: () => _openNetworkForm(
+                    context,
+                    ref,
+                    (api) => trueNasWayOutForm(config: data.raw, api: api),
+                  ),
+                ),
+            ]),
+            const SizedBox(height: AppSpacing.md),
+            SectionHeader.flush(
+              title: 'Interfaces',
+              showChevron: false,
+              semanticLabel: interfaces.asData == null
+                  ? null
+                  : 'Interfaces, ${list.length}',
+              trailing: interfaces.asData == null
+                  ? null
+                  : Text('${list.length}'),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            interfaces.when(
+              loading: () => AppSkeleton.listRows(count: 2),
+              error: (e, _) => AppErrorState(
+                error: e,
+                service: ServiceKey.truenas,
+                onRetry: () => ref.invalidate(truenasInterfacesProvider),
+              ),
+              data: (list) => _networkCard([
+                for (final iface in list) _interfaceRow(context, iface),
+              ]),
+            ),
+            if (reach != null) ...[
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                reach,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: CupolaThemeColors.of(context).dimText,
+                ),
+              ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// One card of rows: outlined, with a Material ancestor for the ink.
+Widget _networkCard(List<Widget> rows) => AppCard.surfaceOutlined(
+  child: Material(
+    type: MaterialType.transparency,
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: rows),
+  ),
+);
+
+/// A row that opens a settings form. Gated on the network write role: without
+/// it the row dims and says why, and a tap raises the toast. The row merges
+/// into one node for a screen reader: its label and value, the hint.
+Widget _editRow({
+  required WidgetRef ref,
+  required String label,
+  required String? value,
+  required String verb,
+  required VoidCallback onOpen,
+}) => trueNasGatedButton(
+  ref: ref,
+  area: TrueNasCapabilityArea.networkConfig.key,
+  verbPhrase: verb,
+  onTap: onOpen,
+  builder: (context, onPressed, annotate) => MergeSemantics(
+    child: InkWell(
+      onTap: onPressed,
+      child: annotate(
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.xs,
+            ),
+            child: Row(
+              children: [
+                Expanded(child: _networkValue(context, label, value)),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: DesignTokens.sizeIconS,
+                  color: CupolaThemeColors.of(context).dimText,
+                ),
               ],
             ),
           ),
-        ],
+        ),
       ),
-    );
+    ),
+  ),
+);
+
+/// A label and a machine value. Past 130% text the label takes a line of its
+/// own and the value sits whole beneath it, so an address is not broken at its
+/// dots; below it the label and the value share the row.
+Widget _networkValue(BuildContext context, String label, String? value) {
+  if (MediaQuery.textScalerOf(context).scale(16) <= 16 * 1.3) {
+    return TrueNasInfoRow(label: label, value: value, machine: true);
   }
+  final theme = Theme.of(context);
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        label,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+      Text(
+        value?.isNotEmpty == true ? value! : '—',
+        style: theme.textTheme.bodyMedium!.weight(FontWeight.w600).mono,
+      ),
+    ],
+  );
+}
+
+/// Opens a network settings form as a pushed page, on the config and the API
+/// as they are at the tap.
+void _openNetworkForm(
+  BuildContext context,
+  WidgetRef ref,
+  TrueNasSettingsForm Function(TrueNasNetworkApi api) form,
+) {
+  final api = ref.read(truenasNetworkApiProvider);
+  Navigator.of(
+    context,
+    rootNavigator: true,
+  ).push(MaterialPageRoute<void>(builder: (_) => form(api)));
+}
+
+/// One interface: its name, its addresses and mode, and its link state with
+/// its dot. One sentence to a screen reader.
+Widget _interfaceRow(BuildContext context, TrueNasInterface iface) {
+  final theme = Theme.of(context);
+  final colorScheme = theme.colorScheme;
+  final dim = CupolaThemeColors.of(context).dimText;
+  final detail = interfaceDetail(iface);
+  final word = iface.linkState == null ? null : linkStateWord(iface.linkState!);
+  final tone = word?.tone;
+  final stateLabel = word?.label ?? '—';
+  final machine = theme.textTheme.bodyMedium!.weight(FontWeight.w600).mono;
+  final sub = theme.textTheme.bodySmall!.weight(FontWeight.w400);
+  void open() => Navigator.of(context, rootNavigator: true).push(
+    MaterialPageRoute<void>(
+      builder: (_) => TrueNasInterfacePage(interfaceName: iface.name),
+    ),
+  );
+  return InkWell(
+    onTap: open,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
+      child: Semantics(
+        container: true,
+        excludeSemantics: true,
+        button: true,
+        hint: 'Opens this interface',
+        label: [iface.name, ...detail, stateLabel].join(', '),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(iface.name, style: machine),
+                  Text(
+                    detail.join(dotSeparator),
+                    style: sub.copyWith(color: dim),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            // The dot centred on its word, the pair on the name's line.
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (tone != null)
+                  Container(
+                    width: 8,
+                    height: 8,
+                    margin: const EdgeInsets.only(right: AppSpacing.xs),
+                    decoration: BoxDecoration(
+                      color: statusToneColor(
+                        colorScheme,
+                        tone,
+                        surface: colorScheme.surfaceContainer,
+                      ),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                Text(stateLabel, style: sub),
+              ],
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            Icon(
+              Icons.chevron_right_rounded,
+              size: DesignTokens.sizeIconS,
+              color: dim,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 // ── Email ────────────────────────────────────────────────────────────────

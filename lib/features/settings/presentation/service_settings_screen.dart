@@ -912,34 +912,21 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
               ),
       );
     }
-    final next = live.copyWith(
-      url: url,
-      credential: usesCredentials ? password : apiKey,
-      username: usesCredentials ? username : '',
-      label: label,
-      access: _access.access,
-      away: away,
-      clearAway: away == null,
-    );
-    // The owner's session is the server's it signed in to: a primary address
-    // moved to another host must not carry the bearer there. The address away
-    // never counts: it is a second route to the same Tracearr, which the
-    // public key already travels, so adding or changing one is no reason to
-    // sign the owner out unasked. Nor does a name, a gateway's token, or the
-    // same host over `https://`.
-    final moved = !_sameHost(url, live.url);
-    return current.copyWithInstance(
-      moved && next.owner != null ? next.copyWith(clearOwner: true) : next,
-    );
-  }
-
-  /// Whether [a] and [b] are addresses on one host, whatever the scheme, port
-  /// or path. An address that does not parse is the same only as itself.
-  static bool _sameHost(String a, String b) {
-    final left = Uri.tryParse(a);
-    final right = Uri.tryParse(b);
-    if (left == null || right == null || left.host.isEmpty) return a == b;
-    return left.host == right.host;
+    // The owner's session does not travel to another host: `atAddress` clears
+    // it when the primary address moves to one (the same rule the trial uses
+    // to move TrueNAS). The address away never counts, and nor does a name or
+    // the same host over `https://`, since `atAddress` compares hosts only.
+    final next = live
+        .atAddress(url)
+        .copyWith(
+          credential: usesCredentials ? password : apiKey,
+          username: usesCredentials ? username : '',
+          label: label,
+          access: _access.access,
+          away: away,
+          clearAway: away == null,
+        );
+    return current.copyWithInstance(next);
   }
 
   /// Brings the first field the last validation refused into view, focused,

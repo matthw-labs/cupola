@@ -97,6 +97,15 @@ enum TrueNasCapabilityArea {
   /// `system.advanced.update`.
   systemAdvanced({'SYSTEM_ADVANCED_WRITE'}),
 
+  /// `network.configuration.update`: the method has no roles of its own, so
+  /// it takes its service's `NETWORK_GENERAL` write role (`do_update` on
+  /// release/25.04.2.6 and release/25.10.9, role.py declares the role).
+  networkConfig({'NETWORK_GENERAL_WRITE'}),
+
+  /// `interface.update` / `commit` / `checkin` / `rollback`: the interface
+  /// service's write role, which the middleware names on the trial methods.
+  networkInterface({'NETWORK_INTERFACE_WRITE'}),
+
   /// `system.reboot` / `shutdown`: full admin only, explicitly.
   power({});
 

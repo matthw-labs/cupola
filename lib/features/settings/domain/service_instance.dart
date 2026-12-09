@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:cupola/core/utils/url_utils.dart';
 import 'package:cupola/features/discover/domain/seerr_sign_in.dart';
 import 'package:cupola/features/settings/domain/connection_access.dart';
 import 'package:cupola/features/settings/domain/connection_address.dart';
@@ -325,6 +326,12 @@ class ServiceInstance {
   /// connection; it applies the same rule as the rest of the app.
   String get displayTitle =>
       label.isEmpty ? service.title : '${service.title}\u00A0· $label';
+
+  /// This connection with its home address set to [url]. A Tracearr owner
+  /// session is the server's it signed in to, so when the host changes the
+  /// session does not travel with the address. The same host keeps it.
+  ServiceInstance atAddress(String url) =>
+      copyWith(url: url, clearOwner: !UrlUtils.sameHost(url, this.url));
 
   /// [clearAccount] takes the account off, back to the key; setting an
   /// [account] is the other way.

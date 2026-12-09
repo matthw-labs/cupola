@@ -71,6 +71,10 @@ class TrueNasSectionScaffold extends StatelessWidget {
   /// The capability areas this page writes. See the class doc.
   final Set<String>? capabilityAreas;
 
+  /// The bar's leading control, when the page replaces the back control (a
+  /// page that cannot be left right now). Null for the shared back control.
+  final Widget? leading;
+
   const TrueNasSectionScaffold({
     super.key,
     required this.title,
@@ -81,6 +85,7 @@ class TrueNasSectionScaffold extends StatelessWidget {
     this.showVersionBanner = true,
     this.appBarBottom,
     this.capabilityAreas,
+    this.leading,
   });
 
   @override
@@ -96,7 +101,11 @@ class TrueNasSectionScaffold extends StatelessWidget {
     // lift the FAB so it can't be hidden behind the bar.
     return AmbientScaffold(
       accent: ServiceKey.truenas.accent,
-      appBar: GlassAppBar.inPage(pageTitle: title, actions: actions),
+      appBar: GlassAppBar.inPage(
+        pageTitle: title,
+        actions: actions,
+        leading: leading,
+      ),
       floatingActionButton: floatingActionButton == null
           ? null
           : Padding(

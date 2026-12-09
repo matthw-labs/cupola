@@ -44,16 +44,21 @@ sealed class TrueNasSettingField {
 }
 
 /// Free text. Optional text clears to null (the patch sends `null`); required
-/// text cannot be emptied.
+/// text cannot be emptied. A field whose schema takes no `null` but takes the
+/// empty string sets [emptyWhenCleared]: a cleared value then sends `''`.
 final class TrueNasTextField extends TrueNasSettingField {
   const TrueNasTextField({
     required super.key,
     required super.label,
     super.consequences,
     this.requiredValue = false,
+    this.emptyWhenCleared = false,
   });
 
   final bool requiredValue;
+
+  /// Whether a cleared value is sent as `''` rather than `null`.
+  final bool emptyWhenCleared;
 }
 
 /// A whole number in `[min, max]`.
