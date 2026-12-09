@@ -242,9 +242,11 @@ class _OverviewBody extends ConsumerWidget {
     return RefreshIndicator(
       onRefresh: () async {
         refresh();
+        final sessions = streamSessionsForProvider(connection);
+        final libraries = streamLibrariesForProvider(connection);
         await Future.wait([
-          settlePull(ref.read(streamSessionsForProvider(connection).future)),
-          settlePull(ref.read(streamLibrariesForProvider(connection).future)),
+          if (ref.exists(sessions)) settlePull(ref.read(sessions.future)),
+          if (ref.exists(libraries)) settlePull(ref.read(libraries.future)),
         ]);
       },
       // One scroll view for the whole page: the regions are one column of

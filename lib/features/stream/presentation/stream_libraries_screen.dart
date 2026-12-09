@@ -158,7 +158,10 @@ class _LibrariesBody extends ConsumerWidget {
     return RefreshIndicator(
       onRefresh: () async {
         reload();
-        await settlePull(ref.read(streamLibrariesForProvider(key).future));
+        final libraries = streamLibrariesForProvider(key);
+        if (ref.exists(libraries)) {
+          await settlePull(ref.read(libraries.future));
+        }
       },
       child: ListView(
         padding: EdgeInsets.fromLTRB(

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
+import 'package:cupola/core/lifecycle/pull_settle.dart';
 import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/utils/percent_format.dart';
 import 'package:cupola/core/utils/string_utils.dart';
@@ -161,13 +162,13 @@ class _Body extends ConsumerWidget {
       onRefresh: () async {
         refreshStreamItem(ref, itemKey);
         if (hasChildren) refreshStreamChildren(ref, itemKey);
-        try {
-          await ref.read(streamItemForProvider(itemKey).future);
-        } catch (_) {}
-        if (hasChildren) {
-          try {
-            await ref.read(streamChildrenForProvider(itemKey).future);
-          } catch (_) {}
+        // Only the reads the page holds: a pull never starts one nobody
+        // watches.
+        final item = streamItemForProvider(itemKey);
+        final children = streamChildrenForProvider(itemKey);
+        if (ref.exists(item)) await settlePull(ref.read(item.future));
+        if (hasChildren && ref.exists(children)) {
+          await settlePull(ref.read(children.future));
         }
       },
       child: ListView(

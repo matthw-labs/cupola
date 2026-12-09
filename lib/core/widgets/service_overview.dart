@@ -1392,19 +1392,25 @@ void _pullReadout(WidgetRef ref, ServiceOverviewPage page) {
 /// no future to hand back, and the readout folds the figures that matter.
 /// A read that fails or runs past [pullPatience] does not hold it.
 Future<void> _settleReadout(WidgetRef ref, ServiceKey service) async {
+  // Only what the page holds: a pull never starts a read nobody watches.
+  final summary = serviceSummaryProvider(service);
+  final kpi = serviceKpiProvider(service);
   await Future.wait([
-    settlePull(ref.read(serviceSummaryProvider(service).future)),
-    settlePull(ref.read(serviceKpiProvider(service).future)),
+    if (ref.exists(summary)) settlePull(ref.read(summary.future)),
+    if (ref.exists(kpi)) settlePull(ref.read(kpi.future)),
     for (final instance
         in ref.read(currentSettingsProvider).configuredInstancesOf(service))
-      settlePull(
-        ref.read(
-          instanceSummaryProvider((
-            service: service,
-            instanceId: instance.id,
-          )).future,
+      if (ref.exists(
+        instanceSummaryProvider((service: service, instanceId: instance.id)),
+      ))
+        settlePull(
+          ref.read(
+            instanceSummaryProvider((
+              service: service,
+              instanceId: instance.id,
+            )).future,
+          ),
         ),
-      ),
   ]);
 }
 

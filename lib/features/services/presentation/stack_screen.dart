@@ -331,11 +331,15 @@ Future<void> _refreshStack(WidgetRef ref) async {
 
   // The library figures too: each service's KPI and its fold read the libraries
   // that were just dropped, so the spinner holds until they answer or give up.
+  // Only what the screen holds: a pull never starts a read nobody watches.
   await Future.wait([
     for (final service in ServiceKey.values) ...[
-      settlePull(ref.read(serviceSummaryProvider(service).future)),
-      settlePull(ref.read(serviceKpiProvider(service).future)),
-      settlePull(ref.read(foldedServiceKpisProvider(service).future)),
+      if (ref.exists(serviceSummaryProvider(service)))
+        settlePull(ref.read(serviceSummaryProvider(service).future)),
+      if (ref.exists(serviceKpiProvider(service)))
+        settlePull(ref.read(serviceKpiProvider(service).future)),
+      if (ref.exists(foldedServiceKpisProvider(service)))
+        settlePull(ref.read(foldedServiceKpisProvider(service).future)),
     ],
   ]);
 }

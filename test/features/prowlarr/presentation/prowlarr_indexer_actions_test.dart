@@ -31,7 +31,9 @@ void main() {
 
 ProviderScope _page(_TestingProwlarr service, Widget child) => ProviderScope(
   overrides: [prowlarrServiceProvider.overrideWithValue(service)],
-  child: MaterialApp(home: Scaffold(body: Center(child: child))),
+  child: MaterialApp(
+    home: Scaffold(body: Center(child: child)),
+  ),
 );
 
 class _TestButton extends ConsumerWidget {

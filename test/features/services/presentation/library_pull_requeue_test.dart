@@ -19,11 +19,14 @@ import '../../../test_helpers/profiles/profiles.dart';
 int _queueReads(ProfileHarness harness, String id, String path) =>
     harness.network.requestsTo(id).where((r) => r.uri.path == path).length;
 
+/// Starts the pull the way the indicator does, then lets the harness move the
+/// clock: the pull holds until its library read answers, which needs that time.
 Future<void> _pull(WidgetTester tester, ProfileHarness harness) async {
-  await tester
+  final pull = tester
       .widget<RefreshIndicator>(find.byType(RefreshIndicator).first)
       .onRefresh();
   await harness.settle(tester);
+  await pull;
 }
 
 void main() {

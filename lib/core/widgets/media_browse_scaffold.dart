@@ -1419,7 +1419,9 @@ class _MediaBrowseScaffoldState<T>
       onRefresh: () async {
         ref.invalidate(widget.libraryProvider);
         widget.onRefresh?.call(ref);
-        await settlePull(ref.read(widget.libraryProvider.future));
+        if (ref.exists(widget.libraryProvider)) {
+          await settlePull(ref.read(widget.libraryProvider.future));
+        }
       },
       child: AsyncValueWidget<List<T>>(
         value: libraryAsync,
