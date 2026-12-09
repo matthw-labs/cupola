@@ -166,6 +166,7 @@ import 'package:cupola/features/truenas/presentation/virt/truenas_virt_screen.da
 import 'package:cupola/features/truenas/presentation/virt/truenas_virt_detail_screen.dart';
 import 'package:cupola/features/truenas/presentation/apps/truenas_apps_screen.dart';
 import 'package:cupola/features/truenas/presentation/apps/truenas_app_detail_screen.dart';
+import 'package:cupola/features/truenas/presentation/apps/truenas_app_logs_screen.dart';
 import 'package:cupola/features/truenas/presentation/reporting/truenas_reporting_screen.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_system_hub_screen.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_services_screen.dart';
@@ -1778,6 +1779,14 @@ RouteBase _truenasRoutes() {
           'app/:name',
           (state) =>
               TrueNasAppDetailScreen(name: state.pathParameters['name']!),
+        ),
+        _page(
+          'app/:name/logs',
+          (state) => TrueNasAppLogsScreen(
+            key: ValueKey(state.uri.queryParameters['container']),
+            appName: state.pathParameters['name']!,
+            containerId: state.uri.queryParameters['container'] ?? '',
+          ),
         ),
         _page(
           'containers/:id',

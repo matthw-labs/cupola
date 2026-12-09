@@ -114,11 +114,16 @@ class TrueNasAppContainer {
   /// payload did not carry them (an older server).
   final List<TrueNasAppMount>? mounts;
 
+  /// The container's id (`container_details[].id`), the key its logs are read
+  /// by. Null when the server did not send one: such a row has no Logs page.
+  final String? id;
+
   const TrueNasAppContainer({
     required this.serviceName,
     required this.image,
     required this.state,
     this.mounts,
+    this.id,
   });
 }
 
@@ -277,6 +282,11 @@ String? _trimmedOrNull(dynamic value) {
   return text == null || text.isEmpty ? null : text;
 }
 
+String? _idOf(Object? value) {
+  final text = stringOrNull(value)?.trim();
+  return text == null || text.isEmpty ? null : text;
+}
+
 List<TrueNasAppContainer> _containersOf(Map<String, dynamic>? workloads) {
   final rows = _rows(workloads?['container_details']);
   final containers = <TrueNasAppContainer>[];
@@ -295,6 +305,7 @@ List<TrueNasAppContainer> _containersOf(Map<String, dynamic>? workloads) {
         image: image ?? '',
         state: stringOrNull(row['state']) ?? 'unknown',
         mounts: _mountsOf(row['volume_mounts']),
+        id: _idOf(row['id']),
       ),
     );
   }

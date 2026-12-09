@@ -38,11 +38,18 @@ void main() {
   /// a blocked import's check and a manual import's scan), a once-a-second
   /// repaint of how long the page has waited. The read is one request already
   /// in flight: the clock asks nothing and ends with it.
+  ///
+  /// The sixth is the TrueNAS socket's keepalive, a `core.ping` every 30 s that
+  /// runs only while an event subscription is live. A page holds a subscription
+  /// only while it is on screen (`watchPageActivity`), so the ping stops with
+  /// the page. It reads nothing and only keeps the socket from closing as idle
+  /// under a live stream.
   const uiClocks = {
     'lib/features/import/presentation/manual_import_widgets.dart',
     'lib/features/pairing/presentation/pair_code.dart',
     'lib/features/release_search/presentation/release_search_sheet.dart',
     'lib/features/services/presentation/stack_screen.dart',
+    'lib/features/truenas/data/truenas_ws_client.dart',
   };
 
   final libFiles = Directory('lib')

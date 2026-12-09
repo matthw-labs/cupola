@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/misc.dart' show Override;
 
+import 'package:cupola/features/truenas/data/truenas_ws_client.dart';
 import 'package:cupola/features/truenas/domain/models/app.dart';
+import 'package:cupola/features/truenas/domain/models/app_live.dart';
 import 'package:cupola/features/truenas/presentation/apps/truenas_apps_providers.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 
@@ -23,6 +25,7 @@ const jellyfinApp = TrueNasApp(
       serviceName: 'jellyfin',
       image: 'jellyfin/jellyfin:10.10.6',
       state: 'running',
+      id: 'c1f0',
     ),
   ],
   ports: [
@@ -153,8 +156,18 @@ List<Override> trueNasAppWorldOverrides(
   TrueNasUpgradeSummary? summary,
   List<String> rollback = const [],
   bool summaryLoading = false,
+  TrueNasAppStats? stats,
 }) => [
   truenasAppProvider.overrideWith((ref, name) async => app),
+  // The live line shows only where a scene gives it figures; elsewhere the
+  // stream has no answer and the line is absent, as it is on a failed read.
+  truenasAppStatsProvider.overrideWith(
+    (ref, name) => stats == null
+        ? Stream<TrueNasAppStats?>.error(
+            const TrueNasException('no figures in this scene'),
+          )
+        : Stream.value(stats),
+  ),
   truenasAppUpgradeSummaryProvider.overrideWith((ref, name) async {
     // Never answers: the card shows its loading placeholder.
     if (summaryLoading) return Completer<TrueNasUpgradeSummary>().future;

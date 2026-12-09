@@ -8,7 +8,7 @@ Rendered from `lib/features/truenas/presentation/apps/truenas_app_detail_screen.
 
 Each section appears only when it has something to show.
 
-1. **Header**: the icon, the app's name (the page title is the same name, never the id), then its state line: the word with its tone dot, the app's own version (`1.37.5`, the package's `_1.6.58` left out), and `up to date` when no update waits.
+1. **Header**: the icon, the app's name (the page title is the same name, never the id), then its state line: the word with its tone dot, the app's own version (`1.37.5`, the package's `_1.6.58` left out), and `up to date` when no update waits. A running app adds one line under it, the resource line: `CPU 3% · Memory 612 MB · Network 1.2 MB/s`, in the dim data voice, from the `app.stats` event (receive plus transmit, summed over the app's interfaces). Until the first frame it is a shimmer of the line's height. A figure the event lacks reads `—`. A failed or refused stream draws no line at all: it is extra information, not a fault.
 2. **Actions**: Start or Stop (Stop asks first), `Open <app>` when the app has one web page, and a `More` menu holding Delete app.
 3. **Update card**, when an update waits (see below).
 4. **Earlier versions**, when the app can go back and is not stopped.
@@ -18,7 +18,7 @@ Several web pages (portals) replace the single `Open` button with a **Portals** 
 
 ## What each section reads
 
-- Containers: `active_workloads.container_details`. The service name, the state word with its dot (`Running`, `Starting`, `Created`, `Stopped`, `Crashed` in amber), and the image in the mono face.
+- Containers: `active_workloads.container_details`. The service name, the state word with its dot (`Running`, `Starting`, `Created`, `Stopped`, `Crashed` in amber), and the image in the mono face. A row with the container's id ends in a chevron and opens its Logs page (`…/apps/app/<name>/logs?container=<id>`, see `TrueNasAppLogs`); a row with no id has no chevron.
 - Ports: `active_workloads.used_ports`, one row per host port: `8096` host port, an arrow, then `8096 · TCP` container side. A published port with no host binding has no row.
 - Folders: `active_workloads.volumes`. The host path in the mono face, then `as /container/path`, `read only` when mounted so. Paths wrap onto as many lines as they need and never end in an ellipsis, since the end of a path is what tells two folders apart. A volume TrueNAS manages (under `/mnt/.ix-apps/app_mounts`) reads `App data`, `as /config · kept by TrueNAS`. A Docker volume under `/mnt/.ix-apps/docker/volumes/<name>/_data` reads `Docker volume <name>`, or `Docker volume` for an anonymous one (its 64-character id tells the reader nothing), then `as /container/path · kept by Docker`, with `read only` before it when mounted so. In an app of more than one container, each line starts with the container that mounts it (`postgres · as /var/lib/postgresql`, the service name the Containers section shows); a folder two containers mount at the same path names both (`postgres and permissions`, then `a, b and c`). The names come from `container_details[].volume_mounts`, matched on source and destination; when any container row lacks its mounts, no line names an owner and the subtitle is the one above.
 - Notes: `notes`, markup stripped. The first line shows; a tap shows all of it.
@@ -29,6 +29,7 @@ Several web pages (portals) replace the single `Open` button with a **Portals** 
 
 - Two containers on one folder (Vaultwarden): `postgres · as /var/lib/postgresql` and `permissions · as /mnt/permission/postgres_postgres_data · read only`, both under the same host folder.
 - Running: a container, a port, five folders (two long paths that differ only at the end, an anonymous Docker volume) and notes, with an earlier version (`Go back to package 1.12.3`, `Now 1.12.4 · …`).
+- Running, live figures: the resource line under the state, `CPU 3% · Memory 612 MB · Network 1.2 MB/s`.
 - Update available, the app moves: 6.0.4 to 6.1.0 with its package (2.4.1 to 2.5.0) under the changelog, the stop sentence, and an earlier package to go back to.
 - Update available, package only: `Package 1.6.58 to 1.6.59`, the line that Plex itself stays at 1.37.5, and `Update package to 1.6.59`.
 - Update available, summary loading: a shimmer where the versions go, and `Update`, never a version that can still change.
@@ -39,6 +40,7 @@ Several web pages (portals) replace the single `Open` button with a **Portals** 
 
 - Do keep a row's parts in one `MergeSemantics`, so a container, a port or a folder speaks as one sentence.
 - Do show a failed changelog as the absence of text, never as an error or a zero.
-- Don't show live CPU, memory, network or container logs here: the WebSocket client has no event subscriptions yet, so those rows are a later lot, not a placeholder.
+- Don't show more live figures here than the resource line. Container logs open on their own page; the resource line is not a graph.
+- Don't draw the resource line for a stopped app: its figures are zeros the server made up for a stopped app.
 - Don't render notes or changelogs as markdown or HTML: they arrive as text and leave as text.
 - Don't offer Go back on a stopped app: the middleware refuses it.

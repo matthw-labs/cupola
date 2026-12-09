@@ -1,0 +1,13 @@
+{
+  "_built_from": "Built from middleware release/25.10.9 plugins/apps/logs.py: one collection_update per line, fields {data, timestamp}; Docker stamps nanoseconds, which the line parser must cut to microseconds. Not recorded from a NAS.",
+  "jsonrpc": "2.0",
+  "method": "collection_update",
+  "params": {
+    "msg": "added",
+    "collection": "app.container_log_follow: {\"app_name\": \"jellyfin\", \"container_id\": \"c1f0\", \"tail_lines\": 200}",
+    "fields": {
+      "data": "[WRN] Slow metadata lookup took 4s",
+      "timestamp": "2026-12-07T21:41:07.123456789Z"
+    }
+  }
+}

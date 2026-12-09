@@ -97,6 +97,7 @@ const List<({ServiceKey service, ServiceTab tab, String path})>
 _tabDetailPaths = [
   (service: ServiceKey.truenas, tab: ServiceTab.overview, path: 'graphs'),
   (service: ServiceKey.truenas, tab: ServiceTab.apps, path: 'app/:name'),
+  (service: ServiceKey.truenas, tab: ServiceTab.apps, path: 'app/:name/logs'),
   (service: ServiceKey.truenas, tab: ServiceTab.apps, path: 'containers/:id'),
   (service: ServiceKey.truenas, tab: ServiceTab.apps, path: 'vms/:id'),
   (service: ServiceKey.truenas, tab: ServiceTab.storage, path: 'pool/:name'),

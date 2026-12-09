@@ -12,6 +12,7 @@ import 'package:cupola/features/truenas/data/truenas_ws_client.dart';
 import 'package:cupola/features/truenas/domain/models/app.dart';
 import 'package:cupola/features/truenas/presentation/apps/truenas_app_actions.dart';
 import 'package:cupola/features/truenas/presentation/apps/truenas_app_detail_screen.dart';
+import 'package:cupola/features/truenas/domain/models/app_live.dart';
 import 'package:cupola/features/truenas/presentation/apps/truenas_apps_providers.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 import 'package:cupola/core/capability/capability_scope.dart';
@@ -135,6 +136,11 @@ Future<_Nas> _pump(
         capabilityOverride({'truenas': const CapabilityGrant.readWrite()}),
         truenasAppsApiProvider.overrideWithValue(TrueNasAppsApi(client)),
         truenasAppProvider.overrideWith((ref, name) async => app),
+        truenasAppStatsProvider.overrideWith(
+          (ref, name) => Stream<TrueNasAppStats?>.error(
+            const TrueNasException('no live figures in this test'),
+          ),
+        ),
         truenasAppUpgradeSummaryProvider.overrideWith((ref, name) async {
           // Never answers while [summaryLoads]: the card holds its placeholder.
           if (summaryLoads) return Completer<TrueNasUpgradeSummary>().future;
@@ -159,6 +165,9 @@ Future<_Nas> _pump(
   );
   // A placeholder that shimmers never settles: pump one frame instead.
   if (summaryLoads) {
+    // Two frames: the live figures' stream answers its error on the first
+    // one, so the resource line is never left as a shimmer of its own.
+    await tester.pump();
     await tester.pump();
   } else {
     await tester.pumpAndSettle();

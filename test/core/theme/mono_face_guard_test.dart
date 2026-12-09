@@ -209,6 +209,14 @@ const _monoUses = <({String file, int uses, String prints})>[
         "a folder's host or container path, exactly as TrueNAS returned them",
   ),
   (
+    file: 'lib/features/truenas/presentation/apps/truenas_app_logs_screen.dart',
+    uses: 1,
+    prints:
+        "a container's log lines, exactly as the container wrote them: a "
+        "machine string the server sent, with only its clock (the time the "
+        "line was written) set in the same face beside it",
+  ),
+  (
     file:
         'lib/features/truenas/presentation/data_protection/truenas_data_protection_screen.dart',
     uses: 2,

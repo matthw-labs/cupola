@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/truenas/domain/models/app.dart';
 import 'package:cupola/features/truenas/presentation/apps/truenas_app_detail_screen.dart';
+import 'package:cupola/features/truenas/data/truenas_ws_client.dart';
+import 'package:cupola/features/truenas/domain/models/app_live.dart';
 import 'package:cupola/features/truenas/presentation/apps/truenas_apps_providers.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 
@@ -51,6 +53,11 @@ Future<void> _pump(WidgetTester tester, TrueNasApp app) async {
         ...await settingsScopeOverrides(configured: const [ServiceKey.truenas]),
         capabilityOverride(),
         truenasAppProvider.overrideWith((ref, name) async => app),
+        truenasAppStatsProvider.overrideWith(
+          (ref, name) => Stream<TrueNasAppStats?>.error(
+            const TrueNasException('no live figures in this test'),
+          ),
+        ),
         truenasAppUpgradeSummaryProvider.overrideWith(
           (ref, name) async => throw StateError('no changelog in this test'),
         ),
@@ -82,6 +89,11 @@ Future<void> _pumpTitled(
         ...await settingsScopeOverrides(configured: const [ServiceKey.truenas]),
         capabilityOverride(),
         truenasAppProvider.overrideWith((ref, name) => app),
+        truenasAppStatsProvider.overrideWith(
+          (ref, name) => Stream<TrueNasAppStats?>.error(
+            const TrueNasException('no live figures in this test'),
+          ),
+        ),
         truenasAppsProvider.overrideWith((ref) async => listed ?? const []),
         truenasAppUpgradeSummaryProvider.overrideWith(
           (ref, name) async => throw StateError('no changelog in this test'),
