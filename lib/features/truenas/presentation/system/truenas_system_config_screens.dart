@@ -10,8 +10,6 @@ import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/core/widgets/app_error_state.dart';
 import 'package:cupola/core/widgets/app_skeleton.dart';
 import 'package:cupola/core/widgets/section_header.dart';
-import 'package:cupola/features/truenas/domain/truenas_system_lines.dart';
-import 'package:cupola/features/truenas/domain/truenas_update.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_config_edit.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_system_providers.dart';
 import 'package:cupola/features/truenas/presentation/truenas_actions.dart';
@@ -425,39 +423,6 @@ class TrueNasEmailScreen extends ConsumerWidget {
         ),
         TrueNasInfoRow(label: 'Username', value: stringOrNull(data['user'])),
       ]),
-    );
-  }
-}
-
-// ── Update ───────────────────────────────────────────────────────────────
-class TrueNasUpdateScreen extends ConsumerWidget {
-  const TrueNasUpdateScreen({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final status = ref.watch(truenasUpdateStatusProvider);
-    return _AsyncSection<TrueNasUpdateState?>(
-      title: 'Update',
-      value: status,
-      onRefresh: () => ref.invalidate(truenasUpdateStatusProvider),
-      builder: (state) {
-        // The Status row already names the version («25.10.1 available»), so
-        // the only detail left is a failed check's reason.
-        final reason = switch (state) {
-          TrueNasUpdateCheckFailed(:final reason) => reason,
-          _ => null,
-        };
-        return _infoCard([
-          TrueNasInfoRow(
-            label: 'Status',
-            value:
-                updateLine(state)?.text ??
-                (state is TrueNasUpdateOther ? state.text : null),
-          ),
-          if (state is TrueNasUpdateCheckFailed)
-            TrueNasInfoRow(label: 'Reason', value: reason),
-        ]);
-      },
     );
   }
 }

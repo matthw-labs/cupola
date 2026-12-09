@@ -5,6 +5,7 @@ import 'package:cupola/features/truenas/domain/models/alert.dart';
 import 'package:cupola/features/truenas/domain/models/service_item.dart';
 import 'package:cupola/features/truenas/domain/models/system_info.dart';
 import 'package:cupola/features/truenas/domain/truenas_update.dart';
+import 'package:cupola/features/truenas/domain/truenas_version.dart';
 
 /// System info, services, alerts, and system-configuration operations.
 class TrueNasSystemApi extends TrueNasApiBase {
@@ -83,12 +84,120 @@ class TrueNasSystemApi extends TrueNasApiBase {
   /// failure is a failure: it propagates, and the row shows its description.
   Future<TrueNasUpdateState?> getUpdateState() async {
     try {
-      return updateStateFromStatus(await client.call('update.status'));
+      final state = updateStateFromStatus(await client.call('update.status'));
+      return state is TrueNasUpdateRestartNeeded
+          ? await _restartWithVersion(TrueNasInstallMethod.run)
+          : state;
     } on TrueNasRpcException catch (e) {
       if (!e.unknownMethod) rethrow;
     }
-    return updateStateFromCheckAvailable(await checkUpdateAvailable());
+    final state = updateStateFromCheckAvailable(await checkUpdateAvailable());
+    return state is TrueNasUpdateRestartNeeded
+        ? await _restartWithVersion(TrueNasInstallMethod.update)
+        : state;
   }
+
+  /// The restart state, with the release the last install put on when its
+  /// job record names one.
+  Future<TrueNasUpdateState> _restartWithVersion(
+    TrueNasInstallMethod method,
+  ) async {
+    final job = await lastInstallJob(method);
+    return TrueNasUpdateRestartNeeded(version: job?.version);
+  }
+
+  // ── Install jobs ───────────────────────────────────────────────────────────
+  //
+  // The install is a job: `update.run` (25.10) or `update.update` (25.04)
+  // answers the job id at once, and `core.get_jobs` reports it until it ends.
+  // The app polls by id while the page is open, and finds a running install
+  // again by its method after the app was closed.
+
+  /// Starts the install of [offer] with reboot off. The method follows the
+  /// version the NAS runs now; an unknown version is a refusal, not a guess.
+  /// On 25.10 the release is pinned to the one the page showed, when both its
+  /// train and version are known.
+  Future<int> startUpdateInstall(TrueNasUpdateAvailable offer) async {
+    final method = installMethodFor(TrueNasVersion.parse(await getVersion()));
+    if (method == null) {
+      throw TrueNasException('Could not tell which version TrueNAS runs.');
+    }
+    final pin =
+        method == TrueNasInstallMethod.run &&
+        offer.train != null &&
+        offer.version != null;
+    final attrs = <String, Object?>{
+      'resume': false,
+      'reboot': false,
+      if (pin) 'train': offer.train,
+      if (pin) 'version': offer.version,
+    };
+    final id = intOrNull(await client.call(method.jobMethod, [attrs]));
+    if (id == null) {
+      throw TrueNasException('TrueNAS did not start the install.');
+    }
+    return id;
+  }
+
+  /// One install job by id, or null when `core.get_jobs` does not know it.
+  Future<TrueNasInstallJob?> getInstallJob(int id) async {
+    final jobs = await client.call('core.get_jobs', [
+      [
+        ['id', '=', id],
+      ],
+    ]);
+    return _firstJob(jobs, state: null);
+  }
+
+  /// The install job still running, if one is, under either method.
+  Future<TrueNasInstallJob?> findRunningInstall() async {
+    final jobs = await client.call('core.get_jobs', [
+      [
+        [
+          'method',
+          'in',
+          [
+            TrueNasInstallMethod.run.jobMethod,
+            TrueNasInstallMethod.update.jobMethod,
+          ],
+        ],
+        ['state', '=', 'RUNNING'],
+      ],
+    ]);
+    return _firstJob(jobs, state: 'RUNNING');
+  }
+
+  /// The newest install of [method] that ended in success: its record names
+  /// the release it put on, where the method takes one.
+  Future<TrueNasInstallJob?> lastInstallJob(TrueNasInstallMethod method) async {
+    final jobs = await client.call('core.get_jobs', [
+      [
+        ['method', '=', method.jobMethod],
+        ['state', '=', 'SUCCESS'],
+      ],
+      {
+        'order_by': ['-id'],
+        'limit': 1,
+      },
+    ]);
+    return _firstJob(jobs, state: 'SUCCESS');
+  }
+
+  /// The first record, in [state] when one is named. The filter is asked of
+  /// the server too; the check here keeps a reply the filter did not narrow
+  /// from naming the wrong job.
+  static TrueNasInstallJob? _firstJob(Object? jobs, {required String? state}) {
+    if (jobs is! List) return null;
+    for (final raw in jobs) {
+      final job = TrueNasInstallJob.fromJson(raw);
+      if (job != null && (state == null || job.state == state)) return job;
+    }
+    return null;
+  }
+
+  /// The release the NAS runs now, as `25.10.6`; null when it cannot be read.
+  Future<String?> getRunningVersion() async =>
+      TrueNasVersion.parse(await getVersion())?.toString();
 
   /// `update.check_available`, the 25.04 read. Kept for the builds that lack
   /// `update.status`; [getUpdateState] is the one read the app makes.

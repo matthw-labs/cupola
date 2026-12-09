@@ -1,5 +1,6 @@
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/core/utils/percent_format.dart';
+import 'package:cupola/features/truenas/domain/truenas_version.dart';
 
 /// Where the System page's update stands: one model for both reads, the 25.10
 /// `update.status` and the 25.04 `update.check_available`.
@@ -13,10 +14,18 @@ final class TrueNasUpToDate extends TrueNasUpdateState {
 }
 
 /// A newer release can be installed. [version] is null when TrueNAS does not
-/// name it.
+/// name it. [train] pins the install to the release the page shows (25.10
+/// only; 25.04 installs from the train the NAS has selected). [releaseNotesUrl]
+/// is null when there is none to open.
 final class TrueNasUpdateAvailable extends TrueNasUpdateState {
-  const TrueNasUpdateAvailable({this.version});
+  const TrueNasUpdateAvailable({
+    this.version,
+    this.train,
+    this.releaseNotesUrl,
+  });
   final String? version;
+  final String? train;
+  final String? releaseNotesUrl;
 }
 
 /// The new release is downloading. [percent] (0 to 100) is null when TrueNAS
@@ -27,9 +36,11 @@ final class TrueNasUpdateDownloading extends TrueNasUpdateState {
   final int? percent;
 }
 
-/// The update is applied; a restart finishes it.
+/// The update is applied; a restart finishes it. [version] is the release the
+/// last install job put on, when the job record still names it.
 final class TrueNasUpdateRestartNeeded extends TrueNasUpdateState {
-  const TrueNasUpdateRestartNeeded();
+  const TrueNasUpdateRestartNeeded({this.version});
+  final String? version;
 }
 
 /// The check itself failed. [reason] is the server's own sentence, when it
@@ -64,16 +75,24 @@ TrueNasUpdateState? updateStateFromStatus(Object? answer) {
   if (code == null) return null;
   if (code != 'NORMAL') return TrueNasUpdateOther(sentenceCaseCode(code));
 
+  // A finished fetch stays in `update_download_progress` at 100 until the
+  // install ends (the middleware never clears it), so only a fetch short of
+  // 100 is a download. The install itself is the install job's to report.
   final progress = mapOrNull(raw['update_download_progress']);
-  if (progress != null) {
+  final percent = _percentOf(progress?['percent']);
+  if (progress != null && (percent == null || percent < 100)) {
     return TrueNasUpdateDownloading(
       version: stringOrNull(progress['version']),
-      percent: _percentOf(progress['percent']),
+      percent: percent,
     );
   }
   final newVersion = mapOrNull(mapOrNull(raw['status'])?['new_version']);
   if (newVersion != null) {
-    return TrueNasUpdateAvailable(version: stringOrNull(newVersion['version']));
+    return TrueNasUpdateAvailable(
+      version: stringOrNull(newVersion['version']),
+      train: stringOrNull(mapOrNull(newVersion['manifest'])?['train']),
+      releaseNotesUrl: _urlOrNull(newVersion['release_notes_url']),
+    );
   }
   return const TrueNasUpToDate();
 }
@@ -89,12 +108,22 @@ TrueNasUpdateState? updateStateFromCheckAvailable(Object? answer) {
     null => null,
     'AVAILABLE' => TrueNasUpdateAvailable(
       version: stringOrNull(raw['version']),
+      releaseNotesUrl: _urlOrNull(raw['release_notes_url']),
     ),
     'UNAVAILABLE' => const TrueNasUpToDate(),
     'REBOOT_REQUIRED' => const TrueNasUpdateRestartNeeded(),
     'HA_UNAVAILABLE' => const TrueNasUpdateCheckFailed(),
     _ => TrueNasUpdateOther(sentenceCaseCode(status)),
   };
+}
+
+/// A release notes address the page may open: http or https only. Anything
+/// else is dropped, so the row is not drawn.
+String? _urlOrNull(Object? raw) {
+  final text = stringOrNull(raw);
+  final uri = text == null ? null : Uri.tryParse(text);
+  if (uri == null || !uri.hasScheme) return null;
+  return uri.scheme == 'https' || uri.scheme == 'http' ? text : null;
 }
 
 /// A download's percent on the shared 0 to 100 rule (`wholePercent`): clamped,
@@ -119,4 +148,92 @@ String? _serverReason(Map<String, dynamic>? error) {
   if (reason == null) return null;
   final text = reason.replaceFirst(RegExp(r'^\[[A-Z_]+\]\s*'), '').trim();
   return text.isEmpty ? null : text;
+}
+
+/// Which TrueNAS call installs an update. 25.10 and later run `update.run`;
+/// 25.04 runs `update.update`, which on 25.10 is the config write and must
+/// never be called to install.
+enum TrueNasInstallMethod {
+  run('update.run'),
+  update('update.update');
+
+  const TrueNasInstallMethod(this.jobMethod);
+
+  /// The method name, and the job record's `method`.
+  final String jobMethod;
+}
+
+/// The install method for a NAS running [version], or null when the version is
+/// unknown: the app never tries one method and falls back to the other for a
+/// write.
+TrueNasInstallMethod? installMethodFor(TrueNasVersion? version) {
+  if (version == null) return null;
+  return version >= const TrueNasVersion(25, 10)
+      ? TrueNasInstallMethod.run
+      : TrueNasInstallMethod.update;
+}
+
+/// What an install job is doing: fetching the release or putting it on.
+enum TrueNasInstallPhase { downloading, installing }
+
+/// The phase of a job's progress [description]. Fetching words (`Retrieving`,
+/// `Verifying existing`, `Downloading`) are the download; anything else, the
+/// install, and that includes `Update downloaded.`, the moment the fetch ends.
+TrueNasInstallPhase installPhaseOf(String? description) {
+  final text = (description ?? '').toLowerCase();
+  if (text.contains('downloading') ||
+      text.contains('retrieving') ||
+      text.contains('verifying existing')) {
+    return TrueNasInstallPhase.downloading;
+  }
+  return TrueNasInstallPhase.installing;
+}
+
+/// One `core.get_jobs` record of an install. [percent] is null when the job
+/// has not reported one; [version] is read from the job's arguments (25.10
+/// names the release it installs; 25.04 does not).
+final class TrueNasInstallJob {
+  const TrueNasInstallJob({
+    required this.id,
+    required this.state,
+    this.percent,
+    this.description,
+    this.error,
+    this.version,
+  });
+
+  final int id;
+  final String state;
+  final int? percent;
+  final String? description;
+  final String? error;
+  final String? version;
+
+  bool get isDone => state == 'SUCCESS';
+  bool get isFailed => state == 'FAILED' || state == 'ABORTED';
+  TrueNasInstallPhase get phase => installPhaseOf(description);
+
+  /// Null when the record is not a job this app can read.
+  static TrueNasInstallJob? fromJson(Object? raw) {
+    final map = mapOrNull(raw);
+    final id = intOrNull(map?['id']);
+    final state = stringOrNull(map?['state'])?.toUpperCase();
+    if (map == null || id == null || state == null) return null;
+    final progress = mapOrNull(map['progress']);
+    final args = map['arguments'];
+    final attrs = args is List && args.isNotEmpty
+        ? mapOrNull(args.first)
+        : null;
+    final percent = doubleOrNull(progress?['percent']);
+    return TrueNasInstallJob(
+      id: id,
+      state: state,
+      percent: percent == null || !percent.isFinite
+          ? null
+          : percent.round().clamp(0, 100),
+      description: stringOrNull(progress?['description']),
+      error: _serverReason({'reason': stringOrNull(map['error'])}),
+      version: stringOrNull(attrs?['version']),
+    );
+  }
 }

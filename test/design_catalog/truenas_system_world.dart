@@ -191,6 +191,99 @@ Map<String, Object?> trueNasSystemUpdateDownloadingWorld() => {
   },
 };
 
+/// Settled, on 25.10.6, with 25.10.7 on offer and its release notes.
+Map<String, Object?> trueNasSystemUpdateAvailableWorld() => {
+  ...trueNasSystemSettledWorld(),
+  'system.version': 'TrueNAS-SCALE-25.10.6',
+  'system.info': {'hostname': 'nas', 'version': '25.10.6'},
+  'update.status': {
+    'code': 'NORMAL',
+    'status': {
+      'current_version': {
+        'train': 'STABLE',
+        'profile': 'stable',
+        'matches_profile': true,
+      },
+      'new_version': {
+        'version': '25.10.7',
+        'manifest': {'train': 'STABLE'},
+        'release_notes': null,
+        'release_notes_url':
+            'https://www.truenas.com/docs/release-notes/25.10.7',
+      },
+    },
+    'error': null,
+    'update_download_progress': null,
+  },
+};
+
+/// On 25.10.6 with the 25.10.7 install running at 62 percent: the job was
+/// started earlier, so the page finds it on open.
+Map<String, Object?> trueNasSystemUpdateInstallingWorld() => {
+  ...trueNasSystemUpdateAvailableWorld(),
+  'core.get_jobs': [
+    {
+      'id': 9,
+      'method': 'update.run',
+      'state': 'RUNNING',
+      'arguments': [
+        {'version': '25.10.7', 'resume': false, 'reboot': false},
+      ],
+      'progress': {'percent': 62, 'description': 'Running pre-checks'},
+      'error': null,
+    },
+  ],
+};
+
+/// On 25.10.6 with the 25.10.7 install failing: the job's own error, which the
+/// page shows under the fault line with Retry. The install starts from a tap.
+Map<String, Object?> trueNasSystemInstallFailedWorld() => {
+  ...trueNasSystemUpdateAvailableWorld(),
+  'update.run': 9,
+  'core.get_jobs': [
+    {
+      'id': 9,
+      'method': 'update.run',
+      'state': 'FAILED',
+      'arguments': [
+        {'version': '25.10.7', 'resume': false, 'reboot': false},
+      ],
+      'progress': {'percent': 40, 'description': 'Verifying update.sqsh'},
+      'error': '[EFAULT] Checksum mismatch for update.sqsh',
+    },
+  ],
+};
+
+/// The 25.10.7 install is applied: `update.status` reports the reboot, and
+/// the last install job names the release.
+Map<String, Object?> trueNasSystemUpdateRestartWorld() => {
+  ...trueNasSystemSettledWorld(),
+  'system.version': 'TrueNAS-SCALE-25.10.6',
+  'system.info': {'hostname': 'nas', 'version': '25.10.6'},
+  'update.status': {
+    'code': 'ERROR',
+    'status': null,
+    'error': {
+      'errname': 'EREBOOTREQUIRED',
+      'reason':
+          '[EREBOOTREQUIRED] System update was already applied, system reboot is required.',
+    },
+    'update_download_progress': null,
+  },
+  'core.get_jobs': [
+    {
+      'id': 8,
+      'method': 'update.run',
+      'state': 'SUCCESS',
+      'arguments': [
+        {'version': '25.10.7', 'resume': false, 'reboot': false},
+      ],
+      'progress': {'percent': 100, 'description': 'Update completed'},
+      'error': null,
+    },
+  ],
+};
+
 String _in(Duration ahead) => DateTime.now().add(ahead).toIso8601String();
 
 const _weekdayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
