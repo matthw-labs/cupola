@@ -16,6 +16,7 @@ import 'package:cupola/features/activity/presentation/widgets/activity_formatter
 import 'package:cupola/features/discover/domain/models/seerr_request.dart';
 import 'package:cupola/features/movies/data/radarr_service.dart';
 import 'package:cupola/features/music/data/lidarr_service.dart';
+import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
 import 'package:cupola/features/series/data/sonarr_service.dart';
 import 'package:cupola/features/services/domain/download_join.dart';
 import 'package:cupola/features/services/domain/in_flight.dart'
@@ -426,7 +427,8 @@ final connectionArrServiceProvider =
 
       assert(
         serviceType.supportsArrActivity,
-        'connectionArrServiceProvider only supports movies, series, and music.',
+        'connectionArrServiceProvider only supports movies, series, music and '
+        'books.',
       );
 
       // "The lens" reached without asking settings which connection that is.
@@ -441,6 +443,7 @@ final connectionArrServiceProvider =
         ServiceType.movies => ref.watch(radarrServiceForProvider(instanceId)),
         ServiceType.series => ref.watch(sonarrServiceForProvider(instanceId)),
         ServiceType.music => ref.watch(lidarrServiceForProvider(instanceId)),
+        ServiceType.books => ref.watch(readarrServiceForProvider(instanceId)),
         ServiceType.discover => throw ArgumentError.value(
           serviceType,
           'serviceType',
@@ -489,7 +492,8 @@ final resolvedArrServiceProvider =
 
       assert(
         serviceType.supportsArrActivity,
-        'resolvedArrServiceProvider only supports movies, series, and music.',
+        'resolvedArrServiceProvider only supports movies, series, music and '
+        'books.',
       );
 
       switch (serviceType) {
@@ -499,6 +503,8 @@ final resolvedArrServiceProvider =
           return ref.watch(sonarrServiceProvider);
         case ServiceType.music:
           return ref.watch(lidarrServiceProvider);
+        case ServiceType.books:
+          return ref.watch(readarrServiceProvider);
         case ServiceType.discover:
           throw ArgumentError.value(
             serviceType,
@@ -775,6 +781,7 @@ ServiceKey _serviceKeyFor(ServiceType serviceType) {
     ServiceType.movies => ServiceKey.radarr,
     ServiceType.series => ServiceKey.sonarr,
     ServiceType.music => ServiceKey.lidarr,
+    ServiceType.books => ServiceKey.readarr,
   };
 }
 

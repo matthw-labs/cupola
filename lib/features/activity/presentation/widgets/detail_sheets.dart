@@ -322,6 +322,15 @@ List<_DetailField> _buildWantedFields(
       ),
       _detailField('Monitored', item['monitored']),
     ]),
+    ServiceType.books => _compactFields([
+      _detailField('Book', item['title']),
+      _detailField('Author', asActivityMap(item['author'])?['authorName']),
+      _detailField(
+        'Release date',
+        formatStatedDate(stringOrNull(item['releaseDate'])),
+      ),
+      _detailField('Monitored', item['monitored']),
+    ]),
     ServiceType.discover => const <_DetailField>[],
   };
 }

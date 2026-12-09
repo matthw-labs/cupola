@@ -4,12 +4,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/features/activity/domain/stuck_download_fault.dart';
 import 'package:cupola/features/activity/presentation/widgets/stuck_action_taker.dart';
+import 'package:cupola/features/readarr/data/readarr_service.dart';
+import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
 import 'package:cupola/features/services/domain/in_flight.dart';
 import 'package:cupola/features/services/presentation/services_queue.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/transmission/data/transmission_client.dart';
 import 'package:cupola/features/transmission/presentation/transmission_provider.dart';
 
+import '../../../test_helpers/fake_api_client.dart';
 import '../../../test_helpers/settings_scope.dart';
 
 /// A Transmission that records the one call this test is about.
@@ -23,12 +26,29 @@ class _RecordingTransmission implements TransmissionClient {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// A Readarr that records the queue write this test is about.
+class _RecordingReadarr extends ReadarrService {
+  _RecordingReadarr() : super(FakeApiClient());
+
+  final List<(int, bool, bool)> removed = [];
+
+  @override
+  Future<void> removeFromQueue(
+    int id, {
+    bool removeFromClient = true,
+    bool blocklist = false,
+  }) async {
+    removed.add((id, removeFromClient, blocklist));
+  }
+}
+
 /// Offers the card's one remedy, taken through the same executor the card and
 /// the Home's Downloads use.
 class _Harness extends ConsumerStatefulWidget {
-  const _Harness({required this.item});
+  const _Harness({required this.item, this.action = StuckAction.lookForPeers});
 
   final ServiceQueueItem item;
+  final StuckAction action;
 
   @override
   ConsumerState<_Harness> createState() => _HarnessState();
@@ -44,9 +64,8 @@ class _HarnessState extends ConsumerState<_Harness>
     return Scaffold(
       body: Center(
         child: TextButton(
-          onPressed: () =>
-              takeStuckAction(StuckAction.lookForPeers, widget.item),
-          child: const Text('Look for peers again'),
+          onPressed: () => takeStuckAction(widget.action, widget.item),
+          child: Text(stuckActionLabel(widget.action, widget.item)),
         ),
       ),
     );
@@ -92,5 +111,42 @@ void main() {
     expect(client.reannounced, [
       [_hash],
     ]);
+  });
+
+  // A book's queue record is an \*arr record like any other: the write goes to
+  // Readarr's queue, and to the Readarr this test is, not to a Radarr that was
+  // the default arm of the type lookup.
+  testWidgets('Try another download on a book reaches Readarr', (tester) async {
+    final readarr = _RecordingReadarr();
+    final item = const ServiceQueueItem(
+      service: ServiceKey.readarr,
+      id: '7',
+      title: 'Orbital',
+      progress: 0.47,
+      clientLabel: 'qBittorrent',
+      clientService: ServiceKey.qbittorrent,
+      downloadId: 'dl-orbital',
+      fault: InFlightFault.stalled,
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
+          ...await settingsScopeOverrides(
+            configured: const [ServiceKey.readarr],
+          ),
+          readarrServiceProvider.overrideWith((ref) => readarr),
+        ],
+        child: MaterialApp(
+          home: _Harness(item: item, action: StuckAction.tryAnotherDownload),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Try another download'));
+    await tester.pumpAndSettle();
+
+    expect(readarr.removed, [(7, true, true)]);
   });
 }

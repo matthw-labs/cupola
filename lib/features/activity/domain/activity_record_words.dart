@@ -71,6 +71,10 @@ String? formatCutoffSize(Map<String, dynamic> item, ServiceType serviceType) {
           asActivityMap(item['trackFile'])?['size'] ??
           asActivityMap(item['statistics'])?['sizeOnDisk'] ??
           item['size'],
+    // Readarr's book statistics carry counts, not a size on disk this client
+    // reads anywhere, so a cutoff row says the format and not a weight it was
+    // never told.
+    ServiceType.books => null,
     ServiceType.discover => null,
   };
 
@@ -86,6 +90,8 @@ String wantedTitle(Map<String, dynamic> item, ServiceType serviceType) {
       return year == null ? title : '$title ($year)';
     case ServiceType.music:
       return stringOrNull(item['title']) ?? 'Unknown release';
+    case ServiceType.books:
+      return stringOrNull(item['title']) ?? 'Unknown book';
     case ServiceType.series:
       final episodeCode = formatArrEpisodeCode(
         intOrNull(item['seasonNumber']),

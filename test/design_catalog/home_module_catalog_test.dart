@@ -1426,6 +1426,38 @@ void main() {
         ],
       ),
       CatalogScene(
+        'Arrived · a book: a Readarr import is one card like a movie\'s, '
+        'under the book\'s own name and the author that filed it',
+        (_) => const HomeArrivedModule(),
+        width: 390,
+        overrides: [
+          currentSettingsProvider.overrideWith(
+            (ref) => settingsWithServices(const [ServiceKey.readarr]),
+          ),
+          arrivalsClockProvider.overrideWithValue(() => _now),
+          servicesArrivalsProvider.overrideWith(
+            (ref) async => (
+              entries: [
+                ArrHistoryEntry(
+                  service: ServiceKey.readarr,
+                  id: 1,
+                  mediaId: 3,
+                  title: 'Orbital',
+                  unitId: 11,
+                  detail: 'Samantha Harvey',
+                  posterUrl: '',
+                  outcome: ArrImportOutcome.imported,
+                  at: _now.subtract(const Duration(hours: 2)),
+                  reason: null,
+                  instanceId: 'readarr',
+                ),
+              ],
+              coverage: SourceCoverage.answeredBy(ServiceKey.readarr),
+            ),
+          ),
+        ],
+      ),
+      CatalogScene(
         'Arrived · Radarr 4K did not answer: the count says who it is from',
         (_) => const HomeArrivedModule(),
         width: 390,

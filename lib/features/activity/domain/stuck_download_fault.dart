@@ -41,7 +41,17 @@ enum StuckAction {
 typedef StuckActions = ({StuckAction primary, List<StuckAction> secondary});
 
 /// The arrs whose queue record a download can be dropped or removed through.
-const _arrs = {ServiceKey.radarr, ServiceKey.sonarr, ServiceKey.lidarr};
+///
+/// Readarr is one of them: `removeFromQueue` is `ArrActivityMixin`'s, and a
+/// book's record is an \*arr queue record like any other. The manual import
+/// wizard is a separate capability (`ServiceKey.supportsManualImport`) and is
+/// not what this gates.
+const _arrs = {
+  ServiceKey.radarr,
+  ServiceKey.sonarr,
+  ServiceKey.lidarr,
+  ServiceKey.readarr,
+};
 
 /// Whether [item] is an arr's queue record, which the arr can drop, blocklist
 /// and remove: a transfer no arr asked for is only its client's.

@@ -51,10 +51,6 @@ class ServiceWantedRow extends StatelessWidget {
   /// that has only one still offers that one.
   bool get _canSearch => onAutoSearch != null || onInteractiveSearch != null;
 
-  /// Whether tapping opens something: a row whose record names no id and
-  /// belongs to no [ServiceType] has no page and no sheet to fall back on.
-  bool get _opens => item.mediaId != null || item.type != null;
-
   @override
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
@@ -67,7 +63,7 @@ class ServiceWantedRow extends StatelessWidget {
       divided: divided,
       label: item.spokenLabel,
       value: line,
-      onTap: _opens ? () => _open(context) : null,
+      onTap: () => _open(context),
       art: HomeRowArt.large(
         posterUrl: posterUrl.isEmpty ? null : posterUrl,
         icon: service.icon,
@@ -121,8 +117,8 @@ class ServiceWantedRow extends StatelessWidget {
   }
 
   /// Opens the title's page. A title with no id to open falls back to its
-  /// sheet, so a tap always answers where there is one; a record that names
-  /// neither is not tappable at all ([_opens]).
+  /// sheet, so a tap always answers: every wanted record belongs to a kind, and
+  /// the sheet is built from the record itself.
   Future<void> _open(BuildContext context) async {
     final opened = await openArrTitle(
       context,
@@ -131,9 +127,7 @@ class ServiceWantedRow extends StatelessWidget {
       instanceId: instanceId,
     );
     if (!opened && context.mounted) {
-      if (item.type case final type?) {
-        DetailSheets.showWantedDetail(context, item.record, type);
-      }
+      DetailSheets.showWantedDetail(context, item.record, item.type);
     }
   }
 }

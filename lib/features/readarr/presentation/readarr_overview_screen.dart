@@ -1,12 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/discover/domain/library_calendar.dart';
 import 'package:cupola/features/discover/presentation/arr_coming_up.dart';
 import 'package:cupola/features/discover/presentation/library_calendar_provider.dart';
+import 'package:cupola/features/readarr/domain/models/readarr_models.dart';
+import 'package:cupola/features/readarr/domain/readarr_author_caption.dart';
 import 'package:cupola/features/readarr/presentation/readarr_overview_provider.dart';
 import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
+import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/services/presentation/arr_root_folders_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
@@ -22,12 +28,14 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 /// (`arr_coming_up.dart`), the same one the Calendar tab draws, and the same
 /// section Radarr, Sonarr and Lidarr draw first.
 ///
-/// **Recently added is still absent.** A rail of authors is possible (the
-/// author record carries `added` and `images`), but it is a separate change and
-/// not one this section can make honest by itself.
+/// **Recently added is a rail of authors**, the same substitution Lidarr's
+/// makes: the author record carries `added` and `images`, and there is no
+/// library-wide book read to draw the board's book covers from. The section
+/// says "authors" out loud rather than letting the rail imply books.
 ///
 /// What the page really reads: what is coming up, the queue's faults, the
-/// library's backlog, where the books are filed, and what happened today.
+/// library's backlog, what arrived, where the books are filed, and what
+/// happened today.
 ///
 /// **It draws neither the app bar nor the tab bar.** `ServiceHomeScreen` owns
 /// the first and `ServiceTabScaffold` the second, both as glass bands floated
@@ -75,6 +83,7 @@ class ReadarrOverviewScreen extends StatelessWidget {
             items: readarrNeedsAttentionProvider,
           ),
         ),
+        ServiceOverviewPlaced.across(child: const _RecentlyAddedSection()),
         ServiceOverviewPlaced.side(
           child: ArrHistoryTodaySection(
             service: ServiceKey.readarr,
@@ -111,4 +120,62 @@ void _refresh(WidgetRef ref) {
   ref.invalidate(calendarDayProvider);
   ref.invalidate(calendarSourceProvider);
   ref.invalidate(arrComingUpProvider(CalendarKind.book));
+  // The rail of authors, and the library it reads: without this a pull
+  // re-sorts the same six authors and reports itself finished.
+  ref.invalidate(readarrAuthorsProvider);
+  ref.invalidate(readarrRecentlyAddedProvider);
+}
+
+/// The newest authors in the library, round as the Library draws them.
+///
+/// Says "authors" out loud: the rail is one granularity coarser than the
+/// board's book covers, and the subtitle is where that is admitted. The word
+/// and no figure, as Lidarr's rail: its length is the cap for any library that
+/// has added that many, so a count of the sample would sit where a section
+/// subtitle counts the set.
+class _RecentlyAddedSection extends ConsumerWidget {
+  const _RecentlyAddedSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authors = ref.watch(readarrRecentlyAddedProvider);
+
+    return ServiceOverviewSection.bleed(
+      service: ServiceKey.readarr,
+      title: 'Recently added',
+      subtitle: 'authors',
+      destination: ServiceTab.library,
+      child: AsyncValueWidget<List<ReadarrAuthor>>.bleedSection(
+        value: authors,
+        service: ServiceKey.readarr,
+        consequence: 'the recently added authors are not shown',
+        loadingLabel: 'Loading recently added authors',
+        onRetry: () => ref.invalidate(readarrRecentlyAddedProvider),
+        skeleton: AppSkeleton.posterRow(height: 138),
+        isEmpty: (items) => items.isEmpty,
+        emptyBuilder: const Padding(
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          child: ServiceOverviewEmpty(
+            icon: Icons.menu_book_outlined,
+            label: 'Nothing added yet',
+          ),
+        ),
+        data: (items) => ServicePosterRail<ReadarrAuthor>(
+          service: ServiceKey.readarr,
+          items: items,
+          idOf: (author) => author.id,
+          titleOf: (author) => author.authorName,
+          imagesOf: (author) => author.images,
+          fallbackIcon: Icons.person_outline_rounded,
+          // An author is round here as on the Library's wall.
+          tileShape: MediaBrowseTileShape.circle,
+          captionOf: readarrAuthorCaption,
+          onTap: (context, author, heroTag) => context.push(
+            ServiceRoutes.readarrAuthor(author.id, heroTag: heroTag),
+            extra: author,
+          ),
+        ),
+      ),
+    );
+  }
 }

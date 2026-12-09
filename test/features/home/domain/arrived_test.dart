@@ -111,6 +111,31 @@ void main() {
       ], since: _since);
       expect(cards, hasLength(1));
     });
+
+    test('a book is one card, and two books by one author are two', () {
+      final cards = arrivedOf([
+        // One book, two records: a grab and its import name the same book.
+        for (final hours in [1, 2])
+          _import(
+            'Orbital',
+            service: ServiceKey.readarr,
+            ago: Duration(hours: hours),
+            mediaId: 3,
+            unitId: 11,
+            instanceId: 'readarr',
+          ),
+        _import(
+          'The Western Wind',
+          service: ServiceKey.readarr,
+          ago: const Duration(hours: 3),
+          mediaId: 3,
+          unitId: 12,
+          instanceId: 'readarr',
+        ),
+      ], since: _since);
+
+      expect(cards.map((card) => card.title), ['Orbital', 'The Western Wind']);
+    });
   });
 
   group('the line under the name', () {

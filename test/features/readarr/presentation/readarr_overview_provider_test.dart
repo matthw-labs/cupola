@@ -142,6 +142,37 @@ void main() {
     });
   });
 
+  group('readarrRecentlyAdded', () {
+    ReadarrAuthor author(int id, String name, String? added) => ReadarrAuthor(
+      id: id,
+      authorName: name,
+      monitored: true,
+      bookCount: 3,
+      bookFileCount: 3,
+      added: added,
+    );
+
+    test('the newest authors first, undated dropped', () {
+      final rail = readarrRecentlyAdded([
+        author(1, 'Old', '2026-01-01T00:00:00Z'),
+        author(2, 'Undated', null),
+        author(3, 'New', '2026-09-01T00:00:00Z'),
+        author(4, 'Middle', '2026-05-01T00:00:00Z'),
+      ]);
+
+      expect(rail.map((each) => each.authorName), ['New', 'Middle', 'Old']);
+    });
+
+    test('the rail is capped, and the cap is the rail\'s own length', () {
+      final rail = readarrRecentlyAdded([
+        for (var i = 0; i < 10; i++)
+          author(i, 'Author $i', '2026-09-${10 + i}T00:00:00Z'),
+      ], limit: 3);
+
+      expect(rail, hasLength(3));
+    });
+  });
+
   group('readarrQueueFaults', () {
     test('reads an import failure as a fault, named by its book', () {
       final items = readarrQueueFaults([

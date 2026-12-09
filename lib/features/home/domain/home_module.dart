@@ -86,7 +86,12 @@ enum HomeModule {
     audience: Audience.operator,
     label: 'Arrived',
     line: 'New in your libraries in the last 7 days',
-    services: [ServiceKey.radarr, ServiceKey.sonarr, ServiceKey.lidarr],
+    services: [
+      ServiceKey.radarr,
+      ServiceKey.sonarr,
+      ServiceKey.lidarr,
+      ServiceKey.readarr,
+    ],
   ),
 
   /// What is moving now.

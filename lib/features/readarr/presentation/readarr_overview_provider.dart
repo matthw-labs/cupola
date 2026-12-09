@@ -12,8 +12,10 @@
 ///  * **Root folders** is the shared section (`ArrRootFoldersSection`), which
 ///    reads `fetchRootFolders()` for all four \*arrs.
 ///
-/// **Recently added is not here yet.** `ReadarrAuthor` carries `added` and
-/// `images`, so a rail of authors could be drawn; it is a change of its own.
+/// **Recently added** is the author list the rail above already reads: a
+/// `ReadarrAuthor` carries `added` and `images`, so the rail is one
+/// granularity coarser than the board's (authors, where it draws books) for
+/// the same reason Lidarr's is (there is no library-wide book read here).
 ///
 /// Every windowing rule lives in a top-level pure function taking an explicit
 /// `now`, so the boundaries are unit-testable without a clock or a container,
@@ -49,6 +51,9 @@ const int readarrHistoryPageSize = 20;
 /// Rows the History today section draws.
 const int readarrHistoryTodayLimit = 3;
 
+/// Authors on the Recently added rail.
+const int readarrRecentlyAddedLimit = 6;
+
 /// One page of a backlog endpoint.
 ///
 /// Nothing here reads a backlog *record*: the row prints the envelope's
@@ -61,11 +66,9 @@ const int readarrBacklogPageSize = 20;
 
 /// The name of the thing a Readarr queue or history record is about.
 ///
-/// Not `arrPrimaryMediaTitle`: that helper knows movie, series, album and
-/// artist and has **no book arm**, so on a Readarr record every one of its four
-/// lookups misses and it answers null. Local rather than a fifth arm added to
-/// `lib/core/utils/arr_activity_display.dart`, which is outside this change's
-/// paths: see `found`.
+/// `arrPrimaryMediaTitle` has a book arm and would answer the same thing; this
+/// stays as the name the Overview's own functions read, so their callers do not
+/// depend on which shared helper happens to have grown which arm.
 ///
 /// Book before author because the book is the subject: `Import failed ·
 /// Orbital` is the sentence the board writes, and "Import failed · Samantha
@@ -79,6 +82,42 @@ String readarrRecordTitle(Map<String, dynamic> record) {
       arrReleaseTitle(record) ??
       'Unknown release';
 }
+
+// ─── Recently added ─────────────────────────────────────────────────────────
+
+/// The newest [limit] authors added, newest first.
+///
+/// **Authors, where the board draws books**, and the substitution is the honest
+/// half of a blocked section rather than a shortcut: the board's rail is six
+/// book covers, which needs a library-wide `GET /api/v1/book` this client has
+/// no method for (and Readarr's metadata host no longer answers to caption
+/// one). The author list is already loaded for the KPI rail, carries `added`,
+/// and captions with a fact the model really holds (the book counts
+/// `readarrAuthorCaption` prints).
+///
+/// An author with no parseable `added` is dropped rather than sorted to one
+/// end: the rail claims to be ordered by when things arrived, and an entry with
+/// no arrival time cannot honour that claim in either direction.
+List<ReadarrAuthor> readarrRecentlyAdded(
+  List<ReadarrAuthor> authors, {
+  int limit = readarrRecentlyAddedLimit,
+}) {
+  final dated = <(DateTime, ReadarrAuthor)>[];
+  for (final author in authors) {
+    final added = parseLocalInstant(author.added);
+    if (added != null) dated.add((added, author));
+  }
+  dated.sort((a, b) => b.$1.compareTo(a.$1));
+  return List.unmodifiable(dated.take(limit).map((entry) => entry.$2));
+}
+
+/// The newest arrivals, off [readarrAuthorsProvider].
+final readarrRecentlyAddedProvider =
+    FutureProvider.autoDispose<List<ReadarrAuthor>>((ref) async {
+      final authors = await ref.watch(readarrAuthorsProvider.future);
+      return readarrRecentlyAdded(authors);
+      // Its source carries the flag, so this does.
+    }, retry: noProviderRetry);
 
 // ─── Needs you ──────────────────────────────────────────────────────────────
 

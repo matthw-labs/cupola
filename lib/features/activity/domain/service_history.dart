@@ -42,6 +42,9 @@ class ServiceHistoryItem {
     ServiceType.series => _folded ? _seasonLabel() : arrEpisodeCode(_first),
     ServiceType.music =>
       arrAlbumTitle(_first) != null ? arrArtistName(_first) : null,
+    // A book's own page does not exist in this app: the author's does, so the
+    // line under the book names whose it is.
+    ServiceType.books => arrAuthorName(_first),
     ServiceType.movies || ServiceType.discover => null,
   };
 
@@ -77,6 +80,9 @@ class ServiceHistoryItem {
     return switch (type) {
       ServiceType.music => '$count tracks',
       ServiceType.series => '$count episodes',
+      // Readarr writes one history record per book, so a folded group is that
+      // many books, not that many files of one.
+      ServiceType.books => '$count books',
       ServiceType.movies => '$count files',
       ServiceType.discover => '$count records',
     };
@@ -118,12 +124,17 @@ class ServiceHistoryItem {
     reason,
   ], separator: ', ');
 
-  /// The media the record is about: movie, series or artist. Null when absent.
+  /// The media the record is about: movie, series, artist or author. Null when
+  /// absent.
   int? get mediaId {
     final id =
         intOrNull(_first['movieId']) ??
         intOrNull(_first['seriesId']) ??
-        intOrNull(_first['artistId']);
+        intOrNull(_first['artistId']) ??
+        // Readarr files a record against the book and the author. The app has
+        // a page for the author only, and that is the one a row opens.
+        intOrNull(_first['authorId']) ??
+        intOrNull(asActivityMap(_first['author'])?['id']);
     return id != null && id > 0 ? id : null;
   }
 
@@ -176,6 +187,11 @@ String? _unitKey(Map<String, dynamic> record, ServiceType type) {
           intOrNull(record['albumId']) ??
           intOrNull(asActivityMap(record['album'])?['id']);
       return album == null ? null : 'album/$album';
+    case ServiceType.books:
+      final book =
+          intOrNull(record['bookId']) ??
+          intOrNull(asActivityMap(record['book'])?['id']);
+      return book == null ? null : 'book/$book';
     case ServiceType.discover:
       return null;
   }

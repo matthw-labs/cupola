@@ -24,6 +24,7 @@ import 'package:cupola/features/movies/presentation/movies_provider.dart';
 import 'package:cupola/features/movies/presentation/movies_search_provider.dart';
 import 'package:cupola/features/readarr/domain/models/readarr_models.dart';
 import 'package:cupola/features/readarr/domain/readarr_author_caption.dart';
+import 'package:cupola/features/readarr/domain/readarr_status.dart';
 import 'package:cupola/features/readarr/presentation/readarr_find.dart';
 import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
 import 'package:cupola/features/readarr/presentation/readarr_search_provider.dart';
@@ -1437,6 +1438,65 @@ Widget _authorsWall() => Consumer(
   ),
 );
 
+/// Readarr's Authors wall with the status its own counts resolve, over
+/// [_selectAuthors]: circular tiles, the chips that put a question to a status,
+/// and one book downloading over the author it belongs to.
+Widget _readarrWall() => Consumer(
+  builder: (context, ref, _) {
+    final queue = queueSnapshotOf(ref.watch(readarrQueueByAuthorProvider));
+    return MediaBrowseScaffold<ReadarrAuthor>(
+      title: 'Authors',
+      searchHint: 'Authors',
+      activityRoute: '/activity',
+      navigationSection: NavigationSection.stack,
+      serviceName: 'Readarr',
+      service: ServiceKey.readarr,
+      accentColor: ServiceKey.readarr.accent,
+      heroTagPrefix: 'author',
+      libraryProvider: _readarrAuthorsProvider,
+      searchQueryProvider: readarrSearchQueryProvider,
+      find: MediaFind.libraryOnly(
+        libraryBody: (context, query) => const SizedBox.shrink(),
+      ),
+      titleExtractor: (author) => author.authorName,
+      subtitleExtractor: readarrAuthorCaption,
+      sortTitleExtractor: (author) => author.authorName,
+      imagesExtractor: (author) => author.images,
+      idExtractor: (author) => author.id,
+      statusExtractor: (author) => badgeOverQueue(
+        readarrAuthorStatus(
+          author,
+          queueEntry: queue.entryFor(author.id),
+          queueUnknown: !queue.isWhole,
+        ),
+        queue,
+      ),
+      settingsSelector: (_) => ('', '', const NoAccess()),
+      onItemTap: (_, _, _) {},
+      tileShape: MediaBrowseTileShape.circle,
+      showAppBar: false,
+      topPadding: kToolbarHeight + ServiceTabBar.height,
+    );
+  },
+);
+
+final _readarrAuthorsProvider = FutureProvider<List<ReadarrAuthor>>(
+  (ref) async => _selectAuthors,
+);
+
+/// The queue record the Authors wall reads: one book of the first author's,
+/// with its author embedded as Readarr sends it.
+final _readarrQueue = ArrQueueSnapshot.fromQueueItems(const [
+  {
+    'id': 7,
+    'status': 'downloading',
+    'size': 314572800,
+    'sizeleft': 125829120,
+    'book': {'id': 11, 'title': 'Orbital'},
+    'author': {'id': 1, 'authorName': 'Brandon Sanderson'},
+  },
+], idsFor: (item) => [(item['author'] as Map)['id'] as int]);
+
 /// The wall in the shell, the actions asking what they ask: the sheet and the
 /// confirmation are the scene's own [Navigator]'s, so the sheet draws them.
 Widget _shelled(Widget wall, {ServiceKey service = ServiceKey.lidarr}) =>
@@ -1563,10 +1623,37 @@ void main() {
         ]),
       ),
       CatalogScene(
-        'MediaBrowseScaffold · a wall with no status to resolve (Readarr\'s '
-        'authors): circular, the sort control alone on the strip, no status '
-        'chips, no peek · and with neither chips nor sort the strip is not '
-        'drawn · an empty library with its own glyph and line',
+        'MediaBrowseScaffold · Readarr\'s authors, under the status their own '
+        'counts resolve: All, Available, Missing, In queue and Unmonitored, '
+        'with In queue on and the one author whose book is downloading left on '
+        'the wall',
+        (_) => _phone(_readarrWall()),
+        overrides: [
+          readarrQueueByAuthorProvider.overrideWith(
+            (ref) async => _readarrQueue,
+          ),
+        ],
+        act: (tester, scene) async {
+          await tester.tap(
+            find.descendant(
+              of: find.descendant(
+                of: scene,
+                matching: find.byType(MediaBrowseFilterChip),
+              ),
+              matching: find.text('In queue'),
+            ),
+          );
+          // Two pumps rather than a settle: the scene needs the chip's state
+          // and the filtered wall on screen, not every motion finished.
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 400));
+        },
+      ),
+      CatalogScene(
+        'MediaBrowseScaffold · a wall with no status to resolve: circular, '
+        'the sort control alone on the strip, no status chips, no peek · and '
+        'with neither chips nor sort the strip is not drawn · an empty library '
+        'with its own glyph and line',
         (_) => _phones([
           _scaffold(
             15,

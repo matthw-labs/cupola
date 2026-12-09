@@ -16,12 +16,16 @@ Map<String, dynamic> _rec({
   int? seriesId,
   int? albumId,
   int? artistId,
+  int? bookId,
+  int? authorId,
   String? sourceTitle,
   Map<String, dynamic>? movie,
   Map<String, dynamic>? series,
   Map<String, dynamic>? episode,
   Map<String, dynamic>? album,
   Map<String, dynamic>? artist,
+  Map<String, dynamic>? book,
+  Map<String, dynamic>? author,
   Map<String, dynamic>? data,
   Map<String, dynamic>? quality,
   int? size,
@@ -37,12 +41,16 @@ Map<String, dynamic> _rec({
   put('seriesId', seriesId);
   put('albumId', albumId);
   put('artistId', artistId);
+  put('bookId', bookId);
+  put('authorId', authorId);
   put('sourceTitle', sourceTitle);
   put('movie', movie);
   put('series', series);
   put('episode', episode);
   put('album', album);
   put('artist', artist);
+  put('book', book);
+  put('author', author);
   put('data', data);
   put('quality', quality);
   put('size', size);
@@ -69,6 +77,24 @@ Map<String, dynamic> _episode(
 
 List<ServiceHistoryItem> _fold(List<Object> records, ServiceType type) =>
     foldServiceHistory(records, type);
+
+/// One Readarr record: a book, its author, and the ids Readarr puts beside
+/// them.
+Map<String, dynamic> _book(
+  int bookId, {
+  String title = 'Orbital',
+  String at = '2026-10-08T18:52:00',
+  String? downloadId,
+  String event = 'bookFileImported',
+}) => _rec(
+  bookId: bookId,
+  authorId: 3,
+  event: event,
+  date: at,
+  downloadId: downloadId,
+  book: {'id': bookId, 'title': title},
+  author: {'id': 3, 'authorName': 'Samantha Harvey'},
+);
 
 void main() {
   group('folding, rule A (one download, one event, one day)', () {
@@ -203,6 +229,17 @@ void main() {
       expect(items, hasLength(2));
       expect(items.first.records, hasLength(2));
     });
+
+    test('book records fold by book, not by author', () {
+      final items = _fold([
+        _book(11, at: '2026-10-08T18:52:00'),
+        _book(11, at: '2026-10-08T18:51:30'),
+        _book(12, title: 'The Western Wind', at: '2026-10-08T18:51:00'),
+      ], ServiceType.books);
+
+      expect(items, hasLength(2));
+      expect(items.first.records, hasLength(2));
+    });
   });
 
   test('order is the server order, and skipped entries are not records', () {
@@ -262,6 +299,26 @@ void main() {
 
       expect(item.title, 'Dune (2021)');
       expect(item.detail, isNull);
+    });
+
+    test('a book reads its title and its author, and opens the author', () {
+      final item = _fold([_book(11)], ServiceType.books).single;
+
+      expect(item.title, 'Orbital');
+      expect(item.detail, 'Samantha Harvey');
+      expect(item.heading, 'Orbital\u00A0· Samantha Harvey');
+      // The app has an author's page and no book page: the author is the one a
+      // history row opens.
+      expect(item.mediaId, 3);
+    });
+
+    test('a folded book group counts books, not files', () {
+      final item = _fold([
+        _book(11, downloadId: 'X', event: 'grabbed'),
+        _book(12, downloadId: 'X', event: 'grabbed'),
+      ], ServiceType.books).single;
+
+      expect(item.countLabel, '2 books');
     });
   });
 
