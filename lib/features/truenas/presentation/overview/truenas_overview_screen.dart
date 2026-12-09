@@ -38,7 +38,7 @@ import 'package:cupola/features/unraid/presentation/unraid_overview_provider.dar
 /// with [topPadding]. Sections load and fail on their own, so an apps read that
 /// fails leaves the pools and the services where they were.
 ///
-/// Where it departs from the board (`J-TrueNAS-Tabs`, frame A): there is no
+/// Where it departs from the TrueNAS tabs board of the mockup: there is no
 /// `Warmest disk` line (no read of disk temperatures yet), no replication
 /// notice and no `Clear all` (both are lot B), and the alert card's ghost
 /// button is `Dismiss`, not `Open disk`, since there is no disk page. A

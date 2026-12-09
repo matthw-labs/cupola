@@ -7,11 +7,16 @@ class TrueNasInterface {
   final String? linkState;
   final List<String> addresses;
 
+  /// Whether IPv4 comes from DHCP (`ipv4_dhcp`). Null when the server did not
+  /// say, so no DHCP or fixed-address word is drawn for it.
+  final bool? ipv4Dhcp;
+
   const TrueNasInterface({
     required this.name,
     required this.type,
     this.linkState,
     this.addresses = const [],
+    this.ipv4Dhcp,
   });
 
   bool get isUp => (linkState ?? '').toUpperCase().contains('UP');
@@ -36,6 +41,7 @@ class TrueNasInterface {
       type: stringOrNull(json['type']) ?? 'PHYSICAL',
       linkState: stringOrNull(state?['link_state']),
       addresses: addresses,
+      ipv4Dhcp: json['ipv4_dhcp'] is bool ? json['ipv4_dhcp'] as bool : null,
     );
   }
 }
@@ -45,13 +51,24 @@ class TrueNasNetworkConfig {
   final String? hostname;
   final String? domain;
   final String? ipv4Gateway;
+
+  /// The IPv6 gateway, or null when TrueNAS holds none (an empty string).
+  final String? ipv6Gateway;
+
+  /// The non-empty name servers, in slot order (1 to 3).
   final List<String> nameservers;
+
+  /// The config as TrueNAS sent it: what the settings forms hold, and what a
+  /// save reads back into.
+  final Map<String, Object?> raw;
 
   const TrueNasNetworkConfig({
     this.hostname,
     this.domain,
     this.ipv4Gateway,
+    this.ipv6Gateway,
     this.nameservers = const [],
+    this.raw = const {},
   });
 
   factory TrueNasNetworkConfig.fromJson(Map<String, dynamic> json) {
@@ -64,7 +81,9 @@ class TrueNasNetworkConfig {
       hostname: stringOrNull(json['hostname']),
       domain: stringOrNull(json['domain']),
       ipv4Gateway: stringOrNull(json['ipv4gateway']),
+      ipv6Gateway: stringOrNull(json['ipv6gateway']),
       nameservers: nameservers,
+      raw: Map.unmodifiable(json),
     );
   }
 }

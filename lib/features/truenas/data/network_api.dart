@@ -13,4 +13,17 @@ class TrueNasNetworkApi extends TrueNasApiBase {
     'network.configuration.config',
     TrueNasNetworkConfig.fromJson,
   );
+
+  /// The config as a raw map: what the settings forms hold and read back.
+  Future<Map<String, Object?>> getConfigMap() => fetchObject(
+    'network.configuration.config',
+    (json) => Map<String, Object?>.of(json),
+  );
+
+  /// Writes the changed keys of a network config. [patch] is the argument
+  /// `network.configuration.update` takes (its `data`), with only the keys
+  /// that change; an optional text that is cleared is sent as `''`, which the
+  /// schema takes and `null` it refuses.
+  Future<void> updateConfig(Map<String, Object?> patch) =>
+      client.call('network.configuration.update', [patch]);
 }

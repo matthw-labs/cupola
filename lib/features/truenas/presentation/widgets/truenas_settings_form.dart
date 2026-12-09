@@ -43,6 +43,7 @@ class TrueNasSettingsForm extends ConsumerStatefulWidget {
     required this.invalidate,
     this.initialEdits = const {},
     this.initialRefusal = const [],
+    this.reviewWarning,
   });
 
   final String title;
@@ -71,6 +72,11 @@ class TrueNasSettingsForm extends ConsumerStatefulWidget {
 
   /// Refusals the form opens with, as a save would have left them.
   final List<TrueNasFieldError> initialRefusal;
+
+  /// A warning the review sheet shows under the changes, in the amber fault
+  /// tone, for a change TrueNAS applies at once with no way back. Set it only
+  /// for a form whose save cannot be undone from the app; null for the rest.
+  final String? reviewWarning;
 
   @override
   ConsumerState<TrueNasSettingsForm> createState() =>
@@ -178,7 +184,9 @@ class _TrueNasSettingsFormState extends ConsumerState<TrueNasSettingsForm> {
         case TrueNasTextField():
           final text = _text[field.key]!.text;
           if (settingProblem(field, text) == null) {
-            out[field.key] = settingText(text.trim());
+            out[field.key] =
+                settingText(text.trim()) ??
+                (field.emptyWhenCleared ? '' : null);
           }
         case TrueNasIntField():
           final text = _text[field.key]!.text;
@@ -239,6 +247,7 @@ class _TrueNasSettingsFormState extends ConsumerState<TrueNasSettingsForm> {
       builder: (sheetContext) => TrueNasChangeReviewSheet(
         changes: changes,
         choices: _choiceLists,
+        warning: widget.reviewWarning,
         onApply: () => Navigator.of(sheetContext).pop(true),
         onKeep: () => Navigator.of(sheetContext).pop(false),
       ),
@@ -864,12 +873,17 @@ class TrueNasChangeReviewSheet extends StatelessWidget {
     required this.choices,
     required this.onApply,
     required this.onKeep,
+    this.warning,
   });
 
   final List<TrueNasSettingChange> changes;
   final Map<String, List<TrueNasChoice>> choices;
   final VoidCallback onApply;
   final VoidCallback onKeep;
+
+  /// The form's warning, one sentence under the consequences, with the amber
+  /// warning icon. Null when the form has none.
+  final String? warning;
 
   @override
   Widget build(BuildContext context) {
@@ -920,6 +934,33 @@ class TrueNasChangeReviewSheet extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.xs),
             child: Text(sentence, style: theme.textTheme.bodySmall),
+          ),
+        if (warning case final sentence?)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // The icon is a picture of the tone; the sentence is the text.
+                ExcludeSemantics(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Icon(
+                      Icons.warning_amber_rounded,
+                      size: DesignTokens.sizeIconS,
+                      color: statusToneColor(
+                        Theme.of(context).colorScheme,
+                        StatusTone.warning,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(sentence, style: theme.textTheme.bodySmall),
+                ),
+              ],
+            ),
           ),
         const SizedBox(height: AppSpacing.lg),
         SizedBox(

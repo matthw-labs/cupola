@@ -8,7 +8,7 @@ Rendered from `lib/features/truenas/presentation/widgets/truenas_settings_form.d
 
 - Title and summary: the page name (`GlassAppBar.inPage`) and `TrueNAS · System` in the body. `Cancel` is the one text button in the bar.
 - Sections: a `SectionHeader` over a surface card; rows inside it.
-- Text: optional and clearable (a clear icon, `Clear`, sends `null`); required text cannot be emptied and says `Required` under it.
+- Text: optional and clearable (a clear icon, `Clear`, sends `null`); required text cannot be emptied and says `Required` under it. A text whose server takes the empty string and refuses `null` (the network's domain and second and third name servers) clears to `''`, and reads `Cleared` the same way.
 - Integer: digits only, in its range; outside it says `Enter a whole number from 1 to 65535`.
 - Switch: the platform switch on its row.
 - Choice: the row's value on the right. Seven or fewer options open a menu; a longer list opens a searchable sheet. Past 130% text the value stacks under the label, whole, with the chevron beside it; below it the value wraps to a second line and is never cut. While the list is read, a spinner sits beside the value. If the read fails, the row keeps its value read-only, with `Could not read the choices from TrueNAS.` and `Retry` under it.
@@ -18,11 +18,16 @@ Rendered from `lib/features/truenas/presentation/widgets/truenas_settings_form.d
 
 ## Review
 
-The sheet is the app's `AppBottomSheet`, titled `Apply 2 changes?`. One row per changed field: its label, the old value struck through in the dim ink, then the new one. The consequences of the changed fields follow, one per line, each named once. Two actions, both full width: `Apply 2 changes` (primary), with `Keep editing` under it as the quiet action.
+The sheet is the app's `AppBottomSheet`, titled `Apply 2 changes?`. One row per changed field: its label, the old value struck through in the dim ink, then the new one. The consequences of the changed fields follow, one per line, each named once. When the form carries a review warning, it sits under the consequences as one line with the amber warning icon: the sentence in the meta text colour, one sentence to a screen reader. Two actions, both full width: `Apply 2 changes` (primary), with `Keep editing` under it as the quiet action.
+
+## Review warning
+
+Use it only for a change TrueNAS applies at once and cannot take back from the app, where a wrong value cuts the way Cupola or the apps reach the network. It is the form's, not the field's: it shows whenever the review opens, so a form with a warning says it on every review. The Network forms carry two: `This machine` (`TrueNAS applies this at once and keeps no way back.`, with a second sentence when Cupola reaches TrueNAS by the name being changed) and `The way out` (`TrueNAS applies this at once and keeps no way back. If a value is wrong, the apps lose the internet, and Cupola may lose TrueNAS away from home until it is fixed from a computer at home.`). It is amber, the fault tone, never red and never a block: `Apply 2 changes` and `Keep editing` stay as they are.
 
 ## Anatomy
 
 - The General form: `Place and language` (Time zone, Language where the config carries it, Console keyboard) and `Web UI` (HTTPS port and HTTP port read only, Certificate, Send HTTP to HTTPS).
+- The Network forms (`TrueNasNetwork` card): This machine (Name, Domain) and The way out (Gateway, IPv6 gateway, and the three name servers), each with its review warning.
 - A certificate or redirect change names the restart in its review: `TrueNAS restarts its web UI. Cupola reconnects in a few seconds.`
 
 ## States in the catalog
@@ -40,6 +45,7 @@ Each row speaks its label and its value as one sentence. The read-only link keep
 ## Do / don't
 
 - Do send only the changed keys, and read the config back after a save before the page closes. A save that landed closes on its toast even when the read-back fails, and the provider it names is invalidated, so the screen below reads again.
-- Do map a refusal onto its field with the matcher (`fieldErrorFor`), and say what is left in one banner.
+- Do map a refusal onto its field with the matcher (`fieldErrorFor`), and say what is left in one banner. The network's attributes (`network_configuration_update.ipv4gateway`, `global_configuration_update.nameserver1`) match their bare field as they are.
+- Don't use the review warning for a change that can be undone from the app, or for a line that merely informs: the consequence sentences already say what a change does.
 - Don't write the ports from this form: the app talks to the NAS through them.
 - Don't paint a refusal red: it is a fault, amber.
