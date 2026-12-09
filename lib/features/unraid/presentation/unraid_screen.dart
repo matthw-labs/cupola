@@ -7,6 +7,8 @@ import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/capability_copy.dart';
 import 'package:cupola/core/capability/connection_capability.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
+import 'package:cupola/core/lifecycle/page_activity.dart';
+import 'package:cupola/core/network/write_outcome.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/status/silence_age.dart';
 import 'package:cupola/core/theme.dart';
@@ -21,8 +23,10 @@ import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
-import 'package:cupola/features/unraid/domain/unraid_alerts.dart';
 import 'package:cupola/features/unraid/domain/models/unraid_models.dart';
+import 'package:cupola/features/unraid/domain/unraid_alerts.dart';
+import 'package:cupola/features/unraid/domain/unraid_array_words.dart';
+import 'package:cupola/features/unraid/presentation/unraid_actions.dart';
 import 'package:cupola/features/unraid/presentation/unraid_capability.dart';
 import 'package:cupola/features/unraid/presentation/unraid_provider.dart';
 
@@ -49,18 +53,19 @@ enum UnraidSection { array, docker, vms, notifications, shares }
 /// the tab that carries the identity block and the readouts, and repeating them
 /// on a section tab would be the same four figures twice in one scroll.
 ///
-/// **Two pages write; Array, Docker and Shares only read.** The contract this
-/// app is written against (`test/fixtures/unraid/schema_v4.25.3.graphql` and
-/// `schema_v4.37.11.graphql`) declares two mutations Cupola uses:
-/// `vm { start stop resume … }` and `archiveNotification`, and those are the
-/// VMs and Notifications writes, each gated on the key's scope
-/// (`unraid_capability.dart`). Container writes stay absent on purpose:
-/// decision 14 draws Stop and Restart a container, but
-/// the contract declares no container mutation, and guessing a name would ship
-/// a confirm dialog that names the user's server and then fails, which is
-/// worse than not offering it. See the notes on
-/// `UnraidDockerContainer.condition` for the half that *is* readable from what
-/// the API already returns.
+/// **Four pages write, and Shares reads.** The contract this app is written
+/// against (`test/fixtures/unraid/schema_v4.25.3.graphql` and
+/// `schema_v4.37.11.graphql`) declares the mutations under each: VMs (`vm {
+/// start stop pause resume forceStop reboot }`), containers (`docker { start
+/// stop }`), the parity check (`parityCheck { start pause resume cancel }`) and
+/// notifications (`archiveNotification`, `archiveAll`). Each tab's writes are
+/// gated on the key's scope for that resource (`unraid_capability.dart`), as
+/// the VMs tab always was. Container **restart**, **update** and **remove** are
+/// not offered: they exist from 4.37.11 only, and a document asking for one is
+/// rejected whole by a 7.2 server.
+///
+/// No tab root prints its own heading. The tab bar names the place, as it does
+/// on TrueNAS, and "Containers" under **Docker** was the same word twice.
 class UnraidScreen extends ConsumerWidget {
   /// The array half: Unraid's Array tab.
   const UnraidScreen.array({super.key, this.topPadding = 0})
@@ -166,6 +171,7 @@ class _UnraidSection extends ConsumerWidget {
     }
     AsyncValue<T> lastSaid<T>(AsyncValue<T> value) =>
         lastReadUnderBand(value, banded: failed != null);
+    final connectionId = capabilityConnectionId(ref, ServiceKey.unraid);
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -189,46 +195,47 @@ class _UnraidSection extends ConsumerWidget {
             ),
           ...switch (section) {
             UnraidSection.array => [
-              const SectionHeader(title: 'Array disks', showChevron: false),
-              const SizedBox(height: AppSpacing.xxs),
+              CapabilityBannerSlot(
+                connectionId: connectionId,
+                copy: unraidArrayCopy,
+                resources: {UnraidResource.array.name},
+              ),
+              _ParitySection(
+                arrayAsync: lastSaid(ref.watch(unraidArrayProvider)),
+              ),
               _DiskList(arrayAsync: lastSaid(ref.watch(unraidArrayProvider))),
             ],
-            UnraidSection.docker => _dockerChildren(
-              lastSaid(ref.watch(unraidDockerProvider)),
-            ),
+            UnraidSection.docker => [
+              CapabilityBannerSlot(
+                connectionId: connectionId,
+                copy: unraidDockerCopy,
+                resources: {UnraidResource.docker.name},
+              ),
+              _DockerList(
+                dockerAsync: lastSaid(ref.watch(unraidDockerProvider)),
+              ),
+            ],
             UnraidSection.vms => [
               CapabilityBannerSlot(
-                connectionId: capabilityConnectionId(ref, ServiceKey.unraid),
+                connectionId: connectionId,
                 copy: unraidVmsCopy,
                 resources: {UnraidResource.vms.name},
               ),
-              const SectionHeader(
-                title: 'Virtual machines',
-                showChevron: false,
-              ),
-              const SizedBox(height: AppSpacing.xxs),
               _VmList(vmsAsync: lastSaid(ref.watch(unraidVmsProvider))),
             ],
             UnraidSection.notifications => [
               CapabilityBannerSlot(
-                connectionId: capabilityConnectionId(ref, ServiceKey.unraid),
+                connectionId: connectionId,
                 copy: unraidNotificationsCopy,
                 resources: {UnraidResource.notifications.name},
               ),
-              const SectionHeader(
-                title: 'Unread notifications',
-                showChevron: false,
-              ),
-              const SizedBox(height: AppSpacing.xxs),
-              _NotificationList(
-                notificationsAsync: lastSaid(
-                  ref.watch(unraidNotificationsProvider),
-                ),
+              _NotificationsTab(
+                connectionId: connectionId,
+                unread: lastSaid(ref.watch(unraidNotificationsProvider)),
+                banded: failed != null,
               ),
             ],
             UnraidSection.shares => [
-              const SectionHeader(title: 'Shares', showChevron: false),
-              const SizedBox(height: AppSpacing.xxs),
               _ShareList(
                 sharesAsync: lastSaid(ref.watch(unraidSharesProvider)),
               ),
@@ -238,50 +245,6 @@ class _UnraidSection extends ConsumerWidget {
       ),
     );
   }
-
-  List<Widget> _dockerChildren(
-    AsyncValue<List<UnraidDockerContainer>> dockerAsync,
-  ) => [
-    SectionHeader(
-      title: 'Containers',
-      showChevron: false,
-      // The board heads this section with "14 containers · 12 running ·
-      // 1 stopped · 1 unhealthy". Only the arms the payload can answer
-      // are printed, and none of them before the load resolves: a header
-      // reading "0 running" while the request is still in flight states
-      // the one thing we do not yet know.
-      subtitle: dockerAsync.asData == null
-          ? null
-          : _dockerTally(dockerAsync.requireValue),
-    ),
-    const SizedBox(height: AppSpacing.xxs),
-    _DockerList(dockerAsync: dockerAsync),
-  ];
-}
-
-/// `14 containers · 12 running · 1 unhealthy`: only the arms that are non-zero.
-///
-/// A tally that printed every arm would read "0 unhealthy" on a healthy server,
-/// which is a sentence about a problem where there is none.
-String _dockerTally(List<UnraidDockerContainer> containers) {
-  int count(UnraidContainerCondition condition) =>
-      containers.where((c) => c.condition == condition).length;
-
-  final running = count(UnraidContainerCondition.running);
-  final unhealthy = count(UnraidContainerCondition.unhealthy);
-  final stopped = count(UnraidContainerCondition.stopped);
-  final crashed =
-      count(UnraidContainerCondition.exitedUnexpectedly) +
-      count(UnraidContainerCondition.restarting) +
-      count(UnraidContainerCondition.dead);
-
-  return [
-    '${containers.length} containers',
-    if (running > 0) '$running running',
-    if (stopped > 0) '$stopped stopped',
-    if (unhealthy > 0) '$unhealthy unhealthy',
-    if (crashed > 0) '$crashed failed',
-  ].join(dotSeparator);
 }
 
 /// Re-reads what the tab on screen draws, and nothing else.
@@ -292,8 +255,7 @@ String _dockerTally(List<UnraidDockerContainer> containers) {
 /// invalidated by both, because both are what the Dashboard card reads.
 void _invalidate(WidgetRef ref, UnraidSection section) {
   // A refresh is the moment to find out the key was given permissions it did
-  // not have when the page opened, on every section that has writes and on
-  // Shares, whose writes are the next to land.
+  // not have when the page opened, on every section that has writes.
   void recheck() => recheckCapability(
     ref,
     ref.read(activeInstanceProvider(ServiceKey.unraid))?.id ?? '',
@@ -301,13 +263,16 @@ void _invalidate(WidgetRef ref, UnraidSection section) {
   switch (section) {
     case UnraidSection.array:
       ref.invalidate(unraidArrayProvider);
+      recheck();
     case UnraidSection.docker:
       ref.invalidate(unraidDockerProvider);
+      recheck();
     case UnraidSection.vms:
       ref.invalidate(unraidVmsProvider);
       recheck();
     case UnraidSection.notifications:
       ref.invalidate(unraidNotificationsProvider);
+      ref.invalidate(unraidArchivedNotificationsProvider);
       recheck();
     case UnraidSection.shares:
       ref.invalidate(unraidSharesProvider);
@@ -327,10 +292,12 @@ class _VmList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => vmsAsync.when(
     data: (vms) => vms.isEmpty
-        ? const _UnraidEmpty(message: 'No virtual machines reported.')
-        : Column(
-            children: vms.map((vm) => _VmTile(vm: vm)).toList(growable: false),
-          ),
+        ? const AppEmptyState(
+            icon: Icons.computer_rounded,
+            title: 'No virtual machines',
+            message: 'Unraid reports no virtual machines on this server.',
+          )
+        : Column(children: [for (final vm in vms) _VmTile(vm: vm)]),
     loading: () => const ListRowsShimmer(count: 3),
     error: (error, _) => InlineErrorRetry(
       message: sectionFailureMessage(
@@ -349,6 +316,20 @@ class _VmTile extends ConsumerWidget {
   const _VmTile({required this.vm});
   final UnraidVm vm;
 
+  /// The actions a VM offers, by the state it is in. The same ladder TrueNAS's
+  /// instances use, with the two arms Unraid's API also declares: a paused VM
+  /// can be resumed or force-stopped, and a wedged one can be force-stopped
+  /// instead of waiting on a stop that will not land.
+  List<UnraidVmAction> get _actions => vm.isRunning
+      ? const [
+          UnraidVmAction.stop,
+          UnraidVmAction.reboot,
+          UnraidVmAction.forceStop,
+        ]
+      : vm.isPaused
+      ? const [UnraidVmAction.resume, UnraidVmAction.forceStop]
+      : const [UnraidVmAction.start];
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final color = statusToneColor(
@@ -356,33 +337,73 @@ class _VmTile extends ConsumerWidget {
       vm.tone,
       surface: Theme.of(context).colorScheme.surface,
     );
-    final action = vm.isRunning
-        ? UnraidVmAction.stop
-        : (vm.isPaused ? UnraidVmAction.resume : UnraidVmAction.start);
     final connectionId = capabilityConnectionId(ref, ServiceKey.unraid);
+    final actions = _actions;
     return _UnraidTile(
       icon: Icons.computer_rounded,
       iconColor: color,
       title: vm.name,
       // `PMSUSPENDED` and `SHUTOFF` are libvirt's words, not anyone else's.
       detail: _vmStateLabel(vm.state),
-      trailing: CapabilityGatedAction.icon(
-        service: ServiceKey.unraid,
-        connectionId: connectionId,
-        resource: UnraidResource.vms.name,
-        hint: unraidVmsCopy.hint,
-        blockedMessage: 'This Unraid key can\'t start or stop VMs.',
-        // `_actionVerb`, not `action.graphQl`: the mutation's field name is a
-        // wire detail and "forceStop Kodi" is not a sentence.
-        tooltip: '${_actionVerb(action)} ${vm.name}',
-        onTap: () => _run(context, ref, action, connectionId),
-        icon: Icon(
-          action == UnraidVmAction.start || action == UnraidVmAction.resume
-              ? Icons.play_arrow_rounded
-              : Icons.stop_rounded,
-          size: DesignTokens.sizeIcon,
-        ),
-      ),
+      trailing: actions.length == 1
+          ? CapabilityGatedAction.icon(
+              service: ServiceKey.unraid,
+              connectionId: connectionId,
+              resource: UnraidResource.vms.name,
+              hint: unraidVmsCopy.hint,
+              blockedMessage: 'This Unraid key can\'t start or stop VMs.',
+              tooltip: '${_actionVerb(actions.single)} ${vm.name}',
+              onTap: () => _run(context, ref, actions.single, connectionId),
+              // Green for a start, as TrueNAS's stopped instances draw it.
+              icon: Icon(
+                actions.single == UnraidVmAction.start
+                    ? Icons.play_arrow_rounded
+                    : Icons.stop_rounded,
+                size: DesignTokens.sizeIcon,
+                color: actions.single == UnraidVmAction.start
+                    ? statusToneColor(
+                        Theme.of(context).colorScheme,
+                        StatusTone.success,
+                      )
+                    : null,
+              ),
+            )
+          : PopupMenuButton<UnraidVmAction>(
+              icon: const Icon(
+                Icons.more_vert_rounded,
+                size: DesignTokens.sizeIcon,
+              ),
+              tooltip: 'Actions for ${vm.name}',
+              onSelected: (action) async {
+                // Never a disabled item: it drops off the screen reader's path
+                // and takes the explanation with it. The label is dimmed and
+                // the tap answers instead.
+                if (!capabilityWriteAllowed(
+                  context,
+                  ref,
+                  service: ServiceKey.unraid,
+                  connectionId: connectionId,
+                  resource: UnraidResource.vms.name,
+                  blockedMessage: 'This Unraid key can\'t start or stop VMs.',
+                )) {
+                  return;
+                }
+                await _run(context, ref, action, connectionId);
+              },
+              itemBuilder: (context) => [
+                for (final action in actions)
+                  PopupMenuItem(
+                    value: action,
+                    child: CapabilityGatedMenuLabel(
+                      service: ServiceKey.unraid,
+                      connectionId: connectionId,
+                      resource: UnraidResource.vms.name,
+                      text: _actionLabel(action),
+                      hint: unraidVmsCopy.hint,
+                    ),
+                  ),
+              ],
+            ),
     );
   }
 
@@ -392,25 +413,39 @@ class _VmTile extends ConsumerWidget {
     UnraidVmAction action,
     String connectionId,
   ) async {
-    // The scope is gated at the tap (`CapabilityGatedAction.icon`), before the
+    // The scope is gated at the tap (`CapabilityGatedAction.icon` for the one
+    // action a VM has, `capabilityWriteAllowed` for the menu), before the
     // confirmation below is ever drawn.
-    if (action == UnraidVmAction.stop) {
-      final host =
-          ref
-              .read(serviceSummaryProvider(ServiceKey.unraid))
-              .asData
-              ?.value
-              .host ??
-          'this Unraid host';
-      // The shared confirmation, not a hand-built `AlertDialog`: the same
-      // title row, neutral button and verb-first label as every other one.
-      final result = await showAppConfirmDialog(
-        context: context,
-        title: 'Stop ${vm.name}?',
-        message: 'This stops the VM on $host.',
-        confirmLabel: 'Stop VM',
-      );
-      if (!result.confirmed || !context.mounted) return;
+    switch (action) {
+      case UnraidVmAction.stop:
+      case UnraidVmAction.reboot:
+        // The shared question, the same TrueNAS's instances ask: one definition
+        // for both servers, so a stop reads the same on each.
+        final confirmed = await confirmInstanceStopOrRestart(
+          context,
+          name: vm.name,
+          restart: action == UnraidVmAction.reboot,
+        );
+        if (!confirmed || !context.mounted) return;
+        break;
+      case UnraidVmAction.forceStop:
+        // Always asks, and says what it is: a force stop is the plug, and
+        // whatever is inside goes with it.
+        final result = await showAppConfirmDialog(
+          context: context,
+          title: 'Force stop ${vm.name}?',
+          message:
+              'It is like pulling the plug: anything running inside it is '
+              'lost.',
+          confirmLabel: 'Force stop',
+          icon: Icons.power_settings_new_rounded,
+        );
+        if (!result.confirmed || !context.mounted) return;
+        break;
+      case UnraidVmAction.start:
+      case UnraidVmAction.pause:
+      case UnraidVmAction.resume:
+        break;
     }
     try {
       // **The boolean is the answer, not the absence of a throw.** Unraid
@@ -445,6 +480,9 @@ class _VmTile extends ConsumerWidget {
       )) {
         return;
       }
+      // The VM may have changed state anyway: read the list back so the row
+      // offers what the server now holds, as a container's row does.
+      if (writeMayHaveLanded(error)) ref.invalidate(unraidVmsProvider);
       SnackBarHelper.error(
         context,
         'Could not ${_actionVerb(action)} ${vm.name}. '
@@ -478,21 +516,161 @@ String _actionVerb(UnraidVmAction action) => switch (action) {
   UnraidVmAction.pause => 'pause',
   UnraidVmAction.resume => 'resume',
   UnraidVmAction.forceStop => 'force stop',
-  UnraidVmAction.reboot => 'reboot',
+  UnraidVmAction.reboot => 'restart',
 };
 
+/// The action as a menu names it: the verb, capitalised.
+String _actionLabel(UnraidVmAction action) => switch (action) {
+  UnraidVmAction.start => 'Start',
+  UnraidVmAction.stop => 'Stop',
+  UnraidVmAction.pause => 'Pause',
+  UnraidVmAction.resume => 'Resume',
+  UnraidVmAction.forceStop => 'Force stop',
+  UnraidVmAction.reboot => 'Restart',
+};
+
+/// The Notifications tab: the unread list, the archived one, and the one action
+/// that clears them all.
+///
+/// Two lists because Unraid keeps two: `notifications { list(filter:) }` takes
+/// the type, and archiving moves a record from one to the other. The archived
+/// list is read only when its pill is chosen, so a page nobody archives from
+/// costs one request.
+class _NotificationsTab extends ConsumerStatefulWidget {
+  const _NotificationsTab({
+    required this.connectionId,
+    required this.unread,
+    required this.banded,
+  });
+
+  final String connectionId;
+
+  /// The unread read, as the section has it (already collapsed under a band
+  /// when the probe failed but the read stands).
+  final AsyncValue<UnraidNotifications> unread;
+
+  /// Whether a fault band sits above this tab, so a later read of the archived
+  /// half is drawn the same way the unread half is.
+  final bool banded;
+
+  @override
+  ConsumerState<_NotificationsTab> createState() => _NotificationsTabState();
+}
+
+class _NotificationsTabState extends ConsumerState<_NotificationsTab> {
+  UnraidNotificationType _type = UnraidNotificationType.unread;
+
+  @override
+  Widget build(BuildContext context) {
+    final archived = _type == UnraidNotificationType.archive
+        ? lastReadUnderBand(
+            ref.watch(unraidArchivedNotificationsProvider),
+            banded: widget.banded,
+          )
+        : null;
+    final current = archived ?? widget.unread;
+    // Both counts ride on either payload: `notifications { overview }` answers
+    // the unread and the archived totals together, so a pill's figure does not
+    // depend on which list is drawn.
+    final counts = current.value;
+    final unreadCount = counts?.unread.total?.toString();
+    final archivedCount = counts?.archived.total?.toString();
+    // Offered over the unread list alone, and only while it holds something:
+    // over the archive, or over nothing, the button would promise a change
+    // that cannot happen.
+    final canArchiveAll =
+        _type == UnraidNotificationType.unread &&
+        (widget.unread.value?.items.isNotEmpty ?? false);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          // On the rows' gutter: the pills are the tab's header row, and a
+          // header that starts 16pt left of its list reads as another page's.
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          child: Row(
+            children: [
+              Expanded(
+                child: SelectionPills.wrap(
+                  values: UnraidNotificationType.values,
+                  selected: _type,
+                  labelBuilder: (type) => type == UnraidNotificationType.unread
+                      ? 'Unread'
+                      : 'Archived',
+                  countBuilder: (type) => type == UnraidNotificationType.unread
+                      ? unreadCount
+                      : archivedCount,
+                  onSelected: (type) => setState(() => _type = type),
+                ),
+              ),
+              // The tab's end of the header row, where a section's action sits.
+              if (canArchiveAll)
+                CapabilityGatedAction.builder(
+                  service: ServiceKey.unraid,
+                  connectionId: widget.connectionId,
+                  resource: UnraidResource.notifications.name,
+                  hint: unraidNotificationsCopy.hint,
+                  blockedMessage:
+                      'This Unraid key can\'t archive notifications.',
+                  onTap: () => archiveAllUnraidNotifications(
+                    context,
+                    ref,
+                    connectionId: widget.connectionId,
+                  ),
+                  builder: (context, onPressed, annotate) => TextButton(
+                    onPressed: onPressed,
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(44, 44),
+                      visualDensity: VisualDensity.standard,
+                    ),
+                    child: annotate(const Text('Archive all')),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        _NotificationList(
+          notificationsAsync: current,
+          connectionId: widget.connectionId,
+          archived: _type == UnraidNotificationType.archive,
+        ),
+      ],
+    );
+  }
+}
+
 class _NotificationList extends ConsumerWidget {
-  const _NotificationList({required this.notificationsAsync});
+  const _NotificationList({
+    required this.notificationsAsync,
+    required this.connectionId,
+    required this.archived,
+  });
   final AsyncValue<UnraidNotifications> notificationsAsync;
+  final String connectionId;
+  final bool archived;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => notificationsAsync.when(
     data: (value) => value.items.isEmpty
-        ? const _UnraidEmpty(message: 'No unread notifications.')
+        ? AppEmptyState(
+            icon: Icons.notifications_none_rounded,
+            title: archived ? 'Nothing archived' : 'No unread notifications',
+            message: archived
+                ? 'Notifications Unraid has archived are kept here.'
+                : 'Unraid has nothing waiting for you.',
+          )
         : Column(
-            children: value.items
-                .map((item) => _NotificationTile(item: item))
-                .toList(growable: false),
+            children: [
+              for (final item in value.items)
+                _NotificationTile(
+                  item: item,
+                  // An archived row offers nothing: it is a record, not a
+                  // thing to act on.
+                  archival: archived ? null : connectionId,
+                ),
+            ],
           ),
     loading: () => const ListRowsShimmer(count: 4),
     error: (error, _) => InlineErrorRetry(
@@ -503,14 +681,20 @@ class _NotificationList extends ConsumerWidget {
       ),
       error: error,
       service: ServiceKey.unraid,
-      onRetry: () => ref.invalidate(unraidNotificationsProvider),
+      onRetry: () => archived
+          ? ref.invalidate(unraidArchivedNotificationsProvider)
+          : ref.invalidate(unraidNotificationsProvider),
     ),
   );
 }
 
 class _NotificationTile extends ConsumerWidget {
-  const _NotificationTile({required this.item});
+  const _NotificationTile({required this.item, required this.archival});
   final UnraidNotification item;
+
+  /// The connection to archive against, or null for a row that offers nothing
+  /// (an archived one).
+  final String? archival;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -519,46 +703,29 @@ class _NotificationTile extends ConsumerWidget {
       item.tone,
       surface: Theme.of(context).colorScheme.surface,
     );
-    final connectionId = capabilityConnectionId(ref, ServiceKey.unraid);
+    final archive = archival;
     return _UnraidTile(
       icon: Icons.notifications_outlined,
       iconColor: color,
       title: item.title.isEmpty ? item.subject : item.title,
       detail: item.description.isEmpty ? item.subject : item.description,
-      trailing: CapabilityGatedAction.icon(
-        service: ServiceKey.unraid,
-        connectionId: connectionId,
-        resource: UnraidResource.notifications.name,
-        hint: unraidNotificationsCopy.hint,
-        blockedMessage: 'This Unraid key can\'t archive notifications.',
-        tooltip: 'Archive notification',
-        onTap: () async {
-          try {
-            await ref.read(unraidClientProvider).archiveNotification(item.id);
-            ref.invalidate(unraidNotificationsProvider);
-          } catch (error) {
-            if (!context.mounted) return;
-            if (reportCapabilityRefusal(
-              context,
-              ref,
-              CapabilityTarget(
-                connectionId: connectionId,
-                copy: unraidNotificationsCopy,
+      trailing: archive == null
+          ? null
+          : CapabilityGatedAction.icon(
+              service: ServiceKey.unraid,
+              connectionId: archive,
+              resource: UnraidResource.notifications.name,
+              hint: unraidNotificationsCopy.hint,
+              blockedMessage: 'This Unraid key can\'t archive notifications.',
+              tooltip: 'Archive notification',
+              onTap: () => archiveUnraidNotification(
+                context,
+                ref,
+                notification: item,
+                connectionId: archive,
               ),
-              error,
-            )) {
-              return;
-            }
-            SnackBarHelper.error(
-              context,
-              'Could not archive this notification. '
-              '${writeFailureReason(ServiceKey.unraid, error)}',
-              cause: error,
-            );
-          }
-        },
-        icon: const Icon(Icons.archive_outlined),
-      ),
+              icon: const Icon(Icons.archive_outlined),
+            ),
     );
   }
 }
@@ -570,7 +737,11 @@ class _ShareList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => sharesAsync.when(
     data: (shares) => shares.isEmpty
-        ? const _UnraidEmpty(message: 'No shares reported.')
+        ? const AppEmptyState(
+            icon: Icons.folder_outlined,
+            title: 'No shares',
+            message: 'Unraid reports no user shares on this server.',
+          )
         : Column(
             children: shares
                 .map((share) {
@@ -610,17 +781,6 @@ class _ShareList extends ConsumerWidget {
       service: ServiceKey.unraid,
       onRetry: () => ref.invalidate(unraidSharesProvider),
     ),
-  );
-}
-
-class _UnraidEmpty extends StatelessWidget {
-  const _UnraidEmpty({required this.message});
-  final String message;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(AppSpacing.lg),
-    child: Text(message),
   );
 }
 
@@ -672,6 +832,252 @@ class _UnraidTile extends StatelessWidget {
   );
 }
 
+/// The parity check's card: what it is doing, how far it got, and the four
+/// verbs that act on it, drawn like TrueNAS's scrub card on a pool page.
+///
+/// Nothing when the array answered without a check (`parityCheckStatus` is
+/// non-null in the SDL, so this is a server that renamed it) and nothing while
+/// the array is still on its way: the disk list below says which of the two it
+/// is. A check that never ran still draws: the card is where Start lives.
+class _ParitySection extends ConsumerWidget {
+  const _ParitySection({required this.arrayAsync});
+  final AsyncValue<UnraidArray> arrayAsync;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final check = arrayAsync.value?.parityCheck;
+    if (check == null) return const SizedBox.shrink();
+
+    // A running check is read again on the Overview's five seconds, and only
+    // while this tab is the page on screen.
+    if (check.running) {
+      ref.watchWhileLive(context, unraidParityPollProvider);
+    }
+    final connectionId = capabilityConnectionId(ref, ServiceKey.unraid);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final amber = statusToneColor(colorScheme, StatusTone.warning);
+    final paused = check.paused;
+    final running = check.running;
+    final percent = check.progress;
+
+    final errorsSoFar = running ? unraidParityErrorsSoFar(check.errors) : null;
+    final errorsFound = running ? null : unraidParityErrorsFound(check.errors);
+    final speed = running ? unraidParitySpeedWord(check) : '';
+    final lastRun = unraidParityLastRunWord(check);
+    // Nothing worth a line while a check runs and has neither a speed nor a
+    // count yet, and nothing for a paused one, whose hint already says it all.
+    final showFacts =
+        !paused &&
+        (running
+            ? speed.isNotEmpty || errorsSoFar != null
+            : lastRun.isNotEmpty || errorsFound != null || check.neverRun);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.xs,
+      ),
+      child: AppCard.surfaceOutlined(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              running
+                  ? unraidParityRunningTitle(check)
+                  : paused
+                  ? unraidParityPausedTitle(check)
+                  : unraidParityIdleTitle,
+              style: theme.textTheme.titleSmall!.weight(FontWeight.w600),
+            ),
+            if (running && percent != null) ...[
+              const SizedBox(height: AppSpacing.sm),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(3),
+                child: LinearProgressIndicator(
+                  value: (percent / 100).clamp(0, 1).toDouble(),
+                  minHeight: 6,
+                  color: colorScheme.onSurfaceVariant,
+                  backgroundColor: colorScheme.surfaceContainerHighest,
+                ),
+              ),
+            ],
+            if (paused) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                unraidParityResumeHint,
+                style: theme.textTheme.labelSmall!.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+            // The figure line: the speed and the errors while a check runs, the
+            // last check's date, length and errors once it has stopped. The
+            // errors are the only part that takes a tone, and only when there
+            // are some: a scan that found nothing is not a fault. A paused
+            // check draws neither, as TrueNAS's scrub card does: its hint says
+            // what Resume does, and a figure it is not moving reads as stalled.
+            if (showFacts) ...[
+              const SizedBox(height: AppSpacing.xs),
+              _ParityFacts(
+                lead: running ? speed : lastRun,
+                errors: running ? errorsSoFar : errorsFound,
+                empty: !running && check.neverRun
+                    ? unraidParityNeverRunWord
+                    : null,
+                // Amber only when the check found some: a scan that found
+                // nothing is not a fault.
+                fault: (check.errors ?? 0) > 0,
+                errorColor: amber,
+              ),
+            ],
+            const SizedBox(height: AppSpacing.md),
+            _controls(
+              context,
+              ref,
+              connectionId: connectionId,
+              paused: paused,
+              running: running,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _controls(
+    BuildContext context,
+    WidgetRef ref, {
+    required String connectionId,
+    required bool running,
+    required bool paused,
+  }) {
+    Widget button(String label, VoidCallback onTap) =>
+        CapabilityGatedAction.builder(
+          service: ServiceKey.unraid,
+          connectionId: connectionId,
+          resource: UnraidResource.array.name,
+          hint: unraidArrayCopy.hint,
+          blockedMessage: 'This Unraid key can\'t run a parity check.',
+          onTap: onTap,
+          builder: (context, onPressed, annotate) => OutlinedButton(
+            onPressed: onPressed,
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(44, 44),
+              visualDensity: VisualDensity.standard,
+            ),
+            child: annotate(Text(label)),
+          ),
+        );
+
+    if (!running && !paused) {
+      return Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: button(
+          'Start check',
+          () => runUnraidParityAction(
+            context,
+            ref,
+            action: UnraidParityAction.start,
+            connectionId: connectionId,
+          ),
+        ),
+      );
+    }
+    final primary = paused
+        ? button(
+            'Resume',
+            () => runUnraidParityAction(
+              context,
+              ref,
+              action: UnraidParityAction.resume,
+              connectionId: connectionId,
+            ),
+          )
+        : button(
+            'Pause',
+            () => runUnraidParityAction(
+              context,
+              ref,
+              action: UnraidParityAction.pause,
+              connectionId: connectionId,
+            ),
+          );
+    final cancel = button(
+      'Cancel check',
+      () => runUnraidParityAction(
+        context,
+        ref,
+        action: UnraidParityAction.cancel,
+        connectionId: connectionId,
+      ),
+    );
+    // Stacked past 130%, as the app page's actions stack: a label is never
+    // clipped to keep two buttons on one line.
+    if (MediaQuery.textScalerOf(context).scale(16) > 16 * 1.3) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          primary,
+          const SizedBox(height: AppSpacing.sm),
+          cancel,
+        ],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(child: primary),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(child: cancel),
+      ],
+    );
+  }
+}
+
+/// The parity card's figure line: a lead sentence, then the errors clause in
+/// the fault tone when there are errors to report.
+class _ParityFacts extends StatelessWidget {
+  const _ParityFacts({
+    required this.lead,
+    required this.errors,
+    required this.fault,
+    required this.errorColor,
+    this.empty,
+  });
+
+  final String lead;
+  final String? errors;
+  final String? empty;
+
+  /// Whether the errors clause reports errors, which paints it amber.
+  final bool fault;
+  final Color errorColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final words = empty ?? lead;
+    return Text.rich(
+      TextSpan(
+        style: theme.textTheme.labelSmall!.tabular.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+        children: [
+          if (words.isNotEmpty) TextSpan(text: words),
+          if (words.isNotEmpty && errors != null)
+            const TextSpan(text: dotSeparator),
+          if (errors != null)
+            TextSpan(
+              text: errors,
+              style: fault ? TextStyle(color: errorColor) : null,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The slots, in Unraid's own order: parity, then the data drives, then cache.
 class _DiskList extends ConsumerWidget {
   const _DiskList({required this.arrayAsync});
 
@@ -681,19 +1087,16 @@ class _DiskList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return arrayAsync.when(
       data: (array) {
-        // Parity and cache with the data drives, as Unraid lists them.
         final drives = array.drives;
         if (drives.isEmpty) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
-            ),
-            child: Text('No array disks reported.'),
+          return const AppEmptyState(
+            icon: Icons.storage_rounded,
+            title: 'No array disks',
+            message: 'Unraid reports no drives in this array.',
           );
         }
         return Column(
-          children: drives.map((disk) => _DiskTile(disk: disk)).toList(),
+          children: [for (final disk in drives) _DiskTile(disk: disk)],
         );
       },
       loading: () => const ListRowsShimmer(),
@@ -715,6 +1118,15 @@ class _DiskTile extends StatelessWidget {
   const _DiskTile({required this.disk});
 
   final UnraidDisk disk;
+
+  /// The detail line's parts: the slot's state, then its size and device, then
+  /// the errors it reported. The last one is painted amber on its own, as
+  /// TrueNAS's disk rows paint theirs; the rest stays in the metadata ink.
+  List<String> get _details => [
+    if (disk.status.isNotEmpty) unraidDiskStatusWords(disk.status),
+    if (unraidDiskSizeLine(disk).isNotEmpty) unraidDiskSizeLine(disk),
+    if (disk.hasErrors) unraidDiskErrorsClause(disk.numErrors!),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -739,6 +1151,18 @@ class _DiskTile extends StatelessWidget {
       surface: colorScheme.surface,
       tintAlpha: 0.12,
     );
+    final details = _details;
+    // Past 130% the reading size the row's own width cannot hold a name, a
+    // clause and a figure side by side: the figure drops under the clauses
+    // rather than squeezing them into a column three words wide.
+    final stacked = MediaQuery.textScalerOf(context).scale(16) > 16 * 1.3;
+    final reading = Text(
+      tempLabel,
+      style: Theme.of(context).textTheme.labelMedium!
+          .weight(FontWeight.w600)
+          .tabular
+          .copyWith(color: disk.warm ? tone : colorScheme.onSurfaceVariant),
+    );
 
     return Semantics(
       container: true,
@@ -748,6 +1172,8 @@ class _DiskTile extends StatelessWidget {
       label: [
         unraidSlotName(disk.name),
         if (disk.status.isNotEmpty) unraidDiskStatusWords(disk.status),
+        if (unraidDiskSizeLine(disk).isNotEmpty) unraidDiskSizeLine(disk),
+        if (disk.hasErrors) unraidDiskErrorsClause(disk.numErrors!),
         disk.spunDown ? 'spun down' : '${disk.temp} degrees',
       ].join(', '),
       child: ExcludeSemantics(
@@ -794,33 +1220,49 @@ class _DiskTile extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        if (disk.status.isNotEmpty)
-                          Text(
-                            unraidDiskStatusWords(disk.status),
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(
-                                  color: disk.tone == StatusTone.warning
-                                      ? tone
-                                      : colorScheme.onSurfaceVariant,
-                                ),
-                            maxLines: 1,
+                        if (details.isNotEmpty)
+                          Text.rich(
+                            TextSpan(
+                              // The whole line is amber only when the slot
+                              // itself is the fault (flagged by the array, or
+                              // running warm), as it was before the errors
+                              // clause; reported errors tint their own clause.
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: disk.flagged || disk.warm
+                                        ? tone
+                                        : colorScheme.onSurfaceVariant,
+                                  ),
+                              children: [
+                                for (final (index, part)
+                                    in details.indexed) ...[
+                                  if (index > 0)
+                                    const TextSpan(text: dotSeparator),
+                                  TextSpan(
+                                    text: part,
+                                    // Only the errors clause takes the tone:
+                                    // a big drive is not a fault, and amber on
+                                    // the whole line would say it was.
+                                    style:
+                                        disk.hasErrors &&
+                                            index == details.length - 1
+                                        ? TextStyle(color: tone)
+                                        : null,
+                                  ),
+                                ],
+                              ],
+                            ),
+                            maxLines: stacked ? 3 : 2,
                             overflow: TextOverflow.ellipsis,
                           ),
+                        if (stacked) ...[const SizedBox(height: 2), reading],
                       ],
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Text(
-                    tempLabel,
-                    style: Theme.of(context).textTheme.labelMedium!
-                        .weight(FontWeight.w600)
-                        .tabular
-                        .copyWith(
-                          color: disk.warm
-                              ? tone
-                              : colorScheme.onSurfaceVariant,
-                        ),
-                  ),
+                  if (!stacked) ...[
+                    const SizedBox(width: AppSpacing.sm),
+                    reading,
+                  ],
                 ],
               ),
             ),
@@ -841,21 +1283,20 @@ class _DockerList extends ConsumerWidget {
     return dockerAsync.when(
       data: (containers) {
         if (containers.isEmpty) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
-            ),
-            child: Text('No containers reported.'),
+          return const AppEmptyState(
+            icon: Icons.widgets_outlined,
+            title: 'No containers',
+            message: 'Unraid reports no Docker containers on this server.',
           );
         }
         final sorted = [
           ...containers,
         ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
         return Column(
-          children: sorted
-              .map((container) => _ContainerTile(container: container))
-              .toList(),
+          children: [
+            for (final container in sorted)
+              _ContainerTile(container: container),
+          ],
         );
       },
       loading: () => const ListRowsShimmer(),
@@ -873,7 +1314,7 @@ class _DockerList extends ConsumerWidget {
   }
 }
 
-class _ContainerTile extends StatelessWidget {
+class _ContainerTile extends ConsumerWidget {
   const _ContainerTile({required this.container});
 
   final UnraidDockerContainer container;
@@ -897,7 +1338,7 @@ class _ContainerTile extends StatelessWidget {
   };
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = Theme.of(context).colorScheme;
     // Decision 15 in one line: green for up and healthy, amber for a fault the
     // server told us about, neutral for a stop somebody chose. The tone comes
@@ -910,28 +1351,37 @@ class _ContainerTile extends StatelessWidget {
       surface: colorScheme.surface,
     );
     final neutral = container.tone == StatusTone.neutral;
+    final connectionId = capabilityConnectionId(ref, ServiceKey.unraid);
+    // A container that is up can be stopped; every other state starts. The
+    // icons are TrueNAS's app control's, so the same two verbs draw the same
+    // two pictures on both servers.
+    final action = container.running
+        ? UnraidDockerAction.stop
+        : UnraidDockerAction.start;
+    final starting = action == UnraidDockerAction.start;
 
     return Semantics(
       container: true,
+      explicitChildNodes: true,
       label: '${container.name}, ${container.summary}',
-      child: ExcludeSemantics(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.xs,
-          ),
-          child: Material(
-            color: colorScheme.surface,
-            borderRadius: AppRadius.borderRadiusMd,
-            child: Container(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(
-                border: Border.all(color: colorScheme.outlineVariant),
-                borderRadius: AppRadius.borderRadiusMd,
-              ),
-              child: Row(
-                children: [
-                  Container(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.xs,
+        ),
+        child: Material(
+          color: colorScheme.surface,
+          borderRadius: AppRadius.borderRadiusMd,
+          child: Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              border: Border.all(color: colorScheme.outlineVariant),
+              borderRadius: AppRadius.borderRadiusMd,
+            ),
+            child: Row(
+              children: [
+                ExcludeSemantics(
+                  child: Container(
                     width: 34,
                     height: 34,
                     decoration: BoxDecoration(
@@ -945,18 +1395,30 @@ class _ContainerTile extends StatelessWidget {
                       color: tone,
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.row),
-                  Expanded(
+                ),
+                const SizedBox(width: AppSpacing.row),
+                Expanded(
+                  child: ExcludeSemantics(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          container.name,
-                          style: Theme.of(
-                            context,
-                          ).textTheme.bodyMedium!.weight(FontWeight.w600),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                container.name,
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.bodyMedium!.weight(FontWeight.w600),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            if (container.isUpdateAvailable) ...[
+                              const SizedBox(width: 6),
+                              const UpdateBadge(),
+                            ],
+                          ],
                         ),
                         Text(
                           container.summary,
@@ -976,8 +1438,34 @@ class _ContainerTile extends StatelessWidget {
                       ],
                     ),
                   ),
-                ],
-              ),
+                ),
+                CapabilityGatedAction.icon(
+                  service: ServiceKey.unraid,
+                  connectionId: connectionId,
+                  resource: UnraidResource.docker.name,
+                  hint: unraidDockerCopy.hint,
+                  blockedMessage:
+                      'This Unraid key can\'t start or stop '
+                      'containers.',
+                  tooltip: '${unraidContainerVerb(action)} ${container.name}',
+                  onTap: () => runUnraidContainerAction(
+                    context,
+                    ref,
+                    container: container,
+                    action: action,
+                    connectionId: connectionId,
+                  ),
+                  icon: Icon(
+                    starting
+                        ? Icons.play_circle_outline_rounded
+                        : Icons.stop_circle_outlined,
+                    color: starting
+                        ? statusToneColor(colorScheme, StatusTone.success)
+                        : null,
+                    size: DesignTokens.sizeIcon,
+                  ),
+                ),
+              ],
             ),
           ),
         ),

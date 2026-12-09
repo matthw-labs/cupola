@@ -14,15 +14,17 @@
 ///
 /// ## What is deliberately not here
 ///
-/// The board draws a Net figure in its System strip, and the parity history
-/// and each disk's size and SMART verdict. None of them is stubbed: the
+/// The board draws a Net figure in its System strip. It is not stubbed: the
 /// network figure (`metrics.network`) is not in the API Unraid 7.2.0 ships
 /// (4.25.3), and asking for it would make that server refuse the whole metrics
-/// document, CPU and Memory with it; the `array` document carries no parity
-/// history, and `ArrayDisk` no size or SMART verdict. A figure given a fake
-/// zero is worse than one that was never promised: "0 errors" is a sentence
-/// about a healthy array, and what we actually have is silence about a
-/// question nobody asked.
+/// document, CPU and Memory with it. A figure given a fake zero is worse than
+/// one that was never promised: "0 errors" is a sentence about a healthy array,
+/// and what we actually have is silence about a question nobody asked.
+///
+/// The parity check **is** here: `array { parityCheckStatus }` is a field of the
+/// document this page reads, and each slot's `size`, `device` and `numErrors`
+/// ride with it. What the page leaves out is the check's history
+/// (`query { parityHistory }`), which the Array tab's card does not draw either.
 ///
 /// The documents are held to the schema captures in `test/fixtures/unraid/`
 /// (`schema_v4.25.3.graphql`, `schema_v4.37.11.graphql`) by the contract test,
@@ -49,6 +51,7 @@ import 'package:cupola/features/services/domain/services_semantics.dart';
 import 'package:cupola/features/unraid/data/unraid_client.dart';
 import 'package:cupola/features/unraid/domain/unraid_alerts.dart';
 import 'package:cupola/features/unraid/domain/models/unraid_models.dart';
+import 'package:cupola/features/unraid/domain/unraid_array_words.dart';
 import 'package:cupola/features/unraid/presentation/unraid_provider.dart';
 
 /// Disk rows the Array section draws before its header is the only place the
@@ -440,10 +443,14 @@ String unraidDiskReading(UnraidDisk disk) {
 /// `degrees`, not `°C`: a screen reader reads the degree sign as "degree sign"
 /// or drops it, and neither is what the row means. Same phrasing the Array tab
 /// speaks, because two tabs of one service describing the same drive in two
-/// different sentences is how a user stops trusting either.
+/// different sentences is how a user stops trusting either. The size, the
+/// device and the errors are in it: a listener who is not told the drive
+/// reported errors has been told a healthier fact than the screen shows.
 String unraidDiskSpoken(UnraidDisk disk) => joinSpokenParts([
   unraidSlotName(disk.name),
   if (disk.status.isNotEmpty) unraidDiskStatusWords(disk.status),
+  if (unraidDiskSizeLine(disk).isNotEmpty) unraidDiskSizeLine(disk),
+  if (disk.hasErrors) unraidDiskErrorsClause(disk.numErrors!),
   disk.spunDown ? 'spun down' : '${disk.temp} degrees',
 ]);
 

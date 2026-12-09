@@ -47,6 +47,7 @@ import '../../../test_helpers/capturing_http_adapter.dart';
 import '../../../test_helpers/fixtures.dart';
 import '../../../test_helpers/model_builders.dart';
 import '../../../test_helpers/settings_scope.dart';
+import '../../../test_helpers/unraid_containers.dart';
 
 SeerrRequest _request({
   required int id,
@@ -1016,8 +1017,10 @@ void _unraidRailTests() {
                 arrayFails ? throw Exception('array down') : arrayValue,
           ),
           unraidDockerProvider.overrideWith(
-            (ref) async =>
-                dockerFails ? throw Exception('docker down') : containers,
+            () => ScriptedUnraidContainers(
+              () async =>
+                  dockerFails ? throw Exception('docker down') : containers,
+            ),
           ),
         ],
       );

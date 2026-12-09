@@ -1,0 +1,22 @@
+{
+  "data": {
+    "docker": {
+      "start": {
+        "id": "def456",
+        "names": ["/sonarr"],
+        "state": "RUNNING",
+        "status": "Up 2 seconds",
+        "autoStart": false,
+        "isUpdateAvailable": true
+      },
+      "stop": {
+        "id": "abc123",
+        "names": ["/immich"],
+        "state": "EXITED",
+        "status": "Exited (0) 1 second ago",
+        "autoStart": true,
+        "isUpdateAvailable": false
+      }
+    }
+  }
+}

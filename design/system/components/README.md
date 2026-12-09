@@ -114,6 +114,7 @@ cards live in [`../motion/`](../motion/).
 | Service surfaces | [TrueNasInterface](TrueNasInterface/README.md) | `lib/features/truenas/presentation/system/truenas_interface_page.dart`, `lib/features/truenas/presentation/system/truenas_interface_trial.dart`, `lib/features/truenas/domain/truenas_interface.dart` |
 | Service surfaces | [TrueNasSystem](TrueNasSystem/README.md) | `lib/features/truenas/presentation/system/truenas_system_hub_screen.dart`, `lib/features/truenas/presentation/system/truenas_power_card.dart` |
 | Service surfaces | [TrueNasOverview](TrueNasOverview/README.md) | `lib/features/truenas/presentation/overview/truenas_overview_screen.dart`, `lib/core/widgets/service_overview.dart` |
+| Service surfaces | [UnraidTabs](UnraidTabs/README.md) | `lib/features/unraid/presentation/unraid_screen.dart`, `lib/features/unraid/domain/unraid_array_words.dart`, `lib/features/unraid/presentation/unraid_actions.dart` |
 | Service surfaces | [TrueNasAppDetail](TrueNasAppDetail/README.md) | `lib/features/truenas/presentation/apps/truenas_app_detail_screen.dart`, `lib/features/truenas/domain/models/app.dart` |
 | Service surfaces | [TrueNasAppLogs](TrueNasAppLogs/README.md) | `lib/features/truenas/presentation/apps/truenas_app_logs_screen.dart`, `lib/features/truenas/domain/models/app_live.dart`, `lib/core/utils/date_format.dart` |
 | Onboarding | [SetupDoors](SetupDoors/README.md) | `lib/core/widgets/setup_doors.dart` |

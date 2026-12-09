@@ -2,8 +2,8 @@
   "data": {
     "docker": {
       "containers": [
-        {"id": "abc123", "names": ["/plex"], "state": "RUNNING", "status": "Up 3 days", "autoStart": true},
-        {"id": "def456", "names": ["/sonarr"], "state": "EXITED", "status": "Exited (0)", "autoStart": false}
+        {"id": "abc123", "names": ["/plex"], "state": "RUNNING", "status": "Up 3 days", "autoStart": true, "isUpdateAvailable": false},
+        {"id": "def456", "names": ["/sonarr"], "state": "EXITED", "status": "Exited (0)", "autoStart": false, "isUpdateAvailable": true}
       ]
     }
   }

@@ -21,6 +21,7 @@ import 'package:cupola/features/unraid/presentation/unraid_overview_screen.dart'
 import 'package:cupola/features/unraid/presentation/unraid_provider.dart';
 
 import '../../../test_helpers/settings_scope.dart';
+import '../../../test_helpers/unraid_containers.dart';
 
 void main() {
   testWidgets('draws the three regions the read layer can fill', (
@@ -41,19 +42,14 @@ void main() {
     );
 
     // VMs, Notifications and Shares are on the bar and absent here: the page
-    // reads `info`, `array`, `docker` and `metrics` and nothing else, and a
-    // section of zeroes is a claim nobody made.
+    // reads `info`, `array`, `docker`, `metrics` and the unread notifications
+    // (what Needs you is judged from), and nothing else.
     expect(find.text('VMs'), findsNothing);
     expect(find.text('Notifications'), findsNothing);
     expect(find.text('Shares'), findsNothing);
-    // Nor a parity verdict, which the `array` document does not carry: the
-    // slot called Parity is a disk row, not a verdict on it.
-    expect(
-      find.textContaining(
-        RegExp('parity (is|valid|check|error)', caseSensitive: false),
-      ),
-      findsNothing,
-    );
+    // No parity line on an array whose last check found nothing: one line is
+    // for a check that is running, or for the errors the last one found.
+    expect(find.text('Parity check'), findsNothing);
   });
 
   testWidgets('each section link is named after the tab it opens', (
@@ -293,6 +289,160 @@ void main() {
     expect(find.byType(SectionHeader), findsNWidgets(3));
   });
 
+  group('Needs you', () {
+    testWidgets('leads the page with what the array flagged and what Unraid '
+        'raised', (tester) async {
+      await _pump(
+        tester,
+        array: const UnraidArray(
+          state: 'STARTED',
+          usedFraction: 0.5,
+          disks: [
+            UnraidDisk(name: 'disk1', status: 'DISK_OK', temp: 38),
+            UnraidDisk(name: 'disk2', status: 'DISK_DSBL', temp: 41),
+          ],
+        ),
+        notifications: const UnraidNotifications(
+          unread: UnraidNotificationCounts(
+            info: 0,
+            warning: 1,
+            alert: 0,
+            total: 1,
+          ),
+          archived: UnraidNotificationCounts(
+            info: 0,
+            warning: 0,
+            alert: 0,
+            total: 0,
+          ),
+          items: [
+            UnraidNotification(
+              id: 'notification:9',
+              title: 'Cache drive warm',
+              subject: 'Cache drive is at 52 C',
+              description: 'It is above the warning threshold.',
+              importance: 'WARNING',
+              type: 'UNREAD',
+            ),
+          ],
+        ),
+      );
+
+      // First, above every other section, as TrueNAS's Needs you is.
+      final titles = tester
+          .widgetList<SectionHeader>(find.byType(SectionHeader))
+          .map((header) => header.title);
+      expect(titles.first, 'Needs you');
+      expect(find.text('2 faults'), findsOneWidget);
+      expect(find.text('Disk 2 is disabled'), findsOneWidget);
+      expect(find.text('Cache drive is at 52 C'), findsOneWidget);
+      // A notification is archived in place; a flagged disk opens the array.
+      expect(find.text('Archive'), findsOneWidget);
+    });
+
+    testWidgets('draws nothing when nothing needs anybody', (tester) async {
+      await _pump(tester);
+      expect(find.widgetWithText(SectionHeader, 'Needs you'), findsNothing);
+      expect(find.textContaining('fault'), findsNothing);
+    });
+
+    testWidgets('a flagged disk is a door to the Array tab', (tester) async {
+      await _pump(
+        tester,
+        array: const UnraidArray(
+          state: 'STARTED',
+          usedFraction: 0.5,
+          disks: [UnraidDisk(name: 'disk2', status: 'DISK_DSBL', temp: 41)],
+        ),
+      );
+
+      expect(find.semantics.byLabel('Disk 2 is disabled'), findsOneWidget);
+      // One sentence and where it leads: the row is a door to the tab that
+      // lists the slot. The section header is a door to the same tab, so the
+      // row is asked for by its own label.
+      final row = find.semantics
+          .byLabel('Disk 2 is disabled')
+          .evaluate()
+          .single
+          .getSemanticsData();
+      expect(row.hint, 'opens the Unraid Array tab');
+      expect(row.flagsCollection.isButton, isTrue);
+    });
+  });
+
+  testWidgets('a running parity check is one line under the array', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      array: const UnraidArray(
+        state: 'STARTED',
+        usedFraction: 0.5,
+        disks: [UnraidDisk(name: 'disk1', status: 'DISK_OK', temp: 38)],
+        parityCheck: UnraidParityCheck(
+          status: 'RUNNING',
+          progress: 42,
+          running: true,
+        ),
+      ),
+    );
+
+    expect(find.text('Parity check'), findsOneWidget);
+    expect(find.text('42%'), findsOneWidget);
+  });
+
+  testWidgets('a finished check that found errors says how many', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      array: const UnraidArray(
+        state: 'STARTED',
+        usedFraction: 0.5,
+        disks: [UnraidDisk(name: 'disk1', status: 'DISK_OK', temp: 38)],
+        parityCheck: UnraidParityCheck(
+          status: 'COMPLETED',
+          errors: 3,
+          progress: 100,
+        ),
+      ),
+    );
+
+    expect(find.text('3 errors found'), findsOneWidget);
+  });
+
+  testWidgets('a slot row reads its size and device, and the errors it '
+      'reported in the fault tone', (tester) async {
+    await _pump(
+      tester,
+      array: const UnraidArray(
+        state: 'STARTED',
+        usedFraction: 0.5,
+        disks: [
+          UnraidDisk(
+            name: 'disk1',
+            status: 'DISK_OK',
+            temp: 38,
+            sizeKilobytes: 17179869184,
+            device: 'sdb',
+            numErrors: 3,
+          ),
+        ],
+      ),
+    );
+
+    expect(find.textContaining('sdb'), findsOneWidget);
+    expect(find.textContaining('reported 3 errors'), findsOneWidget);
+    // The whole row is spoken as one sentence, clauses included: a listener
+    // who is not told about the errors has been told a healthier fact.
+    expect(
+      find.semantics.byLabel(
+        'Disk 1, Healthy, 16.0\u00A0TB\u00A0· sdb, reported 3 errors, 38 degrees',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('nothing overflows at an accessibility reading size', (
     tester,
   ) async {
@@ -350,6 +500,12 @@ const _info = UnraidInfo(
   uptime: '2026-08-30T12:00:00Z',
 );
 
+const _noNotifications = UnraidNotifications(
+  unread: UnraidNotificationCounts(info: 0, warning: 0, alert: 0, total: 0),
+  archived: UnraidNotificationCounts(info: 0, warning: 0, alert: 0, total: 0),
+  items: [],
+);
+
 Future<UnraidMetrics> _answeringMetrics() async => const UnraidMetrics(
   cpuPercent: 12,
   memoryPercent: 41,
@@ -371,6 +527,7 @@ Future<void> _pump(
   UnraidArray array = _array,
   UnraidInfo info = _info,
   List<UnraidDockerContainer>? containers,
+  UnraidNotifications notifications = _noNotifications,
   bool failArray = false,
   bool failDocker = false,
   Future<UnraidMetrics> Function() metrics = _answeringMetrics,
@@ -401,11 +558,17 @@ Future<void> _pump(
           if (failArray) throw Exception('array failed');
           return array;
         }),
-        unraidDockerProvider.overrideWith((ref) async {
-          if (failDocker) throw Exception('docker failed');
-          return containers ?? [_container('plex', 'Up 12 days')];
-        }),
+        unraidDockerProvider.overrideWith(
+          () => ScriptedUnraidContainers(() async {
+            if (failDocker) throw Exception('docker failed');
+            return containers ?? [_container('plex', 'Up 12 days')];
+          }),
+        ),
         unraidInfoProvider.overrideWith((ref) async => info),
+        // Needs you is judged from the two documents together, so the page
+        // reads the unread notifications as well. Nothing unread is the
+        // default, which draws no section at all.
+        unraidNotificationsProvider.overrideWith((ref) async => notifications),
         // No network, no timer: the metrics read is the test's, and the poll
         // that would read it again every five seconds is not started.
         unraidMetricsProvider.overrideWith((ref) => metrics()),

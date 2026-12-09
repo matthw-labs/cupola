@@ -16,13 +16,18 @@ import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/core/utils/percent_format.dart';
 
-/// The three `Resource` values the Unraid SDL declares that Cupola can write.
+/// The `Resource` values the Unraid SDL declares that Cupola writes, or will.
 ///
 /// [share] is parsed and carried even though nothing writes a share yet: this
 /// mirrors the server's own enum, and dropping a value the schema declares
 /// would mean re-deriving it the day a Shares write lands. `canWrite(share)`
 /// having no caller is the honest state, not a gap.
-enum UnraidResource { vms, notifications, share }
+///
+/// [array] covers the parity check's four mutations and [docker] a container's
+/// start and stop, both at the floor (API 4.25.3): the resolvers guard on the
+/// resource's `_ANY` write actions like every other write in this service,
+/// which is why the probe reads them.
+enum UnraidResource { vms, notifications, share, array, docker }
 
 /// What an Unraid API key may do, from `query { me { roles permissions } }`.
 ///
@@ -73,6 +78,8 @@ class UnraidCapabilities {
         'VMS' => UnraidResource.vms,
         'NOTIFICATIONS' => UnraidResource.notifications,
         'SHARE' => UnraidResource.share,
+        'ARRAY' => UnraidResource.array,
+        'DOCKER' => UnraidResource.docker,
         _ => null,
       };
       if (resource != null) writable.add(resource);
@@ -94,6 +101,32 @@ enum UnraidVmAction {
   reboot('reboot');
 
   const UnraidVmAction(this.graphQl);
+  final String graphQl;
+}
+
+/// The container mutations the API declares at the floor (4.25.3): start and
+/// stop, each answering the container as the server now holds it.
+///
+/// `restart`, `pause`, `unpause`, `updateContainer` and `removeContainer` are
+/// 4.37.11 and later, so they are not here: a document asking for one is
+/// rejected whole by a 7.2 server, and the row would lose start and stop with
+/// it.
+enum UnraidDockerAction {
+  start('start'),
+  stop('stop');
+
+  const UnraidDockerAction(this.graphQl);
+  final String graphQl;
+}
+
+/// The four parity check mutations, all at the floor.
+enum UnraidParityAction {
+  start('start'),
+  pause('pause'),
+  resume('resume'),
+  cancel('cancel');
+
+  const UnraidParityAction(this.graphQl);
   final String graphQl;
 }
 
@@ -281,6 +314,82 @@ class UnraidInfo {
   }
 }
 
+/// A parity check, as `array { parityCheckStatus }` answers it.
+///
+/// Unraid's own words for the four states are `NEVER_RUN`, `RUNNING`, `PAUSED`,
+/// `COMPLETED`, `CANCELLED` and `FAILED` ([status]); [running] and [paused] are
+/// the payload's booleans, which the type also carries. Both are read, and the
+/// status is the fallback: an older server that sent only one of them still
+/// answers the question the section asks, and a check in `RUNNING` is running
+/// whether or not the boolean came with it.
+///
+/// Every figure is nullable, and null is "Unraid did not say": a check that
+/// reported no progress is not a check at 0%.
+class UnraidParityCheck {
+  const UnraidParityCheck({
+    required this.status,
+    this.progress,
+    this.errors,
+    this.speed = '',
+    this.durationSeconds,
+    this.date,
+    this.running = false,
+    this.paused = false,
+    this.correcting = false,
+  });
+
+  final String status;
+
+  /// Progress percentage, 0 to 100.
+  final int? progress;
+
+  /// Errors the check has found (while running) or found (once finished).
+  final int? errors;
+
+  /// The speed Unraid printed, in MB/s: a string on the wire, kept as one
+  /// because a unit is attached at the display, not here.
+  final String speed;
+
+  /// How long the check took, in seconds.
+  final int? durationSeconds;
+
+  /// When Unraid says the check ran.
+  final DateTime? date;
+
+  final bool running;
+  final bool paused;
+
+  /// Whether corrections are being written to parity.
+  final bool correcting;
+
+  /// Whether a check is under way or holding its place.
+  bool get active => running || paused;
+
+  /// Whether a check has ever run. `NEVER_RUN` is the one status that says the
+  /// server has nothing to report, so it is the one the section draws nothing
+  /// for rather than a row of dashes.
+  bool get neverRun => status.trim().toUpperCase() == 'NEVER_RUN';
+
+  factory UnraidParityCheck.fromJson(Map<String, dynamic> json) {
+    final status = (json['status'] ?? '').toString();
+    final token = status.trim().toUpperCase();
+    return UnraidParityCheck(
+      status: status,
+      progress: intOrNull(json['progress']),
+      errors: intOrNull(json['errors']),
+      speed: (json['speed'] ?? '').toString().trim(),
+      durationSeconds: intOrNull(json['duration']),
+      // `??` covers the missing key, `tryParse` the key that is there with a
+      // value the format cannot read: both mean "no date", which the row says
+      // by dropping the clause.
+      date: DateTime.tryParse(json['date']?.toString() ?? ''),
+      running: json['running'] == true || token == 'RUNNING',
+      paused: json['paused'] == true || token == 'PAUSED',
+      correcting: json['correcting'] == true,
+    );
+  }
+}
+
 /// Storage array status (`array`).
 class UnraidArray {
   const UnraidArray({
@@ -291,6 +400,7 @@ class UnraidArray {
     this.caches = const [],
     this.usedBytes,
     this.totalBytes,
+    this.parityCheck,
   }) : _disks = disks;
 
   final String state;
@@ -324,6 +434,11 @@ class UnraidArray {
 
   /// The cache pool's slots (`caches`). Empty when the array reported none.
   final List<UnraidDisk> caches;
+
+  /// The parity check (`parityCheckStatus`), or null when the array answered
+  /// without one. Null is "did not say", never "never ran": [neverRun] is the
+  /// status that says the latter.
+  final UnraidParityCheck? parityCheck;
 
   /// Every slot that holds a drive, in the order Unraid's own UI lists them:
   /// parity, then data, then cache. An empty slot ([UnraidDisk.empty]) is not
@@ -403,6 +518,11 @@ class UnraidArray {
       disks: slots(json['disks']),
       parities: slots(json['parities']) ?? const [],
       caches: slots(json['caches']) ?? const [],
+      parityCheck: json['parityCheckStatus'] is Map
+          ? UnraidParityCheck.fromJson(
+              (json['parityCheckStatus'] as Map).cast<String, dynamic>(),
+            )
+          : null,
     );
   }
 }
@@ -413,6 +533,9 @@ class UnraidDisk {
     required this.name,
     required this.status,
     required this.temp,
+    this.sizeKilobytes,
+    this.device = '',
+    this.numErrors,
   });
 
   final String name;
@@ -420,6 +543,24 @@ class UnraidDisk {
 
   /// Null when Unraid reported no temperature for this slot.
   final int? temp;
+
+  /// The slot's capacity (`size`), in **kilobytes** as the SDL types it, or
+  /// null when the array did not say. Kept in the server's unit rather than
+  /// converted here: the row prints it with the shared byte ladder, and a
+  /// number rounded at the mapper would be a figure the page cannot check.
+  final int? sizeKilobytes;
+
+  /// The kernel's name for the device (`sdc`), empty when Unraid said none.
+  final String device;
+
+  /// Unrecoverable errors the device's I/O driver has reported (`numErrors`),
+  /// or null when the array did not say. Null is not zero: a drive whose count
+  /// nobody sent has not reported no errors.
+  final int? numErrors;
+
+  /// Whether the drive has logged at least one unrecoverable error, which is an
+  /// amber fault on its row.
+  bool get hasErrors => (numErrors ?? 0) > 0;
 
   /// Unraid's own default warning threshold, and the one the array board
   /// prints ("above the 45 °C warning threshold"). A drive at 47 °C is a fault
@@ -464,18 +605,22 @@ class UnraidDisk {
         value != 'DISK_NP';
   }
 
-  /// Amber for a slot the array has [flagged] or a drive over the warning
-  /// threshold (both are faults the user can act on), and neutral otherwise.
-  /// Nothing here is ever red, because red on this canvas means the host did
-  /// not answer at all.
+  /// Amber for a slot the array has [flagged], a drive over the warning
+  /// threshold, or one whose driver has [hasErrors] (an errored drive is a
+  /// fault the user can act on before the array disables it), and neutral
+  /// otherwise. Nothing here is ever red, because red on this canvas means the
+  /// host did not answer at all.
   StatusTone get tone =>
-      flagged || warm ? StatusTone.warning : StatusTone.neutral;
+      flagged || warm || hasErrors ? StatusTone.warning : StatusTone.neutral;
 
   factory UnraidDisk.fromJson(Map<String, dynamic> json) {
     return UnraidDisk(
       name: (json['name'] ?? 'disk').toString(),
       status: (json['status'] ?? '').toString(),
       temp: intOrNull(json['temp']),
+      sizeKilobytes: intOrNull(json['size']),
+      device: (json['device'] ?? '').toString().trim(),
+      numErrors: intOrNull(json['numErrors']),
     );
   }
 }
@@ -574,6 +719,7 @@ class UnraidDockerContainer {
     required this.condition,
     required this.exitCode,
     required this.age,
+    this.isUpdateAvailable = false,
   });
 
   final String id;
@@ -596,6 +742,14 @@ class UnraidDockerContainer {
   /// The human age Docker appended: `12 days`, `3 hours ago`. Empty when the
   /// status line had none.
   final String age;
+
+  /// Whether the image has an update waiting (`isUpdateAvailable`).
+  ///
+  /// The row shows the `Update` badge TrueNAS's app rows show; the update
+  /// itself cannot be started from here, because `updateContainer` is not in
+  /// the API at the floor (4.25.3) and a button whose document the server
+  /// rejects is worse than a badge that only says so.
+  final bool isUpdateAvailable;
 
   bool get running => condition == UnraidContainerCondition.running;
 
@@ -628,6 +782,7 @@ class UnraidDockerContainer {
     required String state,
     required String status,
     required bool autoStart,
+    bool isUpdateAvailable = false,
   }) {
     final trimmed = status.trim();
     final lower = trimmed.toLowerCase();
@@ -689,6 +844,7 @@ class UnraidDockerContainer {
       condition: condition,
       exitCode: exitCode,
       age: age,
+      isUpdateAvailable: isUpdateAvailable,
     );
   }
 
@@ -706,6 +862,7 @@ class UnraidDockerContainer {
       state: (json['state'] ?? '').toString(),
       status: (json['status'] ?? '').toString(),
       autoStart: json['autoStart'] == true,
+      isUpdateAvailable: json['isUpdateAvailable'] == true,
     );
   }
 }

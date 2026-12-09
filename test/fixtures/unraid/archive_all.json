@@ -1,0 +1,8 @@
+{
+  "data": {
+    "archiveAll": {
+      "unread": {"info": 0, "warning": 0, "alert": 0, "total": 0},
+      "archive": {"info": 3, "warning": 1, "alert": 0, "total": 4}
+    }
+  }
+}

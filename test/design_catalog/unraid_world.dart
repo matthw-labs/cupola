@@ -42,10 +42,15 @@ class UnraidCatalogApi implements HttpClientAdapter {
   UnraidCatalogApi({
     this.docker = UnraidCatalogAnswer.answers,
     this.metrics = UnraidCatalogAnswer.answers,
-  });
+    Map<String, Object?> extra = const {},
+  }) : _extra = extra;
 
   final UnraidCatalogAnswer docker;
   final UnraidCatalogAnswer metrics;
+
+  /// Documents this one scene answers differently from [world]: a flagged disk,
+  /// a running check, a notification. Keyed by the document's first field.
+  final Map<String, Object?> _extra;
 
   @override
   Future<ResponseBody> fetch(
@@ -59,7 +64,12 @@ class UnraidCatalogApi implements HttpClientAdapter {
     final answer = switch (root) {
       'docker' => docker,
       'metrics' => metrics,
-      'info' || 'array' => UnraidCatalogAnswer.answers,
+      'info' ||
+      'array' ||
+      'vms' ||
+      'shares' ||
+      'notifications' ||
+      'me' => UnraidCatalogAnswer.answers,
       _ => UnraidCatalogAnswer.unknown,
     };
     return switch (answer) {
@@ -90,15 +100,70 @@ class UnraidCatalogApi implements HttpClientAdapter {
       ),
       UnraidCatalogAnswer.answers => Future.value(
         _json(200, {
-          'data': {root: _world[root]},
+          'data': {root: _answerFor(root, body)},
         }),
       ),
     };
   }
 
+  /// What [root] answers, for the scene's own world if it named one.
+  Object? _answerFor(String root, Object? body) {
+    // The notifications document is the one whose answer depends on its
+    // variables: the Archived pill asks the same query with another filter. A
+    // scene that names a `notifications` world gives it both lists.
+    if (root == 'notifications') {
+      final override = _extra['notifications'];
+      if (override is Map) {
+        return {
+          'overview': override['overview'],
+          'list': _archived(body) ? override['archive'] : override['unread'],
+        };
+      }
+      return _notificationsFor(body);
+    }
+    if (_extra.containsKey(root)) return _extra[root];
+    return _world[root];
+  }
+
   @override
   void close({bool force = false}) {}
 }
+
+/// Whether [body] asks for the archived list.
+bool _archived(Object? body) {
+  final variables = body is Map ? body['variables'] : null;
+  final filter = variables is Map ? variables['filter'] : null;
+  return filter is Map && '${filter['type']}' == 'ARCHIVE';
+}
+
+/// The default notifications world: nothing unread, nothing archived. A scene
+/// that wants a row names its own under `extra:`.
+Map<String, Object?> _notificationsFor(Object? body) {
+  return {
+    'overview': {
+      'unread': {'info': 0, 'warning': 0, 'alert': 0, 'total': 0},
+      'archive': {'info': 0, 'warning': 0, 'alert': 0, 'total': 0},
+    },
+    'list': _archived(body) ? archivedNotifications : const <Object?>[],
+  };
+}
+
+/// The archived notices the default world keeps: one, so the Archived pill has
+/// a row in a scene that names no world of its own.
+List<Map<String, Object?>> get archivedNotifications => [
+  {
+    'id': 'notification:archived',
+    'title': 'Parity check finished',
+    'subject': 'Parity check finished',
+    'description': 'No errors found.',
+    'importance': 'INFO',
+    'type': 'ARCHIVE',
+    'timestamp': catalogNow
+        .subtract(const Duration(days: 3))
+        .toUtc()
+        .toIso8601String(),
+  },
+];
 
 /// The first field under the operation: `info` in `query { info { … } }`.
 String _rootField(String document) {
@@ -120,6 +185,12 @@ ResponseBody _json(int status, Map<String, Object?> body) =>
 /// A tower with fifteen drives, up for thirteen days: the server in the issue
 /// that asked for this page.
 Map<String, Object?> get _world => {
+  // The key the catalog's tower was issued: an admin's, so the tabs draw their
+  // controls live and no capability banner stands over the page.
+  'me': {
+    'roles': ['ADMIN'],
+    'permissions': <Object?>[],
+  },
   'info': {
     'os': {
       'distro': 'Unraid',
@@ -140,24 +211,30 @@ Map<String, Object?> get _world => {
       },
     },
     'parities': [
-      {'name': 'parity', 'status': 'DISK_OK', 'temp': 34},
-      {'name': 'parity2', 'status': 'DISK_OK', 'temp': 35},
+      _slot('parity', 34, 0, device: 'sda'),
+      _slot('parity2', 35, 1, device: 'sdb'),
     ],
     'disks': [
       for (final (index, temp) in const [
         33, 36, 35, null, 37, 34, 38, 36, 35, 39, 34, 33, //
       ].indexed)
-        {'name': 'disk${index + 1}', 'status': 'DISK_OK', 'temp': temp},
+        _slot(
+          'disk${index + 1}',
+          temp,
+          index,
+          device: 'sd${String.fromCharCode(99 + index)}',
+          // One drive has logged unrecoverable errors: the clause the row
+          // gained, in the tone it takes.
+          errors: index == 3 ? 3 : 0,
+        ),
     ],
-    'caches': [
-      {'name': 'cache', 'status': 'DISK_OK', 'temp': 41},
-    ],
+    'caches': [_slot('cache', 41, 0, device: 'nvme0n1', size: 500107862016)],
   },
   'docker': {
     'containers': [
       _container('plex', 'RUNNING', 'Up 13 days'),
       _container('sonarr', 'RUNNING', 'Up 13 days'),
-      _container('radarr', 'RUNNING', 'Up 13 days'),
+      _container('radarr', 'RUNNING', 'Up 13 days', update: true),
       _container('qbittorrent', 'RUNNING', 'Up 13 days (healthy)'),
       _container('seerr', 'RUNNING', 'Up 6 days'),
       _container('immich', 'RUNNING', 'Up 6 days'),
@@ -165,6 +242,27 @@ Map<String, Object?> get _world => {
       _container('tdarr', 'EXITED', 'Exited (0) 2 days ago', autoStart: false),
     ],
   },
+  'vms': {
+    'domains': [
+      {'id': 'vm:home', 'name': 'Home Assistant', 'state': 'RUNNING'},
+      {'id': 'vm:media', 'name': 'Media desktop', 'state': 'PAUSED'},
+      {'id': 'vm:test', 'name': 'Windows 11', 'state': 'SHUTOFF'},
+    ],
+  },
+  'shares': [
+    {
+      'id': 'share:media',
+      'name': 'media',
+      'used': '8000000000',
+      'size': '12000000000',
+    },
+    {
+      'id': 'share:backups',
+      'name': 'backups',
+      'used': '200000000',
+      'size': '1000000000',
+    },
+  ],
   'metrics': {
     'cpu': {'percentTotal': 12.4},
     'memory': {
@@ -176,17 +274,40 @@ Map<String, Object?> get _world => {
   },
 };
 
+/// One array slot as the API answers it. [size] is in bytes for readability
+/// and converted to the kilobytes the SDL types, because a fixture that puts
+/// the wrong unit in is a fixture that hides a wrong conversion.
+Map<String, Object?> _slot(
+  String name,
+  int? temp,
+  int index, {
+  required String device,
+  int? errors,
+  int size = 18 * 1024 * 1024 * 1024 * 1024,
+}) => {
+  'name': name,
+  'status': 'DISK_OK',
+  'temp': temp,
+  'device': device,
+  'size': '${size ~/ 1024}',
+  'numErrors': ?errors,
+  'type': 'DATA',
+  'idx': index + 1,
+};
+
 Map<String, Object?> _container(
   String name,
   String state,
   String status, {
   bool autoStart = true,
+  bool update = false,
 }) => {
   'id': 'c0ffee:${name.hashCode.toUnsigned(32).toRadixString(16)}',
   'names': ['/$name'],
   'state': state,
   'status': status,
   'autoStart': autoStart,
+  'isUpdateAvailable': update,
 };
 
 /// The overrides an Unraid scene adds to a configured connection at
@@ -204,6 +325,9 @@ List<Override> unraidCatalogOverrides(UnraidCatalogApi api) {
     unraidClientForProvider.overrideWith((ref, instanceId) => client),
     // The page reads the metrics again on a timer; a sheet draws one read.
     unraidMetricsPollProvider.overrideWith((ref) {}),
+    // A running parity check would arm its own five-second poll; a sheet draws
+    // one read of it too.
+    unraidParityPollProvider.overrideWith((ref) {}),
     serviceSummaryProvider.overrideWith(
       (ref, service) async => ServiceSummary(
         service: service,
