@@ -118,6 +118,24 @@ Finder get _plexStop =>
 void _expectAnnaWatching() => expect(_plexCard, findsOneWidget);
 
 void main() {
+  testWidgets('Stop on a Plex says the same words and asks for no message', (
+    tester,
+  ) async {
+    final harness = await _start(sheet: _sheet(subscription: true));
+    await _pumpNowPlaying(tester, harness);
+
+    await tester.tap(_plexStop);
+    await harness.settle(tester);
+
+    expect(find.text('Stop playback?'), findsOneWidget);
+    expect(find.text('Keep playing'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Stop playback'), findsOneWidget);
+    // Plex has no message route this app can reach, so the field is absent
+    // rather than offered and refused.
+    expect(find.byType(TextField), findsNothing);
+    await harness.unmount(tester);
+  });
+
   group('a sheet that does not say whether the server has Plex Pass', () {
     testWidgets('Now playing offers Stop', (tester) async {
       final harness = await _start(sheet: _sheet());

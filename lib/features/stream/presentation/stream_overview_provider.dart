@@ -25,22 +25,11 @@
 ///    traffic. `service_kpi_provider.dart` already refuses this figure for the
 ///    same reason, and per-session rates stay on the session cards where
 ///    `StreamSession.bitrateIsNominal` can say what they are.
-///  * **Recently added** (`14 this week`): a server-wide recent list needs
-///    `GET /Users/{userId}/Items/Latest` (Jellyfin) or
-///    `GET /library/recentlyAdded` (Plex). Neither is implemented, and the one
-///    lens that exists is per library: folding it would be one request per
-///    library on every load *and* would still have nothing to sort by, since
-///    `StreamItem` carries no `addedAt`. A rail ordered by nothing, claiming to
-///    be ordered by arrival, is the fake this file exists to avoid.
-///  * **Continue watching, on Jellyfin**: `GET /Users/{userId}/Items/Resume`.
-///    Plex has `/hubs/continueWatching` and therefore gets the rail; Jellyfin's
-///    equivalent is unbuilt, and the per-library `continueWatching` lens is not
-///    a substitute for the same two reasons as above.
-///  * **Scheduled tasks and the activity log** (Jellyfin) belong to the Tasks
-///    and Activity tabs. The Activity tab uses live sessions because the
-///    historical activity-log endpoint is not part of this client.
-///  * **Activities, devices and playlists** (Plex) belong to their dedicated
-///    tabs. Activities uses live sessions because Plex has no supported
+///  * **Scheduled tasks and the activity log** (Jellyfin and Emby) belong to
+///    the Tasks and Activity tabs. The Activity tab uses live sessions because
+///    the historical activity-log endpoint is not part of this client.
+///  * **Devices and playlists** (Plex) belong to their dedicated tabs, and
+///    Plex's Activity uses live sessions because Plex has no supported
 ///    historical activity endpoint here.
 ///  * **`idle 4 h · last: nadia · 18:40`** (Plex): the idle line needs watch
 ///    history, `GET /status/sessions/history/all`.
@@ -51,6 +40,12 @@
 ///    own request per library on both servers, and that cost belongs to the
 ///    Libraries tab, not to a page the user lands on every time they open the
 ///    service.
+///
+/// **Recently added, Continue watching and Next up are built**, and they are
+/// not this page's records: each is a glance rail here (`StreamWatchingRail`)
+/// and whole in the server's Activity (`StreamWatchingSection`), read once per
+/// shelf (`streamWatchingProvider`). Plex says On deck for Continue watching and
+/// folds next up into it; Jellyfin and Emby keep the three shelves apart.
 library;
 
 import 'package:flutter/foundation.dart';

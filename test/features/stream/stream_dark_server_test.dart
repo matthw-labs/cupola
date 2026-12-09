@@ -233,13 +233,13 @@ void main() {
     expectPlainWords();
   });
 
-  testWidgets('a dark Plex Activities tab is the offline state, never "Nothing '
+  testWidgets('a dark Plex Activity tab is the offline state, never "Nothing '
       'part-watched"', (tester) async {
     await _pump(
       tester,
       configured: const [ServiceKey.plex],
       overrides: [plexClientProvider.overrideWith((_) => _darkPlex())],
-      home: const PlexActivitiesScreen(),
+      home: const PlexActivityScreen(),
     );
 
     expect(find.text('Nothing part-watched'), findsNothing);

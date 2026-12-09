@@ -293,16 +293,20 @@ void main() {
       expect(transcode.playMethod, StreamPlayMethod.transcode);
       expect(transcode.needsAttention, isTrue);
       expect(transcode.id, '2a8f6d4b0c1e49735f9a2c6b8d0e1f37');
+      // The fixture's `TranscodingInfo.HardwareAccelerationType` is `Qsv`, so
+      // the row says what Plex's would: the hardware did the encoding.
       expect(transcode.transcodeReasons, [
         'Client cannot decode this video codec',
         'Client cannot decode this audio codec',
         'Subtitles have to be burned in',
+        'hardware encoder',
       ]);
       expect(
         transcode.transcodeReasonLabel,
         'Client cannot decode this video codec\u00A0· '
         'Client cannot decode this audio codec\u00A0· '
-        'Subtitles have to be burned in',
+        'Subtitles have to be burned in\u00A0· '
+        'hardware encoder',
       );
       // TranscodingInfo.Bitrate is the encoder's actual target, so this one is
       // real rather than nominal.

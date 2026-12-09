@@ -532,8 +532,8 @@ void main() {
         '${ServiceRoutes.plex}/${ServiceTab.libraries.segment}',
       );
       expect(
-        ServiceRoutes.plexActivities,
-        '${ServiceRoutes.plex}/${ServiceTab.activities.segment}',
+        ServiceRoutes.plexActivity,
+        '${ServiceRoutes.plex}/${ServiceTab.activity.segment}',
       );
       expect(
         ServiceRoutes.plexDevices,
@@ -609,7 +609,7 @@ void main() {
       );
       expect(
         ServiceRoutes.streamActivity(ServiceKey.plex),
-        ServiceRoutes.plexActivities,
+        ServiceRoutes.plexActivity,
       );
     });
 

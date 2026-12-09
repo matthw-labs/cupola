@@ -87,8 +87,9 @@ class JellyfinAdminPlaceholder extends StatelessWidget {
 /// only this account's playback, which is true and worth saying once so an
 /// empty list is not read as an idle server.
 ///
-/// Activity reads every connection and says it once per connection whose
-/// token is a non-administrator's, naming that one when there are two.
+/// Activity and the Overview say it under the Now playing section of the
+/// connection they are reading, and name that connection when the household has
+/// two of the service.
 class JellyfinOwnPlaybackNote extends StatelessWidget {
   const JellyfinOwnPlaybackNote({
     super.key,

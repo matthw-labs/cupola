@@ -216,10 +216,10 @@ void main() {
       await app.surface.see(title);
     }
 
-    // On deck lives in Activities, beside who is watching.
+    // On deck lives in Activity, beside who is watching.
     final onDeck = await _plexContainer(app, '/library/onDeck');
     final deck = (onDeck['Metadata'] as List? ?? const []);
-    await app.go(tester, ServiceRoutes.plexActivities);
+    await app.go(tester, ServiceRoutes.plexActivity);
     await app.surface.see('On deck');
     if (deck.isNotEmpty) {
       await app.surface.see((deck.first as Map)['title'] as String);

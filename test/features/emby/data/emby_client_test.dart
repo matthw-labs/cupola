@@ -13,6 +13,7 @@ import 'package:cupola/features/settings/domain/probe_identity.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/stream/domain/models/stream_item.dart';
 import 'package:cupola/features/stream/domain/models/stream_library.dart';
+import 'package:cupola/features/stream/domain/models/stream_session.dart';
 
 import '../../../test_helpers/capturing_http_adapter.dart';
 import '../../../test_helpers/fixtures.dart';
@@ -270,6 +271,32 @@ void main() {
       );
 
       expect(await _client(adapter, now: _anHourLater).getSessions(), isEmpty);
+    });
+
+    test('a transcode names its hardware encoder, as Jellyfin\'s does', () async {
+      // Emby's `TranscodingInfo` is Jellyfin's shape and the mapper is shared:
+      // the one field confirmed in this repo (`HardwareAccelerationType`) says
+      // the same thing on both servers, in Plex's words.
+      final payload = jsonFixtureList('emby/sessions_active.json');
+      final playing = Map<String, dynamic>.from(payload.last as Map);
+      playing['PlayState'] = {
+        ...playing['PlayState'] as Map<String, dynamic>,
+        'PlayMethod': 'Transcode',
+      };
+      playing['TranscodingInfo'] = {
+        'Bitrate': 4000000,
+        'TranscodeReasons': ['VideoCodecNotSupported'],
+        'HardwareAccelerationType': 'Qsv',
+      };
+      final adapter = CapturingHttpAdapter(response: [playing]);
+
+      final session = (await _client(adapter).getSessions()).single;
+
+      expect(session.playMethod, StreamPlayMethod.transcode);
+      expect(session.transcodeReasons, [
+        'Client cannot decode this video codec',
+        'hardware encoder',
+      ]);
     });
 
     test('the window is the one Jellyfin is asked for', () {

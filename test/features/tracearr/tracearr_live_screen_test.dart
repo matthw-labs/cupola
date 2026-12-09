@@ -561,8 +561,8 @@ void main() {
       await tester.tap(find.text('Stop stream'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Stop this stream?'), findsOneWidget);
-      await tester.tap(find.widgetWithText(FilledButton, 'Stop stream'));
+      expect(find.text('Stop playback?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Stop playback'));
       await tester.pumpAndSettle();
       expect(client.stopped.single.id, _firstId);
       await harness.unmount(tester);
@@ -576,9 +576,12 @@ void main() {
 
       await toStop(tester);
 
-      expect(find.text('Stop this stream?'), findsOneWidget);
+      expect(find.text('Stop playback?'), findsOneWidget);
       expect(find.text('Message for Anna\u00A0· optional'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, 'Stop stream'), findsOneWidget);
+      expect(
+        find.widgetWithText(FilledButton, 'Stop playback'),
+        findsOneWidget,
+      );
       expect(find.text('Keep playing'), findsOneWidget);
       expect(client.stopped, isEmpty, reason: 'nothing before the person says');
       await harness.unmount(tester);
@@ -604,7 +607,7 @@ void main() {
 
       await toStop(tester);
       await tester.enterText(find.byType(TextField), '  dinner is ready ');
-      await tester.tap(find.widgetWithText(FilledButton, 'Stop stream'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Stop playback'));
       await tester.pumpAndSettle();
 
       expect(client.stopped.single.id, _firstId);
@@ -619,7 +622,7 @@ void main() {
       final harness = await _pump(tester, const TracearrLiveScreen(), client);
 
       await toStop(tester);
-      await tester.tap(find.widgetWithText(FilledButton, 'Stop stream'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Stop playback'));
       await tester.pumpAndSettle();
 
       expect(client.stopped.single.reason, isEmpty);
@@ -634,7 +637,7 @@ void main() {
       final harness = await _pump(tester, const TracearrLiveScreen(), client);
 
       await toStop(tester);
-      await tester.tap(find.widgetWithText(FilledButton, 'Stop stream'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Stop playback'));
       await tester.pumpAndSettle();
 
       expect(find.text('This Tracearr cannot stop streams.'), findsOneWidget);
@@ -659,7 +662,7 @@ void main() {
       final before = client.reads;
 
       await toStop(tester);
-      await tester.tap(find.widgetWithText(FilledButton, 'Stop stream'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Stop playback'));
       await tester.pumpAndSettle();
 
       expect(find.text('That stream had already ended.'), findsOneWidget);
@@ -680,7 +683,7 @@ void main() {
       final harness = await _pump(tester, const TracearrLiveScreen(), client);
 
       await toStop(tester);
-      await tester.tap(find.widgetWithText(FilledButton, 'Stop stream'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Stop playback'));
       await tester.pumpAndSettle();
 
       expect(
@@ -700,7 +703,7 @@ void main() {
       final harness = await _pump(tester, const TracearrLiveScreen(), client);
 
       await toStop(tester);
-      await tester.tap(find.widgetWithText(FilledButton, 'Stop stream'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Stop playback'));
       await tester.pumpAndSettle();
 
       expect(find.textContaining('Could not stop the stream.'), findsOneWidget);

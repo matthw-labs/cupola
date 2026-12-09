@@ -122,9 +122,9 @@ class StreamNowPlayingSection extends ConsumerWidget {
         // The header carries the page inset itself.
         const SectionHeader(title: 'Now playing', showChevron: false),
         if (ownerOnly)
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            child: PlexOwnerOnlyNote(),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: PlexOwnerOnlyNote(server: _serverName(ref)),
           )
         else
           Padding(
@@ -172,6 +172,16 @@ class StreamNowPlayingSection extends ConsumerWidget {
     );
   }
 
+  /// The connection's name when the household has more than one of this
+  /// service, else null: the one rule every badge and sentence keeps
+  /// (`SettingsModel.connectionName`). What the owner-only note needs to say
+  /// which server it is about, the way the Activity offline note names its
+  /// host.
+  String? _serverName(WidgetRef ref) {
+    final id = streamConnectionIdOf(ref, service, instanceId);
+    return id.isEmpty ? null : ref.watch(connectionNameProvider(id));
+  }
+
   /// The Overview's slab: see [StreamNowPlayingSection.slab].
   Widget _slabOf(
     BuildContext context,
@@ -180,8 +190,9 @@ class StreamNowPlayingSection extends ConsumerWidget {
     required bool ownerOnly,
   }) {
     final tab = switch (service) {
-      ServiceKey.plex => ServiceTab.activities,
-      ServiceKey.jellyfin || ServiceKey.emby => ServiceTab.activity,
+      ServiceKey.plex ||
+      ServiceKey.jellyfin ||
+      ServiceKey.emby => ServiceTab.activity,
       _ => throw ArgumentError.value(
         service.name,
         'service',
@@ -195,7 +206,7 @@ class StreamNowPlayingSection extends ConsumerWidget {
       destination: tabsFor(service)?.contains(tab) ?? false ? tab : null,
       light: first == null ? null : _lightOf(ref, first),
       child: ownerOnly
-          ? const PlexOwnerOnlyNote()
+          ? PlexOwnerOnlyNote(server: _serverName(ref))
           : AsyncValueWidget<List<StreamSession>>(
               value: value,
               serviceName: service.title,
@@ -543,6 +554,11 @@ class StreamNowPlayingSection extends ConsumerWidget {
     WidgetRef ref,
     StreamSession session,
   ) async {
+    // The one courtesy Tracearr's Stop has carried all along, wherever the
+    // server can relay a line to the player: Jellyfin and Emby announce
+    // `DisplayMessage`, Plex has no reachable counterpart, so the dialog there
+    // is the sentence and the two buttons alone.
+    final canMessage = service.speaksMediaBrowser && session.takesMessages;
     final result = await showAppConfirmDialog(
       context: context,
       title: 'Stop playback?',
@@ -555,8 +571,35 @@ class StreamNowPlayingSection extends ConsumerWidget {
           'They can start it again straight away.',
       icon: Icons.stop_circle_outlined,
       confirmLabel: 'Stop playback',
+      cancelLabel: 'Keep playing',
+      field: canMessage
+          ? AppConfirmField(
+              label: 'Message for ${session.userName}\u00A0· optional',
+              // The player's own ceiling, not the dialog's: the same limit the
+              // Message control enforces.
+              maxLength: kStreamMessageMaxLength,
+            )
+          : null,
     );
     if (!result.confirmed || !context.mounted) return;
+
+    // The word for the viewer goes first, where the player takes one. It is a
+    // courtesy and not a precondition: a message that cannot be sent is said,
+    // and the stop still goes ahead.
+    if (result.text.isNotEmpty && canMessage) {
+      try {
+        await _remoteOf(ref).sendMessage(session.id, text: result.text);
+      } catch (error) {
+        if (!context.mounted) return;
+        SnackBarHelper.error(
+          context,
+          'Could not send the message. '
+          '${writeFailureReason(service, error)}',
+          cause: error,
+        );
+      }
+    }
+    if (!context.mounted) return;
 
     try {
       final client = ref.read(

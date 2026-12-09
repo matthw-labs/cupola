@@ -143,11 +143,30 @@ void main() {
       await harness.unmount(tester);
     });
 
+    testWidgets('with two Plex servers the note names the one it is about', (
+      tester,
+    ) async {
+      // The unnamed one at home is the lens and the first of the two, so the
+      // one rule for naming a connection (`SettingsModel.connectionName`) calls
+      // it `Plex 1`; the cabin's is `Cabin`.
+      final harness = await _pump(
+        tester,
+        Profiles.p6.withConnection(WorldConnections.plexCabin),
+        _nowPlaying,
+      );
+
+      expect(find.text(plexOwnerOnlyMessage(server: 'Plex 1')), findsOneWidget);
+      expect(_ownerOnly, findsNothing);
+      _expectBlue(tester);
+      _expectNoFault();
+      await harness.unmount(tester);
+    });
+
     testWidgets('Plex\'s Activity tab is not offline', (tester) async {
       final harness = await _pump(
         tester,
         Profiles.p6,
-        const PlexActivitiesScreen(),
+        const PlexActivityScreen(),
       );
 
       expect(_ownerOnly, findsOneWidget);

@@ -25,12 +25,14 @@ import 'package:cupola/features/stream/presentation/widgets/stream_now_playing_s
 ///
 /// The client has no `/activities` contract. Live sessions are the real,
 /// operable activity it does expose, so this tab reuses the Stream session
-/// shell instead of fabricating a server-job feed.
+/// shell instead of fabricating a server-job feed. The tab is spelled
+/// `Activity`, the word Jellyfin's and Emby's bars use for the same page; the
+/// `activities` address it shipped under still redirects here.
 ///
 /// [instanceId] is the connection to read (`?i=`); null, or one that is not a
 /// Plex connection, reads the active one.
-class PlexActivitiesScreen extends ConsumerWidget {
-  const PlexActivitiesScreen({super.key, this.topPadding = 0, this.instanceId});
+class PlexActivityScreen extends ConsumerWidget {
+  const PlexActivityScreen({super.key, this.topPadding = 0, this.instanceId});
 
   final double topPadding;
   final String? instanceId;
@@ -38,7 +40,7 @@ class PlexActivitiesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!_isConfigured(ref)) return _notConfigured();
-    return _PlexActivitiesBody(
+    return _PlexActivityBody(
       topPadding: topPadding,
       instanceId: streamInstanceOf(
         ref,
@@ -123,11 +125,8 @@ bool _isConfigured(WidgetRef ref) =>
 
 Widget _notConfigured() => NotConfiguredPlaceholder.forService(ServiceKey.plex);
 
-class _PlexActivitiesBody extends ConsumerWidget {
-  const _PlexActivitiesBody({
-    required this.topPadding,
-    required this.instanceId,
-  });
+class _PlexActivityBody extends ConsumerWidget {
+  const _PlexActivityBody({required this.topPadding, required this.instanceId});
 
   final double topPadding;
   final String instanceId;

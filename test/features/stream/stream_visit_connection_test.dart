@@ -595,7 +595,7 @@ void main() {
       );
       await _answer(tester);
       expect(_badge(tester), 'Cabin');
-      // Activities reads the cabin's on deck, beside who is watching there.
+      // Activity reads the cabin's on deck, beside who is watching there.
       expect(
         _reached(harness, WorldIds.plexCabin),
         contains('/hubs/continueWatching'),
@@ -641,7 +641,7 @@ void main() {
       }
 
       // The tab the link opened reads the cabin too.
-      await _openTab(tester, ServiceTab.activities);
+      await _openTab(tester, ServiceTab.activity);
       expect(_badge(tester), 'Cabin');
       expect(_nowPlayingReads(tester), WorldIds.plexCabin);
       expect(_lensOf(container, _plex), WorldIds.plex);
@@ -671,8 +671,8 @@ void main() {
         isNot(contains('/playlists')),
       );
 
-      // Activities came from the link: back on it, still home.
-      await _openTab(tester, ServiceTab.activities);
+      // Activity came from the link: back on it, still home.
+      await _openTab(tester, ServiceTab.activity);
       expect(_badge(tester), 'Plex 1');
       expect(_nowPlayingReads(tester), WorldIds.plex);
 
