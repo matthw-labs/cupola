@@ -6,10 +6,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/core/widgets/service_overview.dart';
 import 'package:cupola/features/discover/data/seerr_service.dart';
 import 'package:cupola/features/discover/domain/models/seerr_issue.dart';
 import 'package:cupola/features/discover/domain/seerr_numbering.dart';
 import 'package:cupola/features/discover/presentation/seerr_admin_screens.dart';
+import 'package:cupola/features/services/domain/service_tab.dart';
+import 'package:cupola/features/services/presentation/service_home_screen.dart';
+import 'package:cupola/features/services/presentation/service_tab_scaffold.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 import '../test_helpers/fake_api_client.dart';
@@ -86,9 +90,23 @@ List<Override> _seerr(Map<String, Map<String, dynamic>?> titles) => [
   ),
 ];
 
+/// The Issues tab as the router mounts it: under Seerr's bar, so the rows take
+/// the reading well on a wide window (`ServiceTabScaffold`).
+Widget _inIssuesTab() => ServiceHomeScreen(
+  service: ServiceKey.seerr,
+  child: ServiceTabScaffold(
+    service: ServiceKey.seerr,
+    tab: ServiceTab.issues,
+    child: const SeerrIssuesScreen(
+      topPadding: ServiceOverviewPage.hostedTopPadding,
+    ),
+  ),
+);
+
 void main() {
   catalogCard(
     'SeerrIssues',
+    width: 1328,
     overrides: () => settingsScopeOverrides(configured: [ServiceKey.seerr]),
     scenes: [
       CatalogScene(
@@ -153,6 +171,25 @@ void main() {
         width: 390,
         height: 640,
         overrides: _seerr({..._allNamed, '/api/v1/tv/1399': null}),
+      ),
+      // The rows read in the 720 reading well on a wide window, and stand at
+      // the gutter on a tablet's (`ServiceTabWell`), not across the page.
+      CatalogScene(
+        'SeerrIssuesScreen() on a desktop window: the rows read in the 720 well',
+        (_) => _inIssuesTab(),
+        width: 1280,
+        height: 900,
+        platform: CatalogPlatform.desktop,
+        id: 'seerr-issues-desktop-1280',
+        overrides: _seerr(_allNamed),
+      ),
+      CatalogScene(
+        'SeerrIssuesScreen() on a tablet window: the rows read in the 720 well',
+        (_) => _inIssuesTab(),
+        width: 1180,
+        height: 900,
+        id: 'seerr-issues-tablet-1180',
+        overrides: _seerr(_allNamed),
       ),
       CatalogScene(
         'SeerrIssuesScreen() · at twice the reading size',

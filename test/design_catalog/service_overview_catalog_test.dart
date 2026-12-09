@@ -776,6 +776,19 @@ class _RowKinds extends StatelessWidget {
   }
 }
 
+/// The History tab as the router mounts it: under Tracearr's bar, so the rows
+/// take the reading well on a wide window (`ServiceTabScaffold`).
+Widget _inTracearrHistoryTab() => ServiceHomeScreen(
+  service: ServiceKey.tracearr,
+  child: ServiceTabScaffold(
+    service: ServiceKey.tracearr,
+    tab: ServiceTab.history,
+    child: const TracearrHistoryScreen(
+      topPadding: ServiceOverviewPage.hostedTopPadding,
+    ),
+  ),
+);
+
 void main() {
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
@@ -920,6 +933,31 @@ void main() {
         width: 390,
         height: 560,
         id: 'tracearr-users',
+      ),
+      // The history rows read in the 720 reading well on a wide window, and
+      // stand at the gutter on a tablet's (`ServiceTabWell`), not across the page.
+      CatalogScene(
+        'TracearrHistoryScreen on a desktop window: the rows read in the 720 '
+        'well',
+        (_) => tracearrWorldScene(
+          _inTracearrHistoryTab(),
+          overrides: tracearrRememberedHistory,
+        ),
+        width: 1280,
+        height: 900,
+        platform: CatalogPlatform.desktop,
+        id: 'tracearr-history-desktop-1280',
+      ),
+      CatalogScene(
+        'TracearrHistoryScreen on a tablet window: the rows read in the 720 '
+        'well',
+        (_) => tracearrWorldScene(
+          _inTracearrHistoryTab(),
+          overrides: tracearrRememberedHistory,
+        ),
+        width: 1180,
+        height: 900,
+        id: 'tracearr-history-tablet-1180',
       ),
       CatalogScene(
         'TracearrPersonScreen · Anna: 7 days, 30 days and all time, what she '
