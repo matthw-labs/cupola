@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 
 import 'package:cupola/core/lifecycle/gated_poll.dart';
 
@@ -102,3 +103,49 @@ final transmissionPollingProvider = Provider.autoDispose<void>((ref) {
     },
   );
 });
+
+/// The one torrent the detail page shows, out of the list the queue already
+/// holds: this API has no per-torrent read this app makes, and the daemon's
+/// `torrent-get` answers the whole list in one round trip.
+///
+/// Null when the daemon no longer holds it (removed from elsewhere), which the
+/// page reads as "gone" rather than as a failure. Keyed by `rpcId`: a hash, or
+/// the session id for a torrent that has none yet.
+///
+/// The hash is matched without regard to case, because a deep link is written
+/// by hand or copied out of another client, and Transmission reports hashes
+/// lower case.
+final transmissionTorrentProvider =
+    FutureProvider.family<TransmissionTorrent?, String>((ref, id) async {
+      final torrents = await ref.watch(transmissionTorrentsProvider.future);
+      final wanted = id.trim().toLowerCase();
+      for (final torrent in torrents) {
+        if (torrent.rpcId.toLowerCase() == wanted) return torrent;
+      }
+      return null;
+    }, retry: noProviderRetry);
+
+/// One torrent's own live refresh, while its page is the page on screen.
+///
+/// The list's poll is gated off under a pushed page, so without this the detail
+/// would be frozen at the answer it opened with. It reads the list again (the
+/// only read this client has for one torrent) and never over a request still in
+/// flight, for the reason the queue's tick states.
+final transmissionDetailPollingProvider = Provider.autoDispose
+    .family<void, String>((ref, id) {
+      ref.gatedPoll(
+        id: 'transmission.detail.$id',
+        interval: transmissionPollInterval,
+        onTick: () =>
+            ref.readAgainUnlessInFlight([transmissionTorrentsProvider]),
+      );
+    });
+
+/// The torrents a person has selected on the queue, by [rpcId].
+///
+/// Auto-disposed with the queue page, like qBittorrent's: a selection belongs to
+/// the list it was made in, and coming back to the tab starts from nothing
+/// selected rather than from a set whose rows may be gone.
+final selectedTransmissionIdsProvider = StateProvider.autoDispose<Set<String>>(
+  (ref) => {},
+);

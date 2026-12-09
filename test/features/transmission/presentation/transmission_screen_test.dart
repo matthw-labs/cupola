@@ -6,12 +6,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/models/service_kpi.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/network/redirect_guard.dart';
 import 'package:cupola/core/status/read_age.dart';
 import 'package:cupola/core/status/read_clock.dart';
+import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/widgets/fault_band.dart';
 import 'package:cupola/core/widgets/section_header.dart';
 import 'package:cupola/features/services/domain/service_summary.dart';
@@ -27,6 +29,8 @@ import 'package:cupola/features/transmission/presentation/transmission_actions.d
 import 'package:cupola/features/transmission/presentation/transmission_overview_provider.dart';
 import 'package:cupola/features/transmission/presentation/transmission_provider.dart';
 import 'package:cupola/features/transmission/presentation/transmission_screen.dart';
+import 'package:cupola/features/transmission/presentation/widgets/add_transmission_torrent.dart';
+import 'package:cupola/features/transmission/presentation/widgets/transmission_actions_bar.dart';
 
 import '../../../test_helpers/scripted_http_adapter.dart';
 import '../../../test_helpers/settings_scope.dart';
@@ -76,6 +80,20 @@ List<Override> _ambient({Override? summary}) => [
   ),
 ];
 
+/// The queue with the service band's own action drawn above it.
+///
+/// Add is a band action on every Transmission tab now, as it is on qBittorrent,
+/// so a test that wants to add a torrent draws the band too: the screen alone
+/// has no Add of its own.
+Widget _withBand(Widget child) => Scaffold(
+  body: Stack(
+    children: [
+      child,
+      const Positioned(top: 0, right: 0, child: TransmissionActionsBar()),
+    ],
+  ),
+);
+
 Future<void> _pump(
   WidgetTester tester,
   List<Override> overrides, {
@@ -88,7 +106,7 @@ Future<void> _pump(
         ..._ambient(summary: summary),
         ...overrides,
       ],
-      child: const MaterialApp(home: TransmissionScreen()),
+      child: MaterialApp(home: _withBand(const TransmissionScreen())),
     ),
   );
   await tester.pumpAndSettle();
@@ -424,7 +442,7 @@ void main() {
               TransmissionClient(url: 'https://transmission.test', dio: dio),
         ),
       ]);
-      await tester.tap(find.text('Add torrent'));
+      await tester.tap(find.byUiTooltip('Add torrent'));
       await tester.pumpAndSettle();
       // The first field is the link; the folder and the labels follow it.
       await tester.enterText(
@@ -590,11 +608,11 @@ void main() {
               (ref) => clientWith(adapter),
             ),
           ],
-          child: const MaterialApp(home: TransmissionScreen()),
+          child: MaterialApp(home: _withBand(const TransmissionScreen())),
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Add torrent'));
+      await tester.tap(find.byUiTooltip('Add torrent'));
       await tester.pumpAndSettle();
 
       // The save path starts where the daemon downloads: the folder the user
@@ -653,8 +671,10 @@ void main() {
               );
             }),
           ],
-          child: const MaterialApp(
-            home: Stack(children: [TransmissionScreen(), _QueueWatcher()]),
+          child: MaterialApp(
+            home: _withBand(
+              const Stack(children: [TransmissionScreen(), _QueueWatcher()]),
+            ),
           ),
         ),
       );
@@ -662,7 +682,7 @@ void main() {
       final before = queueReads;
       expect(before, greaterThan(0));
 
-      await tester.tap(find.text('Add torrent'));
+      await tester.tap(find.byUiTooltip('Add torrent'));
       await tester.pumpAndSettle();
       await tester.enterText(
         find
@@ -678,6 +698,44 @@ void main() {
 
       expect(queueReads, greaterThan(before));
     });
+  });
+
+  testWidgets('a row opens its torrent\'s own page', (tester) async {
+    // The route the row pushes is qBittorrent's shape, under the Queue branch,
+    // and it resolves from the hash alone: the stand-in here draws what the
+    // path carried, so a wrong id would land on the wrong page.
+    final router = GoRouter(
+      initialLocation: '/',
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => _withBand(const TransmissionScreen()),
+        ),
+        GoRoute(
+          path: '${ServiceRoutes.transmissionTorrentBase}/:hash',
+          builder: (_, state) => Text('page ${state.pathParameters['hash']}'),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
+          ..._ambient(),
+          transmissionTorrentsProvider.overrideWith(
+            (ref) async => [_torrent(1, status: 4)],
+          ),
+        ],
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Download 1'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('page hash1'), findsOneWidget);
   });
 
   group('per-torrent speed limits', () {

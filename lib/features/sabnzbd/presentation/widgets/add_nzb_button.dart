@@ -3,22 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
-import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_actions.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_provider.dart';
+import 'package:cupola/features/services/presentation/service_band_ink.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
-
-/// SABnzbd's accent as ink on the header it sits in, walked against that
-/// header's surface: the lit band on a desktop window, the plain surface on a
-/// phone. The raw accent is measured nowhere.
-Color sabnzbdBarInk(BuildContext context) => ServiceTheme.onTint(
-  ServiceKey.sabnzbd.accent,
-  surface: ServiceBandSurface.of(context),
-  tintAlpha: 0,
-);
 
 /// SABnzbd's Add, as the service band carries it on every tab.
 ///
@@ -40,7 +31,10 @@ class SabnzbdAddButton extends ConsumerWidget {
     );
     if (!configured) return const SizedBox.shrink();
     return IconButton(
-      icon: Icon(Icons.add_rounded, color: sabnzbdBarInk(context)),
+      icon: Icon(
+        Icons.add_rounded,
+        color: serviceBandInk(context, ServiceKey.sabnzbd),
+      ),
       onPressed: () => showAddNzbSheet(context, ref),
       tooltip: 'Add NZB',
     );

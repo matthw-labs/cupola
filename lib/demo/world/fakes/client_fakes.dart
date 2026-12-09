@@ -107,12 +107,26 @@ class QbittorrentFake extends ServiceFake {
       case ('GET', '/api/v2/app/webapiVersion'):
         return NetworkReply.text('2.9.3');
       case ('GET', '/api/v2/app/preferences'):
+        // The ten fields the Session tab reads, plus the four the Overview's
+        // limits come from. The document also carries a real daemon's
+        // credentials and paths; the app keeps them out, so there is no reason
+        // to invent any here.
         return NetworkReply.json({
           'dl_limit': 0,
           'up_limit': 0,
           'alt_dl_limit': 5 * 1024 * 1024,
           'alt_up_limit': 1024 * 1024,
           'save_path': '/mnt/tank/downloads/',
+          'queueing_enabled': true,
+          'max_active_downloads': 5,
+          'max_active_uploads': 3,
+          'max_active_torrents': 9,
+          'max_ratio_enabled': true,
+          'max_ratio': 2.0,
+          'max_ratio_act': 1,
+          'max_connec': 500,
+          'max_uploads': 20,
+          'encryption': 0,
         });
       case ('GET', '/api/v2/torrents/info'):
         final hashes = r.query['hashes']?.split('|').toSet();

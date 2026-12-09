@@ -21,6 +21,7 @@ import 'package:cupola/features/truenas/presentation/data_protection/truenas_dat
 import 'package:cupola/features/truenas/presentation/storage/truenas_storage_screen.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_system_hub_screen.dart';
 import 'package:cupola/core/router.dart';
+import 'package:cupola/core/widgets/not_configured_placeholder.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/features/discover/data/seerr_service.dart';
 import 'package:cupola/features/dockge/presentation/dockge_overview_screen.dart';
@@ -48,6 +49,7 @@ import 'package:cupola/features/bazarr/presentation/bazarr_overview_screen.dart'
 import 'package:cupola/features/prowlarr/data/prowlarr_service.dart';
 import 'package:cupola/features/prowlarr/presentation/prowlarr_overview_screen.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_overview_screen.dart';
+import 'package:cupola/features/qbittorrent/presentation/qbittorrent_session_screen.dart';
 import 'package:cupola/features/readarr/presentation/readarr_overview_screen.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_overview_screen.dart';
 import 'package:cupola/features/prowlarr/presentation/prowlarr_provider.dart';
@@ -100,6 +102,7 @@ import 'package:cupola/features/discover/domain/seerr_sign_in.dart';
 import 'package:cupola/features/settings/domain/connection_address.dart';
 import 'package:cupola/features/settings/domain/service_instance.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+
 import 'package:cupola/features/settings/domain/settings_model.dart';
 import 'package:cupola/features/tracearr/presentation/tracearr_history_screen.dart';
 import 'package:cupola/features/tracearr/presentation/tracearr_live_screen.dart';
@@ -110,6 +113,7 @@ import 'package:cupola/features/tracearr/presentation/tracearr_violations_screen
 import 'package:cupola/features/stream/presentation/stream_item_screen.dart';
 import 'package:cupola/features/stream/presentation/stream_overview_screen.dart';
 import 'package:cupola/features/transmission/presentation/transmission_overview_screen.dart';
+import 'package:cupola/features/transmission/presentation/transmission_torrent_detail_screen.dart';
 import 'package:cupola/features/unraid/presentation/unraid_overview_screen.dart';
 import 'package:cupola/features/unraid/presentation/unraid_screen.dart';
 import 'package:cupola/features/stream/presentation/stream_libraries_screen.dart';
@@ -123,6 +127,7 @@ import '../test_helpers/fake_services.dart';
 import '../test_helpers/model_builders.dart';
 import '../test_helpers/pair_fixtures.dart';
 import '../test_helpers/settings_scope.dart';
+import '../test_helpers/tooltip_finders.dart';
 
 void main() {
   group('routerProvider', () {
@@ -1044,6 +1049,30 @@ void main() {
       },
     );
 
+    testWidgets('the two torrent clients carry Add in their band on every tab', (
+      tester,
+    ) async {
+      // Matt's decision: Add is a band action, not a Queue header button. It is
+      // asserted on every tab of both clients because the thing that goes wrong
+      // is a client keeping a second Add on the page, which `findsOneWidget`
+      // catches: one header action and one page button is two.
+      final container = await _pumpRouter(tester);
+      final router = container.read(routerProvider);
+
+      for (final service in [ServiceKey.qbittorrent, ServiceKey.transmission]) {
+        for (final tab in tabsFor(service)!) {
+          router.go('/stack/${service.routeParam}/${tab.segment}');
+          await tester.pumpAndSettle();
+
+          expect(
+            find.byUiTooltip('Add torrent'),
+            findsOneWidget,
+            reason: '${service.name}.${tab.name}',
+          );
+        }
+      }
+    });
+
     testWidgets('every Overview that has been built is the one that draws', (
       tester,
     ) async {
@@ -1239,6 +1268,29 @@ void main() {
 
         expect(router.state.uri.toString(), entry.value, reason: entry.key);
       }
+    });
+
+    testWidgets('a Transmission torrent link opens the torrent page', (
+      tester,
+    ) async {
+      // The page resolves from the path alone, which is what makes a link to
+      // one torrent work from a shortcut or a restored session. It is drawn
+      // unconfigured here: the frame and the way back are the things a deep
+      // link to a service the app does not know still has to give.
+      final container = await _pumpRouter(tester);
+      final router = container.read(routerProvider);
+
+      router.go(ServiceRoutes.transmissionTorrent('abcdef0123456789'));
+      await tester.pumpAndSettle();
+
+      expect(
+        router.state.uri.toString(),
+        ServiceRoutes.transmissionTorrent('abcdef0123456789'),
+      );
+      expect(find.byType(TransmissionTorrentDetailScreen), findsOneWidget);
+      // Unconfigured, the page is its own placeholder: the link lands, and
+      // what it says is where to set the connection up.
+      expect(find.byType(NotConfiguredPlaceholder), findsOneWidget);
     });
 
     testWidgets('supports service all-list routes', (tester) async {
@@ -2302,6 +2354,7 @@ void main() {
         ServiceTab.overview: find.byType(QbittorrentOverviewScreen),
         ServiceTab.queue: find.byType(QbittorrentScreen),
         ServiceTab.rss: find.byType(QbittorrentRssScreen),
+        ServiceTab.session: find.byType(QbittorrentSessionScreen),
       },
       ServiceKey.transmission: {
         ServiceTab.overview: find.byType(TransmissionOverviewScreen),

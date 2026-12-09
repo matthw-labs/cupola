@@ -259,7 +259,7 @@ class _NzbgetActionsBar extends ConsumerWidget {
 
 /// The bar that stands up while jobs are selected.
 ///
-/// The same bar qBittorrent shows ([DownloadSelectionBar]), with the three
+/// The bar both torrent clients show ([QueueSelectionBar]), with the three
 /// commands NZBGet has for a set of groups. Each is one `editqueue` call with
 /// the whole list of ids, never a loop: the server either takes the set or
 /// answers the one failure the toast names.
@@ -270,11 +270,12 @@ class _NzbgetSelectionBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final selected = ref.watch(selectedNzbgetIdsProvider);
     final ids = selected.toList()..sort();
-    return DownloadSelectionBar(
+    return QueueSelectionBar(
       count: ids.length,
+      cancelKey: const ValueKey('nzbget-selection-cancel'),
       onCancel: () => clearNzbgetSelection(ref),
       actions: [
-        DownloadSelectionAction(
+        QueueSelectionAction(
           buttonKey: const ValueKey('nzbget-selection-resume'),
           icon: Icons.play_arrow_rounded,
           label: 'Resume',
@@ -287,7 +288,7 @@ class _NzbgetSelectionBar extends ConsumerWidget {
             invalidate: _nzbgetInvalidateAfterAction,
           ),
         ),
-        DownloadSelectionAction(
+        QueueSelectionAction(
           buttonKey: const ValueKey('nzbget-selection-stop'),
           // An action, not a fault: the same glyph and word the single-job
           // menu uses.
@@ -302,7 +303,7 @@ class _NzbgetSelectionBar extends ConsumerWidget {
             invalidate: _nzbgetInvalidateAfterAction,
           ),
         ),
-        DownloadSelectionAction(
+        QueueSelectionAction(
           buttonKey: const ValueKey('nzbget-selection-remove'),
           // Neutral like its neighbours: the confirmation carries the weight,
           // in words. Red means unreachable and nothing else.

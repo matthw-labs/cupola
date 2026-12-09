@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'package:cupola/core/app_spacing.dart';
@@ -5,42 +7,45 @@ import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 
-/// The bar that stands up while download rows are selected.
+/// The bar that stands up while rows of a download queue are selected: the
+/// count and Cancel, then the actions, each a glyph over the word that names it.
 ///
-/// One shape for every download client: the count and Cancel on one line, then
-/// the things that can be done to the selection in equal cells, each a glyph
-/// over its word. The words are the point: an icon-only action does not say
-/// what it does, and at a large reading size a row of icons runs out of room.
+/// **One bar, both torrent clients.** It was qBittorrent's alone until
+/// Transmission grew a selection, and a second copy is exactly how the two would
+/// have drifted: the words, the reflow at a large reading size and the 44pt
+/// targets below are one implementation.
 ///
-/// On a wide frame the count, Cancel and every action share one row, on a
-/// measure rather than on the platform ([_usesOneRow]): the width and the
-/// reader's text size decide when it is roomy enough, and the action cells take
-/// bounded widths there so a long word wraps instead of pushing the row out of
-/// the window.
+/// On a phone it is two rows: the count on the left and Cancel on the right,
+/// then the actions in equal cells. The words are the point: they used to be a
+/// resume button and three icon-only buttons, so the bar only said what two of
+/// its actions did, and at a large reading size the row ran out of room.
 ///
-/// A caller supplies the count, the way out and the actions; it never passes a
-/// flag. qBittorrent's own `TorrentSelectionBar` is the same arrangement with
-/// its four torrent actions, and is kept beside this one until that feature's
-/// screen is next touched (the four commands are torrent-only).
-class DownloadSelectionBar extends StatelessWidget {
-  const DownloadSelectionBar({
+/// A wide frame keeps the one-row arrangement it had, on a measure rather than
+/// on the platform ([_usesOneRow]): the width and the reader's text size decide
+/// when it is roomy enough, and the action cells take bounded widths there so a
+/// long word wraps instead of pushing the row out of the window.
+class QueueSelectionBar extends StatelessWidget {
+  const QueueSelectionBar({
     super.key,
     required this.count,
+    required this.cancelKey,
     required this.onCancel,
     required this.actions,
   });
 
-  /// How many rows the selection holds. Zero draws nothing at all.
+  /// How many rows are selected; the bar draws nothing at zero.
   final int count;
+
+  /// The key the tests and the layout address Cancel by.
+  final Key cancelKey;
 
   final VoidCallback onCancel;
 
-  /// Two to four actions. The grid reflows to a count that divides evenly, so
-  /// no row ever needs a placeholder cell.
-  final List<DownloadSelectionAction> actions;
+  /// One [QueueSelectionAction] per thing that can be done to the selection.
+  final List<Widget> actions;
 
   /// The narrowest cell that keeps the longest action word whole at the default
-  /// reading size. Scaled by the reader's text size in [_columnsFor].
+  /// reading size. Scaled by the reader's text size in [columnsFor].
   static const double _minActionCellWidth = 60;
 
   /// The width at which the one-row arrangement still leaves every label its
@@ -52,7 +57,6 @@ class DownloadSelectionBar extends StatelessWidget {
     if (count == 0) return const SizedBox.shrink();
 
     final colorScheme = Theme.of(context).colorScheme;
-    final buttons = [for (final action in actions) action];
 
     return Material(
       elevation: 8,
@@ -72,9 +76,9 @@ class DownloadSelectionBar extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, constraints) {
               if (_usesOneRow(context, constraints.maxWidth)) {
-                return _oneRow(context, buttons);
+                return _oneRow(context);
               }
-              return _twoRows(context, buttons, constraints.maxWidth);
+              return _twoRows(context, constraints.maxWidth);
             },
           ),
         ),
@@ -83,9 +87,9 @@ class DownloadSelectionBar extends StatelessWidget {
   }
 
   /// The phone's arrangement: what is selected on one row, what can be done to
-  /// it under it, in equal cells. The cells drop to two (and then one) as the
+  /// it under it, in equal cells. The cells drop to fewer (and then one) as the
   /// words grow, rather than shrinking a word until it cannot be read.
-  Widget _twoRows(BuildContext context, List<Widget> buttons, double width) {
+  Widget _twoRows(BuildContext context, double width) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -102,18 +106,21 @@ class DownloadSelectionBar extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        _actionGrid(buttons, _columnsFor(context, width, buttons.length)),
+        _actionGrid(
+          actions,
+          columnsFor(actions.length, _cellOf(context), width),
+        ),
       ],
     );
   }
 
-  /// The roomy arrangement: Cancel, the count and every action on one row.
+  /// The roomy arrangement: Cancel, the count and the actions on one row.
   ///
   /// The action cells are flexible, so a label that no longer fits its share
   /// wraps instead of pushing the row past the window. Cancel and the count
   /// keep their own width, because each is a short fixed phrase and squeezing
   /// them would make the way out of the selection the first thing to break.
-  Widget _oneRow(BuildContext context, List<Widget> buttons) {
+  Widget _oneRow(BuildContext context) {
     return Row(
       children: [
         _cancelButton(context),
@@ -127,9 +134,9 @@ class DownloadSelectionBar extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              for (var i = 0; i < buttons.length; i++) ...[
+              for (var i = 0; i < actions.length; i++) ...[
                 if (i > 0) const SizedBox(width: AppSpacing.xs),
-                Flexible(child: buttons[i]),
+                Flexible(child: actions[i]),
               ],
             ],
           ),
@@ -140,7 +147,7 @@ class DownloadSelectionBar extends StatelessWidget {
 
   Widget _cancelButton(BuildContext context) {
     return TextButton(
-      key: const ValueKey('download-selection-cancel'),
+      key: cancelKey,
       style: TextButton.styleFrom(
         foregroundColor: Theme.of(context).colorScheme.onSurface,
         minimumSize: const Size(44, 44),
@@ -156,17 +163,18 @@ class DownloadSelectionBar extends StatelessWidget {
     );
   }
 
-  /// The widest count of equal cells that fits, from a count that divides the
-  /// actions evenly, down to one.
+  static double _cellOf(BuildContext context) =>
+      _minActionCellWidth * _textScale(context);
+
+  /// The widest arrangement that divides [count] evenly while the longest word
+  /// still fits whole, then fewer cells, then one.
   ///
-  /// Four actions divide by four and by two; three divide by three and by one.
-  /// A label is never ellipsised: an action whose word is cut off no longer
-  /// says what it does. Reflowing the grid is how the bar stays readable at an
-  /// accessibility size on a 320pt phone.
-  static int _columnsFor(BuildContext context, double width, int actions) {
-    final cell = _minActionCellWidth * _textScale(context);
-    for (var columns = actions.clamp(1, 4); columns > 1; columns--) {
-      if (actions % columns != 0) continue;
+  /// A label is never ellipsised: an action whose word is cut off no longer says
+  /// what it does. Every count this bar is given divides evenly by its result,
+  /// so no row needs a placeholder cell to keep its widths.
+  static int columnsFor(int count, double cell, double width) {
+    for (var columns = math.min(count, 4); columns > 1; columns--) {
+      if (count % columns != 0) continue;
       if (width >= cell * columns + AppSpacing.sm * (columns - 1)) {
         return columns;
       }
@@ -175,7 +183,7 @@ class DownloadSelectionBar extends StatelessWidget {
   }
 
   /// Whether the one-row arrangement still has room for its fixed parts and
-  /// workable action cells.
+  /// the action cells.
   ///
   /// A constraint, not the platform: a wide window whose reader has enlarged
   /// text reflows, and a narrow one always does. The cells themselves are
@@ -213,32 +221,29 @@ class DownloadSelectionBar extends StatelessWidget {
   }
 }
 
-/// One action of a selection bar: a glyph over the word that names it.
+/// One action of a [QueueSelectionBar]: a glyph over the word that names it.
 ///
 /// The word is also the button's accessible name, so an action is never a
 /// glyph with a tooltip a screen reader has to discover.
-class DownloadSelectionAction extends StatelessWidget {
-  const DownloadSelectionAction({
-    super.key,
-    required this.buttonKey,
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-    this.semanticLabel,
-    this.filled = false,
-  });
-
+class QueueSelectionAction extends StatelessWidget {
   /// The key the tests and the layout address this action by: it sits on the
   /// button itself, so a box read is the tappable target and not a wrapper.
   final Key buttonKey;
   final IconData icon;
   final String label;
   final String? semanticLabel;
-
-  /// A low-emphasis fill for the action that ends the selection (Remove), never
-  /// a tone: the confirmation carries the weight, in words.
   final bool filled;
   final VoidCallback onPressed;
+
+  const QueueSelectionAction({
+    super.key,
+    required this.buttonKey,
+    required this.icon,
+    required this.label,
+    this.semanticLabel,
+    this.filled = false,
+    required this.onPressed,
+  });
 
   @override
   Widget build(BuildContext context) {

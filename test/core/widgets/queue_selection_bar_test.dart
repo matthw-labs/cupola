@@ -1,23 +1,23 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cupola/core/widgets/download_selection_bar.dart';
+import 'package:cupola/core/widgets/queue_selection_bar.dart';
 
 /// Three actions: the count the two usenet clients' bars carry.
-List<DownloadSelectionAction> _actions({VoidCallback? onRemove}) => [
-  DownloadSelectionAction(
+List<QueueSelectionAction> _actions({VoidCallback? onRemove}) => [
+  QueueSelectionAction(
     buttonKey: const ValueKey('resume'),
     icon: Icons.play_arrow_rounded,
     label: 'Resume',
     onPressed: () {},
   ),
-  DownloadSelectionAction(
+  QueueSelectionAction(
     buttonKey: const ValueKey('stop'),
     icon: Icons.pause_rounded,
     label: 'Stop',
     onPressed: () {},
   ),
-  DownloadSelectionAction(
+  QueueSelectionAction(
     buttonKey: const ValueKey('remove'),
     icon: Icons.delete_outline_rounded,
     label: 'Remove jobs',
@@ -29,7 +29,7 @@ List<DownloadSelectionAction> _actions({VoidCallback? onRemove}) => [
 
 Widget _host({
   int count = 2,
-  List<DownloadSelectionAction>? actions,
+  List<QueueSelectionAction>? actions,
   VoidCallback? onCancel,
   double textScale = 1,
 }) => MaterialApp(
@@ -38,8 +38,9 @@ Widget _host({
     child: Scaffold(
       body: Align(
         alignment: Alignment.bottomCenter,
-        child: DownloadSelectionBar(
+        child: QueueSelectionBar(
           count: count,
+          cancelKey: const ValueKey('cancel'),
           onCancel: onCancel ?? () {},
           actions: actions ?? _actions(),
         ),

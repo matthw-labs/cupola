@@ -6,6 +6,7 @@ import 'package:cupola/core/theme.dart';
 import 'package:cupola/features/qbittorrent/data/qbittorrent_client.dart';
 import 'package:cupola/features/qbittorrent/data/qbittorrent_service.dart';
 import 'package:cupola/features/qbittorrent/domain/models/torrent.dart';
+import 'package:cupola/features/qbittorrent/domain/queue_order.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_provider.dart';
 import 'package:cupola/features/qbittorrent/presentation/widgets/torrent_row_menu.dart';
 
@@ -20,6 +21,7 @@ class _RecordingQbittorrent extends QbittorrentService {
   final List<String> rechecked = [];
   final List<String> reannounced = [];
   final List<(List<String>, bool)> removed = [];
+  final List<QbittorrentQueueMove> moves = [];
 
   @override
   Future<void> pauseTorrents(List<String> hashes) async =>
@@ -35,6 +37,12 @@ class _RecordingQbittorrent extends QbittorrentService {
   @override
   Future<void> reannounce(List<String> hashes) async =>
       reannounced.addAll(hashes);
+
+  @override
+  Future<void> moveInQueue(
+    List<String> hashes,
+    QbittorrentQueueMove move,
+  ) async => moves.add(move);
 
   @override
   Future<void> deleteTorrents(
@@ -54,6 +62,7 @@ Torrent _torrent({String state = 'downloading'}) => Torrent.fromJson({
 Future<_RecordingQbittorrent> _pump(
   WidgetTester tester, {
   String state = 'downloading',
+  bool queueOrdering = false,
 }) async {
   final service = _RecordingQbittorrent();
   await tester.pumpWidget(
@@ -63,7 +72,10 @@ Future<_RecordingQbittorrent> _pump(
       child: MaterialApp(
         theme: AppTheme.darkTheme(),
         home: Scaffold(
-          body: TorrentRowMenu(torrent: _torrent(state: state)),
+          body: TorrentRowMenu(
+            torrent: _torrent(state: state),
+            queueOrdering: queueOrdering,
+          ),
         ),
       ),
     ),
@@ -149,6 +161,52 @@ void main() {
     expect(service.removed.single.$1, ['abc123']);
     expect(service.removed.single.$2, isFalse);
     expect(find.text('Removed'), findsOneWidget);
+  });
+
+  // WebUI API: the four priority endpoints answer 409 when queueing is off, so
+  // the moves appear only when the list proves the server has a queue to order.
+  group('the queue moves', () {
+    testWidgets('are offered when the server is ordering its queue', (
+      tester,
+    ) async {
+      await _pump(tester, queueOrdering: true);
+      await tester.tap(find.byUiTooltip('Actions for Big Buck Bunny'));
+      await tester.pumpAndSettle();
+
+      for (final label in const [
+        'Move to top',
+        'Move up',
+        'Move down',
+        'Move to bottom',
+      ]) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+    });
+
+    testWidgets('are withheld when it is not', (tester) async {
+      await _pump(tester);
+      await tester.tap(find.byUiTooltip('Actions for Big Buck Bunny'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Move to top'), findsNothing);
+      expect(find.text('Move up'), findsNothing);
+      expect(find.text('Move down'), findsNothing);
+      expect(find.text('Move to bottom'), findsNothing);
+      // The rest of the menu is untouched by the condition.
+      expect(find.text('Stop'), findsOneWidget);
+      expect(find.text('Remove…'), findsOneWidget);
+    });
+
+    testWidgets('Move up moves that torrent, one call', (tester) async {
+      final service = await _pump(tester, queueOrdering: true);
+      await tester.tap(find.byUiTooltip('Actions for Big Buck Bunny'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Move up'));
+      await tester.pumpAndSettle();
+
+      expect(service.moves, [QbittorrentQueueMove.up]);
+      expect(find.text('Moved up one place'), findsOneWidget);
+    });
   });
 
   testWidgets('ticking the files box changes the words and the write', (

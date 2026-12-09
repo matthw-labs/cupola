@@ -6,22 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
-import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_actions.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_provider.dart';
+import 'package:cupola/features/services/presentation/service_band_ink.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
-
-/// NZBGet's accent as ink on the header it sits in, walked against that
-/// header's surface: the lit band on a desktop window, the plain surface on a
-/// phone. The raw accent is measured nowhere.
-Color nzbgetBarInk(BuildContext context) => ServiceTheme.onTint(
-  ServiceKey.nzbget.accent,
-  surface: ServiceBandSurface.of(context),
-  tintAlpha: 0,
-);
 
 /// NZBGet's Add, as the service band carries it on every tab.
 ///
@@ -43,7 +34,10 @@ class NzbgetAddButton extends ConsumerWidget {
     );
     if (!configured) return const SizedBox.shrink();
     return IconButton(
-      icon: Icon(Icons.add_rounded, color: nzbgetBarInk(context)),
+      icon: Icon(
+        Icons.add_rounded,
+        color: serviceBandInk(context, ServiceKey.nzbget),
+      ),
       onPressed: () => showAddNzbSheet(context, ref),
       tooltip: 'Add NZB',
     );

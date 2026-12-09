@@ -62,6 +62,7 @@ import 'package:cupola/features/qbittorrent/presentation/qbittorrent_provider.da
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_rss_provider.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_rss_screen.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_screen.dart';
+import 'package:cupola/features/qbittorrent/presentation/qbittorrent_session_screen.dart';
 import 'package:cupola/features/readarr/data/readarr_service.dart';
 import 'package:cupola/features/readarr/presentation/readarr_activity_screen.dart';
 import 'package:cupola/features/readarr/presentation/readarr_history_screen.dart';
@@ -705,6 +706,20 @@ void main() {
       );
 
       expectClearsTheBar(tester, find.byType(SectionHeader));
+    });
+
+    testWidgets('qBittorrent Session starts below the tab bar', (tester) async {
+      await pumpHosted(
+        tester,
+        service: ServiceKey.qbittorrent,
+        tab: ServiceTab.session,
+        overrides: [transferInfoProvider.overrideWith((ref) => _pending())],
+        child: const QbittorrentSessionScreen(topPadding: _hostedTopPadding),
+      );
+
+      // While the session is being read the page draws its skeleton: that is
+      // its first content, and it starts under the bar like the rows do.
+      expectClearsTheBar(tester, find.byType(ListRowsShimmer));
     });
 
     testWidgets('SABnzbd History draws its filter pills below the tab bar', (

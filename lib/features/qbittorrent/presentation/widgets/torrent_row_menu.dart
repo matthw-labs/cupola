@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/features/qbittorrent/domain/models/torrent.dart';
+import 'package:cupola/features/qbittorrent/domain/queue_order.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_actions.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_provider.dart';
 import 'package:cupola/features/qbittorrent/presentation/widgets/torrent_delete_dialog.dart';
@@ -20,9 +21,20 @@ import 'package:cupola/features/qbittorrent/presentation/widgets/torrent_delete_
 /// [showTorrentDeleteDialog] the page and the selection bar open: the files
 /// question is asked in one place, in one shape.
 class TorrentRowMenu extends ConsumerWidget {
-  const TorrentRowMenu({super.key, required this.torrent});
+  const TorrentRowMenu({
+    super.key,
+    required this.torrent,
+    this.queueOrdering = false,
+  });
 
   final Torrent torrent;
+
+  /// Whether the server is ordering its queue, from the list the row belongs to
+  /// ([qbittorrentQueueOrderingAvailable]): the moves are only offered when they
+  /// can work, because the API answers 409 for every one of them while queueing
+  /// is switched off. The screen passes it down rather than this menu reading
+  /// the list again.
+  final bool queueOrdering;
 
   /// A stopped torrent offers Resume; anything else offers Stop. The same
   /// reading of the state the detail page's Actions tab makes.
@@ -75,6 +87,14 @@ class TorrentRowMenu extends ConsumerWidget {
               failureMessage: 'Could not look for peers again',
               invalidate: [torrentsProvider, allTorrentsProvider],
             );
+          case 'queue-top':
+            _move(context, ref, QbittorrentQueueMove.top);
+          case 'queue-up':
+            _move(context, ref, QbittorrentQueueMove.up);
+          case 'queue-down':
+            _move(context, ref, QbittorrentQueueMove.down);
+          case 'queue-bottom':
+            _move(context, ref, QbittorrentQueueMove.bottom);
           case 'remove':
             _confirmRemove(context, ref);
         }
@@ -89,8 +109,29 @@ class TorrentRowMenu extends ConsumerWidget {
           value: 'peers',
           child: Text('Look for peers again'),
         ),
+        // The four queue moves, behind a divider and only while the server is
+        // ordering its queue: the API answers 409 for all four when it is not.
+        if (queueOrdering) ...[
+          const PopupMenuDivider(),
+          for (final move in QbittorrentQueueMove.values)
+            PopupMenuItem(value: 'queue-${move.name}', child: Text(move.label)),
+        ],
         const PopupMenuItem(value: 'remove', child: Text('Remove…')),
       ],
+    );
+  }
+
+  void _move(BuildContext context, WidgetRef ref, QbittorrentQueueMove move) {
+    runTorrentQueueMove(
+      context,
+      ref,
+      action: (service) => service.moveInQueue([torrent.hash], move),
+      successMessage: switch (move) {
+        QbittorrentQueueMove.top => 'Moved to the top of the queue',
+        QbittorrentQueueMove.up => 'Moved up one place',
+        QbittorrentQueueMove.down => 'Moved down one place',
+        QbittorrentQueueMove.bottom => 'Moved to the bottom of the queue',
+      },
     );
   }
 
