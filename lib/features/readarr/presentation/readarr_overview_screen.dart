@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/widgets.dart';
+import 'package:cupola/features/discover/domain/library_calendar.dart';
+import 'package:cupola/features/discover/presentation/arr_coming_up.dart';
+import 'package:cupola/features/discover/presentation/library_calendar_provider.dart';
 import 'package:cupola/features/readarr/presentation/readarr_overview_provider.dart';
 import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
+import 'package:cupola/features/services/presentation/arr_root_folders_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 /// The first tab of Readarr's service home.
@@ -13,16 +16,18 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 /// is a view of one kind of record, and then the regions the client can
 /// actually fill, in the order the board draws them.
 ///
-/// **Two of the board's five regions are not here, and their absence is the
-/// design.** `Coming up` wants `GET /api/v1/calendar` and `Recently added`
-/// wants `GET /api/v1/book`; `ReadarrService` calls neither, and an author
-/// carries no release date and no cover, so neither could be derived from what
-/// is loaded. Drawing them empty would print `0 releases` and `Nothing added
-/// yet` over questions nobody asked the server: a promise the app cannot keep.
-/// `readarr_overview_provider.dart` carries the long form of the reasoning.
+/// **Coming up is the calendar's, not the library's.** A Readarr author carries
+/// no release date: the date belongs to the book, and the library entity this
+/// page reads is the author. The calendar is the read that already answers it
+/// (`arr_coming_up.dart`), the same one the Calendar tab draws, and the same
+/// section Radarr, Sonarr and Lidarr draw first.
 ///
-/// What is left is real: the queue's faults, the library's backlog, where the
-/// books are filed, and what happened today.
+/// **Recently added is still absent.** A rail of authors is possible (the
+/// author record carries `added` and `images`), but it is a separate change and
+/// not one this section can make honest by itself.
+///
+/// What the page really reads: what is coming up, the queue's faults, the
+/// library's backlog, where the books are filed, and what happened today.
 ///
 /// **It draws neither the app bar nor the tab bar.** `ServiceHomeScreen` owns
 /// the first and `ServiceTabScaffold` the second, both as glass bands floated
@@ -49,6 +54,9 @@ class ReadarrOverviewScreen extends StatelessWidget {
       topPadding: topPadding,
       refresh: _refresh,
       sections: (ref) => [
+        ServiceOverviewPlaced.side(
+          child: const ArrComingUpSection(kind: CalendarKind.book),
+        ),
         ArrNeedsYouSection(
           service: ServiceKey.readarr,
           items: readarrNeedsAttentionProvider,
@@ -67,13 +75,15 @@ class ReadarrOverviewScreen extends StatelessWidget {
             items: readarrNeedsAttentionProvider,
           ),
         ),
-        ServiceOverviewPlaced.side(child: const _RootFolderSection()),
         ServiceOverviewPlaced.side(
           child: ArrHistoryTodaySection(
             service: ServiceKey.readarr,
             entries: readarrHistoryTodayProvider,
             retry: [readarrHistoryTodayProvider],
           ),
+        ),
+        ServiceOverviewPlaced.side(
+          child: ArrRootFoldersSection(service: ServiceKey.readarr),
         ),
       ],
     );
@@ -95,92 +105,10 @@ void _refresh(WidgetRef ref) {
   ref.invalidate(readarrQueueRecordsProvider);
   ref.invalidate(readarrBelowCutoffProvider);
   ref.invalidate(readarrNeedsAttentionProvider);
-  ref.invalidate(readarrRootFoldersProvider);
+  ref.invalidate(arrRootFoldersProvider(ServiceKey.readarr));
   ref.invalidate(readarrHistoryTodayProvider);
-}
-
-// ─── Root folder ────────────────────────────────────────────────────────────
-
-/// Where Readarr files books, and how much room is left.
-///
-/// The board draws a meter here (`160 GB used · 16% of 1 TB`) and this draws
-/// only the free figure, because `/rootfolder` carries `freeSpace` and no
-/// total. A percentage needs a denominator, and the denominator lives behind
-/// `/api/v1/diskspace`, which the client does not call. One true figure rather
-/// than a bar whose length would be invented.
-///
-/// The mobile board drops this region entirely, and it is here anyway: it was
-/// dropped for room, competing against Coming up and Recently added; and on
-/// this screen neither of those exists to compete with.
-class _RootFolderSection extends ConsumerWidget {
-  const _RootFolderSection();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final folders = ref.watch(readarrRootFoldersProvider);
-    // `hasValue`, never `asData`: `asData` is null on an `AsyncError` even when
-    // Riverpod retained the value it had, and `AsyncValueWidget` below draws
-    // exactly that retained list at full ink under the unreachable band. Read
-    // through `asData` the header went silent about the folders the section
-    // under it was still drawing: a server that stopped answering took the
-    // count with it and left the rows. Same test the widget itself applies.
-    final count = folders.hasValue ? folders.requireValue.length : 0;
-
-    return ServiceOverviewSection(
-      service: ServiceKey.readarr,
-      title: 'Root folder',
-      // Silent for the ordinary one-folder server; a count only once it is news
-      // that the title's singular does not cover the whole story.
-      subtitle: count > 1 ? '$count folders' : null,
-      // The board's link is "Manage →", which opens the service's own settings
-      // page rather than one of its tabs, and `ServiceTab` has no settings
-      // member because settings is not a tab. No link, rather than a link that
-      // lands somewhere else.
-      child: AsyncValueWidget<List<ReadarrRootFolder>>.section(
-        value: folders,
-        service: ServiceKey.readarr,
-        consequence: 'its root folders are not shown',
-        loadingLabel: 'Loading root folders',
-        onRetry: () => ref.invalidate(readarrRootFoldersProvider),
-        skeleton: const ServiceOverviewRowsSkeleton(rows: 1),
-        isEmpty: (items) => items.isEmpty,
-        // A server that answered with no root folder has said something
-        // specific and actionable: it has nowhere to put a book.
-        emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.folder_off_outlined,
-          label: 'No root folder configured',
-        ),
-        data: (items) => Column(
-          children: [
-            for (final folder in items) _RootFolderRow(folder: folder),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _RootFolderRow extends StatelessWidget {
-  const _RootFolderRow({required this.folder});
-
-  final ReadarrRootFolder folder;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return ServiceOverviewRow(
-      spoken: folder.spoken,
-      leading: Icon(
-        Icons.folder_outlined,
-        size: DesignTokens.sizeIcon,
-        color: colorScheme.onSurfaceVariant,
-      ),
-      title: folder.path,
-      // Nothing to add under the path: the figure is the row's other half and
-      // it belongs on the right, where the eye scans a column of sizes.
-      detail: '',
-      trailing: folder.freeLabel,
-    );
-  }
+  // The calendar the Coming up section draws, and the day it starts from.
+  ref.invalidate(calendarDayProvider);
+  ref.invalidate(calendarSourceProvider);
+  ref.invalidate(arrComingUpProvider(CalendarKind.book));
 }

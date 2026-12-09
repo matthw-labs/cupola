@@ -971,8 +971,9 @@ RouteBase _readarrRoutes() => _serviceRoutes(
       mode: ReadarrActivityMode.queue,
       topPadding: _serviceTabTopPadding,
     ),
-    ServiceTab.wanted: (state) => const ReadarrActivityScreen(
+    ServiceTab.wanted: (state) => ReadarrActivityScreen(
       mode: ReadarrActivityMode.wanted,
+      view: WantedView.fromQuery(state.uri.queryParameters['view']),
       topPadding: _serviceTabTopPadding,
     ),
     ServiceTab.history: (state) =>

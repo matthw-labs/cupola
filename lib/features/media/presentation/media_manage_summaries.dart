@@ -15,7 +15,7 @@ import 'package:cupola/features/settings/domain/service_instance.dart';
 ///   Fri 2 Oct`.
 /// - Subtitles: Bazarr's languages, `EN · IT · DE wanted`; null without a
 ///   Bazarr that follows a copy, and the section is left out.
-/// - Search releases: the connections a search can go to.
+/// - Choose a release: the connections a search can go to.
 ({String files, String history, String? subtitles, String search})?
 mediaManageSummaries(
   List<MediaRow> rows, {

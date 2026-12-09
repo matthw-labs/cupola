@@ -138,6 +138,26 @@ final sonarrQueueSnapshotProvider = FutureProvider<ArrQueueSnapshot>((
   return ref.watch(sonarrQueueSnapshotForProvider(lens).future);
 });
 
+/// The Sonarr queue indexed by **episode**: what the readout's Queue figure
+/// counts, off the same walk [sonarrQueueSnapshotProvider] badges the series
+/// wall from. One season pack is one record per episode, and its episodes are
+/// what is actually arriving; the library entity's index would count the pack
+/// once.
+final sonarrQueueByEpisodeForProvider =
+    FutureProvider.family<ArrQueueSnapshot, String>((ref, instanceId) async {
+      return (await ref.watch(
+        sonarrQueueSnapshotsForProvider(instanceId).future,
+      )).byEpisode;
+    });
+
+/// See [sonarrQueueByEpisodeForProvider]: the lens's queue.
+final sonarrQueueByEpisodeProvider = FutureProvider<ArrQueueSnapshot>((
+  ref,
+) async {
+  final lens = ref.watch(activeInstanceProvider(ServiceKey.sonarr))?.id ?? '';
+  return ref.watch(sonarrQueueByEpisodeForProvider(lens).future);
+});
+
 /// How many artists the album → artist fallback may probe, and how many of
 /// those requests may be in flight at once.
 ///

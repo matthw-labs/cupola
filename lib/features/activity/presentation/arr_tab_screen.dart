@@ -17,6 +17,7 @@ import 'package:cupola/features/activity/domain/arr_tab_words.dart';
 import 'package:cupola/features/activity/domain/service_history.dart';
 import 'package:cupola/features/activity/domain/service_type.dart';
 import 'package:cupola/features/activity/domain/service_wanted.dart';
+import 'package:cupola/features/activity/domain/wanted_segment.dart';
 import 'package:cupola/features/activity/presentation/activity_provider.dart';
 import 'package:cupola/features/activity/presentation/widgets/activity_item_tiles.dart';
 import 'package:cupola/features/activity/presentation/widgets/activity_section.dart';
@@ -34,25 +35,14 @@ import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
+export 'package:cupola/features/activity/domain/wanted_segment.dart';
+
 enum ArrTabMode { queue, wanted, history }
 
 /// How often a service's Queue is read again while the tab is on screen: as
 /// Activity's downloads are, since an import in flight is what the person
 /// came to watch.
 const arrQueueInterval = Duration(seconds: 15);
-
-enum WantedSegment {
-  missing('Missing'),
-  // Sentence case. The same state is spelled in three places: this pill, the
-  // global screen's pill and `resolveWantedStatus`'s label, and Title Case
-  // here was the odd one out of an app that capitalises a state like a
-  // sentence.
-  cutoffUnmet('Cutoff unmet');
-
-  final String label;
-
-  const WantedSegment(this.label);
-}
 
 /// Where a tab's artwork is read from and with what key, and the connection
 /// its titles open on.

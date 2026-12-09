@@ -12,6 +12,7 @@ import 'package:cupola/features/activity/domain/arr_tab_words.dart';
 import 'package:cupola/features/activity/domain/service_history.dart';
 import 'package:cupola/features/activity/domain/service_type.dart';
 import 'package:cupola/features/activity/domain/service_wanted.dart';
+import 'package:cupola/features/readarr/domain/readarr_wanted.dart';
 import 'package:cupola/features/activity/presentation/widgets/activity_download_row.dart';
 import 'package:cupola/features/activity/presentation/widgets/activity_history_row.dart';
 import 'package:cupola/features/activity/presentation/widgets/activity_section.dart';
@@ -407,27 +408,30 @@ Widget _historyScene(List<ServiceHistoryItem> items) => _lazyColumn([
     ),
 ]);
 
-Widget _wantedScene(List<ServiceWantedSection> sections, ServiceKey service) =>
-    _lazyColumn([
-      for (final section in sections) ...[
-        if (section.title case final title?)
-          ActivitySectionHeading(title: title, meta: '${section.items.length}'),
-        for (final (index, item) in section.items.indexed)
-          _segment(
-            index,
-            section.items.length,
-            ServiceWantedRow(
-              item: item,
-              posterUrl: '',
-              service: service,
-              instanceId: '',
-              divided: index > 0,
-              onAutoSearch: () {},
-              onInteractiveSearch: () {},
-            ),
-          ),
-      ],
-    ]);
+Widget _wantedScene(
+  List<ServiceWantedSection> sections,
+  ServiceKey service, {
+  bool interactive = true,
+}) => _lazyColumn([
+  for (final section in sections) ...[
+    if (section.title case final title?)
+      ActivitySectionHeading(title: title, meta: '${section.items.length}'),
+    for (final (index, item) in section.items.indexed)
+      _segment(
+        index,
+        section.items.length,
+        ServiceWantedRow(
+          item: item,
+          posterUrl: '',
+          service: service,
+          instanceId: '',
+          divided: index > 0,
+          onAutoSearch: () {},
+          onInteractiveSearch: interactive ? () {} : null,
+        ),
+      ),
+  ],
+]);
 
 void main() {
   catalogCard(
@@ -734,6 +738,37 @@ void main() {
             qualityProfiles: const {4: 'HD-1080p'},
           ),
           ServiceKey.radarr,
+        ),
+        width: 390,
+      ),
+      CatalogScene(
+        'ServiceWantedRow() · Readarr\'s Wanted: books, each with its author '
+        'under it, and the automatic search alone: Readarr has no interactive '
+        'release search, so the magnifier runs it rather than opening a menu '
+        'of one',
+        (_) => _wantedScene(
+          readarrWantedSections(
+            const [
+              {
+                'id': 1,
+                'title': 'Orbital',
+                'author': {'id': 3, 'authorName': 'Samantha Harvey'},
+                'releaseDate': '2020-01-01',
+              },
+              {
+                'id': 2,
+                'title': 'The Western Wind',
+                'author': {'id': 3, 'authorName': 'Samantha Harvey'},
+                'quality': {
+                  'quality': {'name': 'epub'},
+                },
+              },
+            ],
+            cutoff: true,
+            now: _now,
+          ),
+          ServiceKey.readarr,
+          interactive: false,
         ),
         width: 390,
       ),

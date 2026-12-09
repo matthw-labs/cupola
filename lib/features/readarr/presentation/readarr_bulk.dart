@@ -41,6 +41,17 @@ final readarrProfilesProvider = FutureProvider.autoDispose
       );
     }, retry: noProviderRetry);
 
+/// One Readarr's metadata profiles (`GET /api/v1/metadataprofile`), read when
+/// an author's page needs the choice on its own. [readarrProfilesProvider]
+/// carries these beside the quality profiles, which that page already reads
+/// through its own mixin. A failure travels, and nothing retries on its own.
+final readarrMetadataProfilesProvider = FutureProvider.autoDispose
+    .family<List<({int id, String name})>, String>((ref, instanceId) {
+      return ref
+          .watch(readarrServiceForProvider(instanceId))
+          .getMetadataProfilesOrThrow();
+    }, retry: noProviderRetry);
+
 /// What the Authors wall can do to several authors at once: Search (one
 /// `AuthorSearch` command each), Monitor, Profile and Remove (see
 /// [arrBulk]).

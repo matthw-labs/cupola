@@ -35,14 +35,13 @@ void main() {
     // carries them.
     expect(find.byType(ServiceKpiPeek), findsOneWidget);
 
-    // Coming up and Recently added are absent on purpose: `/api/v1/calendar`
-    // and `/api/v1/book` are calls this client does not make, and an empty
-    // region would answer a question nobody asked the server.
+    // Coming up is the calendar's, the read the app already makes for the
+    // Calendar tab; Recently added is still absent.
     expect(
       tester
           .widgetList<SectionHeader>(find.byType(SectionHeader))
           .map((header) => header.title),
-      ['Needs you', 'Root folder', 'History'],
+      ['Coming up', 'Needs you', 'History', 'Root folders'],
     );
   });
 
@@ -56,15 +55,42 @@ void main() {
           .widgetList<SectionHeader>(find.byType(SectionHeader))
           .map((header) => header.semanticHint),
       [
+        'opens the Readarr Calendar tab',
         // Needs attention has no single destination: its rows belong to
         // different tabs, so it offers no link at all rather than a wrong one.
         null,
-        // Root folder's board link is "Manage", which is a settings page and
-        // not a tab.
-        null,
         'opens the Readarr History tab',
+        // Root folders is a settings surface, and the bar has no tab for it.
+        null,
       ],
     );
+  });
+
+  testWidgets('Coming up draws the calendar\'s books, in its own section', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      service: _scripted(
+        calendar: [
+          {
+            'id': 1,
+            'title': 'The Western Wind',
+            'author': {'id': 3, 'authorName': 'Samantha Harvey'},
+            'releaseDate': DateTime.now()
+                .add(const Duration(days: 2))
+                .toIso8601String(),
+          },
+        ],
+      ),
+    );
+
+    final header = tester
+        .widgetList<SectionHeader>(find.byType(SectionHeader))
+        .firstWhere((header) => header.title == 'Coming up');
+    expect(header.subtitle, 'next 7 days\u00A0· 1 book');
+    expect(find.text('The Western Wind'), findsOneWidget);
+    expect(find.textContaining('not out yet'), findsOneWidget);
   });
 
   testWidgets('the identity block says Answering, never Online', (
@@ -104,8 +130,8 @@ void main() {
       find.textContaining(", so today's history is not shown."),
       findsOneWidget,
     );
-    // …and the other two still drew.
-    expect(find.byType(SectionHeader), findsNWidgets(3));
+    // …and the others still drew, Coming up and Root folders included.
+    expect(find.byType(SectionHeader), findsNWidgets(4));
     // Including the resting state, which is reachable now that no standing
     // advisory is pushed onto the head of the list on every load.
     expect(find.text('Nothing needs you'), findsOneWidget);
@@ -118,8 +144,7 @@ void main() {
 
     final header = tester
         .widgetList<SectionHeader>(find.byType(SectionHeader))
-        .first;
-    expect(header.title, 'Needs you');
+        .firstWhere((header) => header.title == 'Needs you');
     // "0" here would be a claim that nothing needs the user, made about a
     // queue that was never read.
     expect(header.subtitle, '—');
@@ -284,7 +309,7 @@ void main() {
 
 SectionHeader _rootFolderHeader(WidgetTester tester) => tester
     .widgetList<SectionHeader>(find.byType(SectionHeader))
-    .firstWhere((header) => header.title == 'Root folder');
+    .firstWhere((header) => header.title == 'Root folders');
 
 // ─── Harness ────────────────────────────────────────────────────────────────
 
@@ -345,11 +370,13 @@ ReadarrService _scripted({
   List<dynamic> queue = const [],
   List<dynamic> history = const [],
   List<Map<String, dynamic>> rootFolders = const [],
+  List<dynamic> calendar = const [],
 }) => _ScriptedReadarr(
   authors: authors,
   queue: queue,
   history: history,
   rootFolders: rootFolders,
+  calendar: calendar,
 );
 
 ReadarrAuthor _author({int id = 1, int books = 0, int files = 0}) =>
@@ -367,12 +394,14 @@ class _ScriptedReadarr extends ReadarrService {
     this.queue = const [],
     this.history = const [],
     this.rootFolders = const [],
+    this.calendar = const [],
   }) : super(FakeApiClient());
 
   final List<ReadarrAuthor> authors;
   final List<dynamic> queue;
   final List<dynamic> history;
   final List<Map<String, dynamic>> rootFolders;
+  final List<dynamic> calendar;
 
   @override
   Future<List<ReadarrAuthor>> getAuthors() async => authors;
@@ -385,6 +414,14 @@ class _ScriptedReadarr extends ReadarrService {
   Future<List<dynamic>> getQueue({
     Map<String, dynamic>? queryParameters,
   }) async => queue;
+
+  /// The Coming up section's read.
+  @override
+  Future<List<dynamic>> getCalendar({
+    DateTime? start,
+    DateTime? end,
+    Map<String, dynamic>? queryParameters,
+  }) async => calendar;
 
   /// The walk, as the shared fakes answer it: the scripted rows are the whole
   /// queue, so their count is its total.

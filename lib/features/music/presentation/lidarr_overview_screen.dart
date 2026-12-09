@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 
-import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 
 import 'package:cupola/core/widgets/widgets.dart';
@@ -15,11 +14,15 @@ import 'package:cupola/features/music/domain/models/lidarr_artist.dart';
 
 import 'package:cupola/features/music/presentation/lidarr_overview_provider.dart';
 
+import 'package:cupola/features/discover/domain/library_calendar.dart';
+import 'package:cupola/features/discover/presentation/arr_coming_up.dart';
+import 'package:cupola/features/discover/presentation/library_calendar_provider.dart';
 import 'package:cupola/features/music/presentation/music_provider.dart';
 
 import 'package:cupola/features/services/domain/service_tab.dart';
 
-import 'package:cupola/features/services/domain/services_semantics.dart';
+import 'package:cupola/features/services/presentation/arr_root_folders_provider.dart';
+import 'package:cupola/features/services/presentation/services_queue_snapshots.dart';
 
 import 'package:cupola/features/settings/domain/service_key.dart';
 
@@ -27,23 +30,22 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 ///
 /// Overview alone carries the identity block and the readouts: every other tab
 /// is a view of one kind of record, and then the sections in the order the
-/// narrow board draws them: what needs a decision, what arrived, what happened
-/// today, and where it all lands. Each section that belongs to exactly one tab
-/// ends in a link named exactly like that tab.
+/// narrow board draws them: what is coming up, what needs a decision, what
+/// arrived, what happened today, and where it all lands. Each section that
+/// belongs to exactly one tab ends in a link named exactly like that tab.
 ///
 /// **It draws neither the app bar nor the tab bar.** `ServiceHomeScreen` owns
 /// the first and `ServiceTabScaffold` the second, both as glass bands floated
 /// above this page so the ambient gradient reads continuously behind them; this
 /// screen reserves the room with [topPadding] instead.
 ///
-/// **The board's first region is missing, and that is the design.** `HomeLidarr`
-/// opens on a seven-day calendar of upcoming releases. A Lidarr artist carries
-/// no release dates: the date belongs to the album, and this client's only
-/// album call is artist-scoped, so the window would need `GET /api/v1/calendar`,
-/// which it does not make. Radarr can draw the same region because a film's
-/// dates ride on the library row it already has; Lidarr cannot, and a window
-/// the server was never asked about is a window that mostly reports on the
-/// quality of the guess behind it.
+/// **Coming up is the calendar's, not the library's.** A Lidarr artist carries
+/// no release dates: the date belongs to the album, and `getAlbums` is
+/// artist-scoped, so a window could not be derived from the rows this page
+/// already reads. The calendar is the read that answers it
+/// (`arr_coming_up.dart`), for all four \*arrs, and it is the same one the
+/// Calendar tab and the Home's Coming up draw, narrowed to the `next 7 days`
+/// Radarr's and Sonarr's sections say.
 ///
 /// Sections load independently and fail independently. That is the design's
 /// SECTION failure level: a Lidarr that answers the library and not the queue
@@ -65,6 +67,9 @@ class LidarrOverviewScreen extends StatelessWidget {
       topPadding: topPadding,
       refresh: _refresh,
       sections: (ref) => [
+        ServiceOverviewPlaced.side(
+          child: const ArrComingUpSection(kind: CalendarKind.album),
+        ),
         ArrNeedsYouSection(
           service: ServiceKey.lidarr,
           items: lidarrNeedsAttentionProvider,
@@ -89,7 +94,9 @@ class LidarrOverviewScreen extends StatelessWidget {
             retry: [lidarrHistoryTodayProvider],
           ),
         ),
-        ServiceOverviewPlaced.side(child: const _RootFoldersSection()),
+        ServiceOverviewPlaced.side(
+          child: ArrRootFoldersSection(service: ServiceKey.lidarr),
+        ),
       ],
     );
   }
@@ -111,7 +118,15 @@ void _refresh(WidgetRef ref) {
   ref.invalidate(lidarrMissingPageProvider);
   ref.invalidate(lidarrNeedsAttentionProvider);
   ref.invalidate(lidarrHistoryTodayProvider);
-  ref.invalidate(lidarrRootFoldersProvider);
+  ref.invalidate(arrRootFoldersProvider(ServiceKey.lidarr));
+  // The readout's Queue figure, off the same family the artists wall badges
+  // from: invalidating only the figure would re-read a cached walk.
+  ref.invalidate(lidarrQueueSnapshotsForProvider);
+  // The calendar the Coming up section draws, and the day it starts from: a
+  // pull the morning after would otherwise keep yesterday's window.
+  ref.invalidate(calendarDayProvider);
+  ref.invalidate(calendarSourceProvider);
+  ref.invalidate(arrComingUpProvider(CalendarKind.album));
 }
 
 // ─── 1. Needs you ───────────────────────────────────────────────────────────
@@ -182,82 +197,6 @@ class _RecentlyAddedSection extends ConsumerWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-// ─── 4. Root folders ────────────────────────────────────────────────────────
-
-/// Where this Lidarr files music, and how much room is left.
-///
-/// The board's version of this region carries a capacity bar: `2.2 TB used ·
-/// 55% of 4 TB`. A root folder record reports free space and nothing else, so
-/// the bar has no denominator that is not invented; it is absent, and the one
-/// figure the server really sends is stated plainly beside the path. The narrow
-/// board drops this region entirely for room, which is why it sits last: it is
-/// the region a phone can scroll past.
-class _RootFoldersSection extends ConsumerWidget {
-  const _RootFoldersSection();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final folders = ref.watch(lidarrRootFoldersProvider);
-
-    return ServiceOverviewSection(
-      service: ServiceKey.lidarr,
-      title: 'Root folders',
-      subtitle: lidarrCountLabel(folders.asData?.value.length, noun: 'folder'),
-      // No link: the board's "Manage" is a settings surface, and Lidarr's bar
-      // has no tab that leads there. A link to the nearest tab would be a
-      // different promise wearing the right word.
-      child: AsyncValueWidget<List<LidarrRootFolder>>.section(
-        value: folders,
-        service: ServiceKey.lidarr,
-        consequence: 'its root folders are not shown',
-        loadingLabel: 'Loading root folders',
-        onRetry: () => ref.invalidate(lidarrRootFoldersProvider),
-        skeleton: const ServiceOverviewRowsSkeleton(rows: 1),
-        isEmpty: (items) => items.isEmpty,
-        emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.folder_off_outlined,
-          label: 'No root folder configured',
-        ),
-        data: (items) => Column(
-          children: [
-            for (final folder in items) _RootFolderRow(folder: folder),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _RootFolderRow extends StatelessWidget {
-  const _RootFolderRow({required this.folder});
-
-  final LidarrRootFolder folder;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return ServiceOverviewRow(
-      // One sentence: the path and its free space are one fact about one
-      // folder, and read as two nodes the figure has lost its subject.
-      spoken: joinSpokenParts([
-        folder.path,
-        folder.freeSpace == null ? 'free space unavailable' : folder.freeLabel,
-      ]),
-      leading: Icon(
-        Icons.folder_outlined,
-        size: DesignTokens.sizeIcon,
-        // Neutral ink, deliberately: a path is not a status, and disk pressure
-        // is a figure this section cannot compute without a capacity.
-        color: colorScheme.onSurfaceVariant,
-      ),
-      title: folder.path,
-      detail: '',
-      trailing: folder.freeLabel,
     );
   }
 }

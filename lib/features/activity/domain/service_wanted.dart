@@ -7,7 +7,8 @@ import 'package:cupola/features/activity/domain/activity_record_words.dart';
 import 'package:cupola/features/activity/domain/service_type.dart';
 
 /// One row of a service's Wanted list (Radarr and Lidarr; series keeps its own
-/// hierarchy). Built by [serviceWantedSections].
+/// hierarchy; Readarr's books build it directly). Built by
+/// [serviceWantedSections], or by hand where a service has no [ServiceType].
 class ServiceWantedItem {
   const ServiceWantedItem({
     required this.type,
@@ -18,7 +19,9 @@ class ServiceWantedItem {
     required this.date,
   });
 
-  final ServiceType type;
+  /// The kind the row belongs to, or null for a service outside [ServiceType]
+  /// (Readarr's books): that arm is what [mediaId] reads an author from.
+  final ServiceType? type;
   final Map<String, dynamic> record;
 
   /// Whether the title is out yet (Missing splits on this).
@@ -37,13 +40,17 @@ class ServiceWantedItem {
   /// The title with `, ` for the dot, for a screen reader.
   String get spokenLabel => title.replaceAll(dotSeparator, ', ');
 
-  /// The page this row opens: the movie, or the album's artist.
+  /// The page this row opens: the movie, the album's artist, or, for a
+  /// Readarr book, the author whose page is the only one the app has for it.
   int? get mediaId {
     final id = switch (type) {
       ServiceType.movies => intOrNull(record['id']),
       ServiceType.music =>
         intOrNull(record['artistId']) ??
             intOrNull(asActivityMap(record['artist'])?['id']),
+      null =>
+        intOrNull(record['authorId']) ??
+            intOrNull(asActivityMap(record['author'])?['id']),
       _ => null,
     };
     return id != null && id > 0 ? id : null;

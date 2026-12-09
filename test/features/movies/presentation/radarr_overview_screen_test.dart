@@ -38,7 +38,7 @@ void main() {
       tester
           .widgetList<SectionHeader>(find.byType(SectionHeader))
           .map((header) => header.title),
-      ['Coming up', 'Needs you', 'Recently added', 'History'],
+      ['Coming up', 'Needs you', 'Recently added', 'History', 'Root folders'],
     );
   });
 
@@ -58,6 +58,8 @@ void main() {
       null,
       'opens the Radarr Library tab',
       'opens the Radarr History tab',
+      // Root folders is a settings surface, and the bar has no tab for it.
+      null,
     ]);
   });
 
@@ -111,7 +113,7 @@ void main() {
       findsOneWidget,
     );
     // …and the other three still drew.
-    expect(find.byType(SectionHeader), findsNWidgets(4));
+    expect(find.byType(SectionHeader), findsNWidgets(5));
     expect(find.text('Soon'), findsOneWidget);
     // In the calendar's words, so one date has one name on both screens. It
     // read "digital release" here and "on digital" on the calendar tab.

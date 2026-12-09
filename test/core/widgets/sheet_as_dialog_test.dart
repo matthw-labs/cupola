@@ -89,7 +89,7 @@ void main() {
       const Size(1280, 800),
       (context) => AppBottomSheet.showScrollable<void>(
         context: context,
-        title: 'Interactive search',
+        title: 'Choose a release',
         builder: (_, controller) => ListView(
           controller: controller,
           children: [for (var i = 0; i < 40; i++) Text('Release $i')],
@@ -110,7 +110,7 @@ void main() {
         onInvoke: () => invoked.add('delete'),
       ),
       MediaOverflowAction(
-        label: 'Search releases',
+        label: 'Choose a release',
         icon: Icons.search,
         onInvoke: () => invoked.add('search'),
       ),
@@ -135,14 +135,14 @@ void main() {
       expect(find.text('Actions'), findsNothing);
       expect(find.byType(PopupMenuDivider), findsOneWidget);
       final more = tester.getRect(find.byKey(const ValueKey('more')));
-      final search = tester.getRect(find.text('Search releases'));
+      final search = tester.getRect(find.text('Choose a release'));
       expect(search.top, greaterThan(more.bottom));
       expect(
         tester.getRect(find.text('Delete artist')).top,
         greaterThan(search.top),
       );
 
-      await tester.tap(find.text('Search releases'));
+      await tester.tap(find.text('Choose a release'));
       await tester.pumpAndSettle();
       expect(invoked, ['search']);
     });

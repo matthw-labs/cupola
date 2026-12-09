@@ -603,6 +603,10 @@ MediaBulk<T> arrBulk<T>(
     actions: [
       // A search asks nothing up to [arrBulkSearchConfirmAbove] titles: it
       // runs. Above, it says what it starts, which cannot be stopped from here.
+      // `Search`, not `Automatic search`: the bar holds four short verbs side
+      // by side and the long name is cut there. Over a selection the automatic
+      // search is the only one there is, and its confirmation names it
+      // (`Search 51 artists`).
       MediaBulkAction<T>(
         label: 'Search',
         icon: Icons.search_rounded,

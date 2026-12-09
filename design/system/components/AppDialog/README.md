@@ -29,7 +29,7 @@ It used to have a `destructive` variant (red fill, red title and glyph, a red *T
 
 ## Variants
 
-- **Standard** (the grab confirmation from the Interactive search sheet): *Grab release* (or *Grab rejected release*, with the rejections listed) / *Download "…"?* / Cancel, *Download release*. An icon is optional (*Approve this request?* → *Approve request*).
+- **Standard** (the grab confirmation from the Choose a release sheet): *Grab release* (or *Grab rejected release*, with the rejections listed) / *Download "…"?* / Cancel, *Download release*. An icon is optional (*Approve this request?* → *Approve request*).
 - **A delete with options**: *Remove from queue?* with *Delete from download client* (ticked by default, its subtitle ending *This cannot be undone.*) and *Blocklist this release*; the confirm reads *Remove and delete files*, and *Remove from queue* once the first is unticked.
 - **A delete with a note**: *Remove Big Buck Bunny from Radarr?* / *Radarr stops looking for it.* / *Watched by 3 people · last 12 days ago* / the two options.
 - **A delete with no options**: *Delete snapshot?* / *tank/media@… is destroyed. This cannot be undone.* / *Delete snapshot* (TrueNAS).

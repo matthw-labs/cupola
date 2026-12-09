@@ -20,6 +20,7 @@ import 'package:cupola/features/jellyfin/data/jellyfin_client.dart';
 import 'package:cupola/features/jellyfin/presentation/jellyfin_provider.dart';
 import 'package:cupola/features/movies/data/radarr_service.dart';
 import 'package:cupola/features/music/data/lidarr_service.dart';
+import 'package:cupola/features/music/domain/lidarr_queue_snapshots.dart';
 import 'package:cupola/features/nzbget/domain/models/nzbget_models.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_provider.dart';
 import 'package:cupola/features/plex/data/plex_client.dart';
@@ -31,6 +32,7 @@ import 'package:cupola/features/sabnzbd/presentation/sabnzbd_provider.dart';
 import 'package:cupola/features/series/data/sonarr_service.dart';
 import 'package:cupola/features/series/presentation/series_provider.dart';
 import 'package:cupola/features/services/presentation/service_kpi_provider.dart';
+import 'package:cupola/features/services/presentation/services_queue_snapshots.dart';
 import 'package:cupola/features/unraid/data/unraid_client.dart';
 import 'package:cupola/features/unraid/domain/models/unraid_models.dart';
 import 'package:cupola/features/unraid/presentation/unraid_provider.dart';
@@ -162,6 +164,9 @@ void main() {
                 },
               ),
             ],
+          ),
+          sonarrQueueByEpisodeProvider.overrideWith(
+            (ref) async => ArrQueueSnapshot.empty,
           ),
         ]);
 
@@ -320,7 +325,7 @@ void main() {
       expect(kpis['Series']!.value, ServiceKpi.unavailableValue);
       expect(kpis['Episodes']!.value, ServiceKpi.unavailableValue);
       expect(kpis['Missing episodes']!.value, ServiceKpi.unavailableValue);
-      expect(kpis['Monitored']!.value, ServiceKpi.unavailableValue);
+      expect(kpis['Queue']!.value, ServiceKpi.unavailableValue);
       // One card says why; the other three keep their own labels, because four
       // identical reasons is a rail nobody can read a figure off.
       expect(kpis['Series']!.note, isNotNull);
@@ -344,12 +349,15 @@ void main() {
     test('Lidarr prints em dashes, not "Artists 0"', () async {
       final kpis = await _kpisFor(ServiceKey.lidarr, [
         lidarrServiceProvider.overrideWithValue(LidarrService(_deadClient())),
+        lidarrQueueSnapshotsProvider.overrideWith(
+          (ref) async => LidarrQueueSnapshots.unknown,
+        ),
       ]);
 
       expect(kpis['Artists']!.value, ServiceKpi.unavailableValue);
       expect(kpis['Albums']!.value, ServiceKpi.unavailableValue);
-      expect(kpis['Tracks']!.value, ServiceKpi.unavailableValue);
       expect(kpis['Missing tracks']!.value, ServiceKpi.unavailableValue);
+      expect(kpis['Queue']!.value, ServiceKpi.unavailableValue);
     });
 
     test('Readarr prints em dashes, not "Authors 0"', () async {
@@ -369,6 +377,9 @@ void main() {
       final client = FakeApiClient()..getResponseData = <dynamic>[];
       final kpis = await _kpisFor(ServiceKey.sonarr, [
         sonarrServiceProvider.overrideWithValue(SonarrService(client)),
+        sonarrQueueByEpisodeProvider.overrideWith(
+          (ref) async => ArrQueueSnapshot.empty,
+        ),
       ]);
 
       expect(kpis['Series']!.value, '0');
@@ -651,6 +662,99 @@ void main() {
       expect(kpis['Queue']!.note, startsWith('Queue\u00A0· '));
       expect(kpis['Movies']!.note, isNull);
     });
+
+    test('Sonarr counts the episodes in its queue, not the series', () async {
+      // One series with three episodes arriving on one server, and a season
+      // pack in the queue of another: the readout asks how much is
+      // downloading, and a pack is its episodes.
+      final kpis = await _kpisFor(ServiceKey.sonarr, [
+        sonarrKpiLibraryProvider.overrideWith((ref) async => const []),
+        sonarrQueueByEpisodeProvider.overrideWith(
+          (ref) async => ArrQueueSnapshot.fromQueueItems(const [
+            {'episodeId': 11, 'seriesId': 1},
+            {'episodeId': 12, 'seriesId': 1},
+            {'episodeId': 13, 'seriesId': 2},
+            // Two records of one episode are one episode arriving.
+            {'episodeId': 13, 'seriesId': 2},
+          ], idsFor: (item) => [item['episodeId'] as int]),
+        ),
+      ]);
+
+      expect(kpis['Queue']!.value, '3');
+      expect(kpis['Queue']!.icon, Icons.download_rounded);
+    });
+
+    test('Lidarr counts the albums in its queue, not the tracks', () async {
+      final kpis = await _kpisFor(ServiceKey.lidarr, [
+        lidarrKpiLibraryProvider.overrideWith((ref) async => const []),
+        lidarrQueueSnapshotsProvider.overrideWith(
+          (ref) async => LidarrQueueSnapshots(
+            byArtist: ArrQueueSnapshot.empty,
+            byAlbum: ArrQueueSnapshot.fromQueueItems(const [
+              {'albumId': 21, 'artistId': 1},
+              {'albumId': 22, 'artistId': 1},
+            ], idsFor: (item) => [item['albumId'] as int]),
+          ),
+        ),
+      ]);
+
+      expect(kpis['Queue']!.value, '2');
+    });
+
+    test('Sonarr and Lidarr read 200+ over a queue cut short', () async {
+      ArrQueueSnapshot cut({required String id}) =>
+          ArrQueueSnapshot.fromQueueItems(
+            [
+              for (var i = 0; i < 200; i++) {id: i + 1},
+            ],
+            idsFor: (item) => [item[id] as int],
+            cutShort: true,
+          );
+      final sonarr = await _kpisFor(ServiceKey.sonarr, [
+        sonarrKpiLibraryProvider.overrideWith((ref) async => const []),
+        sonarrQueueByEpisodeProvider.overrideWith(
+          (ref) async => cut(id: 'episodeId'),
+        ),
+      ]);
+      final lidarr = await _kpisFor(ServiceKey.lidarr, [
+        lidarrKpiLibraryProvider.overrideWith((ref) async => const []),
+        lidarrQueueSnapshotsProvider.overrideWith(
+          (ref) async => LidarrQueueSnapshots(
+            byArtist: ArrQueueSnapshot.empty,
+            byAlbum: cut(id: 'albumId'),
+          ),
+        ),
+      ]);
+
+      expect(sonarr['Queue']!.value, '200+');
+      expect(lidarr['Queue']!.value, '200+');
+    });
+
+    test(
+      'Sonarr and Lidarr end Missing then Queue, as Radarr and Readarr do',
+      () async {
+        final sonarr = await _kpisFor(ServiceKey.sonarr, [
+          sonarrKpiLibraryProvider.overrideWith((ref) async => const []),
+          sonarrQueueByEpisodeProvider.overrideWith(
+            (ref) async => ArrQueueSnapshot.empty,
+          ),
+        ]);
+        final lidarr = await _kpisFor(ServiceKey.lidarr, [
+          lidarrKpiLibraryProvider.overrideWith((ref) async => const []),
+          lidarrQueueSnapshotsProvider.overrideWith(
+            (ref) async => LidarrQueueSnapshots.empty,
+          ),
+        ]);
+
+        expect(sonarr.keys, [
+          'Series',
+          'Episodes',
+          'Missing episodes',
+          'Queue',
+        ]);
+        expect(lidarr.keys, ['Artists', 'Albums', 'Missing tracks', 'Queue']);
+      },
+    );
   });
 
   group('SABnzbd queue depth', () {

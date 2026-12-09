@@ -13,6 +13,8 @@ import 'package:cupola/features/readarr/presentation/readarr_overview_provider.d
 import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
 import 'package:cupola/features/series/data/sonarr_service.dart';
 import 'package:cupola/features/series/presentation/sonarr_overview_provider.dart';
+import 'package:cupola/features/services/presentation/arr_root_folders_provider.dart';
+import 'package:cupola/features/settings/domain/service_key.dart';
 
 import '../test_helpers/fake_api_client.dart';
 
@@ -41,6 +43,7 @@ final List<_Read> _radarrReads = [
   ('needs you', radarrNeedsAttentionProvider),
   ('history today', radarrHistoryTodayProvider),
   ('cutoff unmet ids', radarrCutoffUnmetIdsProvider),
+  ('root folders', arrRootFoldersProvider(ServiceKey.radarr)),
 ];
 
 final List<_Read> _sonarrReads = [
@@ -51,6 +54,7 @@ final List<_Read> _sonarrReads = [
   ('history page', sonarrHistoryPageProvider),
   ('recently downloaded', sonarrRecentlyDownloadedProvider),
   ('history today', sonarrHistoryTodayProvider),
+  ('root folders', arrRootFoldersProvider(ServiceKey.sonarr)),
 ];
 
 final List<_Read> _lidarrReads = [
@@ -59,14 +63,14 @@ final List<_Read> _lidarrReads = [
   ('missing', lidarrMissingPageProvider),
   ('needs you', lidarrNeedsAttentionProvider),
   ('history today', lidarrHistoryTodayProvider),
-  ('root folders', lidarrRootFoldersProvider),
+  ('root folders', arrRootFoldersProvider(ServiceKey.lidarr)),
 ];
 
 final List<_Read> _readarrReads = [
   ('queue', readarrQueueRecordsProvider),
   ('below cutoff', readarrBelowCutoffProvider),
   ('needs you', readarrNeedsAttentionProvider),
-  ('root folders', readarrRootFoldersProvider),
+  ('root folders', arrRootFoldersProvider(ServiceKey.readarr)),
   ('history today', readarrHistoryTodayProvider),
 ];
 

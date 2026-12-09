@@ -199,7 +199,7 @@ Prowlarr indexer and the direct Radarr one is removed.
 
 The rows carry what Radarr judges: qualities above and below the profile,
 Italian and multi-language releases, CAM and TS sources, groups, and sizes no
-one would take. The app's `Search releases` sheet shows `24 releases` and a
+one would take. The app's `Choose a release` sheet shows `24 releases` and a
 `Rejected` badge; the reason Radarr computes, for example `English is wanted,
 but found Italian`, is in the row's expanded content. The journey
 `integration_test/journeys/release_search_journey_test.dart` opens the movie

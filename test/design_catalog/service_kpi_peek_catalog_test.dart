@@ -30,6 +30,24 @@ const _radarr = [
   ServiceKpi(label: 'Queue', value: '3', icon: Icons.download_rounded),
 ];
 
+/// Sonarr's rail after the Queue figure joined it: the four \*arrs all end
+/// with what is downloading now, and Monitored left Sonarr's.
+const _sonarr = [
+  ServiceKpi(label: 'Series', value: '38', icon: Icons.tv_rounded),
+  ServiceKpi(
+    label: 'Episodes',
+    value: '1,204/3,750',
+    icon: Icons.playlist_play_rounded,
+  ),
+  ServiceKpi(
+    label: 'Missing episodes',
+    value: '2,546',
+    icon: Icons.report_gmailerrorred_rounded,
+    tone: StatusTone.neutral,
+  ),
+  ServiceKpi(label: 'Queue', value: '3', icon: Icons.download_rounded),
+];
+
 /// Readarr whose queue walk stopped on a full page with no total: the Queue
 /// figure is a floor.
 const _readarrFloor = [
@@ -146,6 +164,13 @@ void main() {
         'neutral, never amber',
         const AsyncValue.data(_radarr),
         ServiceKey.radarr,
+      ),
+      _scene(
+        'Sonarr, answered · Series · Episodes · Missing episodes · Queue: the '
+        'rail ends with what is downloading, as Radarr\'s and Readarr\'s do, '
+        'and Monitored is gone',
+        const AsyncValue.data(_sonarr),
+        ServiceKey.sonarr,
       ),
       _scene(
         'qBittorrent · the speed pair reads ↓ 12.4 MB/s ↑ 860 KB/s, Download in '

@@ -38,7 +38,13 @@ void main() {
       tester
           .widgetList<SectionHeader>(find.byType(SectionHeader))
           .map((header) => header.title),
-      ['Airing this week', 'Needs you', 'Recently downloaded', 'History'],
+      [
+        'Airing this week',
+        'Needs you',
+        'Recently downloaded',
+        'History',
+        'Root folders',
+      ],
     );
   });
 
@@ -58,6 +64,8 @@ void main() {
       null,
       'opens the Sonarr Library tab',
       'opens the Sonarr History tab',
+      // Root folders is a settings surface, and the bar has no tab for it.
+      null,
     ]);
   });
 
@@ -300,7 +308,7 @@ void main() {
       findsOneWidget,
     );
     // …and the other two still drew.
-    expect(find.byType(SectionHeader), findsNWidgets(4));
+    expect(find.byType(SectionHeader), findsNWidgets(5));
     expect(find.text('Severance'), findsOneWidget);
   });
 

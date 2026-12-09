@@ -1,23 +1,19 @@
 /// What the Readarr Overview reads, and the pure functions that shape it.
 ///
-/// **This is the intersection of the board and the client, not the board.**
-/// `HomeReadarr` draws five regions; two of them are asked of endpoints
-/// `ReadarrService` does not call and no model in `lib/features/readarr`
-/// represents, so they are absent rather than faked:
+/// **This is what the client can actually ask Readarr, not the whole board.**
+/// Each region is derived from a call the client really makes:
+/// `getAuthors()` (already loading for the KPI rail), `getQueue()`,
+/// `getHistory()` and `getCutoffPage()` from `ArrActivityMixin`. Two regions
+/// live elsewhere:
 ///
-///  * **Coming up** needs `GET /api/v1/calendar`. Unlike Radarr, where the
-///    three release dates already ride on every library row, so its window is a
-///    filter over data in hand. Readarr's library entity is the *author*, and
-///    an author carries no release date at all. There is nothing client-side to
-///    filter.
-///  * **Recently added** needs `GET /api/v1/book`. `ReadarrAuthor` is the only
-///    library model there is; it has no `added` and no `images`, so the rail
-///    would have neither an order nor a poster.
+///  * **Coming up** is the calendar's (`arr_coming_up.dart`): `GET
+///    /api/v1/calendar` is the read behind the Calendar tab, and a book's
+///    release date is the book's, never the author's the library lists.
+///  * **Root folders** is the shared section (`ArrRootFoldersSection`), which
+///    reads `fetchRootFolders()` for all four \*arrs.
 ///
-/// What is left is derived from calls the client demonstrably makes:
-/// `getAuthors()` (already loading for the KPI rail), `getQueue()` and
-/// `getHistory()`, plus `fetchRootFolders()` and `getCutoffPage()` inherited
-/// from `ArrActivityMixin`.
+/// **Recently added is not here yet.** `ReadarrAuthor` carries `added` and
+/// `images`, so a rail of authors could be drawn; it is a change of its own.
 ///
 /// Every windowing rule lives in a top-level pure function taking an explicit
 /// `now`, so the boundaries are unit-testable without a clock or a container,
@@ -34,14 +30,13 @@ import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/status/media_status.dart';
 import 'package:cupola/core/utils/arr_activity_display.dart';
 import 'package:cupola/core/utils/arr_overview.dart';
-import 'package:cupola/core/utils/byte_format.dart';
 import 'package:cupola/core/utils/date_format.dart' show formatRelativeDateTime;
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/features/readarr/domain/models/readarr_models.dart';
 import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
 import 'package:cupola/features/services/domain/attention_door.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
-import 'package:cupola/features/services/domain/services_semantics.dart';
+import 'package:cupola/features/services/domain/wanted_view.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
@@ -272,6 +267,10 @@ ReadarrAttentionItem? readarrMissingBooksItem(List<ReadarrAuthor> authors) {
 /// board's detail names the formats (`epub wanted, have azw3`), which needs a
 /// per-book read the envelope cannot give without claiming one row's formats
 /// speak for the rest, so the row states the standing fact instead.
+///
+/// Its door is the Wanted tab on Cutoff unmet, as the other three take it:
+/// Readarr's Wanted tab reads `getAllCutoff()` for that list, so the row opens
+/// exactly the books it counted.
 ReadarrAttentionItem? readarrBelowCutoffItem(int? total) {
   if (total == null || total <= 0) return null;
   return ReadarrAttentionItem(
@@ -280,8 +279,7 @@ ReadarrAttentionItem? readarrBelowCutoffItem(int? total) {
         ? '1 book below your quality cutoff'
         : '$total books below your quality cutoff',
     detail: 'Readarr keeps searching for an upgrade',
-    // No door: Readarr's Wanted tab lists missing books only, so a chevron
-    // here would open a list without these books in it.
+    door: const AttentionDoor.tab(ServiceTab.wanted, view: WantedView.cutoff),
   );
 }
 
@@ -350,63 +348,6 @@ final readarrNeedsAttentionProvider =
         ?backlog,
         ?cutoff,
       ];
-    }, retry: noProviderRetry);
-
-// ─── Root folder ────────────────────────────────────────────────────────────
-
-/// A library root and how much room is left on it.
-///
-/// [freeBytes] is nullable and never defaulted to zero: a root folder resource
-/// that did not carry `freeSpace` (an older build, a path the server cannot
-/// stat) has told us nothing about the disk, and `0 B free` is an alarm about
-/// a disk nobody measured.
-@immutable
-class ReadarrRootFolder {
-  const ReadarrRootFolder({required this.path, required this.freeBytes});
-
-  final String path;
-  final int? freeBytes;
-
-  /// `840 GB free`, or the em dash when the server did not say.
-  String get freeLabel =>
-      freeBytes == null ? '—' : '${formatBytes(freeBytes!)} free';
-
-  /// The em dash is a typographic shrug; read aloud it is either "em dash" or
-  /// silence, and neither says why the number is absent.
-  String get spoken => joinSpokenParts([
-    path,
-    freeBytes == null ? 'free space unknown' : freeLabel,
-  ]);
-}
-
-/// Maps `/rootfolder` records, dropping any that carry no path.
-///
-/// A row with no path is a row that cannot name what it is reporting on, and a
-/// free-space figure attached to nothing is worse than one row fewer.
-List<ReadarrRootFolder> readarrRootFolders(List<Map<String, dynamic>> records) {
-  final folders = <ReadarrRootFolder>[];
-  for (final record in records) {
-    final path = stringOrNull(record['path']);
-    if (path == null || path.isEmpty) continue;
-    folders.add(
-      ReadarrRootFolder(path: path, freeBytes: intOrNull(record['freeSpace'])),
-    );
-  }
-  return List.unmodifiable(folders);
-}
-
-/// Where Readarr files books, and the room left there.
-///
-/// `fetchRootFolders()` lets its failure travel rather than degrading to `[]`,
-/// which is exactly what this section wants: an empty list means "this server
-/// has nowhere to put a book", a real and rare sentence, and it must not be the
-/// same pixels as "we could not ask".
-final readarrRootFoldersProvider =
-    FutureProvider.autoDispose<List<ReadarrRootFolder>>((ref) async {
-      final records = await ref
-          .watch(readarrServiceProvider)
-          .fetchRootFolders();
-      return readarrRootFolders(records);
     }, retry: noProviderRetry);
 
 // ─── History today ──────────────────────────────────────────────────────────

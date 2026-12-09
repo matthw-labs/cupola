@@ -86,6 +86,25 @@ class ReadarrService with ArrActivityMixin {
     );
   }
 
+  /// Asks for the author with every wanted record, as the queue asks for it.
+  ///
+  /// A Readarr wanted record is a **book**, and a book's own fields name no
+  /// author: the embedded `author` is what lets the Wanted row say whose book it
+  /// is. On the walk, not only on a page, because the Wanted tab reads the walk.
+  @override
+  Future<List<dynamic>> getAllMissing({Map<String, dynamic>? queryParameters}) {
+    return super.getAllMissing(
+      queryParameters: {'includeAuthor': true, ...?queryParameters},
+    );
+  }
+
+  @override
+  Future<List<dynamic>> getAllCutoff({Map<String, dynamic>? queryParameters}) {
+    return super.getAllCutoff(
+      queryParameters: {'includeAuthor': true, ...?queryParameters},
+    );
+  }
+
   /// Fetches all authors (the primary library entity).
   ///
   /// The degrading read: answers `[]` when the library cannot be read. The
