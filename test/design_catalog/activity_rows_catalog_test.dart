@@ -12,8 +12,8 @@ import 'package:cupola/features/activity/domain/arr_tab_words.dart';
 import 'package:cupola/features/activity/domain/service_history.dart';
 import 'package:cupola/features/activity/domain/service_type.dart';
 import 'package:cupola/features/activity/domain/service_wanted.dart';
-import 'package:cupola/features/readarr/domain/readarr_wanted.dart';
 import 'package:cupola/features/activity/presentation/widgets/activity_download_row.dart';
+import 'package:cupola/features/activity/presentation/widgets/activity_item_tiles.dart';
 import 'package:cupola/features/activity/presentation/widgets/activity_history_row.dart';
 import 'package:cupola/features/activity/presentation/widgets/activity_section.dart';
 import 'package:cupola/features/activity/presentation/widgets/everyone_request_row.dart';
@@ -379,6 +379,7 @@ final _wantedEpisodes = [
 ServiceKey _serviceOf(ServiceType type) => switch (type) {
   ServiceType.music => ServiceKey.lidarr,
   ServiceType.series => ServiceKey.sonarr,
+  ServiceType.books => ServiceKey.readarr,
   _ => ServiceKey.radarr,
 };
 
@@ -747,7 +748,7 @@ void main() {
         'release search, so the magnifier runs it rather than opening a menu '
         'of one',
         (_) => _wantedScene(
-          readarrWantedSections(
+          serviceWantedSections(
             const [
               {
                 'id': 1,
@@ -764,12 +765,57 @@ void main() {
                 },
               },
             ],
+            ServiceType.books,
             cutoff: true,
             now: _now,
           ),
           ServiceKey.readarr,
           interactive: false,
         ),
+        width: 390,
+      ),
+      CatalogScene(
+        'QueueItemTile() + ServiceHistoryRow() · Readarr: a book downloading, '
+        'its author under it and its progress bar, and one download that '
+        'imported two books folded into one row under the day, counted in '
+        'books',
+        (_) => _lazyColumn([
+          QueueItemTile(
+            serviceType: ServiceType.books,
+            item: {
+              'id': 7,
+              'title': 'Orbital.2023.RETAIL.EPUB-XYZ',
+              'status': 'downloading',
+              'size': 314572800,
+              'sizeleft': 125829120,
+              'downloadClient': 'qBittorrent',
+              'protocol': 'torrent',
+              'quality': {
+                'quality': {'name': 'EPUB'},
+              },
+              'book': {'id': 11, 'title': 'Orbital'},
+              'author': {'id': 3, 'authorName': 'Samantha Harvey'},
+            },
+          ),
+          _historyScene(
+            foldServiceHistory([
+              for (final (index, id) in const [(0, 11), (1, 12)])
+                {
+                  'bookId': id,
+                  'authorId': 3,
+                  'downloadId': 'dl-books',
+                  'eventType': 'bookFileImported',
+                  'date': _ago(Duration(minutes: index)),
+                  'sourceTitle': 'Book.$id',
+                  'book': {
+                    'id': id,
+                    'title': id == 11 ? 'Orbital' : 'The Fold',
+                  },
+                  'author': {'id': 3, 'authorName': 'Samantha Harvey'},
+                },
+            ], ServiceType.books),
+          ),
+        ]),
         width: 390,
       ),
       CatalogScene(

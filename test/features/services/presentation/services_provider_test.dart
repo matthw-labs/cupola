@@ -23,6 +23,8 @@ import 'package:cupola/features/nzbget/domain/models/nzbget_models.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_provider.dart';
 import 'package:cupola/features/qbittorrent/domain/models/torrent.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_provider.dart';
+import 'package:cupola/features/readarr/data/readarr_service.dart';
+import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
 import 'package:cupola/features/series/data/sonarr_service.dart';
 import 'package:cupola/features/home/domain/arrived.dart';
 import 'package:cupola/features/services/domain/arr_import.dart';
@@ -879,6 +881,51 @@ void main() {
         'Diamond Jubilee',
         reason: 'the embed is what keeps the raw release name off the row',
       );
+    });
+
+    test('the page asks Readarr for the book and the author, and files the '
+        'record against both', () async {
+      final client = FakeApiClient();
+      client.getResponseData = const {
+        'records': [
+          {
+            'id': 1,
+            'eventType': 'bookFileImported',
+            'date': '2024-05-05T08:12:00Z',
+            'bookId': 11,
+            'authorId': 3,
+            'author': {'id': 3, 'authorName': 'Samantha Harvey'},
+            'book': {'id': 11, 'title': 'Orbital'},
+            'sourceTitle': 'Orbital.2023.RETAIL.EPUB-XYZ',
+          },
+        ],
+        'totalRecords': 1,
+      };
+
+      final container = _container(
+        settings: settingsWith(
+          readarrUrl: 'https://readarr.local:8787',
+          readarrApiKey: 'key',
+        ),
+        overrides: [
+          readarrServiceProvider.overrideWith((ref) => ReadarrService(client)),
+        ],
+      );
+
+      final entries = (await container.read(
+        servicesArrHistoryProvider.future,
+      )).entries;
+
+      expect(client.lastGetPath, '/api/v1/history');
+      expect(client.lastGetQueryParameters?['includeBook'], isTrue);
+      expect(client.lastGetQueryParameters?['includeAuthor'], isTrue);
+      expect(entries.single.service, ServiceKey.readarr);
+      expect(entries.single.title, 'Orbital');
+      expect(entries.single.detail, 'Samantha Harvey');
+      // The author's page is the one a book opens, and the book is what tells
+      // two arrivals by one author apart.
+      expect(entries.single.mediaId, 3);
+      expect(entries.single.unitId, 11);
     });
   });
 

@@ -809,6 +809,16 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.nzbget => null,
   };
 
+  /// Whether the manual import wizard has a route on this service.
+  ///
+  /// Readarr is left out, and not because books are imported some other way:
+  /// the path the other three use (`GET /api/v1/manualimport`, the
+  /// `ManualImport` command and the library lookups beside it) is not confirmed
+  /// for Readarr v1 by anything this repository holds offline. The bundled
+  /// `test/fixtures/readarr/openapi.json` has no `manualimport` path and no
+  /// `ManualImport*` schema, and no client method here calls one. A blocked
+  /// book therefore keeps the card's `Open in Readarr` rather than a Review that
+  /// could open on nothing.
   bool get supportsManualImport {
     return this == ServiceKey.radarr ||
         this == ServiceKey.sonarr ||

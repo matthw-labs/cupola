@@ -27,6 +27,8 @@ enum ArrTabView { queue, history, missing, cutoff }
           'Every monitored episode that has aired is in the library.',
         ServiceType.music =>
           'Every monitored album that is out is in the library.',
+        ServiceType.books =>
+          'Every monitored book that is out is in the library.',
         _ => 'Every monitored movie that is out is in the library.',
       },
     ),
@@ -35,6 +37,7 @@ enum ArrTabView { queue, history, missing, cutoff }
       message: switch (type) {
         ServiceType.series => 'No episode is waiting for a better copy.',
         ServiceType.music => 'No album is waiting for a better copy.',
+        ServiceType.books => 'No book is waiting for a better copy.',
         _ => 'No movie is waiting for a better copy.',
       },
     ),

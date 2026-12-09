@@ -60,4 +60,27 @@ void main() {
 
     await harness.unmount(tester);
   });
+
+  // No profile carries a Readarr, so every one of them is a stack Cupola has
+  // no books connection to, however many the Seerr behind it knows.
+  testWidgets('Readarr\'s History tab says Readarr is not set up', (
+    tester,
+  ) async {
+    final harness = await pumpWithProfile(
+      tester,
+      Profiles.p1,
+      child: const Scaffold(
+        body: ArrTabScreen(
+          serviceType: ServiceType.books,
+          mode: ArrTabMode.history,
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Readarr is not set up'), findsOneWidget);
+    expect(setUpButton('Readarr'), findsOneWidget);
+
+    await harness.unmount(tester);
+  });
 }

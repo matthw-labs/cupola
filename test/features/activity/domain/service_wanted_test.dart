@@ -433,27 +433,130 @@ void main() {
     });
   });
 
-  test(
-    'a type other than movies and music is one unheaded section with the title alone',
-    () {
+  group('books', () {
+    Map<String, dynamic> book({
+      int id = 11,
+      int authorId = 3,
+      String title = 'Orbital',
+      String author = 'Samantha Harvey',
+      String? release = '2026-01-01',
+      Map<String, dynamic>? quality,
+    }) {
+      return {
+        'id': id,
+        'authorId': authorId,
+        'title': title,
+        'author': {'id': authorId, 'authorName': author},
+        'releaseDate': release,
+        'quality': ?quality,
+      };
+    }
+
+    test('a book is the title, its author the line, its author the page', () {
       final sections = serviceWantedSections(
-        [
-          {
-            'title': 'Severance',
-            'series': {'title': 'Severance'},
-          },
-        ],
-        ServiceType.series,
+        [book()],
+        ServiceType.books,
         cutoff: false,
         now: _now,
       );
+      final item = sections.single.items.single;
 
-      expect(sections, hasLength(1));
+      expect(item.type, ServiceType.books);
+      expect(item.title, 'Orbital');
+      expect(item.line, 'Samantha Harvey');
+      // The only page the app has for a book is its author's.
+      expect(item.mediaId, 3);
+      // One unheaded section: a book is not split by a release date.
       expect(sections.single.title, isNull);
-      expect(sections.single.items.single.title, 'Severance');
-      expect(sections.single.items.single.line, '');
-    },
-  );
+    });
+
+    test('a cutoff row names the file it holds as well as the author', () {
+      final sections = serviceWantedSections(
+        [
+          book(
+            quality: {
+              'quality': {'name': 'epub'},
+            },
+          ),
+        ],
+        ServiceType.books,
+        cutoff: true,
+        now: _now,
+      );
+
+      expect(sections.single.items.single.line, 'Samantha Harvey\u00A0· epub');
+    });
+
+    test('a record with no author falls back to its own fields', () {
+      final sections = serviceWantedSections(
+        [
+          {
+            'id': 4,
+            'title': 'James',
+            'authorId': 9,
+            'authorName': 'Percival Everett',
+          },
+        ],
+        ServiceType.books,
+        cutoff: false,
+        now: _now,
+      );
+      final item = sections.single.items.single;
+
+      expect(item.line, 'Percival Everett');
+      expect(item.mediaId, 9);
+    });
+
+    test('a record that is not a map is skipped, and none is no section', () {
+      expect(
+        serviceWantedSections(
+          ['nope'],
+          ServiceType.books,
+          cutoff: false,
+          now: _now,
+        ),
+        isEmpty,
+      );
+      expect(
+        serviceWantedSections(
+          const [],
+          ServiceType.books,
+          cutoff: true,
+          now: _now,
+        ),
+        isEmpty,
+      );
+    });
+
+    test('a book is out when its date has passed or it has none', () {
+      final future = _missing([
+        book(release: '2027-06-01'),
+      ], ServiceType.books).single;
+      final undated = _missing([book(release: null)], ServiceType.books).single;
+
+      expect(future.out, isFalse);
+      expect(undated.out, isTrue);
+    });
+  });
+
+  test('series is one unheaded section with the title alone', () {
+    final sections = serviceWantedSections(
+      [
+        {
+          'title': 'Severance',
+          'series': {'title': 'Severance'},
+        },
+      ],
+      ServiceType.series,
+      cutoff: false,
+      now: _now,
+    );
+
+    expect(sections, hasLength(1));
+    expect(sections.single.title, isNull);
+    expect(sections.single.items.single.title, 'Severance');
+    expect(sections.single.items.single.line, '');
+  });
 
   group('sonarrWantedSeriesLine', () {
     test('one episode in one season reads as the episode alone', () {

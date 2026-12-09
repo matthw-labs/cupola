@@ -6,9 +6,8 @@ import 'package:cupola/core/utils/dynamic_map_utils.dart'
 import 'package:cupola/features/activity/domain/activity_record_words.dart';
 import 'package:cupola/features/activity/domain/service_type.dart';
 
-/// One row of a service's Wanted list (Radarr and Lidarr; series keeps its own
-/// hierarchy; Readarr's books build it directly). Built by
-/// [serviceWantedSections], or by hand where a service has no [ServiceType].
+/// One row of a service's Wanted list (Radarr, Lidarr, and Readarr's books;
+/// series keeps its own hierarchy). Built by [serviceWantedSections].
 class ServiceWantedItem {
   const ServiceWantedItem({
     required this.type,
@@ -19,15 +18,15 @@ class ServiceWantedItem {
     required this.date,
   });
 
-  /// The kind the row belongs to, or null for a service outside [ServiceType]
-  /// (Readarr's books): that arm is what [mediaId] reads an author from.
-  final ServiceType? type;
+  /// The kind the row belongs to.
+  final ServiceType type;
   final Map<String, dynamic> record;
 
   /// Whether the title is out yet (Missing splits on this).
   final bool out;
 
-  /// Line 1: `Title (2026)` for a movie, `Album · Artist` for an album.
+  /// Line 1: `Title (2026)` for a movie, `Album · Artist` for an album, the
+  /// book's title for a book.
   final String title;
 
   /// Line 2, the words of the date and the cutoff facts. Empty when there is
@@ -40,15 +39,15 @@ class ServiceWantedItem {
   /// The title with `, ` for the dot, for a screen reader.
   String get spokenLabel => title.replaceAll(dotSeparator, ', ');
 
-  /// The page this row opens: the movie, the album's artist, or, for a
-  /// Readarr book, the author whose page is the only one the app has for it.
+  /// The page this row opens: the movie, the album's artist, or the author of
+  /// a book, which is the only page the app has for it.
   int? get mediaId {
     final id = switch (type) {
       ServiceType.movies => intOrNull(record['id']),
       ServiceType.music =>
         intOrNull(record['artistId']) ??
             intOrNull(asActivityMap(record['artist'])?['id']),
-      null =>
+      ServiceType.books =>
         intOrNull(record['authorId']) ??
             intOrNull(asActivityMap(record['author'])?['id']),
       _ => null,
@@ -66,8 +65,9 @@ typedef ServiceWantedSection = ({String? title, List<ServiceWantedItem> items});
 /// Missing (`cutoff: false`) reads `Out now` (newest date first) then `Not out
 /// yet` (soonest first); undated rows go last in each, and a section with no
 /// rows is not returned. Cutoff unmet is one unheaded section in the server's
-/// order. Only movies and music are split by release; any other type comes back
-/// as one unheaded section with the title alone.
+/// order. Only movies and music are split by release; books and any other type
+/// come back as one unheaded section, because a book's date is not something
+/// this list reads.
 List<ServiceWantedSection> serviceWantedSections(
   List<dynamic> records,
   ServiceType type, {
@@ -82,6 +82,13 @@ List<ServiceWantedSection> serviceWantedSections(
       else if (record is Map)
         Map<String, dynamic>.from(record),
   ];
+
+  if (type == ServiceType.books) {
+    final items = [
+      for (final record in maps) _bookItem(record, cutoff: cutoff, now: now),
+    ];
+    return items.isEmpty ? const [] : [(title: null, items: items)];
+  }
 
   if (type != ServiceType.movies && type != ServiceType.music) {
     final items = [
@@ -186,6 +193,36 @@ ServiceWantedItem _itemOf(
     title: title,
     line: line,
     date: cutoff ? null : release.date,
+  );
+}
+
+/// One wanted book, read from the record Readarr answers a book with.
+///
+/// A book is not a movie or an album: it has no window of release dates the
+/// row could choose between, and Readarr answers `wanted/missing` with books
+/// that are already out. The line under it is its author, which is also the
+/// page a tap opens.
+ServiceWantedItem _bookItem(
+  Map<String, dynamic> record, {
+  required bool cutoff,
+  required DateTime now,
+}) {
+  final author = asActivityMap(record['author']);
+  final authorName =
+      stringOrNull(author?['authorName']) ?? stringOrNull(record['authorName']);
+  final release = _parsed(stringOrNull(record['releaseDate']));
+  return ServiceWantedItem(
+    type: ServiceType.books,
+    record: record,
+    // Only a split would read it, and books are never split, so this is the
+    // release's own truth rather than a fact the row prints.
+    out: cutoff || release == null || !release.isAfter(now),
+    title: stringOrNull(record['title']) ?? 'Unknown book',
+    line: joinDisplayParts([
+      authorName,
+      if (cutoff) extractQualityName(record),
+    ]),
+    date: cutoff ? null : release,
   );
 }
 

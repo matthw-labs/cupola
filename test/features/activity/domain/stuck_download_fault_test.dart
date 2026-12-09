@@ -237,6 +237,26 @@ void main() {
       expect(actions.primary, StuckAction.tryAnotherDownload);
       expect(actions.secondary, [StuckAction.remove]);
     });
+
+    test('a book is an arr record: another download, then Remove', () {
+      // Readarr's queue record is the same shape as the other three's, and
+      // `removeFromQueue` is the shared mixin's, so a stuck book takes the
+      // ways out a stalled movie does.
+      final stalled = _stuck(service: ServiceKey.readarr);
+      expect(hasArrRecord(stalled), isTrue);
+      expect(stuckActionsFor(stalled).primary, StuckAction.tryAnotherDownload);
+      expect(stuckActionsFor(stalled).secondary, [
+        StuckAction.remove,
+        StuckAction.keepWaiting,
+      ]);
+
+      final failed = _stuck(
+        service: ServiceKey.readarr,
+        fault: InFlightFault.failed,
+      );
+      expect(stuckActionsFor(failed).primary, StuckAction.tryAnotherDownload);
+      expect(stuckActionsFor(failed).secondary, [StuckAction.remove]);
+    });
   });
 
   group('what each does', () {

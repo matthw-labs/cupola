@@ -48,12 +48,16 @@ bool _newToLibrary(ArrHistoryEntry entry, DateTime since) =>
     entry.mediaAddedAt == null || !entry.mediaAddedAt!.isBefore(since);
 
 /// What makes two imports the same title: TMDB's id across connections,
-/// else the connection's own id of the movie, the series or the album.
+/// else the connection's own id of the movie, the series, the album or the
+/// book.
 String arrivedIdentity(ArrHistoryEntry entry) => switch (entry.service) {
   ServiceKey.radarr when entry.tmdbId != null => 'movie:${entry.tmdbId}',
   ServiceKey.sonarr when entry.tmdbId != null => 'tv:${entry.tmdbId}',
   ServiceKey.lidarr =>
     'lidarr:${entry.instanceId}:${entry.unitId ?? entry.mediaId}',
+  // The book, not its author: two books by one writer are two arrivals.
+  ServiceKey.readarr =>
+    'readarr:${entry.instanceId}:${entry.unitId ?? entry.mediaId}',
   _ => '${entry.service.name}:${entry.instanceId}:${entry.mediaId}',
 };
 

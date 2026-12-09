@@ -115,8 +115,6 @@ import 'package:cupola/features/prowlarr/presentation/prowlarr_history_screen.da
 import 'package:cupola/features/prowlarr/presentation/prowlarr_stats_screen.dart';
 import 'package:cupola/features/readarr/presentation/readarr_overview_screen.dart';
 import 'package:cupola/features/readarr/presentation/readarr_library_screen.dart';
-import 'package:cupola/features/readarr/presentation/readarr_activity_screen.dart';
-import 'package:cupola/features/readarr/presentation/readarr_history_screen.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_overview_screen.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_screen.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_tab_screens.dart';
@@ -949,11 +947,12 @@ RouteBase _lidarrRoutes() => _serviceRoutes(
 /// address. Its Library pushes an author's page (`author/:id`), as Lidarr's
 /// pushes an artist's.
 ///
-/// Its Overview is the page written against the board, and it draws only the
-/// regions the client can fill: the queue's faults, the library's backlog,
-/// where the books are filed, what happened today. The two the board asks for
-/// and `ReadarrService` cannot answer (`Coming up`, `Recently added`) are left
-/// out, and the retired home never drew either of them.
+/// Its Overview is the page written against the board. It draws Coming up from
+/// the calendar (`/api/v1/calendar`, the read the Calendar tab and the Home
+/// already make), the queue's faults, the library's backlog, the authors that
+/// arrived, where the books are filed, and what happened today. Its Queue,
+/// Wanted and History tabs are the shared `ArrTabScreen`'s, so a book's record
+/// is drawn by the same row as a movie's, an episode's or an album's.
 RouteBase _readarrRoutes() => _serviceRoutes(
   ServiceKey.readarr,
   roots: {
@@ -967,17 +966,22 @@ RouteBase _readarrRoutes() => _serviceRoutes(
       service: ServiceKey.readarr,
       topPadding: _serviceTabTopPadding,
     ),
-    ServiceTab.queue: (state) => const ReadarrActivityScreen(
-      mode: ReadarrActivityMode.queue,
+    ServiceTab.queue: (state) => const ArrTabScreen(
+      serviceType: ServiceType.books,
+      mode: ArrTabMode.queue,
       topPadding: _serviceTabTopPadding,
     ),
-    ServiceTab.wanted: (state) => ReadarrActivityScreen(
-      mode: ReadarrActivityMode.wanted,
+    ServiceTab.wanted: (state) => ArrTabScreen(
+      serviceType: ServiceType.books,
+      mode: ArrTabMode.wanted,
       view: WantedView.fromQuery(state.uri.queryParameters['view']),
       topPadding: _serviceTabTopPadding,
     ),
-    ServiceTab.history: (state) =>
-        const ReadarrHistoryScreen(topPadding: _serviceTabTopPadding),
+    ServiceTab.history: (state) => const ArrTabScreen(
+      serviceType: ServiceType.books,
+      mode: ArrTabMode.history,
+      topPadding: _serviceTabTopPadding,
+    ),
   },
   inside: {
     ServiceTab.library: [

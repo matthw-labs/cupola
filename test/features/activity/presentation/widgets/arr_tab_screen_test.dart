@@ -12,15 +12,19 @@ import 'package:cupola/core/widgets/inline_error_retry.dart';
 import 'package:cupola/core/widgets/shimmer_placeholder.dart';
 import 'package:cupola/features/activity/domain/service_type.dart';
 import 'package:cupola/features/activity/presentation/arr_tab_screen.dart';
+import 'package:cupola/features/activity/presentation/widgets/activity_item_tiles.dart';
 import 'package:cupola/features/activity/presentation/widgets/service_history_row.dart';
 import 'package:cupola/features/movies/data/radarr_service.dart';
 import 'package:cupola/features/music/data/lidarr_service.dart';
+import 'package:cupola/features/readarr/data/readarr_service.dart';
+import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
 import 'package:cupola/features/series/data/sonarr_service.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/services/domain/wanted_view.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 import '../../../../test_helpers/settings_scope.dart';
+import '../../../../test_helpers/tooltip_finders.dart';
 
 void main() {
   group('the Queue and History tabs', () {
@@ -755,6 +759,170 @@ void main() {
       );
     });
   });
+
+  group('Readarr, the fourth arr', () {
+    testWidgets('Queue lists a book with its author, as a row that opens', (
+      tester,
+    ) async {
+      final service = _FakeReadarrActivityService(
+        queueItems: const [
+          {
+            'id': 7,
+            'title': 'Orbital.2023.RETAIL.EPUB-XYZ',
+            'status': 'downloading',
+            'size': 314572800,
+            'sizeleft': 157286400,
+            'book': {'id': 11, 'title': 'Orbital'},
+            'author': {'id': 3, 'authorName': 'Samantha Harvey'},
+          },
+        ],
+      );
+
+      await _pumpWithReadarrService(
+        tester,
+        service: service,
+        child: const ArrTabScreen(
+          serviceType: ServiceType.books,
+          mode: ArrTabMode.queue,
+        ),
+      );
+
+      expect(find.text('Orbital'), findsOneWidget);
+      expect(find.textContaining('Samantha Harvey'), findsOneWidget);
+      // The shared queue row, not a Readarr-only tile: it is what opens the
+      // download.
+      expect(find.byType(QueueItemTile), findsOneWidget);
+      expect(service.queueCalls, 1);
+    });
+
+    testWidgets(
+      'History folds books under their day and names whose they are',
+      (tester) async {
+        final now = DateTime.now();
+        final service = _FakeReadarrActivityService(
+          historyItems: [
+            for (final (index, id) in const [(0, 11), (1, 12)])
+              {
+                'id': index + 1,
+                'bookId': id,
+                'authorId': 3,
+                'downloadId': 'dl-books',
+                'eventType': 'bookFileImported',
+                'date': now
+                    .subtract(Duration(minutes: index))
+                    .toUtc()
+                    .toIso8601String(),
+                'sourceTitle': 'Book.$id',
+                'book': {'id': id, 'title': id == 11 ? 'Orbital' : 'The Fold'},
+                'author': {'id': 3, 'authorName': 'Samantha Harvey'},
+              },
+          ],
+        );
+
+        await _pumpWithReadarrService(
+          tester,
+          service: service,
+          child: const ArrTabScreen(
+            serviceType: ServiceType.books,
+            mode: ArrTabMode.history,
+          ),
+        );
+
+        expect(find.text('Today'), findsOneWidget);
+        // One download, one event: one row, counted in books.
+        expect(find.byType(ServiceHistoryRow), findsOneWidget);
+        expect(find.textContaining('Orbital'), findsOneWidget);
+        expect(find.textContaining('Samantha Harvey'), findsOneWidget);
+        expect(find.textContaining('2 books'), findsOneWidget);
+      },
+    );
+
+    testWidgets('Wanted offers the automatic search alone, and it asks for '
+        'the book', (tester) async {
+      final service = _FakeReadarrActivityService(
+        missingItems: const [
+          {
+            'id': 11,
+            'authorId': 3,
+            'title': 'Orbital',
+            'author': {'id': 3, 'authorName': 'Samantha Harvey'},
+            'releaseDate': '2020-01-01',
+          },
+        ],
+      );
+
+      await _pumpWithReadarrService(
+        tester,
+        service: service,
+        child: const ArrTabScreen(
+          serviceType: ServiceType.books,
+          mode: ArrTabMode.wanted,
+        ),
+      );
+
+      expect(find.text('Missing'), findsOneWidget);
+      expect(find.text('Cutoff unmet'), findsOneWidget);
+      expect(find.text('Orbital'), findsOneWidget);
+      expect(find.text('Samantha Harvey'), findsOneWidget);
+      // One mechanism is a button, not a menu of one: Readarr has no
+      // interactive release search to offer beside it.
+      expect(find.byUiTooltip('Automatic search'), findsOneWidget);
+      expect(find.byUiTooltip('Choose a release'), findsNothing);
+
+      await tester.tap(find.byUiTooltip('Automatic search'));
+      await tester.pumpAndSettle();
+
+      expect(service.searched, [11]);
+      expect(find.text('Readarr is searching for this book'), findsOneWidget);
+    });
+
+    testWidgets('the location can open Wanted on Cutoff unmet', (tester) async {
+      final service = _FakeReadarrActivityService(
+        cutoffItems: const [
+          {
+            'id': 12,
+            'authorId': 3,
+            'title': 'The Western Wind',
+            'author': {'id': 3, 'authorName': 'Samantha Harvey'},
+            'quality': {
+              'quality': {'name': 'epub'},
+            },
+          },
+        ],
+      );
+
+      await _pumpWithReadarrService(
+        tester,
+        service: service,
+        child: const ArrTabScreen(
+          serviceType: ServiceType.books,
+          mode: ArrTabMode.wanted,
+          view: WantedView.cutoff,
+        ),
+      );
+
+      expect(service.cutoffCalls, 1);
+      expect(service.missingCalls, 0);
+      expect(find.text('The Western Wind'), findsOneWidget);
+      expect(find.textContaining('epub'), findsOneWidget);
+    });
+
+    testWidgets('its empty states read the shared words', (tester) async {
+      await _pumpWithReadarrService(
+        tester,
+        service: _FakeReadarrActivityService(),
+        child: const ArrTabScreen(
+          serviceType: ServiceType.books,
+          mode: ArrTabMode.queue,
+        ),
+      );
+      expect(find.text('Nothing in the queue'), findsOneWidget);
+      expect(
+        find.text('What Readarr is downloading shows up here.'),
+        findsOneWidget,
+      );
+    });
+  });
 }
 
 Future<void> _pumpWithRadarrService(
@@ -795,6 +963,85 @@ Future<void> _pumpWithSonarrService(
     ),
   );
   await tester.pumpAndSettle();
+}
+
+Future<void> _pumpWithReadarrService(
+  WidgetTester tester, {
+  required _FakeReadarrActivityService service,
+  required Widget child,
+}) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      retry: (_, _) => null,
+      overrides: [
+        // The tab asks whether there is a Readarr before it reads one.
+        currentSettingsProvider.overrideWith(
+          (ref) => settingsWithServices([ServiceKey.readarr]),
+        ),
+        readarrServiceProvider.overrideWith((ref) => service),
+      ],
+      child: MaterialApp(home: Scaffold(body: child)),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+class _FakeReadarrActivityService extends ReadarrService {
+  _FakeReadarrActivityService({
+    this.queueItems = const [],
+    this.historyItems = const [],
+    this.missingItems = const [],
+    this.cutoffItems = const [],
+  }) : super(ApiClient(baseUrl: 'https://readarr.example.com', apiKey: 'key'));
+
+  final List<dynamic> queueItems;
+  final List<dynamic> historyItems;
+  final List<dynamic> missingItems;
+  final List<dynamic> cutoffItems;
+
+  int queueCalls = 0;
+  int historyCalls = 0;
+  int missingCalls = 0;
+  int cutoffCalls = 0;
+  final searched = <int>[];
+
+  @override
+  Future<List<dynamic>> getQueue({
+    Map<String, dynamic>? queryParameters,
+  }) async {
+    queueCalls++;
+    return queueItems;
+  }
+
+  @override
+  Future<List<dynamic>> getAllHistory({
+    Map<String, dynamic>? queryParameters,
+    void Function(List<dynamic> records)? onProgress,
+  }) async {
+    historyCalls++;
+    return historyItems;
+  }
+
+  @override
+  Future<List<dynamic>> getAllMissing({
+    Map<String, dynamic>? queryParameters,
+  }) async {
+    missingCalls++;
+    return missingItems;
+  }
+
+  @override
+  Future<List<dynamic>> getAllCutoff({
+    Map<String, dynamic>? queryParameters,
+  }) async {
+    cutoffCalls++;
+    return cutoffItems;
+  }
+
+  @override
+  Future<void> searchBooks(List<int> bookIds) async {
+    searched.addAll(bookIds);
+  }
 }
 
 class _FakeRadarrActivityService extends RadarrService {

@@ -63,8 +63,6 @@ import 'package:cupola/features/qbittorrent/presentation/qbittorrent_rss_provide
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_rss_screen.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_screen.dart';
 import 'package:cupola/features/readarr/data/readarr_service.dart';
-import 'package:cupola/features/readarr/presentation/readarr_activity_screen.dart';
-import 'package:cupola/features/readarr/presentation/readarr_history_screen.dart';
 import 'package:cupola/features/readarr/presentation/readarr_library_screen.dart';
 import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_provider.dart';
@@ -634,13 +632,14 @@ void main() {
         service: ServiceKey.readarr,
         tab: ServiceTab.queue,
         overrides: overrides,
-        child: const ReadarrActivityScreen(
-          mode: ReadarrActivityMode.queue,
+        child: const ArrTabScreen(
+          serviceType: ServiceType.books,
+          mode: ArrTabMode.queue,
           topPadding: _hostedTopPadding,
         ),
       );
 
-      expect(find.text('Queue is empty'), findsOneWidget);
+      expect(find.text('Nothing in the queue'), findsOneWidget);
       expectClearsTheBar(tester, find.byType(AppEmptyState));
     });
 
@@ -650,8 +649,9 @@ void main() {
         service: ServiceKey.readarr,
         tab: ServiceTab.wanted,
         overrides: overrides,
-        child: const ReadarrActivityScreen(
-          mode: ReadarrActivityMode.wanted,
+        child: const ArrTabScreen(
+          serviceType: ServiceType.books,
+          mode: ArrTabMode.wanted,
           topPadding: _hostedTopPadding,
         ),
       );
@@ -666,7 +666,11 @@ void main() {
         service: ServiceKey.readarr,
         tab: ServiceTab.history,
         overrides: overrides,
-        child: const ReadarrHistoryScreen(topPadding: _hostedTopPadding),
+        child: const ArrTabScreen(
+          serviceType: ServiceType.books,
+          mode: ArrTabMode.history,
+          topPadding: _hostedTopPadding,
+        ),
       );
 
       expect(find.text('No history yet'), findsOneWidget);

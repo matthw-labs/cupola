@@ -80,8 +80,6 @@ import 'package:cupola/features/prowlarr/presentation/prowlarr_library_screen.da
 import 'package:cupola/features/prowlarr/presentation/prowlarr_stats_screen.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_rss_screen.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_screen.dart';
-import 'package:cupola/features/readarr/presentation/readarr_activity_screen.dart';
-import 'package:cupola/features/readarr/presentation/readarr_history_screen.dart';
 import 'package:cupola/features/readarr/presentation/readarr_library_screen.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_screen.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_tab_screens.dart';
@@ -2284,19 +2282,9 @@ void main() {
         ServiceTab.overview: find.byType(ReadarrOverviewScreen),
         ServiceTab.library: find.byType(ReadarrLibraryScreen),
         ServiceTab.calendar: drawsCalendar(ServiceKey.readarr),
-        ServiceTab.queue: find.byWidgetPredicate(
-          (widget) =>
-              widget is ReadarrActivityScreen &&
-              widget.mode == ReadarrActivityMode.queue,
-          description: 'ReadarrActivityScreen(queue)',
-        ),
-        ServiceTab.wanted: find.byWidgetPredicate(
-          (widget) =>
-              widget is ReadarrActivityScreen &&
-              widget.mode == ReadarrActivityMode.wanted,
-          description: 'ReadarrActivityScreen(wanted)',
-        ),
-        ServiceTab.history: find.byType(ReadarrHistoryScreen),
+        ServiceTab.queue: drawsArrTab(ServiceType.books, ArrTabMode.queue),
+        ServiceTab.wanted: drawsArrTab(ServiceType.books, ArrTabMode.wanted),
+        ServiceTab.history: drawsArrTab(ServiceType.books, ArrTabMode.history),
       },
       ServiceKey.qbittorrent: {
         ServiceTab.overview: find.byType(QbittorrentOverviewScreen),

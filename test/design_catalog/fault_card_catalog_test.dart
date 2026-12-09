@@ -9,12 +9,15 @@ import 'package:cupola/core/utils/image_utils.dart';
 import 'package:cupola/core/widgets/failure_remedy.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/features/activity/presentation/widgets/activity_section.dart';
+import 'package:cupola/features/activity/domain/stuck_download_fault.dart';
 import 'package:cupola/features/activity/presentation/widgets/fault_card.dart';
 import 'package:cupola/features/activity/presentation/widgets/needs_you_cards.dart'
     show RequestsWaitRow;
 import 'package:cupola/features/activity/presentation/widgets/reported_problems_card.dart';
 import 'package:cupola/features/activity/presentation/widgets/violation_rows.dart';
 import 'package:cupola/features/home/presentation/widgets/home_module_parts.dart';
+import 'package:cupola/features/services/domain/in_flight.dart';
+import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/services/domain/dashboard_decision.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
@@ -115,6 +118,57 @@ void main() {
         'FaultCard() · a stuck download: its proof, the amber fill with '
         'what it does, and the quieter two',
         (_) => ActivitySlab(children: [_stuck()]),
+        width: 390,
+      ),
+      CatalogScene(
+        'FaultCard() · a stuck book: Readarr drops it and looks for another, '
+        'with Remove and Keep waiting beside, and the words name the arr that '
+        'will do it',
+        (_) {
+          final item = ServiceQueueItem(
+            service: ServiceKey.readarr,
+            id: '7',
+            title: 'Orbital',
+            progress: 0.47,
+            clientLabel: 'qBittorrent',
+            clientService: ServiceKey.qbittorrent,
+            downloadId: 'dl-orbital',
+            fault: InFlightFault.stalled,
+            stalledSince: catalogNow.subtract(const Duration(hours: 3)),
+            doneBytes: 536870912,
+          );
+          return ActivitySlab(
+            children: [
+              FaultCard(
+                headline: stuckHeadline(item),
+                explanation: stuckExplanation(item, now: catalogNow),
+                proof: stuckProof(item, now: catalogNow),
+                art: HomeRowArt.large(
+                  posterUrl: '',
+                  icon: ServiceKey.readarr.icon,
+                ),
+                primary: _Fill(
+                  stuckActionLabel(StuckAction.tryAnotherDownload, item),
+                ),
+                primarySubtitle: stuckActionSubtitle(
+                  StuckAction.tryAnotherDownload,
+                  item,
+                ),
+                secondary: [
+                  for (final action in const [
+                    StuckAction.remove,
+                    StuckAction.keepWaiting,
+                  ])
+                    (
+                      label: stuckActionLabel(action, item),
+                      onPressed: () {},
+                      semanticLabel: null,
+                    ),
+                ],
+              ),
+            ],
+          );
+        },
         width: 390,
       ),
       CatalogScene(

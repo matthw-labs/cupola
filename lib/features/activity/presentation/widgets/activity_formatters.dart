@@ -164,6 +164,11 @@ String? wantedStatusText(Map<String, dynamic> item, ServiceType serviceType) {
         return 'Album missing from disk';
       }
       break;
+    case ServiceType.books:
+      // A book record carries its file counts under `statistics` and says
+      // nothing with `hasFile`, so a sentence read from that field would call
+      // every book missing, one on disk included.
+      return null;
     case ServiceType.discover:
       return null;
   }
@@ -231,7 +236,7 @@ String queueTitle(Map<String, dynamic> item, ServiceType serviceType) {
       arrPrimaryMediaTitle(item, includeMovieYear: true) ??
           arrReleaseTitle(item) ??
           'Unknown release',
-    ServiceType.series || ServiceType.music =>
+    ServiceType.series || ServiceType.music || ServiceType.books =>
       arrPrimaryMediaTitle(item) ?? arrReleaseTitle(item) ?? 'Unknown release',
     ServiceType.discover => arrReleaseTitle(item) ?? 'Unknown release',
   };
@@ -284,6 +289,9 @@ String? activitySecondaryLine(
     ],
     ServiceType.movies => [uniqueRelease],
     ServiceType.music => [arrArtistName(item), uniqueRelease],
+    // The author is the person behind the book, as the artist is behind an
+    // album: the line names whose book this is.
+    ServiceType.books => [arrAuthorName(item), uniqueRelease],
     ServiceType.discover => null,
   };
   if (parts == null) return null;
@@ -304,6 +312,8 @@ String? wantedSubtitle(Map<String, dynamic> item, ServiceType serviceType) {
     case ServiceType.series:
       return stringOrNull(asActivityMap(item['series'])?['title']) ??
           'Unknown series';
+    case ServiceType.books:
+      return stringOrNull(asActivityMap(item['author'])?['authorName']);
     case ServiceType.discover:
       return null;
   }

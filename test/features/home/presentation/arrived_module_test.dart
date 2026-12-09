@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/theme.dart';
+import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/features/home/presentation/widgets/arrived_module.dart';
 import 'package:cupola/features/services/domain/arr_import.dart';
 import 'package:cupola/features/services/domain/source_coverage.dart';
@@ -116,5 +118,71 @@ void main() {
       coverage: SourceCoverage.answeredBy(ServiceKey.radarr),
     ));
     expect(find.text('Arrived'), findsNothing);
+  });
+
+  testWidgets('a book arrives as its own card, and opens its author', (
+    tester,
+  ) async {
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) =>
+              const Scaffold(body: HomeArrivedModule()),
+        ),
+        GoRoute(
+          path: '${ServiceRoutes.readarrAuthorBase}/:id',
+          builder: (context, state) =>
+              Scaffold(body: Text('author ${state.pathParameters['id']}')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    tester.view.physicalSize = const Size(1170, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...await settingsScopeOverrides(
+            configured: const [ServiceKey.readarr],
+          ),
+          arrivalsClockProvider.overrideWithValue(() => _now),
+          servicesArrivalsProvider.overrideWith(
+            (ref) async => (
+              entries: [
+                ArrHistoryEntry(
+                  service: ServiceKey.readarr,
+                  id: 1,
+                  // The author's page is the only one a book opens.
+                  mediaId: 3,
+                  title: 'Orbital',
+                  unitId: 11,
+                  detail: 'Samantha Harvey',
+                  posterUrl: '',
+                  outcome: ArrImportOutcome.imported,
+                  at: _now.subtract(const Duration(hours: 2)),
+                  reason: null,
+                  instanceId: 'readarr',
+                ),
+              ],
+              coverage: SourceCoverage.answeredBy(ServiceKey.readarr),
+            ),
+          ),
+        ],
+        child: MaterialApp.router(
+          theme: AppTheme.darkTheme(),
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Orbital'), findsOne);
+
+    await tester.tap(find.text('Orbital'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('author 3'), findsOne);
   });
 }

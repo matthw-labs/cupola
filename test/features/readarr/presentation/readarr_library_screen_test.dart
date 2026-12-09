@@ -1,9 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:cupola/core/status/arr_queue_snapshot.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/service_routes.dart';
@@ -13,6 +15,7 @@ import 'package:cupola/features/readarr/data/readarr_service.dart';
 import 'package:cupola/features/readarr/domain/models/readarr_models.dart';
 import 'package:cupola/features/readarr/presentation/readarr_library_screen.dart';
 import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
+import 'package:cupola/features/services/presentation/services_queue_snapshots.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
@@ -74,6 +77,7 @@ Future<void> _pump(
   WidgetTester tester,
   FakeApiClient api, {
   bool configured = true,
+  List<Override> extra = const [],
 }) async {
   // Tall enough for the four letter sections: the wall builds its rows as
   // they scroll in.
@@ -88,6 +92,7 @@ Future<void> _pump(
           ),
         ),
         readarrServiceProvider.overrideWith((ref) => ReadarrService(api)),
+        ...extra,
       ],
       child: MaterialApp(
         theme: AppTheme.darkTheme(),
@@ -230,36 +235,87 @@ void main() {
       ]);
     });
 
-    testWidgets('offers no chip that asks a status, since it resolves none', (
+    testWidgets('offers the chips the authors\' own counts answer', (
       tester,
     ) async {
-      // Readarr's queue is indexed by book, not by author, so an author's
-      // status would ignore it. With no status, Missing would list every
-      // author and Available and In queue none.
       await _pump(tester, FakeApiClient()..getResponseData = _library());
 
-      // Not by label: the rail above the wall has a Missing figure of its
-      // own. The chips are the scaffold's own widget.
-      expect(
-        find.byWidgetPredicate(
-          (widget) => widget.runtimeType.toString() == '_MediaBrowseFilterChip',
-        ),
-        findsNothing,
+      // All, then Available, Missing, In queue and Unmonitored: every chip
+      // that puts a question to a status.
+      expect(find.byType(MediaBrowseFilterChip), findsNWidgets(5));
+      expect(find.text('Available'), findsOneWidget);
+      expect(find.text('In queue'), findsOneWidget);
+      expect(find.text('Unmonitored'), findsOneWidget);
+
+      // A circular tile has no corner for a dot: the caption carries the
+      // completeness, as on Lidarr's wall. Filtering is what the status is for.
+      await tester.tap(find.widgetWithText(MediaBrowseFilterChip, 'Available'));
+      await tester.pumpAndSettle();
+      // Everybody with a file: the two partials count as on disk, and the
+      // author Readarr never scanned does not.
+      expect(find.text(_mccaffrey), findsNothing);
+      expect(find.text(_sanderson), findsOneWidget);
+      expect(find.text(_tolkien), findsOneWidget);
+      expect(find.text(_leGuin), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(MediaBrowseFilterChip, 'Missing'));
+      await tester.pumpAndSettle();
+      expect(find.text(_mccaffrey), findsOneWidget);
+      expect(find.text(_sanderson), findsNothing);
+
+      await tester.tap(
+        find.widgetWithText(MediaBrowseFilterChip, 'Unmonitored'),
       );
+      await tester.pumpAndSettle();
+      expect(find.text(_tolkien), findsOneWidget);
+      expect(find.text(_sanderson), findsNothing);
+
       // The sort control is still the strip's.
       expect(find.byUiTooltip('Change sort order'), findsOneWidget);
     });
 
-    testWidgets('each author speaks one sentence: the name, then the counts', (
+    testWidgets('an author\'s book downloading is the author\'s download', (
       tester,
     ) async {
+      // Readarr's queue record names the book and embeds its author, so the
+      // walk is indexed by author as well as by book.
+      final queue = ArrQueueSnapshot.fromQueueItems(const [
+        {
+          'id': 7,
+          'status': 'downloading',
+          'size': 100,
+          'sizeleft': 50,
+          'book': {'id': 11, 'title': 'Orbital'},
+          'author': {'id': 2, 'authorName': 'J.R.R. Tolkien'},
+        },
+      ], idsFor: (item) => [(item['author'] as Map)['id'] as int]);
+
+      await _pump(
+        tester,
+        FakeApiClient()..getResponseData = _library(),
+        extra: [
+          readarrQueueByAuthorProvider.overrideWith((ref) async => queue),
+        ],
+      );
+
+      await tester.tap(find.text('In queue'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(_tolkien), findsOneWidget);
+      expect(find.text(_sanderson), findsNothing);
+    });
+
+    testWidgets('each author speaks one sentence: the name, then the counts '
+        'and the state they resolve to', (tester) async {
       final semantics = tester.ensureSemantics();
       await _pump(tester, FakeApiClient()..getResponseData = _library());
 
       final tile = find.bySemanticsLabel(_sanderson);
       expect(tile, findsOneWidget);
       final node = tester.getSemantics(tile);
-      expect(node.value, '15/20\u00A0books${dotSeparator}5 missing');
+      // The caption, and the word the caption's counts resolve to: a circle
+      // has no corner for a dot, so the state is said rather than drawn.
+      expect(node.value, '15/20\u00A0books${dotSeparator}5 missing, Partial');
       // The caption beneath is not read a second time.
       expect(find.bySemanticsLabel(RegExp('15/20\u00A0books')), findsNothing);
       semantics.dispose();

@@ -184,14 +184,14 @@ String? historyFilePath(Map<String, dynamic> item) {
 ///
 /// **This table is the only derivation of this vocabulary.** It had been
 /// re-derived independently three times: here, in a private switch in
-/// `lidarr_overview_provider.dart`, and in `readarrEventStyle` in
-/// `readarr_tiles.dart`, whose default arm shouted the raw camel-case event
-/// name, and the three disagreed about `trackFileImported`,
-/// `albumImportIncomplete`, `bookFileRenamed` and `grabbed`. Both overrides are
-/// gone: anything needing a label, a tone or a glyph for an `eventType` reads
-/// [historyEventLabel], [historyEventTone] or [historyEventGlyph]. A screen
-/// that genuinely means something different must say in a comment what and
-/// why, because the next reader will take a silent disagreement for a bug.
+/// `lidarr_overview_provider.dart`, and in a Readarr tile whose default arm
+/// shouted the raw camel-case event name, and the three disagreed about
+/// `trackFileImported`, `albumImportIncomplete`, `bookFileRenamed` and
+/// `grabbed`. Both overrides are gone: anything needing a label, a tone or a
+/// glyph for an `eventType` reads [historyEventLabel], [historyEventTone] or
+/// [historyEventGlyph]. A screen that genuinely means something different must
+/// say in a comment what and why, because the next reader will take a silent
+/// disagreement for a bug.
 (String, StatusTone) historyEventDisplay(String eventType) {
   return (historyEventLabel(eventType), historyEventTone(eventType));
 }

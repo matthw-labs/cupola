@@ -31,6 +31,8 @@ import 'package:cupola/features/movies/data/radarr_service.dart';
 import 'package:cupola/features/movies/domain/models/radarr_movie.dart';
 import 'package:cupola/features/movies/presentation/radarr_overview_screen.dart';
 import 'package:cupola/features/music/domain/models/lidarr_artist.dart';
+import 'package:cupola/features/readarr/domain/models/readarr_models.dart';
+import 'package:cupola/features/readarr/domain/readarr_author_caption.dart';
 import 'package:cupola/features/series/presentation/sonarr_overview_provider.dart';
 import 'package:cupola/features/services/domain/service_summary.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
@@ -855,6 +857,44 @@ void main() {
         // The rail reads no connection here: the artwork is the fallback.
         overrides: [
           activeInstanceProvider(ServiceKey.lidarr).overrideWithValue(null),
+        ],
+      ),
+      CatalogScene(
+        'Readarr Overview rail · Recently added: the authors are round, as in '
+        'the Library, and the caption is the book counts the author record '
+        'holds',
+        (_) => Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.md),
+          child: ServicePosterRail<ReadarrAuthor>(
+            service: ServiceKey.readarr,
+            items: [
+              for (final (id, name, books, files) in const [
+                (1, 'Samantha Harvey', 4, 4),
+                (2, 'Percival Everett', 12, 9),
+                (3, 'Ursula K. Le Guin', 21, 21),
+              ])
+                ReadarrAuthor(
+                  id: id,
+                  authorName: name,
+                  monitored: true,
+                  bookCount: books,
+                  bookFileCount: files,
+                ),
+            ],
+            idOf: (author) => author.id,
+            titleOf: (author) => author.authorName,
+            imagesOf: (author) => author.images,
+            fallbackIcon: Icons.person_outline_rounded,
+            captionOf: readarrAuthorCaption,
+            tileShape: MediaBrowseTileShape.circle,
+            onTap: (_, _, _) {},
+          ),
+        ),
+        width: 390,
+        height: 220,
+        // The rail reads no connection here: the artwork is the fallback.
+        overrides: [
+          activeInstanceProvider(ServiceKey.readarr).overrideWithValue(null),
         ],
       ),
       CatalogScene(
