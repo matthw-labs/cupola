@@ -790,7 +790,10 @@ class _DragSurface extends StatelessWidget {
   Widget build(BuildContext context) => Stack(
     fit: StackFit.expand,
     children: [
-      const DragToMoveArea(child: SizedBox.expand()),
+      // Not const: the package is on a newer language version than ours, and
+      // the compiler refuses a const call into it ("A const constructor can't
+      // have a body") although the analyzer accepts it.
+      DragToMoveArea(child: const SizedBox.expand()),
       child,
     ],
   );
@@ -985,20 +988,14 @@ class _CaptionButtons extends StatelessWidget {
           icon: Icons.remove_rounded,
           label: 'Minimize',
           gnome: gnome,
-          onPressed: windowManager.minimize,
+          onPressed: DesktopWindow.minimize,
         ),
         SizedBox(width: gnome ? AppSpacing.sm : 0),
         _CaptionButton(
           icon: Icons.crop_square_rounded,
           label: 'Maximize',
           gnome: gnome,
-          onPressed: () async {
-            if (await windowManager.isMaximized()) {
-              await windowManager.unmaximize();
-            } else {
-              await windowManager.maximize();
-            }
-          },
+          onPressed: DesktopWindow.toggleMaximized,
         ),
         SizedBox(width: gnome ? AppSpacing.sm : 0),
         _CaptionButton(
@@ -1006,7 +1003,7 @@ class _CaptionButtons extends StatelessWidget {
           label: 'Close',
           gnome: gnome,
           danger: true,
-          onPressed: windowManager.close,
+          onPressed: DesktopWindow.close,
         ),
       ],
     );

@@ -138,7 +138,7 @@ dependencies:
   # traffic lights, which the design requires inset over our strip rather than
   # replaced by lookalikes. Desktop-only by construction: every call site is
   # behind `DesktopWindow.isSupported`, so the mobile builds never touch it.
-  window_manager: ^0.5.2
+  window_manager: ^0.7.2
   material_symbols_icons: ^4.2960.0
 
   # Reads the other device's code in Copy from another device, on iOS and
@@ -300,3 +300,10 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# The window API is desktop-only, and every call sits behind
+# `DesktopWindow.isSupported`, so the phone builds carry no native library.
+hooks:
+  user_defines:
+    cnativeapi:
+      skip_platforms: [android, ios]

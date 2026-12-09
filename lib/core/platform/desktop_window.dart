@@ -38,10 +38,20 @@ enum WindowChromeStyle {
 /// One place, called once from `main`, and inert everywhere else: on iOS and
 /// Android every member either answers false or returns without doing anything,
 /// so the mobile builds never reach the plugin. That is deliberate rather than
-/// defensive: `window_manager` has no mobile implementation, and a call that
+/// defensive: the window plugin has no mobile implementation, and a call that
 /// slipped through would fail at the channel with a `MissingPluginException`
 /// during startup, before any error UI exists to report it.
 abstract final class DesktopWindow {
+  /// The app's one window, looked up at each call: the native lookup is cheap,
+  /// and a cached handle would outlive a window the OS has recreated.
+  ///
+  /// The one guard every member passes through. On mobile, nativeapi is not
+  /// built (see `hooks` in pubspec.yaml), and calling into it throws an
+  /// `ArgumentError`, so this returns null there without touching it. Null too
+  /// before the runner has created the window.
+  static Window? get _window =>
+      isSupported ? WindowManager.instance.getCurrent() : null;
+
   /// Whether this build manages its own window.
   static bool get isSupported => AppBreakpoints.isDesktopPlatform;
 
@@ -65,8 +75,10 @@ abstract final class DesktopWindow {
   /// Whether the app draws the window buttons itself.
   static bool get drawsOwnButtons => style != WindowChromeStyle.macos;
 
-  /// Prepares the frameless window, and leaves it hidden: [showWhenDrawn]
-  /// shows it. Safe to await on any platform.
+  /// Prepares the frameless window. Nothing is shown here: the runner keeps the
+  /// window hidden until its first frame (macOS: `MainFlutterWindow` hides it
+  /// right after the nib first orders it in; Linux and Windows: their runners
+  /// show it on the first frame), and [showWhenDrawn] makes sure it appears.
   ///
   /// Deliberately does **not** set a size. On macOS the native runner owns the
   /// frame through `setFrameAutosaveName`, so a size here would throw away the
@@ -75,47 +87,60 @@ abstract final class DesktopWindow {
   /// because it is a design constant rather than a platform one: a small
   /// phone's width, since below the 720pt compact artboard the window paints
   /// the phone layout instead of stopping: see [AppBreakpoints.desktopMobile].
+  ///
+  /// Every call is synchronous in the native API; the future is kept so the
+  /// caller in `main` does not change.
   static Future<void> ensureReady() async {
     if (!isSupported) return;
-    await windowManager.ensureInitialized();
-    const options = WindowOptions(
-      minimumSize: AppBreakpoints.desktopMinimumWindow,
-      titleBarStyle: TitleBarStyle.hidden,
-      // macOS keeps its traffic lights over our strip; the other two get
-      // nothing, because we draw their buttons.
-      windowButtonVisibility: true,
-    );
-    await windowManager.waitUntilReadyToShow(options, () async {
-      if (style != WindowChromeStyle.macos) {
-        await windowManager.setTitleBarStyle(
-          TitleBarStyle.hidden,
-          windowButtonVisibility: false,
-        );
-      }
-    });
+    final window = _window;
+    if (window == null) return;
+    window.minimumSize = AppBreakpoints.desktopMinimumWindow.toNative();
+    window.titleBarStyle = TitleBarStyle.hidden;
+    // macOS keeps its traffic lights over our strip; the other two get
+    // nothing, because we draw their buttons.
+    window.isWindowControlButtonsVisible = style == WindowChromeStyle.macos;
   }
 
   /// Shows the window once the frame now scheduled has been drawn.
   ///
-  /// The macOS runner creates the window hidden (`hiddenWindowAtLaunch`), so
-  /// nobody sees it before Flutter has drawn into it: shown any earlier, it was
-  /// a black rectangle for as long as the start took, and for good when the
-  /// start threw. Windows' runner already waits for the first frame on its
-  /// own; GNOME's shows the window at creation, so there this only focuses it.
+  /// The window is created hidden by the runner, so nobody sees it before
+  /// Flutter has drawn into it: shown any earlier, it was a black rectangle for
+  /// as long as the start took, and for good when the start threw. GNOME's
+  /// runner shows it on that first frame too, so there this only focuses it.
   ///
   /// A second pass covers a frame that never comes: a window that stayed
   /// hidden would be an app with no window at all, which is worse than a
   /// black one. Showing twice is harmless.
   static void showWhenDrawn() {
     if (!isSupported) return;
-    Future<void> show() async {
-      await windowManager.show();
-      await windowManager.focus();
-    }
-
-    WidgetsBinding.instance.addPostFrameCallback((_) => show());
-    Future<void>.delayed(const Duration(seconds: 2), () async {
-      if (!await windowManager.isVisible()) await show();
+    WidgetsBinding.instance.addPostFrameCallback((_) => bringToFront());
+    Future<void>.delayed(const Duration(seconds: 2), () {
+      if (_window?.isVisible == false) bringToFront();
     });
   }
+
+  /// Shows the window if it is hidden, and gives it focus.
+  static void bringToFront() {
+    final window = _window;
+    if (window == null) return;
+    window.show();
+    window.focus();
+  }
+
+  /// Minimises the window (the caption button, where we draw one).
+  static void minimize() => _window?.minimize();
+
+  /// Maximises the window, or restores it when it already is.
+  static void toggleMaximized() {
+    final window = _window;
+    if (window == null) return;
+    if (window.isMaximized) {
+      window.unmaximize();
+    } else {
+      window.maximize();
+    }
+  }
+
+  /// Closes the window through its close path (the caption button).
+  static void close() => _window?.close();
 }

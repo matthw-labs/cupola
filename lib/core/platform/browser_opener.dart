@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:window_manager/window_manager.dart';
 
 import 'package:cupola/core/platform/desktop_window.dart';
 
@@ -57,8 +56,7 @@ class UrlLauncherBrowserOpener implements BrowserOpener {
       if (defaultTargetPlatform == TargetPlatform.iOS) {
         await closeInAppWebView();
       } else if (DesktopWindow.isSupported) {
-        await windowManager.show();
-        await windowManager.focus();
+        DesktopWindow.bringToFront();
       }
     } catch (_) {
       // Closing is a courtesy: a browser the platform will not close stays
