@@ -48,6 +48,37 @@ class TrueNasSystemApi extends TrueNasApiBase {
   Future<void> updateGeneralConfig(Map<String, dynamic> patch) =>
       client.call('system.general.update', [patch]);
 
+  /// Restarts the web UI after [delay] seconds (the middleware's default is
+  /// 3). Needed on both lines for a certificate or a redirect to take effect.
+  Future<void> restartGeneralUi({int delay = 3}) =>
+      client.call('system.general.ui_restart', [delay]);
+
+  /// The zone names TrueNAS accepts, each its own label.
+  Future<Map<String, String>> getTimezoneChoices() async =>
+      _stringMap(await client.call('system.general.timezone_choices'));
+
+  /// The console keyboard layouts TrueNAS accepts.
+  Future<Map<String, String>> getKbdmapChoices() async =>
+      _stringMap(await client.call('system.general.kbdmap_choices'));
+
+  /// The interface languages. Present on 25.04 only: 25.10 dropped the
+  /// `language` setting and this method with it, so the caller must check the
+  /// config carries the key before it asks.
+  Future<Map<String, String>> getLanguageChoices() async =>
+      _stringMap(await client.call('system.general.language_choices'));
+
+  /// The certificates the web UI can present, by id. The middleware keys the
+  /// reply by id; JSON makes those keys text, so they are read back as ints.
+  Future<Map<int, String>> getUiCertificateChoices() async {
+    final raw = _stringMap(
+      await client.call('system.general.ui_certificate_choices'),
+    );
+    return {
+      for (final entry in raw.entries)
+        if (int.tryParse(entry.key) != null) int.parse(entry.key): entry.value,
+    };
+  }
+
   Future<Map<String, dynamic>> getAdvancedConfig() async =>
       mapOrNull(await client.call('system.advanced.config')) ?? const {};
 
@@ -232,4 +263,14 @@ class TrueNasSystemApi extends TrueNasApiBase {
         reason,
         {'delay': 0},
       ]);
+}
+
+/// A choices reply as text-keyed text labels. An empty or unreadable reply is
+/// empty: the form then offers nothing to pick rather than inventing a list.
+Map<String, String> _stringMap(Object? raw) {
+  final map = mapOrNull(raw) ?? const <String, dynamic>{};
+  return {
+    for (final entry in map.entries)
+      entry.key.toString(): entry.value?.toString() ?? '',
+  };
 }
