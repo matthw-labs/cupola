@@ -15,13 +15,11 @@ import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/features/truenas/data/network_api.dart';
 import 'package:cupola/features/truenas/domain/models/network.dart';
 import 'package:cupola/features/truenas/domain/truenas_network.dart';
-import 'package:cupola/features/truenas/presentation/system/truenas_config_edit.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_interface_page.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_network_forms.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_system_providers.dart';
 import 'package:cupola/features/truenas/presentation/truenas_actions.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
-import 'package:cupola/features/truenas/presentation/widgets/truenas_form_sheet.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_settings_form.dart';
 import 'package:cupola/features/truenas/domain/truenas_settings_form.dart';
 import 'package:cupola/features/truenas/data/system_api.dart';
@@ -246,6 +244,148 @@ Future<List<TrueNasChoice>> _labelled(
     TrueNasChoice(entry.key, entry.value),
 ];
 
+/// The syslog levels TrueNAS takes, most severe first.
+const _syslogLevels = [
+  'F_EMERG',
+  'F_ALERT',
+  'F_CRIT',
+  'F_ERR',
+  'F_WARNING',
+  'F_NOTICE',
+  'F_INFO',
+  'F_DEBUG',
+];
+
+/// The mail server's security modes, as TrueNAS names them.
+const _mailSecurities = ['PLAIN', 'SSL', 'TLS'];
+
+/// TrueNAS's Web UI page of the Advanced settings.
+const _advancedWebPath = '/ui/system/advanced';
+
+/// The hosts of a 25.10 `syslogservers` list, one per line, each followed by
+/// its transport when it is not UDP. Null when the list holds no host.
+String? syslogHostsOf(Object? raw) {
+  if (raw is! List) return null;
+  final lines = <String>[];
+  for (final entry in raw) {
+    if (entry is! Map) continue;
+    final host = stringOrNull(entry['host']);
+    if (host == null) continue;
+    final transport = stringOrNull(entry['transport']);
+    lines.add(
+      transport == null || transport == 'UDP'
+          ? host
+          : '$host\u00A0· $transport',
+    );
+  }
+  return lines.isEmpty ? null : lines.join('\n');
+}
+
+/// The fields of the Advanced form. The syslog server has two shapes: one
+/// string on 25.04, a list on 25.10 that the form only reads.
+List<TrueNasSettingSection> trueNasAdvancedSections(
+  Map<String, Object?> config,
+) => [
+  const TrueNasSettingSection('Console', [
+    TrueNasToggleField(key: 'consolemenu', label: 'Console menu'),
+    TrueNasToggleField(key: 'serialconsole', label: 'Serial console'),
+  ]),
+  TrueNasSettingSection('Logging', [
+    TrueNasChoiceField(
+      key: 'sysloglevel',
+      label: 'Log level',
+      loadChoices: () async => [
+        for (final level in _syslogLevels)
+          TrueNasChoice(level, syslogLevelWord(level)),
+      ],
+    ),
+    if (config.containsKey('syslogserver'))
+      const TrueNasTextField(
+        key: 'syslogserver',
+        label: 'Syslog server',
+        emptyWhenCleared: true,
+        kind: TrueNasTextKind.address,
+      )
+    else if (config.containsKey('syslogservers'))
+      TrueNasReadOnlyField(
+        key: 'syslogservers',
+        label: 'Syslog servers',
+        webPath: _advancedWebPath,
+        readFrom: (c) => syslogHostsOf(c['syslogservers']),
+      ),
+  ]),
+  const TrueNasSettingSection('Message of the day', [
+    TrueNasTextField(
+      key: 'motd',
+      label: 'Message',
+      emptyWhenCleared: true,
+      kind: TrueNasTextKind.message,
+    ),
+  ]),
+];
+
+/// Writes the changed keys of the Advanced form. TrueNAS takes them at once.
+Future<String?> trueNasAdvancedSave(
+  TrueNasSystemApi api,
+  Map<String, Object?> patch,
+) async {
+  await api.updateAdvancedConfig(patch);
+  return null;
+}
+
+/// The fields of the Email form. The password is read only: it is set in
+/// TrueNAS, and the form shows whether one is set, never its value.
+List<TrueNasSettingSection> trueNasEmailSections() => [
+  const TrueNasSettingSection('Sender', [
+    TrueNasTextField(
+      key: 'fromemail',
+      label: 'From',
+      kind: TrueNasTextKind.email,
+    ),
+    TrueNasTextField(
+      key: 'fromname',
+      label: 'From name',
+      emptyWhenCleared: true,
+    ),
+  ]),
+  TrueNasSettingSection('Server', [
+    TrueNasTextField(
+      key: 'outgoingserver',
+      label: 'Server',
+      emptyWhenCleared: true,
+      kind: TrueNasTextKind.address,
+    ),
+    const TrueNasIntField(key: 'port', label: 'Port', min: 1, max: 65535),
+    TrueNasChoiceField(
+      key: 'security',
+      label: 'Security',
+      loadChoices: () async => [
+        for (final mode in _mailSecurities)
+          TrueNasChoice(mode, mailSecurityWord(mode)),
+      ],
+    ),
+    const TrueNasToggleField(key: 'smtp', label: 'Sign in to the server'),
+    TrueNasTextField(key: 'user', label: 'Username', emptyWhenCleared: true),
+    TrueNasReadOnlyField(
+      key: 'pass',
+      label: 'Password',
+      webPath: _generalWebPath,
+      readFrom: (c) => c['pass'] is String && (c['pass'] as String).isNotEmpty
+          ? 'Set'
+          : 'Not set',
+    ),
+  ]),
+];
+
+/// Writes the changed keys of the Email form. The password is never sent.
+Future<String?> trueNasEmailSave(
+  TrueNasSystemApi api,
+  Map<String, Object?> patch,
+) async {
+  await api.updateMailConfig(patch);
+  return null;
+}
+
 // ── Advanced ─────────────────────────────────────────────────────────────
 class TrueNasAdvancedScreen extends ConsumerWidget {
   const TrueNasAdvancedScreen({super.key});
@@ -267,52 +407,19 @@ class TrueNasAdvancedScreen extends ConsumerWidget {
           tooltip: 'Edit',
           onTap: () {
             final data = config.asData?.value ?? const {};
-            editTrueNasConfig(
-              context: context,
-              ref: ref,
-              title: 'Edit advanced',
-              current: data,
-              labels: const {
-                'consolemenu': 'Console menu',
-                'serialconsole': 'Serial console',
-                'sysloglevel': 'Syslog level',
-                'syslogserver': 'Syslog server',
-                'motd': 'Motd',
-              },
-              fields: [
-                TrueNasFormField(
-                  key: 'consolemenu',
-                  label: 'Console menu',
-                  boolField: true,
-                  initialBool: data['consolemenu'] == true,
+            final api = ref.read(truenasSystemApiProvider);
+            Navigator.of(context, rootNavigator: true).push(
+              MaterialPageRoute<void>(
+                builder: (_) => TrueNasSettingsForm(
+                  title: 'Advanced',
+                  summary: 'TrueNAS\u00A0· System',
+                  config: data,
+                  sections: trueNasAdvancedSections(data),
+                  save: (patch) => trueNasAdvancedSave(api, patch),
+                  reread: api.getAdvancedConfig,
+                  invalidate: [truenasAdvancedConfigProvider],
                 ),
-                TrueNasFormField(
-                  key: 'serialconsole',
-                  label: 'Serial console',
-                  boolField: true,
-                  initialBool: data['serialconsole'] == true,
-                ),
-                TrueNasFormField(
-                  key: 'sysloglevel',
-                  label: 'Syslog level',
-                  initialValue: stringOrNull(data['sysloglevel']),
-                  hint: 'e.g. F_INFO',
-                ),
-                TrueNasFormField(
-                  key: 'syslogserver',
-                  label: 'Syslog server',
-                  initialValue: stringOrNull(data['syslogserver']),
-                ),
-                TrueNasFormField(
-                  key: 'motd',
-                  label: 'Motd',
-                  initialValue: stringOrNull(data['motd']),
-                ),
-              ],
-              apply: (patch) => ref
-                  .read(truenasSystemApiProvider)
-                  .updateAdvancedConfig(patch),
-              invalidate: [truenasAdvancedConfigProvider],
+              ),
             );
           },
         ),
@@ -327,14 +434,23 @@ class TrueNasAdvancedScreen extends ConsumerWidget {
           value: data['serialconsole'] == true ? 'Enabled' : 'Disabled',
         ),
         TrueNasInfoRow(
-          label: 'Syslog level',
+          label: 'Log level',
           value: _orNull(stringOrNull(data['sysloglevel']), syslogLevelWord),
         ),
+        if (data.containsKey('syslogserver'))
+          TrueNasInfoRow(
+            label: 'Syslog server',
+            value: stringOrNull(data['syslogserver']),
+          )
+        else if (data.containsKey('syslogservers'))
+          TrueNasInfoRow(
+            label: 'Syslog servers',
+            value: syslogHostsOf(data['syslogservers']),
+          ),
         TrueNasInfoRow(
-          label: 'Syslog server',
-          value: stringOrNull(data['syslogserver']),
+          label: 'Message of the day',
+          value: stringOrNull(data['motd']),
         ),
-        TrueNasInfoRow(label: 'Motd', value: stringOrNull(data['motd'])),
       ]),
     );
   }
@@ -673,52 +789,19 @@ class TrueNasEmailScreen extends ConsumerWidget {
           tooltip: 'Edit',
           onTap: () {
             final data = config.asData?.value ?? const {};
-            editTrueNasConfig(
-              context: context,
-              ref: ref,
-              title: 'Edit email',
-              current: data,
-              intKeys: const {'port'},
-              labels: const {
-                'fromemail': 'From',
-                'outgoingserver': 'Server',
-                'port': 'Port',
-                'security': 'Security',
-                'user': 'Username',
-              },
-              fields: [
-                TrueNasFormField(
-                  key: 'fromemail',
-                  label: 'From',
-                  initialValue: stringOrNull(data['fromemail']),
-                  keyboardType: TextInputType.emailAddress,
+            final api = ref.read(truenasSystemApiProvider);
+            Navigator.of(context, rootNavigator: true).push(
+              MaterialPageRoute<void>(
+                builder: (_) => TrueNasSettingsForm(
+                  title: 'Email',
+                  summary: 'TrueNAS\u00A0· System',
+                  config: data,
+                  sections: trueNasEmailSections(),
+                  save: (patch) => trueNasEmailSave(api, patch),
+                  reread: api.getMailConfig,
+                  invalidate: [truenasMailConfigProvider],
                 ),
-                TrueNasFormField(
-                  key: 'outgoingserver',
-                  label: 'Server',
-                  initialValue: stringOrNull(data['outgoingserver']),
-                ),
-                TrueNasFormField(
-                  key: 'port',
-                  label: 'Port',
-                  initialValue: intOrNull(data['port'])?.toString(),
-                  keyboardType: TextInputType.number,
-                ),
-                TrueNasFormField(
-                  key: 'security',
-                  label: 'Security',
-                  initialValue: stringOrNull(data['security']),
-                  hint: 'PLAIN\u00A0· SSL\u00A0· TLS',
-                ),
-                TrueNasFormField(
-                  key: 'user',
-                  label: 'Username',
-                  initialValue: stringOrNull(data['user']),
-                ),
-              ],
-              apply: (patch) =>
-                  ref.read(truenasSystemApiProvider).updateMailConfig(patch),
-              invalidate: [truenasMailConfigProvider],
+              ),
             );
           },
         ),
@@ -740,6 +823,10 @@ class TrueNasEmailScreen extends ConsumerWidget {
       builder: (data) => _infoCard([
         TrueNasInfoRow(label: 'From', value: stringOrNull(data['fromemail'])),
         TrueNasInfoRow(
+          label: 'From name',
+          value: stringOrNull(data['fromname']),
+        ),
+        TrueNasInfoRow(
           label: 'Server',
           value: stringOrNull(data['outgoingserver']),
         ),
@@ -750,6 +837,10 @@ class TrueNasEmailScreen extends ConsumerWidget {
         TrueNasInfoRow(
           label: 'Security',
           value: _orNull(stringOrNull(data['security']), mailSecurityWord),
+        ),
+        TrueNasInfoRow(
+          label: 'Sign in',
+          value: data['smtp'] == true ? 'On' : 'Off',
         ),
         TrueNasInfoRow(label: 'Username', value: stringOrNull(data['user'])),
       ]),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
@@ -5,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:cupola/core/network/connection_failure.dart';
+import 'package:cupola/features/truenas/data/network_api.dart';
 import 'package:cupola/features/truenas/data/system_api.dart';
 import 'package:cupola/features/truenas/data/truenas_ws_client.dart';
 import 'package:cupola/features/truenas/domain/truenas_settings_form.dart';
@@ -172,6 +175,9 @@ class _FakeClient extends TrueNasWsClient {
   final Set<String> failing;
   final List<String> calls = [];
 
+  /// The timeout each call was made with, in the order of [calls].
+  final List<Duration?> timeouts = [];
+
   @override
   Future<dynamic> call(
     String method, [
@@ -179,6 +185,7 @@ class _FakeClient extends TrueNasWsClient {
     Duration? timeout,
   ]) async {
     calls.add(method);
+    timeouts.add(timeout);
     if (failing.contains(method)) {
       throw const TrueNasException(
         'TrueNAS was reached but did not reply in time',
@@ -388,12 +395,170 @@ void main() {
     await _applyOneChange(tester);
 
     expect(
-      find.text(
-        'TrueNAS may have saved part of it. This is what it holds now.',
-      ),
+      find.text('TrueNAS saved part of it. This is what it holds now.'),
       findsOneWidget,
     );
+    expect(find.text('TrueNAS kept nas'), findsOneWidget);
     expect(find.text('Open'), findsNothing);
+  });
+
+  testWidgets('a timed-out save whose read-back holds every sent value closes '
+      'with Settings saved', (tester) async {
+    await _pumpForm(
+      tester,
+      save: (_) async => throw const TrueNasException(
+        'TrueNAS was reached but did not reply in time',
+        reason: ServiceFailureReason.timeout,
+      ),
+      reread: () async => {..._config, 'name': 'backup'},
+    );
+    await _editName(tester, 'backup');
+    await _applyOneChange(tester);
+
+    expect(find.text('Settings saved'), findsOneWidget);
+    expect(find.text('Open'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Name'), findsNothing);
+    expect(
+      find.text('TrueNAS saved part of it. This is what it holds now.'),
+      findsNothing,
+    );
+  });
+
+  testWidgets('a while a save is out the bottom action reads Saving… and is '
+      'off', (tester) async {
+    final answer = Completer<String?>();
+    await _pumpForm(tester, save: (_) => answer.future);
+    await _editName(tester, 'backup');
+    await tester.tap(_reviewButton('Review 1 change'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apply 1 change'));
+    await tester.pump();
+
+    final button = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Saving…'),
+    );
+    expect(button.onPressed, isNull);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    answer.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Settings saved'), findsOneWidget);
+  });
+
+  testWidgets(
+    'an empty field set to a value reviews as Not set struck through',
+    (tester) async {
+      await _pumpForm(tester, config: {..._config, 'description': null});
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Description'),
+        '1.1.1.1',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(_reviewButton('Review 1 change'));
+      await tester.pumpAndSettle();
+
+      final sheet = find.byType(TrueNasChangeReviewSheet);
+      expect(
+        find.descendant(of: sheet, matching: find.text('Not set')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: sheet, matching: find.text('1.1.1.1')),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('the picker marks the value the field holds with a check', (
+    tester,
+  ) async {
+    await _pumpForm(tester);
+    await tester.tap(find.text('Europe/Rome'));
+    await tester.pumpAndSettle();
+
+    Finder checkIn(int index) => find.descendant(
+      of: find.byType(PopupMenuItem<TrueNasChoice>).at(index),
+      matching: find.byIcon(Icons.check_rounded),
+    );
+    expect(checkIn(0), findsOneWidget);
+    expect(checkIn(1), findsNothing);
+  });
+
+  testWidgets('an address, an email and a message take their keyboards', (
+    tester,
+  ) async {
+    final overrides = await settingsScopeOverrides();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: overrides,
+        child: MaterialApp(
+          home: Scaffold(
+            body: TrueNasSettingsForm(
+              title: 'Network',
+              summary: 'TrueNAS · Network',
+              sections: const [
+                TrueNasSettingSection('Kinds', [
+                  TrueNasTextField(
+                    key: 'gw',
+                    label: 'Host',
+                    kind: TrueNasTextKind.address,
+                  ),
+                  TrueNasTextField(
+                    key: 'mail',
+                    label: 'Mail',
+                    kind: TrueNasTextKind.email,
+                  ),
+                  TrueNasTextField(
+                    key: 'motd',
+                    label: 'Note',
+                    kind: TrueNasTextKind.message,
+                  ),
+                ]),
+              ],
+              config: const {'gw': '10.0.0.1', 'mail': 'a@b.c', 'motd': 'Hi'},
+              save: (_) async => null,
+              reread: () async => const {},
+              invalidate: const [],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final host = tester.widget<TextField>(
+      find.widgetWithText(TextField, 'Host'),
+    );
+    expect(host.keyboardType, TextInputType.url);
+    expect(host.autocorrect, isFalse);
+    expect(host.enableSuggestions, isFalse);
+
+    final mail = tester.widget<TextField>(
+      find.widgetWithText(TextField, 'Mail'),
+    );
+    expect(mail.keyboardType, TextInputType.emailAddress);
+    expect(mail.autocorrect, isFalse);
+    expect(mail.enableSuggestions, isFalse);
+
+    final note = tester.widget<TextField>(
+      find.widgetWithText(TextField, 'Note'),
+    );
+    expect(note.maxLines, 5);
+    expect(note.keyboardType, TextInputType.multiline);
+    expect(note.enableSuggestions, isTrue);
+  });
+
+  testWidgets('the config writes take the config write timeout', (
+    tester,
+  ) async {
+    final client = _FakeClient();
+    await TrueNasSystemApi(client).updateGeneralConfig({'timezone': 'UTC'});
+    await TrueNasSystemApi(client).updateAdvancedConfig({'consolemenu': true});
+    await TrueNasSystemApi(client).updateMailConfig({'fromname': 'NAS'});
+    await TrueNasNetworkApi(client).updateConfig({'domain': 'lan'});
+
+    expect(client.timeouts, everyElement(truenasConfigWriteTimeout));
+    expect(client.timeouts, hasLength(4));
   });
 
   testWidgets('a write that landed but whose read-back fails is not a failure: '
@@ -463,7 +628,7 @@ void main() {
     expect(button.onPressed, isNull);
   });
 
-  testWidgets('an optional text clears to null, shown as Cleared', (
+  testWidgets('an optional text clears to null, shown as Not set', (
     tester,
   ) async {
     final saves = <Map<String, Object?>>[];
@@ -479,12 +644,50 @@ void main() {
     await tester.tap(_reviewButton('Review 1 change'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Cleared'), findsOneWidget);
+    expect(find.text('Not set'), findsOneWidget);
     await tester.tap(find.text('Apply 1 change'));
     await tester.pumpAndSettle();
     expect(saves, [
       {'description': null},
     ]);
+  });
+
+  testWidgets('a message text takes up to five lines', (tester) async {
+    final overrides = await settingsScopeOverrides();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: overrides,
+        child: MaterialApp(
+          home: Scaffold(
+            body: TrueNasSettingsForm(
+              title: 'Advanced',
+              summary: 'TrueNAS · System',
+              sections: const [
+                TrueNasSettingSection('Message of the day', [
+                  TrueNasTextField(
+                    key: 'motd',
+                    label: 'Message',
+                    emptyWhenCleared: true,
+                    kind: TrueNasTextKind.message,
+                  ),
+                ]),
+              ],
+              config: const {'motd': 'Welcome'},
+              save: (_) async => null,
+              reread: () async => const {'motd': 'Welcome'},
+              invalidate: const [],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final field = tester.widget<TextField>(
+      find.widgetWithText(TextField, 'Message'),
+    );
+    expect(field.maxLines, 5);
+    expect(field.minLines, 1);
   });
 
   testWidgets('an integer outside its range says so and blocks the review', (

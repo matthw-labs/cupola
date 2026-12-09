@@ -23,8 +23,18 @@ String? watchTrueNasReachedHost(WidgetRef ref) {
 /// domain. A cleared domain is sent as `''`, which TrueNAS takes.
 List<TrueNasSettingSection> trueNasThisMachineSections() => const [
   TrueNasSettingSection('Name and domain', [
-    TrueNasTextField(key: 'hostname', label: 'Name', requiredValue: true),
-    TrueNasTextField(key: 'domain', label: 'Domain', emptyWhenCleared: true),
+    TrueNasTextField(
+      key: 'hostname',
+      label: 'Name',
+      requiredValue: true,
+      kind: TrueNasTextKind.address,
+    ),
+    TrueNasTextField(
+      key: 'domain',
+      label: 'Domain',
+      emptyWhenCleared: true,
+      kind: TrueNasTextKind.address,
+    ),
   ]),
 ];
 
@@ -34,11 +44,13 @@ List<TrueNasSettingSection> trueNasWayOutSections() => const [
   TrueNasSettingSection('Gateways', [
     TrueNasTextField(
       key: 'ipv4gateway',
+      kind: TrueNasTextKind.address,
       label: 'Gateway',
       emptyWhenCleared: true,
     ),
     TrueNasTextField(
       key: 'ipv6gateway',
+      kind: TrueNasTextKind.address,
       label: 'IPv6 gateway',
       emptyWhenCleared: true,
     ),
@@ -46,16 +58,19 @@ List<TrueNasSettingSection> trueNasWayOutSections() => const [
   TrueNasSettingSection('Name servers', [
     TrueNasTextField(
       key: 'nameserver1',
+      kind: TrueNasTextKind.address,
       label: 'Name server 1',
       emptyWhenCleared: true,
     ),
     TrueNasTextField(
       key: 'nameserver2',
+      kind: TrueNasTextKind.address,
       label: 'Name server 2',
       emptyWhenCleared: true,
     ),
     TrueNasTextField(
       key: 'nameserver3',
+      kind: TrueNasTextKind.address,
       label: 'Name server 3',
       emptyWhenCleared: true,
     ),

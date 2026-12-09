@@ -46,7 +46,7 @@ class TrueNasSystemApi extends TrueNasApiBase {
       mapOrNull(await client.call('system.general.config')) ?? const {};
 
   Future<void> updateGeneralConfig(Map<String, dynamic> patch) =>
-      client.call('system.general.update', [patch]);
+      client.call('system.general.update', [patch], truenasConfigWriteTimeout);
 
   /// Restarts the web UI after [delay] seconds (the middleware's default is
   /// 3). Needed on both lines for a certificate or a redirect to take effect.
@@ -83,7 +83,7 @@ class TrueNasSystemApi extends TrueNasApiBase {
       mapOrNull(await client.call('system.advanced.config')) ?? const {};
 
   Future<void> updateAdvancedConfig(Map<String, dynamic> patch) =>
-      client.call('system.advanced.update', [patch]);
+      client.call('system.advanced.update', [patch], truenasConfigWriteTimeout);
 
   Future<List<Map<String, dynamic>>> getNtpServers() =>
       queryRawList('system.ntpserver.query');
@@ -92,7 +92,7 @@ class TrueNasSystemApi extends TrueNasApiBase {
       mapOrNull(await client.call('mail.config')) ?? const {};
 
   Future<void> updateMailConfig(Map<String, dynamic> patch) =>
-      client.call('mail.update', [patch]);
+      client.call('mail.update', [patch], truenasConfigWriteTimeout);
 
   /// Sends a test email (job). [config] optionally overrides the saved config.
   Future<dynamic> sendTestMail(Map<String, dynamic>? config) =>

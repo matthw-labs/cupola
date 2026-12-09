@@ -8,12 +8,13 @@ Rendered from `lib/features/truenas/presentation/widgets/truenas_settings_form.d
 
 - Title and summary: the page name (`GlassAppBar.inPage`) and `TrueNAS · System` in the body. `Cancel` is the one text button in the bar.
 - Sections: a `SectionHeader` over a surface card; rows inside it.
-- Text: optional and clearable (a clear icon, `Clear`, sends `null`); required text cannot be emptied and says `Required` under it. A text whose server takes the empty string and refuses `null` (the network's domain and second and third name servers) clears to `''`, and reads `Cleared` the same way.
+- Text: optional and clearable (a clear icon, `Clear`, sends `null`); required text cannot be emptied and says `Required` under it. A text whose server takes the empty string and refuses `null` (the network's domain and second and third name servers) clears to `''`, and reads `Not set` the same way, in the rows and in the review (`Not set` struck through, then the new value).
 - Integer: digits only, in its range; outside it says `Enter a whole number from 1 to 65535`.
 - Switch: the platform switch on its row.
-- Choice: the row's value on the right. Seven or fewer options open a menu; a longer list opens a searchable sheet. Past 130% text the value stacks under the label, whole, with the chevron beside it; below it the value wraps to a second line and is never cut. While the list is read, a spinner sits beside the value. If the read fails, the row keeps its value read-only, with `Could not read the choices from TrueNAS.` and `Retry` under it.
+- Text kinds set the keyboard: an address (an IP or a host name) takes the URL keyboard, an email the email keyboard, both with no autocorrect or suggestions; a message is up to five lines and keeps suggestions.
+- Choice: the row's value on the right. Seven or fewer options open a menu; a longer list opens a searchable sheet, and the option the field holds carries a check. Past 130% text the value stacks under the label, whole, with the chevron beside it; below it the value wraps to a second line and is never cut. While the list is read, a spinner sits beside the value. If the read fails, the row keeps its value read-only, with `Could not read the choices from TrueNAS.` and `Retry` under it.
 - Read-only: the value, and `Change in TrueNAS` (the open-in-new icon) to TrueNAS's own page. Past 130% text the label, the value and the link stack, left-aligned, so no label breaks mid-word; below it the link sits beside the value.
-- Bottom action: `Review 2 changes` (`Review 1 change`), enabled only with a change and no problem; `Review changes` and dim while there is none.
+- Bottom action: `Review 2 changes` (`Review 1 change`), enabled only with a change and no problem; `Review changes` and dim while there is none. While a save is out it reads `Saving…` with a small spinner in its foreground, and stays off.
 - Footnotes under a row: a refusal in amber, a kept value in blue (`TrueNAS kept Europe/Rome`), a problem in the dim ink.
 
 ## Review
@@ -29,6 +30,7 @@ Use it only for a change TrueNAS applies at once and cannot take back from the a
 - The General form: `Place and language` (Time zone, Language where the config carries it, Console keyboard) and `Web UI` (HTTPS port and HTTP port read only, Certificate, Send HTTP to HTTPS).
 - The Network forms (`TrueNasNetwork` card): This machine (Name, Domain) and The way out (Gateway, IPv6 gateway, and the three name servers), each with its review warning.
 - A certificate or redirect change names the restart in its review: `TrueNAS restarts its web UI. Cupola reconnects in a few seconds.`
+- Advanced (`Console`, `Logging`, `Message of the day`) and Email (`Sender`, `Server`) use the form too. The syslog server has two shapes: on 25.04 one editable text field (`Syslog server`); on 25.10 a read-only `Syslog servers` row listing the hosts, each with its transport after it when it is not UDP, changed in TrueNAS. The Email password is read only: the row says `Set` or `Not set`, never the value, and it is changed only in TrueNAS. The message of the day is a message field, up to five lines tall.
 
 ## States in the catalog
 

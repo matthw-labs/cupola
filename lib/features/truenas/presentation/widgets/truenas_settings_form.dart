@@ -301,21 +301,11 @@ class _TrueNasSettingsFormState extends ConsumerState<TrueNasSettingsForm> {
     }
 
     final now = readBack;
-    if (landed) {
-      if (now == null) {
-        say(
-          (at) => SnackBarHelper.info(at, 'TrueNAS may have saved part of it.'),
-        );
-        Navigator.of(context).pop();
-        return;
-      }
-      _adoptHeld(now);
+    if (landed && now == null) {
       say(
-        (at) => SnackBarHelper.info(
-          at,
-          'TrueNAS may have saved part of it. This is what it holds now.',
-        ),
+        (at) => SnackBarHelper.info(at, 'TrueNAS may have saved part of it.'),
       );
+      Navigator.of(context).pop();
       return;
     }
 
@@ -334,6 +324,14 @@ class _TrueNasSettingsFormState extends ConsumerState<TrueNasSettingsForm> {
     }
     _adoptHeld(now!);
     setState(() => _kept = kept);
+    if (landed) {
+      say(
+        (at) => SnackBarHelper.info(
+          at,
+          'TrueNAS saved part of it. This is what it holds now.',
+        ),
+      );
+    }
   }
 
   /// Makes [config] the held state and shows its values in the fields.
@@ -463,11 +461,17 @@ class _TrueNasSettingsFormState extends ConsumerState<TrueNasSettingsForm> {
                 ),
                 child: FilledButton(
                   onPressed: ready ? () => _review(changes) : null,
-                  child: Text(
-                    changes.isEmpty
-                        ? 'Review changes'
-                        : 'Review ${_countLabel(changes.length, 'change', 'changes')}',
-                  ),
+                  child: _busy
+                      ? _SavingLabel(
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.onSurface.withValues(alpha: 0.38),
+                        )
+                      : Text(
+                          changes.isEmpty
+                              ? 'Review changes'
+                              : 'Review ${_countLabel(changes.length, 'change', 'changes')}',
+                        ),
                 ),
               ),
             ),
@@ -486,6 +490,30 @@ bool _largeText(BuildContext context) =>
 
 String _countLabel(int count, String noun, String plural) =>
     '$count ${count == 1 ? noun : plural}';
+
+/// The bottom action while a save is out: a small spinner in the button's
+/// foreground, then `Saving…`. The button stays disabled.
+class _SavingLabel extends StatelessWidget {
+  const _SavingLabel({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          width: DesignTokens.sizeIconXs,
+          height: DesignTokens.sizeIconXs,
+          child: CircularProgressIndicator(strokeWidth: 2, color: color),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        const Text('Saving…'),
+      ],
+    );
+  }
+}
 
 /// The one amber banner for refusals no field claims.
 class _RefusalBanner extends StatelessWidget {
@@ -596,11 +624,30 @@ class _TextRow extends StatelessWidget {
     final isInt = field is TrueNasIntField;
     final text = field;
     final optional = text is TrueNasTextField && !text.requiredValue;
+    final kind = text is TrueNasTextField ? text.kind : TrueNasTextKind.text;
+    final multiline = kind == TrueNasTextKind.message;
+    // Every kind but a message is one line of a name, an address or an email:
+    // no autocorrect and no suggestions, which would rewrite what was typed.
+    final plainWords = kind != TrueNasTextKind.message;
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: controller,
       builder: (context, value, _) => TextField(
         controller: controller,
-        keyboardType: isInt ? TextInputType.number : TextInputType.text,
+        minLines: multiline ? 1 : null,
+        maxLines: multiline ? 5 : 1,
+        keyboardType: isInt
+            ? TextInputType.number
+            : switch (kind) {
+                TrueNasTextKind.text => TextInputType.text,
+                TrueNasTextKind.address => TextInputType.url,
+                TrueNasTextKind.email => TextInputType.emailAddress,
+                TrueNasTextKind.message => TextInputType.multiline,
+              },
+        textCapitalization: multiline
+            ? TextCapitalization.sentences
+            : TextCapitalization.none,
+        autocorrect: !plainWords,
+        enableSuggestions: !plainWords,
         inputFormatters: isInt
             ? [FilteringTextInputFormatter.digitsOnly]
             : null,
@@ -637,6 +684,7 @@ class _ChoiceRow extends StatelessWidget {
     final choices = form._loaded[field.key] ?? const <TrueNasChoice>[];
     final value = form._choices[field.key];
     final shown = settingDisplay(field, value, choices: choices);
+    final current = value;
     final failed = form._choiceFailed.contains(field.key);
     final loading = form._choiceLoading.contains(field.key);
     final dim = CupolaThemeColors.of(context).dimText;
@@ -696,7 +744,7 @@ class _ChoiceRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         InkWell(
-          onTap: canPick ? () => _pick(context, choices) : null,
+          onTap: canPick ? () => _pick(context, choices, current) : null,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
             child: row,
@@ -723,12 +771,16 @@ class _ChoiceRow extends StatelessWidget {
     );
   }
 
-  Future<void> _pick(BuildContext context, List<TrueNasChoice> choices) async {
+  Future<void> _pick(
+    BuildContext context,
+    List<TrueNasChoice> choices,
+    Object? current,
+  ) async {
     final TrueNasChoice? picked;
     if (choices.length <= _menuLimit) {
-      picked = await _showMenu(context, choices);
+      picked = await _showMenu(context, choices, current);
     } else {
-      picked = await _showSearchable(context, choices);
+      picked = await _showSearchable(context, choices, current);
     }
     if (picked == null || !context.mounted) return;
     form._setChoice(field.key, picked.value);
@@ -737,6 +789,7 @@ class _ChoiceRow extends StatelessWidget {
   Future<TrueNasChoice?> _showMenu(
     BuildContext context,
     List<TrueNasChoice> choices,
+    Object? current,
   ) {
     final box = context.findRenderObject()! as RenderBox;
     final overlay =
@@ -747,7 +800,13 @@ class _ChoiceRow extends StatelessWidget {
       position: RelativeRect.fromRect(rect, Offset.zero & overlay.size),
       items: [
         for (final choice in choices)
-          PopupMenuItem(value: choice, child: Text(choice.label)),
+          PopupMenuItem(
+            value: choice,
+            child: _ChoiceLabel(
+              label: choice.label,
+              current: sameSetting(choice.value, current),
+            ),
+          ),
       ],
     );
   }
@@ -755,6 +814,7 @@ class _ChoiceRow extends StatelessWidget {
   Future<TrueNasChoice?> _showSearchable(
     BuildContext context,
     List<TrueNasChoice> choices,
+    Object? current,
   ) {
     return AppBottomSheet.showScrollable<TrueNasChoice>(
       context: context,
@@ -762,17 +822,53 @@ class _ChoiceRow extends StatelessWidget {
       accent: ServiceKey.truenas.accent,
       showClose: true,
       initialSize: 0.8,
-      builder: (sheetContext, controller) =>
-          _SearchableChoices(choices: choices, controller: controller),
+      builder: (sheetContext, controller) => _SearchableChoices(
+        choices: choices,
+        controller: controller,
+        current: current,
+      ),
+    );
+  }
+}
+
+/// A picker row's label, with a check after the value the field holds now.
+class _ChoiceLabel extends StatelessWidget {
+  const _ChoiceLabel({required this.label, required this.current});
+
+  final String label;
+  final bool current;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(label),
+        if (current) ...[
+          const SizedBox(width: AppSpacing.sm),
+          Icon(
+            Icons.check_rounded,
+            size: DesignTokens.sizeIcon,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+        ],
+      ],
     );
   }
 }
 
 class _SearchableChoices extends StatefulWidget {
-  const _SearchableChoices({required this.choices, required this.controller});
+  const _SearchableChoices({
+    required this.choices,
+    required this.controller,
+    this.current,
+  });
 
   final List<TrueNasChoice> choices;
   final ScrollController controller;
+
+  /// The value the field holds now, marked with a check in the list.
+  final Object? current;
 
   @override
   State<_SearchableChoices> createState() => _SearchableChoicesState();
@@ -806,9 +902,20 @@ class _SearchableChoicesState extends State<_SearchableChoices> {
             itemCount: matches.length,
             itemBuilder: (context, index) {
               final choice = matches[index];
-              return ListTile(
-                title: Text(choice.label),
-                onTap: () => Navigator.of(context).pop(choice),
+              final isCurrent = sameSetting(choice.value, widget.current);
+              return Semantics(
+                selected: isCurrent,
+                child: ListTile(
+                  title: Text(choice.label),
+                  trailing: isCurrent
+                      ? Icon(
+                          Icons.check_rounded,
+                          size: DesignTokens.sizeIcon,
+                          color: Theme.of(context).colorScheme.onSurface,
+                        )
+                      : null,
+                  onTap: () => Navigator.of(context).pop(choice),
+                ),
               );
             },
           ),
@@ -826,7 +933,7 @@ class _ReadOnlyRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final value = settingText(field.valueIn(form._held)) ?? 'Cleared';
+    final value = settingText(field.valueIn(form._held)) ?? 'Not set';
     // No padding: the icon and text sit on the row's own left edge like every
     // other row's label. The 44pt target stays as the button's minimum size.
     final link = TextButton.icon(

@@ -3,6 +3,8 @@ library;
 
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/capability/capability_scope.dart';
@@ -11,6 +13,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/truenas/data/system_api.dart';
 import 'package:cupola/features/truenas/data/truenas_ws_client.dart';
 import 'package:cupola/features/truenas/domain/truenas_settings_form.dart';
+import 'package:cupola/features/truenas/presentation/system/truenas_network_forms.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_system_config_screens.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_settings_form.dart';
@@ -85,12 +88,13 @@ Widget _generalForm({
   Map<String, Object?> initialEdits = const {},
   List<TrueNasFieldError> initialRefusal = const [],
   bool zonesFail = false,
+  Future<String?> Function(Map<String, Object?> patch)? save,
 }) => TrueNasSettingsForm(
   title: 'General',
   summary: 'TrueNAS\u00A0· System',
   config: _general,
   sections: trueNasGeneralSections(_general, _api(zonesFail: zonesFail)),
-  save: (_) async => null,
+  save: save ?? (_) async => null,
   reread: () async => _general,
   invalidate: const [],
   initialEdits: initialEdits,
@@ -149,6 +153,78 @@ Widget _review() {
   );
 }
 
+/// A 25.10 Advanced: the list-shaped syslog servers, read only.
+const _advanced = <String, Object?>{
+  'consolemenu': true,
+  'serialconsole': false,
+  'sysloglevel': 'F_INFO',
+  'syslogservers': [
+    {'host': '10.0.0.5', 'transport': 'UDP'},
+    {'host': 'log.lan', 'transport': 'TLS'},
+  ],
+  'motd': 'Welcome to nas\nAuthorised users only',
+};
+
+/// The review of a gateway set where none was: `Not set` struck through, then
+/// the address. The Network's way-out form draws it.
+Widget _reviewNotSet() {
+  final fields = [
+    for (final section in trueNasWayOutSections()) ...section.fields,
+  ];
+  final changes = settingChanges(
+    fields: fields,
+    held: const {},
+    edited: {'ipv4gateway': '1.1.1.1'},
+  );
+  return trueNasPhone(
+    _open(
+      AppBottomSheet(
+        title: 'Apply 1 change?',
+        accent: ServiceKey.truenas.accent,
+        showClose: true,
+        child: TrueNasChangeReviewSheet(
+          changes: changes,
+          choices: const {},
+          onApply: () {},
+          onKeep: () {},
+        ),
+      ),
+    ),
+  );
+}
+
+/// The Email form. The password is shown as Set, never its value.
+const _email = <String, Object?>{
+  'fromemail': 'nas@home.lan',
+  'fromname': 'TrueNAS',
+  'outgoingserver': 'smtp.home.lan',
+  'port': 587,
+  'security': 'TLS',
+  'smtp': true,
+  'user': 'nas',
+  'pass': 'hunter2',
+};
+
+Widget _advancedForm() => TrueNasSettingsForm(
+  title: 'Advanced',
+  summary: 'TrueNAS\u00A0· System',
+  config: _advanced,
+  sections: trueNasAdvancedSections(_advanced),
+  save: (_) async => null,
+  reread: () async => _advanced,
+  invalidate: const [],
+);
+
+Widget _emailForm() => TrueNasSettingsForm(
+  title: 'Email',
+  summary: 'TrueNAS\u00A0· System',
+  config: _email,
+  sections: trueNasEmailSections(),
+  save: (_) async => null,
+  reread: () async => _email,
+  invalidate: const [],
+);
+
 void main() {
   catalogCard(
     'TrueNasSettingsForm',
@@ -195,10 +271,61 @@ void main() {
         height: 844,
       ),
       CatalogScene(
+        'General · saving: the bottom action reads Saving… with its spinner '
+        'while TrueNAS applies the change, and stays off',
+        (_) => trueNasPhone(
+          _generalForm(
+            initialEdits: const {'timezone': 'UTC'},
+            save: (_) => Completer<String?>().future,
+          ),
+        ),
+        width: 390,
+        height: 844,
+        act: (tester, scene) async {
+          // Every scene of the sheet is in the tree: scope each tap to this one.
+          await tester.tap(
+            find.descendant(
+              of: scene,
+              matching: find.widgetWithText(FilledButton, 'Review 1 change'),
+            ),
+          );
+          await tester.pumpAndSettle();
+          // The sheet opens in the route above the scenes, so Apply is not under
+          // this scene. Other scenes draw the same button behind the barrier;
+          // only the sheet's own is hit-testable.
+          await tester.tap(
+            find.widgetWithText(FilledButton, 'Apply 1 change').hitTestable(),
+          );
+          await tester.pump(const Duration(milliseconds: 400));
+        },
+      ),
+      CatalogScene(
+        'Network · the way out, a gateway set where none was: Not set struck '
+        'through, then 1.1.1.1, inside the review sheet',
+        (_) => _reviewNotSet(),
+        width: 390,
+        height: 844,
+      ),
+      CatalogScene(
         'General · the zone list did not read: the zone keeps its value on '
         'the row, read-only, with Could not read the choices from TrueNAS. '
         'and Retry under it',
         (_) => trueNasPhone(_generalForm(zonesFail: true)),
+        width: 390,
+        height: 844,
+      ),
+      CatalogScene(
+        'Advanced · the 25.10 form: the console switches, the log level, the '
+        'syslog servers read only with their transports, and the message of '
+        'the day as several lines',
+        (_) => trueNasPhone(_advancedForm()),
+        width: 390,
+        height: 844,
+      ),
+      CatalogScene(
+        'Email · the form: the sender and the server, the sign-in switch, and '
+        'the password read only as Set',
+        (_) => trueNasPhone(_emailForm()),
         width: 390,
         height: 844,
       ),
