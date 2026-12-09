@@ -1,0 +1,30 @@
+{
+  "ButlerTasks": {
+    "ButlerTask": [
+      {
+        "title": "Backup database",
+        "description": "Backs up the main Plex database once a week.",
+        "enabled": true,
+        "interval": 7,
+        "name": "BackupDatabase",
+        "scheduleRandomized": true
+      },
+      {
+        "title": "Refresh libraries",
+        "description": "Scans every library for new media.",
+        "enabled": true,
+        "interval": 1,
+        "name": "RefreshLibraries",
+        "scheduleRandomized": false
+      },
+      {
+        "title": "Generate chapter thumbnails",
+        "description": "Creates the chapter previews a player shows.",
+        "enabled": false,
+        "interval": 3,
+        "name": "GenerateChapterThumbs",
+        "scheduleRandomized": false
+      }
+    ]
+  }
+}

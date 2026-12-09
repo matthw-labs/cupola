@@ -1305,9 +1305,47 @@ void main() {
       await pumpHosted(
         tester,
         service: ServiceKey.plex,
-        tab: ServiceTab.playlists,
+        tab: ServiceTab.libraries,
         overrides: [plexPlaylistsProvider.overrideWith((ref) => _pending())],
         child: const PlexPlaylistsScreen(topPadding: _hostedTopPadding),
+      );
+
+      expectClearsTheBar(tester, find.byType(ListRowsShimmer));
+    });
+
+    testWidgets('Plex Users starts below the tab bar', (tester) async {
+      await pumpHosted(
+        tester,
+        service: ServiceKey.plex,
+        tab: ServiceTab.users,
+        overrides: [plexAccountsProvider.overrideWith((ref) => _pending())],
+        child: const PlexUsersScreen(topPadding: _hostedTopPadding),
+      );
+
+      expectClearsTheBar(tester, find.byType(ListRowsShimmer));
+    });
+
+    testWidgets('Plex Tasks starts below the tab bar', (tester) async {
+      await pumpHosted(
+        tester,
+        service: ServiceKey.plex,
+        tab: ServiceTab.tasks,
+        overrides: [plexButlerTasksProvider.overrideWith((ref) => _pending())],
+        child: const PlexTasksScreen(topPadding: _hostedTopPadding),
+      );
+
+      expectClearsTheBar(tester, find.byType(ListRowsShimmer));
+    });
+
+    testWidgets('Jellyfin Playlists starts below the tab bar', (tester) async {
+      await pumpHosted(
+        tester,
+        service: ServiceKey.jellyfin,
+        tab: ServiceTab.libraries,
+        overrides: [
+          jellyfinPlaylistsProvider.overrideWith((ref) => _pending()),
+        ],
+        child: const JellyfinPlaylistsScreen(topPadding: _hostedTopPadding),
       );
 
       expectClearsTheBar(tester, find.byType(ListRowsShimmer));

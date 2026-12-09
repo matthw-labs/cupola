@@ -368,3 +368,134 @@ List<PlexPlaylist> plexPlaylistsFromJson(Object? raw) {
       .where((playlist) => playlist.ratingKey.isNotEmpty)
       .toList(growable: false);
 }
+
+/// One local system account, from `GET /accounts` (the Plex Media Server
+/// OpenAPI, `paths./accounts.get`; the operation is tagged `General` and its
+/// security is a token with the `admin` scope).
+///
+/// **Two shapes, one model.** The spec models the answer as a
+/// `MediaContainerWithDirectory` with `Directory[]`, and a real server answers
+/// `MediaContainer.Account[]` whose rows carry `id` and `name`; the client reads
+/// either array so a spec-shaped or a server-shaped answer both list. Only the
+/// two fields the Users row draws are kept, and a `Directory` that names its
+/// person in `title` instead of `name` keeps that word rather than a blank.
+@immutable
+class PlexAccount {
+  const PlexAccount({required this.id, required this.name});
+
+  final String id;
+  final String name;
+
+  factory PlexAccount.fromJson(Map<String, dynamic> json) => PlexAccount(
+    id: plexString(json['id']) ?? '',
+    name: plexString(json['name']) ?? plexString(json['title']) ?? '',
+  );
+}
+
+List<PlexAccount> plexAccountsFromJson(Object? raw) {
+  if (raw is! List) return const [];
+  return raw
+      .whereType<Map>()
+      .map((value) => PlexAccount.fromJson(value.cast<String, dynamic>()))
+      .where((account) => account.id.isNotEmpty || account.name.isNotEmpty)
+      .toList(growable: false);
+}
+
+/// One Butler maintenance task, from `GET /butler` (the Plex Media Server
+/// OpenAPI, `paths./butler.get`: `ButlerTasks.ButlerTask[]`).
+///
+/// [interval] is the spec's own unit: **days** ("A value of 1 is run every day,
+/// 7 is every week"), not seconds. [scheduleRandomized] says the time within
+/// that interval moves, which is a fact the row says in words.
+@immutable
+class PlexButlerTask {
+  const PlexButlerTask({
+    required this.name,
+    required this.title,
+    required this.description,
+    required this.enabled,
+    required this.intervalDays,
+    required this.scheduleRandomized,
+  });
+
+  /// `name`: the key `POST /butler/{butlerTask}` starts, never printed.
+  final String name;
+
+  /// `title`: the task's user-friendly name.
+  final String title;
+
+  final String description;
+  final bool enabled;
+
+  /// `interval`, in days, or null when the server did not say.
+  final int? intervalDays;
+
+  final bool scheduleRandomized;
+
+  factory PlexButlerTask.fromJson(Map<String, dynamic> json) => PlexButlerTask(
+    name: plexString(json['name']) ?? '',
+    title: plexString(json['title']) ?? '',
+    description: plexString(json['description']) ?? '',
+    enabled: json['enabled'] != false,
+    intervalDays: plexInt(json['interval']),
+    scheduleRandomized: json['scheduleRandomized'] == true,
+  );
+}
+
+List<PlexButlerTask> plexButlerTasksFromJson(Object? raw) {
+  if (raw is! List) return const [];
+  return raw
+      .whereType<Map>()
+      .map((value) => PlexButlerTask.fromJson(value.cast<String, dynamic>()))
+      .where((task) => task.title.isNotEmpty || task.name.isNotEmpty)
+      .toList(growable: false);
+}
+
+/// One viewing from `GET /status/sessions/history/all` (the Plex Media Server
+/// OpenAPI, `paths./status/sessions/history/all.get`, whose records are
+/// `MediaContainer.Metadata[]` of `PlaybackHistoryMetadata`).
+///
+/// [accountId] is who watched it. The endpoint's own description is the rule
+/// for the list: "Admin can see all users, others can only see their own", so
+/// no surface here filters by person and no row names one: the server has
+/// already scoped the answer to the token. [viewedAt] is epoch seconds.
+@immutable
+class PlexHistoryEntry {
+  const PlexHistoryEntry({
+    required this.title,
+    required this.type,
+    required this.grandparentTitle,
+    required this.viewedAt,
+    required this.accountId,
+  });
+
+  final String title;
+
+  /// `movie`, `episode`, ... Kept for the row's glyph, never printed.
+  final String type;
+
+  /// The show a played episode belongs to, or null for a film.
+  final String? grandparentTitle;
+
+  final DateTime? viewedAt;
+
+  final int? accountId;
+
+  factory PlexHistoryEntry.fromJson(Map<String, dynamic> json) =>
+      PlexHistoryEntry(
+        title: plexString(json['title']) ?? '',
+        type: plexString(json['type']) ?? '',
+        grandparentTitle: plexString(json['grandparentTitle']),
+        viewedAt: plexEpochSeconds(json['viewedAt']),
+        accountId: plexInt(json['accountID']),
+      );
+}
+
+List<PlexHistoryEntry> plexHistoryFromJson(Object? raw) {
+  if (raw is! List) return const [];
+  return raw
+      .whereType<Map>()
+      .map((value) => PlexHistoryEntry.fromJson(value.cast<String, dynamic>()))
+      .where((entry) => entry.title.isNotEmpty)
+      .toList(growable: false);
+}

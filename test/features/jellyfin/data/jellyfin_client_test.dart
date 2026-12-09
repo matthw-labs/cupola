@@ -1484,6 +1484,108 @@ void main() {
       expect(tasks.single.errorMessage, 'Disk unavailable');
     });
 
+    test('playlists are the item query filtered by kind, the viewer carried '
+        'when the connection holds one', () async {
+      final adapter = CapturingHttpAdapter(
+        response: jsonFixtureMap('jellyfin/playlists.json'),
+      );
+
+      final playlists = await _client(adapter).getPlaylists();
+
+      expect(adapter.lastUri!.path, '/Items');
+      expect(adapter.lastUri!.queryParameters['includeItemTypes'], 'Playlist');
+      expect(adapter.lastUri!.queryParameters['recursive'], 'true');
+      // The selected viewer: a playlist is a person's, so the query carries
+      // who is asking.
+      expect(adapter.lastUri!.queryParameters['userId'], _viewerId);
+      expect(playlists, hasLength(2));
+      expect(playlists.first.title, 'Film night');
+      expect(playlists.first.itemCount, 3);
+      expect(playlists.first.durationMs, 2282000);
+      expect(playlists.first.mediaType, 'video');
+      expect(playlists.last.mediaType, 'audio');
+      expect(playlists.last.durationMs, isNull);
+    });
+
+    test('a connection with no viewer sends no userId at all', () async {
+      final adapter = CapturingHttpAdapter(
+        response: jsonFixtureMap('jellyfin/playlists.json'),
+      );
+
+      // An API key has no user behind it; the spec marks `userId` optional, so
+      // it is omitted rather than invented.
+      await _client(adapter, userId: '').getPlaylists();
+
+      expect(adapter.lastUri!.queryParameters.containsKey('userId'), isFalse);
+    });
+
+    test('a playlist MediaType of Unknown is no word at all', () async {
+      final adapter = CapturingHttpAdapter(
+        response: const {
+          'Items': [
+            {
+              'Id': 'p',
+              'Name': 'Giveaway',
+              'Type': 'Playlist',
+              'MediaType': 'Unknown',
+            },
+          ],
+          'TotalRecordCount': 1,
+        },
+      );
+
+      final playlists = await _client(adapter).getPlaylists();
+
+      expect(playlists.single.mediaType, isNull);
+      expect(playlists.single.itemCount, isNull);
+    });
+
+    test('the activity log reads the paged Items envelope', () async {
+      final adapter = CapturingHttpAdapter(
+        response: jsonFixtureMap('jellyfin/activity_log.json'),
+      );
+
+      final entries = await _client(adapter).getActivityLog();
+
+      expect(adapter.lastUri!.path, '/System/ActivityLog/Entries');
+      expect(adapter.lastUri!.queryParameters, isEmpty);
+      expect(entries, hasLength(2));
+      expect(entries.first.name, 'Anna started Sintel on Living room TV');
+      expect(entries.first.type, 'VideoPlayback');
+      expect(entries.first.severity, 'Information');
+      expect(entries.first.at, DateTime.utc(2026, 10, 9, 20, 15));
+    });
+
+    test('server facts read /System/Info and keep what it said', () async {
+      final adapter = CapturingHttpAdapter(
+        response: const {
+          'ServerName': 'basement',
+          'OperatingSystem': 'Linux',
+          'Version': '10.11.11',
+          'HasUpdateAvailable': true,
+        },
+      );
+
+      final facts = await _client(adapter).getServerFacts();
+
+      expect(adapter.lastUri!.path, '/System/Info');
+      expect(facts.serverName, 'basement');
+      expect(facts.operatingSystem, 'Linux');
+      expect(facts.version, '10.11.11');
+      expect(facts.hasUpdateAvailable, isTrue);
+    });
+
+    test('a Server field the answer omitted stays null, not false', () async {
+      final adapter = CapturingHttpAdapter(
+        response: const {'ServerName': 'basement'},
+      );
+
+      final facts = await _client(adapter).getServerFacts();
+
+      expect(facts.operatingSystem, isNull);
+      expect(facts.hasUpdateAvailable, isNull);
+    });
+
     test('administration reads surface transport failures', () async {
       final adapter = CapturingHttpAdapter(response: '', statusCode: 500);
       final client = _client(adapter);
@@ -1497,6 +1599,7 @@ void main() {
         client.getScheduledTasks(),
         throwsA(isA<DioException>()),
       );
+      await expectLater(client.getActivityLog(), throwsA(isA<DioException>()));
     });
   });
 

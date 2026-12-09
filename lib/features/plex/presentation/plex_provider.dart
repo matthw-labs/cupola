@@ -167,6 +167,25 @@ final plexPlaylistsProvider = FutureProvider<List<PlexPlaylist>>((ref) async {
   return ref.watch(plexClientProvider).getPlaylists();
 }, retry: noProviderRetry);
 
+/// The server's Home accounts, for the Users tab.
+final plexAccountsProvider = FutureProvider<List<PlexAccount>>((ref) async {
+  return ref.watch(plexClientProvider).getAccounts();
+}, retry: noProviderRetry);
+
+/// The Butler maintenance tasks, for the Tasks tab.
+final plexButlerTasksProvider = FutureProvider<List<PlexButlerTask>>((
+  ref,
+) async {
+  return ref.watch(plexClientProvider).getButlerTasks();
+}, retry: noProviderRetry);
+
+/// What was watched on this server, newest first, for Activity's History pill.
+final plexPlaybackHistoryProvider = FutureProvider<List<PlexHistoryEntry>>((
+  ref,
+) async {
+  return ref.watch(plexClientProvider).getPlaybackHistory();
+}, retry: noProviderRetry);
+
 /// [plexDevicesProvider] for one named connection; empty is the lens. The
 /// lens's own id collapses onto the plain provider, so an override of either
 /// still reaches both.
@@ -190,4 +209,41 @@ final plexPlaylistsForProvider =
         return ref.watch(plexPlaylistsProvider.future);
       }
       return ref.watch(plexClientForProvider(instanceId)).getPlaylists();
+    }, retry: noProviderRetry);
+
+/// [plexAccountsProvider] for one named connection; empty is the lens. See
+/// [plexDevicesForProvider].
+final plexAccountsForProvider =
+    FutureProvider.family<List<PlexAccount>, String>((ref, instanceId) async {
+      final lens = ref.watch(activeInstanceProvider(ServiceKey.plex))?.id ?? '';
+      if (instanceId.isEmpty || instanceId == lens) {
+        return ref.watch(plexAccountsProvider.future);
+      }
+      return ref.watch(plexClientForProvider(instanceId)).getAccounts();
+    }, retry: noProviderRetry);
+
+/// [plexButlerTasksProvider] for one named connection; empty is the lens.
+final plexButlerTasksForProvider =
+    FutureProvider.family<List<PlexButlerTask>, String>((
+      ref,
+      instanceId,
+    ) async {
+      final lens = ref.watch(activeInstanceProvider(ServiceKey.plex))?.id ?? '';
+      if (instanceId.isEmpty || instanceId == lens) {
+        return ref.watch(plexButlerTasksProvider.future);
+      }
+      return ref.watch(plexClientForProvider(instanceId)).getButlerTasks();
+    }, retry: noProviderRetry);
+
+/// [plexPlaybackHistoryProvider] for one named connection; empty is the lens.
+final plexPlaybackHistoryForProvider =
+    FutureProvider.family<List<PlexHistoryEntry>, String>((
+      ref,
+      instanceId,
+    ) async {
+      final lens = ref.watch(activeInstanceProvider(ServiceKey.plex))?.id ?? '';
+      if (instanceId.isEmpty || instanceId == lens) {
+        return ref.watch(plexPlaybackHistoryProvider.future);
+      }
+      return ref.watch(plexClientForProvider(instanceId)).getPlaybackHistory();
     }, retry: noProviderRetry);

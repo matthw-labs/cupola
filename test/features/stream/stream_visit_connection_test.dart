@@ -113,6 +113,17 @@ Future<void> _openTab(WidgetTester tester, ServiceTab tab) async {
   await _answer(tester);
 }
 
+/// Plex's playlists, which are the Libraries tab's second view rather than a
+/// tab of their own: open Libraries, then the view.
+Future<void> _openPlaylists(WidgetTester tester) async {
+  await _openTab(tester, ServiceTab.libraries);
+  final target = find.text('Playlists');
+  await tester.ensureVisible(target.first);
+  await tester.pump();
+  await tester.tap(target.first);
+  await _answer(tester);
+}
+
 /// What the lens badge says, or null when it draws nothing.
 String? _badge(WidgetTester tester) {
   final texts = find.descendant(
@@ -623,7 +634,8 @@ void main() {
 
       for (final (tab, path) in [
         (ServiceTab.devices, '/devices'),
-        (ServiceTab.playlists, '/playlists'),
+        (ServiceTab.users, '/accounts'),
+        (ServiceTab.tasks, '/butler'),
       ]) {
         _forget(harness);
         await _openTab(tester, tab);
@@ -639,6 +651,14 @@ void main() {
           reason: '${tab.label} does not read home',
         );
       }
+
+      // Plex's playlists are the Libraries tab's second view: the same visit,
+      // the same connection.
+      _forget(harness);
+      await _openPlaylists(tester);
+      expect(_badge(tester), 'Cabin');
+      expect(_reached(harness, WorldIds.plexCabin), contains('/playlists'));
+      expect(_reached(harness, WorldIds.plex), isNot(contains('/playlists')));
 
       // The tab the link opened reads the cabin too.
       await _openTab(tester, ServiceTab.activity);
@@ -664,7 +684,7 @@ void main() {
       expect(_lensOf(container, _plex), WorldIds.plex);
 
       _forget(harness);
-      await _openTab(tester, ServiceTab.playlists);
+      await _openPlaylists(tester);
       expect(_reached(harness, WorldIds.plex), contains('/playlists'));
       expect(
         _reached(harness, WorldIds.plexCabin),
@@ -685,7 +705,7 @@ void main() {
         ServiceRoutes.streamActivity(_plex, instanceId: WorldIds.plexCabin),
       );
       await _answer(tester);
-      await _openTab(tester, ServiceTab.playlists);
+      await _openPlaylists(tester);
       expect(_badge(tester), 'Cabin');
 
       router.go(ServiceRoutes.stack);

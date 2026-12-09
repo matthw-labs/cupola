@@ -370,6 +370,14 @@ extension ServiceKeyExtension on ServiceKey {
   /// that she needs an administrator.
   bool get librariesNeedAdministrator => this == ServiceKey.jellyfin;
 
+  /// Whether `/System/Info` is an administrator's read: Jellyfin elevates it
+  /// (a member's token is refused, the same 403 `checkCredentialAndVersion`
+  /// already answers for), and Emby answers it to any signed-in user (the demo
+  /// world refuses a member on Jellyfin and not on Emby, which is where this
+  /// was read). The Overview's Server region asks this before drawing facts a
+  /// member could not read, rather than drawing a fault for policy.
+  bool get systemInfoNeedsAdministrator => this == ServiceKey.jellyfin;
+
   /// Its shell mounts `ConnectionInViewScope`, so the page header names the
   /// connection the visit has in view and the shell's lens strip stays quiet
   /// at a tab's root (a second chip would read the location instead and could

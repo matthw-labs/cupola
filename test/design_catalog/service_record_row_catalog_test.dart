@@ -2,14 +2,40 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/widgets/service_overview.dart';
 import 'package:cupola/core/widgets/service_record_row.dart';
 import 'package:cupola/core/widgets/tag_chip.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
+import 'package:cupola/features/jellyfin/domain/models/jellyfin_models.dart';
+import 'package:cupola/features/jellyfin/presentation/jellyfin_activity_history.dart';
+import 'package:cupola/features/jellyfin/presentation/jellyfin_provider.dart';
+import 'package:cupola/features/plex/domain/models/plex_models.dart';
+import 'package:cupola/features/plex/presentation/plex_activity_history.dart';
+import 'package:cupola/features/plex/presentation/plex_provider.dart';
+import 'package:cupola/features/plex/presentation/plex_tab_screens.dart';
+import 'package:cupola/features/settings/data/settings_provider.dart';
+import 'package:cupola/features/settings/domain/service_instance.dart';
+import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/features/settings/domain/settings_model.dart';
 
 import 'catalog.dart';
+
+/// One Plex connection, so the tab screens under test are configured and draw
+/// their list instead of the setup door.
+const _onePlex = SettingsModel(
+  instances: [
+    ServiceInstance(
+      id: 'plex',
+      service: ServiceKey.plex,
+      label: '',
+      url: 'https://plex.test',
+      credential: 'token',
+    ),
+  ],
+);
 
 Widget _list(List<Widget> rows) => Column(
   mainAxisSize: MainAxisSize.min,
@@ -20,6 +46,32 @@ Widget _list(List<Widget> rows) => Column(
     ],
   ],
 );
+
+/// The Activity tab's History on Jellyfin and Emby: dated from [catalogNow] so
+/// the day headings are stable within the day.
+final _log = [
+  JellyfinActivityEntry(
+    id: '1',
+    name: 'Anna started Sintel on Living room TV',
+    type: 'VideoPlayback',
+    at: catalogNow.subtract(const Duration(minutes: 38)),
+    severity: 'Information',
+  ),
+  JellyfinActivityEntry(
+    id: '2',
+    name: 'Scan media library failed: the media folder is not readable',
+    type: 'LibraryScan',
+    at: catalogNow.subtract(const Duration(hours: 2, minutes: 13)),
+    severity: 'Warning',
+  ),
+  JellyfinActivityEntry(
+    id: '3',
+    name: 'Coffee Run added to Movies',
+    type: 'ItemAdded',
+    at: catalogNow.subtract(const Duration(days: 1, hours: 1)),
+    severity: 'Information',
+  ),
+];
 
 const _tasks = [
   ServiceRecordRow(
@@ -288,6 +340,115 @@ void main() {
         (_) => _list([..._titles.take(2), ..._people]),
         width: 390,
         textScale: catalogTextScale,
+      ),
+      CatalogScene(
+        'Plex Users · the Home accounts from /accounts, names only because the '
+        'answer carries no role',
+        (_) => ProviderScope(
+          overrides: [
+            currentSettingsProvider.overrideWith((ref) => _onePlex),
+            plexAccountsForProvider.overrideWith(
+              (ref, instanceId) async => const [
+                PlexAccount(id: '1', name: 'Anna'),
+                PlexAccount(id: '2', name: 'Luca'),
+              ],
+            ),
+          ],
+          child: const PlexUsersScreen(),
+        ),
+        width: 390,
+        height: 500,
+        id: 'plex-users',
+      ),
+      CatalogScene(
+        'Plex Tasks · the Butler jobs from /butler, the spec\'s day interval '
+        'in words and the random window said, an off task counted off',
+        (_) => ProviderScope(
+          overrides: [
+            currentSettingsProvider.overrideWith((ref) => _onePlex),
+            plexButlerTasksForProvider.overrideWith(
+              (ref, instanceId) async => const [
+                PlexButlerTask(
+                  name: 'BackupDatabase',
+                  title: 'Backup database',
+                  description: 'Backs up the main Plex database once a week.',
+                  enabled: true,
+                  intervalDays: 7,
+                  scheduleRandomized: true,
+                ),
+                PlexButlerTask(
+                  name: 'GenerateChapterThumbs',
+                  title: 'Generate chapter thumbnails',
+                  description: 'Creates the chapter previews a player shows.',
+                  enabled: false,
+                  intervalDays: 3,
+                  scheduleRandomized: false,
+                ),
+              ],
+            ),
+          ],
+          child: const PlexTasksScreen(),
+        ),
+        width: 390,
+        height: 500,
+        id: 'plex-tasks',
+      ),
+      CatalogScene(
+        'Plex Activity · the History view: what was watched from '
+        '/status/sessions/history/all, a section a day, the show under an '
+        'episode',
+        (_) => ProviderScope(
+          overrides: [
+            plexPlaybackHistoryForProvider.overrideWith(
+              (ref, instanceId) async => [
+                PlexHistoryEntry(
+                  title: 'Sintel',
+                  type: 'movie',
+                  grandparentTitle: null,
+                  viewedAt: catalogNow.subtract(const Duration(hours: 2)),
+                  accountId: 1,
+                ),
+                PlexHistoryEntry(
+                  title: 'The Second Cycle',
+                  type: 'episode',
+                  grandparentTitle: 'Cosmos Laundromat',
+                  viewedAt: catalogNow.subtract(
+                    const Duration(days: 1, hours: 1),
+                  ),
+                  accountId: 2,
+                ),
+              ],
+            ),
+          ],
+          child: const PlexActivityHistory(instanceId: ''),
+        ),
+        width: 390,
+        height: 844,
+        id: 'plex-history',
+      ),
+      CatalogScene(
+        'Jellyfin and Emby history · the Activity tab\'s History pill: the '
+        'server\'s own sentences, a section a day, a warning in the fault tone '
+        'and the clock time at the end',
+        (_) => ProviderScope(
+          overrides: [
+            // The two reads the view makes, at the connection it names: no
+            // settings are stood up for a card.
+            jellyfinLacksAdministratorForProvider.overrideWith(
+              (ref, instanceId) => false,
+            ),
+            jellyfinActivityLogForProvider.overrideWith(
+              (ref, instanceId) async => _log,
+            ),
+          ],
+          child: const JellyfinActivityHistory(
+            service: ServiceKey.jellyfin,
+            instanceId: '',
+          ),
+        ),
+        width: 390,
+        height: 844,
+        id: 'jellyfin-history',
       ),
       CatalogScene(
         'Text at 200% · the four task rows at twice the reading size, the '

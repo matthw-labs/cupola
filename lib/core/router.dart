@@ -136,6 +136,7 @@ import 'package:cupola/features/tracearr/presentation/tracearr_person_screen.dar
 import 'package:cupola/features/tracearr/presentation/tracearr_users_screen.dart';
 import 'package:cupola/features/tracearr/presentation/tracearr_violation_screen.dart';
 import 'package:cupola/features/tracearr/presentation/tracearr_violations_screen.dart';
+import 'package:cupola/features/stream/domain/stream_view.dart';
 import 'package:cupola/features/stream/presentation/stream_libraries_screen.dart';
 import 'package:cupola/features/stream/presentation/stream_overview_screen.dart';
 import 'package:cupola/features/stream/presentation/stream_item_screen.dart';
@@ -1604,11 +1605,11 @@ _streamPaths(ServiceKey service) => switch (service) {
 ///
 /// **One function for every media server, because the screens are one family.** Every
 /// Stream surface is written against `StreamServerClient` and takes the service
-/// as a parameter, so there is nothing per-service to fork here. The bars
-/// are genuinely different: Jellyfin and Emby have Users, Devices, Tasks and
-/// Activity; Plex has Activity, Devices and Playlists, and that difference
-/// lives in `tabsFor`, which this reads. Forking the routes to express it would
-/// put the same list in two places and let them drift.
+/// as a parameter, so there is nothing per-service to fork here. The bars are
+/// now identical on all three: `serviceTabs` lists the same six tabs in the same
+/// order, and the only per-service difference is what each client can answer.
+/// Forking the routes to express a bar would put the same list in two places and
+/// let them drift.
 ///
 /// **What the single page became.** Until now the whole service was
 /// `StreamDashboardScreen`: the sessions at the top, the libraries at its foot,
@@ -1661,6 +1662,14 @@ RouteBase _streamRoutes(ServiceKey service) {
         // servers shared one word for it: Activity. The old spelling, query
         // included, still lands on the tab.
         _tail('activities', (_) => ServiceRoutes.plexActivity),
+        // Playlists was a tab of Plex's bar until the three servers shared one
+        // shape for Libraries. It is that tab's second view now, and the
+        // address it shipped under still lands on it in one hop, `?i=`
+        // included.
+        _tail(
+          'playlists',
+          (_) => StreamView.playlists.location(ServiceKey.plex),
+        ),
       ],
     ],
     roots: {
@@ -1707,17 +1716,16 @@ RouteBase _streamRoutes(ServiceKey service) {
 
 /// The screen at the root of one media server tab.
 ///
-/// Overview and Libraries are real on both servers, and `StreamOverviewScreen`
-/// is mounted twice from one class: the only per-service input is the
-/// [ServiceKey], and the difference between the two servers lives in what their
-/// clients can answer.
+/// Overview and Libraries are real on all three servers, and
+/// `StreamOverviewScreen` is mounted once from one class: the only per-service
+/// input is the [ServiceKey], and the difference between the servers lives in
+/// what their clients can answer.
 ///
-/// Every other tab is a stream capability tab. Jellyfin Users, Devices and
-/// Tasks use their corresponding client reads; its Activity tab deliberately
-/// presents live sessions because the historical activity-log contract is not
-/// exposed by this client. Plex Activity uses the continue-watching hub, Devices
-/// and Playlists use their client reads, and Activity likewise presents live
-/// sessions because Plex has no supported historical activity endpoint here.
+/// Every other tab is a stream capability tab. All three servers have Users,
+/// Devices and Tasks, and an Activity tab with two readings of the same page
+/// (Now, and the server's own history: Jellyfin's and Emby's activity log,
+/// Plex's `/status/sessions/history/all`). Playlists are the Libraries tab's
+/// second view (`StreamView`), not a tab, on every server.
 ///
 /// A tab's `?i=` is a hint and not the answer: a tab's root reads the
 /// connection the visit has in view (`ConnectionInViewScope`), which took the
@@ -1725,12 +1733,7 @@ RouteBase _streamRoutes(ServiceKey service) {
 /// one it was left at, query included, so a root that led with its own would
 /// undo a connection the lens sheet chose since.
 _TabScreen _streamRoot(ServiceKey service, ServiceTab tab) => switch (tab) {
-  ServiceTab.libraries => (state) => StreamLibrariesScreen(
-    service: service,
-    showAppBar: false,
-    topPadding: _serviceTabTopPadding,
-    instanceId: state.uri.queryParameters['i'],
-  ),
+  ServiceTab.libraries => (state) => _streamLibrariesRoot(service, state),
   ServiceTab.overview => (state) => StreamOverviewScreen(
     service: service,
     topPadding: _serviceTabTopPadding,
@@ -1739,21 +1742,62 @@ _TabScreen _streamRoot(ServiceKey service, ServiceTab tab) => switch (tab) {
   ServiceTab.users ||
   ServiceTab.devices ||
   ServiceTab.tasks ||
-  ServiceTab.activity ||
-  ServiceTab.playlists => _streamCapabilityRoot(service, tab),
+  ServiceTab.activity => _streamCapabilityRoot(service, tab),
   _ => throw UnsupportedError(
     'ServiceTab.${tab.name} is on ${service.name}\'s bar with no branch root',
   ),
 };
 
+/// The Libraries tab at the view its address names: the rooms, or the
+/// playlists (Plex's own screen at `/playlists`, the MediaBrowser item query on
+/// Jellyfin and Emby), under the tab's views bar.
+///
+/// The view is read from `?view=` here rather than inside one screen, so a
+/// malformed or unknown value lands on the tab's first view instead of a page
+/// nobody can leave, and the two views stay two screens with one address each.
+Widget _streamLibrariesRoot(ServiceKey service, GoRouterState state) {
+  final view =
+      StreamView.fromQuery(
+        ServiceTab.libraries,
+        state.uri.queryParameters['view'],
+        service,
+      ) ??
+      StreamView.libraries;
+  final instanceId = state.uri.queryParameters['i'];
+  return switch (view) {
+    StreamView.playlists => switch (service) {
+      ServiceKey.plex => PlexPlaylistsScreen(
+        topPadding: _serviceTabTopPadding,
+        instanceId: instanceId,
+        view: view,
+      ),
+      // Jellyfin and Emby read the same item query through one client and one
+      // dialect (`JellyfinPlaylistsScreen`), so this arm serves both.
+      _ => JellyfinPlaylistsScreen(
+        topPadding: _serviceTabTopPadding,
+        instanceId: instanceId,
+        service: service,
+        view: view,
+      ),
+    },
+    _ => StreamLibrariesScreen(
+      service: service,
+      showAppBar: false,
+      topPadding: _serviceTabTopPadding,
+      instanceId: instanceId,
+      view: view,
+    ),
+  };
+}
+
 /// The root of a stream capability tab.
 ///
 /// The screen is resolved **here**, not inside the page builder: this one arm
 /// accepts the union of five tabs across three services, so a pair that is on
-/// neither bar: `(plex, users)`, or a stream tab added to `serviceTabs` before
-/// its screen exists, would otherwise build a perfectly valid route and throw
-/// `UnsupportedError` only when the user taps it. Every other root fails while
-/// the router is being built, which is what makes a bar and a router
+/// neither bar: `(jellyfin, playlists)`, or a stream tab added to `serviceTabs`
+/// before its screen exists, would otherwise build a perfectly valid route and
+/// throw `UnsupportedError` only when the user taps it. Every other root fails
+/// while the router is being built, which is what makes a bar and a router
 /// disagreeing loud at startup and in every test that constructs one.
 _TabScreen _streamCapabilityRoot(ServiceKey service, ServiceTab tab) {
   _streamCapabilityScreen(service, tab);
@@ -1816,7 +1860,11 @@ Widget _streamCapabilityScreen(
       topPadding: _serviceTabTopPadding,
       instanceId: instanceId,
     ),
-    (ServiceKey.plex, ServiceTab.playlists) => PlexPlaylistsScreen(
+    (ServiceKey.plex, ServiceTab.users) => PlexUsersScreen(
+      topPadding: _serviceTabTopPadding,
+      instanceId: instanceId,
+    ),
+    (ServiceKey.plex, ServiceTab.tasks) => PlexTasksScreen(
       topPadding: _serviceTabTopPadding,
       instanceId: instanceId,
     ),

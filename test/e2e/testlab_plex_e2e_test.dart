@@ -228,7 +228,9 @@ void main() {
     expect(
       playlists,
       isEmpty,
-      reason: 'the lab server holds no playlist: the tab draws "No playlists"',
+      reason:
+          'the lab server holds no playlist: the Libraries tab\'s Playlists '
+          'view draws "No playlists"',
     );
   });
 

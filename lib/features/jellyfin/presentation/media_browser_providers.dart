@@ -171,6 +171,25 @@ class MediaBrowserProviders<C extends MediaBrowserClient> {
     retry: noProviderRetry,
   );
 
+  /// What the server recorded, newest first, as its activity log wrote it.
+  late final FutureProvider<List<JellyfinActivityEntry>> activityLog =
+      FutureProvider(
+        (ref) async => ref.watch(client.lens).getActivityLog(),
+        retry: noProviderRetry,
+      );
+
+  /// What the box says about itself, from `GET /System/Info`.
+  late final FutureProvider<JellyfinServerFacts> serverFacts = FutureProvider(
+    (ref) async => ref.watch(client.lens).getServerFacts(),
+    retry: noProviderRetry,
+  );
+
+  /// The server's playlists, from `GET /Items?includeItemTypes=Playlist`.
+  late final FutureProvider<List<JellyfinPlaylist>> playlists = FutureProvider(
+    (ref) async => ref.watch(client.lens).getPlaylists(),
+    retry: noProviderRetry,
+  );
+
   late final usersFor = FutureProvider.family<List<JellyfinUserDto>, String>((
     ref,
     instanceId,
@@ -203,5 +222,45 @@ class MediaBrowserProviders<C extends MediaBrowserClient> {
           return ref.watch(tasks.future);
         }
         return ref.watch(client.forConnection(instanceId)).getScheduledTasks();
+      }, retry: noProviderRetry);
+
+  /// [activityLog] for one named connection; empty is the lens. Same collapse
+  /// rule as [tasksFor].
+  late final activityLogFor =
+      FutureProvider.family<List<JellyfinActivityEntry>, String>((
+        ref,
+        instanceId,
+      ) async {
+        final lens = ref.watch(activeInstanceProvider(service))?.id ?? '';
+        if (instanceId.isEmpty || instanceId == lens) {
+          return ref.watch(activityLog.future);
+        }
+        return ref.watch(client.forConnection(instanceId)).getActivityLog();
+      }, retry: noProviderRetry);
+
+  /// [serverFacts] for one named connection; empty is the lens.
+  late final serverFactsFor =
+      FutureProvider.family<JellyfinServerFacts, String>((
+        ref,
+        instanceId,
+      ) async {
+        final lens = ref.watch(activeInstanceProvider(service))?.id ?? '';
+        if (instanceId.isEmpty || instanceId == lens) {
+          return ref.watch(serverFacts.future);
+        }
+        return ref.watch(client.forConnection(instanceId)).getServerFacts();
+      }, retry: noProviderRetry);
+
+  /// [playlists] for one named connection; empty is the lens.
+  late final playlistsFor =
+      FutureProvider.family<List<JellyfinPlaylist>, String>((
+        ref,
+        instanceId,
+      ) async {
+        final lens = ref.watch(activeInstanceProvider(service))?.id ?? '';
+        if (instanceId.isEmpty || instanceId == lens) {
+          return ref.watch(playlists.future);
+        }
+        return ref.watch(client.forConnection(instanceId)).getPlaylists();
       }, retry: noProviderRetry);
 }

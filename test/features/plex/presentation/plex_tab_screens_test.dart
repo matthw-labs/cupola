@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/widgets.dart';
+import 'package:cupola/features/plex/data/plex_client.dart';
 import 'package:cupola/features/plex/domain/models/plex_models.dart';
 import 'package:cupola/features/plex/presentation/plex_provider.dart';
 import 'package:cupola/features/plex/presentation/plex_tab_screens.dart';
@@ -42,6 +44,8 @@ void main() {
       PlexActivityScreen(),
       PlexDevicesScreen(),
       PlexPlaylistsScreen(),
+      PlexUsersScreen(),
+      PlexTasksScreen(),
     ]) {
       await _pump(
         tester,
@@ -90,7 +94,17 @@ void main() {
     expect(find.text('Severance'), findsOneWidget);
     // Plex has no Next up of its own: its on deck is both halves.
     expect(find.text('Next up'), findsNothing);
-    await tester.scrollUntilVisible(find.text('Recently added'), 200);
+    // The pill row scrolls sideways too, so the vertical list is named.
+    await tester.scrollUntilVisible(
+      find.text('Recently added'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     expect(find.text('Nothing added lately'), findsOneWidget);
   });
 
@@ -188,6 +202,134 @@ void main() {
       tester.getSemantics(find.text('Evening mix')).label,
       'Evening mix, Smart playlist, Items unavailable, audio, Updated unavailable',
     );
+  });
+
+  testWidgets('users are the Home accounts', (tester) async {
+    await _pump(
+      tester,
+      screen: const PlexUsersScreen(),
+      overrides: [
+        plexAccountsProvider.overrideWith(
+          (ref) async => const [
+            PlexAccount(id: '1', name: 'matt'),
+            PlexAccount(id: '2', name: 'Anna'),
+          ],
+        ),
+      ],
+    );
+
+    expect(find.text('2 accounts'), findsOneWidget);
+    expect(find.text('matt'), findsOneWidget);
+    expect(find.text('Anna'), findsOneWidget);
+  });
+
+  testWidgets('a 403 on /accounts is the calm administrator note, not a '
+      'fault', (tester) async {
+    await _pump(
+      tester,
+      screen: const PlexUsersScreen(),
+      overrides: [
+        plexAccountsProvider.overrideWith(
+          (ref) => Future.error(
+            const PlexException(
+              'Plex refused',
+              reason: ServiceFailureReason.unauthorized,
+            ),
+          ),
+        ),
+      ],
+    );
+
+    expect(find.text('Needs a Plex administrator'), findsOneWidget);
+    expect(find.textContaining('list users'), findsOneWidget);
+    expect(find.byType(AppErrorState), findsNothing);
+  });
+
+  testWidgets('tasks say their schedule in the spec\'s days, and an off task '
+      'says off', (tester) async {
+    await _pump(
+      tester,
+      screen: const PlexTasksScreen(),
+      overrides: [
+        plexButlerTasksProvider.overrideWith(
+          (ref) async => const [
+            PlexButlerTask(
+              name: 'BackupDatabase',
+              title: 'Backup database',
+              description: 'Backs up the main Plex database once a week.',
+              enabled: true,
+              intervalDays: 7,
+              scheduleRandomized: true,
+            ),
+            PlexButlerTask(
+              name: 'GenerateChapterThumbs',
+              title: 'Generate chapter thumbnails',
+              description: 'Creates the chapter previews a player shows.',
+              enabled: false,
+              intervalDays: 3,
+              scheduleRandomized: false,
+            ),
+          ],
+        ),
+      ],
+    );
+
+    expect(find.text('2 tasks\u00A0· 1 off'), findsOneWidget);
+    expect(find.text('Every 7 days'), findsOneWidget);
+    expect(
+      find.text(
+        'Backs up the main Plex database once a week.'
+        '\u00A0· At a random time',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Off'), findsOneWidget);
+    // The name is the write's key, never printed; no Run now without the
+    // sibling's own.
+    expect(find.text('BackupDatabase'), findsNothing);
+    expect(find.text('Run now'), findsNothing);
+  });
+
+  testWidgets('Activity\'s History pill draws what was watched, a day at a '
+      'time', (tester) async {
+    final at = DateTime.now();
+    await _pump(
+      tester,
+      screen: const PlexActivityScreen(),
+      overrides: [
+        plexSessionsProvider.overrideWith((ref) async => const []),
+        streamWatchingProvider.overrideWith((ref, key) async => const []),
+        plexPlaybackHistoryProvider.overrideWith(
+          (ref) async => [
+            PlexHistoryEntry(
+              title: 'Sintel',
+              type: 'movie',
+              grandparentTitle: null,
+              viewedAt: at,
+              accountId: 1,
+            ),
+            PlexHistoryEntry(
+              title: 'The Second Cycle',
+              type: 'episode',
+              grandparentTitle: 'Cosmos Laundromat',
+              viewedAt: at.subtract(const Duration(days: 1)),
+              accountId: 2,
+            ),
+          ],
+        ),
+      ],
+    );
+
+    expect(find.text('Now playing'), findsOneWidget);
+    await tester.tap(find.text('History'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sintel'), findsOneWidget);
+    expect(find.text('The Second Cycle'), findsOneWidget);
+    expect(find.text('Cosmos Laundromat'), findsOneWidget);
+    expect(find.text('Today'), findsOneWidget);
+    expect(find.text('Yesterday'), findsOneWidget);
+    expect(find.text('Now playing'), findsNothing);
   });
 
   testWidgets('a provider failure exposes retryable error state', (
