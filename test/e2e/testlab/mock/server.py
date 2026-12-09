@@ -51,6 +51,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import socket
 import socketserver
 import ssl
@@ -1041,6 +1042,27 @@ REPORTING = {
 }
 
 
+# The middleware's string operators. They match only when the row value and the
+# filter value are both strings: `id ^ "tank/media/"` is how the app asks for the
+# children of a dataset (hasChildDatasets), so a match-all here hides a real bug.
+_STRING_OPS = frozenset({"^", "$", "~"})
+
+
+def _page(rows: list[object], options: dict[str, object]) -> list[object]:
+    """Apply the query options `offset` and `limit` (only positive ints count)."""
+    offset = options.get("offset")
+    limit = options.get("limit")
+    start = offset if _is_count(offset) else 0
+    rows = rows[start:]
+    if _is_count(limit):
+        rows = rows[:limit]
+    return rows
+
+
+def _is_count(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value > 0
+
+
 def _matches(row: dict[str, object], filters: object) -> bool:
     if not isinstance(filters, list):
         return True
@@ -1059,6 +1081,15 @@ def _matches(row: dict[str, object], filters: object) -> bool:
             return False
         elif op == "nin" and current in (value or []):
             return False
+        elif op in _STRING_OPS:
+            if not (isinstance(current, str) and isinstance(value, str)):
+                return False
+            if op == "^" and not current.startswith(value):
+                return False
+            if op == "$" and not current.endswith(value):
+                return False
+            if op == "~" and re.search(value, current) is None:
+                return False
     return True
 
 
@@ -1519,7 +1550,7 @@ class TrueNasState:
                         if row["id"] == wanted:
                             return row
                     raise not_found(f"Dataset {wanted}")
-                return tree
+                return _page(tree, options)
             rows = [
                 self.dataset_row(dataset)
                 for identifier, dataset in sorted(datasets.items())
@@ -1531,7 +1562,7 @@ class TrueNasState:
                     if row["id"] == wanted:
                         return row
                 raise not_found(f"Dataset {wanted}")
-            return rows
+            return _page(rows, options)
         if method in {"zfs.snapshot.query", "pool.snapshot.query"}:
             return [
                 self.snapshot_row(snapshot)
