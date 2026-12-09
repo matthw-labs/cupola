@@ -57,9 +57,12 @@ class _ManualImportProgressScreenState
         // got here, and left this page (where the files are already moving),
         // without a name of its own.
         title: manualImportTitle,
-        subtitle:
-            '${widget.service.title}\u00A0· ${state.submittedItems.length} '
-            '${state.submittedItems.length == 1 ? 'file' : 'files'} submitted',
+        subtitle: manualImportStationSubtitle(
+          state,
+          widget.service,
+          '${state.submittedItems.length} '
+          '${state.submittedItems.length == 1 ? 'file' : 'files'} submitted',
+        ),
         bottomBar: _TrackButtons(
           service: widget.service,
           command: command,

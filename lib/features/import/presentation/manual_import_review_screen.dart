@@ -283,10 +283,13 @@ class _ManualImportReviewScreenState
       // one that survives a 375pt app bar with two actions in it. The long
       // sentence's real content, that the server parses and probes every file,
       // is on Locate above the button that starts the scan.
-      subtitle: scanned == 0
-          ? '${widget.service.title}\u00A0· $folderName'
-          : '${widget.service.title}\u00A0· $scanned '
-                '${scanned == 1 ? 'file' : 'files'}',
+      subtitle: manualImportStationSubtitle(
+        state,
+        widget.service,
+        scanned == 0
+            ? folderName
+            : '$scanned ${scanned == 1 ? 'file' : 'files'}',
+      ),
       actions: [
         IconButton(
           tooltip: state.allReadySelected
@@ -605,6 +608,20 @@ class _ManualImportReviewScreenState
     final editionAlbums = <String>{};
     if (attention.isNotEmpty) {
       rows.addAll(_attentionRows(state, attention, albumFiles, editionAlbums));
+    }
+    final scopeLine = manualImportTargetScopeLine(state, service);
+    if (scopeLine != null) {
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            0,
+            AppSpacing.lg,
+            AppSpacing.sm,
+          ),
+          child: RowNote.info(text: scopeLine),
+        ),
+      );
     }
     if (ready.isNotEmpty || imported.isNotEmpty) {
       rows.addAll(
@@ -1385,4 +1402,31 @@ class _InlineError extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The blue line above the matched files when the flow was opened from a title
+/// and the service matched some files to another one: those arrive unticked.
+/// Null when there is no target, or when no file is for another title.
+String? manualImportTargetScopeLine(
+  ManualImportFlowState state,
+  ServiceKey service,
+) {
+  final targetId = state.targetId;
+  if (targetId == null || targetId <= 0) return null;
+  final others = state.readyItems
+      .where((item) => item.isMatchedToOtherTitle(service, targetId))
+      .length;
+  if (others == 0) return null;
+  final onTarget = state.items
+      .where((item) => item.matchedTitleId(service) == targetId)
+      .length;
+  if (onTarget > 0) {
+    return others == 1
+        ? '1 file is for another title, so we left it unticked.'
+        : '$others files are for other titles, so we left them unticked.';
+  }
+  // Until the title is read the line still says what is true, without it.
+  final subject = state.targetTitle ?? 'this title';
+  return '${service.title} matched none of these files to $subject. '
+      'A file you tick goes to the title on its row.';
 }

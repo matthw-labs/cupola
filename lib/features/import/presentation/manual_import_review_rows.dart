@@ -464,14 +464,14 @@ class MatchedFileRow extends StatelessWidget {
                     ),
                     if (warning != null) ...[
                       const SizedBox(height: AppSpacing.sm),
-                      _RowNote.warning(text: warning),
+                      RowNote.warning(text: warning),
                     ],
                     // Only once ticked: the consequence of a re-import is worth
                     // spelling out, and spelling it out on every imported row
                     // would be a paragraph of advice nobody asked for.
                     if (reimporting) ...[
                       const SizedBox(height: AppSpacing.sm),
-                      _RowNote.info(
+                      RowNote.info(
                         text:
                             'Re-importing replaces the copy '
                             '${service.title} already holds.',
@@ -492,20 +492,20 @@ class MatchedFileRow extends StatelessWidget {
 
 /// A one-line consequence, tinted by its tone and stated in words.
 ///
-/// [_RowNote.warning] carries the service's own caveat: a tone-only warning on
+/// [RowNote.warning] carries the service's own caveat: a tone-only warning on
 /// the badge told the user something was off and nothing about what, while the
-/// reason sat in the payload the whole time. [_RowNote.info] carries what a
+/// reason sat in the payload the whole time. [RowNote.info] carries what a
 /// choice the user just made is going to do.
-class _RowNote extends StatelessWidget {
+class RowNote extends StatelessWidget {
   final String text;
   final StatusTone tone;
   final IconData icon;
 
-  const _RowNote.warning({required this.text})
+  const RowNote.warning({super.key, required this.text})
     : tone = StatusTone.warning,
       icon = Icons.warning_amber_rounded;
 
-  const _RowNote.info({required this.text})
+  const RowNote.info({super.key, required this.text})
     : tone = StatusTone.info,
       icon = Icons.swap_horiz_rounded;
 

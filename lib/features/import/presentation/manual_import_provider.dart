@@ -171,6 +171,11 @@ class ManualImportFlowState {
   final String instanceId;
 
   final int? targetId;
+
+  /// The title named by [targetId], read from the library the flow already
+  /// lists. Null until that read answers, and whenever it has no such title:
+  /// the stations then keep their subtitles without the title.
+  final String? targetTitle;
   final List<ManualImportRootFolder> rootFolders;
 
   /// The download folders of the service's queue, read after the root folders
@@ -234,6 +239,7 @@ class ManualImportFlowState {
     this.service,
     this.instanceId = '',
     this.targetId,
+    this.targetTitle,
     this.rootFolders = const [],
     this.downloadFolders = const [],
     this.fileSystem,
@@ -370,6 +376,7 @@ class ManualImportFlowState {
     Object? service = _noValue,
     String? instanceId,
     Object? targetId = _noValue,
+    Object? targetTitle = _noValue,
     List<ManualImportRootFolder>? rootFolders,
     List<String>? downloadFolders,
     Object? fileSystem = _noValue,
@@ -401,6 +408,9 @@ class ManualImportFlowState {
       targetId: identical(targetId, _noValue)
           ? this.targetId
           : targetId as int?,
+      targetTitle: identical(targetTitle, _noValue)
+          ? this.targetTitle
+          : targetTitle as String?,
       rootFolders: rootFolders ?? this.rootFolders,
       downloadFolders: downloadFolders ?? this.downloadFolders,
       fileSystem: identical(fileSystem, _noValue)
@@ -531,12 +541,36 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
         error: null,
       );
       await selectFolder(defaultPath, choose: chosen);
+      // Last, once the folder is browsed: the title read is one more request
+      // to the server, and it should not queue ahead of the browse.
+      if (targetId != null && targetId > 0) unawaited(_resolveTargetTitle());
     } catch (error) {
       if (read != _browses) return;
       state = state.copyWith(
         isLoadingBrowse: false,
         error: mapImportError(error, service),
       );
+    }
+  }
+
+  /// Names the flow's target in [ManualImportFlowState.targetTitle], from the
+  /// library read [getLibraryMatches] shares. A read that fails, or a target
+  /// the library does not hold, leaves the title unknown; a later flow that
+  /// took over (a different target) is never written to.
+  Future<void> _resolveTargetTitle() async {
+    final targetId = state.targetId;
+    if (targetId == null || targetId <= 0) return;
+    try {
+      final matches = await getLibraryMatches();
+      if (!ref.mounted || state.targetId != targetId) return;
+      for (final option in matches) {
+        if (option.id == targetId) {
+          state = state.copyWith(targetTitle: option.title);
+          return;
+        }
+      }
+    } catch (_) {
+      // The title is a label. Without it the stations read as they always did.
     }
   }
 
@@ -991,12 +1025,20 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
       // five, and the fifth was a 42 MB trailer about to be moved into the
       // library under the feature's name. The row stays visible and tickable:
       // this removes a default, not a capability.
+      //
+      // With a target, a file the service matched to another title is not a
+      // default either: the flow was opened from one title, and ticking another
+      // title's file would import it there under the user's nose. It stays
+      // visible and tickable, as a sample does.
+      final targetId = state.targetId;
       final readyPaths = items
           .where(
             (item) =>
                 item.isReadyForImportFor(service) &&
                 !item.isSample &&
-                !blocked.contains(item.path),
+                !blocked.contains(item.path) &&
+                (targetId == null ||
+                    !item.isMatchedToOtherTitle(service, targetId)),
           )
           .map((item) => item.path)
           .toSet();
@@ -1616,4 +1658,17 @@ List<BlockedDownload> blockedDownloadsOf(
             message: item.warning,
           ),
   ];
+}
+
+/// A station's subtitle: the service, then the flow's target title when it is
+/// known (`Radarr · for The Lion King · 1 file`), then the station's own [tail].
+/// Without a known title the subtitle is the service and the tail, as before.
+String manualImportStationSubtitle(
+  ManualImportFlowState state,
+  ServiceKey service,
+  String tail,
+) {
+  final title = state.targetId == null ? null : state.targetTitle;
+  final target = title == null ? '' : 'for $title\u00A0· ';
+  return '${service.title}\u00A0· $target$tail';
 }

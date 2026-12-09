@@ -257,6 +257,24 @@ class ManualImportItem {
     };
   }
 
+  /// The movie, series or artist id the service matched this file to, or null
+  /// when it matched none.
+  int? matchedTitleId(ServiceKey service) {
+    final id = switch (service) {
+      ServiceKey.radarr => intOrNull(movie?['id']),
+      ServiceKey.sonarr => intOrNull(series?['id']),
+      ServiceKey.lidarr => intOrNull(artist?['id']),
+      _ => null,
+    };
+    return id == null || id <= 0 ? null : id;
+  }
+
+  /// Whether the service matched this file to a title other than [targetId].
+  bool isMatchedToOtherTitle(ServiceKey service, int targetId) {
+    final id = matchedTitleId(service);
+    return id != null && id != targetId;
+  }
+
   bool get isSelectable => !isAlreadyImported;
 
   bool isReadyForImportFor(ServiceKey service) {
