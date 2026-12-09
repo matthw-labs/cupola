@@ -78,10 +78,19 @@ List<dynamic> _featureAndSample() => [
 /// Answers by the endpoint asked, so every render of a scene (each theme,
 /// each platform) reads the same server.
 class _Radarr extends FakeApiClient {
-  _Radarr({required this.folder, this.scan = const [], this.queue = const []});
+  _Radarr({
+    required this.folder,
+    this.scan = const [],
+    this.queue = const [],
+    this.library = const [],
+  });
 
   final Map<String, dynamic> folder;
   final List<dynamic> scan;
+
+  /// The movies the connection holds: the list a flow opened from a title
+  /// reads to name that title.
+  final List<dynamic> library;
 
   /// The queue's records: their output paths are the download shortcuts.
   final List<dynamic> queue;
@@ -101,6 +110,8 @@ class _Radarr extends FakeApiClient {
         ? scan
         : path.endsWith('/queue')
         ? {'records': queue}
+        : path.endsWith('/movie')
+        ? library
         : const <dynamic>[];
     return Response(
       data: data,
@@ -441,6 +452,45 @@ CatalogScene _meteoraReview(
   act: act,
 );
 
+/// Radarr matched these files to Ant-Man and the Wasp (id 77), not to the
+/// movie the flow was opened from.
+List<dynamic> _otherMovieScan() => [
+  {
+    'path': '/downloads/Ant-Man.and.the.Wasp.2018.1080p.mkv',
+    'name': 'Ant-Man.and.the.Wasp.2018.1080p',
+    'size': 6400000000,
+    'movie': {'id': 77, 'title': 'Ant-Man and the Wasp', 'year': 2018},
+    'quality': {
+      'quality': {'id': 7, 'name': 'Bluray-1080p'},
+    },
+    'languages': [
+      {'id': 1, 'name': 'English'},
+    ],
+  },
+];
+
+/// One file for The Lion King (id 42) and one for Ant-Man and the Wasp.
+List<dynamic> _mixedScan() => [
+  {
+    'path': '/downloads/The.Lion.King.1994.1080p.BluRay/The.Lion.King.mkv',
+    'name': 'The.Lion.King.1994.1080p.BluRay',
+    'size': 9100000000,
+    'movie': {'id': 42, 'title': 'The Lion King', 'year': 1994},
+    'quality': {
+      'quality': {'id': 7, 'name': 'Bluray-1080p'},
+    },
+    'languages': [
+      {'id': 1, 'name': 'English'},
+    ],
+  },
+  ..._otherMovieScan(),
+];
+
+const _lionKing = [
+  {'id': 42, 'title': 'The Lion King', 'year': 1994},
+  {'id': 77, 'title': 'Ant-Man and the Wasp', 'year': 2018},
+];
+
 void main() {
   catalogCard(
     'ManualImport',
@@ -511,6 +561,36 @@ void main() {
       _locate(
         'ManualImportLocateScreen() · as it opens, at 200%',
         textScale: 2,
+      ),
+      CatalogScene(
+        'ManualImportReviewScreen() · opened from The Lion King, its one file '
+        'matched to Ant-Man and the Wasp: unticked, under the note that Radarr '
+        'matched none of them to The Lion King',
+        (_) => const ManualImportReviewScreen(
+          service: ServiceKey.radarr,
+          targetId: 42,
+          initialPath: '/downloads/Ant-Man.and.the.Wasp.2018.1080p',
+        ),
+        width: 390,
+        height: 844,
+        overrides: _radarr(
+          _Radarr(folder: _empty, scan: _otherMovieScan(), library: _lionKing),
+        ),
+      ),
+      CatalogScene(
+        'ManualImportReviewScreen() · opened from The Lion King, a file for it '
+        'and one for Ant-Man and the Wasp: the file for The Lion King ticked, '
+        'the other unticked under the note that one file is for another title',
+        (_) => const ManualImportReviewScreen(
+          service: ServiceKey.radarr,
+          targetId: 42,
+          initialPath: '/downloads/The.Lion.King.1994.1080p.BluRay',
+        ),
+        width: 390,
+        height: 844,
+        overrides: _radarr(
+          _Radarr(folder: _empty, scan: _mixedScan(), library: _lionKing),
+        ),
       ),
       CatalogScene(
         'ManualImportReviewScreen() · a feature and its sample, as the scan '

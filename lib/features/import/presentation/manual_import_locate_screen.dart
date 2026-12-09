@@ -91,7 +91,11 @@ class _ManualImportLocateScreenState
       // changed under a flow that had not changed, and the browser back button
       // read as three unrelated destinations.
       title: manualImportTitle,
-      subtitle: '${widget.service.title}\u00A0· choose a folder to scan',
+      subtitle: manualImportStationSubtitle(
+        state,
+        widget.service,
+        'choose a folder to scan',
+      ),
       bottomBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

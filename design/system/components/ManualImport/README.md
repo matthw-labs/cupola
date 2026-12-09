@@ -27,6 +27,7 @@ The catalog test is `test/design_catalog/manual_import_catalog_test.dart`. The b
 
 - The folder scanned, `Choose another folder`, the filters (`3 ready`, `1 needs a match`, `2 other`).
 - **Matched files**, grouped by title, each file with its checkbox, its identity and `Ready`. A sample reads `Sample`: the scan does not tick it, and neither do `Select all ready files` (the icon button in the bar) nor a title's own checkbox. It is ticked by hand, on its row.
+- **A flow opened from a title** (`Manage › Import a file`, a series or artist page) names it on every station: `Radarr · for The Lion King · 2 files`. A file the service matched to another title arrives unticked, under a blue note: `1 file is for another title, so we left it unticked.`, or, when no file is for the title, `Radarr matched none of these files to The Lion King. A file you tick goes to the title on its row.` (`Manual import` scenes: the mixed folder and the one-file folder.)
 - **Needs you**: the files without an identity (`No match`, `Needs match`), each opening the match sheet.
 - **Already in the library**: a file the service already holds reads `Imported`, is never ticked, and can be sent again by hand. Lidarr marks it when its own track points at that file.
 - **Other files**: what the arr does not import, hidden by default.

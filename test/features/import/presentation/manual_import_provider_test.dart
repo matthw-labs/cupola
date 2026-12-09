@@ -459,8 +459,10 @@ void main() {
         ],
         {'records': <dynamic>[]},
         {'parent': null, 'directories': <dynamic>[], 'files': <dynamic>[]},
-        items,
+        // The title read of a flow opened from a title starts once the folder
+        // is chosen, before the scan; the preselection shares its answer.
         library,
+        items,
       ]);
       return client;
     }
