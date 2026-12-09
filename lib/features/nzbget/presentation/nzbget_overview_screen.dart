@@ -17,8 +17,8 @@ import 'package:cupola/features/settings/data/settings_provider.dart';
 /// The first tab of NZBGet's service home.
 ///
 /// Overview alone carries the identity block and the readouts: every other tab
-/// is a view of one kind of record, and then the two regions this client can
-/// actually fill: History first, Queue second.
+/// is a view of one kind of record, and then the four regions this client can
+/// actually fill: what needs a person, History, Queue and the Disk.
 ///
 /// **That is a deliberate deviation from both NZBGet artboards**, which draw
 /// Queue above History (`HomeNzbgetMobile.dc.html` stacks `Queue / 1
@@ -26,18 +26,17 @@ import 'package:cupola/features/settings/data/settings_provider.dart';
 /// desktop board does the same). The reason is the rule that outranks the
 /// board's stacking order here: a failed download is the only thing on an
 /// NZBGet page that needs a person, and a queue that is 56% of the way through
-/// needs nobody. What needs a decision comes before what is merely outstanding
+/// needs nobody. What needs a decision comes before what is merely outstanding.
 /// That is the rule the \*arr Overviews follow when they put Needs you
 /// above Recently added, and the same call the SABnzbd twin makes. The board's
 /// own "failed first" instruction inside the History region is that rule one
 /// level down; this applies it one level up.
 ///
-/// Feeds and Messages now have dedicated tab screens backed by the client.
+/// Servers, Feeds and Messages have dedicated tab screens backed by the client.
 /// They are intentionally not duplicated in this Overview, which stays a
 /// compact queue/history summary. Disk free is drawn by the Disk region from
-/// the `status` field it is already parsed from; there is still no Servers tab
-/// (the client reads the `config` document for feeds only), so this page says
-/// nothing about the news servers rather than inventing a list.
+/// the `status` field it is already parsed from, and the news servers live on
+/// their own tab, read from the `config` document the client already fetches.
 ///
 /// **It draws neither the app bar nor the tab bar.** The host owns both as
 /// glass bands floated above this page so the ambient gradient reads
@@ -97,35 +96,67 @@ class _HistoryAttention extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final reading = ref.watch(nzbgetOverviewHistoryProvider);
-    final history = reading.hasError ? null : reading.value;
-    if (history == null) return const SizedBox.shrink();
-    final count = history.failed + history.warned;
-    if (count == 0) return const SizedBox.shrink();
-    final first = history.rows
-        .where((entry) => entry.outcome.isFault)
-        .firstOrNull;
-    final job = count == 1 ? first?.jobId : null;
-    final instance = ref.watch(activeInstanceProvider(ServiceKey.nzbget))?.id;
-    final headline = count == 1
-        ? '1 download needs you'
-        : '$count downloads need you';
-    return DownloadOverviewNotice(
-      title: headline,
-      detail: count == 1 ? first?.detail : null,
-      onReview: () {
-        final router = GoRouter.maybeOf(context);
-        if (router == null) return;
-        if (job == null || instance == null) {
-          goToServiceTab(context, ServiceKey.nzbget, ServiceTab.history);
-        } else {
-          router.go(
-            Uri(
-              path: ServiceRoutes.nzbgetHistory,
-              queryParameters: {'job': job, 'instance': instance},
-            ).toString(),
-          );
-        }
-      },
+    // The retained value, as the History section below reads it: a refresh
+    // that failed over a read already answered still holds the faults.
+    final history = reading.value;
+    final count = history == null ? null : history.failed + history.warned;
+
+    if (count != null && count > 0) {
+      final first = history!.rows
+          .where((entry) => entry.outcome.isFault)
+          .firstOrNull;
+      final job = count == 1 ? first?.jobId : null;
+      final instance = ref.watch(activeInstanceProvider(ServiceKey.nzbget))?.id;
+      final headline = count == 1
+          ? '1 download needs you'
+          : '$count downloads need you';
+      return DownloadOverviewNotice(
+        title: headline,
+        detail: count == 1 ? first?.detail : null,
+        onReview: () {
+          final router = GoRouter.maybeOf(context);
+          if (router == null) return;
+          if (job == null || instance == null) {
+            goToServiceTab(context, ServiceKey.nzbget, ServiceTab.history);
+          } else {
+            router.go(
+              Uri(
+                path: ServiceRoutes.nzbgetHistory,
+                queryParameters: {'job': job, 'instance': instance},
+              ).toString(),
+            );
+          }
+        },
+      );
+    }
+
+    // The resting state, in qBittorrent's own words: a region that is always
+    // there, saying in one line that nothing is wrong.
+    return ServiceOverviewSection(
+      service: ServiceKey.nzbget,
+      title: 'Needs you',
+      // `—` while the history is in flight or after it failed: `0` over an
+      // unanswered question is a claim nobody made.
+      subtitle: count == null ? '—' : '$count',
+      // A failed job lives in history, and History is the tab that lists them.
+      destination: ServiceTab.history,
+      child: AsyncValueWidget<NzbgetHistorySection>.section(
+        value: reading,
+        service: ServiceKey.nzbget,
+        consequence: 'what needs you is not shown',
+        loadingLabel: 'Loading what needs you',
+        onRetry: () => ref.invalidate(nzbgetHistoryProvider),
+        skeleton: const ServiceOverviewRowsSkeleton(rows: 2),
+        isEmpty: (value) => value.failed + value.warned == 0,
+        emptyBuilder: const ServiceOverviewEmpty(
+          icon: Icons.check_circle_outline_rounded,
+          label: 'Nothing stuck or errored',
+        ),
+        // A failure was drawn above, as the notice, so the list that gets here
+        // holds none and the empty state above is the one that draws. The arm
+        // exists because `isEmpty` cannot be the only one.
+        data: (value) => const SizedBox.shrink(),
+      ),
     );
   }
 }

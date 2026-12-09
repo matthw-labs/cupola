@@ -512,6 +512,7 @@ class ServiceRoutes {
   static const nzbgetOverview = '$nzbget/overview';
   static const nzbgetQueue = '$nzbget/queue';
   static const nzbgetHistory = '$nzbget/history';
+  static const nzbgetServers = '$nzbget/servers';
   static const nzbgetFeeds = '$nzbget/feeds';
   static const nzbgetMessages = '$nzbget/messages';
 

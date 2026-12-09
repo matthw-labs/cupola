@@ -788,6 +788,23 @@ class NzbgetFake extends ServiceFake {
   /// follows. The real answer is every option; the client keeps `FeedN.*`.
   static const _config = [
     {'Name': 'MainDir', 'Value': '/downloads'},
+    // The categories the add form offers, and the news servers the Servers
+    // tab lists: both are numbered config groups, which is the only place
+    // NZBGet publishes them.
+    {'Name': 'Category1.Name', 'Value': 'movies'},
+    {'Name': 'Category1.DestDir', 'Value': '/downloads/movies'},
+    {'Name': 'Category2.Name', 'Value': 'tv'},
+    {'Name': 'Category2.DestDir', 'Value': '/downloads/tv'},
+    {'Name': 'Server1.Host', 'Value': 'news.example.net'},
+    {'Name': 'Server1.Port', 'Value': '563'},
+    {'Name': 'Server1.Encryption', 'Value': 'tls'},
+    {'Name': 'Server1.Connections', 'Value': '10'},
+    {'Name': 'Server1.JoinGroup', 'Value': 'no'},
+    {'Name': 'Server2.Host', 'Value': 'backup.example.net'},
+    {'Name': 'Server2.Port', 'Value': '119'},
+    {'Name': 'Server2.Encryption', 'Value': 'no'},
+    {'Name': 'Server2.Connections', 'Value': '4'},
+    {'Name': 'Server2.JoinGroup', 'Value': 'no'},
     {'Name': 'Feed1.Name', 'Value': 'Open Movies (usenet)'},
     {'Name': 'Feed1.URL', 'Value': 'https://indexer.example.net/rss?t=2000'},
     {'Name': 'Feed1.Filter', 'Value': 'Accept: 1080p'},

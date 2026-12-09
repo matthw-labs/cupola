@@ -26,11 +26,11 @@
 ///  * **Feeds** and **Messages**: rendered on their dedicated tabs from the
 ///    corresponding NZBGet configuration/log reads.
 ///
-///  * **Retry / Delete on a failed history row**: NZBGet does those through
-///    `editqueue` with the `History*` command family, which `NzbgetClient`
-///    never sends; its `editQueue` is public but the three wrappers over it are
-///    all group commands. A button that cannot do the thing it names is worse
-///    than no button, so the rows are read-only here.
+///  * **Retry / Delete on a failed history row**: a retry would need NZBGet's
+///    redownload command, which `NzbgetClient` does not send. Delete exists
+///    (`deleteHistory`, the `HistoryDelete` edit), but no control offers it yet:
+///    a button that cannot do the thing it names is worse than no button, so
+///    the rows stay read-only here.
 library;
 
 import 'package:material_ui/material_ui.dart';

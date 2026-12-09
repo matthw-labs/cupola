@@ -50,8 +50,38 @@ void main() {
       tester
           .widgetList<SectionHeader>(find.byType(SectionHeader))
           .map((header) => header.title),
-      ['Queue', 'History', 'Disk'],
+      ['Needs you', 'Queue', 'History', 'Disk'],
     );
+  });
+
+  testWidgets('a healthy SABnzbd still draws Needs you, in the resting words', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    // qBittorrent's region, in qBittorrent's words: always there, so the four
+    // download Overviews share one skeleton.
+    expect(find.text('Needs you'), findsOneWidget);
+    expect(find.text('Nothing stuck or errored'), findsOneWidget);
+    expect(find.byIcon(Icons.warning_amber_rounded), findsNothing);
+  });
+
+  testWidgets('a failed job still leads as the notice', (tester) async {
+    await _pump(
+      tester,
+      history: [
+        _history(
+          name: 'Broken.Release',
+          completed: earlierToday(),
+          status: 'Failed',
+          failMessage: 'Unpack failed',
+        ),
+      ],
+    );
+
+    expect(find.byType(DownloadOverviewNotice), findsOneWidget);
+    expect(find.text('1 download failed today'), findsOneWidget);
+    expect(find.text('Nothing stuck or errored'), findsNothing);
   });
 
   testWidgets('each section link is named after the tab it opens', (
@@ -63,7 +93,12 @@ void main() {
       tester
           .widgetList<SectionHeader>(find.byType(SectionHeader))
           .map((header) => header.semanticHint),
-      [null, 'opens the SABnzbd History tab', null],
+      [
+        'opens the SABnzbd History tab',
+        null,
+        'opens the SABnzbd History tab',
+        null,
+      ],
     );
   });
 
@@ -255,13 +290,15 @@ void main() {
     );
 
     // The failed region says so in its own slot…
-    expect(find.byType(InlineErrorRetry), findsOneWidget);
     expect(
       find.textContaining(", so today's downloads are not shown."),
       findsOneWidget,
     );
-    // …and the others still drew.
-    expect(find.byType(SectionHeader), findsNWidgets(3));
+    // …and the others still drew. Needs you reads the same history, so it says
+    // its own consequence in its own slot: the two lines are one cause, and a
+    // hidden Needs you would be the worse fault.
+    expect(find.byType(SectionHeader), findsNWidgets(4));
+    expect(find.byType(InlineErrorRetry), findsNWidgets(2));
     expect(find.text('still here'), findsOneWidget);
   });
 

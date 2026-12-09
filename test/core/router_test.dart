@@ -2319,6 +2319,7 @@ void main() {
         ServiceTab.overview: find.byType(NzbgetOverviewScreen),
         ServiceTab.queue: find.byType(NzbgetScreen),
         ServiceTab.history: find.byType(NzbgetHistoryScreen),
+        ServiceTab.servers: find.byType(NzbgetServersScreen),
         ServiceTab.feeds: find.byType(NzbgetFeedsScreen),
         ServiceTab.messages: find.byType(NzbgetMessagesScreen),
       },

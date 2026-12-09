@@ -205,10 +205,14 @@ const Map<ServiceKey, List<ServiceTab>> serviceTabs = {
     ServiceTab.history,
     ServiceTab.servers,
   ],
+  // Six: the four records it keeps (Queue, History, Feeds, Messages), the
+  // Servers view SABnzbd has had all along, and Overview. The bar stops at six
+  // entries, and this is six.
   ServiceKey.nzbget: [
     ServiceTab.overview,
     ServiceTab.queue,
     ServiceTab.history,
+    ServiceTab.servers,
     ServiceTab.feeds,
     ServiceTab.messages,
   ],

@@ -9,7 +9,9 @@ import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_screen.dart';
 import 'package:cupola/features/qbittorrent/presentation/widgets/torrent_tile.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_screen.dart';
+import 'package:cupola/core/widgets/download_queue_tile.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_screen.dart';
+import 'package:cupola/features/nzbget/presentation/nzbget_tab_screens.dart';
 import 'package:cupola/features/services/presentation/service_bar_action.dart';
 import 'package:cupola/features/services/presentation/service_home_screen.dart';
 import 'package:cupola/features/services/presentation/service_tab_scaffold.dart';
@@ -149,6 +151,33 @@ void main() {
         height: 1000,
       ),
       CatalogScene(
+        'NZBGet Queue · selection',
+        (_) => _serviceQueue(
+          ServiceKey.nzbget,
+          const NzbgetScreen(
+            showAppBar: false,
+            topPadding: ServiceOverviewPage.hostedTopPadding,
+          ),
+        ),
+        width: 390,
+        height: 1000,
+        id: 'nzbget-queue-selection',
+        act: _selectTwoJobs,
+      ),
+      CatalogScene(
+        'NZBGet Servers',
+        (_) => _serviceTab(
+          ServiceKey.nzbget,
+          ServiceTab.servers,
+          const NzbgetServersScreen(
+            topPadding: ServiceOverviewPage.hostedTopPadding,
+          ),
+        ),
+        width: 390,
+        height: 800,
+        id: 'nzbget-servers',
+      ),
+      CatalogScene(
         'Transmission Queue',
         (_) => _queue(),
         width: 390,
@@ -225,6 +254,33 @@ Widget _serviceQueue(ServiceKey service, Widget child) => EmbyWorldScope(
     ),
   ),
 );
+
+Widget _serviceTab(ServiceKey service, ServiceTab tab, Widget child) =>
+    EmbyWorldScope(
+      child: ServiceHomeScreen(
+        service: service,
+        trailingAction: serviceBarAction(service),
+        child: ServiceTabScaffold(service: service, tab: tab, child: child),
+      ),
+    );
+
+/// Starts an NZBGet selection with the long press the screen listens for, then
+/// adds the row below it with a tap: the two gestures that put two jobs in the
+/// shared selection bar.
+Future<void> _selectTwoJobs(WidgetTester tester, Finder scene) async {
+  final tiles = find.descendant(
+    of: scene,
+    matching: find.byType(DownloadQueueTile),
+  );
+  await tester.longPress(tiles.at(0));
+  await tester.pump(const Duration(milliseconds: 100));
+  await tester.tap(tiles.at(1));
+  await tester.pump(const Duration(milliseconds: 100));
+  expect(
+    find.descendant(of: scene, matching: find.text('2 selected')),
+    findsOneWidget,
+  );
+}
 
 Widget _queue() => EmbyWorldScope(
   overrides: [
