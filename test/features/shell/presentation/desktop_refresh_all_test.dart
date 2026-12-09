@@ -16,6 +16,7 @@ import 'package:cupola/features/settings/domain/nav_tab.dart';
 import 'package:cupola/features/settings/domain/service_instance.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
+import 'package:cupola/features/search/presentation/global_search_provider.dart';
 import 'package:cupola/features/shell/presentation/desktop/desktop_shell.dart';
 
 import '../../../test_helpers/fake_secure_settings_store.dart';
@@ -62,6 +63,30 @@ void main() {
       for (final section in NavigationSection.values) {
         expect(container.read(navigationRefreshProvider(section)), 0);
       }
+    });
+  });
+
+  testWidgets('⌘R on Discover runs the query again and keeps it in the field', (
+    tester,
+  ) async {
+    await _onDesktop(() async {
+      final container = await _container();
+      addTearDown(container.dispose);
+
+      await _pump(tester, container, tab: NavTab.discover);
+      container.read(globalSearchQueryProvider.notifier).state = 'dune';
+      await tester.pump();
+      final rerun = container.read(globalSearchRerunProvider);
+
+      await _pressRefreshAll(tester);
+
+      expect(container.read(globalSearchRerunProvider), rerun + 1);
+      expect(container.read(globalSearchQueryProvider), 'dune');
+      // The tab's own re-tap channel clears the field: ⌘R must not use it.
+      expect(
+        container.read(navigationRefreshProvider(NavigationSection.discover)),
+        0,
+      );
     });
   });
 

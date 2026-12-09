@@ -17,6 +17,7 @@ import 'package:cupola/core/widgets/library_selection.dart';
 import 'package:cupola/features/onboarding/data/onboarding_provider.dart';
 import 'package:cupola/features/release_search/presentation/release_search_jobs_provider.dart';
 import 'package:cupola/features/release_search/presentation/release_search_lifecycle.dart';
+import 'package:cupola/features/search/presentation/global_search_provider.dart';
 import 'package:cupola/features/services/domain/service_summary.dart';
 import 'package:cupola/features/services/presentation/service_matrix.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart';
@@ -319,6 +320,25 @@ void main() {
         ),
         1,
       );
+    });
+
+    testWidgets('re-tapping Discover clears its field, and says so only when '
+        'there was a query', (tester) async {
+      final announcements = SemanticsAnnouncementRecorder.install(tester);
+      final harness = await _pumpShell(tester, initialLocation: '/discover');
+      final container = harness.container;
+
+      await tester.tap(_navItem('Discover'));
+      await tester.pumpAndSettle();
+      expect(announcements.messages, isEmpty);
+
+      container.read(globalSearchQueryProvider.notifier).state = 'dune';
+      await tester.tap(_navItem('Discover'));
+      await tester.pumpAndSettle();
+
+      // The clear itself is the Discover page's listener, which this shell
+      // harness does not mount: the announcement is the shell's to make.
+      expect(announcements.messages, ['Search cleared']);
     });
 
     testWidgets('on Android the refresh is spoken through the live region', (

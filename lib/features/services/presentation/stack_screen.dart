@@ -7,6 +7,7 @@ import 'package:cupola/core/widgets/side_bleed.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/lifecycle/poll_clock.dart';
+import 'package:cupola/core/lifecycle/pull_settle.dart';
 import 'package:cupola/core/lifecycle/refresh_on_return.dart';
 import 'package:cupola/core/providers/navigation_refresh_provider.dart';
 import 'package:cupola/core/widgets/ambient_scaffold.dart';
@@ -328,15 +329,14 @@ class _HealthStrip extends StatelessWidget {
 Future<void> _refreshStack(WidgetRef ref) async {
   _invalidateStack(ref);
 
-  Future<void> settle(Future<Object?> pending) async {
-    try {
-      await pending;
-    } catch (_) {}
-  }
-
+  // The library figures too: each service's KPI and its fold read the libraries
+  // that were just dropped, so the spinner holds until they answer or give up.
   await Future.wait([
-    for (final service in ServiceKey.values)
-      settle(ref.read(serviceSummaryProvider(service).future)),
+    for (final service in ServiceKey.values) ...[
+      settlePull(ref.read(serviceSummaryProvider(service).future)),
+      settlePull(ref.read(serviceKpiProvider(service).future)),
+      settlePull(ref.read(foldedServiceKpisProvider(service).future)),
+    ],
   ]);
 }
 

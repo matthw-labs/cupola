@@ -8,6 +8,8 @@ import 'package:cupola/core/api/base_arr_service.dart';
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/lifecycle/page_activity.dart';
+import 'package:cupola/core/lifecycle/pull_settle.dart';
+import 'package:cupola/core/lifecycle/refresh_on_return.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/utils/arr_overview.dart';
@@ -20,7 +22,6 @@ import 'package:cupola/core/widgets/media_browse_scaffold.dart'
     show MediaBrowseTileShape;
 import 'package:cupola/core/widgets/media_poster_card.dart';
 import 'package:cupola/core/widgets/pressable_scale.dart';
-import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/models/service_kpi.dart';
 import 'package:cupola/core/widgets/ambient_scaffold.dart';
 import 'package:cupola/core/widgets/not_configured_placeholder.dart';
@@ -1336,33 +1337,75 @@ class _ServiceOverviewBody extends ConsumerWidget {
             lastKnown: unavailable,
             activity: unavailable ? const [] : activity(ref),
           );
-    return RefreshIndicator(
-      onRefresh: () async {
-        page.beforeRefresh?.call(ref);
-        invalidateServiceReadout(ref, service);
-        page.refresh(ref);
-        await Future<void>.delayed(AppAnimation.durationMd);
-      },
-      // One scroll view for the whole page: the regions are one column of
-      // reading, not independently scrolling panes. The widgets are built
-      // here, where `ref` may watch; the layout only places them.
-      child: ServiceOverviewScroll(
-        topPadding: page.topPadding,
-        children: [
-          ServiceOverviewLayout(
-            head: [
-              ServiceOverviewIdentity(service: service),
-              ...availability,
-              if (!unavailable || activity != null) readout,
-            ],
-            sections: unavailable ? const [] : page.sections(ref),
-            tail: [if (unavailable && page.lastQueue != null) page.lastQueue!],
-            columns: !unavailable,
-          ),
-        ],
+    // Away for two minutes or more, the page is read again on return, by the
+    // same invalidations as its pull. Keyed on the connection the readout
+    // reads, so a lens change is a different room.
+    final lens = ref.watch(activeInstanceProvider(service))?.id ?? '';
+    return RefreshOnReturn(
+      id: 'service.overview.${service.name}.$lens',
+      maxAge: serviceOverviewReturnAge,
+      onStale: () => _pullReadout(ref, page),
+      child: RefreshIndicator(
+        onRefresh: () async {
+          _pullReadout(ref, page);
+          await _settleReadout(ref, service);
+        },
+        // One scroll view for the whole page: the regions are one column of
+        // reading, not independently scrolling panes. The widgets are built
+        // here, where `ref` may watch; the layout only places them.
+        child: ServiceOverviewScroll(
+          topPadding: page.topPadding,
+          children: [
+            ServiceOverviewLayout(
+              head: [
+                ServiceOverviewIdentity(service: service),
+                ...availability,
+                if (!unavailable || activity != null) readout,
+              ],
+              sections: unavailable ? const [] : page.sections(ref),
+              tail: [
+                if (unavailable && page.lastQueue != null) page.lastQueue!,
+              ],
+              columns: !unavailable,
+            ),
+          ],
+        ),
       ),
     );
   }
+}
+
+/// How long a page may stay away before it is read again on return: the same
+/// two minutes Home and Activity use.
+const serviceOverviewReturnAge = Duration(minutes: 2);
+
+/// A pull, and a return past [serviceOverviewReturnAge]: the readout a page
+/// shows, then what its sections are folded from, as one pass.
+void _pullReadout(WidgetRef ref, ServiceOverviewPage page) {
+  page.beforeRefresh?.call(ref);
+  invalidateServiceReadout(ref, page.service);
+  page.refresh(ref);
+}
+
+/// Holds a pull's spinner until the readout it invalidated has come back, as
+/// the Home and the Stack do. The page's sections are not awaited: they have
+/// no future to hand back, and the readout folds the figures that matter.
+/// A read that fails or runs past [pullPatience] does not hold it.
+Future<void> _settleReadout(WidgetRef ref, ServiceKey service) async {
+  await Future.wait([
+    settlePull(ref.read(serviceSummaryProvider(service).future)),
+    settlePull(ref.read(serviceKpiProvider(service).future)),
+    for (final instance
+        in ref.read(currentSettingsProvider).configuredInstancesOf(service))
+      settlePull(
+        ref.read(
+          instanceSummaryProvider((
+            service: service,
+            instanceId: instance.id,
+          )).future,
+        ),
+      ),
+  ]);
 }
 
 /// Places an Overview's built parts by the width it is given: one column in the

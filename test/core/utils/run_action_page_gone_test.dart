@@ -231,7 +231,12 @@ void main() {
             reason: 'what the action changed was read again',
           );
           expect(
-            find.text(fails ? 'Could not finish\nrefused' : 'Finished'),
+            find.text(
+              fails
+                  ? 'Could not finish. It may still have gone through, so the page '
+                        'reads it again.\nrefused'
+                  : 'Finished',
+            ),
             wrapper.says ? findsOneWidget : findsNothing,
           );
         },

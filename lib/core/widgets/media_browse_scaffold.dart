@@ -13,6 +13,7 @@ import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
+import 'package:cupola/core/lifecycle/pull_settle.dart';
 import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/network/write_outcome.dart';
 import 'package:cupola/core/providers/navigation_refresh_provider.dart';
@@ -1418,6 +1419,7 @@ class _MediaBrowseScaffoldState<T>
       onRefresh: () async {
         ref.invalidate(widget.libraryProvider);
         widget.onRefresh?.call(ref);
+        await settlePull(ref.read(widget.libraryProvider.future));
       },
       child: AsyncValueWidget<List<T>>(
         value: libraryAsync,

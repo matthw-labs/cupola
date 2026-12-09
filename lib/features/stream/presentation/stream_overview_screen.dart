@@ -5,7 +5,7 @@ import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/providers/async_value_kept.dart';
 
 import 'package:cupola/core/lifecycle/page_activity.dart';
-import 'package:cupola/core/app_animation.dart';
+import 'package:cupola/core/lifecycle/pull_settle.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/jellyfin/presentation/jellyfin_admin_placeholder.dart';
@@ -242,7 +242,10 @@ class _OverviewBody extends ConsumerWidget {
     return RefreshIndicator(
       onRefresh: () async {
         refresh();
-        await Future<void>.delayed(AppAnimation.durationMd);
+        await Future.wait([
+          settlePull(ref.read(streamSessionsForProvider(connection).future)),
+          settlePull(ref.read(streamLibrariesForProvider(connection).future)),
+        ]);
       },
       // One scroll view for the whole page: the regions are one column of
       // reading, not four independently scrolling panes.

@@ -152,36 +152,60 @@ class _Body extends ConsumerWidget {
     // Flush to the window, each block inset on its own: `SectionHeader` brings
     // its own inset, and inside a padded list it stood a step in from the
     // poster and the grid it heads.
-    return ListView(
-      padding: EdgeInsets.only(
-        top: AppSpacing.md,
-        bottom: FloatingNavBarMetrics.getScrollViewBottomPadding(context),
-      ),
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _Head(item: item, art: art, words: words),
-              const SizedBox(height: AppSpacing.lg),
-              _HandoffButton(
-                service: service,
-                instanceId: instanceId,
-                item: item,
-              ),
-              if (overview != null && overview.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.lg),
-                Text(overview, style: theme.textTheme.bodyMedium),
-              ],
-            ],
-          ),
+    // The same reads the failure's Retry asks again, and a pull awaits them,
+    // so the spinner stays until the page holds what the server says now
+    // (watched in the Jellyfin app, say, rather than shown as not played).
+    final itemKey = (service: service, instanceId: instanceId, itemId: item.id);
+    final hasChildren = item.kind.hasChildren;
+    return RefreshIndicator(
+      onRefresh: () async {
+        refreshStreamItem(ref, itemKey);
+        if (hasChildren) refreshStreamChildren(ref, itemKey);
+        try {
+          await ref.read(streamItemForProvider(itemKey).future);
+        } catch (_) {}
+        if (hasChildren) {
+          try {
+            await ref.read(streamChildrenForProvider(itemKey).future);
+          } catch (_) {}
+        }
+      },
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.only(
+          top: AppSpacing.md,
+          bottom: FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
-        if (item.kind.hasChildren) ...[
-          const SizedBox(height: AppSpacing.xl),
-          _Children(service: service, instanceId: instanceId, itemId: item.id),
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _Head(item: item, art: art, words: words),
+                const SizedBox(height: AppSpacing.lg),
+                _HandoffButton(
+                  service: service,
+                  instanceId: instanceId,
+                  item: item,
+                ),
+                if (overview != null && overview.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.lg),
+                  Text(overview, style: theme.textTheme.bodyMedium),
+                ],
+              ],
+            ),
+          ),
+          if (hasChildren) ...[
+            const SizedBox(height: AppSpacing.xl),
+            _Children(
+              service: service,
+              instanceId: instanceId,
+              itemId: item.id,
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

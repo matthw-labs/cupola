@@ -19,6 +19,7 @@ import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:cupola/core/widgets/library_selection.dart';
 import 'package:cupola/core/widgets/floating_nav_rail.dart';
 import 'package:cupola/features/release_search/presentation/release_search_lifecycle.dart';
+import 'package:cupola/features/search/presentation/global_search_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/nav_tab.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -533,6 +534,14 @@ class _ShellScreenState extends ConsumerState<ShellScreen>
 
       final section = _refreshSectionFor(tab);
       if (section != null) {
+        // Discover's re-tap does not refresh: it clears the field. Read the
+        // field before the clear, and say so only when there was a query.
+        if (tab == NavTab.discover) {
+          final hadQuery = ref.read(globalSearchQueryProvider).isNotEmpty;
+          ref.triggerNavigationRefresh(section);
+          if (hadQuery) announce(context, 'Search cleared');
+          return;
+        }
         ref.triggerNavigationRefresh(section);
         // A re-tap refresh changes nothing on screen: no spinner, no route
         // change, no focus move, so for a screen-reader user it is otherwise

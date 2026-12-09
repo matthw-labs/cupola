@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/api/api_client.dart';
+import 'package:cupola/core/widgets/app_error_state.dart';
 import 'package:cupola/core/widgets/selection_pills.dart';
 import 'package:cupola/core/widgets/inline_error_retry.dart';
 import 'package:cupola/core/widgets/shimmer_placeholder.dart';
@@ -64,6 +65,105 @@ void main() {
       expect(find.text('Grabbed'), findsOneWidget);
       expect(service.historyCalls, 1);
       expect(service.queueCalls, 0);
+    });
+  });
+
+  group('the Queue is read again while it is on screen', () {
+    testWidgets('a re-read every fifteen seconds, and no other tab', (
+      tester,
+    ) async {
+      final service = _FakeRadarrActivityService(
+        queueItems: const [
+          {'title': 'Queued.Movie', 'status': 'downloading'},
+        ],
+      );
+      await _pumpWithRadarrService(
+        tester,
+        service: service,
+        child: const ArrTabScreen(
+          serviceType: ServiceType.movies,
+          mode: ArrTabMode.queue,
+        ),
+      );
+      expect(service.queueCalls, 1);
+
+      await tester.pump(arrQueueInterval);
+      expect(service.queueCalls, 2);
+      await tester.pump(arrQueueInterval);
+      expect(service.queueCalls, 3);
+      // The rows stay while the read is out: the tick does not blank them.
+      expect(find.text('Queued.Movie'), findsOneWidget);
+    });
+
+    testWidgets('a tick that fails keeps the rows on screen and raises no '
+        'error page', (tester) async {
+      final service = _FakeRadarrActivityService(
+        queueItems: const [
+          {'title': 'Queued.Movie', 'status': 'downloading'},
+        ],
+      );
+      await _pumpWithRadarrService(
+        tester,
+        service: service,
+        child: const ArrTabScreen(
+          serviceType: ServiceType.movies,
+          mode: ArrTabMode.queue,
+        ),
+      );
+
+      service.queueFailure = Exception('connection refused');
+      await tester.pump(arrQueueInterval);
+      await tester.pumpAndSettle();
+
+      expect(service.queueCalls, 2);
+      expect(find.text('Queued.Movie'), findsOneWidget);
+      expect(find.byType(AppErrorState), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('History is read once, on open and on pull, not on a tick', (
+      tester,
+    ) async {
+      final service = _FakeRadarrActivityService(
+        historyItems: const [
+          {'sourceTitle': 'Grabbed.Release', 'eventType': 'grabbed'},
+        ],
+      );
+      await _pumpWithRadarrService(
+        tester,
+        service: service,
+        child: const ArrTabScreen(
+          serviceType: ServiceType.movies,
+          mode: ArrTabMode.history,
+        ),
+      );
+
+      await tester.pump(arrQueueInterval);
+      expect(service.historyCalls, 1);
+    });
+
+    testWidgets('a pull whose read fails does not raise, and the page says '
+        'so', (tester) async {
+      final service = _FakeRadarrActivityService(
+        queueItems: const [
+          {'title': 'Queued.Movie', 'status': 'downloading'},
+        ],
+      );
+      await _pumpWithRadarrService(
+        tester,
+        service: service,
+        child: const ArrTabScreen(
+          serviceType: ServiceType.movies,
+          mode: ArrTabMode.queue,
+        ),
+      );
+
+      service.queueFailure = Exception('connection refused');
+      await tester.drag(find.byType(ListView).first, const Offset(0, 300));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(AppErrorState), findsOneWidget);
     });
   });
 
@@ -709,6 +809,9 @@ class _FakeRadarrActivityService extends RadarrService {
     this.historyFailure,
   }) : super(ApiClient(baseUrl: 'https://radarr.example.com', apiKey: 'key'));
 
+  /// When set, the Queue read fails with this from then on.
+  Object? queueFailure;
+
   /// When set, History says this much, and then waits for [historyHeld].
   final List<dynamic>? historyFirstPage;
   final Completer<void>? historyHeld;
@@ -733,6 +836,8 @@ class _FakeRadarrActivityService extends RadarrService {
     Map<String, dynamic>? queryParameters,
   }) async {
     queueCalls++;
+    final failure = queueFailure;
+    if (failure != null) throw failure;
     return queueItems;
   }
 

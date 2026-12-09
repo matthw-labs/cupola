@@ -5,11 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
+import 'package:cupola/core/network/write_outcome.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/home/data/home_live.dart';
+import 'package:cupola/features/qbittorrent/data/qbittorrent_service.dart';
 import 'package:cupola/features/qbittorrent/domain/picked_torrent_file.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -22,6 +24,26 @@ Color qbittorrentBarInk(BuildContext context) => ServiceTheme.onTint(
   surface: ServiceBandSurface.of(context),
   tintAlpha: 0,
 );
+
+/// The hashes the list holds, or null when it cannot be read.
+Future<Set<String>?> _torrentHashes(QbittorrentService service) async {
+  try {
+    return {for (final t in (await service.mainData()).torrents) t.hash};
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Whether the list holds a torrent that was not in [before]: the read-back
+/// after a write that may have landed. Null when either list is unknown.
+Future<bool?> _addedSince(
+  QbittorrentService service,
+  Set<String>? before,
+) async {
+  final now = await _torrentHashes(service);
+  if (now == null || before == null) return null;
+  return now.difference(before).isNotEmpty;
+}
 
 class AddTorrentButton extends ConsumerWidget {
   const AddTorrentButton({super.key});
@@ -234,8 +256,28 @@ class _AddTorrentFormState extends ConsumerState<_AddTorrentForm> {
             ),
             onPressed: () async {
               if (!formKey.currentState!.validate()) return;
+              final container = ref.container;
+              final onAdded = widget.onAdded;
+              // The sheet's tail: the lists read again, the sheet closed.
+              void finish() {
+                container.invalidate(torrentsProvider);
+                container.invalidate(allTorrentsProvider);
+                readDownloadsAfterWrite(container, [allTorrentsProvider]);
+                if (!context.mounted) return;
+                Navigator.of(context).pop();
+                onAdded();
+              }
+
+              // What the list held before the add: a torrent that is not in
+              // it afterwards is the one this add made, the only way to tell
+              // an add that landed when the reply was lost. Unread, the add
+              // still goes ahead; the failure then cannot be checked.
+              Set<String>? before;
+              QbittorrentService? service;
               try {
-                final service = ref.read(qbittorrentServiceProvider);
+                final client = ref.read(qbittorrentServiceProvider);
+                service = client;
+                before = await _torrentHashes(client);
                 final files = pickedFilesNotifier.value;
                 final category = categoryController.text.trim().isEmpty
                     ? null
@@ -251,32 +293,40 @@ class _AddTorrentFormState extends ConsumerState<_AddTorrentForm> {
                       MultipartFile.fromBytes(f.bytes, filename: f.name),
                     );
                   }
-                  await service.addTorrentFiles(
+                  await client.addTorrentFiles(
                     multipart,
                     category: category,
                     savePath: savePath,
                   );
                 } else {
-                  await service.addTorrentUrl(
+                  await client.addTorrentUrl(
                     urlController.text.trim(),
                     category: category,
                     savePath: savePath,
                   );
                 }
-                ref.invalidate(torrentsProvider);
-                ref.invalidate(allTorrentsProvider);
-                readDownloadsAfterWrite(ref.container, [allTorrentsProvider]);
-                if (!context.mounted) return;
-                Navigator.of(context).pop();
-                widget.onAdded();
+                finish();
               } catch (e) {
-                if (context.mounted) {
-                  SnackBarHelper.error(
-                    context,
-                    "Could not add the torrent.",
-                    detail: e,
-                  );
+                // A timeout or 5xx may have added it: the list is read back
+                // before the sentence is chosen, so a torrent that is there
+                // reads as added.
+                final landed = service != null && writeMayHaveLanded(e)
+                    ? await _addedSince(service, before)
+                    : false;
+                if (!context.mounted) return;
+                // Told by the sheet's own success line, as an add is.
+                if (landed == true) {
+                  finish();
+                  return;
                 }
+                SnackBarHelper.error(
+                  context,
+                  landed == null
+                      ? 'Could not add the torrent. It may still have been '
+                            'added: the list could not be read to check.'
+                      : 'Could not add the torrent.',
+                  detail: e,
+                );
               }
             },
             child: Row(
