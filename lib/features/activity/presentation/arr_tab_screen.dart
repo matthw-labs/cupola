@@ -142,6 +142,7 @@ class _ArrTabScreenState extends ConsumerState<ArrTabScreen> {
     ServiceType.movies => ServiceKey.radarr,
     ServiceType.series => ServiceKey.sonarr,
     ServiceType.music => ServiceKey.lidarr,
+    ServiceType.books => ServiceKey.readarr,
     ServiceType.discover => throw UnsupportedError(
       'Seerr does not expose an arr activity tab',
     ),
@@ -652,6 +653,11 @@ class _ArrTabScreenState extends ConsumerState<ArrTabScreen> {
   }) {
     final canSearch =
         extractWantedItemId(widget.serviceType, item.record) != null;
+    // Readarr has no interactive release search (`release_search_target.dart`),
+    // so a book's row offers the automatic search alone rather than a sheet
+    // that would open on nothing.
+    final canChooseRelease =
+        canSearch && widget.serviceType != ServiceType.books;
     return ServiceWantedRow(
       item: item,
       posterUrl: arrRecordPosterUrl(
@@ -670,7 +676,7 @@ class _ArrTabScreenState extends ConsumerState<ArrTabScreen> {
               item.record,
             )
           : null,
-      onInteractiveSearch: canSearch
+      onInteractiveSearch: canChooseRelease
           ? () => showWantedInteractiveSearch(
               context,
               ref,

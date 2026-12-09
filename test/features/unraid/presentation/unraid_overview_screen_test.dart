@@ -62,12 +62,10 @@ void main() {
           .widgetList<SectionHeader>(find.byType(SectionHeader))
           .map((header) => header.semanticHint),
       [
-        'opens the Unraid Array tab',
+        // Array is the Storage tab's first view.
+        'opens the Unraid Storage tab',
         'opens the Unraid Docker tab',
-        // System has nowhere to go: Unraid's bar has no System tab, and a link
-        // named after a tab that does not exist is a promise the app cannot
-        // keep.
-        null,
+        'opens the Unraid System tab',
       ],
     );
   });
@@ -346,7 +344,7 @@ void main() {
       expect(find.textContaining('fault'), findsNothing);
     });
 
-    testWidgets('a flagged disk is a door to the Array tab', (tester) async {
+    testWidgets('a flagged disk is a door to the Storage tab', (tester) async {
       await _pump(
         tester,
         array: const UnraidArray(
@@ -365,7 +363,7 @@ void main() {
           .evaluate()
           .single
           .getSemanticsData();
-      expect(row.hint, 'opens the Unraid Array tab');
+      expect(row.hint, 'opens the Unraid Storage tab');
       expect(row.flagsCollection.isButton, isTrue);
     });
   });

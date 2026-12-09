@@ -8,6 +8,7 @@ import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/lifecycle/pull_settle.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/widgets/widgets.dart';
+import 'package:cupola/features/jellyfin/domain/models/jellyfin_models.dart';
 import 'package:cupola/features/jellyfin/presentation/jellyfin_admin_placeholder.dart';
 import 'package:cupola/features/jellyfin/presentation/jellyfin_provider.dart';
 import 'package:cupola/features/plex/domain/models/plex_models.dart';
@@ -54,9 +55,10 @@ import 'package:cupola/features/stream/presentation/widgets/stream_now_playing_s
 /// figure (neither server measures egress), no Recently added rail (no
 /// server-wide recent endpoint, and `StreamItem` has no `addedAt` to sort by),
 /// and no Jellyfin Continue watching (`/Users/{id}/Items/Resume` is not part
-/// of the current client). Tasks, Users, Devices, Playlists and the supported
-/// live-session activity views are dedicated tabs rather than duplicate
-/// Overview regions. Unsupported figures remain absent rather than fabricated.
+/// of the current client). Tasks, Users and Devices are dedicated tabs, Plex's
+/// Playlists is the Libraries tab's second view, and the live-session activity
+/// views are the Activity tab. Unsupported figures remain absent rather than
+/// fabricated.
 ///
 /// Sections load and fail independently. A server answering `/Sessions` but not
 /// its library list still draws the rest, and the one that could not load says
@@ -215,6 +217,11 @@ class _OverviewBody extends ConsumerWidget {
       if (_isPlex) {
         ref.invalidate(plexCapabilitiesProvider);
         ref.invalidate(plexCapabilitiesForProvider(instanceId));
+      } else {
+        // The Server region's other half: Jellyfin's and Emby's own facts.
+        final providers = mediaBrowserProvidersOf(service);
+        ref.invalidate(providers.serverFactsFor(instanceId));
+        ref.invalidate(providers.serverFacts);
       }
     }
 
@@ -320,7 +327,19 @@ class _OverviewBody extends ConsumerWidget {
                     ),
                     if (_isPlex)
                       ServiceOverviewPlaced.side(
-                        child: _ServerSection(instanceId: instanceId),
+                        child: _PlexServerSection(instanceId: instanceId),
+                      )
+                    else if (!service.systemInfoNeedsAdministrator ||
+                        !ref.watch(
+                          mediaBrowserProvidersOf(
+                            service,
+                          ).lacksAdministratorFor(instanceId),
+                        ))
+                      ServiceOverviewPlaced.side(
+                        child: _MediaBrowserServerSection(
+                          service: service,
+                          instanceId: instanceId,
+                        ),
                       ),
                   ],
             tail: const [],
@@ -463,9 +482,11 @@ class _ShelfRow extends StatelessWidget {
 
 /// What the box says about itself, from the one call that asks it: `GET /`.
 ///
-/// **Plex only.** Jellyfin's equivalent facts are already in the identity block
-/// above (host, version, answering), and `JellyfinClient` fetches nothing
-/// beyond them, so a second region there would be the same line twice.
+/// **Plex's own region.** Jellyfin and Emby draw [_MediaBrowserServerSection]
+/// from their `/System/Info` instead: the fields differ because the servers
+/// answer different questions, not because either page is a copy of the other.
+/// Both are the same slot of the Overview, so the page has one Server region on
+/// all three and it always says the truth its server gave.
 ///
 /// Three of the board's six rows are here and three are not: remote access and
 /// the mapped port, the transcoder's hardware, the cache size and the uptime all
@@ -475,8 +496,8 @@ class _ShelfRow extends StatelessWidget {
 /// **Value first, label second**, the inversion the qBittorrent Session region
 /// uses: this region has no subject, so the figure is the content and the label
 /// is the chrome.
-class _ServerSection extends ConsumerWidget {
-  const _ServerSection({required this.instanceId});
+class _PlexServerSection extends ConsumerWidget {
+  const _PlexServerSection({required this.instanceId});
 
   /// The Plex connection that describes itself; empty is the lens.
   final String instanceId;
@@ -564,6 +585,90 @@ class _ServerRows extends StatelessWidget {
             value: 'Owner only',
             label: 'Plex Home\u00A0· Cupola reads the owner’s watch state',
           ),
+      ],
+    );
+  }
+}
+
+/// What a MediaBrowser box says about itself, from `GET /System/Info`: its
+/// name, the operating system it runs on, and whether it is holding an update.
+///
+/// The same slot Plex's Server region takes, with what these servers answer.
+/// The version is not repeated (the identity block owns it); remote access, the
+/// transcoder's hardware and the cache are not here because neither client asks
+/// for them on either server.
+///
+/// **Value first, label second**, as Plex's rows are.
+///
+/// Elevated on Jellyfin: the page asks the credential before placing this
+/// region, so a household member sees the page it can read rather than a fault
+/// over policy. Emby answers its members.
+class _MediaBrowserServerSection extends ConsumerWidget {
+  const _MediaBrowserServerSection({
+    required this.service,
+    required this.instanceId,
+  });
+
+  final ServiceKey service;
+
+  /// The connection that describes itself; empty is the lens.
+  final String instanceId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final providers = mediaBrowserProvidersOf(service);
+    return ServiceOverviewSection(
+      service: service,
+      title: 'Server',
+      // No link: every fact here is a fact of the connection, and no tab of
+      // the bar owns it.
+      child: AsyncValueWidget<JellyfinServerFacts>.section(
+        value: ref.watch(providers.serverFactsFor(instanceId)),
+        service: service,
+        instanceId: instanceId,
+        consequence: 'what the server says about itself is not shown',
+        loadingLabel: 'Loading what the server says about itself',
+        onRetry: () {
+          ref.invalidate(providers.serverFactsFor(instanceId));
+          ref.invalidate(providers.serverFacts);
+        },
+        skeleton: const ServiceOverviewRowsSkeleton(rows: 2),
+        data: (facts) => _MediaBrowserServerRows(facts: facts),
+      ),
+    );
+  }
+}
+
+class _MediaBrowserServerRows extends StatelessWidget {
+  const _MediaBrowserServerRows({required this.facts});
+
+  final JellyfinServerFacts facts;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        _ServerRow(
+          icon: Icons.dns_outlined,
+          value: facts.serverName ?? '—',
+          label: 'Server name',
+        ),
+        _ServerRow(
+          icon: Icons.memory_rounded,
+          value: facts.operatingSystem ?? '—',
+          label: 'Platform',
+        ),
+        // The operator's one question the rest of the app cannot answer. A
+        // server that did not say reads an em dash, never "Up to date".
+        _ServerRow(
+          icon: Icons.system_update_alt_rounded,
+          value: switch (facts.hasUpdateAvailable) {
+            true => 'Update available',
+            false => 'Up to date',
+            null => '—',
+          },
+          label: 'Update',
+        ),
       ],
     );
   }

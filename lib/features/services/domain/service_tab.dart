@@ -49,7 +49,6 @@ enum ServiceTab {
   devices('devices', 'Devices'),
   tasks('tasks', 'Tasks'),
   activity('activity', 'Activity'),
-  playlists('playlists', 'Playlists'),
 
   // ── Tracearr ─────────────────────────────────────────────────────────────
   // Its Users and History are the shared tabs above; these two are its own.
@@ -121,7 +120,6 @@ enum ServiceTab {
     devices ||
     tasks ||
     activity ||
-    playlists ||
     live ||
     violations ||
     stacks ||
@@ -179,10 +177,13 @@ const Map<ServiceKey, List<ServiceTab>> serviceTabs = {
     ServiceTab.history,
     ServiceTab.providers,
   ],
+  // Session is the settings surface the Overview read its limits as text and
+  // could not change: the queue, the feeds, then the daemon's own numbers.
   ServiceKey.qbittorrent: [
     ServiceTab.overview,
     ServiceTab.queue,
     ServiceTab.rss,
+    ServiceTab.session,
   ],
   ServiceKey.transmission: [
     ServiceTab.overview,
@@ -205,10 +206,14 @@ const Map<ServiceKey, List<ServiceTab>> serviceTabs = {
     ServiceTab.history,
     ServiceTab.servers,
   ],
+  // Six: the four records it keeps (Queue, History, Feeds, Messages), the
+  // Servers view SABnzbd has had all along, and Overview. The bar stops at six
+  // entries, and this is six.
   ServiceKey.nzbget: [
     ServiceTab.overview,
     ServiceTab.queue,
     ServiceTab.history,
+    ServiceTab.servers,
     ServiceTab.feeds,
     ServiceTab.messages,
   ],
@@ -239,14 +244,17 @@ const Map<ServiceKey, List<ServiceTab>> serviceTabs = {
     ServiceTab.users,
     ServiceTab.violations,
   ],
-  // Five tabs: the drawn set (decision 17), with On deck moved into Activity
-  // beside who is watching (decision `P-stream-library-browse`).
+  // The same six tabs as Jellyfin's and Emby's, in the same order: the three
+  // servers share one bar. On deck is in Activity beside who is watching
+  // (decision `P-stream-library-browse`), and Playlists is the Libraries tab's
+  // second view (`StreamView.playlists`), so neither takes a tab of its own.
   ServiceKey.plex: [
     ServiceTab.overview,
     ServiceTab.libraries,
-    ServiceTab.activity,
+    ServiceTab.users,
     ServiceTab.devices,
-    ServiceTab.playlists,
+    ServiceTab.tasks,
+    ServiceTab.activity,
   ],
   // The agent picker is the app-bar connection lens, not a tab (decision 41).
   ServiceKey.dockge: [
@@ -254,13 +262,17 @@ const Map<ServiceKey, List<ServiceTab>> serviceTabs = {
     ServiceTab.stacks,
     ServiceTab.terminal,
   ],
+  // Array and Shares are one Storage tab with a views bar (Array | Shares),
+  // exactly as TrueNAS's Storage holds Pools, Datasets, Shares and Disks; the
+  // slot the merge freed takes System, which reads the box itself
+  // (`Query.services` and `vars`).
   ServiceKey.unraid: [
     ServiceTab.overview,
-    ServiceTab.array,
+    ServiceTab.storage,
     ServiceTab.docker,
     ServiceTab.vms,
     ServiceTab.notifications,
-    ServiceTab.shares,
+    ServiceTab.system,
   ],
   ServiceKey.nginxProxyManager: [
     ServiceTab.overview,

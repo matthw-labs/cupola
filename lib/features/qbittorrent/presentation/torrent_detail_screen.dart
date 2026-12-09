@@ -19,6 +19,7 @@ import 'package:cupola/features/qbittorrent/domain/models/torrent.dart';
 import 'package:cupola/features/qbittorrent/domain/models/torrent_file.dart';
 import 'package:cupola/features/qbittorrent/domain/models/torrent_properties.dart';
 import 'package:cupola/features/qbittorrent/domain/models/torrent_tracker.dart';
+import 'package:cupola/features/qbittorrent/domain/queue_order.dart';
 import 'package:cupola/features/qbittorrent/domain/tracker_tone.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_actions.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_provider.dart';
@@ -716,6 +717,13 @@ class _ActionsTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Queueing is read off the whole list: `priority` is -1 for a seeding
+    // torrent even with queueing on, so one real position is the proof. The
+    // four moves are withheld while the server has no queue to order, because
+    // the API answers 409 for every one of them then.
+    final queueing = qbittorrentQueueOrderingAvailable(
+      ref.watch(allTorrentsProvider).value ?? const [],
+    );
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
@@ -795,6 +803,20 @@ class _ActionsTab extends ConsumerWidget {
         const SizedBox(height: AppSpacing.xl),
         const Divider(),
         const SizedBox(height: AppSpacing.sm),
+        if (queueing) ...[
+          _SectionLabel('Queue'),
+          const SizedBox(height: AppSpacing.sm),
+          for (final move in QbittorrentQueueMove.values) ...[
+            OutlinedButton.icon(
+              onPressed: () => _move(context, ref, move),
+              icon: Icon(_moveIcon(move), size: DesignTokens.sizeIcon),
+              label: Text(move.label),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+          const Divider(),
+          const SizedBox(height: AppSpacing.sm),
+        ],
         _SectionLabel('Speed limits (this torrent)'),
         const SizedBox(height: AppSpacing.sm),
         OutlinedButton.icon(
@@ -836,6 +858,29 @@ class _ActionsTab extends ConsumerWidget {
       ],
     );
   }
+
+  static IconData _moveIcon(QbittorrentQueueMove move) => switch (move) {
+    QbittorrentQueueMove.top => Icons.vertical_align_top_rounded,
+    QbittorrentQueueMove.up => Icons.arrow_upward_rounded,
+    QbittorrentQueueMove.down => Icons.arrow_downward_rounded,
+    QbittorrentQueueMove.bottom => Icons.vertical_align_bottom_rounded,
+  };
+
+  Future<void> _move(
+    BuildContext context,
+    WidgetRef ref,
+    QbittorrentQueueMove move,
+  ) => runTorrentQueueMove(
+    context,
+    ref,
+    action: (service) => service.moveInQueue([torrent.hash], move),
+    successMessage: switch (move) {
+      QbittorrentQueueMove.top => 'Moved to the top of the queue',
+      QbittorrentQueueMove.up => 'Moved up one place',
+      QbittorrentQueueMove.down => 'Moved down one place',
+      QbittorrentQueueMove.bottom => 'Moved to the bottom of the queue',
+    },
+  );
 
   Future<void> _recheck(BuildContext context, WidgetRef ref, Torrent torrent) {
     return runTorrentAction(

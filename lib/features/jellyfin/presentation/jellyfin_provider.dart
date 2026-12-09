@@ -173,6 +173,15 @@ final jellyfinDevicesProvider = jellyfinProviders.devices;
 
 final jellyfinTasksProvider = jellyfinProviders.tasks;
 
+/// What Jellyfin recorded, newest first, for the Activity tab's History pill.
+final jellyfinActivityLogProvider = jellyfinProviders.activityLog;
+
+/// What the box says about itself, for the Overview's Server region.
+final jellyfinServerFactsProvider = jellyfinProviders.serverFacts;
+
+/// The server's playlists, for the Libraries tab's Playlists view.
+final jellyfinPlaylistsProvider = jellyfinProviders.playlists;
+
 /// [jellyfinUsersProvider] for one named connection; empty is the lens.
 ///
 /// A visit that has a connection in view reads that connection's users on
@@ -188,3 +197,13 @@ final jellyfinDevicesForProvider = jellyfinProviders.devicesFor;
 /// [jellyfinTasksProvider] for one named connection; empty is the lens. See
 /// [jellyfinUsersForProvider].
 final jellyfinTasksForProvider = jellyfinProviders.tasksFor;
+
+/// [jellyfinActivityLogProvider] for one named connection; empty is the lens.
+/// See [jellyfinUsersForProvider].
+final jellyfinActivityLogForProvider = jellyfinProviders.activityLogFor;
+
+/// [jellyfinServerFactsProvider] for one named connection; empty is the lens.
+final jellyfinServerFactsForProvider = jellyfinProviders.serverFactsFor;
+
+/// [jellyfinPlaylistsProvider] for one named connection; empty is the lens.
+final jellyfinPlaylistsForProvider = jellyfinProviders.playlistsFor;

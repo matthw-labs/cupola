@@ -370,6 +370,14 @@ extension ServiceKeyExtension on ServiceKey {
   /// that she needs an administrator.
   bool get librariesNeedAdministrator => this == ServiceKey.jellyfin;
 
+  /// Whether `/System/Info` is an administrator's read: Jellyfin elevates it
+  /// (a member's token is refused, the same 403 `checkCredentialAndVersion`
+  /// already answers for), and Emby answers it to any signed-in user (the demo
+  /// world refuses a member on Jellyfin and not on Emby, which is where this
+  /// was read). The Overview's Server region asks this before drawing facts a
+  /// member could not read, rather than drawing a fault for policy.
+  bool get systemInfoNeedsAdministrator => this == ServiceKey.jellyfin;
+
   /// Its shell mounts `ConnectionInViewScope`, so the page header names the
   /// connection the visit has in view and the shell's lens strip stays quiet
   /// at a tab's root (a second chip would read the location instead and could
@@ -809,6 +817,16 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.nzbget => null,
   };
 
+  /// Whether the manual import wizard has a route on this service.
+  ///
+  /// Readarr is left out, and not because books are imported some other way:
+  /// the path the other three use (`GET /api/v1/manualimport`, the
+  /// `ManualImport` command and the library lookups beside it) is not confirmed
+  /// for Readarr v1 by anything this repository holds offline. The bundled
+  /// `test/fixtures/readarr/openapi.json` has no `manualimport` path and no
+  /// `ManualImport*` schema, and no client method here calls one. A blocked
+  /// book therefore keeps the card's `Open in Readarr` rather than a Review that
+  /// could open on nothing.
   bool get supportsManualImport {
     return this == ServiceKey.radarr ||
         this == ServiceKey.sonarr ||

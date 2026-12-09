@@ -115,7 +115,7 @@ void main() {
         throwsA(
           predicate<Object>(
             (error) => error.toString().contains(
-              'only supports movies, series, and music',
+              'only supports movies, series, music and books',
             ),
             'provider error for unsupported discover service type',
           ),

@@ -2,8 +2,46 @@
   "data": {
     "docker": {
       "containers": [
-        {"id": "abc123", "names": ["/plex"], "state": "RUNNING", "status": "Up 3 days", "autoStart": true, "isUpdateAvailable": false},
-        {"id": "def456", "names": ["/sonarr"], "state": "EXITED", "status": "Exited (0)", "autoStart": false, "isUpdateAvailable": true}
+        {
+          "id": "abc123",
+          "names": [
+            "/plex"
+          ],
+          "state": "RUNNING",
+          "status": "Up 3 days",
+          "autoStart": true,
+          "isUpdateAvailable": false,
+          "image": "lscr.io/linuxserver/plex:latest",
+          "sizeRootFs": 2147483648,
+          "ports": [
+            {
+              "ip": "0.0.0.0",
+              "privatePort": 8080,
+              "publicPort": 8080,
+              "type": "TCP"
+            }
+          ]
+        },
+        {
+          "id": "def456",
+          "names": [
+            "/sonarr"
+          ],
+          "state": "EXITED",
+          "status": "Exited (0)",
+          "autoStart": false,
+          "isUpdateAvailable": true,
+          "image": "lscr.io/linuxserver/sonarr:latest",
+          "sizeRootFs": 2147483648,
+          "ports": [
+            {
+              "ip": "0.0.0.0",
+              "privatePort": 8080,
+              "publicPort": 8080,
+              "type": "TCP"
+            }
+          ]
+        }
       ]
     }
   }

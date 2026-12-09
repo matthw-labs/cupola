@@ -70,8 +70,20 @@ final embyDevicesProvider = embyProviders.devices;
 
 final embyTasksProvider = embyProviders.tasks;
 
+final embyActivityLogProvider = embyProviders.activityLog;
+
+final embyServerFactsProvider = embyProviders.serverFacts;
+
+final embyPlaylistsProvider = embyProviders.playlists;
+
 final embyUsersForProvider = embyProviders.usersFor;
 
 final embyDevicesForProvider = embyProviders.devicesFor;
 
 final embyTasksForProvider = embyProviders.tasksFor;
+
+final embyActivityLogForProvider = embyProviders.activityLogFor;
+
+final embyServerFactsForProvider = embyProviders.serverFactsFor;
+
+final embyPlaylistsForProvider = embyProviders.playlistsFor;

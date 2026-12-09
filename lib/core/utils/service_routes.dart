@@ -99,9 +99,10 @@ class ServiceRoutes {
   // the two blocks below are spelled out separately rather than factored into a
   // shared shape: the surfaces are written against `StreamServerClient` and take
   // the service as a parameter, but the tabs come from what each API can answer
-  // (Jellyfin has users, devices and scheduled tasks, Plex has on deck inside
-  // its Activity, devices and playlists), and a shared spelling would have to
-  // invent a name one of them does not use.
+  // (Jellyfin has users, devices and scheduled tasks; Plex has its account list,
+  // its devices, the Butler jobs, and a Libraries tab whose second view is its
+  // playlists), and a shared spelling would have to invent a name one of them
+  // does not use.
   //
   // Both route shapes stay uniform in the way the arrs are not: a Jellyfin
   // `BaseItemDto` and a Plex `Metadata` describe a movie, a series, a season and
@@ -207,6 +208,14 @@ class ServiceRoutes {
 
   static const plexActivity = '$plex/activity';
   static const plexDevices = '$plex/devices';
+  static const plexUsers = '$plex/users';
+  static const plexTasks = '$plex/tasks';
+
+  /// Plex's playlists were a tab of their own until the three servers shared
+  /// one bar. They are the Libraries tab's second view now
+  /// (`StreamView.playlists`, `?view=playlists`); this is the address the tab
+  /// shipped under, kept as the spelling a link or a bookmark may still carry,
+  /// and `router.dart` rewrites it in one hop.
   static const plexPlaylists = '$plex/playlists';
 
   /// One library's browse route, e.g.
@@ -490,13 +499,17 @@ class ServiceRoutes {
   /// still under it on the same Navigator.
   static const qbittorrentTorrentBase = '$qbittorrentQueue/torrent';
 
-  /// Transmission has no detail route to move, and that absence is the shape
-  /// rather than an omission: the torrent list is expandable rows and there has
-  /// never been a page to push, so Queue is a leaf branch.
+  /// Transmission has no legacy detail route, and that absence is the shape
+  /// rather than an omission: the torrent list expands rows in place, so nothing
+  /// ever shipped a page to forward from.
   static const transmissionOverview = '$transmission/overview';
   static const transmissionQueue = '$transmission/queue';
   static const transmissionLabels = '$transmission/labels';
   static const transmissionSession = '$transmission/session';
+
+  /// One torrent, inside the Queue tab's branch, as qBittorrent's is: the page
+  /// that opens a torrent's own facts, pushed from the row it belongs to.
+  static const transmissionTorrentBase = '$transmissionQueue/torrent';
 
   /// SABnzbd and NZBGet both keep a History tab, and neither has a job detail:
   /// a queue slot and a history slot are each one row that expands, so both
@@ -512,6 +525,7 @@ class ServiceRoutes {
   static const nzbgetOverview = '$nzbget/overview';
   static const nzbgetQueue = '$nzbget/queue';
   static const nzbgetHistory = '$nzbget/history';
+  static const nzbgetServers = '$nzbget/servers';
   static const nzbgetFeeds = '$nzbget/feeds';
   static const nzbgetMessages = '$nzbget/messages';
 
@@ -640,11 +654,31 @@ class ServiceRoutes {
   /// path (its bare root), so there is no pre-tab spelling to keep resolving
   /// beyond that root, the way Transmission had none.
   static const unraidOverview = '$unraid/overview';
-  static const unraidArray = '$unraid/array';
+  static const unraidStorage = '$unraid/storage';
   static const unraidDocker = '$unraid/docker';
   static const unraidVms = '$unraid/vms';
   static const unraidNotifications = '$unraid/notifications';
+  static const unraidSystem = '$unraid/system';
+
+  /// The pre-Storage-tab spellings, each rewritten in one hop by a
+  /// compatibility tail: Array is the Storage tab's own root, Shares is its
+  /// second view.
+  static const unraidArray = '$unraid/array';
   static const unraidShares = '$unraid/shares';
+
+  /// One array disk's page, opened from a slot row. The id is Unraid's
+  /// `PrefixedID`, a query parameter like a TrueNAS dataset's, so the route's
+  /// key can tell one disk's page from another's.
+  static String unraidDisk(String id) =>
+      _withQuery('$unraidStorage/disk', {'id': id});
+
+  /// One share's page, opened from a row of the Storage tab's Shares view.
+  static String unraidShare(String id) =>
+      _withQuery('$unraidStorage/share', {'id': id});
+
+  /// One container's page, opened from a row of the Docker tab.
+  static String unraidContainer(String id) =>
+      _withQuery('$unraidDocker/container', {'id': id});
 
   /// Nginx Proxy Manager's five. Spelled `npm…` rather than
   /// `nginxProxyManager…` because that is what the whole feature is called:
@@ -732,6 +766,12 @@ class ServiceRoutes {
 
   static String qbittorrentTorrent(String hash) {
     return '$qbittorrentTorrentBase/$hash';
+  }
+
+  /// A Transmission torrent's page, keyed by its `rpcId` (the hash, or the
+  /// session id for one that has none yet).
+  static String transmissionTorrent(String id) {
+    return '$transmissionTorrentBase/$id';
   }
 
   /// No `i` on the two Bazarr routes, and that is the honest shape rather than

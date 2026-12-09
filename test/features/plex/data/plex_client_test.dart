@@ -1694,6 +1694,122 @@ void main() {
     });
 
     test(
+      'accounts read MediaContainer.Account, the servers own shape',
+      () async {
+        final adapter = CapturingHttpAdapter(
+          response: jsonFixtureMap('plex/accounts.json'),
+        );
+
+        final accounts = await _client(adapter).getAccounts();
+
+        expect(adapter.lastUri!.path, '/accounts');
+        expect(accounts.map((account) => account.name), ['matt', 'Anna']);
+        expect(accounts.first.id, '1');
+      },
+    );
+
+    test(
+      'a 403 on /accounts is an administrator refusal the screen can read',
+      () async {
+        // Plex answers a token without the admin scope with 401 or 403; the
+        // shared classifier reads both as `unauthorized`, which is what the
+        // Users tab turns into the calm administrator note.
+        final adapter = CapturingHttpAdapter(response: '', statusCode: 403);
+
+        await expectLater(
+          _client(adapter).getAccounts(),
+          throwsA(
+            isA<PlexException>().having(
+              (error) => error.reason,
+              'reason',
+              ServiceFailureReason.unauthorized,
+            ),
+          ),
+        );
+      },
+    );
+
+    test('a Directory-shaped accounts answer lists too', () async {
+      // The OpenAPI models the answer as `MediaContainerWithDirectory`; a real
+      // server answers `Account[]`. Both list, so neither shape loses the
+      // household.
+      final adapter = CapturingHttpAdapter(
+        response: const {
+          'MediaContainer': {
+            'size': 1,
+            'Directory': [
+              {'id': '1', 'name': 'matt', 'title': 'matt', 'thumb': '/x'},
+            ],
+          },
+        },
+      );
+
+      final accounts = await _client(adapter).getAccounts();
+
+      expect(accounts.single.id, '1');
+      expect(accounts.single.name, 'matt');
+    });
+
+    test(
+      'butler tasks keep the spec\'s day unit, and the name it starts by',
+      () async {
+        final adapter = CapturingHttpAdapter(
+          response: jsonFixtureMap('plex/butler.json'),
+        );
+
+        final tasks = await _client(adapter).getButlerTasks();
+
+        expect(adapter.lastUri!.path, '/butler');
+        expect(tasks, hasLength(3));
+        expect(tasks.first.name, 'BackupDatabase');
+        expect(tasks.first.title, 'Backup database');
+        expect(tasks.first.intervalDays, 7);
+        expect(tasks.first.scheduleRandomized, isTrue);
+        expect(tasks.last.enabled, isFalse);
+      },
+    );
+
+    test('a MediaContainer-wrapped butler answer lists too', () async {
+      final adapter = CapturingHttpAdapter(
+        response: const {
+          'MediaContainer': {
+            'ButlerTasks': {
+              'ButlerTask': [
+                {'name': 'RefreshLibraries', 'title': 'Refresh libraries'},
+              ],
+            },
+          },
+        },
+      );
+
+      final tasks = await _client(adapter).getButlerTasks();
+
+      expect(tasks.single.title, 'Refresh libraries');
+    });
+
+    test(
+      'playback history asks for one page, newest first, and reads it',
+      () async {
+        final adapter = CapturingHttpAdapter(
+          response: jsonFixtureMap('plex/playback_history.json'),
+        );
+
+        final history = await _client(adapter).getPlaybackHistory();
+
+        expect(adapter.lastUri!.path, '/status/sessions/history/all');
+        expect(adapter.lastUri!.queryParameters['sort'], 'viewedAt:desc');
+        expect(adapter.lastUri!.queryParameters['X-Plex-Container-Start'], '0');
+        expect(adapter.lastUri!.queryParameters['X-Plex-Container-Size'], '50');
+        expect(history, hasLength(2));
+        expect(history.first.title, 'Sintel');
+        expect(history.first.type, 'movie');
+        expect(history.first.accountId, 1);
+        expect(history.first.viewedAt, DateTime.utc(2026, 10, 9, 22, 0));
+        expect(history.last.grandparentTitle, 'Cosmos Laundromat');
+      },
+    );
+
+    test(
       'device and playlist failures remain visible to their providers',
       () async {
         final client = _client(_FailingAdapter());

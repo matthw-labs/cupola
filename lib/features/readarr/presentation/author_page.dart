@@ -107,7 +107,9 @@ class _AuthorPageState extends ConsumerState<AuthorPage>
   void _readAgain() {
     ref.invalidate(readarrAuthorProvider(_record));
     ref.invalidate(readarrAuthorBooksProvider(_record));
-    ref.invalidate(readarrQueueSnapshotForProvider(_instanceId));
+    // The family behind the book index, not the index itself: that one is a
+    // view of this walk, so invalidating it would re-read the answer it kept.
+    ref.invalidate(readarrQueueSnapshotsForProvider(_instanceId));
   }
 
   @override

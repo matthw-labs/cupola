@@ -15,6 +15,7 @@ library;
 import 'package:flutter/foundation.dart';
 
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
+import 'package:cupola/features/jellyfin/domain/models/jellyfin_units.dart';
 import 'package:cupola/features/stream/domain/models/stream_library.dart';
 import 'package:cupola/features/stream/domain/stream_server_client.dart';
 
@@ -333,3 +334,147 @@ List<JellyfinDevice> jellyfinDevicesFromJson(Object? raw) =>
 
 List<JellyfinScheduledTask> jellyfinTasksFromJson(Object? raw) =>
     jsonObjects(raw, JellyfinScheduledTask.fromJson);
+
+/// One row of `GET /System/ActivityLog/Entries`: something the server recorded,
+/// with when it happened and how serious it was.
+///
+/// The MediaBrowser family's own model: Jellyfin and Emby answer the same
+/// `{Items, TotalRecordCount}` envelope with these five fields (the demo world
+/// serves it for both, `lib/demo/world/fakes/media_fakes.dart`). [name] is the
+/// whole sentence the server wrote, already naming who and what, so the tab
+/// prints it as it came rather than re-composing a sentence from parts.
+@immutable
+class JellyfinActivityEntry {
+  const JellyfinActivityEntry({
+    required this.id,
+    required this.name,
+    required this.type,
+    required this.at,
+    required this.severity,
+  });
+
+  final String id;
+  final String name;
+
+  /// The server's word for what happened (`VideoPlayback`, `ItemAdded`, ...).
+  /// Read for the row's icon, never printed: it is not a user's vocabulary.
+  final String type;
+
+  /// `Date`, already parsed. Null when the server sent none.
+  final DateTime? at;
+
+  /// `Information`, `Warning` or `Error`.
+  final String severity;
+
+  bool get isWarning => severity.toLowerCase() == 'warning';
+  bool get isError => severity.toLowerCase() == 'error';
+
+  factory JellyfinActivityEntry.fromJson(Map<String, dynamic> json) =>
+      JellyfinActivityEntry(
+        id: json['Id']?.toString() ?? '',
+        name: json['Name']?.toString() ?? '',
+        type: json['Type']?.toString() ?? '',
+        at: _parseDate(json['Date']),
+        severity: json['Severity']?.toString() ?? '',
+      );
+}
+
+/// The activity rows, already out of their `Items` envelope.
+List<JellyfinActivityEntry> jellyfinActivityEntriesFromJson(Object? raw) =>
+    jsonObjects(raw, JellyfinActivityEntry.fromJson);
+
+/// `GET /System/Info`: what the box says about itself.
+///
+/// The authenticated twin of `System/Info/Public`, and the same read the
+/// credential probe already makes for its `Version` and throws away. It names
+/// the server, its operating system, its version, and whether it is holding an
+/// update, which is the one figure no other screen in the app can answer.
+///
+/// Emby answers the same fields (`test/fixtures/emby/system_info.json` is a
+/// real 4.10.2 answer); Jellyfin's are the public fixture's plus
+/// `HasUpdateAvailable` (the demo world serves that answer). A field the server
+/// omitted stays null and is drawn as an em dash, never as a zero or a "No".
+@immutable
+class JellyfinServerFacts {
+  const JellyfinServerFacts({
+    required this.serverName,
+    required this.operatingSystem,
+    required this.version,
+    required this.hasUpdateAvailable,
+  });
+
+  final String? serverName;
+  final String? operatingSystem;
+  final String? version;
+
+  /// `HasUpdateAvailable`, or null when the server did not say.
+  final bool? hasUpdateAvailable;
+
+  factory JellyfinServerFacts.fromJson(Map<String, dynamic> json) {
+    final update = json['HasUpdateAvailable'];
+    return JellyfinServerFacts(
+      serverName: _text(json['ServerName']),
+      operatingSystem: _text(json['OperatingSystem']),
+      version: _text(json['Version']),
+      hasUpdateAvailable: update is bool ? update : null,
+    );
+  }
+
+  static String? _text(Object? value) {
+    final text = value?.toString().trim();
+    return text == null || text.isEmpty ? null : text;
+  }
+}
+
+/// One playlist, from `GET /Items?includeItemTypes=Playlist`
+/// (Jellyfin's OpenAPI: `paths./Items.get`, whose `includeItemTypes` accepts
+/// `Playlist`; the answer is the same `BaseItemDtoQueryResult` every item query
+/// returns).
+///
+/// Only the fields the list draws are kept: `ChildCount` is how many entries it
+/// holds, `RunTimeTicks` their total run time, and `MediaType` (`Video`,
+/// `Audio`, `Photo`, `Book`) the word for what it holds. There is no update
+/// date in this answer, so the row says none rather than borrowing one.
+@immutable
+class JellyfinPlaylist {
+  const JellyfinPlaylist({
+    required this.id,
+    required this.title,
+    required this.itemCount,
+    required this.durationMs,
+    required this.mediaType,
+  });
+
+  final String id;
+  final String title;
+
+  /// `ChildCount`, or null when the server did not say.
+  final int? itemCount;
+
+  /// `RunTimeTicks` in milliseconds, or null when absent or zero.
+  final int? durationMs;
+
+  /// `MediaType` lowered (`video`, `audio`, ...), or null when absent or
+  /// `Unknown`.
+  final String? mediaType;
+
+  factory JellyfinPlaylist.fromJson(Map<String, dynamic> json) {
+    final media = json['MediaType']?.toString().trim().toLowerCase();
+    return JellyfinPlaylist(
+      id: json['Id']?.toString() ?? '',
+      title: json['Name']?.toString() ?? '',
+      itemCount: jellyfinInt(json['ChildCount']),
+      durationMs: jellyfinMillisecondsFromTicks(
+        json['RunTimeTicks'],
+        zeroAsNull: true,
+      ),
+      mediaType: media == null || media.isEmpty || media == 'unknown'
+          ? null
+          : media,
+    );
+  }
+}
+
+/// The playlist rows, already out of their `Items` envelope.
+List<JellyfinPlaylist> jellyfinPlaylistsFromJson(Object? raw) =>
+    jsonObjects(raw, JellyfinPlaylist.fromJson);

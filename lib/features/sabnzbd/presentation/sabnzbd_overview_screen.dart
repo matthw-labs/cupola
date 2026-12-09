@@ -23,16 +23,21 @@ import 'package:cupola/features/settings/data/settings_provider.dart';
 /// The first tab of SABnzbd's service home.
 ///
 /// Overview alone carries the identity block and the readouts: Queue, History
-/// and Servers are each one kind of record, and then the three regions this
-/// client can actually fill: **what is downloading now**, **what finished
-/// today, failures first**, and **the disk the next grab will fill**.
+/// and Servers are each one kind of record, and then the four regions this
+/// client can actually fill: **what needs a person**, **what is downloading
+/// now**, **what finished today, failures first**, and **the disk the next
+/// grab will fill**.
+///
+/// **Needs you is always drawn**, as on qBittorrent: a healthy SABnzbd reads
+/// *Nothing stuck or errored* rather than hiding the region, so the four
+/// download Overviews keep one skeleton whether or not anything is wrong.
 ///
 /// **Queue before History**, which is the board's order and the spine's: the
 /// service's own work first, history last. On the wide artboard the queue is
 /// the main column and history sits under it; on the narrow one the body is
-/// composed fault card → queue → history, and the fault card, the disk-space
-/// warning this client cannot fetch, is the only thing the board puts above
-/// the queue. An earlier draft of this file had them the other way round and
+/// composed fault card → queue → history, and what needs a person is the only
+/// thing the board puts above the queue. An earlier draft of this file had
+/// them the other way round and
 /// described that as the board's order; it is not, and the description was the
 /// worse half of the mistake.
 ///
@@ -96,33 +101,72 @@ class _HistoryAttention extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final reading = ref.watch(sabnzbdOverviewHistoryProvider);
-    final history = reading.hasError ? null : reading.value;
-    if (history == null) return const SizedBox.shrink();
-    final count = history.failed;
-    if (count == 0) return const SizedBox.shrink();
-    final first = history.rows.where((entry) => entry.failed).firstOrNull;
-    final job = count == 1 ? first?.jobId : null;
-    final instance = ref.watch(activeInstanceProvider(ServiceKey.sabnzbd))?.id;
-    final headline = history.dayCovered
-        ? '$count ${count == 1 ? 'download' : 'downloads'} failed today'
-        : '$count+ downloads failed today';
-    return DownloadOverviewNotice(
-      title: headline,
-      detail: count == 1 ? first?.detail : null,
-      onReview: () {
-        final router = GoRouter.maybeOf(context);
-        if (router == null) return;
-        if (job == null || instance == null) {
-          goToServiceTab(context, ServiceKey.sabnzbd, ServiceTab.history);
-        } else {
-          router.go(
-            Uri(
-              path: ServiceRoutes.sabnzbdHistory,
-              queryParameters: {'job': job, 'instance': instance},
-            ).toString(),
-          );
-        }
-      },
+    // The retained value, as the History section below reads it: a refresh
+    // that failed over a read already answered still holds the faults.
+    final history = reading.value;
+    final count = history?.failed;
+
+    if (count != null && count > 0) {
+      final first = history!.rows.where((entry) => entry.failed).firstOrNull;
+      final job = count == 1 ? first?.jobId : null;
+      final instance = ref
+          .watch(activeInstanceProvider(ServiceKey.sabnzbd))
+          ?.id;
+      final headline = history.dayCovered
+          ? '$count ${count == 1 ? 'download' : 'downloads'} failed today'
+          : '$count+ downloads failed today';
+      return DownloadOverviewNotice(
+        title: headline,
+        detail: count == 1 ? first?.detail : null,
+        onReview: () {
+          final router = GoRouter.maybeOf(context);
+          if (router == null) return;
+          if (job == null || instance == null) {
+            goToServiceTab(context, ServiceKey.sabnzbd, ServiceTab.history);
+          } else {
+            router.go(
+              Uri(
+                path: ServiceRoutes.sabnzbdHistory,
+                queryParameters: {'job': job, 'instance': instance},
+              ).toString(),
+            );
+          }
+        },
+      );
+    }
+
+    // The resting state, in qBittorrent's own words: a region that is always
+    // there, saying in one line that nothing is wrong.
+    return ServiceOverviewSection(
+      service: ServiceKey.sabnzbd,
+      title: 'Needs you',
+      // No count over a question nobody answered, and a word rather than an em
+      // dash after a failure, like the History header below: the header is
+      // spoken as "Needs you, <subtitle>", and a dash is heard as nothing.
+      subtitle: reading.hasError && history == null
+          ? _failureWord(reading.error)
+          : history == null
+          ? '—'
+          : '${history.failed}${history.dayCovered ? '' : '+'}',
+      // A failed job lives in history, and History is the tab that lists them.
+      destination: ServiceTab.history,
+      child: AsyncValueWidget<SabnzbdHistorySection>.section(
+        value: reading,
+        service: ServiceKey.sabnzbd,
+        consequence: 'what needs you is not shown',
+        loadingLabel: 'Loading what needs you',
+        onRetry: () => ref.invalidate(sabnzbdOverviewHistoryPageProvider),
+        skeleton: const ServiceOverviewRowsSkeleton(rows: 2),
+        isEmpty: (value) => value.failed == 0,
+        emptyBuilder: const ServiceOverviewEmpty(
+          icon: Icons.check_circle_outline_rounded,
+          label: 'Nothing stuck or errored',
+        ),
+        // A failure was drawn above, as the notice, so the list that gets here
+        // holds none and the empty state above is the one that draws. The arm
+        // exists because `isEmpty` cannot be the only one.
+        data: (value) => const SizedBox.shrink(),
+      ),
     );
   }
 }

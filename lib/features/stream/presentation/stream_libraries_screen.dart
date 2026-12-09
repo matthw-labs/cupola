@@ -12,14 +12,17 @@ import 'package:cupola/core/utils/unit_space.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/jellyfin/presentation/jellyfin_admin_placeholder.dart';
 import 'package:cupola/features/jellyfin/presentation/jellyfin_provider.dart';
+import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/services/presentation/service_tab_well.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/stream/domain/models/stream_library.dart';
 import 'package:cupola/features/stream/domain/stream_semantics.dart';
+import 'package:cupola/features/stream/domain/stream_view.dart';
 import 'package:cupola/features/stream/presentation/stream_backend.dart';
 import 'package:cupola/features/stream/presentation/stream_connection_provider.dart';
 import 'package:cupola/features/stream/presentation/stream_overview_provider.dart';
+import 'package:cupola/features/stream/presentation/widgets/stream_tab_views.dart';
 
 /// The Libraries tab of a media server: the rooms on the box, as destinations.
 ///
@@ -51,6 +54,10 @@ import 'package:cupola/features/stream/presentation/stream_overview_provider.dar
 ///
 /// **One connection per page**: the one the visit has in view
 /// (`streamInstanceOf`), else the lens. Every room opens on it.
+///
+/// **The tab's views sit above the rooms** ([StreamView]): every server draws
+/// Libraries | Playlists here, and the Playlists view is the same tab with
+/// `?view=playlists`.
 class StreamLibrariesScreen extends ConsumerWidget {
   const StreamLibrariesScreen({
     super.key,
@@ -58,6 +65,7 @@ class StreamLibrariesScreen extends ConsumerWidget {
     this.showAppBar = true,
     this.topPadding = 0,
     this.instanceId,
+    this.view = StreamView.libraries,
   });
 
   final ServiceKey service;
@@ -70,6 +78,9 @@ class StreamLibrariesScreen extends ConsumerWidget {
   /// connection of [service], reads the lens.
   final String? instanceId;
 
+  /// Which of the tab's views the address named; the libraries by default.
+  final StreamView view;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     assert(
@@ -77,6 +88,11 @@ class StreamLibrariesScreen extends ConsumerWidget {
       'StreamLibrariesScreen only serves media servers',
     );
     final settings = ref.watch(currentSettingsProvider);
+    final configured = settings.isServiceConfigured(service);
+    final connection = configured
+        ? streamInstanceOf(ref, service, instanceId, pinned: false)
+        : '';
+    final well = ServiceTabWell.insetOf(context);
 
     return AmbientScaffold(
       accent: service.accent,
@@ -87,18 +103,34 @@ class StreamLibrariesScreen extends ConsumerWidget {
       // than `topPadding` says.
       body: SafeArea(
         bottom: false,
-        child: settings.isServiceConfigured(service)
-            ? _LibrariesBody(
-                service: service,
-                topPadding: topPadding,
-                instanceId: streamInstanceOf(
-                  ref,
-                  service,
-                  instanceId,
-                  pinned: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(height: topPadding),
+            // The bar stands over the state ladder, not inside it: a view
+            // switcher that disappeared while the list was empty or refused
+            // would strand the reader on the view that failed.
+            if (configured)
+              Padding(
+                padding: EdgeInsets.fromLTRB(well, 0, well, AppSpacing.sm),
+                child: StreamTabViews(
+                  service: service,
+                  tab: ServiceTab.libraries,
+                  view: view,
+                  instanceId: connection,
                 ),
-              )
-            : NotConfiguredPlaceholder.forService(service),
+              ),
+            Expanded(
+              child: configured
+                  ? _LibrariesBody(
+                      service: service,
+                      topPadding: 0,
+                      instanceId: connection,
+                    )
+                  : NotConfiguredPlaceholder.forService(service),
+            ),
+          ],
+        ),
       ),
     );
   }

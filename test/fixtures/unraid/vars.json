@@ -1,0 +1,22 @@
+{
+  "data": {
+    "vars": {
+      "id": "vars",
+      "name": "tower",
+      "timeZone": "Europe/Rome",
+      "useNtp": true,
+      "ntpServer1": "pool.ntp.org",
+      "ntpServer2": "",
+      "ntpServer3": "",
+      "ntpServer4": "",
+      "port": 80,
+      "portssl": 443,
+      "useSsl": true,
+      "useSsh": true,
+      "portssh": 22,
+      "useTelnet": false,
+      "porttelnet": 23,
+      "startArray": true
+    }
+  }
+}

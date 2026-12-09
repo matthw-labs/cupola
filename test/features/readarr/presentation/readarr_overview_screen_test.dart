@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cupola/core/api/api_client.dart';
 import 'package:cupola/core/api/base_arr_service.dart';
 import 'package:cupola/core/theme.dart';
+import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/readarr/data/readarr_service.dart';
 import 'package:cupola/features/readarr/domain/models/readarr_models.dart';
@@ -36,12 +37,12 @@ void main() {
     expect(find.byType(ServiceKpiPeek), findsOneWidget);
 
     // Coming up is the calendar's, the read the app already makes for the
-    // Calendar tab; Recently added is still absent.
+    // Calendar tab; Recently added is the author list's own rail.
     expect(
       tester
           .widgetList<SectionHeader>(find.byType(SectionHeader))
           .map((header) => header.title),
-      ['Coming up', 'Needs you', 'History', 'Root folders'],
+      ['Coming up', 'Needs you', 'Recently added', 'History', 'Root folders'],
     );
   });
 
@@ -59,10 +60,40 @@ void main() {
         // Needs attention has no single destination: its rows belong to
         // different tabs, so it offers no link at all rather than a wrong one.
         null,
+        'opens the Readarr Library tab',
         'opens the Readarr History tab',
         // Root folders is a settings surface, and the bar has no tab for it.
         null,
       ],
+    );
+  });
+
+  testWidgets('Recently added is a rail of authors, newest first', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      service: _scripted(
+        authors: [
+          _author(id: 1, books: 3, files: 3, added: '2026-08-01T00:00:00Z'),
+          _author(id: 2, books: 2, files: 1, added: '2026-09-10T00:00:00Z'),
+        ],
+      ),
+    );
+
+    final header = tester
+        .widgetList<SectionHeader>(find.byType(SectionHeader))
+        .firstWhere((header) => header.title == 'Recently added');
+    // The rail is one grain coarser than the board's, and says so.
+    expect(header.subtitle, 'authors');
+    expect(header.semanticHint, 'opens the Readarr Library tab');
+    expect(find.text('Author 1'), findsOneWidget);
+    expect(find.text('Author 2'), findsOneWidget);
+    // The counts the author record holds are the caption.
+    expect(find.text('1/2\u00A0books${dotSeparator}1 missing'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Author 2')).dx,
+      lessThan(tester.getTopLeft(find.text('Author 1')).dx),
     );
   });
 
@@ -131,7 +162,7 @@ void main() {
       findsOneWidget,
     );
     // …and the others still drew, Coming up and Root folders included.
-    expect(find.byType(SectionHeader), findsNWidgets(4));
+    expect(find.byType(SectionHeader), findsNWidgets(5));
     // Including the resting state, which is reachable now that no standing
     // advisory is pushed onto the head of the list on every load.
     expect(find.text('Nothing needs you'), findsOneWidget);
@@ -379,14 +410,19 @@ ReadarrService _scripted({
   calendar: calendar,
 );
 
-ReadarrAuthor _author({int id = 1, int books = 0, int files = 0}) =>
-    ReadarrAuthor(
-      id: id,
-      authorName: 'Author $id',
-      monitored: true,
-      bookCount: books,
-      bookFileCount: files,
-    );
+ReadarrAuthor _author({
+  int id = 1,
+  int books = 0,
+  int files = 0,
+  String? added,
+}) => ReadarrAuthor(
+  id: id,
+  authorName: 'Author $id',
+  monitored: true,
+  bookCount: books,
+  bookFileCount: files,
+  added: added,
+);
 
 class _ScriptedReadarr extends ReadarrService {
   _ScriptedReadarr({

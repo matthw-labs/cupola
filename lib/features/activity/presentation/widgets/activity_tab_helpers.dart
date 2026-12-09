@@ -8,6 +8,7 @@ import 'package:cupola/features/activity/domain/service_type.dart';
 import 'package:cupola/features/activity/presentation/widgets/activity_formatters.dart';
 import 'package:cupola/features/movies/data/radarr_service.dart';
 import 'package:cupola/features/music/data/lidarr_service.dart';
+import 'package:cupola/features/readarr/data/readarr_service.dart';
 import 'package:cupola/features/release_search/domain/release_search_target.dart';
 import 'package:cupola/features/release_search/presentation/release_search_entry.dart';
 import 'package:cupola/features/series/data/sonarr_service.dart';
@@ -21,6 +22,9 @@ int? extractWantedItemId(ServiceType serviceType, Map<String, dynamic> item) {
       return intOrNull(item['id']);
     case ServiceType.music:
       return intOrNull(item['id'] ?? item['albumId']);
+    case ServiceType.books:
+      // A Readarr Wanted record is the book, and `BookSearch` takes its id.
+      return intOrNull(item['id'] ?? item['bookId']);
     case ServiceType.discover:
       return null;
   }
@@ -45,6 +49,9 @@ Future<void> runWantedAutoSearch(
         break;
       case ServiceType.music:
         await (service as LidarrService).searchAlbums([itemId]);
+        break;
+      case ServiceType.books:
+        await (service as ReadarrService).searchBooks([itemId]);
         break;
       case ServiceType.discover:
         return;
@@ -113,7 +120,10 @@ Future<void> showWantedInteractiveSearch(
       albumId: itemId,
       label: sheetTitle,
     ),
-    ServiceType.discover => null,
+    // Readarr has no interactive release search: this function is not what a
+    // book row asks, and a target here would open a sheet the service cannot
+    // fill. The Wanted row offers the automatic search alone.
+    ServiceType.books || ServiceType.discover => null,
   };
   if (target == null) return;
 
@@ -129,6 +139,7 @@ String _fallbackLabel(ServiceType serviceType) {
     ServiceType.movies => 'Movie',
     ServiceType.series => 'Episode',
     ServiceType.music => 'Album',
+    ServiceType.books => 'Book',
     ServiceType.discover => 'Item',
   };
 }
@@ -139,6 +150,7 @@ String _serviceName(ServiceType serviceType) {
     ServiceType.movies => ServiceKey.radarr.title,
     ServiceType.series => ServiceKey.sonarr.title,
     ServiceType.music => ServiceKey.lidarr.title,
+    ServiceType.books => ServiceKey.readarr.title,
     ServiceType.discover => ServiceKey.seerr.title,
   };
 }
@@ -149,6 +161,7 @@ String _scopeLabel(ServiceType serviceType) {
     ServiceType.movies => 'for this movie',
     ServiceType.series => 'this episode',
     ServiceType.music => 'this album',
+    ServiceType.books => 'for this book',
     ServiceType.discover => 'this title',
   };
 }

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -15,8 +16,10 @@ import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/percent_format.dart';
 import 'package:cupola/core/utils/service_action.dart';
+import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/core/widgets/widgets.dart';
+import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/services/presentation/service_kpi_provider.dart';
 import 'package:cupola/features/services/presentation/service_tab_well.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart';
@@ -26,26 +29,28 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/unraid/domain/models/unraid_models.dart';
 import 'package:cupola/features/unraid/domain/unraid_alerts.dart';
 import 'package:cupola/features/unraid/domain/unraid_array_words.dart';
+import 'package:cupola/features/unraid/domain/unraid_view.dart';
 import 'package:cupola/features/unraid/presentation/unraid_actions.dart';
 import 'package:cupola/features/unraid/presentation/unraid_capability.dart';
 import 'package:cupola/features/unraid/presentation/unraid_provider.dart';
 
-/// Which half of the old Unraid dashboard a page lists.
+/// Which tab of Unraid this page is: Storage (its Array and Shares views),
+/// Docker, the virtual machines, or the notifications.
 ///
-/// Public since the tab model: Array and Docker are two entries on Unraid's own
-/// bar now, so the choice is made by the router rather than by scrolling past
-/// one section to reach the other.
-enum UnraidSection { array, docker, vms, notifications, shares }
+/// Public since the tab model: each is an entry on Unraid's own bar now, so the
+/// choice is made by the router rather than by scrolling past one section to
+/// reach the other.
+enum UnraidSection { storage, docker, vms, notifications }
 
-/// One section of Unraid: the array's disks, or the Docker containers.
+/// One tab of Unraid: the array and its shares, the Docker containers, the
+/// virtual machines, or the notifications.
 ///
-/// **It used to be both**, one under the other on a single page at
+/// **It used to be one page**, every section under the other at
 /// `/dashboard/unraid`. Unraid's bar draws them as separate destinations, so
-/// the page split; the two halves still read the same two documents, and each
-/// tab asks only for the one it draws.
+/// the page split; each tab asks only for the document it draws.
 ///
 /// Named constructors rather than a `section:` argument or a boolean, following
-/// `lib/core/widgets/AGENTS.md`: a call site says which half it wants in the
+/// `lib/core/widgets/AGENTS.md`: a call site says which tab it wants in the
 /// constructor name, and there is no third value to handle.
 ///
 /// The readouts are **not** here. `ServiceKpiPeek` sat on the single page
@@ -53,8 +58,8 @@ enum UnraidSection { array, docker, vms, notifications, shares }
 /// the tab that carries the identity block and the readouts, and repeating them
 /// on a section tab would be the same four figures twice in one scroll.
 ///
-/// **Four pages write, and Shares reads.** The contract this app is written
-/// against (`test/fixtures/unraid/schema_v4.25.3.graphql` and
+/// **Three pages write, and Storage and System read.** The contract this app is
+/// written against (`test/fixtures/unraid/schema_v4.25.3.graphql` and
 /// `schema_v4.37.11.graphql`) declares the mutations under each: VMs (`vm {
 /// start stop pause resume forceStop reboot }`), containers (`docker { start
 /// stop }`), the parity check (`parityCheck { start pause resume cancel }`) and
@@ -62,29 +67,38 @@ enum UnraidSection { array, docker, vms, notifications, shares }
 /// gated on the key's scope for that resource (`unraid_capability.dart`), as
 /// the VMs tab always was. Container **restart**, **update** and **remove** are
 /// not offered: they exist from 4.37.11 only, and a document asking for one is
-/// rejected whole by a 7.2 server.
+/// rejected whole by a 7.2 server. Shares, services and `vars` have no mutation
+/// in either capture, so those pages say so instead of drawing a control the
+/// server would refuse.
 ///
 /// No tab root prints its own heading. The tab bar names the place, as it does
 /// on TrueNAS, and "Containers" under **Docker** was the same word twice.
 class UnraidScreen extends ConsumerWidget {
-  /// The array half: Unraid's Array tab.
-  const UnraidScreen.array({super.key, this.topPadding = 0})
-    : section = UnraidSection.array;
+  /// The Storage tab, on one of its two views: the array's slots (Array, the
+  /// tab's own root) or the user shares (`?view=shares`).
+  const UnraidScreen.storage({
+    super.key,
+    this.view = UnraidView.array,
+    this.topPadding = 0,
+  }) : section = UnraidSection.storage;
 
-  /// The container half: Unraid's Docker tab.
+  /// The Docker tab.
   const UnraidScreen.docker({super.key, this.topPadding = 0})
-    : section = UnraidSection.docker;
+    : section = UnraidSection.docker,
+      view = null;
 
   const UnraidScreen.vms({super.key, this.topPadding = 0})
-    : section = UnraidSection.vms;
+    : section = UnraidSection.vms,
+      view = null;
 
   const UnraidScreen.notifications({super.key, this.topPadding = 0})
-    : section = UnraidSection.notifications;
-
-  const UnraidScreen.shares({super.key, this.topPadding = 0})
-    : section = UnraidSection.shares;
+    : section = UnraidSection.notifications,
+      view = null;
 
   final UnraidSection section;
+
+  /// The Storage view this page shows, or null for a tab with no views.
+  final UnraidView? view;
 
   /// Room those two glass bands take above this page, since they float over it
   /// rather than pushing it down.
@@ -115,8 +129,9 @@ class UnraidScreen extends ConsumerWidget {
             // each is a separate branch of the service shell and keeps its own
             // scroll offset.
             ? _UnraidSection(
-                key: ValueKey(section),
+                key: ValueKey((section, view)),
                 section: section,
+                view: view,
                 topPadding: topPadding,
               )
             : NotConfiguredPlaceholder.forService(ServiceKey.unraid),
@@ -129,10 +144,12 @@ class _UnraidSection extends ConsumerWidget {
   const _UnraidSection({
     super.key,
     required this.section,
+    required this.view,
     required this.topPadding,
   });
 
   final UnraidSection section;
+  final UnraidView? view;
   final double topPadding;
 
   @override
@@ -152,37 +169,45 @@ class _UnraidSection extends ConsumerWidget {
       silent: failed?.didNotAnswer ?? false,
     );
 
+    final sharesView = view == UnraidView.shares;
     // What this section has already read, if anything. With nothing to keep
     // the failure is the page; over a read it is a band, and the read stays
     // under it as it was last said.
     final AsyncValue<Object?> read = switch (section) {
-      UnraidSection.array => ref.watch(unraidArrayProvider),
+      UnraidSection.storage =>
+        sharesView
+            ? ref.watch(unraidSharesProvider)
+            : ref.watch(unraidArrayProvider),
       UnraidSection.docker => ref.watch(unraidDockerProvider),
       UnraidSection.vms => ref.watch(unraidVmsProvider),
       UnraidSection.notifications => ref.watch(unraidNotificationsProvider),
-      UnraidSection.shares => ref.watch(unraidSharesProvider),
     };
     if (failed != null && !read.hasValue) {
       return ServiceOfflineState.fromSummary(
         summary: failed,
         since: silentFor,
-        onRetry: () => _invalidate(ref, section),
+        onRetry: () => _invalidate(ref, section, view),
       );
     }
     AsyncValue<T> lastSaid<T>(AsyncValue<T> value) =>
         lastReadUnderBand(value, banded: failed != null);
     final connectionId = capabilityConnectionId(ref, ServiceKey.unraid);
 
-    return RefreshIndicator(
+    // The views bar belongs to the rows under it, and on a wide window they
+    // stand in the same reading well (`ServiceTabWell`).
+    final views = UnraidView.of(ServiceTab.storage);
+    final rowsTop = section == UnraidSection.storage ? 0.0 : topPadding;
+
+    final rows = RefreshIndicator(
       onRefresh: () async {
-        _invalidate(ref, section);
+        _invalidate(ref, section, view);
         await Future<void>.delayed(AppAnimation.durationMd);
       },
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
           well,
-          topPadding,
+          rowsTop,
           well,
           FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
@@ -191,19 +216,25 @@ class _UnraidSection extends ConsumerWidget {
             FaultBand.fromSummary(
               summary: failed,
               since: silentFor,
-              onRetry: () => _invalidate(ref, section),
+              onRetry: () => _invalidate(ref, section, view),
             ),
           ...switch (section) {
-            UnraidSection.array => [
-              CapabilityBannerSlot(
-                connectionId: connectionId,
-                copy: unraidArrayCopy,
-                resources: {UnraidResource.array.name},
-              ),
-              _ParitySection(
-                arrayAsync: lastSaid(ref.watch(unraidArrayProvider)),
-              ),
-              _DiskList(arrayAsync: lastSaid(ref.watch(unraidArrayProvider))),
+            UnraidSection.storage => [
+              if (sharesView)
+                _ShareList(
+                  sharesAsync: lastSaid(ref.watch(unraidSharesProvider)),
+                )
+              else ...[
+                CapabilityBannerSlot(
+                  connectionId: connectionId,
+                  copy: unraidArrayCopy,
+                  resources: {UnraidResource.array.name},
+                ),
+                _ParitySection(
+                  arrayAsync: lastSaid(ref.watch(unraidArrayProvider)),
+                ),
+                _DiskList(arrayAsync: lastSaid(ref.watch(unraidArrayProvider))),
+              ],
             ],
             UnraidSection.docker => [
               CapabilityBannerSlot(
@@ -235,25 +266,44 @@ class _UnraidSection extends ConsumerWidget {
                 banded: failed != null,
               ),
             ],
-            UnraidSection.shares => [
-              _ShareList(
-                sharesAsync: lastSaid(ref.watch(unraidSharesProvider)),
-              ),
-            ],
           },
         ],
       ),
+    );
+
+    if (section != UnraidSection.storage) return rows;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.lg + well,
+            topPadding,
+            AppSpacing.lg + well,
+            AppSpacing.xs,
+          ),
+          child: PageTabs<UnraidView>(
+            values: views,
+            selected: view ?? views.first,
+            labelBuilder: (view) => view.label,
+            semanticLabel: '${ServiceTab.storage.label} views',
+            onSelected: (selected) => context.go(selected.location),
+          ),
+        ),
+        Expanded(child: rows),
+      ],
     );
   }
 }
 
 /// Re-reads what the tab on screen draws, and nothing else.
 ///
-/// A pull on Array no longer re-fetches the container list: the two are
+/// A pull on Storage no longer re-fetches the container list: the two are
 /// separate branches now, and refreshing a page the user cannot see is a round
 /// trip they did not ask for. The KPI and summary providers are shared and are
 /// invalidated by both, because both are what the Dashboard card reads.
-void _invalidate(WidgetRef ref, UnraidSection section) {
+void _invalidate(WidgetRef ref, UnraidSection section, UnraidView? view) {
   // A refresh is the moment to find out the key was given permissions it did
   // not have when the page opened, on every section that has writes.
   void recheck() => recheckCapability(
@@ -261,9 +311,15 @@ void _invalidate(WidgetRef ref, UnraidSection section) {
     ref.read(activeInstanceProvider(ServiceKey.unraid))?.id ?? '',
   );
   switch (section) {
-    case UnraidSection.array:
-      ref.invalidate(unraidArrayProvider);
-      recheck();
+    case UnraidSection.storage:
+      // Shares are read-only in both captures, so a pull on them rechecks
+      // nothing; the array carries the parity check's writes.
+      if (view == UnraidView.shares) {
+        ref.invalidate(unraidSharesProvider);
+      } else {
+        ref.invalidate(unraidArrayProvider);
+        recheck();
+      }
     case UnraidSection.docker:
       ref.invalidate(unraidDockerProvider);
       recheck();
@@ -273,9 +329,6 @@ void _invalidate(WidgetRef ref, UnraidSection section) {
     case UnraidSection.notifications:
       ref.invalidate(unraidNotificationsProvider);
       ref.invalidate(unraidArchivedNotificationsProvider);
-      recheck();
-    case UnraidSection.shares:
-      ref.invalidate(unraidSharesProvider);
       recheck();
   }
   // The probe too, not only the wrapper around it: `serviceSummaryProvider`
@@ -766,6 +819,11 @@ class _ShareList extends ConsumerWidget {
                     ),
                     title: share.name,
                     detail: detail,
+                    onTap: share.id.isEmpty
+                        ? null
+                        : () =>
+                              context.push(ServiceRoutes.unraidShare(share.id)),
+                    doorHint: share.id.isEmpty ? null : 'opens ${share.name}',
                   );
                 })
                 .toList(growable: false),
@@ -791,12 +849,20 @@ class _UnraidTile extends StatelessWidget {
     required this.title,
     required this.detail,
     this.trailing,
+    this.onTap,
+    this.doorHint,
   });
   final IconData icon;
   final Color iconColor;
   final String title;
   final String detail;
   final Widget? trailing;
+
+  /// Where the row leads, when it leads anywhere: a slot's page, a share's.
+  final VoidCallback? onTap;
+
+  /// What [onTap] does, for a screen reader. Null on a row that goes nowhere.
+  final String? doorHint;
 
   // One sentence for the row, and the parts it is made of silenced, but only
   // the parts, not the trailing control. `ExcludeSemantics` around the whole
@@ -809,24 +875,43 @@ class _UnraidTile extends StatelessWidget {
     container: true,
     explicitChildNodes: true,
     label: '$title, $detail',
+    hint: doorHint,
+    onTap: onTap,
+    button: onTap != null,
     child: Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
         vertical: AppSpacing.xs,
       ),
-      child: ListTile(
-        shape: RoundedRectangleBorder(
+      // The ink is the pointer's; the row's own node above carries the name,
+      // the sentence and the tap, so an excluded InkWell does not publish a
+      // second, unlabelled button. The transparency Material is what clips
+      // the ripple to the row's corner.
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: AppRadius.borderRadiusMd,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
           borderRadius: AppRadius.borderRadiusMd,
-          side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+          onTap: onTap,
+          excludeFromSemantics: true,
+          child: ListTile(
+            shape: RoundedRectangleBorder(
+              borderRadius: AppRadius.borderRadiusMd,
+              side: BorderSide(
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
+            ),
+            leading: ExcludeSemantics(
+              child: Icon(icon, color: iconColor, size: DesignTokens.sizeIcon),
+            ),
+            title: ExcludeSemantics(child: Text(title)),
+            subtitle: ExcludeSemantics(
+              child: Text(detail, maxLines: 2, overflow: TextOverflow.ellipsis),
+            ),
+            trailing: trailing,
+          ),
         ),
-        leading: ExcludeSemantics(
-          child: Icon(icon, color: iconColor, size: DesignTokens.sizeIcon),
-        ),
-        title: ExcludeSemantics(child: Text(title)),
-        subtitle: ExcludeSemantics(
-          child: Text(detail, maxLines: 2, overflow: TextOverflow.ellipsis),
-        ),
-        trailing: trailing,
       ),
     ),
   );
@@ -1163,6 +1248,9 @@ class _DiskTile extends StatelessWidget {
           .tabular
           .copyWith(color: disk.warm ? tone : colorScheme.onSurfaceVariant),
     );
+    final onTap = disk.id.isEmpty
+        ? null
+        : () => context.push(ServiceRoutes.unraidDisk(disk.id));
 
     return Semantics(
       container: true,
@@ -1176,6 +1264,9 @@ class _DiskTile extends StatelessWidget {
         if (disk.hasErrors) unraidDiskErrorsClause(disk.numErrors!),
         disk.spunDown ? 'spun down' : '${disk.temp} degrees',
       ].join(', '),
+      hint: onTap == null ? null : 'opens ${unraidSlotName(disk.name)}',
+      onTap: onTap,
+      button: onTap != null,
       child: ExcludeSemantics(
         child: Padding(
           padding: const EdgeInsets.symmetric(
@@ -1185,85 +1276,90 @@ class _DiskTile extends StatelessWidget {
           child: Material(
             color: colorScheme.surface,
             borderRadius: AppRadius.borderRadiusMd,
-            child: Container(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(
-                border: Border.all(color: colorScheme.outlineVariant),
-                borderRadius: AppRadius.borderRadiusMd,
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      color: ServiceKey.unraid.accent.withValues(alpha: 0.12),
-                      borderRadius: AppRadius.borderRadiusSm,
+            child: InkWell(
+              borderRadius: AppRadius.borderRadiusMd,
+              excludeFromSemantics: true,
+              onTap: onTap,
+              child: Container(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                decoration: BoxDecoration(
+                  border: Border.all(color: colorScheme.outlineVariant),
+                  borderRadius: AppRadius.borderRadiusMd,
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: ServiceKey.unraid.accent.withValues(alpha: 0.12),
+                        borderRadius: AppRadius.borderRadiusSm,
+                      ),
+                      alignment: Alignment.center,
+                      child: Icon(
+                        Icons.storage_rounded,
+                        size: DesignTokens.sizeIcon,
+                        color: plateInk,
+                      ),
                     ),
-                    alignment: Alignment.center,
-                    child: Icon(
-                      Icons.storage_rounded,
-                      size: DesignTokens.sizeIcon,
-                      color: plateInk,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.row),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          unraidSlotName(disk.name),
-                          style: Theme.of(
-                            context,
-                          ).textTheme.bodyMedium!.weight(FontWeight.w600),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        if (details.isNotEmpty)
-                          Text.rich(
-                            TextSpan(
-                              // The whole line is amber only when the slot
-                              // itself is the fault (flagged by the array, or
-                              // running warm), as it was before the errors
-                              // clause; reported errors tint their own clause.
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(
-                                    color: disk.flagged || disk.warm
-                                        ? tone
-                                        : colorScheme.onSurfaceVariant,
-                                  ),
-                              children: [
-                                for (final (index, part)
-                                    in details.indexed) ...[
-                                  if (index > 0)
-                                    const TextSpan(text: dotSeparator),
-                                  TextSpan(
-                                    text: part,
-                                    // Only the errors clause takes the tone:
-                                    // a big drive is not a fault, and amber on
-                                    // the whole line would say it was.
-                                    style:
-                                        disk.hasErrors &&
-                                            index == details.length - 1
-                                        ? TextStyle(color: tone)
-                                        : null,
-                                  ),
-                                ],
-                              ],
-                            ),
-                            maxLines: stacked ? 3 : 2,
+                    const SizedBox(width: AppSpacing.row),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            unraidSlotName(disk.name),
+                            style: Theme.of(
+                              context,
+                            ).textTheme.bodyMedium!.weight(FontWeight.w600),
+                            maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                        if (stacked) ...[const SizedBox(height: 2), reading],
-                      ],
+                          if (details.isNotEmpty)
+                            Text.rich(
+                              TextSpan(
+                                // The whole line is amber only when the slot
+                                // itself is the fault (flagged by the array, or
+                                // running warm), as it was before the errors
+                                // clause; reported errors tint their own clause.
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      color: disk.flagged || disk.warm
+                                          ? tone
+                                          : colorScheme.onSurfaceVariant,
+                                    ),
+                                children: [
+                                  for (final (index, part)
+                                      in details.indexed) ...[
+                                    if (index > 0)
+                                      const TextSpan(text: dotSeparator),
+                                    TextSpan(
+                                      text: part,
+                                      // Only the errors clause takes the tone:
+                                      // a big drive is not a fault, and amber on
+                                      // the whole line would say it was.
+                                      style:
+                                          disk.hasErrors &&
+                                              index == details.length - 1
+                                          ? TextStyle(color: tone)
+                                          : null,
+                                    ),
+                                  ],
+                                ],
+                              ),
+                              maxLines: stacked ? 3 : 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          if (stacked) ...[const SizedBox(height: 2), reading],
+                        ],
+                      ),
                     ),
-                  ),
-                  if (!stacked) ...[
-                    const SizedBox(width: AppSpacing.sm),
-                    reading,
+                    if (!stacked) ...[
+                      const SizedBox(width: AppSpacing.sm),
+                      reading,
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
@@ -1364,6 +1460,11 @@ class _ContainerTile extends ConsumerWidget {
       container: true,
       explicitChildNodes: true,
       label: '${container.name}, ${container.summary}',
+      hint: container.id.isEmpty ? null : 'opens ${container.name}',
+      onTap: container.id.isEmpty
+          ? null
+          : () => context.push(ServiceRoutes.unraidContainer(container.id)),
+      button: container.id.isNotEmpty,
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
@@ -1372,100 +1473,107 @@ class _ContainerTile extends ConsumerWidget {
         child: Material(
           color: colorScheme.surface,
           borderRadius: AppRadius.borderRadiusMd,
-          child: Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(
-              border: Border.all(color: colorScheme.outlineVariant),
-              borderRadius: AppRadius.borderRadiusMd,
-            ),
-            child: Row(
-              children: [
-                ExcludeSemantics(
-                  child: Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      color: tone.withValues(alpha: 0.12),
-                      borderRadius: AppRadius.borderRadiusSm,
-                    ),
-                    alignment: Alignment.center,
-                    child: Icon(
-                      _glyph,
-                      size: DesignTokens.sizeIcon,
-                      color: tone,
+          child: InkWell(
+            borderRadius: AppRadius.borderRadiusMd,
+            excludeFromSemantics: true,
+            onTap: container.id.isEmpty
+                ? null
+                : () =>
+                      context.push(ServiceRoutes.unraidContainer(container.id)),
+            child: Container(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(
+                border: Border.all(color: colorScheme.outlineVariant),
+                borderRadius: AppRadius.borderRadiusMd,
+              ),
+              child: Row(
+                children: [
+                  ExcludeSemantics(
+                    child: Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: tone.withValues(alpha: 0.12),
+                        borderRadius: AppRadius.borderRadiusSm,
+                      ),
+                      alignment: Alignment.center,
+                      child: Icon(
+                        _glyph,
+                        size: DesignTokens.sizeIcon,
+                        color: tone,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: AppSpacing.row),
-                Expanded(
-                  child: ExcludeSemantics(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                container.name,
-                                style: Theme.of(
-                                  context,
-                                ).textTheme.bodyMedium!.weight(FontWeight.w600),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                  const SizedBox(width: AppSpacing.row),
+                  Expanded(
+                    child: ExcludeSemantics(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  container.name,
+                                  style: Theme.of(context).textTheme.bodyMedium!
+                                      .weight(FontWeight.w600),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
-                            ),
-                            if (container.isUpdateAvailable) ...[
-                              const SizedBox(width: 6),
-                              const UpdateBadge(),
+                              if (container.isUpdateAvailable) ...[
+                                const SizedBox(width: 6),
+                                const UpdateBadge(),
+                              ],
                             ],
-                          ],
-                        ),
-                        Text(
-                          container.summary,
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(
-                                // A deliberate stop says so in the ordinary
-                                // metadata voice; only a fault borrows the
-                                // tone, so amber on this screen always means
-                                // something to look at.
-                                color: neutral
-                                    ? colorScheme.onSurfaceVariant
-                                    : tone,
-                              ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
+                          ),
+                          Text(
+                            container.summary,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  // A deliberate stop says so in the ordinary
+                                  // metadata voice; only a fault borrows the
+                                  // tone, so amber on this screen always means
+                                  // something to look at.
+                                  color: neutral
+                                      ? colorScheme.onSurfaceVariant
+                                      : tone,
+                                ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                CapabilityGatedAction.icon(
-                  service: ServiceKey.unraid,
-                  connectionId: connectionId,
-                  resource: UnraidResource.docker.name,
-                  hint: unraidDockerCopy.hint,
-                  blockedMessage:
-                      'This Unraid key can\'t start or stop '
-                      'containers.',
-                  tooltip: '${unraidContainerVerb(action)} ${container.name}',
-                  onTap: () => runUnraidContainerAction(
-                    context,
-                    ref,
-                    container: container,
-                    action: action,
+                  CapabilityGatedAction.icon(
+                    service: ServiceKey.unraid,
                     connectionId: connectionId,
+                    resource: UnraidResource.docker.name,
+                    hint: unraidDockerCopy.hint,
+                    blockedMessage:
+                        'This Unraid key can\'t start or stop '
+                        'containers.',
+                    tooltip: '${unraidContainerVerb(action)} ${container.name}',
+                    onTap: () => runUnraidContainerAction(
+                      context,
+                      ref,
+                      container: container,
+                      action: action,
+                      connectionId: connectionId,
+                    ),
+                    icon: Icon(
+                      starting
+                          ? Icons.play_circle_outline_rounded
+                          : Icons.stop_circle_outlined,
+                      color: starting
+                          ? statusToneColor(colorScheme, StatusTone.success)
+                          : null,
+                      size: DesignTokens.sizeIcon,
+                    ),
                   ),
-                  icon: Icon(
-                    starting
-                        ? Icons.play_circle_outline_rounded
-                        : Icons.stop_circle_outlined,
-                    color: starting
-                        ? statusToneColor(colorScheme, StatusTone.success)
-                        : null,
-                    size: DesignTokens.sizeIcon,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

@@ -57,6 +57,7 @@ void main() {
   ) async {
     for (final screen in const <Widget>[
       NzbgetHistoryScreen(),
+      NzbgetServersScreen(),
       NzbgetFeedsScreen(),
       NzbgetMessagesScreen(),
     ]) {
@@ -273,6 +274,118 @@ void main() {
       expect(find.text('Retry'), findsOneWidget);
     },
   );
+
+  group('Servers', () {
+    testWidgets('lists what the config says about each news server', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        screen: const NzbgetServersScreen(),
+        overrides: [
+          nzbgetServersProvider.overrideWith(
+            (ref) async => const [
+              NzbgetServer(
+                index: 1,
+                host: 'news.example.net',
+                port: 563,
+                encryption: 'tls',
+                connections: 10,
+                joinGroup: false,
+              ),
+              NzbgetServer(
+                index: 2,
+                host: 'backup.example.net',
+                port: 119,
+                encryption: 'no',
+                connections: 2,
+                joinGroup: true,
+              ),
+            ],
+          ),
+        ],
+      );
+
+      expect(find.text('Configured servers'), findsOneWidget);
+      expect(find.text('news.example.net:563'), findsOneWidget);
+      expect(find.text('backup.example.net:119'), findsOneWidget);
+      expect(find.text('TLS\u00A0· 10 connections'), findsOneWidget);
+      expect(
+        find.text('Plain connection\u00A0· 2 connections\u00A0· joins a group'),
+        findsOneWidget,
+      );
+      // One sentence per row, and no credential in it.
+      expect(
+        find.semantics.byLabel(
+          'Server 1, news.example.net:563, TLS, 10 connections',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('password'), findsNothing);
+    });
+
+    testWidgets('a server that reported no connections is not called zero', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        screen: const NzbgetServersScreen(),
+        overrides: [
+          nzbgetServersProvider.overrideWith(
+            (ref) async => const [
+              NzbgetServer(
+                index: 1,
+                host: 'news.example.net',
+                port: 0,
+                encryption: '',
+                connections: 0,
+                joinGroup: false,
+              ),
+            ],
+          ),
+        ],
+      );
+
+      expect(find.text('news.example.net'), findsOneWidget);
+      expect(find.text('Encryption not reported'), findsOneWidget);
+      expect(find.textContaining('connections'), findsNothing);
+    });
+
+    testWidgets('a config that failed says so and offers Retry', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        screen: const NzbgetServersScreen(),
+        overrides: [
+          nzbgetServersProvider.overrideWith(
+            (ref) => Future.error(Exception('offline')),
+          ),
+        ],
+      );
+
+      expect(find.byType(InlineErrorRetry), findsOneWidget);
+      expect(
+        find.textContaining('its news servers are not shown'),
+        findsOneWidget,
+      );
+      expect(find.text('Retry'), findsOneWidget);
+    });
+
+    testWidgets('a config with no server says so in words', (tester) async {
+      await _pump(
+        tester,
+        screen: const NzbgetServersScreen(),
+        overrides: [
+          nzbgetServersProvider.overrideWith(
+            (ref) async => const <NzbgetServer>[],
+          ),
+        ],
+      );
+
+      expect(find.text('No configured servers'), findsOneWidget);
+    });
+  });
 }
 
 Future<void> _pump(

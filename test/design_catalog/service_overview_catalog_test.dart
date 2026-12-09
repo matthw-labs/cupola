@@ -31,6 +31,8 @@ import 'package:cupola/features/movies/data/radarr_service.dart';
 import 'package:cupola/features/movies/domain/models/radarr_movie.dart';
 import 'package:cupola/features/movies/presentation/radarr_overview_screen.dart';
 import 'package:cupola/features/music/domain/models/lidarr_artist.dart';
+import 'package:cupola/features/readarr/domain/models/readarr_models.dart';
+import 'package:cupola/features/readarr/domain/readarr_author_caption.dart';
 import 'package:cupola/features/series/presentation/sonarr_overview_provider.dart';
 import 'package:cupola/features/services/domain/service_summary.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
@@ -858,6 +860,44 @@ void main() {
         ],
       ),
       CatalogScene(
+        'Readarr Overview rail · Recently added: the authors are round, as in '
+        'the Library, and the caption is the book counts the author record '
+        'holds',
+        (_) => Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.md),
+          child: ServicePosterRail<ReadarrAuthor>(
+            service: ServiceKey.readarr,
+            items: [
+              for (final (id, name, books, files) in const [
+                (1, 'Samantha Harvey', 4, 4),
+                (2, 'Percival Everett', 12, 9),
+                (3, 'Ursula K. Le Guin', 21, 21),
+              ])
+                ReadarrAuthor(
+                  id: id,
+                  authorName: name,
+                  monitored: true,
+                  bookCount: books,
+                  bookFileCount: files,
+                ),
+            ],
+            idOf: (author) => author.id,
+            titleOf: (author) => author.authorName,
+            imagesOf: (author) => author.images,
+            fallbackIcon: Icons.person_outline_rounded,
+            captionOf: readarrAuthorCaption,
+            tileShape: MediaBrowseTileShape.circle,
+            onTap: (_, _, _) {},
+          ),
+        ),
+        width: 390,
+        height: 220,
+        // The rail reads no connection here: the artwork is the fallback.
+        overrides: [
+          activeInstanceProvider(ServiceKey.readarr).overrideWithValue(null),
+        ],
+      ),
+      CatalogScene(
         'StreamOverviewScreen(service: emby) · an Emby room · the identity '
         'line and readouts, Now playing with the one session, and the '
         'Libraries the server lists, all read from the fake Emby',
@@ -866,6 +906,17 @@ void main() {
         ),
         width: 390,
         height: 700,
+      ),
+      CatalogScene(
+        'StreamOverviewScreen(service: emby) · the Server region on a '
+        'MediaBrowser server: the box\'s name, its platform and whether it '
+        'holds an update, from /System/Info',
+        (_) => const EmbyWorldScope(
+          child: StreamOverviewScreen(service: ServiceKey.emby, topPadding: 0),
+        ),
+        width: 390,
+        height: 1500,
+        id: 'emby-server-facts',
       ),
       CatalogScene(
         'StreamOverviewScreen(service: emby) · a desktop window at 1280: Now '

@@ -190,6 +190,25 @@ class NzbgetClient {
     return nzbgetFeedsFromConfig(await _call('config'));
   }
 
+  /// The configured categories, read from the same `config` document feeds
+  /// read: NZBGet has no `get_cats` call, so numbered `CategoryN.*` options are
+  /// the protocol's own way to enumerate them. Only a category's name leaves
+  /// this method; the rest of the document, credentials included, is dropped
+  /// with the response, as [feeds] explains.
+  Future<List<NzbgetCategory>> categories() async {
+    return nzbgetCategoriesFromConfig(await _call('config'));
+  }
+
+  /// The configured news servers, read from the same `config` document.
+  ///
+  /// Only the five non-secret `ServerN.*` fields [NzbgetServer] models are
+  /// kept: `Host`, `Port`, `Encryption`, `Connections` and `JoinGroup`. A
+  /// server's username and password are never read into a model, stored or
+  /// logged.
+  Future<List<NzbgetServer>> servers() async {
+    return nzbgetServersFromConfig(await _call('config'));
+  }
+
   /// Recent screen-log entries. `log` accepts positional `(IDFrom, count)` and
   /// requires one of the two values to be zero; using a count asks for the most
   /// recent [limit] records without maintaining a client-side cursor.
@@ -265,9 +284,22 @@ class NzbgetClient {
     return result == true;
   }
 
-  Future<bool> pauseGroup(int nzbId) => editQueue('GroupPause', [nzbId]);
-  Future<bool> resumeGroup(int nzbId) => editQueue('GroupResume', [nzbId]);
-  Future<bool> deleteGroup(int nzbId) => editQueue('GroupDelete', [nzbId]);
+  /// Pauses every group in [nzbIds]. One call for the whole selection: the
+  /// JSON-RPC command takes the ids as one list, so a bulk action is never a
+  /// loop of requests whose halfway state nobody can read.
+  Future<bool> pauseGroups(List<int> nzbIds) => editQueue('GroupPause', nzbIds);
+
+  /// Resumes every group in [nzbIds], in one call, as [pauseGroups].
+  Future<bool> resumeGroups(List<int> nzbIds) =>
+      editQueue('GroupResume', nzbIds);
+
+  /// Removes every group in [nzbIds], in one call, as [pauseGroups].
+  Future<bool> deleteGroups(List<int> nzbIds) =>
+      editQueue('GroupDelete', nzbIds);
+
+  Future<bool> pauseGroup(int nzbId) => pauseGroups([nzbId]);
+  Future<bool> resumeGroup(int nzbId) => resumeGroups([nzbId]);
+  Future<bool> deleteGroup(int nzbId) => deleteGroups([nzbId]);
   Future<bool> deleteHistory(int nzbId) => editQueue('HistoryDelete', [nzbId]);
 
   void close({bool force = false}) => _dio.close(force: force);

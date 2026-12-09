@@ -22,10 +22,11 @@ import 'package:flutter_test/flutter_test.dart';
 /// * **A-07** removing an author: the client has `deleteAuthor`, but the lab
 ///   cannot create a throwaway author, and deleting one of the six seeded
 ///   authors cannot be undone without stopping the container.
-/// * **A-08** the library filters: the author wall draws no status badge, so
-///   `MediaBrowseScaffold` draws no status chips either. All is the only
-///   filter Readarr has; the test proves the library and the counts the
-///   author's caption reads.
+/// * **A-08** the library filters: the author wall resolves a status per author
+///   from the counts this test reads, so `MediaBrowseScaffold` draws Available,
+///   Missing, In queue and Unmonitored over them; this suite reads the wire, so
+///   it proves the library and the counts the status and the caption read, not
+///   the chips themselves.
 void main() {
   const readarr = 'http://127.0.0.1:8787/api/v1';
 

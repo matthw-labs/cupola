@@ -34,7 +34,8 @@ Do: declare only the orders your model can answer, and pass `cutoffUnmetIds` as 
 Each sheet is drawn in the dark and the light room; the wall also in a 1280 desktop window.
 
 - The library under Title A–Z, Lidarr's circular wall, no sort choices and no cutoff source.
-- A wall with no status to resolve (Readarr's Authors): the sort control alone on the strip and no status chips, the strip not drawn when there is no sort either, and an empty library with its own glyph and line.
+- Readarr's Authors resolve a status from each author's own counts (the book counts in the caption answer Available, Missing or Unmonitored), with the queue walk indexed by author over them, so the strip carries All · Available · Missing · In queue · Unmonitored. A circular tile has no corner for a dot: the caption carries the completeness and the tile's spoken value carries the status word.
+- A wall with no status to resolve: the sort control alone on the strip and no status chips, the strip not drawn when there is no sort either, and an empty library with its own glyph and line.
 - Finding on Music: your library (`el`: two sections with counts, the states, the caption), your library with nothing found, Lidarr with results (held, not held, left alone), asked, the catalog that did not answer, nothing found, Lidarr that did not answer; the library and Lidarr scopes at 200%; the library on a 1280 desktop window.
 - Finding on Movies: your library (`sh`: the count and noun, posters with year and runtime, `Available` and `Missing`), your library with nothing found (the Radarr button), Radarr's lookup (held and not held), asked, found nothing, did not answer; text at 200% in both scopes. On Series: your library (`2 series`, seasons). On Authors: the library only, with and without a match (no control, no button).
 - A short Title A–Z library (Lidarr, eleven artists): one run with no letter headings and no strip; the letters come with the strip from forty titles.

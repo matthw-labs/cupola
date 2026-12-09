@@ -1350,6 +1350,75 @@ class PlexClient implements StreamServerClient {
     return plexPlaylistsFromJson(container['Metadata']);
   }
 
+  /// The server's local system accounts: `GET /accounts` (the Plex Media
+  /// Server OpenAPI, `paths./accounts.get`, a token with the `admin` scope).
+  ///
+  /// Two shapes are read, because the spec and the server disagree: the spec
+  /// models `MediaContainer.Directory[]`, and a real server answers
+  /// `MediaContainer.Account[]`. `Account` leads and `Directory` is the
+  /// fallback, so neither answer is a lost list.
+  ///
+  /// Throws on a remote failure: a 401 or 403 here is a token that is not an
+  /// administrator's, and the tab draws the same calm note Jellyfin's Users
+  /// does rather than an empty household.
+  Future<List<PlexAccount>> getAccounts() async {
+    final container = await _container('/accounts');
+    return plexAccountsFromJson(container['Account'] ?? container['Directory']);
+  }
+
+  /// The Butler maintenance tasks: `GET /butler` (the Plex Media Server
+  /// OpenAPI, `paths./butler.get`), which answers `ButlerTasks.ButlerTask[]`.
+  ///
+  /// Not through [_container]: the spec's answer is a bare `ButlerTasks` at the
+  /// root, and some builds wrap it in a `MediaContainer` all the same. Both are
+  /// unwrapped here so either server shape lists.
+  ///
+  /// Read-only, like Jellyfin's Tasks: `POST /butler/{butlerTask}` exists in the
+  /// spec, and no surface offers it while the Jellyfin sibling offers no
+  /// `Run now` of its own.
+  Future<List<PlexButlerTask>> getButlerTasks() async {
+    try {
+      final response = await _api.get('/butler');
+      final raw = response.data;
+      if (raw is! Map) return const [];
+      final body = raw['MediaContainer'] is Map
+          ? (raw['MediaContainer'] as Map).cast<String, dynamic>()
+          : raw.cast<String, dynamic>();
+      final tasks = body['ButlerTasks'];
+      final rows = tasks is Map ? tasks['ButlerTask'] : null;
+      return plexButlerTasksFromJson(rows);
+    } on DioException catch (e) {
+      throw _mapDioError(e);
+    }
+  }
+
+  /// What was watched, newest first: `GET /status/sessions/history/all` (the
+  /// Plex Media Server OpenAPI, `paths./status/sessions/history/all.get`).
+  ///
+  /// Paged as the spec asks: `X-Plex-Container-Start` and
+  /// `X-Plex-Container-Size`, sorted by `viewedAt:desc`. One page is read; the
+  /// History view lists it whole, as the MediaBrowser servers' log list does.
+  ///
+  /// **Who is in the answer is the server's decision.** The endpoint's own
+  /// description is "Admin can see all users, others can only see their own",
+  /// so the client filters nothing and every token gets its own honest list.
+  Future<List<PlexHistoryEntry>> getPlaybackHistory({
+    int start = 0,
+    int size = 50,
+    CancelToken? cancelToken,
+  }) async {
+    final container = await _container(
+      '/status/sessions/history/all',
+      queryParameters: {
+        'sort': 'viewedAt:desc',
+        'X-Plex-Container-Start': '$start',
+        'X-Plex-Container-Size': '$size',
+      },
+      cancelToken: cancelToken,
+    );
+    return plexHistoryFromJson(container['Metadata']);
+  }
+
   /// `GET /hubs/search`: the library search, in the server's own bands.
   ///
   /// **The hubs are the answer and are handed back whole.** Plex has already

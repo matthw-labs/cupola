@@ -1,6 +1,6 @@
 import 'package:cupola/features/settings/domain/service_key.dart';
 
-enum ServiceType { movies, series, music, discover }
+enum ServiceType { movies, series, music, books, discover }
 
 /// Human-readable display titles for [ServiceType].
 extension ServiceTypeDisplay on ServiceType {
@@ -12,6 +12,8 @@ extension ServiceTypeDisplay on ServiceType {
         return 'Series';
       case ServiceType.music:
         return 'Music';
+      case ServiceType.books:
+        return 'Books';
       case ServiceType.discover:
         return 'Requests';
     }
@@ -29,6 +31,7 @@ extension ServiceTypeDisplay on ServiceType {
     ServiceType.movies => ServiceKey.radarr,
     ServiceType.series => ServiceKey.sonarr,
     ServiceType.music => ServiceKey.lidarr,
+    ServiceType.books => ServiceKey.readarr,
     ServiceType.discover => ServiceKey.seerr,
   };
 }

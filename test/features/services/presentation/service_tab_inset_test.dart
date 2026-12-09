@@ -62,9 +62,8 @@ import 'package:cupola/features/qbittorrent/presentation/qbittorrent_provider.da
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_rss_provider.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_rss_screen.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_screen.dart';
+import 'package:cupola/features/qbittorrent/presentation/qbittorrent_session_screen.dart';
 import 'package:cupola/features/readarr/data/readarr_service.dart';
-import 'package:cupola/features/readarr/presentation/readarr_activity_screen.dart';
-import 'package:cupola/features/readarr/presentation/readarr_history_screen.dart';
 import 'package:cupola/features/readarr/presentation/readarr_library_screen.dart';
 import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_provider.dart';
@@ -107,6 +106,7 @@ import 'package:cupola/features/transmission/presentation/transmission_provider.
 import 'package:cupola/features/transmission/presentation/transmission_tab_screens.dart';
 import 'package:cupola/features/unraid/presentation/unraid_provider.dart';
 import 'package:cupola/features/unraid/presentation/unraid_screen.dart';
+import 'package:cupola/features/unraid/presentation/unraid_system_screen.dart';
 
 import '../../../test_helpers/capability_overrides.dart';
 import '../../../test_helpers/fake_api_client.dart';
@@ -634,13 +634,14 @@ void main() {
         service: ServiceKey.readarr,
         tab: ServiceTab.queue,
         overrides: overrides,
-        child: const ReadarrActivityScreen(
-          mode: ReadarrActivityMode.queue,
+        child: const ArrTabScreen(
+          serviceType: ServiceType.books,
+          mode: ArrTabMode.queue,
           topPadding: _hostedTopPadding,
         ),
       );
 
-      expect(find.text('Queue is empty'), findsOneWidget);
+      expect(find.text('Nothing in the queue'), findsOneWidget);
       expectClearsTheBar(tester, find.byType(AppEmptyState));
     });
 
@@ -650,8 +651,9 @@ void main() {
         service: ServiceKey.readarr,
         tab: ServiceTab.wanted,
         overrides: overrides,
-        child: const ReadarrActivityScreen(
-          mode: ReadarrActivityMode.wanted,
+        child: const ArrTabScreen(
+          serviceType: ServiceType.books,
+          mode: ArrTabMode.wanted,
           topPadding: _hostedTopPadding,
         ),
       );
@@ -666,7 +668,11 @@ void main() {
         service: ServiceKey.readarr,
         tab: ServiceTab.history,
         overrides: overrides,
-        child: const ReadarrHistoryScreen(topPadding: _hostedTopPadding),
+        child: const ArrTabScreen(
+          serviceType: ServiceType.books,
+          mode: ArrTabMode.history,
+          topPadding: _hostedTopPadding,
+        ),
       );
 
       expect(find.text('No history yet'), findsOneWidget);
@@ -705,6 +711,20 @@ void main() {
       );
 
       expectClearsTheBar(tester, find.byType(SectionHeader));
+    });
+
+    testWidgets('qBittorrent Session starts below the tab bar', (tester) async {
+      await pumpHosted(
+        tester,
+        service: ServiceKey.qbittorrent,
+        tab: ServiceTab.session,
+        overrides: [transferInfoProvider.overrideWith((ref) => _pending())],
+        child: const QbittorrentSessionScreen(topPadding: _hostedTopPadding),
+      );
+
+      // While the session is being read the page draws its skeleton: that is
+      // its first content, and it starts under the bar like the rows do.
+      expectClearsTheBar(tester, find.byType(ListRowsShimmer));
     });
 
     testWidgets('SABnzbd History draws its filter pills below the tab bar', (
@@ -746,6 +766,18 @@ void main() {
       );
 
       expectClearsTheBar(tester, find.byType(ListRowsShimmer));
+    });
+
+    testWidgets('NZBGet Servers starts below the tab bar', (tester) async {
+      await pumpHosted(
+        tester,
+        service: ServiceKey.nzbget,
+        tab: ServiceTab.servers,
+        overrides: [nzbgetServersProvider.overrideWith((ref) => _pending())],
+        child: const NzbgetServersScreen(topPadding: _hostedTopPadding),
+      );
+
+      expectClearsTheBar(tester, find.byType(SectionHeader));
     });
 
     testWidgets('NZBGet Feeds starts below the tab bar', (tester) async {
@@ -846,18 +878,33 @@ void main() {
       await pumpHosted(
         tester,
         service: ServiceKey.unraid,
-        tab: ServiceTab.array,
+        tab: ServiceTab.storage,
         overrides: [
           serviceSummaryProvider(
             ServiceKey.unraid,
           ).overrideWith((ref) => _pending()),
           unraidArrayProvider.overrideWith((ref) => _pending()),
         ],
-        child: const UnraidScreen.array(topPadding: _hostedTopPadding),
+        child: const UnraidScreen.storage(topPadding: _hostedTopPadding),
       );
 
       // No tab root prints a heading (the tab bar names the place), so the
       // first thing on the page is the slots' skeleton.
+      expectClearsTheBar(tester, find.byType(ListRowsShimmer));
+    });
+
+    testWidgets('Unraid System starts below the tab bar', (tester) async {
+      await pumpHosted(
+        tester,
+        service: ServiceKey.unraid,
+        tab: ServiceTab.system,
+        overrides: [
+          unraidServicesProvider.overrideWith((ref) => _pending()),
+          unraidVarsProvider.overrideWith((ref) => _pending()),
+        ],
+        child: const UnraidSystemScreen(topPadding: _hostedTopPadding),
+      );
+
       expectClearsTheBar(tester, find.byType(ListRowsShimmer));
     });
 
@@ -1258,9 +1305,47 @@ void main() {
       await pumpHosted(
         tester,
         service: ServiceKey.plex,
-        tab: ServiceTab.playlists,
+        tab: ServiceTab.libraries,
         overrides: [plexPlaylistsProvider.overrideWith((ref) => _pending())],
         child: const PlexPlaylistsScreen(topPadding: _hostedTopPadding),
+      );
+
+      expectClearsTheBar(tester, find.byType(ListRowsShimmer));
+    });
+
+    testWidgets('Plex Users starts below the tab bar', (tester) async {
+      await pumpHosted(
+        tester,
+        service: ServiceKey.plex,
+        tab: ServiceTab.users,
+        overrides: [plexAccountsProvider.overrideWith((ref) => _pending())],
+        child: const PlexUsersScreen(topPadding: _hostedTopPadding),
+      );
+
+      expectClearsTheBar(tester, find.byType(ListRowsShimmer));
+    });
+
+    testWidgets('Plex Tasks starts below the tab bar', (tester) async {
+      await pumpHosted(
+        tester,
+        service: ServiceKey.plex,
+        tab: ServiceTab.tasks,
+        overrides: [plexButlerTasksProvider.overrideWith((ref) => _pending())],
+        child: const PlexTasksScreen(topPadding: _hostedTopPadding),
+      );
+
+      expectClearsTheBar(tester, find.byType(ListRowsShimmer));
+    });
+
+    testWidgets('Jellyfin Playlists starts below the tab bar', (tester) async {
+      await pumpHosted(
+        tester,
+        service: ServiceKey.jellyfin,
+        tab: ServiceTab.libraries,
+        overrides: [
+          jellyfinPlaylistsProvider.overrideWith((ref) => _pending()),
+        ],
+        child: const JellyfinPlaylistsScreen(topPadding: _hostedTopPadding),
       );
 
       expectClearsTheBar(tester, find.byType(ListRowsShimmer));

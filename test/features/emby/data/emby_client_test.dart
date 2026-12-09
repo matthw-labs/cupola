@@ -79,6 +79,41 @@ void main() {
       expect(adapter.lastUri!.path, '/emby/System/Info/Public');
     });
 
+    test(
+      'playlists are the item query under /emby, with its own ids',
+      () async {
+        final adapter = CapturingHttpAdapter(
+          response: jsonFixtureMap('jellyfin/playlists.json'),
+        );
+
+        final playlists = await _client(adapter).getPlaylists();
+
+        expect(adapter.lastUri!.path, '/emby/Items');
+        expect(
+          adapter.lastUri!.queryParameters['includeItemTypes'],
+          'Playlist',
+        );
+        expect(adapter.lastUri!.queryParameters['recursive'], 'true');
+        expect(adapter.lastUri!.queryParameters['userId'], _viewerId);
+        expect(playlists.first.title, 'Film night');
+        expect(playlists.first.itemCount, 3);
+      },
+    );
+
+    test('server facts read /emby/System/Info and keep what it said', () async {
+      final adapter = CapturingHttpAdapter(
+        response: jsonFixtureMap('emby/system_info.json'),
+      );
+
+      final facts = await _client(adapter).getServerFacts();
+
+      expect(adapter.lastUri!.path, '/emby/System/Info');
+      expect(facts.serverName, 'Emby');
+      expect(facts.operatingSystem, 'Linux');
+      expect(facts.version, '4.10.2.0');
+      expect(facts.hasUpdateAvailable, isFalse);
+    });
+
     test('the key is X-Emby-Token, and Authorization is never sent', () async {
       final adapter = CapturingHttpAdapter(
         response: jsonFixtureList('emby/sessions_active.json'),

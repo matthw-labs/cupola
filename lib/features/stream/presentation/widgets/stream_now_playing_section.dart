@@ -349,8 +349,9 @@ class StreamNowPlayingSection extends ConsumerWidget {
   static const int _posterWidth = 108;
 
   /// The way to the viewer's page in Tracearr, for a Plex card, when Tracearr
-  /// is set up and knows who they are: Plex has no Users tab to hold that
-  /// door (Jellyfin's and Emby's Users rows lead there). Null otherwise.
+  /// is set up and knows who they are: Plex's Users row leads there too (as
+  /// Jellyfin's and Emby's do), and the session disc is the shortcut beside it.
+  /// Null otherwise.
   VoidCallback? _personHandler(
     BuildContext context,
     WidgetRef ref,

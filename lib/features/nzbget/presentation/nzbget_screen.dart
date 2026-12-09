@@ -90,6 +90,7 @@ class _NzbgetDashboard extends ConsumerWidget {
         groups != null &&
         nzbgetQueueStoppedByDisk(status, groups);
     final paused = status?.paused ?? false;
+    final selected = ref.watch(selectedNzbgetIdsProvider);
     final positions = {
       for (final (index, group) in (groups ?? const <NzbgetGroup>[]).indexed)
         group: index,
@@ -116,7 +117,7 @@ class _NzbgetDashboard extends ConsumerWidget {
       };
     }
 
-    return ClientQueueBrowser<NzbgetGroup>(
+    final browser = ClientQueueBrowser<NzbgetGroup>(
       key: ValueKey(ref.watch(activeInstanceProvider(ServiceKey.nzbget))?.id),
       service: ServiceKey.nzbget,
       topPadding: topPadding,
@@ -157,6 +158,9 @@ class _NzbgetDashboard extends ConsumerWidget {
         sampleAge: sampleAge,
         reason: readings[row]?.reason,
         showSize: sort == DownloadQueueSort.size,
+        selected: selected.contains(row.nzbId),
+        managingSelection: selected.isNotEmpty,
+        onToggleSelection: () => _toggleSelection(ref, row.nzbId),
       ),
       actions: const _NzbgetActionsBar(),
       band: clientQueueBand(
@@ -173,6 +177,15 @@ class _NzbgetDashboard extends ConsumerWidget {
       },
       onRetry: () => ref.invalidate(nzbgetQueueProvider),
       emptyTitle: 'Queue is empty',
+    );
+
+    // The selection bar is the qBittorrent one, in the same place: pinned
+    // below the list, over the floating nav bar.
+    return Column(
+      children: [
+        Expanded(child: browser),
+        const _NzbgetSelectionBar(),
+      ],
     );
   }
 }
@@ -193,7 +206,9 @@ final _nzbgetInvalidateAfterAction = <ProviderOrFamily>[
   nzbgetHistoryProvider,
 ];
 
-/// Global controls: add an NZB by URL and pause/resume the whole queue.
+/// Everything a queue-wide action or a pull re-reads: the queue, its history
+/// and the service's readout. Adding an NZB is the band's action now, on every
+/// tab, as qBittorrent's Add is.
 void _invalidateAll(WidgetRef ref) {
   ref.invalidate(nzbgetStatusProvider);
   ref.invalidate(nzbgetQueueProvider);
@@ -215,113 +230,141 @@ class _NzbgetActionsBar extends ConsumerWidget {
     // first fetch, and a tap in that window sent `pausedownload()` to something
     // that was already paused. The toggle is inert until its state is known.
     final paused = ref.watch(nzbgetStatusProvider).value?.paused;
-    return Wrap(
-      alignment: WrapAlignment.end,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        FilledButton(
-          onPressed: () => _showAddNzbDialog(context, ref),
-          child: const Text('Add NZB'),
-        ),
-        PopupMenuButton<bool>(
-          tooltip: 'Queue options',
-          enabled: paused != null,
-          onSelected: (_) {
-            if (paused == null) return;
-            HapticFeedback.selectionClick();
-            runNzbgetAction(
-              context,
-              ref,
-              action: (c) => paused ? c.resumeDownload() : c.pauseDownload(),
-              successMessage: paused
-                  ? 'Downloads resumed'
-                  : 'Downloads stopped',
-              failureMessage: paused
-                  ? 'Could not resume downloads'
-                  : 'Could not stop downloads',
-              invalidate: _nzbgetInvalidateAfterAction,
-            );
-          },
-          itemBuilder: (context) => [
-            PopupMenuItem(
-              value: true,
-              child: Text(paused == true ? 'Resume all' : 'Stop all'),
-            ),
-          ],
+    return PopupMenuButton<bool>(
+      tooltip: 'Queue options',
+      enabled: paused != null,
+      onSelected: (_) {
+        if (paused == null) return;
+        HapticFeedback.selectionClick();
+        runNzbgetAction(
+          context,
+          ref,
+          action: (c) => paused ? c.resumeDownload() : c.pauseDownload(),
+          successMessage: paused ? 'Downloads resumed' : 'Downloads stopped',
+          failureMessage: paused
+              ? 'Could not resume downloads'
+              : 'Could not stop downloads',
+          invalidate: _nzbgetInvalidateAfterAction,
+        );
+      },
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: true,
+          child: Text(paused == true ? 'Resume all' : 'Stop all'),
         ),
       ],
     );
   }
 }
 
-/// Prompts for an NZB URL and enqueues it via `append`.
-Future<void> _showAddNzbDialog(BuildContext context, WidgetRef ref) async {
-  final url = (await showDialog<String>(
-    context: context,
-    builder: (context) => const _AddNzbDialog(),
-  ))?.trim();
-  if (url == null || url.isEmpty || !context.mounted) return;
-
-  // NZBGet fetches the URL server-side; the filename is only a display label.
-  final name = url.split('/').last.split('?').first;
-  await runNzbgetAction(
-    context,
-    ref,
-    action: (c) => c.append(name.isEmpty ? 'cupola.nzb' : name, url),
-    successMessage: 'NZB added',
-    failureMessage: 'Could not add the NZB',
-    invalidate: _nzbgetInvalidateAfterAction,
-  );
-}
-
-/// The URL field of the add flow. Pops with the text on Add, null on Cancel.
+/// The bar that stands up while jobs are selected.
 ///
-/// A widget of its own so the field's controller lives exactly as long as the
-/// field. It used to be disposed the moment `showDialog` returned, which is
-/// when the route *starts* its exit animation, with the field still on screen
-/// and still listening to it: the dialog failed while closing, on Add, Cancel
-/// and a tap outside alike.
-class _AddNzbDialog extends StatefulWidget {
-  const _AddNzbDialog();
+/// The bar both torrent clients show ([QueueSelectionBar]), with the three
+/// commands NZBGet has for a set of groups. Each is one `editqueue` call with
+/// the whole list of ids, never a loop: the server either takes the set or
+/// answers the one failure the toast names.
+class _NzbgetSelectionBar extends ConsumerWidget {
+  const _NzbgetSelectionBar();
 
   @override
-  State<_AddNzbDialog> createState() => _AddNzbDialogState();
-}
-
-class _AddNzbDialogState extends State<_AddNzbDialog> {
-  final _controller = TextEditingController();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Add NZB by URL'),
-      content: TextField(
-        controller: _controller,
-        autofocus: true,
-        keyboardType: TextInputType.url,
-        decoration: const InputDecoration(
-          labelText: 'NZB URL',
-          hintText: 'https://…/download.nzb',
-        ),
-      ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selected = ref.watch(selectedNzbgetIdsProvider);
+    final ids = selected.toList()..sort();
+    return QueueSelectionBar(
+      count: ids.length,
+      cancelKey: const ValueKey('nzbget-selection-cancel'),
+      onCancel: () => clearNzbgetSelection(ref),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+        QueueSelectionAction(
+          buttonKey: const ValueKey('nzbget-selection-resume'),
+          icon: Icons.play_arrow_rounded,
+          label: 'Resume',
+          onPressed: () => runNzbgetAction(
+            context,
+            ref,
+            action: (c) => c.resumeGroups(ids),
+            successMessage: 'Jobs resumed',
+            failureMessage: 'Could not resume the jobs',
+            invalidate: _nzbgetInvalidateAfterAction,
+          ),
         ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(_controller.text),
-          child: const Text('Add'),
+        QueueSelectionAction(
+          buttonKey: const ValueKey('nzbget-selection-stop'),
+          // An action, not a fault: the same glyph and word the single-job
+          // menu uses.
+          icon: Icons.pause_rounded,
+          label: 'Stop',
+          onPressed: () => runNzbgetAction(
+            context,
+            ref,
+            action: (c) => c.pauseGroups(ids),
+            successMessage: 'Jobs stopped',
+            failureMessage: 'Could not stop the jobs',
+            invalidate: _nzbgetInvalidateAfterAction,
+          ),
+        ),
+        QueueSelectionAction(
+          buttonKey: const ValueKey('nzbget-selection-remove'),
+          // Neutral like its neighbours: the confirmation carries the weight,
+          // in words. Red means unreachable and nothing else.
+          icon: Icons.delete_outline_rounded,
+          label: 'Remove jobs',
+          semanticLabel: 'Remove selected jobs',
+          filled: true,
+          onPressed: () => _confirmRemove(context, ref, ids),
         ),
       ],
     );
   }
+
+  /// Asks before the jobs leave the queue, in the same words a single job's
+  /// confirmation uses. No files choice: see [_QueueTile._confirmDelete].
+  Future<void> _confirmRemove(
+    BuildContext context,
+    WidgetRef ref,
+    List<int> ids,
+  ) async {
+    final count = ids.length;
+    final result = await showAppConfirmDialog(
+      context: context,
+      icon: Icons.delete_outline_rounded,
+      title: count > 1 ? 'Remove $count jobs?' : 'Remove this job?',
+      message: count > 1
+          ? 'They leave the NZBGet queue and stop downloading. NZBGet moves '
+                'them to its history.'
+          : 'It leaves the NZBGet queue and stops downloading. NZBGet moves it '
+                'to its history.',
+      confirmLabel: count > 1 ? 'Remove jobs' : 'Remove job',
+    );
+    if (!result.confirmed || !context.mounted) return;
+
+    final ok = await runNzbgetAction(
+      context,
+      ref,
+      action: (c) => c.deleteGroups(ids),
+      successMessage: 'Removed',
+      failureMessage: 'Could not remove the jobs',
+      invalidate: _nzbgetInvalidateAfterAction,
+    );
+    if (ok) clearNzbgetSelection(ref);
+  }
+}
+
+/// The selected ids, as the set the bar acts on.
+void clearNzbgetSelection(WidgetRef ref) {
+  ref.read(selectedNzbgetIdsProvider.notifier).state = const {};
+}
+
+/// Adds or removes one job from the selection, as qBittorrent's rows do.
+void _toggleSelection(WidgetRef ref, int nzbId) {
+  final notifier = ref.read(selectedNzbgetIdsProvider.notifier);
+  final current = Set<int>.from(notifier.state);
+  if (current.contains(nzbId)) {
+    current.remove(nzbId);
+  } else {
+    current.add(nzbId);
+  }
+  notifier.state = current;
 }
 
 class _QueueTile extends ConsumerWidget {
@@ -329,6 +372,9 @@ class _QueueTile extends ConsumerWidget {
     required this.group,
     required this.sampleAge,
     required this.showSize,
+    required this.selected,
+    required this.managingSelection,
+    required this.onToggleSelection,
     this.reason,
   });
 
@@ -339,6 +385,15 @@ class _QueueTile extends ConsumerWidget {
   final Duration? sampleAge;
   final String? reason;
   final bool showSize;
+
+  /// Whether this row is in the selection.
+  final bool selected;
+
+  /// Whether a selection is being made at all. A row's own menu is hidden then,
+  /// because the bar acts on the selection and a menu would act on one job.
+  final bool managingSelection;
+
+  final VoidCallback onToggleSelection;
 
   bool get _paused => group.status.toUpperCase().contains('PAUSED');
 
@@ -372,11 +427,16 @@ class _QueueTile extends ConsumerWidget {
       percentage: group.percentage,
       accent: ServiceKey.nzbget.accent,
       sampleAge: sampleAge,
-      actions: DownloadQueueActionsMenu(
-        paused: _paused,
-        subject: group.name,
-        onCommand: (command) => _run(context, ref, command),
-      ),
+      selected: selected,
+      onTap: managingSelection ? onToggleSelection : null,
+      onLongPress: onToggleSelection,
+      actions: managingSelection
+          ? null
+          : DownloadQueueActionsMenu(
+              paused: _paused,
+              subject: group.name,
+              onCommand: (command) => _run(context, ref, command),
+            ),
     );
   }
 

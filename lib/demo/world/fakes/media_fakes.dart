@@ -1868,6 +1868,18 @@ class JellyfinFake extends ServiceFake {
     ];
   }
 
+  /// The household's one playlist: the same three films Plex keeps in "Film
+  /// night", under this server's own id. The item query answers it when the
+  /// Libraries tab's Playlists view filters by kind.
+  static JsonMap _playlist() => {
+    'Id': 'jf-film-night',
+    'Name': 'Film night',
+    'Type': 'Playlist',
+    'MediaType': 'Video',
+    'ChildCount': 3,
+    'RunTimeTicks': 22820000000,
+  };
+
   @override
   NetworkReply? answer(NetworkRequest r, ServerContext c) {
     if (r.method == 'POST') _obeyRemote(c, r.path);
@@ -1961,7 +1973,7 @@ class JellyfinFake extends ServiceFake {
             },
             {
               'Id': 2,
-              'Name': 'Coffee Run added to Films',
+              'Name': 'Coffee Run added to Movies',
               'Type': 'ItemAdded',
               'Date': c.ago(const Duration(hours: 2, minutes: 13)),
               'Severity': 'Information',
@@ -1980,6 +1992,18 @@ class JellyfinFake extends ServiceFake {
             r.query['AnyProviderIdEquals'] ?? r.query['anyProviderIdEquals'];
         final term = (r.query['searchTerm'] ?? r.query['SearchTerm'] ?? '')
             .toLowerCase();
+        // The Libraries tab's Playlists view filters the item query by kind.
+        // The household's playlist is the one Plex serves, under this
+        // server's own id.
+        final asked = (r.query['includeItemTypes'] ?? '').split(',');
+        if (asked.contains('Playlist')) {
+          final playlists = [_playlist()];
+          return NetworkReply.json({
+            'Items': playlists,
+            'TotalRecordCount': playlists.length,
+            'StartIndex': 0,
+          });
+        }
         final items = [
           for (final t in _library())
             if (_wanted(t, ids, term)) _item(c, t),
@@ -2181,6 +2205,10 @@ class EmbyFake extends ServiceFake {
   /// server: the whole first season, and three of the second.
   static const _episodesOfSeason = {1: 10, 2: 3};
 
+  /// The household's playlist, as Emby lists it: Jellyfin's one under a
+  /// numeric id, which is what every Emby item carries.
+  static JsonMap _playlist() => {...JellyfinFake._playlist(), 'Id': '900'};
+
   /// The id of one season, a number like every Emby id.
   static String _seasonId(int season) => '${300 + season}';
 
@@ -2360,6 +2388,11 @@ class EmbyFake extends ServiceFake {
                 .split(',')
                 .where((type) => type.isNotEmpty)
                 .toSet();
+        // The Playlists view asks the item query for playlists only: the
+        // household's one, under this server's numeric id.
+        if (types.contains('Playlist')) {
+          return NetworkReply.json(_page([_playlist()]));
+        }
         bool ofType(WorldTitle t) =>
             types.isEmpty || types.contains(t.isSeries ? 'Series' : 'Movie');
         return NetworkReply.json(
@@ -2779,6 +2812,73 @@ class PlexFake extends ServiceFake {
       case '/devices':
         return NetworkReply.json({
           'MediaContainer': {'size': _devices(c).length, 'Device': _devices(c)},
+        });
+      case '/accounts':
+        // The server's own shape: `MediaContainer.Account[]`, ids that match
+        // the people Tracearr holds as Plex accounts (Anna 1, Luca 2), so the
+        // Users row finds each person's page.
+        return NetworkReply.json({
+          'MediaContainer': {
+            'size': 3,
+            'Account': [
+              {'id': 1, 'name': WorldPeople.anna},
+              {'id': 2, 'name': WorldPeople.luca},
+              {'id': 3, 'name': WorldPeople.operatorName},
+            ],
+          },
+        });
+      case '/butler':
+        return NetworkReply.json({
+          'ButlerTasks': {
+            'ButlerTask': [
+              {
+                'title': 'Backup database',
+                'description': 'Backs up the main Plex database once a week.',
+                'enabled': true,
+                'interval': 7,
+                'name': 'BackupDatabase',
+                'scheduleRandomized': true,
+              },
+              {
+                'title': 'Refresh libraries',
+                'description': 'Scans every library for new media.',
+                'enabled': true,
+                'interval': 1,
+                'name': 'RefreshLibraries',
+                'scheduleRandomized': false,
+              },
+              {
+                'title': 'Generate chapter thumbnails',
+                'description': 'Creates the chapter previews a player shows.',
+                'enabled': false,
+                'interval': 3,
+                'name': 'GenerateChapterThumbs',
+                'scheduleRandomized': false,
+              },
+            ],
+          },
+        });
+      case '/status/sessions/history/all':
+        // What the household watched: Anna's Sintel last night, Luca's
+        // Elephants Dream two nights ago. `viewedAt` is epoch seconds.
+        return NetworkReply.json({
+          'MediaContainer': {
+            'size': 2,
+            'Metadata': [
+              {
+                ..._metadata(c, WorldTitles.sintel, 100),
+                'type': 'movie',
+                'accountID': 1,
+                'viewedAt': _epoch(c, const Duration(hours: 20)),
+              },
+              {
+                ..._metadata(c, WorldTitles.elephantsDream, 101),
+                'type': 'movie',
+                'accountID': 2,
+                'viewedAt': _epoch(c, const Duration(days: 2, hours: 3)),
+              },
+            ],
+          },
         });
       case '/playlists':
         return NetworkReply.json({

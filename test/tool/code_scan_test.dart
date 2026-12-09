@@ -64,6 +64,26 @@ final d = AppColors.success;
     });
   });
 
+  group('libCode', () {
+    test('scans lib/ once per isolate and hands out the same list', () {
+      final first = libCode();
+      expect(first.length, greaterThan(300));
+      expect(
+        first.every(
+          (file) =>
+              file.path.endsWith('.dart') &&
+              !file.path.startsWith('lib/core/generated/'),
+        ),
+        isTrue,
+      );
+      expect(identical(libCode(), first), isTrue);
+      expect(
+        () => first.add((path: 'lib/zz_probe.dart', code: '')),
+        throwsUnsupportedError,
+      );
+    });
+  });
+
   group('callsOf', () {
     List<CodeCall> calls(String source, String opener) =>
         callsOf('lib/x.dart', codeOf(source), RegExp(opener));

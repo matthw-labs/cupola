@@ -10,6 +10,8 @@ import 'package:cupola/features/movies/data/radarr_service.dart';
 import 'package:cupola/features/music/data/lidarr_service.dart';
 import 'package:cupola/features/music/domain/lidarr_queue_snapshots.dart';
 import 'package:cupola/features/music/domain/models/lidarr_album.dart';
+import 'package:cupola/features/readarr/data/readarr_service.dart';
+import 'package:cupola/features/readarr/domain/readarr_queue_snapshots.dart';
 import 'package:cupola/features/series/data/sonarr_service.dart';
 import 'package:cupola/features/series/domain/sonarr_queue_snapshots.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
@@ -35,20 +37,96 @@ final radarrQueueSnapshotForProvider =
       );
     });
 
-/// The Readarr queue of one named connection, indexed by book id: an
-/// author's page badges its books with it, so a book being downloaded never
-/// reads `Wanted`. Empty id means the lens.
-final readarrQueueSnapshotForProvider =
-    FutureProvider.family<ArrQueueSnapshot, String>((ref, instanceId) async {
+/// The Readarr queue of one named connection, indexed by book id and by author
+/// id from one read: an author's page badges its books with the first, and the
+/// Authors wall badges the authors themselves with the second.
+///
+/// A queue is a property of a server, and the ids in it are that server's: the
+/// wall opened on the second Readarr must not wear the first one's downloads.
+/// Empty id means the lens.
+final readarrQueueSnapshotsForProvider =
+    FutureProvider.family<ReadarrQueueSnapshots, String>((
+      ref,
+      instanceId,
+    ) async {
       final service = instanceId.isEmpty
           ? ref.watch(readarrServiceProvider)
           : ref.watch(readarrServiceForProvider(instanceId));
-      return _loadArrQueueSnapshot(
-        service,
-        service.getQueuePage,
-        (item) => [intOrNull(mapOrNull(item['book'])?['id'] ?? item['bookId'])],
-      );
+      return _loadReadarrQueueSnapshots(service);
     });
+
+Future<ReadarrQueueSnapshots> _loadReadarrQueueSnapshots(
+  ReadarrService service,
+) async {
+  try {
+    return _lastReadarrQueue[service] = await _readReadarrQueueSnapshots(
+      service,
+    );
+  } catch (error) {
+    // Failed, not empty, and the last answer kept as stale when there was one:
+    // see [_loadArrQueueSnapshot].
+    return _lastReadarrQueue[service]?.staleAfter(error) ??
+        ReadarrQueueSnapshots.failed(error);
+  }
+}
+
+Future<ReadarrQueueSnapshots> _readReadarrQueueSnapshots(
+  ReadarrService service,
+) async {
+  int? authorIdOf(Map<String, dynamic> item) =>
+      intOrNull(mapOrNull(item['author'])?['id'] ?? item['authorId']);
+  int? bookIdOf(Map<String, dynamic> item) =>
+      intOrNull(mapOrNull(item['book'])?['id'] ?? item['bookId']);
+
+  final page = await service.getQueuePage();
+  final queueItems = page.records
+      .whereType<Map>()
+      .map(stringKeyMap)
+      .toList(growable: false);
+  if (queueItems.isEmpty && !page.cutShort) {
+    return ReadarrQueueSnapshots.empty;
+  }
+
+  return ReadarrQueueSnapshots(
+    byBook: ArrQueueSnapshot.fromQueueItems(
+      queueItems,
+      cutShort: page.cutShort,
+      idsFor: (item) => [?bookIdOf(item)],
+    ),
+    byAuthor: ArrQueueSnapshot.fromQueueItems(
+      queueItems,
+      cutShort: page.cutShort,
+      idsFor: (item) => [?authorIdOf(item)],
+    ),
+  );
+}
+
+/// The Readarr queue of one named connection, indexed by book id: an author's
+/// page badges its books with it, so a book being downloaded never reads
+/// `Wanted`. Empty id means the lens.
+final readarrQueueSnapshotForProvider =
+    FutureProvider.family<ArrQueueSnapshot, String>((ref, instanceId) async {
+      return (await ref.watch(
+        readarrQueueSnapshotsForProvider(instanceId).future,
+      )).byBook;
+    });
+
+/// The Readarr queue of one named connection, indexed by author id: what the
+/// Authors wall badges each author from.
+final readarrQueueByAuthorForProvider =
+    FutureProvider.family<ArrQueueSnapshot, String>((ref, instanceId) async {
+      return (await ref.watch(
+        readarrQueueSnapshotsForProvider(instanceId).future,
+      )).byAuthor;
+    });
+
+/// The lens's Readarr queue, indexed by author id.
+final readarrQueueByAuthorProvider = FutureProvider<ArrQueueSnapshot>((
+  ref,
+) async {
+  final lens = ref.watch(activeInstanceProvider(ServiceKey.readarr))?.id ?? '';
+  return ref.watch(readarrQueueByAuthorForProvider(lens).future);
+});
 
 /// The Radarr queue indexed by movie id.
 ///
@@ -364,4 +442,9 @@ final Expando<SonarrQueueSnapshots> _lastSonarrQueue = Expando(
 /// [_lastArrQueue] for Lidarr's two indexes of one queue.
 final Expando<LidarrQueueSnapshots> _lastLidarrQueue = Expando(
   'last Lidarr queue answer',
+);
+
+/// [_lastArrQueue] for Readarr's two indexes of one queue.
+final Expando<ReadarrQueueSnapshots> _lastReadarrQueue = Expando(
+  'last Readarr queue answer',
 );

@@ -1,0 +1,29 @@
+{
+  "jsonrpc": "2.0",
+  "result": [
+    { "Name": "Category1.Name", "Value": "movies" },
+    { "Name": "Category1.DestDir", "Value": "/downloads/movies" },
+    { "Name": "Category1.Unpack", "Value": "yes" },
+    { "Name": "Category1.Extensions", "Value": "mkv,mp4" },
+    { "Name": "Category1.Aliases", "Value": "films" },
+    { "Name": "Category2.Name", "Value": "tv" },
+    { "Name": "Category2.DestDir", "Value": "/downloads/tv" },
+    { "Name": "Category2.Unpack", "Value": "no" },
+    { "Name": "Category3.Name", "Value": "" },
+    { "Name": "Server1.Host", "Value": "news.example.net" },
+    { "Name": "Server1.Port", "Value": "563" },
+    { "Name": "Server1.Encryption", "Value": "tls" },
+    { "Name": "Server1.Connections", "Value": "10" },
+    { "Name": "Server1.JoinGroup", "Value": "no" },
+    { "Name": "Server1.Username", "Value": "someone" },
+    { "Name": "Server2.Host", "Value": "backup.example.net" },
+    { "Name": "Server2.Port", "Value": "119" },
+    { "Name": "Server2.Encryption", "Value": "no" },
+    { "Name": "Server2.Connections", "Value": "2" },
+    { "Name": "Server2.JoinGroup", "Value": "yes" },
+    { "Name": "Server3.Host", "Value": "" },
+    { "Name": "Feed1.Name", "Value": "Linux" },
+    { "Name": "Feed1.URL", "Value": "https://example.test/feed.xml" }
+  ],
+  "id": 1
+}

@@ -152,7 +152,8 @@ answering` already answers) or before anything answered (no space is held for it
 - **Arrived**: one card per title imported in the last seven days, the newest first: a 200 pt card of 16:9 art (the
   title's fanart, else its poster), the title, then `2 h ago · Radarr 4K` (the connection only while the service has
   two). A movie on two Radarrs is one card; a series is a card when it is new to the library, not with each new
-  episode; an album is one card. The line under the name is `Last 7 days · 4 new`, never "this week"; with a library
+  episode; an album is one card; a book is one card, so two books by one author are two. The line under the name is
+  `Last 7 days · 4 new`, never "this week"; with a library
   silent, who the count is from, `Last 7 days · 2 from Radarr`, and the silent one named over the rail. A failed download
   is not an arrival: History has it. Absent when nothing arrived and every library answered.
 

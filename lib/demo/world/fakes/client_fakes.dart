@@ -107,12 +107,26 @@ class QbittorrentFake extends ServiceFake {
       case ('GET', '/api/v2/app/webapiVersion'):
         return NetworkReply.text('2.9.3');
       case ('GET', '/api/v2/app/preferences'):
+        // The ten fields the Session tab reads, plus the four the Overview's
+        // limits come from. The document also carries a real daemon's
+        // credentials and paths; the app keeps them out, so there is no reason
+        // to invent any here.
         return NetworkReply.json({
           'dl_limit': 0,
           'up_limit': 0,
           'alt_dl_limit': 5 * 1024 * 1024,
           'alt_up_limit': 1024 * 1024,
           'save_path': '/mnt/tank/downloads/',
+          'queueing_enabled': true,
+          'max_active_downloads': 5,
+          'max_active_uploads': 3,
+          'max_active_torrents': 9,
+          'max_ratio_enabled': true,
+          'max_ratio': 2.0,
+          'max_ratio_act': 1,
+          'max_connec': 500,
+          'max_uploads': 20,
+          'encryption': 0,
         });
       case ('GET', '/api/v2/torrents/info'):
         final hashes = r.query['hashes']?.split('|').toSet();
@@ -788,6 +802,23 @@ class NzbgetFake extends ServiceFake {
   /// follows. The real answer is every option; the client keeps `FeedN.*`.
   static const _config = [
     {'Name': 'MainDir', 'Value': '/downloads'},
+    // The categories the add form offers, and the news servers the Servers
+    // tab lists: both are numbered config groups, which is the only place
+    // NZBGet publishes them.
+    {'Name': 'Category1.Name', 'Value': 'movies'},
+    {'Name': 'Category1.DestDir', 'Value': '/downloads/movies'},
+    {'Name': 'Category2.Name', 'Value': 'tv'},
+    {'Name': 'Category2.DestDir', 'Value': '/downloads/tv'},
+    {'Name': 'Server1.Host', 'Value': 'news.example.net'},
+    {'Name': 'Server1.Port', 'Value': '563'},
+    {'Name': 'Server1.Encryption', 'Value': 'tls'},
+    {'Name': 'Server1.Connections', 'Value': '10'},
+    {'Name': 'Server1.JoinGroup', 'Value': 'no'},
+    {'Name': 'Server2.Host', 'Value': 'backup.example.net'},
+    {'Name': 'Server2.Port', 'Value': '119'},
+    {'Name': 'Server2.Encryption', 'Value': 'no'},
+    {'Name': 'Server2.Connections', 'Value': '4'},
+    {'Name': 'Server2.JoinGroup', 'Value': 'no'},
     {'Name': 'Feed1.Name', 'Value': 'Open Movies (usenet)'},
     {'Name': 'Feed1.URL', 'Value': 'https://indexer.example.net/rss?t=2000'},
     {'Name': 'Feed1.Filter', 'Value': 'Accept: 1080p'},

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart'; // ignore: implementation_imports
 
 import 'package:cupola/core/lifecycle/gated_poll.dart';
 
@@ -72,6 +73,27 @@ final nzbgetFeedsProvider = FutureProvider<List<NzbgetFeed>>((ref) async {
 final nzbgetMessagesProvider = FutureProvider<List<NzbgetMessage>>((ref) async {
   return ref.watch(nzbgetClientProvider).messages();
 }, retry: noProviderRetry);
+
+/// The configured categories, for the add form's picker.
+final nzbgetCategoriesProvider = FutureProvider<List<NzbgetCategory>>((
+  ref,
+) async {
+  return ref.watch(nzbgetClientProvider).categories();
+}, retry: noProviderRetry);
+
+/// The configured news servers, for the Servers tab.
+final nzbgetServersProvider = FutureProvider<List<NzbgetServer>>((ref) async {
+  return ref.watch(nzbgetClientProvider).servers();
+}, retry: noProviderRetry);
+
+/// The queue rows a long press selected, by NZBID.
+///
+/// The same shape qBittorrent's `selectedTorrentHashesProvider` has, because
+/// the selection bar is the same bar: a plain set, cleared when the connection
+/// changes (`NzbgetScreen` keys its browser on the active instance).
+final selectedNzbgetIdsProvider = StateProvider.autoDispose<Set<int>>(
+  (ref) => const {},
+);
 
 /// The queue's live refresh, for as long as the queue is the page on screen
 /// (`watchWhileLive`): every three seconds, as qBittorrent's, and never over a

@@ -110,5 +110,6 @@ Future<bool> removeDownload(
 ServiceType _typeOf(ServiceKey service) => switch (service) {
   ServiceKey.sonarr => ServiceType.series,
   ServiceKey.lidarr => ServiceType.music,
+  ServiceKey.readarr => ServiceType.books,
   _ => ServiceType.movies,
 };

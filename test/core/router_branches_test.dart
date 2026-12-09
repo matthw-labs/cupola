@@ -117,6 +117,11 @@ _tabDetailPaths = [
   (service: ServiceKey.sonarr, tab: ServiceTab.library, path: 'series/:id'),
   (service: ServiceKey.lidarr, tab: ServiceTab.library, path: 'artist/:id'),
   (service: ServiceKey.readarr, tab: ServiceTab.library, path: 'author/:id'),
+  // Unraid's three detail pages: a slot and a share under Storage, a
+  // container under Docker. Each resolves from its id in the query.
+  (service: ServiceKey.unraid, tab: ServiceTab.storage, path: 'disk'),
+  (service: ServiceKey.unraid, tab: ServiceTab.storage, path: 'share'),
+  (service: ServiceKey.unraid, tab: ServiceTab.docker, path: 'container'),
   // Bazarr's bar names the record types themselves, so the detail is `:id`
   // under the tab rather than `<record>/:id` under it: `series/series/42`
   // would be a stutter nobody would type.
@@ -124,6 +129,15 @@ _tabDetailPaths = [
   (service: ServiceKey.bazarr, tab: ServiceTab.movies, path: ':id'),
   (
     service: ServiceKey.qbittorrent,
+    tab: ServiceTab.queue,
+    path: 'torrent/:hash',
+  ),
+  // Transmission's torrent page, added beside qBittorrent's: same tab, same
+  // spelling. It has no compatibility tail because no legacy path ever shipped
+  // (its queue was the whole service), which is why it is here and not in
+  // [_queueDetailPaths].
+  (
+    service: ServiceKey.transmission,
     tab: ServiceTab.queue,
     path: 'torrent/:hash',
   ),
@@ -191,14 +205,10 @@ const List<String> _mediaPaths = [
 /// has no second document to open:
 ///
 ///  * Seerr: its catalogue is the Discover tab of the app now;
-///  * Transmission, SABnzbd, NZBGet: a queue slot is one row that expands;
-///  * Unraid: it was one page, and the split produced sections rather than
-///    pages.
+///  * SABnzbd, NZBGet: a queue slot is one row that expands.
 const List<ServiceKey> _servicesWithoutTabDetails = [
-  ServiceKey.transmission,
   ServiceKey.sabnzbd,
   ServiceKey.nzbget,
-  ServiceKey.unraid,
 ];
 
 /// The record each service's Library pushes, by the path it is mounted at.
@@ -210,12 +220,15 @@ const Map<ServiceKey, String> _libraryDetailPaths = {
   // here because it has no old spelling to keep a tail for.
 };
 
-/// The job each download client's Queue pushes, by the path it is mounted at.
+/// The job each download client's Queue pushes **that also kept a legacy
+/// spelling**, by the path it is mounted at.
 ///
 /// The same rule as [_libraryDetailPaths] applied to the tab that is the
 /// download clients' equivalent of Library: the list that *was* the whole
 /// service. A detail beside the branch rather than inside it would lose the
-/// stack on every switch away from the service.
+/// stack on every switch away from the service. Transmission's page is in
+/// [_tabDetailPaths] instead: it has nothing to forward, because its queue was
+/// the whole service and no torrent path ever shipped.
 const Map<ServiceKey, String> _queueDetailPaths = {
   ServiceKey.qbittorrent: 'torrent/:hash',
 };

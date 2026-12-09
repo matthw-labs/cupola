@@ -347,7 +347,7 @@ class _ArrivedSkeleton extends StatelessWidget {
 }
 
 /// A card's page: a movie's or a series' Media page on the connection it
-/// came to, an album's artist on its Lidarr.
+/// came to, an album's artist on its Lidarr, a book's author on its Readarr.
 void openArrived(BuildContext context, ArrHistoryEntry entry) {
   final tmdbId = entry.tmdbId ?? 0;
   final focus = entry.instanceId.isEmpty ? null : entry.instanceId;
@@ -369,6 +369,10 @@ void openArrived(BuildContext context, ArrHistoryEntry entry) {
       instanceId: entry.instanceId,
     ),
     ServiceKey.sonarr => ServiceRoutes.sonarrSeries(
+      entry.mediaId,
+      instanceId: entry.instanceId,
+    ),
+    ServiceKey.readarr => ServiceRoutes.readarrAuthor(
       entry.mediaId,
       instanceId: entry.instanceId,
     ),

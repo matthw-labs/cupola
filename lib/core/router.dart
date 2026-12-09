@@ -96,6 +96,7 @@ import 'package:cupola/features/pairing/presentation/pair_offer_screen.dart';
 import 'package:cupola/features/pairing/presentation/pair_receive_screen.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_overview_screen.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_screen.dart';
+import 'package:cupola/features/qbittorrent/presentation/qbittorrent_session_screen.dart';
 import 'package:cupola/features/qbittorrent/presentation/torrent_detail_screen.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_rss_screen.dart';
 import 'package:cupola/features/bazarr/domain/models/bazarr_models.dart';
@@ -115,8 +116,6 @@ import 'package:cupola/features/prowlarr/presentation/prowlarr_history_screen.da
 import 'package:cupola/features/prowlarr/presentation/prowlarr_stats_screen.dart';
 import 'package:cupola/features/readarr/presentation/readarr_overview_screen.dart';
 import 'package:cupola/features/readarr/presentation/readarr_library_screen.dart';
-import 'package:cupola/features/readarr/presentation/readarr_activity_screen.dart';
-import 'package:cupola/features/readarr/presentation/readarr_history_screen.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_overview_screen.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_screen.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_tab_screens.dart';
@@ -126,6 +125,7 @@ import 'package:cupola/features/npm/presentation/npm_screen.dart';
 import 'package:cupola/features/transmission/presentation/transmission_overview_screen.dart';
 import 'package:cupola/features/transmission/presentation/transmission_screen.dart';
 import 'package:cupola/features/transmission/presentation/transmission_tab_screens.dart';
+import 'package:cupola/features/transmission/presentation/transmission_torrent_detail_screen.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_overview_screen.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_screen.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_tab_screens.dart';
@@ -136,14 +136,20 @@ import 'package:cupola/features/tracearr/presentation/tracearr_person_screen.dar
 import 'package:cupola/features/tracearr/presentation/tracearr_users_screen.dart';
 import 'package:cupola/features/tracearr/presentation/tracearr_violation_screen.dart';
 import 'package:cupola/features/tracearr/presentation/tracearr_violations_screen.dart';
+import 'package:cupola/features/stream/domain/stream_view.dart';
 import 'package:cupola/features/stream/presentation/stream_libraries_screen.dart';
 import 'package:cupola/features/stream/presentation/stream_overview_screen.dart';
 import 'package:cupola/features/stream/presentation/stream_item_screen.dart';
 import 'package:cupola/features/stream/presentation/stream_library_screen.dart';
 import 'package:cupola/features/jellyfin/presentation/jellyfin_tab_screens.dart';
 import 'package:cupola/features/plex/presentation/plex_tab_screens.dart';
+import 'package:cupola/features/unraid/domain/unraid_view.dart';
+import 'package:cupola/features/unraid/presentation/unraid_container_screen.dart';
+import 'package:cupola/features/unraid/presentation/unraid_disk_screen.dart';
 import 'package:cupola/features/unraid/presentation/unraid_overview_screen.dart';
 import 'package:cupola/features/unraid/presentation/unraid_screen.dart';
+import 'package:cupola/features/unraid/presentation/unraid_share_screen.dart';
+import 'package:cupola/features/unraid/presentation/unraid_system_screen.dart';
 import 'package:cupola/features/bazarr/presentation/bazarr_series_detail_screen.dart';
 import 'package:cupola/features/bazarr/presentation/bazarr_wanted_screen.dart';
 import 'package:cupola/features/dockge/presentation/dockge_overview_screen.dart';
@@ -949,11 +955,12 @@ RouteBase _lidarrRoutes() => _serviceRoutes(
 /// address. Its Library pushes an author's page (`author/:id`), as Lidarr's
 /// pushes an artist's.
 ///
-/// Its Overview is the page written against the board, and it draws only the
-/// regions the client can fill: the queue's faults, the library's backlog,
-/// where the books are filed, what happened today. The two the board asks for
-/// and `ReadarrService` cannot answer (`Coming up`, `Recently added`) are left
-/// out, and the retired home never drew either of them.
+/// Its Overview is the page written against the board. It draws Coming up from
+/// the calendar (`/api/v1/calendar`, the read the Calendar tab and the Home
+/// already make), the queue's faults, the library's backlog, the authors that
+/// arrived, where the books are filed, and what happened today. Its Queue,
+/// Wanted and History tabs are the shared `ArrTabScreen`'s, so a book's record
+/// is drawn by the same row as a movie's, an episode's or an album's.
 RouteBase _readarrRoutes() => _serviceRoutes(
   ServiceKey.readarr,
   roots: {
@@ -967,17 +974,22 @@ RouteBase _readarrRoutes() => _serviceRoutes(
       service: ServiceKey.readarr,
       topPadding: _serviceTabTopPadding,
     ),
-    ServiceTab.queue: (state) => const ReadarrActivityScreen(
-      mode: ReadarrActivityMode.queue,
+    ServiceTab.queue: (state) => const ArrTabScreen(
+      serviceType: ServiceType.books,
+      mode: ArrTabMode.queue,
       topPadding: _serviceTabTopPadding,
     ),
-    ServiceTab.wanted: (state) => ReadarrActivityScreen(
-      mode: ReadarrActivityMode.wanted,
+    ServiceTab.wanted: (state) => ArrTabScreen(
+      serviceType: ServiceType.books,
+      mode: ArrTabMode.wanted,
       view: WantedView.fromQuery(state.uri.queryParameters['view']),
       topPadding: _serviceTabTopPadding,
     ),
-    ServiceTab.history: (state) =>
-        const ReadarrHistoryScreen(topPadding: _serviceTabTopPadding),
+    ServiceTab.history: (state) => const ArrTabScreen(
+      serviceType: ServiceType.books,
+      mode: ArrTabMode.history,
+      topPadding: _serviceTabTopPadding,
+    ),
   },
   inside: {
     ServiceTab.library: [
@@ -1003,8 +1015,9 @@ RouteBase _readarrRoutes() => _serviceRoutes(
 /// detail hangs. And the transfer controls stay on the band as a
 /// `trailingAction` (`serviceBarAction`): they are alternative-speed-limit and
 /// add-torrent, which belong to the connection rather than to any one tab, so
-/// the band carries them on all three. `torrent/:hash` is the only shape it
-/// ever shipped besides its root.
+/// the band carries them on all four. `torrent/:hash` is the only shape it ever
+/// shipped besides its root, and Session is the settings surface it gained:
+/// its global limits were text on the Overview with no way to change them.
 RouteBase _qbittorrentRoutes() => _serviceRoutes(
   ServiceKey.qbittorrent,
   tails: [
@@ -1021,6 +1034,8 @@ RouteBase _qbittorrentRoutes() => _serviceRoutes(
         const QbittorrentScreen(topPadding: _serviceTabTopPadding),
     ServiceTab.rss: (state) =>
         const QbittorrentRssScreen(topPadding: _serviceTabTopPadding),
+    ServiceTab.session: (state) =>
+        const QbittorrentSessionScreen(topPadding: _serviceTabTopPadding),
   },
   inside: {
     ServiceTab.queue: [
@@ -1282,9 +1297,10 @@ RouteBase _sabnzbdRoutes() => _serviceRoutes(
 );
 
 /// NZBGet. Like Transmission and SABnzbd it needs no compatibility tail: a
-/// group is an expanding row, never a pushed page. Its five tabs are the widest
+/// group is an expanding row, never a pushed page. Its six tabs are the widest
 /// bar of the four clients because the daemon keeps feeds and a log as
-/// first-class things the others do not have.
+/// first-class things the others do not have, and because its Servers view (the
+/// `config` document) sits beside SABnzbd's.
 ///
 /// `NzbgetScreen` is still readouts and group list together, so Queue takes it
 /// unsplit for the reason SABnzbd's does.
@@ -1302,6 +1318,8 @@ RouteBase _nzbgetRoutes() => _serviceRoutes(
       jobId: state.uri.queryParameters['job'],
       jobInstance: state.uri.queryParameters['instance'],
     ),
+    ServiceTab.servers: (state) =>
+        const NzbgetServersScreen(topPadding: _serviceTabTopPadding),
     ServiceTab.feeds: (state) =>
         const NzbgetFeedsScreen(topPadding: _serviceTabTopPadding),
     ServiceTab.messages: (state) =>
@@ -1311,37 +1329,101 @@ RouteBase _nzbgetRoutes() => _serviceRoutes(
 
 /// Unraid.
 ///
-/// **No compatibility tail at all**, which is Unraid's own difference and the
-/// same one Transmission has: the only path it ever shipped is its bare root,
-/// because the whole service was one page with no detail to push.
+/// Six tabs: Overview, Storage (Array and Shares behind a views bar), Docker,
+/// VMs, Notifications and System. Array and Shares were two tabs of their own;
+/// merging them freed a slot for System, which reads the services and `vars`
+/// the API has always answered. The two old addresses keep a compatibility
+/// tail each, in one hop and with the query intact.
 ///
-/// Every tab has a concrete read surface. Array and Docker retain the original
-/// split, while VMs, Notifications and Shares use the corresponding GraphQL
-/// documents exposed by `UnraidClient`; write affordances remain gated by the
-/// schema capabilities returned by the instance. The screens are honest about
-/// fields the contract does not provide (for example SMART history), but no
-/// branch is left as an endpoint-blocked route.
+/// Every tab has a concrete read surface. Storage's slots and shares, the
+/// containers, the VMs and the notifications are read from their GraphQL
+/// documents; write affordances remain gated by the schema capabilities the
+/// instance reports. The screens are honest about what the contract does not
+/// provide (container mounts, share and service writes), but no branch is left
+/// as an endpoint-blocked route.
+///
+/// Three pages hang inside their tabs, each resolving from its id alone: a
+/// slot under Storage (`?id=`), a share under Storage, and a container under
+/// Docker. A slot's page reads both `array` (the slot) and `Query.disk(id)`
+/// (the drive), which is why the id is a query parameter like a TrueNAS
+/// dataset's.
 RouteBase _unraidRoutes() => _serviceRoutes(
   ServiceKey.unraid,
   roots: {
     ServiceTab.overview: (state) =>
         const UnraidOverviewScreen(topPadding: _serviceTabTopPadding),
-    ServiceTab.array: (state) =>
-        const UnraidScreen.array(topPadding: _serviceTabTopPadding),
+    ServiceTab.storage: (state) => UnraidScreen.storage(
+      view:
+          UnraidView.fromQuery(
+            ServiceTab.storage,
+            state.uri.queryParameters['view'],
+          ) ??
+          UnraidView.array,
+      topPadding: _serviceTabTopPadding,
+    ),
     ServiceTab.docker: (state) =>
         const UnraidScreen.docker(topPadding: _serviceTabTopPadding),
     ServiceTab.vms: (state) =>
         const UnraidScreen.vms(topPadding: _serviceTabTopPadding),
     ServiceTab.notifications: (state) =>
         const UnraidScreen.notifications(topPadding: _serviceTabTopPadding),
-    ServiceTab.shares: (state) =>
-        const UnraidScreen.shares(topPadding: _serviceTabTopPadding),
+    ServiceTab.system: (state) =>
+        const UnraidSystemScreen(topPadding: _serviceTabTopPadding),
   },
+  inside: {
+    ServiceTab.storage: [
+      _page(
+        'disk',
+        (state) {
+          // The id is a query parameter, so the route's page key is the same
+          // for every disk: keyed by id, one disk's scroll offset and state
+          // never reach another's page.
+          final id = state.uri.queryParameters['id']!;
+          return UnraidDiskScreen(key: ValueKey(id), diskId: id);
+        },
+        redirect: (context, state) =>
+            (state.uri.queryParameters['id'] ?? '').isEmpty
+            ? ServiceRoutes.unraidStorage
+            : null,
+      ),
+      _page(
+        'share',
+        (state) {
+          final id = state.uri.queryParameters['id']!;
+          return UnraidShareScreen(key: ValueKey(id), shareId: id);
+        },
+        redirect: (context, state) =>
+            (state.uri.queryParameters['id'] ?? '').isEmpty
+            ? UnraidView.shares.location
+            : null,
+      ),
+    ],
+    ServiceTab.docker: [
+      _page(
+        'container',
+        (state) {
+          final id = state.uri.queryParameters['id']!;
+          return UnraidContainerScreen(key: ValueKey(id), containerId: id);
+        },
+        redirect: (context, state) =>
+            (state.uri.queryParameters['id'] ?? '').isEmpty
+            ? ServiceRoutes.unraidDocker
+            : null,
+      ),
+    ],
+  },
+  // The two pre-Storage-tab addresses land in one hop: Array is the Storage
+  // tab's own root, Shares is its second view. The query survives the hop.
+  tails: [
+    _tail('array', (_) => ServiceRoutes.unraidStorage),
+    _tail('shares', (_) => UnraidView.shares.location),
+  ],
 );
 
-/// Transmission. Its own difference is that it needs **no compatibility tail
-/// at all**: the only path it ever shipped is its bare root, because its
-/// torrent list expands rows in place and never had a detail page to push.
+/// Transmission. Like qBittorrent it keeps no compatibility tail: the only path
+/// it ever shipped is its bare root. What it gained is the torrent page inside
+/// its Queue branch, the same shape qBittorrent's queue has, so a torrent's own
+/// facts are reachable without opening Transmission's Web UI.
 RouteBase _transmissionRoutes() => _serviceRoutes(
   ServiceKey.transmission,
   roots: {
@@ -1355,6 +1437,16 @@ RouteBase _transmissionRoutes() => _serviceRoutes(
         const TransmissionLabelsScreen(topPadding: _serviceTabTopPadding),
     ServiceTab.session: (state) =>
         const TransmissionSessionScreen(topPadding: _serviceTabTopPadding),
+  },
+  inside: {
+    ServiceTab.queue: [
+      _page(
+        'torrent/:hash',
+        (state) => TransmissionTorrentDetailScreen(
+          id: state.pathParameters['hash'] ?? '',
+        ),
+      ),
+    ],
   },
 );
 
@@ -1513,11 +1605,11 @@ _streamPaths(ServiceKey service) => switch (service) {
 ///
 /// **One function for every media server, because the screens are one family.** Every
 /// Stream surface is written against `StreamServerClient` and takes the service
-/// as a parameter, so there is nothing per-service to fork here. The bars
-/// are genuinely different: Jellyfin and Emby have Users, Devices, Tasks and
-/// Activity; Plex has Activity, Devices and Playlists, and that difference
-/// lives in `tabsFor`, which this reads. Forking the routes to express it would
-/// put the same list in two places and let them drift.
+/// as a parameter, so there is nothing per-service to fork here. The bars are
+/// now identical on all three: `serviceTabs` lists the same six tabs in the same
+/// order, and the only per-service difference is what each client can answer.
+/// Forking the routes to express a bar would put the same list in two places and
+/// let them drift.
 ///
 /// **What the single page became.** Until now the whole service was
 /// `StreamDashboardScreen`: the sessions at the top, the libraries at its foot,
@@ -1570,6 +1662,14 @@ RouteBase _streamRoutes(ServiceKey service) {
         // servers shared one word for it: Activity. The old spelling, query
         // included, still lands on the tab.
         _tail('activities', (_) => ServiceRoutes.plexActivity),
+        // Playlists was a tab of Plex's bar until the three servers shared one
+        // shape for Libraries. It is that tab's second view now, and the
+        // address it shipped under still lands on it in one hop, `?i=`
+        // included.
+        _tail(
+          'playlists',
+          (_) => StreamView.playlists.location(ServiceKey.plex),
+        ),
       ],
     ],
     roots: {
@@ -1616,17 +1716,16 @@ RouteBase _streamRoutes(ServiceKey service) {
 
 /// The screen at the root of one media server tab.
 ///
-/// Overview and Libraries are real on both servers, and `StreamOverviewScreen`
-/// is mounted twice from one class: the only per-service input is the
-/// [ServiceKey], and the difference between the two servers lives in what their
-/// clients can answer.
+/// Overview and Libraries are real on all three servers, and
+/// `StreamOverviewScreen` is mounted once from one class: the only per-service
+/// input is the [ServiceKey], and the difference between the servers lives in
+/// what their clients can answer.
 ///
-/// Every other tab is a stream capability tab. Jellyfin Users, Devices and
-/// Tasks use their corresponding client reads; its Activity tab deliberately
-/// presents live sessions because the historical activity-log contract is not
-/// exposed by this client. Plex Activity uses the continue-watching hub, Devices
-/// and Playlists use their client reads, and Activity likewise presents live
-/// sessions because Plex has no supported historical activity endpoint here.
+/// Every other tab is a stream capability tab. All three servers have Users,
+/// Devices and Tasks, and an Activity tab with two readings of the same page
+/// (Now, and the server's own history: Jellyfin's and Emby's activity log,
+/// Plex's `/status/sessions/history/all`). Playlists are the Libraries tab's
+/// second view (`StreamView`), not a tab, on every server.
 ///
 /// A tab's `?i=` is a hint and not the answer: a tab's root reads the
 /// connection the visit has in view (`ConnectionInViewScope`), which took the
@@ -1634,12 +1733,7 @@ RouteBase _streamRoutes(ServiceKey service) {
 /// one it was left at, query included, so a root that led with its own would
 /// undo a connection the lens sheet chose since.
 _TabScreen _streamRoot(ServiceKey service, ServiceTab tab) => switch (tab) {
-  ServiceTab.libraries => (state) => StreamLibrariesScreen(
-    service: service,
-    showAppBar: false,
-    topPadding: _serviceTabTopPadding,
-    instanceId: state.uri.queryParameters['i'],
-  ),
+  ServiceTab.libraries => (state) => _streamLibrariesRoot(service, state),
   ServiceTab.overview => (state) => StreamOverviewScreen(
     service: service,
     topPadding: _serviceTabTopPadding,
@@ -1648,21 +1742,62 @@ _TabScreen _streamRoot(ServiceKey service, ServiceTab tab) => switch (tab) {
   ServiceTab.users ||
   ServiceTab.devices ||
   ServiceTab.tasks ||
-  ServiceTab.activity ||
-  ServiceTab.playlists => _streamCapabilityRoot(service, tab),
+  ServiceTab.activity => _streamCapabilityRoot(service, tab),
   _ => throw UnsupportedError(
     'ServiceTab.${tab.name} is on ${service.name}\'s bar with no branch root',
   ),
 };
 
+/// The Libraries tab at the view its address names: the rooms, or the
+/// playlists (Plex's own screen at `/playlists`, the MediaBrowser item query on
+/// Jellyfin and Emby), under the tab's views bar.
+///
+/// The view is read from `?view=` here rather than inside one screen, so a
+/// malformed or unknown value lands on the tab's first view instead of a page
+/// nobody can leave, and the two views stay two screens with one address each.
+Widget _streamLibrariesRoot(ServiceKey service, GoRouterState state) {
+  final view =
+      StreamView.fromQuery(
+        ServiceTab.libraries,
+        state.uri.queryParameters['view'],
+        service,
+      ) ??
+      StreamView.libraries;
+  final instanceId = state.uri.queryParameters['i'];
+  return switch (view) {
+    StreamView.playlists => switch (service) {
+      ServiceKey.plex => PlexPlaylistsScreen(
+        topPadding: _serviceTabTopPadding,
+        instanceId: instanceId,
+        view: view,
+      ),
+      // Jellyfin and Emby read the same item query through one client and one
+      // dialect (`JellyfinPlaylistsScreen`), so this arm serves both.
+      _ => JellyfinPlaylistsScreen(
+        topPadding: _serviceTabTopPadding,
+        instanceId: instanceId,
+        service: service,
+        view: view,
+      ),
+    },
+    _ => StreamLibrariesScreen(
+      service: service,
+      showAppBar: false,
+      topPadding: _serviceTabTopPadding,
+      instanceId: instanceId,
+      view: view,
+    ),
+  };
+}
+
 /// The root of a stream capability tab.
 ///
 /// The screen is resolved **here**, not inside the page builder: this one arm
 /// accepts the union of five tabs across three services, so a pair that is on
-/// neither bar: `(plex, users)`, or a stream tab added to `serviceTabs` before
-/// its screen exists, would otherwise build a perfectly valid route and throw
-/// `UnsupportedError` only when the user taps it. Every other root fails while
-/// the router is being built, which is what makes a bar and a router
+/// neither bar: `(jellyfin, playlists)`, or a stream tab added to `serviceTabs`
+/// before its screen exists, would otherwise build a perfectly valid route and
+/// throw `UnsupportedError` only when the user taps it. Every other root fails
+/// while the router is being built, which is what makes a bar and a router
 /// disagreeing loud at startup and in every test that constructs one.
 _TabScreen _streamCapabilityRoot(ServiceKey service, ServiceTab tab) {
   _streamCapabilityScreen(service, tab);
@@ -1725,7 +1860,11 @@ Widget _streamCapabilityScreen(
       topPadding: _serviceTabTopPadding,
       instanceId: instanceId,
     ),
-    (ServiceKey.plex, ServiceTab.playlists) => PlexPlaylistsScreen(
+    (ServiceKey.plex, ServiceTab.users) => PlexUsersScreen(
+      topPadding: _serviceTabTopPadding,
+      instanceId: instanceId,
+    ),
+    (ServiceKey.plex, ServiceTab.tasks) => PlexTasksScreen(
       topPadding: _serviceTabTopPadding,
       instanceId: instanceId,
     ),

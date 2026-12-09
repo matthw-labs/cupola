@@ -7,7 +7,8 @@ import 'package:cupola/features/jellyfin/data/media_browser_client.dart';
 import 'package:cupola/features/stream/domain/models/stream_item.dart';
 import 'package:cupola/features/stream/presentation/stream_watching.dart';
 import 'package:cupola/core/theme.dart';
-import 'package:cupola/core/utils/date_format.dart' show weekdayName;
+import 'package:cupola/core/utils/date_format.dart'
+    show formatClockTime, weekdayName;
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/jellyfin/domain/models/jellyfin_models.dart';
 import 'package:cupola/features/jellyfin/presentation/jellyfin_provider.dart';
@@ -268,6 +269,141 @@ void main() {
     expect(find.bySemanticsLabel('Sintel'), findsOneWidget);
   });
 
+  testWidgets('History is the second pill: the log by day, newest first, the '
+      'server\'s own sentences and a warning in the fault tone', (
+    tester,
+  ) async {
+    final now = DateTime.now();
+    final todayAt = DateTime(now.year, now.month, now.day, 18, 40);
+    final yesterdayAt = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      9,
+      12,
+    ).subtract(const Duration(days: 1));
+    await _pump(
+      tester,
+      screen: const JellyfinActivityScreen(),
+      overrides: [
+        jellyfinSessionsProvider.overrideWith((ref) async => const []),
+        streamWatchingProvider.overrideWith((ref, key) async => const []),
+        jellyfinActivityLogProvider.overrideWith(
+          (ref) async => [
+            JellyfinActivityEntry(
+              id: '1',
+              name: 'Anna started Sintel on Living room TV',
+              type: 'VideoPlayback',
+              at: todayAt,
+              severity: 'Information',
+            ),
+            JellyfinActivityEntry(
+              id: '2',
+              name: 'Scan media library failed',
+              type: 'LibraryScan',
+              at: yesterdayAt,
+              severity: 'Warning',
+            ),
+          ],
+        ),
+      ],
+    );
+
+    // The tab opens on what is live; History is one pill away.
+    expect(find.text('Now playing'), findsOneWidget);
+    await tester.tap(find.text('History'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Anna started Sintel on Living room TV'), findsOneWidget);
+    expect(find.text('Scan media library failed'), findsOneWidget);
+    expect(find.text('Today'), findsOneWidget);
+    expect(find.text('Yesterday'), findsOneWidget);
+    expect(find.text(formatClockTime(todayAt)), findsOneWidget);
+    // A warning is the one tone a log carries, and the row says the word too.
+    expect(find.text('Warning'), findsOneWidget);
+    expect(find.text('Now playing'), findsNothing);
+  });
+
+  testWidgets('a History that did not answer is a Retry, and Now stays one '
+      'pill away', (tester) async {
+    await _pump(
+      tester,
+      screen: const JellyfinActivityScreen(),
+      overrides: [
+        jellyfinSessionsProvider.overrideWith((ref) async => const []),
+        streamWatchingProvider.overrideWith((ref, key) async => const []),
+        jellyfinActivityLogProvider.overrideWith(
+          (ref) => Future.error(Exception('activity log unavailable')),
+        ),
+      ],
+    );
+
+    await tester.tap(find.text('History'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppErrorState), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    // The pill is above the states, so the view that did answer is reachable.
+    await tester.tap(find.text('Now'));
+    await tester.pumpAndSettle();
+    expect(find.text('Now playing'), findsOneWidget);
+  });
+
+  testWidgets('playlists draw like Plex\'s: the same row, the count at the '
+      'end, and an absent count is never zero', (tester) async {
+    await _pump(
+      tester,
+      screen: const JellyfinPlaylistsScreen(),
+      overrides: [
+        jellyfinPlaylistsProvider.overrideWith(
+          (ref) async => const [
+            JellyfinPlaylist(
+              id: 'p1',
+              title: 'Film night',
+              itemCount: 3,
+              durationMs: 2282000,
+              mediaType: 'video',
+            ),
+            JellyfinPlaylist(
+              id: 'p2',
+              title: 'Sunday ambient',
+              itemCount: null,
+              durationMs: null,
+              mediaType: null,
+            ),
+          ],
+        ),
+      ],
+    );
+
+    expect(find.text('2 playlists'), findsOneWidget);
+    expect(find.text('Film night'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
+    expect(
+      tester.getSemantics(find.text('Film night')).label,
+      'Film night, Playlist, 3 items, video, 38\u00A0min',
+    );
+    // A count the server did not give is a dash, and the fields it did not
+    // carry are absent rather than invented.
+    expect(find.text('—'), findsOneWidget);
+    expect(find.text('Updated unavailable'), findsNothing);
+  });
+
+  testWidgets('a playlists read that failed is a Retry', (tester) async {
+    await _pump(
+      tester,
+      screen: const JellyfinPlaylistsScreen(),
+      overrides: [
+        jellyfinPlaylistsProvider.overrideWith(
+          (ref) => Future.error(Exception('playlists unavailable')),
+        ),
+      ],
+    );
+
+    expect(find.byType(AppErrorState), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+  });
+
   testWidgets('a provider failure exposes retryable error state', (
     tester,
   ) async {
@@ -344,6 +480,31 @@ void main() {
         expect(find.text('Update the key'), findsOneWidget);
       });
     }
+
+    testWidgets('the history is the calm administrator placeholder too', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        screen: const JellyfinActivityScreen(),
+        overrides: [
+          member,
+          jellyfinSessionsProvider.overrideWith((ref) async => const []),
+          streamWatchingProvider.overrideWith((ref, key) async => const []),
+          // Refused, as the server refuses a member's token. The refusal never
+          // reaches the screen: the view is gated on the credential before it
+          // reads.
+          jellyfinActivityLogProvider.overrideWith(
+            (ref) async => throw Exception('403'),
+          ),
+        ],
+      );
+      await tester.tap(find.text('History'));
+      await tester.pumpAndSettle();
+      expect(find.text('Needs a Jellyfin administrator'), findsOneWidget);
+      expect(find.textContaining('list the activity log'), findsOneWidget);
+      expect(find.byType(AppErrorState), findsNothing);
+    });
 
     testWidgets('Now playing says it shows only this account', (tester) async {
       await _pump(

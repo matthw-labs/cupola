@@ -4,16 +4,20 @@ import 'package:cupola/core/utils/service_routes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/providers/async_value_kept.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/date_format.dart';
+import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/unit_space.dart';
 import 'package:cupola/core/widgets/widgets.dart';
+import 'package:cupola/features/services/presentation/service_tab_well.dart';
 import 'package:cupola/features/nzbget/domain/models/nzbget_models.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_overview_provider.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
+import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 /// What NZBGet's History tab is narrowed to.
@@ -140,6 +144,187 @@ class NzbgetFeedsScreen extends ConsumerWidget {
       emptyMessage: 'Add an RSS feed in NZBGet to see it here.',
       onRetry: () => ref.invalidate(nzbgetFeedsProvider),
       rowBuilder: (feed) => _FeedRow(feed: feed),
+    );
+  }
+}
+
+/// NZBGet's configured news servers, read from the `config` document.
+///
+/// SABnzbd's Servers tab is the shape: a heading over one row a server. NZBGet
+/// has no per-server volume call, so there is no second section here, and the
+/// row says only what the config does: where it points, how it is encrypted,
+/// how many connections it may open and whether it joins groups. Credentials
+/// are never read into the app at all.
+class NzbgetServersScreen extends ConsumerWidget {
+  const NzbgetServersScreen({super.key, this.topPadding = 0});
+
+  final double topPadding;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!_isConfigured(ref)) return _notConfigured();
+    final well = ServiceTabWell.insetOf(context);
+    // The host's two bands and the status bar the upper one consumes: this
+    // page has no `SafeArea` and no app bar to take the inset off.
+    final top = topPadding + MediaQuery.paddingOf(context).top;
+
+    return AmbientScaffold(
+      accent: ServiceKey.nzbget.accent,
+      body: RefreshIndicator(
+        onRefresh: () async {
+          ref.invalidate(nzbgetServersProvider);
+          await Future<void>.delayed(AppAnimation.durationMd);
+        },
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(
+            well,
+            top,
+            well,
+            FloatingNavBarMetrics.getScrollViewBottomPadding(context),
+          ),
+          children: [
+            const SectionHeader(
+              title: 'Configured servers',
+              subtitle: 'Credentials stay on the NZBGet host',
+              showChevron: false,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            _ServerConfigSection(
+              value: ref.watch(nzbgetServersProvider),
+              onRetry: () => ref.invalidate(nzbgetServersProvider),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ServerConfigSection extends StatelessWidget {
+  const _ServerConfigSection({required this.value, required this.onRetry});
+
+  final AsyncValue<List<NzbgetServer>> value;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => value.when(
+    loading: () => const Padding(
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: ServiceOverviewRowsSkeleton(rows: 3),
+    ),
+    error: (error, _) => InlineErrorRetry(
+      message: sectionFailureMessage(
+        ServiceKey.nzbget,
+        error,
+        consequence: 'its news servers are not shown',
+      ),
+      error: error,
+      service: ServiceKey.nzbget,
+      onRetry: onRetry,
+    ),
+    // A server is listed when the config gives it a host: NZBGet writes an
+    // empty `ServerN.Host` for every slot its web UI has ever shown.
+    data: (servers) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: servers.isEmpty
+          ? const AppEmptyState.inline(
+              icon: Icons.dns_outlined,
+              title: 'No configured servers',
+              message: 'Add a news server in NZBGet to see it here.',
+            )
+          : Column(
+              children: [
+                for (var index = 0; index < servers.length; index++) ...[
+                  _ServerConfigRow(server: servers[index]),
+                  if (index != servers.length - 1)
+                    const SizedBox(height: AppSpacing.sm),
+                ],
+              ],
+            ),
+    ),
+  );
+}
+
+class _ServerConfigRow extends StatelessWidget {
+  const _ServerConfigRow({required this.server});
+
+  final NzbgetServer server;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final encryption = server.encryption.trim().toLowerCase();
+    // Empty is a config that did not carry the option, and that is not the
+    // same fact as "plain": the row says what it knows.
+    final transport = encryption.isEmpty
+        ? 'Encryption not reported'
+        : server.tls
+        ? 'TLS'
+        : 'Plain connection';
+    final connections = server.connections == 1
+        ? '1 connection'
+        : '${server.connections} connections';
+    final detail = [
+      transport,
+      // A server whose config lists no connection count has not told us how
+      // many it may open; `0 connections` would be a claim.
+      if (server.connections > 0) connections,
+      if (server.joinGroup) 'joins a group',
+    ].join(dotSeparator);
+    final spoken = [
+      server.label,
+      server.endpoint,
+      transport,
+      if (server.connections > 0) connections,
+      if (server.joinGroup) 'joins a group',
+    ].join(', ');
+
+    return Semantics(
+      container: true,
+      label: spoken,
+      child: ExcludeSemantics(
+        child: AppCard.outlined(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Row(
+            children: [
+              Icon(
+                Icons.dns_rounded,
+                color: statusToneColor(theme.colorScheme, StatusTone.neutral),
+                size: DesignTokens.sizeIcon,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      server.endpoint,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTheme.rowTitle(theme.brightness),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      detail,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: CupolaThemeColors.of(context).dimText,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                server.label,
+                style: theme.textTheme.labelSmall?.weight(FontWeight.w600),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

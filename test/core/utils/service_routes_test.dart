@@ -4,6 +4,7 @@ import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/features/media/domain/media_key.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/features/stream/domain/stream_view.dart';
 
 void main() {
   group('ServiceRoutes', () {
@@ -540,9 +541,28 @@ void main() {
         '${ServiceRoutes.plex}/${ServiceTab.devices.segment}',
       );
       expect(
-        ServiceRoutes.plexPlaylists,
-        '${ServiceRoutes.plex}/${ServiceTab.playlists.segment}',
+        ServiceRoutes.plexUsers,
+        '${ServiceRoutes.plex}/${ServiceTab.users.segment}',
       );
+      expect(
+        ServiceRoutes.plexTasks,
+        '${ServiceRoutes.plex}/${ServiceTab.tasks.segment}',
+      );
+      // Playlists is not a tab: it is the Libraries tab's second view, and the
+      // spelling it shipped under is kept for the address, not for a bar.
+      expect(
+        StreamView.playlists.location(ServiceKey.plex),
+        '${ServiceRoutes.plexLibraries}?view=playlists',
+      );
+      expect(
+        StreamView.playlists.location(ServiceKey.jellyfin),
+        '${ServiceRoutes.jellyfinLibraries}?view=playlists',
+      );
+      expect(
+        StreamView.playlists.location(ServiceKey.emby),
+        '${ServiceRoutes.embyLibraries}?view=playlists',
+      );
+      expect(ServiceRoutes.plexPlaylists, '/stack/plex/playlists');
     });
 
     test('both media server details hang off the Libraries tab', () {
@@ -717,8 +737,8 @@ void main() {
         '${ServiceRoutes.unraid}/${ServiceTab.overview.segment}',
       );
       expect(
-        ServiceRoutes.unraidArray,
-        '${ServiceRoutes.unraid}/${ServiceTab.array.segment}',
+        ServiceRoutes.unraidStorage,
+        '${ServiceRoutes.unraid}/${ServiceTab.storage.segment}',
       );
       expect(
         ServiceRoutes.unraidDocker,
@@ -733,8 +753,16 @@ void main() {
         '${ServiceRoutes.unraid}/${ServiceTab.notifications.segment}',
       );
       expect(
-        ServiceRoutes.unraidShares,
-        '${ServiceRoutes.unraid}/${ServiceTab.shares.segment}',
+        ServiceRoutes.unraidSystem,
+        '${ServiceRoutes.unraid}/${ServiceTab.system.segment}',
+      );
+      // The two pre-Storage-tab addresses are kept as compatibility tails and
+      // are not tabs any more.
+      expect(ServiceRoutes.unraidArray, '${ServiceRoutes.unraid}/array');
+      expect(ServiceRoutes.unraidShares, '${ServiceRoutes.unraid}/shares');
+      expect(
+        ServiceRoutes.unraidDisk('disk:1'),
+        '${ServiceRoutes.unraidStorage}/disk?id=disk%3A1',
       );
       // `vms` and not `vMs`: the segment is the tab's, and the breadcrumb that
       // title-cased whatever it found is exactly what `ServiceTab` exists to
@@ -817,11 +845,11 @@ void main() {
         ],
         ServiceKey.unraid: [
           ServiceRoutes.unraidOverview,
-          ServiceRoutes.unraidArray,
+          ServiceRoutes.unraidStorage,
           ServiceRoutes.unraidDocker,
           ServiceRoutes.unraidVms,
           ServiceRoutes.unraidNotifications,
-          ServiceRoutes.unraidShares,
+          ServiceRoutes.unraidSystem,
         ],
         ServiceKey.nginxProxyManager: [
           ServiceRoutes.npmOverview,

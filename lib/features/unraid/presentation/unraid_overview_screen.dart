@@ -18,10 +18,10 @@ import 'package:cupola/features/unraid/presentation/unraid_provider.dart';
 
 /// The first tab of Unraid's service home.
 ///
-/// Overview alone carries the identity block and the readouts; Array and
-/// Docker are each a view of one kind of record, and then three regions: the
-/// array and its disks, the containers, and what the server itself says about
-/// its uptime and release.
+/// Overview alone carries the identity block and the readouts; Storage (its
+/// Array and Shares views) and Docker are each a view of one kind of record,
+/// and then three regions: the array and its disks, the containers, and what
+/// the server itself says about its uptime and release.
 ///
 /// **It draws neither the app bar nor the tab bar.** `ServiceHomeScreen` owns
 /// the first and `ServiceTabScaffold` the second, both floated above this page
@@ -36,10 +36,11 @@ import 'package:cupola/features/unraid/presentation/unraid_provider.dart';
 ///
 /// ## Where this departs from the board, and why
 ///
-/// VMs, Notifications and Shares now have dedicated tab screens backed by the
-/// current GraphQL contract. They are intentionally not duplicated in this
-/// Overview, which remains the server summary; mutation controls on those
-/// tabs are shown only when the instance advertises the matching capability.
+/// VMs, Notifications and System now have dedicated tab screens backed by the
+/// current GraphQL contract, and Shares is a view of Storage. They are
+/// intentionally not duplicated in this Overview, which remains the server
+/// summary; mutation controls on those tabs are shown only when the instance
+/// advertises the matching capability.
 ///  * **Parity**: one line, under the array it belongs to. A check that is
 ///    running reads `Parity check · 42%`, and a finished one that found errors
 ///    reads how many; a check that found none says nothing here, because the
@@ -55,11 +56,13 @@ import 'package:cupola/features/unraid/presentation/unraid_provider.dart';
 /// represented by invented zeroes. That distinction keeps the dashboard's
 /// figures honest while the tab bar still offers complete navigation.
 ///
-/// **A slot's device and size are read** (`ArrayDisk { device size }`), and so
-/// are the unrecoverable errors its driver reported (`numErrors`): the row says
-/// `Healthy · 18.0 TB · sdc`, and `reported 3 errors` in amber when there are
-/// any. **SMART verdicts** are not on `ArrayDisk`; the SDL carries one on
-/// `Disk` (the physical devices), which this page does not read.
+/// **A slot's device, size and filesystem use are read** (`ArrayDisk { device
+/// size fsSize fsFree fsUsed }`), and so are the unrecoverable errors its
+/// driver reported (`numErrors`): the row says `Healthy · 18.0 TB · sdc`, and
+/// `reported 3 errors` in amber when there are any. **SMART verdicts** are not
+/// on `ArrayDisk`: the SDL carries one on `Disk` (the physical drive), which
+/// the slot's own page reads through `Query.disk(id)` (`UnraidDiskScreen`).
+/// This page does not ask for it, because it draws rows and not drives.
 ///
 /// Nothing on this page is inferred from a field the committed queries do not
 /// name: each is held to the upstream schema captures by the contract test.
@@ -180,7 +183,7 @@ class _NeedsYouSection extends ConsumerWidget {
     );
   }
 
-  static const _arrayDoor = AttentionDoor.tab(ServiceTab.array);
+  static const _arrayDoor = AttentionDoor.tab(ServiceTab.storage);
 
   void _archive(
     BuildContext context,
@@ -272,7 +275,8 @@ class _ArraySection extends ConsumerWidget {
       service: ServiceKey.unraid,
       title: 'Array',
       subtitle: headline.isEmpty ? '—' : headline,
-      destination: ServiceTab.array,
+      // The Storage tab's first view, which is where a slot's row lives.
+      destination: ServiceTab.storage,
       child: AsyncValueWidget<UnraidArrayDigest>.section(
         value: digest,
         service: ServiceKey.unraid,
@@ -480,8 +484,9 @@ class _SystemSection extends ConsumerWidget {
       // is not in the API Unraid 7.2 ships, and asking for it would take the
       // CPU and Memory rows down with it there.
       //
-      // No link either. Unraid's bar is Overview, Array, Docker, VMs,
-      // Notifications and Shares, and there is no System tab to send anyone to.
+      // The header leads to the System tab, which reads the services the box
+      // runs and the settings it keeps.
+      destination: ServiceTab.system,
       child: AsyncValueWidget<List<UnraidSystemFact>>.section(
         value: facts,
         service: ServiceKey.unraid,

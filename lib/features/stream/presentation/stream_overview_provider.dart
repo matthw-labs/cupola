@@ -25,14 +25,16 @@
 ///    traffic. `service_kpi_provider.dart` already refuses this figure for the
 ///    same reason, and per-session rates stay on the session cards where
 ///    `StreamSession.bitrateIsNominal` can say what they are.
-///  * **Scheduled tasks and the activity log** (Jellyfin and Emby) belong to
-///    the Tasks and Activity tabs. The Activity tab uses live sessions because
-///    the historical activity-log endpoint is not part of this client.
-///  * **Devices and playlists** (Plex) belong to their dedicated tabs, and
-///    Plex's Activity uses live sessions because Plex has no supported
-///    historical activity endpoint here.
-///  * **`idle 4 h · last: nadia · 18:40`** (Plex): the idle line needs watch
-///    history, `GET /status/sessions/history/all`.
+///  * **Scheduled tasks** belong to the Tasks tab, and the server's history
+///    (Jellyfin's and Emby's activity log, Plex's
+///    `/status/sessions/history/all`) to Activity's History view: it is this
+///    page's neighbour, not a region of it, so the Overview never fetches a day
+///    of history.
+///  * **Devices** belong to their dedicated tab, and the server's **playlists**
+///    are the Libraries tab's second view (`StreamView`).
+///  * **`idle 4 h · last: nadia · 18:40`** (Plex): the idle line is not drawn:
+///    the one read that could word it is the history Activity's History view
+///    owns, and the Overview does not ask for a day of it.
 ///  * **Remote access, mapped port, transcoder hardware, cache size, uptime**
 ///    (the Plex *Server* region): `GET /:/prefs` and
 ///    `GET /statistics/resources`. What `GET /` does answer is drawn.

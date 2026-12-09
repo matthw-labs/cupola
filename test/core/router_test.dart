@@ -21,6 +21,7 @@ import 'package:cupola/features/truenas/presentation/data_protection/truenas_dat
 import 'package:cupola/features/truenas/presentation/storage/truenas_storage_screen.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_system_hub_screen.dart';
 import 'package:cupola/core/router.dart';
+import 'package:cupola/core/widgets/not_configured_placeholder.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/features/discover/data/seerr_service.dart';
 import 'package:cupola/features/dockge/presentation/dockge_overview_screen.dart';
@@ -48,6 +49,7 @@ import 'package:cupola/features/bazarr/presentation/bazarr_overview_screen.dart'
 import 'package:cupola/features/prowlarr/data/prowlarr_service.dart';
 import 'package:cupola/features/prowlarr/presentation/prowlarr_overview_screen.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_overview_screen.dart';
+import 'package:cupola/features/qbittorrent/presentation/qbittorrent_session_screen.dart';
 import 'package:cupola/features/readarr/presentation/readarr_overview_screen.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_overview_screen.dart';
 import 'package:cupola/features/prowlarr/presentation/prowlarr_provider.dart';
@@ -80,8 +82,6 @@ import 'package:cupola/features/prowlarr/presentation/prowlarr_library_screen.da
 import 'package:cupola/features/prowlarr/presentation/prowlarr_stats_screen.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_rss_screen.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_screen.dart';
-import 'package:cupola/features/readarr/presentation/readarr_activity_screen.dart';
-import 'package:cupola/features/readarr/presentation/readarr_history_screen.dart';
 import 'package:cupola/features/readarr/presentation/readarr_library_screen.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_screen.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_tab_screens.dart';
@@ -100,6 +100,7 @@ import 'package:cupola/features/discover/domain/seerr_sign_in.dart';
 import 'package:cupola/features/settings/domain/connection_address.dart';
 import 'package:cupola/features/settings/domain/service_instance.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+
 import 'package:cupola/features/settings/domain/settings_model.dart';
 import 'package:cupola/features/tracearr/presentation/tracearr_history_screen.dart';
 import 'package:cupola/features/tracearr/presentation/tracearr_live_screen.dart';
@@ -110,8 +111,15 @@ import 'package:cupola/features/tracearr/presentation/tracearr_violations_screen
 import 'package:cupola/features/stream/presentation/stream_item_screen.dart';
 import 'package:cupola/features/stream/presentation/stream_overview_screen.dart';
 import 'package:cupola/features/transmission/presentation/transmission_overview_screen.dart';
+import 'package:cupola/features/transmission/presentation/transmission_torrent_detail_screen.dart';
+import 'package:cupola/features/unraid/domain/unraid_view.dart';
+import 'package:cupola/features/unraid/presentation/unraid_container_screen.dart';
+import 'package:cupola/features/unraid/presentation/unraid_disk_screen.dart';
 import 'package:cupola/features/unraid/presentation/unraid_overview_screen.dart';
 import 'package:cupola/features/unraid/presentation/unraid_screen.dart';
+import 'package:cupola/features/unraid/presentation/unraid_share_screen.dart';
+import 'package:cupola/features/unraid/presentation/unraid_system_screen.dart';
+import 'package:cupola/features/stream/domain/stream_view.dart';
 import 'package:cupola/features/stream/presentation/stream_libraries_screen.dart';
 import 'package:cupola/features/stream/presentation/stream_library_screen.dart';
 import 'package:cupola/features/settings/presentation/settings_appearance_screen.dart';
@@ -123,6 +131,7 @@ import '../test_helpers/fake_services.dart';
 import '../test_helpers/model_builders.dart';
 import '../test_helpers/pair_fixtures.dart';
 import '../test_helpers/settings_scope.dart';
+import '../test_helpers/tooltip_finders.dart';
 
 void main() {
   group('routerProvider', () {
@@ -1044,6 +1053,30 @@ void main() {
       },
     );
 
+    testWidgets('the two torrent clients carry Add in their band on every tab', (
+      tester,
+    ) async {
+      // Matt's decision: Add is a band action, not a Queue header button. It is
+      // asserted on every tab of both clients because the thing that goes wrong
+      // is a client keeping a second Add on the page, which `findsOneWidget`
+      // catches: one header action and one page button is two.
+      final container = await _pumpRouter(tester);
+      final router = container.read(routerProvider);
+
+      for (final service in [ServiceKey.qbittorrent, ServiceKey.transmission]) {
+        for (final tab in tabsFor(service)!) {
+          router.go('/stack/${service.routeParam}/${tab.segment}');
+          await tester.pumpAndSettle();
+
+          expect(
+            find.byUiTooltip('Add torrent'),
+            findsOneWidget,
+            reason: '${service.name}.${tab.name}',
+          );
+        }
+      }
+    });
+
     testWidgets('every Overview that has been built is the one that draws', (
       tester,
     ) async {
@@ -1239,6 +1272,29 @@ void main() {
 
         expect(router.state.uri.toString(), entry.value, reason: entry.key);
       }
+    });
+
+    testWidgets('a Transmission torrent link opens the torrent page', (
+      tester,
+    ) async {
+      // The page resolves from the path alone, which is what makes a link to
+      // one torrent work from a shortcut or a restored session. It is drawn
+      // unconfigured here: the frame and the way back are the things a deep
+      // link to a service the app does not know still has to give.
+      final container = await _pumpRouter(tester);
+      final router = container.read(routerProvider);
+
+      router.go(ServiceRoutes.transmissionTorrent('abcdef0123456789'));
+      await tester.pumpAndSettle();
+
+      expect(
+        router.state.uri.toString(),
+        ServiceRoutes.transmissionTorrent('abcdef0123456789'),
+      );
+      expect(find.byType(TransmissionTorrentDetailScreen), findsOneWidget);
+      // Unconfigured, the page is its own placeholder: the link lands, and
+      // what it says is where to set the connection up.
+      expect(find.byType(NotConfiguredPlaceholder), findsOneWidget);
     });
 
     testWidgets('supports service all-list routes', (tester) async {
@@ -1534,6 +1590,56 @@ void main() {
       expect(find.byType(StreamLibrariesScreen), findsOneWidget);
     });
 
+    testWidgets('Plex playlists are the Libraries tab\'s second view, and the '
+        'tab they shipped as lands there in one hop', (tester) async {
+      final container = await _pumpRouter(tester);
+      final router = container.read(routerProvider);
+
+      router.go(StreamView.playlists.location(ServiceKey.plex));
+      await tester.pumpAndSettle();
+      expect(
+        router.state.uri.toString(),
+        '${ServiceRoutes.plexLibraries}?view=playlists',
+      );
+      expect(find.byType(PlexPlaylistsScreen), findsOneWidget);
+      expect(
+        tester
+            .widget<PlexPlaylistsScreen>(find.byType(PlexPlaylistsScreen))
+            .view,
+        StreamView.playlists,
+      );
+
+      // The address playlists shipped under as a tab: one hop, the connection
+      // intact.
+      router.go('${ServiceRoutes.plexPlaylists}?i=plex-2');
+      await tester.pumpAndSettle();
+      expect(
+        router.state.uri.toString(),
+        '${ServiceRoutes.plexLibraries}?view=playlists&i=plex-2',
+      );
+      expect(
+        tester
+            .widget<PlexPlaylistsScreen>(find.byType(PlexPlaylistsScreen))
+            .instanceId,
+        'plex-2',
+      );
+
+      // The Playlists view on a MediaBrowser server: the same tab's second
+      // view, drawn from the item query rather than Plex's playlist read.
+      router.go('${ServiceRoutes.jellyfinLibraries}?view=playlists');
+      await tester.pumpAndSettle();
+      expect(find.byType(JellyfinPlaylistsScreen), findsOneWidget);
+      expect(find.byType(PlexPlaylistsScreen), findsNothing);
+      expect(
+        tester
+            .widget<JellyfinPlaylistsScreen>(
+              find.byType(JellyfinPlaylistsScreen),
+            )
+            .service,
+        ServiceKey.jellyfin,
+      );
+    });
+
     testWidgets('the pre-tab spellings cross in ONE hop, query intact', (
       tester,
     ) async {
@@ -1813,17 +1919,28 @@ void main() {
       tester,
     ) async {
       // Two services split a page across a bar, and a split is only as good as
-      // the wiring: `UnraidScreen.docker` mounted on the Array tab would draw a
-      // plausible screen under the wrong label, which no path assertion would
-      // notice.
+      // the wiring: `UnraidScreen.docker` mounted on the Storage tab would draw
+      // a plausible screen under the wrong label, which no path assertion
+      // would notice.
       final container = await _pumpRouter(tester);
       final router = container.read(routerProvider);
 
-      router.go(ServiceRoutes.unraidArray);
+      router.go(ServiceRoutes.unraidStorage);
       await tester.pumpAndSettle();
       expect(
         tester.widget<UnraidScreen>(find.byType(UnraidScreen)).section,
-        UnraidSection.array,
+        UnraidSection.storage,
+      );
+      expect(
+        tester.widget<UnraidScreen>(find.byType(UnraidScreen)).view,
+        UnraidView.array,
+      );
+
+      router.go(UnraidView.shares.location);
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<UnraidScreen>(find.byType(UnraidScreen)).view,
+        UnraidView.shares,
       );
 
       router.go(ServiceRoutes.unraidDocker);
@@ -1839,7 +1956,6 @@ void main() {
         tester.widget<NpmScreen>(find.byType(NpmScreen)).section,
         NpmSection.proxyHosts,
       );
-
       router.go(ServiceRoutes.npmCertificates);
       await tester.pumpAndSettle();
       expect(
@@ -1876,6 +1992,72 @@ void main() {
       router.go(ServiceRoutes.dockgeStacks);
       await tester.pumpAndSettle();
       expect(find.byType(DockgeScreen), findsOneWidget);
+    });
+
+    testWidgets('the old Array and Shares addresses land on Storage in one '
+        'hop, query intact', (tester) async {
+      final container = await _pumpRouter(tester);
+      final router = container.read(routerProvider);
+
+      router.go('${ServiceRoutes.unraidArray}?from=home');
+      await tester.pumpAndSettle();
+      // Array is the Storage tab's own root, so the hop drops the segment.
+      expect(
+        router.state.uri.toString(),
+        '${ServiceRoutes.unraidStorage}?from=home',
+      );
+
+      router.go('${ServiceRoutes.unraidShares}?from=home');
+      await tester.pumpAndSettle();
+      expect(
+        router.state.uri.toString(),
+        '${UnraidView.shares.location}&from=home',
+      );
+      expect(
+        tester.widget<UnraidScreen>(find.byType(UnraidScreen)).view,
+        UnraidView.shares,
+      );
+    });
+
+    testWidgets('an Unraid slot, share and container resolve from their ids', (
+      tester,
+    ) async {
+      final container = await _pumpRouter(tester);
+      final router = container.read(routerProvider);
+
+      router.go(ServiceRoutes.unraidDisk('disk:1'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<UnraidDiskScreen>(find.byType(UnraidDiskScreen)).diskId,
+        'disk:1',
+      );
+
+      router.go(ServiceRoutes.unraidShare('share:media'));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<UnraidShareScreen>(find.byType(UnraidShareScreen))
+            .shareId,
+        'share:media',
+      );
+
+      router.go(ServiceRoutes.unraidContainer('abc123'));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<UnraidContainerScreen>(find.byType(UnraidContainerScreen))
+            .containerId,
+        'abc123',
+      );
+
+      // A page with no id in its query names nothing, and falls back to the
+      // list that holds the record type.
+      router.go('${ServiceRoutes.unraidStorage}/disk');
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, ServiceRoutes.unraidStorage);
+      router.go('${ServiceRoutes.unraidDocker}/container');
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, ServiceRoutes.unraidDocker);
     });
 
     testWidgets('the pre-tab Dockge spellings cross in ONE hop, query intact', (
@@ -2284,24 +2466,15 @@ void main() {
         ServiceTab.overview: find.byType(ReadarrOverviewScreen),
         ServiceTab.library: find.byType(ReadarrLibraryScreen),
         ServiceTab.calendar: drawsCalendar(ServiceKey.readarr),
-        ServiceTab.queue: find.byWidgetPredicate(
-          (widget) =>
-              widget is ReadarrActivityScreen &&
-              widget.mode == ReadarrActivityMode.queue,
-          description: 'ReadarrActivityScreen(queue)',
-        ),
-        ServiceTab.wanted: find.byWidgetPredicate(
-          (widget) =>
-              widget is ReadarrActivityScreen &&
-              widget.mode == ReadarrActivityMode.wanted,
-          description: 'ReadarrActivityScreen(wanted)',
-        ),
-        ServiceTab.history: find.byType(ReadarrHistoryScreen),
+        ServiceTab.queue: drawsArrTab(ServiceType.books, ArrTabMode.queue),
+        ServiceTab.wanted: drawsArrTab(ServiceType.books, ArrTabMode.wanted),
+        ServiceTab.history: drawsArrTab(ServiceType.books, ArrTabMode.history),
       },
       ServiceKey.qbittorrent: {
         ServiceTab.overview: find.byType(QbittorrentOverviewScreen),
         ServiceTab.queue: find.byType(QbittorrentScreen),
         ServiceTab.rss: find.byType(QbittorrentRssScreen),
+        ServiceTab.session: find.byType(QbittorrentSessionScreen),
       },
       ServiceKey.transmission: {
         ServiceTab.overview: find.byType(TransmissionOverviewScreen),
@@ -2319,6 +2492,7 @@ void main() {
         ServiceTab.overview: find.byType(NzbgetOverviewScreen),
         ServiceTab.queue: find.byType(NzbgetScreen),
         ServiceTab.history: find.byType(NzbgetHistoryScreen),
+        ServiceTab.servers: find.byType(NzbgetServersScreen),
         ServiceTab.feeds: find.byType(NzbgetFeedsScreen),
         ServiceTab.messages: find.byType(NzbgetMessagesScreen),
       },
@@ -2353,17 +2527,23 @@ void main() {
       },
       ServiceKey.unraid: {
         ServiceTab.overview: find.byType(UnraidOverviewScreen),
+        ServiceTab.storage: find.byWidgetPredicate(
+          (widget) =>
+              widget is UnraidScreen &&
+              widget.section == UnraidSection.storage &&
+              widget.view == UnraidView.array,
+          description: 'UnraidScreen(storage, Array)',
+        ),
         for (final entry in const {
-          ServiceTab.array: UnraidSection.array,
           ServiceTab.docker: UnraidSection.docker,
           ServiceTab.vms: UnraidSection.vms,
           ServiceTab.notifications: UnraidSection.notifications,
-          ServiceTab.shares: UnraidSection.shares,
         }.entries)
           entry.key: find.byWidgetPredicate(
             (widget) => widget is UnraidScreen && widget.section == entry.value,
             description: 'UnraidScreen(${entry.value.name})',
           ),
+        ServiceTab.system: find.byType(UnraidSystemScreen),
       },
       ServiceKey.truenas: {
         ServiceTab.overview: find.byType(TrueNasOverviewScreen),
@@ -2454,7 +2634,8 @@ void main() {
         ),
         ServiceTab.activity: find.byType(PlexActivityScreen),
         ServiceTab.devices: find.byType(PlexDevicesScreen),
-        ServiceTab.playlists: find.byType(PlexPlaylistsScreen),
+        ServiceTab.users: find.byType(PlexUsersScreen),
+        ServiceTab.tasks: find.byType(PlexTasksScreen),
       },
     };
 

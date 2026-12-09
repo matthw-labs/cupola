@@ -3,15 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/providers/navigation_refresh_provider.dart';
+import 'package:cupola/core/status/arr_queue_snapshot.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/readarr/domain/models/readarr_models.dart';
 import 'package:cupola/features/readarr/domain/readarr_author_caption.dart';
+import 'package:cupola/features/readarr/domain/readarr_status.dart';
 import 'package:cupola/features/readarr/presentation/readarr_bulk.dart';
 import 'package:cupola/features/readarr/presentation/readarr_find.dart';
 import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
 import 'package:cupola/features/readarr/presentation/readarr_search_provider.dart';
 import 'package:cupola/features/services/presentation/service_kpi_provider.dart';
+import 'package:cupola/features/services/presentation/services_queue_snapshots.dart';
 import 'package:cupola/features/settings/data/connection_reach_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -25,13 +28,16 @@ export 'package:cupola/features/readarr/domain/readarr_author_caption.dart';
 /// root of a branch, at the same path it always had. Two things follow from
 /// that and both are why this class grew parameters.
 ///
-/// **What it leaves out, and why.** No badge: Readarr's queue is indexed by
-/// *book* (`readarrQueueSnapshotForProvider`), so an author's badge would
-/// ignore the queue, and a badge that ignores the queue says Missing for an
-/// author whose books are downloading. With no status the wall draws none of
-/// the chips that ask one either (see `MediaBrowseScaffold.statusExtractor`).
-/// No lookup: Readarr's metadata host no longer answers, so the search is the
-/// library's own (`AuthorsFindLibrary`), with no second scope.
+/// **The badge comes from an author's own counts, and the queue over them.**
+/// Readarr's queue is indexed by *book*, so the wall reads the same walk
+/// indexed by author (`readarrQueueByAuthorProvider`): a book name is never the
+/// wall's grain, but the author behind the book is, and every queue record
+/// embeds its author. Available, Missing and Unmonitored are the counts'
+/// answers, and a book downloading shows as the author's download. The chips
+/// those statuses ask come with them (see
+/// `MediaBrowseScaffold.statusExtractor`). No lookup: Readarr's metadata host no
+/// longer answers, so the search is the library's own (`AuthorsFindLibrary`),
+/// with no second scope.
 class ReadarrLibraryScreen extends ConsumerWidget {
   /// Whether to draw this screen's own app bar.
   ///
@@ -79,6 +85,11 @@ class ReadarrLibraryScreen extends ConsumerWidget {
     // Which of its addresses the lens's connection is reached at: the
     // photos go where the library is read from.
     final route = ref.watch(connectionRouteProvider(lens));
+    // The lens's queue, indexed by author: the badge over an author's own
+    // counts. Pending and failed both read as unknown, so an author with
+    // nothing on disk is never called Missing while the queue could not be
+    // asked.
+    final queue = queueSnapshotOf(ref.watch(readarrQueueByAuthorProvider));
 
     // The author's own page, under this tab, opened on this Readarr's copy:
     // the wall's tile and the library's find both open it this way.
@@ -136,12 +147,24 @@ class ReadarrLibraryScreen extends ConsumerWidget {
       sortTitleExtractor: (author) => author.authorName,
       imagesExtractor: (author) => author.images,
       idExtractor: (author) => author.id,
+      statusExtractor: (author) => badgeOverQueue(
+        readarrAuthorStatus(
+          author,
+          queueEntry: queue.entryFor(author.id),
+          queueUnknown: !queue.isWhole,
+        ),
+        queue,
+      ),
       onRefresh: (ref) {
         // The rail above this wall reads its own non-swallowing copy of the
         // library. See `movies_screen.dart`. Today it is the same provider
         // the scaffold already invalidated, and stays named so the rail keeps
         // refreshing if the two are ever split.
         ref.invalidate(readarrKpiLibraryProvider);
+        // The family behind the badge's snapshot, not the lens wrapper alone:
+        // that one only resolves the lens and re-watches its family member,
+        // which keeps the answer it already had.
+        ref.invalidate(readarrQueueSnapshotsForProvider);
       },
       // The connection the wall shows, which is the lens's, never the first
       // one's: see `movies_screen.dart`.

@@ -5,13 +5,12 @@ Rows A-08, A-09, A-10, A-11 and A-12 of the flow catalogue, on the six authors
 L6a writes into Readarr's database. The scenario unmonitors one author, which
 takes his book out of ``wanted/missing``, and puts him back on teardown.
 
-A-08 is **partial for Readarr by design**: the author wall draws no status
-badge, because Readarr's queue is indexed by book, so an author's badge would
-ignore the queue and call a downloading author missing. ``MediaBrowseScaffold``
-draws no status chips without a status, so All is the only filter Readarr has.
-The scenario proves the library read and the statistics the author's caption
-uses (``bookFileCount/bookCount``, missing), and the Wanted tab's own pages,
-rather than pretending a chip exists.
+A-08's wall resolves a status per author from the author's own counts (the
+book counts in the caption answer Available, Missing or Unmonitored), with
+Readarr's queue walk indexed by author over it. ``MediaBrowseScaffold`` therefore
+draws All, Available, Missing, In queue and Unmonitored for Readarr. The
+scenario proves the library read and the statistics that status and the caption
+read (``bookFileCount/bookCount``, missing), and the Wanted tab's own pages.
 
 The calendar is asked the way the app asks it, with ``includeAuthor``: thirty
 days from a local day. The six books are dated 1813 to 1902, so the app's window

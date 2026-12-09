@@ -71,16 +71,72 @@ void _sweep(String place, Size size) {
         child: const CupolaApp(),
       ),
     );
-    Future<void> settle() async {
-      for (var i = 0; i < 30; i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 5)),
-        );
-        await tester.pump(const Duration(milliseconds: 100));
+    final failures = <String>[];
+    // Pump fake time until the place is quiet, in the shape of
+    // ProfileHarness.settle: a real yield every tenth tick, so answers that
+    // arrive on the real loop (an isolate parse, a socket relay) can land.
+    // Settled means the demo world has been asked nothing new across those
+    // yields (drained) and either no frame is scheduled any more, or, after
+    // at least the thirty ticks the old fixed loop always paid, a frame is
+    // still scheduled by an animation that never stops: some healthy places
+    // (the media pages, the library walls) schedule frames for ever with
+    // the network long drained, and the old loop waved those through at
+    // thirty ticks, so this arm keeps their verdict and only ends their
+    // wait at the same count. A last real yield confirms nothing arrived
+    // in flight. Returns false only when the network is still being asked
+    // at the bound, and the caller records it beside the route's other
+    // failures.
+    Future<bool> settle(String where) async {
+      const step = Duration(milliseconds: 100);
+      const maxTicks = 100;
+      var ticks = 0;
+      var stableYields = 0;
+      var requestsSeen = session.network.requests.length;
+      bool drained() =>
+          stableYields >= 2 && ticks >= 30 || stableYields >= 1 && ticks >= 20;
+      bool settledNow() =>
+          drained() && (!tester.binding.hasScheduledFrame || ticks >= 30);
+      while (true) {
+        if (++ticks > maxTicks) {
+          // ignore: avoid_print
+          print(
+            'demo sweep: $where did not settle in $maxTicks ticks '
+            '(scheduled=${tester.binding.hasScheduledFrame}, '
+            'requests=${session.network.requests.length}, '
+            'stableYields=$stableYields)',
+          );
+          return false;
+        }
+        await tester.pump(step);
+        if (ticks % 10 == 0) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 5)),
+          );
+          if (session.network.requests.length == requestsSeen) {
+            stableYields++;
+          } else {
+            stableYields = 0;
+            requestsSeen = session.network.requests.length;
+          }
+        }
+        if (settledNow()) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 5)),
+          );
+          if (session.network.requests.length == requestsSeen && settledNow()) {
+            return true;
+          }
+          if (session.network.requests.length != requestsSeen) {
+            stableYields = 0;
+            requestsSeen = session.network.requests.length;
+          }
+        }
       }
     }
 
-    await settle();
+    if (!await settle('the first place')) {
+      failures.add('the first place did not settle');
+    }
     final router = ProviderScope.containerOf(
       tester.element(find.byType(CupolaApp)),
     ).read(routerProvider);
@@ -126,12 +182,11 @@ void _sweep(String place, Size size) {
       ServiceRoutes.sonarrSeries(1),
     ];
 
-    final failures = <String>[];
     var seen = 0;
     for (final route in routes) {
       thrown.clear();
       router.go(route);
-      await settle();
+      if (!await settle(route)) failures.add('$route did not settle');
       final unanswered = session.network.unanswered.skip(seen).toList();
       seen = session.network.unanswered.length;
       if (thrown.isNotEmpty) failures.add('$route threw: ${thrown.first}');
@@ -149,7 +204,7 @@ void _sweep(String place, Size size) {
     FlutterError.onError = previous;
     expect(failures, isEmpty, reason: failures.join('\n'));
     expect(routes.length, greaterThan(100));
-    // A healthy sweep takes about half a minute; a route that never settles
-    // fails here rather than at the binding's ten minutes.
+    // A route whose network never drains is recorded by settle() at its
+    // bound, rather than at the binding's ten minutes.
   }, timeout: const Timeout(Duration(minutes: 3)));
 }

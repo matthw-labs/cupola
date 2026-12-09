@@ -1,0 +1,28 @@
+{
+  "MediaContainer": {
+    "size": 2,
+    "totalSize": 2,
+    "Metadata": [
+      {
+        "title": "Sintel",
+        "type": "movie",
+        "accountID": 1,
+        "viewedAt": 1791583200,
+        "thumb": "/library/metadata/101/thumb/1791583200",
+        "key": "/library/metadata/101"
+      },
+      {
+        "title": "The Second Cycle",
+        "type": "episode",
+        "grandparentTitle": "Cosmos Laundromat",
+        "parentTitle": "Season 2",
+        "parentIndex": 2,
+        "index": 3,
+        "accountID": 2,
+        "viewedAt": 1791496800,
+        "thumb": "/library/metadata/203/thumb/1791496800",
+        "key": "/library/metadata/203"
+      }
+    ]
+  }
+}

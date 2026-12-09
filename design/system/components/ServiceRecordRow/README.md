@@ -2,7 +2,7 @@
 
 One record in a service tab's list (a scheduled task, a user, a device, a playlist) that speaks as a single sentence.
 
-Rendered from `lib/core/widgets/service_record_row.dart` by `test/design_catalog/service_record_row_catalog_test.dart`. Used by the Plex, Jellyfin and Emby tab screens and by the Live, History, Users and Violations tabs of Tracearr. A Violations row leads somewhere: so does a Jellyfin or Emby Users row whose person Tracearr knows (see *A door to Tracearr* below). A Violations row takes `onTap` with `semanticHint` (hint *opens the violation*) and opens the violation's page. Built on `AppCard.outlined` (transparent fill, 1px `outline`, `AppRadius.md`) with padding `AppSpacing.md` (12).
+Rendered from `lib/core/widgets/service_record_row.dart` by `test/design_catalog/service_record_row_catalog_test.dart`, and, for the History and the Plex Users and Tasks scenes, the real `JellyfinActivityHistory` (`lib/features/jellyfin/presentation/jellyfin_activity_history.dart`), `PlexUsersScreen` and `PlexTasksScreen` (`lib/features/plex/presentation/plex_tab_screens.dart`) with their reads overridden. Used by the Plex, Jellyfin and Emby tab screens and by the Live, History, Users and Violations tabs of Tracearr. A Violations row leads somewhere: so does a Jellyfin, Emby or Plex Users row whose person Tracearr knows (see *A door to Tracearr* below). A Violations row takes `onTap` with `semanticHint` (hint *opens the violation*) and opens the violation's page. Built on `AppCard.outlined` (transparent fill, 1px `outline`, `AppRadius.md`) with padding `AppSpacing.md` (12).
 
 ## Values
 
@@ -17,7 +17,7 @@ Rendered from `lib/core/widgets/service_record_row.dart` by `test/design_catalog
 
 ## A door to Tracearr
 
-A Users row of Jellyfin or Emby leads to the person's page in Tracearr when Tracearr is set up and holds an account of that person on this kind of server (`accounts.external_user_id` equal to the user's id on the server; two servers of one kind are told apart by the server's name when both are known; an id that more than one person holds is no door). The row takes `onTap` with `semanticHint` (hint *opens the person in Tracearr*) and carries a `GenreChip` *In Tracearr* in its footer, which its `semanticLabel` also says. A person Tracearr does not know, and a household without Tracearr, get the plain row.
+A Users row of Jellyfin, Emby or Plex leads to the person's page in Tracearr when Tracearr is set up and holds an account of that person on this kind of server (`accounts.external_user_id` equal to the user's id on the server: Jellyfin's and Emby's user id, Plex's `/accounts` id; two servers of one kind are told apart by the server's name when both are known; an id that more than one person holds is no door). The row takes `onTap` with `semanticHint` (hint *opens the person in Tracearr*) and carries a `GenreChip` *In Tracearr* in its footer, which its `semanticLabel` also says. A person Tracearr does not know, and a household without Tracearr, get the plain row.
 
 ## Semantics
 
@@ -32,6 +32,8 @@ Each sheet is drawn in the dark and the light room.
 - Poster rows (Tracearr Live and History) and footer rows (Tracearr Users), also at 200%.
 - Users with a door to Tracearr: the chip under a person Tracearr holds an account of, the plain row for one it does not.
 - Tracearr violations: unseen blue whatever the severity, an acknowledged one neutral, the severity in words at the end (`High`, `Warning`, `Low`).
+- Plex Users and Tasks: the Home accounts from `/accounts` (a name and `Account`, since the answer carries no role) and the Butler jobs from `/butler` (their description, the spec's day interval in words, an off task neutral).
+- Jellyfin and Emby history: the Activity tab's History view, a section a day, the server's own sentence as the title, a warning in the fault tone with its word, and the clock time at the end. Drawn from `JellyfinActivityHistory`; Plex's History view draws the same list (`StreamHistoryList`, `lib/features/stream/presentation/widgets/stream_history_list.dart`) from its own `/status/sessions/history/all`.
 - Long text: a title on two lines, a detail on three, a trailing figure that yields.
 - Text at 200%: the four task rows.
 - The desktop: the same row across a wider list.

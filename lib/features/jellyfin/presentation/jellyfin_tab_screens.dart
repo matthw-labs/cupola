@@ -10,16 +10,21 @@ import 'package:cupola/core/utils/percent_format.dart';
 import 'package:cupola/core/utils/string_utils.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/jellyfin/domain/models/jellyfin_models.dart';
+import 'package:cupola/features/jellyfin/presentation/jellyfin_activity_history.dart';
 import 'package:cupola/features/jellyfin/presentation/jellyfin_admin_placeholder.dart';
 import 'package:cupola/features/jellyfin/presentation/jellyfin_provider.dart';
+import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/services/domain/services_semantics.dart';
 import 'package:cupola/features/services/presentation/service_tab_well.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/features/stream/domain/stream_view.dart';
 import 'package:cupola/features/stream/presentation/stream_activity_provider.dart';
 import 'package:cupola/features/stream/presentation/stream_connection_provider.dart';
 import 'package:cupola/features/stream/presentation/stream_watching.dart';
 import 'package:cupola/features/stream/presentation/widgets/stream_now_playing_section.dart';
+import 'package:cupola/features/stream/presentation/widgets/stream_playlist_row.dart';
+import 'package:cupola/features/stream/presentation/widgets/stream_tab_views.dart';
 import 'package:cupola/features/tracearr/presentation/tracearr_navigation.dart';
 import 'package:cupola/features/tracearr/presentation/tracearr_person_provider.dart';
 
@@ -202,13 +207,83 @@ class JellyfinTasksScreen extends ConsumerWidget {
   }
 }
 
-/// What is being watched on the server: who is playing now, then what the
-/// viewer is partway through, what is up next and what was added
-/// (`StreamWatchingSection`, decision `P-stream-library-browse`: the shelves
-/// the library page used to open on live here, whole).
+/// The Libraries tab's Playlists view: the server's playlists, read-only.
 ///
-/// The historical `/System/ActivityLog/Entries` endpoint is not present in the
-/// client contract, so nothing here is a log.
+/// `GET /Items` with `includeItemTypes=Playlist` and `recursive=true`
+/// (Jellyfin's OpenAPI, `paths./Items.get`), the same call on Emby through the
+/// same client and dialect. A playlist is a person's list, so the read carries
+/// the chosen viewer when the connection has one (`userId`); the spec marks the
+/// parameter optional and an API key has no user, so none is invented.
+///
+/// No administrator gate: `/Items` answers a household member too. The rows are
+/// [StreamPlaylistRow], the same row Plex's Playlists view draws, with the
+/// fields this answer carries: no update date exists in it, so the row does not
+/// say one.
+class JellyfinPlaylistsScreen extends ConsumerWidget {
+  const JellyfinPlaylistsScreen({
+    super.key,
+    this.topPadding = 0,
+    this.instanceId,
+    this.service = ServiceKey.jellyfin,
+    this.view = StreamView.playlists,
+  });
+
+  final double topPadding;
+  final String? instanceId;
+  final ServiceKey service;
+
+  /// Which of the Libraries tab's views the address named: this screen is the
+  /// tab's Playlists view, so the bar it draws is the tab's with this selected.
+  final StreamView view;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!_isConfigured(ref, service)) return _notConfigured(service);
+    final providers = mediaBrowserProvidersOf(service);
+    final connection = streamInstanceOf(
+      ref,
+      service,
+      instanceId,
+      pinned: false,
+    );
+    return ServiceListPage<JellyfinPlaylist>(
+      service: service,
+      instanceId: connection,
+      topPadding: topPadding,
+      header: StreamTabViews(
+        service: service,
+        tab: ServiceTab.libraries,
+        view: view,
+        instanceId: connection,
+      ),
+      value: ref.watch(providers.playlistsFor(connection)),
+      serviceName: '${service.title} playlists',
+      emptyIcon: Icons.playlist_play_rounded,
+      emptyTitle: 'No playlists',
+      emptyMessage: '${service.title} returned no playlists.',
+      onRetry: () {
+        ref.invalidate(providers.playlistsFor(connection));
+        ref.invalidate(providers.playlists);
+      },
+      summary: (playlists) => countLabel(playlists.length, 'playlist'),
+      rowBuilder: (playlist) => StreamPlaylistRow(
+        title: playlist.title,
+        itemCount: playlist.itemCount,
+        durationMs: playlist.durationMs,
+        mediaLabel: playlist.mediaType,
+      ),
+    );
+  }
+}
+
+/// What is happening on the server, in two views behind one pill: **Now**, who
+/// is playing and what the household is partway through, and **History**, what
+/// the server recorded a section a day.
+///
+/// The pill is [SelectionPills], the row Bazarr's History/Blacklist tab uses:
+/// one tab, two readings of it, no second destination. Now is the default, so
+/// the tab opens on what is live, and a person who wants the log is one tap
+/// from it.
 ///
 /// [instanceId] is the connection to read (`?i=`); null, or one that is not a
 /// connection of [service], reads the active one.
@@ -235,7 +310,17 @@ class JellyfinActivityScreen extends ConsumerWidget {
   }
 }
 
-class _JellyfinActivityBody extends ConsumerWidget {
+/// The Activity tab's two views.
+enum _ActivityView {
+  now('Now'),
+  history('History');
+
+  const _ActivityView(this.label);
+
+  final String label;
+}
+
+class _JellyfinActivityBody extends ConsumerStatefulWidget {
   const _JellyfinActivityBody({
     required this.service,
     required this.topPadding,
@@ -247,15 +332,84 @@ class _JellyfinActivityBody extends ConsumerWidget {
   final String instanceId;
 
   @override
+  ConsumerState<_JellyfinActivityBody> createState() =>
+      _JellyfinActivityBodyState();
+}
+
+class _JellyfinActivityBodyState extends ConsumerState<_JellyfinActivityBody> {
+  _ActivityView _view = _ActivityView.now;
+
+  @override
+  Widget build(BuildContext context) {
+    final service = widget.service;
+    // The host's two bands and the status bar the upper one consumes: this
+    // page has no `SafeArea` and no app bar to take the inset off first.
+    final top = widget.topPadding + MediaQuery.paddingOf(context).top;
+    final well = ServiceTabWell.insetOf(context);
+    return AmbientScaffold(
+      accent: service.accent,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(height: top),
+          // The pill stands outside the views' states, so a History that did
+          // not answer still offers Now, and a dark server still offers the
+          // log its own read may answer.
+          SelectionPills<_ActivityView>(
+            values: _ActivityView.values,
+            selected: _view,
+            labelBuilder: (value) => value.label,
+            onSelected: (value) => setState(() => _view = value),
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.lg + well,
+              0,
+              AppSpacing.lg + well,
+              AppSpacing.sm,
+            ),
+          ),
+          Expanded(
+            child: switch (_view) {
+              _ActivityView.now => _Now(
+                service: service,
+                instanceId: widget.instanceId,
+              ),
+              _ActivityView.history => JellyfinActivityHistory(
+                service: service,
+                instanceId: widget.instanceId,
+              ),
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Who is playing now, then what the viewer is partway through, what is up next
+/// and what was added (`StreamWatchingSection`, decision
+/// `P-stream-library-browse`: the shelves the library page used to open on live
+/// here, whole).
+class _Now extends ConsumerWidget {
+  const _Now({required this.service, required this.instanceId});
+
+  final ServiceKey service;
+  final String instanceId;
+
+  @override
   Widget build(BuildContext context, WidgetRef ref) {
     final connection = (service: service, instanceId: instanceId);
     ref.watchWhileLive(context, streamSessionsPollProvider(connection));
     final sessions = ref.watch(streamSessionsForProvider(connection));
-    // The host's two bands and the status bar the upper one consumes: this
-    // page has no `SafeArea` and no app bar to take the inset off first.
-    final top = topPadding + MediaQuery.paddingOf(context).top;
-    // The tab is this one read: a dark server is its leaf, never "Nobody is
+    // The view is this one read: a dark server is its leaf, never "Nobody is
     // watching right now".
+    if (sessions.hasError && !sessions.hasValue) {
+      return ServiceOfflineState.failure(
+        service: service,
+        instanceId: instanceId,
+        error: sessions.error!,
+        onRetry: () => refreshStreamSessions(ref, service, instanceId),
+      );
+    }
     final shelves = streamWatchingShelvesOf(service);
     void refresh() {
       refreshStreamSessions(ref, service, instanceId);
@@ -270,60 +424,41 @@ class _JellyfinActivityBody extends ConsumerWidget {
       }
     }
 
-    if (sessions.hasError && !sessions.hasValue) {
-      return AmbientScaffold(
-        accent: service.accent,
-        body: Padding(
-          padding: EdgeInsets.only(top: top),
-          child: ServiceOfflineState.failure(
+    return RefreshIndicator(
+      onRefresh: () async => refresh(),
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(
+          ServiceTabWell.insetOf(context),
+          AppSpacing.md,
+          ServiceTabWell.insetOf(context),
+          FloatingNavBarMetrics.getScrollViewBottomPadding(context),
+        ),
+        children: [
+          StreamNowPlayingSection(
             service: service,
             instanceId: instanceId,
-            error: sessions.error!,
-            onRetry: () => refreshStreamSessions(ref, service, instanceId),
+            sessions: sessions,
           ),
-        ),
-      );
-    }
-    return AmbientScaffold(
-      accent: service.accent,
-      body: RefreshIndicator(
-        onRefresh: () async => refresh(),
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(
-            ServiceTabWell.insetOf(context),
-            top + AppSpacing.md,
-            ServiceTabWell.insetOf(context),
-            FloatingNavBarMetrics.getScrollViewBottomPadding(context),
-          ),
-          children: [
-            StreamNowPlayingSection(
-              service: service,
-              instanceId: instanceId,
-              sessions: sessions,
-            ),
-            if (ref.watch(
-              mediaBrowserProvidersOf(
-                service,
-              ).lacksAdministratorFor(instanceId),
-            ))
-              JellyfinOwnPlaybackNote(
-                server: ref.watch(
-                  connectionNameProvider(
-                    streamConnectionIdOf(ref, service, instanceId),
-                  ),
+          if (ref.watch(
+            mediaBrowserProvidersOf(service).lacksAdministratorFor(instanceId),
+          ))
+            JellyfinOwnPlaybackNote(
+              server: ref.watch(
+                connectionNameProvider(
+                  streamConnectionIdOf(ref, service, instanceId),
                 ),
               ),
-            for (final shelf in shelves) ...[
-              const SizedBox(height: AppSpacing.lg),
-              StreamWatchingSection(
-                service: service,
-                instanceId: instanceId,
-                shelf: shelf,
-              ),
-            ],
+            ),
+          for (final shelf in shelves) ...[
+            const SizedBox(height: AppSpacing.lg),
+            StreamWatchingSection(
+              service: service,
+              instanceId: instanceId,
+              shelf: shelf,
+            ),
           ],
-        ),
+        ],
       ),
     );
   }

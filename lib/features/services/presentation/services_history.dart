@@ -8,6 +8,7 @@ import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/core/utils/image_utils.dart';
 import 'package:cupola/features/movies/data/radarr_service.dart';
 import 'package:cupola/features/music/data/lidarr_service.dart';
+import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
 import 'package:cupola/features/series/data/sonarr_service.dart';
 import 'package:cupola/features/services/domain/arr_import.dart';
 import 'package:cupola/features/services/domain/download_client_faults.dart';
@@ -116,7 +117,8 @@ class ArrHistoryEntry {
   /// Recently added folds on. Null on Radarr and when the record does not say.
   final int? unitId;
 
-  /// The record's own piece: `S1 E3`, or the artist behind an album.
+  /// The record's own piece: `S1 E3`, the artist behind an album, or the
+  /// author behind a book.
   final String? detail;
 
   final String posterUrl;
@@ -164,9 +166,15 @@ final servicesArrHistoryProvider = FutureProvider<ArrHistory>((ref) async {
         // `album` then `artist`) rather than falling back to the raw
         // `sourceTitle`, and the tile's artwork is the album cover: see
         // `arrRecordPosterUrl`.
-        _ =>
+        // Readarr is the same arrangement with its own two embeds
+        // (`includeBook`/`includeAuthor`, `ReadarrService.getHistoryPage`).
+        ServiceKey.lidarr =>
           ref
               .watch(lidarrServiceForProvider(source.instanceId))
+              .getHistoryPage(pageSize: servicesHistoryPageSize),
+        _ =>
+          ref
+              .watch(readarrServiceForProvider(source.instanceId))
               .getHistoryPage(pageSize: servicesHistoryPageSize),
       };
       return (
@@ -222,6 +230,7 @@ final servicesArrHistoryProvider = FutureProvider<ArrHistory>((ref) async {
       ServiceKey.radarr,
       ServiceKey.sonarr,
       ServiceKey.lidarr,
+      ServiceKey.readarr,
     ])
       for (final source in watchMergeConnections(ref, service)) from(source),
   ]);
@@ -254,6 +263,10 @@ ArrHistoryEntry _historyEntryFrom(
         intOrNull(record['movieId']) ??
         intOrNull(record['seriesId']) ??
         intOrNull(record['artistId']) ??
+        // Readarr files the record against the author, and the author's page
+        // is the only one the app has for a book.
+        intOrNull(record['authorId']) ??
+        intOrNull(mapOrNull(record['author'])?['id']) ??
         0,
     tmdbId: switch (service) {
       ServiceKey.radarr => intOrNull(mapOrNull(record['movie'])?['tmdbId']),
@@ -268,11 +281,17 @@ ArrHistoryEntry _historyEntryFrom(
       ServiceKey.lidarr => intOrNull(
         record['albumId'] ?? mapOrNull(record['album'])?['id'],
       ),
+      // The book, not the author: two books of one author imported in one week
+      // are two arrivals, and the card names the book.
+      ServiceKey.readarr => intOrNull(
+        record['bookId'] ?? mapOrNull(record['book'])?['id'],
+      ),
       _ => null,
     },
     detail: switch (service) {
       ServiceKey.sonarr => arrEpisodeCode(record),
       ServiceKey.lidarr => arrArtistName(record),
+      ServiceKey.readarr => arrAuthorName(record),
       _ => null,
     },
     posterUrl: arrRecordPosterUrl(record, baseUrl: baseUrl, apiKey: apiKey),
@@ -281,7 +300,8 @@ ArrHistoryEntry _historyEntryFrom(
       stringOrNull(
         (mapOrNull(record['movie']) ??
             mapOrNull(record['series']) ??
-            mapOrNull(record['artist']))?['added'],
+            mapOrNull(record['artist']) ??
+            mapOrNull(record['author']))?['added'],
       ),
     ),
     outcome: outcome,
@@ -348,8 +368,13 @@ String arrRecordPosterUrl(
     (record['movie'], posterTypes),
     (record['series'], posterTypes),
     (record['album'], const ['cover', 'disc']),
+    // Readarr embeds the book and its author: the book's cover first, the
+    // author's photo after the record's own images, as the album's cover
+    // precedes the artist's poster.
+    (record['book'], const ['cover', 'poster']),
     (record, const ['poster', 'cover', 'disc']),
     (record['artist'], const ['poster', 'fanart']),
+    (record['author'], const ['poster', 'fanart']),
   ]) {
     final url = from(media, coverTypes);
     if (url.isNotEmpty) return url;
@@ -383,8 +408,8 @@ String _historyBackdropUrl(
 const arrivalsWindow = Duration(days: 7);
 
 /// What the libraries imported in the last [arrivalsWindow]: one
-/// `/history/since` per connection of Radarr, Sonarr and Lidarr, narrowed to
-/// the import event and with the media embedded.
+/// `/history/since` per connection of Radarr, Sonarr, Lidarr and Readarr,
+/// narrowed to the import event and with the media embedded.
 ///
 /// Not [servicesArrHistoryProvider]'s page of twenty, which on a busy evening
 /// does not reach back a day: `/history/since` has no pages, so a count over
@@ -398,14 +423,16 @@ final servicesArrivalsProvider = FutureProvider.autoDispose<ArrHistory>(
       ServiceKey.radarr: 'downloadFolderImported',
       ServiceKey.sonarr: 'downloadFolderImported',
       ServiceKey.lidarr: 'trackFileImported',
+      // Readarr's import event, as its history names it.
+      ServiceKey.readarr: 'bookFileImported',
     },
     keep: ArrImportOutcome.imported,
   ),
 );
 
 /// The downloads that failed in the last [arrivalsWindow]: one
-/// `/history/since` per connection of Radarr, Sonarr and Lidarr, in the shape
-/// of [servicesArrivalsProvider], read through the same clock
+/// `/history/since` per connection of Radarr, Sonarr, Lidarr and Readarr, in
+/// the shape of [servicesArrivalsProvider], read through the same clock
 /// ([arrivalsSinceProvider]) and with the same coverage, so the week's
 /// failures and the week's imports are one window and cannot drift.
 ///
@@ -418,6 +445,7 @@ final servicesFailuresSinceProvider = FutureProvider.autoDispose<ArrHistory>(
       ServiceKey.radarr: 'downloadFailed',
       ServiceKey.sonarr: 'downloadFailed',
       ServiceKey.lidarr: 'downloadFailed',
+      ServiceKey.readarr: 'downloadFailed',
     },
     keep: ArrImportOutcome.failed,
     exactEvent: true,
@@ -462,7 +490,7 @@ Future<ArrHistory> _readHistorySince(
                   'includeEpisode': true,
                 },
               ),
-        _ =>
+        ServiceKey.lidarr =>
           ref
               .watch(lidarrServiceForProvider(source.instanceId))
               .getHistorySince(
@@ -471,6 +499,17 @@ Future<ArrHistory> _readHistorySince(
                   'eventType': event,
                   'includeArtist': true,
                   'includeAlbum': true,
+                },
+              ),
+        _ =>
+          ref
+              .watch(readarrServiceForProvider(source.instanceId))
+              .getHistorySince(
+                since,
+                queryParameters: {
+                  'eventType': event,
+                  'includeBook': true,
+                  'includeAuthor': true,
                 },
               ),
       };

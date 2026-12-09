@@ -123,5 +123,6 @@ String _openLabel(ServiceType type) => switch (type) {
   ServiceType.movies => 'Open movie',
   ServiceType.series => 'Open series',
   ServiceType.music => 'Open artist',
+  ServiceType.books => 'Open author',
   ServiceType.discover => 'Open',
 };

@@ -1,8 +1,9 @@
-/// Readarr's Activity and History tabs follow the connection the lens is on.
+/// Readarr's Queue, Wanted and History tabs follow the connection the lens is
+/// on.
 ///
-/// Both hold their request in state, so moving the lens while they are mounted
-/// (the branch keeps them alive) left the previous server's rows on screen under
-/// the new connection's name.
+/// The tabs are the shared `ArrTabScreen`'s now. It holds its request in state,
+/// so moving the lens while a tab is mounted (the branch keeps it alive) left
+/// the previous server's rows on screen under the new connection's name.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -10,9 +11,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:cupola/features/activity/domain/service_type.dart';
+import 'package:cupola/features/activity/presentation/arr_tab_screen.dart';
 import 'package:cupola/features/readarr/data/readarr_service.dart';
-import 'package:cupola/features/readarr/presentation/readarr_activity_screen.dart';
-import 'package:cupola/features/readarr/presentation/readarr_history_screen.dart';
 import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_instance.dart';
@@ -46,27 +47,41 @@ class _NamedReadarr extends ReadarrService {
   Future<List<dynamic>> getQueue({
     Map<String, dynamic>? queryParameters,
   }) async => [
-    {'title': 'Queued on $name'},
+    {
+      'id': 1,
+      'title': 'Queued on $name',
+      'status': 'downloading',
+      'book': {'id': 11, 'title': 'Queued on $name'},
+      'author': {'id': 3, 'authorName': 'Samantha Harvey'},
+    },
   ];
 
   @override
   Future<List<dynamic>> getAllMissing({
     Map<String, dynamic>? queryParameters,
   }) async => [
-    {'title': 'Missing on $name'},
+    {
+      'id': 11,
+      'authorId': 3,
+      'title': 'Missing on $name',
+      'author': {'id': 3, 'authorName': 'Samantha Harvey'},
+    },
   ];
 
   @override
-  Future<List<dynamic>> getHistory({
-    int page = 1,
-    int pageSize = 20,
+  Future<List<dynamic>> getAllHistory({
     Map<String, dynamic>? queryParameters,
+    void Function(List<dynamic> records)? onProgress,
   }) async => [
     {
       'id': 1,
+      'bookId': 11,
+      'authorId': 3,
       'eventType': 'grabbed',
       'sourceTitle': 'History of $name',
       'date': '2026-10-19T10:00:00Z',
+      'book': {'id': 11, 'title': 'History of $name'},
+      'author': {'id': 3, 'authorName': 'Samantha Harvey'},
     },
   ];
 }
@@ -117,7 +132,10 @@ void main() {
   ) async {
     final container = await _pump(
       tester,
-      const ReadarrActivityScreen(mode: ReadarrActivityMode.queue),
+      const ArrTabScreen(
+        serviceType: ServiceType.books,
+        mode: ArrTabMode.queue,
+      ),
     );
     expect(find.text('Queued on readarr'), findsOneWidget);
 
@@ -131,7 +149,10 @@ void main() {
       'to', (tester) async {
     final container = await _pump(
       tester,
-      const ReadarrActivityScreen(mode: ReadarrActivityMode.wanted),
+      const ArrTabScreen(
+        serviceType: ServiceType.books,
+        mode: ArrTabMode.wanted,
+      ),
     );
     expect(find.text('Missing on readarr'), findsOneWidget);
 
@@ -144,7 +165,13 @@ void main() {
   testWidgets('History shows the rows of the connection the lens moved to', (
     tester,
   ) async {
-    final container = await _pump(tester, const ReadarrHistoryScreen());
+    final container = await _pump(
+      tester,
+      const ArrTabScreen(
+        serviceType: ServiceType.books,
+        mode: ArrTabMode.history,
+      ),
+    );
     expect(find.textContaining('History of readarr'), findsOneWidget);
     expect(find.textContaining('readarr-kids11111'), findsNothing);
 
