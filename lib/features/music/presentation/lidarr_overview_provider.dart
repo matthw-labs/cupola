@@ -337,7 +337,7 @@ final lidarrQueueRecordsProvider = FutureProvider.autoDispose<ArrRecordPage>((
   ref,
 ) {
   return ref.watch(lidarrServiceProvider).getQueuePage();
-});
+}, retry: noProviderRetry);
 
 /// One page of the wishlist, kept as a page so its envelope survives.
 ///
@@ -349,7 +349,7 @@ final lidarrMissingPageProvider = FutureProvider.autoDispose<ArrRecordPage>((
   return ref
       .watch(lidarrServiceProvider)
       .getMissingPage(page: 1, pageSize: lidarrMissingPageSize);
-});
+}, retry: noProviderRetry);
 
 /// Faults first, backlog last.
 ///
@@ -375,7 +375,7 @@ final lidarrNeedsAttentionProvider =
         ),
         ?backlog,
       ];
-    });
+    }, retry: noProviderRetry);
 
 // ─── History today ──────────────────────────────────────────────────────────
 
@@ -568,7 +568,7 @@ final lidarrHistoryTodayProvider =
         now: DateTime.now(),
         complete: lidarrHistoryPageIsComplete(page),
       );
-    });
+    }, retry: noProviderRetry);
 
 // ─── Root folders ───────────────────────────────────────────────────────────
 
@@ -615,4 +615,4 @@ final lidarrRootFoldersProvider =
     FutureProvider.autoDispose<List<LidarrRootFolder>>((ref) async {
       final records = await ref.watch(lidarrServiceProvider).getRootFolders();
       return lidarrRootFolders(records);
-    });
+    }, retry: noProviderRetry);

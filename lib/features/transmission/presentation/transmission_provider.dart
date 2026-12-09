@@ -75,10 +75,18 @@ final transmissionSessionProvider = FutureProvider<TransmissionSession>((
 /// read still in flight, which a black-holed host would otherwise keep
 /// restarting before it could fail. Without it the queue stayed as it was
 /// opened, a stopped container's downloads still `Downloading`.
+/// The Transmission queue's poll: read by the desktop chrome's stand-aside
+/// window (`desktop_downloads_poll.dart`).
+const transmissionPollInterval = Duration(seconds: 3);
+
+/// The clock id of the Transmission queue's poll (`PollClock`), public for the
+/// desktop chrome's stand-aside list.
+const transmissionPollId = 'transmission.queue';
+
 final transmissionPollingProvider = Provider.autoDispose<void>((ref) {
   ref.gatedPoll(
-    id: 'transmission.queue',
-    interval: const Duration(seconds: 3),
+    id: transmissionPollId,
+    interval: transmissionPollInterval,
     onTick: () {
       // This read may be a delta: the list's own three-second read, asked for
       // with only what moved, and in full every half minute.

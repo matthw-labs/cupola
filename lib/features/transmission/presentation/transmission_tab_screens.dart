@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/widgets.dart';
@@ -49,6 +50,9 @@ class _TransmissionLabelsScreenState
       return NotConfiguredPlaceholder.forService(ServiceKey.transmission);
     }
 
+    // The same three-second read as the Queue tab: the labels and the
+    // per-label tallies move with the torrents, so they move with the poll.
+    ref.watchWhileLive(context, transmissionPollingProvider);
     final torrents = ref.watch(transmissionTorrentsProvider);
     final session = ref.watch(transmissionSessionProvider);
 

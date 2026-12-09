@@ -1,11 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cupola/core/lifecycle/gated_poll.dart';
 import 'package:cupola/core/providers/provider_retry.dart';
 import 'package:cupola/features/truenas/domain/models/truenas_models.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 
-/// Live metrics for the dashboard: the CPU/memory gauges and the network
-/// sparkline, all derived from the newest reporting samples.
+/// The live figures of the TrueNAS Overview's Machine section: CPU, memory and
+/// network, all derived from the newest reporting samples.
 class TrueNasDashboardMetrics {
   final TrueNasReportingGraph? cpu;
   final TrueNasReportingGraph? memory;
@@ -190,7 +191,12 @@ class TrueNasMemoryBreakdown {
   double get usedFraction => services / total;
 }
 
-/// Fetches the reporting graphs behind the gauges and the sparkline.
+/// How often the Machine figures are read again while the Overview is on
+/// screen. The same as Unraid's two-figure poll: the rows are a list, not a
+/// chart, and the reporting call runs on the NAS being measured.
+const truenasMetricsInterval = Duration(seconds: 5);
+
+/// Fetches the reporting graphs behind the Machine figures.
 ///
 /// Best-effort: if the whole call fails, or an individual graph is missing,
 /// the affected metric degrades to null rather than failing the section.
@@ -234,3 +240,15 @@ final truenasDashboardMetricsProvider =
         answered: answered,
       );
     }, retry: noProviderRetry);
+
+/// Reads [truenasDashboardMetricsProvider] again every [truenasMetricsInterval]
+/// while the Overview is the page on screen (`poller` on its page), and never
+/// while a read is still out.
+final truenasMetricsPollProvider = Provider.autoDispose<void>((ref) {
+  ref.gatedPoll(
+    id: 'truenas.metrics',
+    interval: truenasMetricsInterval,
+    onTick: () =>
+        ref.readAgainUnlessInFlight([truenasDashboardMetricsProvider]),
+  );
+});

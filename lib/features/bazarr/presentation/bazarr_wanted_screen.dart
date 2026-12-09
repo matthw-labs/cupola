@@ -144,6 +144,15 @@ class _BazarrWantedTabState extends ConsumerState<_BazarrWantedTab> {
   Object? _error;
   String? _errorKey;
 
+  /// Whether [_error] came from a page after the first, so the line offers to
+  /// read that page again rather than the whole list.
+  bool _errorOnMore = false;
+
+  /// Set by a failed page, so the scroll events of the same gesture do not ask
+  /// the failing server again: paging resumes once the list is scrolled away
+  /// from the foot.
+  bool _pausedAtFoot = false;
+
   @override
   void dispose() {
     _scrollController.dispose();
@@ -184,6 +193,7 @@ class _BazarrWantedTabState extends ConsumerState<_BazarrWantedTab> {
       setState(() {
         _error = e;
         _errorKey = '${_providerKey}_init_${identityHashCode(e)}';
+        _errorOnMore = false;
         _initialLoading = false;
       });
     }
@@ -192,7 +202,11 @@ class _BazarrWantedTabState extends ConsumerState<_BazarrWantedTab> {
   Future<void> _loadMore() async {
     if (_loadingMore) return;
     if (_total != null && _items.length >= _total!) return;
-    setState(() => _loadingMore = true);
+    _pausedAtFoot = false;
+    setState(() {
+      _loadingMore = true;
+      _error = null;
+    });
     try {
       final service = ref.read(bazarrServiceProvider);
       final page = widget.kind == _BazarrWantedTabKind.episodes
@@ -210,22 +224,59 @@ class _BazarrWantedTabState extends ConsumerState<_BazarrWantedTab> {
       setState(() {
         _error = e;
         _errorKey = '${_providerKey}_more_${identityHashCode(e)}';
+        _errorOnMore = true;
         _loadingMore = false;
+        _pausedAtFoot = true;
       });
     }
   }
 
+  /// A failed page does not end paging: the next scroll away from the foot and
+  /// back asks for it again, and the line at the foot offers Retry.
   void _maybeLoadMore() {
     if (_initialLoading || _loadingMore) return;
-    if (_error != null) return;
-    if (_scrollController.position.pixels >=
-        _scrollController.position.maxScrollExtent - 240) {
-      _loadMore();
+    final position = _scrollController.position;
+    if (position.pixels < position.maxScrollExtent - 240) {
+      _pausedAtFoot = false;
+      return;
     }
+    if (_pausedAtFoot) return;
+    _loadMore();
+  }
+
+  /// The line for [_error]: a failed pull retries the list, a failed page
+  /// retries that page.
+  Widget _failureLine() => InlineErrorRetry(
+    message: sectionFailureMessage(
+      ServiceKey.bazarr,
+      _error,
+      consequence: _errorOnMore
+          ? 'the next page did not arrive'
+          : 'the list did not refresh',
+    ),
+    error: _error,
+    service: ServiceKey.bazarr,
+    onRetry: _errorOnMore ? _loadMore : _loadInitial,
+  );
+
+  /// The rows belong to one connection: a lens move drops them before the
+  /// read of the new one, so a failing server cannot leave the old rows up.
+  void _resetForConnection() {
+    setState(() {
+      _items.clear();
+      _start = 0;
+      _total = null;
+    });
+    _loadInitial();
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(activeInstanceProvider(ServiceKey.bazarr), (previous, next) {
+      if (previous?.id == next?.id) return;
+      _resetForConnection();
+    });
+
     if (_initialLoading) {
       return const _BazarrWantedShimmerList();
     }
@@ -241,12 +292,23 @@ class _BazarrWantedTabState extends ConsumerState<_BazarrWantedTab> {
     }
 
     if (_items.isEmpty) {
-      return const _BazarrWantedEmpty(
-        label: 'No wanted subtitles. Everything is covered.',
+      // Scrollable, so a pull can look again.
+      return RefreshIndicator(
+        onRefresh: _loadInitial,
+        child: const AppScrollablePage(
+          child: _BazarrWantedEmpty(
+            label: 'No wanted subtitles. Everything is covered.',
+          ),
+        ),
       );
     }
 
+    // A failed pull reads at the top; a failed page reads at the foot, where
+    // the user was when it failed.
     final hasMore = _total == null ? false : _items.length < _total!;
+    final headerError = _error != null && !_errorOnMore;
+    final footerError = _error != null && _errorOnMore;
+    final header = headerError ? 1 : 0;
     return RefreshIndicator(
       onRefresh: _loadInitial,
       child: ListView.separated(
@@ -256,23 +318,22 @@ class _BazarrWantedTabState extends ConsumerState<_BazarrWantedTab> {
           horizontal: AppSpacing.lg + ServiceTabWell.insetOf(context),
           vertical: AppSpacing.md,
         ),
-        itemCount: _items.length + (hasMore ? 1 : 0),
+        itemCount: header + _items.length + (hasMore || footerError ? 1 : 0),
         separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
         itemBuilder: (context, index) {
-          if (index >= _items.length) {
+          // The rows stay up under the line: a failed pull or page says so
+          // rather than leaving the list to look current.
+          if (headerError && index == 0) return _failureLine();
+          final rowIndex = index - header;
+          if (rowIndex >= _items.length) {
+            if (footerError) return _failureLine();
             return Padding(
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
               child: Center(
                 child: _loadingMore
                     ? const CircularProgressIndicator(strokeWidth: 2.4)
                     : Text(
-                        _error != null
-                            ? sectionFailureMessage(
-                                ServiceKey.bazarr,
-                                _error,
-                                consequence: 'the next page did not arrive',
-                              )
-                            : 'Pull up to load more',
+                        'Pull up to load more',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
@@ -280,7 +341,7 @@ class _BazarrWantedTabState extends ConsumerState<_BazarrWantedTab> {
               ),
             );
           }
-          return _BazarrWantedRow(item: _items[index]);
+          return _BazarrWantedRow(item: _items[rowIndex]);
         },
       ),
     );

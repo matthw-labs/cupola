@@ -78,10 +78,18 @@ final nzbgetMessagesProvider = FutureProvider<List<NzbgetMessage>>((ref) async {
 /// read still in flight, which a black-holed host would otherwise keep
 /// restarting before it could fail. Without it the queue stayed as it was
 /// opened, a stopped container's downloads still `Downloading`.
+/// The NZBGet queue's poll: read by the desktop chrome's stand-aside window
+/// (`desktop_downloads_poll.dart`).
+const nzbgetPollInterval = Duration(seconds: 3);
+
+/// The clock id of the NZBGet queue's poll (`PollClock`), public for the
+/// desktop chrome's stand-aside list.
+const nzbgetPollId = 'nzbget.queue';
+
 final nzbgetPollingProvider = Provider.autoDispose<void>((ref) {
   ref.gatedPoll(
-    id: 'nzbget.queue',
-    interval: const Duration(seconds: 3),
+    id: nzbgetPollId,
+    interval: nzbgetPollInterval,
     onTick: () {
       ref.readAgainUnlessInFlight([nzbgetStatusProvider, nzbgetQueueProvider]);
       // The page's band reads the probe: asked on its own, so a list stuck

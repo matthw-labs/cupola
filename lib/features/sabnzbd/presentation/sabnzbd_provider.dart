@@ -91,10 +91,18 @@ final sabnzbdCategoriesProvider = FutureProvider<List<String>>((ref) async {
 /// read still in flight, which a black-holed host would otherwise keep
 /// restarting before it could fail. Without it the queue stayed as it was
 /// opened, a stopped container's downloads still `Downloading`.
+/// The SABnzbd queue's poll: read by the desktop chrome's stand-aside window
+/// (`desktop_downloads_poll.dart`).
+const sabnzbdPollInterval = Duration(seconds: 3);
+
+/// The clock id of the SABnzbd queue's poll (`PollClock`), public for the
+/// desktop chrome's stand-aside list.
+const sabnzbdPollId = 'sabnzbd.queue';
+
 final sabnzbdPollingProvider = Provider.autoDispose<void>((ref) {
   ref.gatedPoll(
-    id: 'sabnzbd.queue',
-    interval: const Duration(seconds: 3),
+    id: sabnzbdPollId,
+    interval: sabnzbdPollInterval,
     onTick: () {
       ref.readAgainUnlessInFlight([sabnzbdQueueProvider]);
       // The page's band reads the probe: asked on its own, so a list stuck

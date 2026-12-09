@@ -34,6 +34,10 @@ import 'package:cupola/features/transmission/presentation/transmission_provider.
 /// How often the Home reads its live modules again while it is seen.
 const homeLiveInterval = Duration(seconds: 30);
 
+/// The clock id of the Home's live poll (`PollClock`). Public so the desktop
+/// chrome's stand-aside list names it once, here.
+const homeLivePollId = 'home.live';
+
 /// What Downloads draws from: every queue, and the lists the download
 /// clients' own pages hold, which the queue reads for the lens's
 /// connection and which nothing else drops while their pages are away.
@@ -119,7 +123,7 @@ final homeLivePollProvider = Provider.autoDispose<void>((ref) {
   final tracearrLive = live(HomeModule.tracearrLive);
   if (!downloads && !nowPlaying && !tracearrLive) return;
   ref.gatedPoll(
-    id: 'home.live',
+    id: homeLivePollId,
     interval: homeLiveInterval,
     // Each group read again only once its last read has answered: a slow
     // queue must not hold back who is watching, nor be thrown away.

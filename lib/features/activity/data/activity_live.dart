@@ -28,6 +28,12 @@ const activityLiveInterval = Duration(seconds: 15);
 /// and Seerr follows its own downloads once a minute.
 const activityRequestsInterval = Duration(seconds: 60);
 
+/// The clock ids of the Activity polls and the sidebar glance. Public so the
+/// desktop chrome's stand-aside list names them once, here.
+const activityLivePollId = 'activity.live';
+const activityDownloadsPollId = 'activity.downloads';
+const sidebarInFlightPollId = 'sidebar.inflight';
+
 /// The requests a view draws: the lens's list, every Seerr's, and the
 /// waiting ones Needs you reads.
 void _invalidateRequests(Ref ref) {
@@ -48,13 +54,19 @@ bool _requestsInFlight(Ref ref) =>
 
 /// The poll of [tab], for the page to watch while it is the page on screen
 /// (`watchWhileLive`). History has none.
+///
+/// Each view that reads the queues has its own clock id: All and Downloads are
+/// two family entries, and sharing one id would let each reset the other's
+/// catch-up (`PollClock.note`) while both read the same queues.
 final activityLivePollProvider = Provider.autoDispose.family<void, ActivityTab>(
   (ref, tab) {
     final queues = tab == ActivityTab.all || tab == ActivityTab.downloads;
     final requests = tab == ActivityTab.all || tab == ActivityTab.requests;
     if (queues) {
       ref.gatedPoll(
-        id: 'activity.live',
+        id: tab == ActivityTab.all
+            ? activityLivePollId
+            : activityDownloadsPollId,
         interval: activityLiveInterval,
         // As the Home's: a queue still being read is left to answer.
         onTick: () {
@@ -89,7 +101,7 @@ final activityLivePollProvider = Provider.autoDispose.family<void, ActivityTab>(
 /// go stale on a window that never visits the Home.
 final sidebarInFlightPollProvider = Provider.autoDispose<void>((ref) {
   ref.gatedPoll(
-    id: 'sidebar.inflight',
+    id: sidebarInFlightPollId,
     interval: homeLiveInterval,
     onTick: () => ref.readAgainUnlessInFlight(homeDownloadsSources),
   );

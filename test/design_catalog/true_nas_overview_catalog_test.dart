@@ -238,6 +238,8 @@ List<Override> _overridesOf(_Nas nas) {
           ? (ref) async => const TrueNasDashboardMetrics(answered: true)
           : (ref) => Future<TrueNasDashboardMetrics>.error(failure),
     ),
+    // No timer in a catalog frame: the figures above are the reads it draws.
+    truenasMetricsPollProvider.overrideWith((ref) {}),
     storageAlertPoolProvider.overrideWith((ref, key) async => null),
     serviceSummaryProvider.overrideWith((ref, service) async => nas.summary),
   ];

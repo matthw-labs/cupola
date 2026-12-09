@@ -190,8 +190,9 @@ final unraidOverviewSystemProvider =
 // ─── System (`metrics`) ─────────────────────────────────────────────────────
 
 /// How often the CPU and memory figures are read again while the Overview is
-/// on screen. Slower than the TrueNAS dashboard's 3s gauges: two figures in a
-/// list, not a chart, and Unraid's API runs on the server being measured.
+/// on screen. The same 5 s as the TrueNAS Overview's Machine figures: two
+/// figures in a list, not a chart, and Unraid's API runs on the server being
+/// measured.
 const unraidMetricsInterval = Duration(seconds: 5);
 
 /// CPU load and memory use, from `query { metrics { … } }`.

@@ -175,8 +175,25 @@ class _BazarrHistoryScreenState extends ConsumerState<BazarrHistoryScreen> {
     _reload();
   }
 
+  /// The rows belong to one connection: a lens move drops them before the
+  /// read of the new one, so a failing server cannot leave the old rows up.
+  void _resetForConnection() {
+    setState(() {
+      for (final source in BazarrHistorySource.values) {
+        _items[source]!.clear();
+        _totals[source] = null;
+      }
+    });
+    _reload();
+  }
+
   @override
   Widget build(BuildContext context) {
+    ref.listen(activeInstanceProvider(ServiceKey.bazarr), (previous, next) {
+      if (previous?.id == next?.id) return;
+      _resetForConnection();
+    });
+
     final configured = ref
         .watch(currentSettingsProvider)
         .isServiceConfigured(ServiceKey.bazarr);

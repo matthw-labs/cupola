@@ -297,7 +297,7 @@ final readarrQueueRecordsProvider = FutureProvider.autoDispose<ArrRecordPage>((
   ref,
 ) {
   return ref.watch(readarrServiceProvider).getQueuePage();
-});
+}, retry: noProviderRetry);
 
 /// The upgrade backlog, on its own so it cannot take the faults down with it.
 ///
@@ -316,7 +316,7 @@ final readarrBelowCutoffProvider =
       } catch (_) {
         return null;
       }
-    });
+    }, retry: noProviderRetry);
 
 /// Faults, then backlog.
 ///
@@ -407,7 +407,7 @@ final readarrRootFoldersProvider =
           .watch(readarrServiceProvider)
           .fetchRootFolders();
       return readarrRootFolders(records);
-    });
+    }, retry: noProviderRetry);
 
 // ─── History today ──────────────────────────────────────────────────────────
 
@@ -442,6 +442,6 @@ final readarrHistoryTodayProvider =
           .watch(readarrServiceProvider)
           .getHistory(page: 1, pageSize: readarrHistoryPageSize);
       return readarrHistoryToday(records, now: DateTime.now());
-    });
+    }, retry: noProviderRetry);
 
 // ─── Shared parsing ─────────────────────────────────────────────────────────

@@ -5,7 +5,6 @@ import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/readarr/presentation/readarr_overview_provider.dart';
 import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
-import 'package:cupola/features/services/presentation/service_kpi_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 /// The first tab of Readarr's service home.
@@ -86,10 +85,8 @@ void _refresh(WidgetRef ref) {
   // The authors list feeds both the rail and the backlog row, so a pull
   // that refreshed only the derived provider would redraw the same
   // cached figure and look broken.
+  // `readarrKpiLibraryProvider` is this same provider under the rail's name.
   ref.invalidate(readarrAuthorsProvider);
-  // And the rail's own non-swallowing read of it. See
-  // `readarrKpiLibraryProvider`.
-  ref.invalidate(readarrKpiLibraryProvider);
   // And the queue behind the rail's fourth figure. `serviceKpiProvider`
   // is autoDispose; `readarrQueueProvider` is not, so invalidating only
   // the derived provider redrew the same cached count for the life of the

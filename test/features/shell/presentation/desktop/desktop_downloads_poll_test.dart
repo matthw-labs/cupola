@@ -93,4 +93,77 @@ void main() {
     poll.close();
     await tester.pump(const Duration(milliseconds: 1));
   });
+
+  // Home's own poll ticks every thirty seconds, so a Home read can be
+  // twenty-eight seconds old at the chrome's tick: the window must still cover it.
+  testWidgets('it stands aside for a Home read twenty-eight seconds old', (
+    tester,
+  ) async {
+    final (:container, :reads) = await start();
+    final poll = container.listen(desktopDownloadsPollProvider, (_, _) {});
+
+    var elapsed = Duration.zero;
+    final origin = DateTime(2026, 10, 26, 12);
+    final clock = container.read(pollClockProvider)
+      ..now = () => origin.add(elapsed);
+    Future<void> advance(Duration by) async {
+      elapsed += by;
+      await tester.pump(by);
+      await tester.pump();
+    }
+
+    await advance(const Duration(seconds: 2));
+    clock.note('home.live');
+    await advance(const Duration(seconds: 28));
+    expect(reads(), 1);
+
+    await advance(homeLiveInterval);
+    expect(reads(), 2);
+
+    poll.close();
+    await tester.pump(const Duration(milliseconds: 1));
+  });
+
+  // A client's list page polls the same group every three seconds while it is
+  // on screen, and the sidebar's glance every thirty: the chrome leaves the
+  // group to them rather than reading it twice in one tick.
+  for (final id in const [
+    'sidebar.inflight',
+    'activity.downloads',
+    'qbittorrent.list',
+    'transmission.queue',
+    'sabnzbd.queue',
+    'nzbget.queue',
+  ]) {
+    testWidgets('it stands aside while $id has just ticked', (tester) async {
+      final (:container, :reads) = await start(
+        configured: const [ServiceKey.radarr, ServiceKey.qbittorrent],
+      );
+      final poll = container.listen(desktopDownloadsPollProvider, (_, _) {});
+
+      // `pump` moves the test's timers, not the wall clock the poll clock reads.
+      var elapsed = Duration.zero;
+      final origin = DateTime(2026, 10, 26, 12);
+      final clock = container.read(pollClockProvider)
+        ..now = () => origin.add(elapsed);
+      Future<void> advance(Duration by) async {
+        elapsed += by;
+        await tester.pump(by);
+        await tester.pump();
+      }
+
+      // The other reader ticked five seconds before the chrome's tick is due.
+      await advance(homeLiveInterval - const Duration(seconds: 5));
+      clock.note(id);
+      await advance(const Duration(seconds: 5));
+      expect(reads(), 1);
+
+      // Nothing has read it since: the next tick does.
+      await advance(homeLiveInterval);
+      expect(reads(), 2);
+
+      poll.close();
+      await tester.pump(const Duration(milliseconds: 1));
+    });
+  }
 }

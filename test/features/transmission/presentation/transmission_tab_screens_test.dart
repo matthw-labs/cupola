@@ -312,6 +312,27 @@ void main() {
     expect(find.text('Retry'), findsOneWidget);
     expect(find.text('0'), findsNothing);
   });
+
+  // The Labels tab shows the same torrents, tallies and states as the Queue
+  // tab one over, so it runs the same poll while it is on screen.
+  testWidgets('the Labels tab runs the Transmission poll while on screen', (
+    tester,
+  ) async {
+    var polls = 0;
+    await _pump(
+      tester,
+      screen: const TransmissionLabelsScreen(),
+      overrides: [
+        transmissionPollingProvider.overrideWith((ref) => polls++),
+        transmissionTorrentsProvider.overrideWith((ref) async => const []),
+        transmissionSessionProvider.overrideWith(
+          (ref) async => _session(rpcVersion: 16),
+        ),
+      ],
+    );
+
+    expect(polls, 1);
+  });
 }
 
 class _RecordingClient extends TransmissionClient {
