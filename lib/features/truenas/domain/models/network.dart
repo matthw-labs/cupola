@@ -1,5 +1,39 @@
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
 
+/// One configured IP address of an interface: the `aliases` a
+/// `interface.update` takes, `{type, address, netmask}` with the prefix length
+/// as an integer.
+class TrueNasAlias {
+  final String type;
+  final String address;
+  final int netmask;
+
+  const TrueNasAlias({
+    required this.type,
+    required this.address,
+    required this.netmask,
+  });
+
+  bool get isIpv4 => type.toUpperCase() == 'INET';
+
+  /// The shape `interface.update` takes: exactly these three keys.
+  Map<String, Object?> toJson() => {
+    'type': type,
+    'address': address,
+    'netmask': netmask,
+  };
+
+  /// Null for an entry missing its address, its type or a whole prefix.
+  static TrueNasAlias? fromJson(Object? raw) {
+    final map = mapOrNull(raw);
+    final type = stringOrNull(map?['type'])?.toUpperCase();
+    final address = stringOrNull(map?['address']);
+    final netmask = intOrNull(map?['netmask']);
+    if (type == null || address == null || netmask == null) return null;
+    return TrueNasAlias(type: type, address: address, netmask: netmask);
+  }
+}
+
 /// A network interface from `interface.query`.
 class TrueNasInterface {
   final String name;
@@ -11,12 +45,31 @@ class TrueNasInterface {
   /// say, so no DHCP or fixed-address word is drawn for it.
   final bool? ipv4Dhcp;
 
+  /// The addresses TrueNAS holds for the interface (`aliases`, not the live
+  /// state). Null when the server did not send them: the page then cannot
+  /// write an address, since a write sends the whole list.
+  final List<TrueNasAlias>? configuredAliases;
+
+  /// The configured MTU, VLAN tag and parent, bridge members and LAG ports,
+  /// read only on the interface page.
+  final int? mtu;
+  final int? vlanTag;
+  final String? vlanParent;
+  final List<String> bridgeMembers;
+  final List<String> lagPorts;
+
   const TrueNasInterface({
     required this.name,
     required this.type,
     this.linkState,
     this.addresses = const [],
     this.ipv4Dhcp,
+    this.configuredAliases,
+    this.mtu,
+    this.vlanTag,
+    this.vlanParent,
+    this.bridgeMembers = const [],
+    this.lagPorts = const [],
   });
 
   bool get isUp => (linkState ?? '').toUpperCase().contains('UP');
@@ -36,13 +89,32 @@ class TrueNasInterface {
         }
       }
     }
+    final configured = json['aliases'];
     return TrueNasInterface(
       name: stringOrNull(json['name']) ?? stringOrNull(json['id']) ?? '—',
       type: stringOrNull(json['type']) ?? 'PHYSICAL',
       linkState: stringOrNull(state?['link_state']),
       addresses: addresses,
       ipv4Dhcp: json['ipv4_dhcp'] is bool ? json['ipv4_dhcp'] as bool : null,
+      configuredAliases: configured is List
+          ? [for (final alias in configured) ?TrueNasAlias.fromJson(alias)]
+          : null,
+      mtu: intOrNull(json['mtu']),
+      vlanTag: intOrNull(json['vlan_tag']),
+      vlanParent: stringOrNull(json['vlan_parent_interface']),
+      bridgeMembers: _names(json['bridge_members']),
+      lagPorts: _names(json['lag_ports']),
     );
+  }
+
+  /// The names in a list of strings, or of `{name}` maps, as TrueNAS sends
+  /// either for member interfaces.
+  static List<String> _names(Object? raw) {
+    if (raw is! List) return const [];
+    return [
+      for (final item in raw)
+        ?(item is String ? item : stringOrNull(mapOrNull(item)?['name'])),
+    ];
   }
 }
 

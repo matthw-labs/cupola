@@ -16,6 +16,7 @@ import 'package:cupola/features/truenas/data/network_api.dart';
 import 'package:cupola/features/truenas/domain/models/network.dart';
 import 'package:cupola/features/truenas/domain/truenas_network.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_config_edit.dart';
+import 'package:cupola/features/truenas/presentation/system/truenas_interface_page.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_network_forms.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_system_providers.dart';
 import 'package:cupola/features/truenas/presentation/truenas_actions.dart';
@@ -580,53 +581,69 @@ Widget _interfaceRow(BuildContext context, TrueNasInterface iface) {
   final stateLabel = word?.label ?? '—';
   final machine = theme.textTheme.bodyMedium!.weight(FontWeight.w600).mono;
   final sub = theme.textTheme.bodySmall!.weight(FontWeight.w400);
-  return Padding(
-    padding: const EdgeInsets.symmetric(
-      horizontal: AppSpacing.md,
-      vertical: AppSpacing.sm,
+  void open() => Navigator.of(context, rootNavigator: true).push(
+    MaterialPageRoute<void>(
+      builder: (_) => TrueNasInterfacePage(interfaceName: iface.name),
     ),
-    child: Semantics(
-      container: true,
-      excludeSemantics: true,
-      label: [iface.name, ...detail, stateLabel].join(', '),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+  );
+  return InkWell(
+    onTap: open,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
+      child: Semantics(
+        container: true,
+        excludeSemantics: true,
+        button: true,
+        hint: 'Opens this interface',
+        label: [iface.name, ...detail, stateLabel].join(', '),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(iface.name, style: machine),
+                  Text(
+                    detail.join(dotSeparator),
+                    style: sub.copyWith(color: dim),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            // The dot centred on its word, the pair on the name's line.
+            Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Text(iface.name, style: machine),
-                Text(
-                  detail.join(dotSeparator),
-                  style: sub.copyWith(color: dim),
-                ),
+                if (tone != null)
+                  Container(
+                    width: 8,
+                    height: 8,
+                    margin: const EdgeInsets.only(right: AppSpacing.xs),
+                    decoration: BoxDecoration(
+                      color: statusToneColor(
+                        colorScheme,
+                        tone,
+                        surface: colorScheme.surfaceContainer,
+                      ),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                Text(stateLabel, style: sub),
               ],
             ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          // The dot centred on its word, the pair on the name's line.
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (tone != null)
-                Container(
-                  width: 8,
-                  height: 8,
-                  margin: const EdgeInsets.only(right: AppSpacing.xs),
-                  decoration: BoxDecoration(
-                    color: statusToneColor(
-                      colorScheme,
-                      tone,
-                      surface: colorScheme.surfaceContainer,
-                    ),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              Text(stateLabel, style: sub),
-            ],
-          ),
-        ],
+            const SizedBox(width: AppSpacing.xs),
+            Icon(
+              Icons.chevron_right_rounded,
+              size: DesignTokens.sizeIconS,
+              color: dim,
+            ),
+          ],
+        ),
       ),
     ),
   );

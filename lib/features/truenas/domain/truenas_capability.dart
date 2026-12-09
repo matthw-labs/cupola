@@ -102,6 +102,10 @@ enum TrueNasCapabilityArea {
   /// release/25.04.2.6 and release/25.10.9, role.py declares the role).
   networkConfig({'NETWORK_GENERAL_WRITE'}),
 
+  /// `interface.update` / `commit` / `checkin` / `rollback`: the interface
+  /// service's write role, which the middleware names on the trial methods.
+  networkInterface({'NETWORK_INTERFACE_WRITE'}),
+
   /// `system.reboot` / `shutdown`: full admin only, explicitly.
   power({});
 

@@ -10,7 +10,7 @@ Three groups, each a flush section title over one outlined card of rows.
 
 1. **This machine**: `Name` and `Domain`, mono, each opens the This machine form.
 2. **The way out**: `Gateway`, `Name servers` (the non-empty servers, one per line), and `IPv6 gateway` only when TrueNAS holds one. Each opens The way out form.
-3. **Interfaces**, with the count beside the title. One row per interface: its name in mono; under it its addresses and `fixed address` or `DHCP`; at the end its link state, `Up` (green dot) or `No link`. No chevron and no tap: an interface's own page is a later lot.
+3. **Interfaces**, with the count beside the title. One row per interface: its name in mono; under it its addresses and `fixed address` or `DHCP`; at the end its link state, `Up` (green dot) or `No link`, and a chevron. A tap opens the interface's page (`TrueNasInterface`), which edits its address under the trial.
 
 Under the interfaces, in the dim meta voice, only when it holds: `Cupola reaches TrueNAS at 192.168.1.10, through enp3s0.` The address is the one the connection reaches TrueNAS at now (`connectionReachProvider`), and the sentence shows only when one interface carries it as an address.
 
@@ -40,5 +40,5 @@ Each row speaks one sentence: its label and its value (`Name, nas`), with `butto
 
 - Do take the address from the connection's reach (`connectionReachProvider`), never from the saved address.
 - Do send only the changed keys, and clear an optional network text as `''`, which TrueNAS takes; `null` is refused.
-- Don't add a tap to an interface row here: its page is the next lot.
+- Don't put an interface's edit controls here: they belong to its page (`TrueNasInterface`), where a change is tried before it is kept.
 - Don't paint the warning red: it is a fault, amber.

@@ -581,6 +581,25 @@ class SettingsModel {
         .toList(growable: false);
   }
 
+  /// Every instance whose home address is on [host] (any port, any scheme),
+  /// except the instance [exceptId]: the services that share a machine with
+  /// one whose address moved. Only the home address counts: a connection away
+  /// has its own address.
+  List<ServiceInstance> instancesSharingHostOf(
+    String host, {
+    String? exceptId,
+  }) {
+    final wanted = host.trim().toLowerCase();
+    if (wanted.isEmpty) return const [];
+    return instances
+        .where(
+          (instance) =>
+              instance.id != exceptId &&
+              (Uri.tryParse(instance.url)?.host.toLowerCase() ?? '') == wanted,
+        )
+        .toList(growable: false);
+  }
+
   /// Every configured service reached at the same TLS origin as [rawUrl], with
   /// no service named twice.
   ///

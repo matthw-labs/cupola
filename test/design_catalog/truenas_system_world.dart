@@ -361,6 +361,11 @@ Map<String, Object?> trueNasNetworkWorld() => {
       'type': 'PHYSICAL',
       'ipv4_dhcp': false,
       'ipv6_auto': false,
+      'mtu': 1500,
+      'aliases': [
+        {'type': 'INET', 'address': '192.168.1.10', 'netmask': 24},
+        {'type': 'INET6', 'address': 'fe80::10', 'netmask': 64},
+      ],
       'state': {
         'link_state': 'LINK_STATE_UP',
         'aliases': [
