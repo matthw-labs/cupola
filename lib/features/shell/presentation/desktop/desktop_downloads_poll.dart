@@ -23,20 +23,19 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 /// aside while either has just run.
 ///
 /// The polls that already read the group on their own clocks: the id each one
-/// notes on its clock (`PollClock.note`) and its interval. Each id is the
-/// literal its `gatedPoll` registers: `home.live` (`home_live.dart`),
-/// `activity.live` (All), `activity.downloads` (the Downloads view and its
-/// inspector), `sidebar.inflight` (`activity_live.dart`), and the four download
-/// clients' list polls, whose intervals are the constants beside each provider.
+/// notes on its clock (`PollClock.note`) and its interval. Each id and interval
+/// is the public constant its owner declares beside the poll: the Home's live
+/// poll (`home_live.dart`), the Activity polls and the sidebar glance
+/// (`activity_live.dart`), and the four download clients' list polls.
 const readersOfTheGroup = <({String id, Duration interval})>[
-  (id: 'home.live', interval: homeLiveInterval),
-  (id: 'activity.live', interval: activityLiveInterval),
-  (id: 'activity.downloads', interval: activityLiveInterval),
-  (id: 'sidebar.inflight', interval: homeLiveInterval),
-  (id: 'qbittorrent.list', interval: qbittorrentPollInterval),
-  (id: 'transmission.queue', interval: transmissionPollInterval),
-  (id: 'sabnzbd.queue', interval: sabnzbdPollInterval),
-  (id: 'nzbget.queue', interval: nzbgetPollInterval),
+  (id: homeLivePollId, interval: homeLiveInterval),
+  (id: activityLivePollId, interval: activityLiveInterval),
+  (id: activityDownloadsPollId, interval: activityLiveInterval),
+  (id: sidebarInFlightPollId, interval: homeLiveInterval),
+  (id: qbittorrentPollId, interval: qbittorrentPollInterval),
+  (id: transmissionPollId, interval: transmissionPollInterval),
+  (id: sabnzbdPollId, interval: sabnzbdPollInterval),
+  (id: nzbgetPollId, interval: nzbgetPollInterval),
 ];
 
 /// How long after a reader ticked the chrome stands aside: the longest interval

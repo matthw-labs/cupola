@@ -95,9 +95,13 @@ final sabnzbdCategoriesProvider = FutureProvider<List<String>>((ref) async {
 /// (`desktop_downloads_poll.dart`).
 const sabnzbdPollInterval = Duration(seconds: 3);
 
+/// The clock id of the SABnzbd queue's poll (`PollClock`), public for the
+/// desktop chrome's stand-aside list.
+const sabnzbdPollId = 'sabnzbd.queue';
+
 final sabnzbdPollingProvider = Provider.autoDispose<void>((ref) {
   ref.gatedPoll(
-    id: 'sabnzbd.queue',
+    id: sabnzbdPollId,
     interval: sabnzbdPollInterval,
     onTick: () {
       ref.readAgainUnlessInFlight([sabnzbdQueueProvider]);

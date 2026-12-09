@@ -79,9 +79,13 @@ final transmissionSessionProvider = FutureProvider<TransmissionSession>((
 /// window (`desktop_downloads_poll.dart`).
 const transmissionPollInterval = Duration(seconds: 3);
 
+/// The clock id of the Transmission queue's poll (`PollClock`), public for the
+/// desktop chrome's stand-aside list.
+const transmissionPollId = 'transmission.queue';
+
 final transmissionPollingProvider = Provider.autoDispose<void>((ref) {
   ref.gatedPoll(
-    id: 'transmission.queue',
+    id: transmissionPollId,
     interval: transmissionPollInterval,
     onTick: () {
       // This read may be a delta: the list's own three-second read, asked for

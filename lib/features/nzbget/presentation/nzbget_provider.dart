@@ -82,9 +82,13 @@ final nzbgetMessagesProvider = FutureProvider<List<NzbgetMessage>>((ref) async {
 /// (`desktop_downloads_poll.dart`).
 const nzbgetPollInterval = Duration(seconds: 3);
 
+/// The clock id of the NZBGet queue's poll (`PollClock`), public for the
+/// desktop chrome's stand-aside list.
+const nzbgetPollId = 'nzbget.queue';
+
 final nzbgetPollingProvider = Provider.autoDispose<void>((ref) {
   ref.gatedPoll(
-    id: 'nzbget.queue',
+    id: nzbgetPollId,
     interval: nzbgetPollInterval,
     onTick: () {
       ref.readAgainUnlessInFlight([nzbgetStatusProvider, nzbgetQueueProvider]);

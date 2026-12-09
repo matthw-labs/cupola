@@ -264,7 +264,7 @@ final selectedTorrentHashesProvider = StateProvider.autoDispose<Set<String>>(
 /// the last listener goes, and the timer with it.
 final torrentPollingProvider = Provider.autoDispose<void>((ref) {
   ref.gatedPoll(
-    id: 'qbittorrent.list',
+    id: qbittorrentPollId,
     interval: qbittorrentPollInterval,
     onTick: () => _refreshUnlessInFlight(ref, [
       allTorrentsProvider,
@@ -332,3 +332,7 @@ final torrentDetailPollingProvider = Provider.autoDispose.family<void, String>((
 /// The qBittorrent list's poll, and the desktop chrome's stand-aside window
 /// (`desktop_downloads_poll.dart`) is derived from it.
 const qbittorrentPollInterval = Duration(seconds: 3);
+
+/// The clock id of the qBittorrent list's poll (`PollClock`), public for the
+/// desktop chrome's stand-aside list.
+const qbittorrentPollId = 'qbittorrent.list';
