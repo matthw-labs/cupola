@@ -311,6 +311,12 @@ typedef TrueNasJobProgress =
 /// uses [TrueNasWsClient.callTimeout].
 const Duration truenasHeavyReadTimeout = Duration(seconds: 45);
 
+/// How long a config write may go unanswered. A write that applies settings
+/// (the console keyboard map, a mail or advanced change) can take longer than
+/// a read: measured over 15 s for the keyboard map on TrueNAS 25.10, so the
+/// default call timeout would report a save that landed as failed.
+const Duration truenasConfigWriteTimeout = Duration(seconds: 60);
+
 class TrueNasWsClient {
   final String baseUrl;
   final String apiKey;

@@ -187,10 +187,10 @@ void main() {
       expect(settingDisplay(choice, 'Unknown/Zone'), 'Unknown/Zone');
     });
 
-    test('a cleared text reads as Cleared', () {
+    test('an empty text reads as Not set', () {
       const text = TrueNasTextField(key: 'd', label: 'D');
-      expect(settingDisplay(text, ''), 'Cleared');
-      expect(settingDisplay(text, null), 'Cleared');
+      expect(settingDisplay(text, ''), 'Not set');
+      expect(settingDisplay(text, null), 'Not set');
     });
   });
 

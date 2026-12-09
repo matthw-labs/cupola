@@ -1,4 +1,5 @@
 import 'package:cupola/features/truenas/data/truenas_api_base.dart';
+import 'package:cupola/features/truenas/data/truenas_ws_client.dart';
 import 'package:cupola/features/truenas/domain/models/network.dart';
 import 'package:cupola/features/truenas/domain/truenas_interface.dart';
 
@@ -25,8 +26,11 @@ class TrueNasNetworkApi extends TrueNasApiBase {
   /// `network.configuration.update` takes (its `data`), with only the keys
   /// that change; an optional text that is cleared is sent as `''`, which the
   /// schema takes and `null` it refuses.
-  Future<void> updateConfig(Map<String, Object?> patch) =>
-      client.call('network.configuration.update', [patch]);
+  Future<void> updateConfig(Map<String, Object?> patch) => client.call(
+    'network.configuration.update',
+    [patch],
+    truenasConfigWriteTimeout,
+  );
 
   /// The interface called [name] as TrueNAS holds it now, or null when there is
   /// none by that name.

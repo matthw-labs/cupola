@@ -43,6 +43,24 @@ sealed class TrueNasSettingField {
       readFrom != null ? readFrom!(config) : config[key];
 }
 
+/// What a text field takes, which sets its keyboard and its typing aids.
+enum TrueNasTextKind {
+  /// Plain text: a name, a user, a label.
+  text,
+
+  /// An IP address or a host name: the URL keyboard, with no autocorrect, no
+  /// suggestions and no capitalisation.
+  address,
+
+  /// An email address: the email keyboard, with no autocorrect and no
+  /// suggestions.
+  email,
+
+  /// A message of several lines, up to five, on the multiline keyboard.
+  /// Suggestions are allowed.
+  message,
+}
+
 /// Free text. Optional text clears to null (the patch sends `null`); required
 /// text cannot be emptied. A field whose schema takes no `null` but takes the
 /// empty string sets [emptyWhenCleared]: a cleared value then sends `''`.
@@ -53,12 +71,16 @@ final class TrueNasTextField extends TrueNasSettingField {
     super.consequences,
     this.requiredValue = false,
     this.emptyWhenCleared = false,
+    this.kind = TrueNasTextKind.text,
   });
 
   final bool requiredValue;
 
   /// Whether a cleared value is sent as `''` rather than `null`.
   final bool emptyWhenCleared;
+
+  /// The kind of text, which the field's keyboard follows.
+  final TrueNasTextKind kind;
 }
 
 /// A whole number in `[min, max]`.
@@ -108,6 +130,7 @@ final class TrueNasReadOnlyField extends TrueNasSettingField {
     required super.key,
     required super.label,
     required this.webPath,
+    super.readFrom,
   });
 
   final String webPath;
@@ -196,7 +219,7 @@ List<String> settingConsequences(List<TrueNasSettingChange> changes) {
 }
 
 /// What a value reads as in a row or a review, given the loaded choices. A
-/// choice reads as its label; a switch as On or Off; a cleared text as Cleared.
+/// choice reads as its label; a switch as On or Off; an empty value as Not set.
 String settingDisplay(
   TrueNasSettingField field,
   Object? value, {
@@ -208,7 +231,7 @@ String settingDisplay(
       if (sameSetting(choice.value, value)) return choice.label;
     }
   }
-  return settingText(value) ?? 'Cleared';
+  return settingText(value) ?? 'Not set';
 }
 
 /// Why an edited value cannot be saved, or `null` when it can. Required text
