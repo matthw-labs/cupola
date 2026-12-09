@@ -227,6 +227,47 @@ void main() {
       expect(feeds.single.backlog, isTrue);
     });
 
+    test(
+      'categories read the recorded config and keep only the names',
+      () async {
+        final adapter = CapturingHttpAdapter(
+          response: jsonFixtureMap('nzbget/config.json'),
+        );
+
+        final categories = await _client(adapter).categories();
+
+        final body = adapter.lastBody as Map<String, dynamic>;
+        expect(body['method'], 'config');
+        expect(categories.map((category) => category.name), ['movies', 'tv']);
+        expect(categories.map((category) => category.index), [1, 2]);
+      },
+    );
+
+    test(
+      'servers read the same config and keep only the non-secret lines',
+      () async {
+        final adapter = CapturingHttpAdapter(
+          response: jsonFixtureMap('nzbget/config.json'),
+        );
+
+        final servers = await _client(adapter).servers();
+
+        expect(servers, hasLength(2));
+        expect(servers.first.endpoint, 'news.example.net:563');
+        expect(servers.first.tls, isTrue);
+        expect(servers.first.connections, 10);
+        expect(servers.first.joinGroup, isFalse);
+        expect(servers.last.encryption, 'no');
+        expect(servers.last.joinGroup, isTrue);
+        // The username option is in the document and is not modelled: the app
+        // never takes a credential off the server.
+        expect(
+          servers.map((server) => server.host),
+          isNot(contains('someone')),
+        );
+      },
+    );
+
     test('messages calls log with positional id and limit', () async {
       final adapter = CapturingHttpAdapter(
         response: {

@@ -10,7 +10,6 @@ import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/app_animation.dart';
-import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/string_utils.dart';
 import 'package:cupola/core/widgets/widgets.dart';
@@ -219,7 +218,9 @@ final _sabnzbdInvalidateAfterAction = <ProviderOrFamily>[
   sabnzbdHistoryProvider,
 ];
 
-/// Global controls: add an NZB by URL and pause/resume the whole queue.
+/// Everything a queue-wide action or a pull re-reads: the queue, its history
+/// and the service's readout. Adding an NZB is the band's action now, on every
+/// tab, as qBittorrent's Add is.
 void _invalidateAll(WidgetRef ref) {
   ref.invalidate(sabnzbdQueueProvider);
   ref.invalidate(sabnzbdHistoryProvider);
@@ -242,153 +243,28 @@ class _SabnzbdActionsBar extends ConsumerWidget {
     // first fetch, and a tap in that window sent `pause()` to a queue that was
     // already paused. The toggle is inert until its own state is known.
     final paused = queueAsync.value?.paused;
-    return Wrap(
-      alignment: WrapAlignment.end,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        FilledButton(
-          onPressed: () => _showAddNzbDialog(context, ref),
-          child: const Text('Add NZB'),
+    return PopupMenuButton<bool>(
+      tooltip: 'Queue options',
+      enabled: paused != null,
+      onSelected: (_) {
+        if (paused == null) return;
+        HapticFeedback.selectionClick();
+        runSabnzbdAction(
+          context,
+          ref,
+          action: (c) => paused ? c.resume() : c.pause(),
+          successMessage: paused ? 'Queue resumed' : 'Queue stopped',
+          failureMessage: paused
+              ? 'Could not resume downloads'
+              : 'Could not stop downloads',
+          invalidate: _sabnzbdInvalidateAfterAction,
+        );
+      },
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: true,
+          child: Text(paused == true ? 'Resume all' : 'Stop all'),
         ),
-        PopupMenuButton<bool>(
-          tooltip: 'Queue options',
-          enabled: paused != null,
-          onSelected: (_) {
-            if (paused == null) return;
-            HapticFeedback.selectionClick();
-            runSabnzbdAction(
-              context,
-              ref,
-              action: (c) => paused ? c.resume() : c.pause(),
-              successMessage: paused ? 'Queue resumed' : 'Queue stopped',
-              failureMessage: paused
-                  ? 'Could not resume downloads'
-                  : 'Could not stop downloads',
-              invalidate: _sabnzbdInvalidateAfterAction,
-            );
-          },
-          itemBuilder: (context) => [
-            PopupMenuItem(
-              value: true,
-              child: Text(paused == true ? 'Resume all' : 'Stop all'),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-/// Prompts for an NZB URL (and optional category) and enqueues it.
-Future<void> _showAddNzbDialog(BuildContext context, WidgetRef ref) async {
-  final result = await showDialog<_AddNzbRequest>(
-    context: context,
-    builder: (context) => const _AddNzbDialog(),
-  );
-
-  if (result == null || !context.mounted) return;
-
-  await runSabnzbdAction(
-    context,
-    ref,
-    action: (c) => c.addUrl(result.url, category: result.category),
-    successMessage: 'NZB added',
-    failureMessage: 'Could not add the NZB',
-    invalidate: _sabnzbdInvalidateAfterAction,
-  );
-}
-
-/// What the add dialog hands back once the user commits.
-class _AddNzbRequest {
-  const _AddNzbRequest({required this.url, this.category});
-
-  final String url;
-  final String? category;
-}
-
-/// The add-NZB form.
-///
-/// A `ConsumerStatefulWidget` that **watches** the categories rather than
-/// reading them once. `ref.read(sabnzbdCategoriesProvider).asData?.value` was
-/// the previous shape, and nothing else in the app watches that provider, so
-/// on first open it was cold, the read returned `AsyncLoading` with no value,
-/// the dropdown was hidden entirely and the NZB went in with no category at
-/// all. The captured local was never re-read either, so the dropdown stayed
-/// hidden even after the fetch landed while the dialog was still open.
-class _AddNzbDialog extends ConsumerStatefulWidget {
-  const _AddNzbDialog();
-
-  @override
-  ConsumerState<_AddNzbDialog> createState() => _AddNzbDialogState();
-}
-
-class _AddNzbDialogState extends ConsumerState<_AddNzbDialog> {
-  final _urlController = TextEditingController();
-  String? _category;
-
-  @override
-  void dispose() {
-    _urlController.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    final url = _urlController.text.trim();
-    if (url.isEmpty) return;
-    Navigator.of(context).pop(_AddNzbRequest(url: url, category: _category));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final categoriesAsync = ref.watch(sabnzbdCategoriesProvider);
-
-    return AlertDialog(
-      title: const Text('Add NZB by URL'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: _urlController,
-            autofocus: true,
-            keyboardType: TextInputType.url,
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _submit(),
-            decoration: const InputDecoration(
-              labelText: 'NZB URL',
-              hintText: 'https://…/download.nzb',
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          categoriesAsync.when(
-            data: (categories) => categories.isEmpty
-                ? const SizedBox.shrink()
-                : DropdownButtonFormField<String>(
-                    initialValue: _category,
-                    decoration: const InputDecoration(labelText: 'Category'),
-                    items: categories
-                        .map((c) => DropdownMenuItem(value: c, child: Text(c)))
-                        .toList(),
-                    onChanged: (v) => setState(() => _category = v),
-                  ),
-            // Plain text rather than a spinner: it says the same thing, and an
-            // indeterminate indicator inside a dialog is a frame the eye has to
-            // keep discarding.
-            loading: () => const Align(
-              alignment: Alignment.centerLeft,
-              child: Text('Loading categories…'),
-            ),
-            // A category is optional; SABnzbd applies its default. Failing to
-            // list them is not a reason to block adding the NZB.
-            error: (_, _) => const SizedBox.shrink(),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(onPressed: _submit, child: const Text('Add')),
       ],
     );
   }

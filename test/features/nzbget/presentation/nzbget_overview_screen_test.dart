@@ -38,13 +38,44 @@ void main() {
       tester
           .widgetList<SectionHeader>(find.byType(SectionHeader))
           .map((header) => header.title),
-      ['Queue', 'History', 'Disk'],
+      ['Needs you', 'Queue', 'History', 'Disk'],
     );
-    // Absent rather than stubbed: the client has no `config`, no `listfeeds`
-    // and no `log`.
+    // Absent rather than stubbed: the Overview draws records and regions, and
+    // servers, feeds and messages each have a tab of their own.
     expect(find.text('Servers'), findsNothing);
     expect(find.text('Feeds'), findsNothing);
     expect(find.text('Messages'), findsNothing);
+  });
+
+  testWidgets('a healthy NZBGet still draws Needs you, in the resting words', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    // qBittorrent's region, in qBittorrent's words: always there, so the four
+    // download Overviews share one skeleton.
+    expect(find.text('Needs you'), findsOneWidget);
+    expect(find.text('Nothing stuck or errored'), findsOneWidget);
+    expect(find.byIcon(Icons.warning_amber_rounded), findsNothing);
+  });
+
+  testWidgets('a failed history entry still leads as the notice', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      history: [
+        _item(
+          name: 'Sugar.S02E01',
+          at: _todayAt(0.5),
+          status: 'FAILURE/UNPACK',
+        ),
+      ],
+    );
+
+    expect(find.byType(DownloadOverviewNotice), findsOneWidget);
+    expect(find.text('1 download needs you'), findsOneWidget);
+    expect(find.text('Nothing stuck or errored'), findsNothing);
   });
 
   testWidgets('each section link is named after the tab it opens', (
@@ -56,7 +87,12 @@ void main() {
       tester
           .widgetList<SectionHeader>(find.byType(SectionHeader))
           .map((header) => header.semanticHint),
-      [null, 'opens the NZBGet History tab', null],
+      [
+        'opens the NZBGet History tab',
+        null,
+        'opens the NZBGet History tab',
+        null,
+      ],
     );
   });
 
@@ -183,13 +219,15 @@ void main() {
 
     expect(_subtitleOf(tester, 'History'), 'today\u00A0· —');
     // The failed region says so in its own slot…
-    expect(find.byType(InlineErrorRetry), findsOneWidget);
     expect(
       find.textContaining(", so today's downloads are not shown."),
       findsOneWidget,
     );
-    // …and the other two still drew their headings.
-    expect(find.byType(SectionHeader), findsNWidgets(3));
+    // …inside two sections, because Needs you folds the same history and says
+    // its own consequence in its own slot: a hidden Needs you would be the
+    // worse fault.
+    expect(find.byType(SectionHeader), findsNWidgets(4));
+    expect(find.byType(InlineErrorRetry), findsNWidgets(2));
   });
 
   testWidgets('an idle queue prints a sentence, never a blank line', (

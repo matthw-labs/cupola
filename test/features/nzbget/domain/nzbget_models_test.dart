@@ -138,6 +138,60 @@ void main() {
     });
   });
 
+  group('NZBGet categories and servers', () {
+    test('categories count from 1 and skip a blank name', () {
+      final categories = nzbgetCategoriesFromConfig(const [
+        {'Name': 'Category2.Name', 'Value': 'tv'},
+        {'Name': 'Category1.Name', 'Value': 'movies'},
+        {'Name': 'Category3.Name', 'Value': ''},
+        {'Name': 'Category1.DestDir', 'Value': '/downloads/movies'},
+        {'Name': 'ControlPort', 'Value': '6789'},
+      ]);
+
+      expect(categories.map((category) => category.index), [1, 2]);
+      expect(categories.map((category) => category.name), ['movies', 'tv']);
+    });
+
+    test('a config that is not a list has no categories', () {
+      expect(
+        nzbgetCategoriesFromConfig(const {'Name': 'Category1.Name'}),
+        isEmpty,
+      );
+      expect(nzbgetCategoriesFromConfig(null), isEmpty);
+    });
+
+    test('servers exist when the config gives them a host', () {
+      final servers = nzbgetServersFromConfig(const [
+        {'Name': 'Server2.Host', 'Value': 'backup.test'},
+        {'Name': 'Server2.Port', 'Value': '119'},
+        {'Name': 'Server2.Encryption', 'Value': 'no'},
+        {'Name': 'Server2.Connections', 'Value': '2'},
+        {'Name': 'Server2.JoinGroup', 'Value': 'yes'},
+        {'Name': 'Server1.Host', 'Value': ''},
+        {'Name': 'Server1.Port', 'Value': '563'},
+      ]);
+
+      expect(servers, hasLength(1));
+      expect(servers.single.label, 'Server 2');
+      expect(servers.single.endpoint, 'backup.test:119');
+      expect(servers.single.tls, isFalse);
+      expect(servers.single.connections, 2);
+      expect(servers.single.joinGroup, isTrue);
+    });
+
+    test('an encryption the config omits is not called plain', () {
+      final server = nzbgetServersFromConfig(const [
+        {'Name': 'Server1.Host', 'Value': 'news.test'},
+      ]).single;
+
+      expect(server.encryption, isEmpty);
+      // `tls` is only "not no", so the unconfigured row must be read from the
+      // word the config gave, not from this getter alone; the screen says
+      // `Encryption not reported` for an empty one.
+      expect(server.connections, 0);
+    });
+  });
+
   group('NZBGet RSS and messages', () {
     test('groups numbered feed settings, sorts them, and skips blank URLs', () {
       final feeds = nzbgetFeedsFromConfig(const [

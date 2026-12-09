@@ -27,15 +27,53 @@ void main() {
     expect(find.byType(ServiceOverviewIdentity), findsOneWidget);
     expect(find.text('Download speed'), findsOneWidget);
 
-    // What is moving, how it is filed, how the daemon is set up, what landed.
-    // The mobile board is what fixes this order: it keeps the Queue
-    // immediately under the readouts and lets the rest fall below the fold.
+    // What needs a person, what is moving, how it is filed, how the daemon is
+    // set up, what landed. Needs you is first and always drawn (qBittorrent's
+    // resting state when nothing is wrong), so the four download rooms keep
+    // one skeleton. The mobile board fixes the rest of the order: it keeps the
+    // Queue immediately under the readouts and lets the rest fall below the
+    // fold.
     expect(
       tester
           .widgetList<SectionHeader>(find.byType(SectionHeader))
           .map((header) => header.title),
-      ['Queue', 'Labels', 'Session', 'Finished today'],
+      ['Needs you', 'Queue', 'Labels', 'Session', 'Finished today'],
     );
+  });
+
+  testWidgets('a healthy daemon still draws Needs you, in the resting words', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    // The four download Overviews share one skeleton: qBittorrent's region is
+    // always there, and its resting state is the same word on every client, so
+    // a healthy daemon does not have one section fewer than a broken one.
+    expect(find.text('Needs you'), findsOneWidget);
+    expect(find.text('Nothing stuck or errored'), findsOneWidget);
+    // No alarm chrome over nothing: the resting state is a plain row.
+    expect(find.byIcon(Icons.warning_amber_rounded), findsNothing);
+  });
+
+  testWidgets('a torrent with a warning still leads as the notice', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      read: [
+        _torrent(
+          id: 1,
+          name: 'Stalled.Release',
+          status: 4,
+          error: 3,
+          errorString: 'No data found',
+        ),
+      ],
+    );
+
+    expect(find.byType(DownloadOverviewNotice), findsOneWidget);
+    expect(find.text('1 torrent needs you'), findsOneWidget);
+    expect(find.text('Nothing stuck or errored'), findsNothing);
   });
 
   testWidgets('each region link is named after the tab it opens', (
@@ -48,6 +86,7 @@ void main() {
           .widgetList<SectionHeader>(find.byType(SectionHeader))
           .map((header) => header.semanticHint),
       [
+        'opens the Transmission Queue tab',
         null,
         'opens the Transmission Labels tab',
         'opens the Transmission Session tab',
@@ -222,8 +261,8 @@ void main() {
       find.textContaining(", so its session settings are not shown."),
       findsOneWidget,
     );
-    // …and the other three still drew their headings and their rows.
-    expect(find.byType(SectionHeader), findsNWidgets(4));
+    // …and the other four still drew their headings and their rows.
+    expect(find.byType(SectionHeader), findsNWidgets(5));
     expect(find.byType(DownloadQueueTile), findsNWidgets(2));
   });
 
@@ -268,6 +307,8 @@ TransmissionTorrent _torrent({
   int doneDate = 0,
   int totalSize = 1024 * 1024 * 1024,
   double uploadRatio = 1.4,
+  int error = 0,
+  String errorString = '',
 }) {
   return TransmissionTorrent.fromJson({
     'id': id,
@@ -284,6 +325,8 @@ TransmissionTorrent _torrent({
     'uploadRatio': uploadRatio,
     'labels': labels,
     'doneDate': doneDate,
+    'error': error,
+    if (errorString.isNotEmpty) 'errorString': errorString,
   });
 }
 
@@ -296,6 +339,7 @@ Future<void> _pump(
   int? freeSpace,
   int labelCount = 0,
   double textScaleFactor = 1.0,
+  List<TransmissionTorrent>? read,
 }) async {
   await tester.binding.setSurfaceSize(const Size(420, 3200));
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -386,7 +430,7 @@ Future<void> _pump(
         ),
         transmissionTorrentsProvider.overrideWith((ref) async {
           if (failTorrents) throw Exception('torrent-get failed');
-          return torrents;
+          return read ?? torrents;
         }),
         transmissionSessionProvider.overrideWith((ref) async {
           if (failSession) throw Exception('session-get failed');
@@ -396,7 +440,7 @@ Future<void> _pump(
           (ref) async => TransmissionStats.fromJson({
             'downloadSpeed': 2600000,
             'uploadSpeed': 380000,
-            'torrentCount': torrents.length,
+            'torrentCount': (read ?? torrents).length,
             'activeTorrentCount': 2,
             'pausedTorrentCount': 0,
           }),

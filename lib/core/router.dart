@@ -1282,9 +1282,10 @@ RouteBase _sabnzbdRoutes() => _serviceRoutes(
 );
 
 /// NZBGet. Like Transmission and SABnzbd it needs no compatibility tail: a
-/// group is an expanding row, never a pushed page. Its five tabs are the widest
+/// group is an expanding row, never a pushed page. Its six tabs are the widest
 /// bar of the four clients because the daemon keeps feeds and a log as
-/// first-class things the others do not have.
+/// first-class things the others do not have, and because its Servers view (the
+/// `config` document) sits beside SABnzbd's.
 ///
 /// `NzbgetScreen` is still readouts and group list together, so Queue takes it
 /// unsplit for the reason SABnzbd's does.
@@ -1302,6 +1303,8 @@ RouteBase _nzbgetRoutes() => _serviceRoutes(
       jobId: state.uri.queryParameters['job'],
       jobInstance: state.uri.queryParameters['instance'],
     ),
+    ServiceTab.servers: (state) =>
+        const NzbgetServersScreen(topPadding: _serviceTabTopPadding),
     ServiceTab.feeds: (state) =>
         const NzbgetFeedsScreen(topPadding: _serviceTabTopPadding),
     ServiceTab.messages: (state) =>

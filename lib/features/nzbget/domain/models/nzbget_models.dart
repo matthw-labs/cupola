@@ -321,11 +321,110 @@ class NzbgetMessage {
   }
 }
 
-/// Converts the `config` array (`{Name, Value}`) into numbered feed records.
-List<NzbgetFeed> nzbgetFeedsFromConfig(Object? raw) {
+/// One category from NZBGet's `config` document.
+///
+/// NZBGet has no `get_cats` call: categories are numbered config groups
+/// (`Category1.Name`, `Category2.Name`, ...), and a group exists when its
+/// `Name` is not empty. Only the name is kept, which is what the add form
+/// offers and what a job carries as its `Category`.
+class NzbgetCategory {
+  const NzbgetCategory({required this.index, required this.name});
+
+  final int index;
+  final String name;
+}
+
+/// Converts the `config` array (`{Name, Value}`) into category names, in the
+/// order NZBGet numbers them.
+///
+/// The option names are upstream `nzbget.conf`'s: `CategoryN.Name`, with `N`
+/// counting from 1. A blank `Name` is a slot nobody filled, not a category.
+List<NzbgetCategory> nzbgetCategoriesFromConfig(Object? raw) {
   if (raw is! List) return const [];
+  final grouped = _numberedOptions(raw, 'Category');
+  final indexes = grouped.keys.toList()..sort();
+  final categories = <NzbgetCategory>[];
+  for (final index in indexes) {
+    final name = (grouped[index]!['name'] ?? '').trim();
+    if (name.isEmpty) continue;
+    categories.add(NzbgetCategory(index: index, name: name));
+  }
+  return List.unmodifiable(categories);
+}
+
+/// One news server from NZBGet's `config` document.
+///
+/// The five fields kept are the non-secret `ServerN.*` lines a config carries
+/// (`Host`, `Port`, `Encryption`, `Connections`, `JoinGroup`), the same five
+/// the testlab scenario edits in the daemon's own file. Credentials are
+/// deliberately not represented: nothing here may carry a password off the
+/// server.
+class NzbgetServer {
+  const NzbgetServer({
+    required this.index,
+    required this.host,
+    required this.port,
+    required this.encryption,
+    required this.connections,
+    required this.joinGroup,
+  });
+
+  final int index;
+  final String host;
+  final int port;
+
+  /// NZBGet's own word: `no`, `yes` or `tls` (the config's `Encryption`).
+  final String encryption;
+  final int connections;
+  final bool joinGroup;
+
+  /// What the row is called when the config carries no display name: NZBGet's
+  /// server options have no `Name` field, so the number is the identity.
+  String get label => 'Server $index';
+
+  bool get tls => encryption.trim().toLowerCase() != 'no';
+
+  String get endpoint => port > 0 ? '$host:$port' : host;
+}
+
+/// Converts the `config` array (`{Name, Value}`) into news-server records.
+///
+/// A group exists when it has a host: an empty `ServerN.Host` is an unused
+/// slot in the config, which NZBGet writes out for every number its web UI has
+/// ever shown.
+List<NzbgetServer> nzbgetServersFromConfig(Object? raw) {
+  if (raw is! List) return const [];
+  final grouped = _numberedOptions(raw, 'Server');
+  final indexes = grouped.keys.toList()..sort();
+  final servers = <NzbgetServer>[];
+  for (final index in indexes) {
+    final host = (grouped[index]!['host'] ?? '').trim();
+    if (host.isEmpty) continue;
+    servers.add(
+      NzbgetServer(
+        index: index,
+        host: host,
+        port: int.tryParse(grouped[index]!['port'] ?? '') ?? 0,
+        encryption: (grouped[index]!['encryption'] ?? '').trim(),
+        connections: int.tryParse(grouped[index]!['connections'] ?? '') ?? 0,
+        joinGroup:
+            (grouped[index]!['joingroup'] ?? '').trim().toLowerCase() == 'yes',
+      ),
+    );
+  }
+  return List.unmodifiable(servers);
+}
+
+/// Groups the `config` array's numbered options (`PrefixN.Key`) by number,
+/// with the key lower-cased. Shared by categories, servers and feeds, which
+/// all read one document and differ only in their prefix.
+Map<int, Map<String, String>> _numberedOptions(Object? raw, String prefix) {
+  if (raw is! List) return const {};
   final grouped = <int, Map<String, String>>{};
-  final pattern = RegExp(r'^Feed(\d+)\.(.+)$', caseSensitive: false);
+  final pattern = RegExp(
+    '^${RegExp.escape(prefix)}(\\d+)\\.(.+)\$',
+    caseSensitive: false,
+  );
   for (final option in raw.whereType<Map>()) {
     final name = option['Name']?.toString() ?? '';
     final match = pattern.firstMatch(name);
@@ -336,6 +435,12 @@ List<NzbgetFeed> nzbgetFeedsFromConfig(Object? raw) {
     grouped.putIfAbsent(index, () => <String, String>{})[key.toLowerCase()] =
         option['Value']?.toString() ?? '';
   }
+  return grouped;
+}
+
+/// Converts the `config` array (`{Name, Value}`) into numbered feed records.
+List<NzbgetFeed> nzbgetFeedsFromConfig(Object? raw) {
+  final grouped = _numberedOptions(raw, 'Feed');
 
   bool yes(String? value) => value?.trim().toLowerCase() == 'yes';
 

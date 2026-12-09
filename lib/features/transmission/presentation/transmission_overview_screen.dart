@@ -20,9 +20,14 @@ import 'package:cupola/features/transmission/presentation/widgets/transmission_t
 /// The first tab of Transmission's service home.
 ///
 /// Overview alone carries the identity block and the readouts; Queue, Labels
-/// and Session are each a view of one kind of record, and then four regions in
-/// the order the board draws them: what is moving, how it is filed, how the
-/// daemon is configured, what landed today.
+/// and Session are each a view of one kind of record, and then five regions in
+/// the order the board draws them: what needs a person, what is moving, how it
+/// is filed, how the daemon is configured, what landed today.
+///
+/// **Needs you is always drawn**, as on the other three download rooms: a
+/// healthy daemon reads *Nothing stuck or errored* rather than hiding the
+/// region, so the four Overviews keep one skeleton whether or not anything is
+/// wrong.
 ///
 /// **It draws neither the app bar nor the tab bar.** `ServiceHomeScreen` owns
 /// the first and `ServiceTabScaffold` the second, both floated above this page
@@ -76,29 +81,65 @@ class _TransmissionAttention extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final reading = ref.watch(transmissionTorrentsProvider);
-    final queue = reading.hasError ? null : reading.value;
+    // The retained value, not only a settled one: a refresh that failed over a
+    // list already read still holds the faults, and dropping them would hide a
+    // broken torrent behind a Retry the page offers elsewhere.
+    final queue = reading.value;
     final faults = queue?.where((torrent) => torrent.warning != null).toList();
-    if (faults == null || faults.isEmpty) return const SizedBox.shrink();
-    final single = faults.singleOrNull;
-    final instance = ref.watch(activeInstanceProvider(ServiceKey.transmission));
-    final door =
-        single != null &&
-            instance != null &&
-            single.hashString.isNotEmpty &&
-            transmissionInFlight(single, now: DateTime.now()) != null
-        ? AttentionDoor.download(
-            instanceId: instance.id,
-            key: single.hashString,
-          )
-        : const AttentionDoor.tab(ServiceTab.queue);
-    return DownloadOverviewNotice(
-      title: single == null
-          ? '${faults.length} torrents need you'
-          : '1 torrent needs you',
-      detail: single == null
-          ? null
-          : joinDisplayParts([single.name, single.warning]),
-      onReview: () => openAttentionDoor(context, ServiceKey.transmission, door),
+    if (faults != null && faults.isNotEmpty) {
+      final single = faults.singleOrNull;
+      final instance = ref.watch(
+        activeInstanceProvider(ServiceKey.transmission),
+      );
+      final door =
+          single != null &&
+              instance != null &&
+              single.hashString.isNotEmpty &&
+              transmissionInFlight(single, now: DateTime.now()) != null
+          ? AttentionDoor.download(
+              instanceId: instance.id,
+              key: single.hashString,
+            )
+          : const AttentionDoor.tab(ServiceTab.queue);
+      return DownloadOverviewNotice(
+        title: single == null
+            ? '${faults.length} torrents need you'
+            : '1 torrent needs you',
+        detail: single == null
+            ? null
+            : joinDisplayParts([single.name, single.warning]),
+        onReview: () =>
+            openAttentionDoor(context, ServiceKey.transmission, door),
+      );
+    }
+
+    // The resting state, in qBittorrent's own words: a region that is always
+    // there, saying in one line that nothing is wrong. No alarm chrome: an
+    // empty Needs you is not an error state.
+    return ServiceOverviewSection(
+      service: ServiceKey.transmission,
+      title: 'Needs you',
+      subtitle: faults == null ? '—' : '${faults.length}',
+      // Every fault here is a torrent, and every torrent lives on the Queue
+      // tab, so the destination is honest for all of them.
+      destination: ServiceTab.queue,
+      child: AsyncValueWidget<List<TransmissionTorrent>>.section(
+        value: reading,
+        service: ServiceKey.transmission,
+        consequence: 'what needs you is not shown',
+        loadingLabel: 'Loading what needs you',
+        onRetry: () => ref.invalidate(transmissionTorrentsProvider),
+        skeleton: const ServiceOverviewRowsSkeleton(rows: 2),
+        isEmpty: (items) => !items.any((torrent) => torrent.warning != null),
+        emptyBuilder: const ServiceOverviewEmpty(
+          icon: Icons.check_circle_outline_rounded,
+          label: 'Nothing stuck or errored',
+        ),
+        // A torrent with a warning was drawn above, as the notice, so the list
+        // that gets here is always empty and the empty state above is the one
+        // that draws. The arm exists because `isEmpty` cannot be the only one.
+        data: (items) => const SizedBox.shrink(),
+      ),
     );
   }
 }
