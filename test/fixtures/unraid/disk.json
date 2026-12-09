@@ -1,0 +1,17 @@
+{
+  "data": {
+    "disk": {
+      "id": "disk:disk1",
+      "device": "/dev/sdb",
+      "type": "HDD",
+      "name": "WDC WD40EFRX-68N32N0",
+      "vendor": "Western Digital",
+      "size": 4000787030016,
+      "serialNum": "WD-WCC7K1234567",
+      "interfaceType": "SATA",
+      "smartStatus": "OK",
+      "temperature": 38.0,
+      "isSpinning": true
+    }
+  }
+}

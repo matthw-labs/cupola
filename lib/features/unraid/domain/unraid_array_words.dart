@@ -88,6 +88,20 @@ String? unraidParityErrorsFound(int? errors) {
   return '$errors ${errors == 1 ? 'error' : 'errors'} found';
 }
 
+/// SMART's verdict in words: `Passed`, `Unknown`, or null when Unraid sent no
+/// status.
+///
+/// The enum has two values in both captures (`OK`, `UNKNOWN`), so this says
+/// what the drive's self-check answered now; it is not a history and the page
+/// does not draw it as one.
+String? unraidSmartWord(String status) => switch (status.trim().toUpperCase()) {
+  '' => null,
+  'OK' => 'Passed',
+  'UNKNOWN' => 'Unknown',
+  // A value this app was not taught is still better shown than hidden.
+  final other => other,
+};
+
 /// When and how long the last check ran: `Fri 5 Dec · 4 h 52 min`, with each
 /// half dropped when Unraid did not send it.
 ///

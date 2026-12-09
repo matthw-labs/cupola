@@ -12,6 +12,7 @@ import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/unraid/data/unraid_client.dart';
 import 'package:cupola/features/unraid/domain/models/unraid_models.dart';
+import 'package:cupola/features/unraid/domain/unraid_view.dart';
 import 'package:cupola/features/unraid/presentation/unraid_capability.dart';
 import 'package:cupola/features/unraid/presentation/unraid_provider.dart';
 import 'package:cupola/features/unraid/presentation/unraid_screen.dart';
@@ -124,6 +125,7 @@ Future<void> _pump(
   WidgetTester tester,
   Widget screen, {
   UnraidSection? failingSection,
+  bool failingShares = false,
   CapabilityGrant grant = const CapabilityGrant.unknown(),
   CapturingHttpAdapter? adapter,
   UnraidArray array = _array,
@@ -171,9 +173,7 @@ Future<void> _pump(
           (ref) async => _archived,
         ),
         unraidSharesProvider.overrideWith((ref) async {
-          if (failingSection == UnraidSection.shares) {
-            throw Exception('offline');
-          }
+          if (failingShares) throw Exception('offline');
           return _shares;
         }),
         // A running check would arm the five-second poll; the catalog and the
@@ -209,7 +209,7 @@ void main() {
   testWidgets('the Array half draws the disks and not the containers', (
     tester,
   ) async {
-    await _pump(tester, const UnraidScreen.array());
+    await _pump(tester, const UnraidScreen.storage());
 
     expect(find.text('Disk 1'), findsOneWidget);
     expect(find.text('immich'), findsNothing);
@@ -231,7 +231,10 @@ void main() {
     // `ServiceKpiPeek` sat on the single page because the single page was the
     // service. Under the tab model the Overview carries them, and a section tab
     // drawing them too would be the same figures twice in one scroll.
-    for (final screen in const [UnraidScreen.array(), UnraidScreen.docker()]) {
+    for (final screen in const [
+      UnraidScreen.storage(),
+      UnraidScreen.docker(),
+    ]) {
       await _pump(tester, screen);
       expect(find.byType(ServiceKpiPeek), findsNothing, reason: '$screen');
     }
@@ -248,7 +251,7 @@ void main() {
     expect(find.text('Disk warm'), findsOneWidget);
     expect(find.text('media'), findsNothing);
 
-    await _pump(tester, const UnraidScreen.shares());
+    await _pump(tester, const UnraidScreen.storage(view: UnraidView.shares));
     expect(find.text('media'), findsOneWidget);
     expect(find.text('40% used'), findsOneWidget);
   });
@@ -286,8 +289,8 @@ void main() {
 
     await _pump(
       tester,
-      const UnraidScreen.shares(),
-      failingSection: UnraidSection.shares,
+      const UnraidScreen.storage(view: UnraidView.shares),
+      failingShares: true,
     );
     expect(
       find.text(
@@ -303,7 +306,7 @@ void main() {
     // The parity slot above reports no temperature. A missing figure rendered
     // as a number is the one failure this screen cannot recover from: 0 °C is a
     // reading, and nobody would doubt it.
-    await _pump(tester, const UnraidScreen.array());
+    await _pump(tester, const UnraidScreen.storage());
 
     expect(find.textContaining('spun down'), findsOneWidget);
     expect(find.textContaining('0°C'), findsNothing);
@@ -312,7 +315,7 @@ void main() {
   group('the parity check', () {
     testWidgets('a running one shows its progress, its speed and its errors, '
         'with Pause and Cancel', (tester) async {
-      await _pump(tester, const UnraidScreen.array());
+      await _pump(tester, const UnraidScreen.storage());
 
       expect(find.text('Checking parity 42%'), findsOneWidget);
       // The rate is written with a no-break space and a word joiner after the
@@ -333,7 +336,7 @@ void main() {
     ) async {
       await _pump(
         tester,
-        const UnraidScreen.array(),
+        const UnraidScreen.storage(),
         array: const UnraidArray(
           state: 'STARTED',
           usedFraction: 0.5,
@@ -356,7 +359,7 @@ void main() {
     ) async {
       await _pump(
         tester,
-        const UnraidScreen.array(),
+        const UnraidScreen.storage(),
         array: const UnraidArray(
           state: 'STARTED',
           usedFraction: 0.5,
@@ -388,7 +391,7 @@ void main() {
       );
       await _pump(
         tester,
-        const UnraidScreen.array(),
+        const UnraidScreen.storage(),
         adapter: adapter,
         array: const UnraidArray(
           state: 'STARTED',
@@ -426,7 +429,7 @@ void main() {
       );
       await _pump(
         tester,
-        const UnraidScreen.array(),
+        const UnraidScreen.storage(),
         adapter: adapter,
         grant: const CapabilityGrant.readOnly(),
         array: const UnraidArray(
@@ -703,11 +706,11 @@ void main() {
     // and a provider that throws schedules a retry for a condition no waiting
     // changes, which this test would report as a pending timer.
     for (final screen in const [
-      UnraidScreen.array(),
+      UnraidScreen.storage(),
       UnraidScreen.docker(),
       UnraidScreen.vms(),
       UnraidScreen.notifications(),
-      UnraidScreen.shares(),
+      UnraidScreen.storage(view: UnraidView.shares),
     ]) {
       await tester.pumpWidget(
         ProviderScope(

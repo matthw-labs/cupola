@@ -64,7 +64,7 @@ final _pages = <_Page>[
     service: ServiceKey.unraid,
     id: WorldConnections.unraid.id,
     profile: Profiles.p1.withConnection(WorldConnections.unraid),
-    screen: () => const UnraidScreen.array(),
+    screen: () => const UnraidScreen.storage(),
     type: UnraidScreen,
   ),
   (

@@ -80,7 +80,7 @@ void main() {
       'Disk 1 SMART health [5]',
     ]);
     expect(unraid.map((a) => a.route), [
-      ServiceRoutes.unraidArray,
+      ServiceRoutes.unraidStorage,
       ServiceRoutes.unraidNotifications,
     ]);
     expect(unraid.every((a) => a.kind == DecisionKind.storageAlert), isTrue);

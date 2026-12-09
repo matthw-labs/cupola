@@ -645,11 +645,31 @@ class ServiceRoutes {
   /// path (its bare root), so there is no pre-tab spelling to keep resolving
   /// beyond that root, the way Transmission had none.
   static const unraidOverview = '$unraid/overview';
-  static const unraidArray = '$unraid/array';
+  static const unraidStorage = '$unraid/storage';
   static const unraidDocker = '$unraid/docker';
   static const unraidVms = '$unraid/vms';
   static const unraidNotifications = '$unraid/notifications';
+  static const unraidSystem = '$unraid/system';
+
+  /// The pre-Storage-tab spellings, each rewritten in one hop by a
+  /// compatibility tail: Array is the Storage tab's own root, Shares is its
+  /// second view.
+  static const unraidArray = '$unraid/array';
   static const unraidShares = '$unraid/shares';
+
+  /// One array disk's page, opened from a slot row. The id is Unraid's
+  /// `PrefixedID`, a query parameter like a TrueNAS dataset's, so the route's
+  /// key can tell one disk's page from another's.
+  static String unraidDisk(String id) =>
+      _withQuery('$unraidStorage/disk', {'id': id});
+
+  /// One share's page, opened from a row of the Storage tab's Shares view.
+  static String unraidShare(String id) =>
+      _withQuery('$unraidStorage/share', {'id': id});
+
+  /// One container's page, opened from a row of the Docker tab.
+  static String unraidContainer(String id) =>
+      _withQuery('$unraidDocker/container', {'id': id});
 
   /// Nginx Proxy Manager's five. Spelled `npm…` rather than
   /// `nginxProxyManager…` because that is what the whole feature is called:

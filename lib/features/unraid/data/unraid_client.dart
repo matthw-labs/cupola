@@ -250,9 +250,13 @@ class UnraidClient {
   }
 
   static const _infoQuery = 'query { info { os { distro release uptime } } }';
-  // The fields one slot's row reads. Parity, data and cache slots are the same
-  // type, so they ask for the same ones.
-  static const _arrayDiskFields = 'name status temp size device numErrors';
+  // The fields one slot's row and page read. Parity, data and cache slots are
+  // the same type, so they ask for the same ones. `id` is the slot's
+  // `PrefixedID`, which is what `Query.disk(id)` is asked with; `fsSize`,
+  // `fsFree` and `fsUsed` are its filesystem's capacity, absent on a parity
+  // slot because parity has no filesystem.
+  static const _arrayDiskFields =
+      'id name status temp size device numErrors fsSize fsFree fsUsed';
   // Parity and cache slots are their own lists in Unraid's schema, beside
   // `disks`, which holds the data drives only. Asked for disks alone, a
   // disabled parity drive, the fault Unraid users fear most, was invisible.
@@ -273,9 +277,13 @@ class UnraidClient {
       'caches { $_arrayDiskFields } } }';
   // The fields one container's row reads, in one place: the list and every
   // container mutation ask for the same ones, which is what lets the reply
-  // redraw the row instead of the app reading the whole list again.
+  // redraw the row instead of the app reading the whole list again. `image`,
+  // `ports` and `sizeRootFs` are what its page shows; `mounts` is deliberately
+  // not asked for, because the SDL types it `[JSON!]` without a shape and no
+  // capture here proves one, so there would be nothing to read out of it.
   static const _containerFields =
-      'id names state status autoStart isUpdateAvailable';
+      'id names state status autoStart isUpdateAvailable image '
+      'ports { ip privatePort publicPort type } sizeRootFs';
   // `docker { containers }` from API 4.0.0 on. The root `dockerContainers`
   // that Unraid's own API guide still shows left the schema before 4.9.0, so
   // every Unraid from 7.2 on rejected the whole document with a 400.
@@ -296,13 +304,39 @@ class UnraidClient {
       r'archive { info warning alert total } } list(filter: $filter) { '
       'id title subject description importance link type timestamp '
       'formattedTimestamp } } }';
-  // Only the fields the committed SDL declares AND `UnraidShare` reads. A
-  // GraphQL server does not null out an unknown field, it rejects the whole
-  // document: one speculative field here takes the Shares tab down entirely,
-  // which is how `allocator`, `splitLevel`, `floor`, `cow` and `color` (none
-  // of them in the SDL, none of them parsed) got removed again.
+  // Only the fields the committed SDL declares AND `UnraidShare` reads.
+  //
+  // Every one of these is in `Share` at the floor (4.25.3, `:227-274`):
+  // `free`, `include`, `exclude`, `allocator`, `splitLevel` and `floor` were
+  // once said to be absent from the SDL, which the capture contradicts. `cow`
+  // and `color` are in the SDL too and are still left out: both are plain
+  // strings with a one-word doc line, so neither's meaning is established
+  // here, and a page that prints a raw token has not shown the user anything.
   static const _sharesQuery =
-      'query { shares { id name used size cache comment luksStatus } }';
+      'query { shares { id name free used size include exclude cache comment '
+      'allocator splitLevel floor luksStatus } }';
+
+  /// One physical disk, by the `PrefixedID` its array slot carries.
+  ///
+  /// `Query.disk(id)` is the only read that carries the SMART verdict, the
+  /// serial number and the drive's own interface; `ArrayDisk` (the slot) has
+  /// neither. Both exist at the floor.
+  static const _diskQuery =
+      r'query Disk($id: PrefixedID!) { disk(id: $id) { '
+      'id device type name vendor size serialNum interfaceType smartStatus '
+      'temperature isSpinning } }';
+
+  /// The services Unraid runs, read only: no service mutation exists in either
+  /// capture.
+  static const _servicesQuery =
+      'query { services { id name online uptime { timestamp } version } }';
+
+  /// The box's own settings, read only: the Mutation declares no `vars` arm in
+  /// either capture.
+  static const _varsQuery =
+      'query { vars { id name timeZone useNtp ntpServer1 ntpServer2 '
+      'ntpServer3 ntpServer4 port portssl useSsl useSsh portssh useTelnet '
+      'porttelnet startArray } }';
 
   /// The document [runVmAction] sends for [action].
   ///
@@ -374,12 +408,15 @@ class UnraidClient {
   static Map<String, String> get graphQlDocuments => {
     'getInfo': _infoQuery,
     'getArray': _arrayQuery,
+    'getDisk': _diskQuery,
     'getDockerContainers': _dockerQuery,
     'getMetrics': _metricsQuery,
     'getCapabilities': _capabilitiesQuery,
     'getVms': _vmsQuery,
     'getNotifications': _notificationsQuery,
     'getShares': _sharesQuery,
+    'getServices': _servicesQuery,
+    'getVars': _varsQuery,
     'archiveNotification': _archiveNotificationMutation,
     'archiveAll': _archiveAllMutation,
     for (final action in UnraidVmAction.values)
@@ -470,6 +507,43 @@ class UnraidClient {
         .whereType<Map>()
         .map((e) => UnraidShare.fromJson(e.cast<String, dynamic>()))
         .toList(growable: false);
+  }
+
+  /// One physical disk, by the id its array slot carries.
+  ///
+  /// A reply without a `disk` object is [ServiceFailureReason.invalidResponse]:
+  /// an empty drive would read as a slot with nothing behind it, which the
+  /// server did not say.
+  Future<UnraidPhysicalDisk> getDisk(String id) async {
+    final data = await _query(_diskQuery, variables: {'id': id});
+    final disk = (data['disk'] as Map?)?.cast<String, dynamic>();
+    if (disk == null) {
+      throw const UnraidException(
+        'Unraid answered without the disk',
+        reason: ServiceFailureReason.invalidResponse,
+      );
+    }
+    return UnraidPhysicalDisk.fromJson(disk);
+  }
+
+  /// The services Unraid runs. Empty when it answered with none; `[]` here is
+  /// a real census, unlike the container list, because a server with no
+  /// services is a server saying it has none.
+  Future<List<UnraidService>> getServices() async {
+    final data = await _query(_servicesQuery);
+    final list = (data['services'] as List?) ?? const [];
+    return list
+        .whereType<Map>()
+        .map((e) => UnraidService.fromJson(e.cast<String, dynamic>()))
+        .toList(growable: false);
+  }
+
+  /// The box's own settings (`vars`).
+  Future<UnraidVars> getVars() async {
+    final data = await _query(_varsQuery);
+    return UnraidVars.fromJson(
+      (data['vars'] as Map?)?.cast<String, dynamic>() ?? const {},
+    );
   }
 
   /// Runs [action] on one VM. **False means the daemon ran the mutation and

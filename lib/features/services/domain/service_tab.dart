@@ -261,13 +261,17 @@ const Map<ServiceKey, List<ServiceTab>> serviceTabs = {
     ServiceTab.stacks,
     ServiceTab.terminal,
   ],
+  // Array and Shares are one Storage tab with a views bar (Array | Shares),
+  // exactly as TrueNAS's Storage holds Pools, Datasets, Shares and Disks; the
+  // slot the merge freed takes System, which reads the box itself
+  // (`Query.services` and `vars`).
   ServiceKey.unraid: [
     ServiceTab.overview,
-    ServiceTab.array,
+    ServiceTab.storage,
     ServiceTab.docker,
     ServiceTab.vms,
     ServiceTab.notifications,
-    ServiceTab.shares,
+    ServiceTab.system,
   ],
   ServiceKey.nginxProxyManager: [
     ServiceTab.overview,

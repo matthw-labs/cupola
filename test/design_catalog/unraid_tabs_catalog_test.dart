@@ -14,6 +14,11 @@ import 'package:cupola/features/settings/domain/service_instance.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
 import 'package:cupola/features/unraid/domain/models/unraid_models.dart';
+import 'package:cupola/features/unraid/domain/unraid_view.dart';
+import 'package:cupola/features/unraid/presentation/unraid_container_screen.dart';
+import 'package:cupola/features/unraid/presentation/unraid_disk_screen.dart';
+import 'package:cupola/features/unraid/presentation/unraid_share_screen.dart';
+import 'package:cupola/features/unraid/presentation/unraid_system_screen.dart';
 import 'package:cupola/features/unraid/presentation/unraid_actions.dart';
 import 'package:cupola/features/unraid/presentation/unraid_screen.dart';
 
@@ -109,6 +114,37 @@ Map<String, Object?> get _checking => {
         'temp': 41,
         'device': 'sdc',
         'size': '${18 * 1024 * 1024 * 1024}',
+        'numErrors': 3,
+      },
+    ],
+    'caches': <Object?>[],
+  },
+};
+
+/// One slot flagged and over the warning threshold, with errors reported: the
+/// disk page's amber card and its three sentences.
+Map<String, Object?> get _flaggedSlot => {
+  'array': {
+    'state': 'STARTED',
+    'capacity': {
+      'kilobytes': {
+        'free': '4000000000',
+        'used': '6000000000',
+        'total': '10000000000',
+      },
+    },
+    'parities': <Object?>[],
+    'disks': [
+      {
+        'id': 'disk:disk4',
+        'name': 'disk4',
+        'status': 'DISK_DSBL',
+        'temp': 47,
+        'device': 'sdf',
+        'size': '${18 * 1024 * 1024 * 1024}',
+        'fsSize': '${18 * 1024 * 1024 * 1024}',
+        'fsUsed': '${12 * 1024 * 1024 * 1024}',
+        'fsFree': '${6 * 1024 * 1024 * 1024}',
         'numErrors': 3,
       },
     ],
@@ -232,7 +268,57 @@ void main() {
         'found so far, above the slots',
         (_) => _tab(
           UnraidCatalogApi(extra: _checking),
-          const UnraidScreen.array(),
+          const UnraidScreen.storage(),
+        ),
+        width: 390,
+        height: 844,
+      ),
+      CatalogScene(
+        'Storage, Shares view · the two views with Shares chosen: size, used '
+        'and the comment, each row a door to its page',
+        (_) => _tab(
+          UnraidCatalogApi(),
+          const UnraidScreen.storage(view: UnraidView.shares),
+        ),
+        width: 390,
+        height: 844,
+      ),
+      CatalogScene(
+        'System · the release, the services Unraid runs, and the box settings '
+        'from vars: every row read only, and one door to the web UI',
+        (_) => _tab(UnraidCatalogApi(), const UnraidSystemScreen()),
+        width: 390,
+        height: 844,
+      ),
+      CatalogScene(
+        'A slot\'s page · a flagged drive: the errors in amber, the slot facts, '
+        'then the drive\'s model, serial, SMART verdict and interface',
+        (_) => _tab(
+          UnraidCatalogApi(extra: _flaggedSlot),
+          const UnraidDiskScreen(diskId: 'disk:disk4'),
+        ),
+        width: 390,
+        height: 844,
+      ),
+      CatalogScene(
+        'A container\'s page · its update waiting, the one verb it offers, the '
+        'image, the space it takes and the two ports it publishes',
+        (_) => _tab(
+          UnraidCatalogApi(),
+          UnraidContainerScreen(
+            containerId:
+                'c0ffee:${'radarr'.hashCode.toUnsigned(32).toRadixString(16)}',
+          ),
+        ),
+        width: 390,
+        height: 844,
+      ),
+      CatalogScene(
+        'A share\'s page · capacity, cache use and how Unraid fills it: '
+        'allocator, split level, floor, the disks it uses and its comment',
+        (_) => _tab(
+          UnraidCatalogApi(),
+          const UnraidShareScreen(shareId: 'share:media'),
         ),
         width: 390,
         height: 844,
@@ -298,7 +384,7 @@ void main() {
         'slot clauses wrap under their name',
         (_) => _tab(
           UnraidCatalogApi(extra: _checking),
-          const UnraidScreen.array(),
+          const UnraidScreen.storage(),
         ),
         width: 390,
         height: 844,

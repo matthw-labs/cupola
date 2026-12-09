@@ -114,8 +114,13 @@ import 'package:cupola/features/stream/presentation/stream_item_screen.dart';
 import 'package:cupola/features/stream/presentation/stream_overview_screen.dart';
 import 'package:cupola/features/transmission/presentation/transmission_overview_screen.dart';
 import 'package:cupola/features/transmission/presentation/transmission_torrent_detail_screen.dart';
+import 'package:cupola/features/unraid/domain/unraid_view.dart';
+import 'package:cupola/features/unraid/presentation/unraid_container_screen.dart';
+import 'package:cupola/features/unraid/presentation/unraid_disk_screen.dart';
 import 'package:cupola/features/unraid/presentation/unraid_overview_screen.dart';
 import 'package:cupola/features/unraid/presentation/unraid_screen.dart';
+import 'package:cupola/features/unraid/presentation/unraid_share_screen.dart';
+import 'package:cupola/features/unraid/presentation/unraid_system_screen.dart';
 import 'package:cupola/features/stream/presentation/stream_libraries_screen.dart';
 import 'package:cupola/features/stream/presentation/stream_library_screen.dart';
 import 'package:cupola/features/settings/presentation/settings_appearance_screen.dart';
@@ -1865,17 +1870,28 @@ void main() {
       tester,
     ) async {
       // Two services split a page across a bar, and a split is only as good as
-      // the wiring: `UnraidScreen.docker` mounted on the Array tab would draw a
-      // plausible screen under the wrong label, which no path assertion would
-      // notice.
+      // the wiring: `UnraidScreen.docker` mounted on the Storage tab would draw
+      // a plausible screen under the wrong label, which no path assertion
+      // would notice.
       final container = await _pumpRouter(tester);
       final router = container.read(routerProvider);
 
-      router.go(ServiceRoutes.unraidArray);
+      router.go(ServiceRoutes.unraidStorage);
       await tester.pumpAndSettle();
       expect(
         tester.widget<UnraidScreen>(find.byType(UnraidScreen)).section,
-        UnraidSection.array,
+        UnraidSection.storage,
+      );
+      expect(
+        tester.widget<UnraidScreen>(find.byType(UnraidScreen)).view,
+        UnraidView.array,
+      );
+
+      router.go(UnraidView.shares.location);
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<UnraidScreen>(find.byType(UnraidScreen)).view,
+        UnraidView.shares,
       );
 
       router.go(ServiceRoutes.unraidDocker);
@@ -1891,7 +1907,6 @@ void main() {
         tester.widget<NpmScreen>(find.byType(NpmScreen)).section,
         NpmSection.proxyHosts,
       );
-
       router.go(ServiceRoutes.npmCertificates);
       await tester.pumpAndSettle();
       expect(
@@ -1928,6 +1943,72 @@ void main() {
       router.go(ServiceRoutes.dockgeStacks);
       await tester.pumpAndSettle();
       expect(find.byType(DockgeScreen), findsOneWidget);
+    });
+
+    testWidgets('the old Array and Shares addresses land on Storage in one '
+        'hop, query intact', (tester) async {
+      final container = await _pumpRouter(tester);
+      final router = container.read(routerProvider);
+
+      router.go('${ServiceRoutes.unraidArray}?from=home');
+      await tester.pumpAndSettle();
+      // Array is the Storage tab's own root, so the hop drops the segment.
+      expect(
+        router.state.uri.toString(),
+        '${ServiceRoutes.unraidStorage}?from=home',
+      );
+
+      router.go('${ServiceRoutes.unraidShares}?from=home');
+      await tester.pumpAndSettle();
+      expect(
+        router.state.uri.toString(),
+        '${UnraidView.shares.location}&from=home',
+      );
+      expect(
+        tester.widget<UnraidScreen>(find.byType(UnraidScreen)).view,
+        UnraidView.shares,
+      );
+    });
+
+    testWidgets('an Unraid slot, share and container resolve from their ids', (
+      tester,
+    ) async {
+      final container = await _pumpRouter(tester);
+      final router = container.read(routerProvider);
+
+      router.go(ServiceRoutes.unraidDisk('disk:1'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<UnraidDiskScreen>(find.byType(UnraidDiskScreen)).diskId,
+        'disk:1',
+      );
+
+      router.go(ServiceRoutes.unraidShare('share:media'));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<UnraidShareScreen>(find.byType(UnraidShareScreen))
+            .shareId,
+        'share:media',
+      );
+
+      router.go(ServiceRoutes.unraidContainer('abc123'));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<UnraidContainerScreen>(find.byType(UnraidContainerScreen))
+            .containerId,
+        'abc123',
+      );
+
+      // A page with no id in its query names nothing, and falls back to the
+      // list that holds the record type.
+      router.go('${ServiceRoutes.unraidStorage}/disk');
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, ServiceRoutes.unraidStorage);
+      router.go('${ServiceRoutes.unraidDocker}/container');
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, ServiceRoutes.unraidDocker);
     });
 
     testWidgets('the pre-tab Dockge spellings cross in ONE hop, query intact', (
@@ -2407,17 +2488,23 @@ void main() {
       },
       ServiceKey.unraid: {
         ServiceTab.overview: find.byType(UnraidOverviewScreen),
+        ServiceTab.storage: find.byWidgetPredicate(
+          (widget) =>
+              widget is UnraidScreen &&
+              widget.section == UnraidSection.storage &&
+              widget.view == UnraidView.array,
+          description: 'UnraidScreen(storage, Array)',
+        ),
         for (final entry in const {
-          ServiceTab.array: UnraidSection.array,
           ServiceTab.docker: UnraidSection.docker,
           ServiceTab.vms: UnraidSection.vms,
           ServiceTab.notifications: UnraidSection.notifications,
-          ServiceTab.shares: UnraidSection.shares,
         }.entries)
           entry.key: find.byWidgetPredicate(
             (widget) => widget is UnraidScreen && widget.section == entry.value,
             description: 'UnraidScreen(${entry.value.name})',
           ),
+        ServiceTab.system: find.byType(UnraidSystemScreen),
       },
       ServiceKey.truenas: {
         ServiceTab.overview: find.byType(TrueNasOverviewScreen),

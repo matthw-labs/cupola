@@ -8,7 +8,16 @@
         "size": "10000000000",
         "cache": false,
         "comment": "Movies, series and music",
-        "luksStatus": "NOT_ENCRYPTED"
+        "luksStatus": "NOT_ENCRYPTED",
+        "free": "4000000000",
+        "include": [
+          "disk1",
+          "disk2"
+        ],
+        "exclude": [],
+        "allocator": "highwater",
+        "splitLevel": "auto",
+        "floor": "0"
       },
       {
         "id": "share:backups",
@@ -17,7 +26,15 @@
         "size": "5000000000",
         "cache": false,
         "comment": "Nightly backups",
-        "luksStatus": "ENCRYPTED"
+        "luksStatus": "ENCRYPTED",
+        "free": "3200000000",
+        "include": [],
+        "exclude": [
+          "disk2"
+        ],
+        "allocator": "fill-up",
+        "splitLevel": "2",
+        "floor": "50GB"
       },
       {
         "id": "share:appdata",
@@ -26,7 +43,15 @@
         "size": "200000000",
         "cache": true,
         "comment": "Container appdata",
-        "luksStatus": "NOT_ENCRYPTED"
+        "luksStatus": "NOT_ENCRYPTED",
+        "free": "160000000",
+        "include": [
+          "cache"
+        ],
+        "exclude": [],
+        "allocator": "highwater",
+        "splitLevel": "1",
+        "floor": "0"
       }
     ]
   }

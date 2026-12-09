@@ -134,3 +134,27 @@ final unraidArchivedNotificationsProvider = FutureProvider<UnraidNotifications>(
 final unraidSharesProvider = FutureProvider<List<UnraidShare>>((ref) async {
   return ref.watch(unraidClientProvider).getShares();
 }, retry: noProviderRetry);
+
+/// One disk's physical facts, by the id its array slot carries.
+///
+/// Its own read rather than a fold over [unraidArrayProvider]: `ArrayDisk`
+/// carries no serial, no SMART verdict and no interface, and `Query.disk(id)`
+/// is the only field that does. `noProviderRetry` for the reason
+/// [unraidArrayProvider] gives; the slot's page is opened from a row of the
+/// array it already read, so there is no loop to hurry.
+final unraidDiskProvider = FutureProvider.autoDispose
+    .family<UnraidPhysicalDisk, String>((ref, id) async {
+      return ref.watch(unraidClientProvider).getDisk(id);
+    }, retry: noProviderRetry);
+
+/// The services Unraid runs (`Query.services`), read only.
+final unraidServicesProvider = FutureProvider.autoDispose<List<UnraidService>>((
+  ref,
+) async {
+  return ref.watch(unraidClientProvider).getServices();
+}, retry: noProviderRetry);
+
+/// The box's own settings (`vars`), read only.
+final unraidVarsProvider = FutureProvider.autoDispose<UnraidVars>((ref) async {
+  return ref.watch(unraidClientProvider).getVars();
+}, retry: noProviderRetry);

@@ -717,8 +717,8 @@ void main() {
         '${ServiceRoutes.unraid}/${ServiceTab.overview.segment}',
       );
       expect(
-        ServiceRoutes.unraidArray,
-        '${ServiceRoutes.unraid}/${ServiceTab.array.segment}',
+        ServiceRoutes.unraidStorage,
+        '${ServiceRoutes.unraid}/${ServiceTab.storage.segment}',
       );
       expect(
         ServiceRoutes.unraidDocker,
@@ -733,8 +733,16 @@ void main() {
         '${ServiceRoutes.unraid}/${ServiceTab.notifications.segment}',
       );
       expect(
-        ServiceRoutes.unraidShares,
-        '${ServiceRoutes.unraid}/${ServiceTab.shares.segment}',
+        ServiceRoutes.unraidSystem,
+        '${ServiceRoutes.unraid}/${ServiceTab.system.segment}',
+      );
+      // The two pre-Storage-tab addresses are kept as compatibility tails and
+      // are not tabs any more.
+      expect(ServiceRoutes.unraidArray, '${ServiceRoutes.unraid}/array');
+      expect(ServiceRoutes.unraidShares, '${ServiceRoutes.unraid}/shares');
+      expect(
+        ServiceRoutes.unraidDisk('disk:1'),
+        '${ServiceRoutes.unraidStorage}/disk?id=disk%3A1',
       );
       // `vms` and not `vMs`: the segment is the tab's, and the breadcrumb that
       // title-cased whatever it found is exactly what `ServiceTab` exists to
@@ -817,11 +825,11 @@ void main() {
         ],
         ServiceKey.unraid: [
           ServiceRoutes.unraidOverview,
-          ServiceRoutes.unraidArray,
+          ServiceRoutes.unraidStorage,
           ServiceRoutes.unraidDocker,
           ServiceRoutes.unraidVms,
           ServiceRoutes.unraidNotifications,
-          ServiceRoutes.unraidShares,
+          ServiceRoutes.unraidSystem,
         ],
         ServiceKey.nginxProxyManager: [
           ServiceRoutes.npmOverview,
