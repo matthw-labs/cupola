@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/core/utils/unit_space.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -125,7 +126,10 @@ const _paused = {
 /// temperatures, alerts and the pool.
 Future<List<Override>> _overrides({
   List<TrueNasDisk> disks = const [_sdb, _sdc, _sdd],
-  Map<String, double?> temperatures = const {'sdb': 34, 'sdc': null},
+  Map<String, TrueNasDiskTemperature> temperatures = const {
+    'sdb': TrueNasDiskTemperature(celsius: 34),
+    'sdc': TrueNasDiskTemperature(),
+  },
   TrueNasTemperatureRange? range,
   List<TrueNasAlert> alerts = const [],
   TrueNasPool? pool,
@@ -182,6 +186,18 @@ TextSpan? _spanNamed(InlineSpan span, String text) {
 }
 
 /// The colour of the span that says [text], in the text that holds it.
+/// The colour of a plain [Text] that reads [text] (a temperature, a count).
+Color? _textColor(WidgetTester tester, String text) =>
+    tester.widget<Text>(find.text(text)).style?.color;
+
+/// The one hot-disk sentence, as the disk page draws it.
+const _hotSentence =
+    'sdb is at 72\u00A0°C. The disk reports 70\u00A0°C as its limit.';
+
+/// The disk page's temperature at 72 °C, with the critical threshold TrueNAS
+/// reports for it (25.10).
+const _hotSdb = TrueNasDiskTemperature(celsius: 72, critical: 70);
+
 Color _toneOf(WidgetTester tester, String text) {
   final rich = tester.widget<RichText>(
     find.byWidgetPredicate(
@@ -242,7 +258,227 @@ void main() {
     );
   });
 
+  group('the Disks view sections and heat', () {
+    testWidgets('a section with no disk is left out: every disk in a pool '
+        'has no Not in a pool', (tester) async {
+      await _pumpPage(
+        tester,
+        const TrueNasDisksScreen(),
+        overrides: await _overrides(disks: const [_sdb, _sdc]),
+      );
+
+      expect(find.text('In pools'), findsOneWidget);
+      expect(find.text('Not in a pool'), findsNothing);
+      expect(find.textContaining('unused'), findsNothing);
+    });
+
+    testWidgets('a server with no unused disk shows no unused section and no '
+        'empty note', (tester) async {
+      await _pumpPage(
+        tester,
+        const TrueNasDisksScreen(),
+        overrides: await _overrides(disks: const [_sdb, _sdc]),
+      );
+
+      expect(find.text('Every disk is in a pool.'), findsNothing);
+      expect(find.text('No disk is in a pool.'), findsNothing);
+    });
+
+    testWidgets('a server with no disk at all keeps its empty state', (
+      tester,
+    ) async {
+      await _pumpPage(
+        tester,
+        const TrueNasDisksScreen(),
+        overrides: await _overrides(disks: const []),
+      );
+
+      expect(find.text('No disks'), findsOneWidget);
+      expect(find.text('In pools'), findsNothing);
+      expect(find.text('Not in a pool'), findsNothing);
+    });
+
+    testWidgets('a disk at or above its own critical threshold reads its '
+        'temperature amber, and a cooler disk stays neutral', (tester) async {
+      await _pumpPage(
+        tester,
+        const TrueNasDisksScreen(),
+        overrides: await _overrides(
+          temperatures: const {
+            'sdb': _hotSdb,
+            'sdc': TrueNasDiskTemperature(celsius: 36, critical: 70),
+          },
+        ),
+      );
+
+      final scheme = Theme.of(
+        tester.element(find.byType(TrueNasDisksScreen)),
+      ).colorScheme;
+      final amber = statusToneColor(scheme, StatusTone.warning);
+      expect(_textColor(tester, withUnit(72, '°C')), amber);
+      expect(_textColor(tester, withUnit(36, '°C')), isNot(amber));
+    });
+
+    testWidgets('a hot temperature carries a spoken label that names its '
+        'limit, and a cool one carries none', (tester) async {
+      await _pumpPage(
+        tester,
+        const TrueNasDisksScreen(),
+        overrides: await _overrides(
+          temperatures: const {
+            'sdb': _hotSdb,
+            'sdc': TrueNasDiskTemperature(celsius: 36, critical: 70),
+          },
+        ),
+      );
+
+      final label = "${withUnit(72, '°C')}, at or above the disk's limit";
+      expect(
+        find.byWidgetPredicate((w) => w is Text && w.semanticsLabel == label),
+        findsOneWidget,
+      );
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is Text &&
+              w.semanticsLabel == null &&
+              w.data == withUnit(36, '°C'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a temperature without a threshold is never amber', (
+      tester,
+    ) async {
+      await _pumpPage(
+        tester,
+        const TrueNasDisksScreen(),
+        overrides: await _overrides(
+          temperatures: const {'sdb': TrueNasDiskTemperature(celsius: 72)},
+        ),
+      );
+
+      final scheme = Theme.of(
+        tester.element(find.byType(TrueNasDisksScreen)),
+      ).colorScheme;
+      expect(
+        _textColor(tester, withUnit(72, '°C')),
+        isNot(statusToneColor(scheme, StatusTone.warning)),
+      );
+    });
+  });
+
   group('the disk page', () {
+    testWidgets('the remedy takes the amber fill and its own ink', (
+      tester,
+    ) async {
+      await _pumpPage(
+        tester,
+        const TrueNasDiskScreen(diskName: 'sdb'),
+        overrides: await _overrides(
+          alerts: [_uncorrectable('sdb', 1)],
+          pool: _tank(scan: null),
+        ),
+      );
+
+      final button = tester.widget<FilledButton>(
+        find.ancestor(
+          of: find.text('Scrub pool tank'),
+          matching: find.byType(FilledButton),
+        ),
+      );
+      final room = CupolaRoom.of(
+        tester.element(find.byType(TrueNasDiskScreen)),
+      );
+      expect(button.style!.backgroundColor!.resolve({}), room.toneAmberFill);
+      expect(button.style!.foregroundColor!.resolve({}), room.toneAmberInk);
+    });
+
+    testWidgets('a hot disk reads its sentence and an amber Now, with no '
+        'remedy', (tester) async {
+      await _pumpPage(
+        tester,
+        const TrueNasDiskScreen(diskName: 'sdb'),
+        overrides: await _overrides(
+          temperatures: const {'sdb': _hotSdb},
+          pool: _tank(scan: null),
+        ),
+      );
+
+      final scheme = Theme.of(
+        tester.element(find.byType(TrueNasDiskScreen)),
+      ).colorScheme;
+      expect(find.text(_hotSentence), findsOneWidget);
+      expect(
+        _textColor(tester, withUnit(72, '°C')),
+        statusToneColor(scheme, StatusTone.warning),
+      );
+      expect(find.textContaining('Scrub pool'), findsNothing);
+      expect(find.textContaining('uncorrectable'), findsNothing);
+    });
+
+    testWidgets('a hot disk\'s Now row carries the spoken limit', (
+      tester,
+    ) async {
+      await _pumpPage(
+        tester,
+        const TrueNasDiskScreen(diskName: 'sdb'),
+        overrides: await _overrides(
+          temperatures: const {'sdb': _hotSdb},
+          pool: _tank(scan: null),
+        ),
+      );
+
+      final label = "${withUnit(72, '°C')}, at or above the disk's limit";
+      expect(
+        find.byWidgetPredicate((w) => w is Text && w.semanticsLabel == label),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('errors and heat share one card, the errors sentence first', (
+      tester,
+    ) async {
+      await _pumpPage(
+        tester,
+        const TrueNasDiskScreen(diskName: 'sdb'),
+        overrides: await _overrides(
+          alerts: [_uncorrectable('sdb', 1)],
+          temperatures: const {'sdb': _hotSdb},
+          pool: _tank(scan: null),
+        ),
+      );
+
+      final errors = find.text(
+        'The disk reported 1 uncorrectable error. ZFS has counted none on '
+        'it, so no data is damaged. A scrub checks every block.',
+      );
+      expect(errors, findsOneWidget);
+      expect(find.text(_hotSentence), findsOneWidget);
+      expect(
+        tester.getTopLeft(errors).dy,
+        lessThan(tester.getTopLeft(find.text(_hotSentence)).dy),
+      );
+      expect(find.text('Scrub pool tank'), findsOneWidget);
+    });
+
+    testWidgets('a disk with no threshold from the server is never hot', (
+      tester,
+    ) async {
+      await _pumpPage(
+        tester,
+        const TrueNasDiskScreen(diskName: 'sdb'),
+        overrides: await _overrides(
+          temperatures: const {'sdb': TrueNasDiskTemperature(celsius: 72)},
+          pool: _tank(scan: null),
+        ),
+      );
+
+      expect(find.textContaining('as its limit'), findsNothing);
+      expect(find.textContaining('uncorrectable'), findsNothing);
+    });
+
     testWidgets('a disk ZFS counted none on reads the first sentence, with '
         'the scrub remedy', (tester) async {
       await _pumpPage(
@@ -326,7 +562,7 @@ void main() {
         tester,
         const TrueNasDiskScreen(diskName: 'sdc'),
         overrides: await _overrides(
-          temperatures: const {'sdc': null},
+          temperatures: const {'sdc': TrueNasDiskTemperature()},
           pool: _tank(),
         ),
       );
@@ -537,6 +773,82 @@ void main() {
       expect(find.text('sdb'), findsOneWidget);
       expect(find.text(withUnit(34, '°C')), findsOneWidget);
       expect(find.textContaining('healthy'), findsWidgets);
+    });
+  });
+
+  group('the pool page last scan and topology heat', () {
+    testWidgets('a finished scrub that TrueNAS reports above 100 reads its '
+        'state and its day, with no percentage', (tester) async {
+      await _pumpPage(
+        tester,
+        const TrueNasPoolDetailScreen(poolName: 'tank'),
+        overrides: await _overrides(
+          pool: _tank(
+            scan: {
+              'function': 'SCRUB',
+              'state': 'FINISHED',
+              'percentage': 101.0,
+              'end_time': {'\$date': 1765076400000},
+              'errors': 0,
+              'pause': false,
+            },
+          ),
+        ),
+      );
+
+      expect(find.textContaining('Finished Sun 7 Dec'), findsOneWidget);
+      expect(find.textContaining('101'), findsNothing);
+      expect(find.textContaining('100%'), findsNothing);
+      expect(find.textContaining('100\u00A0%'), findsNothing);
+    });
+
+    testWidgets('a finished scan with no end time reads its state alone', (
+      tester,
+    ) async {
+      await _pumpPage(
+        tester,
+        const TrueNasPoolDetailScreen(poolName: 'tank'),
+        overrides: await _overrides(
+          pool: _tank(
+            scan: {
+              'function': 'SCRUB',
+              'state': 'FINISHED',
+              'percentage': 100.0,
+              'errors': 0,
+              'pause': false,
+            },
+          ),
+        ),
+      );
+
+      expect(find.text('Finished'), findsOneWidget);
+    });
+
+    testWidgets('a hot member of a vdev reads its temperature amber in the '
+        'topology row', (tester) async {
+      await _pumpPage(
+        tester,
+        const TrueNasPoolDetailScreen(poolName: 'tank'),
+        overrides: await _overrides(
+          temperatures: const {
+            'sdb': _hotSdb,
+            'sdc': TrueNasDiskTemperature(celsius: 36, critical: 70),
+          },
+          pool: _tank(),
+        ),
+      );
+
+      final scheme = Theme.of(
+        tester.element(find.byType(TrueNasPoolDetailScreen)),
+      ).colorScheme;
+      expect(
+        _textColor(tester, withUnit(72, '°C')),
+        statusToneColor(scheme, StatusTone.warning),
+      );
+      expect(
+        _textColor(tester, withUnit(36, '°C')),
+        isNot(statusToneColor(scheme, StatusTone.warning)),
+      );
     });
   });
 

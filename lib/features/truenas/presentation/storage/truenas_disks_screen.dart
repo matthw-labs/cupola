@@ -83,24 +83,27 @@ class _DiskSections extends ConsumerWidget {
         AppSpacing.lg + ServiceTabWell.insetOf(context),
         FloatingNavBarMetrics.getScrollViewBottomPadding(context),
       ),
+      // A section with no disk is left out, not drawn empty: a server whose
+      // disks are all in pools has no "Not in a pool" to show.
       children: [
-        _Section(
-          title: 'In pools',
-          disks: inPool,
-          reported: errors,
-          temperatures: temps,
-          loadingTemperatures: loadingTemps,
-          emptyNote: 'No disk is in a pool.',
-        ),
-        const SizedBox(height: AppSpacing.md),
-        _Section(
-          title: 'Not in a pool',
-          disks: unused,
-          reported: errors,
-          temperatures: temps,
-          loadingTemperatures: loadingTemps,
-          emptyNote: 'Every disk is in a pool.',
-        ),
+        if (inPool.isNotEmpty)
+          _Section(
+            title: 'In pools',
+            disks: inPool,
+            reported: errors,
+            temperatures: temps,
+            loadingTemperatures: loadingTemps,
+          ),
+        if (inPool.isNotEmpty && unused.isNotEmpty)
+          const SizedBox(height: AppSpacing.md),
+        if (unused.isNotEmpty)
+          _Section(
+            title: 'Not in a pool',
+            disks: unused,
+            reported: errors,
+            temperatures: temps,
+            loadingTemperatures: loadingTemps,
+          ),
       ],
     );
   }
@@ -110,9 +113,8 @@ class _Section extends StatelessWidget {
   final String title;
   final List<TrueNasDisk> disks;
   final Map<String, int> reported;
-  final Map<String, double?>? temperatures;
+  final Map<String, TrueNasDiskTemperature>? temperatures;
   final bool loadingTemperatures;
-  final String emptyNote;
 
   const _Section({
     required this.title,
@@ -120,7 +122,6 @@ class _Section extends StatelessWidget {
     required this.reported,
     required this.temperatures,
     required this.loadingTemperatures,
-    required this.emptyNote,
   });
 
   @override
@@ -139,21 +140,16 @@ class _Section extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        if (disks.isEmpty)
-          AppCard.surfaceOutlined(
-            child: Text(emptyNote, style: theme.textTheme.bodySmall),
-          )
-        else
-          for (final disk in disks)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: _DiskRow(
-                disk: disk,
-                reported: reported[disk.name],
-                temperature: temperatures?[disk.name],
-                loadingTemperature: loadingTemperatures,
-              ),
+        for (final disk in disks)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: _DiskRow(
+              disk: disk,
+              reported: reported[disk.name],
+              temperature: temperatures?[disk.name],
+              loadingTemperature: loadingTemperatures,
             ),
+          ),
         const SizedBox(height: AppSpacing.xs),
       ],
     );
@@ -163,7 +159,7 @@ class _Section extends StatelessWidget {
 class _DiskRow extends StatelessWidget {
   final TrueNasDisk disk;
   final int? reported;
-  final double? temperature;
+  final TrueNasDiskTemperature? temperature;
   final bool loadingTemperature;
 
   const _DiskRow({
@@ -223,9 +219,16 @@ class _DiskRow extends StatelessWidget {
             const SizedBox(width: AppSpacing.sm),
             if (!loadingTemperature)
               Text(
-                temperatureWord(temperature),
+                temperatureWord(temperature?.celsius),
+                // Hot: the amber says nothing to a listener, so the label does.
+                semanticsLabel: temperature?.isHot == true
+                    ? hotTemperatureLabel(temperature!)
+                    : null,
                 style: theme.textTheme.labelSmall!.tabular.copyWith(
-                  color: colorScheme.onSurfaceVariant,
+                  // Amber at or above the disk's own critical threshold.
+                  color: temperature?.isHot == true
+                      ? amber
+                      : colorScheme.onSurfaceVariant,
                 ),
               ),
             const SizedBox(width: AppSpacing.xs),

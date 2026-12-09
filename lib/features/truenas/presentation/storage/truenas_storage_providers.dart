@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/providers/provider_retry.dart';
+import 'package:cupola/features/truenas/data/disk_api.dart';
 import 'package:cupola/features/truenas/domain/models/alert.dart';
 import 'package:cupola/features/truenas/domain/models/disk.dart';
 import 'package:cupola/features/truenas/domain/models/pool.dart';
@@ -29,15 +30,23 @@ final truenasDisksProvider = FutureProvider.autoDispose<List<TrueNasDisk>>((
   return ref.watch(truenasDiskApiProvider).getDisks();
 }, retry: noProviderRetry);
 
-/// The current temperature of every disk, keyed by device name. A disk the
-/// server gave no reading for is null.
+/// The current temperature of every disk, keyed by device name, with the
+/// critical threshold the server reports for it on 25.10 (none on 25.04, or
+/// when the version is unreadable: the disk is then never drawn hot). A disk
+/// the server gave no reading for has a null [TrueNasDiskTemperature.celsius].
 final truenasDiskTemperaturesProvider =
-    FutureProvider.autoDispose<Map<String, double?>>((ref) async {
+    FutureProvider.autoDispose<Map<String, TrueNasDiskTemperature>>((
+      ref,
+    ) async {
       ref.watch(truenasClientProvider);
       final disks = await ref.watch(truenasDisksProvider.future);
+      // An unreadable version is no threshold, not a failed temperature read.
+      final version = await ref
+          .watch(truenasVersionProvider.future)
+          .catchError((Object _) => null);
       return ref.watch(truenasDiskApiProvider).getTemperatures([
         for (final disk in disks) disk.name,
-      ]);
+      ], includeThresholds: diskThresholdsOn(version));
     }, retry: noProviderRetry);
 
 /// One disk's lowest, highest and mean temperature over the last

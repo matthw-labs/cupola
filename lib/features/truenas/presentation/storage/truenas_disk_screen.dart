@@ -5,6 +5,7 @@ import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/app_card.dart';
+import 'package:cupola/core/widgets/failure_remedy.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:cupola/core/widgets/inline_error_retry.dart';
 import 'package:cupola/core/widgets/section_header.dart';
@@ -77,6 +78,12 @@ class _DiskBody extends ConsumerWidget {
         : reportedDiskErrors(alerts.value!)[disk.name];
     final loadedPool = pool?.value;
     final member = loadedPool?.memberNamed(disk.name);
+    final temperature = ref
+        .watch(truenasDiskTemperaturesProvider)
+        .value?[disk.name];
+    final hotSentence = temperature != null && temperature.isHot
+        ? diskHotSentence(disk.name, temperature)
+        : null;
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -101,10 +108,11 @@ class _DiskBody extends ConsumerWidget {
               onRetry: () => ref.invalidate(truenasAlertsProvider),
             ),
           ),
-        if (reported != null) ...[
+        if (reported != null || hotSentence != null) ...[
           _FaultCard(
             disk: disk,
             reported: reported,
+            hotSentence: hotSentence,
             zfsCounted: member?.errors,
             lastScrub: loadedPool == null ? null : lastScrubWord(loadedPool),
             canScrub:
@@ -144,11 +152,14 @@ class _DiskBody extends ConsumerWidget {
   }
 }
 
-/// The fault card a disk with reported errors opens with: the amber sentence,
-/// the counts beneath it, and the one remedy, a scrub of its pool.
+/// The fault card a disk opens with when it reported uncorrectable errors, or
+/// runs at or above its own critical temperature: the amber sentences (the
+/// errors first), and beneath the errors their counts and the one remedy, a
+/// scrub of its pool. A hot disk has no remedy here: a scrub does not cool it.
 class _FaultCard extends ConsumerWidget {
   final TrueNasDisk disk;
-  final int reported;
+  final int? reported;
+  final String? hotSentence;
   final int? zfsCounted;
   final String? lastScrub;
   final bool canScrub;
@@ -156,6 +167,7 @@ class _FaultCard extends ConsumerWidget {
   const _FaultCard({
     required this.disk,
     required this.reported,
+    required this.hotSentence,
     required this.zfsCounted,
     required this.lastScrub,
     required this.canScrub,
@@ -167,6 +179,12 @@ class _FaultCard extends ConsumerWidget {
     final colorScheme = theme.colorScheme;
     final amber = statusToneColor(colorScheme, StatusTone.warning);
     final pool = disk.pool;
+    final count = reported;
+    final sentences = [
+      if (count != null)
+        diskFaultSentence(reported: count, zfsCounted: zfsCounted),
+      ?hotSentence,
+    ];
 
     return AppCard.surfaceOutlined(
       child: Column(
@@ -182,26 +200,30 @@ class _FaultCard extends ConsumerWidget {
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: Text(
-                  diskFaultSentence(reported: reported, zfsCounted: zfsCounted),
-                  style: theme.textTheme.bodyMedium,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final (index, sentence) in sentences.indexed) ...[
+                      if (index > 0) const SizedBox(height: AppSpacing.xs),
+                      Text(sentence, style: theme.textTheme.bodyMedium),
+                    ],
+                  ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
-          TrueNasInfoRow(
-            label: 'Disk reports',
-            value: errorCountWord(reported),
-          ),
-          if (disk.inPool) ...[
-            TrueNasInfoRow(
-              label: 'ZFS errors',
-              value: zfsCounted == null ? null : '$zfsCounted',
-            ),
-            TrueNasInfoRow(label: 'Last scrub', value: lastScrub),
+          if (count != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            TrueNasInfoRow(label: 'Disk reports', value: errorCountWord(count)),
+            if (disk.inPool) ...[
+              TrueNasInfoRow(
+                label: 'ZFS errors',
+                value: zfsCounted == null ? null : '$zfsCounted',
+              ),
+              TrueNasInfoRow(label: 'Last scrub', value: lastScrub),
+            ],
           ],
-          if (canScrub && pool != null) ...[
+          if (count != null && canScrub && pool != null) ...[
             const SizedBox(height: AppSpacing.md),
             SizedBox(
               width: double.infinity,
@@ -212,15 +234,9 @@ class _FaultCard extends ConsumerWidget {
                 onTap: () => runPoolScrub(context, ref, pool),
                 builder: (context, onPressed, annotate) => FilledButton(
                   onPressed: onPressed,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: statusToneFill(
-                      colorScheme,
-                      StatusTone.warning,
-                    ),
-                    foregroundColor: colorScheme.onSurface,
-                    minimumSize: const Size(44, 44),
-                    visualDensity: VisualDensity.standard,
-                  ),
+                  // The remedy of an amber fault: the one amber fill, with
+                  // its own foreground.
+                  style: remedyFillStyle(context),
                   child: annotate(Text('Scrub pool $pool')),
                 ),
               ),
@@ -244,6 +260,10 @@ class _TemperatureSection extends ConsumerWidget {
     final range = ref.watch(truenasDiskTemperatureRangeProvider(disk.name));
     final now = temps.value?[disk.name];
     final loaded = range.value;
+    final amber = statusToneColor(
+      Theme.of(context).colorScheme,
+      StatusTone.warning,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -269,7 +289,12 @@ class _TemperatureSection extends ConsumerWidget {
               else
                 TrueNasInfoRow(
                   label: 'Now',
-                  value: now == null ? null : temperatureWord(now),
+                  value: now == null ? null : temperatureWord(now.celsius),
+                  // Amber at or above the disk's own critical threshold.
+                  valueColor: now?.isHot == true ? amber : null,
+                  valueSemanticsLabel: now?.isHot == true
+                      ? hotTemperatureLabel(now!)
+                      : null,
                 ),
               TrueNasInfoRow(
                 label: 'Last $truenasTemperatureDays days',

@@ -6,6 +6,7 @@ import 'package:cupola/features/truenas/domain/models/alert.dart';
 import 'package:cupola/features/truenas/domain/models/disk.dart';
 import 'package:cupola/features/truenas/domain/models/pool.dart';
 import 'package:cupola/features/truenas/domain/truenas_disk_words.dart';
+import 'package:cupola/features/truenas/domain/truenas_words.dart';
 
 TrueNasDisk _disk({
   String name = 'sdb',
@@ -178,6 +179,62 @@ void main() {
       expect(scrubErrorsWord(1), '1 error so far');
       expect(scrubErrorsWord(3), '3 errors so far');
       expect(scrubErrorsWord(null), isNull);
+    });
+
+    test('a finished scan reads its state and its day, never a percent', () {
+      // 3 am UTC on Sunday 7 December 2025 is the same day in every zone
+      // from UTC-3 to UTC+20.
+      final ended = DateTime.utc(2025, 12, 7, 3);
+      final word = lastScanWord(
+        TrueNasPool(
+          name: 'tank',
+          status: 'ONLINE',
+          healthy: true,
+          scanState: 'FINISHED',
+          scanPercentage: 100,
+          scanEndedAt: ended,
+        ),
+      );
+      expect(word, startsWith('Finished Sun 7 Dec'));
+      expect(word, isNot(contains('%')));
+    });
+
+    test('a canceled scan reads its state word and its day the same way', () {
+      final word = lastScanWord(
+        TrueNasPool(
+          name: 'tank',
+          status: 'ONLINE',
+          healthy: true,
+          scanState: 'CANCELED',
+          scanEndedAt: DateTime.utc(2025, 12, 7, 3),
+        ),
+      );
+      expect(word, startsWith('${scanStateWord('CANCELED').label} Sun 7 Dec'));
+    });
+
+    test('a finished scan with no end time reads its state alone', () {
+      expect(
+        lastScanWord(
+          const TrueNasPool(
+            name: 'tank',
+            status: 'ONLINE',
+            healthy: true,
+            scanState: 'FINISHED',
+          ),
+        ),
+        'Finished',
+      );
+    });
+
+    test('a hot disk reads the sentence with its own numbers', () {
+      expect(
+        diskHotSentence(
+          'sdb',
+          const TrueNasDiskTemperature(celsius: 72, critical: 70),
+        ),
+        'sdb is at ${withUnit(72, '°C')}. The disk reports '
+        '${withUnit(70, '°C')} as its limit.',
+      );
     });
 
     test('the pool says Never until a scan has finished', () {

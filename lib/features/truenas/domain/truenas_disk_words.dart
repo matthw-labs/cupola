@@ -7,6 +7,7 @@ import 'package:cupola/core/utils/unit_space.dart';
 import 'package:cupola/features/truenas/domain/models/alert.dart';
 import 'package:cupola/features/truenas/domain/models/disk.dart';
 import 'package:cupola/features/truenas/domain/models/pool.dart';
+import 'package:cupola/features/truenas/domain/truenas_words.dart';
 
 /// The disk and scrub words the Disks view, the disk page and the pool page
 /// draw. Pure functions, so the words are tested without a widget.
@@ -77,6 +78,19 @@ String diskSpinDownWord(String raw) {
 String temperatureWord(double? celsius) =>
     celsius == null ? _dash : withUnit(celsius.round(), '°C');
 
+/// The two sentences a disk at or above its own critical threshold opens
+/// with: `sdb is at 72 °C. The disk reports 70 °C as its limit.` They hold
+/// when the reading equals the limit too. Only drawn for a hot
+/// [TrueNasDiskTemperature].
+String diskHotSentence(String disk, TrueNasDiskTemperature temperature) =>
+    '$disk is at ${temperatureWord(temperature.celsius)}. The disk reports '
+    '${temperatureWord(temperature.critical)} as its limit.';
+
+/// The screen-reader label of a hot temperature: the figure, then what it is
+/// measured against. The amber alone says nothing to a listener.
+String hotTemperatureLabel(TrueNasDiskTemperature temperature) =>
+    "${temperatureWord(temperature.celsius)}, at or above the disk's limit";
+
 /// The span of a disk's last-seven-days range: `29 to 38 °C`, or the dash
 /// when either end is unknown.
 String temperatureRangeWord(double? min, double? max) =>
@@ -118,6 +132,18 @@ String? scrubErrorsWord(int? errors) {
   if (errors == null) return null;
   if (errors == 0) return 'no errors so far';
   return '$errors ${errors == 1 ? 'error' : 'errors'} so far';
+}
+
+/// The pool page's `Last scan` row for a scan that is no longer running: its
+/// state word and the day it ended, `Finished Sun 7 Dec` (the year joins when
+/// it is not this year). A stopped or canceled scan reads the same way. No
+/// percentage: a finished scan's percentage means nothing. The day is left
+/// out when the scan has no end time.
+String lastScanWord(TrueNasPool pool) {
+  final state = scanStateWord(pool.scanState ?? '').label;
+  final ended = pool.scanEndedAt;
+  if (ended == null) return state;
+  return '$state ${formatShortDate(ended.toLocal().toIso8601String())}';
 }
 
 /// When a pool was last scrubbed, as a short date (`Tue 29 Sep`), or the word

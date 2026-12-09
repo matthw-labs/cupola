@@ -18,6 +18,17 @@ const scrubbingScan = {
   'pause': false,
 };
 
+/// A scrub that finished on Sunday 7 December 2025, 3 am UTC. TrueNAS reports
+/// a finished scan above 100 (101 live), which the page must never print.
+const finishedScan = {
+  'function': 'SCRUB',
+  'state': 'FINISHED',
+  'percentage': 101.0,
+  'end_time': {'\$date': 1765076400000},
+  'errors': 0,
+  'pause': false,
+};
+
 /// The same scrub, paused where it was.
 const pausedScan = {
   'function': 'SCRUB',
@@ -61,11 +72,15 @@ Map<String, Object?> _disk({
 
 /// The scene's server. [scan] is the pool's scan (null for none), [errors]
 /// the alerts on the server, [checksumErrorsOnSdb] what ZFS counted on sdb,
-/// and [temperatures] the readings (a null one is a disk with none).
+/// and [temperatures] the readings (a null one is a disk with none). A
+/// reading is a number, or on 25.10 `[temp, critical]`, the threshold the
+/// release reports with it. [systemVersion] is the server's release: 25.10
+/// by default, where the thresholds are read.
 Map<String, Object?> diskWorld({
   Map<String, Object?>? scan,
   List<Map<String, Object?>> alerts = const [],
   int checksumErrorsOnSdb = 0,
+  String systemVersion = 'TrueNAS-SCALE-25.10.9',
   Map<String, Object?> temperatures = const {
     'sdb': 34,
     'sdc': 36,
@@ -81,6 +96,7 @@ Map<String, Object?> diskWorld({
     'sdd': {'min': 27, 'max': 31, 'avg': 29.0},
   },
 }) => {
+  'system.version': systemVersion,
   'pool.query': [
     {
       'id': 1,

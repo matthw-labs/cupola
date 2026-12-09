@@ -151,12 +151,7 @@ class _PoolDetailBody extends ConsumerWidget {
               if (pool.scanState != null &&
                   !pool.scrubRunning &&
                   !pool.scrubPaused)
-                TrueNasInfoRow(
-                  label: 'Last scan',
-                  value: pool.scanPercentage != null
-                      ? '${scanStateWord(pool.scanState!).label}\u00A0· ${formatPercent(pool.scanPercentage!)}'
-                      : scanStateWord(pool.scanState!).label,
-                ),
+                TrueNasInfoRow(label: 'Last scan', value: lastScanWord(pool)),
             ],
           ),
         ),
@@ -345,7 +340,7 @@ class _TopologyCategory extends StatelessWidget {
   final String category;
   final List<TrueNasVdev> vdevs;
   final Map<String, TrueNasDisk> disks;
-  final Map<String, double?>? temperatures;
+  final Map<String, TrueNasDiskTemperature>? temperatures;
   final bool loadingTemperatures;
 
   const _TopologyCategory({
@@ -407,7 +402,7 @@ class _TopologyCategory extends StatelessWidget {
 class _MemberRow extends StatelessWidget {
   final TrueNasVdevMember member;
   final TrueNasDisk? disk;
-  final double? temperature;
+  final TrueNasDiskTemperature? temperature;
   final bool loadingTemperature;
 
   const _MemberRow({
@@ -463,9 +458,15 @@ class _MemberRow extends StatelessWidget {
               ),
               if (!loadingTemperature)
                 Text(
-                  temperatureWord(temperature),
+                  temperatureWord(temperature?.celsius),
+                  semanticsLabel: temperature?.isHot == true
+                      ? hotTemperatureLabel(temperature!)
+                      : null,
                   style: theme.textTheme.labelSmall!.tabular.copyWith(
-                    color: muted,
+                    // Amber at or above the disk's own critical threshold.
+                    color: temperature?.isHot == true
+                        ? statusToneColor(theme.colorScheme, StatusTone.warning)
+                        : muted,
                   ),
                 ),
               const SizedBox(width: AppSpacing.xs),
