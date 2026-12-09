@@ -28,11 +28,14 @@ import 'package:cupola/features/media/presentation/shelf_page.dart';
 import 'package:cupola/features/music/data/lidarr_service.dart';
 import 'package:cupola/features/music/domain/album_kind.dart';
 import 'package:cupola/features/music/domain/artist_shelf.dart';
+import 'package:cupola/features/music/domain/lidarr_bulk.dart';
 import 'package:cupola/features/music/domain/lidarr_queue_snapshots.dart';
 import 'package:cupola/features/music/domain/models/lidarr_album.dart';
 import 'package:cupola/features/music/domain/models/lidarr_artist.dart';
+import 'package:cupola/features/music/domain/models/lidarr_metadata_profile.dart';
 import 'package:cupola/features/music/domain/models/lidarr_track.dart';
 import 'package:cupola/features/music/presentation/artist_page_providers.dart';
+import 'package:cupola/features/music/presentation/lidarr_add_options_provider.dart';
 import 'package:cupola/features/music/presentation/artist_track_finder.dart';
 import 'package:cupola/features/music/presentation/artist_type_pills.dart';
 import 'package:cupola/features/music/presentation/music_provider.dart';
@@ -158,6 +161,11 @@ class _ArtistPageState extends ConsumerState<ArtistPage>
   String? _newItemsSet;
   LidarrArtist? _setOn;
   var _savingNewItems = false;
+
+  /// The metadata profile just picked, standing until the artist is read again
+  /// (as [_newItemsSet] does): the row shows the choice at once, and a failed
+  /// write puts it back.
+  int? _metadataProfileIdSet;
 
   /// The connection resolved in the last build, for the callbacks to reuse:
   /// a write after an await goes to the connection the page showed even if
@@ -365,6 +373,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage>
     if (!identical(artist, _setOn)) {
       _monitoredSet = null;
       _newItemsSet = null;
+      _metadataProfileIdSet = null;
     }
     ensureQualityProfiles(
       profileId: artist.qualityProfileId,
@@ -373,6 +382,18 @@ class _ArtistPageState extends ConsumerState<ArtistPage>
       // when a Retry or a pull brings a fresh one.
       record: artist,
     );
+    // Read before the row is drawn, so the name is there when it arrives: a
+    // profile list that did not answer leaves the row out rather than empty.
+    final metadataProfiles =
+        ref.watch(lidarrMetadataProfilesProvider(_instanceId)).value ??
+        const <LidarrMetadataProfile>[];
+    final metadataProfileId = _metadataProfileIdSet ?? artist.metadataProfileId;
+    final metadataProfileName =
+        metadataProfiles
+            .where((profile) => profile.id == metadataProfileId)
+            .firstOrNull
+            ?.name ??
+        '';
 
     final now = DateTime.now();
     final albumsAsync = ref.watch(lidarrArtistAlbumsProvider(_record));
@@ -679,6 +700,25 @@ class _ArtistPageState extends ConsumerState<ArtistPage>
                       ? () => _pickProfile(artist, name: name)
                       : null,
                 ),
+              // The same field the bulk sheet sets on several artists at once,
+              // on the one whose page this is. Shown only over a list that
+              // answered: a picker with nothing to pick is a dead control.
+              if (metadataProfiles.isNotEmpty)
+                MediaValueRow(
+                  label: 'Metadata profile',
+                  value: Text(
+                    metadataProfileName,
+                    textAlign: TextAlign.end,
+                    style: AppType.meta.copyWith(color: room.inkSecondary),
+                  ),
+                  onTap: metadataProfiles.length > 1
+                      ? () => _pickMetadataProfile(
+                          artist,
+                          metadataProfiles,
+                          name: name,
+                        )
+                      : null,
+                ),
               if (artist.path case final path? when path.isNotEmpty)
                 ShelfFolderRow(path: path),
             ],
@@ -829,6 +869,66 @@ class _ArtistPageState extends ConsumerState<ArtistPage>
     );
   }
 
+  /// Changes the artist's metadata profile through the editor the bulk sheet
+  /// uses, with its one id: the row shows the choice at once and a failed write
+  /// puts the record's own value back (and re-reads it, since a write that
+  /// failed after it was sent may have landed).
+  Future<void> _pickMetadataProfile(
+    LidarrArtist artist,
+    List<LidarrMetadataProfile> profiles, {
+    required String name,
+  }) async {
+    final current = _metadataProfileIdSet ?? artist.metadataProfileId;
+    final picked = await showMediaValueSheet<int>(
+      context,
+      title: 'Metadata profile',
+      value: current,
+      currentLabel:
+          profiles
+              .where((profile) => profile.id == current)
+              .firstOrNull
+              ?.name ??
+          '',
+      options: [
+        for (final profile in profiles)
+          MediaDetailValueOption<int>(
+            value: profile.id,
+            label: profile.name,
+            detail: profile.typesLine,
+          ),
+      ],
+    );
+    // A re-pick writes nothing: it is the same profile the artist has.
+    if (picked == null || !mounted || picked.value == current) return;
+    setState(() {
+      _setOn = artist;
+      _metadataProfileIdSet = picked.value;
+    });
+    try {
+      final result = await _lidarr.updateArtistsInBulk([
+        artist.id,
+      ], LidarrArtistEdit(metadataProfileId: picked.value));
+      // The editor answers a refusal per artist rather than throwing, so a
+      // refused write is read here or it is reported as done.
+      if (result.refused[artist.id] case final error?) throw error;
+      if (!mounted) return;
+      ref.invalidate(lidarrArtistProvider(_record));
+      SnackBarHelper.success(
+        context,
+        'Metadata profile changed to ${picked.label}',
+      );
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _metadataProfileIdSet = null);
+      ref.invalidate(lidarrArtistProvider(_record));
+      SnackBarHelper.error(
+        context,
+        'Could not change the metadata profile in $name.',
+        detail: error,
+      );
+    }
+  }
+
   Future<void> _searchAlbum(LidarrAlbum album, {required String name}) async {
     HapticFeedback.selectionClick();
     setState(() => _searching.add(album.id));
@@ -882,7 +982,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage>
       title: artist.artistName,
       actions: [
         MediaOverflowAction(
-          label: 'Search releases',
+          label: 'Choose a release',
           icon: Icons.manage_search_rounded,
           onInvoke: () => showReleaseSearch(
             context,
@@ -1433,7 +1533,7 @@ class AlbumTracks extends ConsumerWidget {
         if (onSearchReleases != null)
           TextButton(
             onPressed: onSearchReleases,
-            child: const Text('Search releases'),
+            child: const Text('Choose a release'),
           ),
       ],
     );

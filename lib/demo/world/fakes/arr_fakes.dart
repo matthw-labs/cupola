@@ -718,7 +718,7 @@ class RadarrFake extends ArrFake {
       }
       return NetworkReply.json(body);
     }
-    // Interactive search, in a living world: three releases of the film,
+    // Choose a release, in a living world: three releases of the film,
     // each a grab away.
     if (r.method == 'GET' && r.path == '/api/v3/release' && c.life != null) {
       final id = int.tryParse(r.query['movieId'] ?? '');
@@ -1262,7 +1262,7 @@ class SonarrFake extends ArrFake {
       c.life?.arrs.deleteSeries(c.server.id, int.parse(one.group(1)!));
       return NetworkReply.json(const <String, Object?>{});
     }
-    // Interactive search, in a living world: three releases of the season
+    // Choose a release, in a living world: three releases of the season
     // or the episode asked for.
     if (r.method == 'GET' && r.path == '/api/v3/release' && c.life != null) {
       final episodeId = int.tryParse(r.query['episodeId'] ?? '');

@@ -1,6 +1,6 @@
 # ReleaseRow
 
-One release in the Interactive Search sheet: quality and score, the release name in mono, size · seeders · age · indexer, what the *Arr decided, and a round Grab, filled only for a release it would take.
+One release in the Choose a release sheet: quality and score, the release name in mono, size · seeders · age · indexer, what the *Arr decided, and a round Grab, filled only for a release it would take.
 
 Rendered from `lib/core/widgets/release_list_widgets.dart` (`ReleaseListItem`, `CustomFormatChip`, `InfoChip`) and `lib/core/widgets/interactive_search_sheet.dart` (`InteractiveSearchSheet`, its toolbar and its empty state) and `lib/features/release_search/presentation/release_search_sheet.dart` (`ReleaseSearchSheet`, the sheet a search opens at six seconds, its one offer line from `ReleaseSearchHandoffCopy`) by `test/design_catalog/release_row_catalog_test.dart`. Release names, sizes, indexers and reasons in the catalog are illustrative; the indexer names are placeholders and the release group is `-GROUP`.
 

@@ -44,7 +44,7 @@ void main() {
         ),
       );
       expect(action.kind, MediaActionKind.interactiveSearch);
-      expect(action.label, 'Interactive search');
+      expect(action.label, 'Choose a release');
       expect(
         action.consequence,
         "This release won't finish. Radarr reports: No files found.",
@@ -179,7 +179,7 @@ void main() {
         const MediaStatusInfo(availability: MediaAvailability.upgradable),
       );
       expect(action.kind, MediaActionKind.interactiveSearch);
-      expect(action.label, 'Interactive search');
+      expect(action.label, 'Choose a release');
     });
 
     test('an available item promotes nothing at all', () {
@@ -266,7 +266,7 @@ void main() {
       expect(importY, lessThan(dividerY));
       expect(dividerY, lessThan(deleteY));
       for (final label in const [
-        'Interactive search',
+        'Choose a release',
         'Automatic search',
         'Manual import',
       ]) {
@@ -376,7 +376,7 @@ Future<void> _openSheet(
               title: 'Inception',
               actions: [
                 MediaOverflowAction(
-                  label: 'Interactive search',
+                  label: 'Choose a release',
                   icon: Icons.search_rounded,
                   onInvoke: () {},
                 ),

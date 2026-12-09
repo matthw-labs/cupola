@@ -39,6 +39,18 @@ ApiClient _client(String baseUrl) => ApiClient(baseUrl: baseUrl, apiKey: 'key');
 class FakeRadarrService extends RadarrService {
   FakeRadarrService() : super(_client('https://radarr.example.com'));
 
+  /// The calendar an Overview's Coming up reads: none, offline.
+  @override
+  Future<List<dynamic>> getCalendar({
+    DateTime? start,
+    DateTime? end,
+    Map<String, dynamic>? queryParameters,
+  }) async => const [];
+
+  /// The Root folders section's read: none, offline.
+  @override
+  Future<List<Map<String, dynamic>>> fetchRootFolders() async => const [];
+
   @override
   Future<List<RadarrMovie>> getMovies() async => const [];
 
@@ -193,6 +205,18 @@ class FakeRadarrService extends RadarrService {
 class FakeSonarrService extends SonarrService {
   FakeSonarrService() : super(_client('https://sonarr.example.com'));
 
+  /// The calendar an Overview's Coming up reads: none, offline.
+  @override
+  Future<List<dynamic>> getCalendar({
+    DateTime? start,
+    DateTime? end,
+    Map<String, dynamic>? queryParameters,
+  }) async => const [];
+
+  /// The Root folders section's read: none, offline.
+  @override
+  Future<List<Map<String, dynamic>>> fetchRootFolders() async => const [];
+
   @override
   Future<List<SonarrSeries>> getSeries() async => const [];
 
@@ -325,6 +349,18 @@ class FakeSonarrService extends SonarrService {
 
 class FakeLidarrService extends LidarrService {
   FakeLidarrService() : super(_client('https://lidarr.example.com'));
+
+  /// The calendar an Overview's Coming up reads: none, offline.
+  @override
+  Future<List<dynamic>> getCalendar({
+    DateTime? start,
+    DateTime? end,
+    Map<String, dynamic>? queryParameters,
+  }) async => const [];
+
+  /// The Root folders section's read: none, offline.
+  @override
+  Future<List<Map<String, dynamic>>> fetchRootFolders() async => const [];
 
   @override
   Future<List<LidarrArtist>> getArtists() async => const [];

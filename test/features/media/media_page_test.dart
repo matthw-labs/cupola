@@ -952,29 +952,31 @@ void main() {
     await harness.unmount(tester);
   });
 
-  testWidgets('Search releases asks which copy when there are two', (
+  testWidgets('Choose a release asks which copy when there are two', (
     tester,
   ) async {
     final harness = await _pump(tester, Profiles.p7, WorldTitles.tearsOfSteel);
 
-    await tester.tap(find.text('Search releases'));
+    await tester.tap(find.text('Choose a release'));
     await tester.pump();
     expect(
-      find.bySemanticsLabel('Search releases on Radarr 1'),
+      find.bySemanticsLabel('Choose a release on Radarr 1'),
       findsOneWidget,
     );
     expect(
-      find.bySemanticsLabel('Search releases on Radarr\u00A0· 4K'),
+      find.bySemanticsLabel('Choose a release on Radarr\u00A0· 4K'),
       findsOneWidget,
     );
 
     await harness.unmount(tester);
   });
 
-  testWidgets('Search releases on one copy opens its releases', (tester) async {
+  testWidgets('Choose a release on one copy opens its releases', (
+    tester,
+  ) async {
     final harness = await _pump(tester, Profiles.p4, WorldTitles.tearsOfSteel);
 
-    await tester.tap(find.text('Search releases'));
+    await tester.tap(find.text('Choose a release'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Releases'), findsWidgets);
@@ -1245,9 +1247,10 @@ void main() {
       expect(find.text('1080p WEB'), findsOneWidget);
       expect(find.textContaining('imported today'), findsOneWidget);
       // At the profile's cutoff: nothing to search for, but a release can
-      // still be chosen.
+      // still be chosen. The episode's own sheet and the band behind it both
+      // name it, because both open the same sheet.
       expect(find.textContaining('Search for'), findsNothing);
-      expect(find.text('Choose a release'), findsOneWidget);
+      expect(find.text('Choose a release'), findsWidgets);
       // Bazarr's languages for it.
       expect(
         find.text('English on disk\u00A0· Italian wanted'),
@@ -1407,7 +1410,7 @@ void main() {
     });
 
     testWidgets('History names each event\'s episode, Subtitles each '
-        'episode still wanting one, and Search releases opens a season that '
+        'episode still wanting one, and Choose a release opens a season that '
         'has aired', (tester) async {
       final harness = await _pump(
         tester,
@@ -1435,19 +1438,19 @@ void main() {
         findsOneWidget,
       );
 
-      await tester.ensureVisible(find.text('Search releases'));
-      await tester.tap(find.text('Search releases'));
+      await tester.ensureVisible(find.text('Choose a release'));
+      await tester.tap(find.text('Choose a release'));
       await tester.pumpAndSettle();
       expect(
-        find.bySemanticsLabel('Search releases for Season 2'),
+        find.bySemanticsLabel('Choose a release for Season 2'),
         findsOneWidget,
       );
       // Nothing of the third has aired.
       expect(
-        find.bySemanticsLabel('Search releases for Season 3'),
+        find.bySemanticsLabel('Choose a release for Season 3'),
         findsNothing,
       );
-      await tester.tap(find.bySemanticsLabel('Search releases for Season 2'));
+      await tester.tap(find.bySemanticsLabel('Choose a release for Season 2'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.text('Releases'), findsWidgets);

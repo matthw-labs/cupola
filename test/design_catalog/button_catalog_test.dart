@@ -56,10 +56,7 @@ List<CatalogScene> _scenes(CatalogPlatform platform) => [
           icon: const Icon(Icons.download_rounded),
           label: const Text('Grab'),
         ),
-        OutlinedButton(
-          onPressed: () {},
-          child: const Text('Interactive search'),
-        ),
+        OutlinedButton(onPressed: () {}, child: const Text('Choose a release')),
         TextButton(onPressed: () {}, child: const Text('Open in qBittorrent')),
       ],
     ),
@@ -153,7 +150,7 @@ List<CatalogScene> _scenes(CatalogPlatform platform) => [
       spacing: 12,
       children: [
         FilledButton(onPressed: null, child: Text('Grab')),
-        OutlinedButton(onPressed: null, child: Text('Interactive search')),
+        OutlinedButton(onPressed: null, child: Text('Choose a release')),
       ],
     ),
     platform: platform,
@@ -195,10 +192,7 @@ List<CatalogScene> _scenes(CatalogPlatform platform) => [
           icon: const Icon(Icons.download_rounded),
           label: const Text('Grab'),
         ),
-        OutlinedButton(
-          onPressed: () {},
-          child: const Text('Interactive search'),
-        ),
+        OutlinedButton(onPressed: () {}, child: const Text('Choose a release')),
         TextButton(onPressed: () {}, child: const Text('Open in qBittorrent')),
         _gated(
           (onPressed, annotate) => FilledButton.icon(

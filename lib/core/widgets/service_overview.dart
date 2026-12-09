@@ -50,6 +50,7 @@ import 'package:cupola/features/services/domain/attention_door.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/services/domain/service_summary.dart';
 import 'package:cupola/features/services/domain/services_semantics.dart';
+import 'package:cupola/features/services/presentation/arr_root_folders_provider.dart';
 import 'package:cupola/features/services/presentation/dashboard_retry.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/settings/data/connection_reach_provider.dart';
@@ -2178,6 +2179,91 @@ class DownloadOverviewNotice extends StatelessWidget {
           },
         ),
       ),
+    );
+  }
+}
+
+/// The Root folders section of an \*arr's Overview: where it files what it
+/// takes, and how much room is left there, one row a folder. The same section
+/// on Radarr, Sonarr, Lidarr and Readarr, in the same place: last, after
+/// History.
+///
+/// **The board's capacity bar is not here.** A root folder record carries
+/// `freeSpace` and no total (`2.2 TB used · 55% of 4 TB` needs
+/// `GET /api/v1/diskspace`, which the client does not call), so a bar would
+/// have to invent its denominator. The one figure the server really sends is
+/// stated plainly beside the path.
+///
+/// The count is read through `hasValue`, never `asData`, for the reason
+/// [ArrNeedsYouSection] gives: a failed refresh keeps the rows
+/// `AsyncValueWidget` still draws, and the header has to keep counting them. A
+/// server that answered with no root folder has said something specific and
+/// actionable: it has nowhere to put anything.
+class ArrRootFoldersSection extends ConsumerWidget {
+  const ArrRootFoldersSection({super.key, required this.service});
+
+  final ServiceKey service;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final folders = ref.watch(arrRootFoldersProvider(service));
+    final count = folders.hasValue ? folders.requireValue.length : null;
+
+    return ServiceOverviewSection(
+      service: service,
+      title: 'Root folders',
+      // "—" while the read is out or failed, never "0 folders" over a question
+      // nobody answered.
+      subtitle: count == null
+          ? '—'
+          : '$count ${count == 1 ? 'folder' : 'folders'}',
+      // No link: the board's "Manage" is a service's own settings page, and
+      // `ServiceTab` has no settings member because settings is not a tab.
+      child: AsyncValueWidget<List<OverviewRootFolder>>.section(
+        value: folders,
+        service: service,
+        consequence: 'its root folders are not shown',
+        loadingLabel: 'Loading root folders',
+        onRetry: () => ref.invalidate(arrRootFoldersProvider(service)),
+        skeleton: const ServiceOverviewRowsSkeleton(rows: 1),
+        isEmpty: (items) => items.isEmpty,
+        emptyBuilder: const ServiceOverviewEmpty(
+          icon: Icons.folder_off_outlined,
+          label: 'No root folder configured',
+        ),
+        data: (items) => Column(
+          children: [
+            for (final folder in items) _OverviewRootFolderRow(folder: folder),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OverviewRootFolderRow extends StatelessWidget {
+  const _OverviewRootFolderRow({required this.folder});
+
+  final OverviewRootFolder folder;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return ServiceOverviewRow(
+      // One sentence: the path and its free space are one fact about one
+      // folder, and read as two nodes the figure has lost its subject.
+      spoken: folder.spoken,
+      leading: Icon(
+        Icons.folder_outlined,
+        size: DesignTokens.sizeIcon,
+        // Neutral ink, deliberately: a path is not a status, and disk pressure
+        // is a figure this section cannot compute without a capacity.
+        color: colorScheme.onSurfaceVariant,
+      ),
+      title: folder.path,
+      detail: '',
+      trailing: folder.freeLabel,
     );
   }
 }

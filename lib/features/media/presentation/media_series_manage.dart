@@ -161,10 +161,10 @@ class MediaSeriesManage extends ConsumerWidget {
             ),
           ),
         MediaManageRow(
-          title: 'Search releases',
+          title: 'Choose a release',
           summary: names,
           body: (context) => MediaCopyChoices<ReleaseSearchTarget>(
-            verb: 'Search releases for',
+            verb: 'Choose a release for',
             copies: [
               for (final copy in copies)
                 for (final season in mediaSeasonFilesOf(

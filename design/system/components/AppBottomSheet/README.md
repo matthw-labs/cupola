@@ -25,7 +25,7 @@ From 720 wide with a short side of 500 (`AppBreakpoints.sheetsAreDialogs`: a tab
 ## Variants
 
 - `AppBottomSheet.show`: min-content forms and pickers. The body sits in a `SingleChildScrollView`, so the keyboard can never overflow it. Callers: the one-field value pickers (`showMediaValueSheet`, e.g. *Quality profile*, subtitle *Currently HD-1080p*), Sonarr's *Series type*, qBittorrent's *Add torrent* form.
-- `AppBottomSheet.showScrollable`: a drag-to-resize list in a `DraggableScrollableSheet` (0.6 initial / 0.4 min / 0.95 max). The builder receives the sheet's `ScrollController`, and every branch of its body must attach it or drag-to-close stops working. See ReleaseRow for the Interactive search sheet.
+- `AppBottomSheet.showScrollable`: a drag-to-resize list in a `DraggableScrollableSheet` (0.6 initial / 0.4 min / 0.95 max). The builder receives the sheet's `ScrollController`, and every branch of its body must attach it or drag-to-close stops working. See ReleaseRow for the Choose a release sheet.
 - Both take `isDismissible` and `enableDrag`.
 
 ## The consumer provides

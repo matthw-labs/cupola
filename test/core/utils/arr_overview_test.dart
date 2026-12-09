@@ -79,4 +79,38 @@ void main() {
       );
     });
   });
+
+  group('overviewRootFolders', () {
+    test('a folder whose free space is absent reads "—", never 0 B', () {
+      final folders = overviewRootFolders([
+        {'path': '/data/books'},
+      ]);
+
+      expect(folders.single.freeBytes, isNull);
+      expect(folders.single.freeLabel, '—');
+      // The em dash is a typographic shrug; read aloud it says nothing.
+      expect(folders.single.spoken, '/data/books, free space unknown');
+    });
+
+    test('renders a free figure it was given', () {
+      final folders = overviewRootFolders([
+        {'path': '/data/books', 'freeSpace': 902_000_000_000},
+      ]);
+
+      // Binary units, as `byte_format.dart` fixed for the whole app: 902 GB
+      // on the wire is 840 GB on screen, and that is the figure the arr's own
+      // web UI prints beside it.
+      expect(folders.single.freeLabel, '840\u00A0GB free');
+    });
+
+    test('drops a record that cannot name what it reports on', () {
+      final folders = overviewRootFolders([
+        {'freeSpace': 1000},
+        {'path': '', 'freeSpace': 1000},
+        {'path': '/data/books'},
+      ]);
+
+      expect(folders.map((folder) => folder.path), ['/data/books']);
+    });
+  });
 }

@@ -6,14 +6,17 @@
 /// of the page differs from Radarr's in three places, and each difference is a
 /// fact about what this client can actually ask Lidarr for:
 ///
-///  * **There is no Coming up section.** Radarr derives its week from the
+///  * **Coming up is not derived here.** Radarr derives its week from the
 ///    library, because a film carries its own three release dates on the row
 ///    the library list already returned. A Lidarr *artist* carries no dates at
 ///    all: the date belongs to the album, and [LidarrService.getAlbums] is
-///    artist-scoped, so "what releases this week" would be one request per
-///    artist, or the `/api/v1/calendar` endpoint this client does not call.
-///    A window the client cannot fetch is a window that would have to be
-///    invented, so the section is absent rather than empty.
+///    artist-scoped. The section comes from the calendar instead
+///    (`arr_coming_up.dart`), which is the read the app already makes for the
+///    Calendar tab and the Home's Coming up.
+///
+///  * **The root folders are the shared section** (`ArrRootFoldersSection`):
+///    the four \*arrs answer the same record, so there is one read and one
+///    widget rather than a copy per page.
 ///  * **The record is a track inside an album inside an artist.** One album
 ///    import writes one history record *per track*, so an ungrouped feed shows
 ///    the same album three times and calls it three events. [lidarrHistoryToday]
@@ -35,7 +38,6 @@ import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/status/media_status.dart';
 import 'package:cupola/core/utils/arr_activity_display.dart';
 import 'package:cupola/core/utils/arr_overview.dart';
-import 'package:cupola/core/utils/byte_format.dart';
 import 'package:cupola/core/utils/date_format.dart' show formatRelativeDateTime;
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/core/utils/release_utils.dart';
@@ -568,51 +570,4 @@ final lidarrHistoryTodayProvider =
         now: DateTime.now(),
         complete: lidarrHistoryPageIsComplete(page),
       );
-    });
-
-// ─── Root folders ───────────────────────────────────────────────────────────
-
-/// One root folder, as far as `/api/v1/rootfolder` describes it.
-@immutable
-class LidarrRootFolder {
-  const LidarrRootFolder({required this.path, required this.freeSpace});
-
-  final String path;
-
-  /// Bytes free, or null when the record did not say.
-  final int? freeSpace;
-
-  /// `1.8 TB free`, or an em dash when the server did not report it.
-  ///
-  /// **What the board draws and this cannot**: `2.2 TB used · 55% of 4 TB`.
-  /// A root folder record carries `freeSpace` and no capacity, so the used
-  /// figure, the percentage and the bar all need `GET /api/v1/diskspace`, which
-  /// this client does not call. A bar drawn from free space alone would have to
-  /// invent its own denominator, so there is no bar.
-  String get freeLabel =>
-      freeSpace == null ? '—' : '${formatBytes(freeSpace!)} free';
-}
-
-/// The configured root folders, tolerating the shapes the record arrives in.
-List<LidarrRootFolder> lidarrRootFolders(List<Map<String, dynamic>> records) {
-  final folders = <LidarrRootFolder>[];
-  for (final record in records) {
-    final path = stringOrNull(record['path']);
-    if (path == null) continue;
-    folders.add(
-      LidarrRootFolder(path: path, freeSpace: intOrNull(record['freeSpace'])),
-    );
-  }
-  return List.unmodifiable(folders);
-}
-
-/// Where this Lidarr files music, and how much room is left there.
-///
-/// `fetchRootFolders` is the one \*arr helper that lets a failure travel, by
-/// design, so an unreachable server takes this section into its error state
-/// rather than claiming the library has nowhere to go.
-final lidarrRootFoldersProvider =
-    FutureProvider.autoDispose<List<LidarrRootFolder>>((ref) async {
-      final records = await ref.watch(lidarrServiceProvider).getRootFolders();
-      return lidarrRootFolders(records);
     });

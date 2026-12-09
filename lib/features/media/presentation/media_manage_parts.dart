@@ -119,7 +119,7 @@ class _MediaManageRowState extends State<MediaManageRow> {
 }
 
 /// A section open on the copies it can act on: one row per copy, each named
-/// for what it does there (`Search releases on Radarr 4K`).
+/// for what it does there (`Choose a release on Radarr 4K`).
 class MediaCopyChoices<T> extends StatelessWidget {
   const MediaCopyChoices({
     super.key,
@@ -128,7 +128,7 @@ class MediaCopyChoices<T> extends StatelessWidget {
     required this.onChoose,
   });
 
-  /// What a row does, before the connection's name: `Search releases on`.
+  /// What a row does, before the connection's name: `Choose a release on`.
   final String verb;
   final List<({String name, T target})> copies;
   final ValueChanged<T> onChoose;

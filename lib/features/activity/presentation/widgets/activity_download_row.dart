@@ -260,7 +260,10 @@ class ActivityRowFrame extends StatelessWidget {
   final bool? expanded;
   final String label;
   final String value;
-  final VoidCallback onTap;
+
+  /// Where the row goes, or null for a row that is only read: no ink, no
+  /// button role, and no [onTap] for a screen reader either.
+  final VoidCallback? onTap;
   final Widget art;
   final List<Widget> children;
 
@@ -287,7 +290,7 @@ class ActivityRowFrame extends StatelessWidget {
       ),
       child: Semantics(
         container: true,
-        button: true,
+        button: onTap != null,
         selected: selected ? true : null,
         expanded: expanded,
         label: label,

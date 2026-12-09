@@ -617,14 +617,14 @@ void main() {
         _text('Radarr\u00A0· 4K\u00A0· imported yesterday'),
         findsOneWidget,
       );
-      expect(_text('Search a new release'), findsOneWidget);
+      expect(_text('Choose a release'), findsOneWidget);
       expect(
         _text('Replacing a file keeps the issue open until you resolve it.'),
         findsOneWidget,
       );
     });
 
-    testWidgets('Search a new release runs the search for that copy', (
+    testWidgets('Choose a release runs the search for that copy', (
       tester,
     ) async {
       final searched = <ReleaseSearchTarget>[];
@@ -639,8 +639,8 @@ void main() {
           }),
         ],
       );
-      await _scrollTo(tester, _text('Search a new release'));
-      await tester.tap(_text('Search a new release'));
+      await _scrollTo(tester, _text('Choose a release'));
+      await tester.tap(_text('Choose a release'));
       await tester.pump();
       await tester.pump();
       expect(searched, [file.target]);
@@ -669,11 +669,11 @@ void main() {
           }),
         ],
       );
-      await _scrollTo(tester, _text('Search a new release'));
-      await tester.tap(_text('Search a new release'));
+      await _scrollTo(tester, _text('Choose a release'));
+      await tester.tap(_text('Choose a release'));
       await tester.pumpAndSettle();
       await tester.tap(
-        find.bySemanticsLabel('Search releases on Radarr\u00A0· 4K'),
+        find.bySemanticsLabel('Choose a release on Radarr\u00A0· 4K'),
       );
       await tester.pump();
       await tester.pump();
@@ -696,17 +696,17 @@ void main() {
           ).stampedWith('radarr'),
         );
         await _open(tester, client: _Seerr(_issue()), files: [hd, file]);
-        await _scrollTo(tester, _text('Search a new release'));
-        await tester.tap(_text('Search a new release'));
+        await _scrollTo(tester, _text('Choose a release'));
+        await tester.tap(_text('Choose a release'));
         await tester.pumpAndSettle();
         // One row per copy, each saying what it does there.
         expect(_text('Radarr'), findsWidgets);
         expect(
-          find.bySemanticsLabel('Search releases on Radarr'),
+          find.bySemanticsLabel('Choose a release on Radarr'),
           findsOneWidget,
         );
         expect(
-          find.bySemanticsLabel('Search releases on Radarr\u00A0· 4K'),
+          find.bySemanticsLabel('Choose a release on Radarr\u00A0· 4K'),
           findsOneWidget,
         );
       },
@@ -715,7 +715,7 @@ void main() {
     testWidgets('only while the issue is open', (tester) async {
       await _open(tester, client: _Seerr(_issue(status: 2)), files: [file]);
       expect(_text('Files it could be'), findsNothing);
-      expect(_text('Search a new release'), findsNothing);
+      expect(_text('Choose a release'), findsNothing);
     });
 
     testWidgets('the requester never reads them', (tester) async {

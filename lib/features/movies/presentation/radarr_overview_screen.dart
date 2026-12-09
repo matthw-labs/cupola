@@ -25,6 +25,7 @@ import 'package:cupola/features/services/domain/service_tab.dart';
 
 import 'package:cupola/features/services/domain/services_semantics.dart';
 
+import 'package:cupola/features/services/presentation/arr_root_folders_provider.dart';
 import 'package:cupola/features/services/presentation/service_kpi_provider.dart';
 
 import 'package:cupola/features/services/presentation/services_provider.dart';
@@ -37,10 +38,11 @@ import 'package:cupola/core/utils/arr_model_helpers.dart';
 /// The first tab of Radarr's service home.
 ///
 /// Overview alone carries the identity block and the readouts: every other tab
-/// is a view of one kind of record, and then five sections in the order the
+/// is a view of one kind of record, and then six sections in the order the
 /// board draws them: what is coming, what needs a decision, what arrived, what
-/// happened today. Each section ends in a link named exactly like the tab it
-/// jumps to.
+/// happened today, and where it all lands. Each section ends in a link named
+/// exactly like the tab it jumps to, except Root folders, which is a settings
+/// surface and has no tab.
 ///
 /// **It draws neither the app bar nor the tab bar.** `ServiceHomeScreen` owns
 /// the first and `ServiceTabScaffold` the second, both as glass bands floated
@@ -92,6 +94,9 @@ class RadarrOverviewScreen extends StatelessWidget {
             retry: [radarrHistoryTodayProvider],
           ),
         ),
+        ServiceOverviewPlaced.side(
+          child: ArrRootFoldersSection(service: ServiceKey.radarr),
+        ),
       ],
     );
   }
@@ -132,6 +137,7 @@ void _refresh(WidgetRef ref) {
   ref.invalidate(radarrCutoffUnmetCountProvider);
   ref.invalidate(radarrRecentlyAddedProvider);
   ref.invalidate(radarrHistoryTodayProvider);
+  ref.invalidate(arrRootFoldersProvider(ServiceKey.radarr));
 }
 
 // ─── 2. Coming up ───────────────────────────────────────────────────────────

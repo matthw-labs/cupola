@@ -1597,7 +1597,7 @@ class _MediaPageState extends ConsumerState<MediaPage> {
               body: (context) => _Subtitles(rows: rows, settings: settings),
             ),
           MediaManageRow(
-            title: 'Search releases',
+            title: 'Choose a release',
             summary: summaries.search,
             // One copy: the row is the way in. More: it opens on the copies,
             // and the search goes to the one chosen.
@@ -1606,7 +1606,7 @@ class _MediaPageState extends ConsumerState<MediaPage> {
                 : null,
             body: searches.length > 1
                 ? (context) => MediaCopyChoices<ReleaseSearchTarget>(
-                    verb: 'Search releases on',
+                    verb: 'Choose a release on',
                     copies: searches,
                     onChoose: (target) =>
                         showReleaseSearch(context, ref, target),

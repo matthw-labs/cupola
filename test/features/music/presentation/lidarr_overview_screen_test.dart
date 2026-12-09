@@ -38,10 +38,10 @@ void main() {
       tester
           .widgetList<SectionHeader>(find.byType(SectionHeader))
           .map((header) => header.title),
-      // No "Coming up": the week the board opens on needs `/api/v1/calendar`,
-      // which this client does not call, and an artist row carries no dates to
-      // derive it from the way a Radarr film does.
-      ['Needs you', 'Recently added', 'History', 'Root folders'],
+      // Coming up comes from the calendar, the read the app already makes for
+      // the Calendar tab: an artist row carries no release dates to derive it
+      // from the way a Radarr film does.
+      ['Coming up', 'Needs you', 'Recently added', 'History', 'Root folders'],
     );
   });
 
@@ -55,6 +55,7 @@ void main() {
           .widgetList<SectionHeader>(find.byType(SectionHeader))
           .map((header) => header.semanticHint),
       [
+        'opens the Lidarr Calendar tab',
         // Needs attention has no single destination: the faults belong to
         // Queue and the backlog to Wanted.
         null,
@@ -64,6 +65,33 @@ void main() {
         null,
       ],
     );
+  });
+
+  testWidgets('Coming up draws the calendar\'s albums, in its own section', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      service: _scripted(
+        calendar: [
+          {
+            'id': 1,
+            'title': 'Diamond Jubilee',
+            'artist': {'id': 7, 'artistName': 'Cindy Lee'},
+            'releaseDate': DateTime.now()
+                .add(const Duration(days: 2))
+                .toIso8601String(),
+          },
+        ],
+      ),
+    );
+
+    final header = tester
+        .widgetList<SectionHeader>(find.byType(SectionHeader))
+        .firstWhere((header) => header.title == 'Coming up');
+    expect(header.subtitle, 'next 7 days\u00A0· 1 album');
+    expect(find.text('Diamond Jubilee'), findsOneWidget);
+    expect(find.textContaining('not out yet'), findsOneWidget);
   });
 
   testWidgets('the identity block says Answering, never Online', (
@@ -104,13 +132,15 @@ void main() {
     // …its count is the unanswered figure and not a reassuring zero, which is
     // the whole of the em dash rule: "nobody answered" must not be spelled the
     // way "the server said none" is…
-    expect(headers.first.title, 'Needs you');
-    expect(headers.first.subtitle, '—');
-    expect(headers.first.subtitle, isNot('0'));
+    final needsYou = headers.firstWhere(
+      (header) => header.title == 'Needs you',
+    );
+    expect(needsYou.subtitle, '—');
+    expect(needsYou.subtitle, isNot('0'));
     // …and the others still drew, with no Wanted heading over a backlog
     // nobody read.
     expect(headers.map((header) => header.title), isNot(contains('Wanted')));
-    expect(headers, hasLength(4));
+    expect(headers, hasLength(5));
     expect(find.text('Alvvays'), findsOneWidget);
   });
 
@@ -405,12 +435,14 @@ LidarrService _scripted({
   ArrRecordPage history = const ArrRecordPage(records: [], total: 0),
   ArrRecordPage missing = const ArrRecordPage(records: [], total: 0),
   List<Map<String, dynamic>> rootFolders = const [],
+  List<dynamic> calendar = const [],
 }) => _ScriptedLidarr(
   artists: artists,
   queue: queue,
   history: history,
   missing: missing,
   rootFolders: rootFolders,
+  calendar: calendar,
 );
 
 /// A [FakeLidarrService] whose four Overview sources are scripted.
@@ -425,6 +457,7 @@ class _ScriptedLidarr extends FakeLidarrService {
     this.history = const ArrRecordPage(records: [], total: 0),
     this.missing = const ArrRecordPage(records: [], total: 0),
     this.rootFolders = const [],
+    this.calendar = const [],
   });
 
   final List<LidarrArtist> artists;
@@ -432,6 +465,14 @@ class _ScriptedLidarr extends FakeLidarrService {
   final ArrRecordPage history;
   final ArrRecordPage missing;
   final List<Map<String, dynamic>> rootFolders;
+  final List<dynamic> calendar;
+
+  @override
+  Future<List<dynamic>> getCalendar({
+    DateTime? start,
+    DateTime? end,
+    Map<String, dynamic>? queryParameters,
+  }) async => calendar;
 
   @override
   Future<List<LidarrArtist>> getArtists() async => artists;
@@ -457,6 +498,9 @@ class _ScriptedLidarr extends FakeLidarrService {
 
   @override
   Future<List<Map<String, dynamic>>> getRootFolders() async => rootFolders;
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchRootFolders() async => rootFolders;
 }
 
 class _FailingQueueLidarr extends _ScriptedLidarr {

@@ -92,7 +92,7 @@ class MediaPrimaryAction {
 ///   monitored series used to read "Unmonitor", which is not what anyone opened
 ///   the page for. It is replaced with *nothing* rather than with another search
 ///   that can churn a library; "find a better release" stays reachable as
-///   Interactive search beside it.
+///   Choose a release beside it.
 /// * **An action is withheld, never disabled.** [MediaActionKind.none] renders
 ///   no button, and the consequence carries the page instead.
 /// * **Monitoring is not an action.** It is a persistent binary of the user's
@@ -102,7 +102,7 @@ class MediaPrimaryAction {
 /// **A button names its MECHANISM; the consequence sentence names the SITUATION.**
 /// There are exactly two search mechanisms and therefore exactly two labels:
 /// `Automatic search` for [MediaActionKind.search], which hands the decision to the
-/// service, and `Interactive search` for [MediaActionKind.interactiveSearch],
+/// service, and `Choose a release` for [MediaActionKind.interactiveSearch],
 /// which hands it to the user. Nothing else may name a search.
 ///
 /// This replaced four names for the automatic search (`Find releases`,
@@ -320,7 +320,7 @@ MediaPrimaryAction resolveMediaAction(
       if (caps.canInteractiveSearch) {
         return MediaPrimaryAction(
           kind: MediaActionKind.interactiveSearch,
-          label: 'Interactive search',
+          label: 'Choose a release',
           icon: Icons.search_rounded,
           consequence: consequence,
         );
@@ -424,7 +424,7 @@ MediaPrimaryAction _findAnotherRelease(
   if (!caps.canInteractiveSearch) return _nothing(consequence);
   return MediaPrimaryAction(
     kind: MediaActionKind.interactiveSearch,
-    label: 'Interactive search',
+    label: 'Choose a release',
     icon: Icons.search_rounded,
     consequence: consequence,
   );

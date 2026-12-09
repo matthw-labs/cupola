@@ -523,28 +523,6 @@ void main() {
     });
   });
 
-  // ─── Root folders ─────────────────────────────────────────────────────────
-
-  group('lidarrRootFolders', () {
-    test('free space that was not reported reads an em dash', () {
-      final folders = lidarrRootFolders([
-        {'path': '/data/music'},
-      ]);
-
-      expect(folders.single.freeLabel, '—');
-    });
-
-    test('a record with no path is not a folder', () {
-      final folders = lidarrRootFolders([
-        {'freeSpace': 1000},
-        {'path': '/data/music', 'freeSpace': 1979120929996},
-      ]);
-
-      expect(folders, hasLength(1));
-      expect(folders.single.freeLabel, endsWith('free'));
-    });
-  });
-
   // ─── The wiring ───────────────────────────────────────────────────────────
 
   test(

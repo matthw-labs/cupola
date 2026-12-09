@@ -156,7 +156,7 @@ class _ScrollableSheetState extends State<_ScrollableSheet> {
     // `initialSize: 0.6` of an 812pt phone.
     height: 487,
     child: AppBottomSheet(
-      title: 'Interactive search',
+      title: 'Choose a release',
       subtitle: 'Nosferatu (1922)',
       icon: Icons.manage_search_rounded,
       accent: ServiceKey.radarr.accent,

@@ -927,39 +927,63 @@ String _queueNote(ServiceKey service, Object? error) =>
     'Queue\u00A0· ${failureLabel(classifyConnectionFailure(error), credential: refusedCredentialOf(service), gateway: accessGatewayOf(error))}';
 
 Future<List<ServiceKpi>> _sonarrKpis(Ref ref) async {
+  // The queue starts with the library, not after it (see [_radarrKpis]).
+  final queue = ref.watch(sonarrQueueByEpisodeProvider.future);
+  final List<SonarrSeries> series;
   try {
     // [sonarrKpiLibraryProvider]: `seriesProvider` used to read `getSeries`,
     // which swallows its own failure into `[]`, and every figure below it was
     // a confident zero for a question nobody answered.
-    return _sonarrKpisFrom(await ref.watch(sonarrKpiLibraryProvider.future));
+    series = await ref.watch(sonarrKpiLibraryProvider.future);
   } catch (error) {
-    return _sonarrKpisFrom(null, note: _notAnswering(ServiceKey.sonarr, error));
+    return _sonarrKpisFrom(
+      null,
+      ArrQueueSnapshot.unknown,
+      note: _notAnswering(ServiceKey.sonarr, error),
+    );
   }
+  return _sonarrKpisFrom(series, await queue);
 }
 
 /// See [_radarrKpisFor].
 Future<List<ServiceKpi>> _sonarrKpisFor(Ref ref, String instanceId) async {
+  // The queue starts with the library (see [_radarrKpis]).
+  final queue = ref.watch(sonarrQueueByEpisodeForProvider(instanceId).future);
+  final List<SonarrSeries> series;
   try {
-    return _sonarrKpisFrom(
-      await ref.watch(seriesForProvider(instanceId).future),
-    );
+    series = await ref.watch(seriesForProvider(instanceId).future);
   } catch (error) {
-    return _sonarrKpisFrom(null, note: _notAnswering(ServiceKey.sonarr, error));
+    return _sonarrKpisFrom(
+      null,
+      ArrQueueSnapshot.unknown,
+      note: _notAnswering(ServiceKey.sonarr, error),
+    );
   }
+  return _sonarrKpisFrom(series, await queue);
 }
 
 /// Null means the server did not answer. See [_radarrKpisFrom].
-List<ServiceKpi> _sonarrKpisFrom(List<SonarrSeries>? series, {String? note}) {
+///
+/// **The queue figure is the episodes in it**, not the series: the readout asks
+/// how much is downloading, and a season pack of eight episodes is eight things
+/// arriving, whatever one series they belong to. [queue] is the same walk the
+/// series wall reads (`sonarrQueueByEpisodeProvider`), and it carries the same
+/// rules as Radarr's: an em dash with its own reason when the queue did not
+/// answer, a floor (`200+`) when the walk stopped on a full page with no total.
+List<ServiceKpi> _sonarrKpisFrom(
+  List<SonarrSeries>? series,
+  ArrQueueSnapshot queue, {
+  String? note,
+}) {
   var epHave = 0;
   var epTotal = 0;
-  var monitored = 0;
   for (final s in series ?? const <SonarrSeries>[]) {
-    if (s.monitored) monitored++;
     epHave += _statInt(s.statistics, 'episodeFileCount');
     epTotal += _statInt(s.statistics, 'episodeCount');
   }
   final missing = (epTotal - epHave).clamp(0, epTotal);
   final answered = series != null;
+  final queued = queue.entriesById.length;
   // Series by TVDB id, so two Sonarr holding one series count it once. The
   // missing episodes are files to fetch on each, and sum.
   Set<Object>? shows(bool Function(SonarrSeries show) where) => series == null
@@ -988,36 +1012,69 @@ List<ServiceKpi> _sonarrKpisFrom(List<SonarrSeries>? series, {String? note}) {
       tone: _backlogIf(answered && missing > 0),
     ),
     _figure(
-      label: 'Monitored',
-      value: answered ? formatCount(monitored) : null,
-      icon: Icons.visibility_rounded,
-      members: shows((show) => show.monitored),
+      label: 'Queue',
+      value: !queue.answered
+          ? null
+          : queue.cutShort
+          ? '${formatCount(queued)}+'
+          : formatCount(queued),
+      icon: Icons.download_rounded,
+      // The library's note already says why when the whole server is dark.
+      note: queue.answered || series == null
+          ? null
+          : _queueNote(ServiceKey.sonarr, queue.error),
     ),
   ];
 }
 
 Future<List<ServiceKpi>> _lidarrKpis(Ref ref) async {
+  // The queue starts with the library, not after it (see [_radarrKpis]).
+  final queue = ref
+      .watch(lidarrQueueSnapshotsProvider.future)
+      .then((snapshots) => snapshots.byAlbum);
+  final List<LidarrArtist> artists;
   try {
     // [lidarrKpiLibraryProvider], not `musicProvider`: see [_radarrKpis].
-    return _lidarrKpisFrom(await ref.watch(lidarrKpiLibraryProvider.future));
+    artists = await ref.watch(lidarrKpiLibraryProvider.future);
   } catch (error) {
-    return _lidarrKpisFrom(null, note: _notAnswering(ServiceKey.lidarr, error));
+    return _lidarrKpisFrom(
+      null,
+      ArrQueueSnapshot.unknown,
+      note: _notAnswering(ServiceKey.lidarr, error),
+    );
   }
+  return _lidarrKpisFrom(artists, await queue);
 }
 
 /// See [_radarrKpisFor].
 Future<List<ServiceKpi>> _lidarrKpisFor(Ref ref, String instanceId) async {
+  final queue = ref
+      .watch(lidarrQueueSnapshotsForProvider(instanceId).future)
+      .then((snapshots) => snapshots.byAlbum);
+  final List<LidarrArtist> artists;
   try {
-    return _lidarrKpisFrom(
-      await ref.watch(musicForProvider(instanceId).future),
-    );
+    artists = await ref.watch(musicForProvider(instanceId).future);
   } catch (error) {
-    return _lidarrKpisFrom(null, note: _notAnswering(ServiceKey.lidarr, error));
+    return _lidarrKpisFrom(
+      null,
+      ArrQueueSnapshot.unknown,
+      note: _notAnswering(ServiceKey.lidarr, error),
+    );
   }
+  return _lidarrKpisFrom(artists, await queue);
 }
 
 /// Null means the server did not answer. See [_radarrKpisFrom].
-List<ServiceKpi> _lidarrKpisFrom(List<LidarrArtist>? artists, {String? note}) {
+///
+/// **The queue figure is the albums in it**, the grain of what is downloading,
+/// from the same walk the artists wall badges (`lidarrQueueSnapshotsProvider`,
+/// `byAlbum`), under Radarr's rules for a queue that did not answer and for a
+/// walk that stopped short.
+List<ServiceKpi> _lidarrKpisFrom(
+  List<LidarrArtist>? artists,
+  ArrQueueSnapshot queue, {
+  String? note,
+}) {
   var albums = 0;
   var trackHave = 0;
   var trackTotal = 0;
@@ -1028,6 +1085,7 @@ List<ServiceKpi> _lidarrKpisFrom(List<LidarrArtist>? artists, {String? note}) {
   }
   final missing = (trackTotal - trackHave).clamp(0, trackTotal);
   final answered = artists != null;
+  final queued = queue.entriesById.length;
   return [
     _figure(
       label: 'Artists',
@@ -1048,17 +1106,23 @@ List<ServiceKpi> _lidarrKpisFrom(List<LidarrArtist>? artists, {String? note}) {
       icon: Icons.album_rounded,
     ),
     _figure(
-      label: 'Tracks',
-      value: answered
-          ? '${formatCount(trackHave)}/${formatCount(trackTotal)}'
-          : null,
-      icon: Icons.music_note_rounded,
-    ),
-    _figure(
       label: 'Missing tracks',
       value: answered ? formatCount(missing) : null,
       icon: Icons.report_gmailerrorred_rounded,
       tone: _backlogIf(answered && missing > 0),
+    ),
+    _figure(
+      label: 'Queue',
+      value: !queue.answered
+          ? null
+          : queue.cutShort
+          ? '${formatCount(queued)}+'
+          : formatCount(queued),
+      icon: Icons.download_rounded,
+      // The library's note already says why when the whole server is dark.
+      note: queue.answered || artists == null
+          ? null
+          : _queueNote(ServiceKey.lidarr, queue.error),
     ),
   ];
 }

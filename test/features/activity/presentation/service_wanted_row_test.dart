@@ -97,10 +97,7 @@ void main() {
           in node.getSemanticsData().customSemanticsActionIds ?? <int>[])
         CustomSemanticsAction.getAction(id)?.label,
     ];
-    expect(
-      labels,
-      containsAll(['Search automatically', 'Search interactively']),
-    );
+    expect(labels, containsAll(['Automatic search', 'Choose a release']));
     // The row's tap opens the title, so no action repeats it.
     expect(labels, hasLength(2));
     handle.dispose();

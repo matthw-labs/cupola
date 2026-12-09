@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:cupola/core/api/arr_bulk.dart';
 import 'package:cupola/core/api/arr_detail_actions_mixin.dart';
 import 'package:cupola/core/api/quality_profile_mixin.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -25,6 +26,7 @@ import 'package:cupola/features/readarr/data/readarr_service.dart';
 import 'package:cupola/features/readarr/domain/author_shelf.dart';
 import 'package:cupola/features/readarr/domain/models/readarr_models.dart';
 import 'package:cupola/features/readarr/presentation/author_page_providers.dart';
+import 'package:cupola/features/readarr/presentation/readarr_bulk.dart';
 import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
 import 'package:cupola/features/services/presentation/service_kpi_provider.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart';
@@ -78,6 +80,13 @@ class _AuthorPageState extends ConsumerState<AuthorPage>
   /// again: [_setOn] is the record it was set over.
   bool? _monitoredSet;
   ReadarrAuthor? _setOn;
+
+  /// The switch and the profile just set, standing until the author is read
+  /// again, as [_monitoredSet] does: the page shows the choice at once and a
+  /// failed write puts the record's own value back.
+  String? _newItemsSet;
+  int? _metadataProfileIdSet;
+  var _savingNewItems = false;
 
   String _instanceId = '';
 
@@ -153,12 +162,28 @@ class _AuthorPageState extends ConsumerState<AuthorPage>
         ],
       );
     }
-    if (!identical(author, _setOn)) _monitoredSet = null;
+    if (!identical(author, _setOn)) {
+      _monitoredSet = null;
+      _newItemsSet = null;
+      _metadataProfileIdSet = null;
+    }
     ensureQualityProfiles(
       profileId: author.qualityProfileId,
       fetchProfiles: () => _readarr.getQualityProfiles(),
       record: author,
     );
+    // Read before the row is drawn; a list that did not answer leaves the row
+    // out rather than empty.
+    final metadataProfiles =
+        ref.watch(readarrMetadataProfilesProvider(_instanceId)).value ??
+        const <({int id, String name})>[];
+    final metadataProfileId = _metadataProfileIdSet ?? author.metadataProfileId;
+    final metadataProfileName =
+        metadataProfiles
+            .where((profile) => profile.id == metadataProfileId)
+            .firstOrNull
+            ?.name ??
+        '';
 
     final now = DateTime.now();
     final booksAsync = ref.watch(readarrAuthorBooksProvider(_record));
@@ -326,6 +351,19 @@ class _AuthorPageState extends ConsumerState<AuthorPage>
                     ? null
                     : (on) => _setMonitored(author, on, name: name),
               ),
+              // The switch the bulk sheet carries for several authors, on the
+              // one whose page this is, in Lidarr's words for the same setting.
+              if (author.monitorNewItems case final newItems?)
+                MediaSwitchRow(
+                  label: 'Monitor new books',
+                  detail:
+                      'New releases are added and searched for on '
+                      'their own',
+                  value: (_newItemsSet ?? newItems) != 'none',
+                  onChanged: _savingNewItems
+                      ? null
+                      : (on) => _setNewItems(author, on, name: name),
+                ),
               if (qualityProfiles.isNotEmpty)
                 MediaValueRow(
                   label: 'Quality profile',
@@ -336,6 +374,22 @@ class _AuthorPageState extends ConsumerState<AuthorPage>
                   ),
                   onTap: qualityProfiles.length > 1
                       ? () => _pickProfile(author, name: name)
+                      : null,
+                ),
+              if (metadataProfiles.isNotEmpty)
+                MediaValueRow(
+                  label: 'Metadata profile',
+                  value: Text(
+                    metadataProfileName,
+                    textAlign: TextAlign.end,
+                    style: AppType.meta.copyWith(color: room.inkSecondary),
+                  ),
+                  onTap: metadataProfiles.length > 1
+                      ? () => _pickMetadataProfile(
+                          author,
+                          metadataProfiles,
+                          name: name,
+                        )
                       : null,
                 ),
               if (author.path case final path? when path.isNotEmpty)
@@ -404,6 +458,106 @@ class _AuthorPageState extends ConsumerState<AuthorPage>
       write: () => _readarr.updateAuthorProfile(author.id, picked.value),
       invalidate: [readarrAuthorProvider(_record), readarrAuthorsProvider],
     );
+  }
+
+  /// Turns "new books by this author are added and searched for" on or off
+  /// through the editor the bulk sheet uses, with its one id.
+  ///
+  /// The switch moves at once; a failed write puts the record's own value back,
+  /// and the record is read again either way, since a write that failed after
+  /// it was sent may have landed.
+  Future<void> _setNewItems(
+    ReadarrAuthor author,
+    bool on, {
+    required String name,
+  }) async {
+    final value = on ? 'all' : 'none';
+    setState(() {
+      _setOn = author;
+      _newItemsSet = value;
+      _savingNewItems = true;
+    });
+    try {
+      final result = await _readarr.updateAuthorsInBulk([
+        author.id,
+      ], ArrBulkEdit(monitorNewItems: value));
+      // The editor answers a refusal per author rather than throwing.
+      if (result.refused[author.id] case final error?) throw error;
+      if (!mounted) return;
+      ref.invalidate(readarrAuthorProvider(_record));
+      ref.invalidate(readarrAuthorsProvider);
+      SnackBarHelper.success(
+        context,
+        on
+            ? '$name adds new books by ${author.authorName}'
+            : '$name no longer adds new books by ${author.authorName}',
+      );
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _newItemsSet = null);
+      ref.invalidate(readarrAuthorProvider(_record));
+      SnackBarHelper.error(
+        context,
+        'Could not change new books in $name.',
+        detail: error,
+      );
+    } finally {
+      if (mounted) setState(() => _savingNewItems = false);
+    }
+  }
+
+  /// Changes the author's metadata profile through the editor the bulk sheet
+  /// uses, with its one id. The row shows the choice at once; a failed write
+  /// puts the record's own value back and re-reads it.
+  Future<void> _pickMetadataProfile(
+    ReadarrAuthor author,
+    List<({int id, String name})> profiles, {
+    required String name,
+  }) async {
+    final current = _metadataProfileIdSet ?? author.metadataProfileId;
+    final picked = await showMediaValueSheet<int>(
+      context,
+      title: 'Metadata profile',
+      value: current,
+      currentLabel:
+          profiles
+              .where((profile) => profile.id == current)
+              .firstOrNull
+              ?.name ??
+          '',
+      options: [
+        for (final profile in profiles)
+          MediaDetailValueOption<int>(value: profile.id, label: profile.name),
+      ],
+    );
+    // A re-pick writes nothing: it is the same profile the author has.
+    if (picked == null || !mounted || picked.value == current) return;
+    setState(() {
+      _setOn = author;
+      _metadataProfileIdSet = picked.value;
+    });
+    try {
+      final result = await _readarr.updateAuthorsInBulk([
+        author.id,
+      ], ArrBulkEdit(metadataProfileId: picked.value));
+      if (result.refused[author.id] case final error?) throw error;
+      if (!mounted) return;
+      ref.invalidate(readarrAuthorProvider(_record));
+      ref.invalidate(readarrAuthorsProvider);
+      SnackBarHelper.success(
+        context,
+        'Metadata profile changed to ${picked.label}',
+      );
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _metadataProfileIdSet = null);
+      ref.invalidate(readarrAuthorProvider(_record));
+      SnackBarHelper.error(
+        context,
+        'Could not change the metadata profile in $name.',
+        detail: error,
+      );
+    }
   }
 
   Future<void> _searchBook(ReadarrBook book, {required String name}) async {

@@ -370,7 +370,7 @@ class _SeerrIssueThreadScreenState
             style: _secondary,
             onPressed: () => _search(files),
             icon: const Icon(Icons.search_rounded, size: DesignTokens.sizeIcon),
-            label: const Text('Search a new release'),
+            label: const Text('Choose a release'),
           ),
           const IssueCaption(
             'Replacing a file keeps the issue open until you resolve it.',
@@ -838,9 +838,9 @@ class _SeerrIssueThreadScreenState
     // Several copies: the same choice the title page asks.
     await AppBottomSheet.show<void>(
       context: context,
-      title: 'Search a new release',
+      title: 'Choose a release',
       builder: (sheet) => MediaCopyChoices(
-        verb: 'Search releases on',
+        verb: 'Choose a release on',
         copies: [
           for (final file in files)
             (name: file.connectionName, target: file.target),

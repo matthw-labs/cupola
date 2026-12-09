@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:cupola/core/status/media_status.dart';
 import 'package:cupola/core/utils/arr_activity_display.dart';
+import 'package:cupola/core/utils/byte_format.dart';
 import 'package:cupola/core/utils/date_format.dart' show formatRelativeDateTime;
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/core/utils/release_utils.dart';
@@ -247,4 +248,55 @@ List<OverviewHistoryEntry> overviewHistoryToday(
   }
   entries.sort((a, b) => b.date.compareTo(a.date));
   return List.unmodifiable(entries.take(limit));
+}
+
+/// An \*arr root folder and the room left on it, as the Root folders section
+/// every Overview draws it.
+///
+/// The four services answer the same `/rootfolder` record (`path`,
+/// `freeSpace`), so the shape is one class rather than four: before this, each
+/// of the two Overviews that had the section carried its own copy of the same
+/// two fields and the same two sentences.
+@immutable
+class OverviewRootFolder {
+  const OverviewRootFolder({required this.path, required this.freeBytes});
+
+  final String path;
+
+  /// Bytes free, or null when the record did not say.
+  ///
+  /// Never defaulted to zero: a root folder resource that carried no
+  /// `freeSpace` (an older build, a path the server cannot stat) has told us
+  /// nothing about the disk, and `0 B free` is an alarm about a disk nobody
+  /// measured.
+  final int? freeBytes;
+
+  /// `840 GB free`, or the em dash when the server did not say.
+  String get freeLabel =>
+      freeBytes == null ? '—' : '${formatBytes(freeBytes!)} free';
+
+  /// The em dash is a typographic shrug; read aloud it is either "em dash" or
+  /// silence, and neither says why the number is absent.
+  String get spoken => joinSpokenParts([
+    path,
+    freeBytes == null ? 'free space unknown' : freeLabel,
+  ]);
+}
+
+/// Maps `/rootfolder` records, dropping any that carry no path.
+///
+/// A row with no path is a row that cannot name what it is reporting on, and a
+/// free-space figure attached to nothing is worse than one row fewer.
+List<OverviewRootFolder> overviewRootFolders(
+  List<Map<String, dynamic>> records,
+) {
+  final folders = <OverviewRootFolder>[];
+  for (final record in records) {
+    final path = stringOrNull(record['path']);
+    if (path == null || path.isEmpty) continue;
+    folders.add(
+      OverviewRootFolder(path: path, freeBytes: intOrNull(record['freeSpace'])),
+    );
+  }
+  return List.unmodifiable(folders);
 }

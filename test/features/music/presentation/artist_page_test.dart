@@ -119,6 +119,8 @@ Future<void> _scrollTo(WidgetTester tester, Finder finder) => tester
     .scrollUntilVisible(finder, 200, scrollable: find.byType(Scrollable).first);
 
 void main() {
+  _metadataProfileTests();
+
   group('the artist and the albums', () {
     testWidgets('as the board draws them: who, what is on disk, what is '
         'coming, and the settings', (tester) async {
@@ -194,7 +196,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Search for this album'), findsNothing);
-      expect(find.text('Search releases'), findsOneWidget);
+      expect(find.text('Choose a release'), findsOneWidget);
 
       semantics.dispose();
       await harness.unmount(tester);
@@ -590,5 +592,69 @@ void main() {
 
       await harness.unmount(tester);
     });
+  });
+}
+
+/// The Details' metadata profile: the field the bulk sheet sets on several
+/// artists, on the one whose page this is.
+void _metadataProfileTests() {
+  testWidgets('the Details carry the metadata profile, and picking one writes '
+      'it through the editor, with the one id', (tester) async {
+    final harness = await _open(
+      tester,
+      arrange: (harness) => harness.network
+        ..on(
+          WorldIds.lidarr,
+          'GET',
+          '/api/v1/metadataprofile',
+          (_) => NetworkReply.json([
+            {
+              'id': 1,
+              'name': 'Standard',
+              'primaryAlbumTypes': [
+                {
+                  'allowed': true,
+                  'albumType': {'name': 'Album'},
+                },
+              ],
+            },
+            {
+              'id': 2,
+              'name': 'No singles',
+              'primaryAlbumTypes': const <Object?>[],
+            },
+          ]),
+        )
+        ..on(
+          WorldIds.lidarr,
+          'PUT',
+          '/api/v1/artist/editor',
+          (_) => NetworkReply.json(const <String, Object?>{}),
+        ),
+    );
+
+    expect(find.text('Metadata profile'), findsOneWidget);
+    expect(find.text('Standard'), findsOneWidget);
+
+    await tester.tap(find.text('Metadata profile'));
+    await harness.settle(tester);
+    // The sheet says what the artist has, and what each profile keeps.
+    expect(find.text('Currently Standard'), findsOneWidget);
+    expect(find.text('Albums'), findsWidgets);
+
+    await tester.tap(find.text('No singles'));
+    await harness.settle(tester);
+
+    final put = harness.network
+        .requestsTo(WorldIds.lidarr)
+        .where((r) => r.method == 'PUT' && r.path == '/api/v1/artist/editor')
+        .single;
+    expect(jsonDecode(put.body), {
+      'artistIds': [1],
+      'metadataProfileId': 2,
+    });
+    expect(find.text('Metadata profile changed to No singles'), findsOneWidget);
+
+    await harness.unmount(tester);
   });
 }

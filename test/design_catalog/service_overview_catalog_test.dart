@@ -24,6 +24,8 @@ import 'package:cupola/features/discover/data/seerr_session.dart';
 import 'package:cupola/features/settings/domain/connection_reach.dart';
 import 'package:cupola/features/discover/domain/models/seerr_admin_models.dart';
 import 'package:cupola/features/discover/domain/models/seerr_issue.dart';
+import 'package:cupola/features/discover/domain/library_calendar.dart';
+import 'package:cupola/features/discover/presentation/arr_coming_up.dart';
 import 'package:cupola/features/discover/presentation/seerr_overview_screen.dart';
 import 'package:cupola/features/movies/data/radarr_service.dart';
 import 'package:cupola/features/movies/domain/models/radarr_movie.dart';
@@ -33,6 +35,7 @@ import 'package:cupola/features/series/presentation/sonarr_overview_provider.dar
 import 'package:cupola/features/services/domain/service_summary.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_overview_screen.dart';
+import 'package:cupola/features/services/presentation/arr_root_folders_provider.dart';
 import 'package:cupola/features/services/presentation/service_home_screen.dart';
 import 'package:cupola/features/services/presentation/service_tab_scaffold.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart';
@@ -349,6 +352,11 @@ class _ScriptedRadarr extends FakeRadarrService {
     int pageSize = 20,
     Map<String, dynamic>? queryParameters,
   }) async => const ArrRecordPage(records: [], total: 3);
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchRootFolders() async => const [
+    {'path': '/data/media/movies', 'freeSpace': 1979120929996},
+  ];
 }
 
 /// A Radarr with nothing in its queue and no cutoff work: Needs you has
@@ -394,6 +402,9 @@ class _PendingRadarr extends FakeRadarrService {
     int pageSize = 20,
     Map<String, dynamic>? queryParameters,
   }) => _never.future;
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchRootFolders() => _never.future;
 }
 
 /// The reachability probe. An empty [version] throws (unreachable).
@@ -1180,6 +1191,57 @@ void main() {
         ),
         width: 900,
         height: 1400,
+      ),
+      CatalogScene(
+        'ArrRootFoldersSection · the one section Radarr, Sonarr, Lidarr and '
+        'Readarr share: where each files what it takes and the room left '
+        'there, one row a folder; a folder that did not report free space '
+        'reads an em dash, never 0 B',
+        (_) => Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: ArrRootFoldersSection(service: ServiceKey.radarr),
+        ),
+        width: 390,
+        overrides: [
+          arrRootFoldersProvider(ServiceKey.radarr).overrideWith(
+            (ref) async => const [
+              OverviewRootFolder(
+                path: '/data/media/movies',
+                freeBytes: 1979120929996,
+              ),
+              OverviewRootFolder(path: '/data/media/movies4k', freeBytes: null),
+            ],
+          ),
+        ],
+      ),
+      CatalogScene(
+        'ArrComingUpSection · Lidarr, from the calendar the Calendar tab and '
+        'Home already read, narrowed to the next 7 days Radarr and Sonarr '
+        'say: each row a day column, the '
+        'cover, the album and where it stands',
+        (_) => Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: const ArrComingUpSection(kind: CalendarKind.album),
+        ),
+        width: 390,
+        overrides: [
+          arrComingUpProvider(CalendarKind.album).overrideWith(
+            (ref) async => [
+              for (final (title, inDays) in const [
+                ('Diamond Jubilee', 2),
+                ('Songs of Silence', 5),
+              ])
+                CalendarEvent(
+                  identity: 'album:$title',
+                  kind: CalendarKind.album,
+                  day: DateTime.now().add(Duration(days: inDays)),
+                  title: title,
+                  byline: 'Cindy Lee',
+                  state: const CalendarState.notYet(),
+                ),
+            ],
+          ),
+        ],
       ),
       CatalogScene(
         'ServiceOverviewRow · what a row can be: a plain row (only read), a '

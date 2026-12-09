@@ -9,6 +9,7 @@ import 'package:cupola/features/readarr/presentation/readarr_overview_provider.d
 import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
 import 'package:cupola/features/services/domain/attention_door.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
+import 'package:cupola/features/services/domain/wanted_view.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 
 import '../../../test_helpers/fake_api_client.dart';
@@ -24,14 +25,12 @@ class _ScriptedReadarr extends ReadarrService {
     this.authors = const [],
     this.queue = const [],
     this.history = const [],
-    this.rootFolders = const [],
     this.cutoffTotal,
   }) : super(FakeApiClient());
 
   final List<ReadarrAuthor> authors;
   final List<dynamic> queue;
   final List<dynamic> history;
-  final List<Map<String, dynamic>> rootFolders;
 
   /// The envelope total `wanted/cutoff` answers with. Null is the shape of a
   /// fork that does not serve the endpoint at all.
@@ -65,9 +64,6 @@ class _ScriptedReadarr extends ReadarrService {
     int pageSize = 20,
     Map<String, dynamic>? queryParameters,
   }) async => history;
-
-  @override
-  Future<List<Map<String, dynamic>>> fetchRootFolders() async => rootFolders;
 
   @override
   Future<ArrRecordPage> getCutoffPage({
@@ -289,14 +285,17 @@ void main() {
       );
     });
 
-    test('the missing row opens Wanted, the cutoff row is no door', () {
+    test('both rows open Wanted, the cutoff row on its own list', () {
       expect(
         readarrMissingBooksItem([_author(books: 3, files: 1)])!.door,
         const AttentionDoor.tab(ServiceTab.wanted),
       );
-      // Readarr's Wanted tab lists missing books only: a door here would open
-      // a list without the books the row counts.
-      expect(readarrBelowCutoffItem(3)!.door, isNull);
+      // The Wanted tab reads `getAllCutoff()` for Cutoff unmet, so this door
+      // opens exactly the books the row counts.
+      expect(
+        readarrBelowCutoffItem(3)!.door,
+        const AttentionDoor.tab(ServiceTab.wanted, view: WantedView.cutoff),
+      );
     });
   });
 
@@ -415,40 +414,6 @@ void main() {
         expect(entry('grabbed').tone, StatusTone.neutral);
       },
     );
-  });
-
-  group('readarrRootFolders', () {
-    test('a folder whose free space is absent reads "—", never 0 B', () {
-      final folders = readarrRootFolders([
-        {'path': '/data/books'},
-      ]);
-
-      expect(folders.single.freeBytes, isNull);
-      expect(folders.single.freeLabel, '—');
-      // The em dash is a typographic shrug; read aloud it says nothing.
-      expect(folders.single.spoken, '/data/books, free space unknown');
-    });
-
-    test('renders a free figure it was given', () {
-      final folders = readarrRootFolders([
-        {'path': '/data/books', 'freeSpace': 902_000_000_000},
-      ]);
-
-      // Binary units, as `byte_format.dart` fixed for the whole app: 902 GB
-      // on the wire is 840 GB on screen, and that is the figure Readarr's own
-      // web UI prints beside it.
-      expect(folders.single.freeLabel, '840\u00A0GB free');
-    });
-
-    test('drops a record that cannot name what it reports on', () {
-      final folders = readarrRootFolders([
-        {'freeSpace': 1000},
-        {'path': '', 'freeSpace': 1000},
-        {'path': '/data/books'},
-      ]);
-
-      expect(folders.map((folder) => folder.path), ['/data/books']);
-    });
   });
 
   group('readarrHistoryToday', () {
@@ -624,22 +589,6 @@ void main() {
       final entries = await container.read(readarrHistoryTodayProvider.future);
 
       expect(entries.map((entry) => entry.subject), ['Today']);
-    });
-  });
-
-  group('readarrRootFoldersProvider', () {
-    test('reads the folders the service answers with', () async {
-      final container = _container(
-        _ScriptedReadarr(
-          rootFolders: const [
-            {'path': '/data/books', 'freeSpace': 902_000_000_000},
-          ],
-        ),
-      );
-
-      final folders = await container.read(readarrRootFoldersProvider.future);
-
-      expect(folders.single.path, '/data/books');
     });
   });
 }

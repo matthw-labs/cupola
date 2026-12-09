@@ -8,10 +8,24 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/core/api/arr_bulk.dart';
+import 'package:cupola/core/status/arr_queue_snapshot.dart';
+import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/media/presentation/shelf_page.dart';
+import 'package:cupola/features/readarr/data/readarr_service.dart';
+import 'package:cupola/features/readarr/domain/models/readarr_models.dart';
 import 'package:cupola/features/readarr/presentation/author_page.dart';
+import 'package:cupola/features/readarr/presentation/author_page_providers.dart';
+import 'package:cupola/features/readarr/presentation/readarr_bulk.dart';
+import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
+import 'package:cupola/features/services/presentation/services_queue_snapshots.dart';
+import 'package:cupola/features/settings/data/settings_provider.dart';
+import 'package:cupola/features/settings/domain/service_instance.dart';
+import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/features/settings/domain/settings_model.dart';
 
+import '../../../test_helpers/fake_api_client.dart';
 import '../../../test_helpers/profiles/profiles.dart';
 
 final _profile = Profiles.p1.withConnection(WorldConnections.readarr);
@@ -168,6 +182,8 @@ void main() {
     await harness.unmount(tester);
   });
 
+  _detailsTests();
+
   testWidgets('removing asks what it takes, then removes from the page\'s '
       'Readarr', (tester) async {
     final semantics = tester.ensureSemantics();
@@ -245,5 +261,141 @@ void main() {
     );
 
     await harness.unmount(tester);
+  });
+}
+
+// ─── The Details' new rows, without the demo world ──────────────────────────
+
+/// Readarr as the author page's Details read it: one author record carrying
+/// both settings, and every write recorded.
+class _ScriptedReadarr extends ReadarrService {
+  _ScriptedReadarr({this.failWrites = false}) : super(FakeApiClient());
+
+  final bool failWrites;
+  final writes = <ArrBulkEdit>[];
+  final writtenIds = <List<int>>[];
+
+  @override
+  Future<void> updateAuthorMonitored(int authorId, bool monitored) async {}
+
+  @override
+  Future<ArrBulkResult> updateAuthorsInBulk(
+    List<int> authorIds,
+    ArrBulkEdit edit,
+  ) async {
+    if (failWrites) throw Exception('editor refused');
+    writes.add(edit);
+    writtenIds.add(authorIds);
+    return ArrBulkResult(done: authorIds);
+  }
+}
+
+final _authorRecord = ReadarrAuthor(
+  id: 1,
+  authorName: 'Jules Verne',
+  titleSlug: 'jules-verne',
+  monitored: true,
+  monitorNewItems: 'all',
+  metadataProfileId: 1,
+  qualityProfileId: 1,
+  bookCount: 7,
+  bookFileCount: 6,
+  path: '/mnt/user/media/books/Jules Verne',
+  images: const [],
+);
+
+Future<void> _pumpDetails(
+  WidgetTester tester, {
+  required ReadarrService service,
+}) async {
+  await tester.binding.setSurfaceSize(const Size(800, 3200));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+  final record = (instanceId: 'readarr', id: 1);
+  await tester.pumpWidget(
+    ProviderScope(
+      retry: (_, _) => null,
+      overrides: [
+        currentSettingsProvider.overrideWith(
+          (ref) => const SettingsModel(instances: [_readarrInstance]),
+        ),
+        initialActiveInstancesProvider.overrideWithValue(const {}),
+        readarrServiceProvider.overrideWithValue(service),
+        readarrServiceForProvider.overrideWith((ref, instanceId) => service),
+        readarrAuthorProvider(
+          record,
+        ).overrideWith((ref) async => _authorRecord),
+        readarrAuthorBooksProvider(
+          record,
+        ).overrideWith((ref) async => const []),
+        readarrQueueSnapshotForProvider(
+          'readarr',
+        ).overrideWith((ref) async => ArrQueueSnapshot.empty),
+        readarrMetadataProfilesProvider(
+          'readarr',
+        ).overrideWith((ref) async => const [(id: 1, name: 'Standard')]),
+      ],
+      child: MaterialApp(
+        theme: AppTheme.darkTheme(),
+        themeAnimationDuration: Duration.zero,
+        home: const AuthorPage(authorId: 1),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+const _readarrInstance = ServiceInstance(
+  id: 'readarr',
+  service: ServiceKey.readarr,
+  url: 'http://readarr.lan:8787',
+  credential: 'key',
+);
+
+void _detailsTests() {
+  testWidgets('the Details carry a Metadata profile row and a Monitor new '
+      'books switch, as the bulk sheet does', (tester) async {
+    await _pumpDetails(tester, service: _ScriptedReadarr());
+
+    expect(find.text('Metadata profile'), findsOneWidget);
+    expect(find.text('Standard'), findsOneWidget);
+    expect(find.text('Monitor new books'), findsOneWidget);
+    final switches = tester.widgetList<Switch>(find.byType(Switch));
+    // Monitored and Monitor new books, both on for this author.
+    expect([for (final switch_ in switches) switch_.value], [true, true]);
+  });
+
+  testWidgets('turning Monitor new books off writes the one author through '
+      'the editor', (tester) async {
+    final service = _ScriptedReadarr();
+    await _pumpDetails(tester, service: service);
+
+    await tester.tap(find.text('Monitor new books'));
+    await tester.pumpAndSettle();
+
+    expect(service.writtenIds, [
+      [1],
+    ]);
+    expect(service.writes.single.monitorNewItems, 'none');
+    expect(
+      find.text('Readarr no longer adds new books by Jules Verne'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a write that fails puts the switch back and says so', (
+    tester,
+  ) async {
+    await _pumpDetails(tester, service: _ScriptedReadarr(failWrites: true));
+
+    await tester.tap(find.text('Monitor new books'));
+    await tester.pumpAndSettle();
+
+    // The record still says the author's new books are added.
+    final monitorSwitch = tester.widgetList<Switch>(find.byType(Switch)).last;
+    expect(monitorSwitch.value, isTrue);
+    expect(
+      find.textContaining('Could not change new books in Readarr.'),
+      findsOneWidget,
+    );
   });
 }

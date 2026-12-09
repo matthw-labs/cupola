@@ -30,7 +30,9 @@ import 'package:cupola/features/services/domain/service_tab.dart';
 
 import 'package:cupola/features/services/domain/services_semantics.dart';
 
+import 'package:cupola/features/services/presentation/arr_root_folders_provider.dart';
 import 'package:cupola/features/services/presentation/service_kpi_provider.dart';
+import 'package:cupola/features/services/presentation/services_queue_snapshots.dart';
 
 import 'package:cupola/features/settings/domain/service_key.dart';
 
@@ -50,13 +52,13 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 /// rather than episodes because that is all its source can honestly support:
 /// see `sonarr_overview_provider.dart`.
 ///
-/// **Two regions of the board are not drawn.** The desktop board's `Root
-/// folder` panel ("2.3 TB free · 81% of 12 TB") needs `GET /api/v3/diskspace`
-/// for the capacity: `rootfolder` carries free space and no total, and the
-/// mobile board drops the panel entirely, which is the board itself saying it
-/// is desktop furniture rather than a promise. The per-row actions (`Manual
-/// import`, `Search all`) need a bridge this app does not have. Both are
-/// deleted rather than stubbed: better no control than one that fails.
+/// **The Root folders panel is drawn without its bar.** The desktop board's
+/// `Root folder` panel reads `2.3 TB free · 81% of 12 TB`, and the percentage
+/// needs `GET /api/v3/diskspace`: `rootfolder` carries free space and no
+/// total, so the section states the one figure the server sends and invents no
+/// denominator. The per-row actions (`Manual import`, `Search all`) need a
+/// bridge this app does not have, and are deleted rather than stubbed: better
+/// no control than one that fails.
 ///
 /// **It draws neither the app bar nor the tab bar.** `ServiceHomeScreen` owns
 /// the first and `ServiceTabScaffold` the second, both as glass bands floated
@@ -108,6 +110,9 @@ class SonarrOverviewScreen extends StatelessWidget {
             retry: [sonarrHistoryTodayProvider, sonarrHistoryPageProvider],
           ),
         ),
+        ServiceOverviewPlaced.side(
+          child: ArrRootFoldersSection(service: ServiceKey.sonarr),
+        ),
       ],
     );
   }
@@ -137,6 +142,10 @@ void _refresh(WidgetRef ref) {
   ref.invalidate(sonarrHistoryPageProvider);
   ref.invalidate(sonarrRecentlyDownloadedProvider);
   ref.invalidate(sonarrHistoryTodayProvider);
+  ref.invalidate(arrRootFoldersProvider(ServiceKey.sonarr));
+  // The readout's Queue figure reads the queue walk by episode, off the same
+  // family the series wall badges from: invalidating it moves the figure.
+  ref.invalidate(sonarrQueueSnapshotsForProvider);
 }
 
 // ─── 2. Airing this week ────────────────────────────────────────────────────
