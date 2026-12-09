@@ -227,6 +227,21 @@ void main() {
       await harness.unmount(tester);
     });
 
+    testWidgets('Playlists is the item query filtered by kind, under /emby', (
+      tester,
+    ) async {
+      final harness = await _pump(
+        tester,
+        _withEmby,
+        const Scaffold(body: JellyfinPlaylistsScreen(service: ServiceKey.emby)),
+      );
+
+      expect(find.text('Film night'), findsOneWidget);
+      expect(find.text('1 playlist'), findsOneWidget);
+      expect(_paths(harness), contains('GET /emby/Items'));
+      await harness.unmount(tester);
+    });
+
     testWidgets('Activity lists Anna\'s session and nobody else', (
       tester,
     ) async {
@@ -239,6 +254,24 @@ void main() {
       expect(find.textContaining('Sintel'), findsWidgets);
       expect(find.byUiTooltip('Pause this playback'), findsOneWidget);
       expect(_paths(harness), contains('GET /emby/Sessions'));
+      await harness.unmount(tester);
+    });
+
+    testWidgets('History reads the same log under /emby', (tester) async {
+      // Emby answers the MediaBrowser family's own endpoint, so the one
+      // read serves both servers: the dialect's base path is the only
+      // difference on the wire.
+      final harness = await _pump(
+        tester,
+        _withEmby,
+        const Scaffold(body: JellyfinActivityScreen(service: ServiceKey.emby)),
+      );
+
+      await tester.tap(find.text('History'));
+      await tester.pumpAndSettle();
+
+      expect(_paths(harness), contains('GET /emby/System/ActivityLog/Entries'));
+      expect(find.textContaining('Sintel'), findsWidgets);
       await harness.unmount(tester);
     });
   });

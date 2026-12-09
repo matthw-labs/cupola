@@ -1,0 +1,19 @@
+{
+  "Items": [
+    {
+      "Id": 1,
+      "Name": "Anna started Sintel on Living room TV",
+      "Type": "VideoPlayback",
+      "Date": "2026-10-09T20:15:00.0000000Z",
+      "Severity": "Information"
+    },
+    {
+      "Id": 2,
+      "Name": "Coffee Run added to Movies",
+      "Type": "ItemAdded",
+      "Date": "2026-10-09T18:40:00.0000000Z",
+      "Severity": "Information"
+    }
+  ],
+  "TotalRecordCount": 2
+}

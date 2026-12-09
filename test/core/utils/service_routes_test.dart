@@ -4,6 +4,7 @@ import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/features/media/domain/media_key.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/features/stream/domain/stream_view.dart';
 
 void main() {
   group('ServiceRoutes', () {
@@ -540,9 +541,28 @@ void main() {
         '${ServiceRoutes.plex}/${ServiceTab.devices.segment}',
       );
       expect(
-        ServiceRoutes.plexPlaylists,
-        '${ServiceRoutes.plex}/${ServiceTab.playlists.segment}',
+        ServiceRoutes.plexUsers,
+        '${ServiceRoutes.plex}/${ServiceTab.users.segment}',
       );
+      expect(
+        ServiceRoutes.plexTasks,
+        '${ServiceRoutes.plex}/${ServiceTab.tasks.segment}',
+      );
+      // Playlists is not a tab: it is the Libraries tab's second view, and the
+      // spelling it shipped under is kept for the address, not for a bar.
+      expect(
+        StreamView.playlists.location(ServiceKey.plex),
+        '${ServiceRoutes.plexLibraries}?view=playlists',
+      );
+      expect(
+        StreamView.playlists.location(ServiceKey.jellyfin),
+        '${ServiceRoutes.jellyfinLibraries}?view=playlists',
+      );
+      expect(
+        StreamView.playlists.location(ServiceKey.emby),
+        '${ServiceRoutes.embyLibraries}?view=playlists',
+      );
+      expect(ServiceRoutes.plexPlaylists, '/stack/plex/playlists');
     });
 
     test('both media server details hang off the Libraries tab', () {

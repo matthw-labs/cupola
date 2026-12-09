@@ -99,9 +99,10 @@ class ServiceRoutes {
   // the two blocks below are spelled out separately rather than factored into a
   // shared shape: the surfaces are written against `StreamServerClient` and take
   // the service as a parameter, but the tabs come from what each API can answer
-  // (Jellyfin has users, devices and scheduled tasks, Plex has on deck inside
-  // its Activity, devices and playlists), and a shared spelling would have to
-  // invent a name one of them does not use.
+  // (Jellyfin has users, devices and scheduled tasks; Plex has its account list,
+  // its devices, the Butler jobs, and a Libraries tab whose second view is its
+  // playlists), and a shared spelling would have to invent a name one of them
+  // does not use.
   //
   // Both route shapes stay uniform in the way the arrs are not: a Jellyfin
   // `BaseItemDto` and a Plex `Metadata` describe a movie, a series, a season and
@@ -207,6 +208,14 @@ class ServiceRoutes {
 
   static const plexActivity = '$plex/activity';
   static const plexDevices = '$plex/devices';
+  static const plexUsers = '$plex/users';
+  static const plexTasks = '$plex/tasks';
+
+  /// Plex's playlists were a tab of their own until the three servers shared
+  /// one bar. They are the Libraries tab's second view now
+  /// (`StreamView.playlists`, `?view=playlists`); this is the address the tab
+  /// shipped under, kept as the spelling a link or a bookmark may still carry,
+  /// and `router.dart` rewrites it in one hop.
   static const plexPlaylists = '$plex/playlists';
 
   /// One library's browse route, e.g.

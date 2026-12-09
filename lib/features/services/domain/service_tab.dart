@@ -49,7 +49,6 @@ enum ServiceTab {
   devices('devices', 'Devices'),
   tasks('tasks', 'Tasks'),
   activity('activity', 'Activity'),
-  playlists('playlists', 'Playlists'),
 
   // ── Tracearr ─────────────────────────────────────────────────────────────
   // Its Users and History are the shared tabs above; these two are its own.
@@ -121,7 +120,6 @@ enum ServiceTab {
     devices ||
     tasks ||
     activity ||
-    playlists ||
     live ||
     violations ||
     stacks ||
@@ -239,14 +237,17 @@ const Map<ServiceKey, List<ServiceTab>> serviceTabs = {
     ServiceTab.users,
     ServiceTab.violations,
   ],
-  // Five tabs: the drawn set (decision 17), with On deck moved into Activity
-  // beside who is watching (decision `P-stream-library-browse`).
+  // The same six tabs as Jellyfin's and Emby's, in the same order: the three
+  // servers share one bar. On deck is in Activity beside who is watching
+  // (decision `P-stream-library-browse`), and Playlists is the Libraries tab's
+  // second view (`StreamView.playlists`), so neither takes a tab of its own.
   ServiceKey.plex: [
     ServiceTab.overview,
     ServiceTab.libraries,
-    ServiceTab.activity,
+    ServiceTab.users,
     ServiceTab.devices,
-    ServiceTab.playlists,
+    ServiceTab.tasks,
+    ServiceTab.activity,
   ],
   // The agent picker is the app-bar connection lens, not a tab (decision 41).
   ServiceKey.dockge: [

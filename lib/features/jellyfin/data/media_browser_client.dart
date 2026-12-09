@@ -1012,6 +1012,76 @@ class MediaBrowserClient implements StreamServerClient {
     return mapInIsolate(response.data, jellyfinTasksFromJson);
   }
 
+  /// The playlists this server holds: `GET /Items` with
+  /// `includeItemTypes=Playlist` and `recursive=true` (Jellyfin's OpenAPI,
+  /// `paths./Items.get`: the filter takes a `BaseItemKind`, `Playlist` among
+  /// them, and the answer is the usual `BaseItemDtoQueryResult`).
+  ///
+  /// `userId` is sent when the connection holds a viewer: a playlist is a
+  /// person's, and the parameter is what makes the server answer with theirs.
+  /// The spec marks it optional, and an API key has no user behind it, so it is
+  /// omitted rather than invented.
+  ///
+  /// One method for Jellyfin and Emby: Emby answers the same `/Items` with the
+  /// same filter through this client and its dialect (its search already sends
+  /// `includeItemTypes` to that route).
+  Future<List<JellyfinPlaylist>> getPlaylists() async {
+    final response = await _api.get(
+      '/Items',
+      queryParameters: {
+        'includeItemTypes': 'Playlist',
+        'recursive': true,
+        if (_userId.isNotEmpty) 'userId': _userId,
+      },
+    );
+    final data = response.data;
+    return mapInIsolate(
+      data is Map ? data['Items'] : data,
+      jellyfinPlaylistsFromJson,
+    );
+  }
+
+  /// `GET /System/ActivityLog/Entries`: what the server recorded, as it wrote
+  /// it.
+  ///
+  /// Elevated on Jellyfin, and on Emby too (the demo world refuses it to a
+  /// household member on both): callers ask `lacksAdministratorFor` before
+  /// reading it, the way they do for Users and Tasks.
+  ///
+  /// No query. The endpoint pages (`startIndex`, `limit`, `minDate`) and orders
+  /// by date; a parameter this client cannot test offline is a parameter it
+  /// does not send, so the tab draws the answer's own first page.
+  ///
+  /// Paged like `/Devices`, so the envelope comes off here: `mapInIsolate`
+  /// answers anything that is not a `List` with `const []`, and handing it the
+  /// `Items` map would lose every row silently.
+  Future<List<JellyfinActivityEntry>> getActivityLog() async {
+    final response = await _api.get('/System/ActivityLog/Entries');
+    final raw = response.data;
+    return mapInIsolate(
+      raw is Map ? raw['Items'] : raw,
+      jellyfinActivityEntriesFromJson,
+    );
+  }
+
+  /// `GET /System/Info`: the box's own facts, for the Overview's Server region.
+  ///
+  /// [checkCredentialAndVersion] already makes this call and keeps only the
+  /// version; this keeps the rest of the same answer. Elevated on Jellyfin (a
+  /// member's token gets a 403), so the Overview asks the credential's
+  /// administrator flag (`lacksAdministratorFor`) before drawing the region.
+  ///
+  /// A body that is not a map answers facts with every field null, read as em
+  /// dashes: the endpoint answered, and saying nothing at all would hide that
+  /// the server was asked.
+  Future<JellyfinServerFacts> getServerFacts() async {
+    final response = await _api.get('/System/Info');
+    final data = response.data;
+    return JellyfinServerFacts.fromJson(
+      data is Map ? data.cast<String, dynamic>() : const {},
+    );
+  }
+
   @override
   StreamImageSource? imageFor(String posterPath, {int? width}) {
     final path = posterPath.trim();

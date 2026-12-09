@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cupola/core/models/service_kpi.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/widgets.dart';
+import 'package:cupola/features/jellyfin/domain/models/jellyfin_models.dart';
 import 'package:cupola/features/jellyfin/presentation/jellyfin_provider.dart';
 import 'package:cupola/features/plex/domain/models/plex_models.dart';
 import 'package:cupola/features/plex/presentation/plex_provider.dart';
@@ -43,15 +44,60 @@ void main() {
       tester
           .widgetList<SectionHeader>(find.byType(SectionHeader))
           .map((header) => header.title),
-      ['Now playing', 'Continue watching', 'Recently added', 'Libraries'],
+      [
+        'Now playing',
+        'Continue watching',
+        'Recently added',
+        'Libraries',
+        'Server',
+      ],
     );
 
     // Plex's word for the first shelf is its own.
     expect(find.text('On deck'), findsNothing);
-    // And the board's other Jellyfin regions are absent rather than stubbed:
-    // no `/ScheduledTasks`, no `/System/ActivityLog/Entries`.
+    // The board's other Jellyfin regions are absent rather than stubbed: no
+    // `/ScheduledTasks`, and the activity log lives in Activity's History.
     expect(find.text('Scheduled tasks'), findsNothing);
     expect(find.textContaining('Mb/s'), findsNothing);
+  });
+
+  testWidgets('Jellyfin\'s Server region says what /System/Info answered, and '
+      'a field it omitted reads an em dash', (tester) async {
+    await _pump(tester, service: ServiceKey.jellyfin);
+
+    expect(find.text('basement'), findsOneWidget);
+    expect(find.text('Linux'), findsOneWidget);
+    expect(find.text('Up to date'), findsOneWidget);
+    expect(find.text('Server name'), findsOneWidget);
+    expect(find.text('Platform'), findsOneWidget);
+    expect(find.text('Update'), findsOneWidget);
+  });
+
+  testWidgets('a Server field /System/Info omitted reads an em dash, never '
+      '"Up to date"', (tester) async {
+    await _pump(
+      tester,
+      service: ServiceKey.jellyfin,
+      facts: const JellyfinServerFacts(
+        serverName: null,
+        operatingSystem: null,
+        version: null,
+        hasUpdateAvailable: null,
+      ),
+    );
+
+    expect(find.text('Up to date'), findsNothing);
+    expect(find.text('—'), findsNWidgets(3));
+  });
+
+  testWidgets('a Jellyfin member sees no Server region, and no fault either', (
+    tester,
+  ) async {
+    await _pump(tester, service: ServiceKey.jellyfin, member: true);
+
+    expect(find.text('Server name'), findsNothing);
+    expect(find.text('Up to date'), findsNothing);
+    expect(find.byType(AppErrorState), findsNothing);
   });
 
   testWidgets('Plex draws its own two regions on top of the shared ones', (
@@ -404,6 +450,8 @@ Future<void> _pump(
   List<StreamSession> sessions = const [],
   List<StreamItem> onDeck = const [],
   PlexServerCapabilities? capabilities,
+  JellyfinServerFacts facts = _facts,
+  bool member = false,
   bool failLibraries = false,
   bool configured = true,
   bool answering = true,
@@ -454,6 +502,13 @@ Future<void> _pump(
         // A sheet that answered, by default one that sends no flags.
         plexCapabilitiesProvider.overrideWith(
           (ref) async => capabilities ?? _capabilities(),
+        ),
+        // What the box says about itself, on the MediaBrowser servers.
+        jellyfinServerFactsProvider.overrideWith((ref) async => facts),
+        jellyfinCredentialKindProvider.overrideWith(
+          (ref) async => member
+              ? JellyfinCredentialKind.user
+              : JellyfinCredentialKind.administrator,
         ),
         // The reachability probe the identity line reads.
         serviceSummaryProvider.overrideWith(
@@ -553,3 +608,11 @@ PlexServerCapabilities _capabilities({bool? subscription, bool? multiuser}) =>
       multiuser: multiuser,
       transcoderActiveVideoSessions: 0,
     );
+
+/// What the MediaBrowser servers' `/System/Info` answers in these tests.
+const _facts = JellyfinServerFacts(
+  serverName: 'basement',
+  operatingSystem: 'Linux',
+  version: '10.11.11',
+  hasUpdateAvailable: false,
+);

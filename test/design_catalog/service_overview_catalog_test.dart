@@ -868,6 +868,17 @@ void main() {
         height: 700,
       ),
       CatalogScene(
+        'StreamOverviewScreen(service: emby) · the Server region on a '
+        'MediaBrowser server: the box\'s name, its platform and whether it '
+        'holds an update, from /System/Info',
+        (_) => const EmbyWorldScope(
+          child: StreamOverviewScreen(service: ServiceKey.emby, topPadding: 0),
+        ),
+        width: 390,
+        height: 1500,
+        id: 'emby-server-facts',
+      ),
+      CatalogScene(
         'StreamOverviewScreen(service: emby) · a desktop window at 1280: Now '
         'playing and the Libraries side by side, the watching rails across '
         'below them',

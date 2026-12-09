@@ -112,6 +112,7 @@ import 'package:cupola/features/stream/presentation/stream_overview_screen.dart'
 import 'package:cupola/features/transmission/presentation/transmission_overview_screen.dart';
 import 'package:cupola/features/unraid/presentation/unraid_overview_screen.dart';
 import 'package:cupola/features/unraid/presentation/unraid_screen.dart';
+import 'package:cupola/features/stream/domain/stream_view.dart';
 import 'package:cupola/features/stream/presentation/stream_libraries_screen.dart';
 import 'package:cupola/features/stream/presentation/stream_library_screen.dart';
 import 'package:cupola/features/settings/presentation/settings_appearance_screen.dart';
@@ -1534,6 +1535,56 @@ void main() {
       expect(find.byType(StreamLibrariesScreen), findsOneWidget);
     });
 
+    testWidgets('Plex playlists are the Libraries tab\'s second view, and the '
+        'tab they shipped as lands there in one hop', (tester) async {
+      final container = await _pumpRouter(tester);
+      final router = container.read(routerProvider);
+
+      router.go(StreamView.playlists.location(ServiceKey.plex));
+      await tester.pumpAndSettle();
+      expect(
+        router.state.uri.toString(),
+        '${ServiceRoutes.plexLibraries}?view=playlists',
+      );
+      expect(find.byType(PlexPlaylistsScreen), findsOneWidget);
+      expect(
+        tester
+            .widget<PlexPlaylistsScreen>(find.byType(PlexPlaylistsScreen))
+            .view,
+        StreamView.playlists,
+      );
+
+      // The address playlists shipped under as a tab: one hop, the connection
+      // intact.
+      router.go('${ServiceRoutes.plexPlaylists}?i=plex-2');
+      await tester.pumpAndSettle();
+      expect(
+        router.state.uri.toString(),
+        '${ServiceRoutes.plexLibraries}?view=playlists&i=plex-2',
+      );
+      expect(
+        tester
+            .widget<PlexPlaylistsScreen>(find.byType(PlexPlaylistsScreen))
+            .instanceId,
+        'plex-2',
+      );
+
+      // The Playlists view on a MediaBrowser server: the same tab's second
+      // view, drawn from the item query rather than Plex's playlist read.
+      router.go('${ServiceRoutes.jellyfinLibraries}?view=playlists');
+      await tester.pumpAndSettle();
+      expect(find.byType(JellyfinPlaylistsScreen), findsOneWidget);
+      expect(find.byType(PlexPlaylistsScreen), findsNothing);
+      expect(
+        tester
+            .widget<JellyfinPlaylistsScreen>(
+              find.byType(JellyfinPlaylistsScreen),
+            )
+            .service,
+        ServiceKey.jellyfin,
+      );
+    });
+
     testWidgets('the pre-tab spellings cross in ONE hop, query intact', (
       tester,
     ) async {
@@ -2454,7 +2505,8 @@ void main() {
         ),
         ServiceTab.activity: find.byType(PlexActivityScreen),
         ServiceTab.devices: find.byType(PlexDevicesScreen),
-        ServiceTab.playlists: find.byType(PlexPlaylistsScreen),
+        ServiceTab.users: find.byType(PlexUsersScreen),
+        ServiceTab.tasks: find.byType(PlexTasksScreen),
       },
     };
 
