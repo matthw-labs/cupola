@@ -20,3 +20,5 @@ The board draws the rows as one group with hairlines; the page keeps `ServiceLis
 ## Scenes
 
 Every row named; All, with a resolved row; the Resolve confirm drawn on a scene-local navigator; a title that did not answer; twice the reading size.
+
+On a wide window the Issues tab's rows read in the 720 reading well, not across the page; the catalog draws it at 1280 wide and at a tablet's 1180.

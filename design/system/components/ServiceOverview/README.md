@@ -47,6 +47,8 @@ Each sheet is drawn in the dark and the light room; the desktop window with two 
 - Lidarr's Overview rail, *Recently added*: the artists round at the rail's width, the album count under each, as in the Library. A rail of titles stays a 2:3 poster.
 - Text at 200%: loaded, the library timed out, the row shapes, Tracearr's Overview and Unraid's.
 
+On a wide window Tracearr's History's rows read in the 720 reading well, not across the page; the catalog draws it at 1280 wide and at a tablet's 1180.
+
 ## Do / don't
 
 - Do pass the `ServiceKey` and let the furniture resolve every ink; never hand it a colour.
