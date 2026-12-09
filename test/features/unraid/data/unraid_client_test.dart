@@ -75,6 +75,95 @@ void main() {
       expect(array.disks[1].hasErrors, isTrue);
     });
 
+    test('getArray asks for each slot\'s id and filesystem use', () async {
+      final adapter = CapturingHttpAdapter(
+        response: jsonFixtureMap('unraid/array.json'),
+      );
+      final array = await _client(adapter).getArray();
+
+      final query = (adapter.lastBody as Map)['query'] as String;
+      for (final field in ['id', 'fsSize', 'fsFree', 'fsUsed']) {
+        expect(query, contains(field), reason: field);
+      }
+      final slot = array.disks[1];
+      expect(slot.id, 'disk:disk2');
+      expect(slot.fsSizeKilobytes, 17179869184);
+      expect(slot.fsUsedFraction, closeTo(2 / 3, 0.001));
+    });
+
+    test('getDisk asks by id and reads the SMART verdict and serial', () async {
+      final adapter = CapturingHttpAdapter(
+        response: jsonFixtureMap('unraid/disk.json'),
+      );
+      final disk = await _client(adapter).getDisk('disk:disk1');
+
+      final body = adapter.lastBody as Map<String, dynamic>;
+      expect(body['query'], contains(r'disk(id: $id)'));
+      expect(body['variables'], {'id': 'disk:disk1'});
+      expect(disk.serial, 'WD-WCC7K1234567');
+      expect(disk.smartStatus, 'OK');
+      expect(disk.sizeBytes, 4000787030016);
+      expect(disk.interfaceType, 'SATA');
+      expect(disk.isSpinning, isTrue);
+    });
+
+    test(
+      'getDisk answers invalidResponse when the server sent no disk',
+      () async {
+        final adapter = CapturingHttpAdapter(
+          response: {
+            'data': {'disk': null},
+          },
+        );
+        await expectLater(
+          _client(adapter).getDisk('disk:gone'),
+          throwsA(
+            isA<UnraidException>().having(
+              (e) => e.reason,
+              'reason',
+              ServiceFailureReason.invalidResponse,
+            ),
+          ),
+        );
+      },
+    );
+
+    test('getServices reads the name, state, start and version', () async {
+      final adapter = CapturingHttpAdapter(
+        response: jsonFixtureMap('unraid/services.json'),
+      );
+      final services = await _client(adapter).getServices();
+
+      expect(services, hasLength(2));
+      expect(services.first.name, 'SMB');
+      expect(services.first.online, isTrue);
+      expect(services.first.version, '1.0');
+      expect(services.first.startedAt, isNotNull);
+      expect(services.last.online, isFalse);
+      expect(services.last.startedAt, isNull);
+      final query = (adapter.lastBody as Map)['query'] as String;
+      expect(query, contains('services {'));
+      expect(query, contains('uptime { timestamp }'));
+    });
+
+    test('getVars reads the box settings and drops empty NTP slots', () async {
+      final adapter = CapturingHttpAdapter(
+        response: jsonFixtureMap('unraid/vars.json'),
+      );
+      final vars = await _client(adapter).getVars();
+
+      expect(vars.hostname, 'tower');
+      expect(vars.timeZone, 'Europe/Rome');
+      expect(vars.ntpServers, ['pool.ntp.org']);
+      expect(vars.httpPort, 80);
+      expect(vars.httpsPort, 443);
+      expect(vars.useSsl, isTrue);
+      expect(vars.useSsh, isTrue);
+      expect(vars.sshPort, 22);
+      expect(vars.useTelnet, isFalse);
+      expect(vars.startArray, isTrue);
+    });
+
     test(
       'getDockerContainers strips the leading slash and flags running',
       () async {
@@ -173,6 +262,55 @@ void main() {
         );
       },
     );
+
+    test('getShares reads the placement fields the SDL has, and asks for '
+        'them', () async {
+      final adapter = CapturingHttpAdapter(
+        response: jsonFixtureMap('unraid/shares.json'),
+      );
+      final share = (await _client(adapter).getShares()).first;
+
+      final query = (adapter.lastBody as Map)['query'] as String;
+      for (final field in [
+        'free',
+        'include',
+        'exclude',
+        'allocator',
+        'splitLevel',
+        'floor',
+      ]) {
+        expect(query, contains(field), reason: field);
+      }
+      // `cow` and `color` are in the SDL with a one-word doc line each and no
+      // established meaning, so the document leaves them out.
+      expect(query, isNot(contains('cow')));
+      expect(query, isNot(contains('color')));
+
+      expect(share.freeKilobytes, 4000000000);
+      expect(share.include, ['disk1', 'disk2']);
+      expect(share.allocator, 'highwater');
+      expect(share.splitLevel, 'auto');
+      expect(share.floor, '0');
+    });
+
+    test('the container list asks for the image, ports and size, and reads '
+        'them', () async {
+      final adapter = CapturingHttpAdapter(
+        response: jsonFixtureMap('unraid/docker.json'),
+      );
+      final containers = await _client(adapter).getDockerContainers();
+
+      final query = (adapter.lastBody as Map)['query'] as String;
+      for (final field in ['image', 'ports {', 'sizeRootFs']) {
+        expect(query, contains(field), reason: field);
+      }
+      final plex = containers.first;
+      expect(plex.image, endsWith('plex:latest'));
+      expect(plex.sizeBytes, 2147483648);
+      expect(plex.ports.single.privatePort, 8080);
+      expect(plex.ports.single.publicPort, 8080);
+      expect(plex.ports.single.protocol, 'TCP');
+    });
 
     test('uses variables for VM mutations', () async {
       final adapter = CapturingHttpAdapter(

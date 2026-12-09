@@ -3,7 +3,11 @@
     "array": {
       "state": "STARTED",
       "capacity": {
-        "kilobytes": {"free": "4000000000", "used": "6000000000", "total": "10000000000"}
+        "kilobytes": {
+          "free": "4000000000",
+          "used": "6000000000",
+          "total": "10000000000"
+        }
       },
       "parityCheckStatus": {
         "status": "COMPLETED",
@@ -17,15 +21,67 @@
         "correcting": false
       },
       "parities": [
-        {"name": "parity", "status": "DISK_OK", "temp": 36, "device": "sda", "size": "17179869184", "numErrors": 0},
-        {"name": "parity2", "status": "DISK_NP", "temp": null, "device": "", "size": null, "numErrors": null}
+        {
+          "name": "parity",
+          "status": "DISK_OK",
+          "temp": 36,
+          "device": "sda",
+          "size": "17179869184",
+          "numErrors": 0,
+          "id": "disk:parity",
+          "fsSize": "17179869184",
+          "fsUsed": "11453246122",
+          "fsFree": "5726623061"
+        },
+        {
+          "name": "parity2",
+          "status": "DISK_NP",
+          "temp": null,
+          "device": "",
+          "size": null,
+          "numErrors": null,
+          "id": "disk:parity2"
+        }
       ],
       "disks": [
-        {"name": "disk1", "status": "DISK_OK", "temp": 38, "device": "sdb", "size": "17179869184", "numErrors": 0},
-        {"name": "disk2", "status": "DISK_OK", "temp": 47, "device": "sdc", "size": "17179869184", "numErrors": 3}
+        {
+          "name": "disk1",
+          "status": "DISK_OK",
+          "temp": 38,
+          "device": "sdb",
+          "size": "17179869184",
+          "numErrors": 0,
+          "id": "disk:disk1",
+          "fsSize": "17179869184",
+          "fsUsed": "11453246122",
+          "fsFree": "5726623061"
+        },
+        {
+          "name": "disk2",
+          "status": "DISK_OK",
+          "temp": 47,
+          "device": "sdc",
+          "size": "17179869184",
+          "numErrors": 3,
+          "id": "disk:disk2",
+          "fsSize": "17179869184",
+          "fsUsed": "11453246122",
+          "fsFree": "5726623061"
+        }
       ],
       "caches": [
-        {"name": "cache", "status": "DISK_OK", "temp": 41, "device": "nvme0n1", "size": "488386584", "numErrors": null}
+        {
+          "name": "cache",
+          "status": "DISK_OK",
+          "temp": 41,
+          "device": "nvme0n1",
+          "size": "488386584",
+          "numErrors": null,
+          "id": "disk:cache",
+          "fsSize": "488386584",
+          "fsUsed": "325591056",
+          "fsFree": "162795528"
+        }
       ]
     }
   }

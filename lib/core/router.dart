@@ -142,8 +142,13 @@ import 'package:cupola/features/stream/presentation/stream_item_screen.dart';
 import 'package:cupola/features/stream/presentation/stream_library_screen.dart';
 import 'package:cupola/features/jellyfin/presentation/jellyfin_tab_screens.dart';
 import 'package:cupola/features/plex/presentation/plex_tab_screens.dart';
+import 'package:cupola/features/unraid/domain/unraid_view.dart';
+import 'package:cupola/features/unraid/presentation/unraid_container_screen.dart';
+import 'package:cupola/features/unraid/presentation/unraid_disk_screen.dart';
 import 'package:cupola/features/unraid/presentation/unraid_overview_screen.dart';
 import 'package:cupola/features/unraid/presentation/unraid_screen.dart';
+import 'package:cupola/features/unraid/presentation/unraid_share_screen.dart';
+import 'package:cupola/features/unraid/presentation/unraid_system_screen.dart';
 import 'package:cupola/features/bazarr/presentation/bazarr_series_detail_screen.dart';
 import 'package:cupola/features/bazarr/presentation/bazarr_wanted_screen.dart';
 import 'package:cupola/features/dockge/presentation/dockge_overview_screen.dart';
@@ -1311,32 +1316,95 @@ RouteBase _nzbgetRoutes() => _serviceRoutes(
 
 /// Unraid.
 ///
-/// **No compatibility tail at all**, which is Unraid's own difference and the
-/// same one Transmission has: the only path it ever shipped is its bare root,
-/// because the whole service was one page with no detail to push.
+/// Six tabs: Overview, Storage (Array and Shares behind a views bar), Docker,
+/// VMs, Notifications and System. Array and Shares were two tabs of their own;
+/// merging them freed a slot for System, which reads the services and `vars`
+/// the API has always answered. The two old addresses keep a compatibility
+/// tail each, in one hop and with the query intact.
 ///
-/// Every tab has a concrete read surface. Array and Docker retain the original
-/// split, while VMs, Notifications and Shares use the corresponding GraphQL
-/// documents exposed by `UnraidClient`; write affordances remain gated by the
-/// schema capabilities returned by the instance. The screens are honest about
-/// fields the contract does not provide (for example SMART history), but no
-/// branch is left as an endpoint-blocked route.
+/// Every tab has a concrete read surface. Storage's slots and shares, the
+/// containers, the VMs and the notifications are read from their GraphQL
+/// documents; write affordances remain gated by the schema capabilities the
+/// instance reports. The screens are honest about what the contract does not
+/// provide (container mounts, share and service writes), but no branch is left
+/// as an endpoint-blocked route.
+///
+/// Three pages hang inside their tabs, each resolving from its id alone: a
+/// slot under Storage (`?id=`), a share under Storage, and a container under
+/// Docker. A slot's page reads both `array` (the slot) and `Query.disk(id)`
+/// (the drive), which is why the id is a query parameter like a TrueNAS
+/// dataset's.
 RouteBase _unraidRoutes() => _serviceRoutes(
   ServiceKey.unraid,
   roots: {
     ServiceTab.overview: (state) =>
         const UnraidOverviewScreen(topPadding: _serviceTabTopPadding),
-    ServiceTab.array: (state) =>
-        const UnraidScreen.array(topPadding: _serviceTabTopPadding),
+    ServiceTab.storage: (state) => UnraidScreen.storage(
+      view:
+          UnraidView.fromQuery(
+            ServiceTab.storage,
+            state.uri.queryParameters['view'],
+          ) ??
+          UnraidView.array,
+      topPadding: _serviceTabTopPadding,
+    ),
     ServiceTab.docker: (state) =>
         const UnraidScreen.docker(topPadding: _serviceTabTopPadding),
     ServiceTab.vms: (state) =>
         const UnraidScreen.vms(topPadding: _serviceTabTopPadding),
     ServiceTab.notifications: (state) =>
         const UnraidScreen.notifications(topPadding: _serviceTabTopPadding),
-    ServiceTab.shares: (state) =>
-        const UnraidScreen.shares(topPadding: _serviceTabTopPadding),
+    ServiceTab.system: (state) =>
+        const UnraidSystemScreen(topPadding: _serviceTabTopPadding),
   },
+  inside: {
+    ServiceTab.storage: [
+      _page(
+        'disk',
+        (state) {
+          // The id is a query parameter, so the route's page key is the same
+          // for every disk: keyed by id, one disk's scroll offset and state
+          // never reach another's page.
+          final id = state.uri.queryParameters['id']!;
+          return UnraidDiskScreen(key: ValueKey(id), diskId: id);
+        },
+        redirect: (context, state) =>
+            (state.uri.queryParameters['id'] ?? '').isEmpty
+            ? ServiceRoutes.unraidStorage
+            : null,
+      ),
+      _page(
+        'share',
+        (state) {
+          final id = state.uri.queryParameters['id']!;
+          return UnraidShareScreen(key: ValueKey(id), shareId: id);
+        },
+        redirect: (context, state) =>
+            (state.uri.queryParameters['id'] ?? '').isEmpty
+            ? UnraidView.shares.location
+            : null,
+      ),
+    ],
+    ServiceTab.docker: [
+      _page(
+        'container',
+        (state) {
+          final id = state.uri.queryParameters['id']!;
+          return UnraidContainerScreen(key: ValueKey(id), containerId: id);
+        },
+        redirect: (context, state) =>
+            (state.uri.queryParameters['id'] ?? '').isEmpty
+            ? ServiceRoutes.unraidDocker
+            : null,
+      ),
+    ],
+  },
+  // The two pre-Storage-tab addresses land in one hop: Array is the Storage
+  // tab's own root, Shares is its second view. The query survives the hop.
+  tails: [
+    _tail('array', (_) => ServiceRoutes.unraidStorage),
+    _tail('shares', (_) => UnraidView.shares.location),
+  ],
 );
 
 /// Transmission. Its own difference is that it needs **no compatibility tail

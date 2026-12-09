@@ -497,6 +497,15 @@ final _britishSpelling = RegExp(
 /// The words that stay, each with the reason it is not the banned state.
 const _allowed = <({String file, String literal, String reason})>[
   (
+    file: 'lib/features/unraid/data/unraid_client.dart',
+    literal:
+        'query { services { id name online uptime { timestamp } version } }',
+    reason:
+        'the field `Service.online` as Unraid spells it in the GraphQL '
+        'document, read off the wire; the page prints running or stopped and '
+        'never this word',
+  ),
+  (
     file: 'lib/features/settings/domain/service_key.dart',
     literal:
         'Unraid 7.2 and later have the API built in; on an older release, '

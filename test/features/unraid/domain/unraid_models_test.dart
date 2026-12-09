@@ -392,4 +392,110 @@ void main() {
     expect(share.sizeKilobytes, isNull);
     expect(share.usedFraction, isNull);
   });
+
+  test('a slot reads its id, its filesystem and its errors apart', () {
+    final disk = UnraidDisk.fromJson({
+      'id': 'disk:disk1',
+      'name': 'disk1',
+      'status': 'DISK_OK',
+      'temp': 38,
+      'size': '17179869184',
+      'device': 'sdb',
+      'numErrors': '3',
+      'fsSize': '17179869184',
+      'fsUsed': '8589934592',
+      'fsFree': '8589934592',
+    });
+    expect(disk.id, 'disk:disk1');
+    expect(disk.sizeKilobytes, 17179869184);
+    expect(disk.numErrors, 3);
+    expect(disk.hasErrors, isTrue);
+    expect(disk.fsUsedFraction, 0.5);
+  });
+
+  test('a parity slot has no filesystem, and that is null, not zero', () {
+    final parity = UnraidDisk.fromJson({
+      'id': 'disk:parity',
+      'name': 'parity',
+      'status': 'DISK_OK',
+      'temp': 34,
+    });
+    expect(parity.fsSizeKilobytes, isNull);
+    expect(parity.fsUsedFraction, isNull);
+  });
+
+  test('a physical disk reads the SMART verdict and the serial', () {
+    final disk = UnraidPhysicalDisk.fromJson({
+      'id': 'disk:disk1',
+      'device': '/dev/sdb',
+      'type': 'HDD',
+      'name': 'WDC WD40EFRX',
+      'vendor': 'Western Digital',
+      'size': 4000787030016.0,
+      'serialNum': 'WD-WCC7K1234567',
+      'interfaceType': 'SATA',
+      'smartStatus': 'OK',
+      'temperature': 38.0,
+      'isSpinning': true,
+    });
+    expect(disk.sizeBytes, 4000787030016);
+    expect(disk.smartStatus, 'OK');
+    expect(disk.serial, 'WD-WCC7K1234567');
+    expect(disk.isSpinning, isTrue);
+  });
+
+  test('a share reads the placement fields, and an absent list is empty', () {
+    final share = UnraidShare.fromJson({
+      'id': 'share:media',
+      'name': 'media',
+      'free': '400',
+      'include': ['disk1', 'disk2'],
+      'allocator': 'highwater',
+      'splitLevel': 'auto',
+      'floor': '0',
+    });
+    expect(share.freeKilobytes, 400);
+    expect(share.include, ['disk1', 'disk2']);
+    expect(share.exclude, isEmpty);
+    expect(share.allocator, 'highwater');
+    expect(share.splitLevel, 'auto');
+    expect(share.floor, '0');
+  });
+
+  test('a service keeps an unanswered state apart from being down', () {
+    final unknown = UnraidService.fromJson({'id': 'service:x', 'name': 'X'});
+    expect(unknown.online, isNull);
+    expect(unknown.startedAt, isNull);
+
+    final down = UnraidService.fromJson({
+      'id': 'service:docker',
+      'name': 'Docker',
+      'online': false,
+      'uptime': {'timestamp': '2026-11-26T03:00:00.000Z'},
+    });
+    expect(down.online, isFalse);
+    expect(down.startedAt, isNotNull);
+  });
+
+  test('vars read the ports and the switches, each nullable on its own', () {
+    final vars = UnraidVars.fromJson({
+      'name': 'tower',
+      'timeZone': 'Europe/Rome',
+      'useNtp': true,
+      'ntpServer1': 'pool.ntp.org',
+      'ntpServer2': '',
+      'port': 80,
+      'useSsl': false,
+      'useSsh': true,
+      'portssh': 22,
+    });
+    expect(vars.ntpServers, ['pool.ntp.org']);
+    expect(vars.httpPort, 80);
+    expect(vars.httpsPort, isNull);
+    expect(vars.useSsl, isFalse);
+    expect(vars.useSsh, isTrue);
+    expect(vars.sshPort, 22);
+    expect(vars.useTelnet, isNull);
+    expect(vars.startArray, isNull);
+  });
 }

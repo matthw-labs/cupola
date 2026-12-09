@@ -66,8 +66,11 @@ class UnraidCatalogApi implements HttpClientAdapter {
       'metrics' => metrics,
       'info' ||
       'array' ||
+      'disk' ||
       'vms' ||
       'shares' ||
+      'services' ||
+      'vars' ||
       'notifications' ||
       'me' => UnraidCatalogAnswer.answers,
       _ => UnraidCatalogAnswer.unknown,
@@ -255,14 +258,92 @@ Map<String, Object?> get _world => {
       'name': 'media',
       'used': '8000000000',
       'size': '12000000000',
+      'free': '4000000000',
+      'include': ['disk1', 'disk2', 'disk3'],
+      'exclude': <Object?>[],
+      'cache': false,
+      'comment': 'Movies, series and music',
+      'allocator': 'highwater',
+      'splitLevel': 'auto',
+      'floor': '0',
     },
     {
       'id': 'share:backups',
       'name': 'backups',
       'used': '200000000',
       'size': '1000000000',
+      'free': '800000000',
+      'include': <Object?>[],
+      'exclude': ['disk2'],
+      'cache': true,
+      'comment': 'Nightly backups',
+      'allocator': 'fill-up',
+      'splitLevel': '2',
+      'floor': '50GB',
     },
   ],
+  'disk': {
+    'id': 'disk:disk4',
+    'device': '/dev/sdf',
+    'type': 'HDD',
+    'name': 'WDC WD40EFRX-68N32N0',
+    'vendor': 'Western Digital',
+    'size': 4000787030016,
+    'serialNum': 'WD-WCC7K1234567',
+    'interfaceType': 'SATA',
+    'smartStatus': 'OK',
+    'temperature': 39.0,
+    'isSpinning': true,
+  },
+  'services': [
+    {
+      'id': 'service:smb',
+      'name': 'SMB',
+      'online': true,
+      'uptime': {
+        'timestamp': catalogNow
+            .subtract(const Duration(days: 13))
+            .toUtc()
+            .toIso8601String(),
+      },
+      'version': '1.0',
+    },
+    {
+      'id': 'service:nginx',
+      'name': 'NGINX',
+      'online': true,
+      'uptime': {
+        'timestamp': catalogNow
+            .subtract(const Duration(days: 2))
+            .toUtc()
+            .toIso8601String(),
+      },
+      'version': '1.24.0',
+    },
+    {
+      'id': 'service:docker',
+      'name': 'Docker',
+      'online': false,
+      'uptime': null,
+      'version': '27.0',
+    },
+  ],
+  'vars': {
+    'id': 'vars',
+    'name': 'tower',
+    'timeZone': 'Europe/Rome',
+    'useNtp': true,
+    'ntpServer1': 'pool.ntp.org',
+    'ntpServer2': 'time.cloudflare.com',
+    'port': 80,
+    'portssl': 443,
+    'useSsl': true,
+    'useSsh': true,
+    'portssh': 22,
+    'useTelnet': false,
+    'porttelnet': 23,
+    'startArray': true,
+  },
   'metrics': {
     'cpu': {'percentTotal': 12.4},
     'memory': {
@@ -285,11 +366,16 @@ Map<String, Object?> _slot(
   int? errors,
   int size = 18 * 1024 * 1024 * 1024 * 1024,
 }) => {
+  'id': 'disk:$name',
   'name': name,
   'status': 'DISK_OK',
   'temp': temp,
   'device': device,
   'size': '${size ~/ 1024}',
+  'fsSize': '${size ~/ 1024}',
+  // Two thirds used, so the slot's page has a fraction to print.
+  'fsUsed': '${size ~/ 1024 ~/ 3 * 2}',
+  'fsFree': '${size ~/ 1024 ~/ 3}',
   'numErrors': ?errors,
   'type': 'DATA',
   'idx': index + 1,
@@ -308,6 +394,12 @@ Map<String, Object?> _container(
   'status': status,
   'autoStart': autoStart,
   'isUpdateAvailable': update,
+  'image': 'lscr.io/linuxserver/$name:latest',
+  'sizeRootFs': 2147483648,
+  'ports': [
+    {'ip': '0.0.0.0', 'privatePort': 8080, 'publicPort': 8080, 'type': 'TCP'},
+    {'ip': '0.0.0.0', 'privatePort': 8443, 'publicPort': 8443, 'type': 'TCP'},
+  ],
 };
 
 /// The overrides an Unraid scene adds to a configured connection at

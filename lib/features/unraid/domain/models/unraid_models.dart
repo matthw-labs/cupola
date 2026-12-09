@@ -259,17 +259,44 @@ class UnraidShare {
     required this.name,
     this.usedKilobytes,
     this.sizeKilobytes,
+    this.freeKilobytes,
     this.comment = '',
     this.cached,
     this.luksStatus = '',
+    this.include = const [],
+    this.exclude = const [],
+    this.allocator = '',
+    this.splitLevel = '',
+    this.floor = '',
   });
   final String id;
   final String name;
   final int? usedKilobytes;
   final int? sizeKilobytes;
+  final int? freeKilobytes;
   final String comment;
   final bool? cached;
   final String luksStatus;
+
+  /// The disks the share is allowed to use (`include`), empty when Unraid
+  /// reported none: that is every disk, the same reading Unraid's own pages
+  /// give it.
+  final List<String> include;
+
+  /// The disks the share may not use (`exclude`), empty when it named none.
+  final List<String> exclude;
+
+  /// How Unraid fills the disks (`allocator`: `highwater`, `fill-up`), empty
+  /// when it said none.
+  final String allocator;
+
+  /// How deep a directory may nest across disks (`splitLevel`), empty when it
+  /// said none.
+  final String splitLevel;
+
+  /// The smallest free space a disk must have to be used (`floor`), empty when
+  /// it said none.
+  final String floor;
 
   double? get usedFraction =>
       usedKilobytes != null && sizeKilobytes != null && sizeKilobytes! > 0
@@ -281,10 +308,132 @@ class UnraidShare {
     name: stringOrNull(json['name']) ?? 'Unnamed share',
     usedKilobytes: intOrNull(json['used']),
     sizeKilobytes: intOrNull(json['size']),
+    freeKilobytes: intOrNull(json['free']),
     comment: json['comment']?.toString() ?? '',
     cached: json['cache'] is bool ? json['cache'] as bool : null,
     luksStatus: json['luksStatus']?.toString() ?? '',
+    include: _strings(json['include']),
+    exclude: _strings(json['exclude']),
+    allocator: (json['allocator'] ?? '').toString().trim(),
+    splitLevel: (json['splitLevel'] ?? '').toString().trim(),
+    floor: (json['floor'] ?? '').toString().trim(),
   );
+}
+
+/// A list of names as Unraid sent it, empty for anything else. Used for a
+/// share's include and exclude lists, both typed `[String!]` and nullable.
+List<String> _strings(Object? raw) => raw is List
+    ? List.unmodifiable([
+        for (final item in raw)
+          if (item != null && item.toString().trim().isNotEmpty)
+            item.toString().trim(),
+      ])
+    : const [];
+
+/// A service Unraid runs (`Query.services`), read only.
+///
+/// Both captures declare `Query.services` and no service mutation, so this is
+/// a fact to read, never a control: the System tab says so on the row.
+class UnraidService {
+  const UnraidService({
+    required this.id,
+    required this.name,
+    this.online,
+    this.startedAt,
+    this.version = '',
+  });
+
+  final String id;
+  final String name;
+
+  /// `online`, when the server said. Null is "did not say", never "down".
+  final bool? online;
+
+  /// `uptime { timestamp }`: when the service started, not how long it has
+  /// run. Null when the server sent none or a value this app cannot read.
+  final DateTime? startedAt;
+
+  final String version;
+
+  factory UnraidService.fromJson(Map<String, dynamic> json) {
+    final uptime = (json['uptime'] as Map?)?.cast<String, dynamic>();
+    return UnraidService(
+      id: json['id']?.toString() ?? '',
+      name: stringOrNull(json['name']) ?? 'Service',
+      online: json['online'] is bool ? json['online'] as bool : null,
+      startedAt: DateTime.tryParse(uptime?['timestamp']?.toString() ?? ''),
+      version: (json['version'] ?? '').toString().trim(),
+    );
+  }
+}
+
+/// The box's own settings (`vars`), read only.
+///
+/// Every field is nullable and each null means "Unraid did not say": a port
+/// nobody sent is not port 0, and a switch nobody sent is not off.
+class UnraidVars {
+  const UnraidVars({
+    this.hostname = '',
+    this.timeZone = '',
+    this.useNtp,
+    this.ntpServers = const [],
+    this.httpPort,
+    this.httpsPort,
+    this.useSsl,
+    this.useSsh,
+    this.sshPort,
+    this.useTelnet,
+    this.telnetPort,
+    this.startArray,
+  });
+
+  final String hostname;
+  final String timeZone;
+  final bool? useNtp;
+
+  /// The NTP servers Unraid has configured, in the order it holds them, empty
+  /// slots dropped. Empty when it named none.
+  final List<String> ntpServers;
+
+  final int? httpPort;
+  final int? httpsPort;
+  final bool? useSsl;
+  final bool? useSsh;
+  final int? sshPort;
+  final bool? useTelnet;
+  final int? telnetPort;
+
+  /// Whether the array starts with the server (`startArray`).
+  final bool? startArray;
+
+  factory UnraidVars.fromJson(Map<String, dynamic> json) {
+    final ntp = [
+      for (final key in const [
+        'ntpServer1',
+        'ntpServer2',
+        'ntpServer3',
+        'ntpServer4',
+      ])
+        if ((json[key] ?? '').toString().trim().isNotEmpty)
+          json[key].toString().trim(),
+    ];
+    return UnraidVars(
+      hostname: (json['name'] ?? '').toString().trim(),
+      timeZone: (json['timeZone'] ?? '').toString().trim(),
+      useNtp: json['useNtp'] is bool ? json['useNtp'] as bool : null,
+      ntpServers: List.unmodifiable(ntp),
+      httpPort: intOrNull(json['port']),
+      httpsPort: intOrNull(json['portssl']),
+      useSsl: json['useSsl'] is bool ? json['useSsl'] as bool : null,
+      useSsh: json['useSsh'] is bool ? json['useSsh'] as bool : null,
+      sshPort: intOrNull(json['portssh']),
+      useTelnet: json['useTelnet'] is bool ? json['useTelnet'] as bool : null,
+      telnetPort: intOrNull(json['porttelnet']),
+      startArray: json['startArray'] is bool
+          ? json['startArray'] as bool
+          : null,
+    );
+  }
 }
 
 /// System information (`info`).
@@ -533,10 +682,20 @@ class UnraidDisk {
     required this.name,
     required this.status,
     required this.temp,
+    this.id = '',
     this.sizeKilobytes,
     this.device = '',
     this.numErrors,
+    this.fsSizeKilobytes,
+    this.fsFreeKilobytes,
+    this.fsUsedKilobytes,
   });
+
+  /// Unraid's `PrefixedID` for the slot (`ArrayDisk.id`): what
+  /// `Query.disk(id)` is asked with, and what a slot's page is keyed by.
+  /// Empty when the array answered without one, which the page treats as a
+  /// slot with no page.
+  final String id;
 
   final String name;
   final String status;
@@ -558,9 +717,25 @@ class UnraidDisk {
   /// nobody sent has not reported no errors.
   final int? numErrors;
 
+  /// The filesystem's total, free and used size in **kilobytes**
+  /// (`fsSize`, `fsFree`, `fsUsed`), null when Unraid sent none: parity drives
+  /// carry no filesystem, so these are absent there rather than zero.
+  final int? fsSizeKilobytes;
+  final int? fsFreeKilobytes;
+  final int? fsUsedKilobytes;
+
   /// Whether the drive has logged at least one unrecoverable error, which is an
   /// amber fault on its row.
   bool get hasErrors => (numErrors ?? 0) > 0;
+
+  /// The filesystem's used share, 0 to 1, or null when the slot reported no
+  /// filesystem capacity to divide by.
+  double? get fsUsedFraction {
+    final total = fsSizeKilobytes;
+    final used = fsUsedKilobytes;
+    if (total == null || used == null || total <= 0) return null;
+    return (used / total).clamp(0, 1).toDouble();
+  }
 
   /// Unraid's own default warning threshold, and the one the array board
   /// prints ("above the 45 °C warning threshold"). A drive at 47 °C is a fault
@@ -615,12 +790,92 @@ class UnraidDisk {
 
   factory UnraidDisk.fromJson(Map<String, dynamic> json) {
     return UnraidDisk(
+      id: json['id']?.toString() ?? '',
       name: (json['name'] ?? 'disk').toString(),
       status: (json['status'] ?? '').toString(),
       temp: intOrNull(json['temp']),
       sizeKilobytes: intOrNull(json['size']),
       device: (json['device'] ?? '').toString().trim(),
       numErrors: intOrNull(json['numErrors']),
+      fsSizeKilobytes: intOrNull(json['fsSize']),
+      fsFreeKilobytes: intOrNull(json['fsFree']),
+      fsUsedKilobytes: intOrNull(json['fsUsed']),
+    );
+  }
+}
+
+/// A physical disk as `Query.disk(id)` answers it (`Disk`).
+///
+/// The facts the slot's own row cannot carry: the model and vendor, the SMART
+/// verdict, the serial number, and the interface. The `Disk` type is keyed by
+/// the same `PrefixedID` an `ArrayDisk` carries, which is how a slot's page
+/// asks for the drive behind it.
+///
+/// `smartStatus` is an enum of two values in both captures (`OK`, `UNKNOWN`),
+/// so it is read as a verdict, never as a history: it says whether SMART is
+/// happy now, not what the attributes are.
+class UnraidPhysicalDisk {
+  const UnraidPhysicalDisk({
+    required this.id,
+    this.device = '',
+    this.type = '',
+    this.name = '',
+    this.vendor = '',
+    this.sizeBytes,
+    this.serial = '',
+    this.interfaceType = '',
+    this.smartStatus = '',
+    this.temperature,
+    this.isSpinning,
+  });
+
+  final String id;
+
+  /// The device path (`/dev/sdb`), empty when Unraid said none.
+  final String device;
+
+  /// The kind of drive (`HDD`, `SSD`), empty when Unraid said none.
+  final String type;
+
+  /// The model name (`WDC WD40EFRX-68N32N0`).
+  final String name;
+
+  final String vendor;
+
+  /// Total size in **bytes** (`Disk.size` is a float of bytes, not kilobytes
+  /// as an `ArrayDisk`'s is).
+  final int? sizeBytes;
+
+  final String serial;
+
+  /// `SATA`, `SAS`, `USB`, `PCIE` or `UNKNOWN`.
+  final String interfaceType;
+
+  /// `OK` or `UNKNOWN`: SMART's verdict now.
+  final String smartStatus;
+
+  /// Celsius, or null when the drive answered without one.
+  final double? temperature;
+
+  /// Whether the platters are spinning, or null when Unraid did not say.
+  final bool? isSpinning;
+
+  factory UnraidPhysicalDisk.fromJson(Map<String, dynamic> json) {
+    final size = doubleOrNull(json['size']);
+    return UnraidPhysicalDisk(
+      id: json['id']?.toString() ?? '',
+      device: (json['device'] ?? '').toString().trim(),
+      type: (json['type'] ?? '').toString().trim(),
+      name: (json['name'] ?? '').toString().trim(),
+      vendor: (json['vendor'] ?? '').toString().trim(),
+      sizeBytes: size?.round(),
+      serial: (json['serialNum'] ?? '').toString().trim(),
+      interfaceType: (json['interfaceType'] ?? '').toString().trim(),
+      smartStatus: (json['smartStatus'] ?? '').toString().trim(),
+      temperature: doubleOrNull(json['temperature']),
+      isSpinning: json['isSpinning'] is bool
+          ? json['isSpinning'] as bool
+          : null,
     );
   }
 }
@@ -708,6 +963,34 @@ final _exitPattern = RegExp(
   caseSensitive: false,
 );
 
+/// One published port of a container (`ContainerPort`).
+///
+/// `Port` is a scalar of the schema, served as a number or a string by
+/// server; both are read and an unreadable one stays null rather than 0.
+class UnraidContainerPort {
+  const UnraidContainerPort({
+    this.ip = '',
+    this.privatePort,
+    this.publicPort,
+    this.protocol = '',
+  });
+
+  final String ip;
+  final int? privatePort;
+  final int? publicPort;
+
+  /// `TCP` or `UDP`, empty when Unraid sent none.
+  final String protocol;
+
+  factory UnraidContainerPort.fromJson(Map<String, dynamic> json) =>
+      UnraidContainerPort(
+        ip: (json['ip'] ?? '').toString().trim(),
+        privatePort: intOrNull(json['privatePort']),
+        publicPort: intOrNull(json['publicPort']),
+        protocol: (json['type'] ?? '').toString().trim(),
+      );
+}
+
 /// A Docker container (`docker { containers }`).
 class UnraidDockerContainer {
   const UnraidDockerContainer({
@@ -720,6 +1003,9 @@ class UnraidDockerContainer {
     required this.exitCode,
     required this.age,
     this.isUpdateAvailable = false,
+    this.image = '',
+    this.ports = const [],
+    this.sizeBytes,
   });
 
   final String id;
@@ -750,6 +1036,16 @@ class UnraidDockerContainer {
   /// the API at the floor (4.25.3) and a button whose document the server
   /// rejects is worse than a badge that only says so.
   final bool isUpdateAvailable;
+
+  /// The image the container runs (`image`), empty when Unraid sent none.
+  final String image;
+
+  /// The ports it publishes (`ports`), empty when none are published.
+  final List<UnraidContainerPort> ports;
+
+  /// `sizeRootFs`: the bytes its filesystem takes, null when the server did
+  /// not say.
+  final int? sizeBytes;
 
   bool get running => condition == UnraidContainerCondition.running;
 
@@ -783,6 +1079,9 @@ class UnraidDockerContainer {
     required String status,
     required bool autoStart,
     bool isUpdateAvailable = false,
+    String image = '',
+    List<UnraidContainerPort> ports = const [],
+    int? sizeBytes,
   }) {
     final trimmed = status.trim();
     final lower = trimmed.toLowerCase();
@@ -845,6 +1144,9 @@ class UnraidDockerContainer {
       exitCode: exitCode,
       age: age,
       isUpdateAvailable: isUpdateAvailable,
+      image: image.trim(),
+      ports: ports,
+      sizeBytes: sizeBytes,
     );
   }
 
@@ -856,6 +1158,7 @@ class UnraidDockerContainer {
     } else {
       name = (json['name'] ?? 'container').toString();
     }
+    final size = doubleOrNull(json['sizeRootFs']);
     return _parse(
       id: (json['id'] ?? '').toString(),
       name: name,
@@ -863,6 +1166,13 @@ class UnraidDockerContainer {
       status: (json['status'] ?? '').toString(),
       autoStart: json['autoStart'] == true,
       isUpdateAvailable: json['isUpdateAvailable'] == true,
+      image: (json['image'] ?? '').toString(),
+      ports: [
+        for (final port in (json['ports'] as List?) ?? const [])
+          if (port is Map)
+            UnraidContainerPort.fromJson(port.cast<String, dynamic>()),
+      ],
+      sizeBytes: size?.round(),
     );
   }
 }

@@ -107,6 +107,7 @@ import 'package:cupola/features/transmission/presentation/transmission_provider.
 import 'package:cupola/features/transmission/presentation/transmission_tab_screens.dart';
 import 'package:cupola/features/unraid/presentation/unraid_provider.dart';
 import 'package:cupola/features/unraid/presentation/unraid_screen.dart';
+import 'package:cupola/features/unraid/presentation/unraid_system_screen.dart';
 
 import '../../../test_helpers/capability_overrides.dart';
 import '../../../test_helpers/fake_api_client.dart';
@@ -846,18 +847,33 @@ void main() {
       await pumpHosted(
         tester,
         service: ServiceKey.unraid,
-        tab: ServiceTab.array,
+        tab: ServiceTab.storage,
         overrides: [
           serviceSummaryProvider(
             ServiceKey.unraid,
           ).overrideWith((ref) => _pending()),
           unraidArrayProvider.overrideWith((ref) => _pending()),
         ],
-        child: const UnraidScreen.array(topPadding: _hostedTopPadding),
+        child: const UnraidScreen.storage(topPadding: _hostedTopPadding),
       );
 
       // No tab root prints a heading (the tab bar names the place), so the
       // first thing on the page is the slots' skeleton.
+      expectClearsTheBar(tester, find.byType(ListRowsShimmer));
+    });
+
+    testWidgets('Unraid System starts below the tab bar', (tester) async {
+      await pumpHosted(
+        tester,
+        service: ServiceKey.unraid,
+        tab: ServiceTab.system,
+        overrides: [
+          unraidServicesProvider.overrideWith((ref) => _pending()),
+          unraidVarsProvider.overrideWith((ref) => _pending()),
+        ],
+        child: const UnraidSystemScreen(topPadding: _hostedTopPadding),
+      );
+
       expectClearsTheBar(tester, find.byType(ListRowsShimmer));
     });
 

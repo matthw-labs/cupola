@@ -682,7 +682,7 @@ Future<List<DashboardDecision>> _unraidAlertDecisions(
         reason: alert.reason,
         occurredAt: alert.occurredAt,
         route: alert.isDisk
-            ? ServiceRoutes.unraidArray
+            ? ServiceRoutes.unraidStorage
             : ServiceRoutes.unraidNotifications,
         instanceId: source.instanceId,
         connectionName: source.name,

@@ -117,6 +117,11 @@ _tabDetailPaths = [
   (service: ServiceKey.sonarr, tab: ServiceTab.library, path: 'series/:id'),
   (service: ServiceKey.lidarr, tab: ServiceTab.library, path: 'artist/:id'),
   (service: ServiceKey.readarr, tab: ServiceTab.library, path: 'author/:id'),
+  // Unraid's three detail pages: a slot and a share under Storage, a
+  // container under Docker. Each resolves from its id in the query.
+  (service: ServiceKey.unraid, tab: ServiceTab.storage, path: 'disk'),
+  (service: ServiceKey.unraid, tab: ServiceTab.storage, path: 'share'),
+  (service: ServiceKey.unraid, tab: ServiceTab.docker, path: 'container'),
   // Bazarr's bar names the record types themselves, so the detail is `:id`
   // under the tab rather than `<record>/:id` under it: `series/series/42`
   // would be a stutter nobody would type.
@@ -191,14 +196,11 @@ const List<String> _mediaPaths = [
 /// has no second document to open:
 ///
 ///  * Seerr: its catalogue is the Discover tab of the app now;
-///  * Transmission, SABnzbd, NZBGet: a queue slot is one row that expands;
-///  * Unraid: it was one page, and the split produced sections rather than
-///    pages.
+///  * Transmission, SABnzbd, NZBGet: a queue slot is one row that expands.
 const List<ServiceKey> _servicesWithoutTabDetails = [
   ServiceKey.transmission,
   ServiceKey.sabnzbd,
   ServiceKey.nzbget,
-  ServiceKey.unraid,
 ];
 
 /// The record each service's Library pushes, by the path it is mounted at.

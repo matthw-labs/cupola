@@ -178,6 +178,20 @@ int _lineOf(String text, int offset) =>
 /// [uses] is how many times the file reaches for it.
 const _monoUses = <({String file, int uses, String prints})>[
   (
+    file: 'lib/features/unraid/presentation/widgets/unraid_info_row.dart',
+    uses: 1,
+    prints:
+        'a slot, share or container page\'s machine strings as Unraid holds '
+        'them: a device path, a serial number, an image name, a disk name',
+  ),
+  (
+    file: 'lib/features/unraid/presentation/unraid_container_screen.dart',
+    uses: 2,
+    prints:
+        'the two sides of a published port number (`8080` and `80`), exactly '
+        'as Docker holds them',
+  ),
+  (
     file:
         'lib/features/truenas/presentation/system/truenas_system_config_screens.dart',
     uses: 2,
