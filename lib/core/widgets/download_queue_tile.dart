@@ -221,165 +221,171 @@ class DownloadQueueTile extends StatelessWidget {
                 horizontal: AppSpacing.lg,
                 vertical: AppSpacing.xs,
               ),
-        child: Material(
-          type: _inGroup && !selected
-              ? MaterialType.transparency
-              : MaterialType.canvas,
-          color: selected
-              ? (_inGroup
-                    ? Color.alphaBlend(accent.withValues(alpha: 0.08), surface)
-                    : accent.withValues(alpha: 0.08))
-              : _inGroup
-              ? null
-              : surface,
-          shape: _inGroup && !selected
-              ? null
-              : RoundedRectangleBorder(
-                  borderRadius: AppRadius.borderRadiusMd,
-                  side: BorderSide(
-                    color: selected
-                        ? accent.withValues(alpha: 0.4)
-                        : colorScheme.outlineVariant,
+        // In a group the selection plate is [_SelectionBleed]'s: it is drawn
+        // out past the row, into the group's own inset, so the text keeps the
+        // place it has when the row is idle and the plate never touches it.
+        child: _SelectionBleed(
+          show: _inGroup && selected,
+          accent: accent,
+          surface: surface,
+          child: Material(
+            type: _inGroup ? MaterialType.transparency : MaterialType.canvas,
+            color: _inGroup
+                ? null
+                : selected
+                ? accent.withValues(alpha: 0.08)
+                : surface,
+            shape: _inGroup
+                ? null
+                : RoundedRectangleBorder(
+                    borderRadius: AppRadius.borderRadiusMd,
+                    side: BorderSide(
+                      color: selected
+                          ? accent.withValues(alpha: 0.4)
+                          : colorScheme.outlineVariant,
+                    ),
                   ),
-                ),
-          // The ink is added only when there is something to press. An InkWell
-          // around a row with no gestures is a control that highlights and does
-          // nothing, and because the container above sets
-          // `explicitChildNodes`, it also publishes an empty, unlabelled
-          // semantics node inside the labelled one, which is a stop on the
-          // screen reader's path that says nothing when it gets there.
-          child: _MaybeInk(
-            onTap: onTap,
-            onLongPress: onLongPress,
-            child: Padding(
-              padding: _inGroup
-                  ? const EdgeInsets.only(bottom: AppSpacing.md)
-                  : const EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: ExcludeSemantics(
-                          // The title keeps ten of its own em beside the chip
-                          // and the figure, or they go under it at the
-                          // trailing edge: a long state label, or any label
-                          // at a large text size, used to leave the name six
-                          // letters and the chip "Downloa…".
-                          child: BesideOrBelow(
-                            gap: AppSpacing.sm,
-                            minLead: 10 * titleEm,
-                            lead: Text(
-                              title,
-                              style: titleStyle,
-                              maxLines: _inGroup ? 2 : 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            trailing: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (statusLabel != null &&
-                                    showStatusMarker) ...[
-                                  // Flexible: under the title, a label longer
-                                  // than the whole line ellipsises rather than
-                                  // pushing the figure out.
-                                  Flexible(
-                                    child: _TransferStatus(
-                                      label: statusLabel!,
-                                      tone: statusTone,
-                                      surface: surface,
+            // The ink is added only when there is something to press. An InkWell
+            // around a row with no gestures is a control that highlights and does
+            // nothing, and because the container above sets
+            // `explicitChildNodes`, it also publishes an empty, unlabelled
+            // semantics node inside the labelled one, which is a stop on the
+            // screen reader's path that says nothing when it gets there.
+            child: _MaybeInk(
+              onTap: onTap,
+              onLongPress: onLongPress,
+              child: Padding(
+                padding: _inGroup
+                    ? const EdgeInsets.only(bottom: AppSpacing.md)
+                    : const EdgeInsets.all(AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ExcludeSemantics(
+                            // The title keeps ten of its own em beside the chip
+                            // and the figure, or they go under it at the
+                            // trailing edge: a long state label, or any label
+                            // at a large text size, used to leave the name six
+                            // letters and the chip "Downloa…".
+                            child: BesideOrBelow(
+                              gap: AppSpacing.sm,
+                              minLead: 10 * titleEm,
+                              lead: Text(
+                                title,
+                                style: titleStyle,
+                                maxLines: _inGroup ? 2 : 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (statusLabel != null &&
+                                      showStatusMarker) ...[
+                                    // Flexible: under the title, a label longer
+                                    // than the whole line ellipsises rather than
+                                    // pushing the figure out.
+                                    Flexible(
+                                      child: _TransferStatus(
+                                        label: statusLabel!,
+                                        tone: statusTone,
+                                        surface: surface,
+                                      ),
                                     ),
+                                    const SizedBox(width: AppSpacing.sm),
+                                  ],
+                                  Text(
+                                    percentage == null
+                                        ? '—'
+                                        : formatPercent(percentage!),
+                                    style: theme.textTheme.labelMedium!
+                                        .weight(FontWeight.w600)
+                                        .tabular
+                                        // One plate, four clients: the percentage
+                                        // is the primary ink: the client's
+                                        // accent is the lamp, which `onTint`
+                                        // resolves to the room's ink.
+                                        .copyWith(color: ink),
                                   ),
-                                  const SizedBox(width: AppSpacing.sm),
                                 ],
-                                Text(
-                                  percentage == null
-                                      ? '—'
-                                      : formatPercent(percentage!),
-                                  style: theme.textTheme.labelMedium!
-                                      .weight(FontWeight.w600)
-                                      .tabular
-                                      // One plate, four clients: the percentage
-                                      // is the primary ink: the client's
-                                      // accent is the lamp, which `onTint`
-                                      // resolves to the room's ink.
-                                      .copyWith(color: ink),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      ?actions,
-                    ],
-                  ),
-                  if (progress != null) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    ExcludeSemantics(
-                      child: ClipRRect(
-                        borderRadius: AppRadius.borderRadiusXs,
-                        child: LinearProgressIndicator(
-                          value: progress!.clamp(0, 1),
-                          minHeight: 4,
-                          backgroundColor: colorScheme.surfaceContainerHighest,
-                          // A transfer in flight is the blue tone: in progress,
-                          // The brand book's bar: never the client's colour. A stale bar
-                          // keeps its position and loses the tone: the blue is
-                          // what makes a bar read as moving.
-                          valueColor: AlwaysStoppedAnimation(
-                            sampleAge == null
-                                ? statusToneColor(
-                                    colorScheme,
-                                    _inGroup && statusTone == StatusTone.warning
-                                        ? StatusTone.warning
-                                        : StatusTone.info,
-                                    surface:
-                                        colorScheme.surfaceContainerHighest,
-                                  )
-                                : colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: AppSpacing.xs),
-                  ExcludeSemantics(
-                    child: Text(
-                      _subtitleLine,
-                      // Carries the ETA and the remaining size, both counting
-                      // down, so the figures are tabular and do not jitter as
-                      // they tick.
-                      style: theme.textTheme.bodySmall!.tabular.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  // Rates stop being true with the sample they came from: a
-                  // stale row draws none rather than a speed that looks live.
-                  if (metrics.isNotEmpty && sampleAge == null) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    ExcludeSemantics(
-                      child: Row(
-                        children: [
-                          for (var i = 0; i < metrics.length; i++) ...[
-                            if (i > 0) const SizedBox(width: AppSpacing.md),
-                            Flexible(
-                              child: _Metric(
-                                metric: metrics[i],
-                                color: metrics[i].accented
-                                    ? ink
-                                    : colorScheme.onSurfaceVariant,
                               ),
                             ),
-                          ],
-                        ],
+                          ),
+                        ),
+                        ?actions,
+                      ],
+                    ),
+                    if (progress != null) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      ExcludeSemantics(
+                        child: ClipRRect(
+                          borderRadius: AppRadius.borderRadiusXs,
+                          child: LinearProgressIndicator(
+                            value: progress!.clamp(0, 1),
+                            minHeight: 4,
+                            backgroundColor:
+                                colorScheme.surfaceContainerHighest,
+                            // A transfer in flight is the blue tone: in progress,
+                            // The brand book's bar: never the client's colour. A stale bar
+                            // keeps its position and loses the tone: the blue is
+                            // what makes a bar read as moving.
+                            valueColor: AlwaysStoppedAnimation(
+                              sampleAge == null
+                                  ? statusToneColor(
+                                      colorScheme,
+                                      _inGroup &&
+                                              statusTone == StatusTone.warning
+                                          ? StatusTone.warning
+                                          : StatusTone.info,
+                                      surface:
+                                          colorScheme.surfaceContainerHighest,
+                                    )
+                                  : colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.xs),
+                    ExcludeSemantics(
+                      child: Text(
+                        _subtitleLine,
+                        // Carries the ETA and the remaining size, both counting
+                        // down, so the figures are tabular and do not jitter as
+                        // they tick.
+                        style: theme.textTheme.bodySmall!.tabular.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
+                    // Rates stop being true with the sample they came from: a
+                    // stale row draws none rather than a speed that looks live.
+                    if (metrics.isNotEmpty && sampleAge == null) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      ExcludeSemantics(
+                        child: Row(
+                          children: [
+                            for (var i = 0; i < metrics.length; i++) ...[
+                              if (i > 0) const SizedBox(width: AppSpacing.md),
+                              Flexible(
+                                child: _Metric(
+                                  metric: metrics[i],
+                                  color: metrics[i].accented
+                                      ? ink
+                                      : colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
@@ -424,6 +430,55 @@ class DownloadQueueTile extends StatelessWidget {
     if (sampleAge == null)
       for (final metric in metrics) metric.spoken ?? metric.label,
   ].join(', ');
+}
+
+/// The selection plate of a row that sits in a group.
+///
+/// A grouped row has no surface of its own: the group supplies the card and the
+/// side inset, and the row's text starts at the inset's edge. A plate drawn at
+/// the row's own bounds therefore put its outline against the text, with no
+/// padding between them. This one is painted behind the row and reaches out by
+/// the group's inset on each side, so the row does not move when it is
+/// selected and the outline stays clear of its text. It reaches out by less
+/// than the whole inset, so it keeps a gap from the group's own edge instead of
+/// drawing a second outline against it.
+class _SelectionBleed extends StatelessWidget {
+  const _SelectionBleed({
+    required this.show,
+    required this.accent,
+    required this.surface,
+    required this.child,
+  });
+
+  final bool show;
+  final Color accent;
+  final Color surface;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!show) return child;
+    return Stack(
+      clipBehavior: Clip.none,
+      fit: StackFit.passthrough,
+      children: [
+        Positioned(
+          left: -AppSpacing.sm,
+          right: -AppSpacing.sm,
+          top: -AppSpacing.sm,
+          bottom: AppSpacing.md - AppSpacing.sm,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: Color.alphaBlend(accent.withValues(alpha: 0.08), surface),
+              borderRadius: AppRadius.borderRadiusMd,
+              border: Border.all(color: accent.withValues(alpha: 0.4)),
+            ),
+          ),
+        ),
+        child,
+      ],
+    );
+  }
 }
 
 /// [InkWell] when the row is pressable, and nothing at all when it is not.
