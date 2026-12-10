@@ -18,12 +18,15 @@ import 'package:cupola/features/services/presentation/service_bar_action.dart';
 import 'package:cupola/features/services/presentation/service_home_screen.dart';
 import 'package:cupola/features/services/presentation/service_tab_scaffold.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/transmission/domain/models/transmission_models.dart';
 import 'package:cupola/features/transmission/presentation/transmission_provider.dart';
 import 'package:cupola/features/transmission/presentation/transmission_screen.dart';
+import 'package:cupola/features/transmission/presentation/transmission_torrent_detail_screen.dart';
 import 'package:cupola/features/transmission/presentation/widgets/transmission_torrent_tile.dart';
 
 import '../test_helpers/profiles/profiles.dart';
+import '../test_helpers/settings_scope.dart';
 import 'catalog.dart';
 import 'emby_world.dart';
 
@@ -251,8 +254,149 @@ void main() {
         textScale: catalogTextScale,
         act: _openSort,
       ),
+      CatalogScene(
+        'Transmission torrent Files',
+        (_) => _torrentPage(),
+        width: 390,
+        height: 1000,
+        id: 'transmission-torrent-files',
+        act: _openFilesTab,
+      ),
+      CatalogScene(
+        'Transmission torrent Trackers',
+        (_) => _torrentPage(),
+        width: 390,
+        height: 1000,
+        id: 'transmission-torrent-trackers',
+        act: _openTrackersTab,
+      ),
     ],
   );
+}
+
+/// Transmission's torrent page, its Files and Trackers tabs opened in turn.
+///
+/// The torrent and its two one-id reads come from the capture's own shape
+/// (`test/fixtures/transmission/`): one file wanted and high priority, one
+/// not wanted; one tracker whose last announce failed, one backup that has
+/// not announced yet with its swarm counts still unknown.
+Widget _torrentPage() {
+  final torrent = TransmissionTorrent.fromJson({
+    'id': 2,
+    'hashString': 'torrent-1',
+    'name': 'Night Shift',
+    'status': 4,
+    'percentDone': 0.42,
+    'totalSize': 1181392896,
+    'sizeWhenDone': 1181392896,
+    'leftUntilDone': 700000000,
+    'rateDownload': 3145728,
+    'rateUpload': 0,
+    'eta': 220,
+    'uploadRatio': 0.4,
+    'files': [
+      {
+        'begin_piece': 0,
+        'bytesCompleted': 600000000,
+        'end_piece': 900,
+        'length': 1181000000,
+        'name': 'night-shift/night.shift.mkv',
+      },
+      {
+        'begin_piece': 900,
+        'bytesCompleted': 0,
+        'end_piece': 905,
+        'length': 392896,
+        'name': 'night-shift/extras/sample.mkv',
+      },
+    ],
+    'fileStats': [
+      {'bytesCompleted': 600000000, 'priority': 1, 'wanted': true},
+      {'bytesCompleted': 0, 'priority': 0, 'wanted': false},
+    ],
+    'priorities': [1, 0],
+    'wanted': [1, 0],
+    'trackerStats': [
+      {
+        'announce': 'https://tracker.example.org/announce',
+        'announceState': 0,
+        'downloadCount': 412,
+        'hasAnnounced': true,
+        'hasScraped': true,
+        'host': 'tracker.example.org',
+        'id': 0,
+        'isBackup': false,
+        'lastAnnouncePeerCount': 38,
+        'lastAnnounceResult': 'connection timed out',
+        'lastAnnounceSucceeded': false,
+        'lastAnnounceTime': 1796890000,
+        'lastScrapeResult': '',
+        'lastScrapeSucceeded': true,
+        'lastScrapeTime': 1796890000,
+        'leecherCount': 17,
+        'nextAnnounceTime': 1796893600,
+        'nextScrapeTime': 1796893600,
+        'scrape': 'https://tracker.example.org/scrape',
+        'scrapeState': 1,
+        'seederCount': 124,
+        'sitename': 'Example Tracker',
+        'tier': 0,
+      },
+      {
+        'announce': 'https://backup.example.org/announce',
+        'announceState': 0,
+        'downloadCount': -1,
+        'hasAnnounced': false,
+        'hasScraped': false,
+        'host': 'backup.example.org',
+        'id': 1,
+        'isBackup': true,
+        'lastAnnouncePeerCount': 0,
+        'lastAnnounceResult': '',
+        'lastAnnounceSucceeded': false,
+        'lastAnnounceTime': 0,
+        'lastScrapeResult': '',
+        'lastScrapeSucceeded': false,
+        'lastScrapeTime': 0,
+        'leecherCount': -1,
+        'nextAnnounceTime': 0,
+        'nextScrapeTime': 1796895430,
+        'scrape': 'https://backup.example.org/scrape',
+        'scrapeState': 1,
+        'seederCount': -1,
+        'sitename': 'Example Tracker',
+        'tier': 0,
+      },
+    ],
+  });
+  return EmbyWorldScope(
+    overrides: [
+      currentSettingsProvider.overrideWith(
+        (ref) => settingsWith(transmissionUrl: 'https://transmission.test'),
+      ),
+      transmissionTorrentsProvider.overrideWith((ref) async => [torrent]),
+      transmissionTorrentFilesProvider.overrideWith(
+        (ref, id) async => torrent.files,
+      ),
+      transmissionTorrentTrackersProvider.overrideWith(
+        (ref, id) async => torrent.trackerStats,
+      ),
+      transmissionDetailPollingProvider.overrideWith((ref, id) {}),
+    ],
+    child: const TransmissionTorrentDetailScreen(id: 'torrent-1'),
+  );
+}
+
+Future<void> _openFilesTab(WidgetTester tester, Finder scene) async {
+  final tab = find.descendant(of: scene, matching: find.text('Files'));
+  await tester.tap(tab);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _openTrackersTab(WidgetTester tester, Finder scene) async {
+  final tab = find.descendant(of: scene, matching: find.text('Trackers'));
+  await tester.tap(tab);
+  await tester.pumpAndSettle();
 }
 
 Future<void> _openSort(WidgetTester tester, Finder scene) async {

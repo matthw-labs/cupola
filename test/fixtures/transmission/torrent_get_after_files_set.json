@@ -1,0 +1,45 @@
+{
+ "arguments": {
+  "torrents": [
+   {
+    "fileStats": [
+     {
+      "bytesCompleted": 0,
+      "priority": 1,
+      "wanted": true
+     },
+     {
+      "bytesCompleted": 0,
+      "priority": 0,
+      "wanted": false
+     }
+    ],
+    "files": [
+     {
+      "begin_piece": 0,
+      "bytesCompleted": 0,
+      "end_piece": 1,
+      "length": 5,
+      "name": "zz-probe/a.txt"
+     },
+     {
+      "begin_piece": 0,
+      "bytesCompleted": 0,
+      "end_piece": 1,
+      "length": 7,
+      "name": "zz-probe/sub/b.txt"
+     }
+    ],
+    "priorities": [
+     1,
+     0
+    ],
+    "wanted": [
+     1,
+     0
+    ]
+   }
+  ]
+ },
+ "result": "success"
+}

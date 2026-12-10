@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/transmission/data/transmission_client.dart';
@@ -42,6 +43,60 @@ TransmissionTorrent _torrent({
   'downloadLimited': downloadLimited,
 });
 
+TransmissionTorrentFile _file({
+  int index = 0,
+  String name = 'movie/a.mkv',
+  int length = 2048,
+  int bytesCompleted = 1024,
+  int priority = 1,
+  bool wanted = true,
+}) => TransmissionTorrentFile(
+  index: index,
+  name: name,
+  length: length,
+  bytesCompleted: bytesCompleted,
+  beginPiece: 0,
+  endPiece: 3,
+  priority: priority,
+  wanted: wanted,
+);
+
+TransmissionTrackerStat _tracker({
+  String announce = 'http://tracker.test/announce',
+  String host = 'tracker.test',
+  int tier = 0,
+  bool isBackup = false,
+  bool hasAnnounced = true,
+  bool lastAnnounceSucceeded = false,
+  String lastAnnounceResult = 'connection refused',
+  int seederCount = 12,
+  int leecherCount = -1,
+  int downloadCount = -1,
+}) => TransmissionTrackerStat.fromJson({
+  'announce': announce,
+  'scrape': 'http://tracker.test/scrape',
+  'host': host,
+  'sitename': 'tracker.test',
+  'tier': tier,
+  'isBackup': isBackup,
+  'announceState': 0,
+  'hasAnnounced': hasAnnounced,
+  'lastAnnounceSucceeded': lastAnnounceSucceeded,
+  'lastAnnounceResult': lastAnnounceResult,
+  'lastAnnounceTime': hasAnnounced ? 1730000000 : 0,
+  'nextAnnounceTime': 0,
+  'lastAnnouncePeerCount': 12,
+  'seederCount': seederCount,
+  'leecherCount': leecherCount,
+  'downloadCount': downloadCount,
+  'hasScraped': false,
+  'scrapeState': 0,
+  'lastScrapeSucceeded': false,
+  'lastScrapeResult': '',
+  'lastScrapeTime': 0,
+  'nextScrapeTime': 0,
+});
+
 class _RecordingTransmission extends TransmissionClient {
   _RecordingTransmission() : super(url: 'https://transmission.test');
 
@@ -49,6 +104,8 @@ class _RecordingTransmission extends TransmissionClient {
   final List<List<String>> stops = [];
   final List<List<String>> verifies = [];
   final List<(int?, int?)> limits = [];
+  final List<(String, List<int>, bool)> wantedWrites = [];
+  final List<(String, List<int>, TransmissionFilePriority)> priorityWrites = [];
 
   @override
   Future<void> start(List<String> ids) async => starts.add(ids);
@@ -65,12 +122,29 @@ class _RecordingTransmission extends TransmissionClient {
     int? downloadKbPerSec,
     int? uploadKbPerSec,
   }) async => limits.add((downloadKbPerSec, uploadKbPerSec));
+
+  @override
+  Future<void> setTorrentFilesWanted(
+    String id,
+    List<int> fileIndexes, {
+    required bool wanted,
+  }) async => wantedWrites.add((id, fileIndexes, wanted));
+
+  @override
+  Future<void> setTorrentFilePriority(
+    String id,
+    List<int> fileIndexes,
+    TransmissionFilePriority priority,
+  ) async => priorityWrites.add((id, fileIndexes, priority));
 }
 
 Future<_RecordingTransmission> _pump(
   WidgetTester tester, {
   required List<TransmissionTorrent> torrents,
   String id = 'abcdef0123456789',
+  List<TransmissionTorrentFile> files = const [],
+  List<TransmissionTrackerStat> trackers = const [],
+  Object? filesError,
 }) async {
   final client = _RecordingTransmission();
   tester.view.physicalSize = const Size(420, 2400);
@@ -84,6 +158,13 @@ Future<_RecordingTransmission> _pump(
           (ref) => settingsWith(transmissionUrl: 'https://transmission.test'),
         ),
         transmissionTorrentsProvider.overrideWith((ref) async => torrents),
+        transmissionTorrentFilesProvider.overrideWith((ref, id) async {
+          if (filesError != null) throw filesError;
+          return files;
+        }),
+        transmissionTorrentTrackersProvider.overrideWith(
+          (ref, id) async => trackers,
+        ),
         transmissionClientProvider.overrideWith((ref) => client),
         transmissionDetailPollingProvider.overrideWith((ref, id) {}),
       ],
@@ -187,6 +268,123 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(client.limits, [(2048, null)]);
+  });
+
+  testWidgets('the Files tab shows each file with its size, progress, '
+      'priority and wanted state in words', (tester) async {
+    await _pump(
+      tester,
+      torrents: [_torrent()],
+      files: [
+        _file(),
+        _file(index: 1, name: 'movie/b.srt', priority: 0, wanted: false),
+      ],
+    );
+    await tester.tap(find.text('Files'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('movie/a.mkv'), findsOneWidget);
+    expect(find.text('High\u00A0\u00B7 Wanted'), findsOneWidget);
+    expect(find.textContaining('50.0%', findRichText: true), findsWidgets);
+    expect(find.text('movie/b.srt'), findsOneWidget);
+    expect(find.text('Normal\u00A0\u00B7 Not wanted'), findsOneWidget);
+  });
+
+  testWidgets('tapping a file and picking Not wanted writes that index', (
+    tester,
+  ) async {
+    final client = await _pump(
+      tester,
+      torrents: [_torrent()],
+      files: [_file()],
+    );
+    await tester.tap(find.text('Files'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('movie/a.mkv'));
+    await tester.pumpAndSettle();
+    expect(find.text('File'), findsOneWidget);
+
+    await tester.tap(find.text('Not wanted'));
+    await tester.pumpAndSettle();
+
+    expect(client.wantedWrites, hasLength(1));
+    expect(client.wantedWrites.single.$1, 'abcdef0123456789');
+    expect(client.wantedWrites.single.$2, [0]);
+    expect(client.wantedWrites.single.$3, isFalse);
+    expect(client.priorityWrites, isEmpty);
+  });
+
+  testWidgets('tapping a file and picking a priority writes that index', (
+    tester,
+  ) async {
+    final client = await _pump(
+      tester,
+      torrents: [_torrent()],
+      files: [_file()],
+    );
+    await tester.tap(find.text('Files'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('movie/a.mkv'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Low'));
+    await tester.pumpAndSettle();
+
+    expect(client.priorityWrites, hasLength(1));
+    expect(client.priorityWrites.single.$1, 'abcdef0123456789');
+    expect(client.priorityWrites.single.$2, [0]);
+    expect(client.priorityWrites.single.$3, TransmissionFilePriority.low);
+    expect(client.wantedWrites, isEmpty);
+  });
+
+  testWidgets('a failed files read is an inline failure with Retry', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      torrents: [_torrent()],
+      filesError: const TransmissionException(
+        'Transmission did not answer.',
+        reason: ServiceFailureReason.unreachable,
+      ),
+    );
+    await tester.tap(find.text('Files'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.textContaining('files are not shown'), findsOneWidget);
+  });
+
+  testWidgets('the Trackers tab shows the announce words and unknown '
+      'counts as an em dash', (tester) async {
+    await _pump(
+      tester,
+      torrents: [_torrent()],
+      trackers: [
+        _tracker(),
+        _tracker(
+          announce: 'http://backup.test/announce',
+          host: 'backup.test',
+          isBackup: true,
+          hasAnnounced: false,
+          lastAnnounceResult: '',
+          seederCount: -1,
+        ),
+      ],
+    );
+    await tester.tap(find.text('Trackers'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('http://tracker.test/announce'), findsOneWidget);
+    expect(find.textContaining('Last announce failed'), findsWidgets);
+    expect(find.text('connection refused'), findsOneWidget);
+    // The known swarm figure stays a figure; the unknown ones read as the
+    // em dash, never -1 or 0.
+    expect(find.text('12'), findsWidgets);
+    expect(find.text('-1'), findsNothing);
+    expect(find.textContaining('Not announced yet'), findsOneWidget);
+    expect(find.textContaining('Backup tracker'), findsOneWidget);
   });
 
   group('the language the page renders with', () {

@@ -29,6 +29,24 @@ import 'package:cupola/features/transmission/domain/models/transmission_models.d
 /// Green is never the fallthrough. A finished torrent queued to seed has not
 /// finished *seeding*, and "the switch ran out of arms" is not a reason to
 /// claim it did.
+/// How one tracker's last announce reads on the five-arm tone rule.
+///
+///  * **amber** when the tracker has announced and the last announce failed:
+///    a fault, the daemon alive enough to say so. Never red, which is
+///    unreachable and nothing else.
+///  * **green** when the last announce succeeded: the one reading that means
+///    this tracker is fine.
+///  * **neutral** when no announce has been made yet: the resting state of a
+///    freshly added torrent, backlog and not damage. A tracker that has not
+///    announced also carries `lastAnnounceSucceeded: false` on the wire, so
+///    the failure arm keys on [TransmissionTrackerStat.hasAnnounced] first.
+StatusTone transmissionTrackerTone(TransmissionTrackerStat tracker) {
+  if (!tracker.hasAnnounced) return StatusTone.neutral;
+  return tracker.lastAnnounceSucceeded
+      ? StatusTone.success
+      : StatusTone.warning;
+}
+
 StatusTone transmissionTorrentTone(
   TransmissionTorrent torrent, {
   bool includeWarning = true,
