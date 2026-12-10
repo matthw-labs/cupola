@@ -262,7 +262,7 @@
       "path": "ios/Runner.xcodeproj/project.pbxproj",
       "role": "Apple active project icon config",
       "source_family": "cupola_icon.svg + cupola_launcher.svg",
-      "sha256": "1245e9a407d330f18636a4982395f1b212903c0301d0a10d4004c3129ddc9cc3"
+      "sha256": "85ecf996407e3c4c1f5e24721255de4730e0349b02c783d074a8762c73e91d92"
     },
     {
       "path": "ios/Runner/cupola_icon.icon/Assets/cupola-core-dark.png",

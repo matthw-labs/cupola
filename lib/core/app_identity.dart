@@ -34,7 +34,7 @@ const String kAppName = 'Cupola';
 /// order two uploads of the same release, and a settings footer reading
 /// "Cupola 1.0.0+1" prints an increment that means nothing to the person
 /// reading it.
-const String kAppVersion = '1.3.0';
+const String kAppVersion = '1.4.0';
 
 /// The store's build number, mirroring `pubspec.yaml`'s `+N`.
 ///
@@ -42,7 +42,7 @@ const String kAppVersion = '1.3.0';
 /// for this build are `fastlane/metadata/android/en-US/changelogs/<kAppBuild>.txt`,
 /// which "What's new" reads. `test/core/app_identity_test.dart` fails when it
 /// falls behind the pubspec, so a release bumps it with the version.
-const int kAppBuild = 4;
+const int kAppBuild = 5;
 
 /// The prerelease this build is, without its dash (`beta`), or empty for a
 /// stable release.
