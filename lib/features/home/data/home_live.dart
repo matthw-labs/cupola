@@ -115,7 +115,7 @@ final homeLivePollProvider = Provider.autoDispose<void>((ref) {
     ref.gatedPoll(
       id: 'home.storage',
       interval: homeStorageInterval,
-      onTick: () => ref.invalidate(homeStorageProvider),
+      onTick: () => ref.readAgainUnlessInFlight([homeStorageProvider]),
     );
   }
   final downloads = live(HomeModule.downloads);

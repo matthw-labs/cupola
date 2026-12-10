@@ -2485,7 +2485,7 @@ class MediaBrowseSortControl extends StatelessWidget {
             children: [
               Icon(
                 Icons.swap_vert_rounded,
-                size: DesignTokens.sizeIconXxs,
+                size: DesignTokens.sizeIconS,
                 color: colorScheme.onSurfaceVariant,
               ),
               const SizedBox(width: AppSpacing.xs),
