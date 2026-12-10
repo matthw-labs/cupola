@@ -361,6 +361,32 @@ void main() {
         id: 'plex-users',
       ),
       CatalogScene(
+        'Plex Users against a real server · the 22 nameless system '
+        'placeholders a Plex Media Server 1.43.4 capture carries are dropped, '
+        'the owner is kept, an empty thumb draws the person glyph, an '
+        'uncertain audio code says nothing and the subtitle preference is '
+        'said in words',
+        (_) => ProviderScope(
+          overrides: [
+            currentSettingsProvider.overrideWith((ref) => _onePlex),
+            plexAccountsForProvider.overrideWith(
+              (ref, instanceId) async => const [
+                PlexAccount(
+                  id: '1',
+                  name: 'Owner',
+                  defaultAudioLanguage: 'xn',
+                  defaultSubtitleLanguage: 'it',
+                ),
+              ],
+            ),
+          ],
+          child: const PlexUsersScreen(),
+        ),
+        width: 390,
+        height: 500,
+        id: 'plex-users-capture',
+      ),
+      CatalogScene(
         'Plex Tasks · the Butler jobs from /butler, the spec\'s day interval '
         'in words and the random window said, an off task counted off',
         (_) => ProviderScope(

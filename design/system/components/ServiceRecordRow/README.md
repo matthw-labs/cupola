@@ -32,7 +32,7 @@ Each sheet is drawn in the dark and the light room.
 - Poster rows (Tracearr Live and History) and footer rows (Tracearr Users), also at 200%.
 - Users with a door to Tracearr: the chip under a person Tracearr holds an account of, the plain row for one it does not.
 - Tracearr violations: unseen blue whatever the severity, an acknowledged one neutral, the severity in words at the end (`High`, `Warning`, `Low`).
-- Plex Users and Tasks: the Home accounts from `/accounts` (a name and `Account`, since the answer carries no role) and the Butler jobs from `/butler` (their description, the spec's day interval in words, an off task neutral).
+- Plex Users and Tasks: the Home accounts from `/accounts` (a name and `Account`, since the answer carries no role) and the Butler jobs from `/butler` (their description, the spec's day interval in words, an off task neutral). Against a real server's capture the Users list drops Plex's nameless system placeholders and keeps the owner alone, an empty thumb drawing the person glyph, an audio code whose meaning is not certain saying nothing, and the subtitle preference said in words.
 - Jellyfin and Emby history: the Activity tab's History view, a section a day, the server's own sentence as the title, a warning in the fault tone with its word, and the clock time at the end. Drawn from `JellyfinActivityHistory`; Plex's History view draws the same list (`StreamHistoryList`, `lib/features/stream/presentation/widgets/stream_history_list.dart`) from its own `/status/sessions/history/all`.
 - Long text: a title on two lines, a detail on three, a trailing figure that yields.
 - Text at 200%: the four task rows.
