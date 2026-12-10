@@ -39,7 +39,8 @@ void main() {
       ),
       CatalogScene(
         'Scrub stopped at 42% · the same bar, kept where it stopped, with the '
-        'dim line Resume picks it up where it stopped; Resume and Cancel scrub',
+        'dim line The scrub waits until you start it again; Start again and '
+        'Cancel scrub',
         (_) => trueNasPhone(
           trueNasShell(const TrueNasPoolDetailScreen(poolName: 'tank')),
         ),
@@ -57,6 +58,16 @@ void main() {
         width: 390,
         height: 844,
         overrides: trueNasSceneWorld(diskWorld(scan: finishedScan)),
+      ),
+      CatalogScene(
+        'State unknown vdev · the vdev carries no status: State unknown in '
+        'the neutral tone, never amber',
+        (_) => trueNasPhone(
+          trueNasShell(const TrueNasPoolDetailScreen(poolName: 'tank')),
+        ),
+        width: 390,
+        height: 844,
+        overrides: trueNasSceneWorld(diskWorld(vdevStatus: 'UNKNOWN')),
       ),
       CatalogScene(
         'Disks with temperatures · a healthy pool with no scan: each disk row '

@@ -57,53 +57,56 @@ TrueNasAlert _uncorrectable(String disk, int errors) => TrueNasAlert(
 );
 
 /// A pool with a RAIDZ2 vdev of three disks and a scan built from [scan].
-TrueNasPool _tank({Map<String, Object?>? scan, int zfsErrorsOnSdb = 0}) =>
-    TrueNasPool.fromJson({
-      'scan': ?scan,
-      'id': 1,
-      'name': 'tank',
-      'status': 'ONLINE',
-      'healthy': true,
-      'size': 47960000000000,
-      'allocated': 34300000000000,
-      'topology': {
-        'data': [
+TrueNasPool _tank({
+  Map<String, Object?>? scan,
+  int zfsErrorsOnSdb = 0,
+  String vdevStatus = 'ONLINE',
+}) => TrueNasPool.fromJson({
+  'scan': ?scan,
+  'id': 1,
+  'name': 'tank',
+  'status': 'ONLINE',
+  'healthy': true,
+  'size': 47960000000000,
+  'allocated': 34300000000000,
+  'topology': {
+    'data': [
+      {
+        'type': 'RAIDZ2',
+        'status': vdevStatus,
+        'children': [
           {
-            'type': 'RAIDZ2',
+            'disk': 'sdb',
             'status': 'ONLINE',
-            'children': [
-              {
-                'disk': 'sdb',
-                'status': 'ONLINE',
-                'stats': {
-                  'read_errors': 0,
-                  'write_errors': 0,
-                  'checksum_errors': zfsErrorsOnSdb,
-                },
-              },
-              {
-                'disk': 'sdc',
-                'status': 'ONLINE',
-                'stats': {
-                  'read_errors': 0,
-                  'write_errors': 0,
-                  'checksum_errors': 0,
-                },
-              },
-              {
-                'disk': 'sde',
-                'status': 'ONLINE',
-                'stats': {
-                  'read_errors': 0,
-                  'write_errors': 0,
-                  'checksum_errors': 0,
-                },
-              },
-            ],
+            'stats': {
+              'read_errors': 0,
+              'write_errors': 0,
+              'checksum_errors': zfsErrorsOnSdb,
+            },
+          },
+          {
+            'disk': 'sdc',
+            'status': 'ONLINE',
+            'stats': {
+              'read_errors': 0,
+              'write_errors': 0,
+              'checksum_errors': 0,
+            },
+          },
+          {
+            'disk': 'sde',
+            'status': 'ONLINE',
+            'stats': {
+              'read_errors': 0,
+              'write_errors': 0,
+              'checksum_errors': 0,
+            },
           },
         ],
       },
-    });
+    ],
+  },
+});
 
 const _scrubbing = {
   'function': 'SCRUB',
@@ -699,7 +702,7 @@ void main() {
       expect(find.text('Last scan'), findsOneWidget);
     });
 
-    testWidgets('a stopped scrub reads its place and resumes or cancels', (
+    testWidgets('a stopped scrub reads its place and starts again or cancels', (
       tester,
     ) async {
       await _pumpPage(
@@ -709,10 +712,64 @@ void main() {
       );
 
       expect(find.text('Scrub stopped at 42%'), findsOneWidget);
-      expect(find.text('Resume picks it up where it stopped.'), findsOneWidget);
-      expect(find.text('Resume'), findsOneWidget);
+      expect(
+        find.text('The scrub waits until you start it again.'),
+        findsOneWidget,
+      );
+      expect(find.text('Start again'), findsOneWidget);
+      expect(find.text('Resume'), findsNothing);
       expect(find.text('Cancel scrub'), findsOneWidget);
       expect(find.text('Pause'), findsNothing);
+    });
+
+    testWidgets(
+      'a vdev TrueNAS reports no state for reads neutral, not amber',
+      (tester) async {
+        await _pumpPage(
+          tester,
+          const TrueNasPoolDetailScreen(poolName: 'tank'),
+          overrides: await _overrides(pool: _tank(vdevStatus: 'UNKNOWN')),
+        );
+        final scheme = Theme.of(
+          tester.element(find.byType(TrueNasPoolDetailScreen)),
+        ).colorScheme;
+        expect(
+          _textColor(tester, 'State unknown'),
+          statusToneColor(scheme, StatusTone.neutral),
+        );
+      },
+    );
+
+    testWidgets('a vdev out of service on purpose reads neutral, not amber', (
+      tester,
+    ) async {
+      await _pumpPage(
+        tester,
+        const TrueNasPoolDetailScreen(poolName: 'tank'),
+        overrides: await _overrides(pool: _tank(vdevStatus: 'OFFLINE')),
+      );
+      final scheme = Theme.of(
+        tester.element(find.byType(TrueNasPoolDetailScreen)),
+      ).colorScheme;
+      expect(
+        _textColor(tester, 'Not in service'),
+        statusToneColor(scheme, StatusTone.neutral),
+      );
+    });
+
+    testWidgets('a degraded vdev still reads amber', (tester) async {
+      await _pumpPage(
+        tester,
+        const TrueNasPoolDetailScreen(poolName: 'tank'),
+        overrides: await _overrides(pool: _tank(vdevStatus: 'DEGRADED')),
+      );
+      final scheme = Theme.of(
+        tester.element(find.byType(TrueNasPoolDetailScreen)),
+      ).colorScheme;
+      expect(
+        _textColor(tester, 'Degraded'),
+        statusToneColor(scheme, StatusTone.warning),
+      );
     });
 
     testWidgets('an error count so far reads amber, and none reads plain', (

@@ -81,13 +81,16 @@ void main() {
   });
 
   testWidgets(
-    'a failed check offers no recursive option, and the dialog still opens',
+    'a failed check says so and opens no dialog, rather than offering a '
+    'delete without the recursive option',
     (tester) async {
       final api = _FakeDatasetApi(Exception('no reply'));
       await _openDelete(tester, api);
 
+      expect(api.asked, ['tank/media']);
       expect(find.text(_recursive), findsNothing);
-      expect(find.text('Delete media?'), findsOneWidget);
+      expect(find.text('Delete media?'), findsNothing);
+      expect(find.text('Could not check for child datasets'), findsOneWidget);
     },
   );
 }

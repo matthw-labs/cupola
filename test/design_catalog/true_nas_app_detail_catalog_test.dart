@@ -48,6 +48,19 @@ void main() {
         ),
       ),
       CatalogScene(
+        'Running, a figure missing · the resource line under the state: '
+        'CPU 3%, Memory —, Network —; a figure the event lacks is a dash, '
+        'never 0 B',
+        (_) => trueNasShell(const TrueNasAppDetailScreen(name: 'jellyfin')),
+        width: 390,
+        height: 1250,
+        overrides: trueNasAppWorldOverrides(
+          jellyfinApp,
+          rollback: const ['1.12.3'],
+          stats: const TrueNasAppStats(appName: 'jellyfin', cpuPercent: 3.4),
+        ),
+      ),
+      CatalogScene(
         'Update available · the app moves, 6.0.4 to 6.1.0 with its package '
         '(2.4.1 to 2.5.0) under the changelog; one update action, Update to '
         '6.1.0; Go back to package 2.4.0 below',

@@ -78,6 +78,7 @@ Map<String, Object?> _disk({
 /// by default, where the thresholds are read.
 Map<String, Object?> diskWorld({
   Map<String, Object?>? scan,
+  String vdevStatus = 'ONLINE',
   List<Map<String, Object?>> alerts = const [],
   int checksumErrorsOnSdb = 0,
   String systemVersion = 'TrueNAS-SCALE-25.10.9',
@@ -111,7 +112,7 @@ Map<String, Object?> diskWorld({
         'data': [
           {
             'type': 'RAIDZ2',
-            'status': 'ONLINE',
+            'status': vdevStatus,
             'children': [
               _member('sdb', checksumErrors: checksumErrorsOnSdb),
               _member('sdc'),
