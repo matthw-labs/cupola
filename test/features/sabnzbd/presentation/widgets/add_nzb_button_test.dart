@@ -187,7 +187,10 @@ void main() {
             (ref) async => const ['movies'],
           ),
           pickSabnzbdNzbFileProvider.overrideWithValue(
-            () async => (name: 'Local.Release.nzb', bytes: [60, 110, 122]),
+            () async => PickedNzbFile(
+              name: 'Local.Release.nzb',
+              bytes: const [60, 110, 122],
+            ),
           ),
         ],
       ),
