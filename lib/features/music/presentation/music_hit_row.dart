@@ -70,6 +70,13 @@ class _MusicHitRowState extends ConsumerState<MusicHitRow> {
     );
   }
 
+  /// Opens the artist an album stands under by the album's own artist id,
+  /// for when the artists read has no record for it: the route resolves from
+  /// path params alone, so no artist object is needed to go there.
+  void _openByArtistId(int artistId, {LidarrAlbum? album}) {
+    context.push(ServiceRoutes.lidarrArtist(artistId, albumId: album?.id));
+  }
+
   Future<void> _monitor(LidarrAlbum album, String name) async {
     if (_monitoring) return;
     setState(() => _monitoring = true);
@@ -98,7 +105,7 @@ class _MusicHitRowState extends ConsumerState<MusicHitRow> {
       );
     } finally {
       if (monitored && mounted) {
-        ref.invalidate(musicAlbumsProvider);
+        readMusicLibraryAgain(ref);
         try {
           await ref.read(musicAlbumsProvider.future);
         } catch (_) {
@@ -226,11 +233,11 @@ class _MusicHitRowState extends ConsumerState<MusicHitRow> {
       hint: heldAlbum == null
           ? 'Not in your library. Adds it to $name'
           : albumsArtist == null
-          ? null
+          ? 'Opens their page'
           : 'Opens ${albumsArtist.artistName}',
       onTap: heldAlbum != null
           ? (albumsArtist == null
-                ? () {}
+                ? () => _openByArtistId(heldAlbum.artistId, album: heldAlbum)
                 : () => _open(albumsArtist, album: heldAlbum))
           : add,
       action: action,

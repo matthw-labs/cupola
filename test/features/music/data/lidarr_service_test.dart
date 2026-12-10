@@ -688,6 +688,49 @@ void main() {
         expect(artist!.id, 7);
       });
 
+      test('an album row with no nested artist posts the outer artist Lidarr '
+          'searched by', () async {
+        // The shape `LidarrSearchHit.tryParse` accepts by falling back to
+        // the row's outer artist: the album map itself carries none.
+        final outer = {
+          ..._artistJson(id: 0, artistName: 'The White Stripes'),
+          'foreignArtistId': 'mb-stripes',
+          'overview': 'Detroit duo.',
+        };
+        final bareHit = LidarrAlbumHit(
+          album: LidarrAlbum.fromJson({
+            ..._albumJson(id: 0, title: 'Elephant', monitored: false),
+            'foreignAlbumId': 'mb-album',
+          }),
+          artist: LidarrArtist.fromJson(outer),
+          raw: {
+            ..._albumJson(id: 0, title: 'Elephant', monitored: false),
+            'foreignAlbumId': 'mb-album',
+          },
+        );
+        client.postResponseData = {
+          'id': 40,
+          'artist': {
+            ..._artistJson(id: 9, artistName: 'The White Stripes'),
+            'foreignArtistId': 'mb-stripes',
+          },
+        };
+
+        await service.addAlbum(
+          bareHit,
+          searchForNewAlbum: true,
+          newArtist: setup,
+        );
+
+        final posted =
+            (client.lastPostData as Map)['artist'] as Map<dynamic, dynamic>;
+        expect(posted['artistName'], 'The White Stripes');
+        expect(posted['foreignArtistId'], 'mb-stripes');
+        expect(posted['overview'], 'Detroit duo.');
+        expect(posted['rootFolderPath'], '/music');
+        expect(posted['qualityProfileId'], 3);
+      });
+
       test('a refusal reaches the caller', () {
         client.postException = Exception('This album has already been added');
 

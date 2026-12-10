@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/providers/provider_retry.dart';
 import 'package:cupola/core/utils/parallel_reads.dart';
+import 'package:cupola/features/media/presentation/arr_bulk.dart';
 import 'package:cupola/features/music/data/lidarr_service.dart';
 import 'package:cupola/features/music/domain/lidarr_add_options.dart';
 import 'package:cupola/features/music/domain/models/lidarr_metadata_profile.dart';
@@ -35,6 +36,38 @@ final lidarrAddOptionsProvider = FutureProvider.autoDispose
               ),
         ],
         metadataProfiles: metadata,
+      );
+    }, retry: noProviderRetry);
+
+/// What one Lidarr offers the bulk Profile sheet: its quality profiles and
+/// its metadata profiles, and nothing else.
+///
+/// Editing profiles needs no root folder, so this read leaves
+/// [lidarrAddOptionsProvider]'s folders (and their failure) to the add
+/// sheets: a root folder read that fails must not take the profiles down
+/// with it. A failure reaches the sheet, which offers Retry; nothing
+/// retries on its own.
+final lidarrBulkProfilesProvider = FutureProvider.autoDispose
+    .family<ArrProfileOptions, String>((ref, instanceId) async {
+      final service = ref.watch(lidarrServiceForProvider(instanceId));
+      final (profiles, metadata) = await readTogether(
+        service.getQualityProfilesOrThrow(),
+        service.getMetadataProfiles(),
+      );
+      return (
+        quality: [
+          for (final profile in profiles)
+            if (profile['id'] is int)
+              (
+                id: profile['id'] as int,
+                name: profile['name'] as String? ?? 'Profile',
+                detail: null,
+              ),
+        ],
+        metadata: [
+          for (final profile in metadata)
+            (id: profile.id, name: profile.name, detail: profile.typesLine),
+        ],
       );
     }, retry: noProviderRetry);
 

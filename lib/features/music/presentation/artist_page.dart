@@ -144,6 +144,10 @@ class _ArtistPageState extends ConsumerState<ArtistPage>
   int? _landingId;
   var _landingKey = GlobalKey();
 
+  /// Whether that album's row has been revealed: the landing opens it once,
+  /// so a row rebuilt after scrolling away does not open itself again.
+  var _landingRevealed = false;
+
   /// Whether the album the route named has been landed on: once, when the
   /// albums first arrive.
   var _openedRouteAlbum = false;
@@ -182,8 +186,12 @@ class _ArtistPageState extends ConsumerState<ArtistPage>
   /// reads them again otherwise. Ticks only while the page is on screen
   /// ([VisibilityPoller]), so a page left under another one asks no server.
   void _readAlbums() {
+    final read = ref.read(lidarrArtistAlbumsProvider(_record));
+    // A failed read is the Retry's to make again, not the poller's: the
+    // section already draws its error state.
+    if (read.hasError) return;
     _readerTicks++;
-    final albums = ref.read(lidarrArtistAlbumsProvider(_record)).value;
+    final albums = read.value;
     final arrived = albums != null && albums.isNotEmpty;
     final gaveUp = artistReadEvery * _readerTicks >= artistReadFor;
     if (arrived || gaveUp) {
@@ -191,7 +199,13 @@ class _ArtistPageState extends ConsumerState<ArtistPage>
       if (mounted) setState(() => _waitOver = true);
       return;
     }
-    ref.invalidate(lidarrArtistAlbumsProvider(_record));
+    // A read still in flight is not thrown away for a fresh one: against a
+    // slow Lidarr that restarted it every tick and it never answered. (The
+    // gated helper is a `Ref` extension; a widget's ref reads the same
+    // state it just read.)
+    if (!read.isLoading) {
+      ref.invalidate(lidarrArtistAlbumsProvider(_record));
+    }
   }
 
   LidarrService get _lidarr => _instanceId.isEmpty
@@ -240,6 +254,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage>
       }
       _landingId = album.id;
       _landingKey = GlobalKey();
+      _landingRevealed = false;
     });
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _scrollToAlbum(album.id),
@@ -261,6 +276,9 @@ class _ArtistPageState extends ConsumerState<ArtistPage>
         duration: animate ? AppAnimation.emphasized : Duration.zero,
         curve: AppAnimation.standardCurve,
       );
+      // The landing has happened: the key stays (the row's state keeps the
+      // tracks it opened on), but a row rebuilt later starts shut.
+      _landingRevealed = true;
       return;
     }
     final site = _sites[id];
@@ -466,7 +484,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage>
         );
     Widget row(LidarrAlbum album) => _AlbumRow(
       key: album.id == _landingId ? _landingKey : ValueKey(('album', album.id)),
-      initiallyOpen: album.id == _landingId,
+      initiallyOpen: album.id == _landingId && !_landingRevealed,
       withKind: hasKinds,
       album: album,
       cover: coverOf(album),
@@ -680,9 +698,11 @@ class _ArtistPageState extends ConsumerState<ArtistPage>
               if (artist.monitorNewItems case final newItems?)
                 MediaSwitchRow(
                   label: 'Monitor new albums',
-                  detail:
-                      'New releases are added and searched for on '
-                      'their own',
+                  detail: (_newItemsSet ?? newItems) == 'new'
+                      ? 'Only releases out from now on are added and '
+                            'searched for on their own'
+                      : 'New releases are added and searched for on '
+                            'their own',
                   value: (_newItemsSet ?? newItems) != 'none',
                   onChanged: _savingNewItems
                       ? null
@@ -742,7 +762,10 @@ class _ArtistPageState extends ConsumerState<ArtistPage>
       interval: artistReadEvery,
       // Albums that arrived end the wait on the next round: the page has
       // nothing left to ask for.
-      enabled: waiting && !(albums?.isNotEmpty ?? false),
+      enabled:
+          waiting &&
+          !(albums?.isNotEmpty ?? false) &&
+          albumsAsync.error == null,
       onTick: _readAlbums,
       child: page,
     );
@@ -822,7 +845,12 @@ class _ArtistPageState extends ConsumerState<ArtistPage>
     bool on, {
     required String name,
   }) async {
-    final value = on ? 'all' : 'none';
+    // On again restores what the switch was on (`all`, or the artist's own
+    // `new`), never a silent `all` for a `new` the person only inspected.
+    final current = _newItemsSet ?? artist.monitorNewItems;
+    final value = on
+        ? (current != null && current != 'none' ? current : 'all')
+        : 'none';
     setState(() => _savingNewItems = true);
     try {
       await _lidarr.updateArtistMonitorNewItems(artist.id, value);

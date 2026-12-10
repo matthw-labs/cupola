@@ -55,11 +55,6 @@ mixin LidarrAddChoices<W extends ConsumerStatefulWidget> on ConsumerState<W> {
   var adding = false;
   LidarrAddRefusal? refusal;
 
-  /// The metadata profile a fresh sheet starts on: the folder's default, which
-  /// the album sheet replaces with the profile that keeps only what is added.
-  int? preferredMetadataId(LidarrRootFolder folder, LidarrAddOptions options) =>
-      folder.defaultMetadataProfileId;
-
   /// Fills the rows the person has not touched from [folder]'s defaults.
   /// Returns whether a default named one of them.
   bool applyFolderDefaults(LidarrRootFolder folder, LidarrAddOptions options) {
@@ -72,7 +67,7 @@ mixin LidarrAddChoices<W extends ConsumerStatefulWidget> on ConsumerState<W> {
       applied |= known;
     }
     if (!touched.contains(LidarrAddRow.metadata)) {
-      final wanted = preferredMetadataId(folder, options);
+      final wanted = folder.defaultMetadataProfileId;
       final known = options.metadataProfiles.any((p) => p.id == wanted);
       metadataId = known ? wanted : options.metadataProfiles.first.id;
       applied |= known;

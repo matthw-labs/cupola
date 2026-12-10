@@ -17,10 +17,12 @@ const _reading =
     'They appear here in a moment.';
 
 /// Opens the page on the profiles' Lidarr, whose albums answer [albums] for
-/// the read number it is on (counted in [ArtistReads.count]).
+/// the read number it is on (counted in [ArtistReads.count]), or [reply]
+/// when one is given instead.
 Future<({ProfileHarness harness, ArtistReads reads})> _open(
   WidgetTester tester, {
   required List<Map<String, Object?>> Function(int read) albums,
+  NetworkReply Function(int read)? reply,
   bool justAdded = true,
 }) async {
   final reads = ArtistReads();
@@ -28,7 +30,8 @@ Future<({ProfileHarness harness, ArtistReads reads})> _open(
   harness.network.followFakeTime(tester.binding);
   harness.network.on(WorldIds.lidarr, 'GET', '/api/v1/album', (request) {
     if (request.query['artistId'] != '1') return null;
-    return NetworkReply.json(albums(++reads.count));
+    final read = ++reads.count;
+    return reply?.call(read) ?? NetworkReply.json(albums(read));
   });
   tester.view
     ..physicalSize = const Size(390, 1600)
@@ -160,6 +163,48 @@ void main() {
     );
     await _wait(tester, artistReadFor);
     expect(reads.count, 1);
+
+    await harness.unmount(tester);
+  });
+
+  testWidgets('a read still in flight is not thrown away for a fresh one', (
+    tester,
+  ) async {
+    final (:harness, :reads) = await _open(
+      tester,
+      albums: (_) => const [],
+      reply: (_) => const NetworkReply.hang(),
+    );
+    expect(reads.count, 1);
+
+    // Several ticks pass with the first read unanswered: none restarts it.
+    await _wait(tester, artistReadEvery * 3);
+    expect(reads.count, 1);
+
+    // Let the hung read's own deadline land, so nothing is left in flight
+    // at the end: it lands as an error, and still nothing asks again.
+    await _wait(tester, const Duration(seconds: 17));
+    expect(reads.count, 1);
+
+    await harness.unmount(tester);
+  });
+
+  testWidgets('a failed read stops the polling: Retry owns the next attempt', (
+    tester,
+  ) async {
+    final (:harness, :reads) = await _open(
+      tester,
+      albums: (_) => const [],
+      reply: (_) => NetworkReply.json(const {'message': 'down'}, status: 500),
+    );
+
+    // The section draws its error state, with its Retry.
+    expect(find.byType(AppErrorState), findsOneWidget);
+    expect(reads.count, 1);
+
+    await _wait(tester, artistReadEvery * 5);
+    expect(reads.count, 1);
+    expect(find.byType(AppErrorState), findsOneWidget);
 
     await harness.unmount(tester);
   });

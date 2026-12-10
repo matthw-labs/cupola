@@ -515,6 +515,31 @@ void main() {
       await harness.unmount(tester);
     });
 
+    testWidgets('an album whose artist the artists read has not caught up '
+        'with still opens its page, by the album’s own artist id', (
+      tester,
+    ) async {
+      // The albums read is newer than the artists one: the album is in it,
+      // its artist (99) is not.
+      final (:harness, :router, :lidarr) = await _open(
+        tester,
+        lidarr: _Lidarr(
+          searchAnswer: _catalog(),
+          extraAlbums: [
+            _album(20, 'Orphan Elegy', 99, year: '2010', foreign: 'mb-orphan'),
+          ],
+        ),
+      );
+      await _type(tester, harness, 'orphan');
+
+      await tester.tap(find.text('Orphan Elegy'));
+      await harness.settle(tester);
+
+      expect(find.text('artist page 99 added=null'), findsOneWidget);
+
+      await harness.unmount(tester);
+    });
+
     testWidgets('nothing found says so once, and offers Lidarr', (
       tester,
     ) async {
@@ -642,6 +667,38 @@ void main() {
       await harness.settle(tester);
 
       expect(find.byType(LidarrAddArtistSheet), findsOneWidget);
+
+      await harness.unmount(tester);
+    });
+
+    testWidgets('a held album whose artist the artists read has not caught '
+        'up with still opens its page, by the album’s own artist id', (
+      tester,
+    ) async {
+      // The library holds Elegy for Brass (by MusicBrainz id) under artist
+      // 99, whom the artists read does not have yet.
+      final (:harness, :router, :lidarr) = await _open(
+        tester,
+        lidarr: _Lidarr(
+          searchAnswer: _catalog(),
+          extraAlbums: [
+            _album(
+              20,
+              'Elegy for Brass',
+              99,
+              year: '2003',
+              foreign: 'mb-brass',
+            ),
+          ],
+        ),
+      );
+      await _type(tester, harness, 'brass');
+      await _askLidarr(tester, harness);
+
+      await tester.tap(find.text('Elegy for Brass'));
+      await harness.settle(tester);
+
+      expect(find.text('artist page 99 added=null'), findsOneWidget);
 
       await harness.unmount(tester);
     });

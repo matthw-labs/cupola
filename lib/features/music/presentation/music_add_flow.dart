@@ -20,13 +20,24 @@ String _nameOf(WidgetRef ref, ServiceInstance connection) => ref
     .read(currentSettingsProvider)
     .connectionTitle(connection.id, connection.service, joiner: ' ');
 
-/// What the library is read again for once Lidarr holds something new: the
-/// wall, and the albums its search finds in.
-void _readLibraryAgain(WidgetRef ref, ServiceInstance connection) {
+/// What the library is read again for once a write moved it: the wall and
+/// the albums its search finds in, what each artist is wanted and below
+/// cutoff for, so the Wanted chip and the figures move with the write that
+/// changed them (the list the bulk bar's `onChanged` reads again for the
+/// same writes). The KPI figures ride on [musicProvider] itself
+/// (`lidarrKpiLibraryProvider` is a name for it), so they move with it.
+void readMusicLibraryAgain(WidgetRef ref) {
   ref
     ..invalidate(musicProvider)
-    ..invalidate(musicForProvider(connection.id))
-    ..invalidate(musicAlbumsProvider);
+    ..invalidate(musicAlbumsProvider)
+    ..invalidate(lidarrWantedArtistIdsProvider)
+    ..invalidate(lidarrCutoffUnmetArtistIdsProvider);
+}
+
+/// [readMusicLibraryAgain], and the added connection's own library read.
+void _readLibraryAgain(WidgetRef ref, ServiceInstance connection) {
+  readMusicLibraryAgain(ref);
+  ref.invalidate(musicForProvider(connection.id));
 }
 
 /// Opens the artist Lidarr has just taken, waiting for it to read the albums.
