@@ -226,6 +226,19 @@ class WorldLife {
   void setQueuePaused(String connectionId, {required bool paused}) =>
       _queuePaused[connectionId] = paused;
 
+  /// The RSS feeds of SABnzbd [connectionId] whose enabled flag the demo
+  /// changed, by feed name. A feed not named here is as the world wrote it.
+  final Map<String, Map<String, int>> _sabnzbdFeeds = {};
+
+  /// Whether feed [name] of SABnzbd [connectionId] was set enabled (1) or
+  /// disabled (0) in the demo, or null for one it has left as written.
+  int? sabnzbdFeed(String connectionId, String name) =>
+      _sabnzbdFeeds[connectionId]?[name];
+
+  /// Sets the enabled flag of SABnzbd [connectionId]'s feed [name].
+  void setSabnzbdFeed(String connectionId, String name, int enabled) =>
+      _sabnzbdFeeds.putIfAbsent(connectionId, () => {})[name] = enabled;
+
   void _edit(String id, WorldDownload Function(WorldDownload) change) {
     final wanted = id.toLowerCase();
     _downloads = [

@@ -304,6 +304,42 @@ void main() {
     expect((await send('POST', '/api/v1/issue', json: {})).$1, 400);
   });
 
+  test(
+    'the count Anna reads holds her own reports only, as her list does',
+    () async {
+      begin(reporter);
+      // The operator reports an issue of his own.
+      final (_, made) = await send(
+        'POST',
+        '/api/v1/issue',
+        json: {
+          'issueType': 3,
+          'message': 'Operator report',
+          'mediaId': sintel.tmdbId,
+        },
+      );
+      expect((made as Map)['issueType'], 3);
+
+      // The operator's count holds both; Anna's holds only the world's one
+      // report of hers (issue 1), as her list does.
+      final (_, operatorCount) = await send('GET', '/api/v1/issue/count');
+      expect(operatorCount, containsPair('total', 2));
+      expect(operatorCount, containsPair('subtitles', 1));
+
+      final (_, annaCount) = await send(
+        'GET',
+        '/api/v1/issue/count',
+        asAnna: true,
+      );
+      expect(annaCount, containsPair('total', 1));
+      expect(annaCount, containsPair('subtitles', 0));
+      expect(annaCount, containsPair('audio', 1));
+      expect(annaCount, containsPair('open', 1));
+      expect(annaCount, containsPair('closed', 0));
+      expect((await list('filter=all', asAnna: true)).map((i) => i['id']), [1]);
+    },
+  );
+
   test('a requester without any issue permission reads no reports and is '
       'refused the route', () async {
     begin(Profiles.p2.withSeerrPermissions(SeerrPermission.request.value));

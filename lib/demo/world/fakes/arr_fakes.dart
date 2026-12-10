@@ -1427,28 +1427,35 @@ class LidarrFake extends ArrFake {
   @override
   String rootFolder(ServerContext c) => '/mnt/tank/media/music';
 
-  JsonMap _artist(ServerContext c) => {
-    'id': 1,
-    'artistName': 'Jan Morgenstern',
-    'sortName': 'morgenstern, jan',
-    'foreignArtistId': 'b3c7d8e9-0000-4000-8000-00000000jm01',
-    'status': 'continuing',
-    'monitored': true,
-    'monitorNewItems': 'all',
-    'path': '/mnt/tank/media/music/Jan Morgenstern',
-    'qualityProfileId': 1,
-    'metadataProfileId': 1,
-    'added': c.ago(const Duration(days: 500)),
-    'images': const <Object?>[],
-    'statistics': {
-      'albumCount': 4,
-      'trackFileCount': 15,
-      'trackCount': 20,
-      'totalTrackCount': 20,
-      'sizeOnDisk': 900000000,
-      'percentOfTracks': 75.0,
-    },
-  };
+  JsonMap _artist(ServerContext c) {
+    // In a living world the three albums left alone are held beside the
+    // four monitored ones (five tracks each, none on disk), and the
+    // statistics count them as the album route lists them.
+    final leftAloneAlbums = c.life == null ? 0 : 3;
+    final tracks = 20 + leftAloneAlbums * 5;
+    return {
+      'id': 1,
+      'artistName': 'Jan Morgenstern',
+      'sortName': 'morgenstern, jan',
+      'foreignArtistId': 'b3c7d8e9-0000-4000-8000-00000000jm01',
+      'status': 'continuing',
+      'monitored': true,
+      'monitorNewItems': 'all',
+      'path': '/mnt/tank/media/music/Jan Morgenstern',
+      'qualityProfileId': 1,
+      'metadataProfileId': 1,
+      'added': c.ago(const Duration(days: 500)),
+      'images': const <Object?>[],
+      'statistics': {
+        'albumCount': 4 + leftAloneAlbums,
+        'trackFileCount': 15,
+        'trackCount': tracks,
+        'totalTrackCount': tracks,
+        'sizeOnDisk': 900000000,
+        'percentOfTracks': 100.0 * 15 / tracks,
+      },
+    };
+  }
 
   /// The rest of the library: made-up groups, so that the wall has a few
   /// screens of artists to scroll and letters to jump to (it grows its A–Z
@@ -1526,7 +1533,11 @@ class LidarrFake extends ArrFake {
   /// The artist at [index] of [_shelfNames], as `GET /api/v1/artist` sends it.
   JsonMap _shelfArtist(ServerContext c, int index) {
     final albums = _shelfAlbumCount(index);
-    final tracks = albums * _shelfTracksPerAlbum;
+    // The albums left alone (five tracks each, none on disk) are held beside
+    // the monitored ones, and the statistics count them as the album route
+    // lists them.
+    final leftAlone = _shelfLeftAloneCount(index);
+    final tracks = albums * _shelfTracksPerAlbum + leftAlone * 5;
     final onDisk =
         (albums - _shelfWantedCount(index)) * _shelfTracksPerAlbum -
         _shelfTracksShort(index);
@@ -1545,7 +1556,7 @@ class LidarrFake extends ArrFake {
       'added': c.ago(Duration(days: 30 + index * 7)),
       'images': const <Object?>[],
       'statistics': {
-        'albumCount': albums,
+        'albumCount': albums + leftAlone,
         'trackFileCount': onDisk,
         'trackCount': tracks,
         'totalTrackCount': tracks,
@@ -1778,9 +1789,51 @@ class LidarrFake extends ArrFake {
         },
   ];
 
+  /// The tracks of the albums the demo added and the Debut Lidarr reads for
+  /// an artist it added, as their statistics count them (five each, none on
+  /// disk), asked for by that album or by its artist. Nothing asked for, no
+  /// tracks, as the world's own albums answer.
+  List<JsonMap> _addedAlbumTracks(
+    ServerContext c, {
+    required int? artist,
+    required int? album,
+  }) {
+    if (artist == null && album == null) return const [];
+    final albums = <JsonMap>[
+      for (final added
+          in c.life?.arrs.artists(c.server.id) ?? const <LiveArtist>[])
+        ..._addedAlbums(c, added),
+      ..._liveAlbums(c, artistId: 1),
+    ];
+    return [
+      for (final entry in albums)
+        if ((artist == null || entry['artistId'] == artist) &&
+            (album == null || entry['id'] == album))
+          for (
+            var t = 0;
+            t < ((entry['statistics'] as JsonMap)['totalTrackCount'] as int);
+            t++
+          )
+            {
+              'id': (entry['id'] as int) * 100 + t,
+              'albumId': entry['id'],
+              'artistId': entry['artistId'],
+              'mediumNumber': 1,
+              'trackNumber': '${t + 1}',
+              'title':
+                  _shelfTrackTitles[((entry['id'] as int) * 3 + t) %
+                      _shelfTrackTitles.length],
+              'duration':
+                  160000 + t * 21000 + ((entry['id'] as int) % 7) * 3000,
+              'hasFile': false,
+            },
+    ];
+  }
+
   /// Asked for an artist's, the world's own has Sintel's (and the ones of the
-  /// albums left alone) and a shelf artist every album's; asked for an
-  /// album's, that album's: a shelf artist's, one left alone, or Sintel's.
+  /// albums left alone and of those the demo added under it) and a shelf
+  /// artist every album's; asked for an album's, that album's: a shelf
+  /// artist's, one left alone, one the demo added, or Sintel's.
   List<JsonMap> _tracks(ServerContext c, NetworkRequest r) {
     final artist = int.tryParse(r.query['artistId'] ?? '');
     final album = int.tryParse(r.query['albumId'] ?? '');
@@ -1799,6 +1852,7 @@ class LidarrFake extends ArrFake {
       ..._sintelTrackList(withSintel: artist == 1 || album == 3),
       for (final track in _worldLeftAloneTracks(c))
         if (artist == 1 || track['albumId'] == album) track,
+      ..._addedAlbumTracks(c, artist: artist, album: album),
     ];
   }
 
@@ -2048,33 +2102,52 @@ class LidarrFake extends ArrFake {
     ..._liveAlbums(c, artistId: artist.id),
   ];
 
-  /// What Lidarr's search answers for [term]: the world's artist and albums
-  /// that it names, as the library holds them, and for a word the library
-  /// holds none of one artist and one album by them that it does not (no id),
-  /// as the catalog answers a name this library has never held.
-  List<JsonMap> _search(ServerContext c, String term) {
-    final wanted = term.trim().toLowerCase();
-    if (wanted.isEmpty) return const [];
-    bool names(String name) => name.toLowerCase().contains(wanted);
-    final world = _artist(c);
-    final held = <JsonMap>[
-      if (names('${world['artistName']}'))
-        {'id': 1, 'foreignId': world['foreignArtistId'], 'artist': world},
-      for (final album in [
-        ..._albums(c),
-        ..._worldLeftAlone(c),
-        ..._liveAlbums(c, artistId: 1),
-      ])
-        if (names('${album['title']}'))
-          {'foreignId': album['foreignAlbumId'], 'album': album},
-    ];
-    if (held.isNotEmpty) return held;
-    final slug = wanted.replaceAll(RegExp(r'\W+'), '-');
+  /// The catalog name and ids search and lookup build from a [term] the
+  /// library does not hold: the name title-cased word by word, the slug from
+  /// the lower-cased term, and the artist's foreign id from the slug.
+  ({String name, String slug, String foreignArtistId}) _lookupName(
+    String term,
+  ) {
+    final slug = term.trim().toLowerCase().replaceAll(RegExp(r'\W+'), '-');
     final name = [
       for (final word in term.trim().split(RegExp(r'\s+')))
         word[0].toUpperCase() + word.substring(1),
     ].join(' ');
-    final foreignArtistId = 'lookup-$slug';
+    return (name: name, slug: slug, foreignArtistId: 'lookup-$slug');
+  }
+
+  /// What Lidarr's search answers for [term]: the world's artist, the shelf
+  /// artists (in a living world) and the albums that it names, as the library
+  /// holds them, and for a word the library holds none of one artist and one
+  /// album by them that it does not (no id), as the catalog answers a name
+  /// this library has never held.
+  List<JsonMap> _search(ServerContext c, String term) {
+    final wanted = term.trim().toLowerCase();
+    if (wanted.isEmpty) return const [];
+    bool names(String name) => name.toLowerCase().contains(wanted);
+    final removed = c.life?.arrs.removedArtists(c.server.id) ?? const <int>{};
+    final world = _artist(c);
+    final held = <JsonMap>[
+      if (names('${world['artistName']}') && !removed.contains(1))
+        {'id': 1, 'foreignId': world['foreignArtistId'], 'artist': world},
+      for (var i = 0; i < _shelfSize(c); i++)
+        if (names(_shelfNames[i]) && !removed.contains(_shelfFirstId + i))
+          {
+            'id': _shelfFirstId + i,
+            'foreignId': 'artist-shelf-${_shelfFirstId + i}',
+            'artist': _edited(c, _shelfArtist(c, i)),
+          },
+      for (final album in [
+        ..._albums(c),
+        ..._worldLeftAlone(c),
+        ..._allShelfAlbums(c),
+        ..._liveAlbums(c, artistId: 1),
+      ])
+        if (names('${album['title']}') && !removed.contains(album['artistId']))
+          {'foreignId': album['foreignAlbumId'], 'album': album},
+    ];
+    if (held.isNotEmpty) return held;
+    final (:name, :slug, :foreignArtistId) = _lookupName(term);
     final added = c.life?.arrs
         .artists(c.server.id)
         .where((a) => a.foreignArtistId == foreignArtistId)
@@ -2112,9 +2185,10 @@ class LidarrFake extends ArrFake {
   JsonMap _album(ServerContext c, LiveAlbum album) =>
       _live(album, _artistOf(c, album.artistId));
 
-  /// What the lookup answers for [term]: the world's artist for its own name,
-  /// and for any other name one artist the library does not hold (no id), as
-  /// Lidarr's catalog answers a name this library has never held.
+  /// What the lookup answers for [term]: the world's artist for its own name
+  /// and a shelf artist for its (in a living world), as the library holds
+  /// them, and for any other name one artist the library does not hold (no
+  /// id), as Lidarr's catalog answers a name this library has never held.
   List<JsonMap> _lookup(ServerContext c, String term) {
     final wanted = term.trim().toLowerCase();
     if (wanted.isEmpty ||
@@ -2122,15 +2196,20 @@ class LidarrFake extends ArrFake {
         'jan morgenstern'.contains(wanted)) {
       return [_artist(c)];
     }
-    final name = [
-      for (final word in term.trim().split(RegExp(r'\s+')))
-        word[0].toUpperCase() + word.substring(1),
-    ].join(' ');
+    final removed = c.life?.arrs.removedArtists(c.server.id) ?? const <int>{};
+    for (var i = 0; i < _shelfSize(c); i++) {
+      final name = _shelfNames[i].toLowerCase();
+      if ((name.contains(wanted) || wanted.contains(name)) &&
+          !removed.contains(_shelfFirstId + i)) {
+        return [_edited(c, _shelfArtist(c, i))];
+      }
+    }
+    final (:name, :foreignArtistId, slug: _) = _lookupName(term);
     return [
       {
         'artistName': name,
         'sortName': wanted,
-        'foreignArtistId': 'lookup-${wanted.replaceAll(RegExp(r'\W+'), '-')}',
+        'foreignArtistId': foreignArtistId,
         'status': 'continuing',
         'artistType': 'Group',
         'monitored': false,
@@ -2584,9 +2663,13 @@ class ReadarrFake extends ArrFake {
         {'id': 2, 'name': 'Fiction only'},
       ]),
       '/api/v1/author' => NetworkReply.json([if (!removed) _editedAuthor(c)]),
-      '/api/v1/author/1' => NetworkReply.json(_editedAuthor(c)),
+      '/api/v1/author/1' =>
+        removed
+            ? NetworkReply.json({'message': 'NotFound'}, status: 404)
+            : NetworkReply.json(_editedAuthor(c)),
       '/api/v1/book' => NetworkReply.json([
-        if (r.query['authorId'] case null || '1')
+        if (!removed &&
+            (r.query['authorId'] == null || r.query['authorId'] == '1'))
           for (final entry in _books) _book(c, entry, withAuthor: false),
       ]),
       _ => null,
