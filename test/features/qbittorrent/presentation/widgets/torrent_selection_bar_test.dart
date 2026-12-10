@@ -199,9 +199,10 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          selectedTorrentHashesProvider.overrideWith(
-            (ref) => {'hash-a', 'hash-b'},
-          ),
+          activeInstanceProvider.overrideWith((ref, service) => null),
+          selectedTorrentHashesProvider(
+            '',
+          ).overrideWith((ref) => {'hash-a', 'hash-b'}),
         ],
         child: MaterialApp(
           theme: AppTheme.darkTheme(),
@@ -247,9 +248,10 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            selectedTorrentHashesProvider.overrideWith(
-              (ref) => {'hash-a', 'hash-b'},
-            ),
+            activeInstanceProvider.overrideWith((ref, service) => null),
+            selectedTorrentHashesProvider(
+              '',
+            ).overrideWith((ref) => {'hash-a', 'hash-b'}),
           ],
           child: MaterialApp(
             theme: AppTheme.lightTheme(),
@@ -303,9 +305,10 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          selectedTorrentHashesProvider.overrideWith(
-            (ref) => {'hash-a', 'hash-b'},
-          ),
+          activeInstanceProvider.overrideWith((ref, service) => null),
+          selectedTorrentHashesProvider(
+            '',
+          ).overrideWith((ref) => {'hash-a', 'hash-b'}),
         ],
         child: MaterialApp(
           theme: AppTheme.lightTheme(),
@@ -342,9 +345,10 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          selectedTorrentHashesProvider.overrideWith(
-            (ref) => {'hash-a', 'hash-b'},
-          ),
+          activeInstanceProvider.overrideWith((ref, service) => null),
+          selectedTorrentHashesProvider(
+            '',
+          ).overrideWith((ref) => {'hash-a', 'hash-b'}),
         ],
         child: MaterialApp(
           theme: theme,
@@ -373,9 +377,10 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          selectedTorrentHashesProvider.overrideWith(
-            (ref) => {'hash-a', 'hash-b'},
-          ),
+          activeInstanceProvider.overrideWith((ref, service) => null),
+          selectedTorrentHashesProvider(
+            '',
+          ).overrideWith((ref) => {'hash-a', 'hash-b'}),
         ],
         child: MaterialApp(
           theme: AppTheme.darkTheme(),

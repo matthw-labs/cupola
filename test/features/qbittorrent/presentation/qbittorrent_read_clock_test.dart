@@ -170,7 +170,8 @@ void main() {
       final readAt = now;
 
       now = now.add(const Duration(minutes: 6));
-      container.read(torrentSearchQueryProvider.notifier).state = 'ubuntu';
+      container.read(torrentFilterProvider.notifier).state =
+          TorrentFilter.downloading;
       await container.read(torrentsProvider.future);
 
       expect(clock.at(_key('home')), readAt);

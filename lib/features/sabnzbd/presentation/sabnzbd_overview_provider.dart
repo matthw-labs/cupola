@@ -316,8 +316,9 @@ class SabnzbdQueueRow {
   final StatusTone tone;
 
   /// `72%`. A percentage SABnzbd answered, so `0%` is printed as `0%`: it
-  /// means "not started", which is exactly what a queued job is.
-  final String percentLabel;
+  /// means "not started", which is exactly what a queued job is. Null when
+  /// SABnzbd reported no percentage: no bar and no label, never a false 0%.
+  final String? percentLabel;
 
   /// Whether this row is a fault: failed, and only failed.
   ///
@@ -334,7 +335,7 @@ class SabnzbdQueueRow {
   /// right-hand column without being told it is a percentage at all.
   String get spoken => joinSpokenParts([
     name,
-    '$percentLabel downloaded',
+    if (percentLabel != null) '$percentLabel downloaded',
     spokenFromDotted(detail),
   ]);
 }
@@ -362,7 +363,9 @@ SabnzbdQueueSection sabnzbdQueuePreview(
     rows.add(
       SabnzbdQueueRow(
         name: slot.filename,
-        progress: slot.status.toLowerCase() == 'downloading'
+        progress:
+            slot.status.toLowerCase() == 'downloading' &&
+                slot.hasReportedPercentage
             ? slot.percentage / 100
             : null,
         detail: joinDisplayParts([
@@ -380,7 +383,9 @@ SabnzbdQueueSection sabnzbdQueuePreview(
           slot.category.trim().isEmpty ? null : slot.category.trim(),
         ]),
         tone: sabnzbdStatusTone(slot.status),
-        percentLabel: formatPercent(slot.percentage),
+        percentLabel: slot.hasReportedPercentage
+            ? formatPercent(slot.percentage)
+            : null,
       ),
     );
   }

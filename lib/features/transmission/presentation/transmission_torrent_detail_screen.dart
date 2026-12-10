@@ -12,7 +12,6 @@ import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/route_utils.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
-import 'package:cupola/core/utils/unit_space.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/core/widgets/page_title.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
@@ -77,12 +76,18 @@ class _TransmissionTorrentDetailScreenState
       );
     }
 
-    // Only while this page is the page on screen: the queue's own poll is gated
-    // off under it, so this is the read that keeps the figures moving.
-    ref.watchWhileLive(context, transmissionDetailPollingProvider(widget.id));
     final torrentAsync = ref.watch(transmissionTorrentProvider(widget.id));
-
     final torrent = torrentAsync.value;
+    // Only while this page is the page on screen: the queue's own poll is gated
+    // off under it, so this is the read that keeps the figures moving. Keyed by
+    // the resolved torrent's `rpcId`, not the route id: a hand-copied upper-case
+    // hash matches case-insensitively above, but Riverpod family keys compare
+    // exactly, so polling by `widget.id` would refresh a family nobody watches
+    // and leave Files and Trackers frozen at their first answer.
+    ref.watchWhileLive(
+      context,
+      transmissionDetailPollingProvider(torrent?.rpcId ?? widget.id),
+    );
     if (torrent != null) return _buildContent(torrent);
 
     // Loading, failed or gone: the page keeps its frame and its way back.
@@ -712,57 +717,27 @@ class _ActionsTab extends ConsumerWidget {
         const _SectionLabel('Speed limits (this torrent)'),
         const SizedBox(height: AppSpacing.sm),
         OutlinedButton.icon(
-          onPressed: () => _setLimit(context, ref, isDownload: true),
+          onPressed: () => setTransmissionTorrentLimit(
+            context,
+            ref,
+            torrent,
+            isDownload: true,
+          ),
           icon: const Icon(Icons.south_rounded, size: DesignTokens.sizeIcon),
           label: const Text('Download limit'),
         ),
         const SizedBox(height: AppSpacing.sm),
         OutlinedButton.icon(
-          onPressed: () => _setLimit(context, ref, isDownload: false),
+          onPressed: () => setTransmissionTorrentLimit(
+            context,
+            ref,
+            torrent,
+            isDownload: false,
+          ),
           icon: const Icon(Icons.north_rounded, size: DesignTokens.sizeIcon),
           label: const Text('Upload limit'),
         ),
       ],
-    );
-  }
-
-  /// Asks for this torrent's own limit and writes it, in the API's KB/s. The
-  /// field starts from the limit in force; a limit the daemon keeps while its
-  /// flag is off starts empty, because zero is how *no limit* is written.
-  Future<void> _setLimit(
-    BuildContext context,
-    WidgetRef ref, {
-    required bool isDownload,
-  }) async {
-    final currentKb = isDownload ? torrent.downloadLimit : torrent.uploadLimit;
-    final inForce = isDownload
-        ? torrent.downloadLimited
-        : torrent.uploadLimited;
-    final result = await showSpeedLimitDialog(
-      context,
-      title: isDownload ? 'Download limit' : 'Upload limit',
-      currentLimitBytes: inForce && currentKb > 0 ? currentKb * 1024 : 0,
-    );
-    if (result == null || !context.mounted) return;
-    final bytes = result.bytesPerSecond;
-    // Not a figure: nothing is written rather than clearing a live limit.
-    if (bytes == null) return;
-    final kb = (bytes / 1024).round();
-    final label = kb == 0 ? 'cleared' : withUnit(kb, 'KB/s');
-    final ids = [torrent.rpcId];
-    await runTransmissionAction(
-      context,
-      ref,
-      action: (c) => isDownload
-          ? c.setSpeedLimits(ids, downloadKbPerSec: kb)
-          : c.setSpeedLimits(ids, uploadKbPerSec: kb),
-      successMessage: isDownload
-          ? 'Download limit set to $label'
-          : 'Upload limit set to $label',
-      failureMessage: isDownload
-          ? 'Could not set the download limit'
-          : 'Could not set the upload limit',
-      invalidate: transmissionReadAfterWrite,
     );
   }
 

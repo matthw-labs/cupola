@@ -97,6 +97,7 @@ class _BulkSabnzbd implements SabnzbdClient {
   final paused = <List<String>>[];
   final resumed = <List<String>>[];
   final deleted = <({List<String> ids, bool deleteFiles})>[];
+  List<String>? deleteResult;
 
   @override
   Future<List<String>> pauseJobs(List<String> nzoIds) async {
@@ -116,7 +117,7 @@ class _BulkSabnzbd implements SabnzbdClient {
     bool deleteFiles = false,
   }) async {
     deleted.add((ids: nzoIds, deleteFiles: deleteFiles));
-    return nzoIds;
+    return deleteResult ?? nzoIds;
   }
 
   @override
@@ -873,6 +874,23 @@ void main() {
       expect(client.deleted.single.ids, ['SABnzbd_nzo_1', 'SABnzbd_nzo_2']);
       expect(client.deleted.single.deleteFiles, isTrue);
       expect(find.text('2 selected'), findsNothing);
+    });
+
+    testWidgets('a partial remove says so and keeps the jobs it did not '
+        'reach selected', (tester) async {
+      final client = await pumpWithTwoJobs(tester);
+      client.deleteResult = ['SABnzbd_nzo_1'];
+      await selectTwo(tester);
+
+      await tester.tap(find.byKey(const ValueKey('sabnzbd-selection-remove')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Remove jobs'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('Removed 1 of 2 jobs'), findsOneWidget);
+      expect(find.text('Removed'), findsNothing);
+      expect(find.text('1 selected'), findsOneWidget);
     });
 
     testWidgets('Cancel on the confirmation sends nothing', (tester) async {

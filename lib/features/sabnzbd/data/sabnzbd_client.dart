@@ -372,9 +372,33 @@ class SabnzbdClient {
           );
         }
         final ids = data['nzo_ids'];
-        return ids is List ? [for (final id in ids) '$id'] : const [];
+        if (ids is List && ids.isNotEmpty) {
+          return [for (final id in ids) '$id'];
+        }
+        // A reply that names no created job added nothing, whatever its
+        // status said: only a reply naming at least one job counts.
+        throw SabnzbdException(
+          'SABnzbd did not add the NZB',
+          reason: ServiceFailureReason.unknown,
+        );
       }
-      return const [];
+      if (data is String) {
+        final page = UnexpectedAnswer(
+          status: response.statusCode,
+          headers: response.headers.map,
+          body: data,
+          host: ServiceKey.sabnzbd.extractHost(baseUrl),
+          baseUrl: baseUrl,
+        );
+        if (page.isWebPage) {
+          throw SabnzbdException(
+            'A web page answered instead of SABnzbd',
+            reason: page.reason,
+            cause: page,
+          );
+        }
+      }
+      throw _notSabnzbd();
     } on DioException catch (e) {
       throw SabnzbdException(
         redactSabnzbdSecrets(e.message ?? 'SABnzbd request failed'),

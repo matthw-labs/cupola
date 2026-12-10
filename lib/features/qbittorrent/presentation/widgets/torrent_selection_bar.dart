@@ -5,6 +5,8 @@ import 'package:cupola/core/widgets/queue_selection_bar.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_actions.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_provider.dart';
 import 'package:cupola/features/qbittorrent/presentation/widgets/torrent_delete_dialog.dart';
+import 'package:cupola/features/settings/data/settings_provider.dart';
+import 'package:cupola/features/settings/domain/service_key.dart';
 
 /// qBittorrent's selection bar: the four things qB can do to several torrents
 /// at once, in the shared [QueueSelectionBar].
@@ -20,14 +22,30 @@ class TorrentSelectionBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final selectedHashes = ref.watch(selectedTorrentHashesProvider);
+    final selectedHashes = ref.watch(
+      selectedTorrentHashesProvider(
+        ref.watch(activeInstanceProvider(ServiceKey.qbittorrent))?.id ?? '',
+      ),
+    );
     if (selectedHashes.isEmpty) return const SizedBox.shrink();
 
     return QueueSelectionBar(
       count: selectedHashes.length,
       cancelKey: const ValueKey('torrent-selection-cancel'),
       onCancel: () {
-        ref.read(selectedTorrentHashesProvider.notifier).state = {};
+        ref
+                .read(
+                  selectedTorrentHashesProvider(
+                    ref
+                            .read(
+                              activeInstanceProvider(ServiceKey.qbittorrent),
+                            )
+                            ?.id ??
+                        '',
+                  ).notifier,
+                )
+                .state =
+            {};
       },
       actions: _actions(context, ref, selectedHashes.toList()),
     );
@@ -123,7 +141,15 @@ Future<bool> confirmRemoveTorrents(
     invalidate: [torrentsProvider, allTorrentsProvider],
   );
   if (ok) {
-    ref.read(selectedTorrentHashesProvider.notifier).state = {};
+    ref
+            .read(
+              selectedTorrentHashesProvider(
+                ref.read(activeInstanceProvider(ServiceKey.qbittorrent))?.id ??
+                    '',
+              ).notifier,
+            )
+            .state =
+        {};
   }
   return ok;
 }

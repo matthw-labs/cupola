@@ -98,6 +98,10 @@ class _QbittorrentSessionBodyState
     return RefreshIndicator(
       onRefresh: () async {
         ref.invalidate(transferInfoProvider);
+        // The preferences groups below are this page too: a pull is the
+        // person's ask to re-read, and leaving them stale until a write
+        // showed toggles for a position the daemon had moved on from.
+        ref.invalidate(qbittorrentPreferencesProvider);
         await Future<void>.delayed(AppAnimation.durationMd);
       },
       child: ListView(
