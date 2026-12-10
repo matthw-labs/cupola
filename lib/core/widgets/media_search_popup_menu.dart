@@ -12,7 +12,9 @@ import 'package:cupola/core/generated/design_tokens.g.dart';
 /// A mechanism the service does not have is left out rather than drawn dead:
 /// Readarr has no interactive release search, so its Wanted rows offer the
 /// automatic one alone. One mechanism is a button, not a menu of one: the tap
-/// runs it, and its name is the tooltip and what a screen reader says.
+/// runs it, and its name is the tooltip and what a screen reader says. With
+/// neither mechanism there is nothing to offer, and the menu draws nothing
+/// rather than an icon that opens an empty popup.
 class MediaSearchPopupMenu extends StatelessWidget {
   /// Callback when "Automatic search" is selected.
   final VoidCallback? onAutoSearch;
@@ -54,6 +56,7 @@ class MediaSearchPopupMenu extends StatelessWidget {
 
     final auto = onAutoSearch;
     final interactive = onInteractiveSearch;
+    if (auto == null && interactive == null) return const SizedBox.shrink();
     if ((auto == null) != (interactive == null)) {
       return IconButton(
         icon: Icon(icon, size: iconSize),

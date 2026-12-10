@@ -107,10 +107,11 @@ const _allowed = <({String file, String excerpt, String reason})>[
   ),
   (
     file: 'lib/core/widgets/value_field_dialog.dart',
-    excerpt: '(currentLimitBytes / 1024).toStringAsFixed(0)',
+    excerpt: '(bytes / 1024).toStringAsFixed(10)',
     reason:
-        'pre-fills the limit field in the KB/s the field is labelled in: '
-        'an input the user edits, which has to parse back as typed',
+        'pre-fills the limit field in the KB/s the field is labelled in, '
+        'byte-exact to 10 decimals so an unchanged Save writes the same '
+        'limit: an input the user edits, which has to parse back as typed',
   ),
 ];
 

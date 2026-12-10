@@ -85,8 +85,6 @@ class SpeedLimitResult {
   const SpeedLimitResult._(this.bytesPerSecond);
 
   static const noChange = SpeedLimitResult._(null);
-
-  factory SpeedLimitResult.kbps(int kbps) => SpeedLimitResult._(kbps * 1024);
 }
 
 /// Asks for a per-record speed limit in KB/s, starting from [currentLimitBytes]
@@ -106,7 +104,7 @@ Future<SpeedLimitResult?> showSpeedLimitDialog(
     builder: (_) => ValueFieldDialog<SpeedLimitResult>(
       title: title,
       initialText: currentLimitBytes > 0
-          ? (currentLimitBytes / 1024).toStringAsFixed(0)
+          ? _exactKbpsText(currentLimitBytes)
           : '',
       labelText: 'Limit (KB/s)',
       hintText: '0 = no limit',
@@ -114,6 +112,20 @@ Future<SpeedLimitResult?> showSpeedLimitDialog(
       resultOf: speedLimitOf,
     ),
   );
+}
+
+/// [bytes] in KB/s, exactly: a byte figure over 1024 terminates in at most 10
+/// decimals, so the text round-trips through [speedLimitOf] to the same byte
+/// limit and an unchanged Save writes nothing new.
+String _exactKbpsText(int bytes) {
+  var text = (bytes / 1024).toStringAsFixed(10);
+  while (text.endsWith('0')) {
+    text = text.substring(0, text.length - 1);
+  }
+  if (text.endsWith('.')) {
+    text = text.substring(0, text.length - 1);
+  }
+  return text;
 }
 
 /// What was typed, in bytes per second: empty or `0` is no limit, and anything
