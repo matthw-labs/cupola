@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -120,6 +124,38 @@ CapturingHttpAdapter _adapter() => CapturingHttpAdapter(
     },
   },
 );
+
+/// Holds every mutation open until [gate] completes, so a second tap lands
+/// while the first write is still in flight, as on a slow NAS or VPN.
+class _DelayedMutationAdapter extends CapturingHttpAdapter {
+  _DelayedMutationAdapter()
+    : super(response: jsonFixtureMap('unraid/docker_start.json'));
+
+  final gate = Completer<void>();
+  var mutations = 0;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    // Dio hands the adapter the encoded body as a stream, so the document is
+    // read out of it (and handed on, buffered) rather than off `options.data`.
+    final bytes = requestStream == null
+        ? const <int>[]
+        : await requestStream.expand((chunk) => chunk).toList();
+    if (utf8.decode(bytes, allowMalformed: true).contains('mutation')) {
+      mutations++;
+      await gate.future;
+    }
+    return super.fetch(
+      options,
+      Stream.value(Uint8List.fromList(bytes)),
+      cancelFuture,
+    );
+  }
+}
 
 Future<void> _pump(
   WidgetTester tester,
@@ -519,6 +555,41 @@ void main() {
       expect(find.text('stopped on purpose'), findsNothing);
     });
 
+    testWidgets('a second tap while the write is in flight sends '
+        'nothing', (tester) async {
+      final stopped = UnraidDockerContainer.fromJson(const {
+        'id': 'def456',
+        'names': ['/sonarr'],
+        'state': 'EXITED',
+        'status': 'Exited (0) 2 days ago',
+        'autoStart': false,
+      });
+      final adapter = _DelayedMutationAdapter();
+      await _pump(
+        tester,
+        const UnraidScreen.docker(),
+        adapter: adapter,
+        containers: [stopped],
+      );
+
+      await tester.tap(find.byUiTooltip('start sonarr'));
+      // Let the write reach the held adapter.
+      await tester.pumpAndSettle();
+      // The first tap appears to do nothing for seconds on a slow server;
+      // the second tap must not send the mutation again.
+      await tester.tap(find.byUiTooltip('start sonarr'));
+      await tester.pumpAndSettle();
+
+      expect(adapter.mutations, 1);
+
+      adapter.gate.complete();
+      await tester.pumpAndSettle();
+
+      expect(adapter.mutations, 1);
+      // Settled and redrawn from the reply: the row now offers Stop.
+      expect(find.byUiTooltip('stop sonarr'), findsOneWidget);
+    });
+
     testWidgets('an outcome nobody saw is read back before the control is '
         'offered again', (tester) async {
       // A 500 is a write that may have landed: the app reads the list before it
@@ -567,6 +638,34 @@ void main() {
       expect(find.text('Update'), findsOneWidget);
     });
 
+    testWidgets('an unhealthy one offers Stop, and a paused one offers '
+        'nothing', (tester) async {
+      UnraidDockerContainer container(String name, String status) =>
+          UnraidDockerContainer.fromJson({
+            'id': name,
+            'names': ['/$name'],
+            'state': 'RUNNING',
+            'status': status,
+            'autoStart': true,
+          });
+      await _pump(
+        tester,
+        const UnraidScreen.docker(),
+        containers: [
+          container('bazarr', 'Up 2 days (unhealthy)'),
+          container('lidarr', 'Up 2 days (Paused)'),
+        ],
+      );
+
+      // Up but sick: this container is running, so Stop is the verb and no
+      // Start is offered for a container that never went down.
+      expect(find.byUiTooltip('stop bazarr'), findsOneWidget);
+      expect(find.byUiTooltip('start bazarr'), findsNothing);
+      // Paused: the floor API has no unpause, so neither verb is offered.
+      expect(find.byUiTooltip('start lidarr'), findsNothing);
+      expect(find.byUiTooltip('stop lidarr'), findsNothing);
+    });
+
     testWidgets('an empty list is a card, not a sentence', (tester) async {
       await _pump(tester, const UnraidScreen.docker(), containers: const []);
 
@@ -608,6 +707,45 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets('a suspended one offers Resume and Force stop, not Start', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        const UnraidScreen.vms(),
+        vms: const [
+          UnraidVm(id: 'vm:2', name: 'Suspended VM', state: 'PMSUSPENDED'),
+        ],
+      );
+
+      // Suspended to RAM: Start is refused by libvirt, Resume is the verb.
+      expect(find.byUiTooltip('start Suspended VM'), findsNothing);
+      await tester.tap(find.byUiTooltip('Actions for Suspended VM'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Resume'), findsOneWidget);
+      expect(find.text('Force stop'), findsOneWidget);
+      expect(find.text('Start'), findsNothing);
+    });
+
+    testWidgets('an idle one offers the running verbs, not Start', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        const UnraidScreen.vms(),
+        vms: const [UnraidVm(id: 'vm:3', name: 'Idle VM', state: 'IDLE')],
+      );
+
+      expect(find.byUiTooltip('start Idle VM'), findsNothing);
+      await tester.tap(find.byUiTooltip('Actions for Idle VM'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Stop'), findsOneWidget);
+      expect(find.text('Restart'), findsOneWidget);
+      expect(find.text('Force stop'), findsOneWidget);
     });
 
     testWidgets('a stopped one starts with one glyph and no menu', (
@@ -670,6 +808,44 @@ void main() {
 
       final body = adapter.lastBody as Map<String, dynamic>;
       expect(body['query'], contains('archiveAll {'));
+    });
+
+    testWidgets('a capped list says how many notifications the server '
+        'holds', (tester) async {
+      await _pump(
+        tester,
+        const UnraidScreen.notifications(),
+        notifications: UnraidNotifications(
+          unread: const UnraidNotificationCounts(
+            info: 0,
+            warning: 0,
+            alert: 0,
+            total: 250,
+          ),
+          archived: const UnraidNotificationCounts(
+            info: 0,
+            warning: 0,
+            alert: 0,
+            total: 0,
+          ),
+          items: [
+            for (var i = 0; i < unraidNotificationsLimit; i++)
+              UnraidNotification(
+                id: 'notification:$i',
+                title: 'Notice $i',
+                subject: 'subject $i',
+                description: 'description $i',
+                importance: 'INFO',
+                type: 'UNREAD',
+              ),
+          ],
+        ),
+      );
+
+      expect(
+        find.text('Showing 100 of 250 unread notifications'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('an empty list is a card, not a sentence', (tester) async {

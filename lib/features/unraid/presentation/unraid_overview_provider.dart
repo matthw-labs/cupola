@@ -222,6 +222,14 @@ final unraidMetricsPollProvider = Provider.autoDispose<void>((ref) {
   );
 });
 
+/// Whether the metrics read was rejected whole because the server's API has
+/// no `metrics` ([UnraidException.unknownField]): a document the server has
+/// refused once will be refused again, so the poll that re-reads it stops.
+bool unraidMetricsRejected(AsyncValue<UnraidMetrics> metrics) {
+  final error = metrics.error;
+  return error is UnraidException && error.unknownField;
+}
+
 /// The CPU and Memory rows, from whatever [metrics] holds now.
 ///
 /// Two rows with `—` while the first read is out or after a read failed: the
@@ -231,8 +239,7 @@ final unraidMetricsPollProvider = Provider.autoDispose<void>((ref) {
 /// dash to wait on, it is a row the page should not have. A later read keeps
 /// the last figures on screen while it runs.
 List<UnraidSystemFact> unraidMetricFacts(AsyncValue<UnraidMetrics> metrics) {
-  final error = metrics.error;
-  if (error is UnraidException && error.unknownField) return const [];
+  if (unraidMetricsRejected(metrics)) return const [];
   final reading = metrics.hasError ? null : metrics.value;
 
   final cpu = reading?.cpuPercent;

@@ -487,7 +487,7 @@ class UnraidClient {
   Future<UnraidNotifications> getNotifications({
     UnraidNotificationType type = UnraidNotificationType.unread,
     int offset = 0,
-    int limit = 100,
+    int limit = unraidNotificationsLimit,
   }) async {
     final data = await _query(
       _notificationsQuery,

@@ -132,7 +132,8 @@ class _ContainerBody extends ConsumerWidget {
             )
           else ...[
             _Header(container: loaded, connectionId: connectionId),
-            const SizedBox(height: AppSpacing.lg),
+            if (unraidContainerOfferedAction(loaded) != null)
+              const SizedBox(height: AppSpacing.lg),
             const SectionHeader.flush(title: 'Container', showChevron: false),
             const SizedBox(height: AppSpacing.sm),
             AppCard.surfaceOutlined(
@@ -174,7 +175,8 @@ class _ContainerBody extends ConsumerWidget {
   }
 }
 
-/// The one verb the container offers: start it, or stop it.
+/// The one verb the container offers: start it, or stop it. A paused
+/// container offers none: the floor API has no unpause.
 class _Header extends ConsumerWidget {
   const _Header({required this.container, required this.connectionId});
 
@@ -184,9 +186,8 @@ class _Header extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final action = container.running
-        ? UnraidDockerAction.stop
-        : UnraidDockerAction.start;
+    final action = unraidContainerOfferedAction(container);
+    if (action == null) return const SizedBox.shrink();
     final starting = action == UnraidDockerAction.start;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

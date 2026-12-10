@@ -139,6 +139,92 @@ void main() {
     });
   });
 
+  group('UnraidVm: the libvirt states', () {
+    UnraidVm vm(String state) => UnraidVm(id: 'vm:1', name: 'VM', state: state);
+
+    test('IDLE is running but blocked, so it takes the running verbs', () {
+      expect(vm('IDLE').isRunning, isTrue);
+      expect(vm('RUNNING').isRunning, isTrue);
+      expect(vm('SHUTOFF').isRunning, isFalse);
+    });
+
+    test('PMSUSPENDED is suspended, like paused, and not running', () {
+      expect(vm('PMSUSPENDED').isSuspended, isTrue);
+      expect(vm('PMSUSPENDED').isRunning, isFalse);
+      expect(vm('PAUSED').isPaused, isTrue);
+    });
+  });
+
+  group('unraidNotificationsTruncationNote', () {
+    UnraidNotifications list({
+      required int shown,
+      int? unreadTotal,
+      int? archivedTotal,
+    }) => UnraidNotifications(
+      unread: UnraidNotificationCounts(
+        info: 0,
+        warning: 0,
+        alert: 0,
+        total: unreadTotal,
+      ),
+      archived: UnraidNotificationCounts(
+        info: 0,
+        warning: 0,
+        alert: 0,
+        total: archivedTotal,
+      ),
+      items: [
+        for (var i = 0; i < shown; i++)
+          UnraidNotification(
+            id: 'notification:$i',
+            title: 'n$i',
+            subject: '',
+            description: '',
+            importance: 'INFO',
+            type: 'UNREAD',
+          ),
+      ],
+    );
+
+    test('a list that reached the limit states how many the server holds', () {
+      expect(
+        unraidNotificationsTruncationNote(
+          list(shown: 100, unreadTotal: 250),
+          archived: false,
+        ),
+        'Showing 100 of 250 unread notifications',
+      );
+      expect(
+        unraidNotificationsTruncationNote(
+          list(shown: 100, archivedTotal: 101),
+          archived: true,
+        ),
+        'Showing 100 of 101 archived notifications',
+      );
+    });
+
+    test('a whole list, or one with no total, states nothing', () {
+      expect(
+        unraidNotificationsTruncationNote(
+          list(shown: 3, unreadTotal: 3),
+          archived: false,
+        ),
+        isNull,
+      );
+      expect(
+        unraidNotificationsTruncationNote(list(shown: 100), archived: false),
+        isNull,
+      );
+      expect(
+        unraidNotificationsTruncationNote(
+          list(shown: 100, unreadTotal: 100),
+          archived: false,
+        ),
+        isNull,
+      );
+    });
+  });
+
   group('UnraidDisk', () {
     UnraidDisk disk(String status, {int? temp}) =>
         UnraidDisk.fromJson({'name': 'disk1', 'status': status, 'temp': temp});

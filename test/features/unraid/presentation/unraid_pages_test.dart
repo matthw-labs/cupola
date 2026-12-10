@@ -131,6 +131,7 @@ Future<void> _pump(
   CapabilityGrant grant = const CapabilityGrant.readWrite(),
   CapturingHttpAdapter? adapter,
   bool failVars = false,
+  List<UnraidDockerContainer> containers = const [_container],
 }) async {
   final dio = Dio(BaseOptions(baseUrl: 'https://unraid.local'))
     ..httpClientAdapter =
@@ -152,7 +153,7 @@ Future<void> _pump(
         unraidArrayProvider.overrideWith((ref) async => _array),
         unraidDiskProvider.overrideWith((ref, id) async => _drive),
         unraidDockerProvider.overrideWith(
-          () => ScriptedUnraidContainers(() async => const [_container]),
+          () => ScriptedUnraidContainers(() async => containers),
         ),
         unraidSharesProvider.overrideWith((ref) async => const [_share]),
         unraidServicesProvider.overrideWith((ref) async => _services),
@@ -236,6 +237,46 @@ void main() {
       // A stopped container offers Start, and no update action anywhere.
       expect(find.widgetWithText(OutlinedButton, 'Start'), findsOneWidget);
       expect(find.widgetWithText(OutlinedButton, 'Update'), findsNothing);
+    });
+
+    testWidgets('an unhealthy container offers Stop on its page', (
+      tester,
+    ) async {
+      final sick = UnraidDockerContainer.fromJson(const {
+        'id': 'abc123',
+        'names': ['/radarr'],
+        'state': 'RUNNING',
+        'status': 'Up 2 days (unhealthy)',
+        'autoStart': true,
+      });
+      await _pump(
+        tester,
+        const UnraidContainerScreen(containerId: 'abc123'),
+        containers: [sick],
+      );
+
+      expect(find.widgetWithText(OutlinedButton, 'Stop'), findsOneWidget);
+      expect(find.widgetWithText(OutlinedButton, 'Start'), findsNothing);
+    });
+
+    testWidgets('a paused container offers no verb on its page', (
+      tester,
+    ) async {
+      final paused = UnraidDockerContainer.fromJson(const {
+        'id': 'abc123',
+        'names': ['/radarr'],
+        'state': 'RUNNING',
+        'status': 'Up 2 days (Paused)',
+        'autoStart': true,
+      });
+      await _pump(
+        tester,
+        const UnraidContainerScreen(containerId: 'abc123'),
+        containers: [paused],
+      );
+
+      expect(find.widgetWithText(OutlinedButton, 'Start'), findsNothing);
+      expect(find.widgetWithText(OutlinedButton, 'Stop'), findsNothing);
     });
 
     testWidgets('a read-only key dims Start and answers the tap', (

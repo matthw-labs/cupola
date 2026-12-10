@@ -265,6 +265,12 @@ class _ArraySection extends ConsumerWidget {
     // something to say about it (a running check's progress, or the errors the
     // last one found).
     final check = ref.watch(unraidArrayProvider).asData?.value.parityCheck;
+    // A check runs for hours: while it does, the array is read again on the
+    // parity interval, as the Array tab reads it, so the percentage here
+    // moves instead of freezing at the value read on landing.
+    if (check?.running ?? false) {
+      ref.watchWhileLive(context, unraidParityPollProvider);
+    }
     final parityDetail = unraidParityOverviewDetail(check);
     final parityTone =
         check != null && !check.running && (check.errors ?? 0) > 0
@@ -472,10 +478,15 @@ class _SystemSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final facts = ref.watch(unraidOverviewSystemProvider);
+    final metrics = ref.watch(unraidMetricsProvider);
     // CPU and Memory first, read again every few seconds while this page is
-    // the one on screen. A server whose API has no `metrics` gets no rows.
-    ref.watchWhileLive(context, unraidMetricsPollProvider);
-    final load = unraidMetricFacts(ref.watch(unraidMetricsProvider));
+    // the one on screen. A server whose API has no `metrics` gets no rows,
+    // and no poll either: the document was rejected whole, so re-sending it
+    // every five seconds would only re-earn the refusal.
+    if (!unraidMetricsRejected(metrics)) {
+      ref.watchWhileLive(context, unraidMetricsPollProvider);
+    }
+    final load = unraidMetricFacts(metrics);
 
     return ServiceOverviewSection(
       service: ServiceKey.unraid,

@@ -370,16 +370,17 @@ class _VmTile extends ConsumerWidget {
   final UnraidVm vm;
 
   /// The actions a VM offers, by the state it is in. The same ladder TrueNAS's
-  /// instances use, with the two arms Unraid's API also declares: a paused VM
-  /// can be resumed or force-stopped, and a wedged one can be force-stopped
-  /// instead of waiting on a stop that will not land.
+  /// instances use, with the arms Unraid's API also declares: a paused or
+  /// suspended (`PMSUSPENDED`) VM can be resumed or force-stopped, an idle
+  /// one (`IDLE`, running but blocked) takes the running verbs, and a wedged
+  /// one can be force-stopped instead of waiting on a stop that will not land.
   List<UnraidVmAction> get _actions => vm.isRunning
       ? const [
           UnraidVmAction.stop,
           UnraidVmAction.reboot,
           UnraidVmAction.forceStop,
         ]
-      : vm.isPaused
+      : vm.isPaused || vm.isSuspended
       ? const [UnraidVmAction.resume, UnraidVmAction.forceStop]
       : const [UnraidVmAction.start];
 
@@ -460,7 +461,20 @@ class _VmTile extends ConsumerWidget {
     );
   }
 
+  /// One write per VM at a time: a second tap while the mutation is in flight
+  /// does nothing, instead of sending a duplicate the server answers as a
+  /// refusal for an action that succeeded.
   Future<void> _run(
+    BuildContext context,
+    WidgetRef ref,
+    UnraidVmAction action,
+    String connectionId,
+  ) => guardedUnraidWrite(
+    'vm:${vm.id}:${identityHashCode(context)}',
+    () => _runConfirmed(context, ref, action, connectionId),
+  );
+
+  Future<void> _runConfirmed(
     BuildContext context,
     WidgetRef ref,
     UnraidVmAction action,
@@ -716,6 +730,29 @@ class _NotificationList extends ConsumerWidget {
           )
         : Column(
             children: [
+              // The read is capped (see `unraidNotificationsLimit`): when the
+              // server holds more than the list shows, say so here, where the
+              // list is drawn, rather than letting the first hundred read as
+              // the whole of unread.
+              if (unraidNotificationsTruncationNote(value, archived: archived)
+                  case final String note)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg,
+                      AppSpacing.xs,
+                      AppSpacing.lg,
+                      AppSpacing.sm,
+                    ),
+                    child: Text(
+                      note,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: CupolaThemeColors.of(context).dimText,
+                      ),
+                    ),
+                  ),
+                ),
               for (final item in value.items)
                 _NotificationTile(
                   item: item,
@@ -1448,12 +1485,11 @@ class _ContainerTile extends ConsumerWidget {
     );
     final neutral = container.tone == StatusTone.neutral;
     final connectionId = capabilityConnectionId(ref, ServiceKey.unraid);
-    // A container that is up can be stopped; every other state starts. The
-    // icons are TrueNAS's app control's, so the same two verbs draw the same
-    // two pictures on both servers.
-    final action = container.running
-        ? UnraidDockerAction.stop
-        : UnraidDockerAction.start;
+    // A container that is up can be stopped, unhealthy included; a paused
+    // one offers no verb, because the floor API cannot resume it. The icons
+    // are TrueNAS's app control's, so the same two verbs draw the same two
+    // pictures on both servers.
+    final action = unraidContainerOfferedAction(container);
     final starting = action == UnraidDockerAction.start;
 
     return Semantics(
@@ -1546,32 +1582,34 @@ class _ContainerTile extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  CapabilityGatedAction.icon(
-                    service: ServiceKey.unraid,
-                    connectionId: connectionId,
-                    resource: UnraidResource.docker.name,
-                    hint: unraidDockerCopy.hint,
-                    blockedMessage:
-                        'This Unraid key can\'t start or stop '
-                        'containers.',
-                    tooltip: '${unraidContainerVerb(action)} ${container.name}',
-                    onTap: () => runUnraidContainerAction(
-                      context,
-                      ref,
-                      container: container,
-                      action: action,
+                  if (action != null)
+                    CapabilityGatedAction.icon(
+                      service: ServiceKey.unraid,
                       connectionId: connectionId,
+                      resource: UnraidResource.docker.name,
+                      hint: unraidDockerCopy.hint,
+                      blockedMessage:
+                          'This Unraid key can\'t start or stop '
+                          'containers.',
+                      tooltip:
+                          '${unraidContainerVerb(action)} ${container.name}',
+                      onTap: () => runUnraidContainerAction(
+                        context,
+                        ref,
+                        container: container,
+                        action: action,
+                        connectionId: connectionId,
+                      ),
+                      icon: Icon(
+                        starting
+                            ? Icons.play_circle_outline_rounded
+                            : Icons.stop_circle_outlined,
+                        color: starting
+                            ? statusToneColor(colorScheme, StatusTone.success)
+                            : null,
+                        size: DesignTokens.sizeIcon,
+                      ),
                     ),
-                    icon: Icon(
-                      starting
-                          ? Icons.play_circle_outline_rounded
-                          : Icons.stop_circle_outlined,
-                      color: starting
-                          ? statusToneColor(colorScheme, StatusTone.success)
-                          : null,
-                      size: DesignTokens.sizeIcon,
-                    ),
-                  ),
                 ],
               ),
             ),
