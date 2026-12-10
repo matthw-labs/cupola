@@ -1469,6 +1469,12 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
     return _api(service!).getTracks(albumId: albumId);
   }
 
+  Future<List<ManualImportBook>> getBooks(int authorId) async {
+    final service = state.service;
+    if (service != ServiceKey.readarr) return const [];
+    return _api(service!).getBooks(authorId);
+  }
+
   /// Posts the selected files as one `ManualImport` command.
   ///
   /// Returns the existing command, without posting, when there is nothing new
@@ -1600,6 +1606,7 @@ ManualImportFixAssignment _assignmentForItem(
     ServiceKey.radarr => item.movie ?? const <String, dynamic>{},
     ServiceKey.sonarr => item.series ?? const <String, dynamic>{},
     ServiceKey.lidarr => item.artist ?? const <String, dynamic>{},
+    ServiceKey.readarr => item.author ?? const <String, dynamic>{},
     _ => const <String, dynamic>{},
   };
   final episodes = service == ServiceKey.sonarr
@@ -1630,6 +1637,9 @@ ManualImportFixAssignment _assignmentForItem(
         : null,
     track: track,
     tracks: tracks,
+    book: service == ServiceKey.readarr && item.book != null
+        ? ManualImportBook.fromJson(item.book!)
+        : null,
   );
 }
 

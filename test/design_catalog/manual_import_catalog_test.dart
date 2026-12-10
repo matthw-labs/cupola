@@ -258,6 +258,59 @@ class _Lidarr extends FakeApiClient {
   }
 }
 
+/// Readarr's scan, from the captured fixtures: one matched book file and one
+/// the library does not know.
+List<dynamic> _readarrScan() => [
+  ...jsonDecode(
+        File(
+          'test/fixtures/readarr/manualimport_matched.json',
+        ).readAsStringSync(),
+      )
+      as List<dynamic>,
+  ...jsonDecode(
+        File(
+          'test/fixtures/readarr/manualimport_unmatched.json',
+        ).readAsStringSync(),
+      )
+      as List<dynamic>,
+];
+
+/// Answers the Readarr wizard: its folders, the scan, and its author library.
+class _Readarr extends FakeApiClient {
+  @override
+  Future<Response<dynamic>> get(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+    CancelToken? cancelToken,
+    Duration? receiveTimeout,
+  }) async {
+    final data = path.endsWith('/rootfolder')
+        ? [
+            {'id': 1, 'path': '/media/books', 'accessible': true},
+          ]
+        : path.endsWith('/author')
+        ? [
+            {'id': 7, 'authorName': 'Jane Austen'},
+          ]
+        : path.endsWith('/filesystem')
+        ? _empty
+        : path.endsWith('/manualimport')
+        ? _readarrScan()
+        : const <dynamic>[];
+    return Response(
+      data: data,
+      requestOptions: RequestOptions(path: path),
+    );
+  }
+}
+
+List<Override> _readarr() => [
+  manualImportServiceProvider(ServiceKey.readarr).overrideWith(
+    (ref) =>
+        ManualImportService(client: _Readarr(), service: ServiceKey.readarr),
+  ),
+];
+
 CatalogScene _locate(String caption, {double textScale = 1}) => CatalogScene(
   caption,
   (_) => const ManualImportLocateScreen(service: ServiceKey.radarr),
@@ -752,6 +805,19 @@ void main() {
           reply: _meteoraReply(matched: 86),
         ),
         act: _checkAnniversary,
+      ),
+      CatalogScene(
+        'ManualImportReviewScreen() · Readarr, opened from Jane Austen: the '
+        'matched book ticked under her name, the unknown file waiting, and '
+        'the subtitle naming the author it imports for',
+        (_) => const ManualImportReviewScreen(
+          service: ServiceKey.readarr,
+          targetId: 7,
+          initialPath: '/downloads/manual-import/readarr-probe2',
+        ),
+        width: 390,
+        height: 844,
+        overrides: _readarr(),
       ),
     ],
   );

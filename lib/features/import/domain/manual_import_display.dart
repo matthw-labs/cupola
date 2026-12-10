@@ -38,6 +38,23 @@ const _videoExtensions = {
   'STRM',
 };
 
+/// Extensions Readarr imports: ebook and audiobook files.
+const _bookExtensions = {
+  'EPUB',
+  'MOBI',
+  'AZW',
+  'AZW3',
+  'PDF',
+  'TXT',
+  'M4B',
+  'M4A',
+  'MP3',
+  'FLAC',
+  'OGG',
+  'OPUS',
+  'MKA',
+};
+
 /// Extensions Lidarr imports.
 const _audioExtensions = {
   'MP3',
@@ -65,6 +82,7 @@ bool manualImportIsSupportedFile(ServiceKey service, ManualImportItem item) {
     ServiceKey.radarr ||
     ServiceKey.sonarr => _videoExtensions.contains(extension),
     ServiceKey.lidarr => _audioExtensions.contains(extension),
+    ServiceKey.readarr => _bookExtensions.contains(extension),
     _ => true,
   };
 }
@@ -144,6 +162,7 @@ String manualImportUnsupportedReason(
 ) {
   final kind = switch (service) {
     ServiceKey.lidarr => 'an audio file',
+    ServiceKey.readarr => 'a book file',
     _ => 'a video file',
   };
   return 'Not $kind, ${service.title} cannot import ${item.extension} files.';
@@ -161,6 +180,9 @@ String manualImportGroupTitle(ServiceKey service, ManualImportItem item) {
     ServiceKey.lidarr =>
       stringOrNull(item.artist?['artistName']) ??
           stringOrNull(item.artist?['title']),
+    ServiceKey.readarr =>
+      stringOrNull(item.author?['authorName']) ??
+          stringOrNull(item.author?['title']),
     _ => null,
   };
   final trimmed = title?.trim();
@@ -219,6 +241,16 @@ ManualImportIdentity manualImportIdentityFor(
       album: stringOrNull(item.album?['title']),
       quality: quality,
     ),
+    ServiceKey.readarr => ManualImportIdentity(
+      code: stringOrNull(
+        DateTime.tryParse(
+          stringOrNull(item.book?['releaseDate']) ?? '',
+        )?.year.toString(),
+      ),
+      title: stringOrNull(item.book?['title']),
+      album: stringOrNull(item.author?['authorName']),
+      quality: quality,
+    ),
     _ => ManualImportIdentity(quality: quality),
   };
 }
@@ -263,6 +295,10 @@ int compareManualImportOrder(
   final byPlace = switch (service) {
     ServiceKey.sonarr => _compareEpisodes(a.episodes, b.episodes),
     ServiceKey.lidarr => _compareTracks(a, b),
+    ServiceKey.readarr => _compareNumbers(
+      DateTime.tryParse(stringOrNull(a.book?['releaseDate']) ?? '')?.year,
+      DateTime.tryParse(stringOrNull(b.book?['releaseDate']) ?? '')?.year,
+    ),
     ServiceKey.radarr => _compareNumbers(
       intOrNull(a.movie?['year']),
       intOrNull(b.movie?['year']),

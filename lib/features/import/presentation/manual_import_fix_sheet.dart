@@ -85,11 +85,13 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
   List<ManualImportAlbum> _albums = const [];
   ManualImportAlbum? _album;
   List<ManualImportTrack> _tracks = const [];
+  List<ManualImportBook> _books = const [];
   bool _loadingPart = false;
 
   /// Each file's episode or track, by path.
   final _episodeOf = <String, ManualImportEpisode>{};
   final _trackOf = <String, ManualImportTrack>{};
+  final _bookOf = <String, ManualImportBook>{};
 
   bool _applying = false;
   String? _refusal;
@@ -169,6 +171,8 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
         await _loadEpisodes(match);
       case ServiceKey.lidarr:
         await _loadAlbums(match);
+      case ServiceKey.readarr:
+        await _loadBooks(match);
       default:
         break;
     }
@@ -242,10 +246,33 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
     });
   }
 
+  Future<void> _loadBooks(ManualImportLookupResult author) async {
+    setState(() {
+      _step = _Step.album;
+      _loadingPart = true;
+      _bookOf.clear();
+    });
+    final books = await ref
+        .read(manualImportFlowProvider.notifier)
+        .getBooks(author.id);
+    if (!mounted) return;
+    setState(() {
+      _books = books;
+      _loadingPart = false;
+    });
+  }
+
+  void _pickBook(ManualImportBook book) => setState(() {
+    _refusal = null;
+    _bookOf[widget.items.single.path] = book;
+    _step = _Step.part;
+  });
+
   void _back() => setState(() {
     _refusal = null;
     _step = switch (_step) {
       _Step.part when _service == ServiceKey.lidarr => _Step.album,
+      _Step.part when _service == ServiceKey.readarr => _Step.album,
       _ => _Step.title,
     };
   });
@@ -346,6 +373,9 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
       ServiceKey.lidarr =>
         _album != null &&
             widget.items.every((item) => _trackOf.containsKey(item.path)),
+      ServiceKey.readarr => widget.items.every(
+        (item) => _bookOf.containsKey(item.path),
+      ),
       _ => true,
     };
   }
@@ -360,6 +390,7 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
       album: _album,
       track: track,
       tracks: [?track],
+      book: _bookOf[item.path],
     );
   }
 
@@ -402,12 +433,16 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
     (ServiceKey.lidarr, _Step.title) => 'Which artist?',
     (ServiceKey.lidarr, _Step.album) => 'Which album?',
     (ServiceKey.lidarr, _) => _bulk ? 'Which tracks?' : 'Which track?',
+    (ServiceKey.readarr, _Step.title) => 'Which author?',
+    (ServiceKey.readarr, _) => 'Which book?',
     _ => 'Which title?',
   };
 
   String? get _lead => switch ((_service, _step)) {
     (ServiceKey.radarr, _) =>
       _match == null ? 'Pick a movie' : 'Match to ${_match!.title}',
+    (ServiceKey.readarr, _Step.album) when _bulk =>
+      'Match ${widget.items.length} files',
     (_, _Step.part) when _bulk => 'Match ${widget.items.length} files',
     (ServiceKey.sonarr, _Step.part) => switch (_episodeOf.values.firstOrNull) {
       final episode? => 'Match to ${episode.label}',
@@ -417,6 +452,10 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
       final ManualImportTrack track =>
         'Match to track ${track.trackNumber ?? ''}'.trim(),
       null => 'Pick a track',
+    },
+    (ServiceKey.readarr, _Step.part) => switch (_bookOf.values.firstOrNull) {
+      final book? => 'Match to ${book.title}',
+      null => 'Pick a book',
     },
     // Picking the series or the album is the step: no button under it.
     _ => null,
@@ -445,6 +484,7 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
               hintText: switch (_service) {
                 ServiceKey.radarr => 'Search your movies',
                 ServiceKey.lidarr => 'Search your artists',
+                ServiceKey.readarr => 'Search your authors',
                 _ => 'Search your series',
               },
               debounceDuration: const Duration(milliseconds: 300),
@@ -555,6 +595,7 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
           if (seasons > 0) seasons == 1 ? '1 season' : '$seasons seasons',
         ].join(dotSeparator);
       }(),
+      ServiceKey.readarr => ['Author', ?result.subtitle].join(dotSeparator),
       _ => ['Artist', ?result.subtitle].join(dotSeparator),
     };
   }
@@ -579,27 +620,89 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
     );
   }
 
-  List<Widget> _albumStep(BuildContext context) => [
-    _chosen(context, 'Artist'),
-    const _Label('Album'),
-    if (_loadingPart)
-      const ShimmerPlaceholder(height: 3 * SearchRow.minHeight)
-    else if (_albums.isEmpty)
-      const AppEmptyState.compact(
-        icon: Icons.album_outlined,
-        title: 'No albums for this artist',
-      )
-    else
-      for (final album in _albums)
-        SearchRow.title(
-          title: album.title,
-          meta: ['Album', ?album.year?.toString()].join(dotSeparator),
-          poster: _posterOf(album.raw) ?? '',
-          onTap: () => _pickAlbum(album),
-        ),
-  ];
+  List<Widget> _albumStep(BuildContext context) {
+    if (_service == ServiceKey.readarr) {
+      return [
+        _chosen(context, 'Author'),
+        const _Label('Book'),
+        if (_loadingPart)
+          const ShimmerPlaceholder(height: 3 * SearchRow.minHeight)
+        else if (_books.isEmpty)
+          const AppEmptyState.compact(
+            icon: Icons.menu_book_outlined,
+            title: 'No books for this author',
+          )
+        else if (_bulk)
+          ..._eachFile(
+            label: 'Book',
+            valueOf: (item) => _bookOf[item.path]?.title,
+            onTap: (item) => _pickBookFor(context, item),
+          )
+        else
+          for (final book in _books)
+            SearchRow.title(
+              title: book.title,
+              meta: ['Book', ?book.year?.toString()].join(dotSeparator),
+              poster: _posterOf(book.raw) ?? '',
+              onTap: () => _pickBook(book),
+            ),
+      ];
+    }
+    return [
+      _chosen(context, 'Artist'),
+      const _Label('Album'),
+      if (_loadingPart)
+        const ShimmerPlaceholder(height: 3 * SearchRow.minHeight)
+      else if (_albums.isEmpty)
+        const AppEmptyState.compact(
+          icon: Icons.album_outlined,
+          title: 'No albums for this artist',
+        )
+      else
+        for (final album in _albums)
+          SearchRow.title(
+            title: album.title,
+            meta: ['Album', ?album.year?.toString()].join(dotSeparator),
+            poster: _posterOf(album.raw) ?? '',
+            onTap: () => _pickAlbum(album),
+          ),
+    ];
+  }
 
   List<Widget> _partStep(BuildContext context) {
+    if (_service == ServiceKey.readarr) {
+      return [
+        _chosen(context, 'Book'),
+        if (_loadingPart)
+          const ShimmerPlaceholder(height: 4 * 56)
+        else if (_books.isEmpty)
+          const AppEmptyState.compact(
+            icon: Icons.menu_book_outlined,
+            title: 'No books for this author',
+          )
+        else if (_bulk)
+          ..._eachFile(
+            label: 'Book',
+            valueOf: (item) => _bookOf[item.path]?.title,
+            onTap: (item) => _pickBookFor(context, item),
+          )
+        else ...[
+          const _Label('Book'),
+          MediaGroup(
+            children: [
+              for (final book in _books)
+                _PickRow(
+                  title: book.title,
+                  detail: _bookDetail(book),
+                  selected: _bookOf[widget.items.single.path]?.id == book.id,
+                  onTap: () =>
+                      setState(() => _bookOf[widget.items.single.path] = book),
+                ),
+            ],
+          ),
+        ],
+      ];
+    }
     if (_service == ServiceKey.lidarr) {
       return [
         _chosen(context, 'Album'),
@@ -731,6 +834,34 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
       ],
     );
     if (picked != null) _pickEpisode(item, picked.value);
+  }
+
+  Future<void> _pickBookFor(BuildContext context, ManualImportItem item) async {
+    final current = _bookOf[item.path];
+    final picked = await showMediaValueSheet<ManualImportBook>(
+      context,
+      title: fileStem(item),
+      value: current,
+      currentLabel: current?.title ?? 'none',
+      searchHint: 'Book title',
+      options: [
+        for (final book in _books)
+          MediaDetailValueOption(value: book, label: book.title),
+      ],
+    );
+    if (picked != null) {
+      setState(() => _bookOf[item.path] = picked.value);
+    }
+  }
+
+  static String? _bookDetail(ManualImportBook book) {
+    final raw = book.raw;
+    final stats = raw['statistics'];
+    final onDisk =
+        raw['hasFile'] == true ||
+        (stats is Map && (intOrNull(stats['bookFileCount']) ?? 0) > 0);
+    final words = [?book.year?.toString(), if (onDisk) 'On disk'];
+    return words.isEmpty ? null : words.join(dotSeparator);
   }
 
   Future<void> _pickTrackFor(

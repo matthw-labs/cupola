@@ -591,7 +591,7 @@ String decisionActionLabel(
   String? remedy,
 }) => switch (kind) {
   DecisionKind.stalledDownload => 'Open in ${target?.title ?? 'client'}',
-  // The wizard exists for three arrs. Anywhere else the honest control is
+  // The wizard exists for the four arrs. Anywhere else the honest control is
   // the service's own page, and it says so rather than promising a wizard
   // that would refuse to start.
   DecisionKind.importBlocked =>

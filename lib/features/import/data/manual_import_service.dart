@@ -373,6 +373,10 @@ class ManualImportService {
   }
 
   Future<List<ManualImportLookupResult>> lookup(String term) async {
+    // Readarr has no captured lookup endpoint (`author/lookup` appears nowhere
+    // offline): the wizard's match list is its library, read below. Asking
+    // nothing is the honest answer here, not an invented path.
+    if (service == ServiceKey.readarr) return const [];
     final normalized = term.trim();
     if (normalized.isEmpty) return const [];
 
@@ -423,6 +427,19 @@ class ManualImportService {
     ).where((item) => item.id > 0).toList(growable: false);
   }
 
+  /// An author's books, as the author's page reads them:
+  /// `GET /api/v1/book?authorId=`, already used by `ReadarrService`.
+  Future<List<ManualImportBook>> getBooks(int authorId) async {
+    final response = await client.get(
+      '$_prefix/book',
+      queryParameters: {'authorId': authorId},
+    );
+    return jsonObjects(
+      response.data,
+      ManualImportBook.fromJson,
+    ).where((item) => item.id > 0).toList(growable: false);
+  }
+
   Future<List<ManualImportTrack>> getTracks({required int albumId}) async {
     final response = await client.get(
       '$_prefix/track',
@@ -457,7 +474,9 @@ class ManualImportService {
   /// without it Lidarr keeps what it holds and the command quietly does nothing.
   /// Radarr and Sonarr decide per file instead: Sonarr from the `episodeFileId`
   /// carried in the file body, Radarr from its own import decision, so the flag
-  /// stays out of their payloads.
+  /// stays out of their payloads. Readarr's captured command carries the flag
+  /// per file, beside `authorId`, `bookId` and `foreignEditionId`, and nothing
+  /// at the top level.
   Future<ManualImportCommandStatus> startManualImport(
     List<ManualImportItem> files, {
     required ManualImportMode importMode,
@@ -471,7 +490,12 @@ class ManualImportService {
         if (service == ServiceKey.lidarr)
           'replaceExistingFiles': replaceExistingFiles,
         'files': files
-            .map((item) => item.toCommandFileJson(service))
+            .map(
+              (item) => item.toCommandFileJson(
+                service,
+                replaceExistingFiles: replaceExistingFiles,
+              ),
+            )
             .toList(growable: false),
       },
     );
@@ -518,6 +542,7 @@ class ManualImportService {
       ServiceKey.radarr => 'movie',
       ServiceKey.sonarr => 'series',
       ServiceKey.lidarr => 'artist',
+      ServiceKey.readarr => 'author',
       _ => throw ArgumentError('${service.title} does not support lookup'),
     };
   }

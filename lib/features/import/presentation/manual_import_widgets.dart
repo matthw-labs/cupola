@@ -31,6 +31,7 @@ extension ManualImportServiceCopy on ServiceKey {
       ServiceKey.radarr => 'Movies',
       ServiceKey.sonarr => 'Series',
       ServiceKey.lidarr => 'Music',
+      ServiceKey.readarr => 'Books',
       _ => 'Requests',
     };
   }
@@ -40,6 +41,7 @@ extension ManualImportServiceCopy on ServiceKey {
       ServiceKey.radarr => 'Manual import movies',
       ServiceKey.sonarr => 'Manual import series',
       ServiceKey.lidarr => 'Manual import music',
+      ServiceKey.readarr => 'Manual import books',
       _ => 'Manual import requests',
     };
   }

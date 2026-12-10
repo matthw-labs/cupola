@@ -72,10 +72,10 @@ void main() {
     final handle = tester.ensureSemantics();
     final harness = await pumpPicker(tester, Profiles.p5);
 
-    for (final service in ['Radarr', 'Sonarr', 'Lidarr']) {
+    for (final service in ['Radarr', 'Sonarr', 'Lidarr', 'Readarr']) {
       expect(dimmed(service), findsOneWidget, reason: service);
     }
-    expect(find.text('Not set up'), findsNWidgets(3));
+    expect(find.text('Not set up'), findsNWidgets(4));
     expect(
       tester.getSemantics(
         find.bySemanticsLabel(RegExp(r'^Radarr, Not set up')),
@@ -115,14 +115,15 @@ void main() {
     await harness.unmount(tester);
   });
 
-  // P4 has Radarr, Sonarr and Lidarr, and nothing to dim.
+  // P4 has Radarr, Sonarr and Lidarr set up, and no Readarr to dim.
   testWidgets('P4: a service that is set up starts its import', (tester) async {
     final harness = await pumpPicker(tester, Profiles.p4);
 
     for (final service in ['Radarr', 'Sonarr', 'Lidarr']) {
       expect(dimmed(service), findsNothing, reason: service);
     }
-    expect(find.text('Not set up'), findsNothing);
+    expect(dimmed('Readarr'), findsOneWidget);
+    expect(find.text('Not set up'), findsOneWidget);
     expect(find.text('Manual import movies'), findsOneWidget);
 
     await tester.tap(find.text('Radarr'));
