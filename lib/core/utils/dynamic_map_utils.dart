@@ -28,6 +28,11 @@ List<T> jsonObjects<T>(dynamic raw, T Function(Map<String, dynamic>) fromJson) {
       .toList(growable: false);
 }
 
+/// The maps in a list field, skipping anything else: a missing or malformed
+/// field yields no rows instead of a crash.
+List<Map<String, dynamic>> mapRows(dynamic value) =>
+    jsonObjects(value, (row) => row);
+
 String? stringOrNull(dynamic value) {
   if (value == null) return null;
   final text = value.toString().trim();

@@ -196,11 +196,7 @@ class TrueNasPool {
       for (final entry in topoJson.entries) {
         final list = entry.value;
         if (list is List && list.isNotEmpty) {
-          final vdevs = list
-              .map(mapOrNull)
-              .whereType<Map<String, dynamic>>()
-              .map(TrueNasVdev.fromJson)
-              .toList(growable: false);
+          final vdevs = jsonObjects(list, TrueNasVdev.fromJson);
           if (vdevs.isNotEmpty) topology[entry.key] = vdevs;
         }
       }
