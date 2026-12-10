@@ -92,6 +92,37 @@ class _ListingSabnzbd implements SabnzbdClient {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// Records what a bulk selection asked SABnzbd to do, one call per verb.
+class _BulkSabnzbd implements SabnzbdClient {
+  final paused = <List<String>>[];
+  final resumed = <List<String>>[];
+  final deleted = <({List<String> ids, bool deleteFiles})>[];
+
+  @override
+  Future<List<String>> pauseJobs(List<String> nzoIds) async {
+    paused.add(nzoIds);
+    return nzoIds;
+  }
+
+  @override
+  Future<List<String>> resumeJobs(List<String> nzoIds) async {
+    resumed.add(nzoIds);
+    return nzoIds;
+  }
+
+  @override
+  Future<List<String>> deleteJobs(
+    List<String> nzoIds, {
+    bool deleteFiles = false,
+  }) async {
+    deleted.add((ids: nzoIds, deleteFiles: deleteFiles));
+    return nzoIds;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 /// Records what a job delete asked SABnzbd to do.
 class _DeletingSabnzbd implements SabnzbdClient {
   final deletes = <({String id, bool deleteFiles})>[];
@@ -742,6 +773,120 @@ void main() {
 
       expect(client.deletes, [(id: 'SABnzbd_nzo_1', deleteFiles: true)]);
       expect(find.text('Removed and files deleted'), findsOneWidget);
+    });
+  });
+
+  group('selecting jobs', () {
+    Future<_BulkSabnzbd> pumpWithTwoJobs(WidgetTester tester) async {
+      // Both rows on screen at once: the list is lazy, so a row below the
+      // fold is not in the tree to long-press or tap.
+      tester.view.physicalSize = const Size(1170, 3600);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      final client = _BulkSabnzbd();
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          overrides: [
+            currentSettingsProvider.overrideWith((ref) => _configured),
+            ..._ambient(),
+            sabnzbdClientProvider.overrideWith((ref) => client),
+            sabnzbdQueueProvider.overrideWith(
+              (ref) async => _queue(
+                slots: [
+                  _slot(id: '1', filename: 'Job.one'),
+                  _slot(id: '2', filename: 'Job.two'),
+                ],
+              ),
+            ),
+            sabnzbdCategoriesProvider.overrideWith(
+              (ref) async => const <String>[],
+            ),
+          ],
+          child: const MaterialApp(home: SabnzbdScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return client;
+    }
+
+    Future<void> selectTwo(WidgetTester tester) async {
+      final tiles = find.byType(DownloadQueueTile);
+      await tester.longPress(tiles.at(0));
+      await tester.pump();
+      await tester.tap(tiles.at(1));
+      await tester.pump();
+    }
+
+    testWidgets('a long press starts a selection the bar then acts on as '
+        'one set', (tester) async {
+      final client = await pumpWithTwoJobs(tester);
+      await selectTwo(tester);
+
+      expect(find.text('2 selected'), findsOneWidget);
+      // While selecting, a row's own menu steps aside.
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is Tooltip && (w.message ?? '').startsWith('Actions for '),
+        ),
+        findsNothing,
+      );
+
+      await tester.tap(find.byKey(const ValueKey('sabnzbd-selection-stop')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(client.paused, [
+        ['SABnzbd_nzo_1', 'SABnzbd_nzo_2'],
+      ]);
+      expect(find.text('Jobs stopped'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('sabnzbd-selection-resume')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(client.resumed, [
+        ['SABnzbd_nzo_1', 'SABnzbd_nzo_2'],
+      ]);
+    });
+
+    testWidgets('removing the selection asks first, carries the files '
+        'choice, and clears on success', (tester) async {
+      final client = await pumpWithTwoJobs(tester);
+      await selectTwo(tester);
+
+      await tester.tap(find.byKey(const ValueKey('sabnzbd-selection-remove')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Remove 2 jobs?'), findsOneWidget);
+      await tester.tap(find.text('Also delete downloaded files'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(FilledButton, 'Remove jobs'), findsNothing);
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Remove jobs and files'),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(client.deleted, hasLength(1));
+      expect(client.deleted.single.ids, ['SABnzbd_nzo_1', 'SABnzbd_nzo_2']);
+      expect(client.deleted.single.deleteFiles, isTrue);
+      expect(find.text('2 selected'), findsNothing);
+    });
+
+    testWidgets('Cancel on the confirmation sends nothing', (tester) async {
+      final client = await pumpWithTwoJobs(tester);
+      await selectTwo(tester);
+
+      await tester.tap(find.byKey(const ValueKey('sabnzbd-selection-remove')));
+      await tester.pumpAndSettle();
+      // The dialog's Cancel, not the selection bar's behind it.
+      await tester.tap(find.text('Cancel').last);
+      await tester.pumpAndSettle();
+
+      expect(client.deleted, isEmpty);
+      expect(find.text('2 selected'), findsOneWidget);
     });
   });
 }

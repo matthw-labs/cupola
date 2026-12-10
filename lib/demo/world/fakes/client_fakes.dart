@@ -537,7 +537,14 @@ class SabnzbdFake extends ServiceFake {
       case 'queue':
         if (r.query.containsKey('name')) {
           _writeJob(r, c);
-          return NetworkReply.json({'status': true});
+          final ids = (r.query['value'] ?? '').split(',');
+          return NetworkReply.json({
+            'status': true,
+            'nzo_ids': [
+              for (final id in ids)
+                if (id.isNotEmpty) id,
+            ],
+          });
         }
         return NetworkReply.json({
           'queue': {
@@ -637,26 +644,78 @@ class SabnzbdFake extends ServiceFake {
             ],
           },
         });
+      case 'get_config':
+        if (r.query['section'] == 'rss') {
+          return NetworkReply.json({
+            'config': {'rss': _sabnzbdFeeds(r)},
+          });
+        }
+        return NetworkReply.json({'status': true});
+      case 'set_config':
+        return NetworkReply.json({
+          'config': {'rss': _sabnzbdFeeds(r)},
+        });
       case 'warnings':
         return NetworkReply.json({'warnings': const <Object?>[]});
+      case 'addfile':
+        return NetworkReply.json({
+          'status': true,
+          'nzo_ids': ['SABnzbd_nzo_demo_upload'],
+        });
       case 'pause' || 'resume':
         c.life?.setQueuePaused(c.server.id, paused: _mode(r) == 'pause');
     }
     return NetworkReply.json({'status': true});
   }
 
-  /// What `mode=queue&name=…&value=<nzo_id>` does to a living world.
+  /// The feeds the demo SABnzbd is configured with. A `set_config` naming one
+  /// of them answers with that feed carrying the requested `enable`, as the
+  /// confirmed reply does.
+  List<JsonMap> _sabnzbdFeeds(NetworkRequest r) {
+    int enableFor(String name, int current) => r.query['keyword'] == name
+        ? int.tryParse(r.query['enable'] ?? '') ?? current
+        : current;
+    return [
+      {
+        'name': 'Open movies',
+        'uri': ['https://feeds.example.net/open-movies.xml'],
+        'cat': 'movies',
+        'pp': '',
+        'script': '',
+        'enable': enableFor('Open movies', 1),
+        'priority': -100,
+        'filter0': ['', '', '', 'A', '*', -100, '1'],
+        'filter1': ['', '', '', 'B', '*', -100, '1'],
+      },
+      {
+        'name': 'Night series',
+        'uri': ['https://feeds.example.net/night-series.xml'],
+        'cat': 'tv',
+        'pp': '',
+        'script': '',
+        'enable': enableFor('Night series', 0),
+        'priority': -100,
+        'filter0': ['', '', '', 'A', '*', -100, '1'],
+      },
+    ];
+  }
+
+  /// What `mode=queue&name=…&value=<nzo_id>` does to a living world. The
+  /// value can carry a whole selection, comma separated, as one request.
   void _writeJob(NetworkRequest r, ServerContext c) {
     final life = c.life;
-    final job = r.query['value'];
-    if (life == null || job == null) return;
-    switch (r.query['name']) {
-      case 'pause':
-        life.pause(job);
-      case 'resume':
-        life.resume(job);
-      case 'delete':
-        life.remove(job);
+    final jobs = (r.query['value'] ?? '').split(',');
+    if (life == null || jobs.isEmpty) return;
+    for (final job in jobs) {
+      if (job.isEmpty) continue;
+      switch (r.query['name']) {
+        case 'pause':
+          life.pause(job);
+        case 'resume':
+          life.resume(job);
+        case 'delete':
+          life.remove(job);
+      }
     }
   }
 }

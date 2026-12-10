@@ -236,6 +236,10 @@ void main() {
         ServiceRoutes.sabnzbdServers,
         '${ServiceRoutes.sabnzbd}/${ServiceTab.servers.segment}',
       );
+      expect(
+        ServiceRoutes.sabnzbdFeeds,
+        '${ServiceRoutes.sabnzbd}/${ServiceTab.feeds.segment}',
+      );
     });
 
     test('the NZBGet tab roots are spelled by the tabs they mount', () {

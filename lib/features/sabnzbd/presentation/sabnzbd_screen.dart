@@ -85,6 +85,7 @@ class _SabnzbdDashboard extends ConsumerWidget {
     }
     final delayed = failed != null || staleAge != null;
     final figures = ref.watch(serviceKpiProvider(ServiceKey.sabnzbd));
+    final selected = ref.watch(selectedSabnzbdIdsProvider);
 
     final queue = list.whenOrNull(data: (queue) => queue);
     final diskStopped = queue != null && sabnzbdQueueStoppedByDisk(queue);
@@ -127,7 +128,7 @@ class _SabnzbdDashboard extends ConsumerWidget {
       };
     }
 
-    return ClientQueueBrowser<SabnzbdQueueSlot>(
+    final browser = ClientQueueBrowser<SabnzbdQueueSlot>(
       key: ValueKey(ref.watch(activeInstanceProvider(ServiceKey.sabnzbd))?.id),
       service: ServiceKey.sabnzbd,
       topPadding: topPadding,
@@ -176,6 +177,9 @@ class _SabnzbdDashboard extends ConsumerWidget {
         slot: row,
         sampleAge: sampleAge,
         reason: readings[row]?.reason,
+        selected: selected.contains(row.nzoId),
+        managingSelection: selected.isNotEmpty,
+        onToggleSelection: () => _toggleSelection(ref, row.nzoId),
       ),
       actions: _SabnzbdActionsBar(queueAsync: list),
       band: clientQueueBand(
@@ -192,6 +196,15 @@ class _SabnzbdDashboard extends ConsumerWidget {
       },
       onRetry: () => ref.invalidate(sabnzbdQueueProvider),
       emptyTitle: 'Queue is empty',
+    );
+
+    // The selection bar is the shared one, in the same place NZBGet puts it:
+    // pinned below the list, over the floating nav bar.
+    return Column(
+      children: [
+        Expanded(child: browser),
+        const _SabnzbdSelectionBar(),
+      ],
     );
   }
 }
@@ -270,8 +283,139 @@ class _SabnzbdActionsBar extends ConsumerWidget {
   }
 }
 
+/// The bar that stands up while jobs are selected.
+///
+/// The bar NZBGet shows ([QueueSelectionBar]), with the three commands
+/// SABnzbd confirms for a comma-separated set of ids. Each is one queue
+/// request carrying every selected id, never a loop, and every outcome
+/// re-reads the queue and its history: a reply that acted on only part of
+/// the set is read back the same way, so what is drawn next is what the
+/// server holds.
+class _SabnzbdSelectionBar extends ConsumerWidget {
+  const _SabnzbdSelectionBar();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selected = ref.watch(selectedSabnzbdIdsProvider);
+    final ids = selected.toList()..sort();
+    return QueueSelectionBar(
+      count: ids.length,
+      cancelKey: const ValueKey('sabnzbd-selection-cancel'),
+      onCancel: () => clearSabnzbdSelection(ref),
+      actions: [
+        QueueSelectionAction(
+          buttonKey: const ValueKey('sabnzbd-selection-resume'),
+          icon: Icons.play_arrow_rounded,
+          label: 'Resume',
+          onPressed: () => runSabnzbdAction(
+            context,
+            ref,
+            action: (c) => c.resumeJobs(ids),
+            successMessage: 'Jobs resumed',
+            failureMessage: 'Could not resume the jobs',
+            invalidate: _sabnzbdInvalidateAfterAction,
+          ),
+        ),
+        QueueSelectionAction(
+          buttonKey: const ValueKey('sabnzbd-selection-stop'),
+          // An action, not a fault: the same glyph and word the single-job
+          // menu uses.
+          icon: Icons.pause_rounded,
+          label: 'Stop',
+          onPressed: () => runSabnzbdAction(
+            context,
+            ref,
+            action: (c) => c.pauseJobs(ids),
+            successMessage: 'Jobs stopped',
+            failureMessage: 'Could not stop the jobs',
+            invalidate: _sabnzbdInvalidateAfterAction,
+          ),
+        ),
+        QueueSelectionAction(
+          buttonKey: const ValueKey('sabnzbd-selection-remove'),
+          // Neutral like its neighbours: the confirmation carries the
+          // weight, in words. Red means unreachable and nothing else.
+          icon: Icons.delete_outline_rounded,
+          label: 'Remove jobs',
+          semanticLabel: 'Remove selected jobs',
+          filled: true,
+          onPressed: () => _confirmRemove(context, ref, ids),
+        ),
+      ],
+    );
+  }
+
+  /// Asks before the jobs leave the queue, with the files choice a single
+  /// job's confirmation carries: SABnzbd keeps what it downloaded unless
+  /// told otherwise, so the box starts unticked at any count.
+  Future<void> _confirmRemove(
+    BuildContext context,
+    WidgetRef ref,
+    List<String> ids,
+  ) async {
+    final count = ids.length;
+    final result = await showAppConfirmDialog(
+      context: context,
+      icon: Icons.delete_outline_rounded,
+      title: count > 1 ? 'Remove $count jobs?' : 'Remove this job?',
+      message: count > 1
+          ? 'They leave the SABnzbd queue and stop downloading.'
+          : 'It leaves the SABnzbd queue and stops downloading.',
+      confirmLabel: count > 1 ? 'Remove jobs' : 'Remove job',
+      confirmLabelFor: (checked) => checked(_deleteFilesOption)
+          ? (count > 1 ? 'Remove jobs and files' : 'Remove job and files')
+          : (count > 1 ? 'Remove jobs' : 'Remove job'),
+      options: const [
+        AppConfirmOption(
+          key: _deleteFilesOption,
+          label: 'Also delete downloaded files',
+          subtitle:
+              'What SABnzbd already fetched for these jobs. This cannot be '
+              'undone.',
+        ),
+      ],
+    );
+    if (!result.confirmed || !context.mounted) return;
+    final deleteFiles = result.option(_deleteFilesOption);
+
+    final ok = await runSabnzbdAction(
+      context,
+      ref,
+      action: (c) => c.deleteJobs(ids, deleteFiles: deleteFiles),
+      successMessage: 'Removed',
+      failureMessage: 'Could not remove the jobs',
+      invalidate: _sabnzbdInvalidateAfterAction,
+    );
+    if (ok) clearSabnzbdSelection(ref);
+  }
+}
+
+/// The selected ids, cleared.
+void clearSabnzbdSelection(WidgetRef ref) {
+  ref.read(selectedSabnzbdIdsProvider.notifier).state = const {};
+}
+
+/// Adds or removes one job from the selection, as NZBGet's rows do.
+void _toggleSelection(WidgetRef ref, String nzoId) {
+  final notifier = ref.read(selectedSabnzbdIdsProvider.notifier);
+  final current = Set<String>.from(notifier.state);
+  if (current.contains(nzoId)) {
+    current.remove(nzoId);
+  } else {
+    current.add(nzoId);
+  }
+  notifier.state = current;
+}
+
 class _QueueTile extends ConsumerWidget {
-  const _QueueTile({required this.slot, required this.sampleAge, this.reason});
+  const _QueueTile({
+    required this.slot,
+    required this.sampleAge,
+    required this.selected,
+    required this.managingSelection,
+    required this.onToggleSelection,
+    this.reason,
+  });
 
   final SabnzbdQueueSlot slot;
 
@@ -279,6 +423,16 @@ class _QueueTile extends ConsumerWidget {
   /// band; null when they are current.
   final Duration? sampleAge;
   final String? reason;
+
+  /// Whether this row is in the selection.
+  final bool selected;
+
+  /// Whether a selection is being made at all. A row's own menu is hidden
+  /// then, because the bar acts on the selection and a menu would act on one
+  /// job.
+  final bool managingSelection;
+
+  final VoidCallback onToggleSelection;
 
   bool get _paused => slot.status.toLowerCase() == 'paused';
 
@@ -312,11 +466,16 @@ class _QueueTile extends ConsumerWidget {
       percentage: slot.hasReportedPercentage ? slot.percentage : null,
       accent: ServiceKey.sabnzbd.accent,
       sampleAge: sampleAge,
-      actions: DownloadQueueActionsMenu(
-        paused: _paused,
-        subject: slot.filename,
-        onCommand: (command) => _run(context, ref, command),
-      ),
+      selected: selected,
+      onTap: managingSelection ? onToggleSelection : null,
+      onLongPress: onToggleSelection,
+      actions: managingSelection
+          ? null
+          : DownloadQueueActionsMenu(
+              paused: _paused,
+              subject: slot.filename,
+              onCommand: (command) => _run(context, ref, command),
+            ),
     );
   }
 

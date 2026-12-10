@@ -199,12 +199,15 @@ const Map<ServiceKey, List<ServiceTab>> serviceTabs = {
     ServiceTab.history,
     ServiceTab.stats,
   ],
-  // Config likewise moves to that service's Settings page (decision 27).
+  // Feeds beside Servers, as NZBGet orders them: the records SABnzbd keeps,
+  // then the config it reads them with. Five: SABnzbd keeps no screen log, so
+  // there is no Messages tab to earn the sixth slot.
   ServiceKey.sabnzbd: [
     ServiceTab.overview,
     ServiceTab.queue,
     ServiceTab.history,
     ServiceTab.servers,
+    ServiceTab.feeds,
   ],
   // Six: the four records it keeps (Queue, History, Feeds, Messages), the
   // Servers view SABnzbd has had all along, and Overview. The bar stops at six

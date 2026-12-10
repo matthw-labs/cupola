@@ -568,6 +568,7 @@ class ServiceRoutes {
   static const sabnzbdQueue = '$sabnzbd/queue';
   static const sabnzbdHistory = '$sabnzbd/history';
   static const sabnzbdServers = '$sabnzbd/servers';
+  static const sabnzbdFeeds = '$sabnzbd/feeds';
 
   /// NZBGet carries the widest bar of the four: five tabs, because the daemon
   /// keeps its feeds and its log as first-class things the other three do not

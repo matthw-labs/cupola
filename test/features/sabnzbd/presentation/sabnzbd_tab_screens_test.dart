@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/widgets/widgets.dart';
+import 'package:cupola/features/sabnzbd/data/sabnzbd_client.dart';
 import 'package:cupola/features/sabnzbd/domain/models/sabnzbd_models.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_provider.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_overview_provider.dart';
@@ -56,12 +57,13 @@ void main() {
     expect(find.text('Show all history'), findsOneWidget);
   });
 
-  testWidgets('both tabs stop before their providers when not configured', (
+  testWidgets('every tab stops before its providers when not configured', (
     tester,
   ) async {
     var historyReads = 0;
     var configReads = 0;
     var statsReads = 0;
+    var feedReads = 0;
     final overrides = <Override>[
       currentSettingsProvider.overrideWith((ref) => const SettingsModel()),
       sabnzbdHistoryProvider.overrideWith((ref) async {
@@ -76,11 +78,16 @@ void main() {
         statsReads++;
         return _stats();
       }),
+      sabnzbdFeedsProvider.overrideWith((ref) async {
+        feedReads++;
+        return const [];
+      }),
     ];
 
     for (final screen in const <Widget>[
       SabnzbdHistoryScreen(),
       SabnzbdServersScreen(),
+      SabnzbdFeedsScreen(),
     ]) {
       await tester.pumpWidget(
         ProviderScope(
@@ -96,6 +103,7 @@ void main() {
     expect(historyReads, 0);
     expect(configReads, 0);
     expect(statsReads, 0);
+    expect(feedReads, 0);
   });
 
   testWidgets('failed history is one amber fault sentence', (tester) async {
@@ -297,6 +305,94 @@ void main() {
     expect(find.byType(AppErrorState), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
   });
+
+  testWidgets('a feed row shows the host only, its category and a filter '
+      'count, and nothing the filters mean', (tester) async {
+    await _pump(
+      tester,
+      screen: const SabnzbdFeedsScreen(),
+      overrides: [
+        sabnzbdFeedsProvider.overrideWith(
+          (ref) async => const [
+            SabnzbdFeed(
+              name: 'zzprobe',
+              urls: ['http://127.0.0.1:9/rss.xml?apikey=must-not-show'],
+              category: 'tv',
+              enabled: true,
+              filterCount: 1,
+            ),
+          ],
+        ),
+      ],
+    );
+
+    expect(find.text('zzprobe'), findsOneWidget);
+    expect(
+      find.textContaining('127.0.0.1\u00A0· tv\u00A0· 1 filter'),
+      findsOneWidget,
+    );
+    // Host only: no path, no query, nothing that rode along in the address.
+    expect(find.textContaining('rss.xml'), findsNothing);
+    expect(find.textContaining('must-not-show'), findsNothing);
+    expect(
+      find.semantics.byLabel('zzprobe, Enabled, 127.0.0.1, tv, 1 filter'),
+      findsOneWidget,
+    );
+    expect(find.byType(Switch), findsOneWidget);
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+  });
+
+  testWidgets('turning a feed off names the feed, and Read now reads them', (
+    tester,
+  ) async {
+    final client = _FeedsClient();
+    await _pump(
+      tester,
+      screen: const SabnzbdFeedsScreen(),
+      overrides: [
+        sabnzbdClientProvider.overrideWithValue(client),
+        sabnzbdFeedsProvider.overrideWith(
+          (ref) async => const [
+            SabnzbdFeed(
+              name: 'zzprobe',
+              urls: ['http://127.0.0.1:9/rss.xml'],
+              category: 'tv',
+              enabled: true,
+              filterCount: 0,
+            ),
+          ],
+        ),
+      ],
+    );
+
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(client.enabled, [(name: 'zzprobe', value: false)]);
+    expect(find.text('Feed disabled'), findsOneWidget);
+
+    await tester.tap(find.text('Read now'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(client.readNowCalls, 1);
+  });
+}
+
+class _FeedsClient implements SabnzbdClient {
+  final enabled = <({String name, bool value})>[];
+  var readNowCalls = 0;
+
+  @override
+  Future<void> setFeedEnabled(String name, bool value) async {
+    enabled.add((name: name, value: value));
+  }
+
+  @override
+  Future<void> readRssNow() async {
+    readNowCalls++;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 SabnzbdServerStats _stats() =>
