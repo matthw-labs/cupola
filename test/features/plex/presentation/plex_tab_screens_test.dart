@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/network/connection_failure.dart';
+import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/plex/data/plex_client.dart';
@@ -201,6 +203,62 @@ void main() {
     expect(
       tester.getSemantics(find.text('Evening mix')).label,
       'Evening mix, Smart playlist, Items unavailable, audio, Updated unavailable',
+    );
+  });
+
+  testWidgets('a playlist row opens the playlist page', (tester) async {
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => const PlexPlaylistsScreen(),
+        ),
+        GoRoute(
+          path: '${ServiceRoutes.plexPlaylistBase}/:id',
+          builder: (context, state) => Text('playlist ${state.uri}'),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
+          currentSettingsProvider.overrideWith((ref) => _configured),
+          plexPlaylistsProvider.overrideWith(
+            (ref) async => const [
+              PlexPlaylist(
+                ratingKey: '900',
+                title: 'Film night',
+                playlistType: 'video',
+                smart: false,
+                itemCount: 3,
+                durationMs: 2282000,
+                addedAt: null,
+                updatedAt: null,
+              ),
+            ],
+          ),
+        ],
+        child: MaterialApp.router(
+          theme: AppTheme.darkTheme(),
+          themeAnimationDuration: Duration.zero,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Film night'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'playlist ${ServiceRoutes.plexPlaylistBase}/900?title=Film+night',
+      ),
+      findsOneWidget,
     );
   });
 

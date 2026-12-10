@@ -597,6 +597,18 @@ void main() {
         startsWith('${ServiceRoutes.plexLibraries}/'),
       );
       expect(ServiceRoutes.plexItem('9421'), '/stack/plex/libraries/item/9421');
+      expect(
+        ServiceRoutes.jellyfinPlaylist('pl-1', title: 'Film night'),
+        '/stack/jellyfin/libraries/playlist/pl-1?title=Film+night',
+      );
+      expect(
+        ServiceRoutes.plexPlaylist('900'),
+        '/stack/plex/libraries/playlist/900',
+      );
+      expect(
+        ServiceRoutes.embyPlaylistBase,
+        startsWith('${ServiceRoutes.embyLibraries}/'),
+      );
     });
 
     test('a media server page names its connection only when given one', () {
@@ -653,6 +665,10 @@ void main() {
             startsWith('$base/libraries/7'),
           );
           expect(
+            ServiceRoutes.streamPlaylist(service, 'p7', instanceId: 'i2'),
+            startsWith('$base/libraries/playlist/p7'),
+          );
+          expect(
             ServiceRoutes.streamActivity(service, instanceId: 'i2'),
             allOf(startsWith('$base/'), endsWith('?i=i2')),
           );
@@ -683,6 +699,11 @@ void main() {
           );
           expect(
             () => ServiceRoutes.streamActivity(service),
+            named,
+            reason: service.name,
+          );
+          expect(
+            () => ServiceRoutes.streamPlaylist(service, 'p7'),
             named,
             reason: service.name,
           );

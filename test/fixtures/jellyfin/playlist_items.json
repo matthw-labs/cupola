@@ -1,0 +1,36 @@
+{
+  "Items": [
+    {
+      "Name": "Arrival",
+      "ServerId": "9f2c1b7e4a3d4f0e8b6c5a1d2e3f4a5b",
+      "Id": "3ca7ff1e0d9b4e2f8a6c5b4d3e2f1a09",
+      "Type": "Movie",
+      "ProductionYear": 2016,
+      "RunTimeTicks": 72000000000,
+      "MediaType": "Video",
+      "ProviderIds": {
+        "Tmdb": "329865"
+      }
+    },
+    {
+      "Name": "The Zone of Interest",
+      "ServerId": "9f2c1b7e4a3d4f0e8b6c5a1d2e3f4a5b",
+      "Id": "5e1c9a7b3d2f48605c9a1e7b3d5f0824",
+      "Type": "Movie",
+      "ProductionYear": 2023,
+      "RunTimeTicks": 63000000000,
+      "MediaType": "Video"
+    },
+    {
+      "Name": "Interstellar",
+      "ServerId": "9f2c1b7e4a3d4f0e8b6c5a1d2e3f4a5b",
+      "Id": "6f2d9a7b3d2f48605c9a1e7b3d5f0825",
+      "Type": "Movie",
+      "ProductionYear": 2014,
+      "RunTimeTicks": 101400000000,
+      "MediaType": "Video"
+    }
+  ],
+  "TotalRecordCount": 3,
+  "StartIndex": 0
+}

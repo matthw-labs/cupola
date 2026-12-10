@@ -1,0 +1,46 @@
+{
+  "MediaContainer": {
+    "size": 3,
+    "totalSize": 3,
+    "offset": 0,
+    "identifier": "com.plexapp.plugins.library",
+    "Metadata": [
+      {
+        "ratingKey": "20418",
+        "key": "/library/metadata/20418",
+        "guid": "plex://movie/5d776b59ad5437001f79c6f8",
+        "type": "movie",
+        "title": "Interstellar",
+        "year": 2014,
+        "duration": 9114000,
+        "thumb": "/library/metadata/20418/thumb/1748102400",
+        "Guid": [
+          { "id": "tmdb://157336" }
+        ]
+      },
+      {
+        "ratingKey": "20419",
+        "key": "/library/metadata/20419",
+        "guid": "plex://movie/5d776b59ad5437001f79c6f9",
+        "type": "movie",
+        "title": "Arrival",
+        "year": 2016,
+        "duration": 6960000,
+        "thumb": "/library/metadata/20419/thumb/1748102400",
+        "Guid": [
+          { "id": "tmdb://329865" }
+        ]
+      },
+      {
+        "ratingKey": "20420",
+        "key": "/library/metadata/20420",
+        "guid": "plex://movie/5d776b59ad5437001f79c6fa",
+        "type": "movie",
+        "title": "The Zone of Interest",
+        "year": 2023,
+        "duration": 6300000,
+        "thumb": "/library/metadata/20420/thumb/1748102400"
+      }
+    ]
+  }
+}

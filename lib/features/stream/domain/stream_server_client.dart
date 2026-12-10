@@ -29,6 +29,7 @@ import 'package:cupola/features/media/domain/media_key.dart';
 import 'package:cupola/features/stream/domain/models/stream_item.dart';
 import 'package:cupola/features/stream/domain/models/stream_library.dart';
 import 'package:cupola/features/stream/domain/models/stream_library_page.dart';
+import 'package:cupola/features/stream/domain/models/stream_playlist_page.dart';
 import 'package:cupola/features/stream/domain/models/stream_search_group.dart';
 import 'package:cupola/features/stream/domain/models/stream_session.dart';
 import 'package:cupola/features/stream/domain/stream_external_match.dart';
@@ -165,6 +166,25 @@ abstract interface class StreamServerClient {
     StreamLibrarySort sort = StreamLibrarySort.name,
     bool unplayedOnly = false,
     String? viewerId,
+    int startIndex = 0,
+    int limit = 50,
+    CancelToken? cancelToken,
+  });
+
+  /// One page of one playlist's entries, in the playlist's own order, with
+  /// the paging envelope kept.
+  ///
+  /// The order is the server's, never a sort this client asks for: entry
+  /// seven is entry seven whoever asks, so no `sortBy` is sent. A viewer's
+  /// watch state rides along where the connection has one (Jellyfin and
+  /// Emby), and the whole list needs none: an API key with no household
+  /// member chosen still reads whose playlist this is.
+  ///
+  /// Never throws. A failure is `StreamPlaylistPage.failed`, carrying the
+  /// error: an empty page here is the whole of the surface, so a swallowed
+  /// failure would draw "nothing in here" about a server nobody could ask.
+  Future<StreamPlaylistPage> getPlaylistPage({
+    required String playlistId,
     int startIndex = 0,
     int limit = 50,
     CancelToken? cancelToken,

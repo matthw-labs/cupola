@@ -19,6 +19,7 @@ import 'package:cupola/features/media/domain/media_key.dart';
 import 'package:cupola/features/stream/domain/models/stream_item.dart';
 import 'package:cupola/features/stream/domain/models/stream_library.dart';
 import 'package:cupola/features/stream/domain/models/stream_library_page.dart';
+import 'package:cupola/features/stream/domain/models/stream_playlist_page.dart';
 import 'package:cupola/features/stream/domain/models/stream_search_group.dart';
 import 'package:cupola/features/stream/domain/models/stream_session.dart';
 import 'package:cupola/features/stream/domain/stream_external_match.dart';
@@ -428,6 +429,45 @@ class MediaBrowserClient implements StreamServerClient {
       return page.toLibraryPage(startIndex);
     } catch (_) {
       return StreamLibraryPage.failed(startIndex: startIndex);
+    }
+  }
+
+  /// One page of one playlist's entries, in the playlist's own order.
+  ///
+  /// The container query this client already reads an album's tracks through
+  /// (`/Items` with `parentId` and `recursive=false`, in [getChildren]): a
+  /// playlist is a container of the same kind, and the answer is the usual
+  /// `BaseItemDtoQueryResult`, envelope and all. No `sortBy` is sent, because
+  /// the order is the playlist's own and a sort would rewrite it. The viewer
+  /// rides along when the connection holds one, for watch state only: the
+  /// entries themselves are the same for everyone, so none is required the
+  /// way [getChildren] requires one to name its item.
+  ///
+  /// Never throws, like [getLibraryPage]: the failure rides the page, error
+  /// included, so the page can say the server did not answer instead of
+  /// calling the playlist empty.
+  @override
+  Future<StreamPlaylistPage> getPlaylistPage({
+    required String playlistId,
+    int startIndex = 0,
+    int limit = 50,
+    CancelToken? cancelToken,
+  }) async {
+    try {
+      final userId = _resolveViewerId(null);
+      final page = await _fetchItemsPage('/Items', {
+        'parentId': playlistId,
+        'recursive': false,
+        'startIndex': startIndex,
+        'limit': limit,
+        'fields': _browseFields,
+        'enableImages': true,
+        'userId': ?userId,
+        if (userId != null) 'enableUserData': true,
+      }, cancelToken: cancelToken);
+      return page.toPlaylistPage(startIndex);
+    } catch (error) {
+      return StreamPlaylistPage.failed(startIndex: startIndex, error: error);
     }
   }
 
@@ -1278,6 +1318,19 @@ extension _JellyfinItemsPageX on _JellyfinItemsPage {
       // signal is "the server sent rows", so the pager asks once more and stops
       // on the empty answer.
       hasMore: total == null ? rows > 0 : nextStartIndex < total,
+    );
+  }
+
+  /// The same envelope as a playlist page, with the server's total kept: the
+  /// header counts from it, and reads a floor while a page has more coming.
+  StreamPlaylistPage toPlaylistPage(int startIndex) {
+    final nextStartIndex = startIndex + rows;
+    final total = this.total;
+    return StreamPlaylistPage(
+      items: items,
+      nextStartIndex: nextStartIndex,
+      hasMore: total == null ? rows > 0 : nextStartIndex < total,
+      totalCount: total,
     );
   }
 }

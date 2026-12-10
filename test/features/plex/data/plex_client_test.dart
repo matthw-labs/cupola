@@ -1694,6 +1694,44 @@ void main() {
     });
 
     test(
+      'playlist entries read /playlists/{ratingKey}/items in order',
+      () async {
+        final adapter = CapturingHttpAdapter(
+          response: jsonFixtureMap('plex/playlist_items.json'),
+        );
+
+        final page = await _client(
+          adapter,
+        ).getPlaylistPage(playlistId: '900', startIndex: 0, limit: 50);
+
+        expect(adapter.lastUri!.path, '/playlists/900/items');
+        // Both paging halves together, as every Plex page asks.
+        expect(adapter.lastUri!.queryParameters['X-Plex-Container-Start'], '0');
+        expect(adapter.lastUri!.queryParameters['X-Plex-Container-Size'], '50');
+        expect(adapter.lastUri!.queryParameters['includeGuids'], '1');
+        expect(page.items.map((item) => item.title), [
+          'Interstellar',
+          'Arrival',
+          'The Zone of Interest',
+        ]);
+        expect(page.items.first.externalIds.tmdb, '157336');
+        expect(page.totalCount, 3);
+        expect(page.hasMore, isFalse);
+        expect(page.failed, isFalse);
+      },
+    );
+
+    test('a playlist items read that fails is a failed page', () async {
+      final client = _client(_FailingAdapter());
+
+      final page = await client.getPlaylistPage(playlistId: '900');
+
+      expect(page.failed, isTrue);
+      expect(page.failure, isA<PlexException>());
+      expect(page.items, isEmpty);
+    });
+
+    test(
       'accounts read MediaContainer.Account, the servers own shape',
       () async {
         final adapter = CapturingHttpAdapter(

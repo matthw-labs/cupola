@@ -143,10 +143,17 @@ _tabDetailPaths = [
   ),
   (service: ServiceKey.prowlarr, tab: ServiceTab.indexers, path: 'indexer/:id'),
   (service: ServiceKey.jellyfin, tab: ServiceTab.libraries, path: 'item/:id'),
+  (
+    service: ServiceKey.jellyfin,
+    tab: ServiceTab.libraries,
+    path: 'playlist/:id',
+  ),
   (service: ServiceKey.jellyfin, tab: ServiceTab.libraries, path: ':id'),
   (service: ServiceKey.plex, tab: ServiceTab.libraries, path: 'item/:id'),
+  (service: ServiceKey.plex, tab: ServiceTab.libraries, path: 'playlist/:id'),
   (service: ServiceKey.plex, tab: ServiceTab.libraries, path: ':id'),
   (service: ServiceKey.emby, tab: ServiceTab.libraries, path: 'item/:id'),
+  (service: ServiceKey.emby, tab: ServiceTab.libraries, path: 'playlist/:id'),
   (service: ServiceKey.emby, tab: ServiceTab.libraries, path: ':id'),
   // A person's page, under the tab it is opened from so Back returns to the
   // row (`ServiceRoutes.tracearrPerson`): `users/:id` under Users, the spelling

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/lifecycle/page_activity.dart';
@@ -7,6 +8,7 @@ import 'package:cupola/core/utils/date_format.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/duration_format.dart';
 import 'package:cupola/core/utils/percent_format.dart';
+import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/utils/string_utils.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/jellyfin/domain/models/jellyfin_models.dart';
@@ -271,6 +273,16 @@ class JellyfinPlaylistsScreen extends ConsumerWidget {
         itemCount: playlist.itemCount,
         durationMs: playlist.durationMs,
         mediaLabel: playlist.mediaType,
+        onTap: playlist.id.isEmpty
+            ? null
+            : () => context.push(
+                ServiceRoutes.streamPlaylist(
+                  service,
+                  playlist.id,
+                  title: playlist.title,
+                  instanceId: connection,
+                ),
+              ),
       ),
     );
   }
