@@ -632,4 +632,98 @@ void main() {
       expect(days.single.items, hasLength(2));
     });
   });
+
+  group('a folder fed a page at a time', () {
+    test('a later page folding into an earlier group rebuilds only it', () {
+      final folder = ServiceHistoryFolder(ServiceType.movies);
+      folder.add([
+        _rec(
+          movieId: 1,
+          downloadId: 'X',
+          movie: {'title': 'Dune', 'year': 2021},
+        ),
+        _movie(2),
+      ]);
+      final first = folder.items;
+      expect(first, hasLength(2));
+
+      // The second page carries another record of download X: it folds
+      // into the first group, which is rebuilt, and only it.
+      folder.add([
+        _rec(
+          movieId: 1,
+          downloadId: 'X',
+          movie: {'title': 'Dune', 'year': 2021},
+          date: '2026-10-08T18:50:00',
+        ),
+      ]);
+      final second = folder.items;
+      expect(second.first.records, hasLength(2));
+      expect(identical(second[1], first[1]), isTrue);
+      expect(identical(second[0], first[0]), isFalse);
+    });
+
+    test('a grabbed release arriving on a later page reaches its group', () {
+      final folder = ServiceHistoryFolder(ServiceType.movies);
+      folder.add([
+        _rec(
+          movieId: 1,
+          downloadId: 'X',
+          event: 'downloadFolderImported',
+          movie: {'title': 'Dune', 'year': 2021},
+        ),
+        _rec(
+          movieId: 1,
+          downloadId: 'X',
+          event: 'downloadFolderImported',
+          movie: {'title': 'Dune', 'year': 2021},
+          date: '2026-10-08T18:50:00',
+        ),
+      ]);
+      expect(folder.items.single.records, hasLength(2));
+
+      folder.add([
+        _rec(
+          movieId: 1,
+          downloadId: 'X',
+          event: 'grabbed',
+          sourceTitle: 'Dune.2021.1080p.WEB-DL',
+          movie: {'title': 'Dune', 'year': 2021},
+          date: '2026-10-08T18:40:00',
+        ),
+      ]);
+      final items = folder.items;
+      final folded = items.firstWhere(
+        (item) => item.eventType == 'downloadFolderImported',
+      );
+      expect(folded.records, hasLength(2));
+      expect(folded.release, 'Dune.2021.1080p.WEB-DL');
+    });
+
+    test('fed in pages it folds as one fold of the whole walk', () {
+      final records = [
+        _episode(4, 23),
+        _episode(4, 22, at: '2026-10-08T18:51:30'),
+        _movie(1, at: '2026-10-08T10:00:00'),
+        _rec(
+          movieId: 5,
+          downloadId: 'Y',
+          movie: {'title': 'Arrival', 'year': 2016},
+          date: '2026-10-07T20:00:00',
+        ),
+      ];
+      final folder = ServiceHistoryFolder(ServiceType.series)
+        ..add(records.sublist(0, 2))
+        ..add(records.sublist(2));
+      final paged = folder.items;
+      final whole = _fold(records, ServiceType.series);
+
+      expect(paged, hasLength(whole.length));
+      for (var i = 0; i < whole.length; i++) {
+        expect(paged[i].records, whole[i].records, reason: 'item $i');
+        expect(paged[i].release, whole[i].release, reason: 'item $i');
+        expect(paged[i].title, whole[i].title, reason: 'item $i');
+      }
+    });
+  });
 }

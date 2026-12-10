@@ -727,6 +727,31 @@ void main() {
         width: 390,
       ),
       CatalogScene(
+        'ServiceWantedRow() · a movie in cinemas on an older payload with '
+        'no isAvailable: out now, on its cinemas date, though its digital '
+        'date is still ahead',
+        (_) => _wantedScene(
+          serviceWantedSections(
+            const [
+              {
+                'id': 15,
+                'title': 'The Arrival',
+                'year': 2026,
+                'status': 'incinemas',
+                'monitored': true,
+                'inCinemas': '2026-09-25T00:00:00Z',
+                'digitalRelease': '2026-12-18T00:00:00Z',
+              },
+            ],
+            ServiceType.movies,
+            cutoff: false,
+            now: _now,
+          ),
+          ServiceKey.radarr,
+        ),
+        width: 390,
+      ),
+      CatalogScene(
         'ServiceWantedRow() · Wanted of Radarr, cutoff unmet: one unheaded '
         'slab, each row with its file quality, size and the profile it is '
         'below',

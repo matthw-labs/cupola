@@ -70,7 +70,12 @@ FaultWords faultWordsOf(DashboardDecision decision) {
     // The count in a sentence, who said it, and Seerr's name with `Issues`.
     DecisionKind.reportedProblems => (
       headline: reportedProblemsClause(count),
-      explanation: reportersSentence(decision.reporters),
+      // The reporters are read from the newest page of issues only: where
+      // that page is not every open issue, the sentence says it is sampled.
+      explanation: reportersSentence(
+        decision.reporters,
+        sampled: decision.members.length < count,
+      ),
       source: decision.detail,
       why: null,
     ),
@@ -114,9 +119,25 @@ String faultActionLabel(DashboardDecision decision) {
 /// with what they watch.`, `Luca and Anna say …`, `Luca, Anna and 2 others
 /// say …`. Null when nobody is named: the sentence is left out rather than
 /// said of no one.
-String? reportersSentence(List<String> names) {
+///
+/// When [sampled] the names are only those of the newest page of issues, not
+/// every open one: they are named in full and the sentence says so (`Luca,
+/// Anna and Sara say, among others, …`), rather than counting the rest from
+/// a list that never held them.
+String? reportersSentence(List<String> names, {bool sampled = false}) {
   if (names.isEmpty) return null;
   const rest = 'something is wrong with what they watch.';
+  if (sampled) {
+    final listed = switch (names.length) {
+      1 => names[0],
+      2 => '${names[0]} and ${names[1]}',
+      _ =>
+        '${names.sublist(0, names.length - 1).join(', ')} and '
+            '${names.last}',
+    };
+    final verb = names.length == 1 ? 'says' : 'say';
+    return '$listed $verb, among others, $rest';
+  }
   return switch (names.length) {
     1 => '${names[0]} says $rest',
     2 => '${names[0]} and ${names[1]} say $rest',

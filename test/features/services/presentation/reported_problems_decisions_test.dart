@@ -112,9 +112,12 @@ void main() {
     );
     expect(result.read.coverage.failed, isEmpty);
     expect(faultWordsOf(fault).headline, '7 reported problems');
+    // Seven open against the three rows read: the names are sampled, and
+    // the sentence says so.
     expect(
       faultWordsOf(fault).explanation,
-      'Luca and Anna say something is wrong with what they watch.',
+      'Luca and Anna say, among others, something is wrong with what '
+      'they watch.',
     );
     expect(faultActionLabel(fault), 'Review 7');
   });
@@ -239,6 +242,17 @@ void main() {
     expect(
       reportersSentence(const ['Luca', 'Anna', 'Sara', 'Marco']),
       'Luca, Anna and 2 others say something is wrong with what they watch.',
+    );
+    // Sampled from the newest page only: every sampled name is said, and
+    // the sentence says others follow.
+    expect(
+      reportersSentence(const ['Luca'], sampled: true),
+      'Luca says, among others, something is wrong with what they watch.',
+    );
+    expect(
+      reportersSentence(const ['Luca', 'Anna', 'Sara'], sampled: true),
+      'Luca, Anna and Sara say, among others, something is wrong with '
+      'what they watch.',
     );
   });
 }

@@ -173,6 +173,17 @@ class _ClientQueueBrowserState<T> extends State<ClientQueueBrowser<T>> {
   bool _filtersOpen = false;
 
   @override
+  void didUpdateWidget(ClientQueueBrowser<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The offered sorts can shrink while this page stays mounted (the queue
+    // order sort goes once no torrent carries a queue priority): a sort the
+    // dropdown no longer offers would leave it with a value among no items.
+    if (!widget.sorts.contains(_sort)) {
+      _sort = widget.sorts.first;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final topPadding = widget.topPadding;
     final room = CupolaRoom.of(context);

@@ -13,13 +13,25 @@ import 'package:cupola/features/truenas/domain/models/pool.dart';
 
 /// What [disk]'s errors mean: `sdd could not read some data by itself. A
 /// scrub repairs it from the other disks.`, or that its pool is not healthy
-/// either. The pool's own state is a fact of the card ([poolEvidence]), so
-/// the sentence no longer says it.
-String diskErrorsExplanation(String disk, TrueNasPool pool) => pool.healthy
-    ? '$disk could not read some data by itself. A scrub repairs it from the '
-          'other disks.'
-    : '$disk could not read some data by itself, and pool ${pool.name} is '
-          '${pool.status.toLowerCase()}.';
+/// either, in the pool's own state word ([TrueNasPool.stateWord]) so the
+/// sentence agrees with the fact cell beside it: an ONLINE pool with errors
+/// reads `has errors`, never `online`.
+String diskErrorsExplanation(String disk, TrueNasPool pool) {
+  final word = pool.stateWord;
+  final lowered = word.isEmpty
+      ? word
+      : word[0].toLowerCase() + word.substring(1);
+  if (pool.healthy) {
+    return '$disk could not read some data by itself. A scrub repairs it '
+        'from the other disks.';
+  }
+  // `Has errors` is a verb phrase already; the rest are adjectives.
+  return lowered == 'has errors'
+      ? '$disk could not read some data by itself, and pool ${pool.name} '
+            'has errors.'
+      : '$disk could not read some data by itself, and pool ${pool.name} '
+            'is $lowered.';
+}
 
 /// The facts the card stands on: the pool's state (green when healthy, amber
 /// when not), when it was last scrubbed, and the errors counted on [disk].

@@ -63,6 +63,17 @@ void main() {
     );
   });
 
+  test('an ONLINE pool with errors says has errors, like its fact cell', () {
+    expect(
+      diskErrorsExplanation('sdd', _tank(healthy: false, status: 'ONLINE')),
+      'sdd could not read some data by itself, and pool tank has errors.',
+    );
+    expect(
+      poolEvidence('sdd', _tank(healthy: false, status: 'ONLINE')).first.value,
+      'Has errors',
+    );
+  });
+
   test('the facts: the pool, its last scrub, and the disk', () {
     final now = DateTime(2026, 11, 17);
     expect(poolEvidence('sdd', _tank(), now: now), [

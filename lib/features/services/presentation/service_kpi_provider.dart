@@ -195,6 +195,8 @@ List<ProviderOrFamily> serviceKpiSources(ServiceKey service) =>
         lidarrKpiLibraryProvider,
         musicForProvider,
         lidarrAlbumKeysForProvider,
+        lidarrQueueByAlbumProvider,
+        lidarrQueueByAlbumForProvider,
       ],
       ServiceKey.readarr => [
         readarrKpiLibraryProvider,
@@ -1028,10 +1030,12 @@ List<ServiceKpi> _sonarrKpisFrom(
 }
 
 Future<List<ServiceKpi>> _lidarrKpis(Ref ref) async {
-  // The queue starts with the library, not after it (see [_radarrKpis]).
-  final queue = ref
-      .watch(lidarrQueueSnapshotsProvider.future)
-      .then((snapshots) => snapshots.byAlbum);
+  // The queue starts with the library, not after it (see [_radarrKpis]), and
+  // it is the by-album read only: the full queue snapshot can fall back to
+  // one `getAlbums()` per artist when queue records name no artist, and
+  // the library figures must not wait behind that walk for a count of
+  // albums the queue page already answered.
+  final queue = ref.watch(lidarrQueueByAlbumProvider.future);
   final List<LidarrArtist> artists;
   try {
     // [lidarrKpiLibraryProvider], not `musicProvider`: see [_radarrKpis].
@@ -1048,9 +1052,8 @@ Future<List<ServiceKpi>> _lidarrKpis(Ref ref) async {
 
 /// See [_radarrKpisFor].
 Future<List<ServiceKpi>> _lidarrKpisFor(Ref ref, String instanceId) async {
-  final queue = ref
-      .watch(lidarrQueueSnapshotsForProvider(instanceId).future)
-      .then((snapshots) => snapshots.byAlbum);
+  // As [_lidarrKpis]: the by-album queue only, never the artist walk.
+  final queue = ref.watch(lidarrQueueByAlbumForProvider(instanceId).future);
   final List<LidarrArtist> artists;
   try {
     artists = await ref.watch(musicForProvider(instanceId).future);
@@ -1067,9 +1070,10 @@ Future<List<ServiceKpi>> _lidarrKpisFor(Ref ref, String instanceId) async {
 /// Null means the server did not answer. See [_radarrKpisFrom].
 ///
 /// **The queue figure is the albums in it**, the grain of what is downloading,
-/// from the same walk the artists wall badges (`lidarrQueueSnapshotsProvider`,
-/// `byAlbum`), under Radarr's rules for a queue that did not answer and for a
-/// walk that stopped short.
+/// from the by-album queue page read (`lidarrQueueByAlbumProvider`, the
+/// `byAlbum` half of the walk the artists wall badges, without its
+/// album-to-artist fallback), under Radarr's rules for a queue that did not
+/// answer and for a walk that stopped short.
 List<ServiceKpi> _lidarrKpisFrom(
   List<LidarrArtist>? artists,
   ArrQueueSnapshot queue, {

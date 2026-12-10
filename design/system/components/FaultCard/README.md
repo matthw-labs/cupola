@@ -35,7 +35,7 @@ One line of a wide list: Needs you on a tablet and a desktop.
 One fault per Seerr whose account may view issues, in the page's slab and on All on a phone; first of the faults. The count is Seerr's own (`GET /issue/count`, `open`), the rows only the newest three open issues (one page, hydrated).
 
 - `3 reported problems` (`1 reported problem`) in `AppType.section` on the page, `AppType.row` on All; under it the amber flag (16px) by `Seerr · Issues` in `AppType.meta` w600 `inkSecondary` (the Seerr's own name once there are two).
-- One sentence, `AppType.body` `inkSecondary`: who said it, from the three rows read: `Luca and Anna say something is wrong with what they watch.`, `Luca says …`, `Luca, Anna and 1 other say …`. Left out when no row was read: never said of nobody.
+- One sentence, `AppType.body` `inkSecondary`: who said it, from the three rows read: `Luca and Anna say something is wrong with what they watch.`, `Luca says …`, `Luca, Anna and 1 other say …`. Left out when no row was read: never said of nobody. Where the count says more are open than the three rows read, the sentence names the sampled reporters in full and says so: `Luca and Anna say, among others, …`, never a remainder counted from a list that never held them.
 - Under it a mini row each, behind a hairline: the poster in the title's light at 36×54, the title, `Video · Luca · yesterday` (the day is worded when it is drawn). Each is one target to its own issue, 44pt at least, one sentence to a screen reader.
 - The amber fill `Review 3` (`Review` for one) with a chevron, opening the Issues tab on Open, on the Seerr they were reported on.
 - A line of a wide list is `FaultCard.row` through `DecisionFaultCard.row`: the same words and remedy, no rows.
@@ -55,7 +55,7 @@ Needs you also holds the unseen violations of severity high that Tracearr record
 
 ## Semantics
 
-The words are one node: source, headline, explanation, release, proof and each fact as `label: value`, as one sentence. Why? is a button of its own, *Why?* or *Hide why*, expanded or not. The buttons are their own: each names its title (`Try another download, Big Buck Bunny`). The note is a live region, so the outcome is said as it appears.
+The words are one node: source, headline, explanation, release, proof and each fact as `label: value`, as one sentence. Why? is a button of its own, *Why?* or *Hide why*, expanded or not, and its node carries the tap itself, since excluding semantics drops the InkWell's own. The buttons are their own: each names its title (`Try another download, Big Buck Bunny`). The note is a live region, so the outcome is said as it appears.
 
 ## States in the catalog
 
@@ -67,7 +67,8 @@ Each sheet is drawn in the dark and the light room, on the phone and on the desk
 - A scrub that runs, in place of the fill, with Open alert beside it.
 - A health check failing on four \*arrs: one card, the \*arrs on the source line, the other three two a row.
 - `FaultCard.whole`: a storage alert with its facts, Open alert beside the fill and Why? open.
-- `ReportedProblemsCard`: on the page, on All beside a stuck download, and at 200%.
+- `FaultCard.whole`: a disk on a pool that is ONLINE with errors, where the explanation and the Pool fact both say `has errors`.
+- `ReportedProblemsCard`: on the page, on All beside a stuck download, and at 200%; and with 42 open against the newest three read, where the reporters sentence says the names are sampled (`among others`).
 - Tracearr's violations under the faults: three rows, and the floor (`5+`); at 200%.
 - Text at 200%.
 - The desktop: a stuck download in the page well.

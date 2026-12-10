@@ -104,10 +104,11 @@ final activityBadgeProvider = Provider<ActivityBadge?>((ref) {
 /// How often the badge's own figures are read again while the shell is live.
 const activityBadgeInterval = Duration(seconds: 60);
 
-/// The window in which a read by Home or Activity counts as this one: the
-/// slower of their two live polls, plus a margin, so a tick that lands just
-/// after one of theirs still stands aside. Derived from their intervals, never
-/// a literal.
+/// The window in which a read by the Activity requests poll counts as this
+/// one: the slower of the Home and Activity live polls (whose ticks no longer
+/// stand this poll aside, see below), plus a margin, so a tick that lands just
+/// after a requests read still stands aside. Derived from their intervals,
+/// never a literal.
 final Duration _standAside =
     Duration(seconds: 5) +
     (homeLiveInterval > activityLiveInterval
@@ -119,17 +120,23 @@ final Duration _standAside =
 /// Discover or Settings does not freeze. The shell watches it with
 /// `watchWhileLive`; a glance away costs nothing.
 ///
-/// It stands aside whenever Home or Activity has read these sources within
-/// [_standAside], since their own polls drop the same providers.
+/// It stands aside only when the Activity requests poll has read within
+/// [_standAside], since that poll re-reads the pending requests count. The
+/// Home and Activity live polls do not stand it aside: Home reads only
+/// downloads, sessions and Tracearr, and Activity live reads only the queue
+/// decision (plus sessions on the All view), so neither refreshes the other
+/// decision sources the badge counts, and standing aside for them (every 30
+/// and 15 seconds, inside a 35 second window) froze every fault kind but
+/// queue and requests while either page was on screen.
+/// `readAgainUnlessInFlight` already keeps a tick from reading twice over a
+/// read still in flight.
 final activityBadgePollProvider = Provider.autoDispose<void>((ref) {
   ref.gatedPoll(
     id: 'shell.badge',
     interval: activityBadgeInterval,
     onTick: () {
       final clock = ref.read(pollClockProvider);
-      if (clock.ranWithin('home.live', _standAside) ||
-          clock.ranWithin('activity.live', _standAside) ||
-          clock.ranWithin('activity.requests', _standAside)) {
+      if (clock.ranWithin('activity.requests', _standAside)) {
         return;
       }
       ref.readAgainUnlessInFlight([

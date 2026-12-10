@@ -172,6 +172,30 @@ void main() {
   });
 
   group('movies: the sections and their order', () {
+    test(
+      'a movie in cinemas without isAvailable is out, on its cinemas date',
+      () {
+        // Older payloads omit `isAvailable`: the status fallback reads
+        // `incinemas` as out, as `RadarrMovie.isExpectedOnDisk` does, even
+        // with a digital date still ahead of it.
+        final sections = serviceWantedSections(
+          [
+            _movie(
+              status: 'incinemas',
+              inCinemas: '2026-09-01T00:00:00Z',
+              digitalRelease: '2026-12-01T00:00:00Z',
+            ),
+          ],
+          ServiceType.movies,
+          cutoff: false,
+          now: _now,
+        );
+
+        expect(sections.single.title, 'Out now');
+        expect(sections.single.items.single.line, startsWith('In cinemas'));
+      },
+    );
+
     test('out now is newest first, undated last', () {
       final sections = serviceWantedSections(
         [
