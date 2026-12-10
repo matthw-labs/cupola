@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -144,7 +146,10 @@ void main() {
         tester,
         overrides: [
           pickNzbFileProvider.overrideWithValue(
-            () async => (name: 'Local.Release.nzb', content: xml),
+            () async => PickedNzbFile(
+              name: 'Local.Release.nzb',
+              bytes: utf8.encode(xml),
+            ),
           ),
         ],
       );

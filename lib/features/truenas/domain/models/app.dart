@@ -288,7 +288,7 @@ String? _idOf(Object? value) {
 }
 
 List<TrueNasAppContainer> _containersOf(Map<String, dynamic>? workloads) {
-  final rows = _rows(workloads?['container_details']);
+  final rows = mapRows(workloads?['container_details']);
   final containers = <TrueNasAppContainer>[];
   for (final row in rows) {
     final service = stringOrNull(row['service_name'])?.trim();
@@ -317,7 +317,7 @@ List<TrueNasAppContainer> _containersOf(Map<String, dynamic>? workloads) {
 List<TrueNasAppMount>? _mountsOf(dynamic value) {
   if (value is! List) return null;
   final mounts = <TrueNasAppMount>[];
-  for (final row in _rows(value)) {
+  for (final row in mapRows(value)) {
     final source = stringOrNull(row['source'])?.trim();
     final destination = stringOrNull(row['destination'])?.trim();
     if (source == null || source.isEmpty) continue;
@@ -332,14 +332,14 @@ List<TrueNasAppMount>? _mountsOf(dynamic value) {
 List<TrueNasAppPort> _portsOf(Map<String, dynamic>? workloads) {
   final seen = <String>{};
   final ports = <TrueNasAppPort>[];
-  for (final used in _rows(workloads?['used_ports'])) {
+  for (final used in mapRows(workloads?['used_ports'])) {
     final containerPort = intOrNull(used['container_port']);
     if (containerPort == null) continue;
     final protocol = stringOrNull(used['protocol'])?.trim().toUpperCase();
     final protocolOrNull = protocol == null || protocol.isEmpty
         ? null
         : protocol;
-    for (final host in _rows(used['host_ports'])) {
+    for (final host in mapRows(used['host_ports'])) {
       final hostPort = intOrNull(host['host_port']);
       if (hostPort == null) continue;
       if (seen.add('$hostPort/$containerPort/${protocolOrNull ?? ''}')) {
@@ -364,12 +364,12 @@ List<TrueNasAppFolder> _foldersOf(
   Map<String, dynamic>? workloads,
   List<TrueNasAppContainer> containers,
 ) {
-  final rows = _rows(workloads?['container_details']);
+  final rows = mapRows(workloads?['container_details']);
   final mountsReported =
       rows.isNotEmpty && rows.every((row) => row['volume_mounts'] is List);
   final seen = <String>{};
   final folders = <TrueNasAppFolder>[];
-  for (final row in _rows(workloads?['volumes'])) {
+  for (final row in mapRows(workloads?['volumes'])) {
     final folder = _folderOf(row);
     if (folder == null) continue;
     if (!seen.add('${folder.source}>${folder.destination}')) continue;
@@ -410,14 +410,4 @@ TrueNasAppFolder? _folderOf(Map<String, dynamic> row) {
     keptByTrueNas: source.startsWith(_ixAppMountsPrefix),
     dockerVolume: _dockerVolumeOf(source),
   );
-}
-
-/// The maps in a list field, skipping anything else: a missing or malformed
-/// field yields no rows instead of a crash.
-List<Map<String, dynamic>> _rows(dynamic value) {
-  if (value is! List) return const [];
-  return value
-      .map(mapOrNull)
-      .whereType<Map<String, dynamic>>()
-      .toList(growable: false);
 }

@@ -78,6 +78,7 @@ export 'queue_selection_bar.dart';
 export 'balanced_columns.dart';
 
 // Form & Input
+export 'add_nzb_form.dart';
 export 'search_bar_header.dart';
 export 'value_field_dialog.dart';
 
