@@ -16,6 +16,7 @@ import 'package:cupola/features/truenas/domain/models/app.dart';
 import 'package:cupola/features/truenas/domain/models/dashboard.dart';
 import 'package:cupola/features/truenas/domain/models/service_item.dart';
 import 'package:cupola/features/truenas/domain/models/system_info.dart';
+import 'package:cupola/features/truenas/domain/models/reporting.dart';
 import 'package:cupola/features/truenas/domain/models/virt_instance.dart';
 import 'package:cupola/features/truenas/presentation/overview/truenas_overview_screen.dart';
 import 'package:cupola/features/truenas/presentation/overview/truenas_overview_providers.dart';
@@ -113,6 +114,8 @@ Future<void> _pump(
   List<StoragePool> pools = const [],
   bool appsFail = false,
   _Reads? reads,
+  TrueNasDashboardMetrics metrics = const TrueNasDashboardMetrics(),
+  Completer<TrueNasDashboardMetrics>? holdLaterMetrics,
 }) async {
   tester.view.physicalSize = const Size(1000, 2400);
   tester.view.devicePixelRatio = 1;
@@ -149,7 +152,10 @@ Future<void> _pump(
         }),
         truenasDashboardMetricsProvider.overrideWith((ref) async {
           counts.metrics++;
-          return const TrueNasDashboardMetrics(answered: true);
+          if (counts.metrics > 1 && holdLaterMetrics != null) {
+            return holdLaterMetrics.future;
+          }
+          return metrics;
         }),
       ],
       child: const MaterialApp(
@@ -280,6 +286,40 @@ void main() {
     expect(reads.virt, greaterThan(before.$4));
     expect(reads.metrics, greaterThan(before.$5));
   });
+
+  testWidgets(
+    'the Machine rows keep the last figures while a poll reload is in flight',
+    (tester) async {
+      final held = Completer<TrueNasDashboardMetrics>();
+      await _pump(
+        tester,
+        dashboard: _dashboard(),
+        pools: [_pool('tank', healthy: true)],
+        metrics: TrueNasDashboardMetrics(
+          cpu: TrueNasReportingGraph(
+            name: 'cpu',
+            legend: const ['time', 'user', 'idle'],
+            data: const [
+              [0, 25, 75],
+            ],
+          ),
+        ),
+        holdLaterMetrics: held,
+      );
+      expect(find.text('25%'), findsOneWidget);
+      expect(find.text('CPU'), findsOneWidget);
+
+      // The poll tick reloads the metrics provider: until the new answer
+      // arrives the rows must not vanish for that instant.
+      await tester.pump(truenasMetricsInterval);
+      await tester.pump();
+      expect(find.text('25%'), findsOneWidget);
+      expect(find.text('CPU'), findsOneWidget);
+
+      held.complete(const TrueNasDashboardMetrics());
+      await tester.pumpAndSettle();
+    },
+  );
 
   testWidgets(
     'the Machine figures are read again on the 5 s tick while the Overview is on screen',

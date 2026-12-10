@@ -32,12 +32,16 @@ class _Nas extends TrueNasWsClient {
     this.status,
     this.check,
     this.version,
+    this.reboot,
     List<Map<String, Object?>>? jobs,
   }) : jobs = jobs ?? [],
        super(baseUrl: 'https://truenas.test', apiKey: 'k');
 
   final Object? status;
   final Object? check;
+
+  /// What `system.reboot` answers (a test may refuse it, as a scoped key is).
+  final Object? reboot;
 
   /// What `system.version` answers (a test may change it, as a restart does).
   Object? version;
@@ -66,7 +70,7 @@ class _Nas extends TrueNasWsClient {
       'system.version' => version,
       'core.get_jobs' => jobs,
       'update.run' || 'update.update' => _startInstall(method, params),
-      'system.reboot' => null,
+      'system.reboot' => reboot,
       _ => throw StateError('the Update page reads only update methods'),
     };
     if (answer is _Refused) {
@@ -145,14 +149,19 @@ const _restartNeeded = {
 };
 
 /// Pumps frames without settling: an indeterminate bar never settles.
-Future<void> _pumpFlow(WidgetTester tester, _Nas nas) async {
+Future<void> _pumpFlow(
+  WidgetTester tester,
+  _Nas nas, {
+  CapabilityGrant grant = const CapabilityGrant.readWrite(),
+  DateTime Function()? clock,
+}) async {
   tester.view.physicalSize = const Size(1000, 3000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
       retry: (_, _) => null,
-      overrides: await _overrides(nas),
+      overrides: await _overrides(nas, grant: grant, clock: clock),
       child: const MaterialApp(home: TrueNasUpdateScreen()),
     ),
   );
@@ -160,10 +169,15 @@ Future<void> _pumpFlow(WidgetTester tester, _Nas nas) async {
   await tester.pump(const Duration(milliseconds: 100));
 }
 
-Future<List<Override>> _overrides(_Nas nas) async => [
+Future<List<Override>> _overrides(
+  _Nas nas, {
+  CapabilityGrant grant = const CapabilityGrant.readWrite(),
+  DateTime Function()? clock,
+}) async => [
   ...await settingsScopeOverrides(configured: const [ServiceKey.truenas]),
   truenasClientProvider.overrideWithValue(nas),
-  capabilityOverride({_id: const CapabilityGrant.readWrite()}),
+  capabilityOverride({_id: grant}),
+  if (clock != null) truenasInstallClockProvider.overrideWithValue(clock),
 ];
 
 Future<void> _pumpUpdate(WidgetTester tester, _Nas nas) async {
@@ -544,6 +558,142 @@ void main() {
       expect(find.text('Restarting…'), findsOneWidget);
       expect(find.textContaining('TrueNAS is back'), findsNothing);
     });
+
+    testWidgets(
+      'a read-only key sees the update controls dimmed, and tapping one '
+      'says why instead of installing',
+      (tester) async {
+        final nas = _Nas(status: _offer(), version: 'TrueNAS-SCALE-25.10.6');
+        await _pumpFlow(tester, nas, grant: const CapabilityGrant.readOnly());
+
+        expect(find.text('Download and install'), findsOneWidget);
+        expect(
+          find.textContaining('This TrueNAS key can read'),
+          findsOneWidget,
+        );
+        await tester.tap(find.text('Download and install'));
+        await tester.pump(const Duration(milliseconds: 400));
+
+        expect(
+          find.text("This TrueNAS key can't download and install the update."),
+          findsOneWidget,
+        );
+        expect(nas.calls.map((c) => c.$1), isNot(contains('update.run')));
+      },
+    );
+
+    testWidgets('a read-only key cannot restart from the Update page either', (
+      tester,
+    ) async {
+      final nas = _Nas(
+        status: _restartNeeded,
+        version: 'TrueNAS-SCALE-25.10.6',
+        jobs: [_job(id: 8, state: 'SUCCESS', version: '25.10.7')],
+      );
+      await _pumpFlow(tester, nas, grant: const CapabilityGrant.readOnly());
+
+      await tester.tap(find.text('Restart now'));
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(
+        find.text("This TrueNAS key can't restart TrueNAS."),
+        findsOneWidget,
+      );
+      expect(find.text('Restart TrueNAS now?'), findsNothing);
+      expect(nas.calls.map((c) => c.$1), isNot(contains('system.reboot')));
+    });
+
+    testWidgets(
+      'a restart TrueNAS refuses comes back to the restart offer, saying so',
+      (tester) async {
+        final nas = _Nas(
+          status: _restartNeeded,
+          version: 'TrueNAS-SCALE-25.10.6',
+          reboot: const _Refused({
+            'code': -32001,
+            'message': 'Method call error',
+            'data': {
+              'error': 13,
+              'errname': 'EACCES',
+              'reason': '[EACCES] You do not have permission to reboot',
+            },
+          }),
+          jobs: [_job(id: 8, state: 'SUCCESS', version: '25.10.7')],
+        );
+        await _pumpFlow(tester, nas);
+        await tester.tap(find.text('Restart now'));
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.tap(
+          find.descendant(
+            of: find.byType(AppBottomSheet),
+            matching: find.text('Restart now'),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 400));
+
+        expect(find.text('TrueNAS refused to restart.'), findsOneWidget);
+        expect(
+          find.textContaining('You do not have permission to reboot'),
+          findsOneWidget,
+        );
+        expect(find.text('Restarting…'), findsNothing);
+        expect(find.text('Restart now'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'a late restart can be checked again instead of waiting for ever',
+      (tester) async {
+        final nas = _Nas(
+          status: _restartNeeded,
+          version: 'TrueNAS-SCALE-25.10.6',
+          jobs: [_job(id: 8, state: 'SUCCESS', version: '25.10.7')],
+        );
+        await _pumpFlow(tester, nas);
+        await tester.tap(find.text('Restart now'));
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.tap(
+          find.descendant(
+            of: find.byType(AppBottomSheet),
+            matching: find.text('Restart now'),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 400));
+
+        nas.down = true;
+        await tester.pump(const Duration(minutes: 16));
+        expect(find.text('Check again'), findsOneWidget);
+
+        nas.down = false;
+        await tester.tap(find.text('Check again'));
+        await tester.pump(const Duration(milliseconds: 400));
+
+        expect(find.text('Restarting…'), findsNothing);
+        expect(find.text('Restart to finish the update'), findsOneWidget);
+        expect(find.text('Restart now'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'an install past its hour returns to the status, so a reopen finds it',
+      (tester) async {
+        var now = DateTime(2026, 12, 9, 10);
+        final nas = _Nas(status: _offer(), version: 'TrueNAS-SCALE-25.10.6');
+        await _pumpFlow(tester, nas, clock: () => now);
+        await tester.tap(find.text('Download and install'));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(find.text('Download and install'), findsNothing);
+
+        now = now.add(const Duration(hours: 2));
+        await tester.pump(const Duration(seconds: 2));
+        await tester.pump(const Duration(milliseconds: 400));
+
+        // Idle again: what the status says (the offer), not a Failed card
+        // that reopening the page could never resume.
+        expect(find.text('Download and install'), findsOneWidget);
+        expect(find.textContaining('Could not install'), findsNothing);
+      },
+    );
 
     testWidgets('a pushed page stops reading the install, and resumes on top', (
       tester,

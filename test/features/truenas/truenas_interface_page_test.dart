@@ -36,10 +36,15 @@ class _Rig {
 Future<_Rig> _rig({
   String url = 'https://192.168.1.10',
   List<Override> extra = const [],
+  Completer<void>? updateGate,
 }) async {
   final clock = TrialClock();
   final device = TrialDevice(clock, oldHost: '192.168.1.10');
-  final main = TrialMainClient(device, version: '25.04.2.6');
+  final main = TrialMainClient(
+    device,
+    version: '25.04.2.6',
+    updateGate: updateGate,
+  );
   final container = ProviderContainer(
     overrides: [
       ...await settingsScopeOverrides(
@@ -385,6 +390,43 @@ void main() {
     expect(find.text('Try the new settings on enp3s0?'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
   });
+
+  testWidgets(
+    'while the start is out the form holds still, and the refusal comes back '
+    'to it',
+    (tester) async {
+      final gate = Completer<void>();
+      final rig = await _rig(updateGate: gate);
+      await _pumpPage(tester, rig);
+
+      await tester.enterText(find.byType(TextField), '192.168.1.30/24');
+      await tester.pump();
+      await tester.tap(find.text('Review changes'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Try for 60 seconds'));
+      await tester.pump(const Duration(milliseconds: 400));
+
+      // The start is still staging: spinner up, button off, fields still.
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, 'Review changes'),
+            )
+            .onPressed,
+        isNull,
+      );
+      expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
+      expect(
+        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).onChanged,
+        isNull,
+      );
+
+      gate.complete();
+      await _transition(tester);
+      expect(find.text('Trying the new settings'), findsOneWidget);
+    },
+  );
 
   testWidgets('the address keyboard opens on digits on iOS, and on the url '
       'keyboard elsewhere', (tester) async {

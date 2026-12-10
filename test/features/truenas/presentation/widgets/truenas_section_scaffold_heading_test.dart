@@ -8,6 +8,8 @@ import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/truenas/domain/truenas_view.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
 
+import '../../../../test_helpers/tooltip_finders.dart';
+
 const _title = 'Pools and datasets';
 const _barTitle = ValueKey('page-title-in-bar');
 
@@ -131,4 +133,89 @@ void main() {
     expect(find.byType(NestedScrollView), findsNothing);
     expect(find.byType(PageTitle), findsNothing);
   });
+
+  testWidgets(
+    'a hosted Shares root draws its protocol tabs under the views bar',
+    (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            theme: AppTheme.darkTheme(),
+            home: DefaultTabController(
+              length: 3,
+              child: Scaffold(
+                body: TrueNasTabHost(
+                  tab: ServiceTab.storage,
+                  view: TrueNasView.shares,
+                  topPadding: 0,
+                  child: TrueNasSectionScaffold(
+                    title: 'Shares',
+                    showVersionBanner: false,
+                    appBarBottom: const TabBar(
+                      tabs: [
+                        Tab(text: 'SMB'),
+                        Tab(text: 'NFS'),
+                        Tab(text: 'iSCSI'),
+                      ],
+                    ),
+                    body: const TabBarView(
+                      children: [
+                        SizedBox.shrink(),
+                        SizedBox.shrink(),
+                        SizedBox.shrink(),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('SMB'), findsOneWidget);
+      expect(find.text('NFS'), findsOneWidget);
+      expect(find.text('iSCSI'), findsOneWidget);
+      expect(find.text('Shares'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'a hosted Apps root draws its Update all action beside the views bar',
+    (tester) async {
+      var tapped = 0;
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            theme: AppTheme.darkTheme(),
+            home: Scaffold(
+              body: TrueNasTabHost(
+                tab: ServiceTab.apps,
+                view: TrueNasView.apps,
+                topPadding: 0,
+                child: TrueNasSectionScaffold(
+                  title: 'Apps',
+                  showVersionBanner: false,
+                  actions: [
+                    IconButton(
+                      tooltip: 'Update all (2)',
+                      icon: const Icon(Icons.system_update_alt_rounded),
+                      onPressed: () => tapped++,
+                    ),
+                  ],
+                  body: const SizedBox.shrink(),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byUiTooltip('Update all (2)'), findsOneWidget);
+      await tester.tap(find.byUiTooltip('Update all (2)'));
+      expect(tapped, 1);
+    },
+  );
 }

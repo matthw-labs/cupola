@@ -27,6 +27,7 @@ The page is one route with a title; the tabs are the app bar's tab bar, each tab
 Each sheet is drawn in the dark and the light room, on a phone.
 
 - Shares · SMB: the SMB service running, the `media` and `backups` shares, the enabled and the disabled row, and the `New` FAB over the shell's floating bar.
+- Shares hosted on the Storage tab: the views bar with Shares selected, and the SMB, NFS and iSCSI protocol tabs under it, as the tab root draws them.
 - Text at 200%: the same page at twice the reading size; the bar's own labels clamp at 1.3×, the FAB keeps its clearance.
 
 On a wide window the rows read in the 720 reading well, not across the page; the catalog draws it at 1280 wide and at a tablet's 1180.

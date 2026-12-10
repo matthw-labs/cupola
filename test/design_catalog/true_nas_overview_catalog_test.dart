@@ -235,7 +235,7 @@ List<Override> _overridesOf(_Nas nas) {
     ),
     truenasDashboardMetricsProvider.overrideWith(
       nas.answers
-          ? (ref) async => const TrueNasDashboardMetrics(answered: true)
+          ? (ref) async => const TrueNasDashboardMetrics()
           : (ref) => Future<TrueNasDashboardMetrics>.error(failure),
     ),
     // No timer in a catalog frame: the figures above are the reads it draws.

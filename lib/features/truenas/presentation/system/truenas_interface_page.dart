@@ -10,7 +10,6 @@ import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/lifecycle/gated_poll.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/core/theme.dart';
-import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/core/widgets/cupola_back_button.dart';
 import 'package:cupola/core/widgets/app_bottom_sheet.dart';
@@ -60,6 +59,13 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
   /// True while the review reads what TrueNAS keeps; the button shows a spinner
   /// and a second tap does nothing.
   bool _reviewing = false;
+
+  /// True from the review's confirmation until the start comes back: the form
+  /// holds still while the change stages and commits, so no second review
+  /// races it and no edit is silently irrelevant.
+  bool _starting = false;
+
+  bool get _formBusy => _reviewing || _starting;
 
   static const _whyBlocked =
       'Cupola is waiting for TrueNAS to keep or undo this change. '
@@ -526,7 +532,7 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
                     contentPadding: EdgeInsets.zero,
                     title: const Text('Get an address by DHCP'),
                     value: _dhcp,
-                    onChanged: iface.configuredAliases == null
+                    onChanged: iface.configuredAliases == null || _formBusy
                         ? null
                         : (value) => setState(() {
                             _dhcp = value;
@@ -537,7 +543,7 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
                     const SizedBox(height: AppSpacing.sm),
                     TextField(
                       controller: _address,
-                      enabled: iface.configuredAliases != null,
+                      enabled: iface.configuredAliases != null && !_formBusy,
                       // iOS's url keyboard opens on letters; its numbers page
                       // has the digits, the dot and the slash. Other platforms
                       // keep the url keyboard, whose number pad has no slash.
@@ -579,11 +585,11 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
               onTap: () => unawaited(_review(iface, cidr)),
               builder: (context, onPressed, annotate) => annotate(
                 FilledButton(
-                  onPressed: canTry && !_reviewing ? onPressed : null,
+                  onPressed: canTry && !_formBusy ? onPressed : null,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (_reviewing) ...[
+                      if (_formBusy) ...[
                         SizedBox(
                           width: DesignTokens.sizeIconXs,
                           height: DesignTokens.sizeIconXs,
@@ -687,7 +693,7 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
   }
 
   Future<void> _review(TrueNasInterface iface, Ipv4Cidr? cidr) async {
-    if (_reviewing) return;
+    if (_formBusy) return;
     final oldAddress = firstIpv4Text(iface.configuredAliases);
     final newAddress = _dhcp ? null : cidr?.toString();
     final reach = _reachHost();
@@ -731,9 +737,19 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    final failure = await ref
-        .read(truenasInterfaceTrialProvider.notifier)
-        .start(iface: iface, ipv4Dhcp: _dhcp, address: cidr);
+    // Held until the start comes back: it stages, checks and commits over
+    // seconds, and a second review (or an edit typed meanwhile) must not
+    // race it. A started trial replaces this form, so the flag only ever
+    // matters on the way back, with the refusal.
+    setState(() => _starting = true);
+    TrialStartFailure? failure;
+    try {
+      failure = await ref
+          .read(truenasInterfaceTrialProvider.notifier)
+          .start(iface: iface, ipv4Dhcp: _dhcp, address: cidr);
+    } finally {
+      if (mounted) setState(() => _starting = false);
+    }
     if (!mounted) return;
     setState(() => _refusal = failure?.message);
   }
@@ -748,19 +764,12 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
         return null;
       }
       final api = ref.read(truenasNetworkApiProvider);
-      final removed = await api.networkConfigToBeRemoved();
-      if (removed.isEmpty) return null;
-      final raw = await api.getConfigMap();
-      final live = mapOrNull(raw['state']);
-      String? value(String key) =>
-          stringOrNull(live?[key]) ?? stringOrNull(raw[key]);
+      final atRisk = await networkConfigAtRisk(api);
+      if (atRisk.removed.isEmpty) return null;
       return keptNetworkSentence(
-        toBeRemoved: removed,
-        gateway: value('ipv4gateway'),
-        nameservers: [
-          for (final key in ['nameserver1', 'nameserver2', 'nameserver3'])
-            if (removed.contains(key) && value(key) != null) value(key)!,
-        ],
+        toBeRemoved: atRisk.removed,
+        gateway: atRisk.gateway,
+        nameservers: atRisk.nameservers.values.toList(),
       );
     } on Object {
       return null;

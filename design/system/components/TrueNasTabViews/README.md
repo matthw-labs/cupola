@@ -20,6 +20,7 @@ Drawn in the dark and the light room, on a phone.
 
 - Storage, view Pools: the bar with Pools selected, then the pools.
 - Apps, view VMs: the bar with VMs selected, then the virtual machines.
+- Apps, view Apps: the bar with Apps selected, the page's Update all action beside it, then the apps with updates.
 - A page pushed over the tabs (no views bar), scrolled: the dataset `tank/media` drawn under the bar with its heading scrolled away. The name is said once, small, in the bar; the heading is not drawn. Unhosted, the page's name is the first thing in its scroll (`TrueNasSectionScaffold` puts the heading in a `NestedScrollView`).
 - Apps, stopping Plex: the question an app's Stop asks before it runs (`appActionQuestion` in `lib/features/truenas/presentation/apps/truenas_app_actions.dart`, the same copy the list and the detail draw). Cancel is the safe default; nothing stops until `Stop app` is pressed. Opened in the scene's own navigator, so the sheet draws it.
 

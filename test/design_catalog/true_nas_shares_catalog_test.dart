@@ -24,6 +24,20 @@ void main() {
         height: 844,
       ),
       CatalogScene(
+        'Shares hosted on the Storage tab · the views bar with Shares '
+        'selected, then the SMB, NFS and iSCSI protocol tabs under it',
+        (_) => trueNasPhone(
+          trueNasWindowTab(
+            ServiceTab.storage,
+            TrueNasView.shares,
+            const TrueNasSharesScreen(),
+          ),
+        ),
+        width: 390,
+        height: 844,
+        id: 'shares-hosted-phone',
+      ),
+      CatalogScene(
         'Text at 200% · Shares · SMB: the page at twice the reading size; '
         "the bar's own labels clamp at 1.3× and the FAB keeps its clearance",
         (_) => trueNasPhone(trueNasShell(const TrueNasSharesScreen())),
