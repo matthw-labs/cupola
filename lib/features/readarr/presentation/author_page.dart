@@ -88,6 +88,7 @@ class _AuthorPageState extends ConsumerState<AuthorPage>
   String? _newItemsSet;
   int? _metadataProfileIdSet;
   var _savingNewItems = false;
+  var _savingMetadataProfile = false;
 
   String _instanceId = '';
 
@@ -387,7 +388,7 @@ class _AuthorPageState extends ConsumerState<AuthorPage>
                     textAlign: TextAlign.end,
                     style: AppType.meta.copyWith(color: room.inkSecondary),
                   ),
-                  onTap: metadataProfiles.length > 1
+                  onTap: metadataProfiles.length > 1 && !_savingMetadataProfile
                       ? () => _pickMetadataProfile(
                           author,
                           metadataProfiles,
@@ -535,9 +536,11 @@ class _AuthorPageState extends ConsumerState<AuthorPage>
     );
     // A re-pick writes nothing: it is the same profile the author has.
     if (picked == null || !mounted || picked.value == current) return;
+    if (_savingMetadataProfile) return;
     setState(() {
       _setOn = author;
       _metadataProfileIdSet = picked.value;
+      _savingMetadataProfile = true;
     });
     try {
       final result = await _readarr.updateAuthorsInBulk([
@@ -560,6 +563,8 @@ class _AuthorPageState extends ConsumerState<AuthorPage>
         'Could not change the metadata profile in $name.',
         detail: error,
       );
+    } finally {
+      if (mounted) setState(() => _savingMetadataProfile = false);
     }
   }
 

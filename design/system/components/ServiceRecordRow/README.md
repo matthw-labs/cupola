@@ -34,6 +34,10 @@ Each sheet is drawn in the dark and the light room.
 - Tracearr violations: unseen blue whatever the severity, an acknowledged one neutral, the severity in words at the end (`High`, `Warning`, `Low`).
 - Plex Users and Tasks: the Home accounts from `/accounts` (a name and `Account`, since the answer carries no role) and the Butler jobs from `/butler` (their description, the spec's day interval in words, an off task neutral). Against a real server's capture the Users list drops Plex's nameless system placeholders and keeps the owner alone, an empty thumb drawing the person glyph, an audio code whose meaning is not certain saying nothing, and the subtitle preference said in words.
 - Jellyfin and Emby history: the Activity tab's History view, a section a day, the server's own sentence as the title, a warning in the fault tone with its word, and the clock time at the end. Drawn from `JellyfinActivityHistory`; Plex's History view draws the same list (`StreamHistoryList`, `lib/features/stream/presentation/widgets/stream_history_list.dart`) from its own `/status/sessions/history/all`.
+- One Butler task whose `enabled` the server did not send as a bool: counted as one task, its trailing schedule reads unknown (`—`) rather than off, and it is not counted among the tasks that are off.
+- An empty playlist reporting a zero duration: the duration is left out of the detail line rather than drawn as `0s`.
+- A History page capped at one page (the server holds more than the rows drawn): the foot reads a floor (`50+ recorded`), never the drawn count as the whole history.
+- A History record with no date: it groups under its own Date unavailable heading rather than borrowing today, and its trailing time reads an em dash.
 - Long text: a title on two lines, a detail on three, a trailing figure that yields.
 - Text at 200%: the four task rows.
 - The desktop: the same row across a wider list.

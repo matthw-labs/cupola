@@ -1441,12 +1441,13 @@ class PlexClient implements StreamServerClient {
   ///
   /// Paged as the spec asks: `X-Plex-Container-Start` and
   /// `X-Plex-Container-Size`, sorted by `viewedAt:desc`. One page is read; the
-  /// History view lists it whole, as the MediaBrowser servers' log list does.
+  /// History view lists it with the server's total beside it, so a page that
+  /// is only the first of a longer history never reads as the whole one.
   ///
   /// **Who is in the answer is the server's decision.** The endpoint's own
   /// description is "Admin can see all users, others can only see their own",
   /// so the client filters nothing and every token gets its own honest list.
-  Future<List<PlexHistoryEntry>> getPlaybackHistory({
+  Future<PlexHistoryPage> getPlaybackHistoryPage({
     int start = 0,
     int size = 50,
     CancelToken? cancelToken,
@@ -1460,8 +1461,22 @@ class PlexClient implements StreamServerClient {
       },
       cancelToken: cancelToken,
     );
-    return plexHistoryFromJson(container['Metadata']);
+    return PlexHistoryPage(
+      entries: plexHistoryFromJson(container['Metadata']),
+      totalCount: plexInt(container['totalSize']),
+    );
   }
+
+  /// The same page's rows alone, for callers that draw no count.
+  Future<List<PlexHistoryEntry>> getPlaybackHistory({
+    int start = 0,
+    int size = 50,
+    CancelToken? cancelToken,
+  }) async => (await getPlaybackHistoryPage(
+    start: start,
+    size: size,
+    cancelToken: cancelToken,
+  )).entries;
 
   /// `GET /hubs/search`: the library search, in the server's own bands.
   ///

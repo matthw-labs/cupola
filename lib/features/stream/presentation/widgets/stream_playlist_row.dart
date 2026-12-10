@@ -81,7 +81,9 @@ class StreamPlaylistRow extends StatelessWidget {
   }
 
   static String? _durationLabel(int? milliseconds) {
-    if (milliseconds == null || milliseconds < 0) return null;
+    // Zero is an empty playlist's answer, not a run time: it says nothing
+    // about how long anything in it runs, so the detail leaves it out.
+    if (milliseconds == null || milliseconds <= 0) return null;
     return formatTimeSpan(Duration(milliseconds: milliseconds));
   }
 }

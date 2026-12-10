@@ -383,6 +383,19 @@ class JellyfinActivityEntry {
 List<JellyfinActivityEntry> jellyfinActivityEntriesFromJson(Object? raw) =>
     jsonObjects(raw, JellyfinActivityEntry.fromJson);
 
+/// One answer of the activity log, with the server's own count kept beside
+/// the rows: the answer is one page of a longer log, so a row count read
+/// from it alone would claim the log ends where the page does.
+@immutable
+class JellyfinActivityLogPage {
+  const JellyfinActivityLogPage({required this.entries, this.totalCount});
+
+  final List<JellyfinActivityEntry> entries;
+
+  /// `TotalRecordCount`, or null when the answer carried none.
+  final int? totalCount;
+}
+
 /// `GET /System/Info`: what the box says about itself.
 ///
 /// The authenticated twin of `System/Info/Public`, and the same read the

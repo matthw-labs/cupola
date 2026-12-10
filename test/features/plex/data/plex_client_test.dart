@@ -1863,6 +1863,7 @@ void main() {
             'ButlerTasks': {
               'ButlerTask': [
                 {'name': 'RefreshLibraries', 'title': 'Refresh libraries'},
+                {'name': 'PruneAds', 'title': 'Prune ads', 'enabled': 'false'},
               ],
             },
           },
@@ -1871,7 +1872,9 @@ void main() {
 
       final tasks = await _client(adapter).getButlerTasks();
 
-      expect(tasks.single.title, 'Refresh libraries');
+      expect(tasks.first.title, 'Refresh libraries');
+      // An enabled the server did not send as a bool is unknown, not on.
+      expect(tasks.map((task) => task.enabled), [null, null]);
     });
 
     test(
@@ -1893,6 +1896,20 @@ void main() {
         expect(history.first.accountId, 1);
         expect(history.first.viewedAt, DateTime.utc(2026, 10, 9, 22, 0));
         expect(history.last.grandparentTitle, 'Cosmos Laundromat');
+      },
+    );
+
+    test(
+      'playback history page keeps the container total beside its rows',
+      () async {
+        final adapter = CapturingHttpAdapter(
+          response: jsonFixtureMap('plex/playback_history.json'),
+        );
+
+        final page = await _client(adapter).getPlaybackHistoryPage();
+
+        expect(page.entries, hasLength(2));
+        expect(page.totalCount, 2);
       },
     );
 

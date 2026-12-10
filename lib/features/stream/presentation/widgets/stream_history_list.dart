@@ -44,12 +44,23 @@ class StreamHistoryItem {
 /// Grouped by running along the list rather than by sorting it: the server
 /// already ordered the answer (Plex is asked for `viewedAt:desc`; the
 /// MediaBrowser log answers newest first), and a second sort would disagree
-/// with the order the first row claims. A record with no date goes with the one
-/// before it, or with today's when it is first.
+/// with the order the first row claims. A record with no date never borrows
+/// a day: it takes its own "Date unavailable" heading, because claiming
+/// today for it would invent a date the server did not give.
 class StreamHistoryList extends StatelessWidget {
-  const StreamHistoryList({super.key, required this.items, this.onRefresh});
+  const StreamHistoryList({
+    super.key,
+    required this.items,
+    this.totalCount,
+    this.onRefresh,
+  });
 
   final List<StreamHistoryItem> items;
+
+  /// How many records the server holds in all, when it said. A total past
+  /// the rows drawn means this list is a capped first page: the foot reads
+  /// a floor (`50+ recorded`), never the drawn count as the whole history.
+  final int? totalCount;
 
   /// Pull-to-refresh; null for a list that cannot ask again.
   final Future<void> Function()? onRefresh;
@@ -59,6 +70,7 @@ class StreamHistoryList extends StatelessWidget {
     final now = DateTime.now();
     final rows = _grouped(now);
     final well = ServiceTabWell.insetOf(context);
+    final capped = totalCount != null && totalCount! > items.length;
     final list = ListView.builder(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
@@ -67,13 +79,28 @@ class StreamHistoryList extends StatelessWidget {
         AppSpacing.lg + well,
         FloatingNavBarMetrics.getScrollViewBottomPadding(context),
       ),
-      itemCount: rows.length,
-      itemBuilder: (context, index) => switch (rows[index]) {
-        _Day(:final label) => _DayHeading(label: label),
-        _Record(:final item) => Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-          child: _HistoryRow(item: item),
-        ),
+      itemCount: rows.length + (capped ? 1 : 0),
+      itemBuilder: (context, index) {
+        if (index == rows.length) {
+          return Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.md),
+            child: Center(
+              child: Text(
+                '${items.length}+ recorded',
+                style: AppType.meta.copyWith(
+                  color: CupolaThemeColors.of(context).dimText,
+                ),
+              ),
+            ),
+          );
+        }
+        return switch (rows[index]) {
+          _Day(:final label) => _DayHeading(label: label),
+          _Record(:final item) => Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: _HistoryRow(item: item),
+          ),
+        };
       },
     );
     final refresh = onRefresh;
@@ -83,12 +110,19 @@ class StreamHistoryList extends StatelessWidget {
 
   List<_Row> _grouped(DateTime now) {
     final rows = <_Row>[];
-    DateTime? current;
+    Object? current;
     for (final item in items) {
-      final day = item.at == null ? (current ?? _dayOf(now)) : _dayOf(item.at!);
-      if (current == null || day != current) {
-        current = day;
-        rows.add(_Day(activityDayLabel(day, now: now)));
+      final day = item.at == null ? null : _dayOf(item.at!);
+      // The undated records share one key of their own, distinct from every
+      // real day, so they group together without borrowing one.
+      final key = day ?? 'undated';
+      if (key != current) {
+        current = key;
+        rows.add(
+          _Day(
+            day == null ? 'Date unavailable' : activityDayLabel(day, now: now),
+          ),
+        );
       }
       rows.add(_Record(item));
     }

@@ -454,7 +454,11 @@ class _ButlerTaskRow extends StatelessWidget {
     ].join(dotSeparator);
     final schedule = _scheduleLabel(task);
     return ServiceRecordRow(
-      icon: task.enabled ? Icons.schedule_rounded : Icons.pause_rounded,
+      icon: switch (task.enabled) {
+        true => Icons.schedule_rounded,
+        false => Icons.pause_rounded,
+        null => Icons.help_outline_rounded,
+      },
       tone: StatusTone.neutral,
       title: name,
       detail: detail,
@@ -470,7 +474,8 @@ class _ButlerTaskRow extends StatelessWidget {
   /// The interval in the spec's own unit: **days** (`ButlerTask.interval`, "1
   /// is run every day, 7 is every week"), never seconds.
   static String _scheduleLabel(PlexButlerTask task) {
-    if (!task.enabled) return 'Off';
+    if (task.enabled == false) return 'Off';
+    if (task.enabled == null) return '—';
     final days = task.intervalDays;
     if (days == null || days <= 0) return '—';
     return days == 1 ? 'Every day' : 'Every $days days';
@@ -478,9 +483,9 @@ class _ButlerTaskRow extends StatelessWidget {
 }
 
 String _tasksSummary(List<PlexButlerTask> tasks) {
-  final off = tasks.where((task) => !task.enabled).length;
+  final off = tasks.where((task) => task.enabled == false).length;
   final suffix = off == 0 ? '' : '\u00A0· $off off';
-  return '${tasks.length} tasks$suffix';
+  return '${countLabel(tasks.length, 'task')}$suffix';
 }
 
 /// Plex's playlists: the Libraries tab's second view, not a tab of its own.
