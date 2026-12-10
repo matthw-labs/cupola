@@ -65,6 +65,15 @@ jobs:
           flutter-version-file: pubspec.yaml
           cache: true
 
+      # window_manager 0.7 builds its native library (nativeapi) in a build hook
+      # that every `flutter test` runs on Linux, and the hook needs the GTK, X11
+      # and Xi headers: the same packages desktop.yml installs for the Linux build.
+      - name: Install native build packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config \
+            libgtk-3-dev libx11-dev libxi-dev
+
       - name: Install dependencies
         run: flutter pub get
 
