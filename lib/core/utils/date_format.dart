@@ -87,17 +87,19 @@ Future<PhoneFormats> readPhoneFormats({
   );
 }
 
-var _dateSymbolsReady = false;
+/// The locales whose date symbols are loaded, by `en_<region>`: only the one
+/// locale consulted below is ever initialized, not every locale intl has.
+final _dateSymbolsReady = <String>{};
 
 Future<bool> _monthFirstIn(String? countryCode) async {
   final region = countryCode?.trim() ?? '';
   if (region.isEmpty) return false;
   try {
-    if (!_dateSymbolsReady) {
-      await initializeDateFormatting();
-      _dateSymbolsReady = true;
-    }
     final locale = 'en_$region';
+    if (!_dateSymbolsReady.contains(locale)) {
+      await initializeDateFormatting(locale);
+      _dateSymbolsReady.add(locale);
+    }
     if (!DateFormat.localeExists(locale)) return false;
     final patterns = [
       DateFormat.MMMEd(locale).pattern,

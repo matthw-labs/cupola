@@ -300,6 +300,7 @@ class SeerrService {
   /// reason, since none of them depends on the one before it.
   Future<SeerrAdminResult<SeerrIssue>> getIssuesResult({
     SeerrIssueFilter filter = SeerrIssueFilter.open,
+    bool Function(SeerrIssue issue)? keep,
   }) async {
     final first = await _issuePage(0, filter: filter);
     final all = await _collect(
@@ -308,8 +309,14 @@ class SeerrService {
     );
     // Seerr's issue rows carry no title, so the names come from the titles'
     // own pages, once the whole list is in hand so the lanes are shared.
+    // A caller keeping only some rows filters here, before any title page is
+    // read for a row it will throw away.
+    final kept = [
+      for (final issue in all.items)
+        if (keep == null || keep(issue)) issue,
+    ];
     return SeerrAdminResult(
-      items: List.unmodifiable(await _hydrateIssues(all.items)),
+      items: List.unmodifiable(await _hydrateIssues(kept)),
       total: all.total,
       isPartial: all.isPartial,
     );
@@ -432,13 +439,18 @@ class SeerrService {
 
   /// Every issue the connection's account may see, newest activity first.
   ///
-  /// **Not the account's own.** Without MANAGE_ISSUES or VIEW_ISSUES the server
-  /// limits the list to the caller (`issue.ts`, `GET /`), but with VIEW_ISSUES
-  /// it answers everyone's, so a surface that means the caller's reports keeps
-  /// those it reads here by [SeerrIssue.isReportedBy]. Read and hydrated like
-  /// [getIssuesResult].
-  Future<SeerrAdminResult<SeerrIssue>> getOwnIssuesResult() =>
-      getIssuesResult(filter: SeerrIssueFilter.all);
+  /// **Not the account's own, unless it says who.** Without MANAGE_ISSUES or
+  /// VIEW_ISSUES the server limits the list to the caller (`issue.ts`,
+  /// `GET /`), but with VIEW_ISSUES it answers everyone's. Given [userId],
+  /// only the issues that user reported are kept, before any title is read
+  /// for hydration, so a surface that means the caller's reports pays only
+  /// for its own rows; without one, every row it may see is returned, as
+  /// [getIssuesResult] reads them.
+  Future<SeerrAdminResult<SeerrIssue>> getOwnIssuesResult({int? userId}) =>
+      getIssuesResult(
+        filter: SeerrIssueFilter.all,
+        keep: userId == null ? null : (issue) => issue.isReportedBy(userId),
+      );
 
   /// Reports a problem (`POST /issue`), answering the issue the server made.
   ///
@@ -484,10 +496,12 @@ class SeerrService {
     return null;
   }
 
-  /// Whether [message] is already the newest reply of [issueId], written by
-  /// [userId] and added after the [before] replies the conversation held when
-  /// it was sent: what is read before a reply whose outcome is unknown is
-  /// offered again. Throws [StateError] for the API key.
+  /// Whether [message] is already a reply of [issueId], written by [userId]
+  /// and added after the [before] replies the conversation held when it was
+  /// sent: what is read before a reply whose outcome is unknown is offered
+  /// again. Any reply after [before] counts, not only the newest: someone
+  /// else may have answered since, and the newest is then theirs.
+  /// Throws [StateError] for the API key.
   Future<bool> hasSentReply(
     int issueId,
     String message, {
@@ -496,11 +510,11 @@ class SeerrService {
   }) async {
     if (userId == null) throw StateError('no account to match a reply to');
     final replies = (await getIssue(issueId)).comments;
-    final last = replies.lastOrNull;
-    return replies.length > before &&
-        last != null &&
-        last.isBy(userId) &&
-        last.message.trim() == message.trim();
+    if (replies.length <= before) return false;
+    final sent = message.trim();
+    return replies
+        .skip(before)
+        .any((reply) => reply.isBy(userId) && reply.message.trim() == sent);
   }
 
   /// One issue with its whole conversation, authors included

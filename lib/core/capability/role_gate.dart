@@ -215,6 +215,10 @@ final class RoleGate {
   GateVerdict commentOnIssueAction({required bool own}) => _onIssue(
     own: own,
     may: (grant) => grant.mayCommentOnIssue(own: own),
+    dimmedReason: () => _cannot(
+      own ? SeerrAbility.reportIssue : SeerrAbility.manageIssues,
+      null,
+    ),
   );
 
   /// Edit one reply, [own] when this connection's account wrote it. Nobody
@@ -223,12 +227,19 @@ final class RoleGate {
   GateVerdict editReplyAction({required bool own}) => _onIssue(
     own: own,
     may: (grant) => grant.mayEditComment(own: own),
+    dimmedReason: () => own
+        ? _cannot(SeerrAbility.reportIssue, null)
+        : RoleGateCopy.onlyAuthorCanEditReply,
   );
 
   /// Delete one reply, [own] when this connection's account wrote it.
   GateVerdict deleteReplyAction({required bool own}) => _onIssue(
     own: own,
     may: (grant) => grant.mayDeleteComment(own: own),
+    dimmedReason: () => _cannot(
+      own ? SeerrAbility.reportIssue : SeerrAbility.manageIssues,
+      null,
+    ),
   );
 
   /// Resolve or reopen one issue, [own] when this connection's account
@@ -240,6 +251,10 @@ final class RoleGate {
   GateVerdict resolveIssueAction({required bool own}) => _onIssue(
     own: own,
     may: (grant) => grant.mayResolveIssue(own: own),
+    dimmedReason: () => _cannot(
+      own ? SeerrAbility.reportIssue : SeerrAbility.manageIssues,
+      null,
+    ),
   );
 
   /// Delete one issue, [own] when this connection's account reported it,
@@ -251,28 +266,32 @@ final class RoleGate {
   }) => _onIssue(
     own: own,
     may: (grant) => grant.mayDeleteIssue(own: own, commentCount: commentCount),
+    dimmedReason: () {
+      if (!own) return _cannot(SeerrAbility.manageIssues, null);
+      if (commentCount != 1) {
+        return RoleGateCopy.onlyUnansweredIssueCanBeDeletedByReporter;
+      }
+      return _cannot(SeerrAbility.reportIssue, null);
+    },
   );
 
   /// The verdict of one action on an issue.
   ///
   /// The requester reaches only their own issues, so on anybody else's every
-  /// action is [Absent]. A refused one is [Dimmed]: for the operator, the
-  /// account cannot manage issues; for the requester, their account cannot
-  /// report problems. The key may do everything.
+  /// action is [Absent]. A refused one is [Dimmed] with the reason its own
+  /// action gives ([dimmedReason]): another's takes MANAGE_ISSUES, one's own
+  /// takes reporting problems, and editing another's reply is the author's
+  /// alone whatever the account may do. The key may do everything.
   GateVerdict _onIssue({
     required bool own,
     required bool Function(SeerrGrant grant) may,
+    required String Function() dimmedReason,
   }) {
     final grant = this.grant;
     if (!_operator && !own) return const Absent();
     if (grant == null) return _operator ? const Live() : const Absent();
     if (may(grant)) return const Live();
-    return Dimmed(
-      _cannot(
-        _operator ? SeerrAbility.manageIssues : SeerrAbility.reportIssue,
-        null,
-      ),
-    );
+    return Dimmed(dimmedReason());
   }
 
   /// Whether the request sheet offers 4K for [kind]: the account may ask for

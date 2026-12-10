@@ -274,7 +274,7 @@ void main() {
     await harness.unmount(tester);
   });
 
-  testWidgets('a read cut short counts hers as a floor', (tester) async {
+  testWidgets('a read cut short draws no section at all', (tester) async {
     final (harness, _) = await pump(
       tester,
       gate: _mayReport,
@@ -282,7 +282,11 @@ void main() {
           SeerrAdminResult(items: [reports.first], total: 400, isPartial: true),
     );
 
-    expect(find.text('1+ open'), findsOneWidget);
+    // The pages that arrived are not drawn as her reports: hers on the
+    // missing page would vanish without a word.
+    expect(find.text('Your reports'), findsNothing);
+    expect(find.textContaining('open'), findsNothing);
+    expect(find.text('Cosmos Laundromat\u00A0· S2\u00A0E3'), findsNothing);
 
     await harness.unmount(tester);
   });

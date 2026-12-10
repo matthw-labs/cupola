@@ -85,6 +85,14 @@ abstract final class RoleGateCopy {
   static const notWaitingForApproval =
       'Only a request still waiting for approval can be canceled.';
 
+  /// Why a reply cannot be edited by anyone but its author, an account that
+  /// may manage issues included.
+  static const onlyAuthorCanEditReply = "Only the reply's author can edit it.";
+
+  /// Why a reporter cannot delete an issue somebody has answered.
+  static const onlyUnansweredIssueCanBeDeletedByReporter =
+      'Only an issue nobody has answered can be deleted by its reporter.';
+
   /// What [ability] is, as the tail of "can't …".
   static String _doing(SeerrAbility ability, SeerrMediaKind? kind) =>
       switch (ability) {

@@ -460,7 +460,7 @@ void main() {
         'a viewer, own',
         _operator(viewer),
         true,
-        const Dimmed("Your account on Seerr can't manage issues."),
+        const Dimmed("Your account on Seerr can't report problems."),
       ),
       ('a requester, own', _requester(reporter), true, const Live()),
       (
@@ -548,6 +548,13 @@ void main() {
     );
     const noManage = Dimmed("Your account on Seerr can't manage issues.");
     const noReport = Dimmed("You can't report problems on this server.");
+    const noReportAccount = Dimmed(
+      "Your account on Seerr can't report problems.",
+    );
+    const notAuthor = Dimmed("Only the reply's author can edit it.");
+    const hasReplies = Dimmed(
+      'Only an issue nobody has answered can be deleted by its reporter.',
+    );
 
     group('comment, resolve and reopen', () {
       final rows = <(String, RoleGate, bool own, GateVerdict)>[
@@ -565,7 +572,7 @@ void main() {
           false,
           noManage,
         ),
-        ('an operator viewer, own', _operator(viewer), true, noManage),
+        ('an operator viewer, own', _operator(viewer), true, noReportAccount),
         ('a requester reporter, own', _requester(reporter), true, const Live()),
         (
           'a requester reporter, anybody\'s',
@@ -617,7 +624,7 @@ void main() {
           'an operator manager, another\'s reply',
           _operator(keeper),
           false,
-          noManage,
+          notAuthor,
         ),
         (
           'an operator reporter, own reply',
@@ -629,13 +636,13 @@ void main() {
           'an operator reporter, another\'s',
           _operator(reporter),
           false,
-          noManage,
+          notAuthor,
         ),
         (
           'an operator without CREATE, own reply',
           _operator(_anna),
           true,
-          noManage,
+          noReportAccount,
         ),
         (
           'a requester reporter, own reply',
@@ -736,7 +743,7 @@ void main() {
           _operator(reporter),
           true,
           2,
-          noManage,
+          hasReplies,
         ),
         (
           'an operator reporter, anybody\'s',
@@ -757,7 +764,7 @@ void main() {
           _requester(reporter),
           true,
           2,
-          noReport,
+          hasReplies,
         ),
         (
           'a requester reporter, anybody\'s',

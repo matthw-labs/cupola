@@ -114,10 +114,11 @@ final seerrAccountUserIdProvider = Provider.autoDispose.family<int?, String>((
 });
 
 /// The Seerr user connection [connectionId] (empty: the lens) acts as: an
-/// account's own user id, and for the instance API key user 1, the first
-/// admin, which is who Seerr authenticates the key as (Cupola sends no
-/// `X-API-User`). What decides whether an issue or a reply is the reader's
-/// own; null only for no connection.
+/// account's own user id, and for the instance API key the user it acts as
+/// ([ServiceInstance.seerrActsAs], sent as `X-API-User` by `seerrClientFor`),
+/// or user 1, the first admin, which is who Seerr authenticates the key as
+/// when none is named. What decides whether an issue or a reply is the
+/// reader's own; null only for no connection.
 ///
 /// [seerrAccountUserIdProvider] stays null for the key, which is right for the
 /// callers that read "an account or nothing".
@@ -131,10 +132,13 @@ final seerrActingUserIdProvider = Provider.autoDispose.family<int?, String>((
   if (id == null) return null;
   final account = ref.watch(seerrAccountUserIdProvider(id));
   if (account != null) return account;
-  final isKey = ref.watch(
-    currentSettingsProvider.select(
-      (s) => s.instanceById(id)?.account == null && s.instanceById(id) != null,
-    ),
+  // The key acts as the user its connection names, or user 1 when it names
+  // none: the same identity the transport sends as `X-API-User`.
+  return ref.watch(
+    currentSettingsProvider.select((s) {
+      final instance = s.instanceById(id);
+      if (instance == null || instance.account != null) return null;
+      return int.tryParse(instance.seerrActsAs) ?? 1;
+    }),
   );
-  return isKey ? 1 : null;
 });
