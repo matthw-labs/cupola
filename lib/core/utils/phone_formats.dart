@@ -24,6 +24,16 @@ final phoneReadingProvider = Provider<PhoneReading Function()>(
   (ref) => readPlatformReading,
 );
 
+/// How a reading is read as formats. Tests override it to hold a read open;
+/// the app keeps [readPhoneFormats].
+final phoneFormatsReadProvider =
+    Provider<
+      Future<PhoneFormats> Function({
+        required bool alwaysUse24HourFormat,
+        required String? countryCode,
+      })
+    >((ref) => readPhoneFormats);
+
 /// What the phone says of its clock and day order, read from the platform now.
 Future<PhoneFormats> readPlatformFormats() {
   final reading = readPlatformReading();
@@ -70,11 +80,13 @@ class PhoneFormatsNotifier extends Notifier<PhoneFormats> {
   }
 
   Future<void> _reread(PhoneReading reading) async {
-    final formats = await readPhoneFormats(
+    final formats = await ref.read(phoneFormatsReadProvider)(
       alwaysUse24HourFormat: reading.alwaysUse24Hour,
       countryCode: reading.countryCode,
     );
-    if (_disposed || formats == state) return;
+    // A newer reading superseded this one while it was being read: its
+    // formats are already stale on arrival, whatever order the reads land in.
+    if (_disposed || reading != _last || formats == state) return;
     AppFormats.apply(formats);
     state = formats;
     _rebuildTree();

@@ -10,14 +10,7 @@ import 'package:cupola/core/utils/find_match.dart';
 /// alphabetical.
 class FindIndex<T> {
   FindIndex(List<T> items, List<String> Function(T item) namesOf)
-    : _entries = [
-        for (final item in items)
-          _Entry(
-            item,
-            [for (final name in namesOf(item)) foldForFind(name)],
-            [for (final name in namesOf(item)) ...findWords(name)],
-          ),
-      ];
+    : _entries = [for (final item in items) _entryOf(item, namesOf)];
 
   final List<_Entry<T>> _entries;
 
@@ -39,6 +32,15 @@ class FindIndex<T> {
     });
     return [for (final entry in hits) entry.item];
   }
+}
+
+/// One thing's entry: its names read once, folded once, and split into the
+/// words they are matched on from the folded forms.
+_Entry<T> _entryOf<T>(T item, List<String> Function(T item) namesOf) {
+  final folded = [for (final name in namesOf(item)) foldForFind(name)];
+  return _Entry(item, folded, [
+    for (final name in folded) ...findWordsOfFolded(name),
+  ]);
 }
 
 class _Entry<T> {

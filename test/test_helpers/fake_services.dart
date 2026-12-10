@@ -565,14 +565,17 @@ class FakeSeerrService extends SeerrService {
   @override
   Future<SeerrAdminResult<SeerrIssue>> getIssuesResult({
     SeerrIssueFilter filter = SeerrIssueFilter.open,
+    bool Function(SeerrIssue issue)? keep,
   }) async {
     final items = issues
         .where(
-          (issue) => switch (filter) {
-            SeerrIssueFilter.all => true,
-            SeerrIssueFilter.open => issue.isOpen,
-            SeerrIssueFilter.resolved => issue.isResolved,
-          },
+          (issue) =>
+              switch (filter) {
+                SeerrIssueFilter.all => true,
+                SeerrIssueFilter.open => issue.isOpen,
+                SeerrIssueFilter.resolved => issue.isResolved,
+              } &&
+              (keep == null || keep(issue)),
         )
         .toList();
     return SeerrAdminResult(items: items, total: items.length);

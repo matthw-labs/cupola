@@ -92,8 +92,12 @@ String foldForFind(String text) {
 final RegExp _notAWordCharacter = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
 
 /// The words of [text] as they are compared, [foldForFind]ed.
-List<String> findWords(String text) => [
-  for (final word in foldForFind(text).split(_notAWordCharacter))
+List<String> findWords(String text) => findWordsOfFolded(foldForFind(text));
+
+/// The words of a name already [foldForFind]ed, split as [findWords] splits
+/// it, without folding it a second time.
+List<String> findWordsOfFolded(String folded) => [
+  for (final word in folded.split(_notAWordCharacter))
     if (word.isNotEmpty) word,
 ];
 
