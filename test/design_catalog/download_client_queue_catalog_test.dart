@@ -2,15 +2,20 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/core/widgets/app_bottom_sheet.dart';
 import 'package:cupola/core/widgets/service_overview.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_screen.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_session_screen.dart';
 import 'package:cupola/features/qbittorrent/presentation/widgets/torrent_tile.dart';
 import 'package:cupola/features/services/domain/download_queue_sort.dart';
+import 'package:cupola/features/sabnzbd/presentation/sabnzbd_provider.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_screen.dart';
+import 'package:cupola/features/sabnzbd/presentation/widgets/add_nzb_button.dart';
+import 'package:cupola/features/sabnzbd/presentation/sabnzbd_tab_screens.dart';
 import 'package:cupola/core/widgets/download_queue_tile.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_screen.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_tab_screens.dart';
@@ -18,12 +23,15 @@ import 'package:cupola/features/services/presentation/service_bar_action.dart';
 import 'package:cupola/features/services/presentation/service_home_screen.dart';
 import 'package:cupola/features/services/presentation/service_tab_scaffold.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/transmission/domain/models/transmission_models.dart';
 import 'package:cupola/features/transmission/presentation/transmission_provider.dart';
 import 'package:cupola/features/transmission/presentation/transmission_screen.dart';
+import 'package:cupola/features/transmission/presentation/transmission_torrent_detail_screen.dart';
 import 'package:cupola/features/transmission/presentation/widgets/transmission_torrent_tile.dart';
 
 import '../test_helpers/profiles/profiles.dart';
+import '../test_helpers/settings_scope.dart';
 import 'catalog.dart';
 import 'emby_world.dart';
 
@@ -251,9 +259,231 @@ void main() {
         textScale: catalogTextScale,
         act: _openSort,
       ),
+      CatalogScene(
+        'Transmission torrent Files',
+        (_) => _torrentPage(),
+        width: 390,
+        height: 1000,
+        id: 'transmission-torrent-files',
+        act: _openFilesTab,
+      ),
+      CatalogScene(
+        'Transmission torrent Trackers',
+        (_) => _torrentPage(),
+        width: 390,
+        height: 1000,
+        id: 'transmission-torrent-trackers',
+        act: _openTrackersTab,
+      ),
+      // At the end, after every act that needs a pointer: the sheet is long,
+      // and a gesture act this far down it lands past the window the harness
+      // grows for its acts. None of these needs one (the sheet is opened
+      // through the button's own ref, the selection is set through its
+      // provider, the feeds are at rest).
+      CatalogScene(
+        'SABnzbd Queue · add by file',
+        (_) => _addSheetOpen(
+          _serviceQueue(
+            ServiceKey.sabnzbd,
+            const SabnzbdScreen(
+              showAppBar: false,
+              topPadding: ServiceOverviewPage.hostedTopPadding,
+            ),
+          ),
+        ),
+        width: 390,
+        height: 1000,
+        id: 'sabnzbd-add-by-file',
+        overrides: [
+          sabnzbdCategoriesProvider.overrideWith(
+            (ref) async => const ['*', 'movies', 'tv'],
+          ),
+        ],
+      ),
+      CatalogScene(
+        'SABnzbd Queue · selection',
+        (_) => _serviceQueue(
+          ServiceKey.sabnzbd,
+          const SabnzbdScreen(
+            showAppBar: false,
+            topPadding: ServiceOverviewPage.hostedTopPadding,
+          ),
+        ),
+        width: 390,
+        height: 1000,
+        id: 'sabnzbd-queue-selection',
+        act: _selectTwoSabnzbdJobs,
+      ),
+      CatalogScene(
+        'SABnzbd Feeds',
+        (_) => _serviceTab(
+          ServiceKey.sabnzbd,
+          ServiceTab.feeds,
+          const SabnzbdFeedsScreen(
+            topPadding: ServiceOverviewPage.hostedTopPadding,
+          ),
+        ),
+        width: 390,
+        height: 800,
+        id: 'sabnzbd-feeds',
+      ),
     ],
   );
 }
+
+/// Transmission's torrent page, its Files and Trackers tabs opened in turn.
+///
+/// The torrent and its two one-id reads come from the capture's own shape
+/// (`test/fixtures/transmission/`): one file wanted and high priority, one
+/// not wanted; one tracker whose last announce failed, one backup that has
+/// not announced yet with its swarm counts still unknown.
+Widget _torrentPage() {
+  final torrent = TransmissionTorrent.fromJson({
+    'id': 2,
+    'hashString': 'torrent-1',
+    'name': 'Night Shift',
+    'status': 4,
+    'percentDone': 0.42,
+    'totalSize': 1181392896,
+    'sizeWhenDone': 1181392896,
+    'leftUntilDone': 700000000,
+    'rateDownload': 3145728,
+    'rateUpload': 0,
+    'eta': 220,
+    'uploadRatio': 0.4,
+    'files': [
+      {
+        'begin_piece': 0,
+        'bytesCompleted': 600000000,
+        'end_piece': 900,
+        'length': 1181000000,
+        'name': 'night-shift/night.shift.mkv',
+      },
+      {
+        'begin_piece': 900,
+        'bytesCompleted': 0,
+        'end_piece': 905,
+        'length': 392896,
+        'name': 'night-shift/extras/sample.mkv',
+      },
+    ],
+    'fileStats': [
+      {'bytesCompleted': 600000000, 'priority': 1, 'wanted': true},
+      {'bytesCompleted': 0, 'priority': 0, 'wanted': false},
+    ],
+    'priorities': [1, 0],
+    'wanted': [1, 0],
+    'trackerStats': [
+      {
+        'announce': 'https://tracker.example.org/announce',
+        'announceState': 0,
+        'downloadCount': 412,
+        'hasAnnounced': true,
+        'hasScraped': true,
+        'host': 'tracker.example.org',
+        'id': 0,
+        'isBackup': false,
+        'lastAnnouncePeerCount': 38,
+        'lastAnnounceResult': 'connection timed out',
+        'lastAnnounceSucceeded': false,
+        'lastAnnounceTime': 1796890000,
+        'lastScrapeResult': '',
+        'lastScrapeSucceeded': true,
+        'lastScrapeTime': 1796890000,
+        'leecherCount': 17,
+        'nextAnnounceTime': 1796893600,
+        'nextScrapeTime': 1796893600,
+        'scrape': 'https://tracker.example.org/scrape',
+        'scrapeState': 1,
+        'seederCount': 124,
+        'sitename': 'Example Tracker',
+        'tier': 0,
+      },
+      {
+        'announce': 'https://backup.example.org/announce',
+        'announceState': 0,
+        'downloadCount': -1,
+        'hasAnnounced': false,
+        'hasScraped': false,
+        'host': 'backup.example.org',
+        'id': 1,
+        'isBackup': true,
+        'lastAnnouncePeerCount': 0,
+        'lastAnnounceResult': '',
+        'lastAnnounceSucceeded': false,
+        'lastAnnounceTime': 0,
+        'lastScrapeResult': '',
+        'lastScrapeSucceeded': false,
+        'lastScrapeTime': 0,
+        'leecherCount': -1,
+        'nextAnnounceTime': 0,
+        'nextScrapeTime': 1796895430,
+        'scrape': 'https://backup.example.org/scrape',
+        'scrapeState': 1,
+        'seederCount': -1,
+        'sitename': 'Example Tracker',
+        'tier': 0,
+      },
+    ],
+  });
+  return EmbyWorldScope(
+    overrides: [
+      currentSettingsProvider.overrideWith(
+        (ref) => settingsWith(transmissionUrl: 'https://transmission.test'),
+      ),
+      transmissionTorrentsProvider.overrideWith((ref) async => [torrent]),
+      transmissionTorrentFilesProvider.overrideWith(
+        (ref, id) async => torrent.files,
+      ),
+      transmissionTorrentTrackersProvider.overrideWith(
+        (ref, id) async => torrent.trackerStats,
+      ),
+      transmissionDetailPollingProvider.overrideWith((ref, id) {}),
+    ],
+    child: const TransmissionTorrentDetailScreen(id: 'torrent-1'),
+  );
+}
+
+Future<void> _openFilesTab(WidgetTester tester, Finder scene) async {
+  final tab = find.descendant(of: scene, matching: find.text('Files'));
+  await tester.tap(tab);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _openTrackersTab(WidgetTester tester, Finder scene) async {
+  final tab = find.descendant(of: scene, matching: find.text('Trackers'));
+  await tester.tap(tab);
+  await tester.pumpAndSettle();
+}
+
+/// The Add sheet as it stands open over the queue: the page under the modal
+/// barrier, and the panel risen from the bottom edge. An open sheet is a
+/// route of its own on the root navigator and paints above the page, outside
+/// the sheet this capture takes, so the scene draws the same panel in place,
+/// as the InviteSheet card does.
+Widget _addSheetOpen(Widget queue) => Builder(
+  builder: (context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      queue,
+      const ColoredBox(color: Colors.black54),
+      Align(
+        alignment: Alignment.bottomCenter,
+        // The panel at the height the sheet itself takes it: drawn in place
+        // it would otherwise stretch to the scene's height.
+        child: SizedBox(
+          height: 400,
+          child: AppBottomSheet(
+            title: 'Add NZB',
+            icon: Icons.add_link_rounded,
+            accent: ServiceKey.sabnzbd.accent,
+            child: SabnzbdAddNzbForm(),
+          ),
+        ),
+      ),
+    ],
+  ),
+);
 
 Future<void> _openSort(WidgetTester tester, Finder scene) async {
   final sort = find.descendant(of: scene, matching: find.text('Sort'));
@@ -381,6 +611,31 @@ Future<void> _selectTwoJobs(WidgetTester tester, Finder scene) async {
   await tester.longPress(tiles.at(0));
   await tester.pump(const Duration(milliseconds: 100));
   await tester.tap(tiles.at(1));
+  await tester.pump(const Duration(milliseconds: 100));
+  expect(
+    find.descendant(of: scene, matching: find.text('2 selected')),
+    findsOneWidget,
+  );
+}
+
+/// SABnzbd's selection, set through its selection provider rather than a
+/// pointer gesture: its first job sits past the scene's clip on the long
+/// sheet (its sections put a page of rows above it), where no gesture lands
+/// in this harness. The long-press that sets exactly this state is proven in
+/// the screen's own widget tests; this scene draws what it leads to.
+Future<void> _selectTwoSabnzbdJobs(WidgetTester tester, Finder scene) async {
+  final firstTile = find.descendant(
+    of: scene,
+    matching: find.byType(DownloadQueueTile),
+  );
+  final container = ProviderScope.containerOf(
+    tester.element(firstTile.at(0)),
+    listen: false,
+  );
+  final queue = await container.read(sabnzbdQueueProvider.future);
+  container.read(selectedSabnzbdIdsProvider.notifier).state = {
+    for (final slot in queue.slots.take(2)) slot.nzoId,
+  };
   await tester.pump(const Duration(milliseconds: 100));
   expect(
     find.descendant(of: scene, matching: find.text('2 selected')),

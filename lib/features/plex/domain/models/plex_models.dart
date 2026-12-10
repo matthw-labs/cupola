@@ -373,31 +373,124 @@ List<PlexPlaylist> plexPlaylistsFromJson(Object? raw) {
 /// OpenAPI, `paths./accounts.get`; the operation is tagged `General` and its
 /// security is a token with the `admin` scope).
 ///
+/// **Placeholders are dropped at the parser.** A capture from a real Plex
+/// Media Server 1.43.4 (`test/fixtures/plex/accounts_capture.json`) answers
+/// 23 `Account` rows: the owner, named, and 22 of Plex's own system
+/// placeholders, each with an empty `name`. A nameless row is not a person, so
+/// [plexAccountsFromJson] keeps only named accounts: the count, the empty
+/// state and the header all follow what is shown, and an answer of
+/// placeholders only reads as no users, never as a failure.
+///
+/// The capture's owner carries `defaultAudioLanguage` and
+/// `defaultSubtitleLanguage` codes, kept here as the server sent them. The
+/// row says a language in words only through [plexLanguageName], which
+/// answers for codes whose meaning is certain and stays silent on the rest:
+/// the capture's audio code says nothing rather than printing a raw code,
+/// and its subtitle code can be said.
+///
+/// The capture's `thumb` is an empty string on every row, and an empty thumb
+/// draws the person glyph the Users row wears. A present thumb's shape is
+/// not in the capture, and an absolute one would point off the server, which
+/// this client never fetches, so no picture is kept or promised here.
+///
 /// **Two shapes, one model.** The spec models the answer as a
 /// `MediaContainerWithDirectory` with `Directory[]`, and a real server answers
 /// `MediaContainer.Account[]` whose rows carry `id` and `name`; the client reads
-/// either array so a spec-shaped or a server-shaped answer both list. Only the
-/// two fields the Users row draws are kept, and a `Directory` that names its
-/// person in `title` instead of `name` keeps that word rather than a blank.
+/// either array so a spec-shaped or a server-shaped answer both list. A
+/// `Directory` that names its person in `title` instead of `name` keeps that
+/// word rather than a blank (and a nameless `Directory` is dropped with the
+/// placeholders).
 @immutable
 class PlexAccount {
-  const PlexAccount({required this.id, required this.name});
+  const PlexAccount({
+    required this.id,
+    required this.name,
+    this.defaultAudioLanguage,
+    this.defaultSubtitleLanguage,
+  });
 
   final String id;
   final String name;
 
+  /// `defaultAudioLanguage`, as sent: a code, never printed raw.
+  final String? defaultAudioLanguage;
+
+  /// `defaultSubtitleLanguage`, as sent: a code, never printed raw.
+  final String? defaultSubtitleLanguage;
+
   factory PlexAccount.fromJson(Map<String, dynamic> json) => PlexAccount(
     id: plexString(json['id']) ?? '',
     name: plexString(json['name']) ?? plexString(json['title']) ?? '',
+    defaultAudioLanguage: plexString(json['defaultAudioLanguage']),
+    defaultSubtitleLanguage: plexString(json['defaultSubtitleLanguage']),
   );
 }
+
+/// The English name for a Plex account language code, or null when the code
+/// is absent or its meaning is not certain.
+///
+/// Only ISO 639-1 codes this table can say with certainty are answered
+/// ("en" is English, "it" is Italian); anything else, the capture's odd
+/// audio code included, returns null so the row shows nothing it cannot say
+/// instead of the raw code. A region or script suffix ("en-US") is read by
+/// its primary language.
+String? plexLanguageName(String? code) {
+  if (code == null) return null;
+  final primary = code.trim().toLowerCase().split(RegExp(r'[-_]')).first;
+  return _plexLanguageNames[primary];
+}
+
+const _plexLanguageNames = <String, String>{
+  'ar': 'Arabic',
+  'bg': 'Bulgarian',
+  'bn': 'Bengali',
+  'ca': 'Catalan',
+  'cs': 'Czech',
+  'da': 'Danish',
+  'de': 'German',
+  'el': 'Greek',
+  'en': 'English',
+  'es': 'Spanish',
+  'et': 'Estonian',
+  'fa': 'Persian',
+  'fi': 'Finnish',
+  'fr': 'French',
+  'he': 'Hebrew',
+  'hi': 'Hindi',
+  'hr': 'Croatian',
+  'hu': 'Hungarian',
+  'id': 'Indonesian',
+  'is': 'Icelandic',
+  'it': 'Italian',
+  'ja': 'Japanese',
+  'ko': 'Korean',
+  'lt': 'Lithuanian',
+  'lv': 'Latvian',
+  'ms': 'Malay',
+  'nl': 'Dutch',
+  'no': 'Norwegian',
+  'pl': 'Polish',
+  'pt': 'Portuguese',
+  'ro': 'Romanian',
+  'ru': 'Russian',
+  'sk': 'Slovak',
+  'sl': 'Slovenian',
+  'sr': 'Serbian',
+  'sv': 'Swedish',
+  'th': 'Thai',
+  'tr': 'Turkish',
+  'uk': 'Ukrainian',
+  'ur': 'Urdu',
+  'vi': 'Vietnamese',
+  'zh': 'Chinese',
+};
 
 List<PlexAccount> plexAccountsFromJson(Object? raw) {
   if (raw is! List) return const [];
   return raw
       .whereType<Map>()
       .map((value) => PlexAccount.fromJson(value.cast<String, dynamic>()))
-      .where((account) => account.id.isNotEmpty || account.name.isNotEmpty)
+      .where((account) => account.name.trim().isNotEmpty)
       .toList(growable: false);
 }
 

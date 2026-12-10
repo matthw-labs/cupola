@@ -242,14 +242,6 @@ class PlexDevicesScreen extends ConsumerWidget {
   }
 }
 
-/// Plex's playlists: the Libraries tab's second view, not a tab of its own.
-///
-/// The tab's views bar sits above the rooms (`StreamView`), and this is the
-/// same tab at `?view=playlists`. The address playlists shipped under as a tab
-/// still redirects here in one hop (`router.dart`).
-///
-/// Read-only, because the client has no write on `/playlists`: the empty state
-/// names Plex itself rather than drawing a create control that could only fail.
 /// Read-only Home accounts from Plex's `/accounts` (the OpenAPI path of the
 /// same name, an admin token), drawn like Jellyfin's Users.
 ///
@@ -258,8 +250,12 @@ class PlexDevicesScreen extends ConsumerWidget {
 /// "needs an administrator" note Jellyfin's Users draws, not as a fault: a
 /// control that could only fail is a promise Cupola cannot keep.
 ///
-/// Only the id and the name are kept; the row draws them and nothing else,
-/// because `/accounts` says nothing more about a person that this app can use.
+/// A real server's answer carries Plex's own nameless system placeholders
+/// beside its people, and the parser drops them (`plexAccountsFromJson`), so
+/// this list counts persons only and an all-placeholder answer is the empty
+/// state, never a fault. The row draws the name and, when a language code's
+/// meaning is certain, the audio and subtitle preferences in words; the
+/// capture's `thumb` is empty on every row, which draws the person glyph.
 class PlexUsersScreen extends ConsumerWidget {
   const PlexUsersScreen({super.key, this.topPadding = 0, this.instanceId});
 
@@ -394,16 +390,31 @@ class _AccountRow extends ConsumerWidget {
     // to hold, now that it has a Users row.
     final person = _tracearrPerson(ref);
     // A Plex account carries a name and an id, and a role is not something the
-    // server says: the row says the name and the one word the list is ("local
-    // system accounts" in the spec), and nothing it cannot support.
+    // server says: the row says the name, its language preferences in words
+    // where a code's meaning is certain (never the raw code), and the one
+    // word the list is ("local system accounts" in the spec), and nothing it
+    // cannot support. Nameless system placeholders never reach this row (the
+    // parser drops them), and the capture's empty thumb draws the person
+    // glyph this row leads with.
+    final audio = plexLanguageName(account.defaultAudioLanguage);
+    final subtitles = plexLanguageName(account.defaultSubtitleLanguage);
+    final detail = [
+      if (audio != null) 'Audio in $audio',
+      if (subtitles != null) 'Subtitles in $subtitles',
+    ].join(dotSeparator);
     return ServiceRecordRow(
       icon: Icons.person_outline_rounded,
       tone: StatusTone.neutral,
       title: name,
-      detail: '',
+      detail: detail,
       trailing: 'Account',
       footer: person == null ? null : const GenreChip(genre: 'In Tracearr'),
-      semanticLabel: '$name, Account${person == null ? '' : ', in Tracearr'}',
+      semanticLabel: joinSpokenParts([
+        name,
+        'Account',
+        spokenFromDotted(detail),
+        person == null ? null : 'in Tracearr',
+      ]),
       onTap: person == null ? null : () => openTracearrPerson(context, person),
       semanticHint: person == null ? null : 'opens the person in Tracearr',
     );
@@ -472,6 +483,14 @@ String _tasksSummary(List<PlexButlerTask> tasks) {
   return '${tasks.length} tasks$suffix';
 }
 
+/// Plex's playlists: the Libraries tab's second view, not a tab of its own.
+///
+/// The tab's views bar sits above the rooms (`StreamView`), and this is the
+/// same tab at `?view=playlists`. The address playlists shipped under as a tab
+/// still redirects here in one hop (`router.dart`).
+///
+/// Read-only, because the client has no write on `/playlists`: the empty state
+/// names Plex itself rather than drawing a create control that could only fail.
 class PlexPlaylistsScreen extends ConsumerWidget {
   const PlexPlaylistsScreen({
     super.key,

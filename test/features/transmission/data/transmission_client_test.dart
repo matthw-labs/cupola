@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 import 'dart:convert';
 
@@ -876,6 +877,199 @@ void main() {
       final torrent = TransmissionTorrent.fromJson(const {'id': 1});
       expect(torrent.eta, -1);
       expect(torrent.etaLabel, 'Unknown');
+    });
+  });
+
+  group('torrent files and trackers (captured from Transmission 4.1.3)', () {
+    Map<String, dynamic> capturedBody(String path) {
+      final decoded = jsonDecode(File(path).readAsStringSync());
+      return (decoded as Map).cast<String, dynamic>();
+    }
+
+    Map<String, dynamic> capturedTorrent(String path) {
+      final body = capturedBody(path);
+      final arguments = body['arguments'] as Map;
+      return ((arguments['torrents'] as List).single as Map)
+          .cast<String, dynamic>();
+    }
+
+    Object? argumentsOf(ScriptedRequest request) =>
+        (request.body as Map)['arguments'];
+
+    TransmissionClient clientOver(ScriptedHttpAdapter adapter) =>
+        TransmissionClient(url: 'https://nas.local:9091', dio: _dio(adapter));
+
+    test('files ask for the four file fields, for that one id', () async {
+      final adapter = ScriptedHttpAdapter([
+        ScriptedReply(
+          body: capturedBody(
+            'test/fixtures/transmission/torrent_get_files_trackers.json',
+          ),
+        ),
+      ]);
+      final client = clientOver(adapter);
+
+      final files = await client.torrentFiles('2');
+
+      final arguments = argumentsOf(adapter.lastRequest) as Map;
+      expect(arguments['ids'], [2]);
+      expect(
+        arguments['fields'],
+        containsAll(<String>['files', 'fileStats', 'priorities', 'wanted']),
+      );
+      expect(files, hasLength(2));
+      final first = files.first;
+      expect(first.index, 0);
+      expect(first.name, 'zz-probe/a.txt');
+      expect(first.length, 5);
+      expect(first.bytesCompleted, 0);
+      expect(first.beginPiece, 0);
+      expect(first.endPiece, 1);
+      expect(first.priority, 0);
+      expect(first.priorityLabel, 'Normal');
+      expect(first.wanted, isTrue);
+      expect(first.subtitleLabel, 'Normal\u00A0\u00B7 Wanted');
+      expect(files[1].name, 'zz-probe/sub/b.txt');
+      expect(files[1].subtitleLabel, 'Normal\u00A0\u00B7 Wanted');
+    });
+
+    test('trackers ask for trackerStats, for that one id', () async {
+      final adapter = ScriptedHttpAdapter([
+        ScriptedReply(
+          body: capturedBody(
+            'test/fixtures/transmission/torrent_get_files_trackers.json',
+          ),
+        ),
+      ]);
+      final client = clientOver(adapter);
+
+      final trackers = await client.torrentTrackers('2');
+
+      final arguments = argumentsOf(adapter.lastRequest) as Map;
+      expect(arguments['ids'], [2]);
+      expect(arguments['fields'], containsAll(<String>['trackerStats']));
+      expect(trackers, hasLength(2));
+
+      final first = trackers.first;
+      expect(first.announce, 'http://127.0.0.1:9/announce');
+      expect(first.host, '127.0.0.1:9');
+      expect(first.tier, 0);
+      expect(first.isBackup, isFalse);
+      expect(first.hasAnnounced, isFalse);
+      expect(first.announceStatusLabel, 'Not announced yet');
+      expect(first.lastAnnounceLabel, '—');
+      // The wire sentinel for "has not answered" is -1: it reads as the em
+      // dash of an unknown figure, never as -1 and never as 0.
+      expect(first.seederCount, -1);
+      expect(first.seederCountLabel, '—');
+      expect(first.leecherCountLabel, '—');
+      expect(first.downloadCountLabel, '—');
+
+      expect(trackers[1].isBackup, isTrue);
+      expect(trackers[1].announceLabel, 'http://127.0.0.1:10/announce');
+    });
+
+    test('the after-set capture reads back high priority and not wanted', () {
+      final torrent = TransmissionTorrent.fromJson(
+        capturedTorrent(
+          'test/fixtures/transmission/torrent_get_after_files_set.json',
+        ),
+      );
+
+      expect(torrent.files[0].priority, 1);
+      expect(torrent.files[0].priorityLabel, 'High');
+      expect(torrent.files[0].wanted, isTrue);
+      expect(torrent.files[0].subtitleLabel, 'High\u00A0\u00B7 Wanted');
+      expect(torrent.files[1].priority, 0);
+      expect(torrent.files[1].wanted, isFalse);
+      expect(torrent.files[1].subtitleLabel, 'Normal\u00A0\u00B7 Not wanted');
+    });
+
+    test('the list poll never asks for files or trackerStats', () async {
+      final adapter = ScriptedHttpAdapter([
+        _ok({'torrents': []}),
+      ]);
+      final client = clientOver(adapter);
+
+      await client.torrents();
+
+      final fields =
+          (argumentsOf(adapter.lastRequest) as Map)['fields'] as List;
+      expect(fields, isNot(contains('files')));
+      expect(fields, isNot(contains('fileStats')));
+      expect(fields, isNot(contains('trackerStats')));
+    });
+
+    test('file wanted writes go as files-wanted and files-unwanted', () async {
+      final adapter = ScriptedHttpAdapter([_ok(const {}), _ok(const {})]);
+      final client = clientOver(adapter);
+
+      await client.setTorrentFilesWanted('a' * 40, [1], wanted: false);
+      await client.setTorrentFilesWanted('a' * 40, [0, 2], wanted: true);
+
+      expect(adapter.requests.map((r) => (r.body as Map)['method']), [
+        'torrent-set',
+        'torrent-set',
+      ]);
+      expect(argumentsOf(adapter.requests.first), {
+        'ids': ['a' * 40],
+        'files-unwanted': [1],
+      });
+      expect(argumentsOf(adapter.requests.last), {
+        'ids': ['a' * 40],
+        'files-wanted': [0, 2],
+      });
+    });
+
+    test('file priority writes use the three priority keys', () async {
+      final adapter = ScriptedHttpAdapter([
+        _ok(const {}),
+        _ok(const {}),
+        _ok(const {}),
+      ]);
+      final client = clientOver(adapter);
+
+      await client.setTorrentFilePriority('a' * 40, [
+        0,
+      ], TransmissionFilePriority.high);
+      await client.setTorrentFilePriority('a' * 40, [
+        1,
+      ], TransmissionFilePriority.normal);
+      await client.setTorrentFilePriority('a' * 40, [
+        2,
+      ], TransmissionFilePriority.low);
+
+      expect(argumentsOf(adapter.requests[0]), {
+        'ids': ['a' * 40],
+        'priority-high': [0],
+      });
+      expect(argumentsOf(adapter.requests[1]), {
+        'ids': ['a' * 40],
+        'priority-normal': [1],
+      });
+      expect(argumentsOf(adapter.requests[2]), {
+        'ids': ['a' * 40],
+        'priority-low': [2],
+      });
+    });
+
+    test('an empty file selection never reaches the daemon', () async {
+      final adapter = ScriptedHttpAdapter(const []);
+      final client = clientOver(adapter);
+
+      await expectLater(
+        client.setTorrentFilesWanted('a' * 40, const [], wanted: true),
+        throwsA(isA<TransmissionException>()),
+      );
+      await expectLater(
+        client.setTorrentFilePriority(
+          'a' * 40,
+          const [],
+          TransmissionFilePriority.high,
+        ),
+        throwsA(isA<TransmissionException>()),
+      );
+      expect(adapter.callCount, 0);
     });
   });
 

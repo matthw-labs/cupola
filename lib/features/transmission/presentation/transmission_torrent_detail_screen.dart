@@ -8,6 +8,7 @@ import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/date_format.dart';
+import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/route_utils.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
@@ -17,21 +18,21 @@ import 'package:cupola/core/widgets/page_title.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/transmission/domain/models/transmission_models.dart';
+import 'package:cupola/features/transmission/domain/transmission_tone.dart';
 import 'package:cupola/features/transmission/presentation/transmission_actions.dart';
 import 'package:cupola/features/transmission/presentation/transmission_provider.dart';
 
-/// One Transmission torrent, drawn like qBittorrent's torrent page.
+/// One Transmission torrent, drawn like qBittorrent's torrent page: Info,
+/// Files, Trackers and Actions.
 ///
-/// **What is here is what this client already models.** Transmission's
-/// `torrent-get` can carry `files`, `trackers` and `peers`, but this app has
-/// never read any of the three and no capture in this repository holds them, so
-/// there are no Files or Trackers tabs: a section built on a field name nobody
-/// confirmed is a section that reads `—` for every user. What the list answer
-/// does state is all here, under its own headings.
+/// The Files and Trackers tabs read one torrent at a time
+/// ([transmissionTorrentFilesProvider], [transmissionTorrentTrackersProvider]),
+/// fields confirmed against Transmission 4.1.3 captures in
+/// `test/fixtures/transmission/`. The summary itself still comes from the
+/// queue's own list ([transmissionTorrentProvider]), so the list poll never
+/// pays for either tab.
 ///
-/// The page resolves from the hash in the path alone (a deep link), and its
-/// torrent comes from the queue's own list ([transmissionTorrentProvider]):
-/// this client makes no per-torrent read.
+/// The page resolves from the hash in the path alone (a deep link).
 class TransmissionTorrentDetailScreen extends ConsumerStatefulWidget {
   const TransmissionTorrentDetailScreen({super.key, required this.id});
 
@@ -52,7 +53,7 @@ class _TransmissionTorrentDetailScreenState
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(length: 4, vsync: this);
   }
 
   @override
@@ -142,6 +143,8 @@ class _TransmissionTorrentDetailScreenState
               controller: _tabController,
               tabs: const [
                 Tab(text: 'Info'),
+                Tab(text: 'Files'),
+                Tab(text: 'Trackers'),
                 Tab(text: 'Actions'),
               ],
             ),
@@ -151,6 +154,8 @@ class _TransmissionTorrentDetailScreenState
           controller: _tabController,
           children: [
             _InfoTab(torrent: torrent),
+            _FilesTab(rpcId: torrent.rpcId),
+            _TrackersTab(rpcId: torrent.rpcId),
             _ActionsTab(torrent: torrent),
           ],
         ),
@@ -232,6 +237,322 @@ class _InfoTab extends StatelessWidget {
           value: transmissionEpochLabel(torrent.doneDate),
         ),
       ],
+    );
+  }
+}
+
+/// The torrent's files, drawn like qBittorrent's: one dense row a file, its
+/// progress as a thin bar at the leading edge, its size and progress at the
+/// trailing edge, and a tap that opens the file's own choices.
+class _FilesTab extends ConsumerWidget {
+  const _FilesTab({required this.rpcId});
+
+  final String rpcId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final filesAsync = ref.watch(transmissionTorrentFilesProvider(rpcId));
+
+    return AsyncValueWidget<List<TransmissionTorrentFile>>.section(
+      value: filesAsync,
+      service: ServiceKey.transmission,
+      consequence: 'the files are not shown',
+      instanceId: ref
+          .watch(activeInstanceProvider(ServiceKey.transmission))
+          ?.id,
+      onRetry: () => ref.invalidate(transmissionTorrentFilesProvider(rpcId)),
+      data: (files) {
+        if (files.isEmpty) {
+          return const Center(child: Text('No files'));
+        }
+        return ListView.builder(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          itemCount: files.length,
+          itemBuilder: (context, index) =>
+              _FileRow(file: files[index], rpcId: rpcId),
+        );
+      },
+    );
+  }
+}
+
+class _FileRow extends ConsumerWidget {
+  const _FileRow({required this.file, required this.rpcId});
+
+  final TransmissionTorrentFile file;
+  final String rpcId;
+
+  static const _priorityLabels = <int, String>{
+    1: 'High',
+    0: 'Normal',
+    -1: 'Low',
+  };
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    // No capability gate on this control, exactly as qBittorrent's file rows
+    // carry none: neither client probes a scoped credential, so the tap is
+    // drawn live and a refusal, if one ever comes, is the daemon's answer to
+    // the write itself.
+    return ListTile(
+      dense: true,
+      onTap: () => _showFileMenu(context, ref),
+      leading: ClipRRect(
+        borderRadius: BorderRadius.circular(2),
+        child: SizedBox(
+          // The progress bar's own geometry, not a layout gap: these stay
+          // literals rather than borrowing the AppSpacing vocabulary, as
+          // qBittorrent's file row states.
+          width: 4,
+          height: 32,
+          child: LinearProgressIndicator(
+            value: file.progress,
+            backgroundColor: colorScheme.outline,
+          ),
+        ),
+      ),
+      title: Text(
+        file.name,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+      subtitle: Text(
+        file.subtitleLabel,
+        style: Theme.of(
+          context,
+        ).textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
+      ),
+      trailing: Text(
+        '${file.sizeFormatted}\u00A0· ${file.progressFormatted}',
+        style: Theme.of(context).textTheme.labelSmall!.tabular.copyWith(
+          color: colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+
+  /// The file's two choices in one sheet, qBittorrent's priority picker's
+  /// shape: the wanted rows first, then the three priorities, the current
+  /// entry checked. Picking one closes the sheet and writes that one choice.
+  ///
+  /// The write goes through `runTransmissionAction`, so a failure whose
+  /// outcome is unknown (`writeMayHaveLanded`: a timeout after it was sent,
+  /// a 5xx) is read back by invalidating the files provider and is not
+  /// offered again as made: the shared runner suppresses its Retry for
+  /// exactly that case.
+  Future<void> _showFileMenu(BuildContext context, WidgetRef ref) async {
+    final picked = await AppBottomSheet.show<({bool? wanted, int? priority})>(
+      context: context,
+      title: 'File',
+      icon: Icons.insert_drive_file_outlined,
+      builder: (ctx) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            dense: true,
+            title: const Text('Wanted'),
+            trailing: file.wanted
+                ? Icon(
+                    Icons.check_rounded,
+                    color: Theme.of(ctx).colorScheme.onSurface,
+                    size: DesignTokens.sizeIcon,
+                  )
+                : null,
+            onTap: () => Navigator.of(ctx).pop((wanted: true, priority: null)),
+          ),
+          ListTile(
+            dense: true,
+            title: const Text('Not wanted'),
+            trailing: !file.wanted
+                ? Icon(
+                    Icons.check_rounded,
+                    color: Theme.of(ctx).colorScheme.onSurface,
+                    size: DesignTokens.sizeIcon,
+                  )
+                : null,
+            onTap: () => Navigator.of(ctx).pop((wanted: false, priority: null)),
+          ),
+          const Divider(),
+          for (final entry in _priorityLabels.entries)
+            ListTile(
+              dense: true,
+              title: Text(entry.value),
+              trailing: file.priority == entry.key
+                  ? Icon(
+                      Icons.check_rounded,
+                      color: Theme.of(ctx).colorScheme.onSurface,
+                      size: DesignTokens.sizeIcon,
+                    )
+                  : null,
+              onTap: () =>
+                  Navigator.of(ctx).pop((wanted: null, priority: entry.key)),
+            ),
+        ],
+      ),
+    );
+    if (picked == null || !context.mounted) return;
+
+    if (picked.wanted != null && picked.wanted != file.wanted) {
+      final wanted = picked.wanted!;
+      await runTransmissionAction(
+        context,
+        ref,
+        action: (c) =>
+            c.setTorrentFilesWanted(rpcId, [file.index], wanted: wanted),
+        successMessage: wanted
+            ? 'This file will download'
+            : 'This file will not download',
+        failureMessage: 'Could not set the download choice for this file',
+        invalidate: [transmissionTorrentFilesProvider(rpcId)],
+      );
+      return;
+    }
+
+    if (picked.priority != null && picked.priority != file.priority) {
+      final priority = picked.priority!;
+      await runTransmissionAction(
+        context,
+        ref,
+        action: (c) => c.setTorrentFilePriority(rpcId, [
+          file.index,
+        ], _priorityOf(priority)),
+        successMessage: 'File priority set to ${_priorityLabels[priority]}',
+        failureMessage: 'Could not set the priority of this file',
+        invalidate: [transmissionTorrentFilesProvider(rpcId)],
+      );
+    }
+  }
+
+  TransmissionFilePriority _priorityOf(int code) =>
+      TransmissionFilePriority.tryFromCode(code) ??
+      TransmissionFilePriority.normal;
+}
+
+/// The torrent's trackers, read only: qBittorrent's row shape (dot, status
+/// words, trailing counts) with Transmission's own figures under it. No
+/// add, edit or remove control: nothing offline confirms those calls.
+class _TrackersTab extends ConsumerWidget {
+  const _TrackersTab({required this.rpcId});
+
+  final String rpcId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final trackersAsync = ref.watch(transmissionTorrentTrackersProvider(rpcId));
+
+    return AsyncValueWidget<List<TransmissionTrackerStat>>.section(
+      value: trackersAsync,
+      service: ServiceKey.transmission,
+      consequence: 'the trackers are not shown',
+      instanceId: ref
+          .watch(activeInstanceProvider(ServiceKey.transmission))
+          ?.id,
+      onRetry: () => ref.invalidate(transmissionTorrentTrackersProvider(rpcId)),
+      data: (trackers) {
+        if (trackers.isEmpty) {
+          return const Center(child: Text('No trackers'));
+        }
+        return ListView.builder(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.sm,
+          ),
+          itemCount: trackers.length,
+          itemBuilder: (context, index) => _TrackerRow(
+            tracker: trackers[index],
+            last: index == trackers.length - 1,
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _TrackerRow extends StatelessWidget {
+  const _TrackerRow({required this.tracker, required this.last});
+
+  final TransmissionTrackerStat tracker;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            _TrackerStatusDot(tracker: tracker),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                tracker.announceLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall!.tabular,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          [
+            tracker.announceStatusLabel,
+            'Tier ${tracker.tier}',
+            if (tracker.isBackup) 'Backup tracker',
+          ].join(dotSeparator),
+          style: Theme.of(
+            context,
+          ).textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        _InfoRow(label: 'Host', value: tracker.hostLabel),
+        _InfoRow(label: 'Last announce', value: tracker.lastAnnounceLabel),
+        if (tracker.lastAnnounceResult.isNotEmpty)
+          _InfoRow(label: 'Announce result', value: tracker.lastAnnounceResult),
+        _InfoRow(label: 'Next announce', value: tracker.nextAnnounceLabel),
+        _InfoRow(
+          label: 'Peers from last announce',
+          value: tracker.lastAnnouncePeerCountLabel,
+        ),
+        _InfoRow(label: 'Seeders', value: tracker.seederCountLabel),
+        _InfoRow(label: 'Leechers', value: tracker.leecherCountLabel),
+        _InfoRow(label: 'Downloads', value: tracker.downloadCountLabel),
+        _InfoRow(label: 'Last scrape', value: tracker.lastScrapeLabel),
+        _InfoRow(label: 'Next scrape', value: tracker.nextScrapeLabel),
+        if (tracker.scrape.isNotEmpty)
+          _InfoRow(label: 'Scrape', value: tracker.scrape),
+        if (!last) const Divider(height: AppSpacing.lg),
+      ],
+    );
+  }
+}
+
+class _TrackerStatusDot extends StatelessWidget {
+  const _TrackerStatusDot({required this.tracker});
+
+  final TransmissionTrackerStat tracker;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    // Through the tone rule, never the raw palette, as qBittorrent states on
+    // its own trackers tab: the walk resolves the tone against the surface
+    // the dot lands on.
+    final color = statusToneColor(
+      colorScheme,
+      transmissionTrackerTone(tracker),
+      surface: colorScheme.surface,
+    );
+
+    return Container(
+      width: 6,
+      height: 6,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 }

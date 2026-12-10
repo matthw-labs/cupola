@@ -174,11 +174,83 @@ void main() {
     expect(find.text('NZB added'), findsOneWidget);
     expect(disposed, contains(controller));
   });
+
+  testWidgets('a picked .nzb travels as the file itself, with its category', (
+    tester,
+  ) async {
+    final client = _AddingSabnzbd();
+    await tester.pumpWidget(
+      _host(
+        overrides: [
+          sabnzbdClientProvider.overrideWith((ref) => client),
+          sabnzbdCategoriesProvider.overrideWith(
+            (ref) async => const ['movies'],
+          ),
+          pickSabnzbdNzbFileProvider.overrideWithValue(
+            () async => (name: 'Local.Release.nzb', bytes: [60, 110, 122]),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byUiTooltip('Add NZB'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Pick an .nzb file'));
+    await tester.pumpAndSettle();
+
+    // The picked file replaces the URL as the thing being added.
+    expect(find.text('Local.Release.nzb'), findsOneWidget);
+    expect(find.text('Pick an .nzb file'), findsNothing);
+
+    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('movies').last);
+    await tester.pumpAndSettle();
+
+    // No URL typed: the file is the content, so nothing is required of it.
+    await tester.tap(find.widgetWithText(FilledButton, 'Add NZB'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(client.addedFiles, hasLength(1));
+    expect(client.addedFiles.single.name, 'Local.Release.nzb');
+    expect(client.addedFiles.single.bytes, [60, 110, 122]);
+    expect(client.addedFiles.single.category, 'movies');
+    expect(client.added, isEmpty);
+    expect(find.text('NZB added'), findsOneWidget);
+  });
+
+  testWidgets('a URL is required while no file is picked', (tester) async {
+    final client = _AddingSabnzbd();
+    await tester.pumpWidget(
+      _host(
+        overrides: [
+          sabnzbdClientProvider.overrideWith((ref) => client),
+          sabnzbdCategoriesProvider.overrideWith(
+            (ref) async => const <String>[],
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byUiTooltip('Add NZB'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Add NZB'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Required'), findsOneWidget);
+    expect(client.added, isEmpty);
+    expect(client.addedFiles, isEmpty);
+    expect(find.byType(AppBottomSheet), findsOneWidget);
+  });
 }
 
-/// Records the URLs an add handed SABnzbd.
+/// Records what an add handed SABnzbd.
 class _AddingSabnzbd implements SabnzbdClient {
   final added = <({String url, String? category})>[];
+  final addedFiles = <({String name, List<int> bytes, String? category})>[];
 
   @override
   Future<void> addUrl(
@@ -187,6 +259,16 @@ class _AddingSabnzbd implements SabnzbdClient {
     int priority = 0,
   }) async {
     added.add((url: nzbUrl, category: category));
+  }
+
+  @override
+  Future<List<String>> addFile(
+    String fileName,
+    List<int> bytes, {
+    String? category,
+  }) async {
+    addedFiles.add((name: fileName, bytes: bytes, category: category));
+    return const ['nzo_uploaded'];
   }
 
   @override

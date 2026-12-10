@@ -1398,7 +1398,9 @@ class PlexClient implements StreamServerClient {
   /// Two shapes are read, because the spec and the server disagree: the spec
   /// models `MediaContainer.Directory[]`, and a real server answers
   /// `MediaContainer.Account[]`. `Account` leads and `Directory` is the
-  /// fallback, so neither answer is a lost list.
+  /// fallback, so neither answer is a lost list. A real answer also carries
+  /// Plex's nameless system placeholders beside its people;
+  /// [plexAccountsFromJson] drops them, so only named accounts list here.
   ///
   /// Throws on a remote failure: a 401 or 403 here is a token that is not an
   /// administrator's, and the tab draws the same calm note Jellyfin's Users

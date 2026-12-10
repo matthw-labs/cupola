@@ -756,6 +756,18 @@ void main() {
       expectClearsTheBar(tester, find.byType(SectionHeader));
     });
 
+    testWidgets('SABnzbd Feeds starts below the tab bar', (tester) async {
+      await pumpHosted(
+        tester,
+        service: ServiceKey.sabnzbd,
+        tab: ServiceTab.feeds,
+        overrides: [sabnzbdFeedsProvider.overrideWith((ref) => _pending())],
+        child: const SabnzbdFeedsScreen(topPadding: _hostedTopPadding),
+      );
+
+      expectClearsTheBar(tester, find.byType(ListRowsShimmer));
+    });
+
     testWidgets('NZBGet History starts below the tab bar', (tester) async {
       await pumpHosted(
         tester,

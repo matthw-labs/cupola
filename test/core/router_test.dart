@@ -2507,6 +2507,7 @@ void main() {
         ServiceTab.queue: find.byType(SabnzbdScreen),
         ServiceTab.history: find.byType(SabnzbdHistoryScreen),
         ServiceTab.servers: find.byType(SabnzbdServersScreen),
+        ServiceTab.feeds: find.byType(SabnzbdFeedsScreen),
       },
       ServiceKey.nzbget: {
         ServiceTab.overview: find.byType(NzbgetOverviewScreen),

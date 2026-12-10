@@ -1788,6 +1788,55 @@ void main() {
       expect(accounts.single.name, 'matt');
     });
 
+    test('accounts against a real capture keep the owner and drop the 22 '
+        'nameless system placeholders', () async {
+      // The captured answer of a real Plex Media Server 1.43.4 testlab:
+      // 23 Account rows, the named owner first and 22 placeholders with an
+      // empty name behind it. Only the owner is a person.
+      final adapter = CapturingHttpAdapter(
+        response: jsonFixtureMap('plex/accounts_capture.json'),
+      );
+
+      final accounts = await _client(adapter).getAccounts();
+
+      expect(adapter.lastUri!.path, '/accounts');
+      expect(accounts, hasLength(1));
+      expect(accounts.single.id, '1');
+      expect(accounts.single.name, 'Owner');
+      // The codes are kept as sent; what they mean is the row's to say.
+      expect(accounts.single.defaultAudioLanguage, 'xn');
+      expect(accounts.single.defaultSubtitleLanguage, 'it');
+      expect(plexLanguageName(accounts.single.defaultAudioLanguage), isNull);
+      expect(
+        plexLanguageName(accounts.single.defaultSubtitleLanguage),
+        'Italian',
+      );
+      expect(plexLanguageName('en'), 'English');
+      expect(plexLanguageName('EN'), 'English');
+      expect(plexLanguageName(''), isNull);
+      expect(plexLanguageName(null), isNull);
+    });
+
+    test('an all-placeholder accounts answer reads as no users', () async {
+      // No person in the answer is an empty household, not a failure: the
+      // client answers an empty list and the tab draws its empty state.
+      final adapter = CapturingHttpAdapter(
+        response: const {
+          'MediaContainer': {
+            'size': 2,
+            'Account': [
+              {'id': 1, 'name': ''},
+              {'id': 2, 'name': '  '},
+            ],
+          },
+        },
+      );
+
+      final accounts = await _client(adapter).getAccounts();
+
+      expect(accounts, isEmpty);
+    });
+
     test(
       'butler tasks keep the spec\'s day unit, and the name it starts by',
       () async {

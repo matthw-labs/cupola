@@ -255,6 +255,40 @@ class SabnzbdClient {
         .toList(growable: false);
   }
 
+  /// The configured RSS feeds.
+  ///
+  /// The answer is `{"config": {"rss": [...]}}`, an empty list when there are
+  /// none. An answer without that envelope is not SABnzbd, as for [getQueue].
+  Future<List<SabnzbdFeed>> getFeeds() async {
+    final data = await _call('get_config', extra: {'section': 'rss'});
+    final config = data['config'];
+    if (config is! Map) throw _notSabnzbd();
+    final rawFeeds = config['rss'];
+    if (rawFeeds is! List) return const [];
+    return rawFeeds
+        .whereType<Map>()
+        .map((feed) => SabnzbdFeed.fromJson(feed.cast<String, dynamic>()))
+        .toList(growable: false);
+  }
+
+  /// Reads every feed now (`mode=rss_now`).
+  Future<void> readRssNow() async {
+    await _call('rss_now');
+  }
+
+  /// Enables or disables one feed by name.
+  ///
+  /// Confirmed against SABnzbd 5.1.3: sending only `keyword` and `enable`
+  /// keeps every other field of the feed, and the reply is the config with
+  /// that feed. The reply is not parsed here: the caller re-reads the feeds,
+  /// so what is drawn is what the server then holds.
+  Future<void> setFeedEnabled(String name, bool enabled) async {
+    await _call(
+      'set_config',
+      extra: {'section': 'rss', 'keyword': name, 'enable': enabled ? 1 : 0},
+    );
+  }
+
   /// The configured categories, always including the `*` default first.
   Future<List<String>> getCategories() async {
     final data = await _call('get_cats');
@@ -300,6 +334,56 @@ class SabnzbdClient {
     );
   }
 
+  /// Adds an NZB by uploading the file itself (`mode=addfile`).
+  ///
+  /// A multipart POST, confirmed against SABnzbd 5.1.3: form fields `mode`,
+  /// `output` and the file under `name`, with the API key in the query string
+  /// exactly as every other call here sends it. [category] rides as `cat`,
+  /// the field [addUrl] already sends. The reply names the jobs it created
+  /// (`nzo_ids`); they are returned for the caller, never needed by it.
+  Future<List<String>> addFile(
+    String fileName,
+    List<int> bytes, {
+    String? category,
+  }) async {
+    try {
+      final response = await _dio.post(
+        '/api',
+        queryParameters: {if (_apiKey.isNotEmpty) 'apikey': _apiKey},
+        data: FormData.fromMap({
+          'mode': 'addfile',
+          'output': 'json',
+          'name': MultipartFile.fromBytes(bytes, filename: fileName),
+          if (category != null && category.isNotEmpty) 'cat': category,
+        }),
+      );
+      final data = response.data;
+      if (data is Map<String, dynamic>) {
+        if (data['status'] == false) {
+          final reported = data['error'];
+          final message = reported == null
+              ? 'SABnzbd rejected the request'
+              : redactSabnzbdSecrets(reported.toString());
+          throw SabnzbdException(
+            message,
+            reason: looksUnauthorizedMessage(message)
+                ? ServiceFailureReason.unauthorized
+                : ServiceFailureReason.unknown,
+          );
+        }
+        final ids = data['nzo_ids'];
+        return ids is List ? [for (final id in ids) '$id'] : const [];
+      }
+      return const [];
+    } on DioException catch (e) {
+      throw SabnzbdException(
+        redactSabnzbdSecrets(e.message ?? 'SABnzbd request failed'),
+        reason: classifyConnectionFailure(e),
+        cause: e,
+      );
+    }
+  }
+
   /// Pauses a single queued job by its NZO id.
   Future<void> pauseJob(String nzoId) async {
     await _call('queue', extra: {'name': 'pause', 'value': nzoId});
@@ -324,6 +408,42 @@ class SabnzbdClient {
         if (deleteFiles) 'del_files': 1,
       },
     );
+  }
+
+  /// Pauses every job in [nzoIds] with one request: the ids ride comma
+  /// separated in `value`, confirmed against SABnzbd 5.1.3 for pause, resume
+  /// and delete alike. The reply names the jobs it acted on (`nzo_ids`).
+  Future<List<String>> pauseJobs(List<String> nzoIds) =>
+      _queueCommand('pause', nzoIds);
+
+  /// Resumes every job in [nzoIds] with one request. See [pauseJobs].
+  Future<List<String>> resumeJobs(List<String> nzoIds) =>
+      _queueCommand('resume', nzoIds);
+
+  /// Deletes every job in [nzoIds] with one request. See [pauseJobs].
+  ///
+  /// [deleteFiles] is `del_files=1`, as on [deleteJob]: off by default, so
+  /// the only way to lose what SABnzbd already downloaded is to ask.
+  Future<List<String>> deleteJobs(
+    List<String> nzoIds, {
+    bool deleteFiles = false,
+  }) => _queueCommand('delete', nzoIds, deleteFiles: deleteFiles);
+
+  Future<List<String>> _queueCommand(
+    String command,
+    List<String> nzoIds, {
+    bool deleteFiles = false,
+  }) async {
+    final data = await _call(
+      'queue',
+      extra: {
+        'name': command,
+        'value': nzoIds.join(','),
+        if (deleteFiles) 'del_files': 1,
+      },
+    );
+    final ids = data['nzo_ids'];
+    return ids is List ? [for (final id in ids) '$id'] : const [];
   }
 
   void close({bool force = false}) => _dio.close(force: force);

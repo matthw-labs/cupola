@@ -281,6 +281,53 @@ void main() {
     expect(find.text('Anna'), findsOneWidget);
   });
 
+  testWidgets('the captured owner draws alone, in words the codes can say', (
+    tester,
+  ) async {
+    // The shape of the real capture after the parser dropped its 22 nameless
+    // placeholders: an audio code that means nothing certain ("xn", never
+    // printed raw) and a subtitle code that can be said ("it").
+    await _pump(
+      tester,
+      screen: const PlexUsersScreen(),
+      overrides: [
+        plexAccountsProvider.overrideWith(
+          (ref) async => const [
+            PlexAccount(
+              id: '1',
+              name: 'Owner',
+              defaultAudioLanguage: 'xn',
+              defaultSubtitleLanguage: 'it',
+            ),
+          ],
+        ),
+      ],
+    );
+
+    expect(find.text('1 account'), findsOneWidget);
+    expect(find.text('Owner'), findsOneWidget);
+    expect(find.text('Subtitles in Italian'), findsOneWidget);
+    expect(find.textContaining('xn'), findsNothing);
+    expect(find.text('Unnamed account'), findsNothing);
+    // An empty thumb draws the person glyph.
+    expect(find.byIcon(Icons.person_outline_rounded), findsOneWidget);
+    expect(
+      tester.getSemantics(find.text('Owner')).label,
+      'Owner, Account, Subtitles in Italian',
+    );
+  });
+
+  testWidgets('no users is the empty state, not a failure', (tester) async {
+    await _pump(
+      tester,
+      screen: const PlexUsersScreen(),
+      overrides: [plexAccountsProvider.overrideWith((ref) async => const [])],
+    );
+
+    expect(find.text('No accounts'), findsOneWidget);
+    expect(find.byType(AppErrorState), findsNothing);
+  });
+
   testWidgets('a 403 on /accounts is the calm administrator note, not a '
       'fault', (tester) async {
     await _pump(

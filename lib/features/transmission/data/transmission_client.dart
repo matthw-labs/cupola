@@ -566,6 +566,54 @@ class TransmissionClient {
     return merged.values.toList(growable: false);
   }
 
+  /// One torrent's files, asked only when its page's Files tab is read.
+  ///
+  /// Fields confirmed against a Transmission 4.1.3 capture in
+  /// `test/fixtures/transmission/`: `files` (name, length, bytesCompleted,
+  /// begin_piece, end_piece), `fileStats` (bytesCompleted, priority, wanted),
+  /// and the flat `priorities` and `wanted` arrays the join falls back to.
+  /// Never part of [_listFields]: the queue poll does not move this weight
+  /// every three seconds for a page that may never open.
+  Future<List<TransmissionTorrentFile>> torrentFiles(String id) async {
+    final torrent = await _torrentDetailMap(id, _fileFields);
+    return TransmissionTorrent.fromJson(torrent).files;
+  }
+
+  /// One torrent's tracker statistics, asked only when its page's Trackers
+  /// tab is read. `trackerStats` carries the announce and scrape addresses
+  /// with their results and counts, so no second field list is needed.
+  Future<List<TransmissionTrackerStat>> torrentTrackers(String id) async {
+    final torrent = await _torrentDetailMap(id, _trackerFields);
+    return TransmissionTorrent.fromJson(torrent).trackerStats;
+  }
+
+  /// The first torrent of a `torrent-get` for [id] asking [fields], or an
+  /// empty map when the daemon no longer holds it.
+  Future<Map<String, dynamic>> _torrentDetailMap(
+    String id,
+    List<String> fields,
+  ) async {
+    final result = await _call('torrent-get', {
+      ..._idsArgument([id]),
+      'fields': fields,
+    });
+    final torrents = result['torrents'];
+    if (torrents is! List || torrents.isEmpty || torrents.first is! Map) {
+      return const {};
+    }
+    return (torrents.first as Map).cast<String, dynamic>();
+  }
+
+  static const List<String> _fileFields = [
+    'id',
+    'files',
+    'fileStats',
+    'priorities',
+    'wanted',
+  ];
+
+  static const List<String> _trackerFields = ['id', 'trackerStats'];
+
   static const List<String> _listFields = [
     'id',
     'hashString',
@@ -792,6 +840,56 @@ class TransmissionClient {
           .where((label) => label.isNotEmpty)
           .toList(growable: false),
     });
+  }
+
+  /// Marks files of one torrent wanted or not, by file **index**.
+  ///
+  /// Confirmed against Transmission 4.1.3: `torrent-set` with `files-wanted`
+  /// or `files-unwanted`, each an array of indices into the torrent's `files`
+  /// array (see [torrentFiles]). An empty index list is refused here rather
+  /// than sent, in the same spirit as [_idsArgument]: a selection bug in the
+  /// UI becomes a visible error, not a silent no-op write.
+  Future<void> setTorrentFilesWanted(
+    String id,
+    List<int> fileIndexes, {
+    required bool wanted,
+  }) async {
+    _fileIndexesArgument(fileIndexes);
+    await _call('torrent-set', {
+      ..._idsArgument([id]),
+      wanted ? 'files-wanted' : 'files-unwanted': fileIndexes,
+    });
+  }
+
+  /// Sets the priority of files of one torrent, by file **index**.
+  ///
+  /// The three keys are the priority's own: `priority-high`,
+  /// `priority-normal`, `priority-low`. Read back, a file reports `1`, `0`
+  /// and `-1` for the three (see [TransmissionFilePriority]).
+  Future<void> setTorrentFilePriority(
+    String id,
+    List<int> fileIndexes,
+    TransmissionFilePriority priority,
+  ) async {
+    _fileIndexesArgument(fileIndexes);
+    final key = switch (priority) {
+      TransmissionFilePriority.high => 'priority-high',
+      TransmissionFilePriority.normal => 'priority-normal',
+      TransmissionFilePriority.low => 'priority-low',
+    };
+    await _call('torrent-set', {
+      ..._idsArgument([id]),
+      key: fileIndexes,
+    });
+  }
+
+  static void _fileIndexesArgument(List<int> fileIndexes) {
+    if (fileIndexes.isEmpty) {
+      throw const TransmissionException(
+        'No files selected.',
+        reason: ServiceFailureReason.unknown,
+      );
+    }
   }
 
   /// Writes the subset of `session-set` exposed by Cupola's Session tab.
