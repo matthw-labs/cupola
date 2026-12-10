@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -110,6 +112,56 @@ void main() {
     expect(flow.applied.values.single.match.title, 'Hero');
   });
 
+  group('Readarr books', () {
+    final bookFile = ManualImportItem.fromJson({
+      'id': 42,
+      'path': '/downloads/Jane Austen - Pride and Prejudice.epub',
+      'name': 'Jane Austen - Pride and Prejudice',
+      'size': 6,
+    });
+
+    testWidgets(
+      'a slower books load for an earlier author never lands under the '
+      'author picked later',
+      (tester) async {
+        final flow = _Flow([bookFile], service: ServiceKey.readarr)
+          ..holdBooks = true;
+        await _open(
+          tester,
+          [bookFile],
+          flow: flow,
+          service: ServiceKey.readarr,
+        );
+        await _tapText(tester, 'Author A');
+        expect(find.text('Which book?'), findsOne);
+        await _tapText(tester, 'Change');
+        await _tapText(tester, 'Author B');
+
+        flow.bookReads[2]!.complete(_booksOf(2));
+        await _settle(tester);
+        expect(find.text('Book of author 2'), findsOne);
+
+        flow.bookReads[1]!.complete(_booksOf(1));
+        await _settle(tester);
+        expect(find.text('Book of author 1'), findsNothing);
+        expect(find.text('Book of author 2'), findsOne);
+      },
+    );
+
+    testWidgets('a failed books load clears the wait and says why', (
+      tester,
+    ) async {
+      final flow = _Flow([bookFile], service: ServiceKey.readarr)
+        ..booksError = Exception('the book list was refused');
+      await _open(tester, [bookFile], flow: flow, service: ServiceKey.readarr);
+      await _tapText(tester, 'Author A');
+
+      expect(find.textContaining('the book list was refused'), findsOne);
+      expect(find.text('Which author?'), findsOne, reason: 'back to picking');
+      expect(find.text('No books for this author'), findsNothing);
+    });
+  });
+
   group("the Review's episode row", () {
     testWidgets('follows the episode placed before it, in its season', (
       tester,
@@ -176,6 +228,14 @@ final _placed = _file(
   episode: {'id': 2103, 'seasonNumber': 1, 'episodeNumber': 3},
 );
 
+List<ManualImportBook> _booksOf(int authorId) => [
+  ManualImportBook.fromJson({
+    'id': authorId * 10 + 1,
+    'title': 'Book of author $authorId',
+    'authorId': authorId,
+  }),
+];
+
 class _Flow extends ManualImportFlowNotifier {
   _Flow(this.items, {this.service = ServiceKey.sonarr});
 
@@ -183,6 +243,9 @@ class _Flow extends ManualImportFlowNotifier {
   final ServiceKey service;
   final applied = <ManualImportItem, ManualImportFixAssignment>{};
   final bulk = <ManualImportItem, ManualImportFixAssignment>{};
+  final bookReads = <int, Completer<List<ManualImportBook>>>{};
+  Object? booksError;
+  bool holdBooks = false;
 
   @override
   ManualImportFlowState build() =>
@@ -190,12 +253,27 @@ class _Flow extends ManualImportFlowNotifier {
 
   @override
   Future<List<ManualImportLookupResult>> getLibraryMatches() async => [
-    for (final json in [
-      _cosmos,
-      {'id': 9, 'title': 'Hero', 'year': 2018},
-    ])
+    for (final json in switch (service) {
+      ServiceKey.readarr => [
+        {'id': 1, 'authorName': 'Author A'},
+        {'id': 2, 'authorName': 'Author B'},
+      ],
+      _ => [
+        _cosmos,
+        {'id': 9, 'title': 'Hero', 'year': 2018},
+      ],
+    })
       ManualImportLookupResult.fromJson(service, json),
   ];
+
+  @override
+  Future<List<ManualImportBook>> getBooks(int authorId) {
+    if (booksError case final error?) {
+      return Future<List<ManualImportBook>>.error(error);
+    }
+    if (!holdBooks) return Future.value(_booksOf(authorId));
+    return (bookReads[authorId] ??= Completer<List<ManualImportBook>>()).future;
+  }
 
   @override
   Future<List<ManualImportLookupResult>> lookup(String term) async => const [];

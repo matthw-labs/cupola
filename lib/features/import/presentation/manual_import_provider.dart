@@ -946,6 +946,7 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
         album: parsed.album,
         track: parsed.track,
         tracks: parsed.tracks,
+        book: parsed.book,
       );
       if (libraryGuardError(service, candidate) == null) {
         assignments[item] = candidate;
@@ -1101,6 +1102,7 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
     final service = state.service;
     if (service == null || service != ServiceKey.lidarr) return;
     if (state.editionCheck?.isRunning ?? false) return;
+    final instanceId = state.instanceId;
 
     final blocked = state.blockedPaths;
     final files = [
@@ -1129,7 +1131,13 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
         cancelToken: cancel,
       );
       if (read != _editionReads) return;
+      // A flow switch while Lidarr answered belongs to another flow now:
+      // its items must not take this answer.
+      if (state.service != service || state.instanceId != instanceId) return;
       _editionCancel = null;
+      // The files may have been handed to an import while this check ran:
+      // they are spent, and the answer must not tick them again.
+      final blockedNow = state.blockedPaths;
       final items = manualImportReplaceRechecked(
         items: state.items,
         answers: answers,
@@ -1140,13 +1148,16 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
         for (final item in items)
           if (paths.contains(item.path) &&
               item.isReadyForImportFor(service) &&
-              !item.isSample)
+              !item.isSample &&
+              !blockedNow.contains(item.path))
             item.path,
       };
       state = state.copyWith(
         items: items,
         selectedPaths: {
-          ...state.selectedPaths.where((path) => !paths.contains(path)),
+          ...state.selectedPaths.where(
+            (path) => !paths.contains(path) && !blockedNow.contains(path),
+          ),
           ...matched,
         },
         editionByAlbum: {...state.editionByAlbum, albumKey: release.id},
@@ -1154,6 +1165,7 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
       );
     } catch (error) {
       if (read != _editionReads) return;
+      if (state.service != service || state.instanceId != instanceId) return;
       _editionCancel = null;
       state = state.copyWith(
         editionCheck: ManualImportEditionCheck.failed(

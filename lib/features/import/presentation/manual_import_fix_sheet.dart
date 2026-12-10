@@ -15,6 +15,7 @@ import 'package:cupola/core/utils/sheet_utils.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/discover/presentation/widgets/search_row.dart';
 import 'package:cupola/features/import/domain/blocked_import.dart';
+import 'package:cupola/features/import/domain/manual_import_errors.dart';
 import 'package:cupola/features/import/domain/manual_import_models.dart';
 import 'package:cupola/features/import/presentation/manual_import_provider.dart';
 import 'package:cupola/features/media/presentation/media_parts.dart';
@@ -95,6 +96,11 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
 
   bool _applying = false;
   String? _refusal;
+
+  /// Stamp of the part load in flight: a load whose stamp a newer load has
+  /// overtaken drops its answer, so a slow first author cannot land his
+  /// books under the second author the person picked.
+  int _partLoads = 0;
 
   ServiceKey get _service => widget.service;
   bool get _bulk => widget.items.length > 1;
@@ -184,22 +190,33 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
       _loadingPart = true;
       _episodeOf.clear();
     });
-    final episodes = await ref
-        .read(manualImportFlowProvider.notifier)
-        .getEpisodes(seriesId: series.id);
-    if (!mounted) return;
-    final seasons = _seasonsOf(episodes);
-    final guessed = widget.items.first.seasonNumber;
-    setState(() {
-      _episodes = episodes;
-      _season = seasons.contains(guessed)
-          ? guessed
-          : seasons.where((season) => season != 0).firstOrNull ??
-                seasons.firstOrNull;
-      _loadingPart = false;
-      _guessEpisodes();
-    });
-    _revealPicked();
+    final load = ++_partLoads;
+    try {
+      final episodes = await ref
+          .read(manualImportFlowProvider.notifier)
+          .getEpisodes(seriesId: series.id);
+      if (!mounted || load != _partLoads) return;
+      final seasons = _seasonsOf(episodes);
+      final guessed = widget.items.first.seasonNumber;
+      setState(() {
+        _episodes = episodes;
+        _season = seasons.contains(guessed)
+            ? guessed
+            : seasons.where((season) => season != 0).firstOrNull ??
+                  seasons.firstOrNull;
+        _loadingPart = false;
+        _guessEpisodes();
+      });
+      _revealPicked();
+    } catch (error) {
+      if (!mounted || load != _partLoads) return;
+      setState(() {
+        _episodes = const [];
+        _loadingPart = false;
+        _step = _Step.title;
+        _refusal = mapImportError(error, _service);
+      });
+    }
   }
 
   void _revealPicked() => WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -219,14 +236,25 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
       _step = _Step.album;
       _loadingPart = true;
     });
-    final albums = await ref
-        .read(manualImportFlowProvider.notifier)
-        .getAlbums(artist.id);
-    if (!mounted) return;
-    setState(() {
-      _albums = albums;
-      _loadingPart = false;
-    });
+    final load = ++_partLoads;
+    try {
+      final albums = await ref
+          .read(manualImportFlowProvider.notifier)
+          .getAlbums(artist.id);
+      if (!mounted || load != _partLoads) return;
+      setState(() {
+        _albums = albums;
+        _loadingPart = false;
+      });
+    } catch (error) {
+      if (!mounted || load != _partLoads) return;
+      setState(() {
+        _albums = const [];
+        _loadingPart = false;
+        _step = _Step.title;
+        _refusal = mapImportError(error, _service);
+      });
+    }
   }
 
   Future<void> _pickAlbum(ManualImportAlbum album) async {
@@ -236,14 +264,25 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
       _loadingPart = true;
       _trackOf.clear();
     });
-    final tracks = await ref
-        .read(manualImportFlowProvider.notifier)
-        .getTracks(album.id);
-    if (!mounted) return;
-    setState(() {
-      _tracks = tracks;
-      _loadingPart = false;
-    });
+    final load = ++_partLoads;
+    try {
+      final tracks = await ref
+          .read(manualImportFlowProvider.notifier)
+          .getTracks(album.id);
+      if (!mounted || load != _partLoads) return;
+      setState(() {
+        _tracks = tracks;
+        _loadingPart = false;
+      });
+    } catch (error) {
+      if (!mounted || load != _partLoads) return;
+      setState(() {
+        _tracks = const [];
+        _loadingPart = false;
+        _step = _Step.album;
+        _refusal = mapImportError(error, _service);
+      });
+    }
   }
 
   Future<void> _loadBooks(ManualImportLookupResult author) async {
@@ -252,14 +291,25 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
       _loadingPart = true;
       _bookOf.clear();
     });
-    final books = await ref
-        .read(manualImportFlowProvider.notifier)
-        .getBooks(author.id);
-    if (!mounted) return;
-    setState(() {
-      _books = books;
-      _loadingPart = false;
-    });
+    final load = ++_partLoads;
+    try {
+      final books = await ref
+          .read(manualImportFlowProvider.notifier)
+          .getBooks(author.id);
+      if (!mounted || load != _partLoads) return;
+      setState(() {
+        _books = books;
+        _loadingPart = false;
+      });
+    } catch (error) {
+      if (!mounted || load != _partLoads) return;
+      setState(() {
+        _books = const [];
+        _loadingPart = false;
+        _step = _Step.title;
+        _refusal = mapImportError(error, _service);
+      });
+    }
   }
 
   void _pickBook(ManualImportBook book) => setState(() {
@@ -465,6 +515,9 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
     final lead = _lead;
+    // A refusal over the foot button belongs to that foot; with no button
+    // on this step (picking the book is the step) it rides in the list.
+    final inlineRefusal = lead == null ? _refusal : null;
     return AppBottomSheet(
       title: _title,
       showClose: true,
@@ -504,6 +557,19 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
                 if (_step != _Step.title && !_bulk) ...[
                   _Files(items: widget.items, bulk: false),
                   const SizedBox(height: AppSpacing.xs),
+                ],
+                if (inlineRefusal case final refusal?) ...[
+                  Text(
+                    refusal,
+                    style: AppType.meta.copyWith(
+                      color: statusToneColor(
+                        Theme.of(context).colorScheme,
+                        StatusTone.warning,
+                        surface: room.raised,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
                 ],
                 ...switch (_step) {
                   _Step.title => _titleStep(context),

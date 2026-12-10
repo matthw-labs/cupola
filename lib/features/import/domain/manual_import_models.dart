@@ -63,22 +63,27 @@ class ManualImportFileSystemEntry {
 class ManualImportFileSystemResult {
   final String? parent;
   final List<ManualImportFileSystemEntry> directories;
-  final List<ManualImportFileSystemEntry> files;
+
+  /// How many files the folder holds. Counted, never built into entries:
+  /// the only reader asks the number, and a downloads folder can hold
+  /// thousands of loose files per listing.
+  final int fileCount;
 
   const ManualImportFileSystemResult({
     this.parent,
     this.directories = const [],
-    this.files = const [],
+    this.fileCount = 0,
   });
 
   factory ManualImportFileSystemResult.fromJson(Map<String, dynamic> json) {
+    final files = json['files'];
     return ManualImportFileSystemResult(
       parent: stringOrNull(json['parent']),
       directories: jsonObjects(
         json['directories'],
         ManualImportFileSystemEntry.fromJson,
       ),
-      files: jsonObjects(json['files'], ManualImportFileSystemEntry.fromJson),
+      fileCount: files is List ? files.length : 0,
     );
   }
 }
@@ -568,46 +573,16 @@ class ManualImportItem {
 
   /// This file, marked as the Lidarr track file it already is. Returns a copy
   /// with [trackFileId] set and every other field untouched.
-  ManualImportItem withLibraryTrackFile(int trackFileId) {
-    return ManualImportItem(
-      id: id,
-      path: path,
-      relativePath: relativePath,
-      folderName: folderName,
-      name: name,
-      size: size,
-      movie: movie,
-      movieFileId: movieFileId,
-      series: series,
-      seasonNumber: seasonNumber,
-      episodes: episodes,
-      episodeFileId: episodeFileId,
-      artist: artist,
-      album: album,
-      albumReleaseId: albumReleaseId,
-      tracks: tracks,
-      author: author,
-      book: book,
-      foreignEditionId: foreignEditionId,
-      replaceExistingFiles: replaceExistingFiles,
-      trackFileId: trackFileId,
-      quality: quality,
-      languages: languages,
-      releaseGroup: releaseGroup,
-      downloadId: downloadId,
-      indexerFlags: indexerFlags,
-      releaseType: releaseType,
-      disableReleaseSwitching: disableReleaseSwitching,
-      rejections: rejections,
-    );
-  }
+  ManualImportItem withLibraryTrackFile(int trackFileId) =>
+      copyWith(trackFileId: trackFileId);
 
-  /// This file as a copy with the given album map, release or release switch.
-  /// Every other field is kept.
+  /// This file as a copy with the given album map, release, release switch or
+  /// library track file. Every other field is kept.
   ManualImportItem copyWith({
     Map<String, dynamic>? album,
     int? albumReleaseId,
     bool? disableReleaseSwitching,
+    int? trackFileId,
   }) {
     return ManualImportItem(
       id: id,
@@ -630,7 +605,7 @@ class ManualImportItem {
       book: book,
       foreignEditionId: foreignEditionId,
       replaceExistingFiles: replaceExistingFiles,
-      trackFileId: trackFileId,
+      trackFileId: trackFileId ?? this.trackFileId,
       quality: quality,
       languages: languages,
       releaseGroup: releaseGroup,

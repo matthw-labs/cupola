@@ -62,6 +62,20 @@ ManualImportItem _scanned(int id, String path, {bool refused = true}) {
 /// Answers the re-check and never anything else.
 class _Lidarr extends FakeApiClient {}
 
+/// A re-check the test answers when it chooses, to act while it runs.
+class _Controlled extends FakeApiClient {
+  final pending = Completer<Response<dynamic>>();
+
+  @override
+  Future<Response<dynamic>> post(
+    String path, {
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+    Duration? receiveTimeout,
+    CancelToken? cancelToken,
+  }) => pending.future;
+}
+
 /// A re-check that waits until it is cancelled, as a slow download would.
 class _Held extends FakeApiClient {
   final _pending = Completer<Response<dynamic>>();
@@ -173,6 +187,82 @@ void main() {
       );
       expect(state.error, isNull);
     });
+
+    test('an answer over files already handed to an import does not tick '
+        'them again', () async {
+      final client = _Controlled();
+      final container = _container(client);
+      addTearDown(container.dispose);
+      _seed(container);
+      final notifier = container.read(manualImportFlowProvider.notifier);
+
+      final pending = notifier.checkAlbumEdition('id:9', _release(12));
+      await Future<void>.delayed(Duration.zero);
+      // While Lidarr checks, the album's matched files go to an import:
+      // the state confirmImport leaves behind, spent and unticked.
+      final spent = {_p301, _p302, _p303};
+      notifier.state = container
+          .read(manualImportFlowProvider)
+          .copyWith(
+            command: const ManualImportCommandStatus(
+              id: 9,
+              name: 'ManualImport',
+              status: 'started',
+            ),
+            submittedPaths: spent,
+            selectedPaths: {'/mnt/Downloads/Other/777.flac'},
+          );
+
+      client.pending.complete(
+        Response<dynamic>(
+          requestOptions: RequestOptions(path: '/api/v1/manualimport'),
+          data: _replyFixture(),
+        ),
+      );
+      await pending;
+
+      final state = container.read(manualImportFlowProvider);
+      expect(state.selectedPaths, {'/mnt/Downloads/Other/777.flac'});
+      // The selection is not wedged on spent files nobody can untick.
+      expect(state.canImportSelected, isTrue);
+    });
+
+    test(
+      'an answer after a flow switch writes nothing to the new flow',
+      () async {
+        final client = _Controlled();
+        final container = _container(client);
+        addTearDown(container.dispose);
+        _seed(container);
+        final notifier = container.read(manualImportFlowProvider.notifier);
+
+        final pending = notifier.checkAlbumEdition('id:9', _release(12));
+        await Future<void>.delayed(Duration.zero);
+        final other = _scanned(999, '/mnt/Downloads/Other/999.flac');
+        notifier.state = container
+            .read(manualImportFlowProvider)
+            .copyWith(
+              service: ServiceKey.radarr,
+              instanceId: 'elsewhere',
+              items: [other],
+              editionCheck: null,
+            );
+
+        client.pending.complete(
+          Response<dynamic>(
+            requestOptions: RequestOptions(path: '/api/v1/manualimport'),
+            data: _replyFixture(),
+          ),
+        );
+        await pending;
+
+        final state = container.read(manualImportFlowProvider);
+        expect(state.service, ServiceKey.radarr);
+        expect(state.items, [other]);
+        expect(state.editionByAlbum, isEmpty);
+        expect(state.editionCheck, isNull);
+      },
+    );
 
     test('cancelling keeps the files, and leaves no error behind', () async {
       final client = _Held();
