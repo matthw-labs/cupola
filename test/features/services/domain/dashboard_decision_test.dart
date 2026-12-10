@@ -369,14 +369,22 @@ void main() {
         ),
         'Manual import',
       );
-      // Readarr has no import wizard in this app; the control says where it
-      // actually goes rather than promising one.
+      // Readarr joined the wizard once its import path was captured, so its
+      // blocked import names the remedy too.
       expect(
         decisionActionLabel(
           DecisionKind.importBlocked,
           target: ServiceKey.readarr,
         ),
-        'Open in Readarr',
+        'Manual import',
+      );
+      // A service with no wizard says where the control goes instead.
+      expect(
+        decisionActionLabel(
+          DecisionKind.importBlocked,
+          target: ServiceKey.bazarr,
+        ),
+        'Open in Bazarr',
       );
       expect(DecisionKind.importBlocked.isFault, isTrue);
     });
