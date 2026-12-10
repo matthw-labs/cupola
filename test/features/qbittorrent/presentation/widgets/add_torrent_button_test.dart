@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
@@ -204,6 +206,47 @@ void main() {
       expect(made.disposed, unorderedEquals(made.created));
     });
 
+    testWidgets('a second tap while the add is in flight sends nothing', (
+      tester,
+    ) async {
+      final gate = Completer<void>();
+      final service = _AddingQbittorrent(addGate: gate);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [qbittorrentServiceProvider.overrideWithValue(service)],
+          child: MaterialApp(
+            theme: AppTheme.darkTheme(),
+            home: const Scaffold(body: Center(child: AddTorrentButton())),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(AddTorrentButton));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Magnet / URL'),
+        'magnet:?xt=urn:btih:abc',
+      );
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Add torrent'));
+      await tester.pump();
+      // The submit is in flight: the button is disabled, so this tap is a
+      // no-op rather than a second racing write.
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, 'Add torrent'),
+            )
+            .onPressed,
+        isNull,
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Add torrent'));
+      await tester.pump();
+
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(service.added, ['magnet:?xt=urn:btih:abc']);
+    });
+
     testWidgets('sends every picked file with its own name and bytes', (
       tester,
     ) async {
@@ -307,6 +350,7 @@ class _AddingQbittorrent implements QbittorrentService {
     this.failure,
     this.landOnFailure = false,
     this.listUnreadable = false,
+    this.addGate,
   });
 
   final added = <String>[];
@@ -314,6 +358,7 @@ class _AddingQbittorrent implements QbittorrentService {
   final Object? failure;
   final bool landOnFailure;
   final bool listUnreadable;
+  final Completer<void>? addGate;
   final _held = <Torrent>[];
 
   @override
@@ -332,6 +377,7 @@ class _AddingQbittorrent implements QbittorrentService {
     String? savePath,
   }) async {
     added.add(url);
+    if (addGate case final gate?) await gate.future;
     if (landOnFailure) _held.add(_torrent('new'));
     if (failure != null) throw failure!;
   }

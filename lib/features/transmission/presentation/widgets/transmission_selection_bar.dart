@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/transmission/presentation/transmission_actions.dart';
+import 'package:cupola/features/settings/data/settings_provider.dart';
+import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/transmission/presentation/transmission_provider.dart';
 
 /// Transmission's selection bar: the three things its list calls can do to
@@ -18,7 +20,11 @@ class TransmissionSelectionBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final selected = ref.watch(selectedTransmissionIdsProvider);
+    final selected = ref.watch(
+      selectedTransmissionIdsProvider(
+        ref.watch(activeInstanceProvider(ServiceKey.transmission))?.id ?? '',
+      ),
+    );
     if (selected.isEmpty) return const SizedBox.shrink();
 
     final ids = selected.toList();
@@ -26,7 +32,19 @@ class TransmissionSelectionBar extends ConsumerWidget {
       count: ids.length,
       cancelKey: const ValueKey('transmission-selection-cancel'),
       onCancel: () {
-        ref.read(selectedTransmissionIdsProvider.notifier).state = {};
+        ref
+                .read(
+                  selectedTransmissionIdsProvider(
+                    ref
+                            .read(
+                              activeInstanceProvider(ServiceKey.transmission),
+                            )
+                            ?.id ??
+                        '',
+                  ).notifier,
+                )
+                .state =
+            {};
       },
       actions: [
         QueueSelectionAction(
@@ -121,7 +139,15 @@ Future<bool> confirmRemoveTransmissionTorrents(
     invalidate: transmissionReadAfterWrite,
   );
   if (ok) {
-    ref.read(selectedTransmissionIdsProvider.notifier).state = {};
+    ref
+            .read(
+              selectedTransmissionIdsProvider(
+                ref.read(activeInstanceProvider(ServiceKey.transmission))?.id ??
+                    '',
+              ).notifier,
+            )
+            .state =
+        {};
   }
   return ok;
 }

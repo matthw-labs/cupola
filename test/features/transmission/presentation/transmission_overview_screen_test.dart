@@ -76,6 +76,55 @@ void main() {
     expect(find.text('Nothing stuck or errored'), findsNothing);
   });
 
+  testWidgets('a torrent stalled only a moment is not counted as a fault', (
+    tester,
+  ) async {
+    // The stall flag flips at any instant the rate touches zero; the queue
+    // calls it stuck only past thirty idle minutes. The Overview must use
+    // that same rule, not the flag alone.
+    await _pump(
+      tester,
+      read: [
+        _torrent(
+          id: 1,
+          name: 'JustStalled.Release',
+          status: 4,
+          isStalled: true,
+          activityDate: DateTime.now().millisecondsSinceEpoch ~/ 1000,
+        ),
+      ],
+    );
+
+    expect(find.byType(DownloadOverviewNotice), findsNothing);
+    expect(find.text('Nothing stuck or errored'), findsOneWidget);
+  });
+
+  testWidgets('a torrent idle past the stuck threshold is counted', (
+    tester,
+  ) async {
+    final twoHoursAgo =
+        DateTime.now()
+            .subtract(const Duration(hours: 2))
+            .millisecondsSinceEpoch ~/
+        1000;
+    await _pump(
+      tester,
+      read: [
+        _torrent(
+          id: 1,
+          name: 'LongStuck.Release',
+          status: 4,
+          isStalled: true,
+          activityDate: twoHoursAgo,
+        ),
+      ],
+    );
+
+    expect(find.byType(DownloadOverviewNotice), findsOneWidget);
+    expect(find.text('1 torrent needs you'), findsOneWidget);
+    expect(find.text('Nothing stuck or errored'), findsNothing);
+  });
+
   testWidgets('each region link is named after the tab it opens', (
     tester,
   ) async {
@@ -309,6 +358,8 @@ TransmissionTorrent _torrent({
   double uploadRatio = 1.4,
   int error = 0,
   String errorString = '',
+  bool isStalled = false,
+  int activityDate = 0,
 }) {
   return TransmissionTorrent.fromJson({
     'id': id,
@@ -326,6 +377,8 @@ TransmissionTorrent _torrent({
     'labels': labels,
     'doneDate': doneDate,
     'error': error,
+    'isStalled': isStalled,
+    'activityDate': activityDate,
     if (errorString.isNotEmpty) 'errorString': errorString,
   });
 }

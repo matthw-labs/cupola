@@ -65,7 +65,11 @@ class _QbittorrentScreenState extends ConsumerState<QbittorrentScreen> {
     // over it.
     ref.watchWhileLive(context, torrentPollingProvider);
     final torrentsAsync = ref.watch(torrentsProvider);
-    final selectedHashes = ref.watch(selectedTorrentHashesProvider);
+    final selectedHashes = ref.watch(
+      selectedTorrentHashesProvider(
+        ref.watch(activeInstanceProvider(ServiceKey.qbittorrent))?.id ?? '',
+      ),
+    );
     final underFaultBand = showsLastReadUnderBand(torrentsAsync);
     // With no fault band, a list that stopped coming back says so
     // (`FaultBand.stale`); a fault band, which says why, wins.
@@ -185,8 +189,7 @@ class _QbittorrentScreenState extends ConsumerState<QbittorrentScreen> {
         listRef.watch(torrentFilterProvider) != TorrentFilter.all ||
         (listRef.watch(torrentCategoryFilterProvider)?.isNotEmpty ?? false) ||
         (listRef.watch(torrentTagFilterProvider)?.isNotEmpty ?? false) ||
-        (listRef.watch(torrentTrackerFilterProvider)?.isNotEmpty ?? false) ||
-        listRef.watch(torrentSearchQueryProvider).trim().isNotEmpty;
+        (listRef.watch(torrentTrackerFilterProvider)?.isNotEmpty ?? false);
     final figures = listRef.watch(serviceKpiProvider(service));
     final delayed = staleAge != null || sampleAge != null;
     final allTorrents = listRef.watch(allTorrentsProvider).value;
@@ -321,7 +324,11 @@ class _QbittorrentScreenState extends ConsumerState<QbittorrentScreen> {
       count == 1 ? '1 torrent' : '$count torrents';
 
   void _toggleSelection(WidgetRef ref, String hash) {
-    final notifier = ref.read(selectedTorrentHashesProvider.notifier);
+    final notifier = ref.read(
+      selectedTorrentHashesProvider(
+        ref.read(activeInstanceProvider(ServiceKey.qbittorrent))?.id ?? '',
+      ).notifier,
+    );
     final current = Set<String>.from(notifier.state);
     if (current.contains(hash)) {
       current.remove(hash);

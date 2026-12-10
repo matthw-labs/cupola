@@ -178,6 +178,7 @@ final transmissionDetailPollingProvider = Provider.autoDispose
 /// Auto-disposed with the queue page, like qBittorrent's: a selection belongs to
 /// the list it was made in, and coming back to the tab starts from nothing
 /// selected rather than from a set whose rows may be gone.
-final selectedTransmissionIdsProvider = StateProvider.autoDispose<Set<String>>(
-  (ref) => {},
-);
+/// Keyed by the active instance id, so a selection made on one daemon never
+/// reads as a selection on another when the lens moves in place.
+final selectedTransmissionIdsProvider = StateProvider.autoDispose
+    .family<Set<String>, String>((ref, instanceId) => {});

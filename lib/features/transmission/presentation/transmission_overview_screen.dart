@@ -11,6 +11,7 @@ import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/transmission/domain/models/transmission_models.dart';
+import 'package:cupola/features/transmission/domain/transmission_queue_order.dart';
 import 'package:cupola/features/transmission/presentation/transmission_overview_provider.dart';
 import 'package:cupola/features/transmission/presentation/transmission_provider.dart';
 import 'package:cupola/features/transmission/presentation/transmission_screen.dart'
@@ -85,7 +86,16 @@ class _TransmissionAttention extends ConsumerWidget {
     // list already read still holds the faults, and dropping them would hide a
     // broken torrent behind a Retry the page offers elsewhere.
     final queue = reading.value;
-    final faults = queue?.where((torrent) => torrent.warning != null).toList();
+    // The Queue tab's own fault rule, so the two surfaces cannot disagree: a
+    // blocking error, or an in-flight fault (a stall past the stuck threshold,
+    // not the stall flag alone, which flips at any instant the rate touches
+    // zero). `warning` alone would count a just-stalled torrent the queue
+    // still files under Downloading, and miss nothing else.
+    final now = DateTime.now();
+    bool isFault(TransmissionTorrent torrent) =>
+        TransmissionQueueGroup.of(torrent, now) ==
+        TransmissionQueueGroup.attention;
+    final faults = queue?.where(isFault).toList();
     if (faults != null && faults.isNotEmpty) {
       final single = faults.singleOrNull;
       final instance = ref.watch(
@@ -130,12 +140,12 @@ class _TransmissionAttention extends ConsumerWidget {
         loadingLabel: 'Loading what needs you',
         onRetry: () => ref.invalidate(transmissionTorrentsProvider),
         skeleton: const ServiceOverviewRowsSkeleton(rows: 2),
-        isEmpty: (items) => !items.any((torrent) => torrent.warning != null),
+        isEmpty: (items) => !items.any(isFault),
         emptyBuilder: const ServiceOverviewEmpty(
           icon: Icons.check_circle_outline_rounded,
           label: 'Nothing stuck or errored',
         ),
-        // A torrent with a warning was drawn above, as the notice, so the list
+        // A torrent with a fault was drawn above, as the notice, so the list
         // that gets here is always empty and the empty state above is the one
         // that draws. The arm exists because `isEmpty` cannot be the only one.
         data: (items) => const SizedBox.shrink(),

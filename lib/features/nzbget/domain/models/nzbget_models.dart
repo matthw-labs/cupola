@@ -334,6 +334,15 @@ class NzbgetCategory {
   final String name;
 }
 
+/// The three views one `config` answer carries, parsed once: NZBGet has no
+/// per-section read, so feeds, categories and servers all come out of the
+/// same document, and nothing but these records leaves the client.
+typedef NzbgetConfig = ({
+  List<NzbgetFeed> feeds,
+  List<NzbgetCategory> categories,
+  List<NzbgetServer> servers,
+});
+
 /// Converts the `config` array (`{Name, Value}`) into category names, in the
 /// order NZBGet numbers them.
 ///

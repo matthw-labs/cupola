@@ -88,19 +88,11 @@ final torrentFilterProvider = StateProvider<TorrentFilter>(
   (ref) => TorrentFilter.all,
 );
 
-final torrentSortProvider = StateProvider<TorrentSort>(
-  (ref) => TorrentSort.addedOn,
-);
-
-final torrentSortReverseProvider = StateProvider<bool>((ref) => true);
-
 final torrentCategoryFilterProvider = StateProvider<String?>((ref) => null);
 
 final torrentTagFilterProvider = StateProvider<String?>((ref) => null);
 
 final torrentTrackerFilterProvider = StateProvider<String?>((ref) => null);
-
-final torrentSearchQueryProvider = StateProvider<String>((ref) => '');
 
 /// The whole torrent list, in the order the person chose.
 ///
@@ -128,12 +120,12 @@ final torrentSearchQueryProvider = StateProvider<String>((ref) => '');
 /// retained list is as old as.
 final allTorrentsProvider = FutureProvider<List<Torrent>>((ref) async {
   final service = ref.watch(qbittorrentServiceProvider);
-  final sort = ref.watch(torrentSortProvider);
-  final reverse = ref.watch(torrentSortReverseProvider);
   final noteRead = ref.queueReadNoter(ServiceKey.qbittorrent);
   final data = await service.mainData();
   noteRead();
-  return sortTorrents(data.torrents, sort, reverse: reverse);
+  // The browser owns the sort the person sees; the copy keeps the order it
+  // had, added-on newest first, for every reader that takes the list whole.
+  return sortTorrents(data.torrents, TorrentSort.addedOn, reverse: true);
 }, retry: noProviderRetry);
 
 final availableCategoriesProvider = Provider<List<String>>((ref) {
@@ -167,18 +159,15 @@ final availableTrackersProvider = Provider<List<String>>((ref) {
   return trackers.toList()..sort();
 });
 
-/// The list as the tab, the chips and the search narrow it, all on the phone
-/// over [allTorrentsProvider]'s answer: no request of its own, so a new tab or
-/// a letter typed in the search costs nothing on the wire.
+/// The list as the tab and the chips narrow it, all on the phone over
+/// [allTorrentsProvider]'s answer: no request of its own, so a new tab costs
+/// nothing on the wire. The browser's own search box narrows the rows it is
+/// handed, so no search state lives here for a stale term to resurrect.
 final torrentsProvider = FutureProvider<List<Torrent>>((ref) async {
   final filter = ref.watch(torrentFilterProvider);
   final categoryFilter = ref.watch(torrentCategoryFilterProvider);
   final tagFilter = ref.watch(torrentTagFilterProvider);
   final trackerFilter = ref.watch(torrentTrackerFilterProvider);
-  final searchQuery = ref
-      .watch(torrentSearchQueryProvider)
-      .trim()
-      .toLowerCase();
 
   var torrents = [
     for (final t in await ref.watch(allTorrentsProvider.future))
@@ -195,17 +184,6 @@ final torrentsProvider = FutureProvider<List<Torrent>>((ref) async {
 
   if (trackerFilter != null) {
     torrents = torrents.where((t) => t.trackerDomain == trackerFilter).toList();
-  }
-
-  if (searchQuery.isNotEmpty) {
-    torrents = torrents
-        .where(
-          (t) =>
-              t.name.toLowerCase().contains(searchQuery) ||
-              t.category.toLowerCase().contains(searchQuery) ||
-              t.tags.any((tag) => tag.toLowerCase().contains(searchQuery)),
-        )
-        .toList();
   }
 
   return torrents;
@@ -269,9 +247,10 @@ final transferInfoProvider = FutureProvider<TransferInfo>((ref) async {
   return (await service.mainData()).transfer;
 }, retry: noProviderRetry);
 
-final selectedTorrentHashesProvider = StateProvider.autoDispose<Set<String>>(
-  (ref) => {},
-);
+/// Keyed by the active instance id, so a selection made on one connection
+/// never reads as a selection on another when the lens moves in place.
+final selectedTorrentHashesProvider = StateProvider.autoDispose
+    .family<Set<String>, String>((ref, instanceId) => {});
 
 /// The torrent list's live refresh, for as long as the list is what the user is
 /// looking at.

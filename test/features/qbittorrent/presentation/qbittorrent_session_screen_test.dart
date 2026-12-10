@@ -85,7 +85,14 @@ class _RecordingQbittorrent extends QbittorrentService {
   }
 }
 
-Future<({_RecordingQbittorrent service, List<int> reads, String instanceId})>
+Future<
+  ({
+    _RecordingQbittorrent service,
+    List<int> reads,
+    List<int> preferenceReads,
+    String instanceId,
+  })
+>
 _pump(
   WidgetTester tester, {
   TransferInfo? info,
@@ -96,6 +103,7 @@ _pump(
 }) async {
   final service = _RecordingQbittorrent()..failWith = failWith;
   final reads = <int>[];
+  final preferenceReads = <int>[];
   final settings = configured
       ? settingsWith(qbittorrentUrl: 'https://qb.test')
       : settingsWith();
@@ -118,6 +126,7 @@ _pump(
           return info ?? _info();
         }),
         qbittorrentPreferencesProvider.overrideWith((ref) async {
+          preferenceReads.add(1);
           if (preferencesError case final error?) throw error;
           return preferences ?? _prefs();
         }),
@@ -130,7 +139,12 @@ _pump(
     ),
   );
   await tester.pumpAndSettle();
-  return (service: service, reads: reads, instanceId: instanceId);
+  return (
+    service: service,
+    reads: reads,
+    preferenceReads: preferenceReads,
+    instanceId: instanceId,
+  );
 }
 
 Finder _field() => find.descendant(
@@ -157,6 +171,26 @@ void main() {
       find.semantics.byLabel('Download limit, 2.0\u00A0MB/\u2060s'),
       findsOne,
     );
+  });
+
+  testWidgets('pulling to refresh re-reads the preferences too', (
+    tester,
+  ) async {
+    final harness = await _pump(tester);
+    final before = harness.preferenceReads.length;
+    expect(before, greaterThan(0));
+
+    // The pull's own callback: the gesture's physics are the framework's,
+    // the wiring that re-reads the preferences is this page's.
+    final indicator = tester.widget<RefreshIndicator>(
+      find.byType(RefreshIndicator),
+    );
+    final refreshing = indicator.onRefresh.call();
+    await tester.pump(const Duration(seconds: 1));
+    await refreshing;
+    await tester.pumpAndSettle();
+
+    expect(harness.preferenceReads.length, greaterThan(before));
   });
 
   testWidgets('a limit is written in bytes, from the dialog KB/s', (

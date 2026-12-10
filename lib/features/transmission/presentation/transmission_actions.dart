@@ -8,6 +8,8 @@ import 'package:cupola/core/utils/service_action.dart';
 
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
+import 'package:cupola/core/utils/unit_space.dart';
+import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/home/data/home_live.dart';
 import 'package:cupola/features/transmission/data/transmission_client.dart';
 import 'package:cupola/features/transmission/domain/models/transmission_models.dart';
@@ -248,4 +250,47 @@ Future<TransmissionAddVerdict> runTransmissionAdd(
     }
   }
   return report.verdict;
+}
+
+/// Asks for one torrent's own limit and writes it, in the API's KB/s.
+///
+/// The row menu and the detail page's Actions tab ask the same question, so
+/// the dialog, its start value and the write live here once. The field
+/// starts from the limit the daemon reported when there is one in force:
+/// Transmission keeps the number while the `*Limited` flag is off, so a
+/// limit that is switched off starts empty rather than at a figure that is
+/// not being applied. Zero is how *no limit* is written, and a result that
+/// is not a figure writes nothing rather than clearing a live limit.
+Future<void> setTransmissionTorrentLimit(
+  BuildContext context,
+  WidgetRef ref,
+  TransmissionTorrent torrent, {
+  required bool isDownload,
+}) async {
+  final currentKb = isDownload ? torrent.downloadLimit : torrent.uploadLimit;
+  final inForce = isDownload ? torrent.downloadLimited : torrent.uploadLimited;
+  final result = await showSpeedLimitDialog(
+    context,
+    title: isDownload ? 'Download limit' : 'Upload limit',
+    currentLimitBytes: inForce && currentKb > 0 ? currentKb * 1024 : 0,
+  );
+  if (result == null || !context.mounted) return;
+  final bytes = result.bytesPerSecond;
+  if (bytes == null) return;
+  final kb = (bytes / 1024).round();
+  final label = kb == 0 ? 'cleared' : withUnit(kb, 'KB/s');
+  await runTransmissionAction(
+    context,
+    ref,
+    action: (c) => isDownload
+        ? c.setSpeedLimits([torrent.rpcId], downloadKbPerSec: kb)
+        : c.setSpeedLimits([torrent.rpcId], uploadKbPerSec: kb),
+    successMessage: isDownload
+        ? 'Download limit set to $label'
+        : 'Upload limit set to $label',
+    failureMessage: isDownload
+        ? 'Could not set the download limit'
+        : 'Could not set the upload limit',
+    invalidate: transmissionReadAfterWrite,
+  );
 }

@@ -66,8 +66,15 @@ final nzbgetHistoryProvider = FutureProvider<List<NzbgetHistoryItem>>((
   return ref.watch(nzbgetClientProvider).history();
 }, retry: noProviderRetry);
 
+/// The one `config` read feeds, categories and servers derive from, so a
+/// session fetches the document at most once however many of those surfaces
+/// it opens.
+final nzbgetConfigProvider = FutureProvider<NzbgetConfig>((ref) async {
+  return ref.watch(nzbgetClientProvider).config();
+}, retry: noProviderRetry);
+
 final nzbgetFeedsProvider = FutureProvider<List<NzbgetFeed>>((ref) async {
-  return ref.watch(nzbgetClientProvider).feeds();
+  return (await ref.watch(nzbgetConfigProvider.future)).feeds;
 }, retry: noProviderRetry);
 
 final nzbgetMessagesProvider = FutureProvider<List<NzbgetMessage>>((ref) async {
@@ -78,22 +85,23 @@ final nzbgetMessagesProvider = FutureProvider<List<NzbgetMessage>>((ref) async {
 final nzbgetCategoriesProvider = FutureProvider<List<NzbgetCategory>>((
   ref,
 ) async {
-  return ref.watch(nzbgetClientProvider).categories();
+  return (await ref.watch(nzbgetConfigProvider.future)).categories;
 }, retry: noProviderRetry);
 
 /// The configured news servers, for the Servers tab.
 final nzbgetServersProvider = FutureProvider<List<NzbgetServer>>((ref) async {
-  return ref.watch(nzbgetClientProvider).servers();
+  return (await ref.watch(nzbgetConfigProvider.future)).servers;
 }, retry: noProviderRetry);
 
 /// The queue rows a long press selected, by NZBID.
 ///
 /// The same shape qBittorrent's `selectedTorrentHashesProvider` has, because
-/// the selection bar is the same bar: a plain set, cleared when the connection
-/// changes (`NzbgetScreen` keys its browser on the active instance).
-final selectedNzbgetIdsProvider = StateProvider.autoDispose<Set<int>>(
-  (ref) => const {},
-);
+/// the selection bar is the same bar. Keyed by the active instance id: NZBIDs
+/// are small integers every NZBGet server reuses, so a selection made on one
+/// connection must never read as a selection on another when the lens moves
+/// in place.
+final selectedNzbgetIdsProvider = StateProvider.autoDispose
+    .family<Set<int>, String>((ref, instanceId) => const {});
 
 /// The queue's live refresh, for as long as the queue is the page on screen
 /// (`watchWhileLive`): every three seconds, as qBittorrent's, and never over a
