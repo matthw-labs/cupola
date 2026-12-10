@@ -361,7 +361,8 @@ class _ResourceLineState extends ConsumerState<_ResourceLine> {
 /// an em dash, never a zero.
 String _resourceLine(TrueNasAppStats? stats) {
   final cpu = formatPercent(stats?.cpuPercent ?? double.nan);
-  final memory = formatSize(stats?.memoryBytes ?? 0);
+  final memoryBytes = stats?.memoryBytes;
+  final memory = memoryBytes == null ? '—' : formatSize(memoryBytes);
   final network = stats?.networkBytesPerSecond;
   final networkText = network == null ? '—' : formatBytesPerSecond(network);
   return [

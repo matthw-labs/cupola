@@ -224,13 +224,10 @@ final class TrueNasInstallJob {
     final attrs = args is List && args.isNotEmpty
         ? mapOrNull(args.first)
         : null;
-    final percent = doubleOrNull(progress?['percent']);
     return TrueNasInstallJob(
       id: id,
       state: state,
-      percent: percent == null || !percent.isFinite
-          ? null
-          : percent.round().clamp(0, 100),
+      percent: _percentOf(progress?['percent']),
       description: stringOrNull(progress?['description']),
       error: _serverReason({'reason': stringOrNull(map['error'])}),
       version: stringOrNull(attrs?['version']),

@@ -60,6 +60,7 @@ TrueNasPool _pool({
   DateTime? endedAt,
   int? percentage,
   int? errors,
+  bool? paused,
 }) {
   final scan = <String, dynamic>{};
   if (function != null) scan['function'] = function;
@@ -69,6 +70,7 @@ TrueNasPool _pool({
   }
   if (percentage != null) scan['percentage'] = percentage;
   if (errors != null) scan['errors'] = errors;
+  if (paused != null) scan['pause'] = paused;
   return TrueNasPool.fromJson({
     'id': 1,
     'name': name,
@@ -276,6 +278,46 @@ void main() {
       );
       expect(outcome.label, 'Scrubbing\u00A0· 42%');
       expect(outcome.tone, StatusTone.info);
+    });
+
+    test('a paused scrub reads stopped in the neutral tone, not scrubbing', () {
+      final outcome = scrubOutcome(
+        _pool(
+          function: 'SCRUB',
+          state: 'SCANNING',
+          percentage: 42,
+          paused: true,
+        ),
+        now: _now,
+      );
+      expect(outcome.state, ProtectionState.stopped);
+      expect(outcome.label, 'Scrub stopped at 42%');
+      expect(outcome.tone, StateWord.stopped.tone);
+    });
+
+    test('a paused scrub with no percentage reads stopped alone', () {
+      final outcome = scrubOutcome(
+        _pool(function: 'SCRUB', state: 'PAUSED'),
+        now: _now,
+      );
+      expect(outcome.state, ProtectionState.stopped);
+      expect(outcome.label, 'Scrub stopped');
+      expect(outcome.tone, StateWord.stopped.tone);
+    });
+
+    test('a finished scrub with no reported error count is not clean', () {
+      final outcome = scrubOutcome(
+        _pool(
+          function: 'SCRUB',
+          state: 'FINISHED',
+          endedAt: _now.subtract(const Duration(days: 2)),
+        ),
+        now: _now,
+      );
+      expect(outcome.state, ProtectionState.finishedUnknownErrors);
+      expect(outcome.label, 'Finished');
+      expect(outcome.tone, StateWord.stopped.tone);
+      expect(_plain(outcome.text(now: _now)), 'Finished 2 days ago');
     });
 
     test('a resilver is never a scrub', () {
@@ -655,6 +697,47 @@ void main() {
         ' 2 pools have not been scrubbed for over 35 days.',
       );
     });
+
+    test(
+      'two overdue pools with 7 day tasks are not called 35 days overdue',
+      () {
+        TrueNasProtectionTask scrubTask(String pool, int threshold) =>
+            TrueNasProtectionTask.fromJson(TrueNasTaskKind.scrub, {
+              'id': 1,
+              'pool_name': pool,
+              'enabled': true,
+              'threshold': threshold,
+            });
+        final summary = protectionSummary(
+          tasks: _tasks(
+            replication: [ranYesterday],
+            scrub: [scrubTask('archive', 7), scrubTask('media', 14)],
+          ),
+          pools: [
+            _pool(
+              name: 'archive',
+              function: 'SCRUB',
+              state: 'FINISHED',
+              endedAt: _now.subtract(const Duration(days: 20)),
+              errors: 0,
+            ),
+            _pool(
+              name: 'media',
+              function: 'SCRUB',
+              state: 'FINISHED',
+              endedAt: _now.subtract(const Duration(days: 20)),
+              errors: 0,
+            ),
+          ],
+          now: _now,
+        )!;
+        expect(
+          _plain(summary.rest),
+          contains('2 pools have not been scrubbed for over 7 days.'),
+        );
+        expect(_plain(summary.rest), isNot(contains('35 days')));
+      },
+    );
 
     test('a pool never scrubbed with no task is named', () {
       final summary = protectionSummary(

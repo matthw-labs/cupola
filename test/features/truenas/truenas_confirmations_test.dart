@@ -9,6 +9,7 @@ import 'package:cupola/features/truenas/data/virt_api.dart';
 import 'package:cupola/features/truenas/domain/models/app.dart';
 import 'package:cupola/features/truenas/domain/models/virt_instance.dart';
 import 'package:cupola/features/truenas/presentation/apps/truenas_app_actions.dart';
+import 'package:cupola/features/truenas/presentation/apps/truenas_apps_providers.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 import 'package:cupola/features/truenas/presentation/virt/truenas_virt_detail_screen.dart';
 import 'package:cupola/features/truenas/presentation/virt/truenas_virt_providers.dart';
@@ -178,6 +179,73 @@ void main() {
       await _answer(tester, 'Upgrade app');
       expect(client.calls, ['app.upgrade']);
     });
+
+    testWidgets(
+      'an upgrade reads the rollback versions and the upgrade summary again',
+      (tester) async {
+        var rollbackReads = 0;
+        var summaryReads = 0;
+        final client = _RecordingClient();
+        await tester.pumpWidget(
+          ProviderScope(
+            retry: (_, _) => null,
+            overrides: [
+              ...await settingsScopeOverrides(
+                configured: const [ServiceKey.truenas],
+              ),
+              capabilityOverride({
+                'truenas': const CapabilityGrant.readWrite(),
+              }),
+              truenasAppsApiProvider.overrideWithValue(TrueNasAppsApi(client)),
+              truenasAppRollbackVersionsProvider.overrideWith((
+                ref,
+                name,
+              ) async {
+                rollbackReads++;
+                return const ['1.0'];
+              }),
+              truenasAppUpgradeSummaryProvider.overrideWith((ref, name) async {
+                summaryReads++;
+                return const TrueNasUpgradeSummary(upgradeVersion: '2.0');
+              }),
+            ],
+            child: MaterialApp(
+              home: Consumer(
+                builder: (context, ref, _) {
+                  ref.watch(truenasAppRollbackVersionsProvider('plex'));
+                  ref.watch(truenasAppUpgradeSummaryProvider('plex'));
+                  return Scaffold(
+                    body: Center(
+                      child: FilledButton(
+                        onPressed: () => appLifecycleAction(
+                          context,
+                          ref,
+                          app: _plex,
+                          action: AppAction.upgrade,
+                        ),
+                        child: const Text('Go'),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(rollbackReads, 1);
+        expect(summaryReads, 1);
+
+        await tester.tap(find.text('Go'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Upgrade app'));
+        await tester.pumpAndSettle();
+
+        expect(client.calls, ['app.upgrade']);
+        expect(rollbackReads, 2);
+        expect(summaryReads, 2);
+      },
+    );
 
     testWidgets('start is one tap: no question, it runs at once', (
       tester,

@@ -25,13 +25,16 @@ Map<String, Object?> truenasDate(DateTime at) => {
 };
 
 /// A pool row as `pool.query` answers it. [scanEnded] gives its last scrub,
-/// finished then; without it the pool was never scrubbed.
+/// finished then; without it the pool was never scrubbed. [scan] overrides
+/// the whole scan object, for a paused scrub or a finished one whose error
+/// count TrueNAS did not send.
 Map<String, Object?> protectionPool({
   required int id,
   required String name,
   DateTime? scanEnded,
   String status = 'ONLINE',
   bool healthy = true,
+  Map<String, Object?>? scan,
 }) => {
   'id': id,
   'name': name,
@@ -39,7 +42,9 @@ Map<String, Object?> protectionPool({
   'healthy': healthy,
   'size': 47960000000000,
   'allocated': 34300000000000,
-  if (scanEnded != null)
+  if (scan != null)
+    'scan': scan
+  else if (scanEnded != null)
     'scan': {
       'function': 'SCRUB',
       'state': 'FINISHED',

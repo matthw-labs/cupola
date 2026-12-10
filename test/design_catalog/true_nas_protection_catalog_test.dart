@@ -246,6 +246,37 @@ void main() {
     ],
   );
 
+  // A paused scrub and a finished scrub with no reported error count: the
+  // paused one reads stopped (and can be run again), the finished one reads
+  // Finished neutral, never green Clean.
+  final pausedAndUnreported = protectionWorld(
+    pools: [
+      protectionPool(
+        id: 1,
+        name: 'tank',
+        scan: const {
+          'function': 'SCRUB',
+          'state': 'SCANNING',
+          'percentage': 42.0,
+          'pause': true,
+        },
+      ),
+      protectionPool(
+        id: 2,
+        name: 'backup',
+        scan: {
+          'function': 'SCRUB',
+          'state': 'FINISHED',
+          'end_time': truenasDate(now.subtract(const Duration(days: 2))),
+        },
+      ),
+    ],
+    scrubs: [
+      protectionScrub(id: 1, pool: 'tank'),
+      protectionScrub(id: 2, pool: 'backup'),
+    ],
+  );
+
   catalogCard(
     'TrueNasProtection',
     width: 1328,
@@ -267,6 +298,15 @@ void main() {
         width: 390,
         height: 844,
         overrides: _backend(failure),
+      ),
+      CatalogScene(
+        'Protection · a paused scrub reads Scrub stopped at 42% neutral '
+        'with Run now offered, and a finished scrub with no reported error '
+        'count reads Finished neutral, not Clean',
+        (_) => trueNasPhone(_protectionTab()),
+        width: 390,
+        height: 844,
+        overrides: _backend(pausedAndUnreported),
       ),
       CatalogScene(
         'Protection · no tasks at all: the pools are present and never '

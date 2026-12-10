@@ -30,6 +30,7 @@ Several web pages (portals) replace the single `Open` button with a **Portals** 
 - Two containers on one folder (Vaultwarden): `postgres · as /var/lib/postgresql` and `permissions · as /mnt/permission/postgres_postgres_data · read only`, both under the same host folder.
 - Running: a container, a port, five folders (two long paths that differ only at the end, an anonymous Docker volume) and notes, with an earlier version (`Go back to package 1.12.3`, `Now 1.12.4 · …`).
 - Running, live figures: the resource line under the state, `CPU 3% · Memory 612 MB · Network 1.2 MB/s`.
+- Running, a figure missing: the resource line reads `CPU 3% · Memory — · Network —`; a figure the event lacks is a dash, never `0 B`.
 - Update available, the app moves: 6.0.4 to 6.1.0 with its package (2.4.1 to 2.5.0) under the changelog, the stop sentence, and an earlier package to go back to.
 - Update available, package only: `Package 1.6.58 to 1.6.59`, the line that Plex itself stays at 1.37.5, and `Update package to 1.6.59`.
 - Update available, summary loading: a shimmer where the versions go, and `Update`, never a version that can still change.

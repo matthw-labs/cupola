@@ -116,8 +116,10 @@ String scrubPausedTitle(double? percent) => percent == null
     ? 'Scrub stopped'
     : 'Scrub stopped at ${formatPercent(percent)}';
 
-/// The dim line under a stopped scrub: what Resume does.
-const scrubResumeHint = 'Resume picks it up where it stopped.';
+/// The dim line under a stopped scrub: what starting it again does. The
+/// START call is not verified to pick a paused scrub up where it stopped,
+/// so the words promise only that it starts again.
+const scrubResumeHint = 'The scrub waits until you start it again.';
 
 /// The line under a running scrub: `About 2 h left · no errors so far`. A
 /// scrub that reports errors reads `· 3 errors so far`; the amber clause is the
