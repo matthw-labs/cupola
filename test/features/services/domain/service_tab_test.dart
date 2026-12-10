@@ -83,6 +83,16 @@ void main() {
       expect(ServiceTab.auditLog.label, 'Audit log');
     });
 
+    test('SABnzbd orders Feeds after Servers, as NZBGet does', () {
+      expect(tabsFor(ServiceKey.sabnzbd), [
+        ServiceTab.overview,
+        ServiceTab.queue,
+        ServiceTab.history,
+        ServiceTab.servers,
+        ServiceTab.feeds,
+      ]);
+    });
+
     test('the four arrs share one bar, exactly', () {
       // Same record types in the same order, so a user who has learned Radarr
       // has learned Sonarr.

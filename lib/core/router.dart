@@ -1294,6 +1294,8 @@ RouteBase _sabnzbdRoutes() => _serviceRoutes(
     ),
     ServiceTab.servers: (state) =>
         const SabnzbdServersScreen(topPadding: _serviceTabTopPadding),
+    ServiceTab.feeds: (state) =>
+        const SabnzbdFeedsScreen(topPadding: _serviceTabTopPadding),
   },
 );
 

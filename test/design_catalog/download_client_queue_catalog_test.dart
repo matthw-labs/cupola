@@ -2,15 +2,20 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/core/widgets/app_bottom_sheet.dart';
 import 'package:cupola/core/widgets/service_overview.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_screen.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_session_screen.dart';
 import 'package:cupola/features/qbittorrent/presentation/widgets/torrent_tile.dart';
 import 'package:cupola/features/services/domain/download_queue_sort.dart';
+import 'package:cupola/features/sabnzbd/presentation/sabnzbd_provider.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_screen.dart';
+import 'package:cupola/features/sabnzbd/presentation/widgets/add_nzb_button.dart';
+import 'package:cupola/features/sabnzbd/presentation/sabnzbd_tab_screens.dart';
 import 'package:cupola/core/widgets/download_queue_tile.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_screen.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_tab_screens.dart';
@@ -270,6 +275,58 @@ void main() {
         id: 'transmission-torrent-trackers',
         act: _openTrackersTab,
       ),
+      // At the end, after every act that needs a pointer: the sheet is long,
+      // and a gesture act this far down it lands past the window the harness
+      // grows for its acts. None of these needs one (the sheet is opened
+      // through the button's own ref, the selection is set through its
+      // provider, the feeds are at rest).
+      CatalogScene(
+        'SABnzbd Queue · add by file',
+        (_) => _addSheetOpen(
+          _serviceQueue(
+            ServiceKey.sabnzbd,
+            const SabnzbdScreen(
+              showAppBar: false,
+              topPadding: ServiceOverviewPage.hostedTopPadding,
+            ),
+          ),
+        ),
+        width: 390,
+        height: 1000,
+        id: 'sabnzbd-add-by-file',
+        overrides: [
+          sabnzbdCategoriesProvider.overrideWith(
+            (ref) async => const ['*', 'movies', 'tv'],
+          ),
+        ],
+      ),
+      CatalogScene(
+        'SABnzbd Queue · selection',
+        (_) => _serviceQueue(
+          ServiceKey.sabnzbd,
+          const SabnzbdScreen(
+            showAppBar: false,
+            topPadding: ServiceOverviewPage.hostedTopPadding,
+          ),
+        ),
+        width: 390,
+        height: 1000,
+        id: 'sabnzbd-queue-selection',
+        act: _selectTwoSabnzbdJobs,
+      ),
+      CatalogScene(
+        'SABnzbd Feeds',
+        (_) => _serviceTab(
+          ServiceKey.sabnzbd,
+          ServiceTab.feeds,
+          const SabnzbdFeedsScreen(
+            topPadding: ServiceOverviewPage.hostedTopPadding,
+          ),
+        ),
+        width: 390,
+        height: 800,
+        id: 'sabnzbd-feeds',
+      ),
     ],
   );
 }
@@ -399,6 +456,35 @@ Future<void> _openTrackersTab(WidgetTester tester, Finder scene) async {
   await tester.pumpAndSettle();
 }
 
+/// The Add sheet as it stands open over the queue: the page under the modal
+/// barrier, and the panel risen from the bottom edge. An open sheet is a
+/// route of its own on the root navigator and paints above the page, outside
+/// the sheet this capture takes, so the scene draws the same panel in place,
+/// as the InviteSheet card does.
+Widget _addSheetOpen(Widget queue) => Builder(
+  builder: (context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      queue,
+      const ColoredBox(color: Colors.black54),
+      Align(
+        alignment: Alignment.bottomCenter,
+        // The panel at the height the sheet itself takes it: drawn in place
+        // it would otherwise stretch to the scene's height.
+        child: SizedBox(
+          height: 400,
+          child: AppBottomSheet(
+            title: 'Add NZB',
+            icon: Icons.add_link_rounded,
+            accent: ServiceKey.sabnzbd.accent,
+            child: SabnzbdAddNzbForm(),
+          ),
+        ),
+      ),
+    ],
+  ),
+);
+
 Future<void> _openSort(WidgetTester tester, Finder scene) async {
   final sort = find.descendant(of: scene, matching: find.text('Sort'));
   if (sort.evaluate().isNotEmpty) await tester.tap(sort);
@@ -525,6 +611,31 @@ Future<void> _selectTwoJobs(WidgetTester tester, Finder scene) async {
   await tester.longPress(tiles.at(0));
   await tester.pump(const Duration(milliseconds: 100));
   await tester.tap(tiles.at(1));
+  await tester.pump(const Duration(milliseconds: 100));
+  expect(
+    find.descendant(of: scene, matching: find.text('2 selected')),
+    findsOneWidget,
+  );
+}
+
+/// SABnzbd's selection, set through its selection provider rather than a
+/// pointer gesture: its first job sits past the scene's clip on the long
+/// sheet (its sections put a page of rows above it), where no gesture lands
+/// in this harness. The long-press that sets exactly this state is proven in
+/// the screen's own widget tests; this scene draws what it leads to.
+Future<void> _selectTwoSabnzbdJobs(WidgetTester tester, Finder scene) async {
+  final firstTile = find.descendant(
+    of: scene,
+    matching: find.byType(DownloadQueueTile),
+  );
+  final container = ProviderScope.containerOf(
+    tester.element(firstTile.at(0)),
+    listen: false,
+  );
+  final queue = await container.read(sabnzbdQueueProvider.future);
+  container.read(selectedSabnzbdIdsProvider.notifier).state = {
+    for (final slot in queue.slots.take(2)) slot.nzoId,
+  };
   await tester.pump(const Duration(milliseconds: 100));
   expect(
     find.descendant(of: scene, matching: find.text('2 selected')),

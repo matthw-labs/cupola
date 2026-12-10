@@ -1,0 +1,1 @@
+{"config":{"rss":[{"name":"zzprobe","uri":["http://127.0.0.1:9/rss.xml"],"cat":"*","pp":"","script":"","enable":1,"priority":-100,"filter0":["","","","A","*",-100,"1"]}]}}

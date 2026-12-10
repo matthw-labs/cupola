@@ -12,6 +12,7 @@ import 'package:cupola/core/utils/date_format.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/sabnzbd/domain/models/sabnzbd_models.dart';
+import 'package:cupola/features/sabnzbd/presentation/sabnzbd_actions.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_provider.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_overview_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
@@ -359,6 +360,155 @@ class SabnzbdServersScreen extends ConsumerWidget {
             _ServerConfigSection(
               value: configs,
               onRetry: () => _refreshConfigs(ref),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// SABnzbd's configured RSS feeds: what each one reads, where from, and
+/// whether it is on.
+///
+/// NZBGet's Feeds tab is the shape (one row a feed, over `ServiceListPage`),
+/// with the two actions SABnzbd confirms: reading every feed now, and turning
+/// one feed on or off by name. Adding, editing or removing a feed is not
+/// confirmed offline and is not offered. A feed's filters are shown as a
+/// count only: what a filter entry means was never confirmed.
+class SabnzbdFeedsScreen extends ConsumerWidget {
+  const SabnzbdFeedsScreen({super.key, this.topPadding = 0});
+
+  final double topPadding;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final configured = ref.watch(
+      currentSettingsProvider.select(
+        (settings) => settings.isServiceConfigured(ServiceKey.sabnzbd),
+      ),
+    );
+    if (!configured) {
+      return NotConfiguredPlaceholder.forService(ServiceKey.sabnzbd);
+    }
+    return ServiceListPage<SabnzbdFeed>.unsummarised(
+      service: ServiceKey.sabnzbd,
+      topPadding: topPadding,
+      value: ref.watch(sabnzbdFeedsProvider),
+      serviceName: 'SABnzbd feeds',
+      emptyIcon: Icons.rss_feed_rounded,
+      emptyTitle: 'No configured feeds',
+      emptyMessage: 'Add an RSS feed in SABnzbd to see it here.',
+      onRetry: () => ref.invalidate(sabnzbdFeedsProvider),
+      header: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: OutlinedButton.icon(
+          icon: const Icon(Icons.refresh_rounded, size: DesignTokens.sizeIcon),
+          label: const Text('Read now'),
+          onPressed: () => runSabnzbdAction(
+            context,
+            ref,
+            action: (client) => client.readRssNow(),
+            successMessage: 'Feeds read',
+            failureMessage: 'Could not read the feeds',
+            invalidate: [
+              sabnzbdFeedsProvider,
+              sabnzbdQueueProvider,
+              sabnzbdHistoryProvider,
+            ],
+          ),
+        ),
+      ),
+      rowBuilder: (feed) => _SabnzbdFeedRow(feed: feed),
+    );
+  }
+}
+
+class _SabnzbdFeedRow extends ConsumerWidget {
+  const _SabnzbdFeedRow({required this.feed});
+
+  final SabnzbdFeed feed;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final tone = feed.enabled ? StatusTone.success : StatusTone.neutral;
+    final color = statusToneColor(
+      theme.colorScheme,
+      tone,
+      surface: theme.colorScheme.surfaceContainer,
+    );
+    final name = feed.name.isEmpty ? 'Unnamed feed' : feed.name;
+    final hosts = feed.hosts.isEmpty
+        ? 'Address unavailable'
+        : feed.hosts.join(', ');
+    final category = feed.category.isEmpty ? 'No category' : feed.category;
+    final filters = feed.filterCount == 1
+        ? '1 filter'
+        : '${feed.filterCount} filters';
+    final state = feed.enabled ? 'Enabled' : 'Disabled';
+    final detail = '$hosts\u00A0· $category\u00A0· $filters';
+    final spoken = '$name, $state, $hosts, $category, $filters';
+
+    void toggle(bool value) {
+      runSabnzbdAction(
+        context,
+        ref,
+        action: (client) => client.setFeedEnabled(feed.name, value),
+        successMessage: value ? 'Feed enabled' : 'Feed disabled',
+        failureMessage: value
+            ? 'Could not enable the feed'
+            : 'Could not disable the feed',
+        invalidate: [sabnzbdFeedsProvider],
+      );
+    }
+
+    return Semantics(
+      container: true,
+      label: spoken,
+      explicitChildNodes: true,
+      child: AppCard.outlined(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Row(
+          children: [
+            Icon(
+              Icons.rss_feed_rounded,
+              color: color,
+              size: DesignTokens.sizeIcon,
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: ExcludeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTheme.rowTitle(theme.brightness),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      detail,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: CupolaThemeColors.of(context).dimText,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Semantics(
+              label: 'Enable $name',
+              toggled: feed.enabled,
+              onTap: () => toggle(!feed.enabled),
+              child: ExcludeSemantics(
+                child: Switch(value: feed.enabled, onChanged: toggle),
+              ),
             ),
           ],
         ),

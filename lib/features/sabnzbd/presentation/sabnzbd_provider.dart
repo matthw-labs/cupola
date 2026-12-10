@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart'; // ignore: implementation_imports
 
 import 'package:cupola/core/lifecycle/gated_poll.dart';
 
@@ -81,10 +82,24 @@ final sabnzbdServersProvider = FutureProvider<List<SabnzbdServerConfig>>((
   return ref.watch(sabnzbdClientProvider).getServers();
 }, retry: noProviderRetry);
 
+/// The configured RSS feeds, for the Feeds tab.
+final sabnzbdFeedsProvider = FutureProvider<List<SabnzbdFeed>>((ref) async {
+  return ref.watch(sabnzbdClientProvider).getFeeds();
+}, retry: noProviderRetry);
+
 /// The configured categories, for the add-NZB dialog.
 final sabnzbdCategoriesProvider = FutureProvider<List<String>>((ref) async {
   return ref.watch(sabnzbdClientProvider).getCategories();
 }, retry: noProviderRetry);
+
+/// The queue rows a long press selected, by NZO id.
+///
+/// The same shape NZBGet's `selectedNzbgetIdsProvider` has, because the
+/// selection bar is the same bar: a plain set, cleared when the connection
+/// changes (`SabnzbdScreen` keys its browser on the active instance).
+final selectedSabnzbdIdsProvider = StateProvider.autoDispose<Set<String>>(
+  (ref) => const {},
+);
 
 /// The queue's live refresh, for as long as the queue is the page on screen
 /// (`watchWhileLive`): every three seconds, as qBittorrent's, and never over a

@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -51,14 +52,19 @@ Future<void> showAddNzbSheet(BuildContext context, WidgetRef ref) async {
     title: 'Add NZB',
     icon: Icons.add_link_rounded,
     accent: ServiceKey.sabnzbd.accent,
-    builder: (_) => const _AddNzbForm(),
+    builder: (_) => const SabnzbdAddNzbForm(),
   );
   if (result == null || !context.mounted) return;
 
+  // A picked file travels as the file itself (`addfile` multipart), where a
+  // URL is fetched by SABnzbd server-side, exactly as NZBGet's two shapes.
+  final file = result.file;
   await runSabnzbdAction(
     context,
     ref,
-    action: (c) => c.addUrl(result.url, category: result.category),
+    action: (c) => file == null
+        ? c.addUrl(result.url ?? '', category: result.category)
+        : c.addFile(file.name, file.bytes, category: result.category),
     successMessage: 'NZB added',
     failureMessage: 'Could not add the NZB',
     invalidate: [sabnzbdQueueProvider, sabnzbdHistoryProvider],
@@ -67,13 +73,57 @@ Future<void> showAddNzbSheet(BuildContext context, WidgetRef ref) async {
 
 /// What the add form hands back once the user commits.
 class _AddNzbRequest {
-  const _AddNzbRequest({required this.url, this.category});
+  const _AddNzbRequest({this.url, this.category, this.file});
 
-  final String url;
+  /// The NZB URL, when the form was committed with one instead of a file.
+  final String? url;
   final String? category;
+
+  /// The picked .nzb file, when the form was committed with one instead of a
+  /// URL.
+  final _PickedNzb? file;
 }
 
-/// The add-NZB form.
+class _PickedNzb {
+  const _PickedNzb({required this.name, required this.bytes});
+
+  final String name;
+  final List<int> bytes;
+}
+
+/// A picked .nzb, or null when nothing usable was picked.
+typedef PickSabnzbdNzbFile =
+    Future<({String name, List<int> bytes})?> Function();
+
+/// The picker the add form reads a local .nzb with.
+///
+/// A provider rather than a direct [FilePicker] call so the file path can be
+/// driven in a test, as NZBGet's `pickNzbFileProvider` does: `PlatformFile`
+/// is a sealed class of the picker's own library, so a test cannot hand the
+/// form one of its own.
+final pickSabnzbdNzbFileProvider = Provider<PickSabnzbdNzbFile>(
+  (ref) => _pickNzbFile,
+);
+
+/// Opens the platform picker and reads what it returns as bytes. Null when
+/// the pick was cancelled, unreadable or empty.
+Future<({String name, List<int> bytes})?> _pickNzbFile() async {
+  final picked = await FilePicker.pickFiles(
+    type: FileType.custom,
+    allowedExtensions: const ['nzb'],
+  );
+  if (picked.isEmpty) return null;
+  final file = picked.first;
+  try {
+    final bytes = await file.readAsBytes();
+    if (bytes.isEmpty) return null;
+    return (name: file.name, bytes: bytes);
+  } on Exception {
+    return null;
+  }
+}
+
+/// The add-NZB form: a URL or a file from disk, and a category.
 ///
 /// A `ConsumerStatefulWidget` that **watches** the categories rather than
 /// reading them once. `ref.read(sabnzbdCategoriesProvider).asData?.value` was
@@ -82,17 +132,18 @@ class _AddNzbRequest {
 /// the dropdown was hidden entirely and the NZB went in with no category at
 /// all. Watching it is also what lets the dropdown appear when the fetch lands
 /// while the sheet is open.
-class _AddNzbForm extends ConsumerStatefulWidget {
-  const _AddNzbForm();
+class SabnzbdAddNzbForm extends ConsumerStatefulWidget {
+  const SabnzbdAddNzbForm({super.key});
 
   @override
-  ConsumerState<_AddNzbForm> createState() => _AddNzbFormState();
+  ConsumerState<SabnzbdAddNzbForm> createState() => _AddNzbFormState();
 }
 
-class _AddNzbFormState extends ConsumerState<_AddNzbForm> {
+class _AddNzbFormState extends ConsumerState<SabnzbdAddNzbForm> {
   final _urlController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   String? _category;
+  _PickedNzb? _file;
 
   @override
   void dispose() {
@@ -100,8 +151,23 @@ class _AddNzbFormState extends ConsumerState<_AddNzbForm> {
     super.dispose();
   }
 
+  /// Opens the picker and remembers the one file it read. A file that cannot
+  /// be read is left out and the form stays as it was.
+  Future<void> _pickNzb() async {
+    final picked = await ref.read(pickSabnzbdNzbFileProvider)();
+    if (!mounted || picked == null) return;
+    setState(() => _file = _PickedNzb(name: picked.name, bytes: picked.bytes));
+  }
+
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
+    final file = _file;
+    if (file != null) {
+      Navigator.of(
+        context,
+      ).pop(_AddNzbRequest(category: _category, file: file));
+      return;
+    }
     Navigator.of(
       context,
     ).pop(_AddNzbRequest(url: _urlController.text.trim(), category: _category));
@@ -110,6 +176,7 @@ class _AddNzbFormState extends ConsumerState<_AddNzbForm> {
   @override
   Widget build(BuildContext context) {
     final categoriesAsync = ref.watch(sabnzbdCategoriesProvider);
+    final file = _file;
 
     return Form(
       key: _formKey,
@@ -119,7 +186,7 @@ class _AddNzbFormState extends ConsumerState<_AddNzbForm> {
         children: [
           TextFormField(
             controller: _urlController,
-            autofocus: true,
+            autofocus: file == null,
             keyboardType: TextInputType.url,
             textInputAction: TextInputAction.done,
             onFieldSubmitted: (_) => _submit(),
@@ -127,9 +194,52 @@ class _AddNzbFormState extends ConsumerState<_AddNzbForm> {
               labelText: 'NZB URL',
               hintText: 'https://…/download.nzb',
             ),
-            validator: (value) =>
-                (value?.trim().isEmpty ?? true) ? 'Required' : null,
+            // A picked file is the content: the URL is then not required, and
+            // whatever is typed in it is ignored.
+            validator: (value) {
+              if (_file != null) return null;
+              return (value?.trim().isEmpty ?? true) ? 'Required' : null;
+            },
           ),
+          const SizedBox(height: AppSpacing.md),
+          if (file == null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                icon: const Icon(
+                  Icons.attach_file_rounded,
+                  size: DesignTokens.sizeIcon,
+                ),
+                label: const Text('Pick an .nzb file'),
+                onPressed: _pickNzb,
+              ),
+            )
+          else
+            Row(
+              children: [
+                const Icon(
+                  Icons.description_rounded,
+                  size: DesignTokens.sizeIcon,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    file.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    size: DesignTokens.sizeIcon,
+                  ),
+                  tooltip: 'Remove',
+                  onPressed: () => setState(() => _file = null),
+                ),
+              ],
+            ),
           const SizedBox(height: AppSpacing.md),
           categoriesAsync.when(
             data: (categories) => categories.isEmpty

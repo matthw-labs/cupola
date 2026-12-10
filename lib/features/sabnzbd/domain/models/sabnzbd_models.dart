@@ -347,6 +347,63 @@ class SabnzbdServerConfig {
   }
 }
 
+/// One configured RSS feed from `mode=get_config&section=rss`.
+///
+/// The captured shape carries `name`, the `uri` list, `cat`, `pp`, `script`,
+/// `enable` (0 or 1), `priority` and numbered `filter0`, `filter1`, ... entries.
+/// Only the count of those filter entries is kept: what one filter means was
+/// not confirmed offline, so nothing here interprets it.
+class SabnzbdFeed {
+  const SabnzbdFeed({
+    required this.name,
+    required this.urls,
+    required this.category,
+    required this.enabled,
+    required this.filterCount,
+  });
+
+  final String name;
+  final List<String> urls;
+  final String category;
+  final bool enabled;
+
+  /// How many `filterN` entries the feed carried. A count only.
+  final int filterCount;
+
+  /// The hosts the feed reads from, deduplicated, in the order given.
+  ///
+  /// Host only, never the path or query: a feed address can carry a key in
+  /// its query string, and that must never reach a row.
+  List<String> get hosts {
+    final seen = <String>{};
+    return [
+      for (final url in urls)
+        if (Uri.tryParse(url)?.host case final host?
+            when host.isNotEmpty && seen.add(host))
+          host,
+    ];
+  }
+
+  factory SabnzbdFeed.fromJson(Map<String, dynamic> json) {
+    final rawUris = json['uri'];
+    final filterEntries = json.keys
+        .where((key) => RegExp(r'^filter\d+$').hasMatch(key))
+        .length;
+    return SabnzbdFeed(
+      name: (json['name'] ?? '').toString().trim(),
+      urls: rawUris is List
+          ? [
+              for (final uri in rawUris)
+                if ('$uri'.trim().isNotEmpty) '$uri'.trim(),
+            ]
+          : const [],
+      category: (json['cat'] ?? '').toString().trim(),
+      enabled: boolOrFalse(json['enable']),
+      filterCount: filterEntries,
+    );
+  }
+}
+
 /// A completed/failed download from history (`mode=history`).
 class SabnzbdHistorySlot {
   const SabnzbdHistorySlot({
