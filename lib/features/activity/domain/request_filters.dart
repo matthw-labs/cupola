@@ -233,29 +233,53 @@ class RequestFacets {
 }
 
 /// Counts [rows] for each sheet, given what [filters] already choose.
+///
+/// One pass: each row is tallied under the chosen person (the states sheet
+/// and `Any state`), under the chosen state (the people sheet and
+/// `Anyone`), and for its person's label, which the people sheet reads from
+/// the whole list. The three censuses this replaces each walked the rows.
 RequestFacets facetsOf(List<HouseholdRequest> rows, RequestFilters filters) {
-  final everyone = censusOf(rows);
-  final underPerson = filters.withState(null).narrow(rows);
-  final underState = filters.withPerson(null).narrow(rows);
-  final states = censusOf(underPerson).states;
-  final named = {
-    for (final entry in censusOf(underState).people) entry.key: entry.count,
-  };
+  final states = <RequestStateGroup, int>{};
+  final named = <RequestPersonKey, int>{};
+  final labels = <RequestPersonKey, String>{};
+  var anyState = 0;
+  var anyone = 0;
+  for (final row in rows) {
+    final group = RequestStateGroup.of(row.mine.stage);
+    final key = _keyOf(row);
+    if (key != null) {
+      labels.putIfAbsent(key, () {
+        final name = row.mine.request.requestedBy!.displayName;
+        return switch (row.connection) {
+          final connection? => '$name\u00A0· $connection',
+          null => name,
+        };
+      });
+    }
+    if (filters.person == null || key == filters.person) {
+      anyState++;
+      states[group] = (states[group] ?? 0) + 1;
+    }
+    if (filters.state == null || group == filters.state) {
+      anyone++;
+      if (key != null) named[key] = (named[key] ?? 0) + 1;
+    }
+  }
   return RequestFacets(
-    anyState: underPerson.length,
+    anyState: anyState,
     states: {
       for (final group in RequestStateGroup.values)
         if ((states[group] ?? 0) > 0 || group == filters.state)
           group: states[group] ?? 0,
     },
-    anyone: underState.length,
+    anyone: anyone,
     people:
         [
-          for (final entry in everyone.people)
+          for (final entry in labels.entries)
             if ((named[entry.key] ?? 0) > 0 || entry.key == filters.person)
               (
                 key: entry.key,
-                label: entry.label,
+                label: entry.value,
                 count: named[entry.key] ?? 0,
               ),
         ]..sort((a, b) {

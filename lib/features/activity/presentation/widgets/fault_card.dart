@@ -729,6 +729,7 @@ class _WhyLine extends StatelessWidget {
               expanded: open,
               label: open ? 'Hide why' : 'Why?',
               excludeSemantics: true,
+              onTap: onToggle,
               child: InkWell(
                 onTap: onToggle,
                 child: ConstrainedBox(

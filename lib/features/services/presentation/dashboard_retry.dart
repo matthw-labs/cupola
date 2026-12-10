@@ -170,6 +170,7 @@ const _historyServices = {
   ServiceKey.radarr,
   ServiceKey.sonarr,
   ServiceKey.lidarr,
+  ServiceKey.readarr,
 };
 
 /// The libraries Arrived reads its week from.
@@ -177,4 +178,5 @@ const _arrivalSources = {
   ServiceKey.radarr,
   ServiceKey.sonarr,
   ServiceKey.lidarr,
+  ServiceKey.readarr,
 };

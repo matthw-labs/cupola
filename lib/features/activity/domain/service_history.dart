@@ -209,6 +209,10 @@ class _Group {
   final List<Map<String, dynamic>> records;
   final String? downloadId;
   final String? unit;
+
+  /// The item built from [records] as they stood at the last build, or null
+  /// when they have grown (or their release arrived) since.
+  ServiceHistoryItem? item;
 }
 
 /// Folds the server's history (newest first, never re-sorted) into one item per
@@ -225,89 +229,132 @@ class _Group {
 List<ServiceHistoryItem> foldServiceHistory(
   List<dynamic> records,
   ServiceType type,
-) {
-  final maps = <Map<String, dynamic>>[
-    for (final record in records)
-      if (record is Map<String, dynamic>)
-        record
-      else if (record is Map)
-        Map<String, dynamic>.from(record),
-  ];
+) => (ServiceHistoryFolder(type)..add(records)).items;
 
-  final groups = <_Group>[];
-  final byDownload = <String, _Group>{};
+/// [foldServiceHistory] fed a page at a time, for a paged history walk.
+///
+/// A walk hands the records in hand over on every page (a fresh list each
+/// time), and folding the whole of it again on every page is quadratic over
+/// the walk. This folder consumes only the records since the last [add],
+/// and keeps each group's item until its records grow or its release arrives.
+class ServiceHistoryFolder {
+  ServiceHistoryFolder(this.type);
 
-  for (final record in maps) {
-    final downloadId = _downloadIdOf(record);
-    final eventType = stringOrNull(record['eventType']) ?? 'unknown';
-    final at = parseAddedTimestamp(stringOrNull(record['date']));
+  final ServiceType type;
 
-    if (downloadId != null && at != null) {
-      final local = at.toLocal();
-      final key =
-          '$downloadId\u0000$eventType\u0000'
-          '${local.year}-${local.month}-${local.day}';
-      final existing = byDownload[key];
-      if (existing != null) {
-        existing.records.add(record);
+  final _groups = <_Group>[];
+  final _byDownload = <String, _Group>{};
+  final _groupsByDownloadId = <String, List<_Group>>{};
+
+  /// The release of each download: the `sourceTitle` of its first `grabbed`
+  /// record that has one, in the order the records arrive.
+  final _grabbedRelease = <String, String>{};
+
+  /// Folds [records] after everything fed so far, in their order.
+  void add(List<dynamic> records) {
+    for (final raw in records) {
+      final Map<String, dynamic> record;
+      if (raw is Map<String, dynamic>) {
+        record = raw;
+      } else if (raw is Map) {
+        record = Map<String, dynamic>.from(raw);
+      } else {
         continue;
       }
-      final group = _Group([record], downloadId, null);
-      byDownload[key] = group;
-      groups.add(group);
-      continue;
-    }
+      _noteGrabbed(record);
+      final downloadId = _downloadIdOf(record);
+      final eventType = stringOrNull(record['eventType']) ?? 'unknown';
+      final at = parseAddedTimestamp(stringOrNull(record['date']));
 
-    if (downloadId == null && at != null && groups.isNotEmpty) {
-      final unit = _unitKey(record, type);
-      final previous = groups.last;
-      if (unit != null &&
-          previous.downloadId == null &&
-          previous.unit == unit &&
-          (stringOrNull(previous.records.first['eventType']) ?? 'unknown') ==
-              eventType) {
-        final lastAt = parseAddedTimestamp(
-          stringOrNull(previous.records.last['date']),
-        );
-        if (lastAt != null && lastAt.difference(at).abs() <= _foldWindow) {
-          previous.records.add(record);
+      if (downloadId != null && at != null) {
+        final local = at.toLocal();
+        final key =
+            '$downloadId\u0000$eventType\u0000'
+            '${local.year}-${local.month}-${local.day}';
+        final existing = _byDownload[key];
+        if (existing != null) {
+          _grow(existing, record);
           continue;
         }
+        final group = _newGroup([record], downloadId, null);
+        _byDownload[key] = group;
+        continue;
       }
-      groups.add(_Group([record], null, unit));
-      continue;
-    }
 
-    groups.add(
-      _Group(
+      if (downloadId == null && at != null && _groups.isNotEmpty) {
+        final unit = _unitKey(record, type);
+        final previous = _groups.last;
+        if (unit != null &&
+            previous.downloadId == null &&
+            previous.unit == unit &&
+            (stringOrNull(previous.records.first['eventType']) ?? 'unknown') ==
+                eventType) {
+          final lastAt = parseAddedTimestamp(
+            stringOrNull(previous.records.last['date']),
+          );
+          if (lastAt != null && lastAt.difference(at).abs() <= _foldWindow) {
+            _grow(previous, record);
+            continue;
+          }
+        }
+        _newGroup([record], null, unit);
+        continue;
+      }
+
+      _newGroup(
         [record],
         downloadId,
         downloadId == null ? _unitKey(record, type) : null,
-      ),
-    );
-  }
-
-  // The release of each download: the `sourceTitle` of its first `grabbed`
-  // record that has one. Built once, so folding stays linear.
-  final grabbedRelease = <String, String>{};
-  for (final record in maps) {
-    if (stringOrNull(record['eventType']) != 'grabbed') continue;
-    final downloadId = _downloadIdOf(record);
-    if (downloadId == null || grabbedRelease.containsKey(downloadId)) continue;
-    final release = stringOrNull(record['sourceTitle'])?.trim();
-    if (release != null && release.isNotEmpty) {
-      grabbedRelease[downloadId] = release;
+      );
     }
   }
 
-  return [
-    for (final group in groups)
-      ServiceHistoryItem(
-        type: type,
-        records: List.unmodifiable(group.records),
-        release: _releaseOf(group, grabbedRelease),
-      ),
-  ];
+  /// One item per group, in arrival order. Groups nothing reached since the
+  /// last read keep the item they already had.
+  List<ServiceHistoryItem> get items {
+    return [
+      for (final group in _groups)
+        group.item ??= ServiceHistoryItem(
+          type: type,
+          records: List.unmodifiable(group.records),
+          release: _releaseOf(group, _grabbedRelease),
+        ),
+    ];
+  }
+
+  _Group _newGroup(
+    List<Map<String, dynamic>> records,
+    String? downloadId,
+    String? unit,
+  ) {
+    final group = _Group(records, downloadId, unit);
+    _groups.add(group);
+    if (downloadId != null) {
+      (_groupsByDownloadId[downloadId] ??= []).add(group);
+    }
+    return group;
+  }
+
+  void _grow(_Group group, Map<String, dynamic> record) {
+    group.records.add(record);
+    group.item = null;
+  }
+
+  void _noteGrabbed(Map<String, dynamic> record) {
+    if (stringOrNull(record['eventType']) != 'grabbed') return;
+    final downloadId = _downloadIdOf(record);
+    if (downloadId == null || _grabbedRelease.containsKey(downloadId)) {
+      return;
+    }
+    final release = stringOrNull(record['sourceTitle'])?.trim();
+    if (release == null || release.isEmpty) return;
+    _grabbedRelease[downloadId] = release;
+    // A folded group's release comes from this map: groups of this download
+    // already built (single-record ones read their own title) are dirtied.
+    for (final group in _groupsByDownloadId[downloadId] ?? const <_Group>[]) {
+      if (group.records.length > 1) group.item = null;
+    }
+  }
 }
 
 /// The machine name of a group (spec: History, line 2). One record: its own

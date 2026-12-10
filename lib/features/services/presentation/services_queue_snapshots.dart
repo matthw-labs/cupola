@@ -280,6 +280,37 @@ final lidarrQueueSnapshotsForProvider =
       return _loadLidarrQueueSnapshots(service);
     });
 
+/// Lidarr's queue by album only: the queue page read, with none of the
+/// album-to-artist walk behind [lidarrQueueSnapshotsForProvider] (one
+/// `getArtists()` over the library plus up to forty `getAlbums()` calls
+/// when queue records name no artist).
+///
+/// The KPI queue figure counts albums, which the page alone answers, so it
+/// reads this and never waits behind that walk for figures the library
+/// read already answered. Delegates to the lens's connection, as
+/// [lidarrQueueSnapshotsProvider] does.
+final lidarrQueueByAlbumProvider = FutureProvider<ArrQueueSnapshot>((
+  ref,
+) async {
+  final lens = ref.watch(activeInstanceProvider(ServiceKey.lidarr))?.id ?? '';
+  return ref.watch(lidarrQueueByAlbumForProvider(lens).future);
+});
+
+/// The by-album queue of one named connection. Empty id means the lens.
+final lidarrQueueByAlbumForProvider =
+    FutureProvider.family<ArrQueueSnapshot, String>((ref, instanceId) async {
+      final service = instanceId.isEmpty
+          ? ref.watch(lidarrServiceProvider)
+          : ref.watch(lidarrServiceForProvider(instanceId));
+      return _loadArrQueueSnapshot(
+        service,
+        service.getQueuePage,
+        (item) => [
+          intOrNull(mapOrNull(item['album'])?['id'] ?? item['albumId']),
+        ],
+      );
+    });
+
 Future<LidarrQueueSnapshots> _loadLidarrQueueSnapshots(
   LidarrService service,
 ) async {

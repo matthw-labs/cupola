@@ -50,12 +50,14 @@ typedef _Reach = ({String baseUrl, String apiKey, String instanceId});
 
 /// The rows a lazy list draws, kept for the list they were built from: a
 /// history's fold and day grouping, and a wanted list's sections, are not
-/// per-build work. Keyed on the list object and its length, because a history
-/// walk grows one list in place as its pages arrive.
+/// per-build work. Keyed also on the last record's identity, because a
+/// history walk hands over a fresh copy of the records in hand on every
+/// page: the same contents under a new list object are the same rows.
 class _RowsCache {
   const _RowsCache({
     required this.source,
     required this.length,
+    required this.lastRecord,
     required this.mode,
     required this.cutoff,
     required this.service,
@@ -66,6 +68,9 @@ class _RowsCache {
 
   final List<dynamic> source;
   final int length;
+
+  /// The last record of [source], by identity (null for an empty list).
+  final Object? lastRecord;
   final ArrTabMode mode;
   final bool cutoff;
   final Object service;
@@ -128,6 +133,15 @@ class _ArrTabScreenState extends ConsumerState<ArrTabScreen> {
 
   /// The rows on screen, while the list they were built from is unchanged.
   _RowsCache? _cache;
+
+  /// The history fold, fed only the records since the last page: a paged
+  /// walk hands over a fresh copy of everything in hand on every page, and
+  /// refolding all of it then is quadratic over the walk.
+  ServiceHistoryFolder? _histFolder;
+
+  /// How many records [_histFolder] has consumed, and the last of them.
+  int _histFedCount = 0;
+  Object? _histLastFed;
 
   /// Whether a Queue read is still out. The tick does not restart it: a read
   /// thrown away before it answers is never drawn, and against a server that
@@ -553,9 +567,11 @@ class _ArrTabScreenState extends ConsumerState<ArrTabScreen> {
     required Map<int, String> qualityProfiles,
   }) {
     final cached = _cache;
+    final lastRecord = records.isEmpty ? null : records.last;
     if (cached != null &&
-        identical(cached.source, records) &&
         cached.length == records.length &&
+        (identical(cached.source, records) ||
+            identical(cached.lastRecord, lastRecord)) &&
         cached.mode == widget.mode &&
         cached.cutoff == _isCutoff &&
         identical(cached.service, service) &&
@@ -575,6 +591,7 @@ class _ArrTabScreenState extends ConsumerState<ArrTabScreen> {
     _cache = _RowsCache(
       source: records,
       length: records.length,
+      lastRecord: lastRecord,
       mode: widget.mode,
       cutoff: _isCutoff,
       service: service,
@@ -586,11 +603,14 @@ class _ArrTabScreenState extends ConsumerState<ArrTabScreen> {
   }
 
   /// History: one row per folded download, under a heading per local day.
+  ///
+  /// Fed a page at a time: [_histFolder] consumes only the records since the
+  /// last page, and the groups nothing reached keep the item they had.
   List<Widget> _historyChildren(
     List<dynamic> records, {
     required _Reach reach,
   }) {
-    final items = foldServiceHistory(records, widget.serviceType);
+    final items = _histItemsFor(records);
     final days = serviceHistoryDays(items, now: DateTime.now());
     return [
       for (final day in days) ...[
@@ -613,6 +633,30 @@ class _ArrTabScreenState extends ConsumerState<ArrTabScreen> {
           ),
       ],
     ];
+  }
+
+  /// The folded items of [records], feeding [_histFolder] only the records
+  /// since it last ate (a fresh folder when the prefix is not the records it
+  /// ate: a new read, another service type).
+  List<ServiceHistoryItem> _histItemsFor(List<dynamic> records) {
+    var folder = _histFolder;
+    final prefixOk =
+        folder != null &&
+        folder.type == widget.serviceType &&
+        _histFedCount <= records.length &&
+        (_histFedCount == 0 ||
+            identical(records[_histFedCount - 1], _histLastFed));
+    if (!prefixOk) {
+      folder = _histFolder = ServiceHistoryFolder(widget.serviceType);
+      _histFedCount = 0;
+      _histLastFed = null;
+    }
+    if (_histFedCount < records.length) {
+      folder.add(records.sublist(_histFedCount));
+      _histLastFed = records.last;
+      _histFedCount = records.length;
+    }
+    return folder.items;
   }
 
   /// Wanted, movies and music: one slab per section, with a heading for the

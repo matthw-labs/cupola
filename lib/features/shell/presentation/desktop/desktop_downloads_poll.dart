@@ -4,10 +4,6 @@ import 'package:cupola/core/lifecycle/gated_poll.dart';
 import 'package:cupola/core/lifecycle/poll_clock.dart';
 import 'package:cupola/features/activity/data/activity_live.dart';
 import 'package:cupola/features/home/data/home_live.dart';
-import 'package:cupola/features/nzbget/presentation/nzbget_provider.dart';
-import 'package:cupola/features/qbittorrent/presentation/qbittorrent_provider.dart';
-import 'package:cupola/features/sabnzbd/presentation/sabnzbd_provider.dart';
-import 'package:cupola/features/transmission/presentation/transmission_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
@@ -26,16 +22,19 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 /// notes on its clock (`PollClock.note`) and its interval. Each id and interval
 /// is the public constant its owner declares beside the poll: the Home's live
 /// poll (`home_live.dart`), the Activity polls and the sidebar glance
-/// (`activity_live.dart`), and the four download clients' list polls.
+/// (`activity_live.dart`).
+///
+/// The four download clients' list polls are not readers of the group: each
+/// re-reads only its own client's list, not `homeDownloadsSources` (in
+/// particular `servicesQueueProvider`, which reads the client lists as they
+/// stand without watching them). Standing aside for a client tick, which
+/// lands every three seconds inside this window for as long as its page is
+/// open, would leave the chrome's joined queue stale for that whole time.
 const readersOfTheGroup = <({String id, Duration interval})>[
   (id: homeLivePollId, interval: homeLiveInterval),
   (id: activityLivePollId, interval: activityLiveInterval),
   (id: activityDownloadsPollId, interval: activityLiveInterval),
   (id: sidebarInFlightPollId, interval: homeLiveInterval),
-  (id: qbittorrentPollId, interval: qbittorrentPollInterval),
-  (id: transmissionPollId, interval: transmissionPollInterval),
-  (id: sabnzbdPollId, interval: sabnzbdPollInterval),
-  (id: nzbgetPollId, interval: nzbgetPollInterval),
 ];
 
 /// How long after a reader ticked the chrome stands aside: the longest interval

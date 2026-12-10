@@ -229,7 +229,10 @@ ServiceWantedItem _bookItem(
 bool _movieOut(Map<String, dynamic> record) {
   final available = record['isAvailable'];
   if (available is bool) return available;
-  return stringOrNull(record['status'])?.toLowerCase() == 'released';
+  // The same fallback `RadarrMovie.isExpectedOnDisk` reads: a movie in
+  // cinemas is out, whatever `isAvailable` would have said.
+  final status = stringOrNull(record['status'])?.toLowerCase();
+  return status == 'released' || status == 'incinemas';
 }
 
 /// An album is out when it has no release date, or one not after [now]. A date
