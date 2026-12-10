@@ -1029,6 +1029,30 @@ void main() {
       expect(tester.widget<TextField>(_field).controller?.text, 'Got it.');
     });
 
+    testWidgets('on a key connection a lost reply is read back by the acting '
+        'user and counts as sent when it is already there', (tester) async {
+      final client = _Seerr(_issue())..failAfterComment = _timeout;
+      await _open(tester, client: client, userId: null);
+      await tester.enterText(_field, 'Got it, a new copy is on its way.');
+      await tester.tap(find.bySemanticsLabel('Send reply'));
+      await tester.pumpAndSettle();
+
+      expect(_text('Retry'), findsNothing);
+      expect(find.textContaining('Could not send the reply'), findsNothing);
+      expect(tester.widget<TextField>(_field).controller?.text, '');
+      expect(client.requests.where((r) => r.startsWith('POST')), hasLength(1));
+      expect(
+        client.requests,
+        contains('GET /api/v1/issue/12'),
+        reason: 'the lost reply was read back before counting it as sent',
+      );
+      expect(
+        _text('Got it, a new copy is on its way.'),
+        findsOneWidget,
+        reason: 'the reply is on the thread once',
+      );
+    });
+
     testWidgets('a refusal offers no Retry', (tester) async {
       final client = _Seerr(_issue())
         ..failWrite = _failed(
@@ -1101,12 +1125,40 @@ void main() {
       await tester.enterText(find.byType(TextField).first, 'Edited words');
       await tester.tap(_text('Save'));
       await tester.pumpAndSettle();
+      // A timeout may have landed: the line does not assert nothing changed.
+      expect(
+        _text('Could not save the reply. We can’t tell if it changed.'),
+        findsOneWidget,
+      );
+      expect(_text('Editing your reply'), findsOneWidget);
+      expect(find.widgetWithText(TextField, 'Edited words'), findsOneWidget);
+    });
+
+    testWidgets('a save the server refused still says nothing changed', (
+      tester,
+    ) async {
+      final client = _Seerr(_issue())
+        ..failWrite = _failed(
+          status: 403,
+          method: 'PUT',
+          path: '/api/v1/issueComment/2',
+          body: {
+            'message': 'You do not have permission to access this endpoint',
+          },
+        );
+      await _open(tester, client: client);
+      await tester.tap(find.byUiTooltip('Edit or delete your reply'));
+      await tester.pumpAndSettle();
+      await tester.tap(_text('Edit reply'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'Edited words');
+      await tester.tap(_text('Save'));
+      await tester.pumpAndSettle();
       expect(
         _text('Could not save the reply. Nothing changed.'),
         findsOneWidget,
       );
       expect(_text('Editing your reply'), findsOneWidget);
-      expect(find.widgetWithText(TextField, 'Edited words'), findsOneWidget);
     });
 
     testWidgets('deleting a reply asks first, and says what happens', (
@@ -1178,15 +1230,14 @@ void main() {
       expect(_text('Resolve'), findsOneWidget);
     });
 
-    testWidgets('a failed Resolve says nothing changed, with Retry', (
-      tester,
-    ) async {
+    testWidgets('a Resolve whose answer was lost says we cannot tell, with '
+        'Retry', (tester) async {
       final client = _Seerr(_issue())..failWrite = _timeout;
       await _open(tester, client: client);
       await tester.tap(_text('Resolve'));
       await tester.pumpAndSettle();
       expect(
-        _text('Could not resolve the issue. Nothing changed.'),
+        _text('Could not resolve the issue. We can’t tell if it changed.'),
         findsOneWidget,
       );
       expect(_text('Open'), findsOneWidget);
@@ -1219,7 +1270,7 @@ void main() {
       await tester.tap(_text('Mark as resolved'));
       await tester.pumpAndSettle();
       expect(
-        _text('Could not mark it as resolved. Nothing changed.'),
+        _text('Could not mark it as resolved. We can’t tell if it changed.'),
         findsOneWidget,
       );
       expect(find.textContaining('issue'), findsNothing);
@@ -1296,9 +1347,8 @@ void main() {
       expect(_text('Report deleted'), findsOneWidget);
     });
 
-    testWidgets('a failed delete keeps the page and says nothing changed', (
-      tester,
-    ) async {
+    testWidgets('a delete whose answer was lost keeps the page and says we '
+        'cannot tell', (tester) async {
       final client = _Seerr(_issue())..failWrite = _timeout;
       await _open(tester, client: client);
       await _scrollTo(tester, _text('Delete issue'));
@@ -1307,7 +1357,7 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Delete issue'));
       await tester.pumpAndSettle();
       expect(
-        _text('Could not delete the issue. Nothing changed.'),
+        _text('Could not delete the issue. We can’t tell if it changed.'),
         findsOneWidget,
       );
       expect(_text('The list'), findsNothing);

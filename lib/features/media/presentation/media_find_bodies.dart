@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
+import 'package:cupola/core/utils/count_format.dart';
 import 'package:cupola/core/utils/find_index.dart';
 import 'package:cupola/core/utils/unit_space.dart';
 import 'package:cupola/core/widgets/widgets.dart';
@@ -13,7 +14,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 /// `2 movies`, `1 series`, `12 authors`: a count with its noun, the figure
 /// holding to the word.
 String findCount(int count, {required String one, required String many}) =>
-    '$count$unitSpace${count == 1 ? one : many}';
+    '${formatCount(count)}$unitSpace${count == 1 ? one : many}';
 
 /// A title's state on the wall as a find row says it: the wall's own word
 /// (the one its badge carries, `badgeOverQueue` and all), and whether it is

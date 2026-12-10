@@ -720,7 +720,10 @@ final mediaRadarrSearchPollProvider = Provider.autoDispose
       ref.gatedPoll(
         id: 'media.radarr.search',
         interval: const Duration(seconds: 4),
-        onTick: () => ref.invalidate(mediaRadarrSearchProvider(copy)),
+        // A read still in flight is not thrown away and restarted: on a slow
+        // server no read would ever land. The tick after it answers re-asks.
+        onTick: () =>
+            ref.readAgainUnlessInFlight([mediaRadarrSearchProvider(copy)]),
       );
     });
 

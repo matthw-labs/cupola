@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -14,10 +16,14 @@ class _Radarr extends FakeRadarrService {
   DateTime? since;
   int asks = 0;
 
+  /// While set, every ask waits on it: a read slower than the poll tick.
+  Completer<DateTime?>? gate;
+
   @override
-  Future<DateTime?> searchingSince(int movieId) async {
+  Future<DateTime?> searchingSince(int movieId) {
     asks++;
-    return since;
+    final gate = this.gate;
+    return gate == null ? Future.value(since) : gate.future;
   }
 }
 
@@ -62,6 +68,46 @@ void main() {
     await tester.pump();
     expect(radarr.asks, 3, reason: 'the return catches up straight away');
     onScreen.close();
+    await tester.pump();
+  });
+
+  testWidgets('a tick while a read is still out does not restart it', (
+    tester,
+  ) async {
+    final fakeNow = DateTime(2026, 9, 29, 20);
+    final clock = PollClock()..now = () => fakeNow;
+    final radarr = _Radarr()
+      ..since = fakeNow
+      ..gate = Completer<DateTime?>();
+    final container = ProviderContainer(
+      overrides: [
+        pollClockProvider.overrideWithValue(clock),
+        radarrServiceForProvider.overrideWith((ref, id) => radarr),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final sub = container.listen(
+      mediaRadarrSearchPollProvider(_copy),
+      (_, _) {},
+    );
+    await tester.pump();
+    expect(radarr.asks, 1, reason: 'the search is read once, still out');
+
+    // Two ticks pass while the read is in flight: neither restarts it.
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump();
+    expect(radarr.asks, 1, reason: 'a tick never discards a read in flight');
+
+    // The read lands, still running: the next tick asks again.
+    radarr.gate!.complete(fakeNow);
+    radarr.gate = null;
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump();
+    expect(radarr.asks, 2, reason: 'the tick after the answer re-asks');
+    sub.close();
     await tester.pump();
   });
 

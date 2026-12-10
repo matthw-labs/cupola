@@ -642,13 +642,16 @@ class _SeerrIssueThreadScreenState
   /// safely (Seerr takes no key for it): when the failure may have reached the
   /// server, it reads what the server holds and says whether the write is
   /// already in. If it is, the write counts as done. If reading fails too,
-  /// [unsure] is the failure's line, which does not say nothing was sent.
+  /// [unsureLine] is the failure's line, which does not say nothing was sent.
+  /// Without a readback, [unsureLine] is also the line when the failure may
+  /// have landed: nothing here asserts that nothing changed for a write whose
+  /// outcome nobody read.
   Future<bool> _write(
     Future<void> Function(SeerrService service) call, {
     required String failure,
     required VoidCallback retry,
     Future<bool> Function(SeerrService service)? alreadyThere,
-    String? unsure,
+    String? unsureLine,
   }) async {
     final issue = ref.read(mediaReportIssueProvider(_source)).value;
     try {
@@ -665,9 +668,13 @@ class _SeerrIssueThreadScreenState
             return true;
           }
         } catch (_) {
-          line = unsure ?? failure;
+          line = unsureLine ?? failure;
         }
         if (!mounted) return false;
+      } else if (alreadyThere == null &&
+          unsureLine != null &&
+          writeMayHaveLanded(error)) {
+        line = unsureLine;
       }
       switch (seerrRefusalOf(error)) {
         case SeerrRefusal.issueGone || SeerrRefusal.replyGone:
@@ -689,7 +696,7 @@ class _SeerrIssueThreadScreenState
     final sent = await _write(
       (service) => service.commentOnIssue(widget.issueId, text),
       failure: 'Could not send the reply. Nothing was sent.',
-      unsure: 'Could not send the reply. We can’t tell if it arrived.',
+      unsureLine: 'Could not send the reply. We can’t tell if it arrived.',
       alreadyThere: (service) => service.hasSentReply(
         widget.issueId,
         text,
@@ -719,6 +726,7 @@ class _SeerrIssueThreadScreenState
     final saved = await _write(
       (service) => service.editComment(reply.id, text),
       failure: 'Could not save the reply. Nothing changed.',
+      unsureLine: 'Could not save the reply. We can’t tell if it changed.',
       retry: () => _saveEdit(reply),
     );
     if (!mounted) return;
@@ -737,6 +745,7 @@ class _SeerrIssueThreadScreenState
     await _write(
       (service) => service.deleteComment(reply.id),
       failure: 'Could not delete the reply. Nothing changed.',
+      unsureLine: 'Could not delete the reply. We can’t tell if it changed.',
       retry: () => _removeReply(reply),
     );
   }
@@ -745,6 +754,7 @@ class _SeerrIssueThreadScreenState
   Future<void> _removeReply(SeerrIssueComment reply) => _write(
     (service) => service.deleteComment(reply.id),
     failure: 'Could not delete the reply. Nothing changed.',
+    unsureLine: 'Could not delete the reply. We can’t tell if it changed.',
     retry: () => _removeReply(reply),
   );
 
@@ -762,6 +772,12 @@ class _SeerrIssueThreadScreenState
           : resolving
           ? 'Could not mark it as resolved. Nothing changed.'
           : 'Could not reopen it. Nothing changed.',
+      unsureLine: operator
+          ? 'Could not ${resolving ? 'resolve' : 'reopen'} the issue. '
+                'We can’t tell if it changed.'
+          : resolving
+          ? 'Could not mark it as resolved. We can’t tell if it changed.'
+          : 'Could not reopen it. We can’t tell if it changed.',
       retry: () => _setStatus(issue, status),
     );
     if (mounted) setState(() => _busy = null);
@@ -791,7 +807,11 @@ class _SeerrIssueThreadScreenState
       }
       SnackBarHelper.error(
         context,
-        operator
+        writeMayHaveLanded(error)
+            ? operator
+                  ? 'Could not delete the issue. We can’t tell if it changed.'
+                  : 'Could not delete the report. We can’t tell if it changed.'
+            : operator
             ? 'Could not delete the issue. Nothing changed.'
             : 'Could not delete the report. Nothing changed.',
         cause: error,
