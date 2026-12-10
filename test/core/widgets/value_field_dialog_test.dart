@@ -77,6 +77,35 @@ void main() {
       expect(fieldController(tester).text, '1500');
     });
 
+    testWidgets('a byte-exact limit round-trips an unchanged Save', (
+      tester,
+    ) async {
+      for (final (bytes, shown) in const [
+        (512, '0.5'),
+        (1536, '1.5'),
+        (1, '0.0009765625'),
+      ]) {
+        Object? answer = 'unset';
+        await pumpHost(
+          tester,
+          open: (context) => showSpeedLimitDialog(
+            context,
+            title: 'Download limit',
+            currentLimitBytes: bytes,
+          ),
+          onAnswer: (value) => answer = value,
+        );
+        expect(fieldController(tester).text, shown, reason: '$bytes bytes');
+        await tester.tap(find.text('Save'));
+        await tester.pumpAndSettle();
+        expect(
+          (answer as SpeedLimitResult).bytesPerSecond,
+          bytes,
+          reason: 'an unchanged Save of $bytes bytes',
+        );
+      }
+    });
+
     testWidgets('a figure is KB/\u2060s, a comma is a decimal point', (
       tester,
     ) async {

@@ -375,6 +375,143 @@ void main() {
       expect(tester.hasRunningAnimations, isFalse);
     });
 
+    testWidgets('grabbing the bar again mid-spring leaks no error', (
+      tester,
+    ) async {
+      await _pumpNavBar(tester, selectedIndex: 0);
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(
+          find.byKey(const ValueKey('floating-nav-drag-transform')),
+        ),
+      );
+      await gesture.moveBy(const Offset(40, 20));
+      await tester.pump();
+      await gesture.moveBy(const Offset(40, 20));
+      await tester.pump();
+      await gesture.up();
+      // The spring is still settling when the bar is grabbed again.
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(tester.hasRunningAnimations, isTrue);
+
+      final regrab = await tester.startGesture(
+        tester.getCenter(
+          find.byKey(const ValueKey('floating-nav-drag-transform')),
+        ),
+      );
+      await regrab.moveBy(const Offset(10, 0));
+      await tester.pump();
+      await regrab.up();
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(
+        _dragTransform(tester).transform.getTranslation().x,
+        closeTo(0, 0.01),
+      );
+    });
+
+    testWidgets('grabbing the bar mid-spring takes over from where it stood', (
+      tester,
+    ) async {
+      await _pumpNavBar(tester, selectedIndex: 0);
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(
+          find.byKey(const ValueKey('floating-nav-drag-transform')),
+        ),
+      );
+      await gesture.moveBy(const Offset(40, 0));
+      await tester.pump();
+      await gesture.moveBy(const Offset(40, 0));
+      await tester.pump();
+      final released = _dragTransform(tester).transform.getTranslation().x;
+      await gesture.up();
+      // The ticker's first frame is the spring at its start; the next moves it.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 80));
+      final mid = _dragTransform(tester).transform.getTranslation().x;
+      // The spring has moved on from where it was let go.
+      expect((released - mid).abs(), greaterThan(1));
+
+      final regrab = await tester.startGesture(
+        tester.getCenter(
+          find.byKey(const ValueKey('floating-nav-drag-transform')),
+        ),
+      );
+      await regrab.moveBy(const Offset(40, 0));
+      await tester.pump();
+      await regrab.moveBy(const Offset(1, 0));
+      await tester.pump();
+      final taken = _dragTransform(tester).transform.getTranslation().x;
+      // It continues from the spring's place: it does not jump back to where
+      // the release began.
+      expect((taken - mid).abs(), lessThan((taken - released).abs()));
+      expect((taken - mid).abs(), lessThan(3));
+      await regrab.up();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('disposing the bar mid-spring leaks no error', (tester) async {
+      await _pumpNavBar(tester, selectedIndex: 0);
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(
+          find.byKey(const ValueKey('floating-nav-drag-transform')),
+        ),
+      );
+      await gesture.moveBy(const Offset(40, 20));
+      await tester.pump();
+      await gesture.moveBy(const Offset(40, 20));
+      await tester.pump();
+      await gesture.up();
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(tester.hasRunningAnimations, isTrue);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a spring tick moves only the transform, not the bar', (
+      tester,
+    ) async {
+      await _pumpNavBar(tester, selectedIndex: 0);
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(
+          find.byKey(const ValueKey('floating-nav-drag-transform')),
+        ),
+      );
+      await gesture.moveBy(const Offset(40, 20));
+      await tester.pump();
+      await gesture.moveBy(const Offset(40, 20));
+      await tester.pump();
+      await gesture.up();
+      // The settled bar's own widgets, captured as the spring starts: a
+      // rebuild of the bar would hand back new widget instances, a
+      // transform-only rebuild keeps these identical.
+      final label = tester.widget<Text>(find.text('Services'));
+      await tester.pump(const Duration(milliseconds: 60));
+
+      final midFlight = _dragTransform(tester).transform.getTranslation();
+      expect(midFlight.x, isNot(0));
+      expect(
+        identical(tester.widget<Text>(find.text('Services')), label),
+        isTrue,
+      );
+
+      await tester.pump(const Duration(milliseconds: 60));
+      final later = _dragTransform(tester).transform.getTranslation();
+      expect(later.x, isNot(midFlight.x));
+      expect(
+        identical(tester.widget<Text>(find.text('Services')), label),
+        isTrue,
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+
     // Regression guard for the QA finding: the pill width was measured with a
     // TextPainter that got no textScaler, so at accessibility reading sizes the
     // label overflowed the bar on every screen of the app.

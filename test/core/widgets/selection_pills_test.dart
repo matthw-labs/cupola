@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/selection_pills.dart';
 
@@ -180,6 +181,32 @@ void main() {
           Wrap,
         ),
         0,
+      );
+    });
+
+    testWidgets('the trailing glyph is the label size, not the micro size', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.darkTheme(),
+          home: Scaffold(
+            body: SelectionPill(
+              label: 'Popular',
+              selected: false,
+              onTap: () {},
+              trailing: Icons.expand_more_rounded,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // `size.icon.s` is the glyph beside a label; `size.icon.xxs` is the one
+      // beside micro or caption text, which a pill's label is not.
+      expect(
+        tester.widget<Icon>(find.byIcon(Icons.expand_more_rounded)).size,
+        DesignTokens.sizeIconS,
       );
     });
   });

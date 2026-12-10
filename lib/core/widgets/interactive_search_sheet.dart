@@ -482,68 +482,54 @@ class _ReleaseToolbar extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        SizedBox(
-          height: 40,
-          // The row scrolls sideways past the sheet's edge; the fade says so,
-          // where a chip cut at the edge (`All inde`) read as a broken label.
-          child: ShaderMask(
-            blendMode: BlendMode.dstIn,
-            shaderCallback: (bounds) => const LinearGradient(
-              colors: [Colors.black, Colors.black, Colors.transparent],
-              stops: [0, 0.86, 1],
-            ).createShader(bounds),
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-              children: [
-                _SortChip(
-                  sortType: sortType,
-                  ascending: sortAscending,
-                  onSelected: onSortChanged,
-                  onDirectionToggled: onDirectionToggled,
-                ),
+        _FilterChipRow(
+          children: [
+            _SortChip(
+              sortType: sortType,
+              ascending: sortAscending,
+              onSelected: onSortChanged,
+              onDirectionToggled: onDirectionToggled,
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            FilterChip(
+              label: const Text('Approved only'),
+              selected: approvedOnly,
+              showCheckmark: false,
+              avatar: Icon(
+                approvedOnly
+                    ? Icons.verified_rounded
+                    : Icons.filter_alt_outlined,
+                size: DesignTokens.sizeIconS,
+              ),
+              onSelected: (value) {
+                HapticFeedback.selectionClick();
+                onApprovedOnlyChanged(value);
+              },
+            ),
+            if (protocols.length > 1)
+              for (final protocol in protocols) ...[
                 const SizedBox(width: AppSpacing.sm),
                 FilterChip(
-                  label: const Text('Approved only'),
-                  selected: approvedOnly,
+                  label: Text(protocol.label),
+                  selected: selectedProtocol == protocol,
                   showCheckmark: false,
-                  avatar: Icon(
-                    approvedOnly
-                        ? Icons.verified_rounded
-                        : Icons.filter_alt_outlined,
-                    size: DesignTokens.sizeIconS,
-                  ),
-                  onSelected: (value) {
+                  avatar: Icon(protocol.icon, size: DesignTokens.sizeIconS),
+                  onSelected: (selected) {
                     HapticFeedback.selectionClick();
-                    onApprovedOnlyChanged(value);
+                    onProtocolChanged(selected ? protocol : null);
                   },
                 ),
-                if (protocols.length > 1)
-                  for (final protocol in protocols) ...[
-                    const SizedBox(width: AppSpacing.sm),
-                    FilterChip(
-                      label: Text(protocol.label),
-                      selected: selectedProtocol == protocol,
-                      showCheckmark: false,
-                      avatar: Icon(protocol.icon, size: DesignTokens.sizeIconS),
-                      onSelected: (selected) {
-                        HapticFeedback.selectionClick();
-                        onProtocolChanged(selected ? protocol : null);
-                      },
-                    ),
-                  ],
-                if (indexers.length > 1) ...[
-                  const SizedBox(width: AppSpacing.sm),
-                  _IndexerChip(
-                    indexers: indexers,
-                    selected: selectedIndexer,
-                    onChanged: onIndexerChanged,
-                  ),
-                ],
-                const SizedBox(width: AppSpacing.xxl),
               ],
-            ),
-          ),
+            if (indexers.length > 1) ...[
+              const SizedBox(width: AppSpacing.sm),
+              _IndexerChip(
+                indexers: indexers,
+                selected: selectedIndexer,
+                onChanged: onIndexerChanged,
+              ),
+            ],
+            const SizedBox(width: AppSpacing.xxl),
+          ],
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(
@@ -595,6 +581,72 @@ class _ReleaseToolbar extends StatelessWidget {
       buffer.write('\u00A0· grab within $window');
     }
     return buffer.toString();
+  }
+}
+
+/// The sideways chip row under the filter field.
+///
+/// The row scrolls sideways past the sheet's edge; the fade at its right edge
+/// says so, where a chip cut at the edge (`All inde`) read as a broken label.
+/// Scrolled to its end there is nothing more to the right, so the fade goes:
+/// a fixed mask would keep the last chip dimmed and still promise more.
+class _FilterChipRow extends StatefulWidget {
+  const _FilterChipRow({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  State<_FilterChipRow> createState() => _FilterChipRowState();
+}
+
+class _FilterChipRowState extends State<_FilterChipRow> {
+  final ScrollController _controller = ScrollController();
+  bool _atEnd = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(_readEnd);
+    // A row that never overflows: no scroll ever fires the listener, so ask
+    // once laid out whether the end is already here.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _readEnd());
+  }
+
+  void _readEnd() {
+    if (!mounted || !_controller.hasClients) return;
+    final position = _controller.position;
+    final atEnd = position.pixels >= position.maxScrollExtent - 0.5;
+    if (atEnd == _atEnd) return;
+    setState(() => _atEnd = atEnd);
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_readEnd);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 40,
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (bounds) => LinearGradient(
+          colors: _atEnd
+              ? const [Colors.black, Colors.black]
+              : const [Colors.black, Colors.black, Colors.transparent],
+          stops: _atEnd ? null : const [0, 0.86, 1],
+        ).createShader(bounds),
+        child: ListView(
+          controller: _controller,
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          children: widget.children,
+        ),
+      ),
+    );
   }
 }
 
@@ -958,6 +1010,7 @@ class _ReasonRow extends StatelessWidget {
           ? 'Show every release'
           : 'Show only these',
       excludeSemantics: true,
+      onTap: onTap,
       child: InkWell(
         onTap: onTap,
         child: Container(

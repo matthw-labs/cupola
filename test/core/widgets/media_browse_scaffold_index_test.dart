@@ -416,6 +416,32 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('the value falls back when the wall loses the jumped-to '
+        'letter', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final jumps = <String>[];
+      await tester.pumpWidget(_stripAlone(present: some, onJump: jumps.add));
+      _perform(tester, SemanticsAction.increase);
+      await tester.pump();
+      _perform(tester, SemanticsAction.increase);
+      await tester.pump();
+      expect(tester.getSemantics(find.byType(MediaBrowseIndex)).value, 'M');
+
+      // A chip or sort change takes M's section away, and the strip stays.
+      await tester.pumpWidget(
+        _stripAlone(present: const {'A', 'B', 'Z'}, onJump: jumps.add),
+      );
+      await tester.pump();
+      final node = tester.getSemantics(find.byType(MediaBrowseIndex));
+      expect(node.value, 'A');
+      expect(node.increasedValue, 'B');
+      _perform(tester, SemanticsAction.increase);
+      await tester.pump();
+      expect(jumps.last, 'B');
+      expect(tester.takeException(), isNull);
+      semantics.dispose();
+    });
+
     testWidgets('at twice the reading size a short strip draws a dot for the '
         'letters it leaves out, and a drag still reaches them', (tester) async {
       await _phone(tester, scale: 2);
@@ -746,6 +772,41 @@ void main() {
   });
 
   group('a jump on a long wall', () {
+    testWidgets('a drag across letters measures the wall once, not per '
+        'letter', (tester) async {
+      await _phone(tester);
+      var subtitleCalls = 0;
+      await tester.pumpWidget(
+        _wall(
+          _titles(),
+          subtitle: (title) {
+            subtitleCalls++;
+            return 'Caption';
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // The jumps themselves, with no frame between them: what a drag across
+      // the alphabet does, one jump per letter crossed. Measuring reads a
+      // subtitle per row, so a second measurement shows in the count before
+      // any rebuild could.
+      final index = tester.widget<MediaBrowseIndex>(
+        find.byType(MediaBrowseIndex),
+      );
+      subtitleCalls = 0;
+      index.onJump('M');
+      final afterFirst = subtitleCalls;
+      expect(afterFirst, greaterThan(0), reason: 'the first letter measures');
+
+      index.onJump('Z');
+      expect(
+        subtitleCalls,
+        afterFirst,
+        reason: 'the second letter of the same drag reuses the measurement',
+      );
+    });
+
     testWidgets('lands the heading at the top of the body, under a bar', (
       tester,
     ) async {
