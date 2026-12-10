@@ -45,7 +45,7 @@ class TrueNasAppStats {
     final blkio = mapOrNull(json['blkio']);
     double? rx;
     double? tx;
-    for (final network in _rows(json['networks'])) {
+    for (final network in mapRows(json['networks'])) {
       final received = doubleOrNull(network['rx_bytes']);
       final sent = doubleOrNull(network['tx_bytes']);
       if (received != null) rx = (rx ?? 0) + received;
@@ -71,11 +71,6 @@ class TrueNasAppStats {
     }
     return null;
   }
-}
-
-List<Map<String, dynamic>> _rows(Object? value) {
-  if (value is! List) return const [];
-  return [for (final item in value) ?mapOrNull(item)];
 }
 
 /// One line of `app.container_log_follow`: `fields` is `{data, timestamp}`
