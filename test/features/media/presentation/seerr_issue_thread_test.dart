@@ -1493,8 +1493,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(_text('Edit reply'));
       await tester.pumpAndSettle();
+      // Her own reply, so what she lacks is the right to report, not to manage.
       expect(
-        _text("Your account on Casa Requests can't manage issues."),
+        _text("Your account on Casa Requests can't report problems."),
         findsOneWidget,
       );
       expect(_text('Editing your reply'), findsNothing);

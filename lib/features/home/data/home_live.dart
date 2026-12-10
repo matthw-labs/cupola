@@ -169,12 +169,21 @@ final homeRecoveryPollProvider = Provider.autoDispose<void>((ref) {
           for (final id in ref.read(serviceInstanceIdsProvider(service)))
             (service: service, instanceId: id),
       ];
-      if (silent.isEmpty) return;
-      for (final key in silent) {
+      // A server that stays silent takes its whole receive deadline to say
+      // so, which can outlast the tick: a probe still out is left to answer
+      // (its own round bumps the Home), never thrown away and started again.
+      final idle = [
+        for (final key in silent)
+          if (!(ref.exists(instanceSummaryProvider(key)) &&
+              ref.read(instanceSummaryProvider(key)).isLoading))
+            key,
+      ];
+      if (idle.isEmpty) return;
+      for (final key in idle) {
         ref.invalidate(instanceSummaryProvider(key));
       }
       final answers = await Future.wait([
-        for (final key in silent)
+        for (final key in idle)
           ref
               .read(instanceSummaryProvider(key).future)
               .then<ServiceSummary?>(
