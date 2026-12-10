@@ -20,6 +20,41 @@ import 'package:cupola/features/unraid/domain/models/unraid_models.dart';
 import 'package:cupola/features/unraid/presentation/unraid_capability.dart';
 import 'package:cupola/features/unraid/presentation/unraid_provider.dart';
 
+/// Writes in flight, by the row or card they belong to.
+///
+/// A tap on a slow NAS reads as no tap at all for seconds, and a second tap
+/// would send the same mutation twice: the first lands, the second is refused
+/// and surfaces as a failure for an action that succeeded. One claim per row
+/// (a container's id, a VM's id, the parity card, one notification) turns the
+/// second tap into nothing until the first settles. Callers fold their own
+/// context's identity into the key, so a write whose row unmounted mid-flight
+/// (a dialog dismissed with its page) can never block a later row that merely
+/// shares the id: the claim dies with the mount it belonged to.
+final Set<String> _unraidWritesInFlight = {};
+
+/// Runs [run] unless a write under [key] is already in flight, in which case
+/// the tap is dropped. The claim is released however [run] ends.
+Future<void> guardedUnraidWrite(String key, Future<void> Function() run) async {
+  if (!_unraidWritesInFlight.add(key)) return;
+  try {
+    await run();
+  } finally {
+    _unraidWritesInFlight.remove(key);
+  }
+}
+
+/// The one read-back wait: await the fresh read, swallow its failure.
+///
+/// A read that fails is the section's own error state to report, not the
+/// write's, so the caller invalidates first and this only waits.
+Future<void> _readBack(Future<void> Function() read) async {
+  try {
+    await read();
+  } on Object {
+    // The section draws its own failure; the write is over.
+  }
+}
+
 /// The question a container's start or stop asks before it runs, or null for
 /// one that runs at once.
 ///
@@ -45,14 +80,49 @@ String unraidContainerVerb(UnraidDockerAction action) => switch (action) {
   UnraidDockerAction.stop => 'stop',
 };
 
+/// The one verb a container offers, or null where there is none to offer.
+///
+/// Up (running, or unhealthy while still up) offers Stop. Paused offers
+/// nothing: the floor API has no unpause, so a Start would be sent to a
+/// container that is already held and refused. Every down state offers Start,
+/// restarting included: this keeps the behaviour the row had before, because a
+/// container Docker reports as restarting has exited and is in the restart
+/// policy's backoff, and no capture here proves a better verb for it.
+UnraidDockerAction? unraidContainerOfferedAction(
+  UnraidDockerContainer container,
+) => switch (container.condition) {
+  UnraidContainerCondition.running ||
+  UnraidContainerCondition.unhealthy => UnraidDockerAction.stop,
+  UnraidContainerCondition.paused => null,
+  _ => UnraidDockerAction.start,
+};
+
 /// Starts or stops [container], asking first where the action asks.
 ///
 /// The row is redrawn from **the mutation's reply**, which is the container as
 /// the server now holds it. A failure whose outcome is unknown (a timeout after
 /// the request went out, a 5xx, an unreadable reply) reads the list back before
 /// the control is offered again: the services take no idempotency key, so the
-/// only safe answer is what the server holds now.
+/// only safe answer is what the server holds now. A second tap while the write
+/// is in flight does nothing: see [guardedUnraidWrite].
 Future<void> runUnraidContainerAction(
+  BuildContext context,
+  WidgetRef ref, {
+  required UnraidDockerContainer container,
+  required UnraidDockerAction action,
+  required String connectionId,
+}) => guardedUnraidWrite(
+  'container:${container.id}:${identityHashCode(context)}',
+  () => _runUnraidContainerAction(
+    context,
+    ref,
+    container: container,
+    action: action,
+    connectionId: connectionId,
+  ),
+);
+
+Future<void> _runUnraidContainerAction(
   BuildContext context,
   WidgetRef ref, {
   required UnraidDockerContainer container,
@@ -107,11 +177,7 @@ Future<void> runUnraidContainerAction(
 /// fails is the section's own error state to report, not this one's.
 Future<void> readBackUnraidContainers(WidgetRef ref) async {
   ref.invalidate(unraidDockerProvider);
-  try {
-    await ref.read(unraidDockerProvider.future);
-  } on Object {
-    // The section draws its own failure; the write is over.
-  }
+  await _readBack(() => ref.read(unraidDockerProvider.future));
 }
 
 /// The parity check's four verbs, after the question each one asks.
@@ -119,8 +185,25 @@ Future<void> readBackUnraidContainers(WidgetRef ref) async {
 /// Start asks, with one switch: whether the check writes what it can repair
 /// back to parity, off by default because a check that only reads is the
 /// reversible choice. Cancel asks, because a canceled check starts over. Pause
-/// and Resume ask nothing: both keep the progress the check has made.
+/// and Resume ask nothing: both keep the progress the check has made. One
+/// claim guards the card: a second tap while any verb is in flight does
+/// nothing (see [guardedUnraidWrite]) because the verbs act on one check.
 Future<void> runUnraidParityAction(
+  BuildContext context,
+  WidgetRef ref, {
+  required UnraidParityAction action,
+  required String connectionId,
+}) => guardedUnraidWrite(
+  'parity:${identityHashCode(context)}',
+  () => _runUnraidParityAction(
+    context,
+    ref,
+    action: action,
+    connectionId: connectionId,
+  ),
+);
+
+Future<void> _runUnraidParityAction(
   BuildContext context,
   WidgetRef ref, {
   required UnraidParityAction action,
@@ -211,16 +294,28 @@ String unraidParityFailure(UnraidParityAction action) => switch (action) {
 /// Re-reads the array and waits for the answer. See [readBackUnraidContainers].
 Future<void> readBackUnraidArray(WidgetRef ref) async {
   ref.invalidate(unraidArrayProvider);
-  try {
-    await ref.read(unraidArrayProvider.future);
-  } on Object {
-    // The section draws its own failure; the write is over.
-  }
+  await _readBack(() => ref.read(unraidArrayProvider.future));
 }
 
 /// Archives one notification, then re-reads both lists: archiving moves it from
-/// the unread list to the archived one, so the two are one change.
+/// the unread list to the archived one, so the two are one change. A second
+/// tap on the same row while the write is in flight does nothing.
 Future<void> archiveUnraidNotification(
+  BuildContext context,
+  WidgetRef ref, {
+  required UnraidNotification notification,
+  required String connectionId,
+}) => guardedUnraidWrite(
+  'notification:${notification.id}:${identityHashCode(context)}',
+  () => _archiveUnraidNotification(
+    context,
+    ref,
+    notification: notification,
+    connectionId: connectionId,
+  ),
+);
+
+Future<void> _archiveUnraidNotification(
   BuildContext context,
   WidgetRef ref, {
   required UnraidNotification notification,
@@ -258,8 +353,19 @@ Future<void> archiveUnraidNotification(
 /// Archives every notification Unraid holds, after asking.
 ///
 /// The mutation takes an importance it may leave out, and this leaves it out:
-/// "Archive all" means all of them, not one band of them.
+/// "Archive all" means all of them, not one band of them. A second tap while
+/// the write is in flight does nothing.
 Future<void> archiveAllUnraidNotifications(
+  BuildContext context,
+  WidgetRef ref, {
+  required String connectionId,
+}) => guardedUnraidWrite(
+  'notifications:all:${identityHashCode(context)}',
+  () =>
+      _archiveAllUnraidNotifications(context, ref, connectionId: connectionId),
+);
+
+Future<void> _archiveAllUnraidNotifications(
   BuildContext context,
   WidgetRef ref, {
   required String connectionId,
@@ -316,9 +422,5 @@ void _readNotificationsBack(WidgetRef ref) {
 /// [readBackUnraidContainers].
 Future<void> readBackUnraidNotifications(WidgetRef ref) async {
   _readNotificationsBack(ref);
-  try {
-    await ref.read(unraidNotificationsProvider.future);
-  } on Object {
-    // The section draws its own failure; the write is over.
-  }
+  await _readBack(() => ref.read(unraidNotificationsProvider.future));
 }
