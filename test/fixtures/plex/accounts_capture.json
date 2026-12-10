@@ -1,0 +1,238 @@
+{
+ "MediaContainer": {
+  "size": 23,
+  "identifier": "com.plexapp.system.accounts",
+  "Account": [
+   {
+    "id": 1,
+    "key": "/accounts/1",
+    "name": "Owner",
+    "defaultAudioLanguage": "xn",
+    "autoSelectAudio": false,
+    "defaultSubtitleLanguage": "it",
+    "subtitleMode": 1,
+    "thumb": ""
+   },
+   {
+    "id": 2,
+    "key": "/accounts/2",
+    "name": "",
+    "defaultAudioLanguage": "en",
+    "autoSelectAudio": true,
+    "defaultSubtitleLanguage": "en",
+    "subtitleMode": 1,
+    "thumb": ""
+   },
+   {
+    "id": 3,
+    "key": "/accounts/3",
+    "name": "",
+    "defaultAudioLanguage": "en",
+    "autoSelectAudio": true,
+    "defaultSubtitleLanguage": "en",
+    "subtitleMode": 1,
+    "thumb": ""
+   },
+   {
+    "id": 4,
+    "key": "/accounts/4",
+    "name": "",
+    "defaultAudioLanguage": "en",
+    "autoSelectAudio": true,
+    "defaultSubtitleLanguage": "en",
+    "subtitleMode": 1,
+    "thumb": ""
+   },
+   {
+    "id": 5,
+    "key": "/accounts/5",
+    "name": "",
+    "defaultAudioLanguage": "en",
+    "autoSelectAudio": true,
+    "defaultSubtitleLanguage": "en",
+    "subtitleMode": 1,
+    "thumb": ""
+   },
+   {
+    "id": 6,
+    "key": "/accounts/6",
+    "name": "",
+    "defaultAudioLanguage": "en",
+    "autoSelectAudio": true,
+    "defaultSubtitleLanguage": "en",
+    "subtitleMode": 1,
+    "thumb": ""
+   },
+   {
+    "id": 7,
+    "key": "/accounts/7",
+    "name": "",
+    "defaultAudioLanguage": "en",
+    "autoSelectAudio": true,
+    "defaultSubtitleLanguage": "en",
+    "subtitleMode": 1,
+    "thumb": ""
+   },
+   {
+    "id": 8,
+    "key": "/accounts/8",
+    "name": "",
+    "defaultAudioLanguage": "en",
+    "autoSelectAudio": true,
+    "defaultSubtitleLanguage": "en",
+    "subtitleMode": 1,
+    "thumb": ""
+   },
+   {
+    "id": 9,
+    "key": "/accounts/9",
+    "name": "",
+    "defaultAudioLanguage": "en",
+    "autoSelectAudio": true,
+    "defaultSubtitleLanguage": "en",
+    "subtitleMode": 1,
+    "thumb": ""
+   },
+   {
+    "id": 10,
+    "key": "/accounts/10",
+    "name": "",
+    "defaultAudioLanguage": "en",
+    "autoSelectAudio": true,
+    "defaultSubtitleLanguage": "en",
+    "subtitleMode": 1,
+    "thumb": ""
+   },
+   {
+    "id": 11,
+    "key": "/accounts/11",
+    "name": "",
+    "defaultAudioLanguage": "en",
+    "autoSelectAudio": true,
+    "defaultSubtitleLanguage": "en",
+    "subtitleMode": 1,
+    "thumb": ""
+   },
+   {
+    "id": 12,
+    "key": "/accounts/12",
+    "name": "",
+    "defaultAudioLanguage": "en",
+    "autoSelectAudio": true,
+    "defaultSubtitleLanguage": "en",
+    "subtitleMode": 1,
+    "thumb": ""
+   },
+   {
+    "id": 13,
+    "key": "/accounts/13",
+    "name": "",
+    "defaultAudioLanguage": "en",
+    "autoSelectAudio": true,
+    "defaultSubtitleLanguage": "en",
+    "subtitleMode": 1,
+    "thumb": ""
+   },
+   {
+    "id": 14,
+    "key": "/accounts/14",
+    "name": "",
+    "defaultAudioLanguage": "en",
+    "autoSelectAudio": true,
+    "defaultSubtitleLanguage": "en",
+    "subtitleMode": 1,
+    "thumb": ""
+   },
+   {
+    "id": 15,
+    "key": "/accounts/15",
+    "name": "",
+    "defaultAudioLanguage": "en",
+    "autoSelectAudio": true,
+    "defaultSubtitleLanguage": "en",
+    "subtitleMode": 1,
+    "thumb": ""
+   },
+   {
+    "id": 16,
+    "key": "/accounts/16",
+    "name": "",
+    "defaultAudioLanguage": "en",
+    "autoSelectAudio": true,
+    "defaultSubtitleLanguage": "en",
+    "subtitleMode": 1,
+    "thumb": ""
+   },
+   {
+    "id": 17,
+    "key": "/accounts/17",
+    "name": "",
+    "defaultAudioLanguage": "en",
+    "autoSelectAudio": true,
+    "defaultSubtitleLanguage": "en",
+    "subtitleMode": 1,
+    "thumb": ""
+   },
+   {
+    "id": 18,
+    "key": "/accounts/18",
+    "name": "",
+    "defaultAudioLanguage": "en",
+    "autoSelectAudio": true,
+    "defaultSubtitleLanguage": "en",
+    "subtitleMode": 1,
+    "thumb": ""
+   },
+   {
+    "id": 19,
+    "key": "/accounts/19",
+    "name": "",
+    "defaultAudioLanguage": "en",
+    "autoSelectAudio": true,
+    "defaultSubtitleLanguage": "en",
+    "subtitleMode": 1,
+    "thumb": ""
+   },
+   {
+    "id": 20,
+    "key": "/accounts/20",
+    "name": "",
+    "defaultAudioLanguage": "en",
+    "autoSelectAudio": true,
+    "defaultSubtitleLanguage": "en",
+    "subtitleMode": 1,
+    "thumb": ""
+   },
+   {
+    "id": 21,
+    "key": "/accounts/21",
+    "name": "",
+    "defaultAudioLanguage": "en",
+    "autoSelectAudio": true,
+    "defaultSubtitleLanguage": "en",
+    "subtitleMode": 1,
+    "thumb": ""
+   },
+   {
+    "id": 22,
+    "key": "/accounts/22",
+    "name": "",
+    "defaultAudioLanguage": "en",
+    "autoSelectAudio": true,
+    "defaultSubtitleLanguage": "en",
+    "subtitleMode": 1,
+    "thumb": ""
+   },
+   {
+    "id": 23,
+    "key": "/accounts/23",
+    "name": "",
+    "defaultAudioLanguage": "en",
+    "autoSelectAudio": true,
+    "defaultSubtitleLanguage": "en",
+    "subtitleMode": 1,
+    "thumb": ""
+   }
+  ]
+ }
+}
