@@ -16,6 +16,7 @@ import 'package:cupola/features/plex/domain/models/plex_models.dart';
 import 'package:cupola/features/plex/presentation/plex_activity_history.dart';
 import 'package:cupola/features/plex/presentation/plex_provider.dart';
 import 'package:cupola/features/plex/presentation/plex_tab_screens.dart';
+import 'package:cupola/features/stream/presentation/widgets/stream_playlist_row.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_instance.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -261,6 +262,18 @@ void main() {
         width: 390,
       ),
       CatalogScene(
+        'An empty Plex playlist · its zero duration is left out of the '
+        'detail rather than drawn as a run time',
+        (_) => const StreamPlaylistRow(
+          title: 'Empty shelf',
+          itemCount: 0,
+          durationMs: 0,
+          mediaLabel: 'video',
+          updatedNote: 'Updated unavailable',
+        ),
+        width: 390,
+      ),
+      CatalogScene(
         'Tracearr violations · unseen blue, whatever the severity, and an '
         'acknowledged one neutral; the severity in words at the end',
         (_) => _list(const [
@@ -420,30 +433,58 @@ void main() {
         id: 'plex-tasks',
       ),
       CatalogScene(
+        'Plex Tasks · one task whose enabled the server did not send: '
+        'counted as one task, its schedule unknown rather than off',
+        (_) => ProviderScope(
+          overrides: [
+            currentSettingsProvider.overrideWith((ref) => _onePlex),
+            plexButlerTasksForProvider.overrideWith(
+              (ref, instanceId) async => const [
+                PlexButlerTask(
+                  name: 'RefreshLibraries',
+                  title: 'Refresh libraries',
+                  description: 'Refreshes the library sections.',
+                  enabled: null,
+                  intervalDays: 1,
+                  scheduleRandomized: false,
+                ),
+              ],
+            ),
+          ],
+          child: const PlexTasksScreen(),
+        ),
+        width: 390,
+        height: 500,
+        id: 'plex-tasks-unknown',
+      ),
+      CatalogScene(
         'Plex Activity · the History view: what was watched from '
         '/status/sessions/history/all, a section a day, the show under an '
         'episode',
         (_) => ProviderScope(
           overrides: [
             plexPlaybackHistoryForProvider.overrideWith(
-              (ref, instanceId) async => [
-                PlexHistoryEntry(
-                  title: 'Sintel',
-                  type: 'movie',
-                  grandparentTitle: null,
-                  viewedAt: catalogNow.subtract(const Duration(hours: 2)),
-                  accountId: 1,
-                ),
-                PlexHistoryEntry(
-                  title: 'The Second Cycle',
-                  type: 'episode',
-                  grandparentTitle: 'Cosmos Laundromat',
-                  viewedAt: catalogNow.subtract(
-                    const Duration(days: 1, hours: 1),
+              (ref, instanceId) async => PlexHistoryPage(
+                totalCount: 2,
+                entries: [
+                  PlexHistoryEntry(
+                    title: 'Sintel',
+                    type: 'movie',
+                    grandparentTitle: null,
+                    viewedAt: catalogNow.subtract(const Duration(hours: 2)),
+                    accountId: 1,
                   ),
-                  accountId: 2,
-                ),
-              ],
+                  PlexHistoryEntry(
+                    title: 'The Second Cycle',
+                    type: 'episode',
+                    grandparentTitle: 'Cosmos Laundromat',
+                    viewedAt: catalogNow.subtract(
+                      const Duration(days: 1, hours: 1),
+                    ),
+                    accountId: 2,
+                  ),
+                ],
+              ),
             ),
           ],
           child: const PlexActivityHistory(instanceId: ''),
@@ -464,7 +505,10 @@ void main() {
               (ref, instanceId) => false,
             ),
             jellyfinActivityLogForProvider.overrideWith(
-              (ref, instanceId) async => _log,
+              (ref, instanceId) async => JellyfinActivityLogPage(
+                totalCount: _log.length,
+                entries: _log,
+              ),
             ),
           ],
           child: const JellyfinActivityHistory(
@@ -475,6 +519,74 @@ void main() {
         width: 390,
         height: 844,
         id: 'jellyfin-history',
+      ),
+      CatalogScene(
+        'Plex history capped at one page · the foot reads a floor '
+        '(`2+ recorded`) instead of the drawn rows as the whole history',
+        (_) => ProviderScope(
+          overrides: [
+            plexPlaybackHistoryForProvider.overrideWith(
+              (ref, instanceId) async => PlexHistoryPage(
+                totalCount: 200,
+                entries: [
+                  PlexHistoryEntry(
+                    title: 'Sintel',
+                    type: 'movie',
+                    grandparentTitle: null,
+                    viewedAt: catalogNow.subtract(const Duration(hours: 2)),
+                    accountId: 1,
+                  ),
+                  PlexHistoryEntry(
+                    title: 'The Second Cycle',
+                    type: 'episode',
+                    grandparentTitle: 'Cosmos Laundromat',
+                    viewedAt: catalogNow.subtract(
+                      const Duration(days: 1, hours: 1),
+                    ),
+                    accountId: 2,
+                  ),
+                ],
+              ),
+            ),
+          ],
+          child: const PlexActivityHistory(instanceId: ''),
+        ),
+        width: 390,
+        height: 844,
+        id: 'plex-history-capped',
+      ),
+      CatalogScene(
+        'Jellyfin history with an undated record first · it takes its own '
+        'Date unavailable heading rather than today\'s, its time an em dash',
+        (_) => ProviderScope(
+          overrides: [
+            jellyfinLacksAdministratorForProvider.overrideWith(
+              (ref, instanceId) => false,
+            ),
+            jellyfinActivityLogForProvider.overrideWith(
+              (ref, instanceId) async => JellyfinActivityLogPage(
+                totalCount: 3,
+                entries: [
+                  const JellyfinActivityEntry(
+                    id: '0',
+                    name: 'Anna started Sintel on Living room TV',
+                    type: 'VideoPlayback',
+                    at: null,
+                    severity: 'Information',
+                  ),
+                  ..._log,
+                ],
+              ),
+            ),
+          ],
+          child: const JellyfinActivityHistory(
+            service: ServiceKey.jellyfin,
+            instanceId: '',
+          ),
+        ),
+        width: 390,
+        height: 844,
+        id: 'jellyfin-history-undated',
       ),
       CatalogScene(
         'Text at 200% · the four task rows at twice the reading size, the '

@@ -18,7 +18,9 @@ import 'package:cupola/core/widgets/app_skeleton.dart';
 import 'package:cupola/core/widgets/failure_remedy.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
+import 'package:cupola/features/truenas/domain/truenas_capability.dart';
 import 'package:cupola/features/truenas/domain/truenas_update.dart';
+import 'package:cupola/features/truenas/presentation/truenas_capability.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_install_flow.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_system_providers.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_async_body.dart';
@@ -77,6 +79,11 @@ class _TrueNasUpdateScreenState extends ConsumerState<TrueNasUpdateScreen> {
           unawaited(ref.read(truenasInstallFlowProvider.notifier).poll()),
       child: TrueNasSectionScaffold(
         title: 'Update',
+        // Downloading an install and restarting both end at the same gate
+        // the power card draws: the probe's full-admin-only area, so a
+        // scoped key that may read the status sees both controls dimmed
+        // with the reason instead of failing into a Retry it can never win.
+        capabilityAreas: {TrueNasCapabilityArea.power.key},
         body: TrueNasAsyncBody<TrueNasUpdateState?>(
           value: status,
           onRetry: () => ref.invalidate(truenasUpdateStatusProvider),
@@ -118,9 +125,10 @@ class _UpdateBody extends ConsumerWidget {
       ),
       TrueNasFlowFailed(:final version, :final reason, :final offer) =>
         _FailedCard(version: version, reason: reason, offer: offer),
-      TrueNasFlowInstalled(:final version) => _RestartCard(
+      TrueNasFlowInstalled(:final version, :final refusal) => _RestartCard(
         version: version,
         running: running,
+        refusal: refusal,
       ),
       TrueNasFlowRestarting(:final version, :final late) => _RestartCard(
         version: version,
@@ -229,10 +237,16 @@ class _AvailableCard extends ConsumerWidget {
         const SizedBox(height: AppSpacing.md),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: FilledButton(
-            onPressed: () =>
+          child: trueNasGatedButton(
+            ref: ref,
+            area: TrueNasCapabilityArea.power.key,
+            verbPhrase: 'download and install the update',
+            onTap: () =>
                 ref.read(truenasInstallFlowProvider.notifier).install(offer),
-            child: const Text('Download and install'),
+            builder: (context, onPressed, annotate) => FilledButton(
+              onPressed: onPressed,
+              child: annotate(const Text('Download and install')),
+            ),
           ),
         ),
       ],
@@ -310,11 +324,17 @@ class _FailedCard extends ConsumerWidget {
           const SizedBox(height: AppSpacing.md),
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: FilledButton(
-              style: remedyFillStyle(context),
-              onPressed: () =>
+            child: trueNasGatedButton(
+              ref: ref,
+              area: TrueNasCapabilityArea.power.key,
+              verbPhrase: 'download and install the update',
+              onTap: () =>
                   ref.read(truenasInstallFlowProvider.notifier).install(retry),
-              child: const Text('Retry'),
+              builder: (context, onPressed, annotate) => FilledButton(
+                style: remedyFillStyle(context),
+                onPressed: onPressed,
+                child: annotate(const Text('Retry')),
+              ),
             ),
           ),
         ],
@@ -329,6 +349,7 @@ class _RestartCard extends ConsumerWidget {
     required this.running,
     this.restarting = false,
     this.late = false,
+    this.refusal,
   });
 
   final String? version;
@@ -337,6 +358,9 @@ class _RestartCard extends ConsumerWidget {
 
   /// The restart has run past [truenasRestartPatience] without TrueNAS back.
   final bool late;
+
+  /// TrueNAS answered a restart attempt by refusing it, in its own sentence.
+  final String? refusal;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -357,6 +381,25 @@ class _RestartCard extends ConsumerWidget {
                 'computer at home.',
             tone: StatusTone.warning,
           ),
+          const SizedBox(height: AppSpacing.sm),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              onPressed: () => ref
+                  .read(truenasInstallFlowProvider.notifier)
+                  .stopRestartWait(),
+              child: const Text('Check again'),
+            ),
+          ),
+        ],
+        if (refusal case final reason?) ...[
+          const SizedBox(height: AppSpacing.sm),
+          const _ToneLine(
+            text: 'TrueNAS refused to restart.',
+            tone: StatusTone.warning,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(reason, style: _bodyStyle(context)),
         ],
         const SizedBox(height: AppSpacing.sm),
         Text(
@@ -379,9 +422,15 @@ class _RestartCard extends ConsumerWidget {
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
             children: [
-              FilledButton(
-                onPressed: () => _confirmRestart(context, ref),
-                child: const Text('Restart now'),
+              trueNasGatedButton(
+                ref: ref,
+                area: TrueNasCapabilityArea.power.key,
+                verbPhrase: 'restart TrueNAS',
+                onTap: () => _confirmRestart(context, ref),
+                builder: (context, onPressed, annotate) => FilledButton(
+                  onPressed: onPressed,
+                  child: annotate(const Text('Restart now')),
+                ),
               ),
               TextButton(
                 onPressed: () => Navigator.of(context).maybePop(),

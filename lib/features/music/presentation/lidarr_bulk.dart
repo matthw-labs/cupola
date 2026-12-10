@@ -62,25 +62,10 @@ MediaBulk<LidarrArtist> lidarrBulk({
             addImportListExclusion: addImportListExclusion,
           ),
       watchProfiles: (ref) => ref
-          .watch(lidarrAddOptionsProvider(instanceId))
-          .whenDataKept(
-            (options) => (
-              quality: [
-                for (final profile in options.qualityProfiles)
-                  (id: profile.id, name: profile.name, detail: null),
-              ],
-              metadata: [
-                for (final profile in options.metadataProfiles)
-                  (
-                    id: profile.id,
-                    name: profile.name,
-                    detail: profile.typesLine,
-                  ),
-              ],
-            ),
-          ),
+          .watch(lidarrBulkProfilesProvider(instanceId))
+          .whenDataKept((options) => options),
       retryProfiles: (ref) =>
-          ref.invalidate(lidarrAddOptionsProvider(instanceId)),
+          ref.invalidate(lidarrBulkProfilesProvider(instanceId)),
       onChanged: onChanged,
     ),
     dialogsOnRoot: dialogsOnRoot,
@@ -151,20 +136,9 @@ class LidarrBulkProfileSheet extends ConsumerWidget {
       (artist) => artist.metadataProfileId,
     ),
     options: ref
-        .watch(lidarrAddOptionsProvider(instanceId))
-        .whenDataKept(
-          (options) => (
-            quality: [
-              for (final profile in options.qualityProfiles)
-                (id: profile.id, name: profile.name, detail: null),
-            ],
-            metadata: [
-              for (final profile in options.metadataProfiles)
-                (id: profile.id, name: profile.name, detail: profile.typesLine),
-            ],
-          ),
-        ),
+        .watch(lidarrBulkProfilesProvider(instanceId))
+        .whenDataKept((options) => options),
     instanceId: instanceId,
-    onRetry: () => ref.invalidate(lidarrAddOptionsProvider(instanceId)),
+    onRetry: () => ref.invalidate(lidarrBulkProfilesProvider(instanceId)),
   );
 }

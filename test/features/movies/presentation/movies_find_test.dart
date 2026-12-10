@@ -376,7 +376,7 @@ void main() {
 
       await _type(tester, 'the');
 
-      expect(find.text('3000\u00A0movies'), findsOneWidget);
+      expect(find.text('3,000\u00A0movies'), findsOneWidget);
       expect(find.byType(SearchRow).evaluate().length, lessThan(30));
     });
   });

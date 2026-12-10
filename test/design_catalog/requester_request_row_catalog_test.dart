@@ -232,7 +232,10 @@ final _herReports = [
 
 /// Her Requests tab with [reports] under her requests: her account may
 /// report (REQUEST and CREATE_ISSUES), so the server lists her own.
-List<Override> _herWithReports(List<SeerrIssue> reports) => [
+List<Override> _herWithReports(
+  List<SeerrIssue> reports, {
+  bool partial = false,
+}) => [
   requestsProvider.overrideWith((ref) async => _anna),
   calendarClockProvider.overrideWithValue(() => _now),
   roleGateProvider('').overrideWithValue(
@@ -244,8 +247,14 @@ List<Override> _herWithReports(List<SeerrIssue> reports) => [
       ),
     ),
   ),
+  // Anna, whose reports these are: without her, the section keeps none.
+  seerrActingUserIdProvider.overrideWith((ref, id) => 7),
   ownIssuesProvider.overrideWith(
-    (ref, id) async => SeerrAdminResult(items: reports, total: reports.length),
+    (ref, id) async => SeerrAdminResult(
+      items: reports,
+      total: reports.length,
+      isPartial: partial,
+    ),
   ),
   mediaReportIssueProvider.overrideWith(
     (ref, source) async => SeerrIssue(
@@ -408,8 +417,16 @@ void main() {
         'its state and what happened since, the newest change first',
         (_) => ScaffoldMessenger(child: const RequestsScreen()),
         width: 390,
-        height: 1200,
+        height: 1550,
         overrides: _herWithReports(_herReports),
+      ),
+      CatalogScene(
+        'RequestsScreen · Your reports read cut short: no section, so a '
+        'part list never reads as all of hers',
+        (_) => ScaffoldMessenger(child: const RequestsScreen()),
+        width: 390,
+        height: 1550,
+        overrides: _herWithReports(_herReports, partial: true),
       ),
       CatalogScene(
         'RequestsScreen · Your reports at 200%: nothing cut',

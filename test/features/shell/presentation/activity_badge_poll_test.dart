@@ -46,7 +46,7 @@ void main() {
     expect(reads, 2, reason: 'a number left on Discover must not freeze');
   });
 
-  testWidgets('it stands aside when Home or Activity has just read', (
+  testWidgets('it stands aside when the requests poll has just read', (
     tester,
   ) async {
     container = containerFor();
@@ -58,15 +58,42 @@ void main() {
     await tester.pump();
     expect(reads, 1);
 
-    // Home read its live sources 28 seconds before the badge is due.
+    // The requests poll read 28 seconds before the badge is due.
     fakeNow = fakeNow.add(const Duration(seconds: 32));
     await tester.pump(const Duration(seconds: 32));
-    clock.note('home.live');
+    clock.note('activity.requests');
     fakeNow = fakeNow.add(const Duration(seconds: 28));
     await tester.pump(const Duration(seconds: 28));
     await tester.pump();
     expect(reads, 1, reason: 'the same sources are not read twice');
   });
+
+  testWidgets(
+    'a just-read Home or Activity live poll does not stand it aside',
+    (tester) async {
+      container = containerFor();
+      addTearDown(container.dispose);
+      final badge = container.listen(pendingRequestCountProvider, (_, _) {});
+      final poll = container.listen(activityBadgePollProvider, (_, _) {});
+      addTearDown(badge.close);
+      addTearDown(poll.close);
+      await tester.pump();
+      expect(reads, 1);
+
+      // Home reads only downloads, sessions and Tracearr, and Activity live
+      // only the queue: neither refreshes the decision sources the badge
+      // counts, so a tick of either just before the badge is due must not
+      // hold the badge back.
+      fakeNow = fakeNow.add(const Duration(seconds: 32));
+      await tester.pump(const Duration(seconds: 32));
+      clock.note('home.live');
+      clock.note('activity.live');
+      fakeNow = fakeNow.add(const Duration(seconds: 28));
+      await tester.pump(const Duration(seconds: 28));
+      await tester.pump();
+      expect(reads, 2, reason: 'the badge sources are read again on time');
+    },
+  );
 
   testWidgets('a read older than the window does not stand the badge aside', (
     tester,
@@ -79,10 +106,10 @@ void main() {
     addTearDown(poll.close);
     await tester.pump();
 
-    // Home's last read is 36 seconds old when the badge is due: outside it.
+    // The requests read is 36 seconds old when the badge is due: outside it.
     fakeNow = fakeNow.add(const Duration(seconds: 24));
     await tester.pump(const Duration(seconds: 24));
-    clock.note('home.live');
+    clock.note('activity.requests');
     fakeNow = fakeNow.add(const Duration(seconds: 36));
     await tester.pump(const Duration(seconds: 36));
     await tester.pump();

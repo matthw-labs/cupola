@@ -411,4 +411,67 @@ void main() {
       });
     });
   });
+
+  group('ManualImportFileSystemResult', () {
+    test('counts the files without building an entry for each', () {
+      final result = ManualImportFileSystemResult.fromJson({
+        'parent': '/',
+        'directories': [
+          {'type': 'folder', 'name': 'a', 'path': '/a'},
+        ],
+        // Entries with nothing a file entry needs: only the count is read.
+        'files': [
+          <String, dynamic>{},
+          {'name': 'b'},
+          {'path': '/c.txt'},
+        ],
+      });
+
+      expect(result.fileCount, 3);
+      expect(result.directories.single.path, '/a');
+    });
+
+    test('reads zero files when the reply carries none', () {
+      final result = ManualImportFileSystemResult.fromJson({
+        'parent': null,
+        'directories': <dynamic>[],
+      });
+
+      expect(result.fileCount, 0);
+    });
+  });
+
+  group('ManualImportItem copyWith', () {
+    ManualImportItem rich() => ManualImportItem.fromJson({
+      'id': 3,
+      'path': '/music/Artist/Album/01.flac',
+      'name': '01',
+      'size': 9,
+      'album': {'id': 9, 'title': 'Album'},
+      'albumReleaseId': 12,
+      'disableReleaseSwitching': true,
+      'foreignEditionId': 'edition-1',
+      'downloadId': 'dl-1',
+    });
+
+    test('withLibraryTrackFile keeps every other field', () {
+      final marked = rich().withLibraryTrackFile(5);
+
+      expect(marked.trackFileId, 5);
+      expect(marked.albumReleaseId, 12);
+      expect(marked.disableReleaseSwitching, isTrue);
+      expect(marked.foreignEditionId, 'edition-1');
+      expect(marked.downloadId, 'dl-1');
+      expect(marked.path, '/music/Artist/Album/01.flac');
+    });
+
+    test('copyWith sets and then keeps the library track file', () {
+      final marked = rich().copyWith(trackFileId: 7);
+      final kept = marked.copyWith(albumReleaseId: 13);
+
+      expect(marked.trackFileId, 7);
+      expect(kept.trackFileId, 7);
+      expect(kept.albumReleaseId, 13);
+    });
+  });
 }

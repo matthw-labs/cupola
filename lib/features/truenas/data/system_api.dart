@@ -129,12 +129,18 @@ class TrueNasSystemApi extends TrueNasApiBase {
   }
 
   /// The restart state, with the release the last install put on when its
-  /// job record names one.
+  /// job record names one. The version is decoration on a state already
+  /// known, so a failed job read returns the state without it rather than
+  /// failing the whole update read.
   Future<TrueNasUpdateState> _restartWithVersion(
     TrueNasInstallMethod method,
   ) async {
-    final job = await lastInstallJob(method);
-    return TrueNasUpdateRestartNeeded(version: job?.version);
+    try {
+      final job = await lastInstallJob(method);
+      return TrueNasUpdateRestartNeeded(version: job?.version);
+    } on Object {
+      return const TrueNasUpdateRestartNeeded();
+    }
   }
 
   // ── Install jobs ───────────────────────────────────────────────────────────

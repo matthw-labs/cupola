@@ -416,7 +416,10 @@ class _MachineSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final dashboard = ref.watch(truenasDashboardProvider);
-    final metrics = ref.watch(truenasDashboardMetricsProvider).asData?.value;
+    // The retained value, not `asData`: the five second poll reloads this
+    // provider, and `asData` is null for that instant, which made the CPU
+    // and Memory rows vanish and jump back on every tick.
+    final metrics = ref.watch(truenasDashboardMetricsProvider).value;
     final colorScheme = Theme.of(context).colorScheme;
 
     return ServiceOverviewSection(

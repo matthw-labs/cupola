@@ -187,7 +187,21 @@ class NzbgetClient {
   /// dropped on the floor with the response. Nothing here logs the body, and
   /// nothing but the feed records leaves this method.
   Future<List<NzbgetFeed>> feeds() async {
-    return nzbgetFeedsFromConfig(await _call('config'));
+    return (await config()).feeds;
+  }
+
+  /// The whole `config` document read once and parsed into its three views,
+  /// so a session that shows feeds, categories and servers asks NZBGet for
+  /// the document once, not once per surface. The document carries
+  /// credentials; only the parsed records leave this method, as [feeds]
+  /// states.
+  Future<NzbgetConfig> config() async {
+    final raw = await _call('config');
+    return (
+      feeds: nzbgetFeedsFromConfig(raw),
+      categories: nzbgetCategoriesFromConfig(raw),
+      servers: nzbgetServersFromConfig(raw),
+    );
   }
 
   /// The configured categories, read from the same `config` document feeds
@@ -196,7 +210,7 @@ class NzbgetClient {
   /// this method; the rest of the document, credentials included, is dropped
   /// with the response, as [feeds] explains.
   Future<List<NzbgetCategory>> categories() async {
-    return nzbgetCategoriesFromConfig(await _call('config'));
+    return (await config()).categories;
   }
 
   /// The configured news servers, read from the same `config` document.
@@ -206,7 +220,7 @@ class NzbgetClient {
   /// server's username and password are never read into a model, stored or
   /// logged.
   Future<List<NzbgetServer>> servers() async {
-    return nzbgetServersFromConfig(await _call('config'));
+    return (await config()).servers;
   }
 
   /// Recent screen-log entries. `log` accepts positional `(IDFrom, count)` and

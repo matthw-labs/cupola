@@ -518,7 +518,10 @@ class PlexButlerTask {
   final String title;
 
   final String description;
-  final bool enabled;
+
+  /// `enabled`, or null when the server did not say it as a bool: an absent
+  /// or string value is unknown, never read as a schedule that is on or off.
+  final bool? enabled;
 
   /// `interval`, in days, or null when the server did not say.
   final int? intervalDays;
@@ -529,7 +532,10 @@ class PlexButlerTask {
     name: plexString(json['name']) ?? '',
     title: plexString(json['title']) ?? '',
     description: plexString(json['description']) ?? '',
-    enabled: json['enabled'] != false,
+    enabled: switch (json['enabled']) {
+      bool value => value,
+      _ => null,
+    },
     intervalDays: plexInt(json['interval']),
     scheduleRandomized: json['scheduleRandomized'] == true,
   );
@@ -591,4 +597,17 @@ List<PlexHistoryEntry> plexHistoryFromJson(Object? raw) {
       .map((value) => PlexHistoryEntry.fromJson(value.cast<String, dynamic>()))
       .where((entry) => entry.title.isNotEmpty)
       .toList(growable: false);
+}
+
+/// One page of playback history, with the server's own count kept beside
+/// the rows: the page is asked at a fixed size, so a row count read from
+/// it alone would claim the history ends where the page does.
+@immutable
+class PlexHistoryPage {
+  const PlexHistoryPage({required this.entries, this.totalCount});
+
+  final List<PlexHistoryEntry> entries;
+
+  /// The container's `totalSize`, or null when it did not say.
+  final int? totalCount;
 }

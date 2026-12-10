@@ -72,6 +72,7 @@ Each sheet is drawn in the dark and the light room, on the phone and on the desk
 - The desktop: downloads and an import on one slab in the page well.
 - A service's History for one day: a Lidarr import of twelve tracks folded under its release, a Radarr grab with its indexer, a Sonarr episode, and a failure with its reason in amber.
 - A service's Wanted of Radarr: Out now and Not out yet as two headed slabs, each row with its date or `No date yet`, one unmonitored, the search at the row's end.
+- A movie in cinemas on an older payload with no `isAvailable`: out now on its cinemas date, its digital date still ahead of it.
 - A service's Wanted of Radarr with cutoff unmet: one unheaded slab, each row with its quality, size and profile.
 - Sonarr's Wanted: three series collapsed in one slab, the poster icon, the count of episodes and seasons.
 - A service's History with nothing in it yet: the words of that service's empty history.

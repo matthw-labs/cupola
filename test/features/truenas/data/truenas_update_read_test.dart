@@ -24,8 +24,12 @@ class _Nas extends TrueNasWsClient {
     calls.add(method);
     if (!answers.containsKey(method)) throw StateError('no answer: $method');
     final answer = answers[method];
-    if (answer is Map && answer['error'] != null) {
-      throw trueNasRpcError(answer['error'], method: method);
+    // An RPC error envelope (an `error` with a message) is refused the way
+    // the socket refuses it. A payload whose own `error` field is data, as
+    // `update.status`'s EREBOOTREQUIRED is, is returned as it came.
+    final error = answer is Map ? answer['error'] : null;
+    if (error is Map && error['message'] != null) {
+      throw trueNasRpcError(error, method: method);
     }
     return answer;
   }
@@ -87,6 +91,27 @@ void main() {
       expect(state, isA<TrueNasUpToDate>());
       expect(nas.calls, ['update.status', 'update.check_available']);
     });
+
+    test(
+      'a restart state survives a failed last install job read, with no version',
+      () async {
+        final nas = _Nas({
+          'update.status': _fixture('update_status_restart_required'),
+          // No core.get_jobs answer: the fake throws, as a timeout would.
+        });
+        final state = await TrueNasSystemApi(nas).getUpdateState();
+
+        expect(
+          state,
+          isA<TrueNasUpdateRestartNeeded>().having(
+            (s) => s.version,
+            'version',
+            isNull,
+          ),
+        );
+        expect(nas.calls, ['update.status', 'core.get_jobs']);
+      },
+    );
 
     test(
       'a real refusal of update.status is a failure, never a fallback',

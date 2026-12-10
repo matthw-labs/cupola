@@ -306,6 +306,18 @@ MusicHeld _held() => MusicHeld(
   ],
 );
 
+/// Sintel held under an artist (99) the artists read has not caught up
+/// with: the row still opens that artist's page on the album.
+DiscoverMusicFound _orphanMusic() => DiscoverMusicFound(
+  hits: [_albumHit('Sintel', 'mb-sintel', _jan)],
+  held: MusicHeld(
+    artists: [_birch],
+    albums: [
+      _album(3, 'Sintel', 99, year: '2010', files: 5, foreign: 'mb-sintel'),
+    ],
+  ),
+);
+
 DiscoverMusicFound _sintelMusic() => DiscoverMusicFound(
   hits: [
     _albumHit('Sintel', 'mb-sintel', _jan),
@@ -502,6 +514,14 @@ void main() {
         titles: [_movie('Sintel', 20, 2010)],
         music: _sintelMusic(),
         height: 1100,
+      ),
+      _search(
+        'Search · Sintel held under an artist the artists read has not '
+        'caught up with: the row says complete and opens their page on the '
+        'album by the album\u2019s own artist id',
+        query: 'sintel',
+        music: _orphanMusic(),
+        height: 700,
       ),
       _search(
         'Search · Elbow: music alone, an artist and two albums the library '

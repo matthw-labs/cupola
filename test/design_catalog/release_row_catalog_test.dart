@@ -325,6 +325,22 @@ void main() {
         height: 760,
       ),
       CatalogScene(
+        'InteractiveSearchSheet, chip row at its end · the fade lifts and '
+        'the last chip is whole, nothing more to the right',
+        (_) => _sheet([_usenet, _rejected, _remux, _fewSeeders]),
+        width: 390,
+        height: 760,
+        act: (tester, scene) async {
+          final row = find.descendant(
+            of: find.descendant(of: scene, matching: find.byType(ShaderMask)),
+            matching: find.byType(Scrollable),
+          );
+          final position = tester.state<ScrollableState>(row.first).position;
+          position.jumpTo(position.maxScrollExtent);
+          await tester.pump();
+        },
+      ),
+      CatalogScene(
         'InteractiveSearchSheet, none approved · Radarr would take none of '
         'these, the kinds of refusal with their counts, then the rows',
         (_) => _sheet(_allRefused),

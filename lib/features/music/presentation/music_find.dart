@@ -240,8 +240,13 @@ class _MusicFindLibraryState extends ConsumerState<MusicFindLibrary> {
       statusHollow: state?.hollow ?? false,
       cover: art.url,
       coverHeaders: art.headers,
-      hint: artist == null ? null : 'Opens ${artist.artistName}',
-      onTap: artist == null ? () {} : () => _openArtist(artist),
+      hint: artist == null ? 'Opens their page' : 'Opens ${artist.artistName}',
+      // The albums read can be newer than the artists one: the route
+      // resolves the artist from the album's own id, the record is only
+      // preload.
+      onTap: artist == null
+          ? () => context.push(ServiceRoutes.lidarrArtist(album.artistId))
+          : () => _openArtist(artist),
     );
   }
 }

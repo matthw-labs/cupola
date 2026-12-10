@@ -1,3 +1,4 @@
+import 'package:cupola/core/capability/role_gate_provider.dart';
 import 'package:cupola/features/discover/domain/models/seerr_request.dart';
 import 'package:cupola/features/discover/domain/models/seerr_admin_models.dart';
 import 'package:cupola/features/discover/domain/models/seerr_issue.dart';
@@ -77,14 +78,17 @@ final seerrIssuesProvider = FutureProvider.autoDispose
 /// The issues of connection [connectionId] (empty: the lens) that its account
 /// may see: only the caller's own to an account without MANAGE_ISSUES or
 /// VIEW_ISSUES, everyone's with VIEW_ISSUES. The page of her reports reads it
-/// and keeps the ones she reported (`SeerrIssue.isReportedBy`), and nobody
-/// else does.
+/// and nobody else does: the acting user is threaded in here, so the service
+/// keeps only her reports before it reads a title page for anyone's rows.
 ///
 /// Dropped through [invalidateSeerrIssues] only.
 final ownIssuesProvider =
     FutureProvider.family<SeerrAdminResult<SeerrIssue>, String>(
-      (ref, connectionId) =>
-          ref.watch(seerrServiceForProvider(connectionId)).getOwnIssuesResult(),
+      (ref, connectionId) => ref
+          .watch(seerrServiceForProvider(connectionId))
+          .getOwnIssuesResult(
+            userId: ref.watch(seerrActingUserIdProvider(connectionId)),
+          ),
       retry: noProviderRetry,
     );
 

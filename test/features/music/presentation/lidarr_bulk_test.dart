@@ -115,6 +115,33 @@ class _Lidarr extends FakeLidarrService {
   }
 }
 
+/// A Lidarr whose root folders cannot be read at all, counting the asks.
+class _ProfilesLidarr extends FakeLidarrService {
+  var rootFolderReads = 0;
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchRootFolders() async {
+    rootFolderReads++;
+    throw Exception('no root folder read today');
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> getQualityProfilesOrThrow() async => [
+    {'id': 1, 'name': 'Lossless'},
+    {'id': 2, 'name': 'Any'},
+  ];
+
+  @override
+  Future<List<LidarrMetadataProfile>> getMetadataProfiles() async => const [
+    LidarrMetadataProfile(
+      id: 1,
+      name: 'Standard',
+      allowedPrimaryTypes: ['Album', 'EP'],
+    ),
+    LidarrMetadataProfile(id: 2, name: 'None'),
+  ];
+}
+
 /// The actions of [lidarrBulk] over [artists], each behind a button that runs
 /// what it asks and keeps the job it came back with.
 class _Host extends ConsumerStatefulWidget {
@@ -174,15 +201,30 @@ Future<_Lidarr> _pump(
     ProviderScope(
       overrides: [
         lidarrServiceForProvider.overrideWith((ref, id) => lidarr),
-        lidarrAddOptionsProvider.overrideWith(
+        lidarrBulkProfilesProvider.overrideWith(
           (ref, id) => optionsFail
-              ? Future<LidarrAddOptions>.error(
+              ? Future.error(
                   DioException.connectionError(
-                    requestOptions: RequestOptions(path: '/api/v1/rootfolder'),
+                    requestOptions: RequestOptions(
+                      path: '/api/v1/qualityprofile',
+                    ),
                     reason: 'Connection refused',
                   ),
                 )
-              : Future.value(options),
+              : Future.value((
+                  quality: [
+                    for (final profile in options.qualityProfiles)
+                      (id: profile.id, name: profile.name, detail: null),
+                  ],
+                  metadata: [
+                    for (final profile in options.metadataProfiles)
+                      (
+                        id: profile.id,
+                        name: profile.name,
+                        detail: profile.typesLine,
+                      ),
+                  ],
+                )),
         ),
       ],
       child: MaterialApp(
@@ -397,6 +439,29 @@ void main() {
   });
 
   group('Profile', () {
+    test('the bulk profiles read asks for the profiles alone: no root '
+        'folder is read, so none failing can take them down', () async {
+      final lidarr = _ProfilesLidarr();
+      final container = ProviderContainer(
+        overrides: [lidarrServiceForProvider.overrideWith((ref, id) => lidarr)],
+      );
+      addTearDown(container.dispose);
+
+      final options = await container.read(
+        lidarrBulkProfilesProvider('lidarr-one').future,
+      );
+
+      expect(lidarr.rootFolderReads, 0);
+      expect(options.quality, [
+        (id: 1, name: 'Lossless', detail: null),
+        (id: 2, name: 'Any', detail: null),
+      ]);
+      expect(options.metadata, [
+        (id: 1, name: 'Standard', detail: 'Albums and EPs'),
+        (id: 2, name: 'None', detail: null),
+      ]);
+    });
+
     testWidgets('lists the two rows on Leave as is, and Apply is not live '
         'until something changes', (tester) async {
       final lidarr = await _pump(

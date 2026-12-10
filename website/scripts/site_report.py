@@ -309,7 +309,8 @@ def google(days: int, inspect: bool) -> dict:
                     break
                 except (Skip, OSError) as e:
                     error = str(e).split(":", 1)[0] if isinstance(e, Skip) else type(e).__name__
-                    time.sleep(3 * (attempt + 1))
+                    if attempt < 2:
+                        time.sleep(3 * (attempt + 1))
             if res is None:
                 states[url.replace(SITE, "/")] = [f"inspection failed ({error})", ""]
                 continue

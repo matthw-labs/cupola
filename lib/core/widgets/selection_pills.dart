@@ -328,7 +328,7 @@ class SelectionPill extends StatelessWidget {
         ),
         if (trailing case final trailing?) ...[
           const SizedBox(width: AppSpacing.xxs),
-          Icon(trailing, size: DesignTokens.sizeIconXxs, color: labelColor),
+          Icon(trailing, size: DesignTokens.sizeIconS, color: labelColor),
         ],
       ],
     ),

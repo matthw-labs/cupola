@@ -1090,19 +1090,28 @@ class MediaBrowserClient implements StreamServerClient {
   ///
   /// No query. The endpoint pages (`startIndex`, `limit`, `minDate`) and orders
   /// by date; a parameter this client cannot test offline is a parameter it
-  /// does not send, so the tab draws the answer's own first page.
+  /// does not send, so the tab draws the answer's own first page, with the
+  /// envelope's `TotalRecordCount` kept beside it so a capped page reads as
+  /// a floor rather than as the whole log.
   ///
   /// Paged like `/Devices`, so the envelope comes off here: `mapInIsolate`
   /// answers anything that is not a `List` with `const []`, and handing it the
   /// `Items` map would lose every row silently.
-  Future<List<JellyfinActivityEntry>> getActivityLog() async {
+  Future<JellyfinActivityLogPage> getActivityLogPage() async {
     final response = await _api.get('/System/ActivityLog/Entries');
     final raw = response.data;
-    return mapInIsolate(
-      raw is Map ? raw['Items'] : raw,
-      jellyfinActivityEntriesFromJson,
+    return JellyfinActivityLogPage(
+      entries: await mapInIsolate(
+        raw is Map ? raw['Items'] : raw,
+        jellyfinActivityEntriesFromJson,
+      ),
+      totalCount: raw is Map ? intOrNull(raw['TotalRecordCount']) : null,
     );
   }
+
+  /// The same page's rows alone, for callers that draw no count.
+  Future<List<JellyfinActivityEntry>> getActivityLog() async =>
+      (await getActivityLogPage()).entries;
 
   /// `GET /System/Info`: the box's own facts, for the Overview's Server region.
   ///

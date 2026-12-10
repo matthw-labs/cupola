@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/core/widgets/app_dialog.dart';
 import 'package:cupola/features/truenas/domain/models/dataset.dart';
 import 'package:cupola/features/truenas/presentation/datasets/truenas_dataset_providers.dart';
@@ -95,12 +96,14 @@ Future<void> editDatasetFlow(
   );
 }
 
-/// Whether [id] has children. A failed check offers no recursive option.
-Future<bool> _hasChildDatasets(WidgetRef ref, String id) async {
+/// Whether [id] has children, or null when the check itself failed. A
+/// failed check is not "no children": the caller says so and stops, rather
+/// than quietly shrinking the delete the user is offered.
+Future<bool?> _hasChildDatasets(WidgetRef ref, String id) async {
   try {
     return await ref.read(truenasDatasetApiProvider).hasChildDatasets(id);
   } on Object {
-    return false;
+    return null;
   }
 }
 
@@ -112,8 +115,15 @@ Future<bool> deleteDatasetFlow(
 ) async {
   // The page's dataset is read without its children, so one that reaches
   // here from the page asks the server with a single cheap read.
-  final hasChildren =
-      dataset.children.isNotEmpty || await _hasChildDatasets(ref, dataset.id);
+  final checked = dataset.children.isNotEmpty
+      ? true
+      : await _hasChildDatasets(ref, dataset.id);
+  if (checked == null) {
+    if (!context.mounted) return false;
+    SnackBarHelper.error(context, 'Could not check for child datasets');
+    return false;
+  }
+  final hasChildren = checked;
   if (!context.mounted) return false;
   final result = await showAppConfirmDialog(
     context: context,

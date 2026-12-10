@@ -209,6 +209,53 @@ void main() {
     expect(find.text('Big Buck Bunny'), findsWidgets);
   });
 
+  testWidgets('the detail poll refreshes Files under the canonical id, not '
+      'the route id', (tester) async {
+    // A deep link with an upper-case hash: Files reads by the torrent's own
+    // lower-case rpcId, so the poll must tick that family. Polling by the
+    // route id refreshed an instance nobody watches and Files froze.
+    var fileReads = 0;
+    final seenIds = <String>[];
+    tester.view.physicalSize = const Size(420, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
+          currentSettingsProvider.overrideWith(
+            (ref) => settingsWith(transmissionUrl: 'https://transmission.test'),
+          ),
+          transmissionTorrentsProvider.overrideWith(
+            (ref) async => [_torrent()],
+          ),
+          transmissionTorrentFilesProvider.overrideWith((ref, id) async {
+            fileReads++;
+            seenIds.add(id);
+            return [_file()];
+          }),
+          transmissionTorrentTrackersProvider.overrideWith(
+            (ref, id) async => const [],
+          ),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.darkTheme(),
+          home: const TransmissionTorrentDetailScreen(id: 'ABCDEF0123456789'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Files'));
+    await tester.pumpAndSettle();
+    expect(find.text('movie/a.mkv'), findsOneWidget);
+    final firstReads = fileReads;
+    expect(seenIds, everyElement('abcdef0123456789'));
+
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump();
+    expect(fileReads, greaterThan(firstReads));
+  });
+
   testWidgets('a torrent the daemon no longer holds says so', (tester) async {
     await _pump(tester, torrents: const []);
 

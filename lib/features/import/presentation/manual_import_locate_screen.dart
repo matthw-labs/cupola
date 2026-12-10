@@ -600,7 +600,7 @@ class _DirectoryCard extends ConsumerWidget {
     final directories = state.fileSystem?.directories ?? const [];
 
     if (directories.isEmpty) {
-      final files = state.fileSystem?.files.length ?? 0;
+      final files = state.fileSystem?.fileCount ?? 0;
       return AppEmptyState.compact(
         icon: Icons.folder_off_rounded,
         title: files == 0 ? 'This folder is empty' : 'No subfolders here',

@@ -181,7 +181,7 @@ class ManualImportService {
     if (artistIds.isEmpty) return items;
 
     final releasesByAlbum = <int, List<dynamic>>{};
-    for (final artistId in artistIds) {
+    await _bounded(artistIds.toList(growable: false), (artistId) async {
       try {
         final response = await client.get(
           '$_prefix/album',
@@ -198,7 +198,7 @@ class ManualImportService {
           rethrow;
         }
       }
-    }
+    });
 
     return [
       for (final item in items)
@@ -223,8 +223,10 @@ class ManualImportService {
   /// import, an upgrade, and stays as it is.
   ///
   /// If the lookup fails, the scan still answers, and [_markInsideArtistFolder]
-  /// decides from the paths the scan already carries. Offering a library file as
-  /// new is the one outcome this must not produce.
+  /// decides from the paths the scan already carries. The same fallback decides
+  /// per item when the lookup answers but leaves one of its track files
+  /// unresolved: deleted, or never named by a paged reply. Offering a library
+  /// file as new is the one outcome this must not produce.
   Future<List<ManualImportItem>> _markLibraryTrackFiles(
     List<ManualImportItem> items, {
     CancelToken? cancelToken,
@@ -253,41 +255,60 @@ class ManualImportService {
       for (final item in items)
         if (_libraryFileOf(item, pathById) case final id?)
           item.withLibraryTrackFile(id)
+        else if (_unresolvedFallbackFileOf(item, pathById) case final id?)
+          item.withLibraryTrackFile(id)
         else
           item,
     ];
+  }
+
+  /// Runs [run] over [items] with at most four requests in flight: a scan
+  /// reads against a self-hosted arr, and neither one request per artist
+  /// nor every chunk at once is kind to it.
+  Future<void> _bounded<T>(
+    List<T> items,
+    Future<void> Function(T item) run,
+  ) async {
+    if (items.isEmpty) return;
+    var next = 0;
+    Future<void> worker() async {
+      while (next < items.length) {
+        await run(items[next++]);
+      }
+    }
+
+    final workers = items.length < 4 ? items.length : 4;
+    await Future.wait([for (var i = 0; i < workers; i++) worker()]);
   }
 
   Future<Map<int, String>> _trackFilePaths(
     List<int> ids, {
     CancelToken? cancelToken,
   }) async {
-    final pages = await Future.wait([
+    final chunks = [
       for (var i = 0; i < ids.length; i += _trackFileIdChunk)
-        client.get(
-          '$_prefix/trackfile',
-          cancelToken: cancelToken,
-          queryParameters: {
-            'trackFileIds': ListParam<int>(
-              ids.sublist(
-                i,
-                i + _trackFileIdChunk < ids.length
-                    ? i + _trackFileIdChunk
-                    : ids.length,
-              ),
-              ListFormat.multi,
-            ),
-          },
+        ids.sublist(
+          i,
+          i + _trackFileIdChunk < ids.length
+              ? i + _trackFileIdChunk
+              : ids.length,
         ),
-    ]);
+    ];
     final paths = <int, String>{};
-    for (final page in pages) {
+    await _bounded(chunks, (chunk) async {
+      final page = await client.get(
+        '$_prefix/trackfile',
+        cancelToken: cancelToken,
+        queryParameters: {
+          'trackFileIds': ListParam<int>(chunk, ListFormat.multi),
+        },
+      );
       for (final file in jsonObjects(page.data, (each) => each)) {
         final id = intOrNull(file['id']) ?? 0;
         final path = stringOrNull(file['path']);
         if (id > 0 && path != null) paths[id] = path;
       }
-    }
+    });
     return paths;
   }
 
@@ -318,6 +339,29 @@ class ManualImportService {
     }
     return null;
   }
+
+  /// Whether one of [item]'s track files was asked for and never answered
+  /// with a path. All resolved and none at this path is a real import: the
+  /// file beside the library copy is an upgrade, and the folder fallback
+  /// must not claim it.
+  static bool _hasUnresolvedTrackFile(
+    ManualImportItem item,
+    Map<int, String> pathById,
+  ) {
+    for (final track in item.tracks) {
+      final id = _trackFileIdOf(track);
+      if (id > 0 && !pathById.containsKey(id)) return true;
+    }
+    return false;
+  }
+
+  /// The artist-folder fallback for an item whose lookup stayed unresolved.
+  static int? _unresolvedFallbackFileOf(
+    ManualImportItem item,
+    Map<int, String> pathById,
+  ) => _hasUnresolvedTrackFile(item, pathById)
+      ? _artistFolderFileOf(item)
+      : null;
 
   static int? _artistFolderFileOf(ManualImportItem item) {
     final folder = stringOrNull(item.artist?['path']);

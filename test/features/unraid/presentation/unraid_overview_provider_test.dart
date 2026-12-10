@@ -161,6 +161,24 @@ void main() {
       expect(facts, isEmpty);
     });
 
+    test('only a rejected document counts as rejected for the poll', () {
+      AsyncError<UnraidMetrics> rejected() => AsyncError<UnraidMetrics>(
+        const UnraidException(
+          'Cannot query field "metrics" on type "Query".',
+          code: 'GRAPHQL_VALIDATION_FAILED',
+        ),
+        StackTrace.empty,
+      );
+      expect(unraidMetricsRejected(rejected()), isTrue);
+      expect(
+        unraidMetricsRejected(
+          AsyncError<UnraidMetrics>(Exception('down'), StackTrace.empty),
+        ),
+        isFalse,
+      );
+      expect(unraidMetricsRejected(const AsyncData(UnraidMetrics())), isFalse);
+    });
+
     test('another UnraidException is a failed read, not a missing field', () {
       final facts = unraidMetricFacts(
         AsyncError<UnraidMetrics>(

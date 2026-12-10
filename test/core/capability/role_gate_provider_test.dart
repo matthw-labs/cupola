@@ -2,6 +2,7 @@
 /// the connection may do, and the server it is on.
 library;
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/capability/audience.dart';
@@ -10,7 +11,10 @@ import 'package:cupola/core/capability/role_gate_provider.dart';
 import 'package:cupola/features/discover/data/seerr_accounts.dart';
 import 'package:cupola/features/discover/domain/seerr_grant.dart';
 import 'package:cupola/features/discover/domain/seerr_permission.dart';
+import 'package:cupola/features/settings/data/settings_provider.dart';
+import 'package:cupola/features/settings/domain/service_instance.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/features/settings/domain/settings_model.dart';
 
 import '../../test_helpers/profiles/profiles.dart';
 
@@ -156,6 +160,61 @@ void main() {
       final gate = harness.container().read(roleGateProvider(''));
       expect(gate.grant, isNull);
       expect(gate.operatorAction(SeerrAbility.approve), const Live());
+    });
+  });
+
+  group('the acting user of a key connection', () {
+    ProviderContainer containerWith(ServiceInstance instance) {
+      final container = ProviderContainer(
+        overrides: [
+          currentSettingsProvider.overrideWith(
+            (ref) => SettingsModel(instances: [instance]),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      return container;
+    }
+
+    test('a key acting as user 7 acts as 7, not as user 1', () {
+      final container = containerWith(
+        const ServiceInstance(
+          id: 'seerr-key',
+          service: ServiceKey.seerr,
+          url: 'https://seerr.example.com',
+          credential: 'key',
+          viewerId: '7',
+        ),
+      );
+
+      expect(container.read(seerrActingUserIdProvider('seerr-key')), 7);
+    });
+
+    test('a key naming nobody acts as user 1', () {
+      final container = containerWith(
+        const ServiceInstance(
+          id: 'seerr-key',
+          service: ServiceKey.seerr,
+          url: 'https://seerr.example.com',
+          credential: 'key',
+        ),
+      );
+
+      expect(container.read(seerrActingUserIdProvider('seerr-key')), 1);
+    });
+
+    test('no connection acts as nobody', () {
+      final container = containerWith(
+        const ServiceInstance(
+          id: 'seerr-key',
+          service: ServiceKey.seerr,
+          url: 'https://seerr.example.com',
+          credential: 'key',
+          viewerId: '7',
+        ),
+      );
+
+      expect(container.read(seerrActingUserIdProvider('absent')), isNull);
     });
   });
 }

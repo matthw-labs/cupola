@@ -62,9 +62,12 @@ final requesterRequestsPollProvider = Provider.autoDispose<void>((ref) {
     interval: activityRequestsInterval,
     onTick: () {
       // A read still in flight is left to answer, not thrown away. The rows
-      // are dropped, as the pull drops them: the list derives from them.
+      // are dropped, as the pull drops them: the list derives from them. Her
+      // reports under them are read again too, or a report the operator just
+      // resolved still reads `Reported` until she leaves and comes back.
       if (ref.read(requestRowsProvider).isLoading) return;
       invalidateSeerrRequestsOf(ref.container, '');
+      ref.readAgainUnlessInFlight([ownIssuesProvider('')]);
     },
   );
 });

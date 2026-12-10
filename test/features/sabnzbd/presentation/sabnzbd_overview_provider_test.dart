@@ -401,6 +401,25 @@ void main() {
       expect(row.detail, isNot(contains('—')));
     });
 
+    test('a downloading slot with no reported percentage draws no bar and '
+        'no label', () {
+      final row = sabnzbdQueuePreview(
+        _queue(
+          slots: [
+            _slot(
+              status: 'Downloading',
+              percentage: 0,
+              hasReportedPercentage: false,
+            ),
+          ],
+        ),
+      ).rows.single;
+
+      expect(row.progress, isNull);
+      expect(row.percentLabel, isNull);
+      expect(row.spoken, isNot(contains('0 percent')));
+    });
+
     test('a paused job is neutral and a failed one is a fault', () {
       final rows = sabnzbdQueuePreview(
         _queue(
@@ -678,7 +697,9 @@ SabnzbdQueueSlot _slot({
   double? mb,
   String timeLeft = '0:05:00',
   String category = '',
+  bool hasReportedPercentage = true,
 }) => SabnzbdQueueSlot(
+  hasReportedPercentage: hasReportedPercentage,
   nzoId: 'SABnzbd_nzo_$filename',
   filename: filename,
   status: status,

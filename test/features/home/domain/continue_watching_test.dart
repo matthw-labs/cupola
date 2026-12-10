@@ -277,6 +277,39 @@ void main() {
       expect(merged.every((row) => row.also.isEmpty), isTrue);
     });
 
+    test('a copy that disagrees with a member joins no group, even when it '
+        'matches the first member by title', () {
+      StreamItem titled(String id, String? tmdb, DateTime? played) =>
+          StreamItem(
+            id: id,
+            title: 'Sintel',
+            subtitle: null,
+            kind: StreamItemKind.movie,
+            posterPath: null,
+            year: 2010,
+            runtimeMs: 900000,
+            isPlayed: false,
+            resumeOffsetMs: 300000,
+            unplayedChildCount: null,
+            lastPlayedAt: played,
+            externalIds: StreamExternalIds(tmdb: tmdb),
+          );
+      // A has no provider id, so B (TMDB 1) joins A by title and year.
+      // C (TMDB 2) matches A the same way, but B and C disagree on TMDB:
+      // they are different titles, and C must not hide behind A's group.
+      final merged = mergeResumeRows([
+        rowOf(ServiceKey.jellyfin, 'jf', titled('a', null, jellyfinAt)),
+        rowOf(ServiceKey.emby, 'emby', titled('b', '1', embyAt)),
+        rowOf(ServiceKey.plex, 'plex', titled('c', '2', plexAt)),
+      ]);
+
+      expect(merged, hasLength(2));
+      expect(merged.first.item.id, 'b');
+      expect(merged.first.also.map((copy) => copy.instanceId), ['jf']);
+      expect(merged.last.item.id, 'c');
+      expect(merged.last.also, isEmpty);
+    });
+
     test(
       'groups are ordered by their shown copy, newest first, across servers',
       () {

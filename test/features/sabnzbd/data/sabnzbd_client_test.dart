@@ -317,6 +317,34 @@ void main() {
       expect(adapter.lastBody as String, isNot(contains('name="cat"')));
     });
 
+    test('addFile fails when the reply names no created job', () async {
+      final adapter = CapturingHttpAdapter(response: {'status': true});
+      expect(
+        _client(adapter).addFile('a.nzb', [60]),
+        throwsA(isA<SabnzbdException>()),
+      );
+    });
+
+    test('addFile fails on an empty nzo_ids list', () async {
+      final adapter = CapturingHttpAdapter(
+        response: {'status': true, 'nzo_ids': <String>[]},
+      );
+      expect(
+        _client(adapter).addFile('a.nzb', [60]),
+        throwsA(isA<SabnzbdException>()),
+      );
+    });
+
+    test('addFile fails when a web page answers instead of SABnzbd', () async {
+      final adapter = CapturingHttpAdapter(
+        response: '<html><body>Sign in</body></html>',
+      );
+      expect(
+        _client(adapter).addFile('a.nzb', [60]),
+        throwsA(isA<SabnzbdException>()),
+      );
+    });
+
     test('pauseJob / resumeJob / deleteJob target a single NZO id', () async {
       final adapter = CapturingHttpAdapter(response: {'status': true});
       final client = _client(adapter);

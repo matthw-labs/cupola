@@ -633,7 +633,9 @@ Future<void> _selectTwoSabnzbdJobs(WidgetTester tester, Finder scene) async {
     listen: false,
   );
   final queue = await container.read(sabnzbdQueueProvider.future);
-  container.read(selectedSabnzbdIdsProvider.notifier).state = {
+  final instanceId =
+      container.read(activeInstanceProvider(ServiceKey.sabnzbd))?.id ?? '';
+  container.read(selectedSabnzbdIdsProvider(instanceId).notifier).state = {
     for (final slot in queue.slots.take(2)) slot.nzoId,
   };
   await tester.pump(const Duration(milliseconds: 100));

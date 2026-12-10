@@ -133,6 +133,24 @@ void main() {
     });
   });
 
+  group('TrueNasInstallJob percent', () {
+    TrueNasInstallJob job(double percent) => TrueNasInstallJob.fromJson({
+      'id': 1,
+      'state': 'RUNNING',
+      'progress': {'percent': percent},
+      'arguments': [{}],
+    })!;
+
+    test('99.6 reads 99, never 100 before the install is done', () {
+      expect(job(99.6).percent, 99);
+    });
+
+    test('100 reads 100, and 40.4 reads 40', () {
+      expect(job(100).percent, 100);
+      expect(job(40.4).percent, 40);
+    });
+  });
+
   group('sentenceCaseCode', () {
     test('lowercases, spaces the underscores, capitalises the first word', () {
       expect(sentenceCaseCode('HA_UNAVAILABLE'), 'Ha unavailable');

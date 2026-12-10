@@ -5,6 +5,7 @@ library;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/core/capability/role_gate_provider.dart';
 import 'package:cupola/features/discover/data/seerr_service.dart';
 import 'package:cupola/features/discover/domain/models/seerr_issue.dart';
 import 'package:cupola/features/discover/presentation/discover_provider.dart';
@@ -33,6 +34,9 @@ void main() {
       overrides: [
         seerrServiceProvider.overrideWith((ref) => seerr),
         seerrServiceForProvider.overrideWith((ref, id) => seerr),
+        // The own-issues read threads the acting user in; this container
+        // stands up no settings, so it answers nobody.
+        seerrActingUserIdProvider.overrideWith((ref, id) => null),
       ],
     );
     addTearDown(container.dispose);

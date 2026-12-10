@@ -127,9 +127,11 @@ List<ResumeRow> mergeResumeRows(List<ResumeRow> rows) {
   final groups = <List<ResumeRow>>[];
   for (final row in rows) {
     final index = groups.indexWhere(
-      (group) =>
-          group.every((member) => member.instanceId != row.instanceId) &&
-          sameResumeTitle(group.first.item, row.item),
+      (group) => group.every(
+        (member) =>
+            member.instanceId != row.instanceId &&
+            sameResumeTitle(member.item, row.item),
+      ),
     );
     if (index < 0) {
       groups.add([row]);

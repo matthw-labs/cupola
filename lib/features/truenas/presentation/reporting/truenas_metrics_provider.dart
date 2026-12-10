@@ -5,8 +5,8 @@ import 'package:cupola/core/providers/provider_retry.dart';
 import 'package:cupola/features/truenas/domain/models/truenas_models.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 
-/// The live figures of the TrueNAS Overview's Machine section: CPU, memory and
-/// network, all derived from the newest reporting samples.
+/// The live figures of the TrueNAS Overview's Machine section: CPU and
+/// memory, all derived from the newest reporting samples.
 class TrueNasDashboardMetrics {
   final TrueNasReportingGraph? cpu;
   final TrueNasReportingGraph? memory;
@@ -14,25 +14,8 @@ class TrueNasDashboardMetrics {
   /// The ZFS ARC size (`arcsize`), which the kernel does not count as
   /// available memory.
   final TrueNasReportingGraph? arc;
-  final TrueNasReportingGraph? network;
 
-  /// The network sparkline series, derived once per fetch. Deriving it in the
-  /// widget re-walked every sample on every rebuild, and the dashboard
-  /// rebuilds on a timer.
-  final List<double> networkSeries;
-
-  /// Whether the reporting RPC answered. A successful response with no
-  /// matching graph is still an answer; a transport failure is not.
-  final bool answered;
-
-  const TrueNasDashboardMetrics({
-    this.cpu,
-    this.memory,
-    this.arc,
-    this.network,
-    this.networkSeries = const [],
-    this.answered = true,
-  });
+  const TrueNasDashboardMetrics({this.cpu, this.memory, this.arc});
 
   /// CPU busy fraction from the newest sample.
   ///
@@ -137,15 +120,18 @@ class TrueNasDashboardMetrics {
   }
 
   /// Fraction of the newest sample carried by the series whose label contains
-  /// [matching], or null when **no** series matches.
+  /// [matching], or null when **no** series matches, or when a matching
+  /// series has no newest value.
   ///
   /// Answering null rather than a number is the whole point. Netdata's
   /// `system.cpu` chart is a stacked percentage that *excludes* idle, so with
   /// no `idle` dimension the old arithmetic returned `total/total`, a flat
   /// 100% CPU on a completely idle box, and non-null, so the load-per-core
   /// fallback never got a chance to run. The memory side had the mirror bug:
-  /// no `used` dimension meant `0/total`, a confident 0%. A metric we cannot
-  /// compute has to say so.
+  /// no `used` dimension meant `0/total`, a confident 0%. A null newest
+  /// sample on the matching dimension is the same trap: folding it in as a
+  /// real 0 read a gap on `idle` as 100% busy. A metric we cannot compute
+  /// has to say so.
   static double? _fractionOf(
     TrueNasReportingGraph? g, {
     required String matching,
@@ -156,15 +142,19 @@ class TrueNasDashboardMetrics {
     double total = 0;
     double matched = 0;
     var sawMatch = false;
+    var matchMissing = false;
     for (var i = 0; i < labels.length; i++) {
-      final v = (i + 1) < last.length ? (last[i + 1] ?? 0) : 0;
-      total += v;
-      if (labels[i].toLowerCase().contains(matching)) {
-        matched += v;
+      final matches = labels[i].toLowerCase().contains(matching);
+      final newest = (i + 1) < last.length ? last[i + 1] : null;
+      if (matches) {
         sawMatch = true;
+        if (newest == null) matchMissing = true;
       }
+      final v = newest ?? 0;
+      total += v;
+      if (matches) matched += v;
     }
-    if (!sawMatch || total <= 0) return null;
+    if (!sawMatch || matchMissing || total <= 0) return null;
     return (matched / total).clamp(0, 1).toDouble();
   }
 }
@@ -205,20 +195,13 @@ final truenasDashboardMetricsProvider =
       ref.watch(truenasClientProvider);
       final reporting = ref.watch(truenasReportingApiProvider);
 
-      // One WS round-trip for all four graphs, over the shortest window that
-      // still feeds a sparkline; the gauges only ever read the last sample.
+      // One WS round-trip for all three graphs; the gauges only ever read
+      // the last sample.
       List<TrueNasReportingGraph> graphs;
-      var answered = true;
       try {
-        graphs = await reporting.getLiveGraphs([
-          'cpu',
-          'memory',
-          'arcsize',
-          'interface',
-        ]);
+        graphs = await reporting.getLiveGraphs(['cpu', 'memory', 'arcsize']);
       } catch (_) {
         graphs = const [];
-        answered = false;
       }
 
       TrueNasReportingGraph? byName(String name) {
@@ -228,16 +211,10 @@ final truenasDashboardMetricsProvider =
         return null;
       }
 
-      final network = byName('interface');
       return TrueNasDashboardMetrics(
         cpu: byName('cpu'),
         memory: byName('memory'),
         arc: byName('arcsize'),
-        network: network,
-        networkSeries: (network == null || network.seriesLabels.isEmpty)
-            ? const []
-            : network.series(0).map((p) => p.v ?? 0).toList(growable: false),
-        answered: answered,
       );
     }, retry: noProviderRetry);
 

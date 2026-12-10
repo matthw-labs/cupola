@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,6 +44,51 @@ void main() {
       monthFirst: true,
     ));
     expect(AppFormats.current, container.read(phoneFormatsProvider));
+  });
+
+  testWidgets('a reading superseded while it was being read never lands '
+      'after the newer one', (tester) async {
+    final reads = <String?, Completer<PhoneFormats>>{};
+    final container = ProviderContainer(
+      overrides: [
+        phoneReadingProvider.overrideWithValue(() => reading),
+        phoneFormatsReadProvider.overrideWithValue(
+          ({
+            required bool alwaysUse24HourFormat,
+            required String? countryCode,
+          }) => (reads[countryCode] ??= Completer<PhoneFormats>()).future,
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    expect(container.read(phoneFormatsProvider), (
+      use24HourClock: true,
+      monthFirst: false,
+    ));
+
+    // Two changes in quick succession, both reads still out.
+    reading = (alwaysUse24Hour: false, countryCode: 'US');
+    WidgetsBinding.instance.handleAppLifecycleStateChanged(
+      AppLifecycleState.resumed,
+    );
+    reading = (alwaysUse24Hour: true, countryCode: 'GB');
+    WidgetsBinding.instance.handleAppLifecycleStateChanged(
+      AppLifecycleState.resumed,
+    );
+
+    // The newer reading lands first, the older one after it.
+    await tester.runAsync(() async {
+      reads['GB']!.complete((use24HourClock: true, monthFirst: false));
+      await Future<void>.delayed(Duration.zero);
+      reads['US']!.complete((use24HourClock: false, monthFirst: true));
+      await Future<void>.delayed(Duration.zero);
+    });
+
+    expect(container.read(phoneFormatsProvider), (
+      use24HourClock: true,
+      monthFirst: false,
+    ));
+    expect(AppFormats.current, (use24HourClock: true, monthFirst: false));
   });
 
   testWidgets('the same reading on resume changes nothing', (tester) async {

@@ -49,7 +49,15 @@ class TrueNasPoolDetailScreen extends ConsumerWidget {
       id: 'truenas.pool.$poolName',
       interval: truenasScanRefresh,
       enabled: loaded?.scrubRunning ?? false,
-      onTick: () => ref.invalidate(truenasPoolProvider(poolName)),
+      // A tick that invalidates a read still in flight throws it away and
+      // restarts it, so a read slower than the interval never lands. This
+      // is the `readAgainUnlessInFlight` rule inline: that extension is on
+      // `Ref`, and a widget holds a `WidgetRef`.
+      onTick: () {
+        final provider = truenasPoolProvider(poolName);
+        if (ref.exists(provider) && ref.read(provider).isLoading) return;
+        ref.invalidate(provider);
+      },
       child: TrueNasSectionScaffold(
         title: poolName,
         capabilityAreas: {TrueNasCapabilityArea.scrubRun.key},
@@ -267,8 +275,8 @@ class _ScrubCard extends ConsumerWidget {
     final primary = paused
         ? _ScrubButton(
             poolName: poolName,
-            verbPhrase: 'resume a scrub',
-            label: 'Resume',
+            verbPhrase: 'start a scrub again',
+            label: 'Start again',
             onTap: () => resumePoolScrub(context, ref, poolName),
           )
         : _ScrubButton(
@@ -371,13 +379,17 @@ class _TopologyCategory extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.xs),
             for (final vdev in vdevs) ...[
-              Row(
+              // A Wrap, not a Row: a long state word (`Not in service`)
+              // beside `RAIDZ2 of 3` overflows a phone width, and the
+              // state drops under the count whole rather than clipped.
+              Wrap(
+                spacing: AppSpacing.sm,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
                     vdevCountWord(vdev.type, vdev.members.length),
                     style: theme.textTheme.bodyMedium!.weight(FontWeight.w600),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
                   _StatusDot(status: vdev.status),
                 ],
               ),
@@ -489,11 +501,19 @@ class _StatusDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final healthy = status.toUpperCase() == 'ONLINE';
-    final color = statusToneColor(
-      Theme.of(context).colorScheme,
-      healthy ? StatusTone.success : StatusTone.warning,
-    );
+    // Amber is a reported fault. A state TrueNAS did not give (UNKNOWN),
+    // one taken out of use on purpose (OFFLINE), and a code this app does
+    // not know read neutral, never amber.
+    final tone = switch (status.trim().toUpperCase()) {
+      'ONLINE' => StatusTone.success,
+      'DEGRADED' ||
+      'FAULTED' ||
+      'UNAVAIL' ||
+      'REMOVED' ||
+      'SUSPENDED' => StatusTone.warning,
+      _ => StatusTone.neutral,
+    };
+    final color = statusToneColor(Theme.of(context).colorScheme, tone);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

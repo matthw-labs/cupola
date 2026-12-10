@@ -106,6 +106,7 @@ class _AddTorrentFormState extends ConsumerState<_AddTorrentForm> {
   final savePathController = TextEditingController();
   final formKey = GlobalKey<FormState>();
   final pickedFilesNotifier = ValueNotifier<List<PickedTorrentFile>>([]);
+  bool _submitting = false;
 
   @override
   void dispose() {
@@ -250,81 +251,94 @@ class _AddTorrentFormState extends ConsumerState<_AddTorrentForm> {
                 Theme.of(context).textTheme.labelLarge!.weight(FontWeight.w600),
               ),
             ),
-            onPressed: () async {
-              if (!formKey.currentState!.validate()) return;
-              final container = ref.container;
-              final onAdded = widget.onAdded;
-              // The sheet's tail: the lists read again, the sheet closed.
-              void finish() {
-                container.invalidate(torrentsProvider);
-                container.invalidate(allTorrentsProvider);
-                readDownloadsAfterWrite(container, [allTorrentsProvider]);
-                if (!context.mounted) return;
-                Navigator.of(context).pop();
-                onAdded();
-              }
+            onPressed: _submitting
+                ? null
+                : () async {
+                    if (_submitting) return;
+                    setState(() => _submitting = true);
+                    try {
+                      if (!formKey.currentState!.validate()) return;
+                      final container = ref.container;
+                      final onAdded = widget.onAdded;
+                      // The sheet's tail: the lists read again, the sheet closed.
+                      void finish() {
+                        container.invalidate(torrentsProvider);
+                        container.invalidate(allTorrentsProvider);
+                        readDownloadsAfterWrite(container, [
+                          allTorrentsProvider,
+                        ]);
+                        if (!context.mounted) return;
+                        Navigator.of(context).pop();
+                        onAdded();
+                      }
 
-              // What the list held before the add: a torrent that is not in
-              // it afterwards is the one this add made, the only way to tell
-              // an add that landed when the reply was lost. Unread, the add
-              // still goes ahead; the failure then cannot be checked.
-              Set<String>? before;
-              QbittorrentService? service;
-              try {
-                final client = ref.read(qbittorrentServiceProvider);
-                service = client;
-                before = await _torrentHashes(client);
-                final files = pickedFilesNotifier.value;
-                final category = categoryController.text.trim().isEmpty
-                    ? null
-                    : categoryController.text.trim();
-                final savePath = savePathController.text.trim().isEmpty
-                    ? null
-                    : savePathController.text.trim();
+                      // What the list held before the add: a torrent that is not in
+                      // it afterwards is the one this add made, the only way to tell
+                      // an add that landed when the reply was lost. Unread, the add
+                      // still goes ahead; the failure then cannot be checked.
+                      Set<String>? before;
+                      QbittorrentService? service;
+                      try {
+                        final client = ref.read(qbittorrentServiceProvider);
+                        service = client;
+                        before = await _torrentHashes(client);
+                        final files = pickedFilesNotifier.value;
+                        final category = categoryController.text.trim().isEmpty
+                            ? null
+                            : categoryController.text.trim();
+                        final savePath = savePathController.text.trim().isEmpty
+                            ? null
+                            : savePathController.text.trim();
 
-                if (files.isNotEmpty) {
-                  final multipart = <MultipartFile>[];
-                  for (final f in files) {
-                    multipart.add(
-                      MultipartFile.fromBytes(f.bytes, filename: f.name),
-                    );
-                  }
-                  await client.addTorrentFiles(
-                    multipart,
-                    category: category,
-                    savePath: savePath,
-                  );
-                } else {
-                  await client.addTorrentUrl(
-                    urlController.text.trim(),
-                    category: category,
-                    savePath: savePath,
-                  );
-                }
-                finish();
-              } catch (e) {
-                // A timeout or 5xx may have added it: the list is read back
-                // before the sentence is chosen, so a torrent that is there
-                // reads as added.
-                final landed = service != null && writeMayHaveLanded(e)
-                    ? await _addedSince(service, before)
-                    : false;
-                if (!context.mounted) return;
-                // Told by the sheet's own success line, as an add is.
-                if (landed == true) {
-                  finish();
-                  return;
-                }
-                SnackBarHelper.error(
-                  context,
-                  landed == null
-                      ? 'Could not add the torrent. It may still have been '
-                            'added: the list could not be read to check.'
-                      : 'Could not add the torrent.',
-                  detail: e,
-                );
-              }
-            },
+                        if (files.isNotEmpty) {
+                          final multipart = <MultipartFile>[];
+                          for (final f in files) {
+                            multipart.add(
+                              MultipartFile.fromBytes(
+                                f.bytes,
+                                filename: f.name,
+                              ),
+                            );
+                          }
+                          await client.addTorrentFiles(
+                            multipart,
+                            category: category,
+                            savePath: savePath,
+                          );
+                        } else {
+                          await client.addTorrentUrl(
+                            urlController.text.trim(),
+                            category: category,
+                            savePath: savePath,
+                          );
+                        }
+                        finish();
+                      } catch (e) {
+                        // A timeout or 5xx may have added it: the list is read back
+                        // before the sentence is chosen, so a torrent that is there
+                        // reads as added.
+                        final landed = service != null && writeMayHaveLanded(e)
+                            ? await _addedSince(service, before)
+                            : false;
+                        if (!context.mounted) return;
+                        // Told by the sheet's own success line, as an add is.
+                        if (landed == true) {
+                          finish();
+                          return;
+                        }
+                        SnackBarHelper.error(
+                          context,
+                          landed == null
+                              ? 'Could not add the torrent. It may still have been '
+                                    'added: the list could not be read to check.'
+                              : 'Could not add the torrent.',
+                          detail: e,
+                        );
+                      }
+                    } finally {
+                      if (mounted) setState(() => _submitting = false);
+                    }
+                  },
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [

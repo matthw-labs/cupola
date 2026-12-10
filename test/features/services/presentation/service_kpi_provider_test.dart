@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -350,8 +351,8 @@ void main() {
     test('Lidarr prints em dashes, not "Artists 0"', () async {
       final kpis = await _kpisFor(ServiceKey.lidarr, [
         lidarrServiceProvider.overrideWithValue(LidarrService(_deadClient())),
-        lidarrQueueSnapshotsProvider.overrideWith(
-          (ref) async => LidarrQueueSnapshots.unknown,
+        lidarrQueueByAlbumProvider.overrideWith(
+          (ref) async => ArrQueueSnapshot.unknown,
         ),
       ]);
 
@@ -688,19 +689,42 @@ void main() {
     test('Lidarr counts the albums in its queue, not the tracks', () async {
       final kpis = await _kpisFor(ServiceKey.lidarr, [
         lidarrKpiLibraryProvider.overrideWith((ref) async => const []),
-        lidarrQueueSnapshotsProvider.overrideWith(
-          (ref) async => LidarrQueueSnapshots(
-            byArtist: ArrQueueSnapshot.empty,
-            byAlbum: ArrQueueSnapshot.fromQueueItems(const [
-              {'albumId': 21, 'artistId': 1},
-              {'albumId': 22, 'artistId': 1},
-            ], idsFor: (item) => [item['albumId'] as int]),
-          ),
+        lidarrQueueByAlbumProvider.overrideWith(
+          (ref) async => ArrQueueSnapshot.fromQueueItems(const [
+            {'albumId': 21, 'artistId': 1},
+            {'albumId': 22, 'artistId': 1},
+          ], idsFor: (item) => [item['albumId'] as int]),
         ),
       ]);
 
       expect(kpis['Queue']!.value, '2');
     });
+
+    test(
+      'Lidarr library figures do not wait for the queue artist walk',
+      () async {
+        // The full queue snapshot can walk the library (one album read per
+        // artist) resolving albums to artists before it answers. The KPI
+        // queue figure counts albums off the page alone, so the figures
+        // the library read already answered are not withheld behind that
+        // walk: with the walk never landing, they still show.
+        final walk = Completer<LidarrQueueSnapshots>();
+        addTearDown(() {
+          if (!walk.isCompleted) walk.complete(LidarrQueueSnapshots.empty);
+        });
+        final kpis = await _kpisFor(ServiceKey.lidarr, [
+          lidarrKpiLibraryProvider.overrideWith((ref) async => const []),
+          lidarrQueueSnapshotsProvider.overrideWith((ref) => walk.future),
+          lidarrQueueByAlbumProvider.overrideWith(
+            (ref) async => ArrQueueSnapshot.empty,
+          ),
+        ]);
+
+        expect(kpis['Artists']!.value, '0');
+        expect(kpis['Albums']!.value, '0');
+        expect(kpis['Queue']!.value, '0');
+      },
+    );
 
     test('Sonarr and Lidarr read 200+ over a queue cut short', () async {
       ArrQueueSnapshot cut({required String id}) =>
@@ -719,11 +743,8 @@ void main() {
       ]);
       final lidarr = await _kpisFor(ServiceKey.lidarr, [
         lidarrKpiLibraryProvider.overrideWith((ref) async => const []),
-        lidarrQueueSnapshotsProvider.overrideWith(
-          (ref) async => LidarrQueueSnapshots(
-            byArtist: ArrQueueSnapshot.empty,
-            byAlbum: cut(id: 'albumId'),
-          ),
+        lidarrQueueByAlbumProvider.overrideWith(
+          (ref) async => cut(id: 'albumId'),
         ),
       ]);
 
@@ -742,8 +763,8 @@ void main() {
         ]);
         final lidarr = await _kpisFor(ServiceKey.lidarr, [
           lidarrKpiLibraryProvider.overrideWith((ref) async => const []),
-          lidarrQueueSnapshotsProvider.overrideWith(
-            (ref) async => LidarrQueueSnapshots.empty,
+          lidarrQueueByAlbumProvider.overrideWith(
+            (ref) async => ArrQueueSnapshot.empty,
           ),
         ]);
 

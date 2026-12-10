@@ -146,7 +146,16 @@ Future<bool> appLifecycleAction(
     action: call,
     successMessage: '${messages[action]} ${app.title}',
     failureMessage: 'Could not ${verbs[action]} ${app.title}',
-    invalidate: [truenasAppsProvider, truenasAppProvider(app.name)],
+    invalidate: [
+      truenasAppsProvider,
+      truenasAppProvider(app.name),
+      // An upgrade changes the version, so the rollback shelf and the
+      // update summary read before it are stale, as after a rollback.
+      if (action == AppAction.upgrade) ...[
+        truenasAppRollbackVersionsProvider(app.name),
+        truenasAppUpgradeSummaryProvider(app.name),
+      ],
+    ],
   );
 }
 

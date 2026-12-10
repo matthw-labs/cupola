@@ -15,6 +15,7 @@ import 'package:cupola/features/truenas/domain/models/data_protection.dart';
 import 'package:cupola/features/truenas/domain/models/pool.dart';
 import 'package:cupola/features/truenas/domain/truenas_protection.dart';
 import 'package:cupola/features/truenas/domain/truenas_words.dart';
+import 'package:cupola/features/truenas/presentation/storage/truenas_storage_actions.dart';
 import 'package:cupola/features/truenas/presentation/storage/truenas_storage_providers.dart';
 import 'package:cupola/features/truenas/presentation/truenas_actions.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
@@ -55,16 +56,8 @@ Future<void> _runTask(
   TrueNasProtectionTask task,
 ) async {
   if (task.kind == TrueNasTaskKind.scrub) {
-    final result = await showAppConfirmDialog(
-      context: context,
-      title: 'Start scrub?',
-      message:
-          'Scrubbing "${task.poolName}" reads the whole pool and can take '
-          'hours.',
-      confirmLabel: 'Start scrub',
-      enterConfirms: true,
-    );
-    if (!result.confirmed || !context.mounted) return;
+    if (!await confirmStartScrub(context, task.poolName ?? '')) return;
+    if (!context.mounted) return;
   }
   await runTrueNasAction(
     context,
@@ -82,14 +75,8 @@ Future<void> _startScrub(
   WidgetRef ref,
   String poolName,
 ) async {
-  final result = await showAppConfirmDialog(
-    context: context,
-    title: 'Start scrub?',
-    message: 'Scrubbing "$poolName" reads the whole pool and can take hours.',
-    confirmLabel: 'Start scrub',
-    enterConfirms: true,
-  );
-  if (!result.confirmed || !context.mounted) return;
+  if (!await confirmStartScrub(context, poolName)) return;
+  if (!context.mounted) return;
   await runTrueNasAction(
     context,
     ref,

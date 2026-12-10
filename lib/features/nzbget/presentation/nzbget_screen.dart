@@ -90,7 +90,11 @@ class _NzbgetDashboard extends ConsumerWidget {
         groups != null &&
         nzbgetQueueStoppedByDisk(status, groups);
     final paused = status?.paused ?? false;
-    final selected = ref.watch(selectedNzbgetIdsProvider);
+    final selected = ref.watch(
+      selectedNzbgetIdsProvider(
+        ref.watch(activeInstanceProvider(ServiceKey.nzbget))?.id ?? '',
+      ),
+    );
     final positions = {
       for (final (index, group) in (groups ?? const <NzbgetGroup>[]).indexed)
         group: index,
@@ -268,7 +272,11 @@ class _NzbgetSelectionBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final selected = ref.watch(selectedNzbgetIdsProvider);
+    final selected = ref.watch(
+      selectedNzbgetIdsProvider(
+        ref.watch(activeInstanceProvider(ServiceKey.nzbget))?.id ?? '',
+      ),
+    );
     final ids = selected.toList()..sort();
     return QueueSelectionBar(
       count: ids.length,
@@ -352,12 +360,23 @@ class _NzbgetSelectionBar extends ConsumerWidget {
 
 /// The selected ids, as the set the bar acts on.
 void clearNzbgetSelection(WidgetRef ref) {
-  ref.read(selectedNzbgetIdsProvider.notifier).state = const {};
+  ref
+          .read(
+            selectedNzbgetIdsProvider(
+              ref.read(activeInstanceProvider(ServiceKey.nzbget))?.id ?? '',
+            ).notifier,
+          )
+          .state =
+      const {};
 }
 
 /// Adds or removes one job from the selection, as qBittorrent's rows do.
 void _toggleSelection(WidgetRef ref, int nzbId) {
-  final notifier = ref.read(selectedNzbgetIdsProvider.notifier);
+  final notifier = ref.read(
+    selectedNzbgetIdsProvider(
+      ref.read(activeInstanceProvider(ServiceKey.nzbget))?.id ?? '',
+    ).notifier,
+  );
   final current = Set<int>.from(notifier.state);
   if (current.contains(nzbId)) {
     current.remove(nzbId);

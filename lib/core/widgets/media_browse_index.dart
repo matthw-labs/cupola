@@ -155,7 +155,14 @@ class _MediaBrowseIndexState extends State<MediaBrowseIndex> {
   /// The strip's height, as last laid out: a drag position is a fraction of it.
   double _height = 0;
 
-  String? get _value => _current ?? _firstPresent;
+  /// The control's value: the letter last jumped to while the wall still has
+  /// it. A filter or sort that takes that section away must not leave the
+  /// strip announcing (or stepping from) a letter with no section.
+  String? get _value {
+    final current = _current;
+    if (current != null && widget.present.contains(current)) return current;
+    return _firstPresent;
+  }
 
   String? get _firstPresent {
     for (final letter in MediaBrowseIndex.letters) {

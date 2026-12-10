@@ -4,6 +4,7 @@ import 'package:cupola/core/utils/date_format.dart';
 import 'package:cupola/core/utils/percent_format.dart';
 import 'package:cupola/features/truenas/domain/models/data_protection.dart';
 import 'package:cupola/features/truenas/domain/models/pool.dart';
+import 'package:cupola/features/truenas/domain/truenas_disk_words.dart';
 import 'package:cupola/features/truenas/domain/truenas_words.dart';
 
 /// Data protection in words: what a task's cron says, how long a snapshot
@@ -184,6 +185,7 @@ enum ProtectionState {
   foundErrors,
   neverScrubbed,
   notScrubbed,
+  finishedUnknownErrors,
 }
 
 /// A row's outcome: its words, its tone, and the time it words carry, when
@@ -282,8 +284,9 @@ const defaultScrubThresholdDays = 35;
 /// one: its threshold replaces 35 days and its enabled flag decides whether a
 /// pool never scrubbed is overdue.
 ///
-/// Order: a running scrub; then overdue (the last finished scrub is older than
-/// the threshold, whatever the last result was); then the last result.
+/// Order: a paused scrub; a running scrub; then overdue (the last finished
+/// scrub is older than the threshold, whatever the last result was); then the
+/// last result.
 ProtectionOutcome scrubOutcome(
   TrueNasPool pool, {
   DateTime? now,
@@ -292,6 +295,16 @@ ProtectionOutcome scrubOutcome(
   final clock = (now ?? DateTime.now()).toUtc();
   final isScrub = pool.scanFunction?.trim().toUpperCase() == 'SCRUB';
   final scanState = pool.scanState?.trim().toUpperCase();
+
+  // ZFS keeps `SCANNING` while a scrub is paused, so the pause flag is the
+  // only signal: a paused scrub is stopped, not scrubbing.
+  if (isScrub && pool.scrubPaused) {
+    return ProtectionOutcome(
+      state: ProtectionState.stopped,
+      label: scrubPausedTitle(pool.scanPercentage),
+      tone: StateWord.stopped.tone,
+    );
+  }
 
   if (isScrub && pool.isScanning) {
     final pct = pool.scanPercentage;
@@ -334,7 +347,16 @@ ProtectionOutcome scrubOutcome(
   }
 
   if (scanState == 'FINISHED') {
-    final errors = pool.scanErrors ?? 0;
+    final errors = pool.scanErrors;
+    if (errors == null) {
+      // TrueNAS gave no error count: finished, but not known clean.
+      return ProtectionOutcome(
+        state: ProtectionState.finishedUnknownErrors,
+        label: 'Finished',
+        tone: StateWord.stopped.tone,
+        at: lastScrub,
+      );
+    }
     if (errors > 0) {
       return ProtectionOutcome(
         state: ProtectionState.foundErrors,
@@ -478,6 +500,7 @@ ProtectionSummary? protectionSummary({
   // Pools: overdue ones name their days; never scrubbed without a task too.
   final overdue = <String>[];
   final overdueDays = <int>[];
+  final overdueThresholds = <int>[];
   final never = <String>[];
   for (final pool in pools) {
     final task = scrubTasks[pool.name];
@@ -485,6 +508,7 @@ ProtectionSummary? protectionSummary({
     if (outcome.state == ProtectionState.notScrubbed) {
       overdue.add(pool.name);
       overdueDays.add(outcome.days ?? 0);
+      overdueThresholds.add(task?.threshold ?? defaultScrubThresholdDays);
     } else if (outcome.state == ProtectionState.neverScrubbed &&
         (task == null || !task.enabled)) {
       never.add(pool.name);
@@ -495,9 +519,11 @@ ProtectionSummary? protectionSummary({
         ' Pool ${overdue.first} has not been scrubbed for '
         '${overdueDays.first} days.';
   } else if (overdue.length > 1) {
-    rest +=
-        ' ${overdue.length} pools have not been scrubbed for over '
-        '$defaultScrubThresholdDays days.';
+    // The smallest threshold applies to every overdue pool, so the figure
+    // holds for all of them whatever each pool's own task says.
+    final smallest = overdueThresholds.reduce((a, b) => a < b ? a : b);
+    final days = smallest == 1 ? '1 day' : '$smallest days';
+    rest += ' ${overdue.length} pools have not been scrubbed for over $days.';
   }
   if (never.length == 1) {
     rest += ' Pool ${never.first} has never been scrubbed.';

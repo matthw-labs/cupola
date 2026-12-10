@@ -445,6 +445,76 @@ void main() {
     expect(find.text('Settings saved'), findsOneWidget);
   });
 
+  testWidgets('while a save is out the form cannot be edited or left', (
+    tester,
+  ) async {
+    final answer = Completer<String?>();
+    await _pumpForm(tester, save: (_) => answer.future);
+    await _editName(tester, 'backup');
+    await tester.tap(_reviewButton('Review 1 change'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apply 1 change'));
+    await tester.pump();
+
+    // Cancel is off, the fields hold still and the back route does nothing:
+    // the write may already be landing, so discarding the page must not
+    // discard it.
+    expect(
+      tester.widget<TextButton>(find.widgetWithText(TextButton, 'Cancel')),
+      isA<TextButton>(),
+    );
+    expect(
+      tester
+          .widget<TextButton>(find.widgetWithText(TextButton, 'Cancel'))
+          .onPressed,
+      isNull,
+    );
+    expect(
+      tester.widget<TextField>(find.widgetWithText(TextField, 'Name')).enabled,
+      isFalse,
+    );
+    expect(
+      tester
+          .widget<SwitchListTile>(
+            find.widgetWithText(SwitchListTile, 'Send HTTP to HTTPS'),
+          )
+          .onChanged,
+      isNull,
+    );
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(find.text('Saving…'), findsOneWidget);
+    expect(find.text('Open'), findsNothing);
+
+    answer.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Settings saved'), findsOneWidget);
+    expect(find.text('Open'), findsOneWidget);
+  });
+
+  testWidgets('a kept value still says the notice the save came back with', (
+    tester,
+  ) async {
+    const notice =
+        'Settings saved. TrueNAS applies the change when its web UI next restarts.';
+    // The server keeps Europe/Rome whatever was sent, and the save landed
+    // with a notice: the form stays, showing both the kept note and it.
+    await _pumpForm(
+      tester,
+      save: (_) async => notice,
+      reread: () async => {..._config, 'timezone': 'Europe/Rome'},
+    );
+    await tester.tap(find.text('Europe/Rome'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('UTC'));
+    await tester.pumpAndSettle();
+    await _applyOneChange(tester);
+
+    expect(find.text('Open'), findsNothing);
+    expect(find.text('TrueNAS kept Europe/Rome'), findsOneWidget);
+    expect(find.text(notice), findsOneWidget);
+  });
+
   testWidgets(
     'an empty field set to a value reviews as Not set struck through',
     (tester) async {

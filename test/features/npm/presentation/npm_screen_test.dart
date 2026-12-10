@@ -188,6 +188,18 @@ void main() {
     expect(find.text('cert-1.lan'), findsNothing);
   });
 
+  testWidgets('a proxy host tile draws the row glyph the Overview draws', (
+    tester,
+  ) async {
+    await _pump(tester, screen: const NpmScreen.proxyHosts());
+
+    // NpmProxyHostRow.icon is the outlined check for a serving host: the
+    // tile used to re-derive a filled one in a parallel ternary.
+    expect(find.byIcon(Icons.check_circle_outline_rounded), findsWidgets);
+    expect(find.byIcon(Icons.check_circle_rounded), findsNothing);
+    expect(find.byIcon(Icons.pause_circle_rounded), findsNothing);
+  });
+
   testWidgets('the Certificates tab draws certificates and no hosts', (
     tester,
   ) async {

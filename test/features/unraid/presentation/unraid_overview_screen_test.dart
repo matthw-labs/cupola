@@ -389,6 +389,61 @@ void main() {
     expect(find.text('42%'), findsOneWidget);
   });
 
+  testWidgets('a running check arms the parity poll on the Overview', (
+    tester,
+  ) async {
+    var parityPollWatched = 0;
+    await _pump(
+      tester,
+      onParityPollWatched: () => parityPollWatched++,
+      array: const UnraidArray(
+        state: 'STARTED',
+        usedFraction: 0.5,
+        disks: [UnraidDisk(name: 'disk1', status: 'DISK_OK', temp: 38)],
+        parityCheck: UnraidParityCheck(
+          status: 'RUNNING',
+          progress: 42,
+          running: true,
+        ),
+      ),
+    );
+    expect(parityPollWatched, greaterThan(0));
+
+    // A finished check costs no poll: the line is read once, not refreshed.
+    await tester.pumpWidget(const SizedBox.shrink());
+    parityPollWatched = 0;
+    await _pump(
+      tester,
+      onParityPollWatched: () => parityPollWatched++,
+      array: const UnraidArray(
+        state: 'STARTED',
+        usedFraction: 0.5,
+        disks: [UnraidDisk(name: 'disk1', status: 'DISK_OK', temp: 38)],
+        parityCheck: UnraidParityCheck(status: 'COMPLETED', errors: 0),
+      ),
+    );
+    expect(parityPollWatched, 0);
+  });
+
+  testWidgets('a metrics document the server rejects stops its poll', (
+    tester,
+  ) async {
+    var metricsPollDisposed = 0;
+    await _pump(
+      tester,
+      onMetricsPollDisposed: () => metricsPollDisposed++,
+      metrics: () async => throw const UnraidException(
+        'Cannot query field metrics',
+        code: 'GRAPHQL_VALIDATION_FAILED',
+      ),
+    );
+
+    // The rows are gone, as before, and the poll that would re-send the
+    // refused document every five seconds is dropped with them.
+    expect(find.text('CPU'), findsNothing);
+    expect(metricsPollDisposed, greaterThan(0));
+  });
+
   testWidgets('a finished check that found errors says how many', (
     tester,
   ) async {
@@ -531,6 +586,8 @@ Future<void> _pump(
   Future<UnraidMetrics> Function() metrics = _answeringMetrics,
   bool configured = true,
   double textScaleFactor = 1.0,
+  void Function()? onParityPollWatched,
+  void Function()? onMetricsPollDisposed,
 }) async {
   await tester.binding.setSurfaceSize(const Size(420, 2600));
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -570,7 +627,16 @@ Future<void> _pump(
         // No network, no timer: the metrics read is the test's, and the poll
         // that would read it again every five seconds is not started.
         unraidMetricsProvider.overrideWith((ref) => metrics()),
-        unraidMetricsPollProvider.overrideWith((ref) {}),
+        unraidMetricsPollProvider.overrideWith((ref) {
+          if (onMetricsPollDisposed != null) {
+            ref.onDispose(onMetricsPollDisposed);
+          }
+        }),
+        // A running check arms the parity poll here as on the Array tab; the
+        // tests draw one read, so the poll is counted, not started.
+        unraidParityPollProvider.overrideWith((ref) {
+          onParityPollWatched?.call();
+        }),
         serviceSummaryProvider.overrideWith(
           (ref, service) async => ServiceSummary(
             service: service,

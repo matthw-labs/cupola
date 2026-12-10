@@ -1,10 +1,14 @@
 import 'package:dio/dio.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/api/base_arr_service.dart';
 import 'package:cupola/features/music/data/lidarr_service.dart';
-import 'package:cupola/features/music/presentation/music_screen.dart';
+import 'package:cupola/features/music/domain/models/lidarr_album.dart';
+import 'package:cupola/features/music/domain/models/lidarr_artist.dart';
+import 'package:cupola/features/music/presentation/music_add_flow.dart';
+import 'package:cupola/features/music/presentation/music_provider.dart';
 
 import '../../../test_helpers/fake_services.dart';
 
@@ -23,6 +27,42 @@ class _Lidarr extends FakeLidarrService {
     asked.add(queryParameters);
     if (error != null) throw error!;
     return page!;
+  }
+}
+
+/// A Lidarr counting every library read the wall makes.
+class _CountingLidarr extends FakeLidarrService {
+  var artists = 0;
+  var albums = 0;
+  var missing = 0;
+  var cutoff = 0;
+
+  @override
+  Future<List<LidarrArtist>> getArtistsOrThrow() async {
+    artists++;
+    return const [];
+  }
+
+  @override
+  Future<List<LidarrAlbum>> getAllAlbumsOrThrow() async {
+    albums++;
+    return const [];
+  }
+
+  @override
+  Future<ArrRecordPage> getAllMissingPage({
+    Map<String, dynamic>? queryParameters,
+  }) async {
+    missing++;
+    return const ArrRecordPage(records: [], total: 0);
+  }
+
+  @override
+  Future<List<dynamic>> getAllCutoff({
+    Map<String, dynamic>? queryParameters,
+  }) async {
+    cutoff++;
+    return const [];
   }
 }
 
@@ -136,4 +176,45 @@ void main() {
       expect(lidarr.asked, hasLength(1));
     });
   });
+
+  testWidgets(
+    'readMusicLibraryAgain reads the wanted and cutoff sets again with '
+    'the wall and the albums',
+    (tester) async {
+      final lidarr = _CountingLidarr();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [lidarrServiceProvider.overrideWithValue(lidarr)],
+          child: MaterialApp(
+            home: Consumer(
+              builder: (context, ref, _) {
+                ref.watch(musicProvider);
+                ref.watch(musicAlbumsProvider);
+                ref.watch(lidarrWantedArtistIdsProvider);
+                ref.watch(lidarrCutoffUnmetArtistIdsProvider);
+                return TextButton(
+                  onPressed: () => readMusicLibraryAgain(ref),
+                  child: const Text('Again'),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(lidarr.artists, 1);
+      expect(lidarr.albums, 1);
+      expect(lidarr.missing, 1);
+      expect(lidarr.cutoff, 1);
+
+      await tester.tap(find.text('Again'));
+      await tester.pumpAndSettle();
+
+      expect(lidarr.artists, 2);
+      expect(lidarr.albums, 2);
+      expect(lidarr.missing, 2);
+      expect(lidarr.cutoff, 2);
+    },
+  );
 }

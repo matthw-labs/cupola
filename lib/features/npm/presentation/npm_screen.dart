@@ -629,13 +629,7 @@ class _ProxyHostTile extends ConsumerWidget {
     // cannot disagree between the two places a host is listed.
     final row = NpmProxyHostRow(host: host, upstream: upstream);
     final tone = statusToneColor(colorScheme, row.tone);
-    final glyph = row.unreached
-        ? Icons.help_outline_rounded
-        : host.hasConfigError
-        ? Icons.error_outline_rounded
-        : host.enabled
-        ? Icons.check_circle_rounded
-        : Icons.pause_circle_rounded;
+    final glyph = row.icon;
     final detail = row.detail;
 
     final hasFault = host.errorText.isNotEmpty;

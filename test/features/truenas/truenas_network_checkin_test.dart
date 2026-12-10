@@ -317,6 +317,56 @@ void main() {
     expect(c.read(truenasInterfaceTrialProvider), isA<TrialIdle>());
   });
 
+  test('a version read that fails refuses before anything is staged', () async {
+    final c = await setUp(version: '25.10.9', removed: const ['ipv4gateway']);
+    main(c).failures['system.version'] = StateError('no reply');
+
+    final failure = await notifier(
+      c,
+    ).start(iface: _enp3s0, ipv4Dhcp: false, address: _newAddress);
+    expect(failure?.message, 'Could not read the TrueNAS version. Retry.');
+    expect(main(c).calls, isNot(contains('interface.update')));
+    expect(main(c).calls, isNot(contains('interface.commit')));
+  });
+
+  test(
+    'a failure after staging undoes the staged change before refusing',
+    () async {
+      final c = await setUp(version: '25.10.9', removed: const ['ipv4gateway']);
+      main(c).failures['network.configuration.config'] = StateError('no reply');
+
+      final failure = await notifier(
+        c,
+      ).start(iface: _enp3s0, ipv4Dhcp: false, address: _newAddress);
+      expect(
+        failure?.message,
+        'Could not reach TrueNAS to change the interface. Retry.',
+      );
+      expect(main(c).calls, contains('interface.update'));
+      expect(main(c).calls, contains('interface.rollback'));
+      expect(main(c).calls, isNot(contains('interface.commit')));
+    },
+  );
+
+  test(
+    '25.10 with only a name server at risk and no gateway still starts',
+    () async {
+      final c = await setUp(
+        version: '25.10.9',
+        removed: const ['nameserver1'],
+        gatewayKnown: false,
+      );
+
+      final failure = await notifier(
+        c,
+      ).start(iface: _enp3s0, ipv4Dhcp: false, address: _newAddress);
+      expect(failure, isNull);
+      expect(main(c).saved.containsKey('ipv4gateway'), isFalse);
+      expect(main(c).saved['nameserver1'], '192.168.1.1');
+      expect(main(c).calls, contains('interface.commit'));
+    },
+  );
+
   test('a lost commit reply is trying, not a failure', () async {
     final c = await setUp();
     main(c).failures['interface.commit'] = TimeoutException('no reply');

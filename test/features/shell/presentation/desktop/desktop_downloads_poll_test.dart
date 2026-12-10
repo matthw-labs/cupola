@@ -124,17 +124,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1));
   });
 
-  // A client's list page polls the same group every three seconds while it is
-  // on screen, and the sidebar's glance every thirty: the chrome leaves the
-  // group to them rather than reading it twice in one tick.
-  for (final id in const [
-    'sidebar.inflight',
-    'activity.downloads',
-    'qbittorrent.list',
-    'transmission.queue',
-    'sabnzbd.queue',
-    'nzbget.queue',
-  ]) {
+  // A client's list page polls only its own list every three seconds while
+  // it is on screen, not the joined group: it must not stand the chrome
+  // aside. The sidebar's glance and Activity's downloads poll the group
+  // itself, every thirty and fifteen seconds.
+  for (final id in const ['sidebar.inflight', 'activity.downloads']) {
     testWidgets('it stands aside while $id has just ticked', (tester) async {
       final (:container, :reads) = await start(
         configured: const [ServiceKey.radarr, ServiceKey.qbittorrent],
@@ -160,6 +154,43 @@ void main() {
 
       // Nothing has read it since: the next tick does.
       await advance(homeLiveInterval);
+      expect(reads(), 2);
+
+      poll.close();
+      await tester.pump(const Duration(milliseconds: 1));
+    });
+  }
+
+  for (final id in const [
+    'qbittorrent.list',
+    'transmission.queue',
+    'sabnzbd.queue',
+    'nzbget.queue',
+  ]) {
+    testWidgets('a client list tick ($id) does not stand the chrome aside', (
+      tester,
+    ) async {
+      final (:container, :reads) = await start(
+        configured: const [ServiceKey.radarr, ServiceKey.qbittorrent],
+      );
+      final poll = container.listen(desktopDownloadsPollProvider, (_, _) {});
+
+      var elapsed = Duration.zero;
+      final origin = DateTime(2026, 10, 26, 12);
+      final clock = container.read(pollClockProvider)
+        ..now = () => origin.add(elapsed);
+      Future<void> advance(Duration by) async {
+        elapsed += by;
+        await tester.pump(by);
+        await tester.pump();
+      }
+
+      // The client's own list ticked five seconds before the chrome's tick
+      // is due: the joined queue (`servicesQueueProvider`) was not read by
+      // it, so the chrome reads the group.
+      await advance(homeLiveInterval - const Duration(seconds: 5));
+      clock.note(id);
+      await advance(const Duration(seconds: 5));
       expect(reads(), 2);
 
       poll.close();

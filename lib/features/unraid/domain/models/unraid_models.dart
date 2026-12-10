@@ -136,8 +136,18 @@ class UnraidVm {
   final String name;
   final String state;
 
-  bool get isRunning => state.toUpperCase() == 'RUNNING';
+  /// Up and executing, or idle: `IDLE` is a running domain blocked on a
+  /// resource, not a stopped one, so it takes the running verbs.
+  bool get isRunning {
+    final upper = state.toUpperCase();
+    return upper == 'RUNNING' || upper == 'IDLE';
+  }
+
   bool get isPaused => state.toUpperCase() == 'PAUSED';
+
+  /// Suspended to RAM (`PMSUSPENDED` in the `VmState` enum both captures
+  /// declare): like a paused domain, it needs Resume, not Start.
+  bool get isSuspended => state.toUpperCase() == 'PMSUSPENDED';
   bool get isFaulted => state.toUpperCase() == 'CRASHED';
   StatusTone get tone => isFaulted
       ? StatusTone.warning
@@ -224,6 +234,35 @@ class UnraidNotification {
             DateTime.tryParse(json['formattedTimestamp']?.toString() ?? ''),
         link: json['link']?.toString(),
       );
+}
+
+/// How many notifications one read asks for (`getNotifications`'s default).
+///
+/// The list is capped at this many, so a server holding more must say so:
+/// showing the first hundred of two hundred and fifty as if they were the
+/// lot promises an archive that leaves most of them behind.
+const int unraidNotificationsLimit = 100;
+
+/// The sentence that states the cap, or null when the list is whole.
+///
+/// Null unless the list reached [limit] and the overview total for the list
+/// being drawn ([archived] chooses which) is larger: the total is the
+/// server's own figure, so `Showing 100 of 250 unread notifications` is a
+/// fact with both numbers the server gave, not a capped count stated as a
+/// total.
+String? unraidNotificationsTruncationNote(
+  UnraidNotifications value, {
+  required bool archived,
+  int limit = unraidNotificationsLimit,
+}) {
+  final total = archived ? value.archived.total : value.unread.total;
+  if (total == null ||
+      value.items.length < limit ||
+      total <= value.items.length) {
+    return null;
+  }
+  return 'Showing ${value.items.length} of $total '
+      '${archived ? 'archived' : 'unread'} notifications';
 }
 
 class UnraidNotifications {
@@ -1048,6 +1087,15 @@ class UnraidDockerContainer {
   final int? sizeBytes;
 
   bool get running => condition == UnraidContainerCondition.running;
+
+  /// Whether the container is up, healthy or not: `running` and `unhealthy`
+  /// are both a process Docker is holding, so both can be stopped. A paused
+  /// container is frozen rather than stopped, but it is not up by this
+  /// getter: the verb it is offered is none, because the floor API has no
+  /// unpause (see `unraidContainerOfferedAction`).
+  bool get isUp =>
+      condition == UnraidContainerCondition.running ||
+      condition == UnraidContainerCondition.unhealthy;
 
   StatusTone get tone => condition.tone;
 

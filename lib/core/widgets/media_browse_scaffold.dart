@@ -1658,6 +1658,18 @@ class _MediaBrowseScaffoldState<T>
   /// strip's.
   double? _wallExtent;
 
+  /// The last measured wall ([_measureWall]'s answer) and what it was
+  /// measured for: a drag across the alphabet jumps per letter crossed, and
+  /// re-measuring the whole wall for each one walks the library on the UI
+  /// thread mid-gesture. The headings only move with the items, the width,
+  /// the reading size or the Wanted answer behind the captions, so those
+  /// four are the key.
+  ({Map<String, double> headings, double extent})? _measuredWall;
+  List<T>? _measuredWallItems;
+  double? _measuredWallExtent;
+  TextScaler? _measuredWallScaler;
+  Object? _measuredWallWantedAnswer;
+
   /// How far the room above the body reaches: the tab bar and the status bar
   /// that a service tab lays over the top of the page ([topPadding]). Zero on
   /// a page with a bar of its own, whose body begins under it.
@@ -1789,6 +1801,17 @@ class _MediaBrowseScaffoldState<T>
     List<_MediaBrowseSection> sections,
     double crossAxisExtent,
   ) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final Object? wantedAnswer = widget.wanted?.answer.value;
+    final cached = _measuredWall;
+    if (cached != null &&
+        identical(_measuredWallItems, items) &&
+        _measuredWallExtent == crossAxisExtent &&
+        _measuredWallScaler == scaler &&
+        identical(_measuredWallWantedAnswer, wantedAnswer)) {
+      return cached;
+    }
+
     final (:columns, :tileWidth) = _gridFor(crossAxisExtent);
     final lines = MediaPosterCaption.lineHeightsOf(context);
     final heading = _headingExtent(context);
@@ -1818,13 +1841,19 @@ class _MediaBrowseScaffoldState<T>
           (anySubtitle ? lines.subtitle : 0) +
           entry.gapBelow;
     }
-    return (
+    final measured = (
       headings: headings,
       extent:
           offset +
           AppSpacing.lg +
           FloatingNavBarMetrics.getScrollViewBottomPadding(context),
     );
+    _measuredWall = measured;
+    _measuredWallItems = items;
+    _measuredWallExtent = crossAxisExtent;
+    _measuredWallScaler = scaler;
+    _measuredWallWantedAnswer = wantedAnswer;
+    return measured;
   }
 
   /// A section heading's style: the room's section title.
@@ -2456,7 +2485,7 @@ class MediaBrowseSortControl extends StatelessWidget {
             children: [
               Icon(
                 Icons.swap_vert_rounded,
-                size: DesignTokens.sizeIconXxs,
+                size: DesignTokens.sizeIconS,
                 color: colorScheme.onSurfaceVariant,
               ),
               const SizedBox(width: AppSpacing.xs),

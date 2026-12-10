@@ -96,6 +96,56 @@ void main() {
     );
   });
 
+  test('reported problems name only the sampled reporters as sampled', () {
+    DashboardDecision member(int id) => DashboardDecision(
+      kind: DecisionKind.reportedProblems,
+      id: 'seerr-issue-$id',
+      service: ServiceKey.seerr,
+      title: 'Issue $id',
+      detail: 'Seerr',
+      occurredAt: null,
+    );
+    // 42 open, the newest three read: the sentence must not read as the
+    // whole list of who reported.
+    final words = faultWordsOf(
+      DashboardDecision(
+        kind: DecisionKind.reportedProblems,
+        id: 'seerr-issues',
+        service: ServiceKey.seerr,
+        title: '42 reported problems',
+        detail: 'Seerr · Issues',
+        occurredAt: null,
+        count: 42,
+        reporters: const ['Luca', 'Anna', 'Mia'],
+        members: [member(3), member(2), member(1)],
+      ),
+    );
+    expect(
+      words.explanation,
+      'Luca, Anna and Mia say, among others, something is wrong with '
+      'what they watch.',
+    );
+
+    // Every open issue read: the names are the whole list, said plainly.
+    final whole = faultWordsOf(
+      DashboardDecision(
+        kind: DecisionKind.reportedProblems,
+        id: 'seerr-issues',
+        service: ServiceKey.seerr,
+        title: '2 reported problems',
+        detail: 'Seerr · Issues',
+        occurredAt: null,
+        count: 2,
+        reporters: const ['Luca', 'Anna'],
+        members: [member(2), member(1)],
+      ),
+    );
+    expect(
+      whole.explanation,
+      'Luca and Anna say something is wrong with what they watch.',
+    );
+  });
+
   test('the other kinds keep the control the Home row has', () {
     expect(
       faultActionLabel(

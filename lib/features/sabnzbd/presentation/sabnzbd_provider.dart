@@ -95,11 +95,11 @@ final sabnzbdCategoriesProvider = FutureProvider<List<String>>((ref) async {
 /// The queue rows a long press selected, by NZO id.
 ///
 /// The same shape NZBGet's `selectedNzbgetIdsProvider` has, because the
-/// selection bar is the same bar: a plain set, cleared when the connection
-/// changes (`SabnzbdScreen` keys its browser on the active instance).
-final selectedSabnzbdIdsProvider = StateProvider.autoDispose<Set<String>>(
-  (ref) => const {},
-);
+/// selection bar is the same bar. Keyed by the active instance id, so a
+/// selection made on one connection never reads as a selection on another
+/// when the lens moves in place.
+final selectedSabnzbdIdsProvider = StateProvider.autoDispose
+    .family<Set<String>, String>((ref, instanceId) => const {});
 
 /// The queue's live refresh, for as long as the queue is the page on screen
 /// (`watchWhileLive`): every three seconds, as qBittorrent's, and never over a

@@ -830,6 +830,45 @@ void main() {
       expect(issue.comments, hasLength(3));
     });
 
+    test('hasSentReply finds the landed reply under a later one by '
+        'somebody else', () async {
+      final detail = jsonFixtureMap('seerr/issue_detail.json');
+      // User 5's reply landed, then Matt answered after it.
+      (detail['comments'] as List).add({
+        'id': 5,
+        'message': 'On it',
+        'createdAt': '2026-11-09T23:00:00.000Z',
+        'updatedAt': '2026-11-09T23:00:00.000Z',
+        'user': {'id': 1, 'displayName': 'Matt'},
+      });
+      final routed = _RoutedClient(
+        pages: const {},
+        titles: const {'/api/v1/tv/1399': null},
+        detail: detail,
+      );
+      final seerr = SeerrService(routed, numbering: SeerrNumbering.seerr);
+
+      // The conversation held two comments when user 5 sent.
+      expect(
+        await seerr.hasSentReply(
+          22,
+          '  Italian, episode 4  ',
+          userId: 5,
+          before: 2,
+        ),
+        isTrue,
+      );
+      // A reply written before the send was made is not this send.
+      expect(
+        await seerr.hasSentReply(22, 'Which language?', userId: 1, before: 2),
+        isFalse,
+      );
+      expect(
+        await seerr.hasSentReply(22, 'never sent', userId: 5, before: 2),
+        isFalse,
+      );
+    });
+
     test('getIssue refuses an answer that is no issue', () async {
       client.getResponseData = const <dynamic>[];
       await expectLater(service.getIssue(1), throwsFormatException);
@@ -915,6 +954,34 @@ void main() {
         'Game of Thrones',
         'The Matrix',
       ]);
+    });
+
+    test("the requester's own issues keep only hers, and read no title "
+        "for anybody else's", () async {
+      final routed = _RoutedClient(
+        pages: jsonFixtureMap('seerr/issues.json'),
+        titles: {
+          '/api/v1/movie/550': {'title': 'Fight Club'},
+          '/api/v1/tv/1399': {'name': 'Game of Thrones'},
+          '/api/v1/movie/603': {'title': 'The Matrix'},
+        },
+      );
+
+      // Anna (user 4) reported the first and third; Luca's series is hers not.
+      final result = await SeerrService(
+        routed,
+        numbering: SeerrNumbering.seerr,
+      ).getOwnIssuesResult(userId: 4);
+
+      expect(result.items.map((i) => i.media?.title), [
+        'Fight Club',
+        'The Matrix',
+      ]);
+      expect(result.items.every((i) => i.isReportedBy(4)), isTrue);
+      expect(routed.titlePaths.toSet(), {
+        '/api/v1/movie/550',
+        '/api/v1/movie/603',
+      });
     });
 
     test('a refused write keeps the verdict the transport gave it', () {

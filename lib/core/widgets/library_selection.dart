@@ -32,9 +32,15 @@ class LibrarySelectionController extends ChangeNotifier {
   /// [owner] is selecting now. [onCancel] is what ends its selection when
   /// something outside it asks (a Back that belongs to a route above the wall).
   void claim(Object owner, {VoidCallback? onCancel}) {
-    _onCancel = onCancel;
-    if (identical(_owner, owner)) return;
+    // A re-claim by the same owner that brings no callback keeps the one it
+    // already gave: [cancel] would otherwise call null and the selection
+    // would never end that way.
+    if (identical(_owner, owner)) {
+      if (onCancel != null) _onCancel = onCancel;
+      return;
+    }
     _owner = owner;
+    _onCancel = onCancel;
     _signal();
   }
 

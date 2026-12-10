@@ -151,8 +151,12 @@ class TrueNasSectionScaffold extends StatelessWidget {
   }
 
   /// A tab root: the page under the bands the tab bar floats above, with the
-  /// tab's views bar when it has more than one view, and the page's own
-  /// banners and body as they are.
+  /// tab's views bar when it has more than one view, the page's own
+  /// [actions] beside that bar (or at its trailing edge when the tab has no
+  /// views bar) and [appBarBottom] under it, and the page's own banners and
+  /// body as they are. A hosted caller passes the same slots it would pass
+  /// unhosted, so a tab root loses no control the pushed page would draw:
+  /// Shares keeps its protocol tabs and Apps keeps its Update all action.
   Widget _hosted(BuildContext context, TrueNasTabHost host) {
     final views = TrueNasView.of(host.tab);
     // The views bar and the banners belong to the rows under them: on a wide
@@ -176,16 +180,38 @@ class TrueNasSectionScaffold extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (views.length > 1)
+            if (views.length > 1 ||
+                leading != null ||
+                actions?.isNotEmpty == true)
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg + well),
-                child: PageTabs<TrueNasView>(
-                  values: views,
-                  selected: host.view ?? views.first,
-                  labelBuilder: (view) => view.label,
-                  semanticLabel: '${host.tab.label} views',
-                  onSelected: (view) => context.go(view.location),
+                child: Row(
+                  children: [
+                    ?leading,
+                    if (views.length > 1)
+                      Expanded(
+                        child: PageTabs<TrueNasView>(
+                          values: views,
+                          selected: host.view ?? views.first,
+                          labelBuilder: (view) => view.label,
+                          semanticLabel: '${host.tab.label} views',
+                          onSelected: (view) => context.go(view.location),
+                        ),
+                      )
+                    else
+                      const Spacer(),
+                    if (actions?.isNotEmpty == true) ...[
+                      if (views.length > 1)
+                        const SizedBox(width: AppSpacing.sm),
+                      Row(mainAxisSize: MainAxisSize.min, children: actions!),
+                    ],
+                  ],
                 ),
+              ),
+            if (appBarBottom case final bottom?)
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg + well),
+                child: bottom,
               ),
             if (showVersionBanner)
               Padding(

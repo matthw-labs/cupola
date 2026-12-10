@@ -584,28 +584,34 @@ class StreamNowPlayingSection extends ConsumerWidget {
     );
     if (!result.confirmed || !context.mounted) return;
 
+    // Both clients are resolved before the first await: backing out of the
+    // page while the message is in flight must not drop a stop the user has
+    // already confirmed.
+    final stopClient = ref.read(
+      streamClientForProvider((service: service, instanceId: instanceId)),
+    );
+    final remote = canMessage ? _remoteOf(ref) : null;
+
     // The word for the viewer goes first, where the player takes one. It is a
     // courtesy and not a precondition: a message that cannot be sent is said,
     // and the stop still goes ahead.
     if (result.text.isNotEmpty && canMessage) {
       try {
-        await _remoteOf(ref).sendMessage(session.id, text: result.text);
+        await remote!.sendMessage(session.id, text: result.text);
       } catch (error) {
-        if (!context.mounted) return;
-        SnackBarHelper.error(
-          context,
-          'Could not send the message. '
-          '${writeFailureReason(service, error)}',
-          cause: error,
-        );
+        if (context.mounted) {
+          SnackBarHelper.error(
+            context,
+            'Could not send the message. '
+            '${writeFailureReason(service, error)}',
+            cause: error,
+          );
+        }
       }
     }
-    if (!context.mounted) return;
 
     try {
-      final client = ref.read(
-        streamClientForProvider((service: service, instanceId: instanceId)),
-      );
+      final client = stopClient;
       await client.stopSession(session.id);
       // Both servers only *dispatch* a stop: Jellyfin's 204 means "sent to the
       // client", which may ignore it. So the board re-reads rather than removing

@@ -1,10 +1,12 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/features/nzbget/data/nzbget_client.dart';
 import 'package:cupola/features/nzbget/domain/models/nzbget_models.dart';
+import 'package:cupola/features/nzbget/presentation/nzbget_provider.dart';
 
 import '../../../test_helpers/capturing_http_adapter.dart';
 import '../../../test_helpers/fixtures.dart';
@@ -225,6 +227,36 @@ void main() {
       expect(feeds.single.name, 'Linux');
       expect(feeds.single.intervalMinutes, 15);
       expect(feeds.single.backlog, isTrue);
+    });
+
+    test('config reads the document once for all three views', () async {
+      final adapter = CapturingHttpAdapter(
+        response: jsonFixtureMap('nzbget/config.json'),
+      );
+
+      final config = await _client(adapter).config();
+
+      expect(adapter.callCount, 1);
+      expect(config.categories.map((c) => c.name), ['movies', 'tv']);
+      expect(config.servers, hasLength(2));
+      expect(config.feeds, isA<List<NzbgetFeed>>());
+    });
+
+    test('the feeds, categories and servers providers share one config '
+        'read', () async {
+      final adapter = CapturingHttpAdapter(
+        response: jsonFixtureMap('nzbget/config.json'),
+      );
+      final container = ProviderContainer(
+        overrides: [nzbgetClientProvider.overrideWithValue(_client(adapter))],
+      );
+      addTearDown(container.dispose);
+
+      await container.read(nzbgetFeedsProvider.future);
+      await container.read(nzbgetCategoriesProvider.future);
+      await container.read(nzbgetServersProvider.future);
+
+      expect(adapter.callCount, 1);
     });
 
     test(

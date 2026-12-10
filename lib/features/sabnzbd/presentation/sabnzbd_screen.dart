@@ -85,7 +85,11 @@ class _SabnzbdDashboard extends ConsumerWidget {
     }
     final delayed = failed != null || staleAge != null;
     final figures = ref.watch(serviceKpiProvider(ServiceKey.sabnzbd));
-    final selected = ref.watch(selectedSabnzbdIdsProvider);
+    final selected = ref.watch(
+      selectedSabnzbdIdsProvider(
+        ref.watch(activeInstanceProvider(ServiceKey.sabnzbd))?.id ?? '',
+      ),
+    );
 
     final queue = list.whenOrNull(data: (queue) => queue);
     final diskStopped = queue != null && sabnzbdQueueStoppedByDisk(queue);
@@ -296,7 +300,11 @@ class _SabnzbdSelectionBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final selected = ref.watch(selectedSabnzbdIdsProvider);
+    final selected = ref.watch(
+      selectedSabnzbdIdsProvider(
+        ref.watch(activeInstanceProvider(ServiceKey.sabnzbd))?.id ?? '',
+      ),
+    );
     final ids = selected.toList()..sort();
     return QueueSelectionBar(
       count: ids.length,
@@ -307,11 +315,13 @@ class _SabnzbdSelectionBar extends ConsumerWidget {
           buttonKey: const ValueKey('sabnzbd-selection-resume'),
           icon: Icons.play_arrow_rounded,
           label: 'Resume',
-          onPressed: () => runSabnzbdAction(
+          onPressed: () => runSabnzbdBulkAction(
             context,
             ref,
             action: (c) => c.resumeJobs(ids),
+            requestedIds: ids,
             successMessage: 'Jobs resumed',
+            partialMessage: (done, total) => 'Resumed $done of $total jobs',
             failureMessage: 'Could not resume the jobs',
             invalidate: _sabnzbdInvalidateAfterAction,
           ),
@@ -322,11 +332,13 @@ class _SabnzbdSelectionBar extends ConsumerWidget {
           // menu uses.
           icon: Icons.pause_rounded,
           label: 'Stop',
-          onPressed: () => runSabnzbdAction(
+          onPressed: () => runSabnzbdBulkAction(
             context,
             ref,
             action: (c) => c.pauseJobs(ids),
+            requestedIds: ids,
             successMessage: 'Jobs stopped',
+            partialMessage: (done, total) => 'Stopped $done of $total jobs',
             failureMessage: 'Could not stop the jobs',
             invalidate: _sabnzbdInvalidateAfterAction,
           ),
@@ -378,26 +390,49 @@ class _SabnzbdSelectionBar extends ConsumerWidget {
     if (!result.confirmed || !context.mounted) return;
     final deleteFiles = result.option(_deleteFilesOption);
 
-    final ok = await runSabnzbdAction(
+    final acted = await runSabnzbdBulkAction(
       context,
       ref,
       action: (c) => c.deleteJobs(ids, deleteFiles: deleteFiles),
+      requestedIds: ids,
       successMessage: 'Removed',
+      partialMessage: (done, total) => 'Removed $done of $total jobs',
       failureMessage: 'Could not remove the jobs',
       invalidate: _sabnzbdInvalidateAfterAction,
     );
-    if (ok) clearSabnzbdSelection(ref);
+    if (acted.isNotEmpty) _removeFromSabnzbdSelection(ref, acted.toSet());
   }
 }
 
 /// The selected ids, cleared.
 void clearSabnzbdSelection(WidgetRef ref) {
-  ref.read(selectedSabnzbdIdsProvider.notifier).state = const {};
+  ref
+          .read(
+            selectedSabnzbdIdsProvider(
+              ref.read(activeInstanceProvider(ServiceKey.sabnzbd))?.id ?? '',
+            ).notifier,
+          )
+          .state =
+      const {};
+}
+
+/// Clears only the jobs a bulk action acted on, keeping the rest selected:
+/// a partial outcome must not silently drop the jobs it never reached.
+void _removeFromSabnzbdSelection(WidgetRef ref, Set<String> actedIds) {
+  final provider = selectedSabnzbdIdsProvider(
+    ref.read(activeInstanceProvider(ServiceKey.sabnzbd))?.id ?? '',
+  );
+  final notifier = ref.read(provider.notifier);
+  notifier.state = notifier.state.difference(actedIds);
 }
 
 /// Adds or removes one job from the selection, as NZBGet's rows do.
 void _toggleSelection(WidgetRef ref, String nzoId) {
-  final notifier = ref.read(selectedSabnzbdIdsProvider.notifier);
+  final notifier = ref.read(
+    selectedSabnzbdIdsProvider(
+      ref.read(activeInstanceProvider(ServiceKey.sabnzbd))?.id ?? '',
+    ).notifier,
+  );
   final current = Set<String>.from(notifier.state);
   if (current.contains(nzoId)) {
     current.remove(nzoId);

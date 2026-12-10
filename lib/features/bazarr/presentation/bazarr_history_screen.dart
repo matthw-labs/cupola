@@ -66,6 +66,11 @@ class _BazarrHistoryScreenState extends ConsumerState<BazarrHistoryScreen> {
   bool _loading = false;
   bool _loadingMore = false;
 
+  /// Bumped by every fresh reload and every connection reset: a read that
+  /// started for an older generation drops its answer when it lands, so one
+  /// server's rows cannot land under another server's name.
+  int _generation = 0;
+
   List<BazarrHistorySource> get _sources => switch (_filter) {
     _HistoryFilter.all => BazarrHistorySource.values,
     _HistoryFilter.episodes => const [BazarrHistorySource.episodes],
@@ -115,9 +120,11 @@ class _BazarrHistoryScreenState extends ConsumerState<BazarrHistoryScreen> {
   }
 
   Future<void> _reload() async {
+    final generation = ++_generation;
     final sources = _sources;
     setState(() {
       _loading = true;
+      _loadingMore = false;
       for (final source in sources) {
         _errors[source] = null;
       }
@@ -125,7 +132,7 @@ class _BazarrHistoryScreenState extends ConsumerState<BazarrHistoryScreen> {
     final attempts = await Future.wait([
       for (final source in sources) _read(source, start: 0),
     ]);
-    if (!mounted) return;
+    if (!mounted || generation != _generation) return;
     setState(() {
       for (final attempt in attempts) {
         _errors[attempt.source] = attempt.error;
@@ -145,6 +152,7 @@ class _BazarrHistoryScreenState extends ConsumerState<BazarrHistoryScreen> {
     if (_loadingMore) return;
     final sources = _sources.where(_hasMore).toList(growable: false);
     if (sources.isEmpty) return;
+    final generation = _generation;
     setState(() {
       _loadingMore = true;
       for (final source in sources) {
@@ -155,7 +163,7 @@ class _BazarrHistoryScreenState extends ConsumerState<BazarrHistoryScreen> {
       for (final source in sources)
         _read(source, start: _items[source]!.length),
     ]);
-    if (!mounted) return;
+    if (!mounted || generation != _generation) return;
     setState(() {
       for (final attempt in attempts) {
         _errors[attempt.source] = attempt.error;
@@ -178,11 +186,14 @@ class _BazarrHistoryScreenState extends ConsumerState<BazarrHistoryScreen> {
   /// The rows belong to one connection: a lens move drops them before the
   /// read of the new one, so a failing server cannot leave the old rows up.
   void _resetForConnection() {
+    _generation++;
     setState(() {
       for (final source in BazarrHistorySource.values) {
         _items[source]!.clear();
         _totals[source] = null;
+        _errors[source] = null;
       }
+      _loadingMore = false;
     });
     _reload();
   }

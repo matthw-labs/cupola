@@ -36,10 +36,13 @@ final class TrueNasFlowFailed extends TrueNasInstallFlow {
   final TrueNasUpdateAvailable? offer;
 }
 
-/// The install job succeeded: a restart finishes it.
+/// The install job succeeded: a restart finishes it. [refusal] is set when a
+/// restart just asked was refused by an answering TrueNAS (so the reboot
+/// definitely did not happen): the page shows it over the restart offer.
 final class TrueNasFlowInstalled extends TrueNasInstallFlow {
-  const TrueNasFlowInstalled({this.version});
+  const TrueNasFlowInstalled({this.version, this.refusal});
   final String? version;
+  final String? refusal;
 }
 
 /// How long the page waits for TrueNAS to come back before it says so. The
@@ -73,6 +76,12 @@ final truenasInstallFlowProvider =
       TrueNasInstallFlowNotifier.new,
     );
 
+/// The clock the install deadline counts with: `DateTime.now` in the app, a
+/// fixed one in tests.
+final truenasInstallClockProvider = Provider<DateTime Function()>(
+  (ref) => DateTime.now,
+);
+
 /// How often the Update page reads the flow while it is on screen, or `null`
 /// when there is nothing to read. The page's `VisibilityPoller` runs at this
 /// interval and calls [TrueNasInstallFlowNotifier.poll]; the page's visibility
@@ -99,8 +108,6 @@ class TrueNasInstallFlowNotifier extends Notifier<TrueNasInstallFlow> {
 
   static const _stoppedReason = 'TrueNAS stopped the install.';
   static const _didNotStartReason = 'The install did not start.';
-  static const _stillRunningReason =
-      'Still installing after an hour. Reopen this page to check.';
 
   DateTime? _deadline;
   bool _busy = false;
@@ -115,6 +122,8 @@ class TrueNasInstallFlowNotifier extends Notifier<TrueNasInstallFlow> {
   TrueNasUpdateAvailable? _jobOffer;
 
   TrueNasSystemApi get _api => ref.read(truenasSystemApiProvider);
+
+  DateTime _now() => ref.read(truenasInstallClockProvider)();
 
   @override
   TrueNasInstallFlow build() => const TrueNasFlowIdle();
@@ -173,13 +182,37 @@ class TrueNasInstallFlowNotifier extends Notifier<TrueNasInstallFlow> {
     _watch(id, version: offer.version, offer: offer);
   }
 
-  /// Asks TrueNAS to restart now. The reply never comes (the host goes down
-  /// first), so nothing waits on it: the flow waits for a read to answer again.
+  /// Asks TrueNAS to restart now. A reply that comes back is a refusal: the
+  /// socket stayed alive and the server answered, so no reboot started, and
+  /// the flow goes back to [TrueNasFlowInstalled] carrying that refusal
+  /// instead of waiting forever for a return that cannot happen. A lost
+  /// reply is the expected shape (the host goes down first), so nothing
+  /// waits on it: the flow waits for a read to answer again.
   void restart({String? version}) {
     _forget();
     _restartProbes = 0;
     _set(TrueNasFlowRestarting(version: version));
-    unawaited(_api.reboot().catchError((Object _) {}));
+    unawaited(
+      _api.reboot().then(
+        (_) {},
+        onError: (Object error) {
+          if (error is! TrueNasRpcException || !ref.mounted) return;
+          if (state is! TrueNasFlowRestarting) return;
+          _forget();
+          _set(TrueNasFlowInstalled(version: version, refusal: error.message));
+        },
+      ),
+    );
+  }
+
+  /// Stops waiting for a late restart: back to what the status says, so the
+  /// next look at the page reads TrueNAS afresh instead of a Restarting
+  /// card nobody can leave.
+  void stopRestartWait() {
+    if (state is! TrueNasFlowRestarting) return;
+    _forget();
+    _set(const TrueNasFlowIdle());
+    ref.invalidate(truenasUpdateStatusProvider);
   }
 
   /// The page has shown [TrueNasFlowBack]: back to what the status says.
@@ -200,7 +233,7 @@ class TrueNasInstallFlowNotifier extends Notifier<TrueNasInstallFlow> {
     _jobId = id;
     _jobVersion = version;
     _jobOffer = offer;
-    _deadline = DateTime.now().add(_installDeadline);
+    _deadline = _now().add(_installDeadline);
     unawaited(_tick(id));
   }
 
@@ -236,9 +269,14 @@ class TrueNasInstallFlowNotifier extends Notifier<TrueNasInstallFlow> {
         );
         return;
       }
-      if (_deadline != null && DateTime.now().isAfter(_deadline!)) {
+      if (_deadline != null && _now().isAfter(_deadline!)) {
+        // Past the hour the page stops watching, back to Idle: the next
+        // open re-attaches to the job if it still runs. A Failed card here
+        // could never resume ([attach] only runs from Idle), whatever its
+        // own sentence said about reopening the page.
         _forget();
-        _set(TrueNasFlowFailed(version: version, reason: _stillRunningReason));
+        _set(const TrueNasFlowIdle());
+        ref.invalidate(truenasUpdateStatusProvider);
         return;
       }
       _set(TrueNasFlowInstalling(version: job?.version ?? version, job: job));

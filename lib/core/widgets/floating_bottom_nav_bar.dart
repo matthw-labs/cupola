@@ -251,6 +251,10 @@ class _FloatingBottomNavBarState extends State<FloatingBottomNavBar>
   /// new drag does not.
   int _releaseToken = 0;
 
+  /// Whether a release spring is driving the offset: the drag transform then
+  /// reads the controllers, and a drag reads [_dragOffset] instead.
+  bool _springing = false;
+
   // === Elastic drag physics parameters ===
 
   /// Maximum allowed drag distance in any direction.
@@ -265,10 +269,8 @@ class _FloatingBottomNavBarState extends State<FloatingBottomNavBar>
   @override
   void initState() {
     super.initState();
-    _springX = AnimationController.unbounded(vsync: this)
-      ..addListener(_onSpringTick);
-    _springY = AnimationController.unbounded(vsync: this)
-      ..addListener(_onSpringTick);
+    _springX = AnimationController.unbounded(vsync: this);
+    _springY = AnimationController.unbounded(vsync: this);
   }
 
   @override
@@ -288,14 +290,18 @@ class _FloatingBottomNavBarState extends State<FloatingBottomNavBar>
       delta * _resistanceAt(currentOffset);
 
   /// Stops any spring and makes its completion a no-op.
+  ///
+  /// `canceled: false`: a superseded spring completes normally and the token
+  /// check in [_releaseSpring] does the guarding, instead of completing with
+  /// a `TickerCanceled` nobody is listening for.
   void _stopSpring() {
     _releaseToken++;
-    _springX.stop();
-    _springY.stop();
-  }
-
-  void _onSpringTick() {
-    setState(() => _dragOffset = Offset(_springX.value, _springY.value));
+    // The spring no longer ticks the offset, so a new drag (or release) takes
+    // over from where the spring stood, not from where it started.
+    if (_springing) _dragOffset = Offset(_springX.value, _springY.value);
+    _springing = false;
+    _springX.stop(canceled: false);
+    _springY.stop(canceled: false);
   }
 
   /// Springs the bar back to rest from the speed it was let go at.
@@ -313,22 +319,40 @@ class _FloatingBottomNavBarState extends State<FloatingBottomNavBar>
     final velocityY = vertical
         ? pointerVelocity.dy * _resistanceAt(start.dy)
         : 0.0;
+    _springing = true;
     _springX.value = start.dx;
     _springY.value = start.dy;
     Future.wait<void>([
-      _springX.animateWith(
-        SpringSimulation(AppAnimation.releaseSpring, start.dx, 0, velocityX),
-      ),
-      _springY.animateWith(
-        SpringSimulation(AppAnimation.releaseSpring, start.dy, 0, velocityY),
-      ),
-    ]).then((_) {
-      // A spring that finished on its own rests exactly at zero, not within
-      // its tolerance of it.
-      if (mounted && token == _releaseToken) {
-        setState(() => _dragOffset = Offset.zero);
-      }
-    });
+          _springX.animateWith(
+            SpringSimulation(
+              AppAnimation.releaseSpring,
+              start.dx,
+              0,
+              velocityX,
+            ),
+          ),
+          _springY.animateWith(
+            SpringSimulation(
+              AppAnimation.releaseSpring,
+              start.dy,
+              0,
+              velocityY,
+            ),
+          ),
+        ])
+        .then((_) {
+          // A spring that finished on its own rests exactly at zero, not within
+          // its tolerance of it.
+          if (mounted && token == _releaseToken) {
+            setState(() {
+              _springing = false;
+              _dragOffset = Offset.zero;
+            });
+          }
+        })
+        // A spring cut short by disposal still completes with an error, and
+        // there is nobody left to answer it.
+        .onError((_, _) {});
   }
 
   void _onPanStart(DragStartDetails details) {
@@ -378,26 +402,32 @@ class _FloatingBottomNavBarState extends State<FloatingBottomNavBar>
     widget.onDestinationSelected(index);
   }
 
-  /// The drag translate. With a vertical delegate attached the lift comes from
-  /// it (a [ValueListenable], so only this transform rebuilds per frame);
-  /// without one this is the original two-axis elastic offset.
+  /// The drag translate. Only this transform rebuilds while a spring or a
+  /// delegate lift moves: the bar itself is the builder's cached child, so a
+  /// spring tick does not rebuild the surface and its destinations. With a
+  /// vertical delegate attached the lift comes from it; the offset is the
+  /// spring's while one runs, the drag's otherwise.
   Widget _dragTransform({required Widget child}) {
     final delegate = widget.verticalDragDelegate;
-    if (delegate == null) {
-      return Transform.translate(
-        key: const ValueKey('floating-nav-drag-transform'),
-        offset: _dragOffset,
-        child: child,
-      );
-    }
-    return ValueListenableBuilder<double>(
-      valueListenable: delegate.verticalLift,
+    final listenable = delegate == null
+        ? Listenable.merge([_springX, _springY])
+        : Listenable.merge([delegate.verticalLift, _springX, _springY]);
+    return ListenableBuilder(
+      listenable: listenable,
       child: child,
-      builder: (context, lift, inner) => Transform.translate(
-        key: const ValueKey('floating-nav-drag-transform'),
-        offset: Offset(_dragOffset.dx, _dragOffset.dy - lift),
-        child: inner!,
-      ),
+      builder: (context, inner) {
+        final base = _springing
+            ? Offset(_springX.value, _springY.value)
+            : _dragOffset;
+        return Transform.translate(
+          key: const ValueKey('floating-nav-drag-transform'),
+          offset: Offset(
+            base.dx,
+            delegate == null ? base.dy : base.dy - delegate.verticalLift.value,
+          ),
+          child: inner!,
+        );
+      },
     );
   }
 

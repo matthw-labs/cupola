@@ -199,6 +199,25 @@ class LidarrService with ArrActivityMixin {
   Future<LidarrArtist> getArtistOrThrow(int artistId) =>
       fetchItemOrThrow('artist', artistId, LidarrArtist.fromJson);
 
+  /// The artist Lidarr holds under the MusicBrainz id [foreignArtistId], or
+  /// null when it holds none. A failed read reaches the caller: a caller
+  /// asking whether a write landed must tell "not there" from "not read".
+  Future<LidarrArtist?> artistByMusicBrainzId(String foreignArtistId) async {
+    if (foreignArtistId.isEmpty) return null;
+    final response = await client.get(
+      '/api/v1/artist',
+      queryParameters: {'mbId': foreignArtistId},
+    );
+    final found = response.data;
+    if (found is List && found.firstOrNull is Map) {
+      final artist = LidarrArtist.fromJson(
+        (found.first as Map).cast<String, dynamic>(),
+      );
+      if (artist.id > 0) return artist;
+    }
+    return null;
+  }
+
   /// Fetches all albums for an artist.
   ///
   /// Artist-scoped, and that is the whole of what Lidarr answers here today.
@@ -462,8 +481,23 @@ class LidarrService with ArrActivityMixin {
       held = LidarrArtist.fromJson(json);
     } else {
       final setup = newArtist!;
+      // A search row whose album carries no nested artist takes its artist
+      // from the row's outer one (see `LidarrSearchHit.tryParse`): the post
+      // seeds the artist from that record rather than an empty map Lidarr
+      // would refuse for want of a name and a MusicBrainz id.
+      final nested = (body['artist'] as Map?)?.cast<String, dynamic>();
       body['artist'] = {
-        ...?(body['artist'] as Map?)?.cast<String, dynamic>(),
+        if (nested != null)
+          ...nested
+        else ...{
+          'artistName': hit.artist.artistName,
+          'foreignArtistId': hit.artist.foreignArtistId,
+          'images': hit.artist.images,
+          'overview': ?hit.artist.overview,
+          'artistType': ?hit.artist.artistType,
+          'disambiguation': ?hit.artist.disambiguation,
+          'links': ?hit.artist.links,
+        },
         'monitored': true,
         'monitorNewItems': setup.monitorNewItems,
         'qualityProfileId': setup.qualityProfileId,
@@ -495,17 +529,8 @@ class LidarrService with ArrActivityMixin {
       if (held != null) return held;
       // The answer did not carry the artist as the library holds it: ask for
       // it by its MusicBrainz id.
-      final byId = await client.get(
-        '/api/v1/artist',
-        queryParameters: {'mbId': hit.artist.foreignArtistId},
-      );
-      final found = byId.data;
-      if (found is List && found.firstOrNull is Map) {
-        final artist = LidarrArtist.fromJson(
-          (found.first as Map).cast<String, dynamic>(),
-        );
-        if (artist.id > 0) return artist;
-      }
+      final artist = await artistByMusicBrainzId(hit.artist.foreignArtistId);
+      if (artist != null) return artist;
     } catch (_) {
       // Added all the same.
     }

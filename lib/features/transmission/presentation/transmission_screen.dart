@@ -8,7 +8,6 @@ import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/utils/byte_format.dart';
 import 'package:cupola/core/utils/date_format.dart';
 import 'package:cupola/core/utils/service_routes.dart';
-import 'package:cupola/core/utils/unit_space.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/services/presentation/client_queue_frame.dart';
 import 'package:cupola/features/services/presentation/client_queue_browser.dart';
@@ -107,7 +106,11 @@ class _TransmissionDashboard extends ConsumerWidget {
     );
     TransmissionQueueGroup groupOf(TransmissionTorrent torrent) =>
         TransmissionQueueGroup.of(torrent, now);
-    final selected = ref.watch(selectedTransmissionIdsProvider);
+    final selected = ref.watch(
+      selectedTransmissionIdsProvider(
+        ref.watch(activeInstanceProvider(service))?.id ?? '',
+      ),
+    );
     final browser = ClientQueueBrowser<TransmissionTorrent>(
       service: service,
       value: list,
@@ -191,7 +194,11 @@ class _TransmissionDashboard extends ConsumerWidget {
   /// identifier, so a daemon restart between the tap and the write cannot make
   /// the action land on a different torrent.
   void _toggleSelection(WidgetRef ref, String id) {
-    final notifier = ref.read(selectedTransmissionIdsProvider.notifier);
+    final notifier = ref.read(
+      selectedTransmissionIdsProvider(
+        ref.read(activeInstanceProvider(ServiceKey.transmission))?.id ?? '',
+      ).notifier,
+    );
     final current = Set<String>.from(notifier.state);
     if (!current.remove(id)) current.add(id);
     notifier.state = current;
@@ -275,9 +282,19 @@ class _TorrentMenu extends ConsumerWidget {
               invalidate: transmissionReadAfterWrite,
             );
           case 'downloadLimit':
-            _setLimit(context, ref, isDownload: true);
+            setTransmissionTorrentLimit(
+              context,
+              ref,
+              torrent,
+              isDownload: true,
+            );
           case 'uploadLimit':
-            _setLimit(context, ref, isDownload: false);
+            setTransmissionTorrentLimit(
+              context,
+              ref,
+              torrent,
+              isDownload: false,
+            );
           case 'remove':
             _confirmRemove(context, ref, torrent);
         }
@@ -303,48 +320,6 @@ class _TorrentMenu extends ConsumerWidget {
         const PopupMenuItem(value: 'uploadLimit', child: Text('Upload limit')),
         const PopupMenuItem(value: 'remove', child: Text('Remove…')),
       ],
-    );
-  }
-
-  /// Asks for this torrent's own limit and writes it, in the API's KB/s.
-  ///
-  /// The field starts from the limit the daemon reported when there is one in
-  /// force. Transmission keeps the number while the `*Limited` flag is off, so
-  /// a limit that is switched off starts empty rather than at a figure that is
-  /// not being applied. Zero is how *no limit* is written.
-  Future<void> _setLimit(
-    BuildContext context,
-    WidgetRef ref, {
-    required bool isDownload,
-  }) async {
-    final currentKb = isDownload ? torrent.downloadLimit : torrent.uploadLimit;
-    final inForce = isDownload
-        ? torrent.downloadLimited
-        : torrent.uploadLimited;
-    final result = await showSpeedLimitDialog(
-      context,
-      title: isDownload ? 'Download limit' : 'Upload limit',
-      currentLimitBytes: inForce && currentKb > 0 ? currentKb * 1024 : 0,
-    );
-    if (result == null || !context.mounted) return;
-    final bytes = result.bytesPerSecond;
-    // Not a figure: nothing is written rather than clearing a live limit.
-    if (bytes == null) return;
-    final kb = (bytes / 1024).round();
-    final label = kb == 0 ? 'cleared' : withUnit(kb, 'KB/s');
-    await runTransmissionAction(
-      context,
-      ref,
-      action: (c) => isDownload
-          ? c.setSpeedLimits([torrent.rpcId], downloadKbPerSec: kb)
-          : c.setSpeedLimits([torrent.rpcId], uploadKbPerSec: kb),
-      successMessage: isDownload
-          ? 'Download limit set to $label'
-          : 'Upload limit set to $label',
-      failureMessage: isDownload
-          ? 'Could not set the download limit'
-          : 'Could not set the upload limit',
-      invalidate: transmissionReadAfterWrite,
     );
   }
 }

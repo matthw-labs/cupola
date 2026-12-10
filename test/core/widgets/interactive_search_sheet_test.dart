@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show ImageByteFormat, PictureRecorder, SemanticsAction;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +15,40 @@ void main() {
       await _pumpSheet(tester, releases: _sampleReleases);
 
       expect(find.text('3 releases\u00A0· 2 approved'), findsOneWidget);
+    });
+
+    testWidgets('the chip row fade lifts when the row reaches its end', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pumpSheet(
+        tester,
+        releases: [
+          _release(title: 'A.1080p', protocol: 'usenet', indexer: 'NZBgeek'),
+          _release(
+            title: 'B.2160p',
+            protocol: 'torrent',
+            indexer: 'Some Very Long Indexer Name',
+            seeders: 3,
+          ),
+        ],
+      );
+
+      // More chips to the right: the fade is over the right edge.
+      expect(await _fadeAlphaAtRightEdge(tester), lessThan(128));
+
+      final row = find.descendant(
+        of: find.byType(ShaderMask).first,
+        matching: find.byType(Scrollable),
+      );
+      final position = tester.state<ScrollableState>(row.first).position;
+      position.jumpTo(position.maxScrollExtent);
+      await tester.pumpAndSettle();
+
+      // At the end nothing waits to the right: the last chip is whole.
+      expect(await _fadeAlphaAtRightEdge(tester), 255);
     });
 
     testWidgets('ends the count line with how long the list can be grabbed', (
@@ -87,6 +122,34 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets('a refusal row is a button its semantics can tap', (
+      tester,
+    ) async {
+      await _pumpSheet(tester, releases: allRefused, serviceName: 'Radarr');
+
+      final row = find.bySemanticsLabel(
+        '2160p is not wanted in profile, 2 releases',
+      );
+      expect(
+        tester.getSemantics(row),
+        isSemantics(
+          label: '2160p is not wanted in profile, 2 releases',
+          isButton: true,
+          hasTapAction: true,
+          hasSelectedState: true,
+          isSelected: false,
+        ),
+      );
+
+      // The screen reader's double tap, not a touch on the row.
+      tester.semantics.performAction(
+        find.semantics.byLabel('2160p is not wanted in profile, 2 releases'),
+        SemanticsAction.tap,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('2 of 3 releases\u00A0· 0 approved'), findsOneWidget);
     });
 
     testWidgets('a kind narrows the list, and lets go when tapped again', (
@@ -308,6 +371,24 @@ void main() {
       expect(find.byUiTooltip('Grab rejected release'), findsOneWidget);
     });
   });
+}
+
+/// The alpha the chip row's fade leaves at the right edge of its mask: 0
+/// while more chips wait to the right, opaque once the row is at its end.
+Future<int> _fadeAlphaAtRightEdge(WidgetTester tester) async {
+  final mask = tester.widget<ShaderMask>(find.byType(ShaderMask).first);
+  return (await tester.runAsync(() async {
+    final recorder = PictureRecorder();
+    final canvas = Canvas(recorder);
+    const rect = Rect.fromLTWH(0, 0, 100, 10);
+    canvas.drawRect(rect, Paint()..shader = mask.shaderCallback(rect));
+    final picture = recorder.endRecording();
+    final image = await picture.toImage(100, 10);
+    final data = await image.toByteData(format: ImageByteFormat.rawRgba);
+    picture.dispose();
+    image.dispose();
+    return data!.getUint8(((5 * 100) + 99) * 4 + 3);
+  }))!;
 }
 
 /// Confirms a grab and leaves it in flight.

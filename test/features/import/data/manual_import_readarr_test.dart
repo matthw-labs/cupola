@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/features/import/data/manual_import_service.dart';
@@ -8,6 +10,7 @@ import 'package:cupola/features/import/domain/blocked_import.dart';
 import 'package:cupola/features/import/domain/manual_import_display.dart';
 import 'package:cupola/features/import/domain/manual_import_errors.dart';
 import 'package:cupola/features/import/domain/manual_import_models.dart';
+import 'package:cupola/features/import/presentation/manual_import_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 import '../../../test_helpers/fake_api_client.dart';
@@ -175,6 +178,41 @@ void main() {
       );
     });
 
+    test('target preselection applies to a Readarr file whose book the scan '
+        'parsed but whose author it did not', () async {
+      final client = _ReadarrFlowClient();
+      final container = ProviderContainer(
+        overrides: [
+          manualImportServiceProvider(ServiceKey.readarr).overrideWith(
+            (ref) => ManualImportService(
+              client: client,
+              service: ServiceKey.readarr,
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final notifier = container.read(manualImportFlowProvider.notifier);
+
+      await notifier.start(
+        ServiceKey.readarr,
+        targetId: 7,
+        force: true,
+        initialPath: '/downloads',
+      );
+      await notifier.loadSelectedFolderItems();
+
+      final item = container.read(manualImportFlowProvider).items.single;
+      // The launch author is assigned, with the parsed book kept: the
+      // guard needs a book, so preselection never applied without it.
+      expect(item.author?['id'], 7);
+      expect(item.book?['id'], 7);
+      expect(item.foreignEditionId, 'book-austen-pride-ebook');
+      expect(item.isReadyForImportFor(ServiceKey.readarr), isTrue);
+      // A guess is assigned, never ticked for the user.
+      expect(container.read(manualImportFlowProvider).selectedPaths, isEmpty);
+    });
+
     test(
       'books are read by author, and the library is the author list',
       () async {
@@ -202,4 +240,49 @@ void main() {
       },
     );
   });
+}
+
+/// Answers the Readarr wizard by path: one author in the library, and a scan
+/// of one file whose book was parsed while its author was not.
+class _ReadarrFlowClient extends FakeApiClient {
+  @override
+  Future<Response<dynamic>> get(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+    CancelToken? cancelToken,
+    Duration? receiveTimeout,
+  }) async {
+    final dynamic data = path.endsWith('/rootfolder')
+        ? [
+            {'id': 1, 'path': '/downloads', 'accessible': true},
+          ]
+        : path.endsWith('/author')
+        ? [
+            {'id': 7, 'authorName': 'Jane Austen'},
+          ]
+        : path.endsWith('/filesystem')
+        ? {'parent': null, 'directories': <dynamic>[], 'files': <dynamic>[]}
+        : path.endsWith('/manualimport')
+        ? [
+            {
+              'id': 55,
+              'path': '/downloads/Jane Austen - Pride and Prejudice.epub',
+              'name': 'Jane Austen - Pride and Prejudice',
+              'size': 6,
+              'book': {
+                'id': 7,
+                'title': 'Pride and Prejudice',
+                'foreignEditionId': 'book-austen-pride-ebook',
+              },
+              'rejections': [
+                {'reason': 'Author is unknown', 'type': 'permanent'},
+              ],
+            },
+          ]
+        : const <dynamic>[];
+    return Response<dynamic>(
+      requestOptions: RequestOptions(path: path),
+      data: data,
+    );
+  }
 }

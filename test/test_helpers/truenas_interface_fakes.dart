@@ -127,7 +127,11 @@ class TrialMainClient extends TrueNasWsClient {
     required this.version,
     this.removed = const [],
     this.gatewayKnown = true,
+    this.updateGate,
   }) : super(baseUrl: 'https://192.168.1.10', apiKey: 'k');
+
+  /// Held open until the test completes it: a start in flight, on purpose.
+  final Completer<void>? updateGate;
 
   final TrialDevice device;
   final String version;
@@ -179,6 +183,7 @@ class TrialMainClient extends TrueNasWsClient {
           'state': {..._gateway['state'] as Map, 'ipv4gateway': ''},
         };
       case 'interface.update':
+        if (updateGate != null) await updateGate!.future;
         final data = params[1] as Map;
         final aliases = data['aliases'] as List;
         final first = aliases.cast<Map>().firstWhere(

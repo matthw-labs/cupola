@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/core/utils/find_index.dart';
 import 'package:cupola/core/utils/find_match.dart';
 
 void main() {
@@ -106,6 +107,26 @@ void main() {
 
     test('marks a word once when two typed words open the same one', () {
       expect(marked('dr dra', 'Dragon'), 'Dr');
+    });
+  });
+
+  group('FindIndex', () {
+    test('reads each thing\'s names once, and finds by folded word', () {
+      var reads = 0;
+      final index = FindIndex<String>(
+        ['Björk', 'Ella Fitzgerald', 'Edward Elgar'],
+        (name) {
+          reads++;
+          return [name];
+        },
+      );
+
+      expect(reads, 3);
+      expect(index.find('bjo'), ['Björk']);
+      expect(index.find('fitz ella'), ['Ella Fitzgerald']);
+      // A name the query opens comes before one it only meets later.
+      expect(index.find('el').first, 'Ella Fitzgerald');
+      expect(index.find(''), isEmpty);
     });
   });
 }

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cupola/core/lifecycle/pull_settle.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/jellyfin/domain/models/jellyfin_models.dart';
 import 'package:cupola/features/jellyfin/presentation/jellyfin_admin_placeholder.dart';
@@ -55,14 +56,21 @@ class JellyfinActivityHistory extends ConsumerWidget {
       ref.invalidate(providers.activityLog);
     }
 
-    final page = AsyncValueWidget<List<JellyfinActivityEntry>>(
+    // A pull holds its spinner until the refetch it asked for has landed:
+    // invalidating alone dismissed it over rows that were still stale.
+    Future<void> refresh() async {
+      reload();
+      await settlePull(ref.read(providers.activityLogFor(instanceId).future));
+    }
+
+    final page = AsyncValueWidget<JellyfinActivityLogPage>(
       value: value,
       serviceName: '${service.title} activity log',
       silentService: service,
       instanceId: instanceId,
       onRetry: reload,
       skeleton: const ListRowsShimmer(count: 6, rowHeight: 72),
-      isEmpty: (entries) => entries.isEmpty,
+      isEmpty: (page) => page.entries.isEmpty,
       emptyBuilder: AppEmptyStatePage(
         emptyState: AppEmptyState(
           icon: Icons.history_rounded,
@@ -70,9 +78,10 @@ class JellyfinActivityHistory extends ConsumerWidget {
           message: '${service.title} has recorded nothing on this server.',
         ),
       ),
-      data: (entries) => StreamHistoryList(
-        items: [for (final entry in entries) _itemOf(entry)],
-        onRefresh: () async => reload(),
+      data: (page) => StreamHistoryList(
+        items: [for (final entry in page.entries) _itemOf(entry)],
+        totalCount: page.totalCount,
+        onRefresh: refresh,
       ),
     );
     // A cold failure is a page with Retry, reached by scrolling: the pill that

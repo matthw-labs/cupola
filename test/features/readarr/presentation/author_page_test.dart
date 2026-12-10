@@ -2,6 +2,7 @@
 /// on disk and one wanted, as the board draws them.
 library;
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
@@ -275,6 +276,10 @@ class _ScriptedReadarr extends ReadarrService {
   final writes = <ArrBulkEdit>[];
   final writtenIds = <List<int>>[];
 
+  /// Held metadata-profile writes, so a test can tap the row again while a
+  /// write is still in flight.
+  Completer<void>? metadataGate;
+
   @override
   Future<void> updateAuthorMonitored(int authorId, bool monitored) async {}
 
@@ -284,6 +289,9 @@ class _ScriptedReadarr extends ReadarrService {
     ArrBulkEdit edit,
   ) async {
     if (failWrites) throw Exception('editor refused');
+    if (edit.metadataProfileId != null && metadataGate != null) {
+      await metadataGate!.future;
+    }
     writes.add(edit);
     writtenIds.add(authorIds);
     return ArrBulkResult(done: authorIds);
@@ -307,6 +315,9 @@ final _authorRecord = ReadarrAuthor(
 Future<void> _pumpDetails(
   WidgetTester tester, {
   required ReadarrService service,
+  List<({int id, String name})> metadataProfiles = const [
+    (id: 1, name: 'Standard'),
+  ],
 }) async {
   await tester.binding.setSurfaceSize(const Size(800, 3200));
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -332,7 +343,7 @@ Future<void> _pumpDetails(
         ).overrideWith((ref) async => ArrQueueSnapshot.empty),
         readarrMetadataProfilesProvider(
           'readarr',
-        ).overrideWith((ref) async => const [(id: 1, name: 'Standard')]),
+        ).overrideWith((ref) async => metadataProfiles),
       ],
       child: MaterialApp(
         theme: AppTheme.darkTheme(),
@@ -397,5 +408,37 @@ void _detailsTests() {
       find.textContaining('Could not change new books in Readarr.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('the Metadata profile row cannot be tapped again while its '
+      'write is in flight', (tester) async {
+    final service = _ScriptedReadarr()..metadataGate = Completer<void>();
+    await _pumpDetails(
+      tester,
+      service: service,
+      metadataProfiles: const [
+        (id: 1, name: 'Standard'),
+        (id: 2, name: 'Other'),
+      ],
+    );
+
+    await tester.tap(find.text('Metadata profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Other'));
+    await tester.pumpAndSettle();
+
+    // The second tap finds the row disabled: no second sheet, no second write.
+    await tester.tap(find.text('Metadata profile'));
+    await tester.pumpAndSettle();
+    // No sheet reopened: its options are not on screen, only the row's value.
+    expect(find.text('Standard'), findsNothing);
+    expect(find.text('Other'), findsOneWidget);
+    expect(service.writes, isEmpty);
+
+    service.metadataGate!.complete();
+    await tester.pumpAndSettle();
+
+    expect(service.writes, hasLength(1));
+    expect(service.writes.single.metadataProfileId, 2);
   });
 }

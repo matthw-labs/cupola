@@ -216,11 +216,13 @@ class _TrueNasSettingsFormState extends ConsumerState<TrueNasSettingsForm> {
   }
 
   void _setToggle(String key, bool value) {
+    if (_busy) return;
     _touched(key);
     setState(() => _toggles[key] = value);
   }
 
   void _setChoice(String key, Object? value) {
+    if (_busy) return;
     _touched(key);
     setState(() => _choices[key] = value);
   }
@@ -229,7 +231,11 @@ class _TrueNasSettingsFormState extends ConsumerState<TrueNasSettingsForm> {
       settingChanges(fields: _fields, held: _held, edited: _edited());
 
   /// An edit clears the refusal and the kept note of the field it touches.
+  /// While a save is out the form holds still: an edit then would be silently
+  /// overwritten by the read-back, and a leave would discard a write the
+  /// server is already applying.
   void _touched(String key) {
+    if (_busy) return;
     setState(() {
       _refusal.removeWhere((e) => fieldErrorFor([e], key) != null);
       _kept.remove(key);
@@ -324,7 +330,13 @@ class _TrueNasSettingsFormState extends ConsumerState<TrueNasSettingsForm> {
     }
     _adoptHeld(now!);
     setState(() => _kept = kept);
-    if (landed) {
+    // The save's own notice (a change that waits for the web UI restart)
+    // outranks the partial-save line: the kept notes already say under each
+    // field what the server holds, and the notice is the one sentence the
+    // page itself never shows.
+    if (notice case final message?) {
+      say((at) => SnackBarHelper.info(at, message));
+    } else if (landed) {
       say(
         (at) => SnackBarHelper.info(
           at,
@@ -346,6 +358,9 @@ class _TrueNasSettingsFormState extends ConsumerState<TrueNasSettingsForm> {
   }
 
   Future<void> _leave() async {
+    // A save in flight cannot be left: the write may already be landing, and
+    // discarding the page would not discard it.
+    if (_busy) return;
     final changes = _changes;
     if (changes.isEmpty) {
       Navigator.of(context).pop();
@@ -370,7 +385,7 @@ class _TrueNasSettingsFormState extends ConsumerState<TrueNasSettingsForm> {
     final unmapped = unmappedFieldErrors(_refusal, allKeys);
 
     return PopScope(
-      canPop: changes.isEmpty,
+      canPop: changes.isEmpty && !_busy,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _leave();
       },
@@ -378,7 +393,12 @@ class _TrueNasSettingsFormState extends ConsumerState<TrueNasSettingsForm> {
         accent: ServiceKey.truenas.accent,
         appBar: GlassAppBar.inPage(
           pageTitle: widget.title,
-          actions: [TextButton(onPressed: _leave, child: const Text('Cancel'))],
+          actions: [
+            TextButton(
+              onPressed: _busy ? null : _leave,
+              child: const Text('Cancel'),
+            ),
+          ],
         ),
         // The name is the page's heading and scrolls away under the bar, which
         // says it once it has (`GlassAppBar.inPage`), as on every TrueNAS page.
@@ -576,7 +596,9 @@ class _FieldRow extends StatelessWidget {
         contentPadding: EdgeInsets.zero,
         title: Text(field.label),
         value: form._toggles[field.key] ?? false,
-        onChanged: (value) => form._setToggle(field.key, value),
+        onChanged: form._busy
+            ? null
+            : (value) => form._setToggle(field.key, value),
       ),
       TrueNasChoiceField choice => _ChoiceRow(field: choice, form: form),
       TrueNasReadOnlyField readOnly => _ReadOnlyRow(
@@ -633,6 +655,7 @@ class _TextRow extends StatelessWidget {
       valueListenable: controller,
       builder: (context, value, _) => TextField(
         controller: controller,
+        enabled: !form._busy,
         minLines: multiline ? 1 : null,
         maxLines: multiline ? 5 : 1,
         keyboardType: isInt
@@ -658,10 +681,12 @@ class _TextRow extends StatelessWidget {
               ? IconButton(
                   tooltip: 'Clear',
                   icon: const Icon(Icons.clear_rounded),
-                  onPressed: () {
-                    controller.clear();
-                    form._touched(field.key);
-                  },
+                  onPressed: form._busy
+                      ? null
+                      : () {
+                          controller.clear();
+                          form._touched(field.key);
+                        },
                 )
               : null,
         ),
@@ -744,7 +769,9 @@ class _ChoiceRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         InkWell(
-          onTap: canPick ? () => _pick(context, choices, current) : null,
+          onTap: canPick && !form._busy
+              ? () => _pick(context, choices, current)
+              : null,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
             child: row,
@@ -762,7 +789,7 @@ class _ChoiceRow extends StatelessWidget {
                 ),
               ),
               TextButton(
-                onPressed: () => form._retryChoices(field),
+                onPressed: form._busy ? null : () => form._retryChoices(field),
                 child: const Text('Retry'),
               ),
             ],

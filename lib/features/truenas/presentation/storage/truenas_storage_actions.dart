@@ -9,12 +9,10 @@ import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 /// The scrub actions the pool page and a disk's page both offer. One
 /// definition, so the words and the confirmations cannot drift apart.
 
-/// Starts a scrub of [poolName] after the one confirmation a scrub asks.
-Future<void> runPoolScrub(
-  BuildContext context,
-  WidgetRef ref,
-  String poolName,
-) async {
+/// The one confirmation a scrub start asks, wherever it is started from:
+/// the pool page, a disk page, a scrub row or a task sheet. Returns whether
+/// the user confirmed (and the context is still mounted).
+Future<bool> confirmStartScrub(BuildContext context, String poolName) async {
   final result = await showAppConfirmDialog(
     context: context,
     title: 'Start scrub?',
@@ -25,7 +23,17 @@ Future<void> runPoolScrub(
     enterConfirms: true,
     icon: Icons.cleaning_services_rounded,
   );
-  if (!result.confirmed || !context.mounted) return;
+  return result.confirmed && context.mounted;
+}
+
+/// Starts a scrub of [poolName] after the one confirmation a scrub asks.
+Future<void> runPoolScrub(
+  BuildContext context,
+  WidgetRef ref,
+  String poolName,
+) async {
+  if (!await confirmStartScrub(context, poolName)) return;
+  if (!context.mounted) return;
   await runTrueNasAction(
     context,
     ref,
@@ -36,8 +44,9 @@ Future<void> runPoolScrub(
   );
 }
 
-/// Pauses the running scrub of [poolName]. It keeps its place and resumes with
-/// [resumePoolScrub].
+/// Pauses the running scrub of [poolName]. Starting it again with
+/// [resumePoolScrub] starts the scrub again; it is not verified to pick up
+/// where the pause left it.
 Future<void> pausePoolScrub(
   BuildContext context,
   WidgetRef ref,
@@ -51,7 +60,8 @@ Future<void> pausePoolScrub(
   invalidate: [truenasPoolProvider(poolName)],
 );
 
-/// Resumes a paused scrub of [poolName].
+/// Starts a paused scrub of [poolName] again. The words say only that: the
+/// START call is not verified to resume from the paused place.
 Future<void> resumePoolScrub(
   BuildContext context,
   WidgetRef ref,
@@ -60,8 +70,8 @@ Future<void> resumePoolScrub(
   context,
   ref,
   action: () => ref.read(truenasStorageApiProvider).resumeScrub(poolName),
-  successMessage: 'Scrub resumed on $poolName',
-  failureMessage: 'Could not resume the scrub',
+  successMessage: 'Scrub started again on $poolName',
+  failureMessage: 'Could not start the scrub again',
   invalidate: [truenasPoolProvider(poolName)],
 );
 

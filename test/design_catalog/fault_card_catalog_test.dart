@@ -9,7 +9,9 @@ import 'package:cupola/core/utils/image_utils.dart';
 import 'package:cupola/core/widgets/failure_remedy.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/features/activity/presentation/widgets/activity_section.dart';
+import 'package:cupola/features/activity/domain/storage_fault.dart';
 import 'package:cupola/features/activity/domain/stuck_download_fault.dart';
+import 'package:cupola/features/truenas/domain/models/pool.dart';
 import 'package:cupola/features/activity/presentation/widgets/fault_card.dart';
 import 'package:cupola/features/activity/presentation/widgets/needs_you_cards.dart'
     show RequestsWaitRow;
@@ -64,7 +66,10 @@ FaultCard _stuck({bool divided = false}) => FaultCard(
 
 /// The problems reported on a Seerr, as Needs you holds them: Seerr's count,
 /// the newest three under it, who said it.
-DashboardDecision _reported() {
+DashboardDecision _reported({
+  int count = 3,
+  List<String> reporters = const ['Luca', 'Anna'],
+}) {
   DashboardDecision row(int id, String title, String detail, DateTime at) =>
       DashboardDecision(
         kind: DecisionKind.reportedProblems,
@@ -81,12 +86,12 @@ DashboardDecision _reported() {
     kind: DecisionKind.reportedProblems,
     id: 'seerr-issues-seerr',
     service: ServiceKey.seerr,
-    title: '3 reported problems',
+    title: '$count reported problems',
     detail: 'Seerr\u00A0· Issues',
     occurredAt: null,
     route: '/stack/seerr/issues',
-    count: 3,
-    reporters: const ['Luca', 'Anna'],
+    count: count,
+    reporters: reporters,
     members: [
       row(
         3,
@@ -254,6 +259,56 @@ void main() {
           child: ActivitySlab(
             children: [
               ReportedProblemsCard(decision: _reported(), whole: true),
+            ],
+          ),
+        ),
+        width: 390,
+      ),
+      CatalogScene(
+        'FaultCard.whole() · a disk on a pool that is ONLINE with errors: '
+        'the explanation and the Pool fact say the same, has errors',
+        (_) {
+          final pool = TrueNasPool(
+            name: 'tank',
+            status: 'ONLINE',
+            healthy: false,
+            topology: {
+              'data': [
+                TrueNasVdev(
+                  type: 'RAIDZ2',
+                  status: 'ONLINE',
+                  members: const [
+                    TrueNasVdevMember(name: 'sda', status: 'ONLINE', errors: 0),
+                    TrueNasVdevMember(name: 'sdd', status: 'ONLINE', errors: 8),
+                  ],
+                ),
+              ],
+            },
+          );
+          return ActivitySlab(
+            children: [
+              FaultCard.whole(
+                headline: 'Disk sdd reports 8 uncorrectable errors',
+                explanation: diskErrorsExplanation('sdd', pool),
+                source: 'TrueNAS · pool tank',
+                facts: poolEvidence('sdd', pool, now: catalogNow),
+                primary: const _Fill('Start scrub'),
+                secondary: [
+                  (label: 'Open alert', onPressed: _noop, semanticLabel: null),
+                ],
+              ),
+            ],
+          );
+        },
+        width: 390,
+      ),
+      CatalogScene(
+        'ReportedProblemsCard.whole · 42 open, the newest three read: the '
+        'reporters sentence names who the three show and says among others',
+        (_) => ScaffoldMessenger(
+          child: ActivitySlab(
+            children: [
+              ReportedProblemsCard(decision: _reported(count: 42), whole: true),
             ],
           ),
         ),

@@ -38,6 +38,7 @@ final storageScanPollProvider = Provider.autoDispose
       ref.gatedPoll(
         id: 'activity.scan.${key.instanceId}.${key.disk}',
         interval: storageScanInterval,
-        onTick: () => ref.invalidate(storageAlertPoolProvider(key)),
+        onTick: () =>
+            ref.readAgainUnlessInFlight([storageAlertPoolProvider(key)]),
       );
     });

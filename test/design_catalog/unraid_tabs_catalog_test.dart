@@ -253,6 +253,74 @@ class _IsolatedState extends State<_Isolated> {
       UncontrolledProviderScope(container: _container, child: widget.child);
 }
 
+/// A sick-but-running container and a paused one: the first still offers
+/// Stop, the second offers no verb the floor API cannot keep.
+Map<String, Object?> get _sickAndPaused => {
+  'docker': {
+    'containers': [
+      {
+        'id': 'c0ffee:sick',
+        'names': ['/bazarr'],
+        'state': 'RUNNING',
+        'status': 'Up 2 days (unhealthy)',
+        'autoStart': true,
+        'image': 'lscr.io/linuxserver/bazarr:latest',
+        'sizeRootFs': 2147483648,
+        'ports': <Object?>[],
+      },
+      {
+        'id': 'c0ffee:paused',
+        'names': ['/lidarr'],
+        'state': 'RUNNING',
+        'status': 'Up 2 days (Paused)',
+        'autoStart': true,
+        'image': 'lscr.io/linuxserver/lidarr:latest',
+        'sizeRootFs': 2147483648,
+        'ports': <Object?>[],
+      },
+    ],
+  },
+};
+
+/// A suspended and an idle VM: the first takes Resume through its menu, the
+/// second the running verbs, and neither is offered Start.
+Map<String, Object?> get _suspendedAndIdleVms => {
+  'vms': {
+    'domains': [
+      {'id': 'vm:suspended', 'name': 'Suspended VM', 'state': 'PMSUSPENDED'},
+      {'id': 'vm:idle', 'name': 'Idle VM', 'state': 'IDLE'},
+      {'id': 'vm:stopped', 'name': 'Stopped VM', 'state': 'SHUTOFF'},
+    ],
+  },
+};
+
+/// Two hundred and fifty unread notifications, of which the read asks for
+/// the first hundred: the list states the cap at its head.
+Map<String, Object?> get _cappedNotifications => {
+  'notifications': {
+    'overview': {
+      'unread': {'info': 250, 'warning': 0, 'alert': 0, 'total': 250},
+      'archive': {'info': 0, 'warning': 0, 'alert': 0, 'total': 0},
+    },
+    'unread': [
+      for (var i = 0; i < 100; i++)
+        {
+          'id': 'notification:$i',
+          'title': 'Notice $i',
+          'subject': 'Subject $i',
+          'description': 'Description $i.',
+          'importance': 'INFO',
+          'type': 'UNREAD',
+          'timestamp': catalogNow
+              .subtract(Duration(hours: i + 1))
+              .toUtc()
+              .toIso8601String(),
+        },
+    ],
+    'archive': archivedNotifications,
+  },
+};
+
 void main() {
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
@@ -334,6 +402,56 @@ void main() {
         'VMs · running, paused and stopped: each row offers what its state '
         'allows through one menu',
         (_) => _tab(UnraidCatalogApi(), const UnraidScreen.vms()),
+        width: 390,
+        height: 844,
+      ),
+      CatalogScene(
+        'Docker · an unhealthy container is still up and offers Stop; a '
+        'paused one offers no verb',
+        (_) => _tab(
+          UnraidCatalogApi(extra: _sickAndPaused),
+          const UnraidScreen.docker(),
+        ),
+        width: 390,
+        height: 844,
+      ),
+      CatalogScene(
+        'A container\'s page, unhealthy · still up, so the one verb it '
+        'offers is Stop',
+        (_) => _tab(
+          UnraidCatalogApi(extra: _sickAndPaused),
+          const UnraidContainerScreen(containerId: 'c0ffee:sick'),
+        ),
+        width: 390,
+        height: 844,
+      ),
+      CatalogScene(
+        'A container\'s page, paused · no start or stop verb is offered, '
+        'because the floor API has no unpause',
+        (_) => _tab(
+          UnraidCatalogApi(extra: _sickAndPaused),
+          const UnraidContainerScreen(containerId: 'c0ffee:paused'),
+        ),
+        width: 390,
+        height: 844,
+      ),
+      CatalogScene(
+        'VMs · a suspended one takes Resume through its menu and an idle '
+        'one the running verbs; neither is offered Start',
+        (_) => _tab(
+          UnraidCatalogApi(extra: _suspendedAndIdleVms),
+          const UnraidScreen.vms(),
+        ),
+        width: 390,
+        height: 844,
+      ),
+      CatalogScene(
+        'Notifications, capped · the list states that it shows 100 of the '
+        '250 unread notifications the server holds',
+        (_) => _tab(
+          UnraidCatalogApi(extra: _cappedNotifications),
+          const UnraidScreen.notifications(),
+        ),
         width: 390,
         height: 844,
       ),
