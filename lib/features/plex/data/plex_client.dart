@@ -15,6 +15,7 @@ import 'package:cupola/features/plex/domain/models/plex_models.dart';
 import 'package:cupola/features/stream/domain/models/stream_item.dart';
 import 'package:cupola/features/stream/domain/models/stream_library.dart';
 import 'package:cupola/features/stream/domain/models/stream_library_page.dart';
+import 'package:cupola/features/stream/domain/models/stream_playlist_page.dart';
 import 'package:cupola/features/stream/domain/models/stream_search_group.dart';
 import 'package:cupola/features/stream/domain/models/stream_session.dart';
 import 'package:cupola/features/stream/domain/stream_external_match.dart';
@@ -1348,6 +1349,47 @@ class PlexClient implements StreamServerClient {
   Future<List<PlexPlaylist>> getPlaylists() async {
     final container = await _container('/playlists');
     return plexPlaylistsFromJson(container['Metadata']);
+  }
+
+  /// One page of one playlist's entries: `/playlists/{ratingKey}/items`, the
+  /// address every playlist row in a `/playlists` answer carries as its `key`,
+  /// paged exactly as a library page is (start and size together, or the
+  /// server answers its own first page twice).
+  ///
+  /// The entries come back in the playlist's own order and no `sort` is sent:
+  /// a sort would rewrite the one fact the page exists to show. `includeGuids`
+  /// rides along as it does on every browse read, so an entry opens on its
+  /// title's own page where the server knows its ids.
+  ///
+  /// Never throws: the failure rides the page, error included, as
+  /// [getLibraryPage] carries its own through `StreamLibraryPage.failed`.
+  @override
+  Future<StreamPlaylistPage> getPlaylistPage({
+    required String playlistId,
+    int startIndex = 0,
+    int limit = 50,
+    CancelToken? cancelToken,
+  }) async {
+    try {
+      final container = await _container(
+        '/playlists/${_pathSegment(playlistId)}/items',
+        queryParameters: {
+          'X-Plex-Container-Start': startIndex,
+          'X-Plex-Container-Size': limit,
+          'includeGuids': 1,
+        },
+        cancelToken: cancelToken,
+      );
+      final page = await _pageFromContainer(container, startIndex);
+      return StreamPlaylistPage(
+        items: page.items,
+        nextStartIndex: page.nextOffset,
+        hasMore: page.hasMore,
+        totalCount: page.totalSize,
+      );
+    } catch (error) {
+      return StreamPlaylistPage.failed(startIndex: startIndex, error: error);
+    }
   }
 
   /// The server's local system accounts: `GET /accounts` (the Plex Media

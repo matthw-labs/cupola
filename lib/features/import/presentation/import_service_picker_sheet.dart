@@ -48,6 +48,7 @@ class _ImportServicePickerSheet extends ConsumerWidget {
           ServiceKey.radarr,
           ServiceKey.sonarr,
           ServiceKey.lidarr,
+          ServiceKey.readarr,
         ])
           ..._rowsFor(
             context,

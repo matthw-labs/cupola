@@ -100,6 +100,29 @@ void main() {
       },
     );
 
+    test(
+      'playlist entries are the children of the playlist under /emby',
+      () async {
+        final adapter = CapturingHttpAdapter(
+          response: jsonFixtureMap('jellyfin/playlist_items.json'),
+        );
+
+        final page = await _client(
+          adapter,
+        ).getPlaylistPage(playlistId: '900', startIndex: 0, limit: 50);
+
+        expect(adapter.lastUri!.path, '/emby/Items');
+        expect(adapter.lastUri!.queryParameters['parentId'], '900');
+        expect(adapter.lastUri!.queryParameters['recursive'], 'false');
+        expect(page.items.map((item) => item.title), [
+          'Arrival',
+          'The Zone of Interest',
+          'Interstellar',
+        ]);
+        expect(page.totalCount, 3);
+      },
+    );
+
     test('server facts read /emby/System/Info and keep what it said', () async {
       final adapter = CapturingHttpAdapter(
         response: jsonFixtureMap('emby/system_info.json'),

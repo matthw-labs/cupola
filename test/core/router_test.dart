@@ -122,6 +122,7 @@ import 'package:cupola/features/unraid/presentation/unraid_system_screen.dart';
 import 'package:cupola/features/stream/domain/stream_view.dart';
 import 'package:cupola/features/stream/presentation/stream_libraries_screen.dart';
 import 'package:cupola/features/stream/presentation/stream_library_screen.dart';
+import 'package:cupola/features/stream/presentation/stream_playlist_screen.dart';
 import 'package:cupola/features/settings/presentation/settings_appearance_screen.dart';
 import 'package:cupola/features/settings/presentation/settings_connections_screen.dart';
 import 'package:cupola/features/settings/presentation/service_settings_screen.dart';
@@ -1698,6 +1699,25 @@ void main() {
             .instanceId,
         'cabin',
       );
+
+      // A playlist resolves from its path alone on every media server, with
+      // its name and connection riding as query values.
+      router.go(
+        ServiceRoutes.streamPlaylist(
+          ServiceKey.emby,
+          '900',
+          title: 'Film night',
+          instanceId: 'emby-2',
+        ),
+      );
+      await tester.pumpAndSettle();
+      final playlist = tester.widget<StreamPlaylistScreen>(
+        find.byType(StreamPlaylistScreen),
+      );
+      expect(playlist.service, ServiceKey.emby);
+      expect(playlist.playlistId, '900');
+      expect(playlist.playlistTitle, 'Film night');
+      expect(playlist.instanceId, 'emby-2');
 
       router.go(
         ServiceRoutes.streamActivity(ServiceKey.jellyfin, instanceId: 'cabin'),

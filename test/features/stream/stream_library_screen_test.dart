@@ -14,6 +14,7 @@ import 'package:cupola/features/settings/domain/settings_model.dart';
 import 'package:cupola/features/stream/domain/models/stream_item.dart';
 import 'package:cupola/features/stream/domain/models/stream_library.dart';
 import 'package:cupola/features/stream/domain/models/stream_library_page.dart';
+import 'package:cupola/features/stream/domain/models/stream_playlist_page.dart';
 import 'package:cupola/features/stream/domain/models/stream_search_group.dart';
 import 'package:cupola/features/stream/domain/models/stream_session.dart';
 import 'package:cupola/features/stream/domain/stream_external_match.dart';
@@ -78,6 +79,14 @@ class _ScriptedServer implements StreamServerClient {
         pages[startIndex] ??
         StreamLibraryPage.empty(startIndex: startIndex);
   }
+
+  @override
+  Future<StreamPlaylistPage> getPlaylistPage({
+    required String playlistId,
+    int startIndex = 0,
+    int limit = 50,
+    CancelToken? cancelToken,
+  }) async => StreamPlaylistPage.empty(startIndex: startIndex);
 
   @override
   StreamImageSource? imageFor(String posterPath, {int? width}) => null;

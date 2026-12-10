@@ -1,0 +1,53 @@
+[
+  {
+    "path": "/downloads/manual-import/readarr-probe/Probe Author - Probe Book.epub",
+    "name": "Probe Author - Probe Book",
+    "size": 6,
+    "quality": {
+      "quality": {
+        "id": 3,
+        "name": "EPUB"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 12,
+    "indexerFlags": 0,
+    "rejections": [
+      {
+        "reason": "Couldn't find similar book for [/downloads/manual-import/readarr-probe]",
+        "type": "permanent"
+      }
+    ],
+    "audioTags": {
+      "authors": [
+        "Probe Author"
+      ],
+      "authorTitle": "Probe Author",
+      "bookTitle": "Probe Book",
+      "discNumber": 0,
+      "discCount": 0,
+      "year": 0,
+      "duration": "00:00:00",
+      "quality": {
+        "quality": {
+          "id": 3,
+          "name": "EPUB"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "trackNumbers": []
+    },
+    "additionalFile": false,
+    "replaceExistingFiles": true,
+    "disableReleaseSwitching": false,
+    "id": 943619830
+  }
+]

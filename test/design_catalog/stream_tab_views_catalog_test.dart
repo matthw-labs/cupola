@@ -10,6 +10,7 @@ import 'package:cupola/features/plex/presentation/plex_tab_screens.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/stream/domain/stream_view.dart';
 import 'package:cupola/features/stream/presentation/stream_libraries_screen.dart';
+import 'package:cupola/features/stream/presentation/stream_playlist_screen.dart';
 
 import '../test_helpers/profiles/profiles.dart';
 import 'catalog.dart';
@@ -31,6 +32,22 @@ void main() {
       showAppBar: false,
       topPadding: ServiceOverviewPage.hostedTopPadding,
       view: StreamView.libraries,
+    ),
+  );
+
+  Widget plexPlaylist() => const StreamWorldScope(
+    child: StreamPlaylistScreen(
+      service: ServiceKey.plex,
+      playlistId: '900',
+      playlistTitle: 'Film night',
+    ),
+  );
+
+  Widget embyPlaylist() => const StreamWorldScope(
+    child: StreamPlaylistScreen(
+      service: ServiceKey.emby,
+      playlistId: '900',
+      playlistTitle: 'Film night',
     ),
   );
 
@@ -73,6 +90,22 @@ void main() {
         width: 390,
         height: 844,
         id: 'emby-playlists-view',
+      ),
+      CatalogScene(
+        'Libraries tab · a playlist on Plex: Film night with its entries in '
+        'order, numbered',
+        (_) => plexPlaylist(),
+        width: 390,
+        height: 844,
+        id: 'playlist-plex',
+      ),
+      CatalogScene(
+        'Libraries tab · a playlist on Emby: the same page over the item '
+        'query, the entries in the same order',
+        (_) => embyPlaylist(),
+        width: 390,
+        height: 844,
+        id: 'playlist-emby',
       ),
       CatalogScene(
         'Libraries tab · view Playlists at 200%: the bar keeps both words whole '

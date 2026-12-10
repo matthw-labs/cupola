@@ -2004,6 +2004,16 @@ class JellyfinFake extends ServiceFake {
             'StartIndex': 0,
           });
         }
+        // Film night's entries, asked for as the children of the playlist:
+        // the first three movies of the library, in the playlist's order.
+        if ((r.query['parentId'] ?? '') == 'jf-film-night') {
+          final entries = [for (final t in _library().take(3)) _item(c, t)];
+          return NetworkReply.json({
+            'Items': entries,
+            'TotalRecordCount': entries.length,
+            'StartIndex': 0,
+          });
+        }
         final items = [
           for (final t in _library())
             if (_wanted(t, ids, term)) _item(c, t),
@@ -2392,6 +2402,15 @@ class EmbyFake extends ServiceFake {
         // household's one, under this server's numeric id.
         if (types.contains('Playlist')) {
           return NetworkReply.json(_page([_playlist()]));
+        }
+        // Film night's entries, as the children of the playlist under this
+        // server's numeric id: the first three movies, in order.
+        if ((r.query['parentId'] ?? r.query['ParentId'] ?? '') == '900') {
+          return NetworkReply.json(
+            _page([
+              for (final t in JellyfinFake._library().take(3)) _item(c, t),
+            ]),
+          );
         }
         bool ofType(WorldTitle t) =>
             types.isEmpty || types.contains(t.isSeries ? 'Series' : 'Movie');
@@ -2885,6 +2904,22 @@ class PlexFake extends ServiceFake {
           'MediaContainer': {
             'size': _playlists(c).length,
             'Metadata': _playlists(c),
+          },
+        });
+      case '/playlists/900/items':
+        // Film night's entries, in the order the playlist holds them: the
+        // first three movies of the library, as the playlist says it holds
+        // three.
+        final entries = [
+          for (final (i, t) in _library.take(3).indexed)
+            _metadata(c, t, 100 + i),
+        ];
+        return NetworkReply.json({
+          'MediaContainer': {
+            'size': entries.length,
+            'totalSize': entries.length,
+            'offset': 0,
+            'Metadata': entries,
           },
         });
       case '/hubs/continueWatching':

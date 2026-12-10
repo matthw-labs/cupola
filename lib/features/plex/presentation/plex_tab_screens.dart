@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/connection_capability.dart';
@@ -7,6 +8,7 @@ import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/utils/date_format.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
+import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/utils/string_utils.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/jellyfin/presentation/jellyfin_admin_placeholder.dart';
@@ -528,6 +530,16 @@ class PlexPlaylistsScreen extends ConsumerWidget {
         updatedNote: playlist.updatedAt == null
             ? 'Updated unavailable'
             : 'Updated ${formatRelativeDateTime(playlist.updatedAt!)}',
+        onTap: playlist.ratingKey.isEmpty
+            ? null
+            : () => context.push(
+                ServiceRoutes.streamPlaylist(
+                  ServiceKey.plex,
+                  playlist.ratingKey,
+                  title: playlist.title,
+                  instanceId: connection,
+                ),
+              ),
       ),
     );
   }

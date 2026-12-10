@@ -141,6 +141,7 @@ import 'package:cupola/features/stream/presentation/stream_libraries_screen.dart
 import 'package:cupola/features/stream/presentation/stream_overview_screen.dart';
 import 'package:cupola/features/stream/presentation/stream_item_screen.dart';
 import 'package:cupola/features/stream/presentation/stream_library_screen.dart';
+import 'package:cupola/features/stream/presentation/stream_playlist_screen.dart';
 import 'package:cupola/features/jellyfin/presentation/jellyfin_tab_screens.dart';
 import 'package:cupola/features/plex/presentation/plex_tab_screens.dart';
 import 'package:cupola/features/unraid/domain/unraid_view.dart';
@@ -1692,6 +1693,20 @@ RouteBase _streamRoutes(ServiceKey service) {
           (state) => StreamItemScreen(
             service: service,
             itemId: state.pathParameters['id']!,
+            instanceId: state.uri.queryParameters['i'],
+          ),
+          redirect: rejectBlankId,
+        ),
+        // One playlist, in its own order. Before `:id`, like `item/:id`:
+        // declared after it, a playlist id would resolve as a library browse
+        // whose id is the word `playlist`. The name rides in `?title=` for
+        // the caller that knows it; a deep link resolves from the path alone.
+        _page(
+          'playlist/:id',
+          (state) => StreamPlaylistScreen(
+            service: service,
+            playlistId: state.pathParameters['id']!,
+            playlistTitle: state.uri.queryParameters['title'],
             instanceId: state.uri.queryParameters['i'],
           ),
           redirect: rejectBlankId,

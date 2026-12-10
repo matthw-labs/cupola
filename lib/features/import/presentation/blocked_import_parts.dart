@@ -28,6 +28,7 @@ String? _posterOf(ServiceKey service, ManualImportItem item) {
   final payload = switch (service) {
     ServiceKey.radarr => item.movie,
     ServiceKey.lidarr => item.artist,
+    ServiceKey.readarr => item.book ?? item.author,
     _ => item.series,
   };
   final images = payload?['images'];
@@ -789,6 +790,7 @@ class _BlockedImportNeedYouRowState
           switch (service) {
             ServiceKey.radarr => 'Which movie?',
             ServiceKey.lidarr => 'Which album?',
+            ServiceKey.readarr => 'Which book?',
             _ => 'Which series?',
           },
           amber,
@@ -1065,6 +1067,7 @@ class _BlockedImportNeedYouRowState
           child: Text(switch (service) {
             ServiceKey.radarr => 'Pick the movie',
             ServiceKey.lidarr => 'Pick the album',
+            ServiceKey.readarr => 'Pick the book',
             _ => 'Pick the series',
           }),
         ),

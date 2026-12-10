@@ -120,6 +120,16 @@ class ManualImportItem {
   final int? albumReleaseId;
   final List<Map<String, dynamic>> tracks;
 
+  /// Readarr, captured in `test/fixtures/readarr/manualimport_matched.json`:
+  /// the matched author and book maps, and the edition as a foreign id string
+  /// at the top level, not a nested edition object.
+  final Map<String, dynamic>? author;
+  final Map<String, dynamic>? book;
+  final String? foreignEditionId;
+
+  /// Readarr's per-file `replaceExistingFiles`, as the scan returned it.
+  final bool replaceExistingFiles;
+
   /// The Lidarr track file this very file already is, set by the service when a
   /// scan of a library folder matches it (see `ManualImportService`). Lidarr
   /// sends no such field on an item, so [fromJson] never reads it.
@@ -150,6 +160,10 @@ class ManualImportItem {
     this.album,
     this.albumReleaseId,
     this.tracks = const [],
+    this.author,
+    this.book,
+    this.foreignEditionId,
+    this.replaceExistingFiles = false,
     this.trackFileId,
     this.quality,
     this.languages = const [],
@@ -189,6 +203,12 @@ class ManualImportItem {
       album: mapOrNull(json['album']),
       albumReleaseId: intOrNull(json['albumReleaseId']),
       tracks: jsonObjects(json['tracks'], (item) => item),
+      author: mapOrNull(json['author']),
+      book: mapOrNull(json['book']),
+      foreignEditionId:
+          stringOrNull(json['foreignEditionId']) ??
+          stringOrNull(mapOrNull(json['book'])?['foreignEditionId']),
+      replaceExistingFiles: json['replaceExistingFiles'] == true,
       quality: mapOrNull(json['quality']),
       languages: _dynamicList(json['languages']),
       releaseGroup: stringOrNull(json['releaseGroup']),
@@ -253,6 +273,7 @@ class ManualImportItem {
       ServiceKey.radarr => movie != null,
       ServiceKey.sonarr => series != null && episodes.isNotEmpty,
       ServiceKey.lidarr => artist != null && album != null && tracks.isNotEmpty,
+      ServiceKey.readarr => author != null && book != null,
       _ => false,
     };
   }
@@ -264,6 +285,7 @@ class ManualImportItem {
       ServiceKey.radarr => intOrNull(movie?['id']),
       ServiceKey.sonarr => intOrNull(series?['id']),
       ServiceKey.lidarr => intOrNull(artist?['id']),
+      ServiceKey.readarr => intOrNull(author?['id']),
       _ => null,
     };
     return id == null || id <= 0 ? null : id;
@@ -320,6 +342,9 @@ class ManualImportItem {
                 .whereType<int>()
                 .where((id) => id > 0)
                 .isEmpty,
+      ServiceKey.readarr =>
+        (intOrNull(author?['id']) ?? 0) <= 0 ||
+            (intOrNull(book?['id']) ?? 0) <= 0,
       _ => true,
     };
   }
@@ -336,6 +361,9 @@ class ManualImportItem {
     var album = this.album;
     var resolvedAlbumReleaseId = albumReleaseId;
     var tracks = this.tracks;
+    var resolvedAuthor = author;
+    var resolvedBook = book;
+    var resolvedForeignEditionId = foreignEditionId;
 
     switch (service) {
       case ServiceKey.radarr:
@@ -372,6 +400,20 @@ class ManualImportItem {
             ? tracks
             : [assignment.track!.raw];
         break;
+      case ServiceKey.readarr:
+        resolvedAuthor = assignment.match.raw;
+        final chosenBook = assignment.book?.raw;
+        if (chosenBook != null) {
+          resolvedBook = chosenBook;
+          resolvedForeignEditionId =
+              assignment.book!.foreignEditionId ??
+              stringOrNull(chosenBook['foreignEditionId']);
+        } else if (intOrNull(resolvedBook?['authorId']) !=
+            intOrNull(assignment.match.raw['id'])) {
+          resolvedBook = null;
+          resolvedForeignEditionId = null;
+        }
+        break;
       case _:
         break;
     }
@@ -393,6 +435,10 @@ class ManualImportItem {
       album: album,
       albumReleaseId: resolvedAlbumReleaseId,
       tracks: tracks,
+      author: resolvedAuthor,
+      book: resolvedBook,
+      foreignEditionId: resolvedForeignEditionId,
+      replaceExistingFiles: replaceExistingFiles,
       trackFileId: trackFileId,
       quality: quality,
       languages: languages,
@@ -425,6 +471,10 @@ class ManualImportItem {
       album: resolved.album,
       albumReleaseId: resolved.albumReleaseId,
       tracks: resolved.tracks,
+      author: resolved.author,
+      book: resolved.book,
+      foreignEditionId: resolved.foreignEditionId,
+      replaceExistingFiles: resolved.replaceExistingFiles,
       trackFileId: resolved.trackFileId,
       quality: resolved.quality,
       languages: resolved.languages,
@@ -445,8 +495,10 @@ class ManualImportItem {
     return stringOrNull(movie?['title']) ??
         stringOrNull(series?['title']) ??
         stringOrNull(album?['title']) ??
+        stringOrNull(book?['title']) ??
         stringOrNull(artist?['artistName']) ??
         stringOrNull(artist?['title']) ??
+        stringOrNull(author?['authorName']) ??
         'Unmatched';
   }
 
@@ -498,6 +550,10 @@ class ManualImportItem {
       album: album,
       albumReleaseId: albumReleaseId,
       tracks: tracks,
+      author: author,
+      book: book,
+      foreignEditionId: foreignEditionId,
+      replaceExistingFiles: replaceExistingFiles,
       trackFileId: trackFileId,
       quality: quality ?? this.quality,
       languages: languages ?? this.languages,
@@ -530,6 +586,10 @@ class ManualImportItem {
       album: album,
       albumReleaseId: albumReleaseId,
       tracks: tracks,
+      author: author,
+      book: book,
+      foreignEditionId: foreignEditionId,
+      replaceExistingFiles: replaceExistingFiles,
       trackFileId: trackFileId,
       quality: quality,
       languages: languages,
@@ -566,6 +626,10 @@ class ManualImportItem {
       album: album ?? this.album,
       albumReleaseId: albumReleaseId ?? this.albumReleaseId,
       tracks: tracks,
+      author: author,
+      book: book,
+      foreignEditionId: foreignEditionId,
+      replaceExistingFiles: replaceExistingFiles,
       trackFileId: trackFileId,
       quality: quality,
       languages: languages,
@@ -608,7 +672,10 @@ class ManualImportItem {
     return body;
   }
 
-  Map<String, dynamic> toCommandFileJson(ServiceKey service) {
+  Map<String, dynamic> toCommandFileJson(
+    ServiceKey service, {
+    bool replaceExistingFiles = false,
+  }) {
     final base = <String, dynamic>{
       'path': path,
       'quality': quality,
@@ -652,6 +719,21 @@ class ManualImportItem {
               .toList(),
           'disableReleaseSwitching': disableReleaseSwitching,
         });
+      case ServiceKey.readarr:
+        // The captured command file, verbatim in shape: no release group, no
+        // download id, no languages. The edition travels as the foreign id.
+        return _withoutNulls({
+          'path': path,
+          'authorId': intOrNull(author?['id']),
+          'bookId': intOrNull(book?['id']),
+          'foreignEditionId':
+              foreignEditionId ?? stringOrNull(book?['foreignEditionId']),
+          'quality': quality,
+          'indexerFlags': indexerFlags,
+          'disableReleaseSwitching': disableReleaseSwitching,
+          'replaceExistingFiles':
+              this.replaceExistingFiles || replaceExistingFiles,
+        });
       case _:
         throw ArgumentError('${service.title} does not support manual import');
     }
@@ -679,6 +761,8 @@ class ManualImportLookupResult {
       ServiceKey.radarr || ServiceKey.sonarr => stringOrNull(json['title']),
       ServiceKey.lidarr =>
         stringOrNull(json['artistName']) ?? stringOrNull(json['title']),
+      ServiceKey.readarr =>
+        stringOrNull(json['authorName']) ?? stringOrNull(json['title']),
       _ => stringOrNull(json['title']),
     };
     final subtitle = switch (service) {
@@ -778,11 +862,42 @@ class ManualImportTrack {
   String get label => trackNumber == null ? title : '$trackNumber. $title';
 }
 
+/// One book of an author, as `GET /api/v1/book?authorId=` lists it: its
+/// `foreignEditionId` is the edition the ManualImport command sends.
+class ManualImportBook {
+  final int id;
+  final String title;
+  final int? year;
+  final String? foreignEditionId;
+  final Map<String, dynamic> raw;
+
+  const ManualImportBook({
+    required this.id,
+    required this.title,
+    this.year,
+    this.foreignEditionId,
+    required this.raw,
+  });
+
+  factory ManualImportBook.fromJson(Map<String, dynamic> json) {
+    return ManualImportBook(
+      id: intOrNull(json['id']) ?? 0,
+      title: stringOrNull(json['title']) ?? 'Book',
+      year:
+          intOrNull(json['year']) ??
+          DateTime.tryParse(stringOrNull(json['releaseDate']) ?? '')?.year,
+      foreignEditionId: stringOrNull(json['foreignEditionId']),
+      raw: json,
+    );
+  }
+}
+
 class ManualImportFixAssignment {
   final ManualImportLookupResult match;
   final ManualImportEpisode? episode;
   final ManualImportAlbum? album;
   final ManualImportTrack? track;
+  final ManualImportBook? book;
   final List<ManualImportEpisode> episodes;
   final List<ManualImportTrack> tracks;
 
@@ -791,6 +906,7 @@ class ManualImportFixAssignment {
     this.episode,
     this.album,
     this.track,
+    this.book,
     this.episodes = const [],
     this.tracks = const [],
   });
@@ -982,12 +1098,17 @@ bool _isIdentityRejection(ManualImportRejection rejection) {
       reason.contains('series is unknown') ||
       reason.contains('movie is unknown') ||
       reason.contains('artist is unknown') ||
+      reason.contains('author is unknown') ||
+      reason.contains('book is unknown') ||
       reason.contains('album is unknown') ||
       reason.contains('episode is unknown') ||
       reason.contains('track is unknown') ||
       reason.contains('unable to determine series') ||
       reason.contains('unable to determine movie') ||
       reason.contains('unable to determine artist') ||
+      reason.contains('unable to determine author') ||
+      reason.contains('unable to determine book') ||
+      reason.contains('find similar') ||
       reason.contains('unable to determine album') ||
       reason.contains('unable to determine episode') ||
       reason.contains('unable to determine track') ||
@@ -995,6 +1116,8 @@ bool _isIdentityRejection(ManualImportRejection rejection) {
       reason.startsWith('unknown series') ||
       reason.startsWith('unknown movie') ||
       reason.startsWith('unknown artist') ||
+      reason.startsWith('unknown author') ||
+      reason.startsWith('unknown book') ||
       _isSeasonPackGuess(rejection);
 }
 

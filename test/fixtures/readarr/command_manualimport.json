@@ -1,0 +1,49 @@
+{
+ "request": {
+  "name": "ManualImport",
+  "importMode": "copy",
+  "files": [
+   {
+    "path": "/downloads/manual-import/readarr-probe2/Jane Austen - Pride and Prejudice.epub",
+    "authorId": 7,
+    "bookId": 7,
+    "foreignEditionId": "book-austen-pride-ebook",
+    "quality": {
+     "quality": {
+      "id": 3,
+      "name": "EPUB"
+     },
+     "revision": {
+      "version": 1,
+      "real": 0,
+      "isRepack": false
+     }
+    },
+    "indexerFlags": 0,
+    "disableReleaseSwitching": false,
+    "replaceExistingFiles": true
+   }
+  ]
+ },
+ "reply": {
+  "id": 38956,
+  "name": "ManualImport",
+  "status": "started",
+  "trigger": "manual",
+  "body_echo_keys": [
+   "clientUserAgent",
+   "files",
+   "importMode",
+   "isExclusive",
+   "isLongRunning",
+   "isTypeExclusive",
+   "name",
+   "replaceExistingFiles",
+   "requiresDiskAccess",
+   "sendUpdatesToClient",
+   "suppressMessages",
+   "trigger",
+   "updateScheduledTask"
+  ]
+ }
+}

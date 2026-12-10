@@ -129,6 +129,12 @@ class ServiceRoutes {
   /// competes with the library browse's `:id` in the same branch.
   static const jellyfinItemBase = '$jellyfinLibraries/item';
 
+  /// One playlist's entries, inside the Libraries tab's branch: the Playlists
+  /// view is that tab's second view, so the page it opens hangs under it, as
+  /// a library's browse does. Declared before the browse's `:id` in
+  /// `router.dart`, for the same reason [jellyfinItemBase] is.
+  static const jellyfinPlaylistBase = '$jellyfinLibraries/playlist';
+
   static const jellyfinUsers = '$jellyfin/users';
   static const jellyfinDevices = '$jellyfin/devices';
   static const jellyfinTasks = '$jellyfin/tasks';
@@ -139,6 +145,7 @@ class ServiceRoutes {
   static const embyOverview = '$emby/overview';
   static const embyLibraries = '$emby/libraries';
   static const embyItemBase = '$embyLibraries/item';
+  static const embyPlaylistBase = '$embyLibraries/playlist';
   static const embyUsers = '$emby/users';
   static const embyDevices = '$emby/devices';
   static const embyTasks = '$emby/tasks';
@@ -205,6 +212,7 @@ class ServiceRoutes {
   /// spelling resolving.
   static const plexLibraries = '$plex/libraries';
   static const plexItemBase = '$plexLibraries/item';
+  static const plexPlaylistBase = '$plexLibraries/playlist';
 
   static const plexActivity = '$plex/activity';
   static const plexDevices = '$plex/devices';
@@ -269,6 +277,48 @@ class ServiceRoutes {
       _withQuery('$plexItemBase/$id', {'i': instanceId});
   static String embyItem(String id, {String? instanceId}) =>
       _withQuery('$embyItemBase/$id', {'i': instanceId});
+
+  /// One playlist, by its server id (a Jellyfin GUID, an Emby number, a Plex
+  /// `ratingKey`: opaque strings, one path segment each, as for an item).
+  /// The display name rides as `title`, sparing a caller that knows it a
+  /// fetch before the first frame; a deep link resolves from the path alone
+  /// and the page names itself from its entries' server. [instanceId] is the
+  /// connection the playlist is on (`?i=`), only when given.
+  static String jellyfinPlaylist(
+    String id, {
+    String? title,
+    String? instanceId,
+  }) => _withQuery('$jellyfinPlaylistBase/$id', {
+    'title': title?.trim().isEmpty ?? true ? null : title,
+    'i': instanceId,
+  });
+  static String plexPlaylist(String id, {String? title, String? instanceId}) =>
+      _withQuery('$plexPlaylistBase/$id', {
+        'title': title?.trim().isEmpty ?? true ? null : title,
+        'i': instanceId,
+      });
+  static String embyPlaylist(String id, {String? title, String? instanceId}) =>
+      _withQuery('$embyPlaylistBase/$id', {
+        'title': title?.trim().isEmpty ?? true ? null : title,
+        'i': instanceId,
+      });
+
+  /// [jellyfinPlaylist], [plexPlaylist] or [embyPlaylist], by [service].
+  static String streamPlaylist(
+    ServiceKey service,
+    String id, {
+    String? title,
+    String? instanceId,
+  }) => switch (service) {
+    ServiceKey.jellyfin => jellyfinPlaylist(
+      id,
+      title: title,
+      instanceId: instanceId,
+    ),
+    ServiceKey.plex => plexPlaylist(id, title: title, instanceId: instanceId),
+    ServiceKey.emby => embyPlaylist(id, title: title, instanceId: instanceId),
+    _ => throw _notAMediaServer(service),
+  };
 
   /// [jellyfinLibrary], [plexLibrary] or [embyLibrary], by [service].
   static String streamLibrary(

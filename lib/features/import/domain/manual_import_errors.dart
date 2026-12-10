@@ -41,6 +41,10 @@ String mapImportError(Object error, ServiceKey service) {
           "the file's name doesn't match a known artist/album/track pattern, "
               'or the folder name gives no hint. '
               'Try organizing into `Artist/Album/Track.ext`, then rescan.',
+        ServiceKey.readarr =>
+          "the file's name doesn't match a known author/book pattern, "
+              'or the folder name gives no hint. '
+              'Try organizing into `Author/Book.ext`, then rescan.',
         _ => 'check the service logs for the full error.',
       };
       return '$title answered with an error while processing the manual '
@@ -87,6 +91,11 @@ String? libraryGuardError(ServiceKey service, ManualImportFixAssignment a) {
       if (a.tracks.isEmpty || a.album == null) {
         return 'Pick an album and at least one track from your ${service.title} '
             'library before importing.';
+      }
+    case ServiceKey.readarr:
+      if (a.book == null) {
+        return 'Pick a book from your ${service.title} library before '
+            'importing.';
       }
     case ServiceKey.radarr:
       // Radarr only needs a movieId; match.id > 0 is sufficient.
