@@ -647,13 +647,13 @@ class SabnzbdFake extends ServiceFake {
       case 'get_config':
         if (r.query['section'] == 'rss') {
           return NetworkReply.json({
-            'config': {'rss': _sabnzbdFeeds(r)},
+            'config': {'rss': _sabnzbdFeeds(r, c)},
           });
         }
         return NetworkReply.json({'status': true});
       case 'set_config':
         return NetworkReply.json({
-          'config': {'rss': _sabnzbdFeeds(r)},
+          'config': {'rss': _sabnzbdFeeds(r, c)},
         });
       case 'warnings':
         return NetworkReply.json({'warnings': const <Object?>[]});
@@ -668,13 +668,25 @@ class SabnzbdFake extends ServiceFake {
     return NetworkReply.json({'status': true});
   }
 
-  /// The feeds the demo SABnzbd is configured with. A `set_config` naming one
-  /// of them answers with that feed carrying the requested `enable`, as the
-  /// confirmed reply does.
-  List<JsonMap> _sabnzbdFeeds(NetworkRequest r) {
-    int enableFor(String name, int current) => r.query['keyword'] == name
-        ? int.tryParse(r.query['enable'] ?? '') ?? current
-        : current;
+  /// The feeds the demo SABnzbd is configured with, carrying what a living
+  /// world was told by `set_config` and keeping it for the next read. A
+  /// `set_config` naming one of them answers with that feed carrying the
+  /// requested `enable`, as the confirmed reply does; a world that does not
+  /// live answers it and keeps nothing.
+  List<JsonMap> _sabnzbdFeeds(NetworkRequest r, ServerContext c) {
+    final life = c.life;
+    if (_mode(r) == 'set_config' && life != null) {
+      final keyword = r.query['keyword'];
+      final enable = int.tryParse(r.query['enable'] ?? '');
+      if (keyword != null && enable != null) {
+        life.setSabnzbdFeed(c.server.id, keyword, enable);
+      }
+    }
+    int enableFor(String name, int current) =>
+        life?.sabnzbdFeed(c.server.id, name) ??
+        (_mode(r) == 'set_config' && r.query['keyword'] == name
+            ? int.tryParse(r.query['enable'] ?? '') ?? current
+            : current);
     return [
       {
         'name': 'Open movies',

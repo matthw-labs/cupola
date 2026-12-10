@@ -1395,15 +1395,21 @@ class SeerrFake extends ServiceFake {
       );
     }
     if (r.method == 'GET' && path == '/api/v1/issue/count') {
-      int type(int t) => issues.where((i) => i.type == t).length;
+      // The count agrees with the list above: without MANAGE_ISSUES or
+      // VIEW_ISSUES it holds the caller's own reports only.
+      final visible = [
+        for (final i in issues)
+          if (sees || i.createdBy == me) i,
+      ];
+      int type(int t) => visible.where((i) => i.type == t).length;
       return NetworkReply.json({
-        'total': issues.length,
+        'total': visible.length,
         'video': type(1),
         'audio': type(2),
         'subtitles': type(3),
         'others': type(4),
-        'open': issues.where((i) => i.status == 1).length,
-        'closed': issues.where((i) => i.status == 2).length,
+        'open': visible.where((i) => i.status == 1).length,
+        'closed': visible.where((i) => i.status == 2).length,
       });
     }
     if (r.method == 'POST' && path == '/api/v1/issue') {

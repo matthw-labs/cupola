@@ -150,6 +150,59 @@ void main() {
     expect(await list('$lidarr/track?albumId=12'), isEmpty);
   });
 
+  test('in the demo, an artist\'s statistics count the albums left alone '
+      'the album route returns', () async {
+    final network = ProfileNetwork(demoProfile)..live();
+    addTearDown(network.install());
+
+    final artists = await list('$lidarr/artist');
+    final albums = await list('$lidarr/album');
+    for (final artist in artists.cast<Map<String, Object?>>()) {
+      final own = [
+        for (final album in albums.cast<Map<String, Object?>>())
+          if (album['artistId'] == artist['id']) album,
+      ];
+      // An artist the demo added carries no statistics; the world's and
+      // the shelf's count every album of theirs the route lists.
+      final stats = artist['statistics'] as Map<String, Object?>?;
+      if (stats == null) continue;
+      final tracks = own.fold<int>(
+        0,
+        (sum, album) =>
+            sum + ((album['statistics'] as Map)['totalTrackCount'] as int),
+      );
+      expect(
+        stats['albumCount'],
+        own.length,
+        reason: '${artist['artistName']}',
+      );
+      expect(stats['trackCount'], tracks, reason: '${artist['artistName']}');
+      expect(
+        stats['totalTrackCount'],
+        tracks,
+        reason: '${artist['artistName']}',
+      );
+    }
+
+    // The world's own: four monitored albums beside the three left alone,
+    // fifteen files on disk of thirty-five tracks.
+    final jan = artists.cast<Map<String, Object?>>().firstWhere(
+      (a) => a['id'] == 1,
+    );
+    final janStats = jan['statistics'] as Map<String, Object?>;
+    expect(janStats['albumCount'], 7);
+    expect(janStats['trackCount'], 35);
+    expect(janStats['trackFileCount'], 15);
+    expect(janStats['percentOfTracks'], closeTo(100 * 15 / 35, 0.001));
+
+    // As written, a profile holds the four albums its statistics count.
+    final plain = ProfileNetwork(Profiles.p1);
+    addTearDown(plain.install());
+    final plainJan = (await list('$lidarr/artist')).single as Map;
+    expect((plainJan['statistics'] as Map)['albumCount'], 4);
+    expect((plainJan['statistics'] as Map)['trackCount'], 20);
+  });
+
   test('the catalog finds an album the demo leaves alone as the library '
       'holds it', () async {
     final network = ProfileNetwork(demoProfile)..live();

@@ -189,6 +189,36 @@ void main() {
       );
     });
 
+    test('a SABnzbd feed disabled stays disabled on the next read', () async {
+      Future<Map<String, Object?>> feeds() async {
+        final reply =
+            await send(
+                  'GET',
+                  '${WorldHosts.sabnzbd}/api?mode=get_config&section=rss',
+                )
+                as Map;
+        final rss = ((reply['config'] as Map)['rss'] as List)
+            .cast<Map<String, Object?>>();
+        return {for (final feed in rss) '${feed['name']}': feed['enable']};
+      }
+
+      expect(await feeds(), {'Open movies': 1, 'Night series': 0});
+
+      await send(
+        'GET',
+        '${WorldHosts.sabnzbd}/api?mode=set_config&section=rss'
+            '&keyword=Open%20movies&enable=0',
+      );
+      expect(await feeds(), {'Open movies': 0, 'Night series': 0});
+
+      await send(
+        'GET',
+        '${WorldHosts.sabnzbd}/api?mode=set_config&section=rss'
+            '&keyword=Night%20series&enable=1',
+      );
+      expect(await feeds(), {'Open movies': 0, 'Night series': 1});
+    });
+
     test('Transmission stops a torrent by its id', () async {
       Future<List<Map<String, Object?>>> list() async {
         final reply =

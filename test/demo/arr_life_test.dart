@@ -250,6 +250,31 @@ void main() {
       expect(own.single['id'], 1);
     });
 
+    test(
+      'a shelf artist is held in search and lookup, with its albums',
+      () async {
+        final found = await list('$lidarr/search?term=alder');
+        expect(found.single['id'], 1001);
+        expect(found.single['foreignId'], 'artist-shelf-1001');
+        expect((found.single['artist'] as Map)['artistName'], 'Alder Quartet');
+        expect((found.single['artist'] as Map)['id'], 1001);
+
+        final looked = await list('$lidarr/artist/lookup?term=alder');
+        expect(looked.single['id'], 1001);
+        expect(looked.single['foreignArtistId'], 'artist-shelf-1001');
+        expect(looked.single['artistName'], 'Alder Quartet');
+
+        // A shelf album is held too: every hit carries a library id.
+        final albums = await list('$lidarr/search?term=record%201');
+        expect(albums, isNotEmpty);
+        expect(
+          albums.map((hit) => (hit['album'] as Map)['id']),
+          contains(100100),
+        );
+        expect(albums.every((hit) => (hit['album'] as Map)['id'] != 0), isTrue);
+      },
+    );
+
     test('offers its folder with the defaults a new artist is given, and its '
         'metadata profile with the types it keeps', () async {
       final folder = (await list('$lidarr/rootfolder')).single;
@@ -473,6 +498,50 @@ void main() {
       },
     );
 
+    test('an album added in the demo lists the five tracks its statistics '
+        'count, by album and by artist', () async {
+      // An album added by hand under the world's artist.
+      final live =
+          await send(
+                'POST',
+                '$lidarr/album',
+                json: {
+                  'title': 'Sintel Live',
+                  'foreignAlbumId': 'mb-sintel-live',
+                  'artist': {
+                    'artistName': 'Jan Morgenstern',
+                    'foreignArtistId': 'b3c7d8e9-0000-4000-8000-00000000jm01',
+                  },
+                },
+              )
+              as Map;
+      final liveTracks = await list('$lidarr/track?albumId=${live['id']}');
+      expect(liveTracks, hasLength(5));
+      expect(
+        liveTracks.every(
+          (t) => t['albumId'] == live['id'] && t['hasFile'] == false,
+        ),
+        isTrue,
+      );
+
+      // An artist added in the demo, once Lidarr has read its albums: the
+      // Debut lists five, and the artist's tracks are those five.
+      await send(
+        'POST',
+        '$lidarr/artist',
+        json: {
+          'artistName': 'Elbow',
+          'foreignArtistId': 'lookup-elbow',
+          'monitored': true,
+        },
+      );
+      network.elapse(const Duration(seconds: 10));
+      final debut = (await list('$lidarr/album?artistId=2')).single;
+      expect(debut['title'], 'Debut');
+      expect(await list('$lidarr/track?albumId=${debut['id']}'), hasLength(5));
+      expect(await list('$lidarr/track?artistId=2'), hasLength(5));
+    });
+
     test('monitors the albums it is told to, and takes the search', () async {
       await send(
         'POST',
@@ -583,6 +652,13 @@ void main() {
 
       await send('DELETE', '$readarr/author/1');
       expect(await list('$readarr/author'), isEmpty);
+      // The deleted author does not come back by its own route or its books.
+      expect(
+        await send('GET', '$readarr/author/1'),
+        containsPair('message', 'NotFound'),
+      );
+      expect(await list('$readarr/book?authorId=1'), isEmpty);
+      expect(await list('$readarr/book'), isEmpty);
     });
 
     test('a search for each is a command the arr takes', () async {
