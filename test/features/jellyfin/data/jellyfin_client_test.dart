@@ -1603,6 +1603,20 @@ void main() {
       expect(entries.first.at, DateTime.utc(2026, 10, 9, 20, 15));
     });
 
+    test(
+      'the activity log page keeps TotalRecordCount beside its rows',
+      () async {
+        final adapter = CapturingHttpAdapter(
+          response: jsonFixtureMap('jellyfin/activity_log.json'),
+        );
+
+        final page = await _client(adapter).getActivityLogPage();
+
+        expect(page.entries, hasLength(2));
+        expect(page.totalCount, 2);
+      },
+    );
+
     test('server facts read /System/Info and keep what it said', () async {
       final adapter = CapturingHttpAdapter(
         response: const {

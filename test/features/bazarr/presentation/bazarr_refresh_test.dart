@@ -3,6 +3,7 @@
 /// connection's rows when the lens moves to another one.
 library;
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -56,6 +57,12 @@ class _Bazarr extends FakeBazarrService {
   int moreFailures;
   int reads = 0;
 
+  /// Held first reads, so a test can move the lens while an answer is in
+  /// flight and land the old connection's answer late.
+  Completer<void>? seriesGate;
+  Completer<void>? wantedGate;
+  Completer<void>? historyGate;
+
   BazarrPagedResult<T> _page<T>(
     int start,
     int length,
@@ -79,44 +86,53 @@ class _Bazarr extends FakeBazarrService {
   Future<BazarrPagedResult<BazarrSeries>> getSeries({
     int start = 0,
     int length = 50,
-  }) async => _page(
-    start,
-    length,
-    (i) => BazarrSeries(
-      sonarrSeriesId: i + 1,
-      title: '$name show $i',
-      monitored: true,
-    ),
-  );
+  }) async {
+    if (start == 0 && seriesGate != null) await seriesGate!.future;
+    return _page(
+      start,
+      length,
+      (i) => BazarrSeries(
+        sonarrSeriesId: i + 1,
+        title: '$name show $i',
+        monitored: true,
+      ),
+    );
+  }
 
   @override
   Future<BazarrPagedResult<BazarrWantedItem>> getWantedEpisodes({
     int start = 0,
     int length = 50,
-  }) async => _page(
-    start,
-    length,
-    (i) => BazarrWantedItem(
-      seriesTitle: '$name wanted $i',
-      sonarrSeriesId: i + 1,
-      missingLanguages: const [BazarrSubtitleLanguage(code2: 'en')],
-    ),
-  );
+  }) async {
+    if (start == 0 && wantedGate != null) await wantedGate!.future;
+    return _page(
+      start,
+      length,
+      (i) => BazarrWantedItem(
+        seriesTitle: '$name wanted $i',
+        sonarrSeriesId: i + 1,
+        missingLanguages: const [BazarrSubtitleLanguage(code2: 'en')],
+      ),
+    );
+  }
 
   @override
   Future<BazarrPagedResult<BazarrHistoryItem>> getEpisodeHistoryItems({
     int start = 0,
     int length = 50,
-  }) async => _page(
-    start,
-    length,
-    (i) => BazarrHistoryItem(
-      kind: BazarrHistoryKind.episode,
-      title: '$name history $i',
-      timestamp: '2026-10-19T10:00:00Z',
-      parsedTimestamp: '2026-10-19T10:00:00Z',
-    ),
-  );
+  }) async {
+    if (start == 0 && historyGate != null) await historyGate!.future;
+    return _page(
+      start,
+      length,
+      (i) => BazarrHistoryItem(
+        kind: BazarrHistoryKind.episode,
+        title: '$name history $i',
+        timestamp: '2026-10-19T10:00:00Z',
+        parsedTimestamp: '2026-10-19T10:00:00Z',
+      ),
+    );
+  }
 
   @override
   Future<BazarrPagedResult<BazarrHistoryItem>> getMovieHistoryItems({
@@ -130,6 +146,7 @@ Future<ProviderContainer> _pump(
   Widget screen, {
   required Map<String, _Bazarr> servers,
   List<ServiceInstance> instances = const [_home],
+  bool settle = true,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = await tester.runAsync(SharedPreferences.getInstance);
@@ -158,7 +175,12 @@ Future<ProviderContainer> _pump(
       child: MaterialApp(home: screen),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+  }
   return container;
 }
 
@@ -300,6 +322,31 @@ void main() {
         expect(find.text('home show 0'), findsNothing);
       },
     );
+
+    testWidgets('a page landing late from the old connection is dropped', (
+      tester,
+    ) async {
+      final home = _Bazarr('home')..seriesGate = Completer<void>();
+      final container = await _pump(
+        tester,
+        const BazarrLibraryScreen.series(),
+        servers: {'bazarr': home, 'bazarr-kids': _Bazarr('kids', total: 2)},
+        instances: const [_home, _kids],
+        settle: false,
+      );
+
+      await container
+          .read(activeInstancesProvider.notifier)
+          .select(ServiceKey.bazarr, _kids.id);
+      await tester.pumpAndSettle();
+      expect(find.text('kids show 0'), findsOneWidget);
+
+      home.seriesGate!.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.text('kids show 0'), findsOneWidget);
+      expect(find.text('home show 0'), findsNothing);
+    });
   });
 
   group('BazarrWantedScreen', () {
@@ -349,6 +396,31 @@ void main() {
         expect(find.text('home wanted 0'), findsNothing);
       },
     );
+
+    testWidgets('a page landing late from the old connection is dropped', (
+      tester,
+    ) async {
+      final home = _Bazarr('home')..wantedGate = Completer<void>();
+      final container = await _pump(
+        tester,
+        const BazarrWantedScreen(),
+        servers: {'bazarr': home, 'bazarr-kids': _Bazarr('kids', total: 2)},
+        instances: const [_home, _kids],
+        settle: false,
+      );
+
+      await container
+          .read(activeInstancesProvider.notifier)
+          .select(ServiceKey.bazarr, _kids.id);
+      await tester.pumpAndSettle();
+      expect(find.text('kids wanted 0'), findsOneWidget);
+
+      home.wantedGate!.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.text('kids wanted 0'), findsOneWidget);
+      expect(find.text('home wanted 0'), findsNothing);
+    });
   });
 
   group('BazarrHistoryScreen', () {
@@ -375,5 +447,30 @@ void main() {
         expect(find.textContaining('home history 0'), findsNothing);
       },
     );
+
+    testWidgets('a page landing late from the old connection is dropped', (
+      tester,
+    ) async {
+      final home = _Bazarr('home')..historyGate = Completer<void>();
+      final container = await _pump(
+        tester,
+        const BazarrHistoryScreen(),
+        servers: {'bazarr': home, 'bazarr-kids': _Bazarr('kids', total: 2)},
+        instances: const [_home, _kids],
+        settle: false,
+      );
+
+      await container
+          .read(activeInstancesProvider.notifier)
+          .select(ServiceKey.bazarr, _kids.id);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('kids history 0'), findsOneWidget);
+
+      home.historyGate!.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('kids history 0'), findsOneWidget);
+      expect(find.textContaining('home history 0'), findsNothing);
+    });
   });
 }

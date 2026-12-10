@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -395,6 +397,32 @@ void main() {
     expect(find.text('Run now'), findsNothing);
   });
 
+  testWidgets('one task is counted as one task, and an unsaid schedule '
+      'reads unknown rather than off', (tester) async {
+    await _pump(
+      tester,
+      screen: const PlexTasksScreen(),
+      overrides: [
+        plexButlerTasksProvider.overrideWith(
+          (ref) async => const [
+            PlexButlerTask(
+              name: 'RefreshLibraries',
+              title: 'Refresh libraries',
+              description: '',
+              enabled: null,
+              intervalDays: 1,
+              scheduleRandomized: false,
+            ),
+          ],
+        ),
+      ],
+    );
+
+    expect(find.text('1 task'), findsOneWidget);
+    expect(find.text('Every day'), findsNothing);
+    expect(find.text('Off'), findsNothing);
+  });
+
   testWidgets('Activity\'s History pill draws what was watched, a day at a '
       'time', (tester) async {
     final at = DateTime.now();
@@ -405,22 +433,25 @@ void main() {
         plexSessionsProvider.overrideWith((ref) async => const []),
         streamWatchingProvider.overrideWith((ref, key) async => const []),
         plexPlaybackHistoryProvider.overrideWith(
-          (ref) async => [
-            PlexHistoryEntry(
-              title: 'Sintel',
-              type: 'movie',
-              grandparentTitle: null,
-              viewedAt: at,
-              accountId: 1,
-            ),
-            PlexHistoryEntry(
-              title: 'The Second Cycle',
-              type: 'episode',
-              grandparentTitle: 'Cosmos Laundromat',
-              viewedAt: at.subtract(const Duration(days: 1)),
-              accountId: 2,
-            ),
-          ],
+          (ref) async => PlexHistoryPage(
+            totalCount: 2,
+            entries: [
+              PlexHistoryEntry(
+                title: 'Sintel',
+                type: 'movie',
+                grandparentTitle: null,
+                viewedAt: at,
+                accountId: 1,
+              ),
+              PlexHistoryEntry(
+                title: 'The Second Cycle',
+                type: 'episode',
+                grandparentTitle: 'Cosmos Laundromat',
+                viewedAt: at.subtract(const Duration(days: 1)),
+                accountId: 2,
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -435,6 +466,63 @@ void main() {
     expect(find.text('Today'), findsOneWidget);
     expect(find.text('Yesterday'), findsOneWidget);
     expect(find.text('Now playing'), findsNothing);
+  });
+
+  testWidgets('pulling History holds the spinner until the refetch lands', (
+    tester,
+  ) async {
+    final gate = Completer<PlexHistoryPage>();
+    var reads = 0;
+    await _pump(
+      tester,
+      screen: const PlexActivityScreen(),
+      overrides: [
+        plexSessionsProvider.overrideWith((ref) async => const []),
+        streamWatchingProvider.overrideWith((ref, key) async => const []),
+        plexPlaybackHistoryProvider.overrideWith((ref) {
+          reads++;
+          if (reads == 1) {
+            return Future.value(
+              PlexHistoryPage(
+                totalCount: 1,
+                entries: [
+                  PlexHistoryEntry(
+                    title: 'Sintel',
+                    type: 'movie',
+                    grandparentTitle: null,
+                    viewedAt: DateTime.now(),
+                    accountId: 1,
+                  ),
+                ],
+              ),
+            );
+          }
+          return gate.future;
+        }),
+      ],
+    );
+    await tester.tap(find.text('History'));
+    await tester.pumpAndSettle();
+
+    final shown = tester
+        .widget<RefreshIndicator>(
+          find.ancestor(
+            of: find.text('Sintel'),
+            matching: find.byType(RefreshIndicator),
+          ),
+        )
+        .onRefresh();
+    var settled = false;
+    unawaited(shown.then((_) => settled = true));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(reads, greaterThanOrEqualTo(2));
+    expect(settled, isFalse);
+
+    gate.complete(const PlexHistoryPage(entries: [], totalCount: 0));
+    await tester.pumpAndSettle();
+    expect(settled, isTrue);
   });
 
   testWidgets('a provider failure exposes retryable error state', (

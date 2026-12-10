@@ -171,10 +171,11 @@ class MediaBrowserProviders<C extends MediaBrowserClient> {
     retry: noProviderRetry,
   );
 
-  /// What the server recorded, newest first, as its activity log wrote it.
-  late final FutureProvider<List<JellyfinActivityEntry>> activityLog =
+  /// What the server recorded, newest first, as its activity log wrote it:
+  /// the answer's own first page, with the server's total beside it.
+  late final FutureProvider<JellyfinActivityLogPage> activityLog =
       FutureProvider(
-        (ref) async => ref.watch(client.lens).getActivityLog(),
+        (ref) async => ref.watch(client.lens).getActivityLogPage(),
         retry: noProviderRetry,
       );
 
@@ -227,7 +228,7 @@ class MediaBrowserProviders<C extends MediaBrowserClient> {
   /// [activityLog] for one named connection; empty is the lens. Same collapse
   /// rule as [tasksFor].
   late final activityLogFor =
-      FutureProvider.family<List<JellyfinActivityEntry>, String>((
+      FutureProvider.family<JellyfinActivityLogPage, String>((
         ref,
         instanceId,
       ) async {
@@ -235,7 +236,7 @@ class MediaBrowserProviders<C extends MediaBrowserClient> {
         if (instanceId.isEmpty || instanceId == lens) {
           return ref.watch(activityLog.future);
         }
-        return ref.watch(client.forConnection(instanceId)).getActivityLog();
+        return ref.watch(client.forConnection(instanceId)).getActivityLogPage();
       }, retry: noProviderRetry);
 
   /// [serverFacts] for one named connection; empty is the lens.

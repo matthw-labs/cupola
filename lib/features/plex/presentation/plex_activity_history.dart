@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cupola/core/lifecycle/pull_settle.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/plex/domain/models/plex_models.dart';
 import 'package:cupola/features/plex/presentation/plex_provider.dart';
@@ -12,7 +13,8 @@ import 'package:cupola/features/stream/presentation/widgets/stream_history_list.
 ///
 /// `GET /status/sessions/history/all` (the Plex Media Server OpenAPI,
 /// `paths./status/sessions/history/all.get`), asked for `viewedAt:desc` and one
-/// page of `X-Plex-Container-Size`.
+/// page of `X-Plex-Container-Size`, with the container's `totalSize` beside
+/// the rows so a capped page reads as a floor (`50+ recorded`).
 ///
 /// **The list is already scoped to the token.** The endpoint's own description
 /// is "Admin can see all users, others can only see their own", so an
@@ -38,14 +40,23 @@ class PlexActivityHistory extends ConsumerWidget {
       ref.invalidate(plexPlaybackHistoryProvider);
     }
 
-    final page = AsyncValueWidget<List<PlexHistoryEntry>>(
+    // A pull holds its spinner until the refetch it asked for has landed:
+    // invalidating alone dismissed it over rows that were still stale.
+    Future<void> refresh() async {
+      reload();
+      await settlePull(
+        ref.read(plexPlaybackHistoryForProvider(instanceId).future),
+      );
+    }
+
+    final page = AsyncValueWidget<PlexHistoryPage>(
       value: value,
       serviceName: 'Plex history',
       silentService: ServiceKey.plex,
       instanceId: instanceId,
       onRetry: reload,
       skeleton: const ListRowsShimmer(count: 6, rowHeight: 72),
-      isEmpty: (entries) => entries.isEmpty,
+      isEmpty: (page) => page.entries.isEmpty,
       emptyBuilder: const AppEmptyStatePage(
         emptyState: AppEmptyState(
           icon: Icons.history_rounded,
@@ -53,9 +64,10 @@ class PlexActivityHistory extends ConsumerWidget {
           message: 'Plex has recorded no playback on this server.',
         ),
       ),
-      data: (entries) => StreamHistoryList(
-        items: [for (final entry in entries) _itemOf(entry)],
-        onRefresh: () async => reload(),
+      data: (page) => StreamHistoryList(
+        items: [for (final entry in page.entries) _itemOf(entry)],
+        totalCount: page.totalCount,
+        onRefresh: refresh,
       ),
     );
     return value.hasError && !value.hasValue

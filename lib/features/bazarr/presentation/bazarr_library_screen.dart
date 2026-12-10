@@ -140,6 +140,11 @@ class _BazarrLibraryTabState extends ConsumerState<_BazarrLibraryTab> {
   /// from the foot.
   bool _pausedAtFoot = false;
 
+  /// Bumped by every fresh initial read and every connection reset: a read
+  /// that started for an older generation drops its answer when it lands, so
+  /// one server's rows cannot land under another server's name.
+  int _generation = 0;
+
   @override
   void dispose() {
     _scrollController.dispose();
@@ -157,16 +162,20 @@ class _BazarrLibraryTabState extends ConsumerState<_BazarrLibraryTab> {
       widget.kind == BazarrLibraryKind.series ? 'series' : 'movies';
 
   Future<void> _loadInitial() async {
+    final generation = ++_generation;
     setState(() {
       _initialLoading = true;
       _error = null;
+      _errorOnMore = false;
+      _loadingMore = false;
+      _pausedAtFoot = false;
     });
     try {
       final service = ref.read(bazarrServiceProvider);
       final page = widget.kind == BazarrLibraryKind.series
           ? await service.getSeries(start: 0, length: _pageSize)
           : await service.getMovies(start: 0, length: _pageSize);
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       setState(() {
         _items
           ..clear()
@@ -176,7 +185,7 @@ class _BazarrLibraryTabState extends ConsumerState<_BazarrLibraryTab> {
         _initialLoading = false;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       setState(() {
         _error = e;
         _errorKey = '${_providerKey}_init_${identityHashCode(e)}';
@@ -190,6 +199,7 @@ class _BazarrLibraryTabState extends ConsumerState<_BazarrLibraryTab> {
     if (_loadingMore) return;
     if (_total != null && _items.length >= _total!) return;
     _pausedAtFoot = false;
+    final generation = _generation;
     setState(() {
       _loadingMore = true;
       _error = null;
@@ -199,7 +209,7 @@ class _BazarrLibraryTabState extends ConsumerState<_BazarrLibraryTab> {
       final page = widget.kind == BazarrLibraryKind.series
           ? await service.getSeries(start: _start, length: _pageSize)
           : await service.getMovies(start: _start, length: _pageSize);
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       setState(() {
         _items.addAll(page.data.map(_BazarrLibraryEntry.from));
         _start += page.data.length;
@@ -207,7 +217,7 @@ class _BazarrLibraryTabState extends ConsumerState<_BazarrLibraryTab> {
         _loadingMore = false;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       setState(() {
         _error = e;
         _errorKey = '${_providerKey}_more_${identityHashCode(e)}';
@@ -234,10 +244,15 @@ class _BazarrLibraryTabState extends ConsumerState<_BazarrLibraryTab> {
   /// The rows belong to one connection: a lens move drops them before the
   /// read of the new one, so a failing server cannot leave the old rows up.
   void _resetForConnection() {
+    _generation++;
     setState(() {
       _items.clear();
       _start = 0;
       _total = null;
+      _loadingMore = false;
+      _error = null;
+      _errorOnMore = false;
+      _pausedAtFoot = false;
     });
     _loadInitial();
   }

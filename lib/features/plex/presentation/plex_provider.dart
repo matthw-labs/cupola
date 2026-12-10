@@ -179,11 +179,12 @@ final plexButlerTasksProvider = FutureProvider<List<PlexButlerTask>>((
   return ref.watch(plexClientProvider).getButlerTasks();
 }, retry: noProviderRetry);
 
-/// What was watched on this server, newest first, for Activity's History pill.
-final plexPlaybackHistoryProvider = FutureProvider<List<PlexHistoryEntry>>((
+/// What was watched on this server, newest first, for Activity's History pill:
+/// one page, with the server's total beside it.
+final plexPlaybackHistoryProvider = FutureProvider<PlexHistoryPage>((
   ref,
 ) async {
-  return ref.watch(plexClientProvider).getPlaybackHistory();
+  return ref.watch(plexClientProvider).getPlaybackHistoryPage();
 }, retry: noProviderRetry);
 
 /// [plexDevicesProvider] for one named connection; empty is the lens. The
@@ -237,13 +238,12 @@ final plexButlerTasksForProvider =
 
 /// [plexPlaybackHistoryProvider] for one named connection; empty is the lens.
 final plexPlaybackHistoryForProvider =
-    FutureProvider.family<List<PlexHistoryEntry>, String>((
-      ref,
-      instanceId,
-    ) async {
+    FutureProvider.family<PlexHistoryPage, String>((ref, instanceId) async {
       final lens = ref.watch(activeInstanceProvider(ServiceKey.plex))?.id ?? '';
       if (instanceId.isEmpty || instanceId == lens) {
         return ref.watch(plexPlaybackHistoryProvider.future);
       }
-      return ref.watch(plexClientForProvider(instanceId)).getPlaybackHistory();
+      return ref
+          .watch(plexClientForProvider(instanceId))
+          .getPlaybackHistoryPage();
     }, retry: noProviderRetry);

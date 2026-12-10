@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -291,22 +293,25 @@ void main() {
         jellyfinSessionsProvider.overrideWith((ref) async => const []),
         streamWatchingProvider.overrideWith((ref, key) async => const []),
         jellyfinActivityLogProvider.overrideWith(
-          (ref) async => [
-            JellyfinActivityEntry(
-              id: '1',
-              name: 'Anna started Sintel on Living room TV',
-              type: 'VideoPlayback',
-              at: todayAt,
-              severity: 'Information',
-            ),
-            JellyfinActivityEntry(
-              id: '2',
-              name: 'Scan media library failed',
-              type: 'LibraryScan',
-              at: yesterdayAt,
-              severity: 'Warning',
-            ),
-          ],
+          (ref) async => JellyfinActivityLogPage(
+            totalCount: 2,
+            entries: [
+              JellyfinActivityEntry(
+                id: '1',
+                name: 'Anna started Sintel on Living room TV',
+                type: 'VideoPlayback',
+                at: todayAt,
+                severity: 'Information',
+              ),
+              JellyfinActivityEntry(
+                id: '2',
+                name: 'Scan media library failed',
+                type: 'LibraryScan',
+                at: yesterdayAt,
+                severity: 'Warning',
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -324,6 +329,63 @@ void main() {
     // A warning is the one tone a log carries, and the row says the word too.
     expect(find.text('Warning'), findsOneWidget);
     expect(find.text('Now playing'), findsNothing);
+  });
+
+  testWidgets('pulling History holds the spinner until the refetch lands', (
+    tester,
+  ) async {
+    final gate = Completer<JellyfinActivityLogPage>();
+    var reads = 0;
+    await _pump(
+      tester,
+      screen: const JellyfinActivityScreen(),
+      overrides: [
+        jellyfinSessionsProvider.overrideWith((ref) async => const []),
+        streamWatchingProvider.overrideWith((ref, key) async => const []),
+        jellyfinActivityLogProvider.overrideWith((ref) {
+          reads++;
+          if (reads == 1) {
+            return Future.value(
+              JellyfinActivityLogPage(
+                totalCount: 1,
+                entries: [
+                  JellyfinActivityEntry(
+                    id: '1',
+                    name: 'Anna started Sintel on Living room TV',
+                    type: 'VideoPlayback',
+                    at: DateTime.now(),
+                    severity: 'Information',
+                  ),
+                ],
+              ),
+            );
+          }
+          return gate.future;
+        }),
+      ],
+    );
+    await tester.tap(find.text('History'));
+    await tester.pumpAndSettle();
+
+    final shown = tester
+        .widget<RefreshIndicator>(
+          find.ancestor(
+            of: find.text('Anna started Sintel on Living room TV'),
+            matching: find.byType(RefreshIndicator),
+          ),
+        )
+        .onRefresh();
+    var settled = false;
+    unawaited(shown.then((_) => settled = true));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(reads, greaterThanOrEqualTo(2));
+    expect(settled, isFalse);
+
+    gate.complete(const JellyfinActivityLogPage(entries: [], totalCount: 0));
+    await tester.pumpAndSettle();
+    expect(settled, isTrue);
   });
 
   testWidgets('a History that did not answer is a Retry, and Now stays one '
