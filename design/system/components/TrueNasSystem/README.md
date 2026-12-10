@@ -47,6 +47,8 @@ Descriptions: Update `Check for a new version`, Services `Start and stop`, Gener
 - Update page, installing: a job the page finds on open, at 62 percent; `Installing 25.10.7 · 62%` over a determinate bar, and `Apps and shares keep running.`
 - Update page, restart to finish: the install is applied; `Restart to finish the update`, `25.10.7 is installed`, `TrueNAS runs 25.10.6 until it restarts.`, `Restart now` and `Later`.
 - Update page, restart to finish at 200%: the same card at twice the reading size.
+- Update page, restart refused: TrueNAS answered the reboot by refusing it, so the card shows the refusal over the restart offer instead of a Restarting wait.
+- Update page, restart late: past fifteen minutes without TrueNAS back, the amber line and `Check again` out of the wait.
 - Restart sheet: the question before a restart, drawn whole (`Restart TrueNAS now?`, the body naming 25.10.7, `Later` and `Restart now`).
 - Reads failed: every value fails, so each row shows its description.
 - Text at 200%: the settled page at twice the reading size; the power buttons stack full width past 130%.

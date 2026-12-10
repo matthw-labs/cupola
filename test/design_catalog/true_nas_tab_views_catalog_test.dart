@@ -9,12 +9,15 @@ import 'package:cupola/core/widgets/service_overview.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/truenas/domain/truenas_view.dart';
 import 'package:cupola/features/truenas/presentation/apps/truenas_app_actions.dart';
+import 'package:cupola/features/truenas/presentation/apps/truenas_apps_providers.dart';
+import 'package:cupola/features/truenas/presentation/apps/truenas_apps_screen.dart';
 import 'package:cupola/features/truenas/presentation/datasets/truenas_dataset_detail_screen.dart';
 import 'package:cupola/features/truenas/presentation/storage/truenas_storage_screen.dart';
 import 'package:cupola/features/truenas/presentation/virt/truenas_virt_screen.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
 
 import 'catalog.dart';
+import 'truenas_apps_world.dart';
 import 'truenas_world.dart';
 
 /// A tab root as the router mounts it: the real page under [TrueNasTabHost],
@@ -95,6 +98,25 @@ void main() {
         ),
         width: 390,
         height: 844,
+      ),
+      CatalogScene(
+        'Apps root, view Apps · the views bar with Apps selected, the '
+        'Update all action beside it, then the apps with updates',
+        (_) => trueNasPhone(
+          _tabRoot(
+            ServiceTab.apps,
+            TrueNasView.apps,
+            const TrueNasAppsScreen(),
+          ),
+        ),
+        width: 390,
+        height: 844,
+        id: 'apps-hosted-update-all',
+        overrides: [
+          truenasAppsProvider.overrideWith(
+            (ref) async => [radarrApp, plexApp, jellyfinApp],
+          ),
+        ],
       ),
       // A page pushed over the tabs has no views bar: its name is in the page,
       // and once the list has scrolled the bar says it, small, once.

@@ -37,6 +37,7 @@ Use it only for a change TrueNAS applies at once and cannot take back from the a
 - General · the form on a phone: the rows, the ports read only, the action dim.
 - General · review of two changes: the zone and the certificate, with the certificate's consequences, inside the sheet frame.
 - General · a refusal: the keyboard layout refused under its field in amber; the attribute no field claims in the banner.
+- General · saving: while the save is out the fields, Cancel and the back route hold still, and the bottom action reads `Saving…`.
 - General · the zone list did not read: the zone keeps its value on the row, read-only, with the reason and `Retry` under it.
 - Text at 200%: the same page at twice the reading size; the rows wrap and the action keeps its width.
 

@@ -90,6 +90,23 @@ void main() {
       expect(metrics.cpuUsage, closeTo(0.4, 1e-9));
     });
 
+    test('is null when the newest idle sample is a gap, not 100% busy', () {
+      // Netdata writes null for a gap at the window edge. Folding that null
+      // in as a real 0 made the idle share 0 and the busy share a confident
+      // 100% on an idle machine.
+      final metrics = TrueNasDashboardMetrics(
+        cpu: _graph(
+          'cpu',
+          ['time', 'user', 'system', 'idle'],
+          [
+            [1770000000, 2, 1, null],
+          ],
+        ),
+      );
+
+      expect(metrics.cpuUsage, isNull);
+    });
+
     test('is null with no graph and with no samples', () {
       expect(const TrueNasDashboardMetrics().cpuUsage, isNull);
       expect(
@@ -206,6 +223,20 @@ void main() {
           ['time', 'free', 'cached', 'buffers'],
           [
             [1770000000, 4, 2, 1],
+          ],
+        ),
+      );
+
+      expect(metrics.memoryUsage(totalBytes: 8), isNull);
+    });
+
+    test('is null when the newest used sample is a gap', () {
+      final metrics = TrueNasDashboardMetrics(
+        memory: _graph(
+          'memory',
+          ['time', 'used', 'free'],
+          [
+            [1770000000, null, 1],
           ],
         ),
       );

@@ -97,10 +97,13 @@ class TrueNasNetworkApi extends TrueNasApiBase {
 
   /// Keeps the gateway and name servers through the apply (25.10): the
   /// argument is one object, the fields of `config` at its top level.
+  ///
+  /// [ipv4gateway] is left out when there is none to keep: the server is never
+  /// sent an empty string for a gateway it does not hold.
   Future<void> saveNetworkConfig({
-    required String ipv4gateway,
+    String? ipv4gateway,
     Map<String, String> nameservers = const {},
   }) => client.call('interface.save_network_config', [
-    {'ipv4gateway': ipv4gateway, ...nameservers},
+    {'ipv4gateway': ?ipv4gateway, ...nameservers},
   ]);
 }

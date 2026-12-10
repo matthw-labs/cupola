@@ -4,12 +4,22 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:cupola/features/truenas/presentation/system/truenas_install_flow.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_system_hub_screen.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_update_page.dart';
 
 import 'catalog.dart';
 import 'truenas_system_world.dart';
 import 'truenas_world.dart';
+
+/// The install flow preset to [flow]: the state a refused or late restart
+/// leaves behind, drawn without driving a sheet tap through the sheet tree.
+class _PresetInstallFlow extends TrueNasInstallFlowNotifier {
+  _PresetInstallFlow(this._flow);
+  final TrueNasInstallFlow _flow;
+  @override
+  TrueNasInstallFlow build() => _flow;
+}
 
 void main() {
   catalogCard(
@@ -117,6 +127,40 @@ void main() {
         textScale: 2,
         overrides: [
           trueNasSystemWorldOverride(trueNasSystemUpdateRestartWorld()),
+        ],
+      ),
+      CatalogScene(
+        'Update page, restart refused · TrueNAS answered the reboot by '
+        'refusing it: the refusal line over the restart offer, never a '
+        'Restarting card waiting for ever',
+        (_) => trueNasPhone(trueNasShell(const TrueNasUpdateScreen())),
+        width: 390,
+        height: 844,
+        overrides: [
+          trueNasSystemWorldOverride(trueNasSystemUpdateRestartRefusedWorld()),
+          truenasInstallFlowProvider.overrideWith(
+            () => _PresetInstallFlow(
+              const TrueNasFlowInstalled(
+                version: '25.10.7',
+                refusal: '[EACCES] You do not have permission to reboot',
+              ),
+            ),
+          ),
+        ],
+      ),
+      CatalogScene(
+        'Update page, restart late · past fifteen minutes without TrueNAS '
+        'back: the amber line, and Check again out of the wait',
+        (_) => trueNasPhone(trueNasShell(const TrueNasUpdateScreen())),
+        width: 390,
+        height: 844,
+        overrides: [
+          trueNasSystemWorldOverride(trueNasSystemUpdateRestartWorld()),
+          truenasInstallFlowProvider.overrideWith(
+            () => _PresetInstallFlow(
+              const TrueNasFlowRestarting(version: '25.10.7', late: true),
+            ),
+          ),
         ],
       ),
       CatalogScene(

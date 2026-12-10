@@ -284,6 +284,14 @@ Map<String, Object?> trueNasSystemUpdateRestartWorld() => {
   ],
 };
 
+/// The restart-needed world, with the reboot refused out loud.
+Map<String, Object?> trueNasSystemUpdateRestartRefusedWorld() => {
+  ...trueNasSystemUpdateRestartWorld(),
+  'system.reboot': const TrueNasRpcException(
+    '[EACCES] You do not have permission to reboot',
+  ),
+};
+
 String _in(Duration ahead) => DateTime.now().add(ahead).toIso8601String();
 
 const _weekdayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -407,6 +415,11 @@ class TrueNasSystemCatalogBackend extends TrueNasWsClient {
   final bool unreachable;
 
   Object? _answer(String method) {
+    // A world may refuse the reboot out loud: the page then shows the refusal
+    // instead of waiting for a return that cannot happen.
+    if (method == 'system.reboot' && world[method] is TrueNasRpcException) {
+      throw world[method] as TrueNasRpcException;
+    }
     if (unreachable && method != 'system.info' && method != 'system.version') {
       throw StateError('catalog: the server does not answer');
     }

@@ -124,6 +124,45 @@ class TrialStartFailure {
   final String message;
 }
 
+/// What the 25.10 apply would drop, and the live values that keep it: the
+/// settings at risk, the readable gateway, the readable name servers among
+/// them, and whether the gateway itself is at risk. One read for both the
+/// trial's keep step and the review page's sentence, so the two can never
+/// disagree about what is kept.
+Future<
+  ({
+    List<String> removed,
+    String? gateway,
+    Map<String, String> nameservers,
+    bool gatewayAtRisk,
+  })
+>
+networkConfigAtRisk(TrueNasNetworkApi api) async {
+  final removed = await api.networkConfigToBeRemoved();
+  if (removed.isEmpty) {
+    return (
+      removed: removed,
+      gateway: null,
+      nameservers: const <String, String>{},
+      gatewayAtRisk: false,
+    );
+  }
+  final raw = await api.getConfigMap();
+  final live = mapOrNull(raw['state']);
+  String? liveValue(String key) =>
+      stringOrNull(live?[key]) ?? stringOrNull(raw[key]);
+  return (
+    removed: removed,
+    gateway: liveValue('ipv4gateway'),
+    nameservers: {
+      for (final key in ['nameserver1', 'nameserver2', 'nameserver3'])
+        if (removed.contains(key) && liveValue(key) != null)
+          key: liveValue(key)!,
+    },
+    gatewayAtRisk: removed.contains('ipv4gateway'),
+  );
+}
+
 /// How the trial reaches TrueNAS: a probe client for an address and its
 /// certificate pin and access, built per probe and closed after it.
 typedef TrueNasProbeFactory =
@@ -290,15 +329,28 @@ class TrueNasInterfaceTrial extends Notifier<TrueNasTrial> {
     );
 
     _busy = true;
+    // Set once the change is staged, so a failure after that point undoes it
+    // instead of leaving it staged in TrueNAS with nobody told.
+    TrueNasNetworkApi? stagedApi;
     try {
       final api = _mainApi;
       final version = await _versionOrNull();
+      // Fail closed: an unread version must not read as pre-25.10, because
+      // then the keep step below is skipped on exactly the servers that
+      // need it, and the apply can wipe the gateway and name servers
+      // mid-trial.
+      if (version == null) {
+        return const TrialStartFailure(
+          'Could not read the TrueNAS version. Retry.',
+        );
+      }
       await api.updateInterface(
         iface.name,
         ipv4Dhcp: ipv4Dhcp,
         aliases: aliases,
       );
-      if (version != null && version >= const TrueNasVersion(25, 10)) {
+      stagedApi = api;
+      if (version >= const TrueNasVersion(25, 10)) {
         final refusal = await _keepNetworkConfig(api);
         if (refusal != null) {
           await _rollbackQuietly(api);
@@ -335,8 +387,10 @@ class TrueNasInterfaceTrial extends Notifier<TrueNasTrial> {
       );
       return null;
     } on TrueNasRpcException catch (error) {
+      if (stagedApi case final api?) await _rollbackQuietly(api);
       return TrialStartFailure(error.message);
     } on Object {
+      if (stagedApi case final api?) await _rollbackQuietly(api);
       return const TrialStartFailure(
         'Could not reach TrueNAS to change the interface. Retry.',
       );
@@ -347,24 +401,19 @@ class TrueNasInterfaceTrial extends Notifier<TrueNasTrial> {
 
   /// 25.10 only: keeps the gateway and name servers the next apply would wipe.
   /// Returns a refusal sentence when they cannot be kept, or null when nothing
-  /// needs keeping or it was kept.
+  /// needs keeping or it was kept. The gateway only has to be readable when
+  /// it is itself at risk: a server whose only risk is a name server, and
+  /// which holds no gateway to read, can still change its interface.
   Future<String?> _keepNetworkConfig(TrueNasNetworkApi api) async {
-    final removed = await api.networkConfigToBeRemoved();
-    if (removed.isEmpty) return null;
-    final raw = await api.getConfigMap();
-    final live = mapOrNull(raw['state']);
-    String? liveValue(String key) =>
-        stringOrNull(live?[key]) ?? stringOrNull(raw[key]);
-    final gateway = liveValue('ipv4gateway');
-    final servers = {
-      for (final key in ['nameserver1', 'nameserver2', 'nameserver3'])
-        if (removed.contains(key) && liveValue(key) != null)
-          key: liveValue(key)!,
-    };
-    if (gateway == null) {
+    final atRisk = await networkConfigAtRisk(api);
+    if (atRisk.removed.isEmpty) return null;
+    if (atRisk.gatewayAtRisk && atRisk.gateway == null) {
       return 'TrueNAS would drop settings Cupola cannot keep. Change them in TrueNAS.';
     }
-    await api.saveNetworkConfig(ipv4gateway: gateway, nameservers: servers);
+    await api.saveNetworkConfig(
+      ipv4gateway: atRisk.gateway,
+      nameservers: atRisk.nameservers,
+    );
     return null;
   }
 
