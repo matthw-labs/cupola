@@ -1,4 +1,5 @@
 import 'package:cupola/core/status/lexicon.dart';
+import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/core/utils/percent_format.dart';
 import 'package:cupola/core/utils/unit_space.dart';
@@ -75,6 +76,26 @@ enum TransmissionErrorKind {
       this == TransmissionErrorKind.localError;
 }
 
+/// A file's priority, by the values `torrent-set` reads back for it: `1`
+/// high, `0` normal, `-1` low.
+enum TransmissionFilePriority {
+  low(-1, 'Low'),
+  normal(0, 'Normal'),
+  high(1, 'High');
+
+  const TransmissionFilePriority(this.code, this.label);
+
+  final int code;
+  final String label;
+
+  static TransmissionFilePriority? tryFromCode(int code) {
+    for (final value in values) {
+      if (value.code == code) return value;
+    }
+    return null;
+  }
+}
+
 /// Where a torrent should move in the queue.
 enum TransmissionQueueMove {
   top('queue-move-top'),
@@ -125,6 +146,8 @@ class TransmissionTorrent {
     this.uploadLimit = 0,
     this.uploadLimited = false,
     this.missingSortFields = const {},
+    this.files = const [],
+    this.trackerStats = const [],
   });
 
   /// Per-session integer id.
@@ -209,6 +232,15 @@ class TransmissionTorrent {
   final bool downloadLimited;
   final int uploadLimit;
   final bool uploadLimited;
+
+  /// The torrent's files, joined from `files`, `fileStats`, `priorities` and
+  /// `wanted`. Empty on a list read: the queue poll never asks for them, only
+  /// the torrent page's Files tab does.
+  final List<TransmissionTorrentFile> files;
+
+  /// The torrent's tracker statistics, from `trackerStats`. Empty on a list
+  /// read, for the same reason as [files].
+  final List<TransmissionTrackerStat> trackerStats;
 
   /// The durable identifier to send in an RPC `ids` array.
   ///
@@ -327,8 +359,257 @@ class TransmissionTorrent {
       downloadLimited: parseBool(json['downloadLimited']),
       uploadLimit: parseInt(json['uploadLimit']),
       uploadLimited: parseBool(json['uploadLimited']),
+      files: _filesFromJson(json),
+      trackerStats: _trackerStatsFromJson(json),
     );
   }
+}
+
+/// Joins the four per-file answers of one `torrent-get` into file rows, by
+/// index: `files` carries name and length, `fileStats` the same index's
+/// priority and wanted state, and `priorities` and `wanted` repeat those two
+/// as flat arrays. `fileStats` wins where both answer; either flat array
+/// stands in where the stat is absent. An answer with no `files` joins to
+/// nothing, which is the list read's shape.
+List<TransmissionTorrentFile> _filesFromJson(Map<String, dynamic> json) {
+  final rawFiles = json['files'];
+  if (rawFiles is! List) return const [];
+  final rawStats = json['fileStats'];
+  final rawPriorities = json['priorities'];
+  final rawWanted = json['wanted'];
+  return [
+    for (var index = 0; index < rawFiles.length; index++)
+      if (rawFiles[index] is Map)
+        TransmissionTorrentFile.fromJson(
+          (rawFiles[index] as Map).cast<String, dynamic>(),
+          index: index,
+          stat:
+              rawStats is List &&
+                  index < rawStats.length &&
+                  rawStats[index] is Map
+              ? (rawStats[index] as Map).cast<String, dynamic>()
+              : null,
+          priorityFallback:
+              rawPriorities is List && index < rawPriorities.length
+              ? parseInt(rawPriorities[index])
+              : null,
+          wantedFallback: rawWanted is List && index < rawWanted.length
+              ? parseBool(rawWanted[index])
+              : null,
+        ),
+  ];
+}
+
+/// The `trackerStats` array, or nothing when the answer carries none.
+List<TransmissionTrackerStat> _trackerStatsFromJson(Map<String, dynamic> json) {
+  final raw = json['trackerStats'];
+  if (raw is! List) return const [];
+  return [
+    for (final entry in raw)
+      if (entry is Map)
+        TransmissionTrackerStat.fromJson(entry.cast<String, dynamic>()),
+  ];
+}
+
+/// One file of a torrent, by the index `torrent-set` addresses it with.
+class TransmissionTorrentFile {
+  const TransmissionTorrentFile({
+    required this.index,
+    required this.name,
+    required this.length,
+    required this.bytesCompleted,
+    required this.beginPiece,
+    required this.endPiece,
+    required this.priority,
+    required this.wanted,
+  });
+
+  /// The file's position in the torrent's `files` array. The write API takes
+  /// these indices, never names, so this is the identity a row writes with.
+  final int index;
+
+  final String name;
+
+  /// Bytes, from `length`.
+  final int length;
+
+  final int bytesCompleted;
+  final int beginPiece;
+  final int endPiece;
+
+  /// `1` high, `0` normal, `-1` low, as read back.
+  final int priority;
+
+  final bool wanted;
+
+  factory TransmissionTorrentFile.fromJson(
+    Map<String, dynamic> json, {
+    required int index,
+    Map<String, dynamic>? stat,
+    int? priorityFallback,
+    bool? wantedFallback,
+  }) {
+    return TransmissionTorrentFile(
+      index: index,
+      name: json['name']?.toString() ?? '',
+      length: parseInt(json['length']),
+      // Both halves carry the figure in the captures; the stat is the one
+      // joined by index, so it wins when it answers.
+      bytesCompleted: stat != null && stat.containsKey('bytesCompleted')
+          ? parseInt(stat['bytesCompleted'])
+          : parseInt(json['bytesCompleted']),
+      beginPiece: parseInt(json['begin_piece']),
+      endPiece: parseInt(json['end_piece']),
+      priority: stat?.containsKey('priority') ?? false
+          ? parseInt(stat!['priority'])
+          : priorityFallback ?? 0,
+      wanted: stat?.containsKey('wanted') ?? false
+          ? parseBool(stat!['wanted'])
+          : wantedFallback ?? true,
+    );
+  }
+
+  double get progress =>
+      length <= 0 ? 0 : (bytesCompleted / length).clamp(0, 1).toDouble();
+
+  String get sizeFormatted => formatSize(length);
+
+  String get progressFormatted => formatPercent(progress * 100, decimals: 1);
+
+  String get priorityLabel =>
+      TransmissionFilePriority.tryFromCode(priority)?.label ??
+      'Priority $priority';
+
+  String get wantedLabel => wanted ? 'Wanted' : 'Not wanted';
+
+  /// The row's one subtitle sentence, as qBittorrent's file row words its
+  /// priority: priority in words, then the wanted state in words.
+  String get subtitleLabel => '$priorityLabel$dotSeparator$wantedLabel';
+}
+
+/// One tracker of a torrent, from `trackerStats`.
+///
+/// The counts keep Transmission's `-1` sentinel for "the tracker has not
+/// answered": a formatted label is where it becomes the em dash of an unknown
+/// figure, never `-1` and never `0`, because `0` would claim the tracker
+/// answered with nobody home.
+class TransmissionTrackerStat {
+  const TransmissionTrackerStat({
+    required this.id,
+    required this.announce,
+    required this.scrape,
+    required this.host,
+    required this.sitename,
+    required this.tier,
+    required this.isBackup,
+    required this.announceState,
+    required this.hasAnnounced,
+    required this.lastAnnounceSucceeded,
+    required this.lastAnnounceResult,
+    required this.lastAnnounceTime,
+    required this.nextAnnounceTime,
+    required this.lastAnnouncePeerCount,
+    required this.seederCount,
+    required this.leecherCount,
+    required this.downloadCount,
+    required this.hasScraped,
+    required this.scrapeState,
+    required this.lastScrapeSucceeded,
+    required this.lastScrapeResult,
+    required this.lastScrapeTime,
+    required this.nextScrapeTime,
+  });
+
+  final int id;
+  final String announce;
+  final String scrape;
+  final String host;
+  final String sitename;
+  final int tier;
+  final bool isBackup;
+  final int announceState;
+  final bool hasAnnounced;
+  final bool lastAnnounceSucceeded;
+  final String lastAnnounceResult;
+  final int lastAnnounceTime;
+  final int nextAnnounceTime;
+  final int lastAnnouncePeerCount;
+
+  /// `-1` while the tracker has not answered a scrape.
+  final int seederCount;
+  final int leecherCount;
+  final int downloadCount;
+
+  final bool hasScraped;
+  final int scrapeState;
+  final bool lastScrapeSucceeded;
+  final String lastScrapeResult;
+  final int lastScrapeTime;
+  final int nextScrapeTime;
+
+  factory TransmissionTrackerStat.fromJson(Map<String, dynamic> json) {
+    return TransmissionTrackerStat(
+      id: parseInt(json['id']),
+      announce: json['announce']?.toString() ?? '',
+      scrape: json['scrape']?.toString() ?? '',
+      host: json['host']?.toString() ?? '',
+      sitename: json['sitename']?.toString() ?? '',
+      tier: parseInt(json['tier']),
+      isBackup: parseBool(json['isBackup']),
+      announceState: parseInt(json['announceState']),
+      hasAnnounced: parseBool(json['hasAnnounced']),
+      lastAnnounceSucceeded: parseBool(json['lastAnnounceSucceeded']),
+      lastAnnounceResult: json['lastAnnounceResult']?.toString() ?? '',
+      lastAnnounceTime: parseInt(json['lastAnnounceTime']),
+      nextAnnounceTime: parseInt(json['nextAnnounceTime']),
+      lastAnnouncePeerCount: parseInt(json['lastAnnouncePeerCount']),
+      seederCount: parseInt(json['seederCount']),
+      leecherCount: parseInt(json['leecherCount']),
+      downloadCount: parseInt(json['downloadCount']),
+      hasScraped: parseBool(json['hasScraped']),
+      scrapeState: parseInt(json['scrapeState']),
+      lastScrapeSucceeded: parseBool(json['lastScrapeSucceeded']),
+      lastScrapeResult: json['lastScrapeResult']?.toString() ?? '',
+      lastScrapeTime: parseInt(json['lastScrapeTime']),
+      nextScrapeTime: parseInt(json['nextScrapeTime']),
+    );
+  }
+
+  /// A swarm count as printed: the em dash while unknown (`-1` on the wire),
+  /// the figure itself once the tracker answered, `0` included.
+  static String countLabel(int count) => count < 0 ? '—' : '$count';
+
+  String get seederCountLabel => countLabel(seederCount);
+
+  String get leecherCountLabel => countLabel(leecherCount);
+
+  String get downloadCountLabel => countLabel(downloadCount);
+
+  String get hostLabel =>
+      host.isNotEmpty ? host : (sitename.isNotEmpty ? sitename : '—');
+
+  String get announceLabel => announce.isNotEmpty ? announce : hostLabel;
+
+  /// The announce in words, from the booleans the daemon answers with. The
+  /// `announceState` code stays a number in the model: no capture in this
+  /// repository names its values, so no word is invented for it.
+  String get announceStatusLabel {
+    if (!hasAnnounced) return 'Not announced yet';
+    return lastAnnounceSucceeded ? 'Working' : 'Last announce failed';
+  }
+
+  /// Epoch seconds, or an em dash when the thing never happened: the daemon
+  /// writes `0` for "never" here too.
+  String get lastAnnounceLabel => formatEpochDate(lastAnnounceTime);
+
+  String get nextAnnounceLabel => formatEpochDate(nextAnnounceTime);
+
+  String get lastScrapeLabel => formatEpochDate(lastScrapeTime);
+
+  String get nextScrapeLabel => formatEpochDate(nextScrapeTime);
+
+  String get lastAnnouncePeerCountLabel =>
+      hasAnnounced ? '$lastAnnouncePeerCount' : '—';
 }
 
 /// The subset of `session-get` this app reads.

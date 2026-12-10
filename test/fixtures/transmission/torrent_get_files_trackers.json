@@ -1,0 +1,128 @@
+{
+ "arguments": {
+  "torrents": [
+   {
+    "addedDate": 1796895428,
+    "downloadDir": "/downloads/complete",
+    "fileStats": [
+     {
+      "bytesCompleted": 0,
+      "priority": 0,
+      "wanted": true
+     },
+     {
+      "bytesCompleted": 0,
+      "priority": 0,
+      "wanted": true
+     }
+    ],
+    "files": [
+     {
+      "begin_piece": 0,
+      "bytesCompleted": 0,
+      "end_piece": 1,
+      "length": 5,
+      "name": "zz-probe/a.txt"
+     },
+     {
+      "begin_piece": 0,
+      "bytesCompleted": 0,
+      "end_piece": 1,
+      "length": 7,
+      "name": "zz-probe/sub/b.txt"
+     }
+    ],
+    "id": 2,
+    "name": "zz-probe",
+    "priorities": [
+     0,
+     0
+    ],
+    "status": 0,
+    "trackerStats": [
+     {
+      "announce": "http://127.0.0.1:9/announce",
+      "announceState": 0,
+      "downloadCount": -1,
+      "downloader_count": -1,
+      "hasAnnounced": false,
+      "hasScraped": false,
+      "host": "127.0.0.1:9",
+      "id": 0,
+      "isBackup": false,
+      "lastAnnouncePeerCount": 0,
+      "lastAnnounceResult": "",
+      "lastAnnounceStartTime": 0,
+      "lastAnnounceSucceeded": false,
+      "lastAnnounceTime": 0,
+      "lastAnnounceTimedOut": false,
+      "lastScrapeResult": "",
+      "lastScrapeStartTime": 0,
+      "lastScrapeSucceeded": false,
+      "lastScrapeTime": 0,
+      "lastScrapeTimedOut": false,
+      "leecherCount": -1,
+      "nextAnnounceTime": 0,
+      "nextScrapeTime": 1796895430,
+      "scrape": "http://127.0.0.1:9/scrape",
+      "scrapeState": 1,
+      "seederCount": -1,
+      "sitename": "127.0.0.1",
+      "tier": 0
+     },
+     {
+      "announce": "http://127.0.0.1:10/announce",
+      "announceState": 0,
+      "downloadCount": -1,
+      "downloader_count": -1,
+      "hasAnnounced": false,
+      "hasScraped": false,
+      "host": "127.0.0.1:10",
+      "id": 1,
+      "isBackup": true,
+      "lastAnnouncePeerCount": 0,
+      "lastAnnounceResult": "",
+      "lastAnnounceStartTime": 0,
+      "lastAnnounceSucceeded": false,
+      "lastAnnounceTime": 0,
+      "lastAnnounceTimedOut": false,
+      "lastScrapeResult": "",
+      "lastScrapeStartTime": 0,
+      "lastScrapeSucceeded": false,
+      "lastScrapeTime": 0,
+      "lastScrapeTimedOut": false,
+      "leecherCount": -1,
+      "nextAnnounceTime": 0,
+      "nextScrapeTime": 0,
+      "scrape": "http://127.0.0.1:10/scrape",
+      "scrapeState": 0,
+      "seederCount": -1,
+      "sitename": "127.0.0.1",
+      "tier": 0
+     }
+    ],
+    "trackers": [
+     {
+      "announce": "http://127.0.0.1:9/announce",
+      "id": 0,
+      "scrape": "http://127.0.0.1:9/scrape",
+      "sitename": "127.0.0.1",
+      "tier": 0
+     },
+     {
+      "announce": "http://127.0.0.1:10/announce",
+      "id": 1,
+      "scrape": "http://127.0.0.1:10/scrape",
+      "sitename": "127.0.0.1",
+      "tier": 0
+     }
+    ],
+    "wanted": [
+     1,
+     1
+    ]
+   }
+  ]
+ },
+ "result": "success"
+}

@@ -86,6 +86,49 @@ void main() {
       );
     });
 
+    test('a tracker that has not announced yet is neutral, not a fault', () {
+      // The capture's shape: hasAnnounced false and lastAnnounceSucceeded
+      // false together. Reading the second alone would paint every freshly
+      // added torrent's trackers amber.
+      final tracker = TransmissionTrackerStat.fromJson(const {
+        'hasAnnounced': false,
+        'lastAnnounceSucceeded': false,
+      });
+      expect(transmissionTrackerTone(tracker), StatusTone.neutral);
+    });
+
+    test('a tracker whose last announce failed is amber, never red', () {
+      final tracker = TransmissionTrackerStat.fromJson(const {
+        'hasAnnounced': true,
+        'lastAnnounceSucceeded': false,
+      });
+      expect(transmissionTrackerTone(tracker), StatusTone.warning);
+    });
+
+    test('a tracker whose last announce landed is green', () {
+      final tracker = TransmissionTrackerStat.fromJson(const {
+        'hasAnnounced': true,
+        'lastAnnounceSucceeded': true,
+      });
+      expect(transmissionTrackerTone(tracker), StatusTone.success);
+    });
+
+    test('no tracker reading is ever red', () {
+      for (final announced in [false, true]) {
+        for (final succeeded in [false, true]) {
+          final tracker = TransmissionTrackerStat.fromJson({
+            'hasAnnounced': announced,
+            'lastAnnounceSucceeded': succeeded,
+          });
+          expect(
+            transmissionTrackerTone(tracker),
+            isNot(StatusTone.error),
+            reason: 'announced $announced, succeeded $succeeded',
+          );
+        }
+      }
+    });
+
     test('every state the daemon can report has an arm', () {
       // The guard on the rule that broke: an exhaustive walk, so a new status
       // added to the enum cannot quietly inherit whatever the last arm was.

@@ -105,8 +105,10 @@ final transmissionPollingProvider = Provider.autoDispose<void>((ref) {
 });
 
 /// The one torrent the detail page shows, out of the list the queue already
-/// holds: this API has no per-torrent read this app makes, and the daemon's
-/// `torrent-get` answers the whole list in one round trip.
+/// holds: the page's own summary takes no per-torrent read of its own, and
+/// the daemon's `torrent-get` answers the whole list in one round trip. The
+/// Files and Trackers tabs are the exception, each with its own one-id read
+/// above.
 ///
 /// Null when the daemon no longer holds it (removed from elsewhere), which the
 /// page reads as "gone" rather than as a failure. Keyed by `rpcId`: a hash, or
@@ -125,19 +127,49 @@ final transmissionTorrentProvider =
       return null;
     }, retry: noProviderRetry);
 
+/// One torrent's files, read only by its page's Files tab.
+///
+/// A per-torrent `torrent-get` for this one id, never part of the list poll:
+/// the queue's three-second tick reads the queue, and this answers only
+/// while the torrent page is the page on screen and its Files tab is the tab
+/// read. `retry: noProviderRetry`, as every provider derived from the list's
+/// read carries it.
+final transmissionTorrentFilesProvider =
+    FutureProvider.family<List<TransmissionTorrentFile>, String>((
+      ref,
+      id,
+    ) async {
+      return ref.watch(transmissionClientProvider).torrentFiles(id);
+    }, retry: noProviderRetry);
+
+/// One torrent's tracker statistics, read only by its page's Trackers tab.
+///
+/// The same per-torrent read shape as [transmissionTorrentFilesProvider]:
+/// one id, the `trackerStats` field, and no part in the list poll.
+final transmissionTorrentTrackersProvider =
+    FutureProvider.family<List<TransmissionTrackerStat>, String>((
+      ref,
+      id,
+    ) async {
+      return ref.watch(transmissionClientProvider).torrentTrackers(id);
+    }, retry: noProviderRetry);
+
 /// One torrent's own live refresh, while its page is the page on screen.
 ///
 /// The list's poll is gated off under a pushed page, so without this the detail
-/// would be frozen at the answer it opened with. It reads the list again (the
-/// only read this client has for one torrent) and never over a request still in
+/// would be frozen at the answer it opened with. It reads the list again, and
+/// the files and trackers only this page shows, never over a request still in
 /// flight, for the reason the queue's tick states.
 final transmissionDetailPollingProvider = Provider.autoDispose
     .family<void, String>((ref, id) {
       ref.gatedPoll(
         id: 'transmission.detail.$id',
         interval: transmissionPollInterval,
-        onTick: () =>
-            ref.readAgainUnlessInFlight([transmissionTorrentsProvider]),
+        onTick: () => ref.readAgainUnlessInFlight([
+          transmissionTorrentsProvider,
+          transmissionTorrentFilesProvider(id),
+          transmissionTorrentTrackersProvider(id),
+        ]),
       );
     });
 
