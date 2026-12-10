@@ -1,0 +1,115 @@
+[
+  {
+    "path": "/downloads/manual-import/readarr-probe2/Jane Austen - Pride and Prejudice.epub",
+    "name": "Jane Austen - Pride and Prejudice",
+    "size": 6,
+    "author": {
+      "authorMetadataId": 7,
+      "status": "ended",
+      "ended": true,
+      "authorName": "Jane Austen",
+      "authorNameLastFirst": "Austen, Jane",
+      "foreignAuthorId": "author-jane-austen",
+      "titleSlug": "jane-austen",
+      "links": [],
+      "images": [],
+      "path": "/media/books/Jane Austen",
+      "qualityProfileId": 1,
+      "metadataProfileId": 1,
+      "monitored": true,
+      "monitorNewItems": "all",
+      "genres": [],
+      "cleanName": "janeausten",
+      "sortName": "Jane Austen",
+      "sortNameLastFirst": "Austen, Jane",
+      "tags": [],
+      "added": "2026-10-21T19:29:29Z",
+      "addOptions": {
+        "searchForMissingBooks": false,
+        "monitor": "all",
+        "booksToMonitor": [],
+        "monitored": true
+      },
+      "ratings": {
+        "votes": 0,
+        "value": 0,
+        "popularity": 0
+      },
+      "statistics": {
+        "bookFileCount": 0,
+        "bookCount": 0,
+        "availableBookCount": 0,
+        "totalBookCount": 0,
+        "sizeOnDisk": 0,
+        "percentOfBooks": 0
+      },
+      "id": 7
+    },
+    "book": {
+      "title": "Pride and Prejudice",
+      "authorTitle": "Austen, Jane Pride and Prejudice",
+      "seriesTitle": "",
+      "authorId": 7,
+      "foreignBookId": "book-austen-pride",
+      "foreignEditionId": "book-austen-pride-ebook",
+      "titleSlug": "pride-and-prejudice",
+      "monitored": true,
+      "anyEditionOk": true,
+      "ratings": {
+        "votes": 0,
+        "value": 0,
+        "popularity": 0
+      },
+      "releaseDate": "1813-01-01T00:00:00Z",
+      "pageCount": 0,
+      "genres": [],
+      "images": [],
+      "links": [],
+      "added": "2026-10-21T19:29:29Z",
+      "grabbed": false,
+      "id": 7
+    },
+    "foreignEditionId": "book-austen-pride-ebook",
+    "quality": {
+      "quality": {
+        "id": 3,
+        "name": "EPUB"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 12,
+    "indexerFlags": 0,
+    "rejections": [],
+    "audioTags": {
+      "authors": [
+        "Jane Austen"
+      ],
+      "authorTitle": "Jane Austen",
+      "bookTitle": "Pride and Prejudice",
+      "discNumber": 0,
+      "discCount": 0,
+      "year": 0,
+      "duration": "00:00:00",
+      "quality": {
+        "quality": {
+          "id": 3,
+          "name": "EPUB"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "trackNumbers": []
+    },
+    "additionalFile": false,
+    "replaceExistingFiles": true,
+    "disableReleaseSwitching": false,
+    "id": 432426721
+  }
+]

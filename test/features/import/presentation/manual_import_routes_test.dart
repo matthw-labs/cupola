@@ -55,6 +55,14 @@ void main() {
     });
   });
 
+  group('manualImportServiceFromRoute', () {
+    test('Readarr resolves, a service without the wizard does not', () {
+      expect(manualImportServiceFromRoute('readarr'), ServiceKey.readarr);
+      expect(manualImportServiceFromRoute('bazarr'), isNull);
+      expect(manualImportServiceFromRoute(null), isNull);
+    });
+  });
+
   group('manualImportFolderFromOutputPath', () {
     test('keeps a folder path as-is', () {
       expect(

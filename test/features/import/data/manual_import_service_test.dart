@@ -218,6 +218,7 @@ void main() {
         ServiceKey.radarr: '/api/v3/movie',
         ServiceKey.sonarr: '/api/v3/series',
         ServiceKey.lidarr: '/api/v1/artist',
+        ServiceKey.readarr: '/api/v1/author',
       };
       for (final MapEntry(:key, :value) in endpoints.entries) {
         final client = FakeApiClient();
@@ -238,11 +239,23 @@ void main() {
     test('a service without manual import refuses lookup', () {
       final service = ManualImportService(
         client: FakeApiClient(),
-        service: ServiceKey.readarr,
+        service: ServiceKey.bazarr,
       );
 
       expect(() => service.lookup('dune'), throwsArgumentError);
       expect(service.getLibraryMatches, throwsArgumentError);
+    });
+
+    test('Readarr looks nothing up: no author/lookup is captured, so the '
+        'search asks the server nothing', () async {
+      final client = FakeApiClient();
+      final service = ManualImportService(
+        client: client,
+        service: ServiceKey.readarr,
+      );
+
+      expect(await service.lookup('austen'), isEmpty);
+      expect(client.getCallCount, 0);
     });
   });
 

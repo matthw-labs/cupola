@@ -323,6 +323,7 @@ String? blockedImportBarLine({
 String _titleNoun(ServiceKey service) => switch (service) {
   ServiceKey.radarr => "movie's name",
   ServiceKey.lidarr => "artist's name",
+  ServiceKey.readarr => "author's name",
   _ => 'series name',
 };
 
@@ -330,6 +331,7 @@ String _titleNoun(ServiceKey service) => switch (service) {
 String _unit(ServiceKey service) => switch (service) {
   ServiceKey.radarr => 'movie',
   ServiceKey.lidarr => 'track',
+  ServiceKey.readarr => 'book',
   _ => 'episode',
 };
 
@@ -720,6 +722,7 @@ String refusedGroupAllSpoken(int files, {required bool allAdded}) =>
 String _unitTitle(ServiceKey service) => switch (service) {
   ServiceKey.radarr => 'movie',
   ServiceKey.lidarr => 'album',
+  ServiceKey.readarr => 'book',
   _ => 'series',
 };
 
@@ -867,6 +870,11 @@ String importHeadline(
       what = files.length == 1
           ? manualImportGroupTitle(service, files.single)
           : '${files.length} movies';
+    case ServiceKey.readarr:
+      what = files.length == 1
+          ? (stringOrNull(files.single.book?['title']) ??
+                manualImportGroupTitle(service, files.single))
+          : '${files.length} books';
     case _:
       final count = files.fold<int>(
         0,
@@ -925,6 +933,12 @@ String? importedSentence(
     return now == null
         ? '$subject $verb in your library.'
         : '$subject $verb now $now.';
+  }
+  if (service == ServiceKey.readarr && files.length == 1) {
+    final bookTitle = stringOrNull(files.single.book?['title']) ?? title;
+    return now == null
+        ? '$bookTitle is in your library.'
+        : '$bookTitle is now $now.';
   }
   if (service == ServiceKey.radarr && files.length == 1) {
     return now == null ? null : '$title is now $now.';

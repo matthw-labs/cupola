@@ -20,6 +20,7 @@ import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/core/utils/url_utils.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/media/domain/media_removal.dart';
+import 'package:cupola/features/import/presentation/manual_import_routes.dart';
 import 'package:cupola/features/media/presentation/media_parts.dart';
 import 'package:cupola/features/media/presentation/shelf_page.dart';
 import 'package:cupola/features/readarr/data/readarr_service.dart';
@@ -587,6 +588,12 @@ class _AuthorPageState extends ConsumerState<AuthorPage>
     required AuthorShelf? shelf,
     required BuildContext plate,
   }) {
+    final import = openManualImportCallback(
+      context,
+      ServiceKey.readarr,
+      author.id,
+      instanceId: _instanceId,
+    );
     showMediaDetailActions(
       context,
       anchor: plate,
@@ -603,6 +610,12 @@ class _AuthorPageState extends ConsumerState<AuthorPage>
               successMessage: '$name is searching for every monitored book',
               search: () => _readarr.searchAuthor(author.id),
             ),
+          ),
+        if (import != null)
+          MediaOverflowAction(
+            label: 'Import files',
+            icon: Icons.drive_folder_upload_outlined,
+            onInvoke: import,
           ),
         MediaOverflowAction.destructive(
           label: 'Remove from $name',
