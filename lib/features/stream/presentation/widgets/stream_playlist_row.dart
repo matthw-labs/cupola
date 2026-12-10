@@ -8,7 +8,8 @@ import 'package:cupola/features/services/domain/services_semantics.dart';
 
 /// One playlist as the Libraries tab's Playlists view draws it, on every
 /// server: a glyph, the name, what it holds and how long, the date it moved
-/// where the server carries one, and how many entries at the end.
+/// where the server carries one, and how many entries at the end. Tapping
+/// it opens the playlist's entries (`StreamPlaylistScreen`), in order.
 ///
 /// One widget for the three servers, because the view is one view: each server
 /// maps its own answer into these fields (Plex's `/playlists`, Jellyfin's and
@@ -25,6 +26,7 @@ class StreamPlaylistRow extends StatelessWidget {
     required this.mediaLabel,
     this.smart = false,
     this.updatedNote,
+    this.onTap,
   });
 
   final String title;
@@ -49,6 +51,11 @@ class StreamPlaylistRow extends StatelessWidget {
   /// and passes null, so the row says the two facts it has.
   final String? updatedNote;
 
+  /// Opens the playlist. Set together with the hint the row speaks, or
+  /// neither: a row that opens something says where it leads, and a plain
+  /// record says nothing it cannot do.
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
     final name = title.trim().isEmpty ? 'Untitled playlist' : title.trim();
@@ -68,6 +75,8 @@ class StreamPlaylistRow extends StatelessWidget {
       detail: detail,
       trailing: itemCount == null ? '—' : '$itemCount',
       semanticLabel: '$name, $kind, $itemLabel, ${spokenFromDotted(detail)}',
+      onTap: onTap,
+      semanticHint: onTap == null ? null : 'opens this playlist',
     );
   }
 

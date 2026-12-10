@@ -1540,6 +1540,53 @@ void main() {
       expect(playlists.single.itemCount, isNull);
     });
 
+    test('playlist entries are the children of the playlist, in order, with '
+        'the total kept', () async {
+      final adapter = CapturingHttpAdapter(
+        response: jsonFixtureMap('jellyfin/playlist_items.json'),
+      );
+
+      final page = await _client(adapter).getPlaylistPage(
+        playlistId: '0a58c9b0e1a24c0f9c4b3d2e1f0a9b8c',
+        startIndex: 0,
+        limit: 50,
+      );
+
+      expect(adapter.lastUri!.path, '/Items');
+      expect(
+        adapter.lastUri!.queryParameters['parentId'],
+        '0a58c9b0e1a24c0f9c4b3d2e1f0a9b8c',
+      );
+      expect(adapter.lastUri!.queryParameters['recursive'], 'false');
+      expect(adapter.lastUri!.queryParameters['startIndex'], '0');
+      expect(adapter.lastUri!.queryParameters['limit'], '50');
+      // No sort is sent: the order is the playlist's own.
+      expect(adapter.lastUri!.queryParameters.containsKey('sortBy'), isFalse);
+      expect(page.items.map((item) => item.title), [
+        'Arrival',
+        'The Zone of Interest',
+        'Interstellar',
+      ]);
+      expect(page.totalCount, 3);
+      expect(page.hasMore, isFalse);
+      expect(page.failed, isFalse);
+    });
+
+    test(
+      'a playlist read that fails is a failed page, never an empty one',
+      () async {
+        final adapter = CapturingHttpAdapter(response: '', statusCode: 500);
+        final page = await _client(
+          adapter,
+        ).getPlaylistPage(playlistId: '0a58c9b0e1a24c0f9c4b3d2e1f0a9b8c');
+
+        expect(page.failed, isTrue);
+        expect(page.items, isEmpty);
+        expect(page.failure, isNotNull);
+        expect(page.totalCount, isNull);
+      },
+    );
+
     test('the activity log reads the paged Items envelope', () async {
       final adapter = CapturingHttpAdapter(
         response: jsonFixtureMap('jellyfin/activity_log.json'),

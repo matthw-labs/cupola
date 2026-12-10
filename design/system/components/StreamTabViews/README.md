@@ -29,6 +29,17 @@ smart flag, so its row says `Updated 4 days ago` and a smart playlist is blue. J
 `GET /Items?includeItemTypes=Playlist` (Jellyfin's OpenAPI, `paths./Items.get`), whose answer carries
 no update date, so their rows say the two facts they have and stop there.
 
+## A playlist, opened
+
+Tapping a playlist row opens the playlist's entries (`StreamPlaylistScreen`, at
+`libraries/playlist/:id` inside the Libraries branch): the name, the server's count
+(a floor while paged, an em dash when nobody could read one), and the entries in the
+playlist's own order, each row numbered and each opening its title through
+`openStreamItem`. Plex reads `/playlists/{ratingKey}/items`; Jellyfin and Emby read
+their entries as the children of the playlist through the item query they already
+read an album's tracks through. A read that fails is the failure state with its
+remedy, never an empty playlist.
+
 ## What the caller provides
 
 The service, the tab and the view in view. The screen passes the connection it reads (`?i=`) so a
@@ -49,3 +60,5 @@ Drawn in the dark and the light room, on a phone.
 - View Playlists on Emby: the same view from the item query, the same row without a date the endpoint
   does not carry.
 - View Playlists at 200%: both words stay whole in the bar, and the playlist row keeps its figure.
+- A playlist on Plex: Film night with its entries in order, numbered.
+- A playlist on Emby: the same page over the item query, the entries in the same order.

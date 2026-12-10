@@ -2,11 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:cupola/features/jellyfin/data/media_browser_client.dart';
 import 'package:cupola/features/stream/domain/models/stream_item.dart';
 import 'package:cupola/features/stream/presentation/stream_watching.dart';
 import 'package:cupola/core/theme.dart';
+import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/utils/date_format.dart'
     show formatClockTime, weekdayName;
 import 'package:cupola/core/widgets/widgets.dart';
@@ -387,6 +389,59 @@ void main() {
     // carry are absent rather than invented.
     expect(find.text('—'), findsOneWidget);
     expect(find.text('Updated unavailable'), findsNothing);
+  });
+
+  testWidgets('a playlist row opens the playlist page', (tester) async {
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => const JellyfinPlaylistsScreen(),
+        ),
+        GoRoute(
+          path: '${ServiceRoutes.jellyfinPlaylistBase}/:id',
+          builder: (context, state) => Text('playlist ${state.uri}'),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
+          currentSettingsProvider.overrideWith((ref) => _configured),
+          jellyfinPlaylistsProvider.overrideWith(
+            (ref) async => const [
+              JellyfinPlaylist(
+                id: 'p1',
+                title: 'Film night',
+                itemCount: 3,
+                durationMs: 2282000,
+                mediaType: 'video',
+              ),
+            ],
+          ),
+        ],
+        child: MaterialApp.router(
+          theme: AppTheme.darkTheme(),
+          themeAnimationDuration: Duration.zero,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Film night'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'playlist ${ServiceRoutes.jellyfinPlaylistBase}/p1?title=Film+night',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a playlists read that failed is a Retry', (tester) async {
