@@ -355,6 +355,77 @@ void main() {
       expect(find.byType(FilledButton), findsOneWidget);
     });
 
+    testWidgets('a post that timed out reads the artist and its albums back '
+        'before refusing: landed, the sheet resolves to the artist', (
+      tester,
+    ) async {
+      final harness = _Harness(tester);
+      harness.client.postException = DioException.receiveTimeout(
+        requestOptions: RequestOptions(path: '/api/v1/album'),
+        timeout: const Duration(seconds: 30),
+      );
+      harness.client.getResponseQueue.addAll([
+        [
+          {
+            'id': 12,
+            'artistName': 'The White Stripes',
+            'foreignArtistId': 'mb-stripes',
+            'status': 'continuing',
+            'monitored': true,
+            'images': const <Object?>[],
+          },
+        ],
+        [
+          {
+            'id': 40,
+            'foreignAlbumId': 'mb-elephant',
+            'title': 'Elephant',
+            'artistId': 12,
+            'monitored': true,
+            'images': const <Object?>[],
+            'statistics': const <String, Object?>{},
+          },
+        ],
+      ]);
+      await harness.open();
+
+      await harness.tapAdd();
+
+      expect(harness.client.lastGetPath, '/api/v1/album');
+      expect(harness.client.lastGetQueryParameters, {'artistId': 12});
+      expect(harness.closed, isTrue);
+      expect(harness.added!.artist!.id, 12);
+      expect(find.textContaining('Could not add Elephant'), findsNothing);
+    });
+
+    testWidgets('a post that timed out with the album nowhere still '
+        'refuses, with the Add to try again', (tester) async {
+      final harness = _Harness(tester);
+      harness.client.postException = DioException.receiveTimeout(
+        requestOptions: RequestOptions(path: '/api/v1/album'),
+        timeout: const Duration(seconds: 30),
+      );
+      harness.client.getResponseQueue.addAll([
+        [
+          {
+            'id': 12,
+            'artistName': 'The White Stripes',
+            'foreignArtistId': 'mb-stripes',
+            'status': 'continuing',
+            'monitored': true,
+            'images': const <Object?>[],
+          },
+        ],
+        const <Object?>[],
+      ]);
+      await harness.open();
+
+      await harness.tapAdd();
+
+      expect(harness.closed, isFalse);
+      expect(find.text('Could not add Elephant to Lidarr.'), findsOneWidget);
+    });
+
     testWidgets('a Lidarr with no root folder says so and offers no add', (
       tester,
     ) async {

@@ -293,6 +293,40 @@ void main() {
       expect(harness.added!.connection.id, 'lidarr');
     });
 
+    testWidgets('a folder whose default is new shows its own detail, and '
+        'looking at the switch does not turn it into all', (tester) async {
+      final harness = _Harness(tester);
+      await harness.open(
+        options: _options(
+          folders: const [
+            LidarrRootFolder(
+              path: '/music',
+              defaultQualityProfileId: 2,
+              defaultMetadataProfileId: 1,
+              defaultNewItemMonitor: 'new',
+            ),
+          ],
+        ),
+      );
+
+      expect(_switchOf(tester, 'Monitor new albums').value, isTrue);
+      expect(
+        find.text('Only releases out from now on are added and searched for'),
+        findsOneWidget,
+      );
+
+      // Off and back on is an inspection, not a change of setting.
+      await tester.tap(find.text('Monitor new albums'));
+      await tester.pumpAndSettle();
+      expect(_switchOf(tester, 'Monitor new albums').value, isFalse);
+      await tester.tap(find.text('Monitor new albums'));
+      await tester.pumpAndSettle();
+      expect(_switchOf(tester, 'Monitor new albums').value, isTrue);
+
+      await harness.tapAdd();
+      expect(harness.posted['monitorNewItems'], 'new');
+    });
+
     testWidgets('a folder with none starts on the first profiles and stays '
         'quiet about it', (tester) async {
       final harness = _Harness(tester);
@@ -615,6 +649,51 @@ void main() {
       expect(find.text('Could not add Elbow to Lidarr.'), findsOneWidget);
       expect(find.text('This artist has already been added'), findsOneWidget);
       // Still there to try again.
+      expect(tester.widget<FilledButton>(_addButton).onPressed, isNotNull);
+    });
+
+    testWidgets('a post that timed out reads the artist back by MusicBrainz '
+        'id before refusing: landed, the sheet resolves to it', (tester) async {
+      final harness = _Harness(tester);
+      harness.client.postException = DioException.receiveTimeout(
+        requestOptions: RequestOptions(path: '/api/v1/artist'),
+        timeout: const Duration(seconds: 30),
+      );
+      harness.client.getResponseData = [
+        {
+          'id': 12,
+          'artistName': 'Elbow',
+          'foreignArtistId': 'mbid-elbow',
+          'status': 'continuing',
+          'monitored': true,
+          'images': const <Object?>[],
+        },
+      ];
+      await harness.open();
+
+      await harness.tapAdd();
+
+      expect(harness.client.lastGetPath, '/api/v1/artist');
+      expect(harness.client.lastGetQueryParameters, {'mbId': 'mbid-elbow'});
+      expect(harness.closed, isTrue);
+      expect(harness.added!.artist.id, 12);
+      expect(find.textContaining('Could not add Elbow'), findsNothing);
+    });
+
+    testWidgets('a post that timed out and landed nowhere still refuses, '
+        'with the Add to try again', (tester) async {
+      final harness = _Harness(tester);
+      harness.client.postException = DioException.receiveTimeout(
+        requestOptions: RequestOptions(path: '/api/v1/artist'),
+        timeout: const Duration(seconds: 30),
+      );
+      harness.client.getResponseData = const <Object?>[];
+      await harness.open();
+
+      await harness.tapAdd();
+
+      expect(harness.closed, isFalse);
+      expect(find.text('Could not add Elbow to Lidarr.'), findsOneWidget);
       expect(tester.widget<FilledButton>(_addButton).onPressed, isNotNull);
     });
 

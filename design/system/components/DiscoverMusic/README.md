@@ -20,7 +20,7 @@ Rendered from `lib/features/discover/presentation/widgets/more_from_your_artists
 ## The search
 
 - The field says `Movies, series, people, music`; without Seerr `Movies, series, music`. The requester's stays `Movies, series, people`, and Lidarr is never asked for her.
-- `Music` follows the series, before the people. At most three rows of Lidarr's search, in its order, artists and albums together (`MusicHitRow.mixed`): the line leads with the kind (`Album · Jan Morgenstern · 2010`, `Artist · Group · Bury, England`). A held row says where it stands (`In your library`, or the album's own state word) and opens the artist, on the album for an album; one not held carries the plus that opens the add sheet; an album left alone carries the plus that monitors it and searches. Under them `Show all music for “…”` opens the Music wall on the Lidarr scope with the same words.
+- `Music` follows the series, before the people. At most three rows of Lidarr's search, in its order, artists and albums together (`MusicHitRow.mixed`): the line leads with the kind (`Album · Jan Morgenstern · 2010`, `Artist · Group · Bury, England`). A held row says where it stands (`In your library`, or the album's own state word) and opens the artist, on the album for an album, by the album's own artist id when the artists read has no record for them yet; one not held carries the plus that opens the add sheet; an album left alone carries the plus that monitors it and searches. Under them `Show all music for “…”` opens the Music wall on the Lidarr scope with the same words.
 - While Lidarr answers after the others: `Music`, `Asking Lidarr` and two square plates. Nothing found: no section. Its catalog not answering (`LidarrCatalogUnavailable`) or Lidarr silent: no section, and the quiet line every source has at the head of the results (`Lidarr answered, but its music catalog did not, so music is missing.`, Retry). A library that cannot be read says the same rather than guess which rows are held.
 
 ## States in the catalog
@@ -31,7 +31,7 @@ Each sheet is drawn in the dark and the light room.
 - The whole Discover tab on a phone at 390 by 844: the first poster rail (*The best you’re missing*) directly under the search field, above the calendar band and the six doors. While its read is out the rail holds its real height as a skeleton, so the doors do not move when it lands; an answer with no titles takes no space.
 - The shelf at 200%, and on a desktop window with its arrows.
 - See all, at 200%, and on a desktop window.
-- The search for Sintel (movie and music together), for Elbow (music alone), with Lidarr answering late, with its catalog down, the requester's, on a desktop window, at 200%.
+- The search for Sintel (movie and music together), Sintel held under an artist the artists read has not caught up with (the row opens their page by the album's artist id), for Elbow (music alone), with Lidarr answering late, with its catalog down, the requester's, on a desktop window, at 200%.
 
 ## Do / don't
 

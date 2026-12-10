@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/discover/presentation/widgets/search_row.dart';
+import 'package:cupola/features/media/presentation/shelf_page.dart';
 import 'package:cupola/features/music/presentation/artist_page.dart';
 import 'package:cupola/features/music/presentation/artist_type_pills.dart';
 
@@ -800,6 +801,35 @@ void main() {
         'Spring',
       );
       expect(find.text('Café Spring'), findsOneWidget);
+
+      await harness.unmount(tester);
+    });
+
+    testWidgets('the landed album does not offer to open itself again once '
+        'rebuilt', (tester) async {
+      final (:harness, reads: _) = await _open(
+        tester,
+        page: const ArtistPage(artistId: 1, openAlbumId: 8),
+      );
+
+      // The landing opened it on its tracks.
+      expect(find.byType(AlbumTracks), findsOneWidget);
+
+      // A rebuild of the rows (here the All pill, which the page answers
+      // with a new build) no longer carries the landing as
+      // `initiallyOpen`, so the same row rebuilt after being scrolled away
+      // and back starts as the person left it. Its state keeps the tracks
+      // open meanwhile.
+      await tester.tap(find.text('All 9'));
+      await tester.pump(const Duration(milliseconds: 300));
+      final row = tester.widget<ShelfWorkRow>(
+        find.ancestor(
+          of: find.text('Spring'),
+          matching: find.byType(ShelfWorkRow),
+        ),
+      );
+      expect(row.initiallyOpen, isFalse);
+      expect(find.byType(AlbumTracks), findsOneWidget);
 
       await harness.unmount(tester);
     });

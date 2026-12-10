@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/network/write_outcome.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/image_utils.dart';
@@ -92,6 +93,11 @@ class _LidarrAddArtistSheetState extends ConsumerState<LidarrAddArtistSheet>
 
   /// `all`, `none`, or `new` when that is what the folder's defaults say.
   var _newItems = 'all';
+
+  /// What the switch reads as on: the folder's `all` or `new`, kept while the
+  /// switch is off so turning it back on restores the folder's setting
+  /// rather than silently posting `all` for its `new`.
+  var _newItemsOn = 'all';
   var _search = true;
 
   @override
@@ -109,6 +115,7 @@ class _LidarrAddArtistSheetState extends ConsumerState<LidarrAddArtistSheet>
     }
     if (!touched.contains(LidarrAddRow.newItems)) {
       _newItems = folder.defaultNewItemMonitor ?? 'all';
+      if (_newItems != 'none') _newItemsOn = _newItems;
       applied |= folder.defaultNewItemMonitor != null;
     }
     defaultsApplied = applied;
@@ -166,7 +173,26 @@ class _LidarrAddArtistSheetState extends ConsumerState<LidarrAddArtistSheet>
         context,
       ).pop<LidarrAddedArtist>((connection: to, artist: added));
     } catch (error) {
-      if (!mounted) return;
+      // A write that may have landed is read back before it is offered
+      // again: Lidarr holds the artist by MusicBrainz id, and a second post
+      // would only earn its "already added" refusal for good.
+      if (writeMayHaveLanded(error)) {
+        try {
+          final found = await ref
+              .read(lidarrServiceForProvider(to.id))
+              .artistByMusicBrainzId(widget.artist.foreignArtistId);
+          if (!mounted) return;
+          if (found != null) {
+            Navigator.of(
+              context,
+            ).pop<LidarrAddedArtist>((connection: to, artist: found));
+            return;
+          }
+        } catch (_) {
+          // Not read: the refusal stands, with the Add it offers.
+        }
+        if (!mounted) return;
+      }
       setState(() {
         adding = false;
         refusal = refusalFor(
@@ -266,12 +292,14 @@ class _LidarrAddArtistSheetState extends ConsumerState<LidarrAddArtistSheet>
         ),
         MediaSwitchRow(
           label: 'Monitor new albums',
-          detail: 'New releases are added and searched for',
+          detail: _newItems == 'new'
+              ? 'Only releases out from now on are added and searched for'
+              : 'New releases are added and searched for',
           value: _newItems != 'none',
           onChanged: adding
               ? null
               : (on) => setState(() {
-                  _newItems = on ? 'all' : 'none';
+                  _newItems = on ? _newItemsOn : 'none';
                   touched.add(LidarrAddRow.newItems);
                 }),
         ),

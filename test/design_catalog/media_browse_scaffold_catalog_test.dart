@@ -45,8 +45,6 @@ import 'package:cupola/core/widgets/library_selection.dart';
 import 'package:cupola/core/widgets/media_browse_index.dart';
 import 'package:cupola/core/widgets/media_bulk.dart';
 import 'package:cupola/core/widgets/service_tab_bar.dart';
-import 'package:cupola/features/music/domain/lidarr_add_options.dart';
-import 'package:cupola/features/music/domain/models/lidarr_metadata_profile.dart';
 import 'package:cupola/features/music/presentation/lidarr_add_options_provider.dart';
 import 'package:cupola/features/music/presentation/lidarr_bulk.dart';
 import 'package:cupola/features/services/presentation/service_home_screen.dart';
@@ -1074,17 +1072,13 @@ List<Override> _selectOverrides() => [
   ),
   musicSearchQueryProvider.overrideWith((ref) => ''),
   musicFindScopeProvider.overrideWith((ref) => MediaFindScope.library),
-  lidarrAddOptionsProvider.overrideWith(
-    (ref, id) async => const LidarrAddOptions(
-      folders: [LidarrRootFolder(path: '/mnt/tank/media/music')],
-      qualityProfiles: [(id: 1, name: 'Lossless'), (id: 2, name: 'Any')],
-      metadataProfiles: [
-        LidarrMetadataProfile(
-          id: 1,
-          name: 'Standard',
-          allowedPrimaryTypes: ['Album', 'EP'],
-        ),
+  lidarrBulkProfilesProvider.overrideWith(
+    (ref, id) async => (
+      quality: const [
+        (id: 1, name: 'Lossless', detail: null),
+        (id: 2, name: 'Any', detail: null),
       ],
+      metadata: const [(id: 1, name: 'Standard', detail: 'Albums and EPs')],
     ),
   ),
 ];

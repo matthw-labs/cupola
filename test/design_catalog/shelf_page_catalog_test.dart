@@ -886,6 +886,30 @@ void main() {
         'switches, the button that says it searches',
       ),
       _addArtistScene(
+        'LidarrAddArtistSheet · the folder\u2019s default for new albums is '
+        'new: the switch is on with its own detail, only releases out from '
+        'now on',
+        options: () async => const LidarrAddOptions(
+          folders: [
+            LidarrRootFolder(
+              path: '/music',
+              freeSpace: 2308974418944,
+              defaultQualityProfileId: 1,
+              defaultMetadataProfileId: 1,
+              defaultNewItemMonitor: 'new',
+            ),
+          ],
+          qualityProfiles: [(id: 1, name: 'Lossless')],
+          metadataProfiles: [
+            LidarrMetadataProfile(
+              id: 1,
+              name: 'Standard',
+              allowedPrimaryTypes: ['Album', 'EP'],
+            ),
+          ],
+        ),
+      ),
+      _addArtistScene(
         'LidarrAddArtistSheet · two connections: the pills over the rows',
         connections: [
           _connection(ServiceKey.lidarr),

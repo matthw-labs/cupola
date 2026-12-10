@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
+import 'package:cupola/core/network/write_outcome.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/arr_activity_display.dart';
 import 'package:cupola/core/utils/image_utils.dart';
@@ -127,7 +128,40 @@ class _LidarrAddAlbumSheetState extends ConsumerState<LidarrAddAlbumSheet>
         context,
       ).pop<LidarrAddedAlbum>((connection: widget.connection, artist: artist));
     } catch (error) {
-      if (!mounted) return;
+      // A write that may have landed is read back before it is offered
+      // again: the artist by its MusicBrainz id, then that artist's albums
+      // for this one. A second post would only earn Lidarr's "already
+      // added" refusal for good.
+      if (writeMayHaveLanded(error)) {
+        try {
+          final service = ref.read(
+            lidarrServiceForProvider(widget.connection.id),
+          );
+          final found =
+              await service.artistByMusicBrainzId(
+                widget.hit.artist.foreignArtistId,
+              ) ??
+              held;
+          if (!mounted) return;
+          if (found != null && widget.hit.album.foreignAlbumId.isNotEmpty) {
+            final albums = await service.getAlbums(found.id);
+            if (!mounted) return;
+            if (albums.any(
+              (album) =>
+                  album.foreignAlbumId == widget.hit.album.foreignAlbumId,
+            )) {
+              Navigator.of(context).pop<LidarrAddedAlbum>((
+                connection: widget.connection,
+                artist: found,
+              ));
+              return;
+            }
+          }
+        } catch (_) {
+          // Not read: the refusal stands, with the Add it offers.
+        }
+        if (!mounted) return;
+      }
       setState(() {
         adding = false;
         refusal = refusalFor(
