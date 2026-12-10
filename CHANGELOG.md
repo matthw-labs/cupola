@@ -1,5 +1,94 @@
 # Changelog
 
+## 1.4.0-beta
+
+TrueNAS becomes a console you can change things from, Unraid and the media servers
+catch up with it, and services of one kind now offer the same things the same way.
+This update installs over 1.3.0-beta and keeps your connections.
+
+### Added
+
+- **TrueNAS settings you can change.** General, Network (name, gateway and name
+  servers), Advanced and Email share one form that counts your changes and asks
+  before it applies them. A network interface can be tried for 60 seconds before
+  you keep it, and the Update page installs the update TrueNAS has available, with
+  its release notes and what stops while it runs. Each control follows what your
+  API key may do.
+- **TrueNAS storage, apps and protection in more depth.** Storage has a Disks view
+  and a page for each disk, with a running scrub and what ZFS counted apart from
+  what the disk reported. A dataset says what uses it. An app shows its
+  containers, ports, folders, live figures and its container log, and what an
+  upgrade would change. Data protection leads with what each task last did.
+- **Unraid grows a Storage tab and a System tab.** A disk, a container and a share
+  each open their own page. Containers start and stop from their rows, and the
+  Array tab runs the parity check with Start, Pause, Resume and Cancel.
+- **The three media servers share one bar.** Plex, Jellyfin and Emby get the same
+  six tabs: Activity holds what is playing now and the history, Libraries holds
+  the playlists, and a playlist opens its entries in their own order. Plex gets
+  Users and Tasks, Jellyfin and Emby get the server's activity log, and Stop asks
+  the same way everywhere.
+- **Download clients offer the same things.** SABnzbd gets a Feeds tab, adding by
+  file and a selection bar. NZBGet adds with a category or a file from disk and
+  gets a selection bar too. Transmission adds from the bar, opens a torrent with its
+  Files and Trackers, caps one torrent's speeds and looks for peers again on a
+  stuck download. qBittorrent gets a Session tab with its limits, queueing and
+  connections. All four say what needs you even at rest.
+- **Readarr joins the others.** Manual import works for books, and Queue, Wanted
+  (missing and cutoff unmet) and History draw books as the other arrs draw theirs.
+  Overview shows what was recently added.
+- **Lidarr can check a download against another edition** when it refused every
+  file because it compared them with an edition that has fewer tracks.
+- **What's new after an update.** Home shows the release's notes once, and About
+  keeps them. About also opens the privacy page.
+
+### Changed
+
+- **Lidarr and Readarr open on Coming up**, over the same seven days as Radarr and
+  Sonarr, and all four arrs end on one Root folders section.
+- **TrueNAS says each state in one word**: Running, Stopped, Off, Succeeded, In
+  progress, never the API's capitals. Stopping or upgrading asks first.
+- **Wide windows use the room.** An Overview takes two columns from 960, and a
+  list tab keeps its rows in a readable column. On an iPad the tab bar stays a
+  large phone's width.
+- **Dates and times follow your phone's date order and 12 or 24 hour clock.**
+- **Needs you holds faults and approvals only.** A missing or below-cutoff title
+  sits under Wanted.
+- **Away from home, only a connection whose one address is local is held back**
+  (#20). A Tailscale or public address is asked wherever you are.
+- **Reduce Motion is respected everywhere**, and icons are sized by the text beside
+  them.
+
+### Fixed
+
+- **Plex Users no longer lists 22 blank rows** a real Plex server adds for its
+  system accounts.
+- **Manual import names the title it came from** and lets the wait go. A file
+  matched to another title is no longer ticked, and a Lidarr file already in the
+  library is no longer offered as new.
+- **A pull, a return or a lost reply no longer leaves a page stale.** A write that
+  may have landed is read back before it is offered again.
+- **TrueNAS reads big servers and 25.10.** Datasets and snapshots no longer time
+  out, the Update row works on 25.10, and a disk reads amber only at its own
+  temperature limit.
+- **A download client's selection stays with its connection.** Switching
+  connections no longer carries picked rows to the other one.
+- **SABnzbd bulk actions say how many were done** when only some were, and adding
+  by file says so when SABnzbd names no job.
+- **The scrub of a TrueNAS pool reads as stopped when it is paused**, and its
+  refresh no longer throws away its own read.
+- **Seerr readbacks follow the account in use**, including for a connection made
+  with an API key, and a requester sees why a control is dimmed.
+- **The floating tab bar follows your finger when you grab it mid-spring.**
+
+### Known limits
+
+- **Tracearr** needs version 2.7.0 or newer. History has no filter by library,
+  because Tracearr's history does not offer one, and Live has no filters yet.
+- **Authors find in your library only**: Readarr no longer offers a lookup to ask.
+- **A paused Unraid container offers no action**, because the Unraid API we
+  support has no way to resume one.
+- **The Android code scanner** has been tried on an emulator, not yet on a phone.
+
 ## 1.3.0-beta
 
 Tracearr Live comes to Home, and download clients get a clearer overview and queue.

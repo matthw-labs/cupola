@@ -211,25 +211,25 @@ Two columns say how far each integration goes:
 | **Sonarr** | Everything Radarr does, plus seasons and episodes with per-season / per-episode search | API key | Read + write | ✅ |
 | **Lidarr** | Everything Radarr does, plus an artist's page with every album and where it stands | API key | Read + write | ✅ |
 | **Bazarr** | Subtitle library, wanted episodes and movies, history, providers (and resetting their throttles) | API key | Mostly read | ◐ |
-| **Readarr** | Author pages with every book and where it stands; search, monitor and delete. Adding authors is left out: Readarr is retired and its metadata service no longer answers | API key | Manage | ◐ |
+| **Readarr** | Author pages with every book and where it stands; queue, wanted, history and manual import; search, monitor and delete. Adding authors is left out: Readarr is retired and its metadata service no longer answers | API key | Manage | ◐ |
 
 ### Downloads
 
 | Service | What Cupola does | Auth | Control | Tested |
 | --- | --- | --- | --- | :-: |
-| **qBittorrent** | Live queue with filters, sorting and search; per-torrent Info / Files / Trackers / Actions; pause, resume, force-start, recheck, reannounce, per-torrent speed limits, the alternative speed switch, categories, tags, delete | User + password | Read + write | ✅ |
-| **Transmission** | Live queue, labels and session settings; start, stop, verify, reannounce, reorder, add, delete, Slow mode | User + password | Read + write | ✅ |
+| **qBittorrent** | Live queue with filters, sorting and search; per-torrent Info / Files / Trackers / Actions; pause, resume, force-start, recheck, reannounce, per-torrent speed limits, the alternative speed switch, a Session tab with limits, queueing and connections, categories, tags, delete | User + password | Read + write | ✅ |
+| **Transmission** | Live queue, labels and session settings; a torrent's page with Files and Trackers; start, stop, verify, reannounce, reorder, add from the bar with a folder and labels, per-torrent speed caps, delete, Slow mode | User + password | Read + write | ✅ |
 | **Prowlarr** | Indexer overview and usage stats; add, edit, test, delete and bulk-manage indexers; push to connected apps; tags and app profiles | API key | Read + write | ✅ |
-| **SABnzbd** | Live queue, history and servers; pause and resume one job or everything, add by URL, delete | API key | Read + write | ✅ |
-| **NZBGet** | Live queue, history, feeds and messages; pause and resume, add, delete | User + password | Read + write | ✅ |
+| **SABnzbd** | Live queue, history, servers and RSS feeds; pause and resume one job or everything, add by URL or file, select several jobs, delete | API key | Read + write | ✅ |
+| **NZBGet** | Live queue, history, feeds and messages; pause and resume, add by URL or file with a category, select several jobs, delete | User + password | Read + write | ✅ |
 
 ### Stream
 
 | Service | What Cupola does | Auth | Control | Tested |
 | --- | --- | --- | --- | :-: |
-| **Jellyfin** | Who is watching right now, transcode reasons, resume points, libraries, users, devices and tasks; pause, stop or message a session | API key + viewer | Read + sessions | ✅ |
-| **Plex** | The same session-first board, driven by Plex's own semantics: libraries, on deck, devices, playlists; stop a session | Token | Read + stop | ◐ |
-| **Emby** | The same session-first board as Jellyfin, from Emby's own API: who is watching right now, resume points, libraries, users, devices and tasks; pause, stop or message a session | API key + viewer | Read + sessions | ✅ |
+| **Jellyfin** | Who is watching right now, transcode reasons, resume points, libraries, playlists, users, devices, tasks and the activity log; pause, stop or message a session | API key + viewer | Read + sessions | ✅ |
+| **Plex** | The same session-first board, driven by Plex's own semantics: libraries, on deck, devices, playlists and their entries, users, tasks, playback history; stop a session | Token | Read + stop | ◐ |
+| **Emby** | The same session-first board as Jellyfin, from Emby's own API: who is watching right now, resume points, libraries, playlists, users, devices, tasks and the activity log; pause, stop or message a session | API key + viewer | Read + sessions | ✅ |
 
 | **Tracearr** | Watches the media servers for you: every stream playing now across Plex, Jellyfin and Emby with how it reaches the viewer, who watched what and when, the people it knows, and the rules that were broken, by severity | API key | Read | ✅ ² |
 
@@ -239,9 +239,9 @@ Two columns say how far each integration goes:
 
 | Service | What Cupola does | Auth | Control | Tested |
 | --- | --- | --- | --- | :-: |
-| **TrueNAS** | Full console: dashboard, pools and disks, datasets and snapshots, SMB/NFS shares, apps, virtualization, replication and periodic tasks, reporting, users and groups; a disk with errors offers the scrub that repairs it | API key | Read + write | ◐ |
+| **TrueNAS** | Full console: dashboard, pools and disks, datasets and snapshots, SMB/NFS shares, apps with their containers and logs, virtualization, replication and periodic tasks, reporting, users and groups; edit General, Network, Advanced and Email settings in one form, try a network interface for 60 seconds, install an update; a disk with errors offers the scrub that repairs it | API key | Read + write | ◐ |
 | **Dockge** | Compose stacks with live terminal output: start, stop, restart, update, down, and edit or deploy the compose file itself | User + password | Read + write | ✅ |
-| **Unraid** | Array status, disks, shares, Docker containers, CPU and memory, VMs and notifications; start and stop VMs, archive notifications | API key | Read + VMs | ○ ¹ |
+| **Unraid** | Array status and the parity check, disks, shares, Docker containers, CPU and memory, VMs, notifications and a System tab; start and stop containers and VMs, run the parity check, archive notifications | API key | Read + write | ○ ¹ |
 | **Nginx Proxy Manager** | What the box is fronting, what is broken, which certificates are about to lapse; enable/disable hosts, renew a certificate | Email + password | Read + write | ◐ |
 
 ¹ Unraid is a whole operating system and we do not run it, so its integration is

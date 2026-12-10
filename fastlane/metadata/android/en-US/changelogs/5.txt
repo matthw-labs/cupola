@@ -1,0 +1,6 @@
+TrueNAS can be changed from the app: settings, network with a 60 second trial, and updates.
+Unraid gets Storage and System tabs, container start and stop, and the parity check.
+Plex, Jellyfin and Emby share one bar, with playlists, users and tasks.
+SABnzbd, NZBGet, Transmission and qBittorrent add from the bar and keep their settings.
+Readarr gets manual import. Lidarr can check a download against another edition.
+Dates follow your phone's order and clock.
