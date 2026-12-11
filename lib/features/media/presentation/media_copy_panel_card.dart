@@ -112,6 +112,7 @@ class MediaCopyPanelCard extends ConsumerWidget {
           instanceId: connection.id,
           recordId: recordId,
           title: release,
+          downloadId: stringOrNull(record?['downloadId']),
         );
         readRadarrCopyQueueAgain(
           ref,
