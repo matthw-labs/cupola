@@ -125,8 +125,9 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Review'), findsWidgets);
-    // The pool's facts in cells, and TrueNAS's own words already open.
-    expect(find.text('Healthy'), findsOneWidget);
+    // The pool's facts in cells, and TrueNAS's own words already open. The
+    // disk's errors count against the pool, which ZFS still calls healthy.
+    expect(find.text('Has errors'), findsOneWidget);
     expect(find.text('ZFS errors'), findsOneWidget);
     expect(find.text('8'), findsWidgets);
     expect(

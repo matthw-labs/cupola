@@ -91,6 +91,15 @@ TrueNasLine trueNasAppsLine(List<TrueNasApp> apps) {
       .where((app) => app.state.toUpperCase() == 'CRASHED')
       .length;
   final updates = apps.where((app) => app.upgradeAvailable).length;
+  // None installed: `0 of 0 apps · All up to date` counted nothing and
+  // vouched for it. The row still leads to the Apps tab, where one is added.
+  if (total == 0) {
+    return (
+      title: 'No apps installed',
+      detail: 'Add one from Apps',
+      detailTone: null,
+    );
+  }
   final title = total == 1 ? '$running of 1 app' : '$running of $total apps';
   if (crashed > 0) {
     return (
@@ -146,6 +155,10 @@ TrueNasLine trueNasServicesLine(List<TrueNasServiceItem> services) {
   final on = running.length;
   final off = services.length - on;
   final detail = '$on on$dotSeparator$off off';
+  // TrueNAS answered with no services at all: `0 on · 0 off` is no detail.
+  if (services.isEmpty) {
+    return (title: 'No services', detail: 'None reported', detailTone: null);
+  }
   if (running.isEmpty) {
     return (title: 'No services running', detail: detail, detailTone: null);
   }

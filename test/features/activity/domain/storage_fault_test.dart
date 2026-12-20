@@ -74,10 +74,20 @@ void main() {
     );
   });
 
+  test('a pool is healthy on a card about a disk with no errors', () {
+    expect(poolEvidence('sda', _tank()).first, (
+      label: 'Pool',
+      value: 'Healthy',
+      tone: StatusTone.success,
+    ));
+  });
+
   test('the facts: the pool, its last scrub, and the disk', () {
     final now = DateTime(2026, 11, 17);
     expect(poolEvidence('sdd', _tank(), now: now), [
-      (label: 'Pool', value: 'Healthy', tone: StatusTone.success),
+      // The disk the card is about counts against the pool: never `Healthy`
+      // in green beside its errors.
+      (label: 'Pool', value: 'Has errors', tone: StatusTone.warning),
       (label: 'Last scrub', value: 'Tue 29 Sep', tone: null),
       (label: 'ZFS errors', value: '8', tone: null),
     ]);
