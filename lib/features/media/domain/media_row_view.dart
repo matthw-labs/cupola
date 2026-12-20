@@ -712,12 +712,13 @@ MediaRowView? _answeredView(
       return view(
         // "Nobody" where Seerr has no record at all. A record whose request
         // list is empty is one Seerr found on the server by itself (a library
-        // scan, an arr's sync): it says so beside the status, as Seerr does.
-        // A record without the list says nothing it cannot know.
+        // scan, an arr's sync): it says so beside the status. `Not requested`
+        // beside `Queued` read as two answers; this is how it came to be
+        // queued. A record without the list says nothing it cannot know.
         detail: request == null
             ? switch (record.mediaInfo) {
                 null => 'Nobody has asked for it',
-                {'requests': List()} => 'Not requested',
+                {'requests': List()} => 'Added without a request',
                 _ => '',
               }
             : [

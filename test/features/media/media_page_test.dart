@@ -339,7 +339,7 @@ void main() {
 
     // The copy panel speaks for its own download: no row repeats it.
     expect(find.byType(DownloadRow), findsNothing);
-    final open = find.widgetWithText(OutlinedButton, 'Open download');
+    final open = find.widgetWithText(TextButton, 'Open download');
     await tester.ensureVisible(open);
     await tester.tap(open);
     await _answer(tester);
@@ -1142,7 +1142,7 @@ void main() {
       );
       expect(find.text('Sonarr looks for it once it airs'), findsOneWidget);
       // Two scores: TMDB's, and Rotten Tomatoes' through Seerr.
-      expect(find.text('88'), findsOneWidget);
+      expect(find.text('88%'), findsOneWidget);
       expect(find.text('IMDb'), findsNothing);
       // Manage, in the header and over its sections.
       expect(find.text('Manage'), findsNWidgets(2));

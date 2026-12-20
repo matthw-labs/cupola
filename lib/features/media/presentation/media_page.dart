@@ -1066,18 +1066,20 @@ class _MediaPageState extends ConsumerState<MediaPage> {
             MediaWatchProviders(providers: providers),
           ],
         ];
+        final overview = identity?.overview ?? '';
+        final credits = identity?.creditsLine ?? '';
         final reference = <Widget>[
-          if ((identity?.overview ?? '').isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.section),
+          // The story and who made it open the reference layer under a
+          // heading of their own: a paragraph with none read as a stray line
+          // between Where to watch and Release dates.
+          if (overview.isNotEmpty || credits.isNotEmpty)
+            const MediaHeading('About'),
+          if (overview.isNotEmpty)
+            Text(overview, style: AppType.body.copyWith(color: room.ink)),
+          if (credits.isNotEmpty) ...[
+            if (overview.isNotEmpty) const SizedBox(height: AppSpacing.md),
             Text(
-              identity!.overview,
-              style: AppType.body.copyWith(color: room.ink),
-            ),
-          ],
-          if ((identity?.creditsLine ?? '').isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              identity!.creditsLine,
+              credits,
               style: AppType.meta.copyWith(color: room.inkSecondary),
             ),
           ],
@@ -2326,19 +2328,33 @@ class _Scores extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
-    String figure(num? value, {bool decimal = true}) => value == null
+    String figure(num? value, {bool decimal = true, String unit = ''}) =>
+        value == null
         ? '—'
         : decimal
         ? value.toStringAsFixed(1)
-        : '$value';
+        : '$value$unit';
     Widget line(List<(String, String)> cells) => _ScoresLine(cells);
-    final cells = [
+    final asked = [
       ('TMDB', figure(scores.tmdb)),
       if (!series) ('IMDb', figure(scores.imdb)),
-      ('Rotten Tomatoes', figure(scores.rottenTomatoes, decimal: false)),
+      // The Tomatometer is a share of critics, and says so.
+      (
+        'Rotten Tomatoes',
+        figure(scores.rottenTomatoes, decimal: false, unit: '%'),
+      ),
       if (showMetacritic && !series)
         ('Metacritic', figure(scores.metacritic, decimal: false)),
     ];
+    // A source with no score for the title gives up its column while two
+    // others have one: a quarter of the slab spent on a dash pushed
+    // `Rotten Tomatoes` onto two lines. With fewer, the dashes stay, so the
+    // slab still says which sources were asked.
+    final answered = [
+      for (final cell in asked)
+        if (cell.$2 != '—') cell,
+    ];
+    final cells = answered.length >= 2 ? answered : asked;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xs),
       decoration: BoxDecoration(

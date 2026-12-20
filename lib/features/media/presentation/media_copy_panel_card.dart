@@ -362,16 +362,22 @@ class _Panel extends StatelessWidget {
               ),
             ],
           ],
-          // The download's own page, quiet, after the panel's ways out.
+          // The download's own page, quiet, after the panel's ways out: a
+          // way somewhere rather than a remedy, so a link with its chevron
+          // after it, not a third slab of button under the two that act.
           if (onOpenDownload case final open?) ...[
-            const SizedBox(height: AppSpacing.sm),
-            OutlinedButton.icon(
-              onPressed: open,
-              icon: const Icon(
-                Icons.chevron_right_rounded,
-                size: DesignTokens.sizeIcon,
+            const SizedBox(height: AppSpacing.xs),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: open,
+                iconAlignment: IconAlignment.end,
+                icon: const Icon(
+                  Icons.chevron_right_rounded,
+                  size: DesignTokens.sizeIcon,
+                ),
+                label: const Text('Open download'),
               ),
-              label: const Text('Open download'),
             ),
           ],
         ],
