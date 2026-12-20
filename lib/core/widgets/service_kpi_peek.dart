@@ -182,9 +182,11 @@ class ServiceKpiPeek extends StatelessWidget {
     );
   }
 
-  /// The room's tiles under its hero: one row of equal tiles that spans the
-  /// room when every tile's figure and label fit their share of it, and the
-  /// scrolling rail only when one does not.
+  /// The room's tiles under its hero, in one row that spans the room: equal
+  /// tiles when every tile's figure and label fit an equal share, else each
+  /// as wide as its words and the room's spare width shared between them in
+  /// the same proportion. The scrolling rail only when the words of all of
+  /// them do not fit the room at all.
   ///
   /// The rail alone sized each tile to its words, so a room read as three
   /// tiles of three widths with the last cut by the screen's edge
@@ -207,17 +209,16 @@ class ServiceKpiPeek extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         const gap = AppSpacing.sm;
-        final share =
-            (constraints.maxWidth -
-                inset.horizontal -
-                gap * (kpis.length - 1)) /
-            kpis.length;
-        final fits = kpis.every(
-          (kpi) => _KpiCard.naturalWidth(kpi, scaler) <= share,
-        );
-        if (!fits) {
+        final room =
+            constraints.maxWidth - inset.horizontal - gap * (kpis.length - 1);
+        final natural = [
+          for (final kpi in kpis) _KpiCard.naturalWidth(kpi, scaler),
+        ];
+        final total = natural.fold(0.0, (sum, width) => sum + width);
+        if (total > room) {
           return _rail(context: context, height: height, children: cards);
         }
+        final equal = natural.every((width) => width <= room / kpis.length);
         return Padding(
           padding: inset,
           child: SizedBox(
@@ -229,7 +230,10 @@ class ServiceKpiPeek extends StatelessWidget {
                 children: [
                   for (final (index, card) in cards.indexed) ...[
                     if (index > 0) const SizedBox(width: gap),
-                    Expanded(child: card),
+                    Expanded(
+                      flex: equal ? 1 : (natural[index] * 10).round(),
+                      child: card,
+                    ),
                   ],
                 ],
               ),

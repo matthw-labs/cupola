@@ -372,7 +372,8 @@ void main() {
     testWidgets('the age is bucketed, never in seconds', (tester) async {
       await _pumpPage(tester, _Page.stack);
       final line = _textContaining(tester, 'answering');
-      expect(line, contains('checked just now'));
+      // Its words held together, so the age moves to a second line whole.
+      expect(line, contains('checked\u00A0just\u00A0now'));
       expect(line, isNot(contains('second')));
     });
   });

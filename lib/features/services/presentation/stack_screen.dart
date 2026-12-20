@@ -202,10 +202,17 @@ class _StackHeadlineState extends ConsumerState<_StackHeadline> {
     final room = CupolaRoom.of(context);
     final health = ref.watch(stackHealthProvider);
     final standings = ref.watch(stackStandingsProvider);
+    final now = DateTime.now();
     final sentence = health.sentenceAt(
-      DateTime.now(),
+      now,
       needYou: standings.where(_needsYou).length,
     );
+    // The age moves to a second line whole: `checked just` over a lone `now`
+    // was the line breaking inside the one part that is a single thought.
+    final age = health.ageLabel(now);
+    final shown = age == null
+        ? sentence
+        : sentence.replaceFirst(age, age.replaceAll(' ', '\u00A0'));
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -245,7 +252,7 @@ class _StackHeadlineState extends ConsumerState<_StackHeadline> {
               label: spokenFromDotted(sentence),
               excludeSemantics: true,
               child: Text(
-                sentence,
+                shown,
                 // Neutral, always: no permanent green. A stack that is entirely
                 // healthy says so in words and spends no colour on it; the tone
                 // this page has to spare belongs to the one card that is not.
