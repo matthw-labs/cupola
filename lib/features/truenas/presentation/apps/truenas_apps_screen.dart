@@ -142,9 +142,11 @@ class AppIcon extends StatelessWidget {
     final placeholder = Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: ServiceKey.truenas.accent.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(AppRadius.plate),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.plate),
+        ),
       ),
       child: Icon(
         Icons.apps_rounded,
@@ -154,7 +156,7 @@ class AppIcon extends StatelessWidget {
     );
     final url = iconUrl;
     if (url == null || url.isEmpty) return placeholder;
-    return ClipRRect(
+    return ClipRSuperellipse(
       borderRadius: BorderRadius.circular(AppRadius.plate),
       child: ArtworkDecodeBox(
         box: Size.square(size),

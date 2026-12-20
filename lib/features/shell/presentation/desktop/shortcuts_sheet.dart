@@ -96,13 +96,15 @@ class ShortcutsSheet extends StatelessWidget {
                             horizontal: AppSpacing.m,
                             vertical: AppSpacing.x2s,
                           ),
-                          decoration: BoxDecoration(
+                          decoration: ShapeDecoration(
                             color: colorScheme.onSurface.withValues(
                               alpha: 0.06,
                             ),
-                            borderRadius: BorderRadius.circular(AppRadius.xs),
-                            border: Border.all(
-                              color: colorScheme.outlineVariant,
+                            shape: RoundedSuperellipseBorder(
+                              borderRadius: BorderRadius.circular(AppRadius.xs),
+                              side: BorderSide(
+                                color: colorScheme.outlineVariant,
+                              ),
                             ),
                           ),
                           child: Text(

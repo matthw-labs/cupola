@@ -273,7 +273,7 @@ void main() {
             _inBar(find.byKey(const ValueKey('service-tab-pill'))),
           );
           expect(pills, hasLength(1), reason: service.name);
-          final fill = (pills.single.decoration! as BoxDecoration).color!;
+          final fill = (pills.single.decoration! as ShapeDecoration).color!;
           expect(fill, CupolaRoom.forBrightness(theme.brightness).fillStrong);
           final selected = tester.widget<Text>(
             find.text(tabsFor(service)!.first.label),

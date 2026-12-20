@@ -344,10 +344,12 @@ class _SetUpPill extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(minHeight: 36),
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.row),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.fillControl,
-        borderRadius: BorderRadius.circular(AppRadius.chip),
-        border: Border.all(color: room.edge),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.chip),
+          side: BorderSide(color: room.edge),
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

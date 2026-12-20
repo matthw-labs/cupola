@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/content_card.dart';
+import 'package:cupola/core/app_radius.dart';
 
 void main() {
   group('ContentCard', () {
@@ -67,9 +68,12 @@ void main() {
         ),
       );
 
-      final decoration = container.decoration as BoxDecoration?;
-      // AppRadius.borderRadiusPoster: 14, a poster's corner.
-      expect(decoration?.borderRadius, BorderRadius.circular(14));
+      final decoration = container.decoration as ShapeDecoration?;
+      // AppRadius.borderRadiusPoster: 14, a poster's corner, continuous.
+      expect(
+        (decoration?.shape as RoundedSuperellipseBorder?)?.borderRadius,
+        BorderRadius.circular(14),
+      );
     });
 
     Widget tile(Widget card) => MaterialApp(

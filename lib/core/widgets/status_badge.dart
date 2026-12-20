@@ -152,10 +152,12 @@ class StatusBadge extends StatelessWidget {
             AppSpacing.m,
             AppSpacing.x2s,
           ),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: backgroundColor,
-            borderRadius: BorderRadius.circular(AppRadius.thumb),
-            border: Border.all(color: borderColor, width: 1),
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(AppRadius.thumb),
+              side: BorderSide(color: borderColor, width: 1),
+            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -279,10 +281,12 @@ class StatusBadge extends StatelessWidget {
         horizontal: compact ? AppSpacing.xs : AppSpacing.m,
         vertical: compact ? AppSpacing.x2s : AppSpacing.xs,
       ),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: backgroundColor,
-        borderRadius: AppRadius.borderRadiusChip,
-        border: Border.all(color: borderColor, width: 1),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+          side: BorderSide(color: borderColor, width: 1),
+        ),
       ),
       child: content,
     );

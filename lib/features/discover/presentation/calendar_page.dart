@@ -733,10 +733,12 @@ class _DayPanel extends StatelessWidget {
               const SizedBox(height: AppSpacing.gutter),
               Container(
                 clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: room.slab,
-                  borderRadius: BorderRadius.circular(AppRadius.group),
-                  border: Border.all(color: room.hair),
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.group),
+                    side: BorderSide(color: room.hair),
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -834,10 +836,12 @@ class _LaterInSeason extends StatelessWidget {
       child: ExcludeSemantics(
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.l),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: room.slab,
-            borderRadius: BorderRadius.circular(AppRadius.group),
-            border: Border.all(color: room.hair),
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(AppRadius.group),
+              side: BorderSide(color: room.hair),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -901,9 +905,11 @@ class _NextDay extends StatelessWidget {
               horizontal: AppSpacing.l,
               vertical: AppSpacing.m,
             ),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.group),
-              border: Border.all(color: room.hair),
+            decoration: ShapeDecoration(
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(AppRadius.group),
+                side: BorderSide(color: room.hair),
+              ),
             ),
             child: Row(
               children: [
@@ -1065,10 +1071,12 @@ class _TodayPlate extends StatelessWidget {
             height: 44,
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
             alignment: Alignment.center,
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: room.fillControl,
-              borderRadius: BorderRadius.circular(AppRadius.control),
-              border: Border.all(color: room.edge),
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(AppRadius.control),
+                side: BorderSide(color: room.edge),
+              ),
             ),
             child: Text(
               'Today',

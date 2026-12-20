@@ -143,7 +143,7 @@ The 390 pt phone is the product. The scale (`space.scale`) is 2 · 4 · 6 · 8 �
 
 The radius scale names the object: `thumb` 8 (a row thumbnail, a checkbox) · `chip` 12 (a tile, a fault chip, a stale band) · `poster` 14 · `control` 14 (the medium button, a segmented track, a stepper, an icon button) · `button` 16 (the large button, a banner, a toast) · `field` 16 · `door` 20 · `group` 22 (grouped rows) · `slab` 26 (a section and a dialog) · `sheet` 30 (sheet tops and the floating bar) · `pill`. Small objects take `hair` 3, `xs` 4 or `plate` 10.
 
-- **Corners are continuous**: a rounded superellipse (`RoundedSuperellipseBorder`) wherever a shape takes an `OutlinedBorder`. **Today** a `BorderRadius` on a `BoxDecoration` is still circular.
+- **Corners are continuous**: a rounded superellipse for every shape, decoration, clip, ink splash, field and painter (`continuous_corner_guard_test.dart`).
 - **A pill is a chip, a tab, a segment or a metadata tag**, drawn at half its height. A button or a card is never a pill.
 - A row of choices keeps its corner in both states: selection is carried by fill and ink, never by the corner.
 - **Edges are hairlines**: `line.hair` on a slab, `line.edge` on a control at rest. Never two edges on one object.

@@ -120,15 +120,21 @@ class _SettingsRow extends StatelessWidget {
       ),
       child: Material(
         color: colorScheme.surface,
-        borderRadius: AppRadius.borderRadiusControl,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
         child: InkWell(
           onTap: onTap,
-          borderRadius: AppRadius.borderRadiusControl,
+          customBorder: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+          ),
           child: Container(
             padding: const EdgeInsets.all(AppSpacing.l),
-            decoration: BoxDecoration(
-              border: Border.all(color: colorScheme.outlineVariant),
-              borderRadius: AppRadius.borderRadiusControl,
+            decoration: ShapeDecoration(
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+                side: BorderSide(color: colorScheme.outlineVariant),
+              ),
             ),
             child: Row(
               children: [
@@ -136,9 +142,11 @@ class _SettingsRow extends StatelessWidget {
                   width: 34,
                   height: 34,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(
+                  decoration: ShapeDecoration(
                     color: ServiceKey.prowlarr.accent.withValues(alpha: 0.12),
-                    borderRadius: AppRadius.borderRadiusChip,
+                    shape: RoundedSuperellipseBorder(
+                      borderRadius: AppRadius.borderRadiusChip,
+                    ),
                   ),
                   child: Icon(
                     icon,

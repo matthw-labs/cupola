@@ -263,15 +263,21 @@ class _DefinitionRow extends StatelessWidget {
       ),
       child: Material(
         color: colorScheme.surface,
-        borderRadius: AppRadius.borderRadiusControl,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
         child: InkWell(
           onTap: onTap,
-          borderRadius: AppRadius.borderRadiusControl,
+          customBorder: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+          ),
           child: Container(
             padding: const EdgeInsets.all(AppSpacing.l),
-            decoration: BoxDecoration(
-              border: Border.all(color: colorScheme.outlineVariant),
-              borderRadius: AppRadius.borderRadiusControl,
+            decoration: ShapeDecoration(
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+                side: BorderSide(color: colorScheme.outlineVariant),
+              ),
             ),
             child: Row(
               children: [
@@ -345,10 +351,14 @@ class _ChoiceChip extends StatelessWidget {
         color: selected
             ? ServiceKey.prowlarr.accent.withValues(alpha: 0.15)
             : colorScheme.surfaceContainerHighest,
-        borderRadius: AppRadius.borderRadiusChip,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+        ),
         child: InkWell(
           onTap: onTap,
-          borderRadius: AppRadius.borderRadiusChip,
+          customBorder: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusChip,
+          ),
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.l,

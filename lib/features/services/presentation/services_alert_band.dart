@@ -256,7 +256,7 @@ class _AlertBandBody extends StatelessWidget {
               constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
               padding: EdgeInsets.zero,
               style: IconButton.styleFrom(
-                shape: RoundedRectangleBorder(
+                shape: RoundedSuperellipseBorder(
                   borderRadius: AppRadius.borderRadiusChip,
                 ),
               ),

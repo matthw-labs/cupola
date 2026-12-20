@@ -191,11 +191,13 @@ class ImportStationBar extends StatelessWidget {
                     margin: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.m,
                     ),
-                    decoration: BoxDecoration(
+                    decoration: ShapeDecoration(
                       color: index <= activeIndex
                           ? accent.withValues(alpha: 0.45)
                           : colorScheme.outlineVariant,
-                      borderRadius: AppRadius.borderRadiusPill,
+                      shape: RoundedSuperellipseBorder(
+                        borderRadius: AppRadius.borderRadiusPill,
+                      ),
                     ),
                   ),
                 Flexible(
@@ -209,11 +211,13 @@ class ImportStationBar extends StatelessWidget {
                       horizontal: AppSpacing.l,
                       vertical: AppSpacing.s,
                     ),
-                    decoration: BoxDecoration(
+                    decoration: ShapeDecoration(
                       color: index == activeIndex
                           ? accent.withValues(alpha: 0.14)
                           : Colors.transparent,
-                      borderRadius: AppRadius.borderRadiusPill,
+                      shape: RoundedSuperellipseBorder(
+                        borderRadius: AppRadius.borderRadiusPill,
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,

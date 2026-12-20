@@ -298,10 +298,12 @@ class SelectionPill extends StatelessWidget {
       horizontal: AppSpacing.gutter,
       vertical: AppSpacing.m,
     ),
-    decoration: BoxDecoration(
+    decoration: ShapeDecoration(
       color: background,
-      borderRadius: AppRadius.borderRadiusPill,
-      border: Border.all(color: border),
+      shape: RoundedSuperellipseBorder(
+        borderRadius: AppRadius.borderRadiusPill,
+        side: BorderSide(color: border),
+      ),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,

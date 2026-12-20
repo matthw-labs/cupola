@@ -141,7 +141,9 @@ class StoragePoolRow extends StatelessWidget {
       onTap: onTap,
       child: InkWell(
         onTap: onTap,
-        borderRadius: AppRadius.borderRadiusChip,
+        customBorder: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+        ),
         child: Padding(
           padding: EdgeInsets.only(
             top: divided ? AppSpacing.l : AppSpacing.xs,
@@ -170,7 +172,7 @@ class StoragePoolRow extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: AppSpacing.xs),
-              ClipRRect(
+              ClipRSuperellipse(
                 borderRadius: BorderRadius.circular(AppRadius.pill),
                 child: SizedBox(
                   height: 6,
@@ -256,12 +258,14 @@ class _DiskChip extends StatelessWidget {
         horizontal: AppSpacing.l,
         vertical: AppSpacing.m,
       ),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: statusToneFill(
           scheme,
           StatusTone.warning,
         ).withValues(alpha: _wash),
-        borderRadius: AppRadius.borderRadiusControl,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
       ),
       child: Row(
         children: [

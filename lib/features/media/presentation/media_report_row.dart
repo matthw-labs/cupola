@@ -145,9 +145,11 @@ class MediaReportRow extends StatelessWidget {
             Container(
               width: 32,
               height: 32,
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: room.fillQuiet,
-                borderRadius: BorderRadius.circular(AppRadius.chip),
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.chip),
+                ),
               ),
               child: Icon(
                 glyph,

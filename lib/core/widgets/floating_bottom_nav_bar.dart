@@ -494,9 +494,11 @@ class _FloatingBottomNavBarState extends State<FloatingBottomNavBar>
                                 // of the room in front, and no edge: the pill
                                 // says "you are here" and nothing about which
                                 // section "here" is.
-                                decoration: BoxDecoration(
+                                decoration: ShapeDecoration(
                                   color: pill,
-                                  borderRadius: AppRadius.borderRadiusPill,
+                                  shape: RoundedSuperellipseBorder(
+                                    borderRadius: AppRadius.borderRadiusPill,
+                                  ),
                                 ),
                               ),
                             ),
@@ -562,11 +564,13 @@ class FloatingBarSurface extends StatelessWidget {
         : colorScheme.outline.withValues(alpha: 0.85);
 
     return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: AppRadius.borderRadiusPill,
-        boxShadow: AppElevation.glass(colorScheme),
+      decoration: ShapeDecoration(
+        shadows: AppElevation.glass(colorScheme),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusPill,
+        ),
       ),
-      child: ClipRRect(
+      child: ClipRSuperellipse(
         borderRadius: AppRadius.borderRadiusPill,
         // Lit enamel: a sheen of the room in front at its top, gone by
         // 70% of its height, and its pill tinted by the same light
@@ -575,7 +579,7 @@ class FloatingBarSurface extends StatelessWidget {
           builder: (context, sheen, pill) => Container(
             key: surfaceKey,
             height: barHeight,
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
@@ -585,8 +589,10 @@ class FloatingBarSurface extends StatelessWidget {
                 ],
                 stops: const [0, 0.7],
               ),
-              borderRadius: AppRadius.borderRadiusPill,
-              border: Border.all(color: borderColor),
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusPill,
+                side: BorderSide(color: borderColor),
+              ),
             ),
             padding: const EdgeInsets.all(FloatingNavBarMetrics.surfacePadding),
             child: builder(context, pill),
@@ -771,12 +777,14 @@ class NavBadgedIcon extends StatelessWidget {
               ),
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
               alignment: Alignment.center,
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: colors.fill,
-                borderRadius: BorderRadius.circular(AppRadius.pill),
-                border: Border.all(
-                  color: colorScheme.surface,
-                  width: _collarWidth,
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  side: BorderSide(
+                    color: colorScheme.surface,
+                    width: _collarWidth,
+                  ),
                 ),
               ),
               child: Text(

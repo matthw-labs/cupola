@@ -263,15 +263,21 @@ class _TagRow extends StatelessWidget {
       ),
       child: Material(
         color: colorScheme.surface,
-        borderRadius: AppRadius.borderRadiusControl,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
         child: InkWell(
           onTap: onRename,
-          borderRadius: AppRadius.borderRadiusControl,
+          customBorder: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+          ),
           child: Container(
             padding: const EdgeInsets.all(AppSpacing.l),
-            decoration: BoxDecoration(
-              border: Border.all(color: colorScheme.outlineVariant),
-              borderRadius: AppRadius.borderRadiusControl,
+            decoration: ShapeDecoration(
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+                side: BorderSide(color: colorScheme.outlineVariant),
+              ),
             ),
             child: Row(
               children: [

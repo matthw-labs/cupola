@@ -107,7 +107,7 @@ void main() {
   });
 
   group('the bar in a lit room', () {
-    Future<BoxDecoration> surface(WidgetTester tester, Color? light) async {
+    Future<ShapeDecoration> surface(WidgetTester tester, Color? light) async {
       final board = FrontRoomLight();
       addTearDown(board.dispose);
       await tester.pumpWidget(
@@ -141,7 +141,7 @@ void main() {
       final box = tester.widget<Container>(
         find.byKey(const ValueKey('floating-nav-surface')),
       );
-      return box.decoration! as BoxDecoration;
+      return box.decoration! as ShapeDecoration;
     }
 
     Color pill(WidgetTester tester) =>
@@ -150,7 +150,7 @@ void main() {
                       find.byKey(const ValueKey('floating-nav-indicator')),
                     )
                     .decoration
-                as BoxDecoration)
+                as ShapeDecoration)
             .color)!;
 
     testWidgets('the enamel carries a sheen of the light at its top and the '

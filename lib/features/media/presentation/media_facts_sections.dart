@@ -109,7 +109,7 @@ class _Logo extends StatelessWidget {
     final path = this.path;
     return SizedBox.square(
       dimension: _size,
-      child: ClipRRect(
+      child: ClipRSuperellipse(
         borderRadius: BorderRadius.circular(AppRadius.xs),
         child: path == null || path.isEmpty
             ? glyph

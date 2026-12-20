@@ -190,9 +190,11 @@ class _CommandCard extends StatelessWidget {
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(AppSpacing.l),
-                    decoration: BoxDecoration(
+                    decoration: ShapeDecoration(
                       color: tone.withValues(alpha: 0.1),
-                      borderRadius: AppRadius.borderRadiusChip,
+                      shape: RoundedSuperellipseBorder(
+                        borderRadius: AppRadius.borderRadiusChip,
+                      ),
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -330,9 +332,11 @@ class _SubmittedFileRow extends StatelessWidget {
                 width: 36,
                 height: 36,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: tone.withValues(alpha: 0.14),
-                  borderRadius: AppRadius.borderRadiusChip,
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: AppRadius.borderRadiusChip,
+                  ),
                 ),
                 child: command.isActive
                     ? SizedBox.square(

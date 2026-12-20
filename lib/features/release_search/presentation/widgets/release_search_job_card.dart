@@ -275,13 +275,15 @@ class _Pill extends StatelessWidget {
         horizontal: AppSpacing.m,
         vertical: AppSpacing.xs,
       ),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(AppRadius.thumb),
-        border: Border.all(
-          color: tone == StatusTone.neutral
-              ? colors.outlineVariant
-              : toneColor.withValues(alpha: 0.28),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.thumb),
+          side: BorderSide(
+            color: tone == StatusTone.neutral
+                ? colors.outlineVariant
+                : toneColor.withValues(alpha: 0.28),
+          ),
         ),
       ),
       child: Row(

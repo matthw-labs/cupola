@@ -314,10 +314,12 @@ class ServiceOverviewSection extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.m),
             DecoratedBox(
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: room.door,
-                border: Border.all(color: room.hair),
-                borderRadius: BorderRadius.circular(AppRadius.group),
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.group),
+                  side: BorderSide(color: room.hair),
+                ),
               ),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
@@ -341,12 +343,14 @@ class ServiceOverviewSection extends StatelessWidget {
         AppSpacing.l,
       ),
       child: DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: room.slab,
-          borderRadius: BorderRadius.circular(AppRadius.slab),
-          border: Border.all(color: room.hair),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(AppRadius.slab),
+            side: BorderSide(color: room.hair),
+          ),
         ),
-        child: ClipRRect(
+        child: ClipRSuperellipse(
           borderRadius: BorderRadius.circular(AppRadius.slab),
           child: Stack(
             children: [
@@ -638,7 +642,9 @@ class ServiceOverviewRow extends StatelessWidget {
       onTap: door,
       child: InkWell(
         onTap: door,
-        borderRadius: AppRadius.borderRadiusChip,
+        customBorder: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+        ),
         // The name and the tap are the node above's.
         excludeFromSemantics: true,
         child: ConstrainedBox(
@@ -837,10 +843,12 @@ class _InitialsPlate extends StatelessWidget {
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.fillStrong,
-        borderRadius: AppRadius.borderRadiusChip,
-        border: Border.all(color: room.edge),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+          side: BorderSide(color: room.edge),
+        ),
       ),
       child: Center(
         // Scaled down into the plate, never out of it: the plate is 36 wide
@@ -1147,10 +1155,12 @@ class _LensChip extends StatelessWidget {
         horizontal: AppSpacing.m,
         vertical: AppSpacing.x2s,
       ),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: colorScheme.surfaceContainer,
-        borderRadius: AppRadius.borderRadiusChip,
-        border: Border.all(color: colorScheme.outlineVariant),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+          side: BorderSide(color: colorScheme.outlineVariant),
+        ),
       ),
       child: Text(
         label,
@@ -2188,10 +2198,12 @@ class DownloadOverviewNotice extends StatelessWidget {
       ),
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.l),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: room.door,
-          border: Border.all(color: room.hair),
-          borderRadius: BorderRadius.circular(AppRadius.door),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(AppRadius.door),
+            side: BorderSide(color: room.hair),
+          ),
         ),
         child: Builder(
           builder: (context) {

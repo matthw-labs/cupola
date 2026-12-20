@@ -238,10 +238,12 @@ class _Panel extends StatelessWidget {
     final actions = panel.actions;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.gutter),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.door,
-        borderRadius: BorderRadius.circular(AppRadius.door),
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.door),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -317,7 +319,7 @@ class _Panel extends StatelessWidget {
           if (panel.progress case final progress?) ...[
             const SizedBox(height: AppSpacing.l),
             ExcludeSemantics(
-              child: ClipRRect(
+              child: ClipRSuperellipse(
                 borderRadius: AppRadius.borderRadiusXs,
                 child: LinearProgressIndicator(
                   value: progress.clamp(0, 1),

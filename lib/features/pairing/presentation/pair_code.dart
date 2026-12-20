@@ -25,10 +25,12 @@ class PairCodeSlot extends StatelessWidget {
       child: SizedBox.square(
         dimension: side,
         child: DecoratedBox(
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: colorScheme.surfaceContainer,
-            borderRadius: BorderRadius.circular(AppRadius.control),
-            border: Border.all(color: colorScheme.outlineVariant),
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(AppRadius.control),
+              side: BorderSide(color: colorScheme.outlineVariant),
+            ),
           ),
           child: Center(child: child),
         ),

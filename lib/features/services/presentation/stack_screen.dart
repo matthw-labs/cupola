@@ -340,9 +340,11 @@ class _HealthStrip extends StatelessWidget {
               if (index > 0) const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: DecoratedBox(
-                  decoration: BoxDecoration(
+                  decoration: ShapeDecoration(
                     color: color.withValues(alpha: 0.8),
-                    borderRadius: BorderRadius.circular(AppRadius.hair),
+                    shape: RoundedSuperellipseBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.hair),
+                    ),
                   ),
                 ),
               ),

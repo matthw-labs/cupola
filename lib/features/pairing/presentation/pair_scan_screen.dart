@@ -206,7 +206,7 @@ class _WindowScrim extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final hole = RRect.fromRectAndRadius(
+    final hole = RSuperellipse.fromRectAndRadius(
       window,
       const Radius.circular(AppRadius.button),
     );
@@ -214,11 +214,11 @@ class _WindowScrim extends CustomPainter {
       Path.combine(
         PathOperation.difference,
         Path()..addRect(Offset.zero & size),
-        Path()..addRRect(hole),
+        Path()..addRSuperellipse(hole),
       ),
       Paint()..color = Colors.black.withValues(alpha: 0.55),
     );
-    canvas.drawRRect(
+    canvas.drawRSuperellipse(
       hole,
       Paint()
         ..color = Colors.white

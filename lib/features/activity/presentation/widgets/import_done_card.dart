@@ -411,9 +411,11 @@ class _EpisodeGrid extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                             horizontal: AppSpacing.xs,
                           ),
-                          decoration: BoxDecoration(
+                          decoration: ShapeDecoration(
                             color: color.withValues(alpha: 0.22),
-                            borderRadius: AppRadius.borderRadiusXs,
+                            shape: RoundedSuperellipseBorder(
+                              borderRadius: AppRadius.borderRadiusXs,
+                            ),
                           ),
                           // Sized by its number: a centred child with no
                           // factor would take the whole row.

@@ -117,7 +117,7 @@ class _PoolCard extends StatelessWidget {
             ),
             if (used != null) ...[
               const SizedBox(height: AppSpacing.m),
-              ClipRRect(
+              ClipRSuperellipse(
                 borderRadius: BorderRadius.circular(AppRadius.hair),
                 child: LinearProgressIndicator(
                   value: used,

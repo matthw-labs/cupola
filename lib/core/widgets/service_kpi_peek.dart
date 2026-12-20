@@ -437,10 +437,12 @@ class _KpiCard extends StatelessWidget {
     final card = Container(
       constraints: const BoxConstraints(minWidth: 104),
       padding: _padding,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.slab,
-        borderRadius: BorderRadius.circular(AppRadius.door),
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.door),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -520,10 +522,12 @@ class _KpiSkeletonCard extends StatelessWidget {
         AppSpacing.gutter,
         AppSpacing.l,
       ),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.slab,
-        borderRadius: BorderRadius.circular(AppRadius.door),
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.door),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,

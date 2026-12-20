@@ -97,10 +97,12 @@ class MediaFindScopeControl extends StatelessWidget {
       ),
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.x2s),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: room.fillQuiet,
-          borderRadius: AppRadius.borderRadiusPill,
-          border: Border.all(color: room.hair),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusPill,
+            side: BorderSide(color: room.hair),
+          ),
         ),
         child: Row(
           spacing: AppSpacing.x2s,
@@ -145,7 +147,9 @@ class _Cell extends StatelessWidget {
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
-        borderRadius: AppRadius.borderRadiusPill,
+        customBorder: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusPill,
+        ),
         child: Container(
           constraints: const BoxConstraints(minHeight: DesignTokens.sizeTouch),
           alignment: Alignment.center,
@@ -153,11 +157,13 @@ class _Cell extends StatelessWidget {
             horizontal: AppSpacing.m,
             vertical: AppSpacing.m,
           ),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: selected ? room.fillStrong : null,
-            borderRadius: AppRadius.borderRadiusPill,
-            border: Border.all(
-              color: selected ? room.edge : Colors.transparent,
+            shape: RoundedSuperellipseBorder(
+              borderRadius: AppRadius.borderRadiusPill,
+              side: BorderSide(
+                color: selected ? room.edge : Colors.transparent,
+              ),
             ),
           ),
           child: Text(

@@ -954,10 +954,12 @@ Widget _readoutSlab(BuildContext context, List<Widget> rows) {
     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
     child: Container(
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.door,
-        borderRadius: BorderRadius.circular(AppRadius.group),
-        border: Border.all(color: room.fillControl),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.group),
+          side: BorderSide(color: room.fillControl),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

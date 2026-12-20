@@ -237,7 +237,7 @@ class DownloadQueueTile extends StatelessWidget {
                 : surface,
             shape: _inGroup
                 ? null
-                : RoundedRectangleBorder(
+                : RoundedSuperellipseBorder(
                     borderRadius: AppRadius.borderRadiusControl,
                     side: BorderSide(
                       color: selected
@@ -320,7 +320,7 @@ class DownloadQueueTile extends StatelessWidget {
                     if (progress != null) ...[
                       const SizedBox(height: AppSpacing.xs),
                       ExcludeSemantics(
-                        child: ClipRRect(
+                        child: ClipRSuperellipse(
                           borderRadius: AppRadius.borderRadiusXs,
                           child: LinearProgressIndicator(
                             value: progress!.clamp(0, 1),
@@ -468,10 +468,12 @@ class _SelectionBleed extends StatelessWidget {
           top: -AppSpacing.m,
           bottom: AppSpacing.l - AppSpacing.m,
           child: DecoratedBox(
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: Color.alphaBlend(accent.withValues(alpha: 0.08), surface),
-              borderRadius: AppRadius.borderRadiusControl,
-              border: Border.all(color: accent.withValues(alpha: 0.4)),
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+                side: BorderSide(color: accent.withValues(alpha: 0.4)),
+              ),
             ),
           ),
         ),
@@ -502,7 +504,9 @@ class _MaybeInk extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       onLongPress: onLongPress,
-      borderRadius: AppRadius.borderRadiusControl,
+      customBorder: RoundedSuperellipseBorder(
+        borderRadius: AppRadius.borderRadiusControl,
+      ),
       excludeFromSemantics: true,
       child: child,
     );

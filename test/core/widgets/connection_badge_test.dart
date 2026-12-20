@@ -26,7 +26,10 @@ void main() {
         matching: find.byType(Container),
       ),
     );
-    final decoration = box.decoration! as BoxDecoration;
-    expect(decoration.borderRadius, BorderRadius.circular(AppRadius.thumb));
+    final decoration = box.decoration! as ShapeDecoration;
+    expect(
+      (decoration.shape as RoundedSuperellipseBorder).borderRadius,
+      BorderRadius.circular(AppRadius.thumb),
+    );
   });
 }

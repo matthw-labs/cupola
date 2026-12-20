@@ -1286,24 +1286,34 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: room.fillQuiet,
-        border: OutlineInputBorder(
-          borderRadius: AppRadius.borderRadiusField,
+        border: ShapedInputBorder(
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusField,
+          ),
           borderSide: BorderSide(color: room.edge),
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: AppRadius.borderRadiusField,
+        enabledBorder: ShapedInputBorder(
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusField,
+          ),
           borderSide: BorderSide(color: room.edge),
         ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: AppRadius.borderRadiusField,
+        focusedBorder: ShapedInputBorder(
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusField,
+          ),
           borderSide: BorderSide(color: room.focus, width: 1.5),
         ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: AppRadius.borderRadiusField,
+        errorBorder: ShapedInputBorder(
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusField,
+          ),
           borderSide: BorderSide(color: fault, width: 1.5),
         ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: AppRadius.borderRadiusField,
+        focusedErrorBorder: ShapedInputBorder(
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusField,
+          ),
           borderSide: BorderSide(color: fault, width: 1.5),
         ),
         errorStyle: textTheme.bodySmall!.copyWith(color: fault),

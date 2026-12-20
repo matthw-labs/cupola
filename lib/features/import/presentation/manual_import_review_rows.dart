@@ -37,9 +37,11 @@ class IdentityCodeChip extends StatelessWidget {
         horizontal: AppSpacing.m,
         vertical: AppSpacing.x2s,
       ),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: accent.withValues(alpha: 0.14),
-        borderRadius: AppRadius.borderRadiusChip,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+        ),
       ),
       child: Text(
         code,
@@ -155,7 +157,9 @@ class ReadyGroupHeader extends StatelessWidget {
               child: InkWell(
                 onTap: onToggleExpanded,
                 excludeFromSemantics: true,
-                borderRadius: AppRadius.borderRadiusChip,
+                customBorder: RoundedSuperellipseBorder(
+                  borderRadius: AppRadius.borderRadiusChip,
+                ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     vertical: AppSpacing.m,
@@ -520,9 +524,11 @@ class RowNote extends StatelessWidget {
         horizontal: AppSpacing.m,
         vertical: AppSpacing.xs,
       ),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: tone.withValues(alpha: 0.1),
-        borderRadius: AppRadius.borderRadiusChip,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

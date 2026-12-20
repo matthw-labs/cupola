@@ -21,11 +21,13 @@ class AppSheetHandle extends StatelessWidget {
         width: 36,
         height: 4,
         margin: const EdgeInsets.symmetric(vertical: AppSpacing.m),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: Theme.of(
             context,
           ).colorScheme.onSurfaceVariant.withValues(alpha: 0.35),
-          borderRadius: AppRadius.borderRadiusPill,
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusPill,
+          ),
         ),
       ),
     );
@@ -65,9 +67,11 @@ class AppSheetHeader extends StatelessWidget {
           Container(
             width: 40,
             height: 40,
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: accentColor.withValues(alpha: 0.14),
-              borderRadius: AppRadius.borderRadiusControl,
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+              ),
             ),
             // The glyph is measured against its 14% tile over the sheet's
             // own container, not painted in the raw brand byte.

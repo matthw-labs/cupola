@@ -260,9 +260,11 @@ class ArrivedCard extends StatelessWidget {
               height: artHeight,
               child: art.isEmpty
                   ? DecoratedBox(
-                      decoration: BoxDecoration(
+                      decoration: ShapeDecoration(
                         color: room.fillQuiet,
-                        borderRadius: AppRadius.borderRadiusControl,
+                        shape: RoundedSuperellipseBorder(
+                          borderRadius: AppRadius.borderRadiusControl,
+                        ),
                       ),
                       child: Icon(
                         entry.service.icon,
@@ -270,7 +272,7 @@ class ArrivedCard extends StatelessWidget {
                         color: room.inkSecondary,
                       ),
                     )
-                  : ClipRRect(
+                  : ClipRSuperellipse(
                       borderRadius: AppRadius.borderRadiusControl,
                       child: ContentCard(imageUrl: art),
                     ),
@@ -307,9 +309,11 @@ class _ArrivedSkeleton extends StatelessWidget {
     Widget bar(double width) => Container(
       width: width,
       height: 10,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.fillQuiet,
-        borderRadius: AppRadius.borderRadiusChip,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+        ),
       ),
     );
     // The rail's shape runs off the slab as the rail does.
@@ -327,9 +331,11 @@ class _ArrivedSkeleton extends StatelessWidget {
                 children: [
                   Container(
                     height: ArrivedCard.artHeight,
-                    decoration: BoxDecoration(
+                    decoration: ShapeDecoration(
                       color: room.fillQuiet,
-                      borderRadius: AppRadius.borderRadiusControl,
+                      shape: RoundedSuperellipseBorder(
+                        borderRadius: AppRadius.borderRadiusControl,
+                      ),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.m),

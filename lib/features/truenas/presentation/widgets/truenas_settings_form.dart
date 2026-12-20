@@ -547,9 +547,11 @@ class _RefusalBanner extends StatelessWidget {
     final amber = statusToneColor(scheme, StatusTone.warning);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.l),
-      decoration: BoxDecoration(
-        border: Border.all(color: amber),
-        borderRadius: BorderRadius.circular(AppSpacing.m),
+      decoration: ShapeDecoration(
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.m),
+          side: BorderSide(color: amber),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

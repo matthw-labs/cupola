@@ -806,10 +806,12 @@ class _WithoutSeerr extends ConsumerWidget {
               maxWidth: AppBreakpoints.readingWell,
             ),
             padding: const EdgeInsets.all(AppSpacing.x2l),
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: room.slab,
-              borderRadius: BorderRadius.circular(AppRadius.group),
-              border: Border.all(color: room.hair),
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(AppRadius.group),
+                side: BorderSide(color: room.hair),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

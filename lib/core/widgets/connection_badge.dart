@@ -55,10 +55,12 @@ class ConnectionBadge extends StatelessWidget {
         horizontal: AppSpacing.s,
         vertical: AppSpacing.x2s,
       ),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: accent.withValues(alpha: _tintAlpha),
-        borderRadius: BorderRadius.circular(AppRadius.thumb),
-        border: Border.all(color: accent.withValues(alpha: _edgeAlpha)),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.thumb),
+          side: BorderSide(color: accent.withValues(alpha: _edgeAlpha)),
+        ),
       ),
       child: Text(label, style: AppTheme.chrome(context, color: ink)),
     );

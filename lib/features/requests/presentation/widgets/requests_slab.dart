@@ -15,10 +15,12 @@ class RequestsSlab extends StatelessWidget {
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.slab,
-        borderRadius: BorderRadius.circular(AppRadius.slab),
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.slab),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(

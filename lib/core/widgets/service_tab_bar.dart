@@ -271,10 +271,12 @@ class _Identity extends StatelessWidget {
           child: Container(
             width: _markTile,
             height: _markTile,
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: room.fillStrong,
-              borderRadius: BorderRadius.circular(AppRadius.plate),
-              border: Border.all(color: room.edge),
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(AppRadius.plate),
+                side: BorderSide(color: room.edge),
+              ),
             ),
             child: Icon(
               service.icon,
@@ -372,7 +374,9 @@ class _Tab extends StatelessWidget {
       child: ExcludeSemantics(
         child: InkWell(
           onTap: selected ? null : onTap,
-          borderRadius: AppRadius.borderRadiusPill,
+          customBorder: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusPill,
+          ),
           child: ConstrainedBox(
             // The floor for a touch target, even for a two-letter label.
             constraints: const BoxConstraints(minWidth: 44),
@@ -393,9 +397,11 @@ class _Tab extends StatelessWidget {
                     child: Container(
                       key: const ValueKey('service-tab-pill'),
                       height: pillHeight,
-                      decoration: BoxDecoration(
+                      decoration: ShapeDecoration(
                         color: CupolaRoom.of(context).fillStrong,
-                        borderRadius: AppRadius.borderRadiusPill,
+                        shape: RoundedSuperellipseBorder(
+                          borderRadius: AppRadius.borderRadiusPill,
+                        ),
                       ),
                     ),
                   ),

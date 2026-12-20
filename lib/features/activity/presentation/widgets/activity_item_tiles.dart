@@ -88,7 +88,7 @@ class QueueItemTile extends StatelessWidget {
                         padding: const EdgeInsets.only(top: AppSpacing.m),
                         child: SizedBox(
                           width: 96,
-                          child: ClipRRect(
+                          child: ClipRSuperellipse(
                             borderRadius: AppRadius.borderRadiusPill,
                             child: LinearProgressIndicator(
                               value: progress,
@@ -179,9 +179,11 @@ class GlobalActivityItemTile extends StatelessWidget {
             Container(
               width: 42,
               height: 56,
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: ServiceTheme.fromAccent(accent).softContainer,
-                borderRadius: AppRadius.borderRadiusChip,
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: AppRadius.borderRadiusChip,
+                ),
               ),
               child: Icon(
                 icon,
@@ -274,7 +276,7 @@ class GlobalActivityItemTile extends StatelessWidget {
                   ],
                   if (item.progress != null) ...[
                     const SizedBox(height: AppSpacing.m),
-                    ClipRRect(
+                    ClipRSuperellipse(
                       borderRadius: AppRadius.borderRadiusPill,
                       child: LinearProgressIndicator(
                         value: item.progress,
@@ -737,7 +739,7 @@ class _DesktopActivityRowState extends ConsumerState<_DesktopActivityRow> {
                     ),
                     if (progress != null) ...[
                       const SizedBox(height: AppSpacing.xs),
-                      ClipRRect(
+                      ClipRSuperellipse(
                         borderRadius: AppRadius.borderRadiusXs,
                         child: LinearProgressIndicator(
                           value: progress,
@@ -857,12 +859,14 @@ class _PromotedRowAction extends ConsumerWidget {
           child: InkWell(
             onTap: onTap,
             excludeFromSemantics: true,
-            borderRadius: AppRadius.borderRadiusXs,
+            customBorder: RoundedSuperellipseBorder(
+              borderRadius: AppRadius.borderRadiusXs,
+            ),
             child: Center(
               child: ExcludeSemantics(
                 child: DecoratedBox(
                   decoration: ShapeDecoration(
-                    shape: RoundedRectangleBorder(
+                    shape: RoundedSuperellipseBorder(
                       borderRadius: AppRadius.borderRadiusXs,
                       side: BorderSide(color: colorScheme.outline),
                     ),

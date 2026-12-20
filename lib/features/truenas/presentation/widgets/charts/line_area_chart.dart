@@ -84,9 +84,11 @@ class LineAreaChart extends StatelessWidget {
                   Container(
                     width: 10,
                     height: 10,
-                    decoration: BoxDecoration(
+                    decoration: ShapeDecoration(
                       color: s.color,
-                      borderRadius: BorderRadius.circular(AppRadius.hair),
+                      shape: RoundedSuperellipseBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.hair),
+                      ),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.xs),

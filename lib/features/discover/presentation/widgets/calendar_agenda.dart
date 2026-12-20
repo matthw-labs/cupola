@@ -173,7 +173,7 @@ class CalendarRow extends StatelessWidget {
             builder: (context, box) => Row(
               children: [
                 Expanded(
-                  child: ClipRRect(
+                  child: ClipRSuperellipse(
                     borderRadius: BorderRadius.circular(AppRadius.pill),
                     child: LinearProgressIndicator(
                       value: progress.clamp(0, 1).toDouble(),
@@ -205,7 +205,7 @@ class CalendarRow extends StatelessWidget {
       ],
     );
     final size = _requester ? _posterLarge : _poster;
-    final poster = ClipRRect(
+    final poster = ClipRSuperellipse(
       borderRadius: BorderRadius.circular(AppRadius.thumb),
       child: SizedBox.fromSize(
         size: event.kind == CalendarKind.album ? Size.square(size.width) : size,
@@ -414,11 +414,13 @@ class CalendarDayGroup extends StatelessWidget {
           curve: AppAnimation.standardCurve,
           margin: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: room.slab,
-            borderRadius: BorderRadius.circular(AppRadius.group),
-            border: Border.all(
-              color: highlighted ? room.inkSecondary : room.hair,
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(AppRadius.group),
+              side: BorderSide(
+                color: highlighted ? room.inkSecondary : room.hair,
+              ),
             ),
           ),
           child: Column(
@@ -545,10 +547,12 @@ class _Initials extends StatelessWidget {
         .map((word) => word[0].toUpperCase())
         .join();
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.raised,
-        border: Border.all(color: room.hair),
-        borderRadius: BorderRadius.circular(AppRadius.thumb),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.thumb),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xs),

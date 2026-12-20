@@ -162,10 +162,12 @@ class FileInfoSection extends StatelessWidget {
 
 enum _FileInfoShape { titledFolder, folder, file, missing }
 
-BoxDecoration _plate(ColorScheme colorScheme) => BoxDecoration(
+ShapeDecoration _plate(ColorScheme colorScheme) => ShapeDecoration(
   color: colorScheme.surfaceContainer,
-  borderRadius: BorderRadius.circular(AppRadius.chip),
-  border: Border.all(color: colorScheme.outlineVariant),
+  shape: RoundedSuperellipseBorder(
+    borderRadius: BorderRadius.circular(AppRadius.chip),
+    side: BorderSide(color: colorScheme.outlineVariant),
+  ),
 );
 
 const _platePadding = EdgeInsets.symmetric(
@@ -182,9 +184,11 @@ Widget _well(ColorScheme colorScheme, IconData icon, Color iconColor) =>
     Container(
       width: 38,
       height: 54,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(AppRadius.thumb),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.thumb),
+        ),
       ),
       child: Icon(icon, size: DesignTokens.sizeIcon, color: iconColor),
     );

@@ -99,10 +99,12 @@ class PageTabs<T> extends StatelessWidget {
               values.sublist(start, (start + columns).clamp(0, values.length)),
           ];
           return DecoratedBox(
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: room.fillQuiet,
-              borderRadius: BorderRadius.circular(_radius),
-              border: Border.all(color: room.hair),
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(_radius),
+                side: BorderSide(color: room.hair),
+              ),
             ),
             child: Padding(
               padding: const EdgeInsets.all(1),
@@ -194,7 +196,9 @@ class _Segment extends StatelessWidget {
                   HapticFeedback.selectionClick();
                   onTap();
                 },
-          borderRadius: BorderRadius.circular(PageTabs._radius - 1),
+          customBorder: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(PageTabs._radius - 1),
+          ),
           child: Padding(
             padding: const EdgeInsets.all(PageTabs._inset),
             child: AnimatedContainer(
@@ -208,9 +212,9 @@ class _Segment extends StatelessWidget {
                 horizontal: PageTabs._labelPadding,
                 vertical: AppSpacing.x2s,
               ),
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: selected ? scheme.primary : Colors.transparent,
-                borderRadius: radius,
+                shape: RoundedSuperellipseBorder(borderRadius: radius),
               ),
               child: AnimatedDefaultTextStyle(
                 duration: duration,

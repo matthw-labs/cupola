@@ -119,18 +119,21 @@ class MediaPosterCard extends StatelessWidget {
         : fallback();
     Widget clippedImage({Size? decodeBox}) => _circular
         ? ClipOval(child: image(decodeBox: decodeBox))
-        : ClipRRect(
+        : ClipRSuperellipse(
             borderRadius: effectiveBorderRadius,
             child: image(decodeBox: decodeBox),
           );
 
     Widget content(List<BoxShadow> shadow, {Size? decodeBox}) {
       Widget child = DecoratedBox(
-        decoration: BoxDecoration(
-          shape: _circular ? BoxShape.circle : BoxShape.rectangle,
-          borderRadius: _circular ? null : effectiveBorderRadius,
-          boxShadow: shadow,
-        ),
+        decoration: _circular
+            ? BoxDecoration(shape: BoxShape.circle, boxShadow: shadow)
+            : ShapeDecoration(
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: effectiveBorderRadius,
+                ),
+                shadows: shadow,
+              ),
         child: clippedImage(decodeBox: decodeBox),
       );
       if (hasImage) {

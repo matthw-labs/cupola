@@ -43,10 +43,12 @@ class IssueTitleCard extends StatelessWidget {
         horizontal: AppSpacing.l,
         vertical: AppSpacing.row,
       ),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.door,
-        borderRadius: BorderRadius.circular(AppRadius.door),
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.door),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Row(
         children: [
@@ -223,14 +225,16 @@ class IssueReplyBubble extends StatelessWidget {
                     horizontal: AppSpacing.gutter,
                     vertical: AppSpacing.row,
                   ),
-                  decoration: BoxDecoration(
+                  decoration: ShapeDecoration(
                     color: own ? room.fillControl : room.fillQuiet,
-                    border: Border.all(color: room.hair),
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(AppRadius.xs),
-                      topRight: Radius.circular(AppRadius.bubble),
-                      bottomLeft: Radius.circular(AppRadius.bubble),
-                      bottomRight: Radius.circular(AppRadius.bubble),
+                    shape: RoundedSuperellipseBorder(
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(AppRadius.xs),
+                        topRight: Radius.circular(AppRadius.bubble),
+                        bottomLeft: Radius.circular(AppRadius.bubble),
+                        bottomRight: Radius.circular(AppRadius.bubble),
+                      ),
+                      side: BorderSide(color: room.hair),
                     ),
                   ),
                   child: Text(
@@ -508,10 +512,12 @@ class _SendButton extends StatelessWidget {
     final plate = Container(
       width: 52,
       height: 52,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.fillControl,
-        borderRadius: BorderRadius.circular(AppRadius.control),
-        border: Border.all(color: room.edge),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.control),
+          side: BorderSide(color: room.edge),
+        ),
       ),
       child: Center(child: glyph),
     );
@@ -573,9 +579,11 @@ class IssueFileRow extends StatelessWidget {
               Container(
                 width: 32,
                 height: 32,
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: room.fillQuiet,
-                  borderRadius: BorderRadius.circular(AppRadius.chip),
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.chip),
+                  ),
                 ),
                 child: Icon(
                   file.episode ? Icons.tv_outlined : Icons.movie_outlined,

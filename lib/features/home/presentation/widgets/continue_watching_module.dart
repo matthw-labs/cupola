@@ -240,7 +240,7 @@ class ContinueWatchingRow extends ConsumerWidget {
     // At a large reading size the words take the slab's width under the
     // picture, rather than a third of it beside.
     final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.3;
-    final picture = ClipRRect(
+    final picture = ClipRSuperellipse(
       borderRadius: AppRadius.borderRadiusChip,
       child: SizedBox.fromSize(
         size: thumb,
@@ -374,7 +374,9 @@ class _WhoAreYou extends ConsumerWidget {
       hint: line,
       excludeSemantics: true,
       child: InkWell(
-        borderRadius: AppRadius.borderRadiusControl,
+        customBorder: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
         onTap: () => openSettings(
           context,
           ref,
@@ -383,9 +385,11 @@ class _WhoAreYou extends ConsumerWidget {
         child: Container(
           constraints: const BoxConstraints(minHeight: 44),
           padding: const EdgeInsets.all(AppSpacing.l),
-          decoration: BoxDecoration(
-            borderRadius: AppRadius.borderRadiusControl,
-            border: Border.all(color: room.hair),
+          decoration: ShapeDecoration(
+            shape: RoundedSuperellipseBorder(
+              borderRadius: AppRadius.borderRadiusControl,
+              side: BorderSide(color: room.hair),
+            ),
           ),
           child: Row(
             children: [

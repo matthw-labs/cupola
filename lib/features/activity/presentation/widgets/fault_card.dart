@@ -308,7 +308,7 @@ class _FaultCardState extends State<FaultCard> {
           ],
           if (card.progress case final progress?) ...[
             const SizedBox(height: AppSpacing.m),
-            ClipRRect(
+            ClipRSuperellipse(
               borderRadius: BorderRadius.circular(AppRadius.pill),
               child: LinearProgressIndicator(
                 value: progress.clamp(0, 1).toDouble(),
@@ -662,7 +662,7 @@ class _Running extends StatelessWidget {
             Text(running.text, style: AppType.label.copyWith(color: blue)),
             if (progress != null) ...[
               const SizedBox(height: AppSpacing.xs),
-              ClipRRect(
+              ClipRSuperellipse(
                 borderRadius: BorderRadius.circular(AppRadius.pill),
                 child: LinearProgressIndicator(
                   value: progress.clamp(0, 1).toDouble(),
@@ -783,10 +783,12 @@ class FaultEvidence extends StatelessWidget {
         facts.skip(start).take(_perRow).toList(),
     ];
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.fillQuiet,
-        borderRadius: BorderRadius.circular(AppRadius.control),
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.control),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Column(
         children: [

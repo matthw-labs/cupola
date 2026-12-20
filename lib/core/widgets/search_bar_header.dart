@@ -224,7 +224,7 @@ class _SearchBarHeaderState extends State<SearchBarHeader> {
             // is (`inputDecorationTheme`): the keyboard's place is never only a
             // caret.
             shape: WidgetStateProperty.resolveWith(
-              (states) => RoundedRectangleBorder(
+              (states) => RoundedSuperellipseBorder(
                 borderRadius: AppRadius.borderRadiusControl,
                 side: states.contains(WidgetState.focused)
                     ? BorderSide(

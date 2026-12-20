@@ -92,9 +92,13 @@ void main() {
         final pill = tester.widget<DecoratedBox>(
           find.byKey(const ValueKey('floating-nav-indicator')),
         );
-        final decoration = pill.decoration as BoxDecoration;
+        final decoration = pill.decoration as ShapeDecoration;
         expect(decoration.color, CupolaRoom.dark.fillStrong);
-        expect(decoration.border, isNull, reason: 'no accent edge');
+        expect(
+          (decoration.shape as RoundedSuperellipseBorder).side,
+          BorderSide.none,
+          reason: 'no accent edge',
+        );
       }
     });
 
@@ -745,7 +749,7 @@ void main() {
         await pumpBadged(tester, selectedIndex: 0, count: 3);
         final scheme = AppTheme.lightTheme().colorScheme;
         final disc = tester.widget<Container>(badge());
-        expect((disc.decoration! as BoxDecoration).color, scheme.primary);
+        expect((disc.decoration! as ShapeDecoration).color, scheme.primary);
         final numeral = tester.widget<Text>(
           find.descendant(of: badge(), matching: find.text('3')),
         );

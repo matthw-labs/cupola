@@ -223,7 +223,7 @@ class StreamSessionCard extends StatelessWidget {
     // its own inset inside the clip.
     return AppCard.filled(
       padding: EdgeInsets.zero,
-      child: ClipRRect(
+      child: ClipRSuperellipse(
         borderRadius: AppRadius.borderRadiusSlab,
         child: Stack(
           children: [
@@ -504,7 +504,7 @@ class _ProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
+    return ClipRSuperellipse(
       borderRadius: BorderRadius.circular(AppRadius.pill),
       child: LinearProgressIndicator(
         value: progress,

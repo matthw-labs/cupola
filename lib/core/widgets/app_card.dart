@@ -316,7 +316,7 @@ class AppCard extends StatelessWidget {
       // costs no layout, where the untappable branch's `BoxDecoration.border`
       // insets its child 1px per side. Keeping the Material means a card does
       // not change interior height when it gains or loses an `onTap`.
-      final shape = RoundedRectangleBorder(
+      final shape = RoundedSuperellipseBorder(
         borderRadius: effectiveBorderRadius,
         side: edge,
       );
@@ -350,9 +350,11 @@ class AppCard extends StatelessWidget {
       final Widget body = shadows == null
           ? material
           : DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: effectiveBorderRadius,
-                boxShadow: shadows,
+              decoration: ShapeDecoration(
+                shadows: shadows,
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: effectiveBorderRadius,
+                ),
               ),
               child: material,
             );
@@ -379,14 +381,16 @@ class AppCard extends StatelessWidget {
     // tappable branch's shape, the stroke costs no layout.
     return _spoken(
       Container(
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: bgColor,
-          borderRadius: effectiveBorderRadius,
-          boxShadow: shadows,
+          shadows: shadows,
+          shape: RoundedSuperellipseBorder(borderRadius: effectiveBorderRadius),
         ),
-        foregroundDecoration: BoxDecoration(
-          borderRadius: effectiveBorderRadius,
-          border: Border.fromBorderSide(edge),
+        foregroundDecoration: ShapeDecoration(
+          shape: RoundedSuperellipseBorder(
+            borderRadius: effectiveBorderRadius,
+            side: edge,
+          ),
         ),
         clipBehavior: glow != null ? Clip.antiAlias : Clip.none,
         child: wrapWithGlow(Padding(padding: effectivePadding, child: child)),
@@ -530,9 +534,11 @@ class SettingsCard extends StatelessWidget {
             child: Container(
               width: 36,
               height: 36,
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: leadingTheme.softContainer,
-                borderRadius: AppRadius.borderRadiusChip,
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: AppRadius.borderRadiusChip,
+                ),
               ),
               child: IconTheme(
                 data: IconThemeData(
@@ -661,7 +667,7 @@ class SettingsGroupCard extends StatelessWidget {
       backgroundColor: colorScheme.surfaceContainer,
       borderColor: colorScheme.outlineVariant,
       borderRadius: AppRadius.borderRadiusButton,
-      child: ClipRRect(
+      child: ClipRSuperellipse(
         borderRadius: AppRadius.borderRadiusButton,
         child: Column(
           mainAxisSize: MainAxisSize.min,

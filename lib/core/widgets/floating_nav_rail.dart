@@ -118,16 +118,18 @@ class FloatingNavRail extends StatelessWidget {
     // its pill tinted by the same light ([RoomSheen]).
     return RoomSheen(
       builder: (context, sheen, pill) => DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          boxShadow: AppElevation.glass(colorScheme),
+        decoration: ShapeDecoration(
+          shadows: AppElevation.glass(colorScheme),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+          ),
         ),
-        child: ClipRRect(
+        child: ClipRSuperellipse(
           borderRadius: BorderRadius.circular(AppRadius.pill),
           child: Container(
             key: const ValueKey('floating-nav-rail-surface'),
             padding: const EdgeInsets.all(_inset),
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
@@ -137,8 +139,10 @@ class FloatingNavRail extends StatelessWidget {
                 ],
                 stops: const [0, 0.7],
               ),
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-              border: Border.all(color: borderColor, width: _edge),
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+                side: BorderSide(color: borderColor, width: _edge),
+              ),
             ),
             child: SizedBox(
               width: itemWidth,
@@ -158,9 +162,11 @@ class FloatingNavRail extends StatelessWidget {
                       child: IgnorePointer(
                         child: DecoratedBox(
                           key: const ValueKey('floating-nav-rail-indicator'),
-                          decoration: BoxDecoration(
+                          decoration: ShapeDecoration(
                             color: pill,
-                            borderRadius: BorderRadius.circular(_item / 2),
+                            shape: RoundedSuperellipseBorder(
+                              borderRadius: BorderRadius.circular(_item / 2),
+                            ),
                           ),
                         ),
                       ),

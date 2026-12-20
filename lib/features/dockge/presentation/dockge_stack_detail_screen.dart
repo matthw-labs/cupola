@@ -366,10 +366,14 @@ class _ActionChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: color.withValues(alpha: 0.12),
-      borderRadius: AppRadius.borderRadiusChip,
+      shape: RoundedSuperellipseBorder(
+        borderRadius: AppRadius.borderRadiusChip,
+      ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: AppRadius.borderRadiusChip,
+        customBorder: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+        ),
         child: Container(
           // A finger's 44pt. The padding and a labelMedium line came to about
           // 34 (measured), so the chip met the floor only once the text had grown. The
@@ -380,9 +384,11 @@ class _ActionChip extends StatelessWidget {
             horizontal: AppSpacing.l,
             vertical: AppSpacing.m,
           ),
-          decoration: BoxDecoration(
-            border: Border.all(color: color.withValues(alpha: 0.4)),
-            borderRadius: AppRadius.borderRadiusChip,
+          decoration: ShapeDecoration(
+            shape: RoundedSuperellipseBorder(
+              borderRadius: AppRadius.borderRadiusChip,
+              side: BorderSide(color: color.withValues(alpha: 0.4)),
+            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -430,10 +436,12 @@ class _ServiceStatusList extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: AppSpacing.s),
           child: Container(
             padding: const EdgeInsets.all(AppSpacing.l),
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: colorScheme.surface,
-              border: Border.all(color: colorScheme.outlineVariant),
-              borderRadius: AppRadius.borderRadiusControl,
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+                side: BorderSide(color: colorScheme.outlineVariant),
+              ),
             ),
             child: Row(
               children: [
@@ -456,9 +464,11 @@ class _ServiceStatusList extends StatelessWidget {
                     horizontal: AppSpacing.m,
                     vertical: AppSpacing.xs,
                   ),
-                  decoration: BoxDecoration(
+                  decoration: ShapeDecoration(
                     color: color.withValues(alpha: 0.12),
-                    borderRadius: AppRadius.borderRadiusChip,
+                    shape: RoundedSuperellipseBorder(
+                      borderRadius: AppRadius.borderRadiusChip,
+                    ),
                   ),
                   child: Text(
                     service.statusLabel,
@@ -593,11 +603,13 @@ class _TerminalLogState extends ConsumerState<_TerminalLog> {
           height: 220,
           width: double.infinity,
           padding: const EdgeInsets.all(AppSpacing.l),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: AppColors.plateWell,
-            borderRadius: AppRadius.borderRadiusControl,
-            border: Border.all(
-              color: Theme.of(context).colorScheme.outlineVariant,
+            shape: RoundedSuperellipseBorder(
+              borderRadius: AppRadius.borderRadiusControl,
+              side: BorderSide(
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
             ),
           ),
           child: text.isEmpty

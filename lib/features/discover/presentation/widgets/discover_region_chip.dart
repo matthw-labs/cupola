@@ -60,7 +60,9 @@ class DiscoverRegionChip extends ConsumerWidget {
       onTap: () => context.push(_regionSettingsLocation),
       child: InkWell(
         onTap: () => context.push(_regionSettingsLocation),
-        borderRadius: AppRadius.borderRadiusChip,
+        customBorder: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+        ),
         // The name and the tap action are published above; without this the ink
         // response adds a second, unnamed actionable node.
         excludeFromSemantics: true,
@@ -82,11 +84,13 @@ class DiscoverRegionChip extends ConsumerWidget {
                   horizontal: AppSpacing.l,
                   vertical: AppSpacing.m,
                 ),
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: colorScheme.surfaceContainerHigh,
-                  borderRadius: AppRadius.borderRadiusChip,
-                  border: Border.all(
-                    color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: AppRadius.borderRadiusChip,
+                    side: BorderSide(
+                      color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+                    ),
                   ),
                 ),
                 child: Row(

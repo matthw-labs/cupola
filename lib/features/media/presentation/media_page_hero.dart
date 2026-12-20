@@ -78,10 +78,12 @@ class MediaPageHero extends StatelessWidget {
     final stacked = mediaStacked(context);
     final backdrop = Container(
       height: backdropHeight,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.raised,
-        borderRadius: BorderRadius.circular(AppRadius.slab),
-        boxShadow: AppElevation.hero(scheme, light: light?.light),
+        shadows: AppElevation.hero(scheme, light: light?.light),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.slab),
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: switch ((identity?.backdropUrl, identity?.posterUrl)) {
@@ -109,12 +111,14 @@ class MediaPageHero extends StatelessWidget {
     Widget poster = Container(
       width: posterWidth,
       height: posterHeight,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.raised,
-        borderRadius: BorderRadius.circular(AppRadius.poster),
-        // Artwork is not palette: the plate's line in both rooms.
-        border: Border.all(color: AppColors.plateOutline),
-        boxShadow: AppElevation.poster(scheme, light: light?.light),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.poster),
+          // Artwork is not palette: the plate's line in both rooms.
+          side: BorderSide(color: AppColors.plateOutline),
+        ),
+        shadows: AppElevation.poster(scheme, light: light?.light),
       ),
       clipBehavior: Clip.antiAlias,
       child: waiting && (posterArt ?? '').isEmpty
@@ -217,9 +221,11 @@ class _Mark extends StatelessWidget {
         horizontal: AppSpacing.s,
         vertical: AppSpacing.x2s,
       ),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadius.xs),
-        border: Border.all(color: room.inkTertiary),
+      decoration: ShapeDecoration(
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.xs),
+          side: BorderSide(color: room.inkTertiary),
+        ),
       ),
       child: Text(
         text,
@@ -343,13 +349,15 @@ class MediaPageCollectionBand extends StatelessWidget {
       ),
       semanticLabel: '${collection.name}, $words',
       excludeChildSemantics: true,
-      child: ClipRRect(
+      child: ClipRSuperellipse(
         borderRadius: BorderRadius.circular(AppRadius.slab),
         child: DecoratedBox(
           position: DecorationPosition.foreground,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.slab),
-            border: Border.all(color: AppColors.plateOutline),
+          decoration: ShapeDecoration(
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(AppRadius.slab),
+              side: BorderSide(color: AppColors.plateOutline),
+            ),
           ),
           child: Stack(
             children: [
@@ -487,10 +495,12 @@ class MediaPageScores extends StatelessWidget {
     final cells = answered.length >= 2 ? answered : asked;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xs),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.door,
-        borderRadius: BorderRadius.circular(AppRadius.door),
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.door),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: mediaStacked(context) && cells.length > 2
           // At a large reading size, two to a line.

@@ -162,14 +162,20 @@ class _AlsoReady extends StatelessWidget {
       onTap: onTap,
       child: Material(
         color: room.slab,
-        borderRadius: AppRadius.borderRadiusControl,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
         child: InkWell(
           onTap: onTap,
-          borderRadius: AppRadius.borderRadiusControl,
+          customBorder: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+          ),
           child: Container(
-            decoration: BoxDecoration(
-              borderRadius: AppRadius.borderRadiusControl,
-              border: Border.all(color: room.edge),
+            decoration: ShapeDecoration(
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+                side: BorderSide(color: room.edge),
+              ),
             ),
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.l,

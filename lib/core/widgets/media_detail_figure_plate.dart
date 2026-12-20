@@ -53,18 +53,22 @@ class MediaDetailFigurePlate extends StatelessWidget {
         // Two boxes, not one: a `BoxDecoration` carrying both a `color` and a
         // `gradient` paints only the gradient, and the base tone is silently
         // dropped and the plate comes out transparent.
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: colorScheme.surfaceContainerHigh,
-          borderRadius: AppRadius.borderRadiusControl,
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+          ),
         ),
         child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: AppRadius.borderRadiusControl,
+          decoration: ShapeDecoration(
             gradient: AppGradients.serviceGlow(
               accent,
               center: Alignment.topLeft,
               radius: 1.2,
               alpha: 0.14,
+            ),
+            shape: RoundedSuperellipseBorder(
+              borderRadius: AppRadius.borderRadiusControl,
             ),
           ),
           child: Center(

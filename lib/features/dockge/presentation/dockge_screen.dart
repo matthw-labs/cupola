@@ -141,15 +141,21 @@ class _StackTile extends ConsumerWidget {
       ),
       child: Material(
         color: colorScheme.surface,
-        borderRadius: AppRadius.borderRadiusControl,
-        child: InkWell(
+        shape: RoundedSuperellipseBorder(
           borderRadius: AppRadius.borderRadiusControl,
+        ),
+        child: InkWell(
+          customBorder: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+          ),
           onTap: () => context.push(ServiceRoutes.dockgeStack(stack.name)),
           child: Container(
             padding: const EdgeInsets.all(AppSpacing.l),
-            decoration: BoxDecoration(
-              border: Border.all(color: colorScheme.outlineVariant),
-              borderRadius: AppRadius.borderRadiusControl,
+            decoration: ShapeDecoration(
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+                side: BorderSide(color: colorScheme.outlineVariant),
+              ),
             ),
             child: Row(
               children: [

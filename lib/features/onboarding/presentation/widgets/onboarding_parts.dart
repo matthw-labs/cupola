@@ -1097,12 +1097,14 @@ class _OnboardingFieldState extends State<OnboardingField> {
               horizontal: AppSpacing.gutter,
               vertical: AppSpacing.xs,
             ),
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: scheme.surfaceContainerHighest,
-              borderRadius: AppRadius.borderRadiusControl,
-              border: error == null
-                  ? null
-                  : Border.all(color: amber.withValues(alpha: 0.6)),
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+                side: error == null
+                    ? BorderSide.none
+                    : BorderSide(color: amber.withValues(alpha: 0.6)),
+              ),
             ),
             child: Row(
               children: [

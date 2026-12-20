@@ -45,10 +45,12 @@ class TrueNasVersionBanner extends ConsumerWidget {
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(AppSpacing.l),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: tone.withValues(alpha: 0.12),
-          borderRadius: AppRadius.borderRadiusControl,
-          border: Border.all(color: tone.withValues(alpha: 0.4)),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+            side: BorderSide(color: tone.withValues(alpha: 0.4)),
+          ),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,

@@ -123,10 +123,12 @@ class _SetUpRow extends StatelessWidget {
                   Container(
                     width: 36,
                     height: 36,
-                    decoration: BoxDecoration(
+                    decoration: ShapeDecoration(
                       color: room.fillQuiet,
-                      borderRadius: AppRadius.borderRadiusChip,
-                      border: Border.all(color: room.hair),
+                      shape: RoundedSuperellipseBorder(
+                        borderRadius: AppRadius.borderRadiusChip,
+                        side: BorderSide(color: room.hair),
+                      ),
                     ),
                     child: Icon(
                       icon,
@@ -267,8 +269,8 @@ class _DashedEdge extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1;
     final outline = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
+      ..addRSuperellipse(
+        RSuperellipse.fromRectAndRadius(
           (Offset.zero & size).deflate(0.5),
           const Radius.circular(AppRadius.button),
         ),

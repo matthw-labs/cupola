@@ -210,12 +210,14 @@ class HomeModuleFrame extends StatelessWidget {
         container: true,
         explicitChildNodes: true,
         child: DecoratedBox(
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: room.slab,
-            borderRadius: BorderRadius.circular(AppRadius.slab),
-            border: Border.all(color: room.hair),
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(AppRadius.slab),
+              side: BorderSide(color: room.hair),
+            ),
           ),
-          child: ClipRRect(
+          child: ClipRSuperellipse(
             borderRadius: BorderRadius.circular(AppRadius.slab),
             child: Stack(
               children: [
@@ -333,10 +335,12 @@ class HomeModuleFrame extends StatelessWidget {
       width: 36,
       height: 36,
       alignment: Alignment.center,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.fillStrong,
-        borderRadius: AppRadius.borderRadiusChip,
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Icon(
         service.icon,
@@ -356,10 +360,12 @@ class HomeModuleFrame extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 40),
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
       alignment: Alignment.center,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.fillStrong,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        border: Border.all(color: room.edge),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          side: BorderSide(color: room.edge),
+        ),
       ),
       child: Text(
         setUp,
@@ -420,8 +426,8 @@ class _DashedOutline extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final outline = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
+      ..addRSuperellipse(
+        RSuperellipse.fromRectAndRadius(
           (Offset.zero & size).deflate(0.5),
           Radius.circular(radius),
         ),
@@ -468,7 +474,9 @@ class _ActionLink extends StatelessWidget {
       excludeSemantics: true,
       child: InkWell(
         onTap: action.onTap,
-        borderRadius: AppRadius.borderRadiusChip,
+        customBorder: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+        ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
           child: Padding(

@@ -200,7 +200,7 @@ class _ReleaseListItemState extends State<ReleaseListItem> {
       ),
       child: Material(
         color: ground,
-        shape: RoundedRectangleBorder(
+        shape: RoundedSuperellipseBorder(
           borderRadius: AppRadius.borderRadiusControl,
           side: BorderSide(
             color: tone == ReleaseStatusTone.approved ? room.edge : room.hair,
@@ -685,10 +685,12 @@ class CustomFormatChip extends StatelessWidget {
         horizontal: AppSpacing.m,
         vertical: AppSpacing.xs,
       ),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: AppRadius.borderRadiusPill,
-        border: Border.all(color: color.withValues(alpha: 0.28)),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusPill,
+          side: BorderSide(color: color.withValues(alpha: 0.28)),
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -786,9 +788,11 @@ class _Pill extends StatelessWidget {
         horizontal: AppSpacing.m,
         vertical: AppSpacing.x2s,
       ),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: color.withValues(alpha: _tintAlpha),
-        borderRadius: AppRadius.borderRadiusChip,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+        ),
       ),
       child: Text(
         label,

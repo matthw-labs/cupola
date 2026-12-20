@@ -51,11 +51,13 @@ class BazarrSubtitleLanguageWrap extends StatelessWidget {
                 horizontal: AppSpacing.l,
                 vertical: AppSpacing.m,
               ),
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: ServiceKey.bazarr.accent.withValues(alpha: 0.12),
-                borderRadius: AppRadius.borderRadiusChip,
-                border: Border.all(
-                  color: ServiceKey.bazarr.accent.withValues(alpha: 0.3),
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: AppRadius.borderRadiusChip,
+                  side: BorderSide(
+                    color: ServiceKey.bazarr.accent.withValues(alpha: 0.3),
+                  ),
                 ),
               ),
               child: Column(

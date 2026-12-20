@@ -206,10 +206,12 @@ class CollectionTally extends ConsumerWidget {
     );
     final slab = Container(
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.door,
-        borderRadius: BorderRadius.circular(AppRadius.door),
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.door),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Stack(
         children: [
@@ -285,7 +287,7 @@ class _Strip extends StatelessWidget {
                 child: Column(
                   children: [
                     if (posters) ...[
-                      ClipRRect(
+                      ClipRSuperellipse(
                         borderRadius: BorderRadius.circular(AppRadius.thumb),
                         child: SizedBox(
                           width: width,
@@ -330,10 +332,12 @@ class _Strip extends StatelessWidget {
     };
     return Container(
       height: _bar,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: hollow ? null : color,
-        borderRadius: BorderRadius.circular(_bar),
-        border: hollow ? Border.all(color: color, width: 1) : null,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(_bar),
+          side: hollow ? BorderSide(color: color, width: 1) : BorderSide.none,
+        ),
       ),
     );
   }

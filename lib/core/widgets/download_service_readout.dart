@@ -73,10 +73,12 @@ class DownloadServiceReadout extends StatelessWidget {
       ),
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.gutter),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: room.door,
-          borderRadius: AppRadius.borderRadiusSlab,
-          border: Border.all(color: room.hair),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusSlab,
+            side: BorderSide(color: room.hair),
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

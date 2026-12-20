@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../test_helpers/code_scan.dart';
+import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/app_radius.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 
 /// Space and corners come **from the scale, by name**.
 ///

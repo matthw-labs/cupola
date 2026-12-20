@@ -2022,10 +2022,12 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
     final colorScheme = theme.colorScheme;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.l),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: colorScheme.surfaceContainerHighest,
-        borderRadius: AppRadius.borderRadiusControl,
-        border: Border.all(color: colorScheme.outlineVariant),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+          side: BorderSide(color: colorScheme.outlineVariant),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2687,10 +2689,12 @@ class _ResultPanel extends StatelessWidget {
       ].join(' '),
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.l),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: fill.withValues(alpha: 0.10),
-          borderRadius: AppRadius.borderRadiusControl,
-          border: Border.all(color: fill.withValues(alpha: 0.4)),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+            side: BorderSide(color: fill.withValues(alpha: 0.4)),
+          ),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,

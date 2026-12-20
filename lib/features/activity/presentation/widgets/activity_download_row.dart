@@ -434,8 +434,11 @@ class SelectedRowPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Rect.fromLTRB(-_reach, 0, size.width + _reach, size.height);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(rect, const Radius.circular(AppRadius.control)),
+    canvas.drawRSuperellipse(
+      RSuperellipse.fromRectAndRadius(
+        rect,
+        const Radius.circular(AppRadius.control),
+      ),
       Paint()..color = color,
     );
   }

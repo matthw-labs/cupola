@@ -62,9 +62,11 @@ class SettingsSwitchRow extends StatelessWidget {
             Container(
               width: 36,
               height: 36,
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: colors.primary.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(AppRadius.thumb),
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.thumb),
+                ),
               ),
               child: ExcludeSemantics(
                 child: Icon(

@@ -345,15 +345,17 @@ class _FolderShortcutChip extends StatelessWidget {
           horizontal: AppSpacing.l,
           vertical: AppSpacing.m,
         ),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: selected
               ? accent.withValues(alpha: 0.14)
               : colorScheme.surfaceContainer,
-          borderRadius: AppRadius.borderRadiusControl,
-          border: Border.all(
-            color: selected
-                ? accent.withValues(alpha: 0.28)
-                : colorScheme.outlineVariant,
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+            side: BorderSide(
+              color: selected
+                  ? accent.withValues(alpha: 0.28)
+                  : colorScheme.outlineVariant,
+            ),
           ),
         ),
         child: Row(
@@ -559,8 +561,10 @@ class _PathFieldState extends ConsumerState<_PathField> {
                 ),
               ),
             ),
-            border: OutlineInputBorder(
-              borderRadius: AppRadius.borderRadiusControl,
+            border: ShapedInputBorder(
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+              ),
               borderSide: BorderSide(color: colorScheme.outlineVariant),
             ),
           ),
@@ -613,7 +617,7 @@ class _DirectoryCard extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
       child: AppCard.surfaceOutlined(
         padding: EdgeInsets.zero,
-        child: ClipRRect(
+        child: ClipRSuperellipse(
           borderRadius: AppRadius.borderRadiusControl,
           child: Column(
             children: [
@@ -693,9 +697,11 @@ class _DirectoryRow extends StatelessWidget {
                   Container(
                     width: 36,
                     height: 36,
-                    decoration: BoxDecoration(
+                    decoration: ShapeDecoration(
                       color: serviceThemeFor(service).softContainer,
-                      borderRadius: AppRadius.borderRadiusChip,
+                      shape: RoundedSuperellipseBorder(
+                        borderRadius: AppRadius.borderRadiusChip,
+                      ),
                     ),
                     child: Icon(
                       Icons.folder_rounded,

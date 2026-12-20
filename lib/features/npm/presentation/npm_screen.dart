@@ -470,7 +470,7 @@ class _NpmReadOnlyTile extends StatelessWidget {
           vertical: AppSpacing.xs,
         ),
         child: ListTile(
-          shape: RoundedRectangleBorder(
+          shape: RoundedSuperellipseBorder(
             borderRadius: AppRadius.borderRadiusControl,
             side: BorderSide(
               color: Theme.of(context).colorScheme.outlineVariant,
@@ -530,10 +530,12 @@ class NpmDefaultAdminWarning extends ConsumerWidget {
       ),
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.l),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: tone.withValues(alpha: 0.12),
-          borderRadius: AppRadius.borderRadiusControl,
-          border: Border.all(color: tone.withValues(alpha: 0.45)),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+            side: BorderSide(color: tone.withValues(alpha: 0.45)),
+          ),
         ),
         child: Row(
           children: [
@@ -648,21 +650,27 @@ class _ProxyHostTile extends ConsumerWidget {
         ),
         child: Material(
           color: colorScheme.surface,
-          borderRadius: AppRadius.borderRadiusControl,
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+          ),
           child: Container(
             padding: const EdgeInsets.all(AppSpacing.l),
-            decoration: BoxDecoration(
-              border: Border.all(color: colorScheme.outlineVariant),
-              borderRadius: AppRadius.borderRadiusControl,
+            decoration: ShapeDecoration(
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+                side: BorderSide(color: colorScheme.outlineVariant),
+              ),
             ),
             child: Row(
               children: [
                 Container(
                   width: 34,
                   height: 34,
-                  decoration: BoxDecoration(
+                  decoration: ShapeDecoration(
                     color: tone.withValues(alpha: 0.12),
-                    borderRadius: AppRadius.borderRadiusChip,
+                    shape: RoundedSuperellipseBorder(
+                      borderRadius: AppRadius.borderRadiusChip,
+                    ),
                   ),
                   alignment: Alignment.center,
                   child: ExcludeSemantics(
@@ -917,12 +925,16 @@ class _CertificateTile extends ConsumerWidget {
       ),
       child: Material(
         color: colorScheme.surface,
-        borderRadius: AppRadius.borderRadiusControl,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.l),
-          decoration: BoxDecoration(
-            border: Border.all(color: colorScheme.outlineVariant),
-            borderRadius: AppRadius.borderRadiusControl,
+          decoration: ShapeDecoration(
+            shape: RoundedSuperellipseBorder(
+              borderRadius: AppRadius.borderRadiusControl,
+              side: BorderSide(color: colorScheme.outlineVariant),
+            ),
           ),
           child: Row(
             children: [
@@ -1061,12 +1073,16 @@ class _SimpleHostTile extends StatelessWidget {
       ),
       child: Material(
         color: colorScheme.surface,
-        borderRadius: AppRadius.borderRadiusControl,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.l),
-          decoration: BoxDecoration(
-            border: Border.all(color: colorScheme.outlineVariant),
-            borderRadius: AppRadius.borderRadiusControl,
+          decoration: ShapeDecoration(
+            shape: RoundedSuperellipseBorder(
+              borderRadius: AppRadius.borderRadiusControl,
+              side: BorderSide(color: colorScheme.outlineVariant),
+            ),
           ),
           child: Row(
             children: [

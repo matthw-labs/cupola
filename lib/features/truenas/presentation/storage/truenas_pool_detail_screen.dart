@@ -217,7 +217,7 @@ class _ScrubCard extends ConsumerWidget {
           ),
           if (percent != null) ...[
             const SizedBox(height: AppSpacing.m),
-            ClipRRect(
+            ClipRSuperellipse(
               borderRadius: BorderRadius.circular(AppRadius.hair),
               child: LinearProgressIndicator(
                 value: (percent / 100).clamp(0, 1).toDouble(),

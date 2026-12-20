@@ -59,7 +59,7 @@ void main() {
         matching: find.byType(Container),
       ),
     );
-    final gradient = (box.decoration! as BoxDecoration).gradient!;
+    final gradient = (box.decoration! as ShapeDecoration).gradient!;
     expect(gradient.colors, [
       CupolaRoom.light.fillSkeleton,
       CupolaRoom.light.fillSkeletonGlint,

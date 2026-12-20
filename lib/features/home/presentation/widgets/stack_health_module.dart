@@ -154,10 +154,12 @@ class StackLightMark extends StatelessWidget {
         children: [
           Positioned.fill(
             child: DecoratedBox(
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: room.fillStrong,
-                borderRadius: AppRadius.borderRadiusControl,
-                border: Border.all(color: room.hair),
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: AppRadius.borderRadiusControl,
+                  side: BorderSide(color: room.hair),
+                ),
               ),
               child: Icon(icon, size: DesignTokens.sizeIcon, color: room.ink),
             ),

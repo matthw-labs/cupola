@@ -23,10 +23,12 @@ class ServiceMarkTile extends StatelessWidget {
         width: size,
         height: size,
         alignment: Alignment.center,
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: room.fillStrong,
-          borderRadius: BorderRadius.circular(size * 0.3),
-          border: Border.all(color: room.edge),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(size * 0.3),
+            side: BorderSide(color: room.edge),
+          ),
         ),
         child: Icon(icon, size: size * 0.55, color: room.ink),
       ),

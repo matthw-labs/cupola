@@ -432,12 +432,14 @@ class ShelfBanner extends StatelessWidget {
       still = AspectRatio(
         aspectRatio: 16 / 9,
         child: DecoratedBox(
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: room.raised,
-            borderRadius: BorderRadius.circular(AppRadius.door),
-            boxShadow: AppElevation.poster(scheme, light: light?.light),
+            shadows: AppElevation.poster(scheme, light: light?.light),
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(AppRadius.door),
+            ),
           ),
-          child: ClipRRect(
+          child: ClipRSuperellipse(
             borderRadius: BorderRadius.circular(AppRadius.door),
             child: ExcludeSemantics(
               child: LayoutBuilder(
@@ -593,13 +595,17 @@ class ShelfCover extends StatelessWidget {
     final picture = SizedBox.fromSize(
       size: size,
       child: DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: room.raised,
-          borderRadius: BorderRadius.circular(radius),
-          border: dashed ? null : Border.all(color: AppColors.plateOutline),
-          boxShadow: AppElevation.poster(scheme, light: light?.light),
+          shadows: AppElevation.poster(scheme, light: light?.light),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(radius),
+            side: dashed
+                ? BorderSide.none
+                : BorderSide(color: AppColors.plateOutline),
+          ),
         ),
-        child: ClipRRect(
+        child: ClipRSuperellipse(
           borderRadius: BorderRadius.circular(radius),
           child: ShelfArtwork(
             art: art,
@@ -631,11 +637,11 @@ class _DashedEdge extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
     final outline = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          Offset.zero & size,
-          Radius.circular(radius),
-        ).deflate(0.75),
+      ..addRSuperellipse(
+        RSuperellipse.fromRectAndRadius(
+          (Offset.zero & size).deflate(0.75),
+          Radius.circular(radius - 0.75),
+        ),
       );
     const dash = 5.0;
     const gap = 4.0;
@@ -807,10 +813,12 @@ class ShelfSliverGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
     return DecoratedSliver(
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.door,
-        borderRadius: BorderRadius.circular(AppRadius.group),
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.group),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       sliver: SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.slabY),

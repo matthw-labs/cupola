@@ -413,7 +413,9 @@ class _EditableInfoRow extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.thumb),
+      customBorder: RoundedSuperellipseBorder(
+        borderRadius: BorderRadius.circular(AppRadius.thumb),
+      ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
           vertical: AppSpacing.xs,
@@ -523,7 +525,7 @@ class _FileRow extends ConsumerWidget {
     return ListTile(
       dense: true,
       onTap: () => _showPriorityMenu(context, ref),
-      leading: ClipRRect(
+      leading: ClipRSuperellipse(
         borderRadius: BorderRadius.circular(AppRadius.pill),
         child: SizedBox(
           // The progress bar's own geometry, not a layout gap: these stay

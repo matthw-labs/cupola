@@ -203,20 +203,24 @@ class _FilterChip extends StatelessWidget {
       child: ExcludeSemantics(
         child: InkWell(
           onTap: onTap,
-          borderRadius: AppRadius.borderRadiusPill,
+          customBorder: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusPill,
+          ),
           child: Container(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.l,
               vertical: AppSpacing.xs,
             ),
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: active
                   ? accent.withValues(alpha: 0.15)
                   : colorScheme.surfaceContainer,
-              border: Border.all(
-                color: active ? accent : colorScheme.outlineVariant,
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusPill,
+                side: BorderSide(
+                  color: active ? accent : colorScheme.outlineVariant,
+                ),
               ),
-              borderRadius: AppRadius.borderRadiusPill,
             ),
             child: Text(
               label,
@@ -303,20 +307,26 @@ class _FilterPill extends StatelessWidget {
       child: Material(
         type: MaterialType.transparency,
         clipBehavior: Clip.hardEdge,
-        borderRadius: AppRadius.borderRadiusControl,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
         child: InkWell(
           onTap: null,
-          borderRadius: AppRadius.borderRadiusControl,
+          customBorder: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+          ),
           child: Container(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.l,
               vertical: AppSpacing.xs,
             ),
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: active
                   ? accent.withValues(alpha: 0.12)
                   : colorScheme.surfaceContainer,
-              borderRadius: AppRadius.borderRadiusControl,
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+              ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,

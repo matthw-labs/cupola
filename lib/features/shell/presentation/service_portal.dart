@@ -792,12 +792,14 @@ class _PortalCard extends StatelessWidget {
           // nameless tap target on the card would be a stop that says nothing.
           excludeFromSemantics: true,
           child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(radius),
-              boxShadow: shadows,
-              border: t == 0 ? null : Border.all(color: borderColor),
+            decoration: ShapeDecoration(
+              shadows: shadows,
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(radius),
+                side: t == 0 ? BorderSide.none : BorderSide(color: borderColor),
+              ),
             ),
-            child: ClipRRect(
+            child: ClipRSuperellipse(
               borderRadius: BorderRadius.circular(radius),
               child: SnapshotWidget(
                 controller: controller.snapshot,

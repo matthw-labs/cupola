@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:cupola/core/app_radius.dart';
 
 /// One text field, Cancel and Save, for a value a record's page edits.
 ///
@@ -60,7 +61,11 @@ class _ValueFieldDialogState<T> extends State<ValueFieldDialog<T>> {
         decoration: InputDecoration(
           labelText: widget.labelText,
           hintText: widget.hintText,
-          border: const OutlineInputBorder(),
+          border: ShapedInputBorder(
+            shape: RoundedSuperellipseBorder(
+              borderRadius: AppRadius.borderRadiusField,
+            ),
+          ),
         ),
         textInputAction: TextInputAction.done,
         onSubmitted: (_) => _save(),

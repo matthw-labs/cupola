@@ -75,13 +75,15 @@ class ProwlarrIndexerTile extends StatelessWidget {
 
     final content = Container(
       padding: const EdgeInsets.all(AppSpacing.l),
-      decoration: BoxDecoration(
-        border: Border.all(
-          color: selected == true
-              ? ServiceKey.prowlarr.accent.withValues(alpha: 0.6)
-              : colorScheme.outlineVariant,
+      decoration: ShapeDecoration(
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+          side: BorderSide(
+            color: selected == true
+                ? ServiceKey.prowlarr.accent.withValues(alpha: 0.6)
+                : colorScheme.outlineVariant,
+          ),
         ),
-        borderRadius: AppRadius.borderRadiusControl,
       ),
       child: Row(
         children: [
@@ -159,9 +161,11 @@ class ProwlarrIndexerTile extends StatelessWidget {
             // Neutral: the badge says "Torrent" or "Usenet" in words, so a
             // hue per protocol (two services' accents, once) told nothing the
             // word did not.
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: CupolaRoom.of(context).fillControl,
-              borderRadius: AppRadius.borderRadiusChip,
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusChip,
+              ),
             ),
             child: Text(
               // Sentence case: a dense per-row badge, and the eyebrow is the
@@ -193,13 +197,17 @@ class ProwlarrIndexerTile extends StatelessWidget {
         color: selected == true
             ? ServiceKey.prowlarr.accent.withValues(alpha: 0.08)
             : colorScheme.surface,
-        borderRadius: AppRadius.borderRadiusControl,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
         child: onTap == null
             ? content
             : InkWell(
                 onTap: onTap,
                 onLongPress: onLongPress,
-                borderRadius: AppRadius.borderRadiusControl,
+                customBorder: RoundedSuperellipseBorder(
+                  borderRadius: AppRadius.borderRadiusControl,
+                ),
                 child: content,
               ),
       ),

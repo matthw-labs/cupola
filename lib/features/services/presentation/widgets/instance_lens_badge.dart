@@ -94,7 +94,9 @@ class InstanceLensBadge extends ConsumerWidget {
       child: ExcludeSemantics(
         child: InkWell(
           onTap: () => _showLensSheet(context, ref, service, view),
-          borderRadius: AppRadius.borderRadiusPill,
+          customBorder: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusPill,
+          ),
           child: ConstrainedBox(
             // The pill is 24pt so it sits inside a 22pt title without pushing the
             // bar around; the tap target is the full bar height regardless.
@@ -109,11 +111,13 @@ class InstanceLensBadge extends ConsumerWidget {
                     left: AppSpacing.row,
                     right: AppSpacing.s,
                   ),
-                  decoration: BoxDecoration(
+                  decoration: ShapeDecoration(
                     color: service.accent.withValues(alpha: _pillAlpha),
-                    borderRadius: AppRadius.borderRadiusPill,
-                    border: Border.all(
-                      color: service.accent.withValues(alpha: 0.40),
+                    shape: RoundedSuperellipseBorder(
+                      borderRadius: AppRadius.borderRadiusPill,
+                      side: BorderSide(
+                        color: service.accent.withValues(alpha: 0.40),
+                      ),
                     ),
                   ),
                   child: Row(

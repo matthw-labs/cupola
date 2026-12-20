@@ -416,10 +416,12 @@ class _FeaturedPagerState extends State<FeaturedPager>
           duration: AppAnimation.light,
           curve: AppAnimation.standardCurve,
           height: size.height,
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: room.raised,
-            borderRadius: BorderRadius.circular(AppRadius.slab),
-            boxShadow: AppElevation.hero(scheme, light: page.light?.light),
+            shadows: AppElevation.hero(scheme, light: page.light?.light),
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(AppRadius.slab),
+            ),
           ),
           clipBehavior: Clip.antiAlias,
           child: AnimatedBuilder(
@@ -848,9 +850,11 @@ class _Pill extends StatelessWidget {
       curve: AppAnimation.standardCurve,
       width: on ? 24 : 6,
       height: 6,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: on ? room.fillTrack : room.inkDisabled,
-        borderRadius: BorderRadius.circular(AppRadius.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.hair),
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       alignment: Alignment.centerLeft,
@@ -906,9 +910,11 @@ class FeaturedSkeleton extends StatelessWidget {
     Widget bar(double width, double height) => Container(
       width: width,
       height: height,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.fillSkeleton,
-        borderRadius: AppRadius.borderRadiusChip,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+        ),
       ),
     );
     return Semantics(
@@ -920,9 +926,11 @@ class FeaturedSkeleton extends StatelessWidget {
           children: [
             Container(
               height: FeaturedPager.artHeightFor(box.maxWidth),
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: room.fillSkeleton,
-                borderRadius: BorderRadius.circular(AppRadius.slab),
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.slab),
+                ),
               ),
             ),
             const SizedBox(height: AppSpacing.l),

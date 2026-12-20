@@ -217,9 +217,11 @@ class _ProbeCard extends StatelessWidget {
             width: double.infinity,
             constraints: const BoxConstraints(maxHeight: 320),
             padding: const EdgeInsets.all(AppSpacing.m),
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: theme.colorScheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(AppRadius.thumb),
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(AppRadius.thumb),
+              ),
             ),
             child: SingleChildScrollView(
               child: SelectableText(

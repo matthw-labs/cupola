@@ -25,7 +25,7 @@ class ShimmerPlaceholder extends StatefulWidget {
   });
 
   /// Creates a card-shaped shimmer placeholder
-  ShimmerPlaceholder.card({super.key, this.width, required this.height})
+  const ShimmerPlaceholder.card({super.key, this.width, required this.height})
     : borderRadius = AppRadius.borderRadiusControl;
 
   /// Creates a text line shimmer placeholder
@@ -88,9 +88,9 @@ class _ShimmerPlaceholderState extends State<ShimmerPlaceholder>
       return Container(
         width: widget.width,
         height: widget.height,
-        decoration: BoxDecoration(
-          borderRadius: widget.borderRadius,
+        decoration: ShapeDecoration(
           color: baseColor,
+          shape: RoundedSuperellipseBorder(borderRadius: widget.borderRadius),
         ),
       );
     }
@@ -101,13 +101,13 @@ class _ShimmerPlaceholderState extends State<ShimmerPlaceholder>
         return Container(
           width: widget.width,
           height: widget.height,
-          decoration: BoxDecoration(
-            borderRadius: widget.borderRadius,
+          decoration: ShapeDecoration(
             gradient: LinearGradient(
               begin: Alignment(_animation.value - 1, 0),
               end: Alignment(_animation.value, 0),
               colors: [baseColor, highlightColor, baseColor],
             ),
+            shape: RoundedSuperellipseBorder(borderRadius: widget.borderRadius),
           ),
         );
       },

@@ -132,7 +132,7 @@ void main() {
               .first,
         );
         expect(
-          (pill.decoration! as BoxDecoration).color,
+          (pill.decoration! as ShapeDecoration).color,
           CupolaRoom.forBrightness(brightness).fillStrong,
         );
       });

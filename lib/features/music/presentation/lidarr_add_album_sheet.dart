@@ -262,10 +262,12 @@ class _ArtistNote extends StatelessWidget {
         horizontal: AppSpacing.l,
         vertical: AppSpacing.l,
       ),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.fillQuiet,
-        borderRadius: BorderRadius.circular(AppRadius.button),
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.button),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

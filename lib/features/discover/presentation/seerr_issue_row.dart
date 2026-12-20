@@ -78,10 +78,12 @@ class SeerrIssueRow extends StatelessWidget {
         AppSpacing.xs,
         AppSpacing.l,
       ),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.door,
-        borderRadius: BorderRadius.circular(AppRadius.group),
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.group),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

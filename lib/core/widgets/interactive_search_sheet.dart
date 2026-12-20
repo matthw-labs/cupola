@@ -466,16 +466,22 @@ class _ReleaseToolbar extends StatelessWidget {
               contentPadding: const EdgeInsets.symmetric(
                 vertical: AppSpacing.l,
               ),
-              border: OutlineInputBorder(
-                borderRadius: AppRadius.borderRadiusControl,
+              border: ShapedInputBorder(
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: AppRadius.borderRadiusControl,
+                ),
                 borderSide: BorderSide.none,
               ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: AppRadius.borderRadiusControl,
+              enabledBorder: ShapedInputBorder(
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: AppRadius.borderRadiusControl,
+                ),
                 borderSide: BorderSide.none,
               ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: AppRadius.borderRadiusControl,
+              focusedBorder: ShapedInputBorder(
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: AppRadius.borderRadiusControl,
+                ),
                 borderSide: BorderSide(color: colorScheme.primary),
               ),
             ),
@@ -931,10 +937,12 @@ class _RejectionSummaryState extends State<_RejectionSummary> {
         AppSpacing.m,
       ),
       child: DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: room.raised,
-          borderRadius: BorderRadius.circular(AppRadius.group),
-          border: Border.all(color: room.hair),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(AppRadius.group),
+            side: BorderSide(color: room.hair),
+          ),
         ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(

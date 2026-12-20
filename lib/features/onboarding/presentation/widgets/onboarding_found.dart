@@ -694,7 +694,7 @@ class _OnboardingFoundState extends ConsumerState<OnboardingFound> {
                 visualDensity: VisualDensity.standard,
                 minimumSize: const Size(44, 44),
                 backgroundColor: scheme.surfaceContainer,
-                shape: RoundedRectangleBorder(
+                shape: RoundedSuperellipseBorder(
                   borderRadius: AppRadius.borderRadiusControl,
                   side: BorderSide(color: scheme.outlineVariant),
                 ),
@@ -800,10 +800,12 @@ class _FoundList extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: scheme.surfaceContainer,
-        borderRadius: AppRadius.borderRadiusSlab,
-        border: Border.all(color: scheme.outlineVariant),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusSlab,
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -1040,10 +1042,12 @@ class _Glyph extends StatelessWidget {
     return Container(
       width: 40,
       height: 40,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: service.accent.withValues(alpha: 0.16),
-        borderRadius: AppRadius.borderRadiusControl,
-        border: Border.all(color: service.accent.withValues(alpha: 0.5)),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+          side: BorderSide(color: service.accent.withValues(alpha: 0.5)),
+        ),
       ),
       child: Icon(
         service.icon,
@@ -1124,10 +1128,12 @@ class _CertificateBlock extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.gutter),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: ground,
-        borderRadius: AppRadius.borderRadiusControl,
-        border: rotated ? Border.all(color: alarm) : null,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+          side: rotated ? BorderSide(color: alarm) : BorderSide.none,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

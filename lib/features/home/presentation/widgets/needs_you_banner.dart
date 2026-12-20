@@ -142,9 +142,11 @@ class NeedsYouLine extends StatelessWidget {
                 horizontal: AppSpacing.m,
                 vertical: AppSpacing.x2s,
               ),
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: room.fillStrong,
-                borderRadius: BorderRadius.circular(AppRadius.pill),
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
               ),
               child: Text(
                 needs.moreLabel,
@@ -182,10 +184,12 @@ class NeedsYouLine extends StatelessWidget {
               horizontal: AppSpacing.l,
               vertical: AppSpacing.m,
             ),
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: room.door,
-              borderRadius: BorderRadius.circular(AppRadius.button),
-              border: Border.all(color: room.hair),
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(AppRadius.button),
+                side: BorderSide(color: room.hair),
+              ),
             ),
             child: stacked
                 ? Column(

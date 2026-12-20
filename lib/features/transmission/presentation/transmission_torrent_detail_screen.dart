@@ -305,7 +305,7 @@ class _FileRow extends ConsumerWidget {
     return ListTile(
       dense: true,
       onTap: () => _showFileMenu(context, ref),
-      leading: ClipRRect(
+      leading: ClipRSuperellipse(
         borderRadius: BorderRadius.circular(AppRadius.pill),
         child: SizedBox(
           // The progress bar's own geometry, not a layout gap: these stay

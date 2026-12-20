@@ -575,10 +575,12 @@ class _StuckRemedyState extends ConsumerState<_StuckRemedy>
             child: SizedBox.square(
               dimension: 44,
               child: DecoratedBox(
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: room.fillControl,
-                  borderRadius: BorderRadius.circular(AppRadius.control),
-                  border: Border.all(color: room.edge),
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.control),
+                    side: BorderSide(color: room.edge),
+                  ),
                 ),
                 child: Icon(
                   Icons.more_horiz_rounded,

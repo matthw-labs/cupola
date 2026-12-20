@@ -162,7 +162,9 @@ class RequesterRequestRow extends StatelessWidget {
         // finger, so it stays out of the semantics tree.
         excludeFromSemantics: true,
         onTap: onTap,
-        borderRadius: AppRadius.borderRadiusChip,
+        customBorder: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+        ),
         child: Padding(
           padding: EdgeInsets.symmetric(
             vertical: _page ? AppSpacing.l : AppSpacing.m,
@@ -222,10 +224,12 @@ class RequesterWaitingCard extends StatelessWidget {
       null => null,
     };
     return Container(
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.slab,
-        borderRadius: BorderRadius.circular(AppRadius.slab),
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.slab),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       padding: const EdgeInsets.all(AppSpacing.gutter),
       child: Column(
@@ -241,7 +245,9 @@ class RequesterWaitingCard extends StatelessWidget {
             onTap: onTap,
             child: InkWell(
               onTap: onTap,
-              borderRadius: AppRadius.borderRadiusChip,
+              customBorder: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusChip,
+              ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -578,9 +584,11 @@ class _Poster extends StatelessWidget {
       height: width * 1.5,
       child: url.isEmpty
           ? DecoratedBox(
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: room.fillQuiet,
-                borderRadius: AppRadius.borderRadiusChip,
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: AppRadius.borderRadiusChip,
+                ),
               ),
               child: Icon(
                 Icons.movie_outlined,

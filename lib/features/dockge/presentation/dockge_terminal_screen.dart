@@ -139,11 +139,13 @@ class DockgeTerminalPane extends ConsumerWidget {
           height: terminalHeight,
           width: double.infinity,
           padding: const EdgeInsets.all(AppSpacing.l),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: colorScheme.surfaceContainerLowest,
-            borderRadius: AppRadius.borderRadiusControl,
-            border: Border.all(
-              color: Theme.of(context).colorScheme.outlineVariant,
+            shape: RoundedSuperellipseBorder(
+              borderRadius: AppRadius.borderRadiusControl,
+              side: BorderSide(
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
             ),
           ),
           child: output.when(

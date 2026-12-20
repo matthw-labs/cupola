@@ -90,7 +90,9 @@ class _EditHomePageState extends ConsumerState<EditHomePage> {
                       buildDefaultDragHandles: false,
                       proxyDecorator: (child, index, animation) => Material(
                         color: room.raised,
-                        borderRadius: BorderRadius.circular(AppRadius.group),
+                        shape: RoundedSuperellipseBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.group),
+                        ),
                         elevation: 6,
                         child: child,
                       ),
@@ -209,13 +211,15 @@ class _Group extends StatelessWidget {
     return Semantics(
       container: true,
       label: label,
-      child: ClipRRect(
+      child: ClipRSuperellipse(
         borderRadius: BorderRadius.circular(AppRadius.group),
         child: DecoratedBox(
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: room.slab,
-            borderRadius: BorderRadius.circular(AppRadius.group),
-            border: Border.all(color: room.hair),
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(AppRadius.group),
+              side: BorderSide(color: room.hair),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -340,7 +344,9 @@ class _ModuleRow extends ConsumerWidget {
                 excludeSemantics: true,
                 child: InkWell(
                   onTap: onLift,
-                  borderRadius: BorderRadius.circular(AppRadius.control),
+                  customBorder: RoundedSuperellipseBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.control),
+                  ),
                   child: SizedBox(
                     width: 44,
                     height: 44,
@@ -456,13 +462,13 @@ class _Arrow extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         color: room.fillControl,
-        shape: RoundedRectangleBorder(
+        shape: RoundedSuperellipseBorder(
           borderRadius: BorderRadius.circular(AppRadius.control),
           side: BorderSide(color: room.edge),
         ),
         child: InkWell(
           onTap: onTap,
-          customBorder: RoundedRectangleBorder(
+          customBorder: RoundedSuperellipseBorder(
             borderRadius: BorderRadius.circular(AppRadius.control),
           ),
           child: SizedBox(

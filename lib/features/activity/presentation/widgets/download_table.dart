@@ -312,7 +312,9 @@ class _HeaderCell extends StatelessWidget {
       onTap: () => onSort(column),
       child: InkWell(
         onTap: () => onSort(column),
-        borderRadius: AppRadius.borderRadiusChip,
+        customBorder: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+        ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 36),
           child: Row(
@@ -588,7 +590,9 @@ class _RowState extends State<_Row> {
                         _pressedAt = details.globalPosition,
                     onSecondaryTap: () =>
                         showRowActions(context, _pressedAt, actions),
-                    borderRadius: AppRadius.borderRadiusControl,
+                    customBorder: RoundedSuperellipseBorder(
+                      borderRadius: AppRadius.borderRadiusControl,
+                    ),
                     excludeFromSemantics: true,
                     child: ExcludeSemantics(
                       child: CustomPaint(

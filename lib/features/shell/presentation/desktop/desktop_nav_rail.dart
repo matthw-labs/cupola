@@ -396,11 +396,13 @@ class _SidebarItemState extends State<_SidebarItem> {
               duration: AppAnimation.durationXs,
               constraints: const BoxConstraints(minHeight: _SidebarItem.height),
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.row),
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: widget.selected
                     ? room.fillStrong
                     : (_hovered ? room.fillQuiet : Colors.transparent),
-                borderRadius: BorderRadius.circular(AppRadius.chip),
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.chip),
+                ),
               ),
               child: Row(
                 children: [
@@ -596,7 +598,7 @@ class _RailItemState extends State<_RailItem> {
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               padding: const WidgetStatePropertyAll(EdgeInsets.zero),
               shape: WidgetStatePropertyAll(
-                RoundedRectangleBorder(
+                RoundedSuperellipseBorder(
                   borderRadius: BorderRadius.circular(AppRadius.control),
                 ),
               ),
@@ -636,9 +638,11 @@ class _CountPill extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(minWidth: 22, minHeight: 20),
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: color.withValues(alpha: 0.18),
-        borderRadius: BorderRadius.circular(AppRadius.pill),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+        ),
       ),
       alignment: Alignment.center,
       child: Text(
@@ -697,12 +701,14 @@ class _RailBadge extends StatelessWidget {
       // [maxScale] and no further, as far as the 56pt rail holds the disc.
       constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
       padding: const EdgeInsets.symmetric(horizontal: 3),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: colors.fill,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        // A collar in the rail's own ground, so the badge reads as sitting on
-        // top of the glyph rather than merging into it.
-        border: Border.all(color: colorScheme.surfaceContainerLowest, width: 2),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          // A collar in the rail's own ground, so the badge reads as sitting
+          // on top of the glyph rather than merging into it.
+          side: BorderSide(color: colorScheme.surfaceContainerLowest, width: 2),
+        ),
       ),
       alignment: Alignment.center,
       child: Center(

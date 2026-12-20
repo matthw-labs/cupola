@@ -134,10 +134,12 @@ class MediaEpisodesGraphPanel extends ConsumerWidget {
         excludeChildSemantics: true,
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.slabY),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: room.door,
-            borderRadius: BorderRadius.circular(AppRadius.slab),
-            border: Border.all(color: room.hair),
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(AppRadius.slab),
+              side: BorderSide(color: room.hair),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -472,10 +474,12 @@ class _MediaEpisodesGraphSheetState
             excludeChildSemantics: true,
             child: Container(
               padding: const EdgeInsets.all(AppSpacing.l),
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: room.door,
-                borderRadius: BorderRadius.circular(AppRadius.door),
-                border: Border.all(color: room.hair),
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.door),
+                  side: BorderSide(color: room.hair),
+                ),
               ),
               child: Row(
                 children: [
@@ -544,9 +548,11 @@ class _MediaEpisodesGraphSheetState
                     width: 22,
                     height: 12,
                     child: DecoratedBox(
-                      decoration: BoxDecoration(
+                      decoration: ShapeDecoration(
                         color: _fillOf(room, light, step),
-                        borderRadius: BorderRadius.circular(AppRadius.xs),
+                        shape: RoundedSuperellipseBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.xs),
+                        ),
                       ),
                     ),
                   ),
@@ -697,9 +703,11 @@ class _Cell extends StatelessWidget {
     // lightest step too.
     return Container(
       padding: const EdgeInsets.all(AppSpacing.x2s),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(radius + 3),
-        border: Border.all(color: room.ink, width: 2),
+      decoration: ShapeDecoration(
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(radius + 3),
+          side: BorderSide(color: room.ink, width: 2),
+        ),
       ),
       child: cell,
     );
@@ -718,9 +726,11 @@ class _Cell extends StatelessWidget {
           ? _DashedBorder(color: onFill, radius: radius, dash: 4)
           : null,
       child: Container(
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: fill,
-          borderRadius: BorderRadius.circular(radius),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(radius),
+          ),
         ),
         alignment: Alignment.center,
         child: labelled
@@ -760,11 +770,11 @@ class _DashedBorder extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2;
     final path = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          Offset.zero & size,
-          Radius.circular(radius),
-        ).deflate(0.6),
+      ..addRSuperellipse(
+        RSuperellipse.fromRectAndRadius(
+          (Offset.zero & size).deflate(0.6),
+          Radius.circular(radius - 0.6),
+        ),
       );
     for (final metric in path.computeMetrics()) {
       var distance = 0.0;

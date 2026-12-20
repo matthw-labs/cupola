@@ -89,15 +89,17 @@ class _PortalCoachMarkState extends ConsumerState<PortalCoachMark> {
                 child: Center(
                   child: Container(
                     padding: const EdgeInsets.only(left: AppSpacing.gutter),
-                    decoration: BoxDecoration(
+                    decoration: ShapeDecoration(
                       color: colorScheme.surfaceContainerHigh,
-                      borderRadius: AppRadius.borderRadiusButton,
-                      border: Border.all(
-                        color: isDark
-                            ? Colors.white.withValues(alpha: 0.12)
-                            : colorScheme.outline,
+                      shadows: AppElevation.level2(colorScheme),
+                      shape: RoundedSuperellipseBorder(
+                        borderRadius: AppRadius.borderRadiusButton,
+                        side: BorderSide(
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.12)
+                              : colorScheme.outline,
+                        ),
                       ),
-                      boxShadow: AppElevation.level2(colorScheme),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,

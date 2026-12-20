@@ -191,7 +191,7 @@ class _MediaEpisodeSheetState extends ConsumerState<MediaEpisodeSheet> {
         ),
         if (still != null) ...[
           const SizedBox(height: AppSpacing.m),
-          ClipRRect(
+          ClipRSuperellipse(
             borderRadius: BorderRadius.circular(AppRadius.door),
             child: AspectRatio(
               aspectRatio: 16 / 9,
@@ -501,10 +501,12 @@ class _ServerCard extends StatelessWidget {
     final progress = item.isInProgress ? item.resumeProgress : null;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.l),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.door,
-        borderRadius: BorderRadius.circular(AppRadius.door),
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.door),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -533,7 +535,7 @@ class _ServerCard extends StatelessWidget {
           ),
           if (progress != null) ...[
             const SizedBox(height: AppSpacing.m),
-            ClipRRect(
+            ClipRSuperellipse(
               borderRadius: BorderRadius.circular(AppRadius.pill),
               child: LinearProgressIndicator(
                 value: progress,
@@ -628,9 +630,11 @@ class _FileRow extends ConsumerWidget {
           Container(
             width: 32,
             height: 32,
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: room.fillControl,
-              borderRadius: BorderRadius.circular(AppRadius.thumb),
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(AppRadius.thumb),
+              ),
             ),
             child: Icon(
               Icons.folder_outlined,

@@ -82,7 +82,9 @@ class HomeHeader extends ConsumerWidget {
               excludeSemantics: true,
               child: InkWell(
                 onTap: () => context.go(ServiceRoutes.stack),
-                borderRadius: BorderRadius.circular(AppRadius.thumb),
+                customBorder: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.thumb),
+                ),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 44),
                   // One line of words with the light set in it, so at a large

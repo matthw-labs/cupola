@@ -202,11 +202,13 @@ class _CalendarBandState extends ConsumerState<CalendarBand> {
         if (poster && art != null) ...[
           const SizedBox(width: AppSpacing.l),
           DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.thumb),
-              boxShadow: AppElevation.poster(scheme, light: light),
+            decoration: ShapeDecoration(
+              shadows: AppElevation.poster(scheme, light: light),
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(AppRadius.thumb),
+              ),
             ),
-            child: ClipRRect(
+            child: ClipRSuperellipse(
               borderRadius: BorderRadius.circular(AppRadius.thumb),
               child: SizedBox(
                 width: 36,
@@ -245,10 +247,9 @@ class _CalendarBandState extends ConsumerState<CalendarBand> {
         AppSpacing.gutter,
         AppSpacing.l,
       ),
-      decoration: BoxDecoration(
-        color: room.slab,
-        borderRadius: BorderRadius.circular(AppRadius.door),
-        border: Border.all(color: room.hair),
+      decoration: ShapeDecoration(
+        // The gradient's stops are blended onto the slab, so it is opaque and
+        // the slab needs no fill of its own (a shape takes one or the other).
         gradient: LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
@@ -261,6 +262,10 @@ class _CalendarBandState extends ConsumerState<CalendarBand> {
             ),
             room.slab,
           ],
+        ),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.door),
+          side: BorderSide(color: room.hair),
         ),
       ),
       // The phone's band: the words over the week. Where the words would keep
@@ -487,10 +492,12 @@ class _DayCell extends StatelessWidget {
     return Container(
       key: ValueKey('calendar-band-day-${day.day}'),
       padding: const EdgeInsets.all(AppSpacing.row),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: today ? room.fillControl : room.fillQuiet,
-        borderRadius: BorderRadius.circular(AppRadius.control),
-        border: today ? Border.all(color: room.edge) : null,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.control),
+          side: today ? BorderSide(color: room.edge) : BorderSide.none,
+        ),
       ),
       // A last line that does not fit is cut at the cell's edge, never
       // drawn past it.
@@ -597,7 +604,7 @@ class _DayCell extends StatelessWidget {
 
   Widget _poster(BuildContext context, CalendarEvent event) {
     final room = CupolaRoom.of(context);
-    return ClipRRect(
+    return ClipRSuperellipse(
       borderRadius: BorderRadius.circular(AppRadius.thumb),
       child: SizedBox.fromSize(
         size: _PostersWeek._poster,

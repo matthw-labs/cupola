@@ -236,12 +236,16 @@ class _AdvancedEditorState extends ConsumerState<_AdvancedEditor> {
             filled: true,
             fillColor: colorScheme.surface,
             contentPadding: const EdgeInsets.all(AppSpacing.slabY),
-            border: OutlineInputBorder(
-              borderRadius: AppRadius.borderRadiusControl,
+            border: ShapedInputBorder(
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+              ),
               borderSide: BorderSide(color: colorScheme.outlineVariant),
             ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: AppRadius.borderRadiusControl,
+            enabledBorder: ShapedInputBorder(
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+              ),
               borderSide: BorderSide(color: colorScheme.outlineVariant),
             ),
           ),
@@ -332,10 +336,12 @@ class _NginxVerdict extends StatelessWidget {
       child: ExcludeSemantics(
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.l),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: tone.withValues(alpha: 0.12),
-            borderRadius: AppRadius.borderRadiusControl,
-            border: Border.all(color: tone.withValues(alpha: 0.45)),
+            shape: RoundedSuperellipseBorder(
+              borderRadius: AppRadius.borderRadiusControl,
+              side: BorderSide(color: tone.withValues(alpha: 0.45)),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

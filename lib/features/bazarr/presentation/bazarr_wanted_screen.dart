@@ -381,24 +381,32 @@ class _BazarrWantedRow extends StatelessWidget {
 
     return Material(
       color: colorScheme.surface,
-      borderRadius: AppRadius.borderRadiusControl,
-      child: InkWell(
+      shape: RoundedSuperellipseBorder(
         borderRadius: AppRadius.borderRadiusControl,
+      ),
+      child: InkWell(
+        customBorder: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
         onTap: () => _openDetail(context, item),
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.l),
-          decoration: BoxDecoration(
-            border: Border.all(color: colorScheme.outlineVariant),
-            borderRadius: AppRadius.borderRadiusControl,
+          decoration: ShapeDecoration(
+            shape: RoundedSuperellipseBorder(
+              borderRadius: AppRadius.borderRadiusControl,
+              side: BorderSide(color: colorScheme.outlineVariant),
+            ),
           ),
           child: Row(
             children: [
               Container(
                 width: 38,
                 height: 38,
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: colorScheme.surfaceContainerHighest,
-                  borderRadius: AppRadius.borderRadiusChip,
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: AppRadius.borderRadiusChip,
+                  ),
                 ),
                 alignment: Alignment.center,
                 child: Text(
@@ -437,9 +445,11 @@ class _BazarrWantedRow extends StatelessWidget {
                   horizontal: AppSpacing.m,
                   vertical: AppSpacing.xs,
                 ),
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: ServiceKey.bazarr.accent.withValues(alpha: 0.12),
-                  borderRadius: AppRadius.borderRadiusChip,
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: AppRadius.borderRadiusChip,
+                  ),
                 ),
                 child: Text(
                   langCodes.isNotEmpty ? langCodes : 'Wanted',

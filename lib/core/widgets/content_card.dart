@@ -103,12 +103,14 @@ class ContentCard extends StatelessWidget {
         // A poster glows with its light (brand book, `shadow.poster`; the lamp
         // until the light is derived). It cast the older `level2` shadow ink.
         // Under the pointer the light strengthens as the poster rises.
-        decoration: BoxDecoration(
-          borderRadius: AppRadius.borderRadiusControl,
-          boxShadow: AppElevation.poster(
+        decoration: ShapeDecoration(
+          shadows: AppElevation.poster(
             colorScheme,
             light: light,
             lifted: lifted,
+          ),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
           ),
         ),
         clipBehavior: Clip.antiAlias,
@@ -487,8 +489,8 @@ class _Ring extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
+    canvas.drawRSuperellipse(
+      RSuperellipse.fromRectAndRadius(
         (Offset.zero & size).inflate(_gap),
         Radius.circular(radius + _gap),
       ),

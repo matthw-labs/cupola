@@ -66,28 +66,42 @@ class AppRadius {
   // --- Pre-built BorderRadius ---
 
   /// BorderRadius for a progress track.
-  static final BorderRadius borderRadiusXs = BorderRadius.circular(xs);
+  static const BorderRadius borderRadiusXs = BorderRadius.all(
+    Radius.circular(xs),
+  );
 
   /// BorderRadius for a chip, a badge, a small object.
-  static final BorderRadius borderRadiusChip = BorderRadius.circular(chip);
+  static const BorderRadius borderRadiusChip = BorderRadius.all(
+    Radius.circular(chip),
+  );
 
   /// BorderRadius for a poster.
-  static final BorderRadius borderRadiusPoster = BorderRadius.circular(poster);
+  static const BorderRadius borderRadiusPoster = BorderRadius.all(
+    Radius.circular(poster),
+  );
 
   /// BorderRadius for a control, a card, a list tile.
-  static final BorderRadius borderRadiusControl = BorderRadius.circular(
-    control,
+  static const BorderRadius borderRadiusControl = BorderRadius.all(
+    Radius.circular(control),
   );
 
   /// BorderRadius for a large button, a banner.
-  static final BorderRadius borderRadiusButton = BorderRadius.circular(button);
+  static const BorderRadius borderRadiusButton = BorderRadius.all(
+    Radius.circular(button),
+  );
 
   /// BorderRadius for a text field.
-  static final BorderRadius borderRadiusField = BorderRadius.circular(field);
+  static const BorderRadius borderRadiusField = BorderRadius.all(
+    Radius.circular(field),
+  );
 
   /// BorderRadius for a pill.
-  static final BorderRadius borderRadiusPill = BorderRadius.circular(pill);
+  static const BorderRadius borderRadiusPill = BorderRadius.all(
+    Radius.circular(pill),
+  );
 
   /// BorderRadius for a slab.
-  static final BorderRadius borderRadiusSlab = BorderRadius.circular(slab);
+  static const BorderRadius borderRadiusSlab = BorderRadius.all(
+    Radius.circular(slab),
+  );
 }

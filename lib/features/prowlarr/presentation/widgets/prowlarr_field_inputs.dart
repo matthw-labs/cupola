@@ -274,9 +274,11 @@ class _FieldInfo extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.l),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: colorScheme.surfaceContainerHighest,
-        borderRadius: AppRadius.borderRadiusControl,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -340,10 +342,12 @@ class ProwlarrMessageBanner extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.l),
       padding: const EdgeInsets.all(AppSpacing.l),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: accent.withValues(alpha: 0.1),
-        borderRadius: AppRadius.borderRadiusControl,
-        border: Border.all(color: accent.withValues(alpha: 0.4)),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+          side: BorderSide(color: accent.withValues(alpha: 0.4)),
+        ),
       ),
       child: Row(
         children: [

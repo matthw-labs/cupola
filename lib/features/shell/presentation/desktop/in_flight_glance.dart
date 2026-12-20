@@ -200,13 +200,15 @@ class _GlanceTileState extends State<InFlightGlanceTile> {
                 AppSpacing.row,
                 AppSpacing.m,
               ),
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: _hovered
                     ? room.fillQuiet
                     : room.fillQuiet.withValues(alpha: room.fillQuiet.a / 2),
-                borderRadius: BorderRadius.circular(AppRadius.control),
-                border: Border.all(
-                  color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.control),
+                  side: BorderSide(
+                    color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+                  ),
                 ),
               ),
               child: Column(
@@ -311,7 +313,7 @@ class _Bar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
+    return ClipRSuperellipse(
       borderRadius: BorderRadius.circular(AppRadius.pill),
       child: SizedBox(
         height: 4,

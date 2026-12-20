@@ -145,10 +145,14 @@ class _CategoryChip extends StatelessWidget {
       color: selected
           ? ServiceKey.prowlarr.accent.withValues(alpha: 0.16)
           : colorScheme.surfaceContainerHighest,
-      borderRadius: AppRadius.borderRadiusPill,
+      shape: RoundedSuperellipseBorder(
+        borderRadius: AppRadius.borderRadiusPill,
+      ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: AppRadius.borderRadiusPill,
+        customBorder: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusPill,
+        ),
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.l,

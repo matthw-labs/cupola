@@ -59,10 +59,12 @@ class DownloadHero extends StatelessWidget {
       height: width * 1.5,
       child: url == null || url.isEmpty
           ? DecoratedBox(
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: room.fillQuiet,
-                borderRadius: BorderRadius.circular(AppRadius.poster),
-                border: Border.all(color: room.hair),
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.poster),
+                  side: BorderSide(color: room.hair),
+                ),
               ),
               child: Icon(icon, size: width * 0.32, color: room.inkSecondary),
             )
@@ -309,7 +311,7 @@ class _Bar extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
+  Widget build(BuildContext context) => ClipRSuperellipse(
     borderRadius: BorderRadius.circular(AppRadius.hair),
     child: LinearProgressIndicator(
       value: value.clamp(0, 1).toDouble(),
@@ -488,9 +490,11 @@ class _StepTile extends StatelessWidget {
       child: ExcludeSemantics(
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.l),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.control),
-            border: Border.all(color: room.hair),
+          decoration: ShapeDecoration(
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(AppRadius.control),
+              side: BorderSide(color: room.hair),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

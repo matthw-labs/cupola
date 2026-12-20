@@ -277,7 +277,9 @@ class SectionHeader extends StatelessWidget {
             ? content
             : InkWell(
                 onTap: onTap,
-                borderRadius: BorderRadius.circular(AppSpacing.m),
+                customBorder: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(AppSpacing.m),
+                ),
                 // The name and the tap action are published above; without this
                 // the ink response adds a second, unnamed actionable node.
                 excludeFromSemantics: true,

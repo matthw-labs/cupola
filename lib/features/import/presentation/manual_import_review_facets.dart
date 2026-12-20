@@ -136,15 +136,17 @@ class _FacetChip extends StatelessWidget {
               alignment: Alignment.center,
               widthFactor: 1,
               child: DecoratedBox(
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: shown
                       ? tone.withValues(alpha: tintAlpha)
                       : Colors.transparent,
-                  borderRadius: AppRadius.borderRadiusPill,
-                  border: Border.all(
-                    color: shown
-                        ? tone.withValues(alpha: 0.27)
-                        : colorScheme.outlineVariant,
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: AppRadius.borderRadiusPill,
+                    side: BorderSide(
+                      color: shown
+                          ? tone.withValues(alpha: 0.27)
+                          : colorScheme.outlineVariant,
+                    ),
                   ),
                 ),
                 child: Padding(

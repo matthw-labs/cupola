@@ -111,10 +111,12 @@ class DiscoverDoor extends StatelessWidget {
       child: Container(
         constraints: BoxConstraints(minHeight: minHeight),
         clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: room.door,
-          borderRadius: BorderRadius.circular(AppRadius.door),
-          border: Border.all(color: room.hair),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(AppRadius.door),
+            side: BorderSide(color: room.hair),
+          ),
         ),
         child: Stack(
           // A lit tile of an index sets its name at the foot, under the
@@ -356,10 +358,9 @@ class _LeaningPoster extends StatelessWidget {
         width: DiscoverDoor._posterWidth,
         height: DiscoverDoor._posterWidth * 3 / 2,
         clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppRadius.thumb),
+        decoration: ShapeDecoration(
           color: AppColors.plateSurface,
-          boxShadow: [
+          shadows: [
             BoxShadow(
               color: colorScheme.shadow.withValues(alpha: 0.6),
               blurRadius: 16,
@@ -367,6 +368,9 @@ class _LeaningPoster extends StatelessWidget {
               spreadRadius: -6,
             ),
           ],
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(AppRadius.thumb),
+          ),
         ),
         child: ArtworkDecodeBox(
           box: const Size(

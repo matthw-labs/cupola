@@ -91,10 +91,12 @@ class MediaGroup extends StatelessWidget {
     final room = CupolaRoom.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.slabY),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.door,
-        borderRadius: BorderRadius.circular(AppRadius.group),
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.group),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -463,9 +465,11 @@ class _Glass extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
+    decoration: ShapeDecoration(
       color: CupolaThemeColors.of(context).glassSurface,
-      borderRadius: BorderRadius.circular(AppRadius.control),
+      shape: RoundedSuperellipseBorder(
+        borderRadius: BorderRadius.circular(AppRadius.control),
+      ),
     ),
     child: child,
   );
@@ -521,10 +525,12 @@ class MediaPlate extends StatelessWidget {
       child: Container(
         width: DesignTokens.sizeTouch,
         height: DesignTokens.sizeTouch,
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: room.fillControl,
-          borderRadius: BorderRadius.circular(AppRadius.control),
-          border: Border.all(color: room.edge),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(AppRadius.control),
+            side: BorderSide(color: room.edge),
+          ),
         ),
         child: Icon(icon, size: iconSize, color: room.ink),
       ),

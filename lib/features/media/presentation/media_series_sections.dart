@@ -75,10 +75,12 @@ class MediaNextAiringCard extends StatelessWidget {
           horizontal: AppSpacing.slabY,
           vertical: AppSpacing.l,
         ),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: room.door,
-          borderRadius: BorderRadius.circular(AppRadius.door),
-          border: Border.all(color: room.hair),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(AppRadius.door),
+            side: BorderSide(color: room.hair),
+          ),
         ),
         child: Row(
           children: [
@@ -296,9 +298,11 @@ class _SeasonTrackState extends State<_SeasonTrack> {
               constraints: const BoxConstraints(minHeight: 44),
               alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: chosen ? room.ink : null,
-                borderRadius: BorderRadius.circular(AppRadius.pill),
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
               ),
               child: Text(
                 season.label,
@@ -315,10 +319,12 @@ class _SeasonTrackState extends State<_SeasonTrack> {
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xs),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.fillQuiet,
-        borderRadius: BorderRadius.circular(AppRadius.door),
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.door),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: LayoutBuilder(
         builder: (context, box) {
@@ -404,7 +410,7 @@ class _EpisodeRow extends StatelessWidget {
                 ),
                 if (progress != null) ...[
                   const SizedBox(height: AppSpacing.m),
-                  ClipRRect(
+                  ClipRSuperellipse(
                     borderRadius: BorderRadius.circular(AppRadius.pill),
                     child: LinearProgressIndicator(
                       value: progress.clamp(0.0, 1.0),

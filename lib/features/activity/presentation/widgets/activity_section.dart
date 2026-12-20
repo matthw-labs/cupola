@@ -192,7 +192,9 @@ class ActivitySectionHeading extends StatelessWidget {
                   else
                     InkWell(
                       onTap: open,
-                      borderRadius: AppRadius.borderRadiusChip,
+                      customBorder: RoundedSuperellipseBorder(
+                        borderRadius: AppRadius.borderRadiusChip,
+                      ),
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(minHeight: 44),
                         child: Row(
@@ -241,12 +243,14 @@ class ActivitySlab extends StatelessWidget {
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.slab,
-        borderRadius: AppRadius.borderRadiusSlab,
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusSlab,
+          side: BorderSide(color: room.hair),
+        ),
       ),
-      child: ClipRRect(
+      child: ClipRSuperellipse(
         borderRadius: AppRadius.borderRadiusSlab,
         child: Stack(
           children: [
@@ -467,13 +471,13 @@ class _SlabSlicePainter extends CustomPainter {
       size.width,
       last ? size.height : size.height + 2 * _radius,
     );
-    final rrect = RRect.fromRectAndRadius(
+    final shape = RSuperellipse.fromRectAndRadius(
       rect.deflate(0.5),
       const Radius.circular(_radius),
     );
-    canvas.drawRRect(rrect, Paint()..color = fill);
-    canvas.drawRRect(
-      rrect,
+    canvas.drawRSuperellipse(shape, Paint()..color = fill);
+    canvas.drawRSuperellipse(
+      shape,
       Paint()
         ..color = hair
         ..style = PaintingStyle.stroke

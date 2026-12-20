@@ -247,10 +247,12 @@ class _StatusBanner extends ConsumerWidget {
             // for a service that did not answer, around a fact Prowlarr
             // answered perfectly well: one of its indexers is failing. The
             // icon and the ink carry the tone; the container stays quiet.
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: colorScheme.surfaceContainerHighest,
-              borderRadius: AppRadius.borderRadiusControl,
-              border: Border.all(color: colorScheme.outlineVariant),
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+                side: BorderSide(color: colorScheme.outlineVariant),
+              ),
             ),
             child: Row(
               children: [
@@ -323,10 +325,12 @@ class _InfoCard extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.slabY),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: colorScheme.surface,
-          borderRadius: AppRadius.borderRadiusControl,
-          border: Border.all(color: colorScheme.outlineVariant),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+            side: BorderSide(color: colorScheme.outlineVariant),
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -454,10 +458,12 @@ class _StatTile extends StatelessWidget {
           vertical: AppSpacing.l,
           horizontal: AppSpacing.m,
         ),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: colorScheme.surface,
-          borderRadius: AppRadius.borderRadiusControl,
-          border: Border.all(color: colorScheme.outlineVariant),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+            side: BorderSide(color: colorScheme.outlineVariant),
+          ),
         ),
         child: Column(
           children: [
@@ -572,10 +578,12 @@ class _HistoryRow extends StatelessWidget {
       ),
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.l),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: colorScheme.surface,
-          borderRadius: AppRadius.borderRadiusControl,
-          border: Border.all(color: colorScheme.outlineVariant),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+            side: BorderSide(color: colorScheme.outlineVariant),
+          ),
         ),
         child: Row(
           children: [
@@ -609,9 +617,11 @@ class _HistoryRow extends StatelessWidget {
                 horizontal: AppSpacing.m,
                 vertical: AppSpacing.x2s,
               ),
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: event.color.withValues(alpha: 0.12),
-                borderRadius: AppRadius.borderRadiusChip,
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: AppRadius.borderRadiusChip,
+                ),
               ),
               child: Text(
                 event.label,

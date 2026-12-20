@@ -331,7 +331,7 @@ class _Remaining extends StatelessWidget {
         Expanded(
           child: progress == null
               ? const SizedBox.shrink()
-              : ClipRRect(
+              : ClipRSuperellipse(
                   borderRadius: AppRadius.borderRadiusXs,
                   child: LinearProgressIndicator(
                     value: progress,

@@ -27,12 +27,14 @@ class UpdateBadge extends StatelessWidget {
         horizontal: AppSpacing.s,
         vertical: AppSpacing.x2s,
       ),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: statusToneColor(
           colorScheme,
           StatusTone.info,
         ).withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(AppRadius.thumb),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.thumb),
+        ),
       ),
       child: Text(
         'Update',

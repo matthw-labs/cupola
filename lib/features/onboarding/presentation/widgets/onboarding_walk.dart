@@ -222,10 +222,12 @@ class _ServiceGlyph extends StatelessWidget {
       child: Container(
         width: 34,
         height: 34,
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: service.accent.withValues(alpha: 0.16),
-          borderRadius: AppRadius.borderRadiusControl,
-          border: Border.all(color: service.accent.withValues(alpha: 0.5)),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+            side: BorderSide(color: service.accent.withValues(alpha: 0.5)),
+          ),
         ),
         child: Icon(
           service.icon,
@@ -1188,9 +1190,11 @@ class _Outcome extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.gutter),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: scheme.surfaceContainer,
-        borderRadius: AppRadius.borderRadiusControl,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1323,9 +1327,11 @@ class _OutcomeCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.gutter),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: scheme.surfaceContainer,
-        borderRadius: AppRadius.borderRadiusControl,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1459,10 +1465,12 @@ class _CertificateCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.gutter),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: ground,
-        borderRadius: AppRadius.borderRadiusControl,
-        border: Border.all(color: rotated ? alarm : scheme.outlineVariant),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+          side: BorderSide(color: rotated ? alarm : scheme.outlineVariant),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1538,14 +1546,18 @@ class _PortChip extends StatelessWidget {
             HapticFeedback.selectionClick();
             onTap();
           },
-          borderRadius: AppRadius.borderRadiusChip,
+          customBorder: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusChip,
+          ),
           child: Container(
             constraints: const BoxConstraints(minHeight: 32),
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: scheme.primary.withValues(alpha: 0.14),
-              borderRadius: AppRadius.borderRadiusChip,
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusChip,
+              ),
             ),
             child: Text(
               ':$port',

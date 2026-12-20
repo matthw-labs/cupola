@@ -998,10 +998,12 @@ class _PeopleIndex extends ConsumerWidget {
                 child: SizedBox(
                   width: double.infinity,
                   child: DecoratedBox(
-                    decoration: BoxDecoration(
+                    decoration: ShapeDecoration(
                       color: CupolaRoom.of(context).slab,
-                      borderRadius: BorderRadius.circular(AppRadius.group),
-                      border: Border.all(color: CupolaRoom.of(context).hair),
+                      shape: RoundedSuperellipseBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.group),
+                        side: BorderSide(color: CupolaRoom.of(context).hair),
+                      ),
                     ),
                     child: Column(
                       children: [

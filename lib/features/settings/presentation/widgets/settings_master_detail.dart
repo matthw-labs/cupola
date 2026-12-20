@@ -264,7 +264,7 @@ class _SectionRowState extends State<_SectionRow> {
               height: 46,
               margin: const EdgeInsets.only(bottom: AppSpacing.x2s),
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 // The room's strong fill, the selected pill of the tab bar and
                 // the rail: monochrome, so the selected row says "here" and
                 // nothing else. A hue here was once the colour of one of the
@@ -274,7 +274,9 @@ class _SectionRowState extends State<_SectionRow> {
                     : (_hovered
                           ? colorScheme.onSurface.withValues(alpha: 0.05)
                           : null),
-                borderRadius: BorderRadius.circular(AppRadius.control),
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.control),
+                ),
               ),
               child: Row(
                 children: [

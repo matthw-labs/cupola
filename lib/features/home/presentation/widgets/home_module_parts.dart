@@ -29,7 +29,9 @@ class HomeModuleLink extends StatelessWidget {
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
-        borderRadius: AppRadius.borderRadiusChip,
+        customBorder: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+        ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 44),
           child: Row(
@@ -135,9 +137,11 @@ class HomeRowArt extends StatelessWidget {
       height: _height,
       child: url == null || url.isEmpty
           ? DecoratedBox(
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: room.fillQuiet,
-                borderRadius: AppRadius.borderRadiusChip,
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: AppRadius.borderRadiusChip,
+                ),
               ),
               child: Icon(icon, size: _width * 0.5, color: room.inkSecondary),
             )
@@ -156,7 +160,7 @@ class HomeRowBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
+    return ClipRSuperellipse(
       borderRadius: BorderRadius.circular(AppRadius.pill),
       child: SizedBox(
         height: 4,

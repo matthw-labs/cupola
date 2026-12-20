@@ -2280,7 +2280,9 @@ class _MediaBrowseSelectButton extends StatelessWidget {
       child: ExcludeSemantics(
         child: InkWell(
           onTap: onTap,
-          borderRadius: AppRadius.borderRadiusPill,
+          customBorder: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusPill,
+          ),
           child: Container(
             constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
             padding: const EdgeInsets.only(left: AppSpacing.xs),
@@ -2359,10 +2361,12 @@ class _BulkNoticeCard<T> extends StatelessWidget {
         horizontal: AppSpacing.gutter,
         vertical: AppSpacing.l,
       ),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.toneAmberWash,
-        borderRadius: BorderRadius.circular(AppRadius.door),
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.door),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Semantics(
         container: true,
@@ -2533,11 +2537,15 @@ class MediaBrowseFilterChip extends StatelessWidget {
         child: ExcludeSemantics(
           child: InkWell(
             onTap: onTap,
-            borderRadius: AppRadius.borderRadiusPill,
+            customBorder: RoundedSuperellipseBorder(
+              borderRadius: AppRadius.borderRadiusPill,
+            ),
             child: Container(
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: selected ? color : color.withValues(alpha: 0.12),
-                borderRadius: AppRadius.borderRadiusPill,
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: AppRadius.borderRadiusPill,
+                ),
               ),
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.l,
@@ -2737,7 +2745,9 @@ class _BrowsePosterTile extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           onLongPress: onLongPress,
-          borderRadius: AppRadius.borderRadiusControl,
+          customBorder: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+          ),
           child: Column(
             crossAxisAlignment: isCircle
                 ? CrossAxisAlignment.center

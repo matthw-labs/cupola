@@ -926,14 +926,18 @@ class _UnraidTile extends StatelessWidget {
       // the ripple to the row's corner.
       child: Material(
         type: MaterialType.transparency,
-        borderRadius: AppRadius.borderRadiusControl,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          borderRadius: AppRadius.borderRadiusControl,
+          customBorder: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+          ),
           onTap: onTap,
           excludeFromSemantics: true,
           child: ListTile(
-            shape: RoundedRectangleBorder(
+            shape: RoundedSuperellipseBorder(
               borderRadius: AppRadius.borderRadiusControl,
               side: BorderSide(
                 color: Theme.of(context).colorScheme.outlineVariant,
@@ -1014,7 +1018,7 @@ class _ParitySection extends ConsumerWidget {
             ),
             if (running && percent != null) ...[
               const SizedBox(height: AppSpacing.m),
-              ClipRRect(
+              ClipRSuperellipse(
                 borderRadius: BorderRadius.circular(AppRadius.hair),
                 child: LinearProgressIndicator(
                   value: (percent / 100).clamp(0, 1).toDouble(),
@@ -1312,25 +1316,33 @@ class _DiskTile extends StatelessWidget {
           ),
           child: Material(
             color: colorScheme.surface,
-            borderRadius: AppRadius.borderRadiusControl,
-            child: InkWell(
+            shape: RoundedSuperellipseBorder(
               borderRadius: AppRadius.borderRadiusControl,
+            ),
+            child: InkWell(
+              customBorder: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+              ),
               excludeFromSemantics: true,
               onTap: onTap,
               child: Container(
                 padding: const EdgeInsets.all(AppSpacing.l),
-                decoration: BoxDecoration(
-                  border: Border.all(color: colorScheme.outlineVariant),
-                  borderRadius: AppRadius.borderRadiusControl,
+                decoration: ShapeDecoration(
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: AppRadius.borderRadiusControl,
+                    side: BorderSide(color: colorScheme.outlineVariant),
+                  ),
                 ),
                 child: Row(
                   children: [
                     Container(
                       width: 34,
                       height: 34,
-                      decoration: BoxDecoration(
+                      decoration: ShapeDecoration(
                         color: ServiceKey.unraid.accent.withValues(alpha: 0.12),
-                        borderRadius: AppRadius.borderRadiusChip,
+                        shape: RoundedSuperellipseBorder(
+                          borderRadius: AppRadius.borderRadiusChip,
+                        ),
                       ),
                       alignment: Alignment.center,
                       child: Icon(
@@ -1511,9 +1523,13 @@ class _ContainerTile extends ConsumerWidget {
         ),
         child: Material(
           color: colorScheme.surface,
-          borderRadius: AppRadius.borderRadiusControl,
-          child: InkWell(
+          shape: RoundedSuperellipseBorder(
             borderRadius: AppRadius.borderRadiusControl,
+          ),
+          child: InkWell(
+            customBorder: RoundedSuperellipseBorder(
+              borderRadius: AppRadius.borderRadiusControl,
+            ),
             excludeFromSemantics: true,
             onTap: container.id.isEmpty
                 ? null
@@ -1521,9 +1537,11 @@ class _ContainerTile extends ConsumerWidget {
                       context.push(ServiceRoutes.unraidContainer(container.id)),
             child: Container(
               padding: const EdgeInsets.all(AppSpacing.l),
-              decoration: BoxDecoration(
-                border: Border.all(color: colorScheme.outlineVariant),
-                borderRadius: AppRadius.borderRadiusControl,
+              decoration: ShapeDecoration(
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: AppRadius.borderRadiusControl,
+                  side: BorderSide(color: colorScheme.outlineVariant),
+                ),
               ),
               child: Row(
                 children: [
@@ -1531,9 +1549,11 @@ class _ContainerTile extends ConsumerWidget {
                     child: Container(
                       width: 34,
                       height: 34,
-                      decoration: BoxDecoration(
+                      decoration: ShapeDecoration(
                         color: tone.withValues(alpha: 0.12),
-                        borderRadius: AppRadius.borderRadiusChip,
+                        shape: RoundedSuperellipseBorder(
+                          borderRadius: AppRadius.borderRadiusChip,
+                        ),
                       ),
                       alignment: Alignment.center,
                       child: Icon(

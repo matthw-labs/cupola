@@ -88,11 +88,13 @@ class DockgeAgentLensButton extends ConsumerWidget {
             horizontal: AppSpacing.m,
             vertical: AppSpacing.xs,
           ),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: ServiceKey.dockge.accent.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(AppRadius.control),
-            border: Border.all(
-              color: ServiceKey.dockge.accent.withValues(alpha: 0.34),
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(AppRadius.control),
+              side: BorderSide(
+                color: ServiceKey.dockge.accent.withValues(alpha: 0.34),
+              ),
             ),
           ),
           child: Row(

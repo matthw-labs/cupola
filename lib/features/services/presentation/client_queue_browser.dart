@@ -34,10 +34,12 @@ class _ClientQueueSortPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.door,
-        borderRadius: BorderRadius.circular(AppRadius.control),
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.control),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.l),
@@ -411,10 +413,12 @@ class ClientQueueGroupSliver<T> extends StatelessWidget {
             ),
           ),
           DecoratedSliver(
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: room.door,
-              border: Border.all(color: room.hair),
-              borderRadius: BorderRadius.circular(AppRadius.group),
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(AppRadius.group),
+                side: BorderSide(color: room.hair),
+              ),
             ),
             sliver: SliverPadding(
               padding: const EdgeInsets.fromLTRB(

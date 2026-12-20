@@ -91,11 +91,11 @@ class _QrPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final tile = RRect.fromRectAndRadius(
+    final tile = RSuperellipse.fromRectAndRadius(
       Offset.zero & size,
       const Radius.circular(AppRadius.control),
     );
-    canvas.drawRRect(tile, Paint()..color = _tile);
+    canvas.drawRSuperellipse(tile, Paint()..color = _tile);
 
     // The code is laid out in device pixels, so every module edge is a whole
     // one: whole pixels per module, the code on a whole pixel of the tile.

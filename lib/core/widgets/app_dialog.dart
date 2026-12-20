@@ -476,9 +476,11 @@ class _TypedConfirmDialogState extends State<_TypedConfirmDialog> {
               horizontal: AppSpacing.l,
               vertical: AppSpacing.m,
             ),
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: colorScheme.surfaceContainerHighest,
-              borderRadius: AppRadius.borderRadiusChip,
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusChip,
+              ),
             ),
             child: SelectableText(
               widget.phrase,

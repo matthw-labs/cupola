@@ -53,10 +53,12 @@ class BlockedImportWhy extends StatelessWidget {
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.door,
-        borderRadius: AppRadius.borderRadiusSlab,
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusSlab,
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.l),
@@ -238,10 +240,12 @@ class BlockedImportClearGroup extends StatelessWidget {
     final all = files.every((file) => selected.contains(file.path));
     final line = clearQualityLine(files, replacing: replacing);
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.slab,
-        borderRadius: AppRadius.borderRadiusSlab,
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusSlab,
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
@@ -434,10 +438,12 @@ class BlockedImportRefusedGroup extends StatelessWidget {
       ),
     );
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.slab,
-        borderRadius: AppRadius.borderRadiusSlab,
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusSlab,
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
@@ -969,9 +975,11 @@ class _BlockedImportNeedYouRowState
                         horizontal: AppSpacing.l,
                         vertical: AppSpacing.xs,
                       ),
-                      decoration: BoxDecoration(
-                        borderRadius: AppRadius.borderRadiusControl,
-                        border: Border.all(color: room.hair),
+                      decoration: ShapeDecoration(
+                        shape: RoundedSuperellipseBorder(
+                          borderRadius: AppRadius.borderRadiusControl,
+                          side: BorderSide(color: room.hair),
+                        ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1169,7 +1177,7 @@ class _SeasonChip extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         color: selected ? scheme.primary : Colors.transparent,
-        shape: RoundedRectangleBorder(
+        shape: RoundedSuperellipseBorder(
           borderRadius: AppRadius.borderRadiusControl,
           side: selected ? BorderSide.none : BorderSide(color: room.edge),
         ),
@@ -1223,9 +1231,11 @@ class _TitleTile extends StatelessWidget {
         horizontal: AppSpacing.m,
         vertical: AppSpacing.xs,
       ),
-      decoration: BoxDecoration(
-        borderRadius: AppRadius.borderRadiusControl,
-        border: Border.all(color: room.hair),
+      decoration: ShapeDecoration(
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Row(
         children: [
@@ -1274,9 +1284,11 @@ class _Stepper extends StatelessWidget {
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
     return Container(
-      decoration: BoxDecoration(
-        borderRadius: AppRadius.borderRadiusControl,
-        border: Border.all(color: room.hair),
+      decoration: ShapeDecoration(
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Row(
         children: [

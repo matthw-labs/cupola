@@ -287,8 +287,10 @@ class _DockgeStackEditScreenState extends ConsumerState<DockgeStackEditScreen> {
         horizontal: AppSpacing.slabY,
         vertical: AppSpacing.l,
       ),
-      border: OutlineInputBorder(
-        borderRadius: AppRadius.borderRadiusControl,
+      border: ShapedInputBorder(
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
         borderSide: BorderSide.none,
       ),
     );
@@ -341,14 +343,18 @@ class _CodeField extends StatelessWidget {
         filled: true,
         fillColor: Theme.of(context).colorScheme.surface,
         contentPadding: const EdgeInsets.all(AppSpacing.slabY),
-        border: OutlineInputBorder(
-          borderRadius: AppRadius.borderRadiusControl,
+        border: ShapedInputBorder(
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+          ),
           borderSide: BorderSide(
             color: Theme.of(context).colorScheme.outlineVariant,
           ),
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: AppRadius.borderRadiusControl,
+        enabledBorder: ShapedInputBorder(
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+          ),
           borderSide: BorderSide(
             color: Theme.of(context).colorScheme.outlineVariant,
           ),

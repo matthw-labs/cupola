@@ -858,21 +858,27 @@ class _FilterChip extends StatelessWidget {
         color: selected
             ? ServiceKey.prowlarr.accent.withValues(alpha: 0.15)
             : colorScheme.surfaceContainerHighest,
-        borderRadius: AppRadius.borderRadiusChip,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+        ),
         child: InkWell(
           onTap: onTap,
-          borderRadius: AppRadius.borderRadiusChip,
+          customBorder: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusChip,
+          ),
           child: Container(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.slabY,
               vertical: AppSpacing.m,
             ),
-            decoration: BoxDecoration(
-              borderRadius: AppRadius.borderRadiusChip,
-              border: Border.all(
-                color: selected
-                    ? ServiceKey.prowlarr.accent.withValues(alpha: 0.5)
-                    : Colors.transparent,
+            decoration: ShapeDecoration(
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusChip,
+                side: BorderSide(
+                  color: selected
+                      ? ServiceKey.prowlarr.accent.withValues(alpha: 0.5)
+                      : Colors.transparent,
+                ),
               ),
             ),
             child: Text(

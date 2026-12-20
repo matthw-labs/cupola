@@ -251,9 +251,9 @@ class _CountingCanvas implements Canvas {
   int strokes = 0;
 
   @override
-  void drawRRect(RRect rrect, Paint paint) {
+  void drawRSuperellipse(RSuperellipse shape, Paint paint) {
     strokes++;
-    _inner.drawRRect(rrect, paint);
+    _inner.drawRSuperellipse(shape, paint);
   }
 
   @override

@@ -260,10 +260,12 @@ class _ExperimentalNote extends StatelessWidget {
     );
     return Container(
       padding: const EdgeInsets.all(AppSpacing.l),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: tone.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(AppSpacing.l),
-        border: Border.all(color: tone.withValues(alpha: 0.3)),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.l),
+          side: BorderSide(color: tone.withValues(alpha: 0.3)),
+        ),
       ),
       child: Row(
         children: [
@@ -362,9 +364,11 @@ class _AutostartBadge extends StatelessWidget {
         horizontal: AppSpacing.s,
         vertical: AppSpacing.x2s,
       ),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: ServiceKey.truenas.accent.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(AppRadius.thumb),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.thumb),
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

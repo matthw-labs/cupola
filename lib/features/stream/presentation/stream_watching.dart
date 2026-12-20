@@ -575,7 +575,7 @@ class _RailTile extends StatelessWidget {
             SizedBox.fromSize(
               size: size,
               child: wide
-                  ? ClipRRect(
+                  ? ClipRSuperellipse(
                       borderRadius: AppRadius.borderRadiusChip,
                       child: image == null
                           ? ColoredBox(

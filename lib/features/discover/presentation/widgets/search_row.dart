@@ -517,10 +517,14 @@ class SearchRow extends StatelessWidget {
       height: _poster.height,
       clipBehavior: Clip.antiAlias,
       alignment: Alignment.center,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.fillQuiet,
-        borderRadius: BorderRadius.circular(AppRadius.thumb),
-        border: imageUrl.isEmpty ? Border.all(color: room.hair) : null,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.thumb),
+          side: imageUrl.isEmpty
+              ? BorderSide(color: room.hair)
+              : BorderSide.none,
+        ),
       ),
       child: imageUrl.isEmpty
           ? _initials(room)
@@ -553,10 +557,12 @@ class SearchRow extends StatelessWidget {
     height: _square.height,
     clipBehavior: Clip.antiAlias,
     alignment: Alignment.center,
-    decoration: BoxDecoration(
+    decoration: ShapeDecoration(
       color: room.fillQuiet,
-      borderRadius: BorderRadius.circular(AppRadius.thumb),
-      border: Border.all(color: room.hair),
+      shape: RoundedSuperellipseBorder(
+        borderRadius: BorderRadius.circular(AppRadius.thumb),
+        side: BorderSide(color: room.hair),
+      ),
     ),
     child: imageUrl.isEmpty
         ? _initials(room)
@@ -857,8 +863,11 @@ class _Selected extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Rect.fromLTRB(-_reach, 0, size.width + _reach, size.height);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(rect, const Radius.circular(AppRadius.control)),
+    canvas.drawRSuperellipse(
+      RSuperellipse.fromRectAndRadius(
+        rect,
+        const Radius.circular(AppRadius.control),
+      ),
       Paint()..color = color,
     );
   }

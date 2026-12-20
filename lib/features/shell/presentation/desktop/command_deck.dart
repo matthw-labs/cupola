@@ -141,13 +141,15 @@ class _CommandDeckState extends ConsumerState<CommandDeck> {
                 margin: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.gutter,
                 ),
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: colorScheme.surfaceContainer,
-                  borderRadius: const BorderRadius.vertical(
-                    bottom: Radius.circular(AppRadius.control),
+                  shadows: AppElevation.level3(colorScheme),
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: BorderRadius.vertical(
+                      bottom: Radius.circular(AppRadius.control),
+                    ),
+                    side: BorderSide(color: colorScheme.outlineVariant),
                   ),
-                  border: Border.all(color: colorScheme.outlineVariant),
-                  boxShadow: AppElevation.level3(colorScheme),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -220,10 +222,12 @@ class _DeckField extends StatelessWidget {
       ),
       height: 34,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.slabY),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(AppRadius.control),
-        border: Border.all(color: colorScheme.primary, width: 2),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.control),
+          side: BorderSide(color: colorScheme.primary, width: 2),
+        ),
       ),
       child: Row(
         children: [
@@ -322,16 +326,18 @@ class _EntryRow extends StatelessWidget {
                 vertical: AppSpacing.x2s,
               ),
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.row),
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: selected
                     ? colorScheme.surfaceContainerHighest.withValues(alpha: 0.6)
                     : null,
-                borderRadius: BorderRadius.circular(AppRadius.control),
-                border: selected
-                    ? Border.all(
-                        color: colorScheme.primary.withValues(alpha: 0.5),
-                      )
-                    : null,
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.control),
+                  side: selected
+                      ? BorderSide(
+                          color: colorScheme.primary.withValues(alpha: 0.5),
+                        )
+                      : BorderSide.none,
+                ),
               ),
               child: Row(
                 children: [

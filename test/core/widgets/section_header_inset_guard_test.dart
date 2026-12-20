@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../test_helpers/code_scan.dart';
+import 'package:cupola/core/app_spacing.dart';
 
 /// A `SectionHeader` carries the page's horizontal inset itself:
 /// **never wrap it in horizontal padding.**

@@ -420,9 +420,11 @@ class _JumpFieldState extends State<_JumpField> {
         horizontal: AppSpacing.s,
         vertical: AppSpacing.x2s,
       ),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: colorScheme.onSurface.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(AppRadius.xs),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.xs),
+        ),
       ),
       child: Text(
         ShellShortcuts.commandDeck,
@@ -466,12 +468,14 @@ class _JumpFieldState extends State<_JumpField> {
                   left: compact ? AppSpacing.m : AppSpacing.row,
                   right: AppSpacing.xs,
                 ),
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: colorScheme.surfaceContainerHighest.withValues(
                     alpha: _hovered ? 0.8 : 0.55,
                   ),
-                  borderRadius: BorderRadius.circular(AppRadius.control),
-                  border: Border.all(color: colorScheme.outlineVariant),
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.control),
+                    side: BorderSide(color: colorScheme.outlineVariant),
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
@@ -550,11 +554,13 @@ class _StripButtonState extends State<_StripButton> {
               child: Container(
                 width: 30,
                 height: 28,
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: enabled && _hovered
                       ? colorScheme.onSurface.withValues(alpha: 0.06)
                       : null,
-                  borderRadius: BorderRadius.circular(AppRadius.control),
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.control),
+                  ),
                 ),
                 child: Icon(widget.icon, size: 20, color: glyph),
               ),
@@ -623,17 +629,19 @@ class _InspectorSwitchState extends State<_InspectorSwitch> {
               child: Container(
                 width: 34,
                 height: 28,
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: on
                       ? CupolaRoom.of(context).fillStrong
                       : (enabled && _hovered
                             ? colorScheme.onSurface.withValues(alpha: 0.06)
                             : null),
-                  borderRadius: BorderRadius.circular(AppRadius.control),
-                  border: Border.all(
-                    color: enabled
-                        ? colorScheme.outline
-                        : colorScheme.outlineVariant.withValues(alpha: 0.6),
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.control),
+                    side: BorderSide(
+                      color: enabled
+                          ? colorScheme.outline
+                          : colorScheme.outlineVariant.withValues(alpha: 0.6),
+                    ),
                   ),
                 ),
                 child: Icon(
@@ -943,10 +951,12 @@ class _LensChip extends StatelessWidget {
         child: Container(
           height: compact ? 26 : 28,
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: CupolaRoom.of(context).fillStrong,
-            borderRadius: BorderRadius.circular(AppRadius.control),
-            border: Border.all(color: colorScheme.outline),
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(AppRadius.control),
+              side: BorderSide(color: colorScheme.outline),
+            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -1071,7 +1081,7 @@ class _CaptionButtonState extends State<_CaptionButton> {
             padding: const WidgetStatePropertyAll(EdgeInsets.zero),
             overlayColor: const WidgetStatePropertyAll(Colors.transparent),
             shape: WidgetStatePropertyAll(
-              RoundedRectangleBorder(
+              RoundedSuperellipseBorder(
                 borderRadius: BorderRadius.circular(widget.gnome ? size : 0),
               ),
             ),
