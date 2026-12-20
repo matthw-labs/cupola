@@ -143,10 +143,28 @@ class StackHealth {
   String get sentence => [?headline, ...qualifiers].join(dotSeparator);
 
   /// The line with its age, which is what the Dashboard header draws.
-  String sentenceAt(DateTime now) {
+  ///
+  /// [needYou], when given, is how many services the Stack's bands say need
+  /// the person (a refusal, a fault Needs you holds, an amber figure), and it
+  /// takes the place of the `faults` count, which is only the refusals among
+  /// them: a header saying `19 of 19 answering` over bands naming five
+  /// services that need you was two answers to one question.
+  String sentenceAt(DateTime now, {int? needYou}) {
     final age = ageLabel(now);
-    return [?headline, ...qualifiers, ?age].join(dotSeparator);
+    final words = [
+      for (final qualifier in qualifiers)
+        if (needYou == null || !_isFaultCount(qualifier)) qualifier,
+    ];
+    if (needYou != null && needYou > 0) {
+      // After `degraded`, where the faults count stood.
+      final at = degraded > 0 ? 1 : 0;
+      words.insert(at, '$needYou ${needYou == 1 ? 'needs' : 'need'} you');
+    }
+    return [?headline, ...words, ?age].join(dotSeparator);
   }
+
+  bool _isFaultCount(String qualifier) =>
+      faulted > 0 && qualifier == '$faulted fault${faulted == 1 ? '' : 's'}';
 
   /// `checked just now`, `checked 6 min ago`: **never** seconds, and in the
   /// app's own units ([formatDurationAge]), so the Stack and every other age in

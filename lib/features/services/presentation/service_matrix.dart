@@ -284,142 +284,225 @@ final stackRowFaultProvider = Provider.autoDispose.family<String?, ServiceKey>((
   );
 });
 
-/// `4 of 5 clean · Bazarr degraded · 1 not set up`.
+/// Where one service stands on the Stack, as its band's line and the header's
+/// strip both read it.
+///
+/// One verdict per service, derived once: the band line used to work this out
+/// inline while the header's strip counted reachability alone, so a page could
+/// open on nineteen green segments over a band saying `Radarr needs you`. Both
+/// now read [stackServiceStandingProvider], so they cannot disagree.
+enum StackStanding {
+  /// Answering, with nothing flagged on its figures or in Needs you.
+  clean,
+
+  /// It answered and something needs the person: a refusal, a fault Needs you
+  /// holds, or an amber figure.
+  needsYou,
+
+  /// The lens rests on a connection whose session ended, beside one that
+  /// works: the person's step, counted among the services asked.
+  sessionEnded,
+
+  /// Some connections answered and some did not.
+  degraded,
+
+  /// Nothing answered.
+  didNotAnswer,
+
+  /// Its figures failed: the card shows a dash.
+  figuresUnavailable,
+
+  /// Not answered yet, or its figures are still coming.
+  checking,
+
+  /// Not asked: away from home, and none of its connections has an address
+  /// away. Out of the count `clean` is said against.
+  onlyAtHome,
+
+  /// A secret this device would not hand over: a fault Needs you holds, on a
+  /// connection never asked. Out of the count.
+  unreadConnection,
+
+  /// Its only connection is a Seerr account that signed out. Out of the count.
+  signedOut;
+
+  /// Whether the service is among those the band counts `clean` against.
+  bool get counted => switch (this) {
+    onlyAtHome || unreadConnection || signedOut => false,
+    _ => true,
+  };
+
+  /// The words after the service's name, or null for [clean] and
+  /// [onlyAtHome], which the line counts and never names. [plural] for a
+  /// clause naming several services (`TrueNAS and Proxy Manager need you`).
+  String? clause({bool plural = false}) => switch (this) {
+    clean || onlyAtHome => null,
+    needsYou || unreadConnection => plural ? 'need you' : 'needs you',
+    sessionEnded || signedOut => 'signed out',
+    degraded => 'degraded',
+    didNotAnswer => 'did not answer',
+    figuresUnavailable => servicesFiguresUnavailableLabel,
+    checking => 'checking',
+  };
+}
+
+/// [service]'s [StackStanding], or null when it has no connection.
 ///
 /// *Clean* is the honest word and it is not "online": a service that answers
-/// while its indexers fail is up and not clean, and a header that counted it
-/// as fine would contradict the amber figure on the card two rows below, or
-/// the fault Needs you holds on it ([faultedServices]).
+/// while its indexers fail is up and not clean, and a line that counted it as
+/// fine would contradict the amber figure on its row, or the fault Needs you
+/// holds on it ([faultedServices]).
 ///
-/// Watching these providers here costs no extra fetch: every cell in the band
-/// already watches the same ones.
-///
-/// A provider rather than the band's own watches: the band rebuilt with every
-/// read of every one of its services, and every cell under it with the band,
-/// each time a summary or a figure moved. A provider of a string notifies only
-/// when the line changes, so the band and its cells sit still.
-final domainHealthLineProvider = Provider.autoDispose.family<String?, ServiceDomain>((
-  ref,
-  domain,
-) {
-  final settings = ref.watch(currentSettingsProvider);
-  final faulted = faultedServices(
-    ref.watch(dashboardDecisionsProvider).decisions,
-  );
-  var configured = 0;
-  var clean = 0;
-  var onlyAtHome = 0;
-  final qualifiers = <String>[];
+/// A provider per service, so the band and the strip rebuild when a verdict
+/// changes and not on every read behind it. Watching these providers costs no
+/// extra fetch: every row in the band already watches the same ones.
+final stackServiceStandingProvider = Provider.autoDispose
+    .family<StackStanding?, ServiceKey>((ref, service) {
+      final settings = ref.watch(currentSettingsProvider);
+      if (!settings.hasServiceConnection(service)) return null;
+      // Only a Seerr account that signed out, or a secret this device would
+      // not hand over: counted apart, as the stack's own header counts it.
+      if (!settings.isServiceConfigured(service)) {
+        return settings.unreadConnectionOf(service) != null
+            ? StackStanding.unreadConnection
+            : StackStanding.signedOut;
+      }
+      final folded = ref.watch(foldedServiceHealthProvider(service));
+      final summary = ref.watch(serviceSummaryProvider(service));
+      final reachability = serviceReachabilityOf(summary);
 
-  for (final service in domain.services) {
-    // Not set up: no row in the readout and no line here. The foot row names it.
-    if (!settings.hasServiceConnection(service)) continue;
-    // Only a Seerr account that signed out: counted apart, as the stack's
-    // own header counts it, neither among the services that answered nor
-    // among those to set up.
-    if (!settings.isServiceConfigured(service)) {
-      // A secret this device would not hand over is a fault Needs you
-      // holds, named as one; a Seerr account that signed out is not.
-      qualifiers.add(
-        settings.unreadConnectionOf(service) != null
-            ? '${service.title} needs you'
-            : '${service.title} signed out',
+      // The lens resting on a signed-out connection beside a working one:
+      // the person's step, not a fault to look at.
+      if (_failureOf(summary) == ServiceFailureReason.sessionEnded) {
+        return StackStanding.sessionEnded;
+      }
+      // A connection reached that never replied is no answer either.
+      final silent = folded.offline + folded.stuck;
+      if (folded.total > 1 && silent > 0 && silent < folded.total) {
+        return StackStanding.degraded;
+      }
+      if (reachability == ServiceReachability.offline) {
+        return StackStanding.didNotAnswer;
+      }
+      // A refusal or a fault: it answered, so it is not "did not answer", and
+      // it is not clean either. The row, or Needs you, names which fault.
+      final faulted = faultedServices(
+        ref.watch(dashboardDecisionsProvider).decisions,
       );
-      continue;
-    }
-    configured++;
+      if (reachability == ServiceReachability.fault ||
+          folded.faulted > 0 ||
+          faulted.contains(service)) {
+        return StackStanding.needsYou;
+      }
+      if (reachability == ServiceReachability.onlyAtHome) {
+        return StackStanding.onlyAtHome;
+      }
+      // Nothing has failed, we simply do not know yet: never clean before it
+      // has answered.
+      if (reachability == ServiceReachability.checking) {
+        return StackStanding.checking;
+      }
+      // The same provider the row paints from, so the line and the row cannot
+      // disagree about a folded service. Clean is a claim about the figures,
+      // and a row still waiting for them, or showing a dash because they
+      // failed, has not made one.
+      final signalState = folded.total > 1
+          ? ref.watch(foldedServiceSignalPairProvider(service))
+          : ref.watch(serviceSignalPairProvider(service));
+      if (signalState.hasError && !signalState.isLoading) {
+        return StackStanding.figuresUnavailable;
+      }
+      if (!signalState.hasValue) return StackStanding.checking;
+      final signal = signalState.value;
+      final flagged =
+          signal != null &&
+          (signal.primary.tone == StatusTone.warning ||
+              signal.secondary?.tone == StatusTone.warning);
+      return flagged ? StackStanding.needsYou : StackStanding.clean;
+    });
 
-    final folded = ref.watch(foldedServiceHealthProvider(service));
-    final summary = ref.watch(serviceSummaryProvider(service));
-    final reachability = serviceReachabilityOf(summary);
-
-    // The lens resting on a signed-out connection beside a working one:
-    // the person's step, not a fault to look at.
-    if (_failureOf(summary) == ServiceFailureReason.sessionEnded) {
-      qualifiers.add('${service.title} signed out');
-      continue;
-    }
-
-    // A connection reached that never replied is no answer either.
-    final silent = folded.offline + folded.stuck;
-    if (folded.total > 1 && silent > 0 && silent < folded.total) {
-      qualifiers.add('${service.title} degraded');
-      continue;
-    }
-    if (reachability == ServiceReachability.offline) {
-      qualifiers.add('${service.title} did not answer');
-      continue;
-    }
-    // A refusal or a fault: it answered, so it is not "did not answer", and
-    // it is not clean either. The cell below, or Needs you, names which
-    // fault.
-    if (reachability == ServiceReachability.fault ||
-        folded.faulted > 0 ||
-        faulted.contains(service)) {
-      qualifiers.add('${service.title} needs you');
-      continue;
-    }
-    if (reachability == ServiceReachability.onlyAtHome) {
-      // Not asked, away from home: a setup, never a verdict, out of the
-      // count `clean` is said against, and counted once after the rest,
-      // as the header counts it: five names said nothing a figure didn't.
-      configured--;
-      onlyAtHome++;
-      continue;
-    }
-    if (reachability == ServiceReachability.checking) {
-      // Not a fault and not clean: nothing has failed, we simply do not know
-      // yet. Counted out of `clean` so the line cannot claim a service is fine
-      // before it has answered, and named without a verdict.
-      qualifiers.add('${service.title} checking');
-      continue;
-    }
-
-    // The same provider the cell paints from, so the line and the card
-    // cannot disagree about a folded service.
-    final signalState = folded.total > 1
-        ? ref.watch(foldedServiceSignalPairProvider(service))
-        : ref.watch(serviceSignalPairProvider(service));
-    // Clean is a claim about the figures, and a card still waiting for them,
-    // or showing a dash because they failed, has not made one. Counting either
-    // as clean put "3 of 3 clean" over a Dockge card that never resolved.
-    if (signalState.hasError && !signalState.isLoading) {
-      qualifiers.add('${service.title} $servicesFiguresUnavailableLabel');
-      continue;
-    }
-    if (!signalState.hasValue) {
-      qualifiers.add('${service.title} checking');
-      continue;
-    }
-    final signal = signalState.value;
-    final flagged =
-        signal != null &&
-        (signal.primary.tone == StatusTone.warning ||
-            signal.secondary?.tone == StatusTone.warning);
-    if (flagged) {
-      qualifiers.add('${service.title} needs you');
-    } else {
-      clean++;
-    }
-  }
-
-  if (configured == 0) {
-    // A band whose only connection signed out still says so, and one away
-    // from home whose every service works only there.
-    return qualifiers.isEmpty && onlyAtHome == 0
-        ? null
-        : [
-            ...qualifiers,
-            if (onlyAtHome > 0) '$onlyAtHome ${StateWord.onlyAtHome.inline}',
-          ].join(dotSeparator);
-  }
-  return serviceDomainHealthLine(
-    clean: clean,
-    total: configured,
-    qualifiers: qualifiers,
-    onlyAtHome: onlyAtHome,
-  );
+/// The standings of every service with a connection, in the stack's order.
+final stackStandingsProvider = Provider.autoDispose<List<StackStanding>>((ref) {
+  return [
+    for (final service in ServiceKey.values)
+      ?ref.watch(stackServiceStandingProvider(service)),
+  ];
 });
+
+/// The clauses of one band's line, services that stand the same way said
+/// together: `TrueNAS and Proxy Manager need you`, not two clauses that run
+/// the line onto a second row. Names are the rows' own ([ServiceKey.shortTitle]),
+/// so the line and the row under it call a service the same thing.
+@visibleForTesting
+List<String> groupedStandingClauses(List<(ServiceKey, StackStanding)> named) {
+  final order = <String>[];
+  final names = <String, List<String>>{};
+  final standings = <String, StackStanding>{};
+  for (final (service, standing) in named) {
+    final key = standing.clause();
+    if (key == null) continue;
+    if (!names.containsKey(key)) {
+      order.add(key);
+      standings[key] = standing;
+    }
+    (names[key] ??= []).add(service.shortTitle);
+  }
+  return [
+    for (final key in order)
+      switch (names[key]!) {
+        [final one] => '$one $key',
+        [final a, final b] =>
+          '$a and $b ${standings[key]!.clause(plural: true)}',
+        [final a, ...final rest] =>
+          '$a and ${rest.length} others ${standings[key]!.clause(plural: true)}',
+        _ => '',
+      },
+  ];
+}
+
+/// `4 of 5 clean · Bazarr degraded`, from the band's standings.
+///
+/// A provider of a string, so the band and its rows sit still unless the
+/// line itself changes.
+final domainHealthLineProvider = Provider.autoDispose
+    .family<String?, ServiceDomain>((ref, domain) {
+      final named = <(ServiceKey, StackStanding)>[];
+      var configured = 0;
+      var clean = 0;
+      var onlyAtHome = 0;
+      for (final service in domain.services) {
+        final standing = ref.watch(stackServiceStandingProvider(service));
+        if (standing == null) continue;
+        if (standing.counted) configured++;
+        switch (standing) {
+          case StackStanding.clean:
+            clean++;
+          case StackStanding.onlyAtHome:
+            onlyAtHome++;
+          default:
+            named.add((service, standing));
+        }
+      }
+      final qualifiers = groupedStandingClauses(named);
+
+      if (configured == 0) {
+        // A band whose only connection signed out still says so, and one away
+        // from home whose every service works only there.
+        return qualifiers.isEmpty && onlyAtHome == 0
+            ? null
+            : [
+                ...qualifiers,
+                if (onlyAtHome > 0)
+                  '$onlyAtHome ${StateWord.onlyAtHome.inline}',
+              ].join(dotSeparator);
+      }
+      return serviceDomainHealthLine(
+        clean: clean,
+        total: configured,
+        qualifiers: qualifiers,
+        onlyAtHome: onlyAtHome,
+      );
+    });
 
 /// One domain of the stack: an engraved header over its cards.
 class _DomainBand extends ConsumerWidget {

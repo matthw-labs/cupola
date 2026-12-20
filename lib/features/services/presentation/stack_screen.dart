@@ -201,7 +201,11 @@ class _StackHeadlineState extends ConsumerState<_StackHeadline> {
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
     final health = ref.watch(stackHealthProvider);
-    final sentence = health.sentenceAt(DateTime.now());
+    final standings = ref.watch(stackStandingsProvider);
+    final sentence = health.sentenceAt(
+      DateTime.now(),
+      needYou: standings.where(_needsYou).length,
+    );
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -250,41 +254,70 @@ class _StackHeadlineState extends ConsumerState<_StackHeadline> {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          _HealthStrip(health: health),
+          _HealthStrip(standings: standings),
         ],
       ),
     );
   }
 }
 
-/// The fleet at a glance: one segment a service that has a connection, lit by
-/// how it stands, in the order the sentence above counts them: answering, at
-/// fault, signed out, silent, still asked. A service nobody has set up has no
-/// segment: the readout lists only what is set up. The sentence is what a
-/// screen reader hears; the strip says nothing more.
-class _HealthStrip extends StatelessWidget {
-  const _HealthStrip({required this.health});
+/// Whether [standing] is one the header counts as needing the person.
+bool _needsYou(StackStanding standing) =>
+    standing == StackStanding.needsYou ||
+    standing == StackStanding.unreadConnection;
 
-  final StackHealth health;
+/// The fleet at a glance: one segment a service that has a connection, lit by
+/// where its band says it stands ([stackServiceStandingProvider]), grouped in
+/// the order the sentence above counts them: clean, needing you, signed out,
+/// silent, still asked. The strip and the band lines read one verdict, so a
+/// band naming a service that needs you is never under a green segment for
+/// it. The sentence is what a screen reader hears; the strip says nothing more.
+class _HealthStrip extends StatelessWidget {
+  const _HealthStrip({required this.standings});
+
+  final List<StackStanding> standings;
 
   @override
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
     final scheme = Theme.of(context).colorScheme;
     Color tone(StatusTone tone) => statusToneColor(scheme, tone);
-    final clean = (health.answering - health.faulted - health.degraded).clamp(
-      0,
-      health.configured,
+    int count(bool Function(StackStanding s) test) =>
+        standings.where(test).length;
+    final amber = count(
+      (s) =>
+          _needsYou(s) ||
+          s == StackStanding.degraded ||
+          s == StackStanding.figuresUnavailable,
     );
     final segments = <Color>[
-      for (var i = 0; i < clean; i++) tone(StatusTone.success),
-      // A fault, a disagreement and a silence that timed out are all amber:
-      // the host is there.
-      for (var i = 0; i < health.faulted + health.degraded + health.stuck; i++)
-        tone(StatusTone.warning),
-      for (var i = 0; i < health.signedOut; i++) tone(StatusTone.info),
-      for (var i = 0; i < health.unreachable; i++) tone(StatusTone.error),
-      for (var i = 0; i < health.checking + health.onlyAtHome; i++)
+      for (var i = 0; i < count((s) => s == StackStanding.clean); i++)
+        tone(StatusTone.success),
+      // A fault, a disagreement and missing figures are all amber: the host
+      // is there.
+      for (var i = 0; i < amber; i++) tone(StatusTone.warning),
+      for (
+        var i = 0;
+        i <
+            count(
+              (s) =>
+                  s == StackStanding.signedOut ||
+                  s == StackStanding.sessionEnded,
+            );
+        i++
+      )
+        tone(StatusTone.info),
+      for (var i = 0; i < count((s) => s == StackStanding.didNotAnswer); i++)
+        tone(StatusTone.error),
+      for (
+        var i = 0;
+        i <
+            count(
+              (s) =>
+                  s == StackStanding.checking || s == StackStanding.onlyAtHome,
+            );
+        i++
+      )
         room.fillStrong,
     ];
     if (segments.isEmpty) return const SizedBox.shrink();
