@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/capability/capability_scope.dart';
 import 'package:cupola/core/network/connection_failure.dart';
@@ -89,21 +90,21 @@ ConnectionPresentation describeConnection(
     case ServiceConnectionStatus.notConfigured:
       return ConnectionPresentation(
         tone: StatusTone.neutral,
-        icon: Icons.add_link_rounded,
+        icon: Symbols.add_link_rounded,
         label: StateWord.notSetUp.label,
         needsAttention: false,
       );
     case ServiceConnectionStatus.checking:
       return const ConnectionPresentation(
         tone: StatusTone.neutral,
-        icon: Icons.cloud_sync_rounded,
+        icon: Symbols.cloud_sync_rounded,
         label: 'Checking',
         needsAttention: false,
       );
     case ServiceConnectionStatus.connected:
       return ConnectionPresentation(
         tone: StatusTone.success,
-        icon: Icons.cloud_done_rounded,
+        icon: Symbols.cloud_done_rounded,
         label: StateWord.answering.label,
         needsAttention: false,
       );
@@ -340,34 +341,34 @@ String? cleartextRefusal(
 /// The glyph beside a failure's words. Its colour is the failure's tone.
 IconData failureIcon(ServiceFailureReason reason) => switch (reason) {
   ServiceFailureReason.unreachable ||
-  ServiceFailureReason.unreachableAtBoth => Icons.cloud_off_rounded,
+  ServiceFailureReason.unreachableAtBoth => Symbols.cloud_off_rounded,
   ServiceFailureReason.unauthorized ||
-  ServiceFailureReason.secretUnread => Icons.key_off_rounded,
+  ServiceFailureReason.secretUnread => Symbols.key_off_rounded,
   // The account's own door, not a broken key: blue, the person's step.
   // The address, not the key: the service's host check is the thing to open.
-  ServiceFailureReason.addressRefused => Icons.dns_rounded,
-  ServiceFailureReason.sessionEnded => Icons.logout_rounded,
+  ServiceFailureReason.addressRefused => Symbols.dns_rounded,
+  ServiceFailureReason.sessionEnded => Symbols.logout_rounded,
   // Where it lives, not what broke: nothing did.
-  ServiceFailureReason.onlyAtHome => Icons.home_rounded,
-  ServiceFailureReason.csrfRefused => Icons.remove_moderator_rounded,
-  ServiceFailureReason.notFound => Icons.wrong_location_rounded,
+  ServiceFailureReason.onlyAtHome => Symbols.home_rounded,
+  ServiceFailureReason.csrfRefused => Symbols.remove_moderator_rounded,
+  ServiceFailureReason.notFound => Symbols.wrong_location_rounded,
   // Kept apart from `notFound` because the thing to go and fix is the proxy in
   // front of the service, not the address in the form.
-  ServiceFailureReason.redirected => Icons.alt_route_rounded,
+  ServiceFailureReason.redirected => Symbols.alt_route_rounded,
   // A lock with someone behind it: access, not the service's own key.
-  ServiceFailureReason.accessGateway => Icons.lock_person_rounded,
-  ServiceFailureReason.localNetworkBlocked => Icons.wifi_lock_rounded,
-  ServiceFailureReason.tls => Icons.gpp_bad_rounded,
+  ServiceFailureReason.accessGateway => Symbols.lock_person_rounded,
+  ServiceFailureReason.localNetworkBlocked => Symbols.wifi_lock_rounded,
+  ServiceFailureReason.tls => Symbols.gpp_bad_rounded,
   // An open lock: the port answered, without encryption.
-  ServiceFailureReason.plainHttp => Icons.no_encryption_rounded,
+  ServiceFailureReason.plainHttp => Symbols.no_encryption_rounded,
   // A lock that did not close: the handshake broke off.
-  ServiceFailureReason.noSecureConnection => Icons.sync_lock_rounded,
-  ServiceFailureReason.timeout => Icons.timer_off_rounded,
-  ServiceFailureReason.serverError => Icons.report_gmailerrorred_rounded,
-  ServiceFailureReason.invalidResponse => Icons.code_off_rounded,
+  ServiceFailureReason.noSecureConnection => Symbols.sync_lock_rounded,
+  ServiceFailureReason.timeout => Symbols.timer_off_rounded,
+  ServiceFailureReason.serverError => Symbols.report_gmailerrorred_rounded,
+  ServiceFailureReason.invalidResponse => Symbols.code_off_rounded,
   ServiceFailureReason.insecureTransport =>
-    Icons.no_encryption_gmailerrorred_rounded,
-  ServiceFailureReason.unknown => Icons.error_rounded,
+    Symbols.no_encryption_gmailerrorred_rounded,
+  ServiceFailureReason.unknown => Symbols.error_rounded,
 };
 
 /// The version a service reported during a connection test, resolved into a

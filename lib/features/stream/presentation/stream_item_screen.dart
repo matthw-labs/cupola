@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -86,7 +87,7 @@ class StreamItemScreen extends ConsumerWidget {
             onRetry: () => refreshStreamItem(ref, itemKey),
             isEmpty: (item) => item == null,
             emptyBuilder: const AppEmptyState(
-              icon: Icons.help_outline_rounded,
+              icon: Symbols.help_rounded,
               title: 'Not on the server',
               message:
                   'This item is no longer in the library, or the account this '
@@ -310,13 +311,13 @@ class _StateRow extends StatelessWidget {
           TagChip(
             text: '${formatPercent(progress * 100)} watched',
             color: accent,
-            icon: Icons.play_circle_outline_rounded,
+            icon: Symbols.play_circle_rounded,
           )
         else if (item.isPlayed)
           TagChip(
             text: 'Watched',
             color: accent,
-            icon: Icons.check_circle_outline_rounded,
+            icon: Symbols.check_circle_rounded,
           ),
         if (unplayed != null && unplayed > 0)
           GenreChip(genre: '$unplayed not played'),
@@ -401,7 +402,7 @@ class _HandoffButton extends ConsumerWidget {
     return FilledButton.icon(
       onPressed: () => _open(context, ref, baseUrl, machineId),
       icon: Icon(
-        resuming ? Icons.play_arrow_rounded : Icons.open_in_new_rounded,
+        resuming ? Symbols.play_arrow_rounded : Symbols.open_in_new_rounded,
         size: DesignTokens.sizeIcon,
       ),
       label: Text(label),
@@ -485,7 +486,7 @@ class _Children extends ConsumerWidget {
             onRetry: () => refreshStreamChildren(ref, childrenKey),
             isEmpty: (list) => list.isEmpty,
             emptyBuilder: const AppEmptyState.compact(
-              icon: Icons.inbox_outlined,
+              icon: Symbols.inbox_rounded,
               title: 'Nothing inside',
             ),
             data: (list) => LayoutBuilder(

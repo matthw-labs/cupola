@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -80,7 +81,7 @@ class BazarrProvidersScreen extends ConsumerWidget {
                 onRetry: () => ref.invalidate(bazarrProviderStatusesProvider),
                 isEmpty: (items) => items.isEmpty,
                 emptyBuilder: const AppEmptyState.inline(
-                  icon: Icons.subtitles_off_outlined,
+                  icon: Symbols.subtitles_off_rounded,
                   title: 'No providers enabled',
                   message:
                       'Bazarr finds no subtitles until one is enabled in '
@@ -129,7 +130,7 @@ class BazarrProvidersScreen extends ConsumerWidget {
         : '$count throttled providers';
     final result = await showAppConfirmDialog(
       context: context,
-      icon: Icons.refresh_rounded,
+      icon: Symbols.refresh_rounded,
       title: 'Reset provider throttles?',
       message:
           'Bazarr stops waiting out $providers and asks them again on its '
@@ -187,7 +188,7 @@ class _ProviderStatusList extends StatelessWidget {
               key: const ValueKey('bazarr-reset-provider-throttles'),
               onPressed: onReset,
               icon: const Icon(
-                Icons.refresh_rounded,
+                Symbols.refresh_rounded,
                 size: DesignTokens.sizeIcon,
               ),
               label: const Text('Reset throttles'),
@@ -227,7 +228,7 @@ class _ProviderStatusCard extends StatelessWidget {
         children: [
           ExcludeSemantics(
             child: Icon(
-              Icons.hub_outlined,
+              Symbols.hub_rounded,
               size: DesignTokens.sizeIcon,
               color: color,
             ),

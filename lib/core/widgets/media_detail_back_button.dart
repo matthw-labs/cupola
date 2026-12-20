@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -176,7 +177,8 @@ class MediaDetailBackButton extends StatelessWidget {
             tapTargetSize: MaterialTapTargetSize.padded,
           ),
           icon: const Icon(
-            Icons.chevron_left_rounded,
+            Symbols.chevron_left_rounded,
+            opticalSize: DesignTokens.sizeIconL,
             size: DesignTokens.sizeIconL,
           ),
         ),

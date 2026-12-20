@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -205,7 +206,7 @@ class ActivitySectionHeading extends StatelessWidget {
                             if (stacked) Flexible(child: count) else count,
                             const SizedBox(width: AppSpacing.x2s),
                             Icon(
-                              Icons.chevron_right_rounded,
+                              Symbols.chevron_right_rounded,
                               size: DesignTokens.sizeIconS,
                               color: room.inkSecondary,
                             ),
@@ -348,7 +349,7 @@ class ActivitySlabLink extends StatelessWidget {
                 ],
                 const SizedBox(width: AppSpacing.x2s),
                 Icon(
-                  Icons.chevron_right_rounded,
+                  Symbols.chevron_right_rounded,
                   size: DesignTokens.sizeIconS,
                   color: room.inkSecondary,
                 ),

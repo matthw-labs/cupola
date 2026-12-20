@@ -13,6 +13,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/fault_band.dart';
@@ -234,7 +235,7 @@ void main() {
     // Red: a service that did not answer, never an amber fault.
     final context = tester.element(find.byType(NeedsYouLine));
     final glyph = tester.widget<Icon>(_inNeedsYou(find.byType(Icon)));
-    expect(glyph.icon, Icons.cloud_off_rounded);
+    expect(glyph.icon, Symbols.cloud_off_rounded);
     expect(
       glyph.color,
       statusToneColor(

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -90,6 +91,7 @@ class _ClientQueueSortPanel extends StatelessWidget {
       Semantics(
         label: label,
         child: DropdownButton<T>(
+          icon: const Icon(Symbols.arrow_drop_down_rounded),
           value: value,
           isExpanded: true,
           items: [
@@ -267,7 +269,7 @@ class _ClientQueueBrowserState<T> extends State<ClientQueueBrowser<T>> {
                           isSelected: _filtersOpen || widget.hasExternalFilter,
                           onPressed: () =>
                               setState(() => _filtersOpen = !_filtersOpen),
-                          icon: const Icon(Icons.tune_rounded),
+                          icon: const Icon(Symbols.tune_rounded),
                         ),
                     ],
                   ),

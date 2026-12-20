@@ -3,6 +3,7 @@ import 'package:cupertino_ui/cupertino_ui.dart'
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_identity.dart';
 import 'package:cupola/core/app_breakpoints.dart';
@@ -67,7 +68,7 @@ class SettingsMasterDetail extends ConsumerWidget {
     // Overview, not "Settings": the rail already sits under a Settings eyebrow,
     // and a first row repeating it reads as the parent of the nine under it
     // rather than as the one row that is a readout instead of a form.
-    (label: 'Overview', location: '/settings', icon: Icons.tune_rounded),
+    (label: 'Overview', location: '/settings', icon: Symbols.tune_rounded),
     (
       label: 'Connections',
       // `/settings/services` is a legacy path that only ever redirects here, so
@@ -75,33 +76,33 @@ class SettingsMasterDetail extends ConsumerWidget {
       // match fell back to the root, and Connections could not be lit even
       // while you were standing on it.
       location: '/settings/connections',
-      icon: Icons.dns_rounded,
+      icon: Symbols.dns_rounded,
     ),
     (
       label: 'Trusted certificates',
       location: '/settings/certificates',
-      icon: Icons.verified_user_rounded,
+      icon: Symbols.verified_user_rounded,
     ),
     (
       label: 'Background search',
       location: '/settings/background-search',
-      icon: Icons.travel_explore_rounded,
+      icon: Symbols.travel_explore_rounded,
     ),
     (
       label: 'Appearance',
       location: '/settings/appearance',
-      icon: Icons.palette_rounded,
+      icon: Symbols.palette_rounded,
     ),
-    (label: 'Home', location: '/settings/home', icon: Icons.home_rounded),
+    (label: 'Home', location: '/settings/home', icon: Symbols.home_rounded),
     (
       label: 'Region',
       location: '/settings/region',
-      icon: Icons.language_rounded,
+      icon: Symbols.language_rounded,
     ),
     (
       label: 'Hints',
       location: '/settings/hints',
-      icon: Icons.tips_and_updates_rounded,
+      icon: Symbols.tips_and_updates_rounded,
     ),
   ];
 
@@ -109,22 +110,22 @@ class SettingsMasterDetail extends ConsumerWidget {
   /// herself. No connections, trust store or release search, which are the
   /// operator's; no Hints, which teach the Portal, which her app has not.
   static const List<SettingsSection> requesterSections = [
-    (label: 'Overview', location: '/settings', icon: Icons.tune_rounded),
+    (label: 'Overview', location: '/settings', icon: Symbols.tune_rounded),
     (
       label: 'Account',
       location: '/settings/account',
-      icon: Icons.person_rounded,
+      icon: Symbols.person_rounded,
     ),
     (
       label: 'Appearance',
       location: '/settings/appearance',
-      icon: Icons.palette_rounded,
+      icon: Symbols.palette_rounded,
     ),
-    (label: 'Home', location: '/settings/home', icon: Icons.home_rounded),
+    (label: 'Home', location: '/settings/home', icon: Symbols.home_rounded),
     (
       label: 'Region',
       location: '/settings/region',
-      icon: Icons.language_rounded,
+      icon: Symbols.language_rounded,
     ),
   ];
 

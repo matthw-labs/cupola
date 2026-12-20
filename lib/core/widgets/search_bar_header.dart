@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -191,7 +192,7 @@ class _SearchBarHeaderState extends State<SearchBarHeader> {
             leading: Padding(
               padding: const EdgeInsets.only(left: AppSpacing.m),
               child: Icon(
-                Icons.search_rounded,
+                Symbols.search_rounded,
                 size: DesignTokens.sizeIcon,
                 color: glyph,
               ),
@@ -206,7 +207,7 @@ class _SearchBarHeaderState extends State<SearchBarHeader> {
                   child: ExcludeSemantics(
                     child: IconButton(
                       icon: Icon(
-                        Icons.close_rounded,
+                        Symbols.close_rounded,
                         color: colorScheme.onSurfaceVariant,
                         size: DesignTokens.sizeIcon,
                       ),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:in_app_purchase_platform_interface/in_app_purchase_platform_interface.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -296,7 +297,8 @@ class _DonationSheetState extends State<DonationSheet> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            Icons.favorite_rounded,
+            Symbols.favorite_rounded,
+            opticalSize: DesignTokens.sizeIconXxl,
             color: Theme.of(context).colorScheme.onSurface,
             size: DesignTokens.sizeIconXxl,
           ),

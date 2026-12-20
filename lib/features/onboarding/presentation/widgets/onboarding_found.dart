@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -687,7 +688,7 @@ class _OnboardingFoundState extends ConsumerState<OnboardingFound> {
             IconButton(
               onPressed: widget.onBack,
               tooltip: 'Back',
-              icon: const Icon(Icons.chevron_left_rounded),
+              icon: const Icon(Symbols.chevron_left_rounded),
               style: IconButton.styleFrom(
                 // Pinned: the desktop's compact density takes 8 off the
                 // minimum size.
@@ -918,8 +919,8 @@ class _FoundTile extends StatelessWidget {
                           children: [
                             Icon(
                               row.candidate.hasKey || row.key.isNotEmpty
-                                  ? Icons.key_rounded
-                                  : Icons.key_off_rounded,
+                                  ? Symbols.key_rounded
+                                  : Symbols.key_off_rounded,
                               size: DesignTokens.sizeIconXs,
                               color: scheme.onSurfaceVariant,
                             ),
@@ -991,7 +992,7 @@ class _FoundTile extends StatelessWidget {
               trailing: IconButton(
                 onPressed: onPasteKey,
                 icon: Icon(
-                  Icons.content_paste_rounded,
+                  Symbols.content_paste_rounded,
                   size: DesignTokens.sizeIcon,
                   color: scheme.onSurfaceVariant,
                 ),
@@ -1013,7 +1014,7 @@ class _FoundTile extends StatelessWidget {
               trailing: IconButton(
                 onPressed: onSubmitAddress,
                 icon: Icon(
-                  Icons.arrow_forward_rounded,
+                  Symbols.arrow_forward_rounded,
                   size: DesignTokens.sizeIcon,
                   color: scheme.onSurfaceVariant,
                 ),

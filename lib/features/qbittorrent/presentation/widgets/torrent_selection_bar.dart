@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/queue_selection_bar.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_actions.dart';
@@ -59,7 +60,7 @@ class TorrentSelectionBar extends ConsumerWidget {
     return [
       QueueSelectionAction(
         buttonKey: const ValueKey('torrent-selection-resume'),
-        icon: Icons.play_arrow_rounded,
+        icon: Symbols.play_arrow_rounded,
         label: 'Resume',
         onPressed: () => runTorrentAction(
           context,
@@ -72,7 +73,7 @@ class TorrentSelectionBar extends ConsumerWidget {
       ),
       QueueSelectionAction(
         buttonKey: const ValueKey('torrent-selection-force-resume'),
-        icon: Icons.flash_on_rounded,
+        icon: Symbols.flash_on_rounded,
         label: 'Force resume',
         onPressed: () => runTorrentAction(
           context,
@@ -86,7 +87,7 @@ class TorrentSelectionBar extends ConsumerWidget {
       QueueSelectionAction(
         buttonKey: const ValueKey('torrent-selection-stop'),
         // See the detail screen's Stop: an action, not a fault.
-        icon: Icons.pause_rounded,
+        icon: Symbols.pause_rounded,
         label: 'Stop',
         onPressed: () => runTorrentAction(
           context,
@@ -101,7 +102,7 @@ class TorrentSelectionBar extends ConsumerWidget {
         // Neutral like its neighbours: the confirmation carries the weight, in
         // words. The fill is the low-emphasis one every quiet action uses, not
         // a tone: red means unreachable and nothing else.
-        icon: Icons.delete_outline_rounded,
+        icon: Symbols.delete_rounded,
         label: 'Remove torrents',
         semanticLabel: 'Remove selected torrents',
         filled: true,

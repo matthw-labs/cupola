@@ -6,6 +6,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/api/base_arr_service.dart' show ArrActivityMixin;
 import 'package:cupola/core/utils/service_routes.dart';
@@ -71,7 +72,7 @@ mixin StuckActionTaker<T extends ConsumerStatefulWidget> on ConsumerState<T> {
           title: ask.title,
           message: ask.message,
           confirmLabel: ask.confirm,
-          icon: Icons.delete_outline_rounded,
+          icon: Symbols.delete_rounded,
         );
         if (!answer.confirmed || !mounted) return;
         await _write(

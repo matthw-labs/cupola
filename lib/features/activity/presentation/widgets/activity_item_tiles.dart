@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -126,7 +127,7 @@ class GlobalActivityItemTile extends StatelessWidget {
     // bar all read from the resolved tone rather than from the row's category.
     final toneColor = statusToneColor(colorScheme, item.status.tone);
     final writeActions = _writeActions();
-    const icon = Icons.block_rounded;
+    const icon = Symbols.block_rounded;
 
     // Same row, two shapes. A phone gets a card, because a card is what a finger
     // aims at; a window gets a table row, because a pointer is precise and a
@@ -326,7 +327,7 @@ class GlobalActivityItemTile extends StatelessWidget {
 enum _RowAction {
   removeFromBlocklist(
     'Remove from blocklist',
-    Icons.playlist_add_check_rounded,
+    Symbols.playlist_add_check_rounded,
   );
 
   const _RowAction(this.label, this.icon);
@@ -350,7 +351,7 @@ class _RowActionsMenu extends ConsumerWidget {
     return PopupMenuButton<_RowAction>(
       tooltip: 'Actions for ${item.title}',
       icon: Icon(
-        Icons.more_vert_rounded,
+        Symbols.more_vert_rounded,
         size: DesignTokens.sizeIcon,
         color: colorScheme.onSurfaceVariant,
       ),
@@ -527,7 +528,7 @@ List<Widget> _buildQueueChips(
         surface: colorScheme.surfaceContainer,
         text: 'Warning',
         color: statusToneFill(colorScheme, StatusTone.warning),
-        icon: Icons.warning_amber_rounded,
+        icon: Symbols.warning_amber_rounded,
       ),
     if (quality != null)
       TagChip(surface: colorScheme.surfaceContainer, text: quality),

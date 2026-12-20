@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/capability_copy.dart';
@@ -109,7 +110,7 @@ class CapabilityBanner extends StatelessWidget {
 
     final icon = ExcludeSemantics(
       child: Icon(
-        Icons.key_outlined,
+        Symbols.key_rounded,
         size: DesignTokens.sizeIconXs,
         color: glyph,
       ),

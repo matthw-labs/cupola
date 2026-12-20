@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -152,7 +153,7 @@ class _MusicFindLibraryState extends ConsumerState<MusicFindLibrary> {
             action: OutlinedButton.icon(
               onPressed: widget.onAskLidarr,
               icon: const Icon(
-                Icons.search_rounded,
+                Symbols.search_rounded,
                 size: DesignTokens.sizeIcon,
               ),
               label: Text('Search $name for “$asked”'),
@@ -422,7 +423,7 @@ class _MusicFindLidarrState extends ConsumerState<MusicFindLidarr> {
       return ListView(
         children: [
           SearchNothing(
-            icon: Icons.search_rounded,
+            icon: Symbols.search_rounded,
             title: '$name found nothing called “${widget.query.trim()}”',
             message:
                 'Lidarr finds artists and albums, not songs. Try the album '

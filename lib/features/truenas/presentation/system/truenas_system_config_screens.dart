@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
@@ -100,7 +101,7 @@ class TrueNasGeneralScreen extends ConsumerWidget {
           ref: ref,
           area: TrueNasCapabilityArea.systemGeneral.key,
           verbPhrase: 'change general settings',
-          icon: const Icon(Icons.edit_outlined),
+          icon: const Icon(Symbols.edit_rounded),
           tooltip: 'Edit',
           onTap: () {
             final data = config.asData?.value ?? const {};
@@ -403,7 +404,7 @@ class TrueNasAdvancedScreen extends ConsumerWidget {
           ref: ref,
           area: TrueNasCapabilityArea.systemAdvanced.key,
           verbPhrase: 'change advanced settings',
-          icon: const Icon(Icons.edit_outlined),
+          icon: const Icon(Symbols.edit_rounded),
           tooltip: 'Edit',
           onTap: () {
             final data = config.asData?.value ?? const {};
@@ -633,7 +634,7 @@ Widget _editRow({
               children: [
                 Expanded(child: _networkValue(context, label, value)),
                 Icon(
-                  Icons.chevron_right_rounded,
+                  Symbols.chevron_right_rounded,
                   size: DesignTokens.sizeIconS,
                   color: CupolaThemeColors.of(context).dimText,
                 ),
@@ -754,7 +755,7 @@ Widget _interfaceRow(BuildContext context, TrueNasInterface iface) {
             ),
             const SizedBox(width: AppSpacing.xs),
             Icon(
-              Icons.chevron_right_rounded,
+              Symbols.chevron_right_rounded,
               size: DesignTokens.sizeIconS,
               color: dim,
             ),
@@ -785,7 +786,7 @@ class TrueNasEmailScreen extends ConsumerWidget {
           ref: ref,
           area: TrueNasCapabilityArea.mailConfig.key,
           verbPhrase: 'change email settings',
-          icon: const Icon(Icons.edit_outlined),
+          icon: const Icon(Symbols.edit_rounded),
           tooltip: 'Edit',
           onTap: () {
             final data = config.asData?.value ?? const {};
@@ -809,7 +810,7 @@ class TrueNasEmailScreen extends ConsumerWidget {
           ref: ref,
           area: TrueNasCapabilityArea.mailSend.key,
           verbPhrase: 'send a test email',
-          icon: const Icon(Icons.send_rounded),
+          icon: const Icon(Symbols.send_rounded),
           tooltip: 'Send test email',
           onTap: () => runTrueNasAction(
             context,
@@ -921,7 +922,7 @@ class TrueNasNtpScreen extends ConsumerWidget {
                     child: Row(
                       children: [
                         const Icon(
-                          Icons.schedule_rounded,
+                          Symbols.schedule_rounded,
                           size: DesignTokens.sizeIconXs,
                         ),
                         const SizedBox(width: AppSpacing.m),

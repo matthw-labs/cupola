@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -183,7 +184,7 @@ class TrueNasSystemHubScreen extends ConsumerWidget {
                   ),
                 ),
                 icon: const Icon(
-                  Icons.bug_report_rounded,
+                  Symbols.bug_report_rounded,
                   size: DesignTokens.sizeIcon,
                 ),
                 label: const Text('Diagnostics\u00A0· debug builds only'),
@@ -297,7 +298,7 @@ class _WebUiRow extends StatelessWidget {
       semanticHint: "Opens in TrueNAS's web UI",
       trailing: ExcludeSemantics(
         child: Icon(
-          Icons.open_in_new_rounded,
+          Symbols.open_in_new_rounded,
           size: DesignTokens.sizeIcon,
           color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),

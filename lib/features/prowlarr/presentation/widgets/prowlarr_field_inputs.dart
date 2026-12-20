@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/service_theme.dart';
@@ -150,6 +151,7 @@ class ProwlarrFieldInput extends StatelessWidget {
     }
     if (field.isSelect) {
       return DropdownButtonFormField<int>(
+        icon: const Icon(Symbols.arrow_drop_down_rounded),
         // Seeded (and normalised) by the form state, so the value is always one
         // of the options below: a stray one would make the dropdown assert.
         initialValue: value is int ? value : field.selectOptions.first.value,
@@ -248,7 +250,9 @@ class _PasswordInputState extends State<_PasswordInput> {
         isDense: true,
         suffixIcon: IconButton(
           icon: Icon(
-            _obscured ? Icons.visibility_rounded : Icons.visibility_off_rounded,
+            _obscured
+                ? Symbols.visibility_rounded
+                : Symbols.visibility_off_rounded,
             size: DesignTokens.sizeIcon,
           ),
           tooltip: _obscured ? 'Show' : 'Hide',
@@ -354,7 +358,7 @@ class ProwlarrMessageBanner extends StatelessWidget {
           // The banner rides in a form sheet; the glyph is measured against
           // its 10% wash over the sheet's container.
           Icon(
-            Icons.info_outline_rounded,
+            Symbols.info_rounded,
             size: DesignTokens.sizeIconXs,
             color: ServiceTheme.onTint(
               accent,

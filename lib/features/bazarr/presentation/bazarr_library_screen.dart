@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -316,7 +317,7 @@ class _BazarrLibraryTabState extends ConsumerState<_BazarrLibraryTab> {
         onRefresh: _loadInitial,
         child: AppEmptyStatePage(
           emptyState: AppEmptyState(
-            icon: series ? Icons.tv_rounded : Icons.movie_rounded,
+            icon: series ? Symbols.tv_rounded : Symbols.movie_rounded,
             title: 'No items found',
             message:
                 'Bazarr has no ${series ? 'series' : 'movies'} in its library '
@@ -482,7 +483,7 @@ class _BazarrLibraryRow extends StatelessWidget {
                 ),
               ),
               Icon(
-                Icons.chevron_right_rounded,
+                Symbols.chevron_right_rounded,
                 color: colorScheme.onSurfaceVariant,
                 size: DesignTokens.sizeIcon,
               ),

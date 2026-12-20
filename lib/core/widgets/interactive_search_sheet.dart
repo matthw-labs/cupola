@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -441,7 +442,7 @@ class _ReleaseToolbar extends StatelessWidget {
               isDense: true,
               hintText: 'Filter releases',
               prefixIcon: const Icon(
-                Icons.search_rounded,
+                Symbols.search_rounded,
                 size: DesignTokens.sizeIcon,
               ),
               prefixIconConstraints: const BoxConstraints(
@@ -452,7 +453,7 @@ class _ReleaseToolbar extends StatelessWidget {
                   ? null
                   : IconButton(
                       icon: const Icon(
-                        Icons.close_rounded,
+                        Symbols.close_rounded,
                         size: DesignTokens.sizeIcon,
                       ),
                       tooltip: 'Clear filter',
@@ -503,8 +504,9 @@ class _ReleaseToolbar extends StatelessWidget {
               showCheckmark: false,
               avatar: Icon(
                 approvedOnly
-                    ? Icons.verified_rounded
-                    : Icons.filter_alt_outlined,
+                    ? Symbols.verified_rounded
+                    : Symbols.filter_alt_rounded,
+                fill: approvedOnly ? 1 : 0,
                 size: DesignTokens.sizeIconS,
               ),
               onSelected: (value) {
@@ -558,7 +560,7 @@ class _ReleaseToolbar extends StatelessWidget {
                 TextButton.icon(
                   onPressed: onClearFilters,
                   icon: const Icon(
-                    Icons.filter_alt_off_rounded,
+                    Symbols.filter_alt_off_rounded,
                     size: DesignTokens.sizeIconS,
                   ),
                   label: const Text('Clear'),
@@ -675,8 +677,8 @@ class _SortChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final directionIcon = ascending
-        ? Icons.arrow_upward_rounded
-        : Icons.arrow_downward_rounded;
+        ? Symbols.arrow_upward_rounded
+        : Symbols.arrow_downward_rounded;
 
     return PopupMenuButton<ReleaseSortType>(
       initialValue: sortType,
@@ -838,7 +840,7 @@ class _IndexerChip extends StatelessWidget {
           child: Row(
             children: [
               const Icon(
-                Icons.all_inclusive_rounded,
+                Symbols.all_inclusive_rounded,
                 size: DesignTokens.sizeIcon,
               ),
               const SizedBox(width: AppSpacing.m),
@@ -846,7 +848,7 @@ class _IndexerChip extends StatelessWidget {
               if (selected == null) ...[
                 const Spacer(),
                 Icon(
-                  Icons.check_rounded,
+                  Symbols.check_rounded,
                   size: DesignTokens.sizeIcon,
                   color: colorScheme.primary,
                 ),
@@ -860,13 +862,13 @@ class _IndexerChip extends StatelessWidget {
             value: indexer,
             child: Row(
               children: [
-                const Icon(Icons.dns_outlined, size: DesignTokens.sizeIcon),
+                const Icon(Symbols.dns_rounded, size: DesignTokens.sizeIcon),
                 const SizedBox(width: AppSpacing.m),
                 Flexible(child: Text(indexer)),
                 if (indexer == selected) ...[
                   const SizedBox(width: AppSpacing.m),
                   Icon(
-                    Icons.check_rounded,
+                    Symbols.check_rounded,
                     size: DesignTokens.sizeIcon,
                     color: colorScheme.primary,
                   ),
@@ -877,13 +879,13 @@ class _IndexerChip extends StatelessWidget {
         ),
       ],
       child: _ChipShell(
-        icon: Icons.dns_rounded,
+        icon: Symbols.dns_rounded,
         label: selected ?? 'All indexers',
         selected: selected != null,
         trailing: selected == null
             ? null
             : _ChipTrailing(
-                icon: Icons.close_rounded,
+                icon: Symbols.close_rounded,
                 tooltip: 'Clear indexer filter',
                 onTap: () {
                   HapticFeedback.selectionClick();
@@ -1031,10 +1033,10 @@ class _ReasonRow extends StatelessWidget {
             children: [
               Icon(
                 count == null
-                    ? Icons.expand_more_rounded
+                    ? Symbols.expand_more_rounded
                     : selected
-                    ? Icons.check_rounded
-                    : Icons.block_rounded,
+                    ? Symbols.check_rounded
+                    : Symbols.block_rounded,
                 size: DesignTokens.sizeIcon,
                 color: selected ? room.ink : room.inkTertiary,
               ),
@@ -1100,7 +1102,7 @@ class _EmptyReleases extends StatelessWidget {
       children: [
         hasActiveFilters
             ? AppEmptyState.compact(
-                icon: Icons.filter_alt_off_rounded,
+                icon: Symbols.filter_alt_off_rounded,
                 title: 'No releases match filters',
                 message: 'Loosen the filters to see the rest of the results.',
                 action: TextButton(
@@ -1109,7 +1111,7 @@ class _EmptyReleases extends StatelessWidget {
                 ),
               )
             : const AppEmptyState.compact(
-                icon: Icons.search_off_rounded,
+                icon: Symbols.search_off_rounded,
                 title: 'No releases found',
                 message:
                     'No indexer returned a result for this search. Search '

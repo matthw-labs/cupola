@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -394,7 +395,7 @@ class _WhoAreYou extends ConsumerWidget {
           child: Row(
             children: [
               Icon(
-                Icons.person_outline_rounded,
+                Symbols.person_rounded,
                 size: DesignTokens.sizeIcon,
                 color: room.inkSecondary,
               ),
@@ -417,7 +418,7 @@ class _WhoAreYou extends ConsumerWidget {
                 ),
               ),
               Icon(
-                Icons.chevron_right_rounded,
+                Symbols.chevron_right_rounded,
                 size: DesignTokens.sizeIcon,
                 color: room.inkSecondary,
               ),

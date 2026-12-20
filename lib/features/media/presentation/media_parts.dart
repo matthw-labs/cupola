@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -197,7 +198,7 @@ class MediaValueRow extends StatelessWidget {
             if (onTap != null) ...[
               const SizedBox(width: AppSpacing.xs),
               Icon(
-                Icons.chevron_right_rounded,
+                Symbols.chevron_right_rounded,
                 size: DesignTokens.sizeIcon,
                 color: room.inkTertiary,
               ),
@@ -350,7 +351,7 @@ class MediaLinkRow extends StatelessWidget {
                   ),
                   const SizedBox(width: AppSpacing.xs),
                   Icon(
-                    Icons.chevron_right_rounded,
+                    Symbols.chevron_right_rounded,
                     size: DesignTokens.sizeIconXs,
                     color: room.inkTertiary,
                   ),
@@ -489,7 +490,7 @@ class MediaBackPlate extends StatelessWidget {
     // the page and a pointer aimed at its middle missed the plate.
     return MediaPlate(
       label: closes ? words.closeButtonTooltip : words.backButtonTooltip,
-      icon: closes ? Icons.close_rounded : Icons.chevron_left_rounded,
+      icon: closes ? Symbols.close_rounded : Symbols.chevron_left_rounded,
       iconSize: DesignTokens.sizeIconL,
       onTap: pane?.onBack ?? () => Navigator.of(context).maybePop(),
     );

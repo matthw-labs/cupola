@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/qr_code_view.dart';
@@ -271,7 +272,7 @@ void main() {
     await _open(tester, _seerr());
 
     expect(find.text('Copy link'), findsOneWidget);
-    expect(find.byIcon(Icons.link_rounded), findsOneWidget);
+    expect(find.byIcon(Symbols.link_rounded), findsOneWidget);
 
     await tester.tap(find.text('Copy link'));
     await tester.pump();
@@ -284,7 +285,7 @@ void main() {
     expect(_clipboard, _qrData(tester));
     expect(find.text('Link copied'), findsOneWidget);
     expect(find.text('Copy link'), findsNothing);
-    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+    expect(find.byIcon(Symbols.check_rounded), findsOneWidget);
     expect(announcements.messages, ['Link copied']);
 
     await tester.pump(const Duration(milliseconds: 1900));
@@ -293,7 +294,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.text('Copy link'), findsOneWidget);
     expect(find.text('Link copied'), findsNothing);
-    expect(find.byIcon(Icons.link_rounded), findsOneWidget);
+    expect(find.byIcon(Symbols.link_rounded), findsOneWidget);
   });
 
   testWidgets('copying again while it says so starts the two seconds over', (

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/lifecycle/gated_poll.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -77,7 +78,7 @@ class _ManualImportProgressScreenState
             ImportStationBar(service: widget.service, activeIndex: 2),
             if (command == null)
               AppEmptyState(
-                icon: Icons.downloading_rounded,
+                icon: Symbols.downloading_rounded,
                 title: 'Import has not started',
                 message: 'Go back and confirm selected files to begin.',
                 accentColor: widget.service.accent,
@@ -200,7 +201,7 @@ class _CommandCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Icon(
-                          Icons.error_outline_rounded,
+                          Symbols.error_rounded,
                           size: DesignTokens.sizeIconXs,
                           color: tone,
                         ),
@@ -275,7 +276,7 @@ class _HistoryNote extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            Icons.info_outline_rounded,
+            Symbols.info_rounded,
             size: DesignTokens.sizeIconXs,
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -348,8 +349,8 @@ class _SubmittedFileRow extends StatelessWidget {
                       )
                     : Icon(
                         command.isFailure
-                            ? Icons.close_rounded
-                            : Icons.check_rounded,
+                            ? Symbols.close_rounded
+                            : Symbols.check_rounded,
                         size: DesignTokens.sizeIcon,
                         color: tone,
                       ),
@@ -432,7 +433,7 @@ class _TrackButtons extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: submitting ? null : () => context.pop(),
                 icon: const Icon(
-                  Icons.chevron_left_rounded,
+                  Symbols.chevron_left_rounded,
                   size: DesignTokens.sizeIcon,
                 ),
                 label: const Text('Back to review'),
@@ -458,7 +459,7 @@ class _TrackButtons extends StatelessWidget {
                       ),
                     )
                   : Icon(
-                      failed ? Icons.refresh_rounded : Icons.done_rounded,
+                      failed ? Symbols.refresh_rounded : Symbols.done_rounded,
                       size: DesignTokens.sizeIcon,
                     ),
               label: Text(failed ? 'Retry' : 'Done'),

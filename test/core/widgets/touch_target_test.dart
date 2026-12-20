@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/app_bottom_sheet.dart';
 import 'package:cupola/core/widgets/capability_banner.dart';
@@ -123,7 +124,7 @@ void main() {
     _expectReachable(
       tester,
       find.ancestor(
-        of: find.byIcon(Icons.close_rounded),
+        of: find.byIcon(Symbols.close_rounded),
         matching: find.byType(IconButton),
       ),
     );

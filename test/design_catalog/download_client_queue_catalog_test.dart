@@ -4,6 +4,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/app_bottom_sheet.dart';
 import 'package:cupola/core/widgets/service_overview.dart';
@@ -475,7 +476,7 @@ Widget _addSheetOpen(Widget queue) => Builder(
           height: 400,
           child: AppBottomSheet(
             title: 'Add NZB',
-            icon: Icons.add_link_rounded,
+            icon: Symbols.add_link_rounded,
             accent: ServiceKey.sabnzbd.accent,
             child: SabnzbdAddNzbForm(),
           ),
@@ -515,7 +516,7 @@ Future<void> _openSortMenu(WidgetTester tester, Finder scene) async {
 Future<void> _openFirstRowMenu(WidgetTester tester, Finder scene) async {
   final menu = find.descendant(
     of: find.descendant(of: scene, matching: find.byType(TorrentTile)).first,
-    matching: find.byIcon(Icons.more_vert_rounded),
+    matching: find.byIcon(Symbols.more_vert_rounded),
   );
   await tester.tap(menu);
   await tester.pumpAndSettle();

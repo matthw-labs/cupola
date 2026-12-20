@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/features/media/presentation/media_parts.dart';
@@ -19,7 +20,7 @@ void main() {
         home: Scaffold(
           body: MediaPlate(
             label: 'Back',
-            icon: Icons.chevron_left_rounded,
+            icon: Symbols.chevron_left_rounded,
             onTap: () {},
           ),
         ),

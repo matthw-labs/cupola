@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_identity.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -24,7 +25,7 @@ final _lines = whatsNewLines(
 /// The sheet as the Home offers it: the title, the notes and Done.
 Widget _sheet(BuildContext context) => AppBottomSheet(
   title: "What's new in $kAppRelease",
-  icon: Icons.auto_awesome_rounded,
+  icon: Symbols.auto_awesome_rounded,
   bodyPadding: const EdgeInsets.fromLTRB(
     AppSpacing.gutter,
     0,

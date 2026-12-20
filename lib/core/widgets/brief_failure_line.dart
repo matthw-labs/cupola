@@ -200,6 +200,7 @@ class BriefFailureLine extends ConsumerWidget {
                 ExcludeSemantics(
                   child: Icon(
                     failureIcon(reason),
+                    opticalSize: DesignTokens.sizeIconXl,
                     size: DesignTokens.sizeIconXl,
                     color: tone,
                   ),

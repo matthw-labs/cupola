@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/status/media_status.dart';
 import 'package:cupola/features/npm/data/npm_upstream_probe.dart';
@@ -556,7 +557,7 @@ void main() {
           upstream: NpmUpstream.down,
         );
         expect(row.tone, StatusTone.neutral);
-        expect(row.icon, Icons.help_outline_rounded);
+        expect(row.icon, Symbols.help_rounded);
         // NPM's own verdict stays in the line; only the mark changes.
         expect(row.detail, contains('serving'));
         expect(row.detail, contains('not reachable from this device'));
@@ -569,7 +570,7 @@ void main() {
         upstream: NpmUpstream.answering,
       );
       expect(row.tone, StatusTone.success);
-      expect(row.icon, Icons.check_circle_outline_rounded);
+      expect(row.icon, Symbols.check_circle_rounded);
     });
 
     test('a host nobody probed keeps NPM\'s verdict', () {
@@ -578,7 +579,7 @@ void main() {
         upstream: NpmUpstream.unchecked,
       );
       expect(row.tone, StatusTone.success);
-      expect(row.icon, Icons.check_circle_outline_rounded);
+      expect(row.icon, Symbols.check_circle_rounded);
     });
 
     test('a refused configuration stays amber whatever the probe saw', () {
@@ -587,7 +588,7 @@ void main() {
         upstream: NpmUpstream.down,
       );
       expect(row.tone, StatusTone.warning);
-      expect(row.icon, Icons.error_outline_rounded);
+      expect(row.icon, Symbols.error_rounded);
     });
   });
 

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -121,12 +122,12 @@ class NeedsYouLine extends StatelessWidget {
     );
     final glyphIcon = Icon(
       needs.leadsWithSilence
-          ? Icons.cloud_off_rounded
+          ? Symbols.cloud_off_rounded
           // What people reported is a flag, not a warning: the problem is
           // in what they watch, not in a service.
           : needs.lead?.kind == DecisionKind.reportedProblems
-          ? Icons.flag_rounded
-          : Icons.warning_amber_rounded,
+          ? Symbols.flag_rounded
+          : Symbols.warning_amber_rounded,
       size: DesignTokens.sizeIcon,
       color: glyph,
     );

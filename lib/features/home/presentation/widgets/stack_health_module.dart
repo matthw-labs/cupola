@@ -4,6 +4,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -66,13 +67,13 @@ class HomeStackHealthModule extends ConsumerWidget {
       );
     } else if (faultLine != null) {
       under = _Line(
-        icon: Icons.warning_amber_rounded,
+        icon: Symbols.warning_amber_rounded,
         text: faultLine,
         tone: StatusTone.warning,
       );
     } else if (lights.checking) {
       under = const _Line(
-        icon: Icons.hourglass_top_rounded,
+        icon: Symbols.hourglass_top_rounded,
         text: 'Asking each service',
       );
     } else {

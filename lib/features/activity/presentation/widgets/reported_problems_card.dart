@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -83,7 +84,7 @@ class ReportedProblemsCard extends ConsumerWidget {
                   Row(
                     children: [
                       Icon(
-                        Icons.flag_rounded,
+                        Symbols.flag_rounded,
                         size: DesignTokens.sizeIconXs,
                         color: amber,
                       ),
@@ -126,7 +127,7 @@ class ReportedProblemsCard extends ConsumerWidget {
                 style: remedyFillStyle(context),
                 iconAlignment: IconAlignment.end,
                 icon: const Icon(
-                  Icons.chevron_right_rounded,
+                  Symbols.chevron_right_rounded,
                   size: DesignTokens.sizeIcon,
                 ),
                 label: Text(
@@ -174,7 +175,7 @@ class _IssueLine extends StatelessWidget {
               children: [
                 HomeRowArt(
                   posterUrl: member.posterUrl,
-                  icon: Icons.movie_outlined,
+                  icon: Symbols.movie_rounded,
                 ),
                 const SizedBox(width: AppSpacing.l),
                 Expanded(

@@ -4,6 +4,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/service_overview.dart';
 import 'package:cupola/core/widgets/service_record_row.dart';
@@ -76,7 +77,7 @@ final _log = [
 
 const _tasks = [
   ServiceRecordRow(
-    icon: Icons.sync_rounded,
+    icon: Symbols.sync_rounded,
     tone: StatusTone.info,
     title: 'Scan media library',
     detail: 'Started 2 min ago',
@@ -84,7 +85,7 @@ const _tasks = [
     semanticLabel: 'Scan media library, Running 42%, Started 2 min ago',
   ),
   ServiceRecordRow(
-    icon: Icons.warning_amber_rounded,
+    icon: Symbols.warning_amber_rounded,
     tone: StatusTone.warning,
     title: 'Extract chapter images',
     detail: 'Started 3 h ago · 4 min · The file could not be read',
@@ -94,7 +95,7 @@ const _tasks = [
         'could not be read',
   ),
   ServiceRecordRow(
-    icon: Icons.task_alt_rounded,
+    icon: Symbols.task_alt_rounded,
     tone: StatusTone.success,
     title: 'Refresh people',
     detail: 'Started yesterday · 12 min',
@@ -102,7 +103,7 @@ const _tasks = [
     semanticLabel: 'Refresh people, Completed, Started yesterday, 12 min',
   ),
   ServiceRecordRow(
-    icon: Icons.schedule_rounded,
+    icon: Symbols.schedule_rounded,
     tone: StatusTone.neutral,
     title: 'Clean transcode directory',
     detail: 'Started 2 days ago · 1 s',
@@ -154,7 +155,7 @@ final _titles = [
 
 final _people = [
   ServiceRecordRow(
-    icon: Icons.person_outline_rounded,
+    icon: Symbols.person_rounded,
     tone: StatusTone.neutral,
     title: 'Anna',
     detail: '',
@@ -171,7 +172,7 @@ final _people = [
     semanticLabel: 'Anna, Plex, Jellyfin, Emby, 3 accounts',
   ),
   ServiceRecordRow(
-    icon: Icons.person_outline_rounded,
+    icon: Symbols.person_rounded,
     tone: StatusTone.neutral,
     title: 'Sara',
     detail: 'Removed from every server',
@@ -189,7 +190,7 @@ final _people = [
 /// chip says where it leads, and a person Tracearr does not know has none.
 final _usersWithDoor = [
   ServiceRecordRow(
-    icon: Icons.person_outline_rounded,
+    icon: Symbols.person_rounded,
     tone: StatusTone.neutral,
     title: 'Anna',
     detail: 'Last active 5 min ago',
@@ -198,7 +199,7 @@ final _usersWithDoor = [
     semanticLabel: 'Anna, User, Last active 5 min ago, in Tracearr',
   ),
   const ServiceRecordRow(
-    icon: Icons.person_outline_rounded,
+    icon: Symbols.person_rounded,
     tone: StatusTone.neutral,
     title: 'Operator',
     detail: 'Last active yesterday',
@@ -223,7 +224,7 @@ void main() {
         'and a plain playlist neutral, a smart playlist blue',
         (_) => _list(const [
           ServiceRecordRow(
-            icon: Icons.person_outline_rounded,
+            icon: Symbols.person_rounded,
             tone: StatusTone.neutral,
             title: 'Max',
             detail: 'Last active 5 min ago',
@@ -231,7 +232,7 @@ void main() {
             semanticLabel: 'Max, Administrator, Last active 5 min ago',
           ),
           ServiceRecordRow(
-            icon: Icons.person_off_outlined,
+            icon: Symbols.person_off_rounded,
             tone: StatusTone.neutral,
             title: 'Guest',
             detail: 'Last active 3 months ago',
@@ -239,7 +240,7 @@ void main() {
             semanticLabel: 'Guest, Disabled, Last active 3 months ago',
           ),
           ServiceRecordRow(
-            icon: Icons.auto_awesome_rounded,
+            icon: Symbols.auto_awesome_rounded,
             tone: StatusTone.info,
             title: 'Silent era',
             detail: 'video · 9 h 40 min · Updated yesterday',
@@ -249,7 +250,7 @@ void main() {
                 'Updated yesterday',
           ),
           ServiceRecordRow(
-            icon: Icons.playlist_play_rounded,
+            icon: Symbols.playlist_play_rounded,
             tone: StatusTone.neutral,
             title: 'Weimar cinema',
             detail: 'video · 4 h 12 min · Updated last week',
@@ -278,7 +279,7 @@ void main() {
         'acknowledged one neutral; the severity in words at the end',
         (_) => _list(const [
           ServiceRecordRow(
-            icon: Icons.flag_outlined,
+            icon: Symbols.flag_rounded,
             tone: StatusTone.info,
             title: 'Impossible travel',
             detail: 'Anna · Plex Living Room · 2 h ago',
@@ -287,7 +288,7 @@ void main() {
                 'Impossible travel, High, Anna, Plex Living Room, 2 h ago',
           ),
           ServiceRecordRow(
-            icon: Icons.flag_outlined,
+            icon: Symbols.flag_rounded,
             tone: StatusTone.info,
             title: 'Too many streams',
             detail: 'Luca · Emby Study · yesterday',
@@ -296,7 +297,7 @@ void main() {
                 'Too many streams, Warning, Luca, Emby Study, yesterday',
           ),
           ServiceRecordRow(
-            icon: Icons.flag_outlined,
+            icon: Symbols.flag_rounded,
             tone: StatusTone.neutral,
             title: 'Night owl',
             detail: 'Luca · Jellyfin Attic · Tue 3 Nov · Acknowledged',
@@ -311,7 +312,7 @@ void main() {
         'Long text · the title holds two lines, the detail three, and the '
         'trailing value yields to the title before either overflows',
         (_) => const ServiceRecordRow(
-          icon: Icons.devices_other_rounded,
+          icon: Symbols.devices_other_rounded,
           tone: StatusTone.neutral,
           title:
               'Living room projector in the screening room at the back of '

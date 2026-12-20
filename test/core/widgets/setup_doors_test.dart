@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/setup_doors.dart';
@@ -47,7 +48,7 @@ void main() {
     final copy = tester.getTopLeft(find.text('Copy from another device')).dy;
     expect(setUp, lessThan(signIn));
     expect(signIn, lessThan(copy));
-    expect(find.byIcon(Icons.qr_code_scanner_rounded), findsNothing);
+    expect(find.byIcon(Symbols.qr_code_scanner_rounded), findsNothing);
     expect(
       find.text('Point the camera at the code on your other device'),
       findsOneWidget,

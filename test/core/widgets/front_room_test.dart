@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/theme.dart';
@@ -122,13 +123,13 @@ void main() {
                 onDestinationSelected: (_) {},
                 destinations: const [
                   FloatingNavDestination(
-                    icon: Icons.home_outlined,
-                    selectedIcon: Icons.home_rounded,
+                    icon: Symbols.home_rounded,
+                    selectedIcon: Symbols.home_rounded,
                     label: 'Home',
                   ),
                   FloatingNavDestination(
-                    icon: Icons.bolt_outlined,
-                    selectedIcon: Icons.bolt_rounded,
+                    icon: Symbols.bolt_rounded,
+                    selectedIcon: Symbols.bolt_rounded,
                     label: 'Activity',
                   ),
                 ],

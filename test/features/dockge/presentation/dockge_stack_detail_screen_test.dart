@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/features/dockge/data/dockge_client.dart';
@@ -140,8 +141,8 @@ void main() {
       // The chip wears the accent every other chip wears: it used to be the
       // one red control on the row.
       expect(
-        tester.widget<Icon>(find.byIcon(Icons.delete_outline_rounded)).color,
-        tester.widget<Icon>(find.byIcon(Icons.play_arrow_rounded)).color,
+        tester.widget<Icon>(find.byIcon(Symbols.delete_rounded)).color,
+        tester.widget<Icon>(find.byIcon(Symbols.play_arrow_rounded)).color,
       );
 
       await tester.tap(find.text('Delete stack'));

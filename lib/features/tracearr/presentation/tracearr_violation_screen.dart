@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/cupola_back_button.dart';
@@ -140,7 +141,7 @@ class _TracearrViolationScreenState
             return TitledBody(
               title: title,
               child: const AppEmptyState(
-                icon: Icons.flag_outlined,
+                icon: Symbols.flag_rounded,
                 title: 'Violation not found',
                 message:
                     'Tracearr no longer has it. The owner may have dismissed '
@@ -345,7 +346,7 @@ class _Body extends ConsumerWidget {
               ServiceOverviewRow(
                 spoken: joinSpokenParts([title, severity, stateWord]),
                 leading: Icon(
-                  Icons.flag_outlined,
+                  Symbols.flag_rounded,
                   size: DesignTokens.sizeIcon,
                   color: stateTone,
                 ),
@@ -358,7 +359,7 @@ class _Body extends ConsumerWidget {
               ServiceOverviewRow(
                 spoken: joinSpokenParts([person, server]),
                 leading: Icon(
-                  Icons.person_outline_rounded,
+                  Symbols.person_rounded,
                   size: DesignTokens.sizeIcon,
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -374,7 +375,8 @@ class _Body extends ConsumerWidget {
                   when,
                 ]),
                 leading: Icon(
-                  Icons.play_circle_outline_rounded,
+                  Symbols.play_circle_rounded,
+                  fill: 1,
                   size: DesignTokens.sizeIcon,
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -391,7 +393,7 @@ class _Body extends ConsumerWidget {
           title: 'What Tracearr did',
           child: violation.actions.isEmpty
               ? const ServiceOverviewEmpty(
-                  icon: Icons.history_toggle_off_rounded,
+                  icon: Symbols.history_toggle_off_rounded,
                   label: 'Tracearr took no automatic action',
                 )
               : Column(
@@ -457,7 +459,7 @@ class _Body extends ConsumerWidget {
                   instanceId: instanceId,
                 ),
                 icon: const Icon(
-                  Icons.open_in_new_rounded,
+                  Symbols.open_in_new_rounded,
                   size: DesignTokens.sizeIcon,
                 ),
                 label: Semantics(
@@ -531,10 +533,10 @@ class _ActionRow extends StatelessWidget {
       spoken: joinSpokenParts([word, result.word, result.why]),
       leading: Icon(
         failed
-            ? Icons.warning_amber_rounded
+            ? Symbols.warning_amber_rounded
             : action.skipped
-            ? Icons.remove_rounded
-            : Icons.check_rounded,
+            ? Symbols.remove_rounded
+            : Symbols.check_rounded,
         size: DesignTokens.sizeIcon,
         color: failed ? amber : colorScheme.onSurfaceVariant,
       ),
@@ -559,7 +561,7 @@ class _TravelRows extends StatelessWidget {
     Widget place(String? label, String which) => ServiceOverviewRow(
       spoken: joinSpokenParts([which, label ?? 'Unknown place']),
       leading: Icon(
-        Icons.place_outlined,
+        Symbols.place_rounded,
         size: DesignTokens.sizeIcon,
         color: muted,
       ),
@@ -580,7 +582,7 @@ class _TravelRows extends StatelessWidget {
                 '${tracearrElapsedWord(elapsed)} between the two streams',
             ]),
             leading: Icon(
-              Icons.straighten_rounded,
+              Symbols.straighten_rounded,
               size: DesignTokens.sizeIcon,
               color: muted,
             ),
@@ -605,7 +607,7 @@ class _ConcurrentRows extends StatelessWidget {
     return ServiceOverviewRow(
       spoken: tracearrConcurrentWord(rule),
       leading: Icon(
-        Icons.stacked_line_chart_rounded,
+        Symbols.stacked_line_chart_rounded,
         size: DesignTokens.sizeIcon,
         color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
@@ -622,7 +624,7 @@ class _UnknownRule extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const ServiceOverviewEmpty(
-      icon: Icons.visibility_off_outlined,
+      icon: Symbols.visibility_off_rounded,
       label: 'Only Tracearr shows what this rule saw',
     );
   }

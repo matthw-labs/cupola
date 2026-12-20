@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/role_gate.dart';
@@ -220,7 +221,7 @@ class RequestAnswerControls extends ConsumerWidget {
     };
     // The glyph a button wears at rest, if any: only a title's page has one.
     final Widget? glyph = _look == _Look.card && approve
-        ? Icon(Icons.check_rounded, size: DesignTokens.sizeIcon)
+        ? Icon(Symbols.check_rounded, size: DesignTokens.sizeIcon)
         : null;
     final Widget? lead = busy != null
         ? _AnswerRing(phase: busy, size: ringSize)

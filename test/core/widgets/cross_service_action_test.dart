@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/capability/capability_copy.dart';
 import 'package:cupola/core/capability/capability_scope.dart';
@@ -49,7 +50,7 @@ void main() {
           label: 'Open in qBittorrent',
           blockedMessage: 'Set up qBittorrent to open this transfer',
           onTap: () {},
-          child: const Icon(Icons.open_in_new),
+          child: const Icon(Symbols.open_in_new_rounded),
         ),
       );
 
@@ -103,7 +104,7 @@ void main() {
           label: 'Open in qBittorrent',
           blockedMessage: 'Set up qBittorrent to open this transfer',
           onTap: () => acted++,
-          child: const Icon(Icons.open_in_new),
+          child: const Icon(Symbols.open_in_new_rounded),
         ),
       );
 
@@ -135,7 +136,7 @@ void main() {
           label: 'Open in qBittorrent',
           blockedMessage: 'Set up qBittorrent to open this transfer',
           onTap: () {},
-          child: const Icon(Icons.open_in_new),
+          child: const Icon(Symbols.open_in_new_rounded),
         ),
       );
       final opacity = tester.widget<Opacity>(
@@ -159,7 +160,7 @@ void main() {
           label: 'Open in qBittorrent',
           blockedMessage: 'Set up qBittorrent to open this transfer',
           onTap: () => acted++,
-          child: const Icon(Icons.open_in_new),
+          child: const Icon(Symbols.open_in_new_rounded),
         ),
       );
 
@@ -190,7 +191,7 @@ void main() {
           label: 'Open in qBittorrent',
           blockedMessage: 'Set up qBittorrent to open this transfer',
           onTap: () => acted++,
-          child: const Icon(Icons.open_in_new),
+          child: const Icon(Symbols.open_in_new_rounded),
         ),
       );
       await tester.tap(find.byType(CrossServiceAction));
@@ -232,7 +233,7 @@ void main() {
                     'This Unraid key can read. Restarting a container '
                     'needs a key with write scope.',
                 onTap: () => acted++,
-                child: const Icon(Icons.restart_alt),
+                child: const Icon(Symbols.restart_alt_rounded),
               ),
             ),
           ),
@@ -273,7 +274,7 @@ void main() {
           label: 'Restart jellyfin',
           blockedMessage: 'needs write scope',
           onTap: () => acted++,
-          child: const Icon(Icons.restart_alt),
+          child: const Icon(Symbols.restart_alt_rounded),
         ),
       );
       await tester.tap(find.byType(CapabilityGatedAction));
@@ -401,7 +402,7 @@ void _gatedVariants() {
     service: ServiceKey.unraid,
     connectionId: _unraid,
     resource: 'vms',
-    icon: const Icon(Icons.play_arrow_rounded),
+    icon: const Icon(Symbols.play_arrow_rounded),
     tooltip: 'Start Home Assistant',
     blockedMessage: blocked,
     hint: hint,

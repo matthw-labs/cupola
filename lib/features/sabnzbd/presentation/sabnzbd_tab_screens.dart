@@ -3,6 +3,7 @@ import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -131,7 +132,7 @@ class _SabnzbdHistoryScreenState extends ConsumerState<SabnzbdHistoryScreen> {
       final filtered = _filter != _SabnzbdHistoryFilter.all;
       return AppEmptyStatePage(
         emptyState: AppEmptyState(
-          icon: Icons.history_toggle_off_rounded,
+          icon: Symbols.history_toggle_off_rounded,
           title: id != null
               ? 'Download not found'
               : filtered
@@ -236,8 +237,8 @@ class _SabnzbdHistoryRow extends StatelessWidget {
             children: [
               Icon(
                 item.failed
-                    ? Icons.error_outline_rounded
-                    : Icons.download_done_rounded,
+                    ? Symbols.error_rounded
+                    : Symbols.download_done_rounded,
                 color: toneColor,
                 size: DesignTokens.sizeIcon,
               ),
@@ -396,14 +397,17 @@ class SabnzbdFeedsScreen extends ConsumerWidget {
       topPadding: topPadding,
       value: ref.watch(sabnzbdFeedsProvider),
       serviceName: 'SABnzbd feeds',
-      emptyIcon: Icons.rss_feed_rounded,
+      emptyIcon: Symbols.rss_feed_rounded,
       emptyTitle: 'No configured feeds',
       emptyMessage: 'Add an RSS feed in SABnzbd to see it here.',
       onRetry: () => ref.invalidate(sabnzbdFeedsProvider),
       header: Align(
         alignment: AlignmentDirectional.centerStart,
         child: OutlinedButton.icon(
-          icon: const Icon(Icons.refresh_rounded, size: DesignTokens.sizeIcon),
+          icon: const Icon(
+            Symbols.refresh_rounded,
+            size: DesignTokens.sizeIcon,
+          ),
           label: const Text('Read now'),
           onPressed: () => runSabnzbdAction(
             context,
@@ -472,7 +476,7 @@ class _SabnzbdFeedRow extends ConsumerWidget {
         child: Row(
           children: [
             Icon(
-              Icons.rss_feed_rounded,
+              Symbols.rss_feed_rounded,
               color: color,
               size: DesignTokens.sizeIcon,
             ),
@@ -569,7 +573,7 @@ class _StatsSection extends StatelessWidget {
           const SizedBox(height: AppSpacing.l),
           if (stats.servers.isEmpty)
             const AppEmptyState.inline(
-              icon: Icons.dns_outlined,
+              icon: Symbols.dns_rounded,
               title: 'No per-server usage reported',
               message: 'The aggregate volumes above are still valid.',
             )
@@ -650,7 +654,7 @@ class _ServerUsageRow extends StatelessWidget {
           child: Row(
             children: [
               Icon(
-                Icons.query_stats_rounded,
+                Symbols.query_stats_rounded,
                 color: color,
                 size: DesignTokens.sizeIcon,
               ),
@@ -714,7 +718,7 @@ class _ServerConfigSection extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
       child: servers.isEmpty
           ? const AppEmptyState.inline(
-              icon: Icons.dns_outlined,
+              icon: Symbols.dns_rounded,
               title: 'No configured servers',
               message: 'Add a news server in SABnzbd to see it here.',
             )
@@ -773,7 +777,7 @@ class _ServerConfigRow extends StatelessWidget {
           child: Row(
             children: [
               Icon(
-                Icons.dns_rounded,
+                Symbols.dns_rounded,
                 color: color,
                 size: DesignTokens.sizeIcon,
               ),

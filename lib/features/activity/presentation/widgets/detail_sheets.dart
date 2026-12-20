@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -499,7 +500,7 @@ class _SectionMessageContent extends StatelessWidget {
           // record it read perfectly well: a fault, so amber, walked against
           // the sheet the transparent card sits on.
           Icon(
-            Icons.warning_amber_rounded,
+            Symbols.warning_amber_rounded,
             size: DesignTokens.sizeIcon,
             color: statusToneColor(
               colorScheme,

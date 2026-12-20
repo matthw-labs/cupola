@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -105,7 +106,7 @@ class _Albums extends ConsumerWidget {
           children: const [
             PageTitle('More from your artists'),
             AppEmptyState(
-              icon: Icons.album_outlined,
+              icon: Symbols.album_rounded,
               title: 'Nothing left to find',
               message:
                   'Every album by your artists is monitored or on disk. '

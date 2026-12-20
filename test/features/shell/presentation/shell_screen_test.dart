@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cupola/core/widgets/floating_nav_rail.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/providers/navigation_refresh_provider.dart';
 import 'package:cupola/core/utils/a11y_announce.dart';
@@ -77,23 +78,23 @@ void main() {
       await _pumpShell(tester, initialLocation: '/home');
 
       expect(find.text('HomePage'), findsOneWidget);
-      expect(find.byIcon(Icons.home_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.home_outlined), findsNothing);
+      expect(_lit(Symbols.home_rounded), findsOneWidget);
+      expect(_unlit(Symbols.home_rounded), findsNothing);
     });
 
     testWidgets('selects Stack for the /stack route', (tester) async {
       await _pumpShell(tester, initialLocation: '/stack');
 
       expect(find.text('StackPage'), findsOneWidget);
-      expect(find.byIcon(Icons.layers_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.layers_outlined), findsNothing);
+      expect(_lit(Symbols.layers_rounded), findsOneWidget);
+      expect(_unlit(Symbols.layers_rounded), findsNothing);
     });
 
     testWidgets('selects Stack for service room routes', (tester) async {
       await _pumpShell(tester, initialLocation: '/stack/radarr/movie/42');
 
       expect(find.text('MovieDetailPage'), findsOneWidget);
-      expect(find.byIcon(Icons.layers_rounded), findsOneWidget);
+      expect(_lit(Symbols.layers_rounded), findsOneWidget);
     });
 
     testWidgets('Settings is on screen with no tab of the bar selected', (
@@ -107,10 +108,10 @@ void main() {
       );
       expect(bar.selectedIndex, -1);
       // Every glyph is the resting one: nothing in the bar is lit.
-      expect(find.byIcon(Icons.home_rounded), findsNothing);
-      expect(find.byIcon(Icons.explore_rounded), findsNothing);
-      expect(find.byIcon(Icons.layers_rounded), findsNothing);
-      expect(find.byIcon(Icons.settings_rounded), findsNothing);
+      expect(_lit(Symbols.home_rounded), findsNothing);
+      expect(_lit(Symbols.explore_rounded), findsNothing);
+      expect(_lit(Symbols.layers_rounded), findsNothing);
+      expect(_lit(Symbols.settings_rounded), findsNothing);
     });
 
     // Replaces "does not select a tab for unmatched shell routes". There is no
@@ -136,7 +137,7 @@ void main() {
 
       expect(harness.router.state.uri.path, '/discover');
       expect(find.text('DiscoverPage'), findsOneWidget);
-      expect(find.byIcon(Icons.explore_rounded), findsOneWidget);
+      expect(find.byIcon(Symbols.explore_rounded), findsOneWidget);
     });
 
     for (final (label, path, section) in [
@@ -1529,6 +1530,13 @@ Future<_ShellHarness> _pumpShell(
 
   return _ShellHarness(container: container, router: router);
 }
+
+/// The bar's glyph [icon] lit (filled) or at rest: selection is the fill.
+Finder _lit(IconData icon) =>
+    find.byWidgetPredicate((w) => w is Icon && w.icon == icon && w.fill == 1);
+
+Finder _unlit(IconData icon) =>
+    find.byWidgetPredicate((w) => w is Icon && w.icon == icon && w.fill != 1);
 
 Finder _navItem(String label) {
   return find.descendant(

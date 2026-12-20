@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/media_detail_section_label.dart';
 
@@ -22,7 +23,7 @@ void main() {
                     label: 'Missing subtitles',
                     accent: const Color(0xFF8B5CF6),
                     action: IconButton(
-                      icon: const Icon(Icons.refresh_rounded, size: 20),
+                      icon: const Icon(Symbols.refresh_rounded, size: 20),
                       tooltip: 'Refresh from Bazarr',
                       onPressed: () {},
                     ),

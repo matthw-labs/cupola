@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/app_card.dart';
@@ -26,7 +27,11 @@ void main() {
           spacing: 12,
           runSpacing: 12,
           children: [
-            TagChip(text: '3 seasons', color: _sonarr, icon: Icons.tv_rounded),
+            TagChip(
+              text: '3 seasons',
+              color: _sonarr,
+              icon: Symbols.tv_rounded,
+            ),
             TagChip(text: '12 albums', color: _lidarr),
             TagChip(text: '4K'),
             TagChip(text: 'All covered', color: _bazarr),
@@ -70,7 +75,11 @@ void main() {
           spacing: 12,
           runSpacing: 12,
           children: [
-            TagChip(text: '3 seasons', color: _sonarr, icon: Icons.tv_rounded),
+            TagChip(
+              text: '3 seasons',
+              color: _sonarr,
+              icon: Symbols.tv_rounded,
+            ),
             TagChip(text: '4K'),
             GenreChip(genre: 'Drama'),
             GenreChip(genre: 'Science Fiction'),
@@ -88,7 +97,7 @@ void main() {
             TagChip(
               text: 'Remux 2160p Dolby Vision HDR10 Atmos Hybrid Proper',
               color: _sonarr,
-              icon: Icons.tv_rounded,
+              icon: Symbols.tv_rounded,
             ),
             SizedBox(height: 12),
             GenreChip(genre: 'Science Fiction, Fantasy and Horror'),

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -47,7 +48,7 @@ class AddTorrentButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return IconButton(
-      icon: Icon(Icons.add_rounded, color: qbittorrentBarInk(context)),
+      icon: Icon(Symbols.add_rounded, color: qbittorrentBarInk(context)),
       onPressed: () => _showAddTorrentSheet(context, ref),
       tooltip: 'Add torrent',
     );
@@ -57,7 +58,7 @@ class AddTorrentButton extends ConsumerWidget {
     AppBottomSheet.show<void>(
       context: context,
       title: 'Add torrent',
-      icon: Icons.add_link_rounded,
+      icon: Symbols.add_link_rounded,
       accent: ServiceKey.qbittorrent.accent,
       builder: (_) => _AddTorrentForm(
         // Told on the page that opened the sheet: the sheet is gone by then.
@@ -169,7 +170,7 @@ class _AddTorrentFormState extends ConsumerState<_AddTorrentForm> {
                   alignment: Alignment.centerLeft,
                   child: OutlinedButton.icon(
                     icon: const Icon(
-                      Icons.attach_file_rounded,
+                      Symbols.attach_file_rounded,
                       size: DesignTokens.sizeIcon,
                     ),
                     label: const Text('Pick .torrent files'),
@@ -186,7 +187,7 @@ class _AddTorrentFormState extends ConsumerState<_AddTorrentForm> {
                       child: Row(
                         children: [
                           const Icon(
-                            Icons.description_rounded,
+                            Symbols.description_rounded,
                             size: DesignTokens.sizeIcon,
                           ),
                           const SizedBox(width: AppSpacing.m),
@@ -200,7 +201,7 @@ class _AddTorrentFormState extends ConsumerState<_AddTorrentForm> {
                           ),
                           IconButton(
                             icon: const Icon(
-                              Icons.close_rounded,
+                              Symbols.close_rounded,
                               size: DesignTokens.sizeIcon,
                             ),
                             tooltip: 'Remove',
@@ -218,7 +219,7 @@ class _AddTorrentFormState extends ConsumerState<_AddTorrentForm> {
                   const SizedBox(height: AppSpacing.xs),
                   TextButton.icon(
                     icon: const Icon(
-                      Icons.add_rounded,
+                      Symbols.add_rounded,
                       size: DesignTokens.sizeIconS,
                     ),
                     label: const Text('Add more files'),
@@ -342,7 +343,7 @@ class _AddTorrentFormState extends ConsumerState<_AddTorrentForm> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.add_rounded, size: DesignTokens.sizeIcon),
+                const Icon(Symbols.add_rounded, size: DesignTokens.sizeIcon),
                 const SizedBox(width: AppSpacing.m),
                 const Text('Add torrent'),
               ],

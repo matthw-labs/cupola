@@ -184,7 +184,7 @@ class _ServiceDashboardAppBar extends ConsumerWidget {
               excludeFromSemantics: true,
               child: MediaPlate(
                 label: 'Back to Stack',
-                icon: Icons.chevron_left_rounded,
+                icon: Symbols.chevron_left_rounded,
                 iconSize: DesignTokens.sizeIconL,
                 // Back to Stack, as it says, when there is no page to pop:
                 // the service's own location was this very page, so the

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -194,7 +195,7 @@ class _FaultCard extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(
-                Icons.warning_amber_rounded,
+                Symbols.warning_amber_rounded,
                 size: DesignTokens.sizeIcon,
                 color: amber,
               ),

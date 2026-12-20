@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
@@ -30,7 +31,8 @@ class DiscoverVideosButton extends StatelessWidget {
           ? null
           : () => _showVideosSheet(context, videos),
       icon: const Icon(
-        Icons.play_circle_outline_rounded,
+        Symbols.play_circle_rounded,
+        fill: 1,
         size: DesignTokens.sizeIcon,
       ),
       label: const Text('Videos'),
@@ -59,7 +61,8 @@ class _DiscoverVideosIconButton extends StatelessWidget {
             : () => _showVideosSheet(context, videos),
         style: HeaderActionRow.iconOnlyButtonStyle(context),
         child: const Icon(
-          Icons.play_circle_outline_rounded,
+          Symbols.play_circle_rounded,
+          fill: 1,
           semanticLabel: 'Videos',
           size: DesignTokens.sizeIcon,
         ),
@@ -78,7 +81,7 @@ void _showVideosSheet(BuildContext context, List<RelatedVideo> videos) {
   AppBottomSheet.show<void>(
     context: context,
     title: 'Videos',
-    icon: Icons.play_circle_outline_rounded,
+    icon: Symbols.play_circle_rounded,
     builder: (sheetContext) => Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -88,7 +91,8 @@ void _showVideosSheet(BuildContext context, List<RelatedVideo> videos) {
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(
-              Icons.play_arrow_rounded,
+              Symbols.play_arrow_rounded,
+              fill: 1,
               size: DesignTokens.sizeIcon,
             ),
             title: Text(sortedVideos[index].name),

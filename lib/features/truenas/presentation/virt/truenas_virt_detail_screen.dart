@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/widgets/app_card.dart';
@@ -45,7 +46,7 @@ class TrueNasVirtDetailScreen extends ConsumerWidget {
           ref: ref,
           area: TrueNasCapabilityArea.virt.key,
           verbPhrase: 'delete instances',
-          icon: const Icon(Icons.delete_outline_rounded),
+          icon: const Icon(Symbols.delete_rounded),
           tooltip: 'Delete instance',
           onTap: () async {
             final result = await showAppConfirmDialog(

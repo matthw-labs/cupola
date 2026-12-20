@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -394,7 +395,7 @@ class _Controls extends ConsumerWidget {
         SelectionPill(
           label: query.sort.label,
           selected: false,
-          trailing: Icons.expand_more_rounded,
+          trailing: Symbols.expand_more_rounded,
           onTap: () => _pickSort(context),
         ),
       if (query.base == CatalogBase.trending)
@@ -410,7 +411,7 @@ class _Controls extends ConsumerWidget {
               ? 'Decade'
               : decadeLabel(query.decadeFilter!),
           selected: query.decadeFilter != null,
-          trailing: Icons.expand_more_rounded,
+          trailing: Symbols.expand_more_rounded,
           onTap: () => _pickDecade(context),
         ),
       if (query.filters)

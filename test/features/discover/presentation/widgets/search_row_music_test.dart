@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/status/media_status.dart';
 import 'package:cupola/core/theme.dart';
@@ -102,7 +103,7 @@ void main() {
     );
 
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(find.byIcon(Icons.add_rounded), findsNothing);
+    expect(find.byIcon(Symbols.add_rounded), findsNothing);
     await tester.tap(find.byType(CircularProgressIndicator));
     expect(taps, 0);
   });
@@ -119,7 +120,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byIcon(Icons.add_rounded));
+    await tester.tap(find.byIcon(Symbols.add_rounded));
     expect(taps, 1);
   });
 

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -183,7 +184,7 @@ class _ProwlarrHistoryScreenState extends ConsumerState<ProwlarrHistoryScreen> {
     if (_items.isEmpty) {
       return AppEmptyStatePage(
         emptyState: AppEmptyState(
-          icon: Icons.history_toggle_off_rounded,
+          icon: Symbols.history_toggle_off_rounded,
           title: 'No history in this view',
           message: 'Prowlarr has no $_emptyLabel to show.',
         ),
@@ -245,7 +246,7 @@ class _ProwlarrHistoryScreenState extends ConsumerState<ProwlarrHistoryScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(
-                      Icons.expand_more_rounded,
+                      Symbols.expand_more_rounded,
                       size: DesignTokens.sizeIcon,
                     ),
               label: const Text('Load more'),

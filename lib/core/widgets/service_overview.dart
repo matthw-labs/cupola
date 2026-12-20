@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart'
     show ProviderListenable, ProviderOrFamily;
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/api/base_arr_service.dart';
 import 'package:cupola/core/app_breakpoints.dart';
@@ -400,7 +401,7 @@ class _TabLink extends StatelessWidget {
           WidgetSpan(
             alignment: PlaceholderAlignment.middle,
             child: Icon(
-              Icons.chevron_right_rounded,
+              Symbols.chevron_right_rounded,
               size: DesignTokens.sizeIconS,
               color: color,
             ),
@@ -659,7 +660,7 @@ class ServiceOverviewRow extends StatelessWidget {
                   if (verb == null) ...[
                     const SizedBox(width: AppSpacing.m),
                     Icon(
-                      Icons.chevron_right_rounded,
+                      Symbols.chevron_right_rounded,
                       size: DesignTokens.sizeIcon,
                       color: colorScheme.onSurfaceVariant,
                     ),
@@ -1853,7 +1854,7 @@ class ArrNeedsYouSection<K extends ArrAttentionKind> extends ConsumerWidget {
         // A resting state wears no alarm chrome: nothing is wrong, and saying
         // so is not an error state.
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.check_circle_outline_rounded,
+          icon: Symbols.check_circle_rounded,
           label: 'Nothing needs you',
         ),
         data: (data) => Column(
@@ -1956,7 +1957,7 @@ class ArrHistoryTodaySection<E extends OverviewHistoryEntry>
         skeleton: const ServiceOverviewRowsSkeleton(rows: 2),
         isEmpty: (items) => items.isEmpty,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.history_rounded,
+          icon: Symbols.history_rounded,
           label: 'Nothing yet today',
         ),
         data: (items) => Column(
@@ -1996,7 +1997,7 @@ class ServicePosterRail<T> extends ConsumerWidget {
     required this.imagesOf,
     required this.captionOf,
     required this.onTap,
-    this.fallbackIcon = Icons.movie_outlined,
+    this.fallbackIcon = Symbols.movie_rounded,
     this.tileShape = MediaBrowseTileShape.poster,
   });
 
@@ -2210,7 +2211,7 @@ class DownloadOverviewNotice extends StatelessWidget {
             final caption = Row(
               children: [
                 Icon(
-                  Icons.warning_amber_rounded,
+                  Symbols.warning_amber_rounded,
                   color: tone,
                   size: DesignTokens.sizeIconS,
                 ),
@@ -2313,7 +2314,7 @@ class ArrRootFoldersSection extends ConsumerWidget {
         skeleton: const ServiceOverviewRowsSkeleton(rows: 1),
         isEmpty: (items) => items.isEmpty,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.folder_off_outlined,
+          icon: Symbols.folder_off_rounded,
           label: 'No root folder configured',
         ),
         data: (items) => Column(
@@ -2340,7 +2341,7 @@ class _OverviewRootFolderRow extends StatelessWidget {
       // folder, and read as two nodes the figure has lost its subject.
       spoken: folder.spoken,
       leading: Icon(
-        Icons.folder_outlined,
+        Symbols.folder_rounded,
         size: DesignTokens.sizeIcon,
         // Neutral ink, deliberately: a path is not a status, and disk pressure
         // is a figure this section cannot compute without a capacity.

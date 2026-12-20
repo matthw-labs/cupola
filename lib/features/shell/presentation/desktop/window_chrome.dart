@@ -182,7 +182,7 @@ class WindowChrome extends ConsumerWidget {
                     ),
                   _StripButton(
                     key: const ValueKey('strip-back'),
-                    icon: Icons.chevron_left_rounded,
+                    icon: Symbols.chevron_left_rounded,
                     label: 'Back',
                     shortcut: ShellShortcuts.back,
                     intent: const GoBackIntent(),
@@ -190,7 +190,7 @@ class WindowChrome extends ConsumerWidget {
                   ),
                   _StripButton(
                     key: const ValueKey('strip-forward'),
-                    icon: Icons.chevron_right_rounded,
+                    icon: Symbols.chevron_right_rounded,
                     label: 'Forward',
                     shortcut: ShellShortcuts.forward,
                     intent: const GoForwardIntent(),
@@ -217,7 +217,7 @@ class WindowChrome extends ConsumerWidget {
                   ] else
                     _StripButton(
                       key: const ValueKey('strip-refresh'),
-                      icon: Icons.refresh_rounded,
+                      icon: Symbols.refresh_rounded,
                       label: 'Refresh',
                       shortcut: ShellShortcuts.refreshAll,
                       intent: const RefreshAllIntent(),
@@ -480,7 +480,7 @@ class _JumpFieldState extends State<_JumpField> {
                 child: Row(
                   mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
                   children: [
-                    Icon(Icons.search_rounded, size: 14, color: dim),
+                    Icon(Symbols.search_rounded, size: 14, color: dim),
                     const SizedBox(width: AppSpacing.m),
                     if (compact) words else Expanded(child: words),
                     const SizedBox(width: AppSpacing.m),
@@ -645,7 +645,7 @@ class _InspectorSwitchState extends State<_InspectorSwitch> {
                   ),
                 ),
                 child: Icon(
-                  Icons.view_sidebar_outlined,
+                  Symbols.view_sidebar_rounded,
                   size: 16,
                   color: on
                       ? colorScheme.onSurface
@@ -843,7 +843,7 @@ class _Breadcrumb extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x2s),
               child: Icon(
-                Icons.chevron_right_rounded,
+                Symbols.chevron_right_rounded,
                 size: 13,
                 color: CupolaThemeColors.of(context).dimText,
               ),
@@ -961,7 +961,7 @@ class _LensChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.dns_outlined, size: 14, color: colorScheme.onSurface),
+              Icon(Symbols.dns_rounded, size: 14, color: colorScheme.onSurface),
               if (!compact) ...[
                 const SizedBox(width: AppSpacing.s),
                 Text(
@@ -998,21 +998,21 @@ class _CaptionButtons extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         _CaptionButton(
-          icon: Icons.remove_rounded,
+          icon: Symbols.remove_rounded,
           label: 'Minimize',
           gnome: gnome,
           onPressed: DesktopWindow.minimize,
         ),
         SizedBox(width: gnome ? AppSpacing.m : 0),
         _CaptionButton(
-          icon: Icons.crop_square_rounded,
+          icon: Symbols.crop_square_rounded,
           label: 'Maximize',
           gnome: gnome,
           onPressed: DesktopWindow.toggleMaximized,
         ),
         SizedBox(width: gnome ? AppSpacing.m : 0),
         _CaptionButton(
-          icon: Icons.close_rounded,
+          icon: Symbols.close_rounded,
           label: 'Close',
           gnome: gnome,
           danger: true,

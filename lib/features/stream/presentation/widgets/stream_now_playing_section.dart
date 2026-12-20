@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/features/stream/domain/stream_server_client.dart';
@@ -570,7 +571,7 @@ class StreamNowPlayingSection extends ConsumerWidget {
       message:
           '${streamStopSessionPrompt(userName: session.userName, title: session.title)} '
           'They can start it again straight away.',
-      icon: Icons.stop_circle_outlined,
+      icon: Symbols.stop_circle_rounded,
       confirmLabel: 'Stop playback',
       cancelLabel: 'Keep playing',
       field: canMessage
@@ -667,7 +668,7 @@ class _IdleRoom extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            Icons.nights_stay_outlined,
+            Symbols.nights_stay_rounded,
             size: DesignTokens.sizeIconXs,
             color: color,
           ),

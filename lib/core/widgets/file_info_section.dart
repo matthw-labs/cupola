@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -116,7 +117,7 @@ class FileInfoSection extends StatelessWidget {
         // beside it.
         return _InfoRow(
           title: 'Nothing on disk yet',
-          icon: Icons.drive_folder_upload_rounded,
+          icon: Symbols.drive_folder_upload_rounded,
           iconColor: _glyphColor(colorScheme),
           colorScheme: colorScheme,
           theme: theme,
@@ -136,7 +137,7 @@ class FileInfoSection extends StatelessWidget {
           title: path!,
           titleStyle: AppType.mono.copyWith(color: colorScheme.onSurface),
           titleMaxLines: null,
-          icon: Icons.storage_rounded,
+          icon: Symbols.storage_rounded,
           iconColor: _glyphColor(colorScheme),
           colorScheme: colorScheme,
           theme: theme,
@@ -151,7 +152,7 @@ class FileInfoSection extends StatelessWidget {
           // under the title that names it.
           subtitleStyle: _pathStyle(context),
           subtitleMaxLines: null,
-          icon: Icons.storage_rounded,
+          icon: Symbols.storage_rounded,
           iconColor: _glyphColor(colorScheme),
           colorScheme: colorScheme,
           theme: theme,
@@ -223,7 +224,7 @@ class _FileRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _well(colorScheme, Icons.storage_rounded, iconColor),
+          _well(colorScheme, Symbols.storage_rounded, iconColor),
           const SizedBox(width: AppSpacing.m),
           Expanded(
             child: Column(

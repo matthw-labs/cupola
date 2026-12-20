@@ -38,6 +38,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/providers/provider_retry.dart';
 import 'package:cupola/core/status/lexicon.dart';
@@ -99,15 +100,15 @@ const String qbittorrentNoCategoryLabel = 'No category';
 /// stalled one may find a seed in the next ten minutes, so it reads last.
 enum QbittorrentFaultKind {
   /// `error`: libtorrent gave up on it and said so.
-  errored(Icons.error_outline_rounded),
+  errored(Symbols.error_rounded),
 
   /// `missingFiles`: the data qB is seeding is no longer where it left it.
   /// Split from [errored] because the thing to go and fix is a filesystem, not
   /// the torrent.
-  missingFiles(Icons.folder_off_rounded),
+  missingFiles(Symbols.folder_off_rounded),
 
   /// `stalledDL`: connected, not moving. The user did not ask for this.
-  stalled(Icons.sync_problem_rounded);
+  stalled(Symbols.sync_problem_rounded);
 
   const QbittorrentFaultKind(this.icon);
 
@@ -649,12 +650,12 @@ List<QbittorrentSessionFact> qbittorrentSessionFacts(TransferInfo info) {
     QbittorrentSessionFact(
       label: 'Downloaded this session',
       value: sessionBytesLabel(info.dlInfoData),
-      icon: Icons.south_rounded,
+      icon: Symbols.south_rounded,
     ),
     QbittorrentSessionFact(
       label: 'Uploaded this session',
       value: sessionBytesLabel(info.upInfoData),
-      icon: Icons.north_rounded,
+      icon: Symbols.north_rounded,
     ),
     QbittorrentSessionFact(
       label: 'Session ratio',
@@ -662,17 +663,17 @@ List<QbittorrentSessionFact> qbittorrentSessionFacts(TransferInfo info) {
         downloaded: info.dlInfoData,
         uploaded: info.upInfoData,
       ),
-      icon: Icons.balance_rounded,
+      icon: Symbols.balance_rounded,
     ),
     QbittorrentSessionFact(
       label: 'Download limit',
       value: qbittorrentGlobalLimitLabel(info.dlRateLimit),
-      icon: Icons.speed_rounded,
+      icon: Symbols.speed_rounded,
     ),
     QbittorrentSessionFact(
       label: 'Upload limit',
       value: qbittorrentGlobalLimitLabel(info.upRateLimit),
-      icon: Icons.speed_rounded,
+      icon: Symbols.speed_rounded,
     ),
     QbittorrentSessionFact(
       label: 'Alternative limits',
@@ -680,13 +681,13 @@ List<QbittorrentSessionFact> qbittorrentSessionFacts(TransferInfo info) {
       // is missing when `/transfer/info` did not answer, and the section says
       // so once for every row.
       value: info.altSpeedEnabled ? 'on' : 'off',
-      icon: Icons.schedule_rounded,
+      icon: Symbols.schedule_rounded,
     ),
     if (info.freeSpace case final bytes?)
       QbittorrentSessionFact(
         label: 'Free space',
         value: sessionBytesLabel(bytes),
-        icon: Icons.storage_rounded,
+        icon: Symbols.storage_rounded,
       ),
   ]);
 }

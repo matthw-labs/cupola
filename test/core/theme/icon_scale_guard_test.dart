@@ -51,15 +51,15 @@ void main() {
 
   test('the guard catches a planted offender', () {
     const planted = '''
-const a = Icon(Icons.add_rounded, size: 18);
-final b = Icon(Icons.add_rounded, size: compact ? 17 : 19);
+const a = Icon(Symbols.add_rounded, size: 18);
+final b = Icon(Symbols.add_rounded, size: compact ? 17 : 19);
 final c = ServiceIcon(service, size: 22);
 final d = AnimatedIcon(icon: x, size: 16);
 final e = ImageIcon(asset, size: DesignTokens.sizeIconS);
-final f = Icon(Icons.add_rounded, size: PairCodeSlot.size * 0.6);
-final g = Icon(Icons.add_rounded, size: DesignTokens.sizeIcon);
-final h = Icon(Icons.add_rounded, size: side);
-final i = Icon(Icons.add_rounded, size: 22 * 0.64);
+final f = Icon(Symbols.add_rounded, size: PairCodeSlot.size * 0.6);
+final g = Icon(Symbols.add_rounded, size: DesignTokens.sizeIcon);
+final h = Icon(Symbols.add_rounded, size: side);
+final i = Icon(Symbols.add_rounded, size: 22 * 0.64);
 final w = Widget(iconSize: 22);
 const double _glyphSize = 14;
 static const double kIconSize = 12.0;

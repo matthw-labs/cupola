@@ -5,6 +5,7 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -87,7 +88,7 @@ class _MessagePromptState extends State<_MessagePrompt> {
       title: Row(
         children: [
           Icon(
-            Icons.chat_bubble_outline_rounded,
+            Symbols.chat_bubble_rounded,
             color: theme.colorScheme.onSurface,
             size: DesignTokens.sizeIcon,
           ),

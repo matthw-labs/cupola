@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -35,7 +36,7 @@ Future<ProwlarrFormOutcome> showProwlarrIndexerFormSheet({
     subtitle: indexer.displayImplementation.isEmpty
         ? null
         : indexer.displayImplementation,
-    icon: Icons.travel_explore_rounded,
+    icon: Symbols.travel_explore_rounded,
     accent: ServiceKey.prowlarr.accent,
     showClose: true,
     initialSize: 0.9,
@@ -275,7 +276,7 @@ class _IndexerFormState extends ConsumerState<_IndexerForm> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(
-                          Icons.network_check_rounded,
+                          Symbols.network_check_rounded,
                           size: DesignTokens.sizeIcon,
                         ),
                   label: const Text('Test'),
@@ -292,7 +293,7 @@ class _IndexerFormState extends ConsumerState<_IndexerForm> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(
-                          Icons.save_rounded,
+                          Symbols.save_rounded,
                           size: DesignTokens.sizeIcon,
                         ),
                   label: Text(widget.isNew ? 'Add' : 'Save'),
@@ -309,7 +310,7 @@ class _IndexerFormState extends ConsumerState<_IndexerForm> {
                       context,
                     ).pop(ProwlarrFormOutcome.deleteRequested),
               icon: const Icon(
-                Icons.delete_outline_rounded,
+                Symbols.delete_rounded,
                 size: DesignTokens.sizeIconS,
               ),
               // The theme's own text button: red means unreachable and nothing

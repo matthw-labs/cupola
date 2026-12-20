@@ -4,6 +4,7 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -274,7 +275,7 @@ class TrueNasAppEarlierVersionRow extends ConsumerWidget {
       child: Row(
         children: [
           Icon(
-            Icons.history_rounded,
+            Symbols.history_rounded,
             size: DesignTokens.sizeIcon,
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -297,7 +298,7 @@ class TrueNasAppEarlierVersionRow extends ConsumerWidget {
             ),
           ),
           Icon(
-            Icons.chevron_right_rounded,
+            Symbols.chevron_right_rounded,
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ],
@@ -404,7 +405,7 @@ class _ContainerRow extends StatelessWidget {
               Expanded(child: text),
               const SizedBox(width: AppSpacing.m),
               Icon(
-                Icons.chevron_right_rounded,
+                Symbols.chevron_right_rounded,
                 size: DesignTokens.sizeIconXs,
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -447,7 +448,7 @@ class TrueNasAppPortsCard extends StatelessWidget {
                     ),
                     const SizedBox(width: AppSpacing.m),
                     Icon(
-                      Icons.arrow_forward_rounded,
+                      Symbols.arrow_forward_rounded,
                       size: DesignTokens.sizeIconXs,
                       color: muted,
                     ),
@@ -608,7 +609,9 @@ class _NotesCardState extends State<TrueNasAppNotesCard> {
             ),
           ),
           Icon(
-            _expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+            _expanded
+                ? Symbols.expand_less_rounded
+                : Symbols.expand_more_rounded,
             color: muted,
           ),
         ],

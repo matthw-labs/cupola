@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -125,7 +126,7 @@ class InstanceLensBadge extends ConsumerWidget {
                     children: [
                       Text(label, style: AppTheme.chrome(context, color: ink)),
                       Icon(
-                        Icons.keyboard_arrow_down_rounded,
+                        Symbols.keyboard_arrow_down_rounded,
                         size: DesignTokens.sizeIconXxs,
                         color: ink,
                       ),
@@ -252,7 +253,7 @@ class _LensOptions extends ConsumerWidget {
       accentColor: service.accent,
       trailing: instance.id == shownId
           ? Icon(
-              Icons.check_rounded,
+              Symbols.check_rounded,
               color: ServiceTheme.onTint(
                 service.accent,
                 surface: colorScheme.surfaceContainer,

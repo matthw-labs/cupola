@@ -3,6 +3,7 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_spacing.dart';
@@ -194,18 +195,20 @@ class MediaPageLeadBar extends StatelessWidget {
     final watchlist = this.watchlist;
     final secondaries = <(String, IconData, VoidCallback?, String?)>[
       if (hasTrailer && !trailerLeads)
-        ('Trailer', Icons.smart_display_outlined, onTrailer, null),
+        ('Trailer', Symbols.smart_display_rounded, onTrailer, null),
       // The watchlist of the user the Seerr connection acts as
       // (F-seerr-actas): the glyph fills while the title is on it.
       if (watchlist != null)
         (
           'Watchlist',
-          watchlist.on ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+          watchlist.on
+              ? Symbols.bookmark_rounded
+              : Symbols.bookmark_border_rounded,
           watchlist.onTap,
           // Heard as a state, since the glyph alone shows it.
           watchlist.on ? 'On your watchlist' : null,
         ),
-      if (showManage) ('Manage', Icons.tune_rounded, onManage, null),
+      if (showManage) ('Manage', Symbols.tune_rounded, onManage, null),
     ];
     final onLead = switch (lead) {
       final MediaLeadPlay play => () => onPlay(play),
@@ -237,7 +240,10 @@ class MediaPageLeadBar extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(child: annotate(Text(label))),
-                    const Icon(Icons.add_rounded, size: DesignTokens.sizeIcon),
+                    const Icon(
+                      Symbols.add_rounded,
+                      size: DesignTokens.sizeIcon,
+                    ),
                   ],
                 ),
               ),
@@ -270,15 +276,15 @@ class MediaPageLeadBar extends StatelessWidget {
                           ),
                   ),
                   Icon(switch (lead) {
-                    MediaLeadPlay() => Icons.play_arrow_rounded,
-                    MediaLeadAdd() => Icons.add_rounded,
-                    MediaLeadWatch() => Icons.open_in_new_rounded,
+                    MediaLeadPlay() => Symbols.play_arrow_rounded,
+                    MediaLeadAdd() => Symbols.add_rounded,
+                    MediaLeadWatch() => Symbols.open_in_new_rounded,
                     MediaLeadRequest() when request?.watch != null =>
-                      Icons.open_in_new_rounded,
+                      Symbols.open_in_new_rounded,
                     MediaLeadRequest() when !(request?.words.open ?? true) =>
                       request!.words.icon,
-                    MediaLeadRequest() => Icons.add_rounded,
-                    _ => Icons.arrow_forward_rounded,
+                    MediaLeadRequest() => Symbols.add_rounded,
+                    _ => Symbols.arrow_forward_rounded,
                   }, size: DesignTokens.sizeIcon),
                 ],
               ),
@@ -288,7 +294,7 @@ class MediaPageLeadBar extends StatelessWidget {
             onPressed: onTrailer,
             style: leadStyle,
             icon: const Icon(
-              Icons.smart_display_outlined,
+              Symbols.smart_display_rounded,
               size: DesignTokens.sizeIcon,
             ),
             label: const Text('Trailer'),

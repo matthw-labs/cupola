@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -157,8 +158,8 @@ class _SeriesBlockState extends State<_SeriesBlock> {
               child: Center(
                 child: Icon(
                   _expanded
-                      ? Icons.expand_less_rounded
-                      : Icons.expand_more_rounded,
+                      ? Symbols.expand_less_rounded
+                      : Symbols.expand_more_rounded,
                   size: DesignTokens.sizeIcon,
                   color: room.inkSecondary,
                 ),

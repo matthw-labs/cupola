@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/status/media_action.dart';
 import 'package:cupola/core/widgets/media_detail_actions.dart';
@@ -289,7 +290,7 @@ void main() {
           .style
           ?.color;
       final deleteGlyph = tester
-          .widget<Icon>(find.byIcon(Icons.delete_outline_rounded))
+          .widget<Icon>(find.byIcon(Symbols.delete_rounded))
           .color;
       expect(deleteLabel, scheme.onSurface);
       expect(deleteGlyph, scheme.onSurfaceVariant);
@@ -377,22 +378,22 @@ Future<void> _openSheet(
               actions: [
                 MediaOverflowAction(
                   label: 'Choose a release',
-                  icon: Icons.search_rounded,
+                  icon: Symbols.search_rounded,
                   onInvoke: () {},
                 ),
                 MediaOverflowAction(
                   label: 'Automatic search',
-                  icon: Icons.saved_search_rounded,
+                  icon: Symbols.saved_search_rounded,
                   onInvoke: () {},
                 ),
                 MediaOverflowAction(
                   label: 'Manual import',
-                  icon: Icons.download_for_offline_outlined,
+                  icon: Symbols.download_for_offline_rounded,
                   onInvoke: onImport ?? () {},
                 ),
                 MediaOverflowAction.destructive(
                   label: 'Delete from Radarr',
-                  icon: Icons.delete_outline_rounded,
+                  icon: Symbols.delete_rounded,
                   onInvoke: onDelete ?? () {},
                 ),
               ],

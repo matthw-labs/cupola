@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_breakpoints.dart';
@@ -170,7 +171,7 @@ class OnboardingStartElsewhere extends StatelessWidget {
       ),
       iconAlignment: IconAlignment.end,
       icon: const Icon(
-        Icons.chevron_right_rounded,
+        Symbols.chevron_right_rounded,
         size: DesignTokens.sizeIconS,
       ),
       label: const Text('Start with another service'),
@@ -1278,7 +1279,7 @@ class _Outcome extends StatelessWidget {
                         }
                       },
                       icon: const Icon(
-                        Icons.settings_rounded,
+                        Symbols.settings_rounded,
                         size: DesignTokens.sizeIconS,
                       ),
                       label: const Text('Open Settings'),
@@ -1514,7 +1515,7 @@ class _PasteButton extends StatelessWidget {
   Widget build(BuildContext context) => IconButton(
     onPressed: onPaste,
     icon: Icon(
-      Icons.content_paste_rounded,
+      Symbols.content_paste_rounded,
       size: DesignTokens.sizeIcon,
       color: Theme.of(context).colorScheme.onSurfaceVariant,
     ),

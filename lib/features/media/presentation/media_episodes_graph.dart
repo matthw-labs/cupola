@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -157,7 +158,7 @@ class MediaEpisodesGraphPanel extends ConsumerWidget {
                     style: AppType.label.copyWith(color: room.inkSecondary),
                   ),
                   Icon(
-                    Icons.chevron_right_rounded,
+                    Symbols.chevron_right_rounded,
                     size: DesignTokens.sizeIconS,
                     color: room.inkSecondary,
                   ),
@@ -514,7 +515,7 @@ class _MediaEpisodesGraphSheetState
                   ),
                   if (chosenState != null)
                     Icon(
-                      Icons.chevron_right_rounded,
+                      Symbols.chevron_right_rounded,
                       color: room.inkSecondary,
                       size: DesignTokens.sizeIcon,
                     ),

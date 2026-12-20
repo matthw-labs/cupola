@@ -5,6 +5,7 @@ import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:cupola/core/widgets/instance_questions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -105,7 +106,7 @@ class _TrueNasVirtScreenState extends ConsumerState<TrueNasVirtScreen> {
         builder: (context, onPressed, annotate) => FloatingActionButton(
           onPressed: onPressed,
           tooltip: 'New ${kind.singular}',
-          child: annotate(const Icon(Icons.add_rounded)),
+          child: annotate(const Icon(Symbols.add_rounded)),
         ),
       ),
       body: Column(
@@ -164,7 +165,7 @@ class _VirtPane extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.x3l),
             child: AppEmptyState(
-              icon: Icons.layers_clear_rounded,
+              icon: Symbols.layers_clear_rounded,
               title: 'Virtualization needs SCALE $kTrueNasMinVersion',
               message:
                   'This server reports $parsed. Incus virtualization '
@@ -182,7 +183,7 @@ class _VirtPane extends ConsumerWidget {
           Padding(
             padding: EdgeInsets.only(top: AppSpacing.x3l),
             child: AppEmptyState(
-              icon: Icons.settings_suggest_rounded,
+              icon: Symbols.settings_suggest_rounded,
               title: 'Virtualization is not set up on this TrueNAS',
               message:
                   'Choose a storage pool for instances in the '
@@ -270,7 +271,7 @@ class _ExperimentalNote extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            Icons.science_rounded,
+            Symbols.science_rounded,
             size: DesignTokens.sizeIconXs,
             color: ink,
           ),
@@ -374,7 +375,7 @@ class _AutostartBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            Icons.power_settings_new_rounded,
+            Symbols.power_settings_new_rounded,
             size: DesignTokens.sizeIconXxs,
             color: ServiceTheme.onTint(
               ServiceKey.truenas.accent,
@@ -444,7 +445,10 @@ class VirtLifecycleButton extends ConsumerWidget {
 
     if (instance.isRunning) {
       return PopupMenuButton<String>(
-        icon: const Icon(Icons.more_vert_rounded, size: DesignTokens.sizeIcon),
+        icon: const Icon(
+          Symbols.more_vert_rounded,
+          size: DesignTokens.sizeIcon,
+        ),
         tooltip: 'Actions for ${instance.name}',
         onSelected: (value) async {
           if (!trueNasWriteAllowed(
@@ -500,7 +504,11 @@ class VirtLifecycleButton extends ConsumerWidget {
       ref: ref,
       area: TrueNasCapabilityArea.virt.key,
       verbPhrase: 'start instances',
-      icon: const Icon(Icons.play_arrow_rounded, size: DesignTokens.sizeIcon),
+      icon: const Icon(
+        Symbols.play_arrow_rounded,
+        fill: 1,
+        size: DesignTokens.sizeIcon,
+      ),
       color: statusToneColor(Theme.of(context).colorScheme, StatusTone.success),
       tooltip: 'Start ${instance.name}',
       onTap: () => runTrueNasAction(

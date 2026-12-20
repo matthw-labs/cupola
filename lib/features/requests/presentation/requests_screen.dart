@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -409,7 +410,7 @@ class _NothingAsked extends StatelessWidget {
               minimumSize: const Size(0, 44),
             ),
             icon: const Icon(
-              Icons.explore_outlined,
+              Symbols.explore_rounded,
               size: DesignTokens.sizeIcon,
             ),
             label: const Text('Discover'),

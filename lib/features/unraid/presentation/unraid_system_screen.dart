@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -125,7 +126,7 @@ class _SystemBody extends ConsumerWidget {
             onRetry: () => ref.invalidate(unraidServicesProvider),
             isEmpty: (list) => list.isEmpty,
             emptyBuilder: const AppEmptyState(
-              icon: Icons.dns_outlined,
+              icon: Symbols.dns_rounded,
               title: 'No services',
               message: 'Unraid reports no services on this server.',
             ),
@@ -227,7 +228,7 @@ class _SystemBody extends ConsumerWidget {
                 subtitle: 'The box\'s own web interface',
                 trailing: ExcludeSemantics(
                   child: Icon(
-                    Icons.open_in_new_rounded,
+                    Symbols.open_in_new_rounded,
                     size: DesignTokens.sizeIcon,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -297,7 +298,8 @@ class _ReadOnlyRow extends StatelessWidget {
             ),
       trailing: ExcludeSemantics(
         child: Icon(
-          machine ? Icons.terminal_rounded : Icons.visibility_outlined,
+          machine ? Symbols.terminal_rounded : Symbols.visibility_rounded,
+          fill: machine ? 1 : 0,
           size: DesignTokens.sizeIcon,
           color: colorScheme.onSurfaceVariant,
         ),

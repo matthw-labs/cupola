@@ -4,6 +4,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/app_dialog.dart';
 
@@ -65,7 +66,7 @@ Future<AppConfirmResult> _approveByEnter(BuildContext context) =>
       useRootNavigator: false,
       title: 'Approve this request?',
       message: 'Sherlock Jr. goes to Radarr · 4K and starts downloading.',
-      icon: Icons.check_circle_outline_rounded,
+      icon: Symbols.check_circle_rounded,
       confirmLabel: 'Approve request',
       enterConfirms: true,
     );
@@ -80,7 +81,7 @@ Future<AppConfirmResult> _stop(BuildContext context, {bool field = true}) =>
       title: 'Stop playback?',
       message:
           'Anna is watching Nosferatu. They can start it again straight away.',
-      icon: Icons.stop_circle_outlined,
+      icon: Symbols.stop_circle_rounded,
       confirmLabel: 'Stop playback',
       cancelLabel: 'Keep playing',
       field: field
@@ -104,7 +105,7 @@ Future<AppConfirmResult> _removeWatched(
   title: 'Remove Big Buck Bunny from Radarr?',
   message: 'Radarr stops looking for it.',
   note: note,
-  icon: Icons.delete_outline_rounded,
+  icon: Symbols.delete_rounded,
   cancelLabel: 'Keep it',
   confirmLabel: 'Remove from Radarr',
   confirmLabelFor: (checked) =>
@@ -140,7 +141,7 @@ Future<AppConfirmResult> _remove(
   useRootNavigator: false,
   title: 'Remove from queue?',
   message: 'Metropolis.1927.1080p.BluRay.x264',
-  icon: Icons.delete_outline_rounded,
+  icon: Symbols.delete_rounded,
   confirmLabel: deleteChecked ? 'Remove and delete files' : 'Remove from queue',
   confirmLabelFor: (checked) =>
       switch ((checked('removeFromClient'), checked('blocklist'))) {
@@ -182,7 +183,7 @@ Future<AppConfirmResult> _approve(BuildContext context) => showAppConfirmDialog(
   useRootNavigator: false,
   title: 'Approve this request?',
   message: 'Sherlock Jr. goes to Radarr · 4K and starts downloading.',
-  icon: Icons.check_circle_outline_rounded,
+  icon: Symbols.check_circle_rounded,
   confirmLabel: 'Approve request',
 );
 
@@ -203,7 +204,7 @@ Future<AppConfirmResult> _shutDown(BuildContext context) async {
   await showAppTypedConfirmDialog(
     context,
     useRootNavigator: false,
-    icon: Icons.power_settings_new_rounded,
+    icon: Symbols.power_settings_new_rounded,
     title: 'Shut down nas?',
     message:
         'Everything on this host stops: apps, instances, the SMB · NFS · '

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -162,7 +163,7 @@ class _ContainerBody extends ConsumerWidget {
             const SizedBox(height: AppSpacing.m),
             if (loaded.ports.isEmpty)
               const AppEmptyState(
-                icon: Icons.lan_outlined,
+                icon: Symbols.lan_rounded,
                 title: 'No published ports',
                 message: 'This container publishes no port of its own.',
               )
@@ -212,7 +213,7 @@ class _Header extends ConsumerWidget {
               visualDensity: VisualDensity.standard,
             ),
             icon: Icon(
-              starting ? Icons.play_arrow_rounded : Icons.stop_rounded,
+              starting ? Symbols.play_arrow_rounded : Symbols.stop_rounded,
               size: DesignTokens.sizeIcon,
               color: starting
                   ? statusToneColor(theme.colorScheme, StatusTone.success)
@@ -281,7 +282,7 @@ class _PortLine extends StatelessWidget {
         if (host != null && container != null) ...[
           const SizedBox(width: AppSpacing.m),
           Icon(
-            Icons.arrow_forward_rounded,
+            Symbols.arrow_forward_rounded,
             size: DesignTokens.sizeIconXs,
             color: muted,
           ),

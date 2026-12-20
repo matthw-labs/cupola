@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -268,7 +269,7 @@ class _LibrariesSection extends ConsumerWidget {
             onRetry: onRetry,
             isEmpty: (list) => list.isEmpty,
             emptyBuilder: const AppEmptyState.compact(
-              icon: Icons.video_library_outlined,
+              icon: Symbols.video_library_rounded,
               title: 'No libraries yet',
               message: 'This server has no libraries set up.',
             ),
@@ -388,7 +389,7 @@ class _LibraryRow extends StatelessWidget {
             )
           else
             Icon(
-              Icons.chevron_right_rounded,
+              Symbols.chevron_right_rounded,
               size: DesignTokens.sizeIcon,
               color: theme.colorScheme.onSurfaceVariant,
             ),

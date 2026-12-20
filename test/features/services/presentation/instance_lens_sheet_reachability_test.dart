@@ -8,6 +8,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/features/services/presentation/widgets/instance_lens_badge.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -46,7 +47,7 @@ void main() {
       find.bySemanticsLabel('4K, Did not answer, nas.home.arpa:7879'),
       findsOne,
     );
-    expect(find.byIcon(Icons.cloud_off_rounded), findsOne);
+    expect(find.byIcon(Symbols.cloud_off_rounded), findsOne);
 
     handle.dispose();
     await harness.unmount(tester);

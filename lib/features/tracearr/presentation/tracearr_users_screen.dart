@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/providers/async_value_kept.dart';
 
@@ -57,7 +58,7 @@ class TracearrUsersScreen extends ConsumerWidget {
       ),
       value: users.whenDataKept((data) => data.items),
       serviceName: 'Tracearr users',
-      emptyIcon: Icons.people_outline_rounded,
+      emptyIcon: Symbols.people_rounded,
       emptyTitle: 'No users',
       emptyMessage:
           'People appear here once Tracearr has seen them on a '
@@ -104,7 +105,7 @@ class _UserRow extends StatelessWidget {
         ? 'No account'
         : countLabel(active.length, 'account');
     return ServiceRecordRow(
-      icon: Icons.person_outline_rounded,
+      icon: Symbols.person_rounded,
       tone: StatusTone.neutral,
       title: name,
       detail: detail,

@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/providers/navigation_refresh_provider.dart';
 import 'package:cupola/core/theme.dart';
@@ -1455,7 +1456,7 @@ void main() {
       expect(note, findsOneWidget);
       final glyph = find.descendant(
         of: note,
-        matching: find.byIcon(Icons.error_outline_rounded),
+        matching: find.byIcon(Symbols.error_rounded),
       );
       expect(glyph, findsOneWidget);
       final scheme = Theme.of(tester.element(glyph)).colorScheme;
@@ -1495,7 +1496,7 @@ void main() {
       );
       final glyph = find.descendant(
         of: note,
-        matching: find.byIcon(Icons.warning_amber_rounded),
+        matching: find.byIcon(Symbols.warning_amber_rounded),
       );
       expect(glyph, findsOneWidget);
       final scheme = Theme.of(tester.element(glyph)).colorScheme;

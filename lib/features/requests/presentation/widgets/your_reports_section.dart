@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/role_gate_provider.dart';
@@ -166,7 +167,7 @@ class _ReportRow extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
             child: Row(
               children: [
-                HomeRowArt(posterUrl: poster, icon: Icons.movie_outlined),
+                HomeRowArt(posterUrl: poster, icon: Symbols.movie_rounded),
                 const SizedBox(width: AppSpacing.l),
                 Expanded(
                   child: Column(
@@ -195,7 +196,7 @@ class _ReportRow extends ConsumerWidget {
                   ),
                 ),
                 Icon(
-                  Icons.chevron_right_rounded,
+                  Symbols.chevron_right_rounded,
                   size: DesignTokens.sizeIcon,
                   color: room.inkTertiary,
                 ),

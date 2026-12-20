@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/room_art.dart';
 import 'package:cupola/core/widgets/ambient_background.dart';
@@ -46,7 +47,7 @@ void main() {
               width: 360,
               child: ServiceOverviewRow(
                 spoken: 'Nyaa, 298 queries, 4 grabs',
-                leading: Icon(Icons.circle, size: 8),
+                leading: Icon(Symbols.circle_rounded, size: 8),
                 title: 'Nyaa',
                 detail: 'torrent\u00A0· public',
                 trailing: '298 queries',
@@ -75,7 +76,7 @@ void main() {
         _host(
           const ServiceOverviewRow(
             spoken: 'Nyaa, 298 queries',
-            leading: Icon(Icons.circle, size: 8),
+            leading: Icon(Symbols.circle_rounded, size: 8),
             title: 'Nyaa',
             detail: 'torrent\u00A0· public',
           ),
@@ -101,7 +102,7 @@ void main() {
       String detail = 'torrent\u00A0· public',
     }) => ServiceOverviewRow(
       spoken: 'Nyaa, failing, disabled until 15:40',
-      leading: const Icon(Icons.error_outline_rounded, size: 18),
+      leading: const Icon(Symbols.error_rounded, size: 18),
       title: 'Nyaa',
       detail: detail,
       onTap: onTap,
@@ -146,13 +147,13 @@ void main() {
         isSemantics(isButton: false, hasTapAction: false),
       );
       // And it draws no chevron: nothing in it opens.
-      expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
+      expect(find.byIcon(Symbols.chevron_right_rounded), findsNothing);
     });
 
     testWidgets('a door is marked by a chevron, and a row with a verb is '
         'marked by the verb', (tester) async {
       await tester.pumpWidget(_host(row(onTap: () {}, doorHint: 'opens it')));
-      expect(find.byIcon(Icons.chevron_right_rounded), findsOneWidget);
+      expect(find.byIcon(Symbols.chevron_right_rounded), findsOneWidget);
 
       await tester.pumpWidget(
         _host(
@@ -167,7 +168,7 @@ void main() {
           ),
         ),
       );
-      expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
+      expect(find.byIcon(Symbols.chevron_right_rounded), findsNothing);
     });
 
     testWidgets('a door reaches 44 tall even when the row is one line', (

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/cupola_back_button.dart';
@@ -74,7 +75,7 @@ class ProwlarrIndexerDetailScreen extends ConsumerWidget {
             data: (indexer) => indexer == null
                 ? const SizedBox.shrink()
                 : IconButton(
-                    icon: const Icon(Icons.edit_outlined),
+                    icon: const Icon(Symbols.edit_rounded),
                     tooltip: 'Edit indexer',
                     onPressed: () => _edit(context, ref, indexer),
                   ),
@@ -179,7 +180,7 @@ class _ActionRow extends ConsumerWidget {
             child: FilledButton.icon(
               onPressed: () => testIndexerFlow(context, ref, indexer),
               icon: const Icon(
-                Icons.network_check_rounded,
+                Symbols.network_check_rounded,
                 size: DesignTokens.sizeIcon,
               ),
               label: const Text('Test'),
@@ -191,8 +192,8 @@ class _ActionRow extends ConsumerWidget {
               onPressed: () => toggleIndexerFlow(context, ref, indexer),
               icon: Icon(
                 indexer.enable
-                    ? Icons.pause_circle_outline_rounded
-                    : Icons.play_circle_outline_rounded,
+                    ? Symbols.pause_circle_rounded
+                    : Symbols.play_circle_rounded,
                 size: DesignTokens.sizeIcon,
               ),
               label: Text(indexer.enable ? 'Disable' : 'Enable'),
@@ -207,7 +208,8 @@ class _ActionRow extends ConsumerWidget {
               }
             },
             icon: const Icon(
-              Icons.delete_outline_rounded,
+              Symbols.delete_rounded,
+              opticalSize: DesignTokens.sizeIconL,
               size: DesignTokens.sizeIconL,
             ),
             tooltip: 'Delete indexer',
@@ -257,7 +259,7 @@ class _StatusBanner extends ConsumerWidget {
             child: Row(
               children: [
                 Icon(
-                  Icons.error_outline_rounded,
+                  Symbols.error_rounded,
                   size: DesignTokens.sizeIcon,
                   color: statusToneColor(
                     colorScheme,
@@ -400,19 +402,19 @@ class _StatsSection extends ConsumerWidget {
               _StatTile(
                 label: 'Queries',
                 value: '${stat.numberOfQueries}',
-                icon: Icons.search_rounded,
+                icon: Symbols.search_rounded,
               ),
               const SizedBox(width: AppSpacing.m),
               _StatTile(
                 label: 'Grabs',
                 value: '${stat.numberOfGrabs}',
-                icon: Icons.download_rounded,
+                icon: Symbols.download_rounded,
               ),
               const SizedBox(width: AppSpacing.m),
               _StatTile(
                 label: 'Fails',
                 value: '${stat.numberOfFailures}',
-                icon: Icons.error_outline_rounded,
+                icon: Symbols.error_rounded,
                 accent: stat.numberOfFailures > 0
                     ? statusToneColor(
                         Theme.of(context).colorScheme,
@@ -424,7 +426,7 @@ class _StatsSection extends ConsumerWidget {
               _StatTile(
                 label: 'Resp',
                 value: withUnit(stat.averageResponseTime, 'ms'),
-                icon: Icons.timer_outlined,
+                icon: Symbols.timer_rounded,
               ),
             ],
           ),

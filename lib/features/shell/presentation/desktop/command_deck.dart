@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_elevation.dart';
@@ -75,7 +76,7 @@ class _CommandDeckState extends ConsumerState<CommandDeck> {
         label: 'Search everything for “$typed”',
         location: ServiceRoutes.discover,
         detail: 'Discover',
-        icon: Icons.search_rounded,
+        icon: Symbols.search_rounded,
         searchQuery: typed,
       ),
     ];
@@ -232,7 +233,7 @@ class _DeckField extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            Icons.search_rounded,
+            Symbols.search_rounded,
             size: DesignTokens.sizeIconXs,
             color: colorScheme.onSurface,
           ),
@@ -344,9 +345,9 @@ class _EntryRow extends StatelessWidget {
                   Icon(
                     entry.icon ??
                         switch (entry.kind) {
-                          CommandDeckKind.recent => Icons.history_rounded,
-                          CommandDeckKind.screen => Icons.article_outlined,
-                          CommandDeckKind.connection => Icons.dns_outlined,
+                          CommandDeckKind.recent => Symbols.history_rounded,
+                          CommandDeckKind.screen => Symbols.article_rounded,
+                          CommandDeckKind.connection => Symbols.dns_rounded,
                         },
                     size: DesignTokens.sizeIconXxs,
                     color: entry.kind == CommandDeckKind.connection

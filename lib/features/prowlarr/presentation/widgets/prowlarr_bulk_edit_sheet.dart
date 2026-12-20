@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
@@ -64,7 +65,7 @@ Future<ProwlarrBulkEdit?> showProwlarrBulkEditSheet({
     context: context,
     title: 'Edit $count ${count == 1 ? 'indexer' : 'indexers'}',
     subtitle: 'Empty fields are left unchanged',
-    icon: Icons.tune_rounded,
+    icon: Symbols.tune_rounded,
     accent: ServiceKey.prowlarr.accent,
     showClose: true,
     initialSize: 0.8,
@@ -81,7 +82,7 @@ Future<ProwlarrBulkTags?> showProwlarrBulkTagsSheet({
   return AppBottomSheet.showScrollable<ProwlarrBulkTags>(
     context: context,
     title: 'Tags for $count ${count == 1 ? 'indexer' : 'indexers'}',
-    icon: Icons.sell_outlined,
+    icon: Symbols.sell_rounded,
     accent: ServiceKey.prowlarr.accent,
     showClose: true,
     initialSize: 0.7,
@@ -156,6 +157,7 @@ class _BulkEditBodyState extends ConsumerState<_BulkEditBody> {
         const SizedBox(height: AppSpacing.l),
         if (profiles != null && profiles.isNotEmpty) ...[
           DropdownButtonFormField<int?>(
+            icon: const Icon(Symbols.arrow_drop_down_rounded),
             initialValue: _appProfileId,
             isExpanded: true,
             decoration: const InputDecoration(

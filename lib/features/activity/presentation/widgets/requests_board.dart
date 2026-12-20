@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/role_gate.dart';
@@ -369,7 +370,7 @@ class _RequestsBoardState extends ConsumerState<RequestsBoard> {
           ),
         if (requests.isEmpty && requests.failed.isEmpty)
           const AppEmptyState(
-            icon: Icons.person_add_alt_1_rounded,
+            icon: Symbols.person_add_rounded,
             title: 'No requests yet',
             message:
                 'Requests made in Seerr, by you or anyone you share it with, '
@@ -414,7 +415,7 @@ class _RequestsBoardState extends ConsumerState<RequestsBoard> {
     return [
       (
         label: cancels ? Lexicon.cancelRequest : 'Delete request',
-        icon: cancels ? Icons.undo_rounded : Icons.delete_outline_rounded,
+        icon: cancels ? Symbols.undo_rounded : Symbols.delete_rounded,
         onSelected: verdict.acts
             ? () => _delete(entry, cancels: cancels)
             : () => SnackBarHelper.info(context, verdict.reason!),
@@ -433,7 +434,7 @@ class _RequestsBoardState extends ConsumerState<RequestsBoard> {
       message: cancels
           ? title
           : 'This removes the request for $title from Seerr.',
-      icon: cancels ? Icons.undo_rounded : Icons.delete_outline_rounded,
+      icon: cancels ? Symbols.undo_rounded : Symbols.delete_rounded,
       confirmLabel: cancels ? Lexicon.cancelRequest : 'Delete request',
       cancelLabel: cancels ? 'Keep it' : 'Cancel',
     );
@@ -561,7 +562,7 @@ class _Filters extends StatelessWidget {
       label: label,
       selected: selected,
       onTap: onTap,
-      trailing: chevron ? Icons.expand_more_rounded : null,
+      trailing: chevron ? Symbols.expand_more_rounded : null,
     ),
   );
 

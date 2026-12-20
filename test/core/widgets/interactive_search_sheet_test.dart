@@ -3,6 +3,7 @@ import 'dart:ui' show ImageByteFormat, PictureRecorder, SemanticsAction;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/app_bottom_sheet.dart';
 import 'package:cupola/core/widgets/interactive_search_sheet.dart';
@@ -547,7 +548,7 @@ class _InteractiveSearchSheetLauncherState
         context: context,
         title: 'Releases',
         subtitle: 'Interactive Search',
-        icon: Icons.travel_explore_rounded,
+        icon: Symbols.travel_explore_rounded,
         showClose: true,
         initialSize: 0.75,
         minSize: 0.5,

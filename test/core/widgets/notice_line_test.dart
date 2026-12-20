@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/notice_line.dart';
@@ -21,9 +22,9 @@ ColorScheme _scheme(WidgetTester tester) =>
 void main() {
   group('the glyph and its ink', () {
     for (final (tone, glyph) in [
-      (StatusTone.error, Icons.cloud_off_rounded),
-      (StatusTone.info, Icons.info_outline_rounded),
-      (StatusTone.warning, Icons.error_outline_rounded),
+      (StatusTone.error, Symbols.cloud_off_rounded),
+      (StatusTone.info, Symbols.info_rounded),
+      (StatusTone.warning, Symbols.error_rounded),
     ]) {
       for (final (room, theme) in [
         ('dark', AppTheme.darkTheme()),

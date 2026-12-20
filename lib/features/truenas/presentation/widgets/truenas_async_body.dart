@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/network/connection_failure.dart';
@@ -208,7 +209,7 @@ class _NeedsHttps extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final remedy = FailureRemedy.forReason(ServiceKey.truenas, _reason)!;
     return AppEmptyState(
-      icon: Icons.no_encryption_outlined,
+      icon: Symbols.no_encryption_rounded,
       // A fault the user can fix, so the tone rule's amber, never red, which
       // is kept for a host that did not answer; this one was never asked.
       accentColor: statusToneColor(colorScheme, failureTone(_reason)),

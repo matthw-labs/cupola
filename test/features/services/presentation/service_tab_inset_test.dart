@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/capability/audience.dart';
 import 'package:cupola/core/capability/role_gate.dart';
@@ -243,7 +244,7 @@ void main() {
       expect(find.text('Nothing in the queue'), findsOneWidget);
       expectClearsTheBar(tester, find.byType(AppEmptyState));
       // The picture the user reported: the icon, not just the well around it.
-      expectClearsTheBar(tester, find.byIcon(Icons.download_done_rounded));
+      expectClearsTheBar(tester, find.byIcon(Symbols.download_done_rounded));
     });
 
     testWidgets('an empty history starts below the tab bar', (tester) async {
@@ -992,7 +993,7 @@ void main() {
           topPadding: _hostedTopPadding,
           value: const AsyncData(['A first row']),
           serviceName: 'Plex devices',
-          emptyIcon: Icons.devices_other_rounded,
+          emptyIcon: Symbols.devices_other_rounded,
           emptyTitle: 'No devices',
           emptyMessage: 'Nothing here.',
           onRetry: () {},
@@ -1017,7 +1018,7 @@ void main() {
           topPadding: _hostedTopPadding,
           value: const AsyncData(['A first row']),
           serviceName: 'Plex devices',
-          emptyIcon: Icons.devices_other_rounded,
+          emptyIcon: Symbols.devices_other_rounded,
           emptyTitle: 'No devices',
           emptyMessage: 'Nothing here.',
           onRetry: () {},

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -78,7 +79,7 @@ class RequesterAccountPage extends ConsumerWidget {
                   children: [
                     SettingsCard.grouped(
                       leading: const Icon(
-                        Icons.logout_rounded,
+                        Symbols.logout_rounded,
                         size: DesignTokens.sizeIcon,
                       ),
                       title: Lexicon.signOut,
@@ -135,7 +136,7 @@ class RequesterAccountPage extends ConsumerWidget {
     WidgetRef ref,
     ServiceInstance connection,
   ) => SettingsCard.grouped(
-    leading: const Icon(Icons.link_off_rounded, size: DesignTokens.sizeIcon),
+    leading: const Icon(Symbols.link_off_rounded, size: DesignTokens.sizeIcon),
     title: 'Remove this server',
     subtitle: 'From this device only',
     semanticHint: 'asks before removing',
@@ -154,7 +155,7 @@ class RequesterAccountPage extends ConsumerWidget {
   ) async {
     final result = await showAppConfirmDialog(
       context: context,
-      icon: Icons.link_off_rounded,
+      icon: Symbols.link_off_rounded,
       title: 'Remove this server?',
       message:
           'Cupola signs you out and forgets its address. Your requests stay '
@@ -219,7 +220,8 @@ class _AccountHeader extends ConsumerWidget {
             ),
             child: initial == null
                 ? Icon(
-                    Icons.person_rounded,
+                    Symbols.person_rounded,
+                    opticalSize: DesignTokens.sizeIconXl,
                     color: room.ink,
                     size: DesignTokens.sizeIconXl,
                   )

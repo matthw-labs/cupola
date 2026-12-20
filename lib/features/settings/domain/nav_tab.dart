@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart' show IconData, Icons;
+import 'package:material_ui/material_ui.dart' show IconData;
 import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/capability/audience.dart';
@@ -22,8 +22,8 @@ enum NavTab {
   /// The first tab: what is new, what is coming, what needs you.
   home(
     label: 'Home',
-    icon: Icons.home_outlined,
-    selectedIcon: Icons.home_rounded,
+    icon: Symbols.home_rounded,
+    selectedIcon: Symbols.home_rounded,
     railIcon: Symbols.home_rounded,
     routePath: ServiceRoutes.home,
   ),
@@ -32,8 +32,8 @@ enum NavTab {
   /// tab's place, and its search with it).
   discover(
     label: 'Discover',
-    icon: Icons.explore_outlined,
-    selectedIcon: Icons.explore_rounded,
+    icon: Symbols.explore_rounded,
+    selectedIcon: Symbols.explore_rounded,
     railIcon: Symbols.explore_rounded,
     routePath: ServiceRoutes.discover,
   ),
@@ -52,8 +52,8 @@ enum NavTab {
   /// Every service, and the way into each one's room: the operator's.
   stack(
     label: 'Stack',
-    icon: Icons.layers_outlined,
-    selectedIcon: Icons.layers_rounded,
+    icon: Symbols.layers_rounded,
+    selectedIcon: Symbols.layers_rounded,
     railIcon: Symbols.layers_rounded,
     routePath: ServiceRoutes.stack,
   ),
@@ -61,15 +61,15 @@ enum NavTab {
   /// The requester's own requests: what she asked for and where each stands.
   requests(
     label: 'Requests',
-    icon: Icons.inbox_outlined,
-    selectedIcon: Icons.inbox_rounded,
+    icon: Symbols.inbox_rounded,
+    selectedIcon: Symbols.inbox_rounded,
     railIcon: Symbols.inbox_rounded,
     routePath: ServiceRoutes.requests,
   ),
   settings(
     label: 'Settings',
-    icon: Icons.settings_outlined,
-    selectedIcon: Icons.settings_rounded,
+    icon: Symbols.settings_rounded,
+    selectedIcon: Symbols.settings_rounded,
     railIcon: Symbols.settings_rounded,
     routePath: '/settings',
   );

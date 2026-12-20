@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/models/service_kpi.dart';
 import 'package:cupola/core/status/media_status.dart';
@@ -18,7 +19,7 @@ void main() {
       // the reading the user would act on is the opposite one.
       const kpi = ServiceKpi.unavailable(
         label: 'Queue',
-        icon: Icons.download_rounded,
+        icon: Symbols.download_rounded,
         note: 'client not answering',
       );
 
@@ -32,7 +33,7 @@ void main() {
       () {
         const kpi = ServiceKpi.unavailable(
           label: 'Queue',
-          icon: Icons.download_rounded,
+          icon: Symbols.download_rounded,
         );
         expect(kpi.tone, isNull);
         expect(kpi.isNoteworthy, isFalse);
@@ -45,7 +46,7 @@ void main() {
       // figure that matters most announced worst.
       const kpi = ServiceKpi.unavailable(
         label: 'Queue',
-        icon: Icons.download_rounded,
+        icon: Symbols.download_rounded,
         note: 'client not answering',
       );
       expect(kpi.semanticLabel, 'Queue: unavailable, client not answering');
@@ -55,7 +56,7 @@ void main() {
       const kpi = ServiceKpi(
         label: 'Missing',
         value: '34',
-        icon: Icons.warning_rounded,
+        icon: Symbols.warning_rounded,
         tone: StatusTone.neutral,
       );
       expect(kpi.semanticLabel, 'Missing: 34');
@@ -84,7 +85,7 @@ void main() {
         tester,
         const ServiceKpi.unavailable(
           label: 'Queue',
-          icon: Icons.download_rounded,
+          icon: Symbols.download_rounded,
           note: 'client not answering',
         ),
       );
@@ -103,7 +104,7 @@ void main() {
         tester,
         const ServiceKpi.unavailable(
           label: 'Queue',
-          icon: Icons.download_rounded,
+          icon: Symbols.download_rounded,
           note: 'client not answering',
         ),
       );

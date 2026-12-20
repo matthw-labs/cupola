@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -50,9 +51,9 @@ class NoticeLine extends StatelessWidget {
       surface: colorScheme.surface,
     );
     final glyph = switch (tone) {
-      StatusTone.error => Icons.cloud_off_rounded,
-      StatusTone.info => Icons.info_outline_rounded,
-      _ => Icons.error_outline_rounded,
+      StatusTone.error => Symbols.cloud_off_rounded,
+      StatusTone.info => Symbols.info_rounded,
+      _ => Symbols.error_rounded,
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

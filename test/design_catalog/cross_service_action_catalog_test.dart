@@ -4,6 +4,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/capability_copy.dart';
@@ -81,7 +82,7 @@ Widget _openIn(ServiceKey target) => CrossServiceAction.builder(
   blockedMessage: 'Connect ${target.title} to open this movie',
   onTap: () {},
   builder: (context, onPressed, annotate) => _glyphButton(
-    Icons.open_in_new_rounded,
+    Symbols.open_in_new_rounded,
     'Open in ${target.title}',
     onPressed,
     annotate,
@@ -101,7 +102,7 @@ Widget _glyphCell(ServiceKey target) => CrossServiceAction(
   label: 'Open in ${target.title}',
   blockedMessage: 'Connect ${target.title} to open this transfer.',
   onTap: () {},
-  child: const Icon(Icons.open_in_new_rounded),
+  child: const Icon(Symbols.open_in_new_rounded),
 );
 
 Widget _vmButton(String connectionId) => CapabilityGatedAction.icon(
@@ -112,7 +113,7 @@ Widget _vmButton(String connectionId) => CapabilityGatedAction.icon(
   blockedMessage: 'This Unraid key can\'t start or stop VMs.',
   tooltip: 'Start Kodi',
   onTap: () {},
-  icon: const Icon(Icons.play_arrow_rounded),
+  icon: const Icon(Symbols.play_arrow_rounded),
 );
 
 Widget _toggle(String connectionId) => CapabilityGatedAction.toggle(
@@ -144,7 +145,7 @@ Widget _manage(GateVerdict verdict) => RoleGatedAction.builder(
   verdict: verdict,
   onTap: () {},
   builder: (context, onPressed, annotate) =>
-      _glyphButton(Icons.settings_outlined, 'Manage', onPressed, annotate),
+      _glyphButton(Symbols.settings_rounded, 'Manage', onPressed, annotate),
 );
 
 /// A popup menu's panel, drawn in place: an open menu is a route of its own

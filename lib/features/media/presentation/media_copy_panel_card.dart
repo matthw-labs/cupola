@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/lifecycle/page_activity.dart';
@@ -253,8 +254,8 @@ class _Panel extends StatelessWidget {
               if (fault != null) ...[
                 Icon(
                   fault == StatusTone.error
-                      ? Icons.cloud_off_rounded
-                      : Icons.warning_amber_rounded,
+                      ? Symbols.cloud_off_rounded
+                      : Symbols.warning_amber_rounded,
                   size: DesignTokens.sizeIcon,
                   color: tone(fault),
                 ),
@@ -375,7 +376,7 @@ class _Panel extends StatelessWidget {
                 onPressed: open,
                 iconAlignment: IconAlignment.end,
                 icon: const Icon(
-                  Icons.chevron_right_rounded,
+                  Symbols.chevron_right_rounded,
                   size: DesignTokens.sizeIcon,
                 ),
                 label: const Text('Open download'),
@@ -388,11 +389,11 @@ class _Panel extends StatelessWidget {
   }
 
   static IconData _iconOf(MediaCopyAction action) => switch (action) {
-    MediaCopyAction.tryAnother => Icons.refresh_rounded,
-    MediaCopyAction.removeDownload => Icons.delete_outline_rounded,
-    MediaCopyAction.finishImport => Icons.drive_file_move_rounded,
-    MediaCopyAction.automaticSearch => Icons.search_rounded,
-    MediaCopyAction.chooseRelease => Icons.list_rounded,
-    MediaCopyAction.monitor => Icons.bookmark_add_outlined,
+    MediaCopyAction.tryAnother => Symbols.refresh_rounded,
+    MediaCopyAction.removeDownload => Symbols.delete_rounded,
+    MediaCopyAction.finishImport => Symbols.drive_file_move_rounded,
+    MediaCopyAction.automaticSearch => Symbols.search_rounded,
+    MediaCopyAction.chooseRelease => Symbols.list_rounded,
+    MediaCopyAction.monitor => Symbols.bookmark_add_rounded,
   };
 }

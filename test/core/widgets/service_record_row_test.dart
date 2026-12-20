@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/service_record_row.dart';
@@ -19,7 +20,7 @@ void main() {
 
   ServiceRecordRow row({required String title, required String trailing}) =>
       ServiceRecordRow(
-        icon: Icons.sync_rounded,
+        icon: Symbols.sync_rounded,
         tone: StatusTone.info,
         title: title,
         detail: 'Started 2 min ago',
@@ -93,7 +94,7 @@ void main() {
         await tester.pumpWidget(
           host(
             ServiceRecordRow(
-              icon: Icons.sync_rounded,
+              icon: Symbols.sync_rounded,
               tone: StatusTone.info,
               title: 'One Piece',
               detail: 'Started 2 min ago',

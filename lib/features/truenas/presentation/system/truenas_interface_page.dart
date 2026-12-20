@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -373,7 +374,7 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
                     child: Padding(
                       padding: const EdgeInsets.only(top: AppSpacing.x2s),
                       child: Icon(
-                        Icons.warning_amber_rounded,
+                        Symbols.warning_amber_rounded,
                         size: DesignTokens.sizeIconS,
                         color: statusToneColor(colorScheme, StatusTone.warning),
                       ),
@@ -445,9 +446,7 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
             child: Padding(
               padding: const EdgeInsets.only(top: AppSpacing.x2s),
               child: Icon(
-                amber
-                    ? Icons.warning_amber_rounded
-                    : Icons.info_outline_rounded,
+                amber ? Symbols.warning_amber_rounded : Symbols.info_rounded,
                 size: DesignTokens.sizeIconS,
                 color: statusToneColor(colorScheme, tone),
               ),
@@ -482,7 +481,7 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
       alignment: Alignment.centerLeft,
     ),
     onPressed: () => unawaited(_openNetworkPage()),
-    icon: const Icon(Icons.open_in_new_rounded, size: DesignTokens.sizeIconS),
+    icon: const Icon(Symbols.open_in_new_rounded, size: DesignTokens.sizeIconS),
     label: const Text('Change in TrueNAS'),
   );
 
@@ -846,7 +845,7 @@ class TrueNasInterfaceReviewSheet extends StatelessWidget {
                 ),
               ),
               Icon(
-                Icons.arrow_forward_rounded,
+                Symbols.arrow_forward_rounded,
                 size: DesignTokens.sizeIconXs,
                 color: dim,
               ),
@@ -867,7 +866,7 @@ class TrueNasInterfaceReviewSheet extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.x2s),
                 child: Icon(
-                  Icons.info_outline_rounded,
+                  Symbols.info_rounded,
                   size: DesignTokens.sizeIconS,
                   color: statusToneColor(colorScheme, StatusTone.info),
                 ),

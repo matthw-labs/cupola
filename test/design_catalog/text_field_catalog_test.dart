@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/utils/url_utils.dart';
 import 'package:cupola/features/onboarding/presentation/widgets/onboarding_parts.dart';
@@ -87,12 +88,12 @@ void main() {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.visibility_rounded),
+                    icon: const Icon(Symbols.visibility_rounded),
                     onPressed: () {},
                     tooltip: 'Show API key',
                   ),
                   IconButton(
-                    icon: const Icon(Icons.copy),
+                    icon: const Icon(Symbols.content_copy_rounded),
                     onPressed: () {},
                     tooltip: 'Copy API key',
                   ),

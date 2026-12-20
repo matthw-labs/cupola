@@ -76,6 +76,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/status/lexicon.dart';
@@ -999,7 +1000,7 @@ class _AddServiceRow extends ConsumerWidget {
       padding: _rowPadding,
       child: Row(
         children: [
-          ServiceMarkTile(icon: Icons.add_rounded),
+          ServiceMarkTile(icon: Symbols.add_rounded),
           const SizedBox(width: AppSpacing.l),
           Expanded(
             child: Column(
@@ -1021,7 +1022,7 @@ class _AddServiceRow extends ConsumerWidget {
           ),
           const SizedBox(width: AppSpacing.m),
           Icon(
-            Icons.chevron_right_rounded,
+            Symbols.chevron_right_rounded,
             size: DesignTokens.sizeIcon,
             color: room.inkTertiary,
           ),
@@ -1475,7 +1476,7 @@ class _CellRow extends StatelessWidget {
         ),
         const SizedBox(width: AppSpacing.m),
         Icon(
-          Icons.chevron_right_rounded,
+          Symbols.chevron_right_rounded,
           size: DesignTokens.sizeIcon,
           color: room.inkTertiary,
         ),

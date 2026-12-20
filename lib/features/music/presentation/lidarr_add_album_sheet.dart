@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -274,7 +275,7 @@ class _ArtistNote extends StatelessWidget {
         children: [
           ExcludeSemantics(
             child: Icon(
-              Icons.info_outline_rounded,
+              Symbols.info_rounded,
               size: DesignTokens.sizeIconXs,
               color: blue,
             ),

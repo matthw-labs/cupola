@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/api/arr_detail_actions_mixin.dart';
 import 'package:cupola/core/api/quality_profile_mixin.dart';
@@ -1011,7 +1012,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage>
       actions: [
         MediaOverflowAction(
           label: 'Choose a release',
-          icon: Icons.manage_search_rounded,
+          icon: Symbols.manage_search_rounded,
           onInvoke: () => showReleaseSearch(
             context,
             ref,
@@ -1024,12 +1025,12 @@ class _ArtistPageState extends ConsumerState<ArtistPage>
         if (import != null)
           MediaOverflowAction(
             label: 'Import files',
-            icon: Icons.drive_folder_upload_outlined,
+            icon: Symbols.drive_folder_upload_rounded,
             onInvoke: import,
           ),
         MediaOverflowAction.destructive(
           label: 'Remove from $name',
-          icon: Icons.delete_outline_rounded,
+          icon: Symbols.delete_rounded,
           onInvoke: () => _remove(artist, name: name),
         ),
       ],
@@ -1050,7 +1051,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage>
       context: context,
       title: removal.title,
       message: removal.message,
-      icon: Icons.delete_outline_rounded,
+      icon: Symbols.delete_rounded,
       cancelLabel: 'Keep them',
       confirmLabel: removal.confirm(deleteFiles: false, exclude: false),
       confirmLabelFor: (checked) => removal.confirm(
@@ -1130,7 +1131,7 @@ class _Actions extends StatelessWidget {
     final buttons = [
       OutlinedButton.icon(
         onPressed: searching ? null : onSearch,
-        icon: const Icon(Icons.search_rounded, size: DesignTokens.sizeIcon),
+        icon: const Icon(Symbols.search_rounded, size: DesignTokens.sizeIcon),
         label: const Text(
           'Search albums',
           maxLines: 1,
@@ -1139,7 +1140,7 @@ class _Actions extends StatelessWidget {
       ),
       OutlinedButton.icon(
         onPressed: onManage,
-        icon: const Icon(Icons.tune_rounded, size: DesignTokens.sizeIcon),
+        icon: const Icon(Symbols.tune_rounded, size: DesignTokens.sizeIcon),
         label: const Text(
           'Manage',
           maxLines: 1,
@@ -1186,7 +1187,7 @@ class _UnmonitoredLine extends StatelessWidget {
         Text('Show them', style: style),
         const SizedBox(width: AppSpacing.xs),
         Icon(
-          Icons.expand_more_rounded,
+          Symbols.expand_more_rounded,
           size: DesignTokens.sizeIconS,
           color: room.inkSecondary,
         ),
@@ -1349,7 +1350,8 @@ class _AlbumPlate extends StatelessWidget {
     child: Center(
       // Artwork is not palette: the plate's own ink, in both rooms.
       child: Icon(
-        Icons.album_outlined,
+        Symbols.album_rounded,
+        opticalSize: DesignTokens.sizeIconL,
         size: DesignTokens.sizeIconL,
         color: AppColors.plateDimInk,
       ),
@@ -1554,7 +1556,10 @@ class AlbumTracks extends ConsumerWidget {
           const SizedBox(height: AppSpacing.l),
           FilledButton.icon(
             onPressed: searching ? null : onSearch,
-            icon: const Icon(Icons.search_rounded, size: DesignTokens.sizeIcon),
+            icon: const Icon(
+              Symbols.search_rounded,
+              size: DesignTokens.sizeIcon,
+            ),
             label: const Text('Search for this album'),
           ),
         ],

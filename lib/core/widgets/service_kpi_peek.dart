@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -123,7 +124,7 @@ class ServiceKpiPeek extends StatelessWidget {
               // been refused, not unanswered.
               kpi: ServiceKpi.unavailable(
                 label: 'Figures',
-                icon: Icons.remove_rounded,
+                icon: Symbols.remove_rounded,
                 note: failureLabel(
                   classifyConnectionFailure(error),
                   credential: refusedCredentialOf(service),

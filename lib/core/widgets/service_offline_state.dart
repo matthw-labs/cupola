@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -356,6 +357,7 @@ class _OfflineLeaf extends StatelessWidget {
               ExcludeSemantics(
                 child: Icon(
                   icon,
+                  opticalSize: DesignTokens.sizeIconXl,
                   size: DesignTokens.sizeIconXl,
                   color: glyphColor,
                 ),
@@ -408,7 +410,7 @@ class _OfflineLeaf extends StatelessWidget {
                     OutlinedButton.icon(
                       onPressed: primary.onPressed,
                       icon: const Icon(
-                        Icons.refresh_rounded,
+                        Symbols.refresh_rounded,
                         size: DesignTokens.sizeIcon,
                       ),
                       label: Text(primary.label),
@@ -418,7 +420,7 @@ class _OfflineLeaf extends StatelessWidget {
                       onPressed: primary.onPressed,
                       style: remedyFillStyle(context),
                       icon: const Icon(
-                        Icons.refresh_rounded,
+                        Symbols.refresh_rounded,
                         size: DesignTokens.sizeIcon,
                       ),
                       label: Text(primary.label),

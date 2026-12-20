@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -44,7 +45,7 @@ class ProwlarrAppProfilesScreen extends ConsumerWidget {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.add_rounded),
+            icon: const Icon(Symbols.add_rounded),
             tooltip: 'Add sync profile',
             onPressed: () => _edit(context, ref, null),
           ),
@@ -103,7 +104,7 @@ class ProwlarrAppProfilesScreen extends ConsumerWidget {
     final payload = await AppBottomSheet.show<Map<String, dynamic>>(
       context: context,
       title: profile == null ? 'New sync profile' : 'Edit sync profile',
-      icon: Icons.tune_rounded,
+      icon: Symbols.tune_rounded,
       accent: ServiceKey.prowlarr.accent,
       showClose: true,
       builder: (context) => _ProfileForm(profile: profile),
@@ -219,7 +220,7 @@ class _ProfileRow extends StatelessWidget {
                 ),
                 IconButton(
                   icon: const Icon(
-                    Icons.delete_outline_rounded,
+                    Symbols.delete_rounded,
                     size: DesignTokens.sizeIcon,
                   ),
                   tooltip: 'Delete profile',

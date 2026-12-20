@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -335,7 +336,7 @@ class StreamSessionActions extends StatelessWidget {
           IconButton(
             onPressed: onOpenPerson,
             icon: const Icon(
-              Icons.person_outline_rounded,
+              Symbols.person_rounded,
               size: DesignTokens.sizeIcon,
             ),
             color: color,
@@ -345,7 +346,7 @@ class StreamSessionActions extends StatelessWidget {
           IconButton(
             onPressed: onTogglePause,
             icon: Icon(
-              isPaused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+              isPaused ? Symbols.play_arrow_rounded : Symbols.pause_rounded,
               size: DesignTokens.sizeIcon,
             ),
             color: color,
@@ -358,7 +359,7 @@ class StreamSessionActions extends StatelessWidget {
           IconButton(
             onPressed: onMessage,
             icon: const Icon(
-              Icons.chat_bubble_outline_rounded,
+              Symbols.chat_bubble_rounded,
               size: DesignTokens.sizeIcon,
             ),
             color: color,
@@ -368,7 +369,7 @@ class StreamSessionActions extends StatelessWidget {
           IconButton(
             onPressed: onStop,
             icon: const Icon(
-              Icons.stop_circle_outlined,
+              Symbols.stop_circle_rounded,
               size: DesignTokens.sizeIcon,
             ),
             color: color,
@@ -399,7 +400,7 @@ class _TitleRow extends StatelessWidget {
               top: AppSpacing.x2s,
             ),
             child: Icon(
-              Icons.pause_rounded,
+              Symbols.pause_rounded,
               size: DesignTokens.sizeIconXs,
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -463,8 +464,8 @@ class _CostRow extends StatelessWidget {
           children: [
             Icon(
               session.needsAttention
-                  ? Icons.memory_rounded
-                  : Icons.bolt_rounded,
+                  ? Symbols.memory_rounded
+                  : Symbols.bolt_rounded,
               size: DesignTokens.sizeIconXxs,
               color: color,
             ),

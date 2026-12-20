@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/core/widgets/release_list_widgets.dart';
@@ -11,12 +12,12 @@ void main() {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
-            body: InfoChip(icon: Icons.dns_outlined, text: 'NZBgeek'),
+            body: InfoChip(icon: Symbols.dns_rounded, text: 'NZBgeek'),
           ),
         ),
       );
 
-      expect(find.byIcon(Icons.dns_outlined), findsOneWidget);
+      expect(find.byIcon(Symbols.dns_rounded), findsOneWidget);
       expect(find.text('NZBgeek'), findsOneWidget);
     });
   });
@@ -225,7 +226,7 @@ void main() {
       ).colorScheme;
       expect(_grabButtonFill(tester, 'Grab release'), isNot(scheme.primary));
       expect(find.text('Approved'), findsNothing);
-      expect(find.byIcon(Icons.block_rounded), findsNothing);
+      expect(find.byIcon(Symbols.block_rounded), findsNothing);
     });
 
     testWidgets('shows a spinner instead of the grab button while grabbing', (
@@ -278,7 +279,7 @@ void main() {
         neutral,
       );
       expect(
-        tester.widget<Icon>(find.byIcon(Icons.block_rounded)).color,
+        tester.widget<Icon>(find.byIcon(Symbols.block_rounded)).color,
         neutral,
       );
       expect(find.byUiTooltip('Grab rejected release'), findsOneWidget);
@@ -301,14 +302,14 @@ void main() {
         tester.widget<Text>(find.text('Rejection reasons')).style?.color,
         variant,
       );
-      expect(find.byIcon(Icons.error_outline_rounded), findsNothing);
+      expect(find.byIcon(Symbols.error_rounded), findsNothing);
       expect(
         tester
             .widget<Icon>(
               find
                   .descendant(
                     of: find.byType(Row),
-                    matching: find.byIcon(Icons.block_rounded),
+                    matching: find.byIcon(Symbols.block_rounded),
                   )
                   .last,
             )

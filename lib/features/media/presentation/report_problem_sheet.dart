@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/role_gate.dart';
@@ -362,7 +363,7 @@ class _ReportProblemSheetState extends ConsumerState<ReportProblemSheet> {
       case _Outcome.signedOut:
         return _Padded(
           _Note(
-            icon: Icons.info_rounded,
+            icon: Symbols.info_rounded,
             tone: StatusTone.info,
             text: brief
                 ? Lexicon.youWereSignedOut
@@ -398,7 +399,7 @@ class _ReportProblemSheetState extends ConsumerState<ReportProblemSheet> {
       case _Outcome.gone:
         return _Padded(
           const _Note(
-            icon: Icons.info_rounded,
+            icon: Symbols.info_rounded,
             tone: StatusTone.neutral,
             text: 'This title is no longer on the server.',
           ),
@@ -719,7 +720,7 @@ class _PickRow<T> extends StatelessWidget {
                 ),
                 if (option == selected)
                   Icon(
-                    Icons.check_rounded,
+                    Symbols.check_rounded,
                     size: DesignTokens.sizeIcon,
                     color: room.ink,
                   ),
@@ -749,7 +750,7 @@ class _PickRow<T> extends StatelessWidget {
                 ),
               ),
               Icon(
-                Icons.expand_more_rounded,
+                Symbols.expand_more_rounded,
                 size: DesignTokens.sizeIcon,
                 color: room.inkSecondary,
               ),

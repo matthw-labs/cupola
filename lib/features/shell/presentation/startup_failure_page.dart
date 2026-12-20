@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_identity.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -148,8 +149,9 @@ class _StartupFailurePageState extends State<StartupFailurePage> {
                       children: [
                         Icon(
                           failure.step == StartupStep.connections
-                              ? Icons.key_off_rounded
-                              : Icons.error_outline_rounded,
+                              ? Symbols.key_off_rounded
+                              : Symbols.error_rounded,
+                          opticalSize: DesignTokens.sizeIconXl,
                           size: DesignTokens.sizeIconXl,
                           color: amber,
                         ),
@@ -179,7 +181,7 @@ class _StartupFailurePageState extends State<StartupFailurePage> {
                           onPressed: _retrying ? null : _retry,
                           style: remedyFillStyle(context),
                           icon: const Icon(
-                            Icons.refresh_rounded,
+                            Symbols.refresh_rounded,
                             size: DesignTokens.sizeIcon,
                           ),
                           label: const Text(Lexicon.retry),
@@ -207,8 +209,8 @@ class _StartupFailurePageState extends State<StartupFailurePage> {
                             ),
                             icon: Icon(
                               _whyOpen
-                                  ? Icons.expand_less_rounded
-                                  : Icons.expand_more_rounded,
+                                  ? Symbols.expand_less_rounded
+                                  : Symbols.expand_more_rounded,
                               size: DesignTokens.sizeIconS,
                             ),
                             label: Text(

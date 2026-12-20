@@ -5,6 +5,7 @@ import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/lifecycle/page_activity.dart';
@@ -171,7 +172,7 @@ class _AppDetailBody extends ConsumerWidget {
               child: Row(
                 children: [
                   const Icon(
-                    Icons.open_in_new_rounded,
+                    Symbols.open_in_new_rounded,
                     size: DesignTokens.sizeIconXs,
                   ),
                   const SizedBox(width: AppSpacing.m),
@@ -409,7 +410,7 @@ class _Actions extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                stopping ? Icons.stop_rounded : Icons.play_arrow_rounded,
+                stopping ? Symbols.stop_rounded : Symbols.play_arrow_rounded,
                 size: DesignTokens.sizeIconXs,
               ),
               const SizedBox(width: AppSpacing.xs),
@@ -434,7 +435,7 @@ class _Actions extends ConsumerWidget {
                 Flexible(child: Text('Open ${app.title}')),
                 const SizedBox(width: AppSpacing.xs),
                 const Icon(
-                  Icons.open_in_new_rounded,
+                  Symbols.open_in_new_rounded,
                   size: DesignTokens.sizeIconXs,
                 ),
               ],
@@ -446,7 +447,7 @@ class _Actions extends ConsumerWidget {
       tooltip: 'More',
       // A 24 pt icon with 10 pt around it is a 44 pt target.
       padding: const EdgeInsets.all(AppSpacing.row),
-      icon: const Icon(Icons.more_vert_rounded),
+      icon: const Icon(Symbols.more_vert_rounded),
       onSelected: (action) async {
         if (!trueNasWriteAllowed(
           context,

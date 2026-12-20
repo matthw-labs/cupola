@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -64,7 +65,7 @@ class JellyfinAdminPlaceholder extends StatelessWidget {
       padding: EdgeInsets.only(top: topPadding),
       child: AppEmptyStatePage(
         emptyState: AppEmptyState(
-          icon: Icons.admin_panel_settings_outlined,
+          icon: Symbols.admin_panel_settings_rounded,
           title: needsAdministratorTitle(service),
           message:
               'This ${service.title} account can play and browse. Only an '
@@ -74,7 +75,7 @@ class JellyfinAdminPlaceholder extends StatelessWidget {
             onPressed: () => context.push(
               ServiceRoutes.settingsForConnection(service, connectionId),
             ),
-            icon: const Icon(Icons.key_outlined, size: DesignTokens.sizeIcon),
+            icon: const Icon(Symbols.key_rounded, size: DesignTokens.sizeIcon),
             label: const Text('Update the key'),
           ),
         ),
@@ -108,7 +109,7 @@ class JellyfinOwnPlaybackNote extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: padding,
     child: AppEmptyState.inline(
-      icon: Icons.person_outline_rounded,
+      icon: Symbols.person_rounded,
       title: 'Showing only this account\'s playback',
       message: server == null
           ? 'Other people\'s sessions need an administrator to see.'

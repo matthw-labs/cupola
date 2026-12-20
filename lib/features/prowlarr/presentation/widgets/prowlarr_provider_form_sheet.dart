@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -315,7 +316,7 @@ class _ProviderFormState extends ConsumerState<_ProviderForm> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(
-                          Icons.network_check_rounded,
+                          Symbols.network_check_rounded,
                           size: DesignTokens.sizeIcon,
                         ),
                   label: const Text('Test'),
@@ -332,7 +333,7 @@ class _ProviderFormState extends ConsumerState<_ProviderForm> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(
-                          Icons.save_rounded,
+                          Symbols.save_rounded,
                           size: DesignTokens.sizeIcon,
                         ),
                   label: Text(widget.isNew ? 'Add' : 'Save'),
@@ -349,7 +350,7 @@ class _ProviderFormState extends ConsumerState<_ProviderForm> {
                       context,
                     ).pop(ProwlarrFormOutcome.deleteRequested),
               icon: const Icon(
-                Icons.delete_outline_rounded,
+                Symbols.delete_rounded,
                 size: DesignTokens.sizeIconS,
               ),
               // The theme's own text button: red means unreachable and nothing

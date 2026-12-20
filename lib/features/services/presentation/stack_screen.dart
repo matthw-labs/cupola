@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/side_bleed.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -240,7 +241,7 @@ class _StackHeadlineState extends ConsumerState<_StackHeadline> {
                 excludeFromSemantics: true,
                 child: MediaPlate(
                   label: 'Settings',
-                  icon: Icons.settings_outlined,
+                  icon: Symbols.settings_rounded,
                   onTap: () => openSettings(context, ref),
                 ),
               ),

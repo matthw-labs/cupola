@@ -23,6 +23,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/utils/parallel_reads.dart';
 import 'package:cupola/core/api/base_arr_service.dart';
@@ -227,17 +228,17 @@ final sonarrAiringWeekProvider = FutureProvider.autoDispose<SonarrAiringWeek>((
 /// that is broken.
 enum SonarrAttentionKind implements ArrAttentionKind {
   /// Sonarr grabbed the release and could not move it into the library.
-  importFailed(StatusTone.warning, Icons.file_download_off_rounded),
+  importFailed(StatusTone.warning, Symbols.file_download_off_rounded),
 
   /// The transfer is not moving. A fault: the user did not ask for this.
-  stalled(StatusTone.warning, Icons.sync_problem_rounded),
+  stalled(StatusTone.warning, Symbols.sync_problem_rounded),
 
   /// Monitored episodes that have aired and are not on disk. Backlog: nothing
   /// is broken, there is simply work outstanding.
-  missing(StatusTone.neutral, Icons.radar_rounded),
+  missing(StatusTone.neutral, Symbols.radar_rounded),
 
   /// Episodes on disk below the configured quality cutoff. Backlog too.
-  belowCutoff(StatusTone.neutral, Icons.upgrade_rounded);
+  belowCutoff(StatusTone.neutral, Symbols.upgrade_rounded);
 
   const SonarrAttentionKind(this.tone, this.icon);
 

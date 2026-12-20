@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/widgets.dart';
@@ -49,7 +50,7 @@ class BazarrMovieDetailScreen extends ConsumerWidget {
       if (movieAsync.isLoading) {
         return MediaDetailLoadingView(
           accent: ServiceKey.bazarr.accent,
-          heroFallbackIcon: Icons.subtitles_outlined,
+          heroFallbackIcon: Symbols.subtitles_rounded,
         );
       }
       if (movieAsync.hasError) {
@@ -61,7 +62,7 @@ class BazarrMovieDetailScreen extends ConsumerWidget {
       // Bazarr learns about a movie on its next Radarr sync, so "not here yet"
       // is a state a retry can genuinely resolve.
       return BazarrDetailNotFoundState(
-        icon: Icons.movie_filter_rounded,
+        icon: Symbols.movie_filter_rounded,
         title: 'Movie not found in Bazarr',
         onRetry: refresh,
       );
@@ -82,7 +83,7 @@ class BazarrMovieDetailScreen extends ConsumerWidget {
       title: viewModel.title,
       // Bazarr has no artwork of its own, so the fallback glyph is the hero's
       // only art and it must be Bazarr's, not a film reel.
-      heroFallbackIcon: Icons.subtitles_outlined,
+      heroFallbackIcon: Symbols.subtitles_rounded,
       // The spine owns the indicator, the always-scrollable physics and the
       // reconciliation with the hero's overscroll stretch, so this screen no
       // longer wraps its own.
@@ -150,7 +151,7 @@ class BazarrMovieDetailScreen extends ConsumerWidget {
             // words, and the language pills below are the detail.
             labelAction: IconButton(
               icon: const Icon(
-                Icons.refresh_rounded,
+                Symbols.refresh_rounded,
                 size: DesignTokens.sizeIcon,
               ),
               // Names the side being re-read. A bare "Refresh" on a page whose
@@ -164,7 +165,7 @@ class BazarrMovieDetailScreen extends ConsumerWidget {
               data: (item) {
                 if (item == null) {
                   return AppEmptyState.compact(
-                    icon: Icons.check_circle_outline_rounded,
+                    icon: Symbols.check_circle_rounded,
                     title: 'All languages covered',
                     message: 'No missing subtitles for this movie.',
                     // See the series screen: the success green only clears AA
@@ -181,7 +182,7 @@ class BazarrMovieDetailScreen extends ConsumerWidget {
                   // rather than the server's, and gave a self-hoster nothing to
                   // check.
                   return const AppEmptyState.compact(
-                    icon: Icons.language_rounded,
+                    icon: Symbols.language_rounded,
                     title: 'No languages listed',
                     message:
                         'Bazarr is looking for subtitles here but did not say '

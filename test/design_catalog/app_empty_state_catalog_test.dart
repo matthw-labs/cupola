@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/app_empty_state.dart';
@@ -21,7 +22,7 @@ void main() {
       CatalogScene(
         'AppEmptyState() · full, neutral well, with an action',
         (_) => AppEmptyState(
-          icon: Icons.search_off_rounded,
+          icon: Symbols.search_off_rounded,
           title: 'No results',
           message: 'Try a different title or spelling.',
           action: FilledButton(
@@ -35,7 +36,7 @@ void main() {
         'AppEmptyState.compact(accentColor:) · smaller, a lamp-tinted well '
         '(a service\'s accent is the lamp)',
         (_) => const AppEmptyState.compact(
-          icon: Icons.tv_rounded,
+          icon: Symbols.tv_rounded,
           title: 'No seasons yet',
           message: 'Sonarr lists nothing under Specials yet.',
           accentColor: _sonarr,
@@ -46,7 +47,7 @@ void main() {
         'AppEmptyState.inline · one left-aligned line beside a small glyph, no '
         'action: for an expected absence, not a failure',
         (_) => const AppEmptyState.inline(
-          icon: Icons.info_outline_rounded,
+          icon: Symbols.info_rounded,
           title: 'Nothing trusted yet',
           message: 'No certificates have been pinned for this connection.',
         ),
@@ -58,7 +59,7 @@ void main() {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             AppEmptyState(
-              icon: Icons.search_off_rounded,
+              icon: Symbols.search_off_rounded,
               title: 'No results',
               message: 'Try a different title or spelling.',
               action: FilledButton(
@@ -67,13 +68,13 @@ void main() {
               ),
             ),
             const AppEmptyState.compact(
-              icon: Icons.tv_rounded,
+              icon: Symbols.tv_rounded,
               title: 'No seasons yet',
               message: 'Sonarr lists nothing under Specials yet.',
               accentColor: _sonarr,
             ),
             const AppEmptyState.inline(
-              icon: Icons.info_outline_rounded,
+              icon: Symbols.info_rounded,
               title: 'Nothing trusted yet',
               message: 'No certificates have been pinned for this connection.',
             ),
@@ -85,7 +86,7 @@ void main() {
       CatalogScene(
         'A long title and message · the full state on a 280pt phone',
         (_) => const AppEmptyState(
-          icon: Icons.movie_filter_rounded,
+          icon: Symbols.movie_filter_rounded,
           title: 'Nothing matches the filters you have chosen',
           message:
               'Clear one of the quality, language or release group filters, or '

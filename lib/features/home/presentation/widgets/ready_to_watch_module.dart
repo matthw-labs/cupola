@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -99,7 +100,7 @@ class HomeReadyToWatchModule extends ConsumerWidget {
           : FeaturedAction(
               SeerrMediaServer.watchLabel(player),
               () => watchMyRequest(context, watchAt),
-              icon: Icons.play_arrow_rounded,
+              icon: Symbols.play_arrow_rounded,
             ),
       second: watchAt == null ? null : FeaturedAction('Details', details),
     );
@@ -191,7 +192,7 @@ class _AlsoReady extends StatelessWidget {
                       mine.request.media?.posterPath,
                       size: 'w185',
                     ),
-                    icon: Icons.movie_outlined,
+                    icon: Symbols.movie_rounded,
                   ),
                 ),
                 const SizedBox(width: AppSpacing.row),
@@ -213,7 +214,7 @@ class _AlsoReady extends StatelessWidget {
                   ),
                 ),
                 Icon(
-                  Icons.chevron_right_rounded,
+                  Symbols.chevron_right_rounded,
                   size: DesignTokens.sizeIconXs,
                   color: room.inkSecondary,
                 ),

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/cupola_back_button.dart';
@@ -45,12 +46,12 @@ class ProwlarrProviderListScreen extends ConsumerWidget {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.add_rounded),
+            icon: const Icon(Symbols.add_rounded),
             tooltip: 'Add ${kind.singular}',
             onPressed: () => addProviderFlow(context, ref, kind),
           ),
           IconButton(
-            icon: const Icon(Icons.network_check_rounded),
+            icon: const Icon(Symbols.network_check_rounded),
             tooltip: 'Test all',
             onPressed: () => testAllProvidersFlow(context, ref, kind),
           ),
@@ -69,6 +70,7 @@ class ProwlarrProviderListScreen extends ConsumerWidget {
                     children: [
                       Icon(
                         kind.icon,
+                        opticalSize: DesignTokens.sizeIconXl,
                         size: DesignTokens.sizeIconXl,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -81,7 +83,7 @@ class ProwlarrProviderListScreen extends ConsumerWidget {
                       FilledButton.icon(
                         onPressed: () => addProviderFlow(context, ref, kind),
                         icon: const Icon(
-                          Icons.add_rounded,
+                          Symbols.add_rounded,
                           size: DesignTokens.sizeIcon,
                         ),
                         label: Text('Add ${kind.singular}'),
@@ -158,7 +160,7 @@ class ProwlarrProviderListScreen extends ConsumerWidget {
         children: [
           ListTile(
             leading: const Icon(
-              Icons.edit_outlined,
+              Symbols.edit_rounded,
               size: DesignTokens.sizeIcon,
             ),
             title: const Text('Edit'),
@@ -169,7 +171,7 @@ class ProwlarrProviderListScreen extends ConsumerWidget {
           ),
           ListTile(
             leading: const Icon(
-              Icons.network_check_rounded,
+              Symbols.network_check_rounded,
               size: DesignTokens.sizeIcon,
             ),
             title: const Text('Test'),
@@ -182,7 +184,7 @@ class ProwlarrProviderListScreen extends ConsumerWidget {
           // else, and the confirmation says what goes.
           ListTile(
             leading: const Icon(
-              Icons.delete_outline_rounded,
+              Symbols.delete_rounded,
               size: DesignTokens.sizeIcon,
             ),
             title: Text('Delete ${kind.singular}'),
@@ -293,7 +295,7 @@ class _ProviderRow extends StatelessWidget {
                   ),
                 ),
                 Icon(
-                  Icons.chevron_right_rounded,
+                  Symbols.chevron_right_rounded,
                   size: DesignTokens.sizeIcon,
                   color: colorScheme.onSurfaceVariant,
                 ),

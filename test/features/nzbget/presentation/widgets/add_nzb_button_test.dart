@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/models/service_kpi.dart';
 import 'package:cupola/core/widgets/widgets.dart';
@@ -83,7 +84,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(NzbgetAddButton), findsOneWidget);
-    expect(find.byIcon(Icons.add_rounded), findsNothing);
+    expect(find.byIcon(Symbols.add_rounded), findsNothing);
     expect(find.byUiTooltip('Add NZB'), findsNothing);
   });
 

@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/selection_pills.dart';
 
@@ -74,7 +75,7 @@ void main() {
                   SelectionPill(
                     label: 'Popular',
                     selected: false,
-                    trailing: Icons.expand_more_rounded,
+                    trailing: Symbols.expand_more_rounded,
                     onTap: () {},
                   ),
                   SelectionPill(

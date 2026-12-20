@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -74,7 +75,7 @@ class DockgeAgentLensButton extends ConsumerWidget {
                   Expanded(child: Text(agent.name)),
                   if (agent.endpoint == selected.endpoint)
                     Icon(
-                      Icons.check_rounded,
+                      Symbols.check_rounded,
                       size: DesignTokens.sizeIcon,
                       color: colorScheme.onSurfaceVariant,
                     ),
@@ -123,7 +124,7 @@ class DockgeAgentLensButton extends ConsumerWidget {
                 ),
               ),
               Icon(
-                Icons.expand_more_rounded,
+                Symbols.expand_more_rounded,
                 size: DesignTokens.sizeIconXxs,
                 color: colorScheme.onSurfaceVariant,
               ),

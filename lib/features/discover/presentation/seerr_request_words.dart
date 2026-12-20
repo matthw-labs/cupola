@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/features/discover/domain/seerr_request_gate.dart';
@@ -59,21 +60,21 @@ SeerrRequestWords seerrRequestWords(
     // never the operator's `Available`.
     SeerrRequestState.available => SeerrRequestWords(
       label: namesSeerr ? 'Available' : Lexicon.onTheServer,
-      icon: Icons.check_circle_outline_rounded,
+      icon: Symbols.check_circle_rounded,
       reason: namesSeerr
           ? 'Already in your library, nothing to request.'
           : Lexicon.alreadyOnTheServer,
     ),
     SeerrRequestState.waitingForApproval => SeerrRequestWords(
       label: 'Requested',
-      icon: Icons.check_circle_outline_rounded,
+      icon: Symbols.check_circle_rounded,
       reason: namesSeerr
           ? 'Waiting for approval in Seerr.'
           : Lexicon.requestWaiting,
     ),
     SeerrRequestState.onItsWay => SeerrRequestWords(
       label: 'Requested',
-      icon: Icons.check_circle_outline_rounded,
+      icon: Symbols.check_circle_rounded,
       reason: switch (arrTracks) {
         true when namesArr => '$arrName is already tracking this.',
         false when namesArr => '$arrName has not added it yet.',
@@ -83,7 +84,7 @@ SeerrRequestWords seerrRequestWords(
     // Seerr takes no second request while this one stands.
     SeerrRequestState.failed => SeerrRequestWords(
       label: namesSeerr ? 'Request failed' : Lexicon.requestDidNotGoThrough,
-      icon: Icons.error_outline_rounded,
+      icon: Symbols.error_rounded,
       reason: namesSeerr && namesArr
           ? 'Seerr could not send the last request to $arrName.'
           : Lexicon.lastRequestFailed,
@@ -93,14 +94,14 @@ SeerrRequestWords seerrRequestWords(
       label: namesSeerr
           ? StateWord.blocklisted.label
           : Lexicon.cannotBeRequested,
-      icon: Icons.block_rounded,
+      icon: Symbols.block_rounded,
       reason: namesSeerr
           ? 'Blocklisted in Seerr, which takes no request for it.'
           : Lexicon.blockedByOwner,
     ),
     SeerrRequestState.open => SeerrRequestWords(
       label: 'Request',
-      icon: Icons.add_circle_outline_rounded,
+      icon: Symbols.add_circle_rounded,
       adds: adds,
     ),
   };

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/audience.dart';
@@ -369,7 +370,10 @@ class _SeerrIssueThreadScreenState
           OutlinedButton.icon(
             style: _secondary,
             onPressed: () => _search(files),
-            icon: const Icon(Icons.search_rounded, size: DesignTokens.sizeIcon),
+            icon: const Icon(
+              Symbols.search_rounded,
+              size: DesignTokens.sizeIcon,
+            ),
             label: const Text('Choose a release'),
           ),
           const IssueCaption(
@@ -450,7 +454,7 @@ class _SeerrIssueThreadScreenState
             resolve,
             () => _setStatus(issue, SeerrIssueStatus.open),
             busy: 'reopen',
-            icon: Icons.undo_rounded,
+            icon: Symbols.undo_rounded,
             label: 'Reopen',
             style: _secondary,
             filled: false,
@@ -459,7 +463,7 @@ class _SeerrIssueThreadScreenState
             resolve,
             () => _setStatus(issue, SeerrIssueStatus.resolved),
             busy: 'resolve',
-            icon: Icons.check_rounded,
+            icon: Symbols.check_rounded,
             label: operator ? 'Resolve' : 'Mark as resolved',
             style: operator ? AppTheme.primaryButtonStyle(context) : _secondary,
             filled: operator,
@@ -473,7 +477,7 @@ class _SeerrIssueThreadScreenState
             delete,
             () => _deleteIssue(issue),
             busy: 'delete',
-            icon: Icons.delete_outline_rounded,
+            icon: Symbols.delete_rounded,
             label: 'Delete report',
             style: _ghost,
             filled: null,
@@ -501,7 +505,7 @@ class _SeerrIssueThreadScreenState
               delete,
               () => _deleteIssue(issue, reporter: reporter),
               busy: 'delete',
-              icon: Icons.delete_outline_rounded,
+              icon: Symbols.delete_rounded,
               label: 'Delete issue',
               style: _ghost,
               filled: null,
@@ -514,7 +518,7 @@ class _SeerrIssueThreadScreenState
               onPressed: () => _openInSeerr(issue),
               iconAlignment: IconAlignment.end,
               icon: const Icon(
-                Icons.open_in_new_rounded,
+                Symbols.open_in_new_rounded,
                 size: DesignTokens.sizeIconS,
               ),
               label: const Text('Open in Seerr'),
@@ -986,7 +990,7 @@ class _Gone extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
     child: AppEmptyState(
-      icon: Icons.flag_outlined,
+      icon: Symbols.flag_rounded,
       title: operator ? 'This issue is gone' : 'This report was deleted.',
       message: operator ? 'Someone deleted it in Seerr.' : null,
       action: OutlinedButton(

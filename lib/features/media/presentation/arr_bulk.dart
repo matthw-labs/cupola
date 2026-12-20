@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/api/arr_bulk.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -447,7 +448,7 @@ Future<ArrBulkRemoval?> showArrBulkRemoveDialog(
     useRootNavigator: useRootNavigator,
     title: 'Remove $count $noun from $name?',
     message: rest == null ? stops : '$stops $rest',
-    icon: Icons.delete_outline_rounded,
+    icon: Symbols.delete_rounded,
     cancelLabel: 'Keep them',
     confirmLabel: confirm(files: false, exclude: false),
     confirmLabelFor: (checked) =>
@@ -611,7 +612,7 @@ MediaBulk<T> arrBulk<T>(
       // (`Search 51 artists`).
       MediaBulkAction<T>(
         label: 'Search',
-        icon: Icons.search_rounded,
+        icon: Symbols.search_rounded,
         prepare: (context, titles) async {
           if (titles.length > arrBulkSearchConfirmAbove) {
             final answer = await showAppConfirmDialog(
@@ -621,7 +622,7 @@ MediaBulk<T> arrBulk<T>(
               message:
                   '$name searches them one by one, and the searches can’t be '
                   'stopped from here.',
-              icon: Icons.search_rounded,
+              icon: Symbols.search_rounded,
               cancelLabel: 'Not now',
               confirmLabel: 'Search ${bulk.countOf(titles.length)}',
             );
@@ -638,7 +639,7 @@ MediaBulk<T> arrBulk<T>(
       ),
       MediaBulkAction<T>(
         label: 'Monitor',
-        icon: Icons.visibility_rounded,
+        icon: Symbols.visibility_rounded,
         prepare: (context, titles) async {
           final edit = await ask(
             context,
@@ -667,7 +668,7 @@ MediaBulk<T> arrBulk<T>(
       ),
       MediaBulkAction<T>(
         label: 'Profile',
-        icon: Icons.tune_rounded,
+        icon: Symbols.tune_rounded,
         prepare: (context, titles) async {
           final edit = await ask(
             context,
@@ -701,7 +702,7 @@ MediaBulk<T> arrBulk<T>(
       ),
       MediaBulkAction<T>(
         label: 'Remove',
-        icon: Icons.delete_outline_rounded,
+        icon: Symbols.delete_rounded,
         // A title the chip hides is not on the screen the person decides on.
         shownOnly: true,
         prepare: (context, titles) async {

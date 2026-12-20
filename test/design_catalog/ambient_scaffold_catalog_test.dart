@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/status/media_status.dart';
@@ -102,7 +103,7 @@ Widget _truenasSection() => AmbientScaffold(
     padding: const EdgeInsets.all(AppSpacing.gutter),
     children: const [
       ServiceRecordRow(
-        icon: Icons.storage_rounded,
+        icon: Symbols.storage_rounded,
         tone: StatusTone.success,
         title: 'tank',
         detail: 'RAIDZ2 · 6 disks · 41% used',
@@ -111,7 +112,7 @@ Widget _truenasSection() => AmbientScaffold(
       ),
       SizedBox(height: AppSpacing.m),
       ServiceRecordRow(
-        icon: Icons.warning_amber_rounded,
+        icon: Symbols.warning_amber_rounded,
         tone: StatusTone.warning,
         title: 'archive',
         detail: 'Mirror · 2 disks · one disk reporting errors',
@@ -142,7 +143,7 @@ Widget _scrolledUnderBar() => AmbientScaffold(
         ('Trusted certificates', 'Pinned by address, not by service'),
       ]) ...[
         ServiceRecordRow(
-          icon: Icons.tune_rounded,
+          icon: Symbols.tune_rounded,
           tone: StatusTone.neutral,
           title: title,
           detail: detail,

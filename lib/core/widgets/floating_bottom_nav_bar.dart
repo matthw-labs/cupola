@@ -187,8 +187,8 @@ class FloatingNavBarMetrics {
 ///   onDestinationSelected: (index) => print('Selected: $index'),
 ///   destinations: [
 ///     FloatingNavDestination(
-///       icon: Icons.home_outlined,
-///       selectedIcon: Icons.home_rounded,
+///       icon: Symbols.home_rounded,
+///       selectedIcon: Symbols.home_rounded,
 ///       label: 'Home',
 ///     ),
 ///   ],
@@ -692,6 +692,10 @@ class _NavBarItem extends StatelessWidget {
                 child: Icon(
                   isSelected ? destination.selectedIcon : destination.icon,
                   key: ValueKey(isSelected),
+                  // The lit tab is the one filled glyph in the bar, a step
+                  // heavier (brand book, Interface symbols).
+                  fill: isSelected ? 1 : 0,
+                  weight: isSelected ? 500 : 400,
                   color: itemColor,
                   size: iconSize,
                 ),

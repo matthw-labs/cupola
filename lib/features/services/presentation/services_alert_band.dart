@@ -55,6 +55,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -189,7 +190,7 @@ class _AlertBandBody extends StatelessWidget {
           children: [
             ExcludeSemantics(
               child: Icon(
-                Icons.cloud_off_rounded,
+                Symbols.cloud_off_rounded,
                 size: DesignTokens.sizeIconXs,
                 color: alarm,
               ),
@@ -248,7 +249,7 @@ class _AlertBandBody extends StatelessWidget {
             IconButton(
               onPressed: onDismiss,
               icon: const Icon(
-                Icons.close_rounded,
+                Symbols.close_rounded,
                 size: DesignTokens.sizeIcon,
               ),
               color: colorScheme.onSurfaceVariant,

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/widgets.dart';
@@ -63,7 +64,7 @@ void main() {
     // download Overviews share one skeleton.
     expect(find.text('Needs you'), findsOneWidget);
     expect(find.text('Nothing stuck or errored'), findsOneWidget);
-    expect(find.byIcon(Icons.warning_amber_rounded), findsNothing);
+    expect(find.byIcon(Symbols.warning_amber_rounded), findsNothing);
   });
 
   testWidgets('a failed job still leads as the notice', (tester) async {

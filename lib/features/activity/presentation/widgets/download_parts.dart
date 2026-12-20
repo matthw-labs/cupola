@@ -5,6 +5,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -437,7 +438,7 @@ class _StepTile extends StatelessWidget {
         statusToneColor(scheme, tone, surface: room.slab);
     final glyph = switch (step.state) {
       DownloadStepState.done => Icon(
-        Icons.check_circle_rounded,
+        Symbols.check_circle_rounded,
         size: DesignTokens.sizeIconS,
         color: tone(StatusTone.success),
       ),
@@ -451,7 +452,7 @@ class _StepTile extends StatelessWidget {
         ),
       ),
       DownloadStepState.stopped => Icon(
-        Icons.pause_circle_rounded,
+        Symbols.pause_circle_rounded,
         size: DesignTokens.sizeIconS,
         color: room.inkSecondary,
       ),
@@ -464,7 +465,7 @@ class _StepTile extends StatelessWidget {
         ),
       ),
       DownloadStepState.fault => Icon(
-        Icons.warning_rounded,
+        Symbols.warning_rounded,
         size: DesignTokens.sizeIconXs,
         color: tone(StatusTone.warning),
       ),

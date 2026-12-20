@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/lifecycle/gated_poll.dart';
@@ -212,7 +213,7 @@ class _TracearrOwnerFieldsState extends ConsumerState<TracearrOwnerFields> {
   Future<void> _signOut() async {
     final result = await showAppConfirmDialog(
       context: context,
-      icon: Icons.logout_rounded,
+      icon: Symbols.logout_rounded,
       title: 'Sign out of Tracearr?',
       message:
           'Acknowledge and Dismiss go dim until you sign in as the owner '

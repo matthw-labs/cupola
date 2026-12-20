@@ -5,6 +5,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/status/media_status.dart';
 import 'package:cupola/features/pairing/data/pair_server.dart';
@@ -137,27 +138,27 @@ void main() {
         [for (final m in moves) (m.icon, m.title, m.detail)],
         [
           (
-            Icons.key_rounded,
+            Symbols.key_rounded,
             '4 services and their keys',
             'Radarr, Sonarr, Seerr and qBittorrent',
           ),
           (
-            Icons.verified_user_outlined,
+            Symbols.verified_user_rounded,
             '1 trusted certificate',
             'So the new phone trusts the same servers you already trusted',
           ),
           (
-            Icons.person_outline_rounded,
+            Symbols.person_rounded,
             'Seerr signs in again on the new phone',
             'A sign-in stays on the device it was made on',
           ),
           (
-            Icons.key_off_rounded,
+            Symbols.key_off_rounded,
             "qBittorrent's password stays behind",
             "This device could not read it. Paste it on the new phone.",
           ),
           (
-            Icons.wifi_rounded,
+            Symbols.wifi_rounded,
             'Encrypted, over your home network only',
             'Both phones need to be on your Wi-Fi',
           ),

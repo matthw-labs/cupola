@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/capability/audience.dart';
@@ -1801,7 +1802,7 @@ void main() {
         ),
       );
       expect(word.didExceedMaxLines, isFalse);
-      expect(find.byIcon(Icons.bookmark_border_rounded), findsNothing);
+      expect(find.byIcon(Symbols.bookmark_border_rounded), findsNothing);
 
       await harness.unmount(tester);
     });
@@ -1814,7 +1815,7 @@ void main() {
         width: 560,
       );
 
-      expect(find.byIcon(Icons.bookmark_border_rounded), findsOneWidget);
+      expect(find.byIcon(Symbols.bookmark_border_rounded), findsOneWidget);
 
       await harness.unmount(tester);
     });

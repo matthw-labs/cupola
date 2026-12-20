@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/section_header.dart';
 
@@ -24,7 +25,9 @@ void main() {
       await pump(tester, SectionHeader(title: 'Needs you', onTap: () {}), 1.6);
 
       final title = tester.getRect(find.text('Needs you'));
-      final chevron = tester.getRect(find.byIcon(Icons.chevron_right_rounded));
+      final chevron = tester.getRect(
+        find.byIcon(Symbols.chevron_right_rounded),
+      );
       expect(chevron.left, greaterThan(title.left));
       expect(chevron.top, lessThan(title.bottom));
       expect(chevron.bottom, greaterThan(title.top));

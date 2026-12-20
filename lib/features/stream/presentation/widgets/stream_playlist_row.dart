@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/duration_format.dart';
@@ -69,7 +70,9 @@ class StreamPlaylistRow extends StatelessWidget {
         : countLabel(itemCount!, 'item');
     final detail = [media, ?duration, ?updatedNote].join(dotSeparator);
     return ServiceRecordRow(
-      icon: smart ? Icons.auto_awesome_rounded : Icons.playlist_play_rounded,
+      icon: smart
+          ? Symbols.auto_awesome_rounded
+          : Symbols.playlist_play_rounded,
       tone: smart ? StatusTone.info : StatusTone.neutral,
       title: name,
       detail: detail,

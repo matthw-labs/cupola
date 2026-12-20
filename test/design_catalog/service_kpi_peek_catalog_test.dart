@@ -4,6 +4,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/models/service_kpi.dart';
 import 'package:cupola/core/widgets/service_kpi_peek.dart';
@@ -15,66 +16,66 @@ import 'catalog.dart';
 
 /// Radarr's four figures, as `service_kpi_provider.dart` builds them.
 const _radarr = [
-  ServiceKpi(label: 'Movies', value: '1,284', icon: Icons.movie_rounded),
+  ServiceKpi(label: 'Movies', value: '1,284', icon: Symbols.movie_rounded),
   ServiceKpi(
     label: 'Monitored',
     value: '1,192',
-    icon: Icons.visibility_rounded,
+    icon: Symbols.visibility_rounded,
   ),
   ServiceKpi(
     label: 'Missing',
     value: '37',
-    icon: Icons.report_gmailerrorred_rounded,
+    icon: Symbols.report_gmailerrorred_rounded,
     tone: StatusTone.neutral,
   ),
-  ServiceKpi(label: 'Queue', value: '3', icon: Icons.download_rounded),
+  ServiceKpi(label: 'Queue', value: '3', icon: Symbols.download_rounded),
 ];
 
 /// Sonarr's rail after the Queue figure joined it: the four \*arrs all end
 /// with what is downloading now, and Monitored left Sonarr's.
 const _sonarr = [
-  ServiceKpi(label: 'Series', value: '38', icon: Icons.tv_rounded),
+  ServiceKpi(label: 'Series', value: '38', icon: Symbols.tv_rounded),
   ServiceKpi(
     label: 'Episodes',
     value: '1,204/3,750',
-    icon: Icons.playlist_play_rounded,
+    icon: Symbols.playlist_play_rounded,
   ),
   ServiceKpi(
     label: 'Missing episodes',
     value: '2,546',
-    icon: Icons.report_gmailerrorred_rounded,
+    icon: Symbols.report_gmailerrorred_rounded,
     tone: StatusTone.neutral,
   ),
-  ServiceKpi(label: 'Queue', value: '3', icon: Icons.download_rounded),
+  ServiceKpi(label: 'Queue', value: '3', icon: Symbols.download_rounded),
 ];
 
 /// Readarr whose queue walk stopped on a full page with no total: the Queue
 /// figure is a floor.
 const _readarrFloor = [
-  ServiceKpi(label: 'Authors', value: '86', icon: Icons.person_rounded),
-  ServiceKpi(label: 'Books', value: '1,240', icon: Icons.menu_book_rounded),
+  ServiceKpi(label: 'Authors', value: '86', icon: Symbols.person_rounded),
+  ServiceKpi(label: 'Books', value: '1,240', icon: Symbols.menu_book_rounded),
   ServiceKpi(
     label: 'Missing',
     value: '12',
-    icon: Icons.report_gmailerrorred_rounded,
+    icon: Symbols.report_gmailerrorred_rounded,
     tone: StatusTone.neutral,
   ),
-  ServiceKpi(label: 'Queue', value: '200+', icon: Icons.download_rounded),
+  ServiceKpi(label: 'Queue', value: '200+', icon: Symbols.download_rounded),
 ];
 
 /// The same rail when Radarr did not answer: the same four cards, dashes.
 const _radarrSilent = [
   ServiceKpi.unavailable(
     label: 'Movies',
-    icon: Icons.movie_rounded,
+    icon: Symbols.movie_rounded,
     note: 'Radarr · Did not answer',
   ),
-  ServiceKpi.unavailable(label: 'Monitored', icon: Icons.visibility_rounded),
+  ServiceKpi.unavailable(label: 'Monitored', icon: Symbols.visibility_rounded),
   ServiceKpi.unavailable(
     label: 'Missing',
-    icon: Icons.report_gmailerrorred_rounded,
+    icon: Symbols.report_gmailerrorred_rounded,
   ),
-  ServiceKpi.unavailable(label: 'Queue', icon: Icons.download_rounded),
+  ServiceKpi.unavailable(label: 'Queue', icon: Symbols.download_rounded),
 ];
 
 /// Jellyfin on a household member's token: its own playback counts and says
@@ -83,14 +84,14 @@ const _jellyfinMember = [
   ServiceKpi(
     label: 'Streams',
     value: '1',
-    icon: Icons.play_circle_outline_rounded,
+    icon: Symbols.play_circle_rounded,
     tone: StatusTone.info,
     note: 'yours only',
   ),
-  ServiceKpi(label: 'Transcodes', value: '0', icon: Icons.memory_rounded),
+  ServiceKpi(label: 'Transcodes', value: '0', icon: Symbols.memory_rounded),
   ServiceKpi.unavailable(
     label: 'Libraries',
-    icon: Icons.video_library_outlined,
+    icon: Symbols.video_library_rounded,
     note: 'admin only',
   ),
 ];
@@ -99,44 +100,44 @@ const _jellyfinMember = [
 const _plexShared = [
   ServiceKpi.unavailable(
     label: 'Streams',
-    icon: Icons.play_circle_outline_rounded,
+    icon: Symbols.play_circle_rounded,
     note: 'owner only',
   ),
-  ServiceKpi.unavailable(label: 'Transcodes', icon: Icons.memory_rounded),
+  ServiceKpi.unavailable(label: 'Transcodes', icon: Symbols.memory_rounded),
   ServiceKpi(
     label: 'Libraries',
     value: '4',
-    icon: Icons.video_library_outlined,
+    icon: Symbols.video_library_rounded,
   ),
 ];
 
 /// qBittorrent: bytes moving is activity (info), not a fault.
 const _qbittorrent = [
-  ServiceKpi(label: 'Active', value: '4', icon: Icons.bolt_rounded),
+  ServiceKpi(label: 'Active', value: '4', icon: Symbols.bolt_rounded),
   ServiceKpi(
     label: 'Download',
     value: '12.4 MB/s',
-    icon: Icons.south_rounded,
+    icon: Symbols.south_rounded,
     tone: StatusTone.info,
   ),
-  ServiceKpi(label: 'Upload', value: '860 KB/s', icon: Icons.north_rounded),
-  ServiceKpi(label: 'Seeding', value: '41', icon: Icons.upload_rounded),
-  ServiceKpi(label: 'Downloading', value: '2', icon: Icons.download_rounded),
+  ServiceKpi(label: 'Upload', value: '860 KB/s', icon: Symbols.north_rounded),
+  ServiceKpi(label: 'Seeding', value: '41', icon: Symbols.upload_rounded),
+  ServiceKpi(label: 'Downloading', value: '2', icon: Symbols.download_rounded),
 ];
 
 /// TrueNAS: a pool past 80% and an active alert are faults (warning).
 const _truenas = [
-  ServiceKpi(label: 'Pools', value: '2', icon: Icons.dns_rounded),
+  ServiceKpi(label: 'Pools', value: '2', icon: Symbols.dns_rounded),
   ServiceKpi(
     label: 'Used',
     value: '86%',
-    icon: Icons.pie_chart_rounded,
+    icon: Symbols.pie_chart_rounded,
     tone: StatusTone.warning,
   ),
   ServiceKpi(
     label: 'Alerts',
     value: '1',
-    icon: Icons.warning_amber_rounded,
+    icon: Symbols.warning_amber_rounded,
     tone: StatusTone.warning,
   ),
 ];

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 
@@ -147,7 +148,7 @@ class _DecisionsSection extends ConsumerWidget {
         // A resting state wears no alarm chrome: an auto-approving Seerr with
         // nothing waiting is working exactly as configured.
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.check_circle_outline_rounded,
+          icon: Symbols.check_circle_rounded,
           label: 'Nothing waiting on you',
         ),
         data: (data) => Column(
@@ -316,7 +317,7 @@ class _ProcessingSection extends ConsumerWidget {
         skeleton: const ServiceOverviewRowsSkeleton(rows: 2),
         isEmpty: (data) => data.rows.isEmpty,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.inbox_rounded,
+          icon: Symbols.inbox_rounded,
           label: 'Nothing in flight',
         ),
         data: (data) => Column(
@@ -383,7 +384,7 @@ class _TrendingSection extends ConsumerWidget {
         emptyBuilder: const Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: ServiceOverviewEmpty(
-            icon: Icons.local_fire_department_outlined,
+            icon: Symbols.local_fire_department_rounded,
             label: 'Nothing trending right now',
           ),
         ),

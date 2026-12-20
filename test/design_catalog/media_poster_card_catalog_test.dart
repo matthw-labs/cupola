@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/widgets/media_grid.dart';
@@ -115,7 +116,7 @@ void main() {
             180,
             const MediaPosterCard(
               heroTag: 'e',
-              fallbackIcon: Icons.music_note_outlined,
+              fallbackIcon: Symbols.music_note_rounded,
             ),
           ),
         ]),
@@ -161,7 +162,7 @@ void main() {
             92,
             const MediaPosterCard.circular(
               heroTag: 'i',
-              fallbackIcon: Icons.person_outline,
+              fallbackIcon: Symbols.person_rounded,
             ),
           ),
         ]),

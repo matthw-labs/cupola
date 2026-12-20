@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:cupola/core/app_elevation.dart';
 import 'package:cupola/core/app_gradients.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -596,7 +597,7 @@ class SettingsCard extends StatelessWidget {
         ] else if (onTap != null) ...[
           ExcludeSemantics(
             child: Icon(
-              Icons.chevron_right_rounded,
+              Symbols.chevron_right_rounded,
               color: colorScheme.onSurfaceVariant,
               size: DesignTokens.sizeIcon,
             ),

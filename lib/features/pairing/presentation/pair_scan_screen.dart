@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -174,7 +175,8 @@ class _CameraUnavailable extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               const Icon(
-                Icons.no_photography_outlined,
+                Symbols.no_photography_rounded,
+                opticalSize: DesignTokens.sizeIconXl,
                 color: Colors.white,
                 size: DesignTokens.sizeIconXl,
               ),

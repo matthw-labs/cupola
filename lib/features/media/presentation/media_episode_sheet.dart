@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -173,19 +174,19 @@ class _MediaEpisodeSheetState extends ConsumerState<MediaEpisodeSheet> {
                   ? null
                   : 'Previous episode, ${_codeOf(previous, episode)}',
               onPressed: previous == null ? null : () => _go(-1),
-              icon: const Icon(Icons.chevron_left_rounded),
+              icon: const Icon(Symbols.chevron_left_rounded),
             ),
             IconButton(
               tooltip: next == null
                   ? null
                   : 'Next episode, ${_codeOf(next, episode)}',
               onPressed: next == null ? null : () => _go(1),
-              icon: const Icon(Icons.chevron_right_rounded),
+              icon: const Icon(Symbols.chevron_right_rounded),
             ),
             IconButton(
               tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
               onPressed: () => Navigator.of(context).maybePop(),
-              icon: const Icon(Icons.close_rounded),
+              icon: const Icon(Symbols.close_rounded),
             ),
           ],
         ),
@@ -301,7 +302,7 @@ class _MediaEpisodeSheetState extends ConsumerState<MediaEpisodeSheet> {
                           ? null
                           : () => _search(sonarr, record.id),
                       icon: const Icon(
-                        Icons.search_rounded,
+                        Symbols.search_rounded,
                         size: DesignTokens.sizeIcon,
                       ),
                       label: Text(label),
@@ -553,7 +554,8 @@ class _ServerCard extends StatelessWidget {
               children: [
                 Expanded(child: Text(item.isInProgress ? 'Resume' : 'Play')),
                 const Icon(
-                  Icons.play_arrow_rounded,
+                  Symbols.play_arrow_rounded,
+                  fill: 1,
                   size: DesignTokens.sizeIcon,
                 ),
               ],
@@ -637,7 +639,7 @@ class _FileRow extends ConsumerWidget {
               ),
             ),
             child: Icon(
-              Icons.folder_outlined,
+              Symbols.folder_rounded,
               size: DesignTokens.sizeIcon,
               color: room.inkSecondary,
             ),

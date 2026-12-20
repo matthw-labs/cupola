@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -138,7 +139,7 @@ class _MediaFindLibraryBodyState<T>
                 : OutlinedButton.icon(
                     onPressed: ask,
                     icon: const Icon(
-                      Icons.search_rounded,
+                      Symbols.search_rounded,
                       size: DesignTokens.sizeIcon,
                     ),
                     label: Text('Search $name for “$asked”'),
@@ -216,7 +217,7 @@ class MediaFindLookupBody<T> extends ConsumerWidget {
       return ListView(
         children: [
           SearchNothing(
-            icon: Icons.search_rounded,
+            icon: Symbols.search_rounded,
             title: '$name found nothing called “${query.trim()}”',
           ),
         ],

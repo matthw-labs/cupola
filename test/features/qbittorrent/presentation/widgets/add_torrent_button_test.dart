@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/features/qbittorrent/data/qbittorrent_service.dart';
@@ -62,7 +63,7 @@ void main() {
       );
       final glyph = inkOf(
         tester,
-        find.descendant(of: submit, matching: find.byIcon(Icons.add_rounded)),
+        find.descendant(of: submit, matching: find.byIcon(Symbols.add_rounded)),
       );
 
       // The ink button: the theme's primary under its on-ink, never the

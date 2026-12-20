@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -351,7 +352,7 @@ class _ModuleRow extends ConsumerWidget {
                     width: 44,
                     height: 44,
                     child: Icon(
-                      Icons.drag_indicator_rounded,
+                      Symbols.drag_indicator_rounded,
                       size: DesignTokens.sizeIcon,
                       color: room.inkSecondary,
                     ),
@@ -367,13 +368,13 @@ class _ModuleRow extends ConsumerWidget {
             ),
             if (lifted) ...[
               _Arrow(
-                icon: Icons.arrow_upward_rounded,
+                icon: Symbols.arrow_upward_rounded,
                 label: 'Move ${module.label} up',
                 onTap: canUp ? () => onMove(-1) : null,
               ),
               const SizedBox(width: AppSpacing.x2s),
               _Arrow(
-                icon: Icons.arrow_downward_rounded,
+                icon: Symbols.arrow_downward_rounded,
                 label: 'Move ${module.label} down',
                 onTap: canDown ? () => onMove(1) : null,
               ),
@@ -421,7 +422,7 @@ class _FootRow extends ConsumerWidget {
               width: 44,
               height: 44,
               child: Icon(
-                Icons.vertical_align_bottom_rounded,
+                Symbols.vertical_align_bottom_rounded,
                 size: DesignTokens.sizeIcon,
                 color: room.inkTertiary,
               ),
@@ -499,7 +500,7 @@ class _ResetButton extends StatelessWidget {
       child: OutlinedButton.icon(
         onPressed: onPressed,
         icon: const Icon(
-          Icons.restart_alt_rounded,
+          Symbols.restart_alt_rounded,
           size: DesignTokens.sizeIcon,
         ),
         label: const Text('Reset to default'),

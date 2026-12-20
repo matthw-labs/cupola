@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/providers/async_value_kept.dart';
 
@@ -51,7 +52,7 @@ class TracearrLiveScreen extends ConsumerWidget {
       topPadding: topPadding,
       value: streams.whenDataKept((data) => data.streams),
       serviceName: 'Tracearr streams',
-      emptyIcon: Icons.play_circle_outline_rounded,
+      emptyIcon: Symbols.play_circle_rounded,
       emptyTitle: 'Nothing is playing',
       emptyMessage:
           'Streams appear here while someone watches on a server '

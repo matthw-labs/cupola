@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -27,7 +28,7 @@ Future<ProwlarrIndexer?> showProwlarrAddIndexerSheet({
     context: context,
     title: 'Add indexer',
     subtitle: 'Pick a definition from Prowlarr',
-    icon: Icons.add_circle_outline_rounded,
+    icon: Symbols.add_circle_rounded,
     accent: ServiceKey.prowlarr.accent,
     showClose: true,
     initialSize: 0.9,
@@ -120,14 +121,14 @@ class _AddIndexerBodyState extends ConsumerState<_AddIndexerBody> {
               isDense: true,
               hintText: 'Search indexers',
               prefixIcon: const Icon(
-                Icons.search_rounded,
+                Symbols.search_rounded,
                 size: DesignTokens.sizeIcon,
               ),
               suffixIcon: _query.isEmpty
                   ? null
                   : IconButton(
                       icon: const Icon(
-                        Icons.close_rounded,
+                        Symbols.close_rounded,
                         size: DesignTokens.sizeIcon,
                       ),
                       tooltip: 'Clear',
@@ -318,7 +319,7 @@ class _DefinitionRow extends StatelessWidget {
                   ),
                 ),
                 Icon(
-                  Icons.add_rounded,
+                  Symbols.add_rounded,
                   size: DesignTokens.sizeIcon,
                   color: colorScheme.onSurfaceVariant,
                 ),

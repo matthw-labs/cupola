@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_elevation.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -35,7 +36,7 @@ class MediaPosterCard extends StatelessWidget {
     required this.heroTag,
     this.imageUrl,
     this.imageHeaders,
-    this.fallbackIcon = Icons.movie_outlined,
+    this.fallbackIcon = Symbols.movie_rounded,
     this.borderRadius,
   }) : _circular = false;
 
@@ -48,7 +49,7 @@ class MediaPosterCard extends StatelessWidget {
     required this.heroTag,
     this.imageUrl,
     this.imageHeaders,
-    this.fallbackIcon = Icons.movie_outlined,
+    this.fallbackIcon = Symbols.movie_rounded,
   }) : borderRadius = null,
        _circular = true;
 

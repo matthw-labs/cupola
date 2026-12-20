@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderAbstractViewport;
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -192,7 +193,10 @@ class _MediaEpisodesState extends State<MediaEpisodes> {
                       if (mounted) setState(() => _asking = false);
                     }
                   },
-            icon: const Icon(Icons.search_rounded, size: DesignTokens.sizeIcon),
+            icon: const Icon(
+              Symbols.search_rounded,
+              size: DesignTokens.sizeIcon,
+            ),
             label: Text(
               missing.length == 1
                   ? 'Search the missing one'

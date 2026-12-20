@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -52,7 +53,7 @@ Future<void> showTracearrSession(
       tracearrPersonOf(session.person),
       session.device.name,
     ]),
-    icon: Icons.play_circle_outline_rounded,
+    icon: Symbols.play_circle_rounded,
     headerTrailing: ServiceOverviewArt(
       posterUrl: poster?.toString(),
       title: tracearrMediaTitleOf(session.media),
@@ -152,7 +153,7 @@ class TracearrSessionBody extends ConsumerWidget {
               if (host.mounted) host.openMedia(key);
             },
             icon: const Icon(
-              Icons.open_in_new_rounded,
+              Symbols.open_in_new_rounded,
               size: DesignTokens.sizeIcon,
             ),
             label: const Text('Open title'),
@@ -166,7 +167,7 @@ class TracearrSessionBody extends ConsumerWidget {
               if (host.mounted) openTracearrPerson(host, personId);
             },
             icon: const Icon(
-              Icons.person_outline_rounded,
+              Symbols.person_rounded,
               size: DesignTokens.sizeIcon,
             ),
             label: Text('Go to $who'),
@@ -183,7 +184,7 @@ class TracearrSessionBody extends ConsumerWidget {
               }
             },
             icon: const Icon(
-              Icons.stop_circle_outlined,
+              Symbols.stop_circle_rounded,
               size: DesignTokens.sizeIcon,
             ),
             label: const Text('Stop stream'),

@@ -3,6 +3,7 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -447,7 +448,7 @@ class _StepMark extends StatelessWidget {
       ),
       child: switch (_kind) {
         0 => Icon(
-          Icons.check_rounded,
+          Symbols.check_rounded,
           size: _diameter * 0.64,
           color: room.slab,
         ),
@@ -575,7 +576,7 @@ class _Poster extends StatelessWidget {
     final path = mine.request.media?.posterPath;
     final url = ImageUtils.buildTmdbPosterUrl(path, size: 'w185');
     if (!large) {
-      return HomeRowArt(posterUrl: url, icon: Icons.movie_outlined);
+      return HomeRowArt(posterUrl: url, icon: Symbols.movie_rounded);
     }
     final width = card ? 68.0 : 52.0;
     final room = CupolaRoom.of(context);
@@ -591,7 +592,7 @@ class _Poster extends StatelessWidget {
                 ),
               ),
               child: Icon(
-                Icons.movie_outlined,
+                Symbols.movie_rounded,
                 size: DesignTokens.sizeIcon,
                 color: room.inkSecondary,
               ),
@@ -620,7 +621,11 @@ class _WatchButton extends StatelessWidget {
         visualDensity: VisualDensity.standard,
         minimumSize: Size(88, height),
       ),
-      icon: const Icon(Icons.play_arrow_rounded, size: DesignTokens.sizeIcon),
+      icon: const Icon(
+        Symbols.play_arrow_rounded,
+        fill: 1,
+        size: DesignTokens.sizeIcon,
+      ),
       label: const Text('Watch'),
     );
   }

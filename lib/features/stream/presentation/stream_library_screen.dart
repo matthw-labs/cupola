@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/utils/service_routes.dart';
@@ -547,7 +548,7 @@ class _NeedsViewer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppEmptyState(
-      icon: Icons.person_outline_rounded,
+      icon: Symbols.person_rounded,
       accentColor: service.accent,
       title: 'Choose whose watch state to show',
       message:
@@ -573,8 +574,8 @@ class _EmptyShelf extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppEmptyState(
       icon: unplayedOnly
-          ? Icons.visibility_off_outlined
-          : Icons.video_library_outlined,
+          ? Symbols.visibility_off_rounded
+          : Symbols.video_library_rounded,
       title: unplayedOnly
           ? 'Everything has been played'
           : 'This library is empty',

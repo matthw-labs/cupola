@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/utils/image_utils.dart';
@@ -123,7 +124,7 @@ class MediaGrid<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     if (items.isEmpty) {
       return const AppEmptyState(
-        icon: Icons.movie_filter_outlined,
+        icon: Symbols.movie_filter_rounded,
         title: 'No items found',
       );
     }

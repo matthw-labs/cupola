@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/capability/audience.dart';
 import 'package:cupola/core/network/connection_failure.dart';
@@ -274,7 +275,7 @@ void main() {
 
         expect(find.text('Copy from another device'), findsOneWidget);
         expect(find.text('Add what another device has'), findsOneWidget);
-        expect(find.byIcon(Icons.qr_code_scanner_rounded), findsOneWidget);
+        expect(find.byIcon(Symbols.qr_code_scanner_rounded), findsOneWidget);
         final row = tester.getTopLeft(find.text('Copy from another device'));
         expect(
           row.dy,

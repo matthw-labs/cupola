@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/service_theme.dart';
@@ -60,7 +61,7 @@ Future<MediaDetailValueOption<T>?> showMediaValueSheet<T>(
   required List<MediaDetailValueOption<T>> options,
   required String currentLabel,
   Color? accent,
-  IconData icon = Icons.tune_rounded,
+  IconData icon = Symbols.tune_rounded,
   String searchHint = 'Search',
 }) {
   if (options.isEmpty) return Future<MediaDetailValueOption<T>?>.value();
@@ -271,7 +272,10 @@ class MediaValueOptionRow extends StatelessWidget {
         child: Row(
           children: [
             Icon(
-              isSelected ? Icons.check_circle_rounded : Icons.circle_outlined,
+              isSelected
+                  ? Symbols.check_circle_rounded
+                  : Symbols.circle_rounded,
+              fill: isSelected ? 1 : 0,
               size: HeaderActionRow.glyphSize,
               color: isSelected ? selectedInk : colorScheme.onSurfaceVariant,
             ),

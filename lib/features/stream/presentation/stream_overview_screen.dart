@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/providers/async_value_kept.dart';
@@ -395,7 +396,7 @@ class _LibrariesSection extends ConsumerWidget {
         subtitle: '—',
         destination: ServiceTab.libraries,
         child: ServiceOverviewEmpty(
-          icon: Icons.admin_panel_settings_outlined,
+          icon: Symbols.admin_panel_settings_rounded,
           label: needsAdministratorTitle(service),
         ),
       );
@@ -437,7 +438,7 @@ class _LibrariesSection extends ConsumerWidget {
         // Only a server that answered reaches this: a dark one is the error
         // branch above, never an empty list.
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.video_library_outlined,
+          icon: Symbols.video_library_rounded,
           label: 'No libraries on this server',
         ),
         data: (list) => Column(
@@ -552,19 +553,19 @@ class _ServerRows extends StatelessWidget {
     return Column(
       children: [
         _ServerRow(
-          icon: Icons.dns_outlined,
+          icon: Symbols.dns_rounded,
           value: capabilities.displayName ?? '—',
           label: 'Server name',
         ),
         _ServerRow(
-          icon: Icons.workspace_premium_outlined,
+          icon: Symbols.workspace_premium_rounded,
           value: pass,
           // Named with its consequence rather than as trivia: this flag is why
           // the stop control on a session card is there or is not.
           label: 'Plex Pass\u00A0· stopping a stream needs it',
         ),
         _ServerRow(
-          icon: Icons.person_outline_rounded,
+          icon: Symbols.person_rounded,
           value: capabilities.myPlexUsername ?? '—',
           label: 'Plex account',
         ),
@@ -576,7 +577,7 @@ class _ServerRows extends StatelessWidget {
         // impersonation parameter.
         if (capabilities.multiuser == true)
           const _ServerRow(
-            icon: Icons.groups_outlined,
+            icon: Symbols.groups_rounded,
             // A figure, like every other row here, and not a noun phrase in the
             // figure slot with the whole statement underneath it: that pair
             // reads as a datum with a sentence below it and *speaks* as a
@@ -649,19 +650,19 @@ class _MediaBrowserServerRows extends StatelessWidget {
     return Column(
       children: [
         _ServerRow(
-          icon: Icons.dns_outlined,
+          icon: Symbols.dns_rounded,
           value: facts.serverName ?? '—',
           label: 'Server name',
         ),
         _ServerRow(
-          icon: Icons.memory_rounded,
+          icon: Symbols.memory_rounded,
           value: facts.operatingSystem ?? '—',
           label: 'Platform',
         ),
         // The operator's one question the rest of the app cannot answer. A
         // server that did not say reads an em dash, never "Up to date".
         _ServerRow(
-          icon: Icons.system_update_alt_rounded,
+          icon: Symbols.system_update_alt_rounded,
           value: switch (facts.hasUpdateAvailable) {
             true => 'Update available',
             false => 'Up to date',

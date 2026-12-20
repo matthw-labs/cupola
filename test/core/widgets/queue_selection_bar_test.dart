@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/queue_selection_bar.dart';
 
@@ -7,19 +8,19 @@ import 'package:cupola/core/widgets/queue_selection_bar.dart';
 List<QueueSelectionAction> _actions({VoidCallback? onRemove}) => [
   QueueSelectionAction(
     buttonKey: const ValueKey('resume'),
-    icon: Icons.play_arrow_rounded,
+    icon: Symbols.play_arrow_rounded,
     label: 'Resume',
     onPressed: () {},
   ),
   QueueSelectionAction(
     buttonKey: const ValueKey('stop'),
-    icon: Icons.pause_rounded,
+    icon: Symbols.pause_rounded,
     label: 'Stop',
     onPressed: () {},
   ),
   QueueSelectionAction(
     buttonKey: const ValueKey('remove'),
-    icon: Icons.delete_outline_rounded,
+    icon: Symbols.delete_rounded,
     label: 'Remove jobs',
     semanticLabel: 'Remove selected jobs',
     filled: true,

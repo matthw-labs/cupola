@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/cupola_back_button.dart';
@@ -229,7 +230,7 @@ class ImportStationBar extends StatelessWidget {
                         // "Review" the last thing left to do.
                         if (index < activeIndex) ...[
                           Icon(
-                            Icons.check_rounded,
+                            Symbols.check_rounded,
                             size: DesignTokens.sizeIconXxs,
                             color: ServiceTheme.onTint(
                               accent,
@@ -323,7 +324,7 @@ class ImportBreadcrumb extends StatelessWidget {
               tooltip: 'Root folder',
               onPressed: onSegmentTap == null ? null : () => onSegmentTap!('/'),
               icon: Icon(
-                Icons.home_rounded,
+                Symbols.home_rounded,
                 size: DesignTokens.sizeIcon,
                 color: isRoot
                     ? colorScheme.onSurface
@@ -333,7 +334,7 @@ class ImportBreadcrumb extends StatelessWidget {
             for (var index = 0; index < pathSegments.length; index++) ...[
               ExcludeSemantics(
                 child: Icon(
-                  Icons.chevron_right_rounded,
+                  Symbols.chevron_right_rounded,
                   size: DesignTokens.sizeIconXxs,
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -513,7 +514,7 @@ class ImportFooterNote extends StatelessWidget {
   const ImportFooterNote({
     super.key,
     required this.text,
-    this.icon = Icons.info_outline_rounded,
+    this.icon = Symbols.info_rounded,
   });
 
   @override
@@ -636,7 +637,7 @@ Future<bool> confirmManualImport(
   final files = count == 1 ? '1 file' : '$count files';
   final result = await showAppConfirmDialog(
     context: context,
-    icon: Icons.move_to_inbox_rounded,
+    icon: Symbols.move_to_inbox_rounded,
     title: 'Import $files into ${service.title}?',
     message: manualImportConfirmMessage(
       service: service,
@@ -737,7 +738,7 @@ class ManualImportReviewFooter extends ConsumerWidget {
               child: Row(
                 children: [
                   Icon(
-                    Icons.visibility_off_rounded,
+                    Symbols.visibility_off_rounded,
                     size: DesignTokens.sizeIconXxs,
                     color: colorScheme.onSurfaceVariant,
                   ),
@@ -761,7 +762,7 @@ class ManualImportReviewFooter extends ConsumerWidget {
               Expanded(
                 child: ImportPrimaryButton(
                   service: service,
-                  icon: Icons.check_circle_outline_rounded,
+                  icon: Symbols.check_circle_rounded,
                   label: label,
                   loading: state.isSubmitting,
                   onPressed: !state.canImportSelected
@@ -846,7 +847,7 @@ class _ImportModeMenu extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
             ),
             icon: Icon(
-              Icons.expand_more_rounded,
+              Symbols.expand_more_rounded,
               size: DesignTokens.sizeIcon,
               color: colorScheme.onSurfaceVariant,
             ),

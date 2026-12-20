@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/features/prowlarr/domain/models/prowlarr_models.dart';
 import 'package:cupola/features/prowlarr/presentation/prowlarr_library_screen.dart';
@@ -61,7 +62,7 @@ Future<void> _pumpLibrary(
 }
 
 Future<void> _enterSelectMode(WidgetTester tester) async {
-  await tester.tap(find.byIcon(Icons.more_vert));
+  await tester.tap(find.byIcon(Symbols.more_vert_rounded));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Select indexers'));
   await tester.pumpAndSettle();
@@ -122,7 +123,7 @@ void main() {
     // Bulk actions only exist once selection mode is on.
     expect(find.text('Edit'), findsNothing);
 
-    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.tap(find.byIcon(Symbols.more_vert_rounded));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Select indexers'));
     await tester.pumpAndSettle();
@@ -137,7 +138,7 @@ void main() {
     expect(find.text('1 selected'), findsOneWidget);
     expect(_bulkEditButton(tester).onPressed, isNotNull);
 
-    await tester.tap(find.byIcon(Icons.select_all_rounded));
+    await tester.tap(find.byIcon(Symbols.select_all_rounded));
     await tester.pumpAndSettle();
     expect(find.text('2 selected'), findsOneWidget);
   });
@@ -166,7 +167,7 @@ void main() {
     // names only what the user can see.
     expect(find.text('0 selected'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.select_all_rounded));
+    await tester.tap(find.byIcon(Symbols.select_all_rounded));
     await tester.pumpAndSettle();
 
     // Size equality used to make this a no-op turned clear: one hidden
@@ -174,7 +175,7 @@ void main() {
     expect(find.text('3 selected'), findsOneWidget);
 
     // Tapping again clears exactly the visible set.
-    await tester.tap(find.byIcon(Icons.select_all_rounded));
+    await tester.tap(find.byIcon(Symbols.select_all_rounded));
     await tester.pumpAndSettle();
     expect(find.text('0 selected'), findsOneWidget);
   });
@@ -189,7 +190,7 @@ void main() {
     );
 
     await _enterSelectMode(tester);
-    await tester.tap(find.byIcon(Icons.select_all_rounded));
+    await tester.tap(find.byIcon(Symbols.select_all_rounded));
     await tester.pumpAndSettle();
     expect(find.text('2 selected'), findsOneWidget);
 
@@ -219,10 +220,10 @@ void main() {
     );
 
     await _enterSelectMode(tester);
-    await tester.tap(find.byIcon(Icons.select_all_rounded));
+    await tester.tap(find.byIcon(Symbols.select_all_rounded));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.delete_outline_rounded));
+    await tester.tap(find.byIcon(Symbols.delete_rounded));
     await tester.pumpAndSettle();
 
     expect(find.text('Delete 2 indexers?'), findsOneWidget);

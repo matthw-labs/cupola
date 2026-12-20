@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -180,7 +181,7 @@ class SeerrIssueRow extends StatelessWidget {
                   ),
                   icon: annotate(
                     Icon(
-                      Icons.check_circle_outline_rounded,
+                      Symbols.check_circle_rounded,
                       size: DesignTokens.sizeIcon,
                       color: room.inkSecondary,
                     ),

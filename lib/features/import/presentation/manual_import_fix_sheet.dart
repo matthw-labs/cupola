@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -632,7 +633,7 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
         )
     else if (_shown.isEmpty)
       AppEmptyState.compact(
-        icon: Icons.manage_search_rounded,
+        icon: Symbols.manage_search_rounded,
         title: _query.trim().isEmpty
             ? 'Nothing in your library yet'
             : 'Nothing called "${_query.trim()}"',
@@ -697,7 +698,7 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
           const ShimmerPlaceholder(height: 3 * SearchRow.minHeight)
         else if (_books.isEmpty)
           const AppEmptyState.compact(
-            icon: Icons.menu_book_outlined,
+            icon: Symbols.menu_book_rounded,
             title: 'No books for this author',
           )
         else if (_bulk)
@@ -723,7 +724,7 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
         const ShimmerPlaceholder(height: 3 * SearchRow.minHeight)
       else if (_albums.isEmpty)
         const AppEmptyState.compact(
-          icon: Icons.album_outlined,
+          icon: Symbols.album_rounded,
           title: 'No albums for this artist',
         )
       else
@@ -745,7 +746,7 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
           const ShimmerPlaceholder(height: 4 * 56)
         else if (_books.isEmpty)
           const AppEmptyState.compact(
-            icon: Icons.menu_book_outlined,
+            icon: Symbols.menu_book_rounded,
             title: 'No books for this author',
           )
         else if (_bulk)
@@ -778,7 +779,7 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
           const ShimmerPlaceholder(height: 4 * 56)
         else if (_tracks.isEmpty)
           const AppEmptyState.compact(
-            icon: Icons.music_note_outlined,
+            icon: Symbols.music_note_rounded,
             title: 'No tracks on this album',
           )
         else if (_bulk)
@@ -814,7 +815,7 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
         const ShimmerPlaceholder(height: 5 * 56)
       else if (seasons.isEmpty || season == null)
         const AppEmptyState.compact(
-          icon: Icons.live_tv_outlined,
+          icon: Symbols.live_tv_rounded,
           title: 'No episodes for this series',
         )
       else ...[
@@ -1112,7 +1113,10 @@ class _PickRow extends StatelessWidget {
           child: Row(
             children: [
               Icon(
-                selected ? Icons.check_circle_rounded : Icons.circle_outlined,
+                selected
+                    ? Symbols.check_circle_rounded
+                    : Symbols.circle_rounded,
+                fill: selected ? 1 : 0,
                 size: HeaderActionRow.glyphSize,
                 color: selected ? room.ink : room.inkTertiary,
               ),
@@ -1204,7 +1208,7 @@ class _FileRow extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.xs),
               Icon(
-                Icons.chevron_right_rounded,
+                Symbols.chevron_right_rounded,
                 size: DesignTokens.sizeIcon,
                 color: room.inkTertiary,
               ),

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -79,7 +80,7 @@ class IssueTitleCard extends StatelessWidget {
           if (onTap != null) ...[
             const SizedBox(width: AppSpacing.xs),
             Icon(
-              Icons.chevron_right_rounded,
+              Symbols.chevron_right_rounded,
               size: DesignTokens.sizeIcon,
               color: room.inkTertiary,
             ),
@@ -171,7 +172,7 @@ class IssueReplyBubble extends StatelessWidget {
             ),
             child: own
                 ? Icon(
-                    Icons.person_outline_rounded,
+                    Symbols.person_rounded,
                     size: DesignTokens.sizeIcon,
                     color: room.inkSecondary,
                   )
@@ -293,7 +294,7 @@ class IssueReplyMenu extends StatelessWidget {
         visualDensity: VisualDensity.standard,
       ),
       icon: Icon(
-        Icons.more_horiz_rounded,
+        Symbols.more_horiz_rounded,
         size: DesignTokens.sizeIcon,
         color: room.inkSecondary,
       ),
@@ -309,12 +310,12 @@ class IssueReplyMenu extends StatelessWidget {
         if (edit is! Absent)
           PopupMenuItem(
             value: IssueReplyAction.edit,
-            child: label(edit, Icons.edit_outlined, 'Edit reply'),
+            child: label(edit, Symbols.edit_rounded, 'Edit reply'),
           ),
         if (delete is! Absent)
           PopupMenuItem(
             value: IssueReplyAction.delete,
-            child: label(delete, Icons.delete_outline_rounded, 'Delete reply'),
+            child: label(delete, Symbols.delete_rounded, 'Delete reply'),
           ),
       ],
     );
@@ -356,7 +357,7 @@ class IssueReplyEditor extends StatelessWidget {
               border: Border.all(color: room.edge),
             ),
             child: Icon(
-              Icons.person_outline_rounded,
+              Symbols.person_rounded,
               size: DesignTokens.sizeIcon,
               color: room.inkSecondary,
             ),
@@ -505,7 +506,8 @@ class _SendButton extends StatelessWidget {
             ),
           )
         : Icon(
-            Icons.send_rounded,
+            Symbols.send_rounded,
+            opticalSize: DesignTokens.sizeIconL,
             size: DesignTokens.sizeIconL,
             color: room.ink,
           );
@@ -586,7 +588,7 @@ class IssueFileRow extends StatelessWidget {
                   ),
                 ),
                 child: Icon(
-                  file.episode ? Icons.tv_outlined : Icons.movie_outlined,
+                  file.episode ? Symbols.tv_rounded : Symbols.movie_rounded,
                   size: DesignTokens.sizeIcon,
                   color: room.inkSecondary,
                 ),
@@ -618,7 +620,7 @@ class IssueFileRow extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.xs),
               Icon(
-                Icons.chevron_right_rounded,
+                Symbols.chevron_right_rounded,
                 size: DesignTokens.sizeIcon,
                 color: room.inkTertiary,
               ),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_breakpoints.dart';
@@ -356,7 +357,7 @@ class _Recents extends ConsumerWidget {
                           child: Row(
                             children: [
                               Icon(
-                                Icons.history_rounded,
+                                Symbols.history_rounded,
                                 size: DesignTokens.sizeIcon,
                                 color: room.inkSecondary,
                               ),
@@ -378,7 +379,7 @@ class _Recents extends ConsumerWidget {
                       onPressed: () => notifier.remove(recents[i]),
                       tooltip: 'Remove ${recents[i]} from recent searches',
                       icon: Icon(
-                        Icons.close_rounded,
+                        Symbols.close_rounded,
                         size: DesignTokens.sizeIcon,
                         color: room.inkSecondary,
                       ),
@@ -698,8 +699,8 @@ class _SilentSource extends ConsumerWidget {
 
   /// The glyph the settings rows use for the same reason.
   IconData get _glyph => switch (lane.state) {
-    SearchLaneState.timedOut => Icons.timer_off_rounded,
-    SearchLaneState.unreachable => Icons.cloud_off_rounded,
+    SearchLaneState.timedOut => Symbols.timer_off_rounded,
+    SearchLaneState.unreachable => Symbols.cloud_off_rounded,
     _ => failureIcon(lane.reason ?? ServiceFailureReason.unknown),
   };
 }
@@ -756,7 +757,8 @@ class _WithoutSeerr extends ConsumerWidget {
         ),
         children: [
           Icon(
-            Icons.link_off_rounded,
+            Symbols.link_off_rounded,
+            opticalSize: DesignTokens.sizeIconXl,
             size: DesignTokens.sizeIconXl,
             color: room.inkSecondary,
           ),

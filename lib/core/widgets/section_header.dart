@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
@@ -194,7 +195,7 @@ class SectionHeader extends StatelessWidget {
         : (showChevron && onTap != null
               ? ExcludeSemantics(
                   child: Icon(
-                    Icons.chevron_right_rounded,
+                    Symbols.chevron_right_rounded,
                     color: colorScheme.primary,
                   ),
                 )

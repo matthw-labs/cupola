@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/connection_capability.dart';
@@ -229,7 +230,7 @@ class PlexDevicesScreen extends ConsumerWidget {
       topPadding: topPadding,
       value: ref.watch(plexDevicesForProvider(connection)),
       serviceName: 'Plex devices',
-      emptyIcon: Icons.devices_other_rounded,
+      emptyIcon: Symbols.devices_other_rounded,
       emptyTitle: 'No devices',
       emptyMessage: 'Plex returned no authorized devices.',
       onRetry: () {
@@ -291,7 +292,7 @@ class PlexUsersScreen extends ConsumerWidget {
       topPadding: topPadding,
       value: value,
       serviceName: 'Plex accounts',
-      emptyIcon: Icons.people_outline_rounded,
+      emptyIcon: Symbols.people_rounded,
       emptyTitle: 'No accounts',
       emptyMessage: 'Plex returned no Home accounts.',
       onRetry: () {
@@ -347,7 +348,7 @@ class PlexTasksScreen extends ConsumerWidget {
       topPadding: topPadding,
       value: value,
       serviceName: 'Plex tasks',
-      emptyIcon: Icons.task_alt_rounded,
+      emptyIcon: Symbols.task_alt_rounded,
       emptyTitle: 'No maintenance tasks',
       emptyMessage: 'Plex returned no Butler tasks.',
       onRetry: () {
@@ -403,7 +404,7 @@ class _AccountRow extends ConsumerWidget {
       if (subtitles != null) 'Subtitles in $subtitles',
     ].join(dotSeparator);
     return ServiceRecordRow(
-      icon: Icons.person_outline_rounded,
+      icon: Symbols.person_rounded,
       tone: StatusTone.neutral,
       title: name,
       detail: detail,
@@ -455,9 +456,9 @@ class _ButlerTaskRow extends StatelessWidget {
     final schedule = _scheduleLabel(task);
     return ServiceRecordRow(
       icon: switch (task.enabled) {
-        true => Icons.schedule_rounded,
-        false => Icons.pause_rounded,
-        null => Icons.help_outline_rounded,
+        true => Symbols.schedule_rounded,
+        false => Symbols.pause_rounded,
+        null => Symbols.help_rounded,
       },
       tone: StatusTone.neutral,
       title: name,
@@ -533,7 +534,7 @@ class PlexPlaylistsScreen extends ConsumerWidget {
       ),
       value: ref.watch(plexPlaylistsForProvider(connection)),
       serviceName: 'Plex playlists',
-      emptyIcon: Icons.playlist_play_rounded,
+      emptyIcon: Symbols.playlist_play_rounded,
       emptyTitle: 'No playlists',
       emptyMessage: 'Create a Plex playlist to see it here.',
       onRetry: () {
@@ -595,7 +596,7 @@ class _DeviceRow extends StatelessWidget {
         ? 'Capabilities unavailable'
         : device.provides.join(', ');
     return ServiceRecordRow(
-      icon: Icons.devices_other_rounded,
+      icon: Symbols.devices_other_rounded,
       tone: StatusTone.neutral,
       title: name,
       detail: '$product\u00A0· $platform\u00A0· $lastSeen',

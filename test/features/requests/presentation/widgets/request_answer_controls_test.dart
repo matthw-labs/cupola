@@ -5,6 +5,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/features/activity/presentation/widgets/activity_actions.dart';
 import 'package:cupola/features/discover/domain/seerr_permission.dart';
@@ -435,7 +436,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(FilledButton),
-          matching: find.byIcon(Icons.check_rounded),
+          matching: find.byIcon(Symbols.check_rounded),
         ),
         findsOneWidget,
       );

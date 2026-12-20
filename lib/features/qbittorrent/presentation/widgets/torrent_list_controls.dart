@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -341,7 +342,7 @@ class _FilterPill extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.x2s),
                 Icon(
-                  Icons.expand_more_rounded,
+                  Symbols.expand_more_rounded,
                   size: DesignTokens.sizeIconXxs,
                   color: active ? accent : colorScheme.onSurfaceVariant,
                 ),

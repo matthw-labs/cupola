@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -111,7 +112,7 @@ class _FeedsSection extends ConsumerWidget {
       data: (feeds) {
         if (feeds.isEmpty) {
           return const AppEmptyState.compact(
-            icon: Icons.rss_feed_rounded,
+            icon: Symbols.rss_feed_rounded,
             title: 'No RSS feeds',
             message: 'Add a feed in qBittorrent to see it here.',
           );
@@ -154,7 +155,7 @@ class _RulesSection extends ConsumerWidget {
       data: (rules) {
         if (rules.isEmpty) {
           return const AppEmptyState.compact(
-            icon: Icons.rule_folder_outlined,
+            icon: Symbols.rule_folder_rounded,
             title: 'No automatic rules',
             message: 'RSS items will not be grabbed automatically.',
           );
@@ -209,7 +210,7 @@ class _FeedRow extends StatelessWidget {
           child: Row(
             children: [
               Icon(
-                Icons.rss_feed_rounded,
+                Symbols.rss_feed_rounded,
                 color: color,
                 size: DesignTokens.sizeIcon,
               ),
@@ -280,7 +281,7 @@ class _RuleRow extends StatelessWidget {
           child: Row(
             children: [
               Icon(
-                Icons.rule_rounded,
+                Symbols.rule_rounded,
                 color: color,
                 size: DesignTokens.sizeIcon,
               ),

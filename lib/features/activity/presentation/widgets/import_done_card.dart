@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -208,7 +209,7 @@ class _Report extends ConsumerWidget {
                 decoration: BoxDecoration(shape: BoxShape.circle, color: color),
                 child: done
                     ? Icon(
-                        Icons.check_rounded,
+                        Symbols.check_rounded,
                         size: whole
                             ? DesignTokens.sizeIconL
                             : DesignTokens.sizeIcon,
@@ -290,7 +291,7 @@ class _Report extends ConsumerWidget {
                       horizontal: AppSpacing.xs,
                     ),
                     child: Icon(
-                      Icons.chevron_right_rounded,
+                      Symbols.chevron_right_rounded,
                       size: DesignTokens.sizeIconXs,
                       color: room.inkTertiary,
                     ),
@@ -313,7 +314,7 @@ class _Report extends ConsumerWidget {
                 children: [
                   Expanded(child: Text('Open in library')),
                   Icon(
-                    Icons.chevron_right_rounded,
+                    Symbols.chevron_right_rounded,
                     size: DesignTokens.sizeIcon,
                   ),
                 ],

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -75,7 +76,7 @@ Future<void> showMediaDetailActions(
     context: context,
     title: 'Actions',
     subtitle: title,
-    icon: Icons.more_horiz_rounded,
+    icon: Symbols.more_horiz_rounded,
     accent: accent,
     builder: (sheetContext) => _MediaOverflowRows(actions: safe),
   );

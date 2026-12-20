@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/audience.dart';
@@ -112,7 +113,7 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
           SliverFillRemaining(
             hasScrollBody: false,
             child: AppEmptyState(
-              icon: Icons.collections_bookmark_outlined,
+              icon: Symbols.collections_bookmark_rounded,
               title: 'No collection here',
               message: namesSeerr
                   ? 'Seerr answered, but it has nothing filed under this '

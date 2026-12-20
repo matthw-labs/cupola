@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/focus_ring.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -1120,6 +1121,28 @@ class AppTheme {
         room,
       ],
       textTheme: textTheme,
+      // Material Symbols Rounded, every axis set (brand book, Interface
+      // symbols): outlined at weight 400, a grade lighter in the dark room
+      // where light ink on a dark ground blooms, drawn at the optical size of
+      // the 20pt row glyph, the size most of the app sets. The lit tab fills
+      // and steps to 500 on its own.
+      iconTheme: IconThemeData(
+        // The colour ThemeData gives when none is set: kept, so a glyph that
+        // names no ink draws as it did.
+        color: brightness == Brightness.dark
+            ? kDefaultIconLightColor
+            : kDefaultIconDarkColor,
+        fill: 0,
+        weight: 400,
+        grade: brightness == Brightness.dark ? -25 : 0,
+        opticalSize: DesignTokens.sizeIcon,
+      ),
+      // The glyphs the framework draws for itself (an app bar's back and
+      // close) in the same family as the rest.
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (_) => const Icon(Symbols.chevron_left_rounded),
+        closeButtonIconBuilder: (_) => const Icon(Symbols.close_rounded),
+      ),
       scaffoldBackgroundColor: colorScheme.surface,
 
       // AppBar

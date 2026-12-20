@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/providers/async_value_kept.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_breakpoints.dart';
@@ -155,7 +156,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
               const SizedBox(height: MediaPinnedPlates.reserve),
               const SizedBox(height: AppSpacing.x3l),
               AppEmptyState(
-                icon: Icons.calendar_month_rounded,
+                icon: Symbols.calendar_month_rounded,
                 title: 'Nothing to put on a calendar yet',
                 message:
                     'Set up Radarr, Sonarr, Lidarr or Readarr to see what '
@@ -933,7 +934,7 @@ class _NextDay extends StatelessWidget {
                   ),
                 ),
                 Icon(
-                  Icons.chevron_right_rounded,
+                  Symbols.chevron_right_rounded,
                   size: DesignTokens.sizeIcon,
                   color: room.inkSecondary,
                 ),
@@ -1115,7 +1116,7 @@ class _WeekPager extends StatelessWidget {
     return Row(
       children: [
         arrow(
-          Icons.chevron_left_rounded,
+          Symbols.chevron_left_rounded,
           'Week before',
           index > 0 ? index - 1 : null,
         ),
@@ -1137,7 +1138,7 @@ class _WeekPager extends StatelessWidget {
           ),
         ),
         arrow(
-          Icons.chevron_right_rounded,
+          Symbols.chevron_right_rounded,
           'Week after',
           index < count - 1 ? index + 1 : null,
         ),

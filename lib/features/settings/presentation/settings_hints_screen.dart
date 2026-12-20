@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/widgets/ambient_scaffold.dart';
@@ -52,7 +53,7 @@ class SettingsHintsScreen extends ConsumerWidget {
             SettingsGroupCard(
               children: [
                 SettingsSwitchRow(
-                  icon: Icons.swipe_up_rounded,
+                  icon: Symbols.swipe_up_rounded,
                   title: 'Portal',
                   description:
                       'The bar lifts once to hint at the swipe, and a tip '

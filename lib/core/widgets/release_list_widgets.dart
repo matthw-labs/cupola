@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -249,7 +250,7 @@ class _ReleaseListItemState extends State<ReleaseListItem> {
                               duration: AppAnimation.durationSm,
                               curve: AppAnimation.standardCurve,
                               child: Icon(
-                                Icons.expand_more_rounded,
+                                Symbols.expand_more_rounded,
                                 size: DesignTokens.sizeIcon,
                                 color: room.inkTertiary,
                               ),
@@ -333,7 +334,7 @@ class _Verdict extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(top: AppSpacing.x2s),
           child: Icon(
-            Icons.block_rounded,
+            Symbols.block_rounded,
             size: DesignTokens.sizeIconXs,
             color: ink,
           ),
@@ -379,15 +380,15 @@ class _ReleaseMetaRow extends StatelessWidget {
       spacing: AppSpacing.l,
       runSpacing: AppSpacing.xs,
       children: [
-        InfoChip(icon: Icons.storage_outlined, text: sizeStr),
+        InfoChip(icon: Symbols.storage_rounded, text: sizeStr),
         if (isTorrent && seeders != null)
           InfoChip(
-            icon: Icons.arrow_upward_rounded,
+            icon: Symbols.arrow_upward_rounded,
             text: '$seeders',
             color: peerColor,
           ),
-        InfoChip(icon: Icons.schedule_outlined, text: ageStr),
-        InfoChip(icon: Icons.dns_outlined, text: indexer),
+        InfoChip(icon: Symbols.schedule_rounded, text: ageStr),
+        InfoChip(icon: Symbols.dns_rounded, text: indexer),
         if (protocol case final protocol?)
           InfoChip(icon: protocol.icon, text: protocol.label),
       ],
@@ -466,7 +467,7 @@ class _ReleaseDetails extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
             ),
             icon: const Icon(
-              Icons.content_copy_rounded,
+              Symbols.content_copy_rounded,
               size: DesignTokens.sizeIconS,
             ),
             label: const Text('Copy name', semanticsLabel: 'Copy release name'),
@@ -502,7 +503,7 @@ class _ReleaseDetails extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: AppSpacing.x2s),
                     child: Icon(
-                      Icons.block_rounded,
+                      Symbols.block_rounded,
                       size: DesignTokens.sizeIconXs,
                       color: rejectionInk,
                     ),
@@ -585,7 +586,7 @@ class _GrabButton extends StatelessWidget {
           : Center(
               child: IconButton(
                 icon: const Icon(
-                  Icons.download_rounded,
+                  Symbols.download_rounded,
                   size: DesignTokens.sizeIcon,
                 ),
                 color: ink,

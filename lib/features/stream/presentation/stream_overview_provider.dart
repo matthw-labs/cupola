@@ -51,7 +51,8 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show IconData, Icons;
+import 'package:material_ui/material_ui.dart' show IconData;
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/status/media_status.dart';
 import 'package:cupola/core/utils/arr_activity_display.dart';
@@ -80,23 +81,23 @@ const int streamShelfPeekLimit = 3;
 /// cards and the Overview peek draws three of them as rows, and two copies of
 /// this mapping would be two vocabularies for the same shelf.
 IconData streamLibraryGlyph(StreamLibraryKind kind) => switch (kind) {
-  StreamLibraryKind.movies => Icons.movie_outlined,
-  StreamLibraryKind.shows => Icons.tv_outlined,
-  StreamLibraryKind.music => Icons.library_music_outlined,
-  StreamLibraryKind.photos => Icons.photo_library_outlined,
-  StreamLibraryKind.other => Icons.folder_outlined,
+  StreamLibraryKind.movies => Symbols.movie_rounded,
+  StreamLibraryKind.shows => Symbols.tv_rounded,
+  StreamLibraryKind.music => Symbols.library_music_rounded,
+  StreamLibraryKind.photos => Symbols.photo_library_rounded,
+  StreamLibraryKind.other => Symbols.folder_rounded,
 };
 
 /// The glyph one item wears on its plate when it has no artwork, in the same
 /// vocabulary as [streamLibraryGlyph]: a season has no poster of a film.
 IconData streamItemGlyph(StreamItemKind kind) => switch (kind) {
-  StreamItemKind.movie => Icons.movie_outlined,
+  StreamItemKind.movie => Symbols.movie_rounded,
   StreamItemKind.series ||
   StreamItemKind.season ||
-  StreamItemKind.episode => Icons.tv_outlined,
-  StreamItemKind.album => Icons.album_outlined,
-  StreamItemKind.track => Icons.music_note_outlined,
-  StreamItemKind.other => Icons.folder_outlined,
+  StreamItemKind.episode => Symbols.tv_rounded,
+  StreamItemKind.album => Symbols.album_rounded,
+  StreamItemKind.track => Symbols.music_note_rounded,
+  StreamItemKind.other => Symbols.folder_rounded,
 };
 
 /// What one Libraries peek row is about.

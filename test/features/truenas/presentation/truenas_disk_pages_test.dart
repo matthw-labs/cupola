@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
@@ -630,7 +631,7 @@ void main() {
         findsOneWidget,
       );
       // The start icon is not offered over a scan that runs.
-      expect(find.byIcon(Icons.cleaning_services_outlined), findsNothing);
+      expect(find.byIcon(Symbols.cleaning_services_rounded), findsNothing);
     });
 
     testWidgets('past 130% text the controls stack, one under the other', (

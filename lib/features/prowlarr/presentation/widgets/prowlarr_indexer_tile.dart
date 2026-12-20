@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -99,8 +100,8 @@ class ProwlarrIndexerTile extends StatelessWidget {
           else
             Icon(
               selected!
-                  ? Icons.check_box_rounded
-                  : Icons.check_box_outline_blank_rounded,
+                  ? Symbols.check_box_rounded
+                  : Symbols.check_box_outline_blank_rounded,
               size: DesignTokens.sizeIcon,
               color: selected!
                   ? colorScheme.onSurface
@@ -148,7 +149,7 @@ class ProwlarrIndexerTile extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(right: AppSpacing.m),
               child: Icon(
-                Icons.pause_circle_outline_rounded,
+                Symbols.pause_circle_rounded,
                 size: DesignTokens.sizeIconS,
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -179,7 +180,7 @@ class ProwlarrIndexerTile extends StatelessWidget {
           if (onTap != null && selected == null) ...[
             const SizedBox(width: AppSpacing.xs),
             Icon(
-              Icons.chevron_right_rounded,
+              Symbols.chevron_right_rounded,
               size: DesignTokens.sizeIcon,
               color: colorScheme.onSurfaceVariant,
             ),

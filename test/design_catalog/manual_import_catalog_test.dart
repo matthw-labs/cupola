@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/app_bottom_sheet.dart';
 import 'package:cupola/features/import/data/manual_import_service.dart';
@@ -767,7 +768,7 @@ void main() {
         (_) => _sheetFrame(
           AppBottomSheet(
             title: 'Which edition is this?',
-            icon: Icons.album_rounded,
+            icon: Symbols.album_rounded,
             accent: ServiceKey.lidarr.accent,
             child: ManualImportEditionSheet(
               service: ServiceKey.lidarr,

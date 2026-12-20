@@ -11,6 +11,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_elevation.dart';
@@ -117,7 +118,7 @@ class _PortalCoachMarkState extends ConsumerState<PortalCoachMark> {
                         const SizedBox(width: AppSpacing.xs),
                         IconButton(
                           icon: Icon(
-                            Icons.close_rounded,
+                            Symbols.close_rounded,
                             size: DesignTokens.sizeIcon,
                             color: colorScheme.onSurfaceVariant,
                           ),

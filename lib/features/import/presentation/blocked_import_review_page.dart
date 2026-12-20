@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -219,7 +220,7 @@ class _BlockedImportReviewPageState
       final one = review.downloads.length == 1;
       body = AppEmptyStatePage(
         emptyState: AppEmptyState(
-          icon: Icons.check_circle_outline_rounded,
+          icon: Symbols.check_circle_rounded,
           title: 'Nothing left to import',
           message: blockedImportSpentWords(
             service,
@@ -238,7 +239,7 @@ class _BlockedImportReviewPageState
     } else if (total == 0) {
       body = AppEmptyStatePage(
         emptyState: AppEmptyState(
-          icon: Icons.check_circle_outline_rounded,
+          icon: Symbols.check_circle_rounded,
           title: 'Nothing to import',
           message:
               '${service.title} has no download waiting for a manual '
@@ -377,8 +378,8 @@ class _BlockedImportReviewPageState
                     iconAlignment: IconAlignment.end,
                     icon: Icon(
                       _whyOpen
-                          ? Icons.expand_less_rounded
-                          : Icons.expand_more_rounded,
+                          ? Symbols.expand_less_rounded
+                          : Symbols.expand_more_rounded,
                       size: DesignTokens.sizeIcon,
                     ),
                     label: Text(

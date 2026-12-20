@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -71,7 +72,7 @@ class _MediaManageRowState extends State<MediaManageRow> {
           ),
           if (widget.onTap != null)
             Icon(
-              Icons.chevron_right_rounded,
+              Symbols.chevron_right_rounded,
               size: DesignTokens.sizeIconXs,
               color: room.inkTertiary,
             ),
@@ -82,7 +83,7 @@ class _MediaManageRowState extends State<MediaManageRow> {
                   ? Duration.zero
                   : AppAnimation.press,
               child: Icon(
-                Icons.expand_more_rounded,
+                Symbols.expand_more_rounded,
                 size: DesignTokens.sizeIcon,
                 color: room.inkTertiary,
               ),
@@ -159,7 +160,7 @@ class MediaCopyChoices<T> extends StatelessWidget {
                       ),
                     ),
                     Icon(
-                      Icons.chevron_right_rounded,
+                      Symbols.chevron_right_rounded,
                       size: DesignTokens.sizeIconS,
                       color: room.inkTertiary,
                     ),

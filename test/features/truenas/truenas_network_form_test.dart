@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/features/truenas/data/network_api.dart';
@@ -306,7 +307,7 @@ void main() {
 
       expect(find.text(trueNasWayOutWarning), findsOneWidget);
       final icon = tester.widget<Icon>(
-        find.byIcon(Icons.warning_amber_rounded),
+        find.byIcon(Symbols.warning_amber_rounded),
       );
       expect(icon.color, amber(tester));
     });
@@ -345,7 +346,7 @@ void main() {
         findsOneWidget,
       );
       final icon = tester.widget<Icon>(
-        find.byIcon(Icons.warning_amber_rounded),
+        find.byIcon(Symbols.warning_amber_rounded),
       );
       expect(icon.color, amber(tester));
     });

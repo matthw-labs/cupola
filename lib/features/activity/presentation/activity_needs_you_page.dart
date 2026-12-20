@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/status/lexicon.dart';
@@ -126,7 +127,7 @@ class _ActivityNeedsYouPageState extends ConsumerState<ActivityNeedsYouPage> {
               slab(requestRowsOf(requests, answered, blue)),
             if (nothing)
               const AppEmptyState(
-                icon: Icons.check_circle_outline_rounded,
+                icon: Symbols.check_circle_rounded,
                 title: 'Nothing needs you',
                 message:
                     'A download that stops, a disk that reports errors, a '

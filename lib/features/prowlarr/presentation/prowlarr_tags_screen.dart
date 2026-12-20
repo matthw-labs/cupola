@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -39,7 +40,7 @@ class ProwlarrTagsScreen extends ConsumerWidget {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.add_rounded),
+            icon: const Icon(Symbols.add_rounded),
             tooltip: 'Add tag',
             onPressed: () => _create(context, ref),
           ),
@@ -65,7 +66,7 @@ class ProwlarrTagsScreen extends ConsumerWidget {
                       FilledButton.icon(
                         onPressed: () => _create(context, ref),
                         icon: const Icon(
-                          Icons.add_rounded,
+                          Symbols.add_rounded,
                           size: DesignTokens.sizeIcon,
                         ),
                         label: const Text('Add tag'),
@@ -198,7 +199,7 @@ class ProwlarrTagsScreen extends ConsumerWidget {
     return AppBottomSheet.show<String>(
       context: context,
       title: title,
-      icon: Icons.sell_outlined,
+      icon: Symbols.sell_rounded,
       accent: ServiceKey.prowlarr.accent,
       showClose: true,
       builder: (context) => Column(
@@ -306,7 +307,7 @@ class _TagRow extends StatelessWidget {
                 ),
                 IconButton(
                   icon: const Icon(
-                    Icons.delete_outline_rounded,
+                    Symbols.delete_rounded,
                     size: DesignTokens.sizeIcon,
                   ),
                   tooltip: 'Delete tag',

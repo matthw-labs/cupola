@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/app_bottom_sheet.dart';
 import 'package:cupola/core/widgets/media_detail_actions.dart';
@@ -23,7 +24,7 @@ Future<void> _pump(
           child: Builder(
             builder: (button) => IconButton(
               key: const ValueKey('more'),
-              icon: const Icon(Icons.more_horiz),
+              icon: const Icon(Symbols.more_horiz_rounded),
               onPressed: () => open(button),
             ),
           ),
@@ -75,7 +76,7 @@ void main() {
     expect(find.byType(BottomSheet), findsNothing);
     expect(find.byType(AppSheetHandle), findsNothing);
     expect(find.byType(CloseButton), findsNothing);
-    expect(find.byIcon(Icons.close_rounded), findsOneWidget);
+    expect(find.byIcon(Symbols.close_rounded), findsOneWidget);
     expect(_panel(tester).width, 520);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
@@ -106,12 +107,12 @@ void main() {
     List<MediaOverflowAction> actions(List<String> invoked) => [
       MediaOverflowAction.destructive(
         label: 'Delete artist',
-        icon: Icons.delete_outline,
+        icon: Symbols.delete_rounded,
         onInvoke: () => invoked.add('delete'),
       ),
       MediaOverflowAction(
         label: 'Choose a release',
-        icon: Icons.search,
+        icon: Symbols.search_rounded,
         onInvoke: () => invoked.add('search'),
       ),
     ];

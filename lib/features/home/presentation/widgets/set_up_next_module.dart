@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -47,7 +48,7 @@ class SetUpNextModule extends ConsumerWidget {
             _SetUpRow(
               title: suggestion.title,
               line: suggestion.line,
-              icon: suggestion.service?.icon ?? Icons.download_rounded,
+              icon: suggestion.service?.icon ?? Symbols.download_rounded,
               keyed: suggestion.found != null,
               divided: index > 0,
               onTap: () => openSettings(
@@ -156,7 +157,7 @@ class _SetUpRow extends StatelessWidget {
                                       right: AppSpacing.xs,
                                     ),
                                     child: Icon(
-                                      Icons.key_rounded,
+                                      Symbols.key_rounded,
                                       size: DesignTokens.sizeIconS,
                                       color: room.inkSecondary,
                                     ),
@@ -173,7 +174,7 @@ class _SetUpRow extends StatelessWidget {
                   ),
                 ),
                 Icon(
-                  Icons.chevron_right_rounded,
+                  Symbols.chevron_right_rounded,
                   size: DesignTokens.sizeIconXs,
                   color: room.inkSecondary,
                 ),
@@ -217,7 +218,7 @@ class EditHomeRow extends StatelessWidget {
               child: Row(
                 children: [
                   Icon(
-                    Icons.tune_rounded,
+                    Symbols.tune_rounded,
                     size: DesignTokens.sizeIcon,
                     color: room.inkSecondary,
                   ),
@@ -241,7 +242,7 @@ class EditHomeRow extends StatelessWidget {
                     ),
                   ),
                   Icon(
-                    Icons.chevron_right_rounded,
+                    Symbols.chevron_right_rounded,
                     size: DesignTokens.sizeIconXs,
                     color: room.inkSecondary,
                   ),

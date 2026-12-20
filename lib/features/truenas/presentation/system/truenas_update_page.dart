@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/platform/browser_opener.dart';
@@ -218,7 +219,7 @@ class _AvailableCard extends ConsumerWidget {
             title: 'Release notes',
             trailing: ExcludeSemantics(
               child: Icon(
-                Icons.open_in_new_rounded,
+                Symbols.open_in_new_rounded,
                 size: DesignTokens.sizeIcon,
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),

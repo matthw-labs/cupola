@@ -5,6 +5,7 @@ import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
@@ -116,7 +117,7 @@ class _TrueNasDiagnosticsScreenState
       actions: [
         IconButton(
           tooltip: 'Re-run',
-          icon: const Icon(Icons.refresh_rounded),
+          icon: const Icon(Symbols.refresh_rounded),
           onPressed: _refresh,
         ),
       ],
@@ -178,8 +179,8 @@ class _ProbeCard extends StatelessWidget {
             children: [
               Icon(
                 result.isError
-                    ? Icons.warning_amber_rounded
-                    : Icons.check_circle_outline_rounded,
+                    ? Symbols.warning_amber_rounded
+                    : Symbols.check_circle_rounded,
                 size: DesignTokens.sizeIcon,
                 // A probe that threw is a fault this screen can name, which is
                 // amber; red would claim the whole connection is gone while the
@@ -199,7 +200,7 @@ class _ProbeCard extends StatelessWidget {
               IconButton(
                 tooltip: 'Copy',
                 icon: const Icon(
-                  Icons.copy_rounded,
+                  Symbols.content_copy_rounded,
                   size: DesignTokens.sizeIcon,
                 ),
                 onPressed: () {

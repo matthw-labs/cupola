@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -314,7 +315,7 @@ class LidarrAddButton extends StatelessWidget {
               child: CircularProgressIndicator(strokeWidth: 2),
             )
           else
-            const Icon(Icons.add_rounded, size: DesignTokens.sizeIcon),
+            const Icon(Symbols.add_rounded, size: DesignTokens.sizeIcon),
           const SizedBox(width: AppSpacing.m),
           Flexible(child: Text(label)),
         ],
@@ -335,7 +336,11 @@ class LidarrAddClose extends StatelessWidget {
     return Transform.translate(
       offset: const Offset(AppSpacing.row, -AppSpacing.m),
       child: IconButton(
-        icon: const Icon(Icons.close_rounded, size: DesignTokens.sizeIconL),
+        icon: const Icon(
+          Symbols.close_rounded,
+          opticalSize: DesignTokens.sizeIconL,
+          size: DesignTokens.sizeIconL,
+        ),
         tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
         onPressed: enabled ? () => Navigator.of(context).maybePop() : null,
         constraints: const BoxConstraints.tightFor(

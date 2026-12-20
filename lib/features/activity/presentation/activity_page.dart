@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/side_bleed.dart';
 import 'package:cupola/core/title_light.dart';
@@ -319,7 +320,7 @@ class _ActivityMenu extends StatelessWidget {
     final room = CupolaRoom.of(context);
     return PopupMenuButton<_MenuItem>(
       tooltip: 'More',
-      icon: Icon(Icons.more_horiz_rounded, color: room.ink),
+      icon: Icon(Symbols.more_horiz_rounded, color: room.ink),
       onSelected: (item) => switch (item) {
         _MenuItem.manualImport => showImportServicePickerSheet(context),
       },

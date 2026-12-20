@@ -29,6 +29,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/widgets/service_ring.dart';
@@ -1078,7 +1079,7 @@ void main() {
                 primary: ServiceSignal(
                   label: 'movies',
                   value: '2,038',
-                  icon: Icons.movie_rounded,
+                  icon: Symbols.movie_rounded,
                   tone: StatusTone.warning,
                 ),
               )
@@ -1480,13 +1481,13 @@ Future<void> _pumpPage(
               primary: ServiceSignal(
                 label: 'movies',
                 value: '2 038',
-                icon: Icons.movie_rounded,
+                icon: Symbols.movie_rounded,
                 tone: StatusTone.neutral,
               ),
               secondary: ServiceSignal(
                 label: 'missing',
                 value: '34',
-                icon: Icons.report_gmailerrorred_rounded,
+                icon: Symbols.report_gmailerrorred_rounded,
                 tone: StatusTone.neutral,
               ),
             ),
@@ -1494,7 +1495,7 @@ Future<void> _pumpPage(
               primary: ServiceSignal(
                 label: 'pending',
                 value: '4',
-                icon: Icons.hourglass_top_rounded,
+                icon: Symbols.hourglass_top_rounded,
                 tone: StatusTone.neutral,
               ),
             ),

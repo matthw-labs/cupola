@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -98,7 +99,7 @@ class _AccountRow extends ConsumerWidget {
               style: AppType.row.copyWith(color: colorScheme.onSurface),
             )
           : Icon(
-              signedIn ? Icons.person_rounded : Icons.logout_rounded,
+              signedIn ? Symbols.person_rounded : Symbols.logout_rounded,
               size: DesignTokens.sizeIcon,
             ),
       title: line,
@@ -147,7 +148,7 @@ class SetUpAServiceRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SettingsCard.grouped(
-      leading: const Icon(Icons.add_rounded, size: DesignTokens.sizeIcon),
+      leading: const Icon(Symbols.add_rounded, size: DesignTokens.sizeIcon),
       title: 'Set up a service',
       subtitle: 'For a server you run yourself',
       accentColor: Theme.of(context).colorScheme.onSurfaceVariant,

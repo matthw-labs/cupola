@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/status/lexicon.dart';
@@ -261,6 +262,7 @@ class _SabnzbdActionsBar extends ConsumerWidget {
     // already paused. The toggle is inert until its own state is known.
     final paused = queueAsync.value?.paused;
     return PopupMenuButton<bool>(
+      icon: const Icon(Symbols.more_vert_rounded),
       tooltip: 'Queue options',
       enabled: paused != null,
       onSelected: (_) {
@@ -313,7 +315,7 @@ class _SabnzbdSelectionBar extends ConsumerWidget {
       actions: [
         QueueSelectionAction(
           buttonKey: const ValueKey('sabnzbd-selection-resume'),
-          icon: Icons.play_arrow_rounded,
+          icon: Symbols.play_arrow_rounded,
           label: 'Resume',
           onPressed: () => runSabnzbdBulkAction(
             context,
@@ -330,7 +332,7 @@ class _SabnzbdSelectionBar extends ConsumerWidget {
           buttonKey: const ValueKey('sabnzbd-selection-stop'),
           // An action, not a fault: the same glyph and word the single-job
           // menu uses.
-          icon: Icons.pause_rounded,
+          icon: Symbols.pause_rounded,
           label: 'Stop',
           onPressed: () => runSabnzbdBulkAction(
             context,
@@ -347,7 +349,7 @@ class _SabnzbdSelectionBar extends ConsumerWidget {
           buttonKey: const ValueKey('sabnzbd-selection-remove'),
           // Neutral like its neighbours: the confirmation carries the
           // weight, in words. Red means unreachable and nothing else.
-          icon: Icons.delete_outline_rounded,
+          icon: Symbols.delete_rounded,
           label: 'Remove jobs',
           semanticLabel: 'Remove selected jobs',
           filled: true,
@@ -368,7 +370,7 @@ class _SabnzbdSelectionBar extends ConsumerWidget {
     final count = ids.length;
     final result = await showAppConfirmDialog(
       context: context,
-      icon: Icons.delete_outline_rounded,
+      icon: Symbols.delete_rounded,
       title: count > 1 ? 'Remove $count jobs?' : 'Remove this job?',
       message: count > 1
           ? 'They leave the SABnzbd queue and stop downloading.'
@@ -554,7 +556,7 @@ class _QueueTile extends ConsumerWidget {
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
     final result = await showAppConfirmDialog(
       context: context,
-      icon: Icons.delete_outline_rounded,
+      icon: Symbols.delete_rounded,
       title: 'Remove this job?',
       message:
           '${slot.filename} leaves the SABnzbd queue and stops downloading.',

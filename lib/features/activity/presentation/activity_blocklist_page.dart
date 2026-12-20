@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/widgets/ambient_scaffold.dart';
@@ -81,7 +82,7 @@ class ActivityBlocklistPage extends ConsumerWidget {
               ),
           if (feed.items.isEmpty && failures.isEmpty)
             const AppEmptyState(
-              icon: Icons.block_rounded,
+              icon: Symbols.block_rounded,
               title: 'The blocklist is empty',
               message:
                   'Releases the arrs will not grab again show up here, such as '

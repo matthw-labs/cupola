@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -385,7 +386,7 @@ class SearchRow extends StatelessWidget {
               if (_person) ...[
                 const SizedBox(width: AppSpacing.m),
                 Icon(
-                  Icons.chevron_right_rounded,
+                  Symbols.chevron_right_rounded,
                   color: room.inkSecondary,
                   size: DesignTokens.sizeIcon,
                 ),
@@ -667,7 +668,7 @@ class _Plus extends StatelessWidget {
               ),
             )
           : Icon(
-              Icons.add_rounded,
+              Symbols.add_rounded,
               size: DesignTokens.sizeIcon,
               color: room.ink,
             ),
@@ -821,6 +822,7 @@ class SearchNothing extends StatelessWidget {
               ExcludeSemantics(
                 child: Icon(
                   icon,
+                  opticalSize: DesignTokens.sizeIconXl,
                   size: DesignTokens.sizeIconXl,
                   color: room.inkTertiary,
                 ),

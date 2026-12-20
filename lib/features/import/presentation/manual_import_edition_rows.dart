@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -126,7 +127,10 @@ class ManualImportEditionRows extends StatelessWidget {
         children.add(
           TextButton.icon(
             onPressed: () => _chooseEdition(context, files),
-            icon: const Icon(Icons.album_rounded, size: DesignTokens.sizeIconS),
+            icon: const Icon(
+              Symbols.album_rounded,
+              size: DesignTokens.sizeIconS,
+            ),
             label: const Text('Choose another edition'),
           ),
         );
@@ -147,7 +151,10 @@ class ManualImportEditionRows extends StatelessWidget {
         children.add(
           TextButton.icon(
             onPressed: () => _chooseEdition(context, files),
-            icon: const Icon(Icons.album_rounded, size: DesignTokens.sizeIconS),
+            icon: const Icon(
+              Symbols.album_rounded,
+              size: DesignTokens.sizeIconS,
+            ),
             label: const Text('Choose the edition'),
           ),
         );

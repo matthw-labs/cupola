@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -203,7 +204,7 @@ class ReadyGroupHeader extends StatelessWidget {
                         duration: AppAnimation.durationSm,
                         curve: AppAnimation.emphasizedCurve,
                         child: Icon(
-                          Icons.expand_more_rounded,
+                          Symbols.expand_more_rounded,
                           size: DesignTokens.sizeIcon,
                           color: colorScheme.onSurfaceVariant,
                         ),
@@ -507,11 +508,11 @@ class RowNote extends StatelessWidget {
 
   const RowNote.warning({super.key, required this.text})
     : tone = StatusTone.warning,
-      icon = Icons.warning_amber_rounded;
+      icon = Symbols.warning_amber_rounded;
 
   const RowNote.info({super.key, required this.text})
     : tone = StatusTone.info,
-      icon = Icons.swap_horiz_rounded;
+      icon = Symbols.swap_horiz_rounded;
 
   @override
   Widget build(BuildContext context) {
@@ -645,7 +646,7 @@ class AttentionFileRow extends StatelessWidget {
             // than as "tap here".
             ExcludeSemantics(
               child: Icon(
-                Icons.chevron_right_rounded,
+                Symbols.chevron_right_rounded,
                 size: DesignTokens.sizeIcon,
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -768,8 +769,8 @@ class InFlightFileRow extends StatelessWidget {
                   ? CircularProgressIndicator(strokeWidth: 2, color: tone)
                   : Icon(
                       command.isFailure
-                          ? Icons.error_outline_rounded
-                          : Icons.check_rounded,
+                          ? Symbols.error_rounded
+                          : Symbols.check_rounded,
                       size: DesignTokens.sizeIconXs,
                       color: tone,
                     ),
@@ -862,7 +863,7 @@ class ImportChoiceRow extends StatelessWidget {
                   height: 24,
                   child: selected
                       ? Icon(
-                          Icons.check_circle_rounded,
+                          Symbols.check_circle_rounded,
                           size: DesignTokens.sizeIcon,
                           color: ServiceTheme.onTint(
                             accent,

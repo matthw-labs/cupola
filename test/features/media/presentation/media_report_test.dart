@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/capability/audience.dart';
 import 'package:cupola/core/capability/role_gate.dart';
@@ -598,7 +599,7 @@ void main() {
       expect(find.text('Report another problem'), findsOneWidget);
       expect(find.text('Report a problem'), findsNothing);
       // The report and the way to report another both lead somewhere.
-      expect(find.byIcon(Icons.chevron_right_rounded), findsNWidgets(2));
+      expect(find.byIcon(Symbols.chevron_right_rounded), findsNWidgets(2));
     });
 
     testWidgets('her report opens, under her Requests tab, on its connection', (

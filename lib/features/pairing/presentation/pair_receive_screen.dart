@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -276,7 +277,7 @@ class _PairReceiveScreenState extends ConsumerState<PairReceiveScreen> {
             minimumSize: const Size(64, 44),
           ),
           icon: const Icon(
-            Icons.qr_code_scanner_rounded,
+            Symbols.qr_code_scanner_rounded,
             size: DesignTokens.sizeIcon,
           ),
           label: const Text('Scan code'),
@@ -423,7 +424,7 @@ class _CertificateRow extends StatelessWidget {
         : origin;
     return SettingsCard.grouped(
       leading: const Icon(
-        Icons.verified_user_outlined,
+        Symbols.verified_user_rounded,
         size: DesignTokens.sizeIcon,
       ),
       title: 'Trusted certificate',
@@ -477,7 +478,7 @@ class _Note extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.x2s),
               child: Icon(
-                Icons.info_outline_rounded,
+                Symbols.info_rounded,
                 size: DesignTokens.sizeIconXs,
                 color: dim,
               ),

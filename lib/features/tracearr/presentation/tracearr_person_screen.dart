@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -64,7 +65,7 @@ class TracearrPersonScreen extends ConsumerWidget {
           isEmpty: (data) => data == null,
           emptyBuilder: const AppEmptyStatePage(
             emptyState: AppEmptyState(
-              icon: Icons.person_off_outlined,
+              icon: Symbols.person_off_rounded,
               title: 'Tracearr does not know this person',
               message: 'They may have been deleted from Tracearr.',
             ),
@@ -115,7 +116,7 @@ class _Page extends ConsumerWidget {
           skeleton: const ServiceOverviewRowsSkeleton(rows: 3),
           isEmpty: (data) => data == null,
           emptyBuilder: const ServiceOverviewEmpty(
-            icon: Icons.insights_outlined,
+            icon: Symbols.insights_rounded,
             label: 'Tracearr has no figures for them yet',
           ),
           data: (data) => _Stats(stats: data!),
@@ -141,7 +142,7 @@ class _Page extends ConsumerWidget {
           skeleton: const ServiceOverviewRowsSkeleton(rows: 3),
           isEmpty: (data) => data.items.isEmpty,
           emptyBuilder: const ServiceOverviewEmpty(
-            icon: Icons.history_rounded,
+            icon: Symbols.history_rounded,
             label: 'Nothing watched yet',
           ),
           data: (data) => Column(
@@ -173,7 +174,7 @@ class _Page extends ConsumerWidget {
             visualDensity: VisualDensity.standard,
           ),
           onPressed: () => openTracearrViolationsOf(context, user.id),
-          icon: const Icon(Icons.flag_outlined, size: DesignTokens.sizeIcon),
+          icon: const Icon(Symbols.flag_rounded, size: DesignTokens.sizeIcon),
           label: const Text('Violations'),
         ),
       ],

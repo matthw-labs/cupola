@@ -4,6 +4,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -270,7 +271,7 @@ class _DiskChip extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            Icons.warning_amber_rounded,
+            Symbols.warning_amber_rounded,
             size: DesignTokens.sizeIconXs,
             color: ink,
           ),
@@ -282,7 +283,7 @@ class _DiskChip extends StatelessWidget {
             ),
           ),
           Icon(
-            Icons.chevron_right_rounded,
+            Symbols.chevron_right_rounded,
             size: DesignTokens.sizeIconXs,
             color: ink,
           ),

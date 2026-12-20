@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart'
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -58,7 +59,7 @@ MediaDetailView _detailView({
   return MediaDetailView(
     title: _kTitle,
     accent: Colors.amber,
-    heroFallbackIcon: Icons.movie_outlined,
+    heroFallbackIcon: Symbols.movie_rounded,
     onRefresh: onRefresh,
     staggerSections: staggerSections,
     posterRow: MediaDetailPosterRow(
@@ -659,7 +660,7 @@ void main() {
 
           final box = tester.getRect(find.byKey(const ValueKey('box')));
           final glyph = tester.getRect(
-            find.byIcon(Icons.cloud_off_rounded).first,
+            find.byIcon(Symbols.cloud_off_rounded).first,
           );
           expect(glyph.left, box.left, reason: '${band.runtimeType} $size');
           expect(
@@ -738,7 +739,7 @@ void main() {
                   controller: controller,
                   child: MediaDetailView(
                     accent: const Color(0xFF8B5CF6),
-                    heroFallbackIcon: Icons.tv_rounded,
+                    heroFallbackIcon: Symbols.tv_rounded,
                     staggerSections: false,
                     posterRow: const MediaDetailPosterRow(
                       posterCard: SizedBox.shrink(),

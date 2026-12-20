@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/capability/connection_capability.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -295,7 +296,7 @@ class _ArraySection extends ConsumerWidget {
         skeleton: const ServiceOverviewRowsSkeleton(rows: 3),
         isEmpty: (value) => value.preview.isEmpty,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.storage_rounded,
+          icon: Symbols.storage_rounded,
           label: 'No disks reported',
         ),
         data: (value) => Column(
@@ -415,7 +416,7 @@ class _DockerSection extends ConsumerWidget {
         skeleton: const ServiceOverviewRowsSkeleton(rows: 3),
         isEmpty: (value) => value.preview.isEmpty,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.widgets_outlined,
+          icon: Symbols.widgets_rounded,
           label: 'No containers reported',
         ),
         data: (value) => Column(

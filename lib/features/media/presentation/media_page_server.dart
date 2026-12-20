@@ -4,6 +4,7 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -272,7 +273,7 @@ class MediaPageServerRow extends StatelessWidget {
             child: Row(
               children: [
                 Icon(
-                  Icons.add_rounded,
+                  Symbols.add_rounded,
                   size: DesignTokens.sizeIconS,
                   color: room.ink,
                 ),
@@ -354,7 +355,7 @@ class _SetUpPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.add_rounded, size: DesignTokens.sizeIconS, color: ink),
+          Icon(Symbols.add_rounded, size: DesignTokens.sizeIconS, color: ink),
           const SizedBox(width: AppSpacing.xs),
           Text(
             label,

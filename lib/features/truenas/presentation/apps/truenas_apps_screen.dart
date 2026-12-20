@@ -4,6 +4,7 @@ import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/network/pinned_image_cache.dart';
@@ -48,7 +49,7 @@ class TrueNasAppsScreen extends ConsumerWidget {
             tooltip: 'Update all ($upgradableCount)',
             icon: Badge(
               label: Text('$upgradableCount'),
-              child: const Icon(Icons.system_update_alt_rounded),
+              child: const Icon(Symbols.system_update_alt_rounded),
             ),
             onTap: () => updateAllApps(context, ref, apps: appList),
           ),
@@ -58,7 +59,7 @@ class TrueNasAppsScreen extends ConsumerWidget {
         onRetry: () => ref.invalidate(truenasAppsProvider),
         data: (list) => list.isEmpty
             ? const AppEmptyState(
-                icon: Icons.apps_rounded,
+                icon: Symbols.apps_rounded,
                 title: 'No apps installed',
                 message: 'Install apps from the TrueNAS catalog.',
               )
@@ -149,7 +150,7 @@ class AppIcon extends StatelessWidget {
         ),
       ),
       child: Icon(
-        Icons.apps_rounded,
+        Symbols.apps_rounded,
         size: DesignTokens.sizeIcon,
         color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
@@ -225,8 +226,9 @@ class AppLifecycleControl extends ConsumerWidget {
           verbPhrase: 'start or stop apps',
           icon: Icon(
             app.isRunning
-                ? Icons.stop_circle_outlined
-                : Icons.play_circle_outline_rounded,
+                ? Symbols.stop_circle_rounded
+                : Symbols.play_circle_rounded,
+            fill: app.isRunning ? 0 : 1,
             color: app.isRunning
                 ? null
                 : statusToneColor(
@@ -245,7 +247,7 @@ class AppLifecycleControl extends ConsumerWidget {
         ),
         PopupMenuButton<AppAction>(
           icon: const Icon(
-            Icons.more_vert_rounded,
+            Symbols.more_vert_rounded,
             size: DesignTokens.sizeIcon,
           ),
           onSelected: (action) {

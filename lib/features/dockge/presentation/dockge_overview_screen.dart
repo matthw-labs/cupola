@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/providers/async_value_kept.dart';
@@ -154,7 +155,7 @@ class _StacksSection extends ConsumerWidget {
         // all down still draws their rows.
         isEmpty: (data) => data.running.isEmpty && data.idle.isEmpty,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.layers_clear_rounded,
+          icon: Symbols.layers_clear_rounded,
           label: 'No stacks here yet',
         ),
         data: (data) => Column(

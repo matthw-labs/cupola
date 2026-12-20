@@ -4,6 +4,7 @@ import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
@@ -66,6 +67,7 @@ class TrueNasDatasetDetailScreen extends ConsumerWidget {
           data: (d) => d == null
               ? const SizedBox.shrink()
               : PopupMenuButton<String>(
+                  icon: const Icon(Symbols.more_vert_rounded),
                   onSelected: (value) async {
                     switch (value) {
                       case 'edit':
@@ -253,7 +255,7 @@ class _DetailBody extends ConsumerWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                Icons.add_rounded,
+                                Symbols.add_rounded,
                                 size: DesignTokens.sizeIcon,
                               ),
                               SizedBox(width: AppSpacing.xs),
@@ -382,7 +384,7 @@ class _SnapshotTile extends ConsumerWidget {
             verbPhrase: 'delete snapshots',
             // Neutral: the confirmation says what goes, in words.
             icon: const Icon(
-              Icons.delete_outline_rounded,
+              Symbols.delete_rounded,
               size: DesignTokens.sizeIcon,
             ),
             tooltip: 'Delete snapshot',
@@ -511,7 +513,7 @@ class _UsedBySection extends ConsumerWidget {
                     if (row.route case final route?)
                       _ActionRow(
                         label: row.label,
-                        icon: Icons.chevron_right_rounded,
+                        icon: Symbols.chevron_right_rounded,
                         onTap: () => context.push(route),
                       )
                     else
@@ -558,7 +560,7 @@ class _PermissionsSection extends ConsumerWidget {
           _ActionRow(
             label: 'Edit permissions in TrueNAS',
             hint: 'Opens TrueNAS in the browser',
-            icon: Icons.open_in_new_rounded,
+            icon: Symbols.open_in_new_rounded,
             onTap: () => openTrueNasWebUi(
               context,
               ref,

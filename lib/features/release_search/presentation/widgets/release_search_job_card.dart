@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -176,7 +177,7 @@ class ReleaseSearchJobCard extends StatelessWidget {
       return _Pill(
         label: formatWindowRemaining(remaining),
         tone: urgent ? StatusTone.warning : StatusTone.info,
-        icon: Icons.schedule_rounded,
+        icon: Symbols.schedule_rounded,
         tabular: true,
       );
     }

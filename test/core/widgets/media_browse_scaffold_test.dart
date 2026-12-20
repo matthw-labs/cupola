@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // ignore: implementation_imports
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/providers/navigation_refresh_provider.dart';
 import 'package:cupola/core/service_theme.dart';
@@ -180,7 +181,7 @@ void main() {
     testWidgets('shows activity button', (tester) async {
       await tester.pumpWidget(_buildTestApp());
 
-      expect(find.byIcon(Icons.history_rounded), findsOneWidget);
+      expect(find.byIcon(Symbols.history_rounded), findsOneWidget);
     });
 
     testWidgets('shows browse content and filters by default, and a short '
@@ -222,7 +223,7 @@ void main() {
         ),
       );
 
-      expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+      expect(find.byIcon(Symbols.arrow_back_rounded), findsOneWidget);
     });
 
     testWidgets('filters grouped browse content by availability', (
@@ -320,7 +321,7 @@ void main() {
           container: container,
           libraryProvider: empty,
           searchQueryProvider: testSearchQueryProvider,
-          emptyIcon: Icons.menu_book_outlined,
+          emptyIcon: Symbols.menu_book_rounded,
           emptyMessage: 'Items are added in the service itself.',
         ),
       );
@@ -331,8 +332,8 @@ void main() {
         find.text('Items are added in the service itself.'),
         findsOneWidget,
       );
-      expect(find.byIcon(Icons.menu_book_outlined), findsOneWidget);
-      expect(find.byIcon(Icons.video_library_outlined), findsNothing);
+      expect(find.byIcon(Symbols.menu_book_rounded), findsOneWidget);
+      expect(find.byIcon(Symbols.video_library_rounded), findsNothing);
     });
 
     testWidgets('an empty library with no line of its own says only that it '
@@ -355,7 +356,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Your Test Service library is empty'), findsOneWidget);
-      expect(find.byIcon(Icons.video_library_outlined), findsOneWidget);
+      expect(find.byIcon(Symbols.video_library_rounded), findsOneWidget);
       expect(
         find.descendant(
           of: find.byType(AppEmptyState),
@@ -383,7 +384,7 @@ void main() {
           libraryProvider: libraryProvider,
           searchQueryProvider: testSearchQueryProvider,
           statusExtractor: _available,
-          emptyIcon: Icons.menu_book_outlined,
+          emptyIcon: Symbols.menu_book_rounded,
           emptyMessage: 'Items are added in the service itself.',
         ),
       );
@@ -394,7 +395,7 @@ void main() {
 
       expect(find.text('Nothing is missing'), findsOneWidget);
       expect(find.text('Items are added in the service itself.'), findsNothing);
-      expect(find.byIcon(Icons.menu_book_outlined), findsNothing);
+      expect(find.byIcon(Symbols.menu_book_rounded), findsNothing);
     });
 
     testWidgets('lists a series the server never resolved under Missing', (
@@ -548,7 +549,7 @@ void main() {
         await tester.pump();
         await tester.pumpAndSettle();
 
-        expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+        expect(find.byIcon(Symbols.arrow_back_rounded), findsOneWidget);
         expect(libraryLoadCount, 1);
 
         container
@@ -558,7 +559,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(container.read(searchQueryProvider), '');
-        expect(find.byIcon(Icons.arrow_back_rounded), findsNothing);
+        expect(find.byIcon(Symbols.arrow_back_rounded), findsNothing);
         expect(libraryLoadCount, 2);
       },
     );
@@ -1185,7 +1186,7 @@ Widget _buildCustomTestApp({
   Set<int>? cutoffUnmetIds,
   MediaBrowseTileShape tileShape = MediaBrowseTileShape.poster,
   Color? accentColor,
-  IconData emptyIcon = Icons.video_library_outlined,
+  IconData emptyIcon = Symbols.video_library_rounded,
   String? emptyMessage,
 }) {
   return UncontrolledProviderScope(

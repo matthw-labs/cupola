@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_identity.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -11,7 +12,7 @@ Future<void> showWhatsNewSheet(BuildContext context, List<String> lines) {
   return AppBottomSheet.show<void>(
     context: context,
     title: "What's new in $kAppRelease",
-    icon: Icons.auto_awesome_rounded,
+    icon: Symbols.auto_awesome_rounded,
     builder: (_) => WhatsNewBody(lines: lines),
   );
 }

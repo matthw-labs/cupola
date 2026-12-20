@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -129,7 +130,7 @@ class _ProwlarrTagSelectorState extends ConsumerState<ProwlarrTagSelector> {
                   )
                 : IconButton(
                     icon: const Icon(
-                      Icons.add_rounded,
+                      Symbols.add_rounded,
                       size: DesignTokens.sizeIcon,
                     ),
                     tooltip: 'Create tag',
@@ -177,7 +178,10 @@ class _TagToggle extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                selected ? Icons.check_circle_rounded : Icons.circle_outlined,
+                selected
+                    ? Symbols.check_circle_rounded
+                    : Symbols.circle_rounded,
+                fill: selected ? 1 : 0,
                 size: DesignTokens.sizeIconXxs,
                 color: selected
                     ? colorScheme.onSurface

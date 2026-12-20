@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/media_detail_header_metrics.dart';
@@ -38,7 +39,7 @@ MediaDetailView _detailView({Widget? posterCard}) => MediaDetailView(
   title: _kTitle,
   accent: const Color(0xFF8B5CF6),
   staggerSections: false,
-  heroFallbackIcon: Icons.tv_rounded,
+  heroFallbackIcon: Symbols.tv_rounded,
   posterRow: MediaDetailPosterRow(
     posterCard: posterCard ?? const SizedBox.shrink(),
     statusBadge: const StatusBadge.animated(

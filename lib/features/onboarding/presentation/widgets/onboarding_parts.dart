@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_breakpoints.dart';
@@ -342,7 +343,10 @@ class OnboardingKeyboardDismiss extends StatelessWidget {
     // the route's whole scope took the focus out of the page, and on a phone
     // a tap on the field then left the keyboard down (11/10).
     onPressed: () => FocusManager.instance.primaryFocus?.unfocus(),
-    icon: const Icon(Icons.keyboard_hide_rounded, size: DesignTokens.sizeIconS),
+    icon: const Icon(
+      Symbols.keyboard_hide_rounded,
+      size: DesignTokens.sizeIconS,
+    ),
     label: const Text('Hide keyboard'),
   );
 }
@@ -807,7 +811,7 @@ class OnboardingStart extends StatelessWidget {
         subtitle: subtitle,
         subtitleMaxLines: 3,
         trailing: const Icon(
-          Icons.chevron_right_rounded,
+          Symbols.chevron_right_rounded,
           size: DesignTokens.sizeIcon,
         ),
         semanticLabel: '$title. $subtitle',
@@ -1171,8 +1175,8 @@ class _OnboardingFieldState extends State<OnboardingField> {
                     onPressed: () => setState(() => _revealed = !_revealed),
                     icon: Icon(
                       _revealed
-                          ? Icons.visibility_off_rounded
-                          : Icons.visibility_rounded,
+                          ? Symbols.visibility_off_rounded
+                          : Symbols.visibility_rounded,
                       size: DesignTokens.sizeIcon,
                       color: scheme.onSurfaceVariant,
                     ),

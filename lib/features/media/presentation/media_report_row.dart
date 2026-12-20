@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -51,7 +52,7 @@ class MediaReportRow extends StatelessWidget {
     required this.title,
     required this.onTap,
     this.detail,
-    this.glyph = Icons.flag_outlined,
+    this.glyph = Symbols.flag_rounded,
     this.verdict = const Live(),
   }) : tone = null,
        word = null,
@@ -71,7 +72,7 @@ class MediaReportRow extends StatelessWidget {
     this.maxTitleLines,
     this.loadingTitle = false,
   }) : detail = null,
-       glyph = Icons.flag_outlined,
+       glyph = Symbols.flag_rounded,
        verdict = const Live();
 
   final String title;
@@ -184,7 +185,7 @@ class MediaReportRow extends StatelessWidget {
             if (onTap != null) ...[
               const SizedBox(width: AppSpacing.xs),
               Icon(
-                Icons.chevron_right_rounded,
+                Symbols.chevron_right_rounded,
                 size: DesignTokens.sizeIcon,
                 color: room.inkTertiary,
               ),
@@ -274,7 +275,7 @@ class MediaReportSection extends ConsumerWidget {
               accountName: reportAccountName(source),
             )
           : _requesterLine,
-      glyph: operator ? Icons.add_rounded : Icons.flag_outlined,
+      glyph: operator ? Symbols.add_rounded : Symbols.flag_rounded,
     );
 
     if (operator) {
@@ -311,7 +312,7 @@ class MediaReportSection extends ConsumerWidget {
                 source,
                 verdict: verdict,
                 title: 'Report another problem',
-                glyph: Icons.add_rounded,
+                glyph: Symbols.add_rounded,
               )
             else
               report,

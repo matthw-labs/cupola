@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -23,7 +24,7 @@ Future<ManualImportRelease?> showManualImportEditionSheet({
   return AppBottomSheet.show<ManualImportRelease>(
     context: context,
     title: 'Which edition is this?',
-    icon: Icons.album_rounded,
+    icon: Symbols.album_rounded,
     accent: service.accent,
     builder: (_) => ManualImportEditionSheet(
       service: service,
@@ -177,8 +178,8 @@ class _EditionRow extends StatelessWidget {
             children: [
               Icon(
                 selected
-                    ? Icons.radio_button_checked_rounded
-                    : Icons.radio_button_unchecked_rounded,
+                    ? Symbols.radio_button_checked_rounded
+                    : Symbols.radio_button_unchecked_rounded,
                 size: DesignTokens.sizeIconS,
                 color: selected ? ink : colorScheme.onSurfaceVariant,
               ),
@@ -207,7 +208,7 @@ class _EditionRow extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
-                                  Icons.check_rounded,
+                                  Symbols.check_rounded,
                                   size: DesignTokens.sizeIconXxs,
                                   color: ink,
                                 ),

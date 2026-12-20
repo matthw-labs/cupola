@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/truenas/domain/models/dataset.dart';
@@ -82,7 +83,7 @@ void main() {
       reason: 'the leaf row',
     );
     for (final button in tester.widgetList<IconButton>(
-      find.widgetWithIcon(IconButton, Icons.info_outline_rounded),
+      find.widgetWithIcon(IconButton, Symbols.info_rounded),
     )) {
       expect(button.constraints?.minHeight, _touchFloor);
       expect(button.constraints?.minWidth, _touchFloor);

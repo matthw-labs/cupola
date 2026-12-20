@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -375,7 +376,7 @@ class _MediaAddSheetState extends ConsumerState<MediaAddSheet> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               else
-                const Icon(Icons.add_rounded, size: DesignTokens.sizeIcon),
+                const Icon(Symbols.add_rounded, size: DesignTokens.sizeIcon),
               const SizedBox(width: AppSpacing.m),
               Flexible(child: Text(search ? 'Add and search' : 'Add to $name')),
             ],

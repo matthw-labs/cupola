@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
@@ -185,7 +186,7 @@ void main() {
         );
         expect(
           tester.widget<Icon>(find.byType(Icon)).icon,
-          Icons.key_off_rounded,
+          Symbols.key_off_rounded,
         );
       });
 

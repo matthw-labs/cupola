@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/cross_service_action.dart';
@@ -48,7 +49,7 @@ void main() {
           body: PressableScale(
             onTap: () {},
             semanticLabel: 'Open',
-            child: const Icon(Icons.add),
+            child: const Icon(Symbols.add_rounded),
           ),
         ),
       ),
@@ -70,7 +71,7 @@ void main() {
             child: FilledButton(
               onPressed: () {},
               child: const Icon(
-                Icons.play_circle_outline_rounded,
+                Symbols.play_circle_rounded,
                 semanticLabel: 'Videos',
               ),
             ),
@@ -95,7 +96,7 @@ void main() {
         home: Scaffold(
           body: MediaPlate(
             label: 'Back',
-            icon: Icons.chevron_left_rounded,
+            icon: Symbols.chevron_left_rounded,
             onTap: () {},
           ),
         ),
@@ -115,7 +116,7 @@ void main() {
           body: SizedBox(
             width: 390,
             child: ServiceRecordRow(
-              icon: Icons.sync_rounded,
+              icon: Symbols.sync_rounded,
               tone: StatusTone.info,
               title: 'One Piece',
               detail: 'Started 2 min ago',

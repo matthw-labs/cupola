@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/rendering.dart'
     show OverScrollHeaderStretchConfiguration;
 
@@ -492,7 +493,7 @@ Widget mediaDetailHeaderSliver(
   String? title,
   Widget? background,
   Color? accent,
-  IconData heroFallbackIcon = Icons.movie_outlined,
+  IconData heroFallbackIcon = Symbols.movie_rounded,
   bool isLoading = false,
 }) {
   // Resolved here, not inside the delegate: `stretchConfiguration` is queried
@@ -976,7 +977,7 @@ class _FallbackHeroBackdrop extends StatelessWidget {
     required this.surfaceColor,
     this.posterUrl,
     this.posterHeaders,
-    this.fallbackIcon = Icons.movie_outlined,
+    this.fallbackIcon = Symbols.movie_rounded,
   });
 
   @override
@@ -1083,7 +1084,7 @@ class MediaDetailLoadingView extends StatelessWidget {
     this.posterCard,
     this.backdropPosterUrl,
     this.backdropPosterHeaders,
-    this.heroFallbackIcon = Icons.movie_outlined,
+    this.heroFallbackIcon = Symbols.movie_rounded,
     this.accent,
   });
 

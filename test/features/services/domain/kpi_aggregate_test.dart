@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/models/service_kpi.dart';
 import 'package:cupola/core/status/media_status.dart';
@@ -12,7 +13,7 @@ ServiceKpi kpi(String label, String value, {StatusTone? tone, String? note}) =>
     ServiceKpi(
       label: label,
       value: value,
-      icon: Icons.circle,
+      icon: Symbols.circle_rounded,
       tone: tone,
       note: note,
     );
@@ -36,7 +37,7 @@ void main() {
           ServiceKpi(
             label: 'Movies',
             value: '3',
-            icon: Icons.circle,
+            icon: Symbols.circle_rounded,
             members: const {101, 102, 103},
           ),
         ],
@@ -44,7 +45,7 @@ void main() {
           ServiceKpi(
             label: 'Movies',
             value: '2',
-            icon: Icons.circle,
+            icon: Symbols.circle_rounded,
             members: const {102, 104},
           ),
         ],
@@ -142,7 +143,7 @@ void main() {
     test('a figure that did not answer reads as unavailable, not as a sum', () {
       final folded = aggregateServiceKpis([
         [kpi('Queue', '12')],
-        [ServiceKpi.unavailable(label: 'Queue', icon: Icons.circle)],
+        [ServiceKpi.unavailable(label: 'Queue', icon: Symbols.circle_rounded)],
       ]);
 
       expect(folded!.single.isUnavailable, isTrue);
@@ -220,7 +221,7 @@ void main() {
           const ServiceKpi(
             label: 'Movies',
             value: '2',
-            icon: Icons.movie_rounded,
+            icon: Symbols.movie_rounded,
             members: {1, 2},
           ),
         ],
@@ -228,7 +229,7 @@ void main() {
           const ServiceKpi(
             label: 'Movies',
             value: '1',
-            icon: Icons.movie_rounded,
+            icon: Symbols.movie_rounded,
             note: 'yours only',
             members: {2},
           ),

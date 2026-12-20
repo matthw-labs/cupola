@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -297,8 +298,8 @@ class _ManualImportReviewScreenState
               : 'Select all ready files',
           icon: Icon(
             state.allReadySelected
-                ? Icons.deselect_rounded
-                : Icons.select_all_rounded,
+                ? Symbols.deselect_rounded
+                : Symbols.select_all_rounded,
           ),
           onPressed: state.selectAllItems.isEmpty || state.isLoadingItems
               ? null
@@ -311,7 +312,7 @@ class _ManualImportReviewScreenState
         // control that changes what is on the list lives next to the list.
         IconButton(
           tooltip: 'Rescan folder',
-          icon: const Icon(Icons.refresh_rounded),
+          icon: const Icon(Symbols.refresh_rounded),
           onPressed: state.isLoadingItems
               ? null
               : () => ref
@@ -353,7 +354,7 @@ class _ManualImportReviewScreenState
     if (state.error != null && state.items.isEmpty) {
       return AppEmptyStatePage(
         emptyState: AppEmptyState(
-          icon: Icons.cloud_off_rounded,
+          icon: Symbols.cloud_off_rounded,
           title: 'Scan failed',
           message: state.error,
           accentColor: service.accent,
@@ -362,7 +363,7 @@ class _ManualImportReviewScreenState
                 .read(manualImportFlowProvider.notifier)
                 .loadSelectedFolderItems(),
             icon: const Icon(
-              Icons.refresh_rounded,
+              Symbols.refresh_rounded,
               size: DesignTokens.sizeIcon,
             ),
             label: const Text('Scan again'),
@@ -374,7 +375,7 @@ class _ManualImportReviewScreenState
     if (state.items.isEmpty) {
       return AppEmptyStatePage(
         emptyState: AppEmptyState(
-          icon: Icons.movie_filter_outlined,
+          icon: Symbols.movie_filter_rounded,
           title: 'No importable files',
           message:
               '${service.title} found nothing to import in this folder. '
@@ -383,7 +384,7 @@ class _ManualImportReviewScreenState
           action: FilledButton.tonalIcon(
             onPressed: () => context.pop(),
             icon: const Icon(
-              Icons.folder_open_rounded,
+              Symbols.folder_open_rounded,
               size: DesignTokens.sizeIcon,
             ),
             label: const Text('Choose another folder'),
@@ -577,8 +578,8 @@ class _ManualImportReviewScreenState
       rows.add(
         AppEmptyState.compact(
           icon: searching
-              ? Icons.search_off_rounded
-              : Icons.filter_alt_off_rounded,
+              ? Symbols.search_off_rounded
+              : Symbols.filter_alt_off_rounded,
           title: searching
               ? 'No files match "${query.trim()}"'
               : 'Every file is filtered out',
@@ -592,7 +593,7 @@ class _ManualImportReviewScreenState
               : FilledButton.tonalIcon(
                   onPressed: () => setState(_hidden.clear),
                   icon: const Icon(
-                    Icons.visibility_rounded,
+                    Symbols.visibility_rounded,
                     size: DesignTokens.sizeIcon,
                   ),
                   label: Text('Show all $totalCount files'),
@@ -689,7 +690,7 @@ class _ManualImportReviewScreenState
                   items: picked,
                 ),
                 icon: const Icon(
-                  Icons.auto_fix_high_rounded,
+                  Symbols.auto_fix_high_rounded,
                   size: DesignTokens.sizeIconS,
                 ),
                 label: Text('Assign ${picked.length}'),
@@ -1042,7 +1043,7 @@ class _FilterField extends StatelessWidget {
         decoration: InputDecoration(
           hintText: 'Filter $total files',
           prefixIcon: Icon(
-            Icons.search_rounded,
+            Symbols.search_rounded,
             size: DesignTokens.sizeIcon,
             color: colorScheme.onSurfaceVariant,
           ),
@@ -1053,7 +1054,7 @@ class _FilterField extends StatelessWidget {
                 : IconButton(
                     tooltip: 'Clear filter',
                     icon: const Icon(
-                      Icons.close_rounded,
+                      Symbols.close_rounded,
                       size: DesignTokens.sizeIcon,
                     ),
                     onPressed: () {
@@ -1110,10 +1111,10 @@ class _LastImportBanner extends StatelessWidget {
           children: [
             Icon(
               command.isActive
-                  ? Icons.drive_file_move_rounded
+                  ? Symbols.drive_file_move_rounded
                   : command.isFailure
-                  ? Icons.error_outline_rounded
-                  : Icons.check_circle_outline_rounded,
+                  ? Symbols.error_rounded
+                  : Symbols.check_circle_rounded,
               size: DesignTokens.sizeIcon,
               color: tone,
             ),
@@ -1317,7 +1318,7 @@ class _ScannedFolderLine extends StatelessWidget {
           children: [
             ExcludeSemantics(
               child: Icon(
-                Icons.folder_rounded,
+                Symbols.folder_rounded,
                 size: DesignTokens.sizeIconXxs,
                 color: ServiceTheme.onTint(
                   service.accent,
@@ -1385,7 +1386,7 @@ class _InlineError extends StatelessWidget {
           child: Row(
             children: [
               Icon(
-                Icons.error_outline_rounded,
+                Symbols.error_rounded,
                 size: DesignTokens.sizeIconXs,
                 color: tone,
               ),

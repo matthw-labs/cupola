@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_breakpoints.dart';
@@ -371,7 +372,7 @@ class _AccountButton extends ConsumerWidget {
         ),
         child: initial == null
             ? Icon(
-                Icons.person_outline_rounded,
+                Symbols.person_rounded,
                 color: room.ink,
                 size: DesignTokens.sizeIcon,
               )

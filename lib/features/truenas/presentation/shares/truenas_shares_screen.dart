@@ -3,6 +3,7 @@ import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
@@ -100,8 +101,8 @@ class _ServiceStateBanner extends ConsumerWidget {
           children: [
             Icon(
               running
-                  ? Icons.check_circle_rounded
-                  : Icons.pause_circle_outline_rounded,
+                  ? Symbols.check_circle_rounded
+                  : Symbols.pause_circle_rounded,
               size: DesignTokens.sizeIconXs,
               // A protocol nobody turned on is neutral: not running is the
               // normal state for two of the three on most servers.
@@ -486,7 +487,7 @@ class _ShareTabScaffold extends ConsumerWidget {
                 heroTag: null,
                 tooltip: 'New',
                 onPressed: onPressed,
-                child: annotate(const Icon(Icons.add_rounded)),
+                child: annotate(const Icon(Symbols.add_rounded)),
               ),
             ),
           ),
@@ -557,7 +558,7 @@ class _ShareRow extends ConsumerWidget {
                 area: area,
                 verbPhrase: 'edit $noun',
                 icon: const Icon(
-                  Icons.edit_outlined,
+                  Symbols.edit_rounded,
                   size: DesignTokens.sizeIcon,
                 ),
                 tooltip: 'Edit',
@@ -569,7 +570,7 @@ class _ShareRow extends ConsumerWidget {
               verbPhrase: 'delete $noun',
               // Neutral, like Edit beside it: the confirmation says what goes.
               icon: const Icon(
-                Icons.delete_outline_rounded,
+                Symbols.delete_rounded,
                 size: DesignTokens.sizeIcon,
               ),
               tooltip: 'Delete share',

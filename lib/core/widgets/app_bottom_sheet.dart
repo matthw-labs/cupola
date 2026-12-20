@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_elevation.dart';
@@ -123,7 +124,7 @@ class AppSheetHeader extends StatelessWidget {
         ?trailing,
         if (showClose)
           IconButton(
-            icon: const Icon(Icons.close_rounded),
+            icon: const Icon(Symbols.close_rounded),
             onPressed: () => Navigator.of(context).maybePop(),
             tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
           ),

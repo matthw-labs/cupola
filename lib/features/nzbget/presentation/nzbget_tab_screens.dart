@@ -3,6 +3,7 @@ import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -103,7 +104,7 @@ class _NzbgetHistoryScreenState extends ConsumerState<NzbgetHistoryScreen> {
                   items.where((item) => item.id.toString() == id).toList(),
             ),
       serviceName: 'NZBGet history',
-      emptyIcon: Icons.history_rounded,
+      emptyIcon: Symbols.history_rounded,
       emptyTitle: id == null
           ? switch (_filter) {
               NzbgetHistoryFilter.all => 'No download history',
@@ -139,7 +140,7 @@ class NzbgetFeedsScreen extends ConsumerWidget {
       topPadding: topPadding,
       value: ref.watch(nzbgetFeedsProvider),
       serviceName: 'NZBGet feeds',
-      emptyIcon: Icons.rss_feed_rounded,
+      emptyIcon: Symbols.rss_feed_rounded,
       emptyTitle: 'No configured feeds',
       emptyMessage: 'Add an RSS feed in NZBGet to see it here.',
       onRetry: () => ref.invalidate(nzbgetFeedsProvider),
@@ -229,7 +230,7 @@ class _ServerConfigSection extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
       child: servers.isEmpty
           ? const AppEmptyState.inline(
-              icon: Icons.dns_outlined,
+              icon: Symbols.dns_rounded,
               title: 'No configured servers',
               message: 'Add a news server in NZBGet to see it here.',
             )
@@ -289,7 +290,7 @@ class _ServerConfigRow extends StatelessWidget {
           child: Row(
             children: [
               Icon(
-                Icons.dns_rounded,
+                Symbols.dns_rounded,
                 color: statusToneColor(theme.colorScheme, StatusTone.neutral),
                 size: DesignTokens.sizeIcon,
               ),
@@ -342,7 +343,7 @@ class NzbgetMessagesScreen extends ConsumerWidget {
       topPadding: topPadding,
       value: ref.watch(nzbgetMessagesProvider),
       serviceName: 'NZBGet messages',
-      emptyIcon: Icons.notes_rounded,
+      emptyIcon: Symbols.notes_rounded,
       emptyTitle: 'No messages',
       emptyMessage: 'NZBGet returned an empty screen log.',
       onRetry: () => ref.invalidate(nzbgetMessagesProvider),
@@ -376,9 +377,7 @@ class _HistoryRow extends StatelessWidget {
         : item.category;
     final when = formatDateTimeStamp(item.time);
     return _NzbgetRow(
-      icon: item.failed
-          ? Icons.error_outline_rounded
-          : Icons.download_done_rounded,
+      icon: item.failed ? Symbols.error_rounded : Symbols.download_done_rounded,
       color: color,
       title: item.name,
       detail: '$category\u00A0· $when',
@@ -407,7 +406,7 @@ class _FeedRow extends StatelessWidget {
         ? 'Every ${withUnit(feed.intervalMinutes, 'min')}'
         : 'Manual refresh';
     return _NzbgetRow(
-      icon: Icons.rss_feed_rounded,
+      icon: Symbols.rss_feed_rounded,
       color: color,
       title: name,
       detail: '$interval\u00A0· $category',
@@ -432,7 +431,9 @@ class _MessageRow extends StatelessWidget {
     final kind = message.kind.trim().isEmpty ? 'Message' : message.kind.trim();
     final when = formatDateTimeStamp(message.time);
     return _NzbgetRow(
-      icon: message.isFault ? Icons.warning_amber_rounded : Icons.notes_rounded,
+      icon: message.isFault
+          ? Symbols.warning_amber_rounded
+          : Symbols.notes_rounded,
       color: color,
       title: message.text.trim().isEmpty ? '—' : message.text.trim(),
       detail: when,

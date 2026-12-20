@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -64,7 +65,7 @@ class DockgeStackDetailScreen extends ConsumerWidget {
           if (isConfigured)
             IconButton(
               tooltip: 'Edit compose',
-              icon: const Icon(Icons.edit_note_rounded),
+              icon: const Icon(Symbols.edit_note_rounded),
               onPressed: () =>
                   context.push(ServiceRoutes.dockgeStackEdit(name)),
             ),
@@ -225,7 +226,7 @@ class _ActionBar extends ConsumerWidget {
       runSpacing: AppSpacing.m,
       children: [
         _ActionChip(
-          icon: Icons.play_arrow_rounded,
+          icon: Symbols.play_arrow_rounded,
           label: 'Start',
           color: accent,
           onTap: () => runDockgeStackAction(
@@ -238,7 +239,7 @@ class _ActionBar extends ConsumerWidget {
           ),
         ),
         _ActionChip(
-          icon: Icons.stop_rounded,
+          icon: Symbols.stop_rounded,
           label: 'Stop',
           color: accent,
           onTap: () => _confirmThenRun(
@@ -251,7 +252,7 @@ class _ActionBar extends ConsumerWidget {
           ),
         ),
         _ActionChip(
-          icon: Icons.restart_alt_rounded,
+          icon: Symbols.restart_alt_rounded,
           label: 'Restart',
           color: accent,
           onTap: () => _confirmThenRun(
@@ -264,7 +265,7 @@ class _ActionBar extends ConsumerWidget {
           ),
         ),
         _ActionChip(
-          icon: Icons.system_update_alt_rounded,
+          icon: Symbols.system_update_alt_rounded,
           label: 'Update',
           color: accent,
           onTap: () => _confirmThenRun(
@@ -277,7 +278,7 @@ class _ActionBar extends ConsumerWidget {
           ),
         ),
         _ActionChip(
-          icon: Icons.arrow_downward_rounded,
+          icon: Symbols.arrow_downward_rounded,
           label: 'Down',
           color: accent,
           onTap: () => _confirmThenRun(
@@ -290,7 +291,7 @@ class _ActionBar extends ConsumerWidget {
           ),
         ),
         _ActionChip(
-          icon: Icons.delete_outline_rounded,
+          icon: Symbols.delete_rounded,
           label: 'Delete stack',
           color: accent,
           onTap: () => _confirmDelete(context, ref),
@@ -418,7 +419,7 @@ class _ServiceStatusList extends StatelessWidget {
   Widget build(BuildContext context) {
     if (services.isEmpty) {
       return const AppEmptyState.compact(
-        icon: Icons.dns_rounded,
+        icon: Symbols.dns_rounded,
         title: 'No running services',
       );
     }
@@ -446,7 +447,7 @@ class _ServiceStatusList extends StatelessWidget {
             child: Row(
               children: [
                 Icon(
-                  Icons.widgets_rounded,
+                  Symbols.widgets_rounded,
                   size: DesignTokens.sizeIcon,
                   color: colorScheme.onSurfaceVariant,
                 ),

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -96,14 +97,14 @@ class _SettingsRegionScreenState extends ConsumerState<SettingsRegionScreen> {
               decoration: InputDecoration(
                 hintText: 'Search regions',
                 prefixIcon: const Icon(
-                  Icons.search_rounded,
+                  Symbols.search_rounded,
                   size: DesignTokens.sizeIcon,
                 ),
                 suffixIcon: _query.isEmpty
                     ? null
                     : IconButton(
                         icon: const Icon(
-                          Icons.clear_rounded,
+                          Symbols.clear_rounded,
                           size: DesignTokens.sizeIcon,
                         ),
                         tooltip: 'Clear search',
@@ -133,7 +134,7 @@ class _SettingsRegionScreenState extends ConsumerState<SettingsRegionScreen> {
             ],
             if (matches.isEmpty)
               AppEmptyState.compact(
-                icon: Icons.travel_explore_rounded,
+                icon: Symbols.travel_explore_rounded,
                 title: 'No matching region',
                 message: 'Try the country name or its two-letter code.',
               )

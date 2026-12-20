@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -262,7 +263,7 @@ class _PairOfferScreenState extends ConsumerState<PairOfferScreen> {
           onPressed: () => _copy(link),
           style: retryInkStyle(theme.colorScheme),
           icon: Icon(
-            _copied ? Icons.check_rounded : Icons.link_rounded,
+            _copied ? Symbols.check_rounded : Symbols.link_rounded,
             size: DesignTokens.sizeIconS,
           ),
           label: Text(_copied ? 'Link copied' : 'Copy link'),
@@ -319,7 +320,7 @@ class _PairOfferScreenState extends ConsumerState<PairOfferScreen> {
     return [
       PairCodeSlot(
         child: Icon(
-          Icons.check_rounded,
+          Symbols.check_rounded,
           size: PairCodeSlot.side * 0.31,
           color: statusToneColor(
             colorScheme,
@@ -341,7 +342,7 @@ class _PairOfferScreenState extends ConsumerState<PairOfferScreen> {
     return [
       PairCodeSlot(
         child: Icon(
-          Icons.qr_code_2_rounded,
+          Symbols.qr_code_2_rounded,
           size: PairCodeSlot.side * 0.31,
           color: statusToneColor(
             colorScheme,

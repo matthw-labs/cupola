@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -525,7 +526,7 @@ class _Commands extends StatelessWidget {
           child: OutlinedButton.icon(
             onPressed: busy ? null : onStop,
             icon: Icon(
-              held ? Icons.play_arrow_rounded : Icons.stop_rounded,
+              held ? Symbols.play_arrow_rounded : Symbols.stop_rounded,
               size: DesignTokens.sizeIcon,
             ),
             label: Text(
@@ -539,10 +540,7 @@ class _Commands extends StatelessWidget {
       if (onRemove != null)
         OutlinedButton.icon(
           onPressed: busy ? null : onRemove,
-          icon: const Icon(
-            Icons.delete_outline_rounded,
-            size: DesignTokens.sizeIcon,
-          ),
+          icon: const Icon(Symbols.delete_rounded, size: DesignTokens.sizeIcon),
           label: const Text('Remove'),
         ),
     ];

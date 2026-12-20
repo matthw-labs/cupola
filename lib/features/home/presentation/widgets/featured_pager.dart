@@ -7,6 +7,7 @@ import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_elevation.dart';
@@ -570,7 +571,7 @@ class _FeaturedPagerState extends State<FeaturedPager>
           count: count,
           onTap: _togglePause,
           child: Icon(
-            _paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+            _paused ? Symbols.play_arrow_rounded : Symbols.pause_rounded,
             size: DesignTokens.sizeIcon,
             color: room.inkTertiary,
           ),
@@ -755,7 +756,7 @@ class _FeaturedControl extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+            paused ? Symbols.play_arrow_rounded : Symbols.pause_rounded,
             size: DesignTokens.sizeIconXs,
             color: room.inkTertiary,
           ),

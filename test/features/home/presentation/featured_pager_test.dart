@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/features/home/presentation/widgets/featured_pager.dart';
@@ -49,7 +50,7 @@ void main() {
                     lead: FeaturedAction(
                       'Resume',
                       () => acted.add('lead $i'),
-                      icon: Icons.play_arrow_rounded,
+                      icon: Symbols.play_arrow_rounded,
                     ),
                     second: FeaturedAction(
                       'Details',

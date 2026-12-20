@@ -253,6 +253,8 @@ class _RailItem extends StatelessWidget {
                 child: Icon(
                   lit ? destination.selectedIcon : destination.icon,
                   key: ValueKey(lit),
+                  fill: lit ? 1 : 0,
+                  weight: lit ? 500 : 400,
                   color: ink,
                   size: FloatingNavRail._iconSize,
                 ),

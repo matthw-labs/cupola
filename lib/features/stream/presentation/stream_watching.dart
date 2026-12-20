@@ -2,6 +2,7 @@ import 'package:dio/dio.dart' show CancelToken;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -170,8 +171,8 @@ class StreamWatchingSection extends ConsumerWidget {
             AsyncValue(:final value?) when value.isEmpty =>
               ServiceOverviewEmpty(
                 icon: shelf == StreamWatchingShelf.recentlyAdded
-                    ? Icons.new_releases_outlined
-                    : Icons.play_circle_outline_rounded,
+                    ? Symbols.new_releases_rounded
+                    : Symbols.play_circle_rounded,
                 label: streamWatchingEmptyLine(shelf),
               ),
             AsyncValue(:final value?) =>
@@ -221,7 +222,7 @@ class _ViewerQuestion extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            Icons.person_outline_rounded,
+            Symbols.person_rounded,
             size: DesignTokens.sizeIcon,
             color: room.inkSecondary,
           ),
@@ -414,8 +415,8 @@ class StreamWatchingRail extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: ServiceOverviewEmpty(
             icon: wide
-                ? Icons.play_circle_outline_rounded
-                : Icons.new_releases_outlined,
+                ? Symbols.play_circle_rounded
+                : Symbols.new_releases_rounded,
             label: streamWatchingEmptyLine(shelf),
           ),
         ),

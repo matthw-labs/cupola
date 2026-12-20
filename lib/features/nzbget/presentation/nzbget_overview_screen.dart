@@ -6,6 +6,7 @@ import 'package:cupola/core/utils/sample_age.dart';
 import 'package:cupola/core/status/read_age.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_overview_provider.dart';
@@ -149,7 +150,7 @@ class _HistoryAttention extends ConsumerWidget {
         skeleton: const ServiceOverviewRowsSkeleton(rows: 2),
         isEmpty: (value) => value.failed + value.warned == 0,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.check_circle_outline_rounded,
+          icon: Symbols.check_circle_rounded,
           label: 'Nothing stuck or errored',
         ),
         // A failure was drawn above, as the notice, so the list that gets here
@@ -214,7 +215,7 @@ class _HistorySection extends ConsumerWidget {
         // A resting state wears no alarm chrome: a day with nothing finished on
         // it is not an error.
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.history_rounded,
+          icon: Symbols.history_rounded,
           label: 'Nothing finished today',
         ),
         data: (value) => Column(
@@ -311,7 +312,7 @@ class _QueueSection extends ConsumerWidget {
         skeleton: const ServiceOverviewRowsSkeleton(rows: 2),
         isEmpty: (value) => value.rows.isEmpty,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.download_done_rounded,
+          icon: Symbols.download_done_rounded,
           label: 'Nothing in the queue',
         ),
         data: (value) => Column(
@@ -420,7 +421,7 @@ class _DiskRow extends StatelessWidget {
     return ServiceOverviewRow(
       spoken: fact.spoken,
       leading: Icon(
-        Icons.sd_storage_outlined,
+        Symbols.sd_storage_rounded,
         size: DesignTokens.sizeIcon,
         color: tone,
       ),

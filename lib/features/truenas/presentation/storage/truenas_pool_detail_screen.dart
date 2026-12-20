@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -70,7 +71,7 @@ class TrueNasPoolDetailScreen extends ConsumerWidget {
               area: TrueNasCapabilityArea.scrubRun.key,
               verbPhrase: 'start a scrub',
               tooltip: 'Start scrub',
-              icon: const Icon(Icons.cleaning_services_outlined),
+              icon: const Icon(Symbols.cleaning_services_rounded),
               onTap: () => runPoolScrub(context, ref, poolName),
             ),
         ],
@@ -445,7 +446,7 @@ class _MemberRow extends StatelessWidget {
           child: Row(
             children: [
               Icon(
-                Icons.storage_rounded,
+                Symbols.storage_rounded,
                 size: DesignTokens.sizeIconXs,
                 color: muted,
               ),
@@ -484,7 +485,7 @@ class _MemberRow extends StatelessWidget {
                 ),
               const SizedBox(width: AppSpacing.xs),
               Icon(
-                Icons.chevron_right_rounded,
+                Symbols.chevron_right_rounded,
                 size: DesignTokens.sizeIcon,
                 color: muted,
               ),

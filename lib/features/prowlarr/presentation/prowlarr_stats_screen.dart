@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
@@ -44,7 +45,7 @@ class _ProwlarrStatsScreenState extends ConsumerState<ProwlarrStatsScreen> {
       isEmpty: (value) => value.indexers.isEmpty,
       emptyBuilder: const AppEmptyStatePage(
         emptyState: AppEmptyState(
-          icon: Icons.query_stats_rounded,
+          icon: Symbols.query_stats_rounded,
           title: 'No indexer activity',
           message: 'Prowlarr reported no indexer statistics for this window.',
         ),

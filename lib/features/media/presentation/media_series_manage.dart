@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
@@ -302,7 +303,7 @@ class MediaSeriesManage extends ConsumerWidget {
       title: removal.title,
       message: removal.message,
       note: mediaKey == null ? null : mediaWatchedByNote(ref, mediaKey!),
-      icon: Icons.delete_outline_rounded,
+      icon: Symbols.delete_rounded,
       cancelLabel: 'Keep it',
       confirmLabel: removal.confirm(deleteFiles: false, exclude: false),
       confirmLabelFor: (checked) => removal.confirm(

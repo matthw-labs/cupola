@@ -4,6 +4,7 @@ library;
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/utils/episode_code.dart';
@@ -28,7 +29,7 @@ Widget _radarrPage({Widget? band}) {
   final accent = ServiceKey.radarr.accent;
   return MediaDetailView(
     accent: accent,
-    heroFallbackIcon: Icons.movie_outlined,
+    heroFallbackIcon: Symbols.movie_rounded,
     posterUrl: CatalogArt.poster,
     backdropUrl: CatalogArt.backdrop,
     title: 'Nosferatu',
@@ -103,13 +104,13 @@ Widget _sonarrPage({Widget? band}) {
   const partial = MediaStatusInfo(availability: MediaAvailability.partial);
   return MediaDetailView(
     accent: accent,
-    heroFallbackIcon: Icons.tv_outlined,
+    heroFallbackIcon: Symbols.tv_rounded,
     title: 'The Adventures of Sherlock Holmes',
     staggerSections: false,
     posterRow: MediaDetailPosterRow(
       posterCard: const MediaPosterCard(
         heroTag: 'series_2_0',
-        fallbackIcon: Icons.tv_outlined,
+        fallbackIcon: Symbols.tv_rounded,
       ),
       statusBadge: const StatusBadge(info: partial),
       title: 'The Adventures of Sherlock Holmes',
@@ -188,7 +189,7 @@ Widget _labels(BuildContext context) {
   final bazarr = ServiceKey.bazarr.accent;
   Widget column(Widget child) => SizedBox(width: 358, child: child);
   final refresh = IconButton(
-    icon: const Icon(Icons.refresh_rounded, size: 20),
+    icon: const Icon(Symbols.refresh_rounded, size: 20),
     tooltip: 'Refresh from Bazarr',
     onPressed: () {},
   );

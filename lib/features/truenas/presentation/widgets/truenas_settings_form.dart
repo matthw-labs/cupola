@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -682,7 +683,7 @@ class _TextRow extends StatelessWidget {
           suffixIcon: optional && value.text.isNotEmpty
               ? IconButton(
                   tooltip: 'Clear',
-                  icon: const Icon(Icons.clear_rounded),
+                  icon: const Icon(Symbols.clear_rounded),
                   onPressed: form._busy
                       ? null
                       : () {
@@ -725,7 +726,7 @@ class _ChoiceRow extends StatelessWidget {
             child: CircularProgressIndicator(strokeWidth: 2),
           )
         : canPick
-        ? const Icon(Icons.unfold_more_rounded, size: DesignTokens.sizeIconS)
+        ? const Icon(Symbols.unfold_more_rounded, size: DesignTokens.sizeIconS)
         : null;
     // Past 130% text the value stacks under the label, whole, the chevron
     // beside it. Below, the value sits at the row's end and wraps to a second
@@ -876,7 +877,7 @@ class _ChoiceLabel extends StatelessWidget {
         if (current) ...[
           const SizedBox(width: AppSpacing.m),
           Icon(
-            Icons.check_rounded,
+            Symbols.check_rounded,
             size: DesignTokens.sizeIcon,
             color: Theme.of(context).colorScheme.onSurface,
           ),
@@ -921,7 +922,7 @@ class _SearchableChoicesState extends State<_SearchableChoices> {
           child: TextField(
             onChanged: (value) => setState(() => _query = value),
             decoration: const InputDecoration(
-              prefixIcon: Icon(Icons.search_rounded),
+              prefixIcon: Icon(Symbols.search_rounded),
             ),
           ),
         ),
@@ -938,7 +939,7 @@ class _SearchableChoicesState extends State<_SearchableChoices> {
                   title: Text(choice.label),
                   trailing: isCurrent
                       ? Icon(
-                          Icons.check_rounded,
+                          Symbols.check_rounded,
                           size: DesignTokens.sizeIcon,
                           color: Theme.of(context).colorScheme.onSurface,
                         )
@@ -973,7 +974,10 @@ class _ReadOnlyRow extends StatelessWidget {
         alignment: Alignment.centerLeft,
       ),
       onPressed: () => openTrueNasWebUi(context, form.ref, field.webPath),
-      icon: const Icon(Icons.open_in_new_rounded, size: DesignTokens.sizeIconS),
+      icon: const Icon(
+        Symbols.open_in_new_rounded,
+        size: DesignTokens.sizeIconS,
+      ),
       label: const Text('Change in TrueNAS'),
     );
     if (_largeText(context)) {
@@ -1050,7 +1054,7 @@ class TrueNasChangeReviewSheet extends StatelessWidget {
                 ),
               ),
               Icon(
-                Icons.arrow_forward_rounded,
+                Symbols.arrow_forward_rounded,
                 size: DesignTokens.sizeIconXs,
                 color: dim,
               ),
@@ -1082,7 +1086,7 @@ class TrueNasChangeReviewSheet extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.only(top: AppSpacing.x2s),
                     child: Icon(
-                      Icons.warning_amber_rounded,
+                      Symbols.warning_amber_rounded,
                       size: DesignTokens.sizeIconS,
                       color: statusToneColor(
                         Theme.of(context).colorScheme,

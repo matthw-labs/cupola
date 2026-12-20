@@ -33,7 +33,7 @@ A one-line primary centres its label. The title page's lead (*Play on Jellyfin*,
 
 ## The consumer provides
 
-The label (sentence case, a verb) and an optional leading icon (Material Icons Round, 18px). For a gated button, the `annotate` function the gate hands the builder, applied to the button's content.
+The label (sentence case, a verb) and an optional leading icon (Material Symbols Rounded, 18px). For a gated button, the `annotate` function the gate hands the builder, applied to the button's content.
 
 ## Semantics
 

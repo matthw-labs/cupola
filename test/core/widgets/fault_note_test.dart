@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/fault_note.dart';
@@ -33,7 +34,7 @@ void main() {
         );
 
         expect(
-          tester.widget<Icon>(find.byIcon(Icons.error_outline_rounded)).color,
+          tester.widget<Icon>(find.byIcon(Symbols.error_rounded)).color,
           statusToneColor(
             scheme,
             StatusTone.error,
@@ -54,7 +55,7 @@ void main() {
         );
 
         expect(
-          tester.widget<Icon>(find.byIcon(Icons.warning_amber_rounded)).color,
+          tester.widget<Icon>(find.byIcon(Symbols.warning_amber_rounded)).color,
           statusToneColor(scheme, StatusTone.warning),
         );
         expect(

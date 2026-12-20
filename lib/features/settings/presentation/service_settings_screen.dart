@@ -43,6 +43,7 @@ import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/stream/presentation/widgets/jellyfin_viewer_picker.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:cupola/core/widgets/section_header.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/onboarding/data/known_candidates_provider.dart';
@@ -970,7 +971,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
         : 'both saved addresses, their access and the credentials';
     final result = await showAppConfirmDialog(
       context: context,
-      icon: Icons.link_off_rounded,
+      icon: Symbols.link_off_rounded,
       title: 'Remove ${service.title}?',
       message:
           'This deletes $what for ${service.title}. Nothing on the server '
@@ -1138,7 +1139,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
                   context,
                   '${service.title} has no address away, so Cupola reaches it '
                   'only on your home Wi-Fi.',
-                  icon: Icons.home_rounded,
+                  icon: Symbols.home_rounded,
                 ),
                 const SizedBox(height: AppSpacing.gutter),
               ],
@@ -1283,7 +1284,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
                 const SizedBox(height: AppSpacing.m),
                 if (_isDirty)
                   _HeaderStatus(
-                    icon: Icons.edit_note_rounded,
+                    icon: Symbols.edit_note_rounded,
                     label: 'Unsaved changes',
                     color: colorScheme.onSurfaceVariant,
                   )
@@ -1293,7 +1294,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
                   // What happened on this device, amber: the field below is
                   // where it is pasted again.
                   _HeaderStatus(
-                    icon: Icons.key_off_rounded,
+                    icon: Symbols.key_off_rounded,
                     label: unreadSecret == UnreadSecret.access
                         ? 'Saved access unreadable'
                         : failureLabel(
@@ -1308,7 +1309,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
                   )
                 else if (isSignedOut)
                   _HeaderStatus(
-                    icon: Icons.logout_rounded,
+                    icon: Symbols.logout_rounded,
                     label: StateWord.signedOut.label,
                     color: statusToneColor(
                       colorScheme,
@@ -1318,7 +1319,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
                   )
                 else
                   _HeaderStatus(
-                    icon: Icons.add_link_rounded,
+                    icon: Symbols.add_link_rounded,
                     label: 'Not set up yet',
                     color: colorScheme.onSurfaceVariant,
                   ),
@@ -1440,7 +1441,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
               ),
             )
           : const Icon(
-              Icons.wifi_tethering_rounded,
+              Symbols.wifi_tethering_rounded,
               size: DesignTokens.sizeIcon,
             ),
       label: Text(_testing ? 'Testing…' : 'Test connection'),
@@ -1535,7 +1536,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
         : 'Cupola tries it first, and uses it whenever it answers.';
     return _ResultPanel(
       tone: StatusTone.info,
-      icon: Icons.info_rounded,
+      icon: Symbols.info_rounded,
       title: 'Not checked from here',
       lines: [sentence],
       addresses: [_addressLine(route, inUse)],
@@ -1617,7 +1618,9 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
     final other = result.isConnected ? null : result.answered;
     final banner = _ResultPanel(
       tone: tone,
-      icon: result.isConnected ? Icons.check_circle_rounded : presentation.icon,
+      icon: result.isConnected
+          ? Symbols.check_circle_rounded
+          : presentation.icon,
       title: result.isConnected
           ? 'Answering'
           : other != null
@@ -1696,7 +1699,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
           child: TextButton.icon(
             onPressed: _openLocalNetworkSettings,
             icon: const Icon(
-              Icons.settings_rounded,
+              Symbols.settings_rounded,
               size: DesignTokens.sizeIconS,
             ),
             label: const Text('Open Settings'),
@@ -1850,7 +1853,10 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
             'Short. This is what tells it apart in search, in the queue, and '
             'before every add.',
         helperMaxLines: 2,
-        prefixIcon: const Icon(Icons.sell_rounded, size: DesignTokens.sizeIcon),
+        prefixIcon: const Icon(
+          Symbols.sell_rounded,
+          size: DesignTokens.sizeIcon,
+        ),
       ),
       validator: (value) {
         final name = (value ?? '').trim();
@@ -1908,7 +1914,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
               ),
             SettingsCard.grouped(
               leading: const Icon(
-                Icons.add_rounded,
+                Symbols.add_rounded,
                 size: DesignTokens.sizeIcon,
               ),
               title: 'Add another ${service.title}',
@@ -1944,7 +1950,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
         // unreachable and nothing else, and the confirmation says what goes.
         SettingsCard.grouped(
           leading: const Icon(
-            Icons.link_off_rounded,
+            Symbols.link_off_rounded,
             size: DesignTokens.sizeIcon,
           ),
           title: 'Remove ${service.title}',
@@ -1985,7 +1991,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
               foregroundColor: CupolaThemeColors.of(context).dimText,
             )
           : null,
-      icon: const Icon(Icons.check_rounded, size: DesignTokens.sizeIcon),
+      icon: const Icon(Symbols.check_rounded, size: DesignTokens.sizeIcon),
       label: const Text('Save'),
     );
   }
@@ -2016,7 +2022,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
   Widget _buildInfoNote(
     BuildContext context,
     String message, {
-    IconData icon = Icons.info_rounded,
+    IconData icon = Symbols.info_rounded,
   }) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
@@ -2246,7 +2252,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
               Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.x2s),
                 child: Icon(
-                  Icons.verified_user_rounded,
+                  Symbols.verified_user_rounded,
                   size: DesignTokens.sizeIconXs,
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -2289,7 +2295,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
 
     final result = await showAppConfirmDialog(
       context: context,
-      icon: Icons.gpp_bad_rounded,
+      icon: Symbols.gpp_bad_rounded,
       title: 'Forget this certificate?',
       message: sharedWith.isEmpty
           ? 'The next connection to this address will need to be trusted '
@@ -2321,7 +2327,8 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
     final chosen = ref.watch(streamPlayerChoiceOf(service));
     return SettingsCard.grouped(
       leading: const Icon(
-        Icons.play_circle_rounded,
+        Symbols.play_circle_rounded,
+        fill: 1,
         size: DesignTokens.sizeIcon,
       ),
       title: 'Play with',
@@ -2338,7 +2345,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
       children: [
         SettingsCard.grouped(
           leading: const Icon(
-            Icons.qr_code_2_rounded,
+            Symbols.qr_code_2_rounded,
             size: DesignTokens.sizeIcon,
           ),
           title: 'Invite someone',
@@ -2455,8 +2462,8 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
               IconButton(
                 icon: Icon(
                   _revealApiKey
-                      ? Icons.visibility_off_rounded
-                      : Icons.visibility_rounded,
+                      ? Symbols.visibility_off_rounded
+                      : Symbols.visibility_rounded,
                   size: DesignTokens.sizeIcon,
                 ),
                 onPressed: () => setState(() => _revealApiKey = !_revealApiKey),
@@ -2466,7 +2473,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
               ),
               IconButton(
                 icon: const Icon(
-                  Icons.copy_rounded,
+                  Symbols.content_copy_rounded,
                   size: DesignTokens.sizeIcon,
                 ),
                 onPressed: _copyApiKey,
@@ -2884,7 +2891,7 @@ class _JellyfinQueryKeyWarning extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.x2s),
             child: Icon(
-              Icons.info_rounded,
+              Symbols.info_rounded,
               size: DesignTokens.sizeIconXs,
               color: color,
             ),

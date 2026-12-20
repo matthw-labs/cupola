@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -520,7 +521,8 @@ class _BazarrWantedEmpty extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.check_circle_outline_rounded,
+              Symbols.check_circle_rounded,
+              opticalSize: DesignTokens.sizeIconXl,
               size: DesignTokens.sizeIconXl,
               color: statusToneColor(colorScheme, StatusTone.success),
             ),

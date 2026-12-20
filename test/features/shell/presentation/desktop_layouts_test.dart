@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/capability/audience.dart';
 import 'package:cupola/features/shell/domain/shell_audience.dart';
@@ -246,7 +247,7 @@ void main() {
 /// A spine with something identifiable in each region that matters.
 Widget _spine() => const MediaDetailView(
   title: 'A title',
-  heroFallbackIcon: Icons.movie_rounded,
+  heroFallbackIcon: Symbols.movie_rounded,
   body: MediaDetailBody(
     readout: Text('readout region'),
     operate: [MediaDetailSlot.box(child: Text('operate region'))],

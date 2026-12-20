@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/role_gate_provider.dart';
@@ -126,7 +127,7 @@ class _PersonPageState extends ConsumerState<PersonPage> {
           SliverFillRemaining(
             hasScrollBody: false,
             child: AppEmptyState(
-              icon: Icons.person_off_rounded,
+              icon: Symbols.person_off_rounded,
               title: 'No details for this person',
               message: namesSeerr
                   ? 'Seerr answered, but it has no record of them.'

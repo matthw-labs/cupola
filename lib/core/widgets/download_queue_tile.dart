@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -663,7 +664,7 @@ class DownloadQueueActionsMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PopupMenuButton<DownloadQueueCommand>(
-      icon: const Icon(Icons.more_vert_rounded, size: DesignTokens.sizeIcon),
+      icon: const Icon(Symbols.more_vert_rounded, size: DesignTokens.sizeIcon),
       tooltip: 'Actions for $subject',
       onSelected: onCommand,
       itemBuilder: (context) => [

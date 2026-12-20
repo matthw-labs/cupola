@@ -38,6 +38,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/lifecycle/gated_poll.dart';
 import 'package:cupola/core/providers/provider_retry.dart';
@@ -168,13 +169,13 @@ List<UnraidSystemFact> unraidSystemFacts(
     UnraidSystemFact(
       label: 'Uptime',
       value: uptime ?? '—',
-      icon: Icons.schedule_rounded,
+      icon: Symbols.schedule_rounded,
     ),
     UnraidSystemFact(
       label: 'Release',
       value: release.isEmpty ? '—' : release,
       // Not the chip: that is Memory's, two rows up.
-      icon: Icons.info_outline_rounded,
+      icon: Symbols.info_rounded,
     ),
   ]);
 }
@@ -257,13 +258,13 @@ List<UnraidSystemFact> unraidMetricFacts(AsyncValue<UnraidMetrics> metrics) {
     UnraidSystemFact(
       label: 'CPU',
       value: cpu == null ? Lexicon.noFigure : formatPercent(cpu),
-      icon: Icons.speed_rounded,
+      icon: Symbols.speed_rounded,
     ),
     UnraidSystemFact(
       label: 'Memory',
       value: memoryWords,
       spokenValue: spokenFromDotted(memoryWords),
-      icon: Icons.memory_rounded,
+      icon: Symbols.memory_rounded,
     ),
   ]);
 }

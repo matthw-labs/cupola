@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -23,7 +24,7 @@ Future<Set<int>?> showProwlarrCategoryPicker({
     context: context,
     title: 'Categories',
     subtitle: 'Show indexers that cover any of these',
-    icon: Icons.category_outlined,
+    icon: Symbols.category_rounded,
     accent: ServiceKey.prowlarr.accent,
     showClose: true,
     initialSize: 0.7,

@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/cross_service_action.dart';
@@ -53,7 +54,7 @@ List<CatalogScene> _scenes(CatalogPlatform platform) => [
       children: [
         FilledButton.icon(
           onPressed: () {},
-          icon: const Icon(Icons.download_rounded),
+          icon: const Icon(Symbols.download_rounded),
           label: const Text('Grab'),
         ),
         OutlinedButton(onPressed: () {}, child: const Text('Choose a release')),
@@ -74,12 +75,12 @@ List<CatalogScene> _scenes(CatalogPlatform platform) => [
           heroTag: null,
           onPressed: () {},
           tooltip: 'New',
-          child: const Icon(Icons.add_rounded),
+          child: const Icon(Symbols.add_rounded),
         ),
         FloatingActionButton.extended(
           heroTag: null,
           onPressed: () {},
-          icon: const Icon(Icons.add_rounded),
+          icon: const Icon(Symbols.add_rounded),
           label: const Text('Dataset'),
         ),
       ],
@@ -96,7 +97,7 @@ List<CatalogScene> _scenes(CatalogPlatform platform) => [
         _gated(
           (onPressed, annotate) => FilledButton.icon(
             onPressed: onPressed,
-            icon: annotate(const Icon(Icons.play_arrow_rounded)),
+            icon: annotate(const Icon(Symbols.play_arrow_rounded)),
             label: annotate(const Text('Start')),
           ),
         ),
@@ -164,7 +165,7 @@ List<CatalogScene> _scenes(CatalogPlatform platform) => [
       children: [
         FilledButton.icon(
           onPressed: () {},
-          icon: const Icon(Icons.search_rounded),
+          icon: const Icon(Symbols.search_rounded),
           label: const Text('Search every monitored episode in this season'),
         ),
         OutlinedButton(
@@ -189,7 +190,7 @@ List<CatalogScene> _scenes(CatalogPlatform platform) => [
       children: [
         FilledButton.icon(
           onPressed: () {},
-          icon: const Icon(Icons.download_rounded),
+          icon: const Icon(Symbols.download_rounded),
           label: const Text('Grab'),
         ),
         OutlinedButton(onPressed: () {}, child: const Text('Choose a release')),
@@ -197,7 +198,7 @@ List<CatalogScene> _scenes(CatalogPlatform platform) => [
         _gated(
           (onPressed, annotate) => FilledButton.icon(
             onPressed: onPressed,
-            icon: annotate(const Icon(Icons.play_arrow_rounded)),
+            icon: annotate(const Icon(Symbols.play_arrow_rounded)),
             label: annotate(const Text('Start')),
           ),
         ),

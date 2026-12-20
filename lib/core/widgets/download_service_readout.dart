@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -52,7 +53,7 @@ class DownloadServiceReadout extends StatelessWidget {
     final main = _Figure(
       label: 'Download speed',
       value: download?.value,
-      icon: Icons.south_rounded,
+      icon: Symbols.south_rounded,
       style: AppType.figureHero,
       loading: loading,
       valueScaler: TextScaleMetrics.displayScalerOf(context),
@@ -60,7 +61,7 @@ class DownloadServiceReadout extends StatelessWidget {
     final side = _Figure(
       label: torrent ? 'Upload speed' : 'Left in queue',
       value: secondary?.value,
-      icon: torrent ? Icons.north_rounded : null,
+      icon: torrent ? Symbols.north_rounded : null,
       style: AppType.figure,
       loading: loading,
     );

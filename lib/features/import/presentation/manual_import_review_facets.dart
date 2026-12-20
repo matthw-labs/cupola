@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -162,7 +163,9 @@ class _FacetChip extends StatelessWidget {
                         // and colour, so it survives greyscale and colour
                         // blindness, and so a struck eye, not a missing chip,
                         // is what says "these are out of the list".
-                        shown ? _iconFor(facet) : Icons.visibility_off_rounded,
+                        shown
+                            ? _iconFor(facet)
+                            : Symbols.visibility_off_rounded,
                         size: DesignTokens.sizeIconXxs,
                         color: foreground,
                       ),
@@ -194,10 +197,10 @@ class _FacetChip extends StatelessWidget {
   /// to be told apart at a glance.
   IconData _iconFor(ManualImportFacet facet) {
     return switch (facet) {
-      ManualImportFacet.ready => Icons.check_circle_rounded,
-      ManualImportFacet.attention => Icons.warning_amber_rounded,
-      ManualImportFacet.imported => Icons.library_add_check_rounded,
-      ManualImportFacet.other => Icons.insert_drive_file_outlined,
+      ManualImportFacet.ready => Symbols.check_circle_rounded,
+      ManualImportFacet.attention => Symbols.warning_amber_rounded,
+      ManualImportFacet.imported => Symbols.library_add_check_rounded,
+      ManualImportFacet.other => Symbols.insert_drive_file_rounded,
     };
   }
 }

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -334,7 +335,7 @@ class LibrarySelectionMark extends StatelessWidget {
         ),
         child: selected
             ? Icon(
-                Icons.check_rounded,
+                Symbols.check_rounded,
                 size: size * 0.6,
                 color: colorScheme.onPrimary,
               )

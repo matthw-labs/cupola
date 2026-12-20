@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/api/arr_bulk.dart';
 import 'package:cupola/core/api/arr_detail_actions_mixin.dart';
@@ -330,7 +331,7 @@ class _AuthorPageState extends ConsumerState<AuthorPage>
                             ? null
                             : () => _searchBook(book, name: name),
                         icon: const Icon(
-                          Icons.search_rounded,
+                          Symbols.search_rounded,
                           size: DesignTokens.sizeIcon,
                         ),
                         label: const Text('Search for this book'),
@@ -608,7 +609,7 @@ class _AuthorPageState extends ConsumerState<AuthorPage>
         if (shelf != null && shelf.wanted.isNotEmpty)
           MediaOverflowAction(
             label: 'Search for every wanted book',
-            icon: Icons.manage_search_rounded,
+            icon: Symbols.manage_search_rounded,
             onInvoke: () => triggerSearch(
               context: context,
               serviceName: name,
@@ -619,12 +620,12 @@ class _AuthorPageState extends ConsumerState<AuthorPage>
         if (import != null)
           MediaOverflowAction(
             label: 'Import files',
-            icon: Icons.drive_folder_upload_outlined,
+            icon: Symbols.drive_folder_upload_rounded,
             onInvoke: import,
           ),
         MediaOverflowAction.destructive(
           label: 'Remove from $name',
-          icon: Icons.delete_outline_rounded,
+          icon: Symbols.delete_rounded,
           onInvoke: () => _remove(author, name: name),
         ),
       ],
@@ -644,7 +645,7 @@ class _AuthorPageState extends ConsumerState<AuthorPage>
       context: context,
       title: removal.title,
       message: removal.message,
-      icon: Icons.delete_outline_rounded,
+      icon: Symbols.delete_rounded,
       cancelLabel: 'Keep them',
       confirmLabel: removal.confirm(deleteFiles: false, exclude: false),
       confirmLabelFor: (checked) => removal.confirm(
@@ -733,7 +734,7 @@ class _RetiredNote extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.x2s),
             child: Icon(
-              Icons.info_outline_rounded,
+              Symbols.info_rounded,
               size: DesignTokens.sizeIconXs,
               color: info,
             ),

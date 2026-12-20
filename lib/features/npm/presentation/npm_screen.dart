@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -378,7 +379,7 @@ class _AccessListList extends ConsumerWidget {
                     if (list.passAuth) 'basic auth',
                   ].join(dotSeparator);
                   return _NpmReadOnlyTile(
-                    icon: Icons.shield_outlined,
+                    icon: Symbols.shield_rounded,
                     title: list.name,
                     detail: detail,
                   );
@@ -428,7 +429,7 @@ class _AuditLogList extends ConsumerWidget {
                       ? null
                       : formatRelativeDateTime(entry.createdOn!);
                   return _NpmReadOnlyTile(
-                    icon: Icons.history_rounded,
+                    icon: Symbols.history_rounded,
                     title: '${_capitalised(entry.action)}\u00A0· $target',
                     detail: [_capitalised(type), ?time].join(dotSeparator),
                   );
@@ -540,7 +541,7 @@ class NpmDefaultAdminWarning extends ConsumerWidget {
         child: Row(
           children: [
             Icon(
-              Icons.gpp_maybe_rounded,
+              Symbols.gpp_maybe_rounded,
               color: tone,
               size: DesignTokens.sizeIcon,
             ),
@@ -757,7 +758,7 @@ class _ProxyHostMenu extends ConsumerWidget {
     );
 
     return PopupMenuButton<String>(
-      icon: const Icon(Icons.more_vert_rounded, size: DesignTokens.sizeIcon),
+      icon: const Icon(Symbols.more_vert_rounded, size: DesignTokens.sizeIcon),
       tooltip: 'Actions for ${host.primaryDomain}',
       onSelected: (value) {
         switch (value) {
@@ -939,7 +940,7 @@ class _CertificateTile extends ConsumerWidget {
           child: Row(
             children: [
               Icon(
-                Icons.lock_outline_rounded,
+                Symbols.lock_rounded,
                 size: DesignTokens.sizeIcon,
                 color: tone,
               ),
@@ -1088,8 +1089,8 @@ class _SimpleHostTile extends StatelessWidget {
             children: [
               Icon(
                 host.hasConfigError
-                    ? Icons.error_outline_rounded
-                    : Icons.subdirectory_arrow_right_rounded,
+                    ? Symbols.error_rounded
+                    : Symbols.subdirectory_arrow_right_rounded,
                 size: DesignTokens.sizeIcon,
                 color: host.hasConfigError
                     ? statusToneColor(colorScheme, StatusTone.warning)

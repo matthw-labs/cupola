@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/ambient_background.dart';
 import 'package:cupola/core/widgets/app_empty_state.dart';
@@ -74,7 +75,7 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           const MediaDetailPlaceholderView.notFound(
-            icon: Icons.tv_off_rounded,
+            icon: Symbols.tv_off_rounded,
             title: 'Series not found in Bazarr',
             serviceName: 'Bazarr',
             accent: Colors.blue,
@@ -85,7 +86,7 @@ void main() {
       expect(find.byType(AppEmptyState), findsOneWidget);
       expect(find.byType(AppErrorState), findsNothing);
       expect(find.text('Series not found in Bazarr'), findsOneWidget);
-      expect(find.byIcon(Icons.tv_off_rounded), findsOneWidget);
+      expect(find.byIcon(Symbols.tv_off_rounded), findsOneWidget);
     });
 
     testWidgets('a failure offers a retry and reports the tap', (tester) async {
@@ -131,7 +132,7 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           MediaDetailPlaceholderView.notFound(
-            icon: Icons.tv_off_rounded,
+            icon: Symbols.tv_off_rounded,
             title: 'Series not found in Bazarr',
             message: 'Bazarr picks new titles up on its next sync.',
             serviceName: 'Bazarr',

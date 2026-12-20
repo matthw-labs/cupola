@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -44,7 +45,7 @@ Future<void> showManualImportAdjustSheet(
       children: [
         SettingsCard.grouped(
           leading: const Icon(
-            Icons.high_quality_rounded,
+            Symbols.high_quality_rounded,
             size: DesignTokens.sizeIcon,
           ),
           title: 'Quality',
@@ -58,7 +59,7 @@ Future<void> showManualImportAdjustSheet(
         ),
         SettingsCard.grouped(
           leading: const Icon(
-            Icons.translate_rounded,
+            Symbols.translate_rounded,
             size: DesignTokens.sizeIcon,
           ),
           title: 'Languages',
@@ -72,7 +73,7 @@ Future<void> showManualImportAdjustSheet(
         ),
         SettingsCard.grouped(
           leading: const Icon(
-            Icons.swap_horiz_rounded,
+            Symbols.swap_horiz_rounded,
             size: DesignTokens.sizeIcon,
           ),
           title: 'Change match',
@@ -109,12 +110,12 @@ Future<void> _showQualityPicker(
   await AppBottomSheet.show<void>(
     context: context,
     title: 'Select quality',
-    icon: Icons.high_quality_rounded,
+    icon: Symbols.high_quality_rounded,
     accent: service.accent,
     builder: (sheetContext) {
       if (options.isEmpty) {
         return const AppEmptyState.compact(
-          icon: Icons.high_quality_rounded,
+          icon: Symbols.high_quality_rounded,
           title: 'No quality options available',
         );
       }
@@ -155,12 +156,12 @@ Future<void> _showLanguagePicker(
   await AppBottomSheet.show<void>(
     context: context,
     title: 'Select languages',
-    icon: Icons.translate_rounded,
+    icon: Symbols.translate_rounded,
     accent: service.accent,
     builder: (sheetContext) {
       if (options.isEmpty) {
         return const AppEmptyState.compact(
-          icon: Icons.translate_rounded,
+          icon: Symbols.translate_rounded,
           title: 'No language options available',
         );
       }

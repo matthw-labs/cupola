@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/media_search_popup_menu.dart';
 import '../../test_helpers/tooltip_finders.dart';
@@ -19,7 +20,7 @@ void main() {
 
     expect(find.byType(PopupMenuButton<String>), findsNothing);
     expect(find.byType(IconButton), findsNothing);
-    expect(find.byIcon(Icons.search_rounded), findsNothing);
+    expect(find.byIcon(Symbols.search_rounded), findsNothing);
   });
 
   testWidgets('with one mechanism the tap runs it', (tester) async {

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -102,7 +103,7 @@ class _TransmissionTorrentDetailScreenState
           silentService: ServiceKey.transmission,
           onRetry: () => ref.invalidate(transmissionTorrentsProvider),
           data: (_) => const AppEmptyState.compact(
-            icon: Icons.search_off_rounded,
+            icon: Symbols.search_off_rounded,
             title: 'This torrent is not in Transmission',
             message: 'It may have been removed there.',
           ),
@@ -353,7 +354,7 @@ class _FileRow extends ConsumerWidget {
     final picked = await AppBottomSheet.show<({bool? wanted, int? priority})>(
       context: context,
       title: 'File',
-      icon: Icons.insert_drive_file_outlined,
+      icon: Symbols.insert_drive_file_rounded,
       builder: (ctx) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -362,7 +363,7 @@ class _FileRow extends ConsumerWidget {
             title: const Text('Wanted'),
             trailing: file.wanted
                 ? Icon(
-                    Icons.check_rounded,
+                    Symbols.check_rounded,
                     color: Theme.of(ctx).colorScheme.onSurface,
                     size: DesignTokens.sizeIcon,
                   )
@@ -374,7 +375,7 @@ class _FileRow extends ConsumerWidget {
             title: const Text('Not wanted'),
             trailing: !file.wanted
                 ? Icon(
-                    Icons.check_rounded,
+                    Symbols.check_rounded,
                     color: Theme.of(ctx).colorScheme.onSurface,
                     size: DesignTokens.sizeIcon,
                   )
@@ -388,7 +389,7 @@ class _FileRow extends ConsumerWidget {
               title: Text(entry.value),
               trailing: file.priority == entry.key
                   ? Icon(
-                      Icons.check_rounded,
+                      Symbols.check_rounded,
                       color: Theme.of(ctx).colorScheme.onSurface,
                       size: DesignTokens.sizeIcon,
                     )
@@ -642,7 +643,7 @@ class _ActionsTab extends ConsumerWidget {
             invalidate: transmissionReadAfterWrite,
           ),
           icon: Icon(
-            _stopped ? Icons.play_arrow_rounded : Icons.pause_rounded,
+            _stopped ? Symbols.play_arrow_rounded : Symbols.pause_rounded,
             size: DesignTokens.sizeIcon,
           ),
           label: Text(_stopped ? 'Start' : 'Stop'),
@@ -650,10 +651,7 @@ class _ActionsTab extends ConsumerWidget {
         const SizedBox(height: AppSpacing.m),
         FilledButton.icon(
           onPressed: () => _confirmRemove(context, ref),
-          icon: const Icon(
-            Icons.delete_outline_rounded,
-            size: DesignTokens.sizeIcon,
-          ),
+          icon: const Icon(Symbols.delete_rounded, size: DesignTokens.sizeIcon),
           label: const Text('Remove torrent'),
         ),
         const SizedBox(height: AppSpacing.gutter),
@@ -662,7 +660,10 @@ class _ActionsTab extends ConsumerWidget {
             Clipboard.setData(ClipboardData(text: torrent.hashString));
             SnackBarHelper.info(context, 'Copied');
           },
-          icon: const Icon(Icons.copy_rounded, size: DesignTokens.sizeIcon),
+          icon: const Icon(
+            Symbols.content_copy_rounded,
+            size: DesignTokens.sizeIcon,
+          ),
           label: const Text('Copy hash'),
         ),
         const SizedBox(height: AppSpacing.x2l),
@@ -680,7 +681,10 @@ class _ActionsTab extends ConsumerWidget {
             failureMessage: 'Could not start verification',
             invalidate: transmissionReadAfterWrite,
           ),
-          icon: const Icon(Icons.refresh_rounded, size: DesignTokens.sizeIcon),
+          icon: const Icon(
+            Symbols.refresh_rounded,
+            size: DesignTokens.sizeIcon,
+          ),
           label: const Text('Verify local data'),
         ),
         const SizedBox(height: AppSpacing.m),
@@ -693,7 +697,10 @@ class _ActionsTab extends ConsumerWidget {
             failureMessage: 'Could not look for peers again',
             invalidate: transmissionReadAfterWrite,
           ),
-          icon: const Icon(Icons.campaign_rounded, size: DesignTokens.sizeIcon),
+          icon: const Icon(
+            Symbols.campaign_rounded,
+            size: DesignTokens.sizeIcon,
+          ),
           label: const Text('Look for peers again'),
         ),
         const SizedBox(height: AppSpacing.x2l),
@@ -709,7 +716,7 @@ class _ActionsTab extends ConsumerWidget {
             invalidate: transmissionReadAfterWrite,
           ),
           icon: const Icon(
-            Icons.vertical_align_top_rounded,
+            Symbols.vertical_align_top_rounded,
             size: DesignTokens.sizeIcon,
           ),
           label: const Text('Move to top'),
@@ -724,7 +731,7 @@ class _ActionsTab extends ConsumerWidget {
             torrent,
             isDownload: true,
           ),
-          icon: const Icon(Icons.south_rounded, size: DesignTokens.sizeIcon),
+          icon: const Icon(Symbols.south_rounded, size: DesignTokens.sizeIcon),
           label: const Text('Download limit'),
         ),
         const SizedBox(height: AppSpacing.m),
@@ -735,7 +742,7 @@ class _ActionsTab extends ConsumerWidget {
             torrent,
             isDownload: false,
           ),
-          icon: const Icon(Icons.north_rounded, size: DesignTokens.sizeIcon),
+          icon: const Icon(Symbols.north_rounded, size: DesignTokens.sizeIcon),
           label: const Text('Upload limit'),
         ),
       ],
@@ -747,7 +754,7 @@ class _ActionsTab extends ConsumerWidget {
   Future<void> _confirmRemove(BuildContext context, WidgetRef ref) async {
     final result = await showAppConfirmDialog(
       context: context,
-      icon: Icons.delete_outline_rounded,
+      icon: Symbols.delete_rounded,
       title: 'Remove ${torrent.name}?',
       message:
           'It stops downloading and leaves the list. The files it has already '

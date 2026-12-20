@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/connection_failure.dart';
@@ -218,7 +219,7 @@ class ConnectionsSummaryCard extends ConsumerWidget {
       action: const TestAllConnectionsButton(),
       children: [
         SettingsCard.grouped(
-          leading: const Icon(Icons.hub_rounded, size: DesignTokens.sizeIcon),
+          leading: const Icon(Symbols.hub_rounded, size: DesignTokens.sizeIcon),
           title: readout.summary,
           accentColor: statusToneColor(colorScheme, readout.tone),
           semanticLabel: readout.summary,
@@ -314,7 +315,7 @@ class _TrustedCertificatesSummaryCard extends ConsumerWidget {
       children: [
         SettingsCard.grouped(
           leading: const Icon(
-            Icons.verified_user_rounded,
+            Symbols.verified_user_rounded,
             size: DesignTokens.sizeIcon,
           ),
           title: switch (origins.length) {
@@ -327,7 +328,7 @@ class _TrustedCertificatesSummaryCard extends ConsumerWidget {
         ),
         for (final origin in orphans.take(_maxNamedOrphans))
           _NoteRow(
-            icon: Icons.link_off_rounded,
+            icon: Symbols.link_off_rounded,
             title: displayOrigin(origin),
             subtitle: 'No configured service uses this address.',
             onTap: () => context.push('/settings/certificates'),
@@ -360,7 +361,7 @@ class _BackgroundSearchSummaryCard extends ConsumerWidget {
       children: [
         SettingsCard.grouped(
           leading: const Icon(
-            Icons.travel_explore_rounded,
+            Symbols.travel_explore_rounded,
             size: DesignTokens.sizeIcon,
           ),
           title: canRunInBackground
@@ -376,14 +377,14 @@ class _BackgroundSearchSummaryCard extends ConsumerWidget {
         if (settings.notifyOnFinish &&
             ref.watch(notificationPermissionProvider).value == false)
           const _NoteRow(
-            icon: Icons.notifications_off_rounded,
+            icon: Symbols.notifications_off_rounded,
             title: 'Notifications are blocked',
             subtitle: 'Turned off for Cupola in system settings.',
             tone: StatusTone.warning,
           ),
         for (final entry in _foregroundOnly(ref).entries)
           _NoteRow(
-            icon: Icons.phonelink_off_rounded,
+            icon: Symbols.phonelink_off_rounded,
             title: joinServiceNames(entry.value),
             subtitle: switch (entry.key) {
               ReleaseSearchReach.whileOpenTrustedCert =>
@@ -438,7 +439,7 @@ class _RegionSummaryCard extends ConsumerWidget {
       children: [
         SettingsCard.grouped(
           leading: const Icon(
-            Icons.language_rounded,
+            Symbols.language_rounded,
             size: DesignTokens.sizeIcon,
           ),
           title: '${commonRegions[region] ?? region} ($region)',
@@ -448,7 +449,7 @@ class _RegionSummaryCard extends ConsumerWidget {
         // Standing, not conditional: this is the one thing about the setting a
         // user reliably gets wrong, and it is wrong from the moment it is set.
         const _NoteRow(
-          icon: Icons.filter_alt_off_rounded,
+          icon: Symbols.filter_alt_off_rounded,
           title: 'Not a Discover filter',
           subtitle:
               'It reaches release dates, ratings and watch providers, never '
@@ -472,7 +473,7 @@ class _AppearanceSummaryCard extends ConsumerWidget {
       children: [
         SettingsCard.grouped(
           leading: const Icon(
-            Icons.palette_rounded,
+            Symbols.palette_rounded,
             size: DesignTokens.sizeIcon,
           ),
           title: mode.label,
@@ -484,7 +485,7 @@ class _AppearanceSummaryCard extends ConsumerWidget {
         // monochrome, and its only colour is the artwork's light and the
         // five tones. In the user's words, not the palette's.
         const _NoteRow(
-          icon: Icons.colorize_rounded,
+          icon: Symbols.colorize_rounded,
           title: 'Lit by what you watch',
           subtitle:
               'The interface stays neutral. Its color comes from the artwork '
@@ -512,7 +513,7 @@ class _HintsSummaryCard extends ConsumerWidget {
       children: [
         SettingsCard.grouped(
           leading: const Icon(
-            Icons.tips_and_updates_rounded,
+            Symbols.tips_and_updates_rounded,
             size: DesignTokens.sizeIcon,
           ),
           title: gestureHintsLine(introducing: enabled ? 1 : 0, total: 1),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/cupola_back_button.dart';
@@ -54,14 +55,14 @@ class ProwlarrSettingsScreen extends ConsumerWidget {
                   context.push(ServiceRoutes.prowlarrSettingsSection(kind)),
             ),
           _SettingsRow(
-            icon: Icons.tune_rounded,
+            icon: Symbols.tune_rounded,
             title: 'Sync profiles',
             subtitle: 'Search and RSS settings pushed to the apps',
             count: ref.watch(prowlarrAppProfilesProvider).asData?.value.length,
             onTap: () => context.push(ServiceRoutes.prowlarrSyncProfiles),
           ),
           _SettingsRow(
-            icon: Icons.sell_outlined,
+            icon: Symbols.sell_rounded,
             title: 'Tags',
             subtitle: 'Decide which apps receive which indexers',
             count: ref.watch(prowlarrTagsProvider).asData?.value.length,
@@ -72,7 +73,10 @@ class ProwlarrSettingsScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
             child: OutlinedButton.icon(
               onPressed: () => syncAppIndexersFlow(context, ref),
-              icon: const Icon(Icons.sync_rounded, size: DesignTokens.sizeIcon),
+              icon: const Icon(
+                Symbols.sync_rounded,
+                size: DesignTokens.sizeIcon,
+              ),
               label: const Text('Sync app indexers'),
             ),
           ),
@@ -187,7 +191,7 @@ class _SettingsRow extends StatelessWidget {
                     ),
                   ),
                 Icon(
-                  Icons.chevron_right_rounded,
+                  Symbols.chevron_right_rounded,
                   size: DesignTokens.sizeIcon,
                   color: colorScheme.onSurfaceVariant,
                 ),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -97,7 +98,7 @@ class DiscoverRegionChip extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      Icons.public_rounded,
+                      Symbols.public_rounded,
                       size: DesignTokens.sizeIconXxs,
                       color: colorScheme.onSurfaceVariant,
                     ),
@@ -114,7 +115,7 @@ class DiscoverRegionChip extends ConsumerWidget {
                     // chip, one of them the whole chip, is an ambiguity a screen
                     // reader user would have to resolve by guessing.
                     Icon(
-                      Icons.settings_rounded,
+                      Symbols.settings_rounded,
                       size: DesignTokens.sizeIconXxs,
                       color: colorScheme.onSurfaceVariant,
                     ),

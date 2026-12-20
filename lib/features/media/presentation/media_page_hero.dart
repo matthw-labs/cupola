@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_elevation.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -402,7 +403,8 @@ class MediaPageCollectionBand extends StatelessWidget {
                     ),
                     const SizedBox(width: AppSpacing.l),
                     const Icon(
-                      Icons.chevron_right_rounded,
+                      Symbols.chevron_right_rounded,
+                      opticalSize: DesignTokens.sizeIconL,
                       size: DesignTokens.sizeIconL,
                       color: AppColors.plateInk,
                     ),
@@ -434,7 +436,9 @@ class _Plate extends StatelessWidget {
         color: well ? AppColors.plateWell : AppColors.plateSurface,
         child: Center(
           child: Icon(
-            kind == MediaKind.movie ? Icons.movie_outlined : Icons.tv_outlined,
+            kind == MediaKind.movie
+                ? Symbols.movie_rounded
+                : Symbols.tv_rounded,
             size: well ? DesignTokens.sizeIconXxl : DesignTokens.sizeIconXl,
             color: AppColors.plateDimInk,
           ),

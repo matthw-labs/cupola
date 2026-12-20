@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -173,7 +174,7 @@ class _ReleaseSearchSettingsScreenState
             SettingsGroupCard(
               children: [
                 _StepperRow(
-                  icon: Icons.call_split_rounded,
+                  icon: Symbols.call_split_rounded,
                   title: 'At the same time',
                   subtitle: 'More is harder on rate-limited indexers',
                   value: '${settings.concurrency}',
@@ -192,7 +193,7 @@ class _ReleaseSearchSettingsScreenState
                       : null,
                 ),
                 _StepperRow(
-                  icon: Icons.schedule_rounded,
+                  icon: Symbols.schedule_rounded,
                   title: 'Give up after',
                   subtitle: 'Above every common proxy ceiling on purpose',
                   value: withUnit(settings.timeout.inMinutes, 'min'),
@@ -269,7 +270,7 @@ class _MasterRow extends StatelessWidget {
               'their own.';
 
     return SettingsSwitchRow(
-      icon: Icons.cloud_sync_outlined,
+      icon: Symbols.cloud_sync_rounded,
       title: title,
       description: subtitle,
       value: enabled,
@@ -403,7 +404,7 @@ class _DesktopStatusCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(
-                Icons.desktop_mac_outlined,
+                Symbols.desktop_mac_rounded,
                 size: DesignTokens.sizeIcon,
                 color: colors.onSurfaceVariant,
               ),
@@ -510,7 +511,7 @@ class _NotifyRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final line = _permissionLine;
     return SettingsSwitchRow(
-      icon: Icons.notifications_active_outlined,
+      icon: Symbols.notifications_active_rounded,
       title: 'Tell me when one finishes',
       description: _subtitle,
       // The status vocabulary's own amber for a denial, not `tertiary`, which
@@ -734,7 +735,7 @@ class _StepperRow extends StatelessWidget {
             child: IconButton(
               onPressed: onDecrement == null ? null : () => tap(onDecrement),
               icon: const Icon(
-                Icons.remove_rounded,
+                Symbols.remove_rounded,
                 size: DesignTokens.sizeIcon,
               ),
               tooltip: 'Decrease $title',
@@ -750,7 +751,10 @@ class _StepperRow extends StatelessWidget {
             excludeSemantics: true,
             child: IconButton(
               onPressed: onIncrement == null ? null : () => tap(onIncrement),
-              icon: const Icon(Icons.add_rounded, size: DesignTokens.sizeIcon),
+              icon: const Icon(
+                Symbols.add_rounded,
+                size: DesignTokens.sizeIcon,
+              ),
               tooltip: 'Increase $title',
             ),
           ),

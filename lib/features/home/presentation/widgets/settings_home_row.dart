@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/service_routes.dart';
@@ -15,7 +16,7 @@ class SettingsHomeRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final layout = ref.watch(homeLayoutProvider);
     return SettingsCard.grouped(
-      leading: const Icon(Icons.home_outlined, size: DesignTokens.sizeIcon),
+      leading: const Icon(Symbols.home_rounded, size: DesignTokens.sizeIcon),
       title: 'Home',
       subtitle: layout.summary,
       semanticHint: 'opens Edit Home',

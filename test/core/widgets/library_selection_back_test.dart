@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // ignore: implementation_imports
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/providers/navigation_refresh_provider.dart';
 import 'package:cupola/core/widgets/widgets.dart';
@@ -53,7 +54,7 @@ Widget _wall() => MediaBrowseScaffold<String>(
     actions: [
       MediaBulkAction<String>(
         label: 'Search',
-        icon: Icons.search_rounded,
+        icon: Symbols.search_rounded,
         prepare: (context, titles) async => null,
       ),
     ],

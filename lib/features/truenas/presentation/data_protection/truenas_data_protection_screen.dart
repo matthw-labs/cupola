@@ -3,6 +3,7 @@ import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/app_bottom_sheet.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/providers/provider_retry.dart';
@@ -375,7 +376,8 @@ class _TaskRow extends ConsumerWidget {
             area: task.runArea.key,
             verbPhrase: 'run ${task.kind.label.toLowerCase()}',
             icon: const Icon(
-              Icons.play_arrow_rounded,
+              Symbols.play_arrow_rounded,
+              fill: 1,
               size: DesignTokens.sizeIcon,
             ),
             tooltip: 'Run now',
@@ -448,7 +450,8 @@ class _ScrubRow extends ConsumerWidget {
             area: areaTask.runArea.key,
             verbPhrase: 'run scrub',
             icon: const Icon(
-              Icons.play_arrow_rounded,
+              Symbols.play_arrow_rounded,
+              fill: 1,
               size: DesignTokens.sizeIcon,
             ),
             tooltip: 'Run now',

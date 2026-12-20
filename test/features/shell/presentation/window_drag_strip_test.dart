@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_identity.dart';
 import 'package:cupola/core/platform/desktop_window.dart';
@@ -196,7 +197,7 @@ void main() {
       ) async {
         await _onPlatform(TargetPlatform.windows, () async {
           await _pump(tester, theme: theme);
-          final close = find.widgetWithIcon(IconButton, Icons.close_rounded);
+          final close = find.widgetWithIcon(IconButton, Symbols.close_rounded);
 
           Color? fill() => tester
               .widget<IconButton>(close)

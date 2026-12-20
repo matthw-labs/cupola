@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/status/media_status.dart';
 import 'package:cupola/core/theme.dart';
@@ -137,7 +138,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('S2\u00A0E2${dotSeparator}Later'), findsOneWidget);
     expect(find.text('No votes yet'), findsOneWidget);
-    expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
+    expect(find.byIcon(Symbols.chevron_right_rounded), findsNothing);
     await tester.tap(find.text('S2\u00A0E2${dotSeparator}Later'));
     expect(opened, isEmpty);
     handle.dispose();

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 
@@ -184,7 +185,7 @@ class _ComingUpSection extends ConsumerWidget {
         skeleton: const ServiceOverviewRowsSkeleton(rows: 2),
         isEmpty: (items) => items.isEmpty,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.event_available_rounded,
+          icon: Symbols.event_available_rounded,
           label: 'Nothing releasing this week',
         ),
         data: (items) => Column(
@@ -261,7 +262,7 @@ class _RecentlyAddedSection extends ConsumerWidget {
         emptyBuilder: const Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: ServiceOverviewEmpty(
-            icon: Icons.movie_outlined,
+            icon: Symbols.movie_rounded,
             label: 'Nothing added yet',
           ),
         ),

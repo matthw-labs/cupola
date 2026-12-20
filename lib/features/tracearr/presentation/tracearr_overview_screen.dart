@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/lifecycle/page_activity.dart';
@@ -112,7 +113,7 @@ class _ServersSection extends ConsumerWidget {
         skeleton: const ServiceOverviewRowsSkeleton(rows: 2),
         isEmpty: (data) => _monitored(data).isEmpty,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.dns_outlined,
+          icon: Symbols.dns_rounded,
           label: 'Tracearr watches no server yet',
         ),
         data: (data) => Column(
@@ -171,7 +172,7 @@ class _ServerRow extends ConsumerWidget {
     return ServiceOverviewRow(
       spoken: joinSpokenParts([name, kind, state.word]),
       leading: Icon(
-        Icons.dns_outlined,
+        Symbols.dns_rounded,
         size: DesignTokens.sizeIcon,
         color: tone,
       ),
@@ -217,7 +218,7 @@ class _PlayingSection extends ConsumerWidget {
         skeleton: const ServiceOverviewRowsSkeleton(rows: 2),
         isEmpty: (data) => data.streams.isEmpty,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.play_circle_outline_rounded,
+          icon: Symbols.play_circle_rounded,
           label: 'Nothing is playing',
         ),
         data: (data) => Column(
@@ -301,7 +302,7 @@ class _ViolationsSection extends ConsumerWidget {
         skeleton: const ServiceOverviewRowsSkeleton(rows: 2),
         isEmpty: (data) => data.items.isEmpty,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.flag_outlined,
+          icon: Symbols.flag_rounded,
           label: 'No rule has been broken',
         ),
         data: (data) => Column(
@@ -348,7 +349,7 @@ class _ViolationRow extends StatelessWidget {
     return ServiceOverviewRow(
       spoken: joinSpokenParts([title, severity, detail]),
       leading: Icon(
-        Icons.flag_outlined,
+        Symbols.flag_rounded,
         size: DesignTokens.sizeIcon,
         color: tone,
       ),
@@ -387,7 +388,7 @@ class _TopWeekSection extends ConsumerWidget {
         skeleton: const ServiceOverviewRowsSkeleton(rows: 2),
         isEmpty: (data) => data == null || data.isEmpty,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.local_fire_department_outlined,
+          icon: Symbols.local_fire_department_rounded,
           label: 'Nothing has been watched this week',
         ),
         data: (data) => Column(

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/connection_failure.dart';
@@ -54,7 +55,7 @@ class ServiceConnectionRow extends ConsumerWidget {
         semanticHint: 'sets up the ${service.title} connection',
         onTap: onTap,
         trailing: Icon(
-          Icons.add_rounded,
+          Symbols.add_rounded,
           color: colorScheme.onSurfaceVariant,
           size: DesignTokens.sizeIcon,
         ),

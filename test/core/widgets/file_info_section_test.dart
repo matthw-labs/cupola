@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/file_info_section.dart';
@@ -28,7 +29,7 @@ void main() {
       expect(find.text('File'), findsNothing);
       expect(find.text('Library path'), findsOneWidget);
       expect(find.text('/movies/Avatar'), findsOneWidget);
-      expect(find.byIcon(Icons.storage_rounded), findsOneWidget);
+      expect(find.byIcon(Symbols.storage_rounded), findsOneWidget);
     });
 
     testWidgets('.file names the file in full, then the folder', (
@@ -51,7 +52,7 @@ void main() {
       expect(find.byUiTooltip('Copy file name'), findsOneWidget);
       expect(find.byUiTooltip('Copy release name'), findsNothing);
       expect(find.text('/movies/Avatar (2009)'), findsOneWidget);
-      expect(find.byIcon(Icons.storage_rounded), findsOneWidget);
+      expect(find.byIcon(Symbols.storage_rounded), findsOneWidget);
       // The file and the folder, each read whole after its label.
       expect(
         find.semantics.byValue('Avatar (2009) Bluray-1080p.mkv'),
@@ -113,7 +114,7 @@ void main() {
       expect(path.style!.fontFamily, AppTheme.monoFontFamily);
       expect(path.style!.color, Theme.of(context).colorScheme.onSurface);
       expect(path.maxLines, isNull);
-      expect(find.byIcon(Icons.storage_rounded), findsOneWidget);
+      expect(find.byIcon(Symbols.storage_rounded), findsOneWidget);
       expect(find.semantics.byLabel('/tv/Breaking Bad'), findsOne);
     });
 
@@ -182,7 +183,7 @@ void main() {
       // at a lightness that reads rather than the raw brand byte.
       final context = tester.element(find.byType(FileInfoSection));
       expect(
-        tester.widget<Icon>(find.byIcon(Icons.storage_rounded)).color,
+        tester.widget<Icon>(find.byIcon(Symbols.storage_rounded)).color,
         ServiceTheme.onTint(
           radarrAmber,
           surface: Theme.of(context).colorScheme.surfaceContainerHighest,

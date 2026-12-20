@@ -4,6 +4,7 @@ import 'package:cupola/core/utils/percent_format.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
@@ -34,7 +35,7 @@ class TrueNasStorageScreen extends ConsumerWidget {
         onRetry: () => ref.invalidate(truenasPoolsProvider),
         data: (data) => data.isEmpty
             ? const AppEmptyState(
-                icon: Icons.dns_rounded,
+                icon: Symbols.dns_rounded,
                 title: 'No pools',
                 message: 'This system has no storage pools.',
               )
@@ -88,7 +89,9 @@ class _PoolCard extends StatelessWidget {
             Row(
               children: [
                 Icon(
-                  pool.sound ? Icons.check_circle_rounded : Icons.error_rounded,
+                  pool.sound
+                      ? Symbols.check_circle_rounded
+                      : Symbols.error_rounded,
                   size: DesignTokens.sizeIcon,
                   color: pool.sound
                       ? statusToneColor(colorScheme, StatusTone.success)
@@ -109,7 +112,7 @@ class _PoolCard extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 Icon(
-                  Icons.chevron_right_rounded,
+                  Symbols.chevron_right_rounded,
                   size: DesignTokens.sizeIcon,
                   color: colorScheme.onSurfaceVariant,
                 ),

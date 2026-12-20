@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -179,7 +180,7 @@ class BlockedImportMark extends StatelessWidget {
       ),
       child: selected
           ? Icon(
-              Icons.check_rounded,
+              Symbols.check_rounded,
               size: DesignTokens.sizeIconXs,
               color: scheme.onPrimary,
             )
@@ -864,8 +865,8 @@ class _BlockedImportNeedYouRowState
                 ),
                 Icon(
                   widget.open
-                      ? Icons.expand_less_rounded
-                      : Icons.expand_more_rounded,
+                      ? Symbols.expand_less_rounded
+                      : Symbols.expand_more_rounded,
                   color: room.inkSecondary,
                   size: DesignTokens.sizeIcon,
                 ),
@@ -1295,7 +1296,10 @@ class _Stepper extends StatelessWidget {
           IconButton(
             tooltip: 'Previous episode',
             onPressed: onLess,
-            icon: const Icon(Icons.remove_rounded, size: DesignTokens.sizeIcon),
+            icon: const Icon(
+              Symbols.remove_rounded,
+              size: DesignTokens.sizeIcon,
+            ),
           ),
           Expanded(
             child: Text(
@@ -1307,7 +1311,7 @@ class _Stepper extends StatelessWidget {
           IconButton(
             tooltip: 'Next episode',
             onPressed: onMore,
-            icon: const Icon(Icons.add_rounded, size: DesignTokens.sizeIcon),
+            icon: const Icon(Symbols.add_rounded, size: DesignTokens.sizeIcon),
           ),
         ],
       ),

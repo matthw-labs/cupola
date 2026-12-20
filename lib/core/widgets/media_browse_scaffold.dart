@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // ignore: implementation_imports
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_breakpoints.dart';
@@ -406,8 +407,8 @@ class MediaBrowseScaffold<T> extends ConsumerStatefulWidget {
     this.wanted,
     this.bulk,
     this.tileShape = MediaBrowseTileShape.poster,
-    this.posterFallbackIcon = Icons.movie_outlined,
-    this.emptyIcon = Icons.video_library_outlined,
+    this.posterFallbackIcon = Symbols.movie_rounded,
+    this.emptyIcon = Symbols.video_library_rounded,
     this.emptyMessage,
   });
 
@@ -1079,7 +1080,7 @@ class _MediaBrowseScaffoldState<T>
           ? GlassAppBar(
               leading: isSearching
                   ? IconButton(
-                      icon: const Icon(Icons.arrow_back_rounded),
+                      icon: const Icon(Symbols.arrow_back_rounded),
                       onPressed: () {
                         ref.read(widget.searchQueryProvider.notifier).state =
                             '';
@@ -1090,7 +1091,7 @@ class _MediaBrowseScaffoldState<T>
               title: Text(widget.title),
               actions: [
                 IconButton(
-                  icon: const Icon(Icons.history_rounded),
+                  icon: const Icon(Symbols.history_rounded),
                   onPressed: () => context.push(widget.activityRoute),
                   tooltip: 'Activity',
                 ),
@@ -1514,7 +1515,7 @@ class _MediaBrowseScaffoldState<T>
             )
           else
             AppEmptyState.compact(
-              icon: Icons.filter_list_off_rounded,
+              icon: Symbols.filter_list_off_rounded,
               title: mediaBrowseFilterEmptyTitle(_selectedFilter),
               action: TextButton(
                 onPressed: () =>
@@ -2488,7 +2489,7 @@ class MediaBrowseSortControl extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                Icons.swap_vert_rounded,
+                Symbols.swap_vert_rounded,
                 size: DesignTokens.sizeIconS,
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -2634,7 +2635,7 @@ class _BrowsePosterTile extends StatelessWidget {
             heroTag: heroTag,
             imageUrl: imageSource.url,
             imageHeaders: imageSource.headers,
-            fallbackIcon: Icons.person_outline_rounded,
+            fallbackIcon: Symbols.person_rounded,
           ),
           markInset: 2,
           markSize: 28,

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -63,7 +64,7 @@ class StreamSessionFeature extends StatelessWidget {
                   child: ContentCard(
                     imageUrl: picture.url,
                     httpHeaders: picture.headers,
-                    fallbackIcon: Icons.play_circle_outline_rounded,
+                    fallbackIcon: Symbols.play_circle_rounded,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.l),
@@ -132,7 +133,7 @@ class StreamSessionLine extends StatelessWidget {
                     child: ContentCard(
                       imageUrl: picture?.url,
                       httpHeaders: picture?.headers,
-                      fallbackIcon: Icons.play_circle_outline_rounded,
+                      fallbackIcon: Symbols.play_circle_rounded,
                     ),
                   ),
                   const SizedBox(width: AppSpacing.l),

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/settings_switch_row.dart';
@@ -18,7 +19,7 @@ void main() {
         theme: AppTheme.darkTheme(),
         home: Scaffold(
           body: SettingsSwitchRow(
-            icon: Icons.priority_high_rounded,
+            icon: Symbols.priority_high_rounded,
             title: 'Needs you',
             description: 'When a download is stuck.',
             note: (text: 'System permission: granted', tone: null),

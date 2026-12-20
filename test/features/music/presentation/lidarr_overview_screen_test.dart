@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/api/api_client.dart';
 import 'package:cupola/core/api/base_arr_service.dart';
@@ -253,8 +254,8 @@ void main() {
       ),
     );
 
-    expect(find.byIcon(Icons.person_outline_rounded), findsOneWidget);
-    expect(find.byIcon(Icons.movie_outlined), findsNothing);
+    expect(find.byIcon(Symbols.person_rounded), findsOneWidget);
+    expect(find.byIcon(Symbols.movie_rounded), findsNothing);
   });
 
   testWidgets('an artist whose statistics never arrived is not "0 albums"', (

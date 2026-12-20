@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -254,7 +255,7 @@ class _BazarrHistoryScreenState extends ConsumerState<BazarrHistoryScreen> {
     if (items.isEmpty) {
       return AppEmptyStatePage(
         emptyState: AppEmptyState(
-          icon: Icons.subtitles_off_rounded,
+          icon: Symbols.subtitles_off_rounded,
           title: 'No subtitle history',
           message: 'Bazarr has no $_emptyLabel to show.',
         ),
@@ -321,7 +322,7 @@ class _BazarrHistoryScreenState extends ConsumerState<BazarrHistoryScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(
-                      Icons.expand_more_rounded,
+                      Symbols.expand_more_rounded,
                       size: DesignTokens.sizeIcon,
                     ),
               label: const Text('Load more'),
@@ -370,8 +371,8 @@ class _BazarrHistoryRow extends StatelessWidget {
             children: [
               Icon(
                 item.kind == BazarrHistoryKind.episode
-                    ? Icons.tv_rounded
-                    : Icons.movie_rounded,
+                    ? Symbols.tv_rounded
+                    : Symbols.movie_rounded,
                 color: color,
                 size: DesignTokens.sizeIcon,
               ),

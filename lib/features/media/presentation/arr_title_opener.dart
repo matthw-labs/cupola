@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/providers/provider_retry.dart';
 import 'package:cupola/core/theme.dart';
@@ -136,7 +137,7 @@ class ArrTitleOpener extends ConsumerWidget {
           onRetry: () => ref.invalidate(arrTitleKeyProvider(target)),
         ),
         AsyncData(value: null) => AppEmptyState(
-          icon: movie ? Icons.movie_outlined : Icons.tv_outlined,
+          icon: movie ? Symbols.movie_rounded : Symbols.tv_rounded,
           title: 'Not in ${arr.title} any more',
           message:
               '${arr.title} has no ${movie ? 'movie' : 'series'} by this '

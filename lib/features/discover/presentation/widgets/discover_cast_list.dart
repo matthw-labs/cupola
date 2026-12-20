@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -114,7 +115,8 @@ class _CastTile extends StatelessWidget {
           : null,
       child: imageUrl == null
           ? Icon(
-              Icons.person_rounded,
+              Symbols.person_rounded,
+              opticalSize: DesignTokens.sizeIconXl,
               size: DesignTokens.sizeIconXl,
               color: colorScheme.onSurfaceVariant,
             )

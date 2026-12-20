@@ -16,6 +16,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/capability_scope.dart';
@@ -159,7 +160,7 @@ class PlexOwnerOnlyNote extends StatelessWidget {
         children: [
           ExcludeSemantics(
             child: Icon(
-              Icons.person_outline_rounded,
+              Symbols.person_rounded,
               size: DesignTokens.sizeIconXs,
               color: statusToneColor(
                 colorScheme,

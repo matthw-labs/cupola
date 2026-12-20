@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/lifecycle/page_activity.dart';
@@ -229,7 +230,7 @@ class _TorrentMenu extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ids = [torrent.rpcId];
     return PopupMenuButton<String>(
-      icon: const Icon(Icons.more_vert_rounded, size: DesignTokens.sizeIcon),
+      icon: const Icon(Symbols.more_vert_rounded, size: DesignTokens.sizeIcon),
       tooltip: 'Actions for ${torrent.name}',
       onSelected: (value) {
         switch (value) {
@@ -341,7 +342,7 @@ Future<void> _confirmRemove(
 ) async {
   final result = await showAppConfirmDialog(
     context: context,
-    icon: Icons.delete_outline_rounded,
+    icon: Symbols.delete_rounded,
     title: 'Remove ${torrent.name}?',
     message:
         'It stops downloading and leaves the list. The files it has already '

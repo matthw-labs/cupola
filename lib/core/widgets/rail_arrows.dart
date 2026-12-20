@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_breakpoints.dart';
@@ -172,8 +173,8 @@ class _Arrows extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        arrow(Icons.chevron_left_rounded, back, 'back'),
-        arrow(Icons.chevron_right_rounded, forward, 'forward'),
+        arrow(Symbols.chevron_left_rounded, back, 'back'),
+        arrow(Symbols.chevron_right_rounded, forward, 'forward'),
       ],
     );
   }

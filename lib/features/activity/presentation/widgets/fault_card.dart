@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -210,7 +211,7 @@ class _FaultCardState extends State<FaultCard> {
 
     final source = card.source;
     final glyph = Icon(
-      Icons.warning_rounded,
+      Symbols.warning_rounded,
       size: source != null
           ? DesignTokens.sizeIconXs
           : (card._whole ? DesignTokens.sizeIconL : DesignTokens.sizeIcon),
@@ -445,7 +446,7 @@ class _FaultRow extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.x2s),
                 child: Icon(
-                  Icons.warning_rounded,
+                  Symbols.warning_rounded,
                   size: DesignTokens.sizeIcon,
                   color: amber,
                 ),
@@ -584,7 +585,7 @@ class _MoreWaysOut extends StatelessWidget {
           visualDensity: VisualDensity.standard,
         ),
         child: Icon(
-          Icons.more_horiz_rounded,
+          Symbols.more_horiz_rounded,
           size: DesignTokens.sizeIcon,
           semanticLabel: 'More ways out, $about',
         ),
@@ -746,8 +747,8 @@ class _WhyLine extends StatelessWidget {
                       ),
                       Icon(
                         open
-                            ? Icons.expand_less_rounded
-                            : Icons.expand_more_rounded,
+                            ? Symbols.expand_less_rounded
+                            : Symbols.expand_more_rounded,
                         size: DesignTokens.sizeIconS,
                         color: room.inkSecondary,
                       ),

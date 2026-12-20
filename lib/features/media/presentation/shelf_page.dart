@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_elevation.dart';
@@ -197,7 +198,7 @@ class ShelfPage extends StatelessWidget {
             final onMore? => Builder(
               builder: (plate) => MediaPlate(
                 label: moreLabel ?? 'More actions',
-                icon: Icons.more_horiz_rounded,
+                icon: Symbols.more_horiz_rounded,
                 onTap: () => onMore(plate),
               ),
             ),
@@ -749,7 +750,7 @@ class _ShelfWorkRowState extends State<ShelfWorkRow> {
                   : AppAnimation.standard,
               curve: AppAnimation.standardCurve,
               child: Icon(
-                Icons.expand_more_rounded,
+                Symbols.expand_more_rounded,
                 size: DesignTokens.sizeIcon,
                 color: room.inkSecondary,
               ),
@@ -899,7 +900,7 @@ class ShelfOpenIn extends StatelessWidget {
                   const SizedBox(width: AppSpacing.m),
                   ExcludeSemantics(
                     child: Icon(
-                      Icons.open_in_new_rounded,
+                      Symbols.open_in_new_rounded,
                       size: DesignTokens.sizeIconS,
                       color: room.inkSecondary,
                     ),

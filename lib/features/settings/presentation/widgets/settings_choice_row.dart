@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -97,7 +98,7 @@ class SettingsChoiceRow extends StatelessWidget {
                   height: 24,
                   child: selected
                       ? Icon(
-                          Icons.check_circle_rounded,
+                          Symbols.check_circle_rounded,
                           size: DesignTokens.sizeIcon,
                           color: colorScheme.primary,
                         )

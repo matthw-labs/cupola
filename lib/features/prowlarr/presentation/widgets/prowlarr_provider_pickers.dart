@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -47,6 +48,7 @@ class ProwlarrDownloadClientField extends ConsumerWidget {
 
     final ids = matching.map((client) => client.id).toSet();
     return DropdownButtonFormField<int>(
+      icon: const Icon(Symbols.arrow_drop_down_rounded),
       initialValue: ids.contains(value) ? value : 0,
       isExpanded: true,
       decoration: const InputDecoration(
@@ -91,6 +93,7 @@ class ProwlarrSyncProfileField extends ConsumerWidget {
     final ids = profiles.map((profile) => profile.id).toSet();
 
     return DropdownButtonFormField<int>(
+      icon: const Icon(Symbols.arrow_drop_down_rounded),
       initialValue: ids.contains(value) ? value : profiles.first.id,
       isExpanded: true,
       decoration: const InputDecoration(
@@ -172,7 +175,7 @@ class _ImplementationListState extends ConsumerState<_ImplementationList> {
               isDense: true,
               hintText: 'Search',
               prefixIcon: Icon(
-                Icons.search_rounded,
+                Symbols.search_rounded,
                 size: DesignTokens.sizeIcon,
               ),
             ),
@@ -302,7 +305,7 @@ class _ImplementationRow extends StatelessWidget {
                   ),
                 ),
                 Icon(
-                  Icons.add_rounded,
+                  Symbols.add_rounded,
                   size: DesignTokens.sizeIcon,
                   color: colorScheme.onSurfaceVariant,
                 ),

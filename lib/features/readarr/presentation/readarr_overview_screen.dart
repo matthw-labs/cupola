@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/utils/service_routes.dart';
@@ -156,7 +157,7 @@ class _RecentlyAddedSection extends ConsumerWidget {
         emptyBuilder: const Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: ServiceOverviewEmpty(
-            icon: Icons.menu_book_outlined,
+            icon: Symbols.menu_book_rounded,
             label: 'Nothing added yet',
           ),
         ),
@@ -166,7 +167,7 @@ class _RecentlyAddedSection extends ConsumerWidget {
           idOf: (author) => author.id,
           titleOf: (author) => author.authorName,
           imagesOf: (author) => author.images,
-          fallbackIcon: Icons.person_outline_rounded,
+          fallbackIcon: Symbols.person_rounded,
           // An author is round here as on the Library's wall.
           tileShape: MediaBrowseTileShape.circle,
           captionOf: readarrAuthorCaption,

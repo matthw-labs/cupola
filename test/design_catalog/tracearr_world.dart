@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/utils/arr_activity_display.dart';
@@ -350,7 +351,7 @@ class _TracearrSheetOverState extends ConsumerState<TracearrSheetOver> {
                 tracearrPersonOf(session.person),
                 session.device.name,
               ]),
-              icon: Icons.play_circle_outline_rounded,
+              icon: Symbols.play_circle_rounded,
               headerTrailing: ServiceOverviewArt(posterUrl: null, title: title),
               scrollController: _scroll,
               bodyPadding: const EdgeInsets.fromLTRB(

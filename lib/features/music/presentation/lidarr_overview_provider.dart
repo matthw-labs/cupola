@@ -30,6 +30,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/utils/parallel_reads.dart';
 import 'package:cupola/core/providers/provider_retry.dart';
@@ -168,15 +169,15 @@ final lidarrRecentlyAddedProvider =
 /// import.
 enum LidarrAttentionKind implements ArrAttentionKind {
   /// Lidarr grabbed the release and could not move it into the library.
-  importFailed(StatusTone.warning, Icons.file_download_off_rounded),
+  importFailed(StatusTone.warning, Symbols.file_download_off_rounded),
 
   /// The transfer is not moving. A fault: the user did not ask for this.
-  stalled(StatusTone.warning, Icons.sync_problem_rounded),
+  stalled(StatusTone.warning, Symbols.sync_problem_rounded),
 
   /// Monitored albums with no files. Backlog, so neutral: nothing is broken,
   /// there is simply work outstanding. This is the resting state of every
   /// \*arr that is still following an artist.
-  missingAlbums(StatusTone.neutral, Icons.album_outlined);
+  missingAlbums(StatusTone.neutral, Symbols.album_rounded);
 
   const LidarrAttentionKind(this.tone, this.icon);
 

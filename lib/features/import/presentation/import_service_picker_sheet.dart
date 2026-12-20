@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/status/lexicon.dart';
@@ -18,7 +19,7 @@ Future<void> showImportServicePickerSheet(BuildContext context) {
     context: context,
     title: manualImportTitle,
     subtitle: 'Pick the connection that should take the files',
-    icon: Icons.drive_folder_upload_outlined,
+    icon: Symbols.drive_folder_upload_rounded,
     builder: (context) => const _ImportServicePickerSheet(),
   );
 }

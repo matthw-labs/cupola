@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -54,7 +55,7 @@ class BazarrSeriesDetailScreen extends ConsumerWidget {
       if (seriesAsync.isLoading) {
         return MediaDetailLoadingView(
           accent: ServiceKey.bazarr.accent,
-          heroFallbackIcon: Icons.subtitles_outlined,
+          heroFallbackIcon: Symbols.subtitles_rounded,
         );
       }
       if (seriesAsync.hasError) {
@@ -66,7 +67,7 @@ class BazarrSeriesDetailScreen extends ConsumerWidget {
       // Bazarr learns about a series on its next Sonarr sync, so "not here yet"
       // is a state a retry can genuinely resolve.
       return BazarrDetailNotFoundState(
-        icon: Icons.tv_off_rounded,
+        icon: Symbols.tv_off_rounded,
         title: 'Series not found in Bazarr',
         onRetry: refresh,
       );
@@ -82,7 +83,7 @@ class BazarrSeriesDetailScreen extends ConsumerWidget {
     final wantedItems = wantedAsync.asData?.value ?? const <BazarrWantedItem>[];
 
     final refreshAction = IconButton(
-      icon: const Icon(Icons.refresh_rounded, size: DesignTokens.sizeIcon),
+      icon: const Icon(Symbols.refresh_rounded, size: DesignTokens.sizeIcon),
       // Names the side being re-read, the same way the Bazarr movie page does.
       tooltip: 'Refresh from Bazarr',
       onPressed: refresh,
@@ -98,7 +99,7 @@ class BazarrSeriesDetailScreen extends ConsumerWidget {
     return MediaDetailView(
       accent: accent,
       title: viewModel.title,
-      heroFallbackIcon: Icons.subtitles_outlined,
+      heroFallbackIcon: Symbols.subtitles_rounded,
       // The spine owns the indicator and the always-scrollable physics now, so
       // there is exactly one claimant on the pull gesture.
       onRefresh: () async => refresh(),
@@ -154,7 +155,7 @@ class BazarrSeriesDetailScreen extends ConsumerWidget {
               labelAction: refreshAction,
               child: wantedAsync.when(
                 data: (items) => AppEmptyState.compact(
-                  icon: Icons.check_circle_outline_rounded,
+                  icon: Symbols.check_circle_rounded,
                   title: 'All languages covered',
                   message: 'No missing subtitles for this series.',
                   // Raw `AppColors.success` is 2.07:1 on paper: the one mark

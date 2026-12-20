@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/audience.dart';
@@ -131,7 +132,7 @@ class _SettingsConnectionsScreenState
                         // The add of the rows under it: this one only comes
                         // filled in.
                         trailing: Icon(
-                          Icons.add_rounded,
+                          Symbols.add_rounded,
                           color: colorScheme.onSurfaceVariant,
                           size: DesignTokens.sizeIcon,
                         ),
@@ -212,7 +213,7 @@ class _SettingsConnectionsScreenState
                       Padding(
                         padding: const EdgeInsets.only(top: AppSpacing.m),
                         child: Icon(
-                          Icons.check_circle_rounded,
+                          Symbols.check_circle_rounded,
                           color: colorScheme.onSurfaceVariant,
                         ),
                       ),
@@ -228,7 +229,7 @@ class _SettingsConnectionsScreenState
                   children: [
                     SettingsCard.grouped(
                       leading: const Icon(
-                        Icons.qr_code_scanner_rounded,
+                        Symbols.qr_code_scanner_rounded,
                         size: DesignTokens.sizeIcon,
                       ),
                       title: 'Copy from another device',
@@ -248,7 +249,7 @@ class _SettingsConnectionsScreenState
                   children: [
                     SettingsCard.grouped(
                       leading: const Icon(
-                        Icons.verified_user_rounded,
+                        Symbols.verified_user_rounded,
                         size: DesignTokens.sizeIcon,
                       ),
                       title: 'Trusted certificates',

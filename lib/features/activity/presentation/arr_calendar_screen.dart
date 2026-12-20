@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/widgets/app_empty_state.dart';
@@ -67,7 +68,7 @@ class ArrCalendarScreen extends ConsumerWidget {
         body = events.isEmpty
             ? [
                 const AppEmptyState(
-                  icon: Icons.calendar_month_rounded,
+                  icon: Symbols.calendar_month_rounded,
                   title: 'Nothing scheduled',
                   message: 'The next 30 days are clear on this service.',
                 ),

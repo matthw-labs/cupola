@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -471,25 +472,25 @@ IconData statusIconFor(MediaStatusInfo info) {
   final pipeline = info.pipeline;
   if (pipeline != null) {
     return switch (pipeline) {
-      MediaPipeline.queued => Icons.schedule_rounded,
-      MediaPipeline.downloading => Icons.downloading_rounded,
+      MediaPipeline.queued => Symbols.schedule_rounded,
+      MediaPipeline.downloading => Symbols.downloading_rounded,
       // A transfer that should be moving and is not, distinct from a pause,
       // which the user chose.
-      MediaPipeline.stalled => Icons.sync_problem_rounded,
-      MediaPipeline.importPending => Icons.hourglass_bottom_rounded,
-      MediaPipeline.importBlocked => Icons.block_rounded,
-      MediaPipeline.importing => Icons.drive_file_move_rounded,
-      MediaPipeline.paused => Icons.pause_circle_rounded,
+      MediaPipeline.stalled => Symbols.sync_problem_rounded,
+      MediaPipeline.importPending => Symbols.hourglass_bottom_rounded,
+      MediaPipeline.importBlocked => Symbols.block_rounded,
+      MediaPipeline.importing => Symbols.drive_file_move_rounded,
+      MediaPipeline.paused => Symbols.pause_circle_rounded,
       // `cloud_off` already means "this service did not answer" elsewhere in the
       // app (the Activity health strip and service tiles); an unreachable
       // download client is the same fact one layer down.
-      MediaPipeline.clientUnavailable => Icons.cloud_off_rounded,
-      MediaPipeline.failed => Icons.error_rounded,
+      MediaPipeline.clientUnavailable => Symbols.cloud_off_rounded,
+      MediaPipeline.failed => Symbols.error_rounded,
     };
   }
 
   if (info.unmonitored && !info.isAvailable) {
-    return Icons.bookmark_border_rounded;
+    return Symbols.bookmark_border_rounded;
   }
 
   // A status can describe an *event* rather than a thing on disk: a history
@@ -506,35 +507,35 @@ IconData statusIconFor(MediaStatusInfo info) {
   final glyph = info.glyph;
   if (glyph != null) {
     return switch (glyph) {
-      StatusGlyph.grabbed => Icons.download_rounded,
-      StatusGlyph.imported => Icons.check_circle_rounded,
-      StatusGlyph.failed => Icons.warning_amber_rounded,
-      StatusGlyph.ignored => Icons.do_not_disturb_on_rounded,
-      StatusGlyph.deleted => Icons.delete_rounded,
-      StatusGlyph.renamed => Icons.drive_file_rename_outline_rounded,
-      StatusGlyph.blocked => Icons.block_rounded,
+      StatusGlyph.grabbed => Symbols.download_rounded,
+      StatusGlyph.imported => Symbols.check_circle_rounded,
+      StatusGlyph.failed => Symbols.warning_amber_rounded,
+      StatusGlyph.ignored => Symbols.do_not_disturb_on_rounded,
+      StatusGlyph.deleted => Symbols.delete_rounded,
+      StatusGlyph.renamed => Symbols.drive_file_rename_outline_rounded,
+      StatusGlyph.blocked => Symbols.block_rounded,
     };
   }
 
   if (info.availability == MediaAvailability.unknown && info.pipeline == null) {
     return switch (info.tone) {
-      StatusTone.error => Icons.error_rounded,
-      StatusTone.warning => Icons.warning_amber_rounded,
-      StatusTone.success => Icons.check_circle_rounded,
-      StatusTone.info => Icons.info_rounded,
-      StatusTone.primary => Icons.add_circle_rounded,
-      StatusTone.neutral => Icons.help_outline_rounded,
+      StatusTone.error => Symbols.error_rounded,
+      StatusTone.warning => Symbols.warning_amber_rounded,
+      StatusTone.success => Symbols.check_circle_rounded,
+      StatusTone.info => Symbols.info_rounded,
+      StatusTone.primary => Symbols.add_circle_rounded,
+      StatusTone.neutral => Symbols.help_rounded,
     };
   }
 
   return switch (info.availability) {
-    MediaAvailability.notTracked => Icons.add_circle_rounded,
-    MediaAvailability.available => Icons.check_circle_rounded,
-    MediaAvailability.upgradable => Icons.upgrade_rounded,
-    MediaAvailability.partial => Icons.donut_large_rounded,
-    MediaAvailability.missing => Icons.cancel_rounded,
-    MediaAvailability.unavailable => Icons.event_rounded,
-    MediaAvailability.deleted => Icons.delete_rounded,
-    MediaAvailability.unknown => Icons.help_outline_rounded,
+    MediaAvailability.notTracked => Symbols.add_circle_rounded,
+    MediaAvailability.available => Symbols.check_circle_rounded,
+    MediaAvailability.upgradable => Symbols.upgrade_rounded,
+    MediaAvailability.partial => Symbols.donut_large_rounded,
+    MediaAvailability.missing => Symbols.cancel_rounded,
+    MediaAvailability.unavailable => Symbols.event_rounded,
+    MediaAvailability.deleted => Symbols.delete_rounded,
+    MediaAvailability.unknown => Symbols.help_rounded,
   };
 }

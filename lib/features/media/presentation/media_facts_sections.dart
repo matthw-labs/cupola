@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -102,7 +103,8 @@ class _Logo extends StatelessWidget {
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
     final glyph = Icon(
-      Icons.play_circle_outline_rounded,
+      Symbols.play_circle_rounded,
+      fill: 1,
       size: DesignTokens.sizeIconXs,
       color: room.inkTertiary,
     );

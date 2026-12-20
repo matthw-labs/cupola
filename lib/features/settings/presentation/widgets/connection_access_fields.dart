@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -302,7 +303,7 @@ class _ConnectionAccessFieldsState extends State<ConnectionAccessFields> {
         ),
         TextButton.icon(
           onPressed: () => setState(() => _opened = true),
-          icon: const Icon(Icons.expand_more_rounded),
+          icon: const Icon(Symbols.expand_more_rounded),
           iconAlignment: IconAlignment.end,
           label: Text('Change', semanticsLabel: widget.changeLabel),
         ),
@@ -421,7 +422,7 @@ class _ConnectionAccessFieldsState extends State<ConnectionAccessFields> {
         alignment: AlignmentDirectional.centerStart,
         child: TextButton.icon(
           onPressed: _access.addHeader,
-          icon: const Icon(Icons.add_rounded),
+          icon: const Icon(Symbols.add_rounded),
           label: const Text('Add a header'),
         ),
       ),
@@ -475,7 +476,7 @@ class _ConnectionAccessFieldsState extends State<ConnectionAccessFields> {
             IconButton(
               onPressed: () => _access.removeHeader(index),
               icon: const Icon(
-                Icons.remove_circle_rounded,
+                Symbols.remove_circle_rounded,
                 size: DesignTokens.sizeIcon,
               ),
               tooltip: 'Remove header',
@@ -545,7 +546,7 @@ class _ConnectionAccessFieldsState extends State<ConnectionAccessFields> {
           : IconButton(
               onPressed: field.onPaste,
               icon: const Icon(
-                Icons.content_paste_rounded,
+                Symbols.content_paste_rounded,
                 size: DesignTokens.sizeIcon,
               ),
               tooltip: 'Paste',
