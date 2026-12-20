@@ -70,7 +70,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('2'), findsOneWidget);
+    expect(find.text('2 faults'), findsOneWidget);
 
     ProviderScope.containerOf(
       tester.element(find.byType(ArrNeedsYouSection<SonarrAttentionKind>)),
@@ -80,7 +80,7 @@ void main() {
     // The rows are still drawn under the failure, so the header still counts
     // them: it reads the retained value, never a dash over rows on screen.
     expect(find.text('Stuck\u00A0· Slow Horses S04 E02'), findsOneWidget);
-    expect(find.text('2'), findsOneWidget);
+    expect(find.text('2 faults'), findsOneWidget);
     expect(find.text('—'), findsNothing);
   });
 

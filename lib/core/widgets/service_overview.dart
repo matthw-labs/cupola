@@ -1821,7 +1821,13 @@ class ArrNeedsYouSection<K extends ArrAttentionKind> extends ConsumerWidget {
     return ServiceOverviewSection(
       service: service,
       title: 'Needs you',
-      subtitle: count == null ? '—' : (floor ? Lexicon.floor(count) : '$count'),
+      // Counted in the word every Needs you heads its count with (`1 fault`,
+      // `18 faults`), as TrueNAS's does: a bare `18` under the heading read
+      // as a stray figure beside the row that says it again.
+      subtitle: count == null
+          ? '—'
+          : '${floor ? Lexicon.floor(count) : '$count'} '
+                '${count == 1 && !floor ? 'fault' : 'faults'}',
       child: AsyncValueWidget<List<ArrAttentionItem<K>>>.section(
         value: value,
         service: service,
