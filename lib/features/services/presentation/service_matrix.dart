@@ -570,7 +570,7 @@ class _DomainBand extends ConsumerWidget {
         children: [
           Text(domain.label, style: AppType.section.copyWith(color: room.ink)),
           if (parts.isNotEmpty) ...[
-            const SizedBox(height: 2),
+            const SizedBox(height: AppSpacing.x2s),
             Wrap(
               spacing: AppSpacing.xs,
               children: [
@@ -1274,7 +1274,10 @@ class _ServiceMatrixCellBody extends ConsumerWidget {
 }
 
 /// A readout row's padding: the row is the target, 64 tall with its tile.
-const _rowPadding = EdgeInsets.symmetric(horizontal: 14, vertical: 10);
+const _rowPadding = EdgeInsets.symmetric(
+  horizontal: AppSpacing.slabY,
+  vertical: AppSpacing.row,
+);
 
 /// One service as a row of the readout's list.
 class _CellRow extends StatelessWidget {
@@ -1441,7 +1444,7 @@ class _CellRow extends StatelessWidget {
                   ],
                 ],
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: AppSpacing.x2s),
               // The dot is centred on the first line of the figures, not on the
               // whole block: the words may wrap at a large reading size.
               Row(
@@ -1461,7 +1464,7 @@ class _CellRow extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: AppSpacing.s),
                   Expanded(child: words),
                 ],
               ),

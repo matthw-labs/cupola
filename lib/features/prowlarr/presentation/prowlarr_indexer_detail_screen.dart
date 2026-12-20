@@ -265,7 +265,7 @@ class _StatusBanner extends ConsumerWidget {
                     surface: colorScheme.surfaceContainerHighest,
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSpacing.row),
                 Expanded(
                   child: Text(
                     until != null
@@ -322,7 +322,7 @@ class _InfoCard extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(AppSpacing.slabY),
         decoration: BoxDecoration(
           color: colorScheme.surface,
           borderRadius: AppRadius.borderRadiusControl,
@@ -462,7 +462,7 @@ class _StatTile extends StatelessWidget {
         child: Column(
           children: [
             Icon(icon, size: DesignTokens.sizeIconS, color: color),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.s),
             Text(
               value,
               // Query/grab/failure counts and the response time all refresh in
@@ -473,7 +473,7 @@ class _StatTile extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: AppSpacing.x2s),
             Text(
               label,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -571,7 +571,7 @@ class _HistoryRow extends StatelessWidget {
         vertical: AppSpacing.xs,
       ),
       child: Container(
-        padding: const EdgeInsets.all(11),
+        padding: const EdgeInsets.all(AppSpacing.l),
         decoration: BoxDecoration(
           color: colorScheme.surface,
           borderRadius: AppRadius.borderRadiusControl,
@@ -605,7 +605,10 @@ class _HistoryRow extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.m),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.m,
+                vertical: AppSpacing.x2s,
+              ),
               decoration: BoxDecoration(
                 color: event.color.withValues(alpha: 0.12),
                 borderRadius: AppRadius.borderRadiusChip,

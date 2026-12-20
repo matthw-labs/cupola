@@ -18,6 +18,7 @@ import 'package:cupola/features/truenas/presentation/storage/truenas_storage_pro
 import 'package:cupola/features/truenas/presentation/widgets/truenas_async_body.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
 import 'package:cupola/features/services/presentation/service_tab_well.dart';
+import 'package:cupola/core/app_radius.dart';
 
 class TrueNasStorageScreen extends ConsumerWidget {
   const TrueNasStorageScreen({super.key});
@@ -117,7 +118,7 @@ class _PoolCard extends StatelessWidget {
             if (used != null) ...[
               const SizedBox(height: AppSpacing.m),
               ClipRRect(
-                borderRadius: BorderRadius.circular(3),
+                borderRadius: BorderRadius.circular(AppRadius.hair),
                 child: LinearProgressIndicator(
                   value: used,
                   minHeight: 6,

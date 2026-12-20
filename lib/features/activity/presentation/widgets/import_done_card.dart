@@ -226,7 +226,7 @@ class _Report extends ConsumerWidget {
               Container(
                 width: 7,
                 height: 7,
-                margin: const EdgeInsetsDirectional.only(end: 6),
+                margin: const EdgeInsetsDirectional.only(end: AppSpacing.s),
                 decoration: BoxDecoration(shape: BoxShape.circle, color: color),
               ),
               Expanded(
@@ -408,7 +408,9 @@ class _EpisodeGrid extends StatelessWidget {
                             minWidth: 28,
                             minHeight: 28,
                           ),
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.xs,
+                          ),
                           decoration: BoxDecoration(
                             color: color.withValues(alpha: 0.22),
                             borderRadius: AppRadius.borderRadiusXs,

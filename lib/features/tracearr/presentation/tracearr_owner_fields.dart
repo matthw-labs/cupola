@@ -185,7 +185,7 @@ class _TracearrOwnerFieldsState extends ConsumerState<TracearrOwnerFields> {
                   Lexicon.signedInAs(name),
                   style: theme.textTheme.titleSmall!.weight(FontWeight.w600),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.x2s),
                 Text(
                   'Tracearr\u00A0· ${_flow.host}',
                   style: theme.textTheme.bodySmall?.copyWith(

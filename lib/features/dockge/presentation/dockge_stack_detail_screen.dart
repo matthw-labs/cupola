@@ -146,7 +146,7 @@ class _DetailBody extends ConsumerWidget {
             summary: _StatusHeader(status: detail.status),
           ),
           _ActionBar(name: detail.name),
-          const SizedBox(height: AppSpacing.scaleXl),
+          const SizedBox(height: AppSpacing.xl),
           Text(
             'Services',
             style: Theme.of(
@@ -160,7 +160,7 @@ class _DetailBody extends ConsumerWidget {
             error: (error, _) =>
                 AppErrorState.compact(error: error, service: ServiceKey.dockge),
           ),
-          const SizedBox(height: AppSpacing.scaleXl),
+          const SizedBox(height: AppSpacing.xl),
           _TerminalLog(stackName: detail.name),
         ],
       ),

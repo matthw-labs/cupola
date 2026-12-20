@@ -9,6 +9,7 @@ import 'package:cupola/core/utils/duration_format.dart';
 import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/features/release_search/domain/release_search_job.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/core/app_radius.dart';
 
 /// One background release search, as an instrument.
 ///
@@ -276,7 +277,7 @@ class _Pill extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppRadius.thumb),
         border: Border.all(
           color: tone == StatusTone.neutral
               ? colors.outlineVariant
@@ -286,10 +287,13 @@ class _Pill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (leading != null) ...[leading!, const SizedBox(width: 5)],
+          if (leading != null) ...[
+            leading!,
+            const SizedBox(width: AppSpacing.s),
+          ],
           if (icon != null) ...[
             Icon(icon, size: DesignTokens.sizeIconXxs, color: labelColor),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppSpacing.xs),
           ],
           Text(label, style: style.copyWith(color: labelColor)),
         ],

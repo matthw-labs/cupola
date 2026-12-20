@@ -27,6 +27,7 @@ import 'package:cupola/features/tracearr/presentation/tracearr_present.dart';
 import 'package:cupola/features/tracearr/presentation/tracearr_provider.dart';
 import 'package:cupola/features/tracearr/presentation/tracearr_session.dart';
 import 'package:cupola/features/tracearr/presentation/tracearr_session_sheet.dart';
+import 'package:cupola/core/app_spacing.dart';
 
 /// The first tab of Tracearr's room: what the guardian sees at a glance.
 ///
@@ -67,7 +68,7 @@ class TracearrOverviewScreen extends StatelessWidget {
       topPadding: topPadding,
       refresh: _refresh,
       sections: (ref) => const [
-        ServiceOverviewPlaced.across(child: SizedBox(height: 8)),
+        ServiceOverviewPlaced.across(child: SizedBox(height: AppSpacing.m)),
         ServiceOverviewPlaced.side(child: _ServersSection()),
         _PlayingSection(),
         _ViolationsSection(),

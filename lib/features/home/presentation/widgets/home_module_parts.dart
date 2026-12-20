@@ -157,7 +157,7 @@ class HomeRowBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(2),
+      borderRadius: BorderRadius.circular(AppRadius.pill),
       child: SizedBox(
         height: 4,
         child: LinearProgressIndicator(

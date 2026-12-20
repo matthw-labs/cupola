@@ -1078,7 +1078,7 @@ class TrueNasChangeReviewSheet extends StatelessWidget {
                 // The icon is a picture of the tone; the sentence is the text.
                 ExcludeSemantics(
                   child: Padding(
-                    padding: const EdgeInsets.only(top: 2),
+                    padding: const EdgeInsets.only(top: AppSpacing.x2s),
                     child: Icon(
                       Icons.warning_amber_rounded,
                       size: DesignTokens.sizeIconS,

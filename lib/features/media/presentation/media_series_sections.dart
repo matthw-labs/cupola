@@ -405,7 +405,7 @@ class _EpisodeRow extends StatelessWidget {
                 if (progress != null) ...[
                   const SizedBox(height: AppSpacing.m),
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(2),
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
                     child: LinearProgressIndicator(
                       value: progress.clamp(0.0, 1.0),
                       minHeight: 4,

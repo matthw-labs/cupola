@@ -555,7 +555,7 @@ class ServiceOverviewRow extends StatelessWidget {
                 ).copyWith(color: titleColor ?? colorScheme.onSurface),
               ),
               if (detail.isNotEmpty) ...[
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.x2s),
                 if (detailSpans case final spans?)
                   Text.rich(
                     TextSpan(children: spans),
@@ -846,7 +846,7 @@ class _InitialsPlate extends StatelessWidget {
         // Scaled down into the plate, never out of it: the plate is 36 wide
         // at any reading size, and two letters at 200% are wider than that.
         child: Padding(
-          padding: const EdgeInsets.all(2),
+          padding: const EdgeInsets.all(AppSpacing.x2s),
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
@@ -897,7 +897,7 @@ class ServiceOverviewDay extends StatelessWidget {
               style: AppType.figureSmall.copyWith(color: room.ink),
             ),
           ),
-          const SizedBox(height: 3),
+          const SizedBox(height: AppSpacing.x2s),
           Text(
             formatDayMonthNoYear(day),
             maxLines: 1,
@@ -1114,7 +1114,7 @@ class ServiceOverviewIdentity extends ConsumerWidget {
                     shape: BoxShape.circle,
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: AppSpacing.s),
                 Flexible(
                   child: Text(
                     [presentation.label, ...facts].join(dotSeparator),
@@ -1145,7 +1145,7 @@ class _LensChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.m,
-        vertical: 2,
+        vertical: AppSpacing.x2s,
       ),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainer,
@@ -1755,7 +1755,7 @@ class ServiceHistoryRow extends StatelessWidget {
       leading: Container(
         width: 8,
         height: 8,
-        margin: const EdgeInsets.only(top: 5),
+        margin: const EdgeInsets.only(top: DesignTokens.sizeDotInset),
         decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
       ),
       title: '${entry.subject}\u00A0· ${entry.event.toLowerCase()}',

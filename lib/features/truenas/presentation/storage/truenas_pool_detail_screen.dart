@@ -26,6 +26,7 @@ import 'package:cupola/features/truenas/presentation/truenas_capability.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_async_body.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_info_row.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
+import 'package:cupola/core/app_radius.dart';
 
 /// How often a running scan is read again, so the scrub card's percentage and
 /// estimate move while the page is open.
@@ -217,7 +218,7 @@ class _ScrubCard extends ConsumerWidget {
           if (percent != null) ...[
             const SizedBox(height: AppSpacing.m),
             ClipRRect(
-              borderRadius: BorderRadius.circular(3),
+              borderRadius: BorderRadius.circular(AppRadius.hair),
               child: LinearProgressIndicator(
                 value: (percent / 100).clamp(0, 1).toDouble(),
                 minHeight: 6,
@@ -436,7 +437,7 @@ class _MemberRow extends StatelessWidget {
     ].join(dotSeparator);
 
     return Padding(
-      padding: const EdgeInsets.only(left: AppSpacing.l, top: 2),
+      padding: const EdgeInsets.only(left: AppSpacing.l, top: AppSpacing.x2s),
       child: PressableScale(
         onTap: () => context.push(ServiceRoutes.truenasDisk(member.name)),
         child: ConstrainedBox(
@@ -522,7 +523,7 @@ class _StatusDot extends StatelessWidget {
           height: 7,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: AppSpacing.xs),
         Text(
           zfsStateWord(status),
           style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color),

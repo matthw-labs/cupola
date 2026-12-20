@@ -404,7 +404,7 @@ class _MediaEpisodesGraphSheetState
             width: 36,
             child: Column(
               children: [
-                const SizedBox(height: 28),
+                const SizedBox(height: AppSpacing.section),
                 for (var index = 0; index < rows; index++)
                   SizedBox(
                     height: _cellHeight + AppSpacing.s,
@@ -536,7 +536,9 @@ class _MediaEpisodesGraphSheetState
                   // Between the swatches only, so both ends of the strip sit
                   // a whole step from their words.
                   padding: EdgeInsets.only(
-                    right: step < MediaEpisodesGraph.steps.length ? 3 : 0,
+                    right: step < MediaEpisodesGraph.steps.length
+                        ? AppSpacing.xs
+                        : 0,
                   ),
                   child: SizedBox(
                     width: 22,
@@ -544,7 +546,7 @@ class _MediaEpisodesGraphSheetState
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: _fillOf(room, light, step),
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(AppRadius.xs),
                       ),
                     ),
                   ),
@@ -694,7 +696,7 @@ class _Cell extends StatelessWidget {
     // The chosen one, ringed in the room's ink, so the ring shows on the
     // lightest step too.
     return Container(
-      padding: const EdgeInsets.all(2),
+      padding: const EdgeInsets.all(AppSpacing.x2s),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius + 3),
         border: Border.all(color: room.ink, width: 2),

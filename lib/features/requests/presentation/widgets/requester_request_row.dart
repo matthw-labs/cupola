@@ -92,7 +92,7 @@ class RequesterRequestRow extends StatelessWidget {
       children: [
         if (_page || large) ...[
           title,
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpacing.x2s),
           state,
         ] else
           // The state keeps its words whole at the row's end, up to half
@@ -264,7 +264,7 @@ class RequesterWaitingCard extends StatelessWidget {
                           color: tone,
                           dot: true,
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: AppSpacing.x2s),
                         Text(
                           mine.detail(now),
                           style: AppType.meta.copyWith(
@@ -326,7 +326,10 @@ class _Steps extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(padding: const EdgeInsets.only(top: 4), child: mark),
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xs),
+              child: mark,
+            ),
             const SizedBox(width: AppSpacing.l),
             Expanded(child: words),
           ],

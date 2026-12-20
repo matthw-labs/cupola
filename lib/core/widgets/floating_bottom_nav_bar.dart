@@ -769,7 +769,7 @@ class NavBadgedIcon extends StatelessWidget {
                 minWidth: _minSize,
                 minHeight: _minSize,
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 4),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: colors.fill,

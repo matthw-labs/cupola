@@ -25,6 +25,7 @@ import 'package:cupola/features/truenas/presentation/widgets/truenas_section_sca
 import 'package:cupola/features/truenas/presentation/truenas_capability.dart';
 import 'package:cupola/features/truenas/domain/truenas_capability.dart';
 import 'package:cupola/features/services/presentation/service_tab_well.dart';
+import 'package:cupola/core/app_radius.dart';
 
 class TrueNasAppsScreen extends ConsumerWidget {
   const TrueNasAppsScreen({super.key});
@@ -111,7 +112,7 @@ class _AppCard extends ConsumerWidget {
                         ),
                       ),
                       if (app.upgradeAvailable) ...[
-                        const SizedBox(width: 6),
+                        const SizedBox(width: AppSpacing.s),
                         const UpdateBadge(),
                       ],
                     ],
@@ -143,7 +144,7 @@ class AppIcon extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         color: ServiceKey.truenas.accent.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.plate),
       ),
       child: Icon(
         Icons.apps_rounded,
@@ -154,7 +155,7 @@ class AppIcon extends StatelessWidget {
     final url = iconUrl;
     if (url == null || url.isEmpty) return placeholder;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(AppRadius.plate),
       child: ArtworkDecodeBox(
         box: Size.square(size),
         builder: (context, decode) => CachedNetworkImage(
@@ -196,7 +197,7 @@ class AppStateLabel extends StatelessWidget {
           height: 7,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: AppSpacing.s),
         Text(
           version != null ? '${word.label}\u00A0· $version' : word.label,
           style: theme.textTheme.labelSmall?.copyWith(color: color),

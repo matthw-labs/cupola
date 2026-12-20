@@ -243,7 +243,7 @@ class _GlanceTileState extends State<InFlightGlanceTile> {
                     Row(
                       children: [
                         for (final (index, bar) in glance.bars.indexed) ...[
-                          if (index > 0) const SizedBox(width: 4),
+                          if (index > 0) const SizedBox(width: AppSpacing.xs),
                           Expanded(
                             child: _Bar(
                               progress: bar.progress,
@@ -255,7 +255,7 @@ class _GlanceTileState extends State<InFlightGlanceTile> {
                           ),
                         ],
                         if (glance.more > 0) ...[
-                          const SizedBox(width: 6),
+                          const SizedBox(width: AppSpacing.s),
                           Text(
                             '+${glance.more}',
                             textScaler: scaler,
@@ -270,7 +270,7 @@ class _GlanceTileState extends State<InFlightGlanceTile> {
                     ),
                   ],
                   if (under.isNotEmpty) ...[
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AppSpacing.s),
                     Wrap(
                       spacing: AppSpacing.xs,
                       children: [
@@ -312,7 +312,7 @@ class _Bar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(2),
+      borderRadius: BorderRadius.circular(AppRadius.pill),
       child: SizedBox(
         height: 4,
         child: Stack(

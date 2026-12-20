@@ -13,6 +13,7 @@ import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
+import 'package:cupola/core/app_radius.dart';
 
 /// A raw JSON-RPC probe: a human label plus the method + params to send.
 class _Probe {
@@ -218,7 +219,7 @@ class _ProbeCard extends StatelessWidget {
             padding: const EdgeInsets.all(AppSpacing.m),
             decoration: BoxDecoration(
               color: theme.colorScheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppRadius.thumb),
             ),
             child: SingleChildScrollView(
               child: SelectableText(

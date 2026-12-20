@@ -348,7 +348,7 @@ class HomeModuleFrame extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(headline!, style: AppType.row.copyWith(color: room.ink)),
-        const SizedBox(height: 2),
+        const SizedBox(height: AppSpacing.x2s),
         Text(setUpLine!, style: AppType.meta.copyWith(color: room.inkTertiary)),
       ],
     );

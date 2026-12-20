@@ -184,7 +184,7 @@ class StoragePoolRow extends StatelessWidget {
               const SizedBox(height: AppSpacing.xs),
               Wrap(
                 alignment: WrapAlignment.spaceBetween,
-                runSpacing: 2,
+                runSpacing: AppSpacing.x2s,
                 spacing: AppSpacing.m,
                 children: [
                   if (capacity != null)

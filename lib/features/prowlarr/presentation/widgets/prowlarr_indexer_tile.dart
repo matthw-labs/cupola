@@ -154,7 +154,7 @@ class ProwlarrIndexerTile extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.m,
-              vertical: 3,
+              vertical: AppSpacing.xs,
             ),
             // Neutral: the badge says "Torrent" or "Usenet" in words, so a
             // hue per protocol (two services' accents, once) told nothing the

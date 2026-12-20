@@ -367,7 +367,7 @@ class _Count extends StatelessWidget {
           height: 7,
           decoration: BoxDecoration(shape: BoxShape.circle, color: color),
         ),
-        const SizedBox(width: 7),
+        const SizedBox(width: AppSpacing.m),
         Flexible(
           child: Text(
             words,

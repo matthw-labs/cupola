@@ -534,7 +534,7 @@ class _ServerCard extends StatelessWidget {
           if (progress != null) ...[
             const SizedBox(height: AppSpacing.m),
             ClipRRect(
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(AppRadius.pill),
               child: LinearProgressIndicator(
                 value: progress,
                 minHeight: 4,
@@ -647,10 +647,10 @@ class _FileRow extends ConsumerWidget {
                   qualityWords(file.qualityName ?? ''),
                   style: AppType.row.copyWith(color: room.ink),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.x2s),
                 MachineName.fileInFull(file.relativePath),
                 if (line.isNotEmpty) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpacing.x2s),
                   Text(
                     line,
                     style: AppType.meta

@@ -174,7 +174,7 @@ class _ReportRow extends ConsumerWidget {
                     children: [
                       Text(title, style: AppType.row.copyWith(color: room.ink)),
                       Padding(
-                        padding: const EdgeInsets.only(top: 3),
+                        padding: const EdgeInsets.only(top: AppSpacing.x2s),
                         child: MediaStateWord(
                           state.word,
                           tone: state.tone,
@@ -183,7 +183,7 @@ class _ReportRow extends ConsumerWidget {
                       ),
                       if (meta.isNotEmpty)
                         Padding(
-                          padding: const EdgeInsets.only(top: 2),
+                          padding: const EdgeInsets.only(top: AppSpacing.x2s),
                           child: Text(
                             meta,
                             style: AppType.meta.copyWith(

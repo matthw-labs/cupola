@@ -109,11 +109,11 @@ class MediaReportRow extends StatelessWidget {
         : statusToneColor(scheme, tone, surface: room.door);
     final under = switch ((tone, detail)) {
       (final StatusTone t, _) => Padding(
-        padding: const EdgeInsets.only(top: 2),
+        padding: const EdgeInsets.only(top: AppSpacing.x2s),
         child: Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: AppSpacing.m,
-          runSpacing: 2,
+          runSpacing: AppSpacing.x2s,
           children: [
             MediaStateWord(word ?? '', tone: t, hollow: false),
             Text(
@@ -126,7 +126,7 @@ class MediaReportRow extends StatelessWidget {
         ),
       ),
       (_, final String d) => Padding(
-        padding: const EdgeInsets.only(top: 2),
+        padding: const EdgeInsets.only(top: AppSpacing.x2s),
         child: Text(
           d,
           style: AppType.meta

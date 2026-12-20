@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:cupola/core/theme.dart';
+import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/app_radius.dart';
 
 /// One named series for [LineAreaChart].
 class ChartSeries {
@@ -70,10 +72,10 @@ class LineAreaChart extends StatelessWidget {
                   ),
                 ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.m),
         Wrap(
-          spacing: 12,
-          runSpacing: 4,
+          spacing: AppSpacing.l,
+          runSpacing: AppSpacing.xs,
           children: [
             for (final s in series)
               Row(
@@ -84,10 +86,10 @@ class LineAreaChart extends StatelessWidget {
                     height: 10,
                     decoration: BoxDecoration(
                       color: s.color,
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(AppRadius.hair),
                     ),
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: AppSpacing.xs),
                   Text(s.label, style: theme.textTheme.labelSmall),
                 ],
               ),

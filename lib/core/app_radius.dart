@@ -49,6 +49,9 @@ class AppRadius {
   /// 22dp - Grouped rows (settings, record lists).
   static const double group = DesignTokens.radiusGroup;
 
+  /// 18dp - A message in an issue thread (its speaker's corner is [xs]).
+  static const double bubble = DesignTokens.radiusBubble;
+
   /// 26dp - A slab (a section) and a dialog.
   static const double slab = DesignTokens.radiusSlab;
 

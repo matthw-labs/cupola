@@ -31,6 +31,7 @@ import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/stream/presentation/stream_activity_provider.dart';
 import 'package:cupola/core/widgets/screen_title.dart';
+import 'package:cupola/core/app_radius.dart';
 
 /// The Stack tab: every service, its light, and the way into its room.
 ///
@@ -336,12 +337,12 @@ class _HealthStrip extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (final (index, color) in segments.indexed) ...[
-              if (index > 0) const SizedBox(width: 4),
+              if (index > 0) const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: color.withValues(alpha: 0.8),
-                    borderRadius: BorderRadius.circular(3),
+                    borderRadius: BorderRadius.circular(AppRadius.hair),
                   ),
                 ),
               ),

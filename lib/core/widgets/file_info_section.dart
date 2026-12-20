@@ -164,13 +164,13 @@ enum _FileInfoShape { titledFolder, folder, file, missing }
 
 BoxDecoration _plate(ColorScheme colorScheme) => BoxDecoration(
   color: colorScheme.surfaceContainer,
-  borderRadius: BorderRadius.circular(12),
+  borderRadius: BorderRadius.circular(AppRadius.chip),
   border: Border.all(color: colorScheme.outlineVariant),
 );
 
 const _platePadding = EdgeInsets.symmetric(
   horizontal: AppSpacing.l,
-  vertical: 11,
+  vertical: AppSpacing.row,
 );
 
 /// A folder path: a machine string, so mono, in the tertiary ink a secondary
@@ -312,7 +312,7 @@ class _InfoRow extends StatelessWidget {
                               .copyWith(color: colorScheme.onSurface),
                     ),
                     if (subtitle != null) ...[
-                      const SizedBox(height: 2),
+                      const SizedBox(height: AppSpacing.x2s),
                       Text(
                         subtitle!,
                         maxLines: subtitleMaxLines,

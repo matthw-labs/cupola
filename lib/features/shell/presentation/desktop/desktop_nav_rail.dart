@@ -635,7 +635,7 @@ class _CountPill extends StatelessWidget {
     final color = statusToneColor(colorScheme, tone);
     return Container(
       constraints: const BoxConstraints(minWidth: 22, minHeight: 20),
-      padding: const EdgeInsets.symmetric(horizontal: 6),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.18),
         borderRadius: BorderRadius.circular(AppRadius.pill),

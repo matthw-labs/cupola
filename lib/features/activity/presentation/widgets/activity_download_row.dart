@@ -217,14 +217,14 @@ class _Dotted extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 6),
+          padding: const EdgeInsets.only(top: AppSpacing.s),
           child: Container(
             width: 7,
             height: 7,
             decoration: BoxDecoration(shape: BoxShape.circle, color: color),
           ),
         ),
-        const SizedBox(width: 7),
+        const SizedBox(width: AppSpacing.m),
         Expanded(child: Text(words, style: style)),
       ],
     );
@@ -396,7 +396,7 @@ class ActivityEventLine extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: 6),
+            padding: const EdgeInsets.only(top: AppSpacing.s),
             child: Container(
               width: 7,
               height: 7,
@@ -406,7 +406,7 @@ class ActivityEventLine extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 7),
+          const SizedBox(width: AppSpacing.m),
           Expanded(
             child: Text(
               event,

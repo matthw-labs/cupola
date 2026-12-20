@@ -382,7 +382,7 @@ class _ReportProblemSheetState extends ConsumerState<ReportProblemSheet> {
                 message: gate.reportIssueAction().reason ?? _refusedLine(gate),
                 surface: scheme.surfaceContainer,
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: AppSpacing.x2s),
               Padding(
                 padding: const EdgeInsets.only(left: AppSpacing.x2l),
                 child: Text(

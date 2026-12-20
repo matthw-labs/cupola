@@ -162,7 +162,7 @@ class _CalendarBandState extends ConsumerState<CalendarBand> {
               const SizedBox(height: AppSpacing.xs),
               if (widget._loading)
                 const Padding(
-                  padding: EdgeInsets.only(top: 3),
+                  padding: EdgeInsets.only(top: AppSpacing.x2s),
                   child: SizedBox(
                     width: 180,
                     child: ShimmerPlaceholder(height: 12),

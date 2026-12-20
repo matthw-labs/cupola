@@ -37,6 +37,7 @@ import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
+import 'package:cupola/core/app_radius.dart';
 
 /// Downloads: the transfers that move and the ones that stopped, four rows,
 /// then the way to Activity.
@@ -479,7 +480,7 @@ class DownloadRow extends ConsumerWidget {
                                 ),
                               ),
                             if (item.progress case final progress?) ...[
-                              const SizedBox(height: 7),
+                              const SizedBox(height: AppSpacing.m),
                               HomeRowBar(value: progress, color: tone),
                             ],
                           ],
@@ -576,7 +577,7 @@ class _StuckRemedyState extends ConsumerState<_StuckRemedy>
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: room.fillControl,
-                  borderRadius: BorderRadius.circular(15),
+                  borderRadius: BorderRadius.circular(AppRadius.control),
                   border: Border.all(color: room.edge),
                 ),
                 child: Icon(

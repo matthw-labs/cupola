@@ -1156,7 +1156,7 @@ class _OnboardingFieldState extends State<OnboardingField> {
                         errorBorder: InputBorder.none,
                         focusedErrorBorder: InputBorder.none,
                         contentPadding: const EdgeInsets.symmetric(
-                          vertical: 12,
+                          vertical: AppSpacing.l,
                         ),
                       ),
                     ),

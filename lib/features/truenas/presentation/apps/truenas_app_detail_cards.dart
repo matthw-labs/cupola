@@ -98,7 +98,7 @@ class TrueNasAppUpdateCard extends ConsumerWidget {
                 height: 7,
                 decoration: BoxDecoration(color: blue, shape: BoxShape.circle),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpacing.s),
               Text(
                 'Update available',
                 style: theme.textTheme.labelSmall?.copyWith(color: blue),
@@ -106,17 +106,17 @@ class TrueNasAppUpdateCard extends ConsumerWidget {
             ],
           ),
           if (loading) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.s),
             ShimmerPlaceholder.text(width: 180, height: 20),
           ] else if (headline != null) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.s),
             Text(
               headline,
               style: theme.textTheme.titleMedium!.weight(FontWeight.w600),
             ),
           ],
           if (staysLine != null) ...[
-            const SizedBox(height: 2),
+            const SizedBox(height: AppSpacing.x2s),
             Text(
               staysLine,
               style: theme.textTheme.bodySmall?.copyWith(color: muted),
@@ -130,7 +130,7 @@ class TrueNasAppUpdateCard extends ConsumerWidget {
                 color: CupolaThemeColors.of(context).dimText,
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xs),
             _ExpandableText(
               text: changelog,
               style: theme.textTheme.bodySmall!.copyWith(color: muted),
@@ -366,7 +366,7 @@ class _ContainerRow extends StatelessWidget {
           style: theme.textTheme.bodyMedium,
           overflow: TextOverflow.ellipsis,
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: AppSpacing.x2s),
         TrueNasAppStateLine(
           word: containerStateWord(container.state),
           detail: container.image,

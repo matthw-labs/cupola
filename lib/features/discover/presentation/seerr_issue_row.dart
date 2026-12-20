@@ -112,11 +112,11 @@ class SeerrIssueRow extends StatelessWidget {
                           title,
                           style: AppType.row.copyWith(color: room.ink),
                         ),
-                        const SizedBox(height: 3),
+                        const SizedBox(height: AppSpacing.x2s),
                         Wrap(
                           crossAxisAlignment: WrapCrossAlignment.center,
                           spacing: AppSpacing.m,
-                          runSpacing: 2,
+                          runSpacing: AppSpacing.x2s,
                           children: [
                             MediaStateWord(
                               state.word,

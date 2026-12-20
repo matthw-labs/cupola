@@ -310,7 +310,7 @@ class _Bar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(3),
+    borderRadius: BorderRadius.circular(AppRadius.hair),
     child: LinearProgressIndicator(
       value: value.clamp(0, 1).toDouble(),
       minHeight: 6,

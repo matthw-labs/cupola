@@ -263,7 +263,7 @@ class _FaultCardState extends State<FaultCard> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Padding(
-                            padding: const EdgeInsets.only(top: 2),
+                            padding: const EdgeInsets.only(top: AppSpacing.x2s),
                             child: glyph,
                           ),
                           const SizedBox(width: AppSpacing.xs),
@@ -309,7 +309,7 @@ class _FaultCardState extends State<FaultCard> {
           if (card.progress case final progress?) ...[
             const SizedBox(height: AppSpacing.m),
             ClipRRect(
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(AppRadius.pill),
               child: LinearProgressIndicator(
                 value: progress.clamp(0, 1).toDouble(),
                 minHeight: 4,
@@ -443,7 +443,7 @@ class _FaultRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.only(top: 2),
+                padding: const EdgeInsets.only(top: AppSpacing.x2s),
                 child: Icon(
                   Icons.warning_rounded,
                   size: DesignTokens.sizeIcon,
@@ -663,7 +663,7 @@ class _Running extends StatelessWidget {
             if (progress != null) ...[
               const SizedBox(height: AppSpacing.xs),
               ClipRRect(
-                borderRadius: BorderRadius.circular(2),
+                borderRadius: BorderRadius.circular(AppRadius.pill),
                 child: LinearProgressIndicator(
                   value: progress.clamp(0, 1).toDouble(),
                   minHeight: 4,

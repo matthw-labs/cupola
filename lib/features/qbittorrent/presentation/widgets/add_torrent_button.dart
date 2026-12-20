@@ -182,14 +182,14 @@ class _AddTorrentFormState extends ConsumerState<_AddTorrentForm> {
                 children: [
                   ...files.map(
                     (f) => Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
+                      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                       child: Row(
                         children: [
                           const Icon(
                             Icons.description_rounded,
                             size: DesignTokens.sizeIcon,
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: AppSpacing.m),
                           Expanded(
                             child: Text(
                               f.name,
@@ -215,7 +215,7 @@ class _AddTorrentFormState extends ConsumerState<_AddTorrentForm> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpacing.xs),
                   TextButton.icon(
                     icon: const Icon(
                       Icons.add_rounded,
@@ -343,7 +343,7 @@ class _AddTorrentFormState extends ConsumerState<_AddTorrentForm> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Icon(Icons.add_rounded, size: DesignTokens.sizeIcon),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.m),
                 const Text('Add torrent'),
               ],
             ),

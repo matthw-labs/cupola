@@ -1015,7 +1015,7 @@ class _ParitySection extends ConsumerWidget {
             if (running && percent != null) ...[
               const SizedBox(height: AppSpacing.m),
               ClipRRect(
-                borderRadius: BorderRadius.circular(3),
+                borderRadius: BorderRadius.circular(AppRadius.hair),
                 child: LinearProgressIndicator(
                   value: (percent / 100).clamp(0, 1).toDouble(),
                   minHeight: 6,
@@ -1387,7 +1387,10 @@ class _DiskTile extends StatelessWidget {
                               maxLines: stacked ? 3 : 2,
                               overflow: TextOverflow.ellipsis,
                             ),
-                          if (stacked) ...[const SizedBox(height: 2), reading],
+                          if (stacked) ...[
+                            const SizedBox(height: AppSpacing.x2s),
+                            reading,
+                          ],
                         ],
                       ),
                     ),
@@ -1558,7 +1561,7 @@ class _ContainerTile extends ConsumerWidget {
                                 ),
                               ),
                               if (container.isUpdateAvailable) ...[
-                                const SizedBox(width: 6),
+                                const SizedBox(width: AppSpacing.s),
                                 const UpdateBadge(),
                               ],
                             ],

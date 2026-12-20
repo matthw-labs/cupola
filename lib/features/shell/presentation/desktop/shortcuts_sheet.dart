@@ -77,8 +77,8 @@ class ShortcutsSheet extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.only(
                       right: AppSpacing.l,
-                      top: 5,
-                      bottom: 5,
+                      top: AppSpacing.s,
+                      bottom: AppSpacing.s,
                     ),
                     child: Row(
                       children: [
@@ -93,8 +93,8 @@ class ShortcutsSheet extends StatelessWidget {
                         const SizedBox(width: AppSpacing.l),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 2,
+                            horizontal: AppSpacing.m,
+                            vertical: AppSpacing.x2s,
                           ),
                           decoration: BoxDecoration(
                             color: colorScheme.onSurface.withValues(

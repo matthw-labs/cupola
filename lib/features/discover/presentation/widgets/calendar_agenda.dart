@@ -162,9 +162,9 @@ class CalendarRow extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: AppType.row.copyWith(color: room.ink),
         ),
-        const SizedBox(height: 3),
+        const SizedBox(height: AppSpacing.x2s),
         status,
-        if (third != null) ...[const SizedBox(height: 3), third],
+        if (third != null) ...[const SizedBox(height: AppSpacing.x2s), third],
         if (progress != null) ...[
           const SizedBox(height: AppSpacing.m),
           // The time keeps at most 70% of the line, so a narrow row or a
@@ -174,7 +174,7 @@ class CalendarRow extends StatelessWidget {
               children: [
                 Expanded(
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(1.5),
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
                     child: LinearProgressIndicator(
                       value: progress.clamp(0, 1).toDouble(),
                       minHeight: 3,

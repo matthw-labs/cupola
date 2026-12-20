@@ -411,7 +411,7 @@ class _DeckFooter extends ConsumerWidget {
     final dim = CupolaThemeColors.of(context).dimText;
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.scaleXl,
+        horizontal: AppSpacing.xl,
         vertical: AppSpacing.row,
       ),
       decoration: BoxDecoration(

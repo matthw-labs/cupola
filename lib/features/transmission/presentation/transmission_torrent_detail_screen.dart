@@ -20,6 +20,7 @@ import 'package:cupola/features/transmission/domain/models/transmission_models.d
 import 'package:cupola/features/transmission/domain/transmission_tone.dart';
 import 'package:cupola/features/transmission/presentation/transmission_actions.dart';
 import 'package:cupola/features/transmission/presentation/transmission_provider.dart';
+import 'package:cupola/core/app_radius.dart';
 
 /// One Transmission torrent, drawn like qBittorrent's torrent page: Info,
 /// Files, Trackers and Actions.
@@ -134,7 +135,7 @@ class _TransmissionTorrentDetailScreenState
                     shape: BoxShape.circle,
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: AppSpacing.s),
                 Expanded(
                   child: Text(
                     torrent.name,
@@ -305,7 +306,7 @@ class _FileRow extends ConsumerWidget {
       dense: true,
       onTap: () => _showFileMenu(context, ref),
       leading: ClipRRect(
-        borderRadius: BorderRadius.circular(2),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
         child: SizedBox(
           // The progress bar's own geometry, not a layout gap: these stay
           // literals rather than borrowing the AppSpacing vocabulary, as
@@ -492,7 +493,7 @@ class _TrackerRow extends StatelessWidget {
         Row(
           children: [
             _TrackerStatusDot(tracker: tracker),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSpacing.s),
             Expanded(
               child: Text(
                 tracker.announceLabel,

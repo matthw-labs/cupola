@@ -78,7 +78,7 @@ class SettingsChoiceRow extends StatelessWidget {
                             ),
                       ),
                       if (description != null) ...[
-                        const SizedBox(height: 2),
+                        const SizedBox(height: AppSpacing.x2s),
                         Text(
                           description!,
                           style: theme.textTheme.bodySmall?.copyWith(

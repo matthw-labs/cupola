@@ -850,7 +850,7 @@ class _Pill extends StatelessWidget {
       height: 6,
       decoration: BoxDecoration(
         color: on ? room.fillTrack : room.inkDisabled,
-        borderRadius: BorderRadius.circular(3),
+        borderRadius: BorderRadius.circular(AppRadius.hair),
       ),
       clipBehavior: Clip.antiAlias,
       alignment: Alignment.centerLeft,

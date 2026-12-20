@@ -222,6 +222,10 @@ abstract final class DesignTokens {
   /// grouped rows (settings, record lists).
   static const double radiusGroup = 22;
 
+  /// A message in an issue thread: three round corners, and the speaker's
+  /// corner at radius.xs.
+  static const double radiusBubble = 18;
+
   /// a slab (a section) and a dialog.
   static const double radiusSlab = 26;
 
@@ -289,6 +293,10 @@ abstract final class DesignTokens {
 
   /// A row thumbnail's height.
   static const double sizeThumbH = 54;
+
+  /// How far an 8dp status dot sits below the top of the row it leads, so it
+  /// centres on the first line (18 high). Geometry, not rhythm.
+  static const double sizeDotInset = 5;
 
   // breakpoint
   /// Below this width the floating bar switches to compact item targets.

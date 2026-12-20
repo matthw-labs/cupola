@@ -227,10 +227,10 @@ class IssueReplyBubble extends StatelessWidget {
                     color: own ? room.fillControl : room.fillQuiet,
                     border: Border.all(color: room.hair),
                     borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(4),
-                      topRight: Radius.circular(18),
-                      bottomLeft: Radius.circular(18),
-                      bottomRight: Radius.circular(18),
+                      topLeft: Radius.circular(AppRadius.xs),
+                      topRight: Radius.circular(AppRadius.bubble),
+                      bottomLeft: Radius.circular(AppRadius.bubble),
+                      bottomRight: Radius.circular(AppRadius.bubble),
                     ),
                   ),
                   child: Text(

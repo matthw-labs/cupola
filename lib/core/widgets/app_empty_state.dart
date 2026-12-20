@@ -141,7 +141,7 @@ class AppEmptyState extends StatelessWidget {
     return Center(
       child: Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: compact ? AppSpacing.x2l : 40,
+          horizontal: compact ? AppSpacing.x2l : AppSpacing.x4l,
           vertical: compact ? AppSpacing.x2l : AppSpacing.x3l,
         ),
         child: column,
@@ -247,7 +247,7 @@ class _InlineNote extends StatelessWidget {
                       .copyWith(color: colorScheme.onSurfaceVariant),
                 ),
                 if (message != null) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpacing.x2s),
                   Text(
                     message!,
                     style: theme.textTheme.bodySmall?.copyWith(

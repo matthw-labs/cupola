@@ -235,7 +235,7 @@ class _AdvancedEditorState extends ConsumerState<_AdvancedEditor> {
             hintText: '# nothing yet',
             filled: true,
             fillColor: colorScheme.surface,
-            contentPadding: const EdgeInsets.all(14),
+            contentPadding: const EdgeInsets.all(AppSpacing.slabY),
             border: OutlineInputBorder(
               borderRadius: AppRadius.borderRadiusControl,
               borderSide: BorderSide(color: colorScheme.outlineVariant),

@@ -729,7 +729,7 @@ class _RetiredNote extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: 2),
+            padding: const EdgeInsets.only(top: AppSpacing.x2s),
             child: Icon(
               Icons.info_outline_rounded,
               size: DesignTokens.sizeIconXs,

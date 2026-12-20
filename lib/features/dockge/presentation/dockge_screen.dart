@@ -84,7 +84,7 @@ class _DockgeDashboard extends ConsumerWidget {
               label: const Text('New'),
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpacing.x2s),
           stacksAsync.when(
             data: (stacks) => _StackList(stacks: stacks),
             loading: () => const ListRowsShimmer(),

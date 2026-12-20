@@ -266,7 +266,7 @@ class _Header extends StatelessWidget {
                     context,
                   ).textTheme.titleMedium!.weight(FontWeight.w600),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.x2s),
                 TrueNasAppStateLine(
                   word: appStateWord(app.state),
                   detail: _versionLine(app),
@@ -344,7 +344,7 @@ class _ResourceLineState extends ConsumerState<_ResourceLine> {
       // The line's own height, so the card does not jump when the figures land.
       final size = style.fontSize ?? 12;
       return Padding(
-        padding: const EdgeInsets.only(top: 2),
+        padding: const EdgeInsets.only(top: AppSpacing.x2s),
         child: ShimmerPlaceholder.text(
           width: 180,
           height: size * (style.height ?? 1.3),
@@ -352,7 +352,7 @@ class _ResourceLineState extends ConsumerState<_ResourceLine> {
       );
     }
     return Padding(
-      padding: const EdgeInsets.only(top: 2),
+      padding: const EdgeInsets.only(top: AppSpacing.x2s),
       // Wraps at its separators and never cuts a figure: no ellipsis.
       child: Text(_resourceLine(_last), style: style),
     );
@@ -445,7 +445,7 @@ class _Actions extends ConsumerWidget {
     final more = PopupMenuButton<AppAction>(
       tooltip: 'More',
       // A 24 pt icon with 10 pt around it is a 44 pt target.
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(AppSpacing.row),
       icon: const Icon(Icons.more_vert_rounded),
       onSelected: (action) async {
         if (!trueNasWriteAllowed(
@@ -540,7 +540,7 @@ class TrueNasAppStateLine extends StatelessWidget {
           height: 7,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: AppSpacing.s),
         Flexible(
           child: Text.rich(
             TextSpan(

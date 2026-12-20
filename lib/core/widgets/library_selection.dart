@@ -465,7 +465,7 @@ class LibrarySelectionHeader extends StatelessWidget {
                   cancel,
                   Expanded(child: Center(child: title)),
                   // Keeps the count centred when there is nothing to toggle.
-                  toggleAll ?? const SizedBox(width: 44),
+                  toggleAll ?? const SizedBox(width: DesignTokens.sizeTouch),
                 ],
               ),
       ),
@@ -599,7 +599,7 @@ class _BarAction extends StatelessWidget {
                 dimension: LibrarySelectionBar.iconSize,
                 child: working
                     ? Padding(
-                        padding: const EdgeInsets.all(2),
+                        padding: const EdgeInsets.all(AppSpacing.x2s),
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           color: colorScheme.onSurface,

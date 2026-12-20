@@ -143,7 +143,7 @@ class MediaPageServerRow extends StatelessWidget {
                 ],
               ),
               if (view.detail.isNotEmpty) ...[
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.x2s),
                 reason,
               ],
             ],
@@ -216,7 +216,7 @@ class MediaPageServerRow extends StatelessWidget {
             children: [
               Padding(
                 // On the first line's centre.
-                padding: const EdgeInsets.only(top: 6),
+                padding: const EdgeInsets.only(top: AppSpacing.s),
                 child: Container(
                   width: 7,
                   height: 7,

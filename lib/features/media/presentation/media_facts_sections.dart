@@ -12,6 +12,7 @@ import 'package:cupola/features/media/domain/media_facts.dart';
 import 'package:cupola/features/media/presentation/media_parts.dart';
 import 'package:cupola/features/settings/domain/regions.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
+import 'package:cupola/core/app_radius.dart';
 
 /// The country a region code names, `Italy` for `IT`: what a heading says,
 /// and what a screen reader would otherwise spell out letter by letter.
@@ -109,7 +110,7 @@ class _Logo extends StatelessWidget {
     return SizedBox.square(
       dimension: _size,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(5),
+        borderRadius: BorderRadius.circular(AppRadius.xs),
         child: path == null || path.isEmpty
             ? glyph
             : ArtworkDecodeBox(

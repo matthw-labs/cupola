@@ -80,7 +80,7 @@ class _EditHomePageState extends ConsumerState<EditHomePage> {
                   _intro(layout.audience),
                   style: AppType.body.copyWith(color: room.inkSecondary),
                 ),
-                const SizedBox(height: AppSpacing.scaleXl),
+                const SizedBox(height: AppSpacing.xl),
                 _Group(
                   label: 'Modules, in order',
                   children: [
@@ -136,7 +136,7 @@ class _EditHomePageState extends ConsumerState<EditHomePage> {
                     ],
                   ),
                 ],
-                const SizedBox(height: AppSpacing.scaleXl),
+                const SizedBox(height: AppSpacing.xl),
                 _ResetButton(
                   onPressed: layout.isDefault
                       ? null
@@ -262,7 +262,7 @@ class _Words extends ConsumerWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(module.label, style: AppType.row.copyWith(color: room.ink)),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpacing.x2s),
           Text(
             ref.watch(_lineProvider(module)),
             style: AppType.meta.copyWith(color: room.inkSecondary),
@@ -365,7 +365,7 @@ class _ModuleRow extends ConsumerWidget {
                 label: 'Move ${module.label} up',
                 onTap: canUp ? () => onMove(-1) : null,
               ),
-              const SizedBox(width: 2),
+              const SizedBox(width: AppSpacing.x2s),
               _Arrow(
                 icon: Icons.arrow_downward_rounded,
                 label: 'Move ${module.label} down',

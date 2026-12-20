@@ -329,7 +329,7 @@ class _FilterPill extends StatelessWidget {
                         color: active ? accent : colorScheme.onSurfaceVariant,
                       ),
                 ),
-                const SizedBox(width: 2),
+                const SizedBox(width: AppSpacing.x2s),
                 Icon(
                   Icons.expand_more_rounded,
                   size: DesignTokens.sizeIconXxs,

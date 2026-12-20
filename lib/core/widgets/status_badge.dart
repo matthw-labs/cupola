@@ -255,7 +255,7 @@ class StatusBadge extends StatelessWidget {
           ),
         ],
         if (percentText != null) ...[
-          SizedBox(width: compact ? 2 : AppSpacing.xs),
+          SizedBox(width: compact ? AppSpacing.x2s : AppSpacing.xs),
           Text(
             percentText,
             style: theme.textTheme.labelSmall!
@@ -277,7 +277,7 @@ class StatusBadge extends StatelessWidget {
     Widget badge = Container(
       padding: EdgeInsets.symmetric(
         horizontal: compact ? AppSpacing.xs : AppSpacing.m,
-        vertical: compact ? 2 : AppSpacing.xs,
+        vertical: compact ? AppSpacing.x2s : AppSpacing.xs,
       ),
       decoration: BoxDecoration(
         color: backgroundColor,

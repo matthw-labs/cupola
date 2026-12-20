@@ -331,7 +331,7 @@ class _Verdict extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 2),
+          padding: const EdgeInsets.only(top: AppSpacing.x2s),
           child: Icon(
             Icons.block_rounded,
             size: DesignTokens.sizeIconXs,
@@ -500,7 +500,7 @@ class _ReleaseDetails extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.only(top: 2),
+                    padding: const EdgeInsets.only(top: AppSpacing.x2s),
                     child: Icon(
                       Icons.block_rounded,
                       size: DesignTokens.sizeIconXs,
@@ -784,7 +784,7 @@ class _Pill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.m,
-        vertical: 2,
+        vertical: AppSpacing.x2s,
       ),
       decoration: BoxDecoration(
         color: color.withValues(alpha: _tintAlpha),

@@ -174,7 +174,7 @@ class _Day extends StatelessWidget {
                 padding: isToday
                     ? const EdgeInsets.symmetric(
                         horizontal: AppSpacing.xs,
-                        vertical: 1,
+                        vertical: AppSpacing.x2s,
                       )
                     : EdgeInsets.zero,
                 decoration: isToday

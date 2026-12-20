@@ -207,7 +207,7 @@ class NowPlayingRow extends ConsumerWidget {
                             ),
                           ),
                         if (session.progress case final progress?) ...[
-                          const SizedBox(height: 7),
+                          const SizedBox(height: AppSpacing.m),
                           // Ink: how far somebody got is not a status.
                           HomeRowBar(value: progress, color: room.ink),
                         ],

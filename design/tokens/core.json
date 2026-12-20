@@ -328,6 +328,11 @@
       "$value": "22px",
       "$description": "grouped rows (settings, record lists)."
     },
+    "bubble": {
+      "$type": "dimension",
+      "$value": "18px",
+      "$description": "A message in an issue thread: three round corners, and the speaker's corner at radius.xs."
+    },
     "slab": {
       "$type": "dimension",
       "$value": "26px",
@@ -430,6 +435,11 @@
       "$type": "dimension",
       "$value": "54px",
       "$description": "A row thumbnail's height."
+    },
+    "dot-inset": {
+      "$type": "dimension",
+      "$value": "5px",
+      "$description": "How far an 8dp status dot sits below the top of the row it leads, so it centres on the first line (18 high). Geometry, not rhythm."
     }
   },
   "breakpoint": {

@@ -170,7 +170,7 @@ class SectionHeader extends StatelessWidget {
               style: theme.textTheme.titleLarge!.weight(FontWeight.w600),
             ),
             if (subtitle != null) ...[
-              const SizedBox(height: 2),
+              const SizedBox(height: AppSpacing.x2s),
               Text(
                 subtitle!,
                 // Tabular: callers use the subtitle for live progress counts

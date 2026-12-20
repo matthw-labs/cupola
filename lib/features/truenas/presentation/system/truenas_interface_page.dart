@@ -371,7 +371,7 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
                 if (amber) ...[
                   ExcludeSemantics(
                     child: Padding(
-                      padding: const EdgeInsets.only(top: 2),
+                      padding: const EdgeInsets.only(top: AppSpacing.x2s),
                       child: Icon(
                         Icons.warning_amber_rounded,
                         size: DesignTokens.sizeIconS,
@@ -443,7 +443,7 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
         children: [
           ExcludeSemantics(
             child: Padding(
-              padding: const EdgeInsets.only(top: 2),
+              padding: const EdgeInsets.only(top: AppSpacing.x2s),
               child: Icon(
                 amber
                     ? Icons.warning_amber_rounded
@@ -865,7 +865,7 @@ class TrueNasInterfaceReviewSheet extends StatelessWidget {
           children: [
             ExcludeSemantics(
               child: Padding(
-                padding: const EdgeInsets.only(top: 2),
+                padding: const EdgeInsets.only(top: AppSpacing.x2s),
                 child: Icon(
                   Icons.info_outline_rounded,
                   size: DesignTokens.sizeIconS,

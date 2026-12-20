@@ -9,9 +9,9 @@ import 'package:cupola/core/generated/design_tokens.g.dart';
 /// ([row], [l], [slabY], [gutter], [section], [top]) are the ones the layouts
 /// are drawn with; the 2, 6, 10 and 14 steps live inside components.
 ///
-/// The numbered steps mirror the token names (`2xs` → [x2s], `2xl` → [x2l]):
-/// the older ladder (`sm`, `md`, `lg`, `xl` …) was retired because its `xl`
-/// was 24 where the scale's is 20.
+/// The numbered steps mirror the token names (`2xs` → [x2s], `2xl` → [x2l]).
+/// The older ladder (`sm`, `md`, `lg`, `xl` …) was retired: its `xl` was 24,
+/// where the scale's [xl] is 20.
 class AppSpacing {
   AppSpacing._();
 
@@ -40,7 +40,7 @@ class AppSpacing {
   static const double gutter = DesignTokens.spaceScaleGutter;
 
   /// 20dp - A sheet title's leading inset.
-  static const double scaleXl = DesignTokens.spaceScaleXl;
+  static const double xl = DesignTokens.spaceScaleXl;
 
   /// 24dp - Section separation inside a page.
   static const double x2l = DesignTokens.spaceScale2xl;

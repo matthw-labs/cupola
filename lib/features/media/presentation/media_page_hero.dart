@@ -215,10 +215,10 @@ class _Mark extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.s,
-        vertical: 1,
+        vertical: AppSpacing.x2s,
       ),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(5),
+        borderRadius: BorderRadius.circular(AppRadius.xs),
         border: Border.all(color: room.inkTertiary),
       ),
       child: Text(

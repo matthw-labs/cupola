@@ -100,7 +100,9 @@ class HomeHeader extends ConsumerWidget {
                           WidgetSpan(
                             alignment: PlaceholderAlignment.middle,
                             child: Padding(
-                              padding: const EdgeInsets.only(right: 7),
+                              padding: const EdgeInsets.only(
+                                right: AppSpacing.m,
+                              ),
                               child: _HealthDot(health: health),
                             ),
                           ),

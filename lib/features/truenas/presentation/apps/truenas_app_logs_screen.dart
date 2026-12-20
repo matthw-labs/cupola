@@ -265,7 +265,7 @@ class _LogRow extends StatelessWidget {
         ? statusToneColor(theme.colorScheme, StatusTone.warning)
         : theme.colorScheme.onSurface;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.x2s),
       child: Text.rich(
         TextSpan(
           children: [

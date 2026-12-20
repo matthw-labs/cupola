@@ -262,7 +262,7 @@ class _SectionRowState extends State<_SectionRow> {
             onTap: () => GoRouter.of(context).go(widget.section.location),
             child: Container(
               height: 46,
-              margin: const EdgeInsets.only(bottom: 2),
+              margin: const EdgeInsets.only(bottom: AppSpacing.x2s),
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
               decoration: BoxDecoration(
                 // The room's strong fill, the selected pill of the tab bar and

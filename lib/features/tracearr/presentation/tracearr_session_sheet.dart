@@ -244,7 +244,7 @@ class _Fact extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     name,
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.x2s),
                     Text(value, style: valueStyle),
                   ],
                 );

@@ -281,7 +281,7 @@ class ContinueWatchingRow extends ConsumerWidget {
                 .copyWith(color: room.ink),
           ),
         if (item.resumeProgress case final progress?) ...[
-          const SizedBox(height: 7),
+          const SizedBox(height: AppSpacing.m),
           // Ink: how far somebody got is not a status.
           HomeRowBar(value: progress, color: room.ink),
         ],

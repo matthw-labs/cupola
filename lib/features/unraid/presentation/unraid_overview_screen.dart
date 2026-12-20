@@ -234,7 +234,7 @@ class _Dot extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: 8,
     height: 8,
-    margin: const EdgeInsets.only(top: 5),
+    margin: const EdgeInsets.only(top: DesignTokens.sizeDotInset),
     decoration: BoxDecoration(
       color: statusToneColor(
         colorScheme,
@@ -354,7 +354,7 @@ class _DiskRow extends StatelessWidget {
       leading: Container(
         width: 8,
         height: 8,
-        margin: const EdgeInsets.only(top: 5),
+        margin: const EdgeInsets.only(top: DesignTokens.sizeDotInset),
         decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
       ),
       // The slot as Unraid's pages name it (`Disk 1`), and its state in the
@@ -457,7 +457,7 @@ class _ContainerRow extends StatelessWidget {
       leading: Container(
         width: 8,
         height: 8,
-        margin: const EdgeInsets.only(top: 5),
+        margin: const EdgeInsets.only(top: DesignTokens.sizeDotInset),
         decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
       ),
       // The name stays in ink: the tone belongs to the dot, and a page where

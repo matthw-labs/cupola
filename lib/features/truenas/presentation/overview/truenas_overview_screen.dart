@@ -212,7 +212,7 @@ class _Dot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 5),
+    padding: const EdgeInsets.only(top: DesignTokens.sizeDotInset),
     child: Icon(
       Icons.circle,
       size: _dotDiameter,

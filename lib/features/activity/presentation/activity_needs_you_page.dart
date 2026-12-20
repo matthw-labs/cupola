@@ -178,7 +178,7 @@ class _Heading extends StatelessWidget {
     Widget dot(Color color) => Container(
       width: 7,
       height: 7,
-      margin: const EdgeInsets.only(right: 6),
+      margin: const EdgeInsets.only(right: AppSpacing.s),
       decoration: BoxDecoration(shape: BoxShape.circle, color: color),
     );
 

@@ -96,14 +96,14 @@ class MediaFindScopeControl extends StatelessWidget {
         AppSpacing.m,
       ),
       child: Container(
-        padding: const EdgeInsets.all(2),
+        padding: const EdgeInsets.all(AppSpacing.x2s),
         decoration: BoxDecoration(
           color: room.fillQuiet,
           borderRadius: AppRadius.borderRadiusPill,
           border: Border.all(color: room.hair),
         ),
         child: Row(
-          spacing: 2,
+          spacing: AppSpacing.x2s,
           children: [
             for (final (scope, label) in [
               (MediaFindScope.library, libraryLabel),

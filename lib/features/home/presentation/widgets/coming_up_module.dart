@@ -228,7 +228,7 @@ class _NothingComingUp extends StatelessWidget {
                   .weight(FontWeight.w600)
                   .copyWith(color: room.ink),
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: AppSpacing.x2s),
             Text(
               'The calendar has the rest of the month.',
               style: AppType.meta.copyWith(color: room.inkSecondary),

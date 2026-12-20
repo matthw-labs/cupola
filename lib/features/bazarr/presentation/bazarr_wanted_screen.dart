@@ -435,7 +435,7 @@ class _BazarrWantedRow extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.m,
-                  vertical: 3,
+                  vertical: AppSpacing.xs,
                 ),
                 decoration: BoxDecoration(
                   color: ServiceKey.bazarr.accent.withValues(alpha: 0.12),

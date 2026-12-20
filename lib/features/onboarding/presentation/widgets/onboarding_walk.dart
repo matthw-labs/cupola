@@ -1196,7 +1196,7 @@ class _Outcome extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: 5),
+            padding: const EdgeInsets.only(top: DesignTokens.sizeDotInset),
             child: Container(
               width: 8,
               height: 8,
@@ -1331,7 +1331,7 @@ class _OutcomeCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: 5),
+            padding: const EdgeInsets.only(top: DesignTokens.sizeDotInset),
             child: Container(
               width: 8,
               height: 8,

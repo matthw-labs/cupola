@@ -86,7 +86,7 @@ class DockgeAgentLensButton extends ConsumerWidget {
           margin: const EdgeInsets.symmetric(vertical: AppSpacing.m),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.m,
-            vertical: 4,
+            vertical: AppSpacing.xs,
           ),
           decoration: BoxDecoration(
             color: ServiceKey.dockge.accent.withValues(alpha: 0.14),
@@ -99,7 +99,7 @@ class DockgeAgentLensButton extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               _StatusDot(agent: selected),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpacing.s),
               Text(
                 selected.name,
                 style: AppTheme.chrome(
@@ -109,7 +109,7 @@ class DockgeAgentLensButton extends ConsumerWidget {
                   color: colorScheme.onSurface,
                 ),
               ),
-              const SizedBox(width: 2),
+              const SizedBox(width: AppSpacing.x2s),
               // The count is what makes the control legible before it is opened:
               // "local" alone does not say there is anywhere else to go.
               Text(

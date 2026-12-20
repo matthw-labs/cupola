@@ -35,7 +35,7 @@ class IdentityCodeChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.m,
-        vertical: 1,
+        vertical: AppSpacing.x2s,
       ),
       decoration: BoxDecoration(
         color: accent.withValues(alpha: 0.14),
@@ -446,10 +446,10 @@ class MatchedFileRow extends StatelessWidget {
                     ),
                     // Line 2, unconditionally: the file on disk.
                     Padding(
-                      padding: const EdgeInsets.only(top: 2),
+                      padding: const EdgeInsets.only(top: AppSpacing.x2s),
                       child: MachineName.file(item.fileName),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.x2s),
                     Text(
                       [
                         // Lidarr only: the album under its track title.
@@ -612,7 +612,7 @@ class AttentionFileRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     MachineName.fileTitle(item.fileName),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.x2s),
                     Text(
                       item.firstRejectionReason,
                       maxLines: 2,
@@ -621,7 +621,7 @@ class AttentionFileRow extends StatelessWidget {
                         color: colorScheme.onSurfaceVariant,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.x2s),
                     Text(
                       '${item.extension}\u00A0· ${formatImportBytes(item.size)}',
                       style: theme.textTheme.labelSmall?.copyWith(

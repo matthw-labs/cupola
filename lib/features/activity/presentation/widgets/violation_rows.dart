@@ -77,7 +77,7 @@ List<Widget> violationRowsOf(
               height: 7,
               decoration: BoxDecoration(shape: BoxShape.circle, color: blue),
             ),
-            const SizedBox(width: 7),
+            const SizedBox(width: AppSpacing.m),
             Expanded(
               child: Text(
                 violationsWaitLine(violations.count, floor: violations.floor),

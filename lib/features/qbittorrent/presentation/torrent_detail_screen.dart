@@ -139,7 +139,7 @@ class _TorrentDetailScreenState extends ConsumerState<TorrentDetailScreen>
                     shape: BoxShape.circle,
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: AppSpacing.s),
                 Expanded(
                   child: Text(
                     torrent.name,
@@ -524,7 +524,7 @@ class _FileRow extends ConsumerWidget {
       dense: true,
       onTap: () => _showPriorityMenu(context, ref),
       leading: ClipRRect(
-        borderRadius: BorderRadius.circular(2),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
         child: SizedBox(
           // The progress bar's own geometry, not a layout gap: these stay
           // literals rather than borrowing the AppSpacing vocabulary.
@@ -649,7 +649,7 @@ class _TrackerRow extends StatelessWidget {
       subtitle: Row(
         children: [
           _StatusDot(status: tracker.status),
-          const SizedBox(width: 6),
+          const SizedBox(width: AppSpacing.s),
           Text(
             tracker.statusLabel,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(

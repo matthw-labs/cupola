@@ -394,7 +394,10 @@ class _TitleRow extends StatelessWidget {
       children: [
         if (session.isPaused)
           Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.xs, top: 2),
+            padding: const EdgeInsets.only(
+              right: AppSpacing.xs,
+              top: AppSpacing.x2s,
+            ),
             child: Icon(
               Icons.pause_rounded,
               size: DesignTokens.sizeIconXs,
@@ -502,7 +505,7 @@ class _ProgressBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(2),
+      borderRadius: BorderRadius.circular(AppRadius.pill),
       child: LinearProgressIndicator(
         value: progress,
         minHeight: 3,

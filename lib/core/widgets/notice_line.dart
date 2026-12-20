@@ -67,7 +67,7 @@ class NoticeLine extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
-                  padding: const EdgeInsets.only(top: 2),
+                  padding: const EdgeInsets.only(top: AppSpacing.x2s),
                   child: Icon(glyph, size: DesignTokens.sizeIconXs, color: ink),
                 ),
                 const SizedBox(width: AppSpacing.m),

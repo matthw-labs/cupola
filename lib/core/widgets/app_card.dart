@@ -556,7 +556,7 @@ class SettingsCard extends StatelessWidget {
                   style: theme.textTheme.bodyLarge!.weight(FontWeight.w600),
                 ),
                 if (subtitle != null) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpacing.x2s),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [

@@ -358,7 +358,10 @@ class _AutostartBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s,
+        vertical: AppSpacing.x2s,
+      ),
       decoration: BoxDecoration(
         color: ServiceKey.truenas.accent.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(AppRadius.thumb),
@@ -375,7 +378,7 @@ class _AutostartBadge extends StatelessWidget {
               tintAlpha: 0.12,
             ),
           ),
-          const SizedBox(width: 3),
+          const SizedBox(width: AppSpacing.x2s),
           Text(
             'Autostart',
             style: theme.textTheme.labelSmall!

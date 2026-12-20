@@ -13,6 +13,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/stream/domain/models/stream_item.dart';
 import 'package:cupola/features/stream/presentation/stream_connection_provider.dart';
 import 'package:cupola/features/stream/presentation/stream_overview_provider.dart';
+import 'package:cupola/core/app_spacing.dart';
 
 /// One poster in a Stream library grid.
 ///
@@ -152,7 +153,10 @@ class _UnplayedBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s,
+        vertical: AppSpacing.x2s,
+      ),
       decoration: BoxDecoration(
         color: colorScheme.primary,
         borderRadius: AppRadius.borderRadiusChip,

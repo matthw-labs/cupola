@@ -187,7 +187,7 @@ class _IssueLine extends StatelessWidget {
                       ),
                       if (detail.isNotEmpty)
                         Padding(
-                          padding: const EdgeInsets.only(top: 2),
+                          padding: const EdgeInsets.only(top: AppSpacing.x2s),
                           child: Text(
                             detail,
                             style: AppType.meta.copyWith(

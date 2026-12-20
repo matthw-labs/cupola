@@ -105,7 +105,10 @@ class InstanceLensBadge extends ConsumerWidget {
                 widthFactor: 1,
                 child: Container(
                   height: 24,
-                  padding: const EdgeInsets.only(left: 10, right: 6),
+                  padding: const EdgeInsets.only(
+                    left: AppSpacing.row,
+                    right: AppSpacing.s,
+                  ),
                   decoration: BoxDecoration(
                     color: service.accent.withValues(alpha: _pillAlpha),
                     borderRadius: AppRadius.borderRadiusPill,

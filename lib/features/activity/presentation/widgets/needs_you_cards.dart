@@ -125,7 +125,7 @@ List<Widget> requestRowsOf(
               height: 7,
               decoration: BoxDecoration(shape: BoxShape.circle, color: blue),
             ),
-            const SizedBox(width: 7),
+            const SizedBox(width: AppSpacing.m),
             Expanded(
               child: Text(
                 requestsWaitLine(waiting),
@@ -204,7 +204,7 @@ class RequestsWaitRow extends StatelessWidget {
                 height: 7,
                 decoration: BoxDecoration(shape: BoxShape.circle, color: blue),
               ),
-              const SizedBox(width: 9),
+              const SizedBox(width: AppSpacing.m),
               Expanded(
                 child: Text(
                   line,
@@ -215,7 +215,7 @@ class RequestsWaitRow extends StatelessWidget {
             ],
           ),
           Padding(
-            padding: const EdgeInsets.only(left: 16),
+            padding: const EdgeInsets.only(left: AppSpacing.gutter),
             child: Text(
               summary,
               maxLines: 1,

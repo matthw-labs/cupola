@@ -140,7 +140,7 @@ class NeedsYouLine extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.m,
-                vertical: 2,
+                vertical: AppSpacing.x2s,
               ),
               decoration: BoxDecoration(
                 color: room.fillStrong,

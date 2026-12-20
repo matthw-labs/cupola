@@ -27,6 +27,7 @@ import 'package:cupola/features/release_search/presentation/release_search_setti
 import 'package:cupola/features/release_search/presentation/widgets/search_headroom_card.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/presentation/widgets/settings_master_detail.dart';
+import 'package:cupola/core/app_radius.dart';
 
 /// Settings for background release search, and, underneath them, the limits.
 ///
@@ -693,7 +694,7 @@ class _StepperRow extends StatelessWidget {
             height: 36,
             decoration: BoxDecoration(
               color: colors.primary.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppRadius.thumb),
             ),
             child: Icon(
               icon,

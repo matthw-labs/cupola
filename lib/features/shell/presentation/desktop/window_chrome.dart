@@ -351,7 +351,7 @@ class _AnswerLineState extends ConsumerState<_AnswerLine> {
                       color: color,
                     ),
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: AppSpacing.s),
                 ],
                 Text(
                   line.text,
@@ -416,7 +416,10 @@ class _JumpFieldState extends State<_JumpField> {
     );
     // The key legend, mono as the rail's is, on a cap of its own.
     final key = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s,
+        vertical: AppSpacing.x2s,
+      ),
       decoration: BoxDecoration(
         color: colorScheme.onSurface.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(AppRadius.xs),
@@ -830,7 +833,7 @@ class _Breadcrumb extends StatelessWidget {
           // title as it does from the OS's own.
           IgnorePointer(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x2s),
               child: Icon(
                 Icons.chevron_right_rounded,
                 size: 13,
@@ -856,7 +859,7 @@ class _Breadcrumb extends StatelessWidget {
       children.add(
         Flexible(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x2s),
             child: crumb.location == null || isLast
                 ? IgnorePointer(child: text)
                 : _CrumbLink(location: crumb.location!, child: text),
@@ -950,7 +953,7 @@ class _LensChip extends StatelessWidget {
             children: [
               Icon(Icons.dns_outlined, size: 14, color: colorScheme.onSurface),
               if (!compact) ...[
-                const SizedBox(width: 6),
+                const SizedBox(width: AppSpacing.s),
                 Text(
                   label,
                   style: AppTheme.chrome(

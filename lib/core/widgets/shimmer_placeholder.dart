@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/theme.dart';
+import 'package:cupola/core/app_spacing.dart';
 
 /// A shimmer loading placeholder effect following Material Design 3.
 ///
@@ -157,7 +158,7 @@ class ShimmerList extends StatelessWidget {
       // "viewport given unbounded height" error.
       physics: _scrolls ? null : const NeverScrollableScrollPhysics(),
       shrinkWrap: !_scrolls,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.gutter),
       itemCount: itemCount,
       separatorBuilder: (context, index) => SizedBox(height: spacing),
       itemBuilder: (context, index) =>
@@ -180,12 +181,12 @@ class ShimmerGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return GridView.builder(
       physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.gutter),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: crossAxisCount,
         childAspectRatio: 2 / 3,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
+        crossAxisSpacing: AppSpacing.l,
+        mainAxisSpacing: AppSpacing.l,
       ),
       itemCount: itemCount,
       itemBuilder: (context, index) =>

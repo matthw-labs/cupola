@@ -161,7 +161,7 @@ class _InfoGridCell extends StatelessWidget {
               .weight(FontWeight.w600)
               .copyWith(color: colorScheme.onSurfaceVariant),
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: AppSpacing.x2s),
         DefaultTextStyle.merge(
           maxLines: 2,
           overflow: TextOverflow.ellipsis,

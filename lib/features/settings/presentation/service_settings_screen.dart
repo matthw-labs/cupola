@@ -2242,7 +2242,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.only(top: 2),
+                padding: const EdgeInsets.only(top: AppSpacing.x2s),
                 child: Icon(
                   Icons.verified_user_rounded,
                   size: DesignTokens.sizeIconXs,
@@ -2707,11 +2707,11 @@ class _ResultPanel extends StatelessWidget {
                     style: theme.textTheme.labelLarge?.copyWith(color: color),
                   ),
                   for (final line in lines) ...[
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.x2s),
                     Text(line, style: quiet),
                   ],
                   if (note case final note?) ...[
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.x2s),
                     Text(
                       note,
                       style: noteIsWarning
@@ -2726,10 +2726,11 @@ class _ResultPanel extends StatelessWidget {
                           : quiet,
                     ),
                   ],
-                  if (addresses.isNotEmpty) const SizedBox(height: 2),
+                  if (addresses.isNotEmpty)
+                    const SizedBox(height: AppSpacing.x2s),
                   for (final address in addresses)
                     Padding(
-                      padding: const EdgeInsets.only(top: 2),
+                      padding: const EdgeInsets.only(top: AppSpacing.x2s),
                       child: Text(
                         address,
                         style: theme.textTheme.labelSmall?.copyWith(
@@ -2877,7 +2878,7 @@ class _JellyfinQueryKeyWarning extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: 2),
+            padding: const EdgeInsets.only(top: AppSpacing.x2s),
             child: Icon(
               Icons.info_rounded,
               size: DesignTokens.sizeIconXs,

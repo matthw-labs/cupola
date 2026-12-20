@@ -864,7 +864,7 @@ class _FilterChip extends StatelessWidget {
           borderRadius: AppRadius.borderRadiusChip,
           child: Container(
             padding: const EdgeInsets.symmetric(
-              horizontal: 14,
+              horizontal: AppSpacing.slabY,
               vertical: AppSpacing.m,
             ),
             decoration: BoxDecoration(

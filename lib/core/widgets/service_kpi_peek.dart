@@ -353,7 +353,7 @@ class _HeroFigure extends StatelessWidget {
               ),
               Padding(
                 // The unit sits on the figure's baseline, not its foot.
-                padding: const EdgeInsets.only(bottom: 4),
+                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                 child: Text(
                   unit,
                   style: AppType.section.copyWith(color: room.inkSecondary),
@@ -373,9 +373,14 @@ class _KpiCard extends StatelessWidget {
 
   const _KpiCard({required this.kpi, required this.fallbackAccent});
 
-  static const _padding = EdgeInsets.fromLTRB(16, 14, 16, 12);
+  static const _padding = EdgeInsets.fromLTRB(
+    AppSpacing.gutter,
+    AppSpacing.slabY,
+    AppSpacing.gutter,
+    AppSpacing.l,
+  );
   static const _dot = 7.0;
-  static const _dotGap = 6.0;
+  static const _dotGap = AppSpacing.s;
 
   /// The width [kpi]'s tile needs to show its figure and its label whole, at
   /// [scaler]: the wider of the two lines, plus the tile's padding and border.
@@ -455,7 +460,7 @@ class _KpiCard extends StatelessWidget {
             ),
             fallbackMaxLines: 1,
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: AppSpacing.s),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -509,7 +514,12 @@ class _KpiSkeletonCard extends StatelessWidget {
     final room = CupolaRoom.of(context);
     return Container(
       width: 104,
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.gutter,
+        AppSpacing.slabY,
+        AppSpacing.gutter,
+        AppSpacing.l,
+      ),
       decoration: BoxDecoration(
         color: room.slab,
         borderRadius: BorderRadius.circular(AppRadius.door),
@@ -520,7 +530,7 @@ class _KpiSkeletonCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ShimmerPlaceholder.text(width: 44, height: 22),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.m),
           ShimmerPlaceholder.text(width: 64, height: 11),
         ],
       ),

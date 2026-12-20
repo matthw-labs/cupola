@@ -434,7 +434,9 @@ class _BlockedImportReviewPageState
                         Container(
                           width: 7,
                           height: 7,
-                          margin: const EdgeInsetsDirectional.only(end: 6),
+                          margin: const EdgeInsetsDirectional.only(
+                            end: AppSpacing.s,
+                          ),
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: blue,

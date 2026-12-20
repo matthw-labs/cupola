@@ -422,7 +422,7 @@ class MediaPageStateLine extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 6),
+          padding: const EdgeInsets.only(top: AppSpacing.s),
           child: Container(
             width: 7,
             height: 7,
