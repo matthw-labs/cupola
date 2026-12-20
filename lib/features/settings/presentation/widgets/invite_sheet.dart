@@ -167,7 +167,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
               style: theme.textTheme.titleLarge!.weight(FontWeight.w600),
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           if (inPerson && !_byLink)
             ..._inPerson(context, connection, named)
           else
@@ -199,7 +199,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
         'to Seerr with their own account.',
         style: theme.textTheme.bodyMedium,
       ),
-      const SizedBox(height: AppSpacing.xl),
+      const SizedBox(height: AppSpacing.x2l),
       ...switch (offer) {
         PairOfferPreparing() => [
           const PairCodeSlot(
@@ -217,7 +217,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
               semanticLabel: 'QR code of the invite',
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           Text(named, textAlign: TextAlign.center, style: dim),
           const SizedBox(height: AppSpacing.xs),
           PairCountdown(
@@ -225,7 +225,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
             now: ref.read(pairNetworkProvider).now,
             style: dim,
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Text(_carries(limits), textAlign: TextAlign.center, style: dim),
           if (defaultTargetPlatform == TargetPlatform.macOS) ...[
             const SizedBox(height: AppSpacing.xs),
@@ -305,7 +305,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
         ],
       },
       if (offer is! PairOfferSent) ...[
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.x2l),
         _ink(context, 'Send a link instead', () => _turn(byLink: true)),
         Text(_linkFallsShort(limits), textAlign: TextAlign.center, style: dim),
       ],
@@ -328,7 +328,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
         'with their own account.',
         style: theme.textTheme.bodyMedium,
       ),
-      const SizedBox(height: AppSpacing.xl),
+      const SizedBox(height: AppSpacing.x2l),
       Center(
         child: QrCodeView(
           data: invite.toLink(),
@@ -336,13 +336,13 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
           semanticLabel: 'QR code of the invite',
         ),
       ),
-      const SizedBox(height: AppSpacing.md),
+      const SizedBox(height: AppSpacing.l),
       Text(named, textAlign: TextAlign.center, style: dim),
       for (final (index, limit) in limits.indexed) ...[
-        SizedBox(height: index == 0 ? AppSpacing.sm : AppSpacing.xs),
+        SizedBox(height: index == 0 ? AppSpacing.m : AppSpacing.xs),
         Text(_limitSentence(limit), textAlign: TextAlign.center, style: dim),
       ],
-      const SizedBox(height: AppSpacing.xl),
+      const SizedBox(height: AppSpacing.x2l),
       FilledButton.icon(
         onPressed: () => _copy(invite),
         icon: Icon(
@@ -351,7 +351,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
         ),
         label: Text(_copied ? 'Link copied' : 'Copy link'),
       ),
-      const SizedBox(height: AppSpacing.md),
+      const SizedBox(height: AppSpacing.l),
       Text(
         'Sent as a message, they paste it where Cupola asks where their '
         'Seerr is.',
@@ -359,7 +359,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
         style: dim,
       ),
       if (inPerson) ...[
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         _ink(context, 'Invite in person instead', () => _turn(byLink: false)),
       ],
     ];

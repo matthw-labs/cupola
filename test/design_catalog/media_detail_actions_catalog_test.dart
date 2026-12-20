@@ -48,7 +48,7 @@ Widget _episodeSheet() {
     title: "Grey's.Anatomy.S21E17.1080p.WEB",
     subtitle: 'Currently none',
     icon: Icons.tune_rounded,
-    bodyPadding: const EdgeInsets.only(bottom: AppSpacing.lg),
+    bodyPadding: const EdgeInsets.only(bottom: AppSpacing.gutter),
     child: MediaValueSearchList<int>(
       options: [
         for (var n = 1; n <= 24; n++)

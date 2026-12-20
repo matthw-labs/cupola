@@ -254,7 +254,7 @@ class _RequestsBoardState extends ConsumerState<RequestsBoard> {
     );
     if (requests.pending) {
       return Padding(
-        padding: const EdgeInsets.only(top: AppSpacing.md),
+        padding: const EdgeInsets.only(top: AppSpacing.l),
         child: AppSkeleton.listRows(count: 5),
       );
     }
@@ -283,7 +283,7 @@ class _RequestsBoardState extends ConsumerState<RequestsBoard> {
     Widget gutter(Widget child) => Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.gutter,
-        AppSpacing.md,
+        AppSpacing.l,
         AppSpacing.gutter,
         0,
       ),
@@ -340,7 +340,9 @@ class _RequestsBoardState extends ConsumerState<RequestsBoard> {
             children: [
               if (kept.isEmpty)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: AppSpacing.gutter,
+                  ),
                   child: Text(
                     Lexicon.noRequestsMatch,
                     textAlign: TextAlign.center,
@@ -524,8 +526,8 @@ class _Filters extends StatelessWidget {
         .where((entry) => entry.key == filters.person)
         .firstOrNull;
     return Wrap(
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
+      spacing: AppSpacing.m,
+      runSpacing: AppSpacing.m,
       children: [
         _pill(
           label: filters.state?.label ?? Lexicon.anyState,

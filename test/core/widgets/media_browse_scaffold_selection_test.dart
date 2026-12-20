@@ -718,7 +718,7 @@ void main() {
       final rect = tester.getRect(_bar);
       expect(
         760 - rect.bottom,
-        AppSpacing.xl,
+        AppSpacing.x2l,
         reason: 'a rail layout has no navigation bar to stand where',
       );
       expect(rect.height, FloatingNavBarMetrics.barHeight);

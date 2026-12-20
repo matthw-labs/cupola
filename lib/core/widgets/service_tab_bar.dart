@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
-import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -119,7 +118,7 @@ class ServiceTabBar extends StatelessWidget {
     final strip = SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: EdgeInsets.symmetric(
-        horizontal: _header ? AppSpacing.sm : AppSpacing.lg,
+        horizontal: _header ? AppSpacing.m : AppSpacing.gutter,
       ),
       child: Row(
         // Stretch, so every cell is the bar's full height and the whole
@@ -186,10 +185,10 @@ class ServiceTabBar extends StatelessWidget {
               Positioned.fill(
                 child: Row(
                   children: [
-                    const SizedBox(width: AppSpacing.lg),
+                    const SizedBox(width: AppSpacing.gutter),
                     _Identity(service: service),
                     ?lens,
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     Container(
                       width: 1,
                       height: 20,
@@ -200,7 +199,7 @@ class ServiceTabBar extends StatelessWidget {
                     // does not.
                     Expanded(child: strip),
                     ...actions,
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                   ],
                 ),
               ),
@@ -274,7 +273,7 @@ class _Identity extends StatelessWidget {
             height: _markTile,
             decoration: BoxDecoration(
               color: room.fillStrong,
-              borderRadius: BorderRadius.circular(DesignTokens.radiusSm2),
+              borderRadius: BorderRadius.circular(AppRadius.plate),
               border: Border.all(color: room.edge),
             ),
             child: Icon(
@@ -402,8 +401,8 @@ class _Tab extends StatelessWidget {
                   ),
                 Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                    vertical: AppSpacing.sm,
+                    horizontal: AppSpacing.l,
+                    vertical: AppSpacing.m,
                   ),
                   child: Text(
                     tab.label,

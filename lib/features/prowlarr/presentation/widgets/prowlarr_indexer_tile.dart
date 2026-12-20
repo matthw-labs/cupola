@@ -74,14 +74,14 @@ class ProwlarrIndexerTile extends StatelessWidget {
     ];
 
     final content = Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.l),
       decoration: BoxDecoration(
         border: Border.all(
           color: selected == true
               ? ServiceKey.prowlarr.accent.withValues(alpha: 0.6)
               : colorScheme.outlineVariant,
         ),
-        borderRadius: AppRadius.borderRadiusMd,
+        borderRadius: AppRadius.borderRadiusControl,
       ),
       child: Row(
         children: [
@@ -104,7 +104,7 @@ class ProwlarrIndexerTile extends StatelessWidget {
                   ? colorScheme.onSurface
                   : colorScheme.onSurfaceVariant,
             ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -141,10 +141,10 @@ class ProwlarrIndexerTile extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           if (!indexer.enable && selected == null)
             Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.sm),
+              padding: const EdgeInsets.only(right: AppSpacing.m),
               child: Icon(
                 Icons.pause_circle_outline_rounded,
                 size: DesignTokens.sizeIconS,
@@ -153,7 +153,7 @@ class ProwlarrIndexerTile extends StatelessWidget {
             ),
           Container(
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.sm,
+              horizontal: AppSpacing.m,
               vertical: 3,
             ),
             // Neutral: the badge says "Torrent" or "Usenet" in words, so a
@@ -161,7 +161,7 @@ class ProwlarrIndexerTile extends StatelessWidget {
             // word did not.
             decoration: BoxDecoration(
               color: CupolaRoom.of(context).fillControl,
-              borderRadius: AppRadius.borderRadiusSm,
+              borderRadius: AppRadius.borderRadiusChip,
             ),
             child: Text(
               // Sentence case: a dense per-row badge, and the eyebrow is the
@@ -186,20 +186,20 @@ class ProwlarrIndexerTile extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: AppSpacing.gutter,
         vertical: AppSpacing.xs,
       ),
       child: Material(
         color: selected == true
             ? ServiceKey.prowlarr.accent.withValues(alpha: 0.08)
             : colorScheme.surface,
-        borderRadius: AppRadius.borderRadiusMd,
+        borderRadius: AppRadius.borderRadiusControl,
         child: onTap == null
             ? content
             : InkWell(
                 onTap: onTap,
                 onLongPress: onLongPress,
-                borderRadius: AppRadius.borderRadiusMd,
+                borderRadius: AppRadius.borderRadiusControl,
                 child: content,
               ),
       ),

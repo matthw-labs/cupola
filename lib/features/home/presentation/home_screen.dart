@@ -172,7 +172,7 @@ class HomeScreen extends ConsumerWidget {
                                     ))
                                       _homeRow(row, column),
                                     if (!requester) column(const EditHomeRow()),
-                                    const SizedBox(height: AppSpacing.lg),
+                                    const SizedBox(height: AppSpacing.gutter),
                                   ],
                                 ),
                               );
@@ -265,9 +265,9 @@ class _RequesterFailureLine extends ConsumerWidget {
     if (error == null) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         AppSpacing.xs,
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
       ),
       child: BriefFailureLine.line(

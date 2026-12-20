@@ -196,7 +196,7 @@ class _ApproveRequestBodyState extends ConsumerState<ApproveRequestBody> {
             'Server',
             style: AppType.meta.copyWith(color: room.inkSecondary),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           SelectionPills<SeerrArrServer>.wrap(
             values: widget.servers,
             selected: widget.servers
@@ -205,7 +205,7 @@ class _ApproveRequestBodyState extends ConsumerState<ApproveRequestBody> {
             labelBuilder: _serverName,
             onSelected: _pickServer,
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
         ],
         MediaGroup(
           children: [
@@ -255,7 +255,7 @@ class _ApproveRequestBodyState extends ConsumerState<ApproveRequestBody> {
               ),
           ],
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         for (final line in [
           sentTo.confirmation(
             widget.title,
@@ -277,7 +277,7 @@ class _ApproveRequestBodyState extends ConsumerState<ApproveRequestBody> {
             ),
             child: Text(line, style: quiet),
           ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         FilledButton(
           // The sheet's one primary, the verb the confirmation always had.
           style: AppTheme.primaryButtonStyle(context),

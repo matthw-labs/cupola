@@ -174,11 +174,11 @@ class DiscoverDoor extends StatelessWidget {
             if (decorated) ..._corner(context),
             Padding(
               padding: EdgeInsets.fromLTRB(
-                AppSpacing.md,
+                AppSpacing.l,
                 // Room above a lit tile's name for the poster leaning in.
-                lit && _index ? AppSpacing.xxl : AppSpacing.md,
-                AppSpacing.md,
-                AppSpacing.md,
+                lit && _index ? AppSpacing.x3l : AppSpacing.l,
+                AppSpacing.l,
+                AppSpacing.l,
               ),
               child: words,
             ),
@@ -241,7 +241,7 @@ class DiscoverDoor extends StatelessWidget {
       // as fit, never on the line under the name ("Prime Video" on "Series"
       // in a door a third of a phone wide).
       final wordsFoot =
-          AppSpacing.md +
+          AppSpacing.l +
           _lineHeight(AppType.row, scaler) +
           (subtitle == null ? 0 : _lineHeight(AppType.caption, scaler));
       final nameLine = _lineHeight(AppType.label, scaler);
@@ -249,7 +249,7 @@ class DiscoverDoor extends StatelessWidget {
         Positioned.fill(
           child: LayoutBuilder(
             builder: (context, box) {
-              final space = box.maxHeight - wordsFoot - AppSpacing.sm;
+              final space = box.maxHeight - wordsFoot - AppSpacing.m;
               final fit = math.min(
                 math.min(names.length, 3),
                 math.max(0, space ~/ nameLine),
@@ -258,8 +258,8 @@ class DiscoverDoor extends StatelessWidget {
                 alignment: Alignment.bottomRight,
                 child: Padding(
                   padding: const EdgeInsets.only(
-                    right: AppSpacing.md,
-                    bottom: AppSpacing.sm,
+                    right: AppSpacing.l,
+                    bottom: AppSpacing.m,
                   ),
                   child: ExcludeSemantics(
                     child: Column(
@@ -295,8 +295,8 @@ class DiscoverDoor extends StatelessWidget {
       return [
         for (var i = faces.length - 1; i >= 0; i--)
           Positioned(
-            right: AppSpacing.md + i * (_faceSize - _faceOverlap),
-            bottom: AppSpacing.md,
+            right: AppSpacing.l + i * (_faceSize - _faceOverlap),
+            bottom: AppSpacing.l,
             child: _Face(url: faces[i]),
           ),
       ];
@@ -305,8 +305,8 @@ class DiscoverDoor extends StatelessWidget {
     if (_index) {
       return [
         Positioned(
-          right: AppSpacing.md,
-          top: -AppSpacing.md,
+          right: AppSpacing.l,
+          top: -AppSpacing.l,
           child: _LeaningPoster(url: posterUrls.first, turns: 8),
         ),
       ];
@@ -315,12 +315,12 @@ class DiscoverDoor extends StatelessWidget {
       if (posterUrls.length > 1)
         Positioned(
           right: 30,
-          bottom: -AppSpacing.md,
+          bottom: -AppSpacing.l,
           child: _LeaningPoster(url: posterUrls[1], turns: -8),
         ),
       Positioned(
-        right: AppSpacing.sm,
-        bottom: -AppSpacing.sm,
+        right: AppSpacing.m,
+        bottom: -AppSpacing.m,
         child: _LeaningPoster(url: posterUrls.first, turns: 6),
       ),
     ];

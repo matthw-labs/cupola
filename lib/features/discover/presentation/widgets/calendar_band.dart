@@ -73,13 +73,13 @@ class CalendarBand extends ConsumerStatefulWidget {
   /// as one week. (The band's hairline edges keep a phone's two points under
   /// it.)
   static const double weekMeasure =
-      AppBreakpoints.splitList - 4 * AppSpacing.lg;
+      AppBreakpoints.splitList - 4 * AppSpacing.gutter;
 
   /// The width inside the band from which the week goes beside the words:
   /// where the words keep at least the week's own measure. That is a band of
   /// about 840 with its margins: a tablet on its side or a desktop window
   /// draws one, no phone and no tablet's list beside a title does.
-  static const double besideFrom = 2 * weekMeasure + AppSpacing.xl;
+  static const double besideFrom = 2 * weekMeasure + AppSpacing.x2l;
 
   /// The words' column where the week is drawn in posters.
   static const double postersHead = 220;
@@ -91,7 +91,7 @@ class CalendarBand extends ConsumerStatefulWidget {
   /// posters in them, beside the words (`W-Desk-Discover`): a desktop window,
   /// a tablet on its side. Narrower, the days are dots.
   static const double postersFrom =
-      postersHead + AppSpacing.xl + 7 * postersDay + 6 * AppSpacing.sm;
+      postersHead + AppSpacing.x2l + 7 * postersDay + 6 * AppSpacing.m;
 
   @override
   ConsumerState<CalendarBand> createState() => _CalendarBandState();
@@ -200,7 +200,7 @@ class _CalendarBandState extends ConsumerState<CalendarBand> {
           ),
         ),
         if (poster && art != null) ...[
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadius.thumb),
@@ -227,7 +227,7 @@ class _CalendarBandState extends ConsumerState<CalendarBand> {
     final wordsHead = headOf(poster: false);
     final silentLines = [
       for (final silence in widget.silent) ...[
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         _SilentLine(silence: silence),
       ],
     ];
@@ -240,10 +240,10 @@ class _CalendarBandState extends ConsumerState<CalendarBand> {
 
     final band = Container(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.md,
-        AppSpacing.lg,
-        AppSpacing.md,
+        AppSpacing.gutter,
+        AppSpacing.l,
+        AppSpacing.gutter,
+        AppSpacing.l,
       ),
       decoration: BoxDecoration(
         color: room.slab,
@@ -280,7 +280,7 @@ class _CalendarBandState extends ConsumerState<CalendarBand> {
                     children: [wordsHead, ...silentLines],
                   ),
                 ),
-                const SizedBox(width: AppSpacing.xl),
+                const SizedBox(width: AppSpacing.x2l),
                 Expanded(
                   child: _PostersWeek(
                     events: widget.events,
@@ -301,7 +301,7 @@ class _CalendarBandState extends ConsumerState<CalendarBand> {
                     children: [head, ...silentLines],
                   ),
                 ),
-                const SizedBox(width: AppSpacing.xl),
+                const SizedBox(width: AppSpacing.x2l),
                 SizedBox(width: CalendarBand.weekMeasure, child: strip),
               ],
             );
@@ -311,7 +311,7 @@ class _CalendarBandState extends ConsumerState<CalendarBand> {
             children: [
               head,
               ...silentLines,
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.l),
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: ConstrainedBox(
@@ -329,10 +329,10 @@ class _CalendarBandState extends ConsumerState<CalendarBand> {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.m,
+        AppSpacing.gutter,
+        AppSpacing.gutter,
       ),
       child: PressableScale(
         onTap: widget.onTap,
@@ -373,7 +373,7 @@ class _SilentLine extends StatelessWidget {
             surface: room.slab,
           ),
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.m),
         Flexible(
           child: Text(
             silence.words,
@@ -441,7 +441,7 @@ class _PostersWeek extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (final (index, day) in days.indexed) ...[
-                if (index > 0) const SizedBox(width: AppSpacing.sm),
+                if (index > 0) const SizedBox(width: AppSpacing.m),
                 Expanded(
                   child: _DayCell(
                     day: day,
@@ -530,7 +530,7 @@ class _DayCell extends StatelessWidget {
                       width: beside
                           ? box.maxWidth -
                                 _PostersWeek._poster.width -
-                                AppSpacing.sm
+                                AppSpacing.m
                           : box.maxWidth,
                       maxLines: beside ? 3 : 2,
                     ),
@@ -541,7 +541,7 @@ class _DayCell extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             _poster(context, events.single),
-                            const SizedBox(width: AppSpacing.sm),
+                            const SizedBox(width: AppSpacing.m),
                             Expanded(child: words),
                           ],
                         )

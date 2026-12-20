@@ -57,9 +57,9 @@ class SettingsHomeScreen extends ConsumerWidget {
     final settings = ref.watch(currentSettingsProvider);
     // The page's name opens the list, and carries the space above itself.
     final padding = EdgeInsets.fromLTRB(
-      AppSpacing.lg,
+      AppSpacing.gutter,
       0,
-      AppSpacing.lg,
+      AppSpacing.gutter,
       FloatingNavBarMetrics.getScrollViewBottomPadding(context),
     );
 
@@ -113,16 +113,16 @@ class SettingsHomeScreen extends ConsumerWidget {
                         heading,
                         const DemoSettingsCard(),
                         const ConnectionsSummaryCard(),
-                        const SizedBox(height: AppSpacing.xl),
+                        const SizedBox(height: AppSpacing.x2l),
                         ..._buildGeneralSection(context, settings),
-                        const SizedBox(height: AppSpacing.xl),
+                        const SizedBox(height: AppSpacing.x2l),
                         ..._buildSecuritySection(context, settings),
-                        const SizedBox(height: AppSpacing.xl),
+                        const SizedBox(height: AppSpacing.x2l),
                         ..._buildAboutSection(
                           context,
                           showsWhatsNew: ref.watch(whatsNewAvailableProvider),
                         ),
-                        const SizedBox(height: AppSpacing.xl),
+                        const SizedBox(height: AppSpacing.x2l),
                         ..._buildDangerZoneSection(),
                         const SettingsSignature(),
                       ],
@@ -161,9 +161,9 @@ class SettingsHomeScreen extends ConsumerWidget {
   }) {
     return [
       const RequesterAccountCard(),
-      const SizedBox(height: AppSpacing.xl),
+      const SizedBox(height: AppSpacing.x2l),
       const SettingsSectionLabel('General'),
-      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(height: AppSpacing.m),
       SettingsGroupCard(
         children: [
           _regionRow(context, settings),
@@ -172,9 +172,9 @@ class SettingsHomeScreen extends ConsumerWidget {
           const SettingsNotificationsRow(),
         ],
       ),
-      const SizedBox(height: AppSpacing.xl),
+      const SizedBox(height: AppSpacing.x2l),
       const SettingsSectionLabel('About'),
-      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(height: AppSpacing.m),
       SettingsGroupCard(
         children: settingsAboutRows(
           context,
@@ -182,7 +182,7 @@ class SettingsHomeScreen extends ConsumerWidget {
           showsWhatsNew: showsWhatsNew,
         ),
       ),
-      const SizedBox(height: AppSpacing.xl),
+      const SizedBox(height: AppSpacing.x2l),
       const SettingsGroupCard(children: [SetUpAServiceRow()]),
       const SettingsSignature(),
     ];
@@ -215,7 +215,7 @@ class SettingsHomeScreen extends ConsumerWidget {
   ) {
     return [
       const SettingsSectionLabel('General'),
-      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(height: AppSpacing.m),
       SettingsGroupCard(
         children: [
           // None of these carries an accent. The accent slot on a settings
@@ -268,7 +268,7 @@ class SettingsHomeScreen extends ConsumerWidget {
   ) {
     return [
       const SettingsSectionLabel('Security'),
-      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(height: AppSpacing.m),
       SettingsGroupCard(
         children: [
           SettingsCard.grouped(
@@ -299,7 +299,7 @@ class SettingsHomeScreen extends ConsumerWidget {
   }) {
     return [
       const SettingsSectionLabel('About'),
-      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(height: AppSpacing.m),
       SettingsGroupCard(
         children: settingsAboutRows(context, showsWhatsNew: showsWhatsNew),
       ),
@@ -309,7 +309,7 @@ class SettingsHomeScreen extends ConsumerWidget {
   List<Widget> _buildDangerZoneSection() {
     return const [
       SettingsSectionLabel('Danger zone'),
-      SizedBox(height: AppSpacing.sm),
+      SizedBox(height: AppSpacing.m),
       SettingsGroupCard(children: [SettingsResetAppDataRow()]),
     ];
   }

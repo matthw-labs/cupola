@@ -81,7 +81,7 @@ class EveryoneRequestRow extends StatelessWidget {
               ),
             ),
             if (who != null && who.isNotEmpty) ...[
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Text(who, style: AppType.meta.copyWith(color: room.inkSecondary)),
             ],
           ],

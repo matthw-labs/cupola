@@ -202,7 +202,7 @@ class AppErrorState extends StatelessWidget {
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
+        padding: const EdgeInsets.all(AppSpacing.x2l),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -211,7 +211,7 @@ class AppErrorState extends StatelessWidget {
               size: compact ? DesignTokens.sizeIconL : DesignTokens.sizeIconXl,
               color: toneInk,
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
             // What happened, naming who, in the tone of the state: the
             // brand book's fault sentence, said once: the classification's
             // headline, never "Couldn't load Radarr", and red only when
@@ -248,7 +248,7 @@ class AppErrorState extends StatelessWidget {
               ),
             ],
             if (_actions(context, reason, remedy) case final actions?) ...[
-              const SizedBox(height: AppSpacing.xl),
+              const SizedBox(height: AppSpacing.x2l),
               actions,
             ],
           ],
@@ -284,8 +284,8 @@ class AppErrorState extends StatelessWidget {
     return Wrap(
       alignment: WrapAlignment.center,
       crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
+      spacing: AppSpacing.m,
+      runSpacing: AppSpacing.m,
       children: [
         FilledButton(
           onPressed: () => remedy.open(context),

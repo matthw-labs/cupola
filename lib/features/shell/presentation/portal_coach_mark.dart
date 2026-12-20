@@ -65,7 +65,7 @@ class _PortalCoachMarkState extends ConsumerState<PortalCoachMark> {
     return Positioned(
       left: 0,
       right: 0,
-      bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.sm,
+      bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.m,
       child: IgnorePointer(
         ignoring: !visible,
         child: ExcludeSemantics(
@@ -88,10 +88,10 @@ class _PortalCoachMarkState extends ConsumerState<PortalCoachMark> {
                 duration: AppAnimation.durationSm,
                 child: Center(
                   child: Container(
-                    padding: const EdgeInsets.only(left: AppSpacing.lg),
+                    padding: const EdgeInsets.only(left: AppSpacing.gutter),
                     decoration: BoxDecoration(
                       color: colorScheme.surfaceContainerHigh,
-                      borderRadius: AppRadius.borderRadiusLg,
+                      borderRadius: AppRadius.borderRadiusButton,
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.12)

@@ -138,7 +138,9 @@ class _CommandDeckState extends ConsumerState<CommandDeck> {
             ),
             Flexible(
               child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                margin: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.gutter,
+                ),
                 decoration: BoxDecoration(
                   color: colorScheme.surfaceContainer,
                   borderRadius: const BorderRadius.vertical(
@@ -154,7 +156,7 @@ class _CommandDeckState extends ConsumerState<CommandDeck> {
                     Flexible(
                       child: results.isEmpty
                           ? Padding(
-                              padding: EdgeInsets.all(AppSpacing.xl),
+                              padding: EdgeInsets.all(AppSpacing.x2l),
                               child: Text(
                                 'Nothing by that name.',
                                 textAlign: TextAlign.center,
@@ -168,7 +170,7 @@ class _CommandDeckState extends ConsumerState<CommandDeck> {
                           : ListView.builder(
                               shrinkWrap: true,
                               padding: const EdgeInsets.symmetric(
-                                vertical: AppSpacing.sm,
+                                vertical: AppSpacing.m,
                               ),
                               itemCount: results.length,
                               itemBuilder: (context, index) => _EntryRow(
@@ -211,16 +213,16 @@ class _DeckField extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     return Container(
       margin: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.m,
+        AppSpacing.gutter,
+        AppSpacing.m,
       ),
       height: 34,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.slabY),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderRadius: BorderRadius.circular(AppRadius.control),
         border: Border.all(color: colorScheme.primary, width: 2),
       ),
       child: Row(
@@ -316,15 +318,15 @@ class _EntryRow extends StatelessWidget {
             child: Container(
               height: 38,
               margin: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.sm,
-                vertical: AppSpacing.xxs,
+                horizontal: AppSpacing.m,
+                vertical: AppSpacing.x2s,
               ),
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.row),
               decoration: BoxDecoration(
                 color: selected
                     ? colorScheme.surfaceContainerHighest.withValues(alpha: 0.6)
                     : null,
-                borderRadius: BorderRadius.circular(AppRadius.md),
+                borderRadius: BorderRadius.circular(AppRadius.control),
                 border: selected
                     ? Border.all(
                         color: colorScheme.primary.withValues(alpha: 0.5),
@@ -364,7 +366,7 @@ class _EntryRow extends StatelessWidget {
                     ),
                   ),
                   if (entry.detail != null) ...[
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     Text(
                       entry.detail!,
                       maxLines: 1,
@@ -423,7 +425,7 @@ class _DeckFooter extends ConsumerWidget {
       // key that is cut off has not taught anybody anything. In a narrow window
       // the bar grows a second line instead.
       child: Wrap(
-        spacing: AppSpacing.lg,
+        spacing: AppSpacing.gutter,
         runSpacing: AppSpacing.xs,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [

@@ -49,16 +49,16 @@ class ManualImportFacetBar extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.m,
       ),
       // Wrap rather than a horizontal scroller: a filter the user cannot see is
       // a filter they will not remember setting, and these four have to be
       // readable together for the row to read as a verdict.
       child: Wrap(
-        spacing: AppSpacing.sm,
+        spacing: AppSpacing.m,
         children: [
           for (final facet in facets)
             _FacetChip(
@@ -149,7 +149,7 @@ class _FacetChip extends StatelessWidget {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
+                    horizontal: AppSpacing.l,
                     vertical: AppSpacing.s,
                   ),
                   child: Row(

@@ -37,7 +37,7 @@ class ProwlarrSettingsScreen extends ConsumerWidget {
         ),
       ),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+        padding: const EdgeInsets.only(bottom: AppSpacing.m),
         children: [
           const PageTitle(_title),
           for (final kind in ProwlarrProviderKind.values)
@@ -67,9 +67,9 @@ class ProwlarrSettingsScreen extends ConsumerWidget {
             count: ref.watch(prowlarrTagsProvider).asData?.value.length,
             onTap: () => context.push(ServiceRoutes.prowlarrTags),
           ),
-          const Divider(height: AppSpacing.xl),
+          const Divider(height: AppSpacing.x2l),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
             child: OutlinedButton.icon(
               onPressed: () => syncAppIndexersFlow(context, ref),
               icon: const Icon(Icons.sync_rounded, size: DesignTokens.sizeIcon),
@@ -115,20 +115,20 @@ class _SettingsRow extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: AppSpacing.gutter,
         vertical: AppSpacing.xs,
       ),
       child: Material(
         color: colorScheme.surface,
-        borderRadius: AppRadius.borderRadiusMd,
+        borderRadius: AppRadius.borderRadiusControl,
         child: InkWell(
           onTap: onTap,
-          borderRadius: AppRadius.borderRadiusMd,
+          borderRadius: AppRadius.borderRadiusControl,
           child: Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: const EdgeInsets.all(AppSpacing.l),
             decoration: BoxDecoration(
               border: Border.all(color: colorScheme.outlineVariant),
-              borderRadius: AppRadius.borderRadiusMd,
+              borderRadius: AppRadius.borderRadiusControl,
             ),
             child: Row(
               children: [
@@ -138,7 +138,7 @@ class _SettingsRow extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: ServiceKey.prowlarr.accent.withValues(alpha: 0.12),
-                    borderRadius: AppRadius.borderRadiusSm,
+                    borderRadius: AppRadius.borderRadiusChip,
                   ),
                   child: Icon(
                     icon,
@@ -146,7 +146,7 @@ class _SettingsRow extends StatelessWidget {
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(width: AppSpacing.md),
+                const SizedBox(width: AppSpacing.l),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -169,7 +169,7 @@ class _SettingsRow extends StatelessWidget {
                 ),
                 if (count != null)
                   Padding(
-                    padding: const EdgeInsets.only(left: AppSpacing.sm),
+                    padding: const EdgeInsets.only(left: AppSpacing.m),
                     child: Text(
                       '$count',
                       style: Theme.of(context).textTheme.titleSmall!

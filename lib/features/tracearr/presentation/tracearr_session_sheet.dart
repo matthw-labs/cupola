@@ -60,10 +60,10 @@ Future<void> showTracearrSession(
     ),
     initialSize: 0.7,
     bodyPadding: const EdgeInsets.fromLTRB(
-      AppSpacing.lg,
+      AppSpacing.gutter,
       0,
-      AppSpacing.lg,
-      AppSpacing.lg,
+      AppSpacing.gutter,
+      AppSpacing.gutter,
     ),
     builder: (sheet, scroll) => SingleChildScrollView(
       controller: scroll,
@@ -135,7 +135,7 @@ class TracearrSessionBody extends ConsumerWidget {
           if (group.heading case final heading?)
             MediaHeading(heading)
           else if (index > 0)
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
           MediaGroup(
             children: [
               for (final fact in group.rows)
@@ -158,7 +158,7 @@ class TracearrSessionBody extends ConsumerWidget {
             label: const Text('Open title'),
           ),
         if (personId != null) ...[
-          if (key != null) const SizedBox(height: AppSpacing.sm),
+          if (key != null) const SizedBox(height: AppSpacing.m),
           OutlinedButton.icon(
             style: _outlined(context),
             onPressed: () {
@@ -173,7 +173,7 @@ class TracearrSessionBody extends ConsumerWidget {
           ),
         ],
         if (canStop) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           OutlinedButton.icon(
             style: _outlined(context),
             onPressed: () {
@@ -235,7 +235,7 @@ class _Fact extends StatelessWidget {
               final fits =
                   !mediaStacked(context) &&
                   widthOf(label, labelStyle) +
-                          AppSpacing.lg +
+                          AppSpacing.gutter +
                           widthOf(value, valueStyle) <=
                       constraints.maxWidth;
               final name = Text(label, style: labelStyle);
@@ -254,7 +254,7 @@ class _Fact extends StatelessWidget {
                 textBaseline: TextBaseline.alphabetic,
                 children: [
                   name,
-                  const SizedBox(width: AppSpacing.lg),
+                  const SizedBox(width: AppSpacing.gutter),
                   Expanded(
                     child: Text(
                       value,

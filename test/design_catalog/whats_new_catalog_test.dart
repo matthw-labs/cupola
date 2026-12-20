@@ -26,10 +26,10 @@ Widget _sheet(BuildContext context) => AppBottomSheet(
   title: "What's new in $kAppRelease",
   icon: Icons.auto_awesome_rounded,
   bodyPadding: const EdgeInsets.fromLTRB(
-    AppSpacing.lg,
+    AppSpacing.gutter,
     0,
-    AppSpacing.lg,
-    AppSpacing.lg,
+    AppSpacing.gutter,
+    AppSpacing.gutter,
   ),
   child: WhatsNewBody(lines: _lines),
 );

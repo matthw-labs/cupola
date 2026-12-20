@@ -373,10 +373,10 @@ class _JellyfinActivityBodyState extends ConsumerState<_JellyfinActivityBody> {
             labelBuilder: (value) => value.label,
             onSelected: (value) => setState(() => _view = value),
             padding: EdgeInsets.fromLTRB(
-              AppSpacing.lg + well,
+              AppSpacing.gutter + well,
               0,
-              AppSpacing.lg + well,
-              AppSpacing.sm,
+              AppSpacing.gutter + well,
+              AppSpacing.m,
             ),
           ),
           Expanded(
@@ -442,7 +442,7 @@ class _Now extends ConsumerWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
           ServiceTabWell.insetOf(context),
-          AppSpacing.md,
+          AppSpacing.l,
           ServiceTabWell.insetOf(context),
           FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
@@ -463,7 +463,7 @@ class _Now extends ConsumerWidget {
               ),
             ),
           for (final shelf in shelves) ...[
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
             StreamWatchingSection(
               service: service,
               instanceId: instanceId,

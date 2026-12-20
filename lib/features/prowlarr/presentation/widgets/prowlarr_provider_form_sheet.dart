@@ -212,10 +212,10 @@ class _ProviderFormState extends ConsumerState<_ProviderForm> {
       child: ListView(
         controller: widget.controller,
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.sm,
-          AppSpacing.lg,
-          AppSpacing.lg,
+          AppSpacing.gutter,
+          AppSpacing.m,
+          AppSpacing.gutter,
+          AppSpacing.gutter,
         ),
         children: [
           if (resource.message != null)
@@ -231,7 +231,7 @@ class _ProviderFormState extends ConsumerState<_ProviderForm> {
                 ? 'Name is required'
                 : null,
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           if (kind == ProwlarrProviderKind.application) ...[
             const ProwlarrSectionLabel(text: 'Sync level'),
             SegmentedButton<String>(
@@ -252,7 +252,7 @@ class _ProviderFormState extends ConsumerState<_ProviderForm> {
                 color: colorScheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
           ],
           if (kind == ProwlarrProviderKind.downloadClient) ...[
             SwitchListTile(
@@ -274,7 +274,7 @@ class _ProviderFormState extends ConsumerState<_ProviderForm> {
                   ? 'Required'
                   : null,
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
           ],
           for (final toggle in _toggles)
             SwitchListTile(
@@ -302,7 +302,7 @@ class _ProviderFormState extends ConsumerState<_ProviderForm> {
               value: _showAdvanced,
               onChanged: (value) => setState(() => _showAdvanced = value),
             ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           Row(
             children: [
               Expanded(
@@ -321,7 +321,7 @@ class _ProviderFormState extends ConsumerState<_ProviderForm> {
                   label: const Text('Test'),
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Expanded(
                 child: FilledButton.icon(
                   onPressed: _saving || _testing ? null : _save,
@@ -341,7 +341,7 @@ class _ProviderFormState extends ConsumerState<_ProviderForm> {
             ],
           ),
           if (!widget.isNew) ...[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             TextButton.icon(
               onPressed: _saving || _testing
                   ? null

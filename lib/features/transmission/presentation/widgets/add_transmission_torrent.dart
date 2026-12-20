@@ -173,7 +173,7 @@ class _AddTorrentDialogState extends ConsumerState<_AddTorrentDialog> {
               hintText: 'magnet:?xt=urn:btih:…',
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           TextField(
             controller: _pathController,
             decoration: const InputDecoration(
@@ -181,7 +181,7 @@ class _AddTorrentDialogState extends ConsumerState<_AddTorrentDialog> {
               hintText: 'The daemon downloads into its own folder',
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           TextField(
             controller: _newLabelController,
             textInputAction: TextInputAction.done,
@@ -192,10 +192,10 @@ class _AddTorrentDialogState extends ConsumerState<_AddTorrentDialog> {
             ),
           ),
           if (known.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             Wrap(
               spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xxs,
+              runSpacing: AppSpacing.x2s,
               children: [
                 for (final label in known)
                   FilterChip(

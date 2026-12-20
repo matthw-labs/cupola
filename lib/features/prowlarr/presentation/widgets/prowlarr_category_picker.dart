@@ -73,15 +73,15 @@ class _CategoryPickerState extends ConsumerState<_CategoryPicker> {
         return ListView(
           controller: widget.controller,
           padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
+            AppSpacing.gutter,
             0,
-            AppSpacing.lg,
-            AppSpacing.lg,
+            AppSpacing.gutter,
+            AppSpacing.gutter,
           ),
           children: [
             Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
+              spacing: AppSpacing.m,
+              runSpacing: AppSpacing.m,
               children: [
                 for (final category in sorted)
                   _CategoryChip(
@@ -95,7 +95,7 @@ class _CategoryPickerState extends ConsumerState<_CategoryPicker> {
                   ),
               ],
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
             Row(
               children: [
                 Expanded(
@@ -104,7 +104,7 @@ class _CategoryPickerState extends ConsumerState<_CategoryPicker> {
                     child: const Text('Clear'),
                   ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 Expanded(
                   child: FilledButton(
                     onPressed: () => Navigator.of(context).pop(_selected),
@@ -145,14 +145,14 @@ class _CategoryChip extends StatelessWidget {
       color: selected
           ? ServiceKey.prowlarr.accent.withValues(alpha: 0.16)
           : colorScheme.surfaceContainerHighest,
-      borderRadius: AppRadius.borderRadiusFull,
+      borderRadius: AppRadius.borderRadiusPill,
       child: InkWell(
         onTap: onTap,
-        borderRadius: AppRadius.borderRadiusFull,
+        borderRadius: AppRadius.borderRadiusPill,
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
+            horizontal: AppSpacing.l,
+            vertical: AppSpacing.m,
           ),
           child: Text(
             label,

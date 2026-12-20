@@ -140,7 +140,7 @@ class _SeerrAccountFieldsState extends ConsumerState<SeerrAccountFields> {
       return [
         if (notice == null) ...[
           SeerrSignInNoticeLine(notice: _signedOutNotice, actions: const []),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
         ],
         SeerrSignInPrimary(
           label: Lexicon.signInAgain,
@@ -186,7 +186,7 @@ class _SeerrAccountFieldsState extends ConsumerState<SeerrAccountFields> {
             ),
           ),
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.m),
         OutlinedButton(
           onPressed: () => _signOut(account),
           style: OutlinedButton.styleFrom(

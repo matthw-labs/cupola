@@ -217,7 +217,7 @@ class UnreadSecretState extends StatelessWidget {
     final amber = statusToneColor(theme.colorScheme, StatusTone.warning);
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
+        padding: const EdgeInsets.all(AppSpacing.x2l),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -226,7 +226,7 @@ class UnreadSecretState extends StatelessWidget {
               size: DesignTokens.sizeIconXl,
               color: amber,
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
             Text(
               words.headline,
               style: theme.textTheme.titleMedium!
@@ -242,7 +242,7 @@ class UnreadSecretState extends StatelessWidget {
               ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: AppSpacing.xl),
+            const SizedBox(height: AppSpacing.x2l),
             FilledButton(
               onPressed: () => context.go(words.route),
               style: remedyFillStyle(context),

@@ -60,9 +60,9 @@ class RequesterAccountPage extends ConsumerWidget {
       body: SettingsMasterDetail(
         child: ListView(
           padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg,
+            AppSpacing.gutter,
             0,
-            AppSpacing.lg,
+            AppSpacing.gutter,
             FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           ),
           children: [
@@ -73,7 +73,7 @@ class RequesterAccountPage extends ConsumerWidget {
                 // Signed in, the page is hers: who she is, large, and under it
                 // the two things she can do about it.
                 _AccountHeader(connection: connection, account: account),
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.x2l),
                 SettingsGroupCard(
                   children: [
                     SettingsCard.grouped(
@@ -100,7 +100,7 @@ class RequesterAccountPage extends ConsumerWidget {
                 SettingsGroupCard(
                   children: [
                     Padding(
-                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      padding: const EdgeInsets.all(AppSpacing.gutter),
                       child: SeerrAccountFields(
                         key: ValueKey(connection.id),
                         connection: () =>
@@ -119,7 +119,7 @@ class RequesterAccountPage extends ConsumerWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.x2l),
                 SettingsGroupCard(
                   children: [_removeRow(context, ref, connection)],
                 ),
@@ -207,7 +207,7 @@ class _AccountHeader extends ConsumerWidget {
       label: '${Lexicon.signedInAs(name)}. $how. $where',
       child: Column(
         children: [
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           Container(
             width: 80,
             height: 80,
@@ -229,7 +229,7 @@ class _AccountHeader extends ConsumerWidget {
                     style: AppType.room.copyWith(color: room.ink),
                   ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           Text(
             name,
             textAlign: TextAlign.center,

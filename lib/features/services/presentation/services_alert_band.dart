@@ -169,9 +169,9 @@ class _AlertBandBody extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         AppSpacing.xs,
-        AppSpacing.sm,
+        AppSpacing.m,
         AppSpacing.xs,
       ),
       child: Semantics(
@@ -194,7 +194,7 @@ class _AlertBandBody extends StatelessWidget {
                 color: alarm,
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Expanded(
               child: ExcludeSemantics(
                 child: Text(
@@ -215,7 +215,7 @@ class _AlertBandBody extends StatelessWidget {
                 // 44pt on iOS / 48dp on Android is the floor, and this button
                 // shares its row with body text that would otherwise size it.
                 minimumSize: const Size(56, 44),
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
               ),
               child: Text(
                 servicesRetryLabel(services.length),
@@ -236,7 +236,7 @@ class _AlertBandBody extends StatelessWidget {
               style: TextButton.styleFrom(
                 foregroundColor: colorScheme.primary,
                 minimumSize: const Size(56, 44),
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
               ),
               child: Text(
                 'Settings',
@@ -257,7 +257,7 @@ class _AlertBandBody extends StatelessWidget {
               padding: EdgeInsets.zero,
               style: IconButton.styleFrom(
                 shape: RoundedRectangleBorder(
-                  borderRadius: AppRadius.borderRadiusSm,
+                  borderRadius: AppRadius.borderRadiusChip,
                 ),
               ),
             ),

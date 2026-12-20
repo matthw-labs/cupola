@@ -40,7 +40,7 @@ class IssueTitleCard extends StatelessWidget {
     final room = CupolaRoom.of(context);
     final body = Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
+        horizontal: AppSpacing.l,
         vertical: AppSpacing.row,
       ),
       decoration: BoxDecoration(
@@ -59,7 +59,7 @@ class IssueTitleCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadius.thumb),
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -112,7 +112,7 @@ class IssueCaption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: AppSpacing.sm),
+    padding: const EdgeInsets.only(top: AppSpacing.m),
     child: Text(
       text,
       style: AppType.caption
@@ -179,7 +179,7 @@ class IssueReplyBubble extends StatelessWidget {
                   ),
           ),
         ),
-        const SizedBox(width: AppSpacing.md),
+        const SizedBox(width: AppSpacing.l),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -192,7 +192,7 @@ class IssueReplyBubble extends StatelessWidget {
                       child: ExcludeSemantics(
                         child: Wrap(
                           crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: AppSpacing.sm,
+                          spacing: AppSpacing.m,
                           children: [
                             Text(
                               author,
@@ -220,7 +220,7 @@ class IssueReplyBubble extends StatelessWidget {
                 child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
+                    horizontal: AppSpacing.gutter,
                     vertical: AppSpacing.row,
                   ),
                   decoration: BoxDecoration(
@@ -273,7 +273,7 @@ class IssueReplyMenu extends StatelessWidget {
           child: Row(
             children: [
               Icon(icon, size: DesignTokens.sizeIcon, color: room.ink),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Text(text, style: AppType.row.copyWith(color: room.ink)),
             ],
           ),
@@ -358,7 +358,7 @@ class IssueReplyEditor extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: AppSpacing.md),
+        const SizedBox(width: AppSpacing.l),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -367,7 +367,7 @@ class IssueReplyEditor extends StatelessWidget {
                 'Editing your reply',
                 style: AppType.label.copyWith(color: room.ink),
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
               TextField(
                 controller: controller,
                 autofocus: true,
@@ -377,12 +377,12 @@ class IssueReplyEditor extends StatelessWidget {
                 keyboardType: TextInputType.multiline,
                 decoration: const InputDecoration(hintText: 'Your reply'),
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
               Align(
                 alignment: Alignment.centerRight,
                 child: Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
+                  spacing: AppSpacing.m,
+                  runSpacing: AppSpacing.m,
                   children: [
                     TextButton(
                       onPressed: onCancel,
@@ -448,11 +448,11 @@ class IssueComposer extends StatelessWidget {
             keyboardType: TextInputType.multiline,
             decoration: InputDecoration(
               hintText: label,
-              contentPadding: const EdgeInsets.all(AppSpacing.md),
+              contentPadding: const EdgeInsets.all(AppSpacing.l),
             ),
           ),
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.m),
         _SendButton(
           sending: sending,
           // Dimmed: the whole composer is the one target.
@@ -567,7 +567,7 @@ class IssueFileRow extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 56),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
           child: Row(
             children: [
               Container(
@@ -575,7 +575,7 @@ class IssueFileRow extends StatelessWidget {
                 height: 32,
                 decoration: BoxDecoration(
                   color: room.fillQuiet,
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  borderRadius: BorderRadius.circular(AppRadius.chip),
                 ),
                 child: Icon(
                   file.episode ? Icons.tv_outlined : Icons.movie_outlined,
@@ -583,7 +583,7 @@ class IssueFileRow extends StatelessWidget {
                   color: room.inkSecondary,
                 ),
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

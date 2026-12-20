@@ -80,7 +80,7 @@ class ReleaseSearchJobCard extends StatelessWidget {
                 size: DesignTokens.sizeIcon,
                 color: colors.onSurfaceVariant,
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -103,19 +103,19 @@ class ReleaseSearchJobCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               _trailing(context, tone, remaining, windowIsUrgent),
             ],
           ),
           if (job.status == ReleaseSearchJobStatus.failed &&
               job.failure != null) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             _Verdict(failure: job.failure!, expanded: expandVerdict),
           ],
           if (_actions(context).isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             Wrap(
-              spacing: AppSpacing.sm,
+              spacing: AppSpacing.m,
               runSpacing: AppSpacing.xs,
               children: _actions(context),
             ),
@@ -271,7 +271,7 @@ class _Pill extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
+        horizontal: AppSpacing.m,
         vertical: AppSpacing.xs,
       ),
       decoration: BoxDecoration(
@@ -326,7 +326,7 @@ class _Verdict extends StatelessWidget {
     };
 
     return Container(
-      padding: const EdgeInsets.only(left: AppSpacing.md),
+      padding: const EdgeInsets.only(left: AppSpacing.l),
       decoration: BoxDecoration(
         border: Border(
           left: BorderSide(

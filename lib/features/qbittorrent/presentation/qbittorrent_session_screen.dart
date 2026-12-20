@@ -107,9 +107,9 @@ class _QbittorrentSessionBodyState
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg + well,
-          AppSpacing.sm,
-          AppSpacing.lg + well,
+          AppSpacing.gutter + well,
+          AppSpacing.m,
+          AppSpacing.gutter + well,
           FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
         children: [
@@ -135,7 +135,7 @@ class _QbittorrentSessionBodyState
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           _SettingsSection(
             title: 'Alternative speeds',
             children: [
@@ -150,7 +150,7 @@ class _QbittorrentSessionBodyState
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           // A section of the page, not the page: a failure here is one line in
           // the slot the rows would fill, under a header that is still standing,
           // and it names the connection it went to.
@@ -215,7 +215,7 @@ class _QbittorrentSessionBodyState
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         _SettingsSection(
           title: 'Seeding',
           children: [
@@ -249,7 +249,7 @@ class _QbittorrentSessionBodyState
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         _SettingsSection(
           title: 'Connections',
           children: [
@@ -267,7 +267,7 @@ class _QbittorrentSessionBodyState
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         _SettingsSection(
           title: 'Privacy',
           children: [
@@ -533,7 +533,7 @@ class _SettingsSection extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       SectionHeader.flush(title: title, showChevron: false),
-      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(height: AppSpacing.m),
       SettingsGroupCard(children: children),
     ],
   );

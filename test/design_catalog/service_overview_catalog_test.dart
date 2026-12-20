@@ -824,7 +824,7 @@ void main() {
         'the Library, with the album count under each; a rail of titles stays '
         'rectangular',
         (_) => Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.md),
+          padding: const EdgeInsets.only(top: AppSpacing.l),
           child: ServicePosterRail<LidarrArtist>(
             service: ServiceKey.lidarr,
             items: [
@@ -864,7 +864,7 @@ void main() {
         'the Library, and the caption is the book counts the author record '
         'holds',
         (_) => Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.md),
+          padding: const EdgeInsets.only(top: AppSpacing.l),
           child: ServicePosterRail<ReadarrAuthor>(
             service: ServiceKey.readarr,
             items: [
@@ -1287,7 +1287,7 @@ void main() {
         'there, one row a folder; a folder that did not report free space '
         'reads an em dash, never 0 B',
         (_) => Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.gutter),
           child: ArrRootFoldersSection(service: ServiceKey.radarr),
         ),
         width: 390,
@@ -1309,7 +1309,7 @@ void main() {
         'say: each row a day column, the '
         'cover, the album and where it stands',
         (_) => Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.gutter),
           child: const ArrComingUpSection(kind: CalendarKind.album),
         ),
         width: 390,

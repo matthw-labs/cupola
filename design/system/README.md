@@ -126,7 +126,7 @@ Geist Mono and Apple Symbols follow in every fallback list and carry the glyphs 
 
 ## Space and layout
 
-The 390 pt phone is the product. The scale (`space.scale`) is 2 · 4 · 6 · 8 · 10 · 12 · 14 · 16 · 20 · 24 · 28 · 32 · 40 · 56, and a value off it is a defect; the older ladder (`space.xs` … `space.xxxl`) resolves onto it.
+The 390 pt phone is the product. The scale (`space.scale`) is 2 · 4 · 6 · 8 · 10 · 12 · 14 · 16 · 20 · 24 · 28 · 32 · 40 · 56, and a value off it is a defect, and so is a number at a call site; the code reads each step by name (`AppSpacing.m`, `l`, `gutter`, `x2l` …).
 
 - `gutter` 16 is the page gutter and a slab's padding; `slab-y` 14 a slab's vertical padding; `row` 10 a row's vertical padding; `l` 12 the rail, grid and row gaps; `section` 28 the space above a section heading; `top` 56 a screen's top margin under the status bar. The 2, 6, 10 and 14 steps live inside components.
 - Media grids are three posters wide on a phone (about 111 at 390, the floor winning over the width), and add a column only while every tile keeps 130 (`MediaGrid.columnsFor`); detail bodies stop at 720, prose at 640, the content well at `breakpoint.content-well` 1140.
@@ -141,7 +141,7 @@ The 390 pt phone is the product. The scale (`space.scale`) is 2 · 4 · 6 · 8 �
 
 ## Shape
 
-The radius scale names the object: `thumb` 8 (a row thumbnail, a checkbox) · `chip` 12 (a tile, a fault chip, a stale band) · `poster` 14 · `control` 14 (the medium button, a segmented track, a stepper, an icon button) · `button` 16 (the large button, a banner, a toast) · `field` 16 · `door` 20 · `group` 22 (grouped rows) · `slab` 26 (a section and a dialog) · `sheet` 30 (sheet tops and the floating bar) · `pill`. Small objects take `hair` 3, `xs` 4 or `sm2` 10. The older ladder (`sm`, `md`, `lg`, `xl`, `full`) resolves onto these.
+The radius scale names the object: `thumb` 8 (a row thumbnail, a checkbox) · `chip` 12 (a tile, a fault chip, a stale band) · `poster` 14 · `control` 14 (the medium button, a segmented track, a stepper, an icon button) · `button` 16 (the large button, a banner, a toast) · `field` 16 · `door` 20 · `group` 22 (grouped rows) · `slab` 26 (a section and a dialog) · `sheet` 30 (sheet tops and the floating bar) · `pill`. Small objects take `hair` 3, `xs` 4 or `plate` 10.
 
 - **Corners are continuous**: a rounded superellipse (`RoundedSuperellipseBorder`) wherever a shape takes an `OutlinedBorder`. **Today** a `BorderRadius` on a `BoxDecoration` is still circular.
 - **A pill is a chip, a tab, a segment or a metadata tag**, drawn at half its height. A button or a card is never a pill.

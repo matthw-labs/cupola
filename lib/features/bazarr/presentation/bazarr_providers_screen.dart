@@ -58,7 +58,7 @@ class BazarrProvidersScreen extends ConsumerWidget {
             right: ServiceTabWell.insetOf(context),
             // Under the host's bands, the status bar the upper one consumes
             // included: nothing on this page takes the inset off first.
-            top: topPadding + MediaQuery.paddingOf(context).top + AppSpacing.md,
+            top: topPadding + MediaQuery.paddingOf(context).top + AppSpacing.l,
             bottom: FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           ),
           children: [
@@ -67,9 +67,11 @@ class BazarrProvidersScreen extends ConsumerWidget {
               subtitle: _countLabel(providers),
               showChevron: false,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.gutter,
+              ),
               child: AsyncValueWidget<List<BazarrProviderStatus>>(
                 value: providers,
                 serviceName: 'Bazarr providers',
@@ -174,11 +176,11 @@ class _ProviderStatusList extends StatelessWidget {
       children: [
         for (var index = 0; index < items.length; index++) ...[
           _ProviderStatusCard(item: items[index]),
-          if (index != items.length - 1) const SizedBox(height: AppSpacing.sm),
+          if (index != items.length - 1) const SizedBox(height: AppSpacing.m),
         ],
         // Only while Bazarr waits one out: clearing nothing is no control.
         if (items.any((item) => item.throttled)) ...[
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           Align(
             alignment: Alignment.centerLeft,
             child: FilledButton.tonalIcon(
@@ -218,7 +220,7 @@ class _ProviderStatusCard extends StatelessWidget {
     ].join(', ');
 
     return AppCard.outlined(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.l),
       semanticLabel: sentence,
       excludeChildSemantics: true,
       child: Row(
@@ -230,7 +232,7 @@ class _ProviderStatusCard extends StatelessWidget {
               color: color,
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

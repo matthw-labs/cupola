@@ -189,7 +189,7 @@ class NzbgetServersScreen extends ConsumerWidget {
               subtitle: 'Credentials stay on the NZBGet host',
               showChevron: false,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             _ServerConfigSection(
               value: ref.watch(nzbgetServersProvider),
               onRetry: () => ref.invalidate(nzbgetServersProvider),
@@ -210,7 +210,7 @@ class _ServerConfigSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => value.when(
     loading: () => const Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
       child: ServiceOverviewRowsSkeleton(rows: 3),
     ),
     error: (error, _) => InlineErrorRetry(
@@ -226,7 +226,7 @@ class _ServerConfigSection extends StatelessWidget {
     // A server is listed when the config gives it a host: NZBGet writes an
     // empty `ServerN.Host` for every slot its web UI has ever shown.
     data: (servers) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
       child: servers.isEmpty
           ? const AppEmptyState.inline(
               icon: Icons.dns_outlined,
@@ -238,7 +238,7 @@ class _ServerConfigSection extends StatelessWidget {
                 for (var index = 0; index < servers.length; index++) ...[
                   _ServerConfigRow(server: servers[index]),
                   if (index != servers.length - 1)
-                    const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.m),
                 ],
               ],
             ),
@@ -285,7 +285,7 @@ class _ServerConfigRow extends StatelessWidget {
       label: spoken,
       child: ExcludeSemantics(
         child: AppCard.outlined(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.l),
           child: Row(
             children: [
               Icon(
@@ -293,7 +293,7 @@ class _ServerConfigRow extends StatelessWidget {
                 color: statusToneColor(theme.colorScheme, StatusTone.neutral),
                 size: DesignTokens.sizeIcon,
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -316,7 +316,7 @@ class _ServerConfigRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Text(
                 server.label,
                 style: theme.textTheme.labelSmall?.weight(FontWeight.w600),
@@ -468,11 +468,11 @@ class _NzbgetRow extends StatelessWidget {
       label: semanticLabel,
       child: ExcludeSemantics(
         child: AppCard.outlined(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.l),
           child: Row(
             children: [
               Icon(icon, color: color, size: DesignTokens.sizeIcon),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -493,7 +493,7 @@ class _NzbgetRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Flexible(
                 child: Text(
                   trailing,

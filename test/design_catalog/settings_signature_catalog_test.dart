@@ -28,7 +28,7 @@ Widget _about(BuildContext context) => Padding(
     mainAxisSize: MainAxisSize.min,
     children: [
       const SettingsSectionLabel('About'),
-      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(height: AppSpacing.m),
       SettingsGroupCard(
         children: settingsAboutRows(context, showsWhatsNew: true),
       ),

@@ -193,10 +193,10 @@ class _DockgeStackEditScreenState extends ConsumerState<DockgeStackEditScreen> {
   Widget _loadState(AsyncValue<DockgeStackDetail> detail) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.gutter,
       ),
       children: [
         PageTitle.flush(_title),
@@ -217,10 +217,10 @@ class _DockgeStackEditScreenState extends ConsumerState<DockgeStackEditScreen> {
     final canSubmit = !_busy && _hasContent;
     return ListView(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.xxl,
+        AppSpacing.gutter,
+        AppSpacing.x3l,
       ),
       children: [
         PageTitle.flush(_title),
@@ -233,16 +233,16 @@ class _DockgeStackEditScreenState extends ConsumerState<DockgeStackEditScreen> {
             autocorrect: false,
             enableSuggestions: false,
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
         ],
         _Label('compose.yaml'),
         const SizedBox(height: AppSpacing.s),
         _CodeField(controller: _yamlCtrl, minLines: 14),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         _Label('.env (optional)'),
         const SizedBox(height: AppSpacing.s),
         _CodeField(controller: _envCtrl, minLines: 4),
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.x2l),
         Row(
           children: [
             Expanded(
@@ -255,7 +255,7 @@ class _DockgeStackEditScreenState extends ConsumerState<DockgeStackEditScreen> {
                 label: const Text('Save'),
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             Expanded(
               child: FilledButton.icon(
                 onPressed: canSubmit ? () => _submit(deploy: true) : null,
@@ -285,10 +285,10 @@ class _DockgeStackEditScreenState extends ConsumerState<DockgeStackEditScreen> {
       fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
       contentPadding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.slabY,
-        vertical: AppSpacing.md,
+        vertical: AppSpacing.l,
       ),
       border: OutlineInputBorder(
-        borderRadius: AppRadius.borderRadiusMd,
+        borderRadius: AppRadius.borderRadiusControl,
         borderSide: BorderSide.none,
       ),
     );
@@ -342,13 +342,13 @@ class _CodeField extends StatelessWidget {
         fillColor: Theme.of(context).colorScheme.surface,
         contentPadding: const EdgeInsets.all(AppSpacing.slabY),
         border: OutlineInputBorder(
-          borderRadius: AppRadius.borderRadiusMd,
+          borderRadius: AppRadius.borderRadiusControl,
           borderSide: BorderSide(
             color: Theme.of(context).colorScheme.outlineVariant,
           ),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: AppRadius.borderRadiusMd,
+          borderRadius: AppRadius.borderRadiusControl,
           borderSide: BorderSide(
             color: Theme.of(context).colorScheme.outlineVariant,
           ),

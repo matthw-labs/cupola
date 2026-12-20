@@ -54,7 +54,7 @@ const double _leftWidth = 96;
 
 /// Room for Stop on the row under the pointer, and its ⋯.
 const double _trailWidth = 80;
-const double _gap = AppSpacing.lg;
+const double _gap = AppSpacing.gutter;
 
 /// Downloads as a desktop window reads them: a table of Title, Progress,
 /// Speed and Left, sortable by each from its header, a row a download.
@@ -256,7 +256,7 @@ class _Header extends StatelessWidget {
     Widget cell(DownloadColumn column) =>
         _HeaderCell(column: column, sort: sort, onSort: onSort);
     return Padding(
-      padding: const EdgeInsets.only(left: HomeRowArt.width + AppSpacing.md),
+      padding: const EdgeInsets.only(left: HomeRowArt.width + AppSpacing.l),
       child: Row(
         children: [
           Expanded(
@@ -312,7 +312,7 @@ class _HeaderCell extends StatelessWidget {
       onTap: () => onSort(column),
       child: InkWell(
         onTap: () => onSort(column),
-        borderRadius: AppRadius.borderRadiusSm,
+        borderRadius: AppRadius.borderRadiusChip,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 36),
           child: Row(
@@ -327,7 +327,7 @@ class _HeaderCell extends StatelessWidget {
                 ),
               ),
               if (active) ...[
-                const SizedBox(width: AppSpacing.xxs),
+                const SizedBox(width: AppSpacing.x2s),
                 Icon(
                   sort.descending
                       ? Icons.arrow_downward_rounded
@@ -588,7 +588,7 @@ class _RowState extends State<_Row> {
                         _pressedAt = details.globalPosition,
                     onSecondaryTap: () =>
                         showRowActions(context, _pressedAt, actions),
-                    borderRadius: AppRadius.borderRadiusMd,
+                    borderRadius: AppRadius.borderRadiusControl,
                     excludeFromSemantics: true,
                     child: ExcludeSemantics(
                       child: CustomPaint(
@@ -605,7 +605,7 @@ class _RowState extends State<_Row> {
                                 posterUrl: item.posterUrl,
                                 icon: item.service.icon,
                               ),
-                              const SizedBox(width: AppSpacing.md),
+                              const SizedBox(width: AppSpacing.l),
                               Expanded(child: title),
                               const SizedBox(width: _gap),
                               SizedBox(

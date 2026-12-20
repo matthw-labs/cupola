@@ -222,7 +222,7 @@ void main() {
 
     expect(_at(bytes, side, 0, 0).a, 0, reason: 'the corner is cut away');
     expect(
-      _isWhite(_at(bytes, side, (AppRadius.md * 2).ceil() + 2, 0)),
+      _isWhite(_at(bytes, side, (AppRadius.control * 2).ceil() + 2, 0)),
       isTrue,
     );
     expect(_isWhite(_at(bytes, side, side ~/ 2, 0)), isTrue);

@@ -354,10 +354,10 @@ class _TracearrSheetOverState extends ConsumerState<TracearrSheetOver> {
               headerTrailing: ServiceOverviewArt(posterUrl: null, title: title),
               scrollController: _scroll,
               bodyPadding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
+                AppSpacing.gutter,
                 0,
-                AppSpacing.lg,
-                AppSpacing.lg,
+                AppSpacing.gutter,
+                AppSpacing.gutter,
               ),
               child: SingleChildScrollView(
                 controller: _scroll,

@@ -87,7 +87,7 @@ class _SeerrIssuesScreenState extends ConsumerState<SeerrIssuesScreen> {
       // Top only: the pills carry the gutter themselves, so a side inset here
       // put them a second gutter in from the rows below.
       header: Padding(
-        padding: const EdgeInsets.only(top: AppSpacing.md),
+        padding: const EdgeInsets.only(top: AppSpacing.l),
         child: SelectionPills<SeerrIssueFilter>(
           values: SeerrIssueFilter.values,
           selected: filter,
@@ -281,7 +281,7 @@ class _UserCard extends StatelessWidget {
       semanticLabel: user.displayName,
       semanticValue: '${user.requestCount ?? '—'} requests',
       backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.l),
       child: Row(
         children: [
           CircleAvatar(
@@ -289,7 +289,7 @@ class _UserCard extends StatelessWidget {
             backgroundColor: ServiceKey.seerr.accent.withValues(alpha: 0.15),
             child: Text(initial),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

@@ -85,7 +85,7 @@ class _SearchHeadroomCardState extends ConsumerState<SearchHeadroomCard> {
                 size: DesignTokens.sizeIconS,
                 color: colors.onSurfaceVariant,
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Expanded(
                 child: Text(
                   'Search headroom',
@@ -126,9 +126,9 @@ class _SearchHeadroomCardState extends ConsumerState<SearchHeadroomCard> {
             ),
           ],
           if (_hasEvidence(headroom)) ...[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             Divider(height: 1, color: colors.outlineVariant),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             Text.rich(
               TextSpan(
                 style: theme.textTheme.bodySmall?.copyWith(

@@ -72,7 +72,7 @@ class MediaPosterCard extends StatelessWidget {
   Widget _poster(BuildContext context, Color? light, VoidCallback? drawn) {
     final colorScheme = Theme.of(context).colorScheme;
     final hasImage = imageUrl != null && imageUrl!.isNotEmpty;
-    final effectiveBorderRadius = borderRadius ?? AppRadius.borderRadiusMd;
+    final effectiveBorderRadius = borderRadius ?? AppRadius.borderRadiusControl;
     // The plate, not the theme. This rectangle stands in for artwork, and
     // artwork is not palette: a missing poster painted `surfaceContainer`
     // renders as a white hole in a light-theme grid, and then flips to a dark

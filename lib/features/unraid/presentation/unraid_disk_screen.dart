@@ -86,16 +86,16 @@ class _DiskBody extends ConsumerWidget {
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.md,
-          AppSpacing.lg,
+          AppSpacing.gutter,
+          AppSpacing.l,
+          AppSpacing.gutter,
           FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
         children: [
           PageTitle.flush(disk == null ? 'Disk' : unraidSlotName(disk.name)),
           if (array.hasError)
             Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              padding: const EdgeInsets.only(bottom: AppSpacing.l),
               child: InlineErrorRetry(
                 message: sectionFailureMessage(
                   ServiceKey.unraid,
@@ -109,7 +109,7 @@ class _DiskBody extends ConsumerWidget {
             ),
           if (disk == null)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.x2l),
               child: Text(
                 array.isLoading
                     ? 'Reading the slot'
@@ -120,10 +120,10 @@ class _DiskBody extends ConsumerWidget {
           else ...[
             if (_faultSentences(disk).isNotEmpty) ...[
               _FaultCard(disk: disk),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.l),
             ],
             const SectionHeader.flush(title: 'Slot', showChevron: false),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             AppCard.surfaceOutlined(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -186,9 +186,9 @@ class _DiskBody extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
             const SectionHeader.flush(title: 'Drive', showChevron: false),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             AppCard.surfaceOutlined(
               child: drive.when(
                 data: (physical) => Column(
@@ -308,7 +308,7 @@ class _FaultCard extends StatelessWidget {
             size: DesignTokens.sizeIcon,
             color: amber,
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

@@ -140,10 +140,10 @@ class _BulkEditBodyState extends ConsumerState<_BulkEditBody> {
     return ListView(
       controller: widget.controller,
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.m,
+        AppSpacing.gutter,
+        AppSpacing.gutter,
       ),
       children: [
         _TriStateField(
@@ -153,7 +153,7 @@ class _BulkEditBodyState extends ConsumerState<_BulkEditBody> {
           falseLabel: 'Disabled',
           onChanged: (value) => setState(() => _enable = value),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         if (profiles != null && profiles.isNotEmpty) ...[
           DropdownButtonFormField<int?>(
             initialValue: _appProfileId,
@@ -172,7 +172,7 @@ class _BulkEditBodyState extends ConsumerState<_BulkEditBody> {
             ],
             onChanged: (value) => setState(() => _appProfileId = value),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
         ],
         _NumberField(
           controller: _priority,
@@ -206,7 +206,7 @@ class _BulkEditBodyState extends ConsumerState<_BulkEditBody> {
           falseLabel: 'No',
           onChanged: (value) => setState(() => _preferMagnetUrl = value),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         FilledButton(onPressed: _apply, child: const Text('Apply changes')),
       ],
     );
@@ -231,10 +231,10 @@ class _BulkTagsBodyState extends ConsumerState<_BulkTagsBody> {
     return ListView(
       controller: widget.controller,
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.m,
+        AppSpacing.gutter,
+        AppSpacing.gutter,
       ),
       children: [
         SegmentedButton<String>(
@@ -247,12 +247,12 @@ class _BulkTagsBodyState extends ConsumerState<_BulkTagsBody> {
           onSelectionChanged: (selection) =>
               setState(() => _applyTags = selection.first),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         ProwlarrTagSelector(
           selected: _tags,
           onChanged: (tags) => setState(() => _tags = tags),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         FilledButton(
           onPressed: _tags.isEmpty && _applyTags != 'replace'
               ? null
@@ -330,7 +330,7 @@ class _NumberField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: const EdgeInsets.only(bottom: AppSpacing.l),
       child: TextField(
         controller: controller,
         keyboardType: TextInputType.numberWithOptions(decimal: decimal),

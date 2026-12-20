@@ -174,7 +174,7 @@ class _ServiceDashboardAppBar extends ConsumerWidget {
     return SizedBox(
       height: kToolbarHeight,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
         child: Row(
           children: [
             // The plate speaks the same words, so the tooltip stays silent
@@ -193,9 +193,9 @@ class _ServiceDashboardAppBar extends ConsumerWidget {
                 onTap: () => RouteUtils.popOrGo(context, ServiceRoutes.stack),
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             ServiceMarkTile(icon: service.icon, size: 36),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             // Flexible, and the badge beside it is not: when the bar runs
             // out of room the *service name* is what gives way. Which service
             // you are in you already know: you navigated here. Which

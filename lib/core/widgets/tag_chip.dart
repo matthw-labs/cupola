@@ -46,12 +46,12 @@ class TagChip extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
+        horizontal: AppSpacing.m,
         vertical: AppSpacing.xs,
       ),
       decoration: BoxDecoration(
         color: effectiveColor.withValues(alpha: _tintAlpha),
-        borderRadius: AppRadius.borderRadiusFull,
+        borderRadius: AppRadius.borderRadiusPill,
         border: Border.all(color: effectiveColor.withValues(alpha: 0.28)),
       ),
       child: Row(
@@ -89,12 +89,12 @@ class GenreChip extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
+        horizontal: AppSpacing.l,
         vertical: AppSpacing.xs,
       ),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainer,
-        borderRadius: AppRadius.borderRadiusFull,
+        borderRadius: AppRadius.borderRadiusPill,
         border: Border.all(color: colorScheme.outlineVariant),
       ),
       child: Text(

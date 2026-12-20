@@ -63,7 +63,7 @@ class ProwlarrProviderListScreen extends ConsumerWidget {
               title: kind.title,
               child: Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  padding: const EdgeInsets.all(AppSpacing.x2l),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -72,12 +72,12 @@ class ProwlarrProviderListScreen extends ConsumerWidget {
                         size: DesignTokens.sizeIconXl,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.l),
                       Text(
                         'No ${kind.title.toLowerCase()} configured.',
                         textAlign: TextAlign.center,
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.l),
                       FilledButton.icon(
                         onPressed: () => addProviderFlow(context, ref, kind),
                         icon: const Icon(
@@ -99,7 +99,7 @@ class ProwlarrProviderListScreen extends ConsumerWidget {
             },
             child: ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              padding: const EdgeInsets.only(bottom: AppSpacing.m),
               // The page's name, then a row a provider.
               itemCount: providers.length + 1,
               itemBuilder: (context, index) {
@@ -124,7 +124,7 @@ class ProwlarrProviderListScreen extends ConsumerWidget {
           title: kind.title,
           child: const ProwlarrListShimmer(
             count: 4,
-            verticalPadding: AppSpacing.sm,
+            verticalPadding: AppSpacing.m,
           ),
         ),
         error: (error, _) => TitledBody(
@@ -231,21 +231,21 @@ class _ProviderRow extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: AppSpacing.gutter,
         vertical: AppSpacing.xs,
       ),
       child: Material(
         color: colorScheme.surface,
-        borderRadius: AppRadius.borderRadiusMd,
+        borderRadius: AppRadius.borderRadiusControl,
         child: InkWell(
           onTap: onTap,
           onLongPress: onLongPress,
-          borderRadius: AppRadius.borderRadiusMd,
+          borderRadius: AppRadius.borderRadiusControl,
           child: Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: const EdgeInsets.all(AppSpacing.l),
             decoration: BoxDecoration(
               border: Border.all(color: colorScheme.outlineVariant),
-              borderRadius: AppRadius.borderRadiusMd,
+              borderRadius: AppRadius.borderRadiusControl,
             ),
             child: Row(
               children: [
@@ -262,7 +262,7 @@ class _ProviderRow extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                 ),
-                const SizedBox(width: AppSpacing.md),
+                const SizedBox(width: AppSpacing.l),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

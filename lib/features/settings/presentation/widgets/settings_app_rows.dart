@@ -108,7 +108,7 @@ List<Widget> settingsAboutRows(
         applicationName: kAppName,
         applicationVersion: kAppRelease,
         applicationIcon: const Padding(
-          padding: EdgeInsets.all(AppSpacing.sm),
+          padding: EdgeInsets.all(AppSpacing.m),
           child: CupolaMark.sized(56),
         ),
         applicationLegalese: trademarkNotice,

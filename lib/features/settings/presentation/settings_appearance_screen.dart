@@ -26,9 +26,9 @@ class SettingsAppearanceScreen extends ConsumerWidget {
       body: SettingsMasterDetail(
         child: ListView(
           padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg,
+            AppSpacing.gutter,
             0,
-            AppSpacing.lg,
+            AppSpacing.gutter,
             FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           ),
           // No lead-in: the three choices say what they do, and the one this

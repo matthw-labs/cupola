@@ -123,7 +123,7 @@ class MediaPageServerRow extends StatelessWidget {
           state,
           if (view.detail.isNotEmpty) reason,
           if (view.action case final action?) ...[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             _SetUpPill(action),
           ],
         ],
@@ -268,7 +268,7 @@ class MediaPageServerRow extends StatelessWidget {
                 view.way == MediaRowWay.addCopy) &&
             view.action != null
         ? Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.sm),
+            padding: const EdgeInsets.only(top: AppSpacing.m),
             child: Row(
               children: [
                 Icon(
@@ -403,7 +403,7 @@ class MediaPageFiles extends StatelessWidget {
         for (final copy in copies) ...[
           Padding(
             padding: const EdgeInsets.only(
-              top: AppSpacing.sm,
+              top: AppSpacing.m,
               bottom: AppSpacing.xs,
             ),
             child: Text(
@@ -609,7 +609,7 @@ class MediaPageSubtitles extends StatelessWidget {
             (connection: connection, movie: movie),
     ];
     Widget label(String text) => Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.s),
+      padding: const EdgeInsets.only(top: AppSpacing.m, bottom: AppSpacing.s),
       child: Text(
         text,
         style: AppType.label.copyWith(color: room.inkSecondary),
@@ -671,7 +671,7 @@ class MediaPageHistory extends ConsumerWidget {
         for (final copy in copies) ...[
           Padding(
             padding: const EdgeInsets.only(
-              top: AppSpacing.sm,
+              top: AppSpacing.m,
               bottom: AppSpacing.xs,
             ),
             child: Text(

@@ -15,7 +15,7 @@ import 'package:cupola/core/generated/design_tokens.g.dart';
 /// Container(
 ///   decoration: BoxDecoration(
 ///     color: colorScheme.surfaceContainer,
-///     borderRadius: AppRadius.borderRadiusMd,
+///     borderRadius: AppRadius.borderRadiusControl,
 ///     boxShadow: AppElevation.level2(colorScheme),
 ///   ),
 /// );

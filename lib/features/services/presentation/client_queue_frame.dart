@@ -105,7 +105,7 @@ Widget clientRowsSliver<T, R>({
       if (rows.isEmpty) {
         return SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
             child: AppEmptyState.inline(
               icon: Icons.download_done_rounded,
               title: emptyTitle,

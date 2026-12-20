@@ -78,9 +78,9 @@ class _TrueNasReportingScreenState
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.md,
-            AppSpacing.lg,
+            AppSpacing.gutter,
+            AppSpacing.l,
+            AppSpacing.gutter,
             FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           ),
           children: [
@@ -96,7 +96,7 @@ class _TrueNasReportingScreenState
                     setState(() => _unit = value.first),
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             TrueNasAsyncBody.inline(
               value: graphs,
               onRetry: () => ref.invalidate(_reportingProvider(query)),
@@ -144,7 +144,7 @@ class _GraphCard extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: const EdgeInsets.only(bottom: AppSpacing.l),
       child: AppCard.surfaceOutlined(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -159,7 +159,7 @@ class _GraphCard extends StatelessWidget {
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             LineAreaChart(series: series),
           ],
         ),

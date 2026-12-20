@@ -385,9 +385,9 @@ class FaultBand extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         AppSpacing.xs,
-        AppSpacing.sm,
+        AppSpacing.m,
         AppSpacing.xs,
       ),
       child: Semantics(
@@ -403,7 +403,7 @@ class FaultBand extends StatelessWidget {
         child: BesideOrBelow(
           gap: AppSpacing.xs,
           minLead:
-              BesideOrBelow.sentenceMeasure(em) + _glyphSize + AppSpacing.sm,
+              BesideOrBelow.sentenceMeasure(em) + _glyphSize + AppSpacing.m,
           lead: Row(
             // The glyph sits on the sentence's first line, so a sentence that
             // wraps keeps its mark where the reading starts.
@@ -417,7 +417,7 @@ class FaultBand extends StatelessWidget {
                   child: Icon(icon, size: _glyphSize, color: alarm),
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Expanded(
                 child: ExcludeSemantics(
                   child: Text(message, style: messageStyle),
@@ -452,7 +452,7 @@ class FaultBand extends StatelessWidget {
                       visualDensity: VisualDensity.standard,
                       minimumSize: const Size(56, 44),
                       padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm,
+                        horizontal: AppSpacing.m,
                       ),
                     ),
                     child: Text(action.label),

@@ -530,7 +530,9 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
           // results; past it, each row a file names its own.
           if (_step == _Step.title) ...[
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.gutter,
+              ),
               child: _Files(items: widget.items, bulk: _bulk),
             ),
             SearchBarHeader(
@@ -548,10 +550,10 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
             child: ListView(
               controller: _scroll,
               padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
+                AppSpacing.gutter,
                 0,
-                AppSpacing.lg,
-                AppSpacing.lg,
+                AppSpacing.gutter,
+                AppSpacing.gutter,
               ),
               children: [
                 if (_step != _Step.title && !_bulk) ...[
@@ -569,7 +571,7 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.m),
                 ],
                 ...switch (_step) {
                   _Step.title => _titleStep(context),
@@ -582,10 +584,10 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
           if (lead != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.sm,
-                AppSpacing.lg,
-                AppSpacing.lg,
+                AppSpacing.gutter,
+                AppSpacing.m,
+                AppSpacing.gutter,
+                AppSpacing.gutter,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -601,7 +603,7 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.m),
                   ],
                   FilledButton(
                     onPressed: _complete && !_applying ? _apply : null,
@@ -1054,8 +1056,8 @@ class _Label extends StatelessWidget {
     final room = CupolaRoom.of(context);
     return Padding(
       padding: EdgeInsets.only(
-        top: AppSpacing.md,
-        bottom: trailing == null ? AppSpacing.sm : 0,
+        top: AppSpacing.l,
+        bottom: trailing == null ? AppSpacing.m : 0,
       ),
       child: Row(
         children: [
@@ -1106,7 +1108,7 @@ class _PickRow extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 56),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
           child: Row(
             children: [
               Icon(
@@ -1114,7 +1116,7 @@ class _PickRow extends StatelessWidget {
                 size: HeaderActionRow.glyphSize,
                 color: selected ? room.ink : room.inkTertiary,
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1181,7 +1183,7 @@ class _FileRow extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 56),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
           child: Row(
             children: [
               Expanded(

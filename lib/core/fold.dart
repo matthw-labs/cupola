@@ -19,7 +19,7 @@ import 'package:cupola/core/app_spacing.dart';
 /// native side's answer (`cupola/fold`, `AppDelegate.swift`).
 abstract final class Fold {
   /// How far a control stays from the fold.
-  static const double clearance = AppSpacing.lg;
+  static const double clearance = AppSpacing.gutter;
 
   /// The x of a fold or hinge running top to bottom across [context]'s view,
   /// in global coordinates, or null when there is none.

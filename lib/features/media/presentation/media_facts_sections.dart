@@ -57,15 +57,15 @@ class _ProviderRow extends StatelessWidget {
       label: '$label: ${names.join(', ')}',
       excludeSemantics: true,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(label, style: AppType.row.copyWith(color: room.ink)),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             Wrap(
-              spacing: AppSpacing.md,
-              runSpacing: AppSpacing.sm,
+              spacing: AppSpacing.l,
+              runSpacing: AppSpacing.m,
               children: [
                 for (final entry in entries)
                   Row(

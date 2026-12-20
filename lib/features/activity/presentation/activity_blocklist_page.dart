@@ -67,10 +67,10 @@ class ActivityBlocklistPage extends ConsumerWidget {
             if (failure.error case final error?)
               Padding(
                 padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
+                  AppSpacing.gutter,
                   0,
-                  AppSpacing.lg,
-                  AppSpacing.sm,
+                  AppSpacing.gutter,
+                  AppSpacing.m,
                 ),
                 child: BriefFailureLine.line(
                   error: error,

@@ -154,7 +154,7 @@ class _RecentlyAddedSection extends ConsumerWidget {
         skeleton: AppSkeleton.posterRow(height: 138),
         isEmpty: (items) => items.isEmpty,
         emptyBuilder: const Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: ServiceOverviewEmpty(
             icon: Icons.menu_book_outlined,
             label: 'Nothing added yet',

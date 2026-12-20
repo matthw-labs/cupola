@@ -111,7 +111,7 @@ class _AddIndexerBodyState extends ConsumerState<_AddIndexerBody> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: TextField(
             controller: _search,
             onChanged: (value) =>
@@ -142,10 +142,10 @@ class _AddIndexerBodyState extends ConsumerState<_AddIndexerBody> {
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.sm,
-            AppSpacing.lg,
-            AppSpacing.sm,
+            AppSpacing.gutter,
+            AppSpacing.m,
+            AppSpacing.gutter,
+            AppSpacing.m,
           ),
           child: Row(
             children: [
@@ -196,14 +196,14 @@ class _AddIndexerBodyState extends ConsumerState<_AddIndexerBody> {
               if (filtered.isEmpty) {
                 return const Center(
                   child: Padding(
-                    padding: EdgeInsets.all(AppSpacing.xl),
+                    padding: EdgeInsets.all(AppSpacing.x2l),
                     child: Text('No definition matches these filters.'),
                   ),
                 );
               }
               return ListView.builder(
                 controller: widget.controller,
-                padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                padding: const EdgeInsets.only(bottom: AppSpacing.gutter),
                 itemCount: filtered.length,
                 itemBuilder: (context, index) => _DefinitionRow(
                   definition: filtered[index],
@@ -216,8 +216,8 @@ class _AddIndexerBodyState extends ConsumerState<_AddIndexerBody> {
               children: const [
                 Padding(
                   padding: EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
-                    vertical: AppSpacing.sm,
+                    horizontal: AppSpacing.gutter,
+                    vertical: AppSpacing.m,
                   ),
                   child: Text(
                     'Loading every indexer definition, this one is a big '
@@ -258,20 +258,20 @@ class _DefinitionRow extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: AppSpacing.gutter,
         vertical: AppSpacing.xs,
       ),
       child: Material(
         color: colorScheme.surface,
-        borderRadius: AppRadius.borderRadiusMd,
+        borderRadius: AppRadius.borderRadiusControl,
         child: InkWell(
           onTap: onTap,
-          borderRadius: AppRadius.borderRadiusMd,
+          borderRadius: AppRadius.borderRadiusControl,
           child: Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: const EdgeInsets.all(AppSpacing.l),
             decoration: BoxDecoration(
               border: Border.all(color: colorScheme.outlineVariant),
-              borderRadius: AppRadius.borderRadiusMd,
+              borderRadius: AppRadius.borderRadiusControl,
             ),
             child: Row(
               children: [
@@ -340,19 +340,19 @@ class _ChoiceChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(right: AppSpacing.sm),
+      padding: const EdgeInsets.only(right: AppSpacing.m),
       child: Material(
         color: selected
             ? ServiceKey.prowlarr.accent.withValues(alpha: 0.15)
             : colorScheme.surfaceContainerHighest,
-        borderRadius: AppRadius.borderRadiusSm,
+        borderRadius: AppRadius.borderRadiusChip,
         child: InkWell(
           onTap: onTap,
-          borderRadius: AppRadius.borderRadiusSm,
+          borderRadius: AppRadius.borderRadiusChip,
           child: Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
+              horizontal: AppSpacing.l,
+              vertical: AppSpacing.m,
             ),
             child: Text(
               label,
@@ -379,7 +379,7 @@ class _ChipDivider extends StatelessWidget {
     return Container(
       width: 1,
       height: 24,
-      margin: const EdgeInsets.only(right: AppSpacing.sm),
+      margin: const EdgeInsets.only(right: AppSpacing.m),
       color: Theme.of(context).colorScheme.outlineVariant,
     );
   }

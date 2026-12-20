@@ -144,14 +144,14 @@ class TrueNasDatasetDetailScreen extends ConsumerWidget {
           ref.invalidate(truenasSnapshotsProvider(datasetId));
         },
         skeleton: ListView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.gutter),
           children: [AppSkeleton.detailBody()],
         ),
         data: (d) => d == null
             ? ListView(
                 children: const [
                   Padding(
-                    padding: EdgeInsets.all(AppSpacing.xl),
+                    padding: EdgeInsets.all(AppSpacing.x2l),
                     child: Text('Dataset not found.'),
                   ),
                 ],
@@ -180,9 +180,9 @@ class _DetailBody extends ConsumerWidget {
           child: RepaintBoundary(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.md,
-                AppSpacing.lg,
+                AppSpacing.gutter,
+                AppSpacing.l,
+                AppSpacing.gutter,
                 0,
               ),
               child: Column(
@@ -191,7 +191,7 @@ class _DetailBody extends ConsumerWidget {
                   _UsedBySection(dataset: dataset),
                   _PermissionsSection(dataset: dataset),
                   SectionHeader.flush(title: 'Dataset'),
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.m),
                   AppCard.surfaceOutlined(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -238,7 +238,7 @@ class _DetailBody extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.md),
+                  const SizedBox(height: AppSpacing.l),
                   SectionHeader.flushAction(
                     title: 'Snapshots',
                     trailing: trueNasGatedButton(
@@ -264,7 +264,7 @@ class _DetailBody extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.m),
                 ],
               ),
             ),
@@ -291,7 +291,7 @@ class _DetailBody extends ConsumerWidget {
     return snapshots.when(
       loading: () => [
         SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           sliver: SliverToBoxAdapter(child: AppSkeleton.listRows(count: 3)),
         ),
       ],
@@ -301,7 +301,7 @@ class _DetailBody extends ConsumerWidget {
       // change that makes this likely on TrueNAS 25.10.
       error: (error, _) => [
         SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           sliver: SliverToBoxAdapter(
             child: InlineErrorRetry(
               message: sectionFailureMessage(
@@ -320,7 +320,9 @@ class _DetailBody extends ConsumerWidget {
       data: (list) => list.isEmpty
           ? [
               SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.gutter,
+                ),
                 sliver: SliverToBoxAdapter(
                   child: AppCard.surfaceOutlined(
                     child: Text(
@@ -333,7 +335,9 @@ class _DetailBody extends ConsumerWidget {
             ]
           : [
               SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.gutter,
+                ),
                 sliver: SliverList.builder(
                   itemCount: list.length,
                   itemBuilder: (context, index) =>
@@ -355,7 +359,7 @@ class _SnapshotTile extends ConsumerWidget {
     final theme = Theme.of(context);
     return AppCard.surfaceOutlined(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
+        horizontal: AppSpacing.l,
         vertical: AppSpacing.xs,
       ),
       child: Row(
@@ -583,14 +587,14 @@ class _DatasetSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionHeader.flush(title: title),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         AppCard.surfaceOutlined(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: children,
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
       ],
     );
   }

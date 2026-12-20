@@ -62,7 +62,7 @@ class FaultNote extends StatelessWidget {
               color: statusToneColor(colorScheme, _tone, surface: surface),
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Flexible(
             child: Text(
               message,

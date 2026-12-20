@@ -6,11 +6,11 @@ Rendered from `lib/core/widgets/fault_band.dart` by `test/design_catalog/fault_b
 
 ## Anatomy
 
-- A line, not a card: no fill, no border. Padding `AppSpacing.xs` top and bottom, `AppSpacing.lg` leading, `AppSpacing.sm` trailing; glyph-to-text gap `AppSpacing.sm`.
+- A line, not a card: no fill, no border. Padding `AppSpacing.xs` top and bottom, `AppSpacing.gutter` leading, `AppSpacing.m` trailing; glyph-to-text gap `AppSpacing.m`.
 - Glyph 16px, the only coloured thing on the line (**the presence rule**), centred on the sentence's first line. Its tone is walked against `colorScheme.surface` through `statusToneColor`, because with no fill behind it the glyph is the whole signal.
 - Sentence in `textTheme.bodySmall`, coloured `onSurfaceVariant`, filling what the verbs leave.
 - **Beside or under.** The verbs sit beside the sentence, centred on it, while the sentence keeps sixteen of its own em (about thirty characters a line); once it would not, they go under it, `space-xs` below, at the trailing edge where they sat beside (so they keep their place whatever the size), and wrap if even that is too narrow (`BesideOrBelow`, `lib/core/widgets/beside_or_below.dart`, `InlineErrorRetry`'s layout too). The measure is in the sentence's own type, so text at 200% on a phone always puts them under; at 100% on a 390pt phone one or two short verbs stay beside, and a long remedy with Retry goes under. The verbs are `space-xs` apart and `space-xs` from the sentence.
-- Verbs are `TextButton`s in `colorScheme.primary`, never red, with `minimumSize: Size(56, 44)`, `AppSpacing.sm` horizontal padding and standard density, pinned. The one exception is an amber fault's remedy, the one fill a fault gets: the compact amber fill (`remedyFillStyle(compact: true)`: `tone.amber-fill` under `tone.amber-ink`, 56 × 44, padding `space-md`).
+- Verbs are `TextButton`s in `colorScheme.primary`, never red, with `minimumSize: Size(56, 44)`, `AppSpacing.m` horizontal padding and standard density, pinned. The one exception is an amber fault's remedy, the one fill a fault gets: the compact amber fill (`remedyFillStyle(compact: true)`: `tone.amber-fill` under `tone.amber-ink`, 56 × 44, padding `space-md`).
 
 ## Variants
 

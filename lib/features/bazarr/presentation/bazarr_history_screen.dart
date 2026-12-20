@@ -266,13 +266,13 @@ class _BazarrHistoryScreenState extends ConsumerState<BazarrHistoryScreen> {
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg + ServiceTabWell.insetOf(context),
-          AppSpacing.sm,
-          AppSpacing.lg + ServiceTabWell.insetOf(context),
+          AppSpacing.gutter + ServiceTabWell.insetOf(context),
+          AppSpacing.m,
+          AppSpacing.gutter + ServiceTabWell.insetOf(context),
           FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
         itemCount: items.length + 1,
-        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.m),
         itemBuilder: (context, index) {
           if (index == items.length) {
             return _footer(failedSources.toList(), items.length);
@@ -290,7 +290,7 @@ class _BazarrHistoryScreenState extends ConsumerState<BazarrHistoryScreen> {
       return sum == null || sourceTotal == null ? null : sum + sourceTotal;
     });
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
       child: Column(
         children: [
           if (failedSources.isNotEmpty)
@@ -312,7 +312,7 @@ class _BazarrHistoryScreenState extends ConsumerState<BazarrHistoryScreen> {
             ),
           ),
           if (canLoadMore) ...[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             OutlinedButton.icon(
               onPressed: _loadingMore ? null : _loadMore,
               icon: _loadingMore
@@ -365,7 +365,7 @@ class _BazarrHistoryRow extends StatelessWidget {
       label: spoken,
       child: ExcludeSemantics(
         child: AppCard.outlined(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.l),
           child: Row(
             children: [
               Icon(
@@ -375,7 +375,7 @@ class _BazarrHistoryRow extends StatelessWidget {
                 color: color,
                 size: DesignTokens.sizeIcon,
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -400,7 +400,7 @@ class _BazarrHistoryRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Text(
                 item.action.label,
                 style: theme.textTheme.labelSmall

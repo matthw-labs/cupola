@@ -153,7 +153,7 @@ void main() {
         matching: find.byType(IconButton),
       ),
     );
-    expect(action.right, closeTo(600 - AppSpacing.lg, 0.5));
+    expect(action.right, closeTo(600 - AppSpacing.gutter, 0.5));
   });
 }
 

@@ -104,7 +104,7 @@ class ServiceWantedRow extends StatelessWidget {
         ),
         if (line.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.xxs),
+            padding: const EdgeInsets.only(top: AppSpacing.x2s),
             child: Text(
               line,
               maxLines: 2,

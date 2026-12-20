@@ -48,7 +48,7 @@ class WhatsNewBody extends StatelessWidget {
       children: [
         for (final line in lines)
           Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            padding: const EdgeInsets.only(bottom: AppSpacing.m),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -68,12 +68,12 @@ class WhatsNewBody extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 Expanded(child: Text(line, style: style)),
               ],
             ),
           ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Done'),

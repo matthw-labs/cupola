@@ -94,7 +94,7 @@ class _BlockedImportReviewPageState
     final viewport = RenderAbstractViewport.maybeOf(box);
     if (viewport == null) return;
     final reveal = viewport.getOffsetToReveal(box, 0).offset;
-    final next = _scroll.offset >= reveal - AppSpacing.xxl
+    final next = _scroll.offset >= reveal - AppSpacing.x3l
         ? _Part.needYou
         : _Part.clear;
     if (next != _part) setState(() => _part = next);
@@ -193,7 +193,7 @@ class _BlockedImportReviewPageState
       final total = review?.readTotal;
       final done = review?.readDone ?? 0;
       body = ListView(
-        padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+        padding: const EdgeInsets.only(bottom: AppSpacing.x2l),
         children: [
           ImportReadingWait(
             sentence: blockedReadingSentence(total),
@@ -339,7 +339,7 @@ class _BlockedImportReviewPageState
     final blue = statusToneColor(scheme, StatusTone.info, surface: room.slab);
     final notifier = ref.read(manualImportFlowProvider.notifier);
 
-    Widget gutter(Widget child, {double top = AppSpacing.md}) => Padding(
+    Widget gutter(Widget child, {double top = AppSpacing.l}) => Padding(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.gutter,
         top,
@@ -354,7 +354,7 @@ class _BlockedImportReviewPageState
       child: SingleChildScrollView(
         controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+        padding: const EdgeInsets.only(bottom: AppSpacing.x2l),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -366,7 +366,7 @@ class _BlockedImportReviewPageState
                 blockedImportExplanation(service, cause, one: total == 1),
                 style: AppType.body.copyWith(color: room.inkSecondary),
               ),
-              top: AppSpacing.sm,
+              top: AppSpacing.m,
             ),
             if (messages.isNotEmpty || plain != null) ...[
               gutter(
@@ -387,7 +387,7 @@ class _BlockedImportReviewPageState
                     ),
                   ),
                 ),
-                top: AppSpacing.sm,
+                top: AppSpacing.m,
               ),
               if (_whyOpen)
                 gutter(
@@ -396,7 +396,7 @@ class _BlockedImportReviewPageState
                     messages: messages,
                     plain: plain,
                   ),
-                  top: AppSpacing.sm,
+                  top: AppSpacing.m,
                 ),
             ],
             if (clear.isNotEmpty && needYou.isNotEmpty)
@@ -418,7 +418,7 @@ class _BlockedImportReviewPageState
                   semanticLabel: 'Jump to',
                   onSelected: _jump,
                 ),
-                top: AppSpacing.lg,
+                top: AppSpacing.gutter,
               ),
             if (clear.isNotEmpty) ...[
               gutter(
@@ -448,7 +448,7 @@ class _BlockedImportReviewPageState
                     ),
                   ),
                 ),
-                top: AppSpacing.xl,
+                top: AppSpacing.x2l,
               ),
               for (final MapEntry(key: title, value: files) in groups.entries)
                 gutter(
@@ -461,7 +461,7 @@ class _BlockedImportReviewPageState
                     onToggle: notifier.toggleItem,
                     onAll: notifier.setGroupSelected,
                   ),
-                  top: AppSpacing.sm,
+                  top: AppSpacing.m,
                 ),
             ],
             if (needYou.isNotEmpty) ...[
@@ -479,7 +479,7 @@ class _BlockedImportReviewPageState
                     ),
                   ),
                 ),
-                top: AppSpacing.xl,
+                top: AppSpacing.x2l,
               ),
               if (layout.rows.isNotEmpty)
                 gutter(
@@ -501,7 +501,7 @@ class _BlockedImportReviewPageState
                         ),
                     ],
                   ),
-                  top: AppSpacing.sm,
+                  top: AppSpacing.m,
                 ),
               for (final group in layout.groups)
                 gutter(
@@ -513,7 +513,7 @@ class _BlockedImportReviewPageState
                     onToggle: notifier.toggleItem,
                     onAll: notifier.setGroupSelected,
                   ),
-                  top: AppSpacing.sm,
+                  top: AppSpacing.m,
                 ),
             ],
             if (review.leftOut > 0 || review.unread > 0)
@@ -532,7 +532,7 @@ class _BlockedImportReviewPageState
                   ].join(' '),
                   style: AppType.meta.copyWith(color: room.inkTertiary),
                 ),
-                top: AppSpacing.lg,
+                top: AppSpacing.gutter,
               ),
           ],
         ),

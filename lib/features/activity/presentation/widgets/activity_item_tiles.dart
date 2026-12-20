@@ -72,7 +72,7 @@ class QueueItemTile extends StatelessWidget {
                       ),
                     ),
                     if (subtitle != null) _SubtitleText(text: subtitle),
-                    const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.m),
                     // The badge carries the label, the state icon and the
                     // percentage in tabular figures. The percentage used to be
                     // concatenated into a subtitle string, so it re-flowed the
@@ -85,11 +85,11 @@ class QueueItemTile extends StatelessWidget {
                       ),
                     if (showInlineProgress)
                       Padding(
-                        padding: const EdgeInsets.only(top: AppSpacing.sm),
+                        padding: const EdgeInsets.only(top: AppSpacing.m),
                         child: SizedBox(
                           width: 96,
                           child: ClipRRect(
-                            borderRadius: AppRadius.borderRadiusFull,
+                            borderRadius: AppRadius.borderRadiusPill,
                             child: LinearProgressIndicator(
                               value: progress,
                               minHeight: 6,
@@ -163,16 +163,16 @@ class GlobalActivityItemTile extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.m,
       ),
       child: AppCard.outlined(
         onTap: onOpen,
         backgroundColor: colorScheme.surfaceContainer,
         borderColor: colorScheme.outlineVariant,
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.all(AppSpacing.l),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -181,7 +181,7 @@ class GlobalActivityItemTile extends StatelessWidget {
               height: 56,
               decoration: BoxDecoration(
                 color: ServiceTheme.fromAccent(accent).softContainer,
-                borderRadius: AppRadius.borderRadiusSm,
+                borderRadius: AppRadius.borderRadiusChip,
               ),
               child: Icon(
                 icon,
@@ -193,7 +193,7 @@ class GlobalActivityItemTile extends StatelessWidget {
                 size: DesignTokens.sizeIcon,
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -217,9 +217,9 @@ class GlobalActivityItemTile extends StatelessWidget {
                       ),
                     ),
                   ],
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.m),
                   Wrap(
-                    spacing: AppSpacing.sm,
+                    spacing: AppSpacing.m,
                     runSpacing: AppSpacing.xs,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
@@ -273,9 +273,9 @@ class GlobalActivityItemTile extends StatelessWidget {
                     ),
                   ],
                   if (item.progress != null) ...[
-                    const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.m),
                     ClipRRect(
-                      borderRadius: AppRadius.borderRadiusFull,
+                      borderRadius: AppRadius.borderRadiusPill,
                       child: LinearProgressIndicator(
                         value: item.progress,
                         minHeight: 4,
@@ -381,7 +381,7 @@ List<PopupMenuEntry<_RowAction>> _rowActionMenuItems(
               size: DesignTokens.sizeIcon,
               color: colorScheme.onSurfaceVariant,
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             // Flexible, because the longest label does not fit: a Material
             // 3 popup is capped at 280pt and "Remove from blocklist" plus
             // its glyph and gutter wants 326, so the row overflowed by 70
@@ -443,16 +443,16 @@ class _TileShell extends StatelessWidget {
       // depending on which screen you opened. 8pt is the denser of the two,
       // which is the right call for an operational list.
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.m,
       ),
       child: AppCard.outlined(
         onTap: onTap,
         backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
         borderColor: Theme.of(context).colorScheme.outlineVariant,
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.all(AppSpacing.l),
         child: child,
       ),
     );
@@ -497,7 +497,7 @@ class _ChipRow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         Wrap(
           spacing: AppSpacing.xs,
           runSpacing: AppSpacing.xs,
@@ -689,8 +689,8 @@ class _DesktopActivityRowState extends ConsumerState<_DesktopActivityRow> {
         child: Container(
           constraints: const BoxConstraints(minHeight: 48),
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.sm,
+            horizontal: AppSpacing.gutter,
+            vertical: AppSpacing.m,
           ),
           decoration: BoxDecoration(
             color: _hovered
@@ -715,7 +715,7 @@ class _DesktopActivityRowState extends ConsumerState<_DesktopActivityRow> {
                   tintAlpha: 0,
                 ),
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -764,7 +764,7 @@ class _DesktopActivityRowState extends ConsumerState<_DesktopActivityRow> {
                 ),
               ),
               if (promoted != null) ...[
-                const SizedBox(width: AppSpacing.md),
+                const SizedBox(width: AppSpacing.l),
                 _PromotedRowAction(item: item, action: promoted),
               ],
               // The badges sit between the title and the fixed cells, not
@@ -774,17 +774,17 @@ class _DesktopActivityRowState extends ConsumerState<_DesktopActivityRow> {
               // page ended up ragged. Everything right of here is fixed-width,
               // so the figures, the time and the `⋮` are the same three
               // vertical rules on every row and under the header.
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               StatusBadge(info: item.status),
               if (item.instanceLabel.isNotEmpty) ...[
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 ConnectionBadge(
                   label: item.instanceLabel,
                   accent: widget.accent,
                 ),
               ],
               if (!widget.compact) ...[
-                const SizedBox(width: AppSpacing.md),
+                const SizedBox(width: AppSpacing.l),
                 // The measurements, in one tabular cell, never four sortable
                 // columns, which would need four fields the record does not
                 // have and a comparator each. Figures, so the text face.
@@ -871,7 +871,7 @@ class _PromotedRowAction extends ConsumerWidget {
                     height: 28,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm,
+                        horizontal: AppSpacing.m,
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,

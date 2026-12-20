@@ -304,7 +304,7 @@ class _RequesterSignInScreenState extends ConsumerState<RequesterSignInScreen> {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 480),
                   child: SingleChildScrollView(
-                    padding: onboardingPadding.copyWith(top: AppSpacing.xl),
+                    padding: onboardingPadding.copyWith(top: AppSpacing.x2l),
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
                     child: SeerrSignInSteps(
@@ -340,7 +340,7 @@ class _RequesterSignInScreenState extends ConsumerState<RequesterSignInScreen> {
           ),
         ),
       ),
-      const SizedBox(height: AppSpacing.lg),
+      const SizedBox(height: AppSpacing.gutter),
       OnboardingField(
         key: const ValueKey('seerr address'),
         controller: _address,
@@ -355,7 +355,7 @@ class _RequesterSignInScreenState extends ConsumerState<RequesterSignInScreen> {
         onSubmitted: (_) => _continue(),
       ),
       if (_invite != null && !identical(_invite, _sealedInvite)) ...[
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         Text(
           'Check the address above before continuing. A link is not signed: '
           'continue only if you trust whoever sent it.',
@@ -364,7 +364,7 @@ class _RequesterSignInScreenState extends ConsumerState<RequesterSignInScreen> {
           ),
         ),
       ],
-      const SizedBox(height: AppSpacing.xl),
+      const SizedBox(height: AppSpacing.x2l),
       SeerrSignInPrimary(label: 'Continue', onPressed: _continue),
     ];
   }

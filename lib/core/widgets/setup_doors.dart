@@ -100,10 +100,10 @@ class SetupDoors extends StatelessWidget {
           ),
         ),
         if (lines) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           const _Hint(setUpHint),
         ],
-        SizedBox(height: lines ? AppSpacing.lg : AppSpacing.sm),
+        SizedBox(height: lines ? AppSpacing.gutter : AppSpacing.m),
         OutlinedButton(
           onPressed: onSignIn,
           style: OutlinedButton.styleFrom(
@@ -116,10 +116,10 @@ class SetupDoors extends StatelessWidget {
           ),
         ),
         if (lines) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           const _Hint(signInHint),
         ],
-        SizedBox(height: lines ? AppSpacing.md : AppSpacing.sm),
+        SizedBox(height: lines ? AppSpacing.l : AppSpacing.m),
         Align(
           alignment: quietAlignment,
           child: TextButton(
@@ -139,7 +139,7 @@ class SetupDoors extends StatelessWidget {
           _Hint(copyHint, align: quietText),
         ],
         if (onDemo case final onDemo?) ...[
-          SizedBox(height: lines ? AppSpacing.sm : 0),
+          SizedBox(height: lines ? AppSpacing.m : 0),
           Align(
             alignment: quietAlignment,
             child: TextButton(
@@ -178,7 +178,7 @@ ButtonStyle _quietStyle(BuildContext context, {required bool start}) {
     // under it: the button's start padding would indent it by its own 8.
     padding: start
         ? const WidgetStatePropertyAll(
-            EdgeInsetsDirectional.only(end: AppSpacing.sm),
+            EdgeInsetsDirectional.only(end: AppSpacing.m),
           )
         : null,
   );

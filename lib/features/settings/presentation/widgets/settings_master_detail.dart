@@ -165,8 +165,8 @@ class SettingsMasterDetail extends ConsumerWidget {
                 Expanded(
                   child: ListView(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm,
-                      vertical: AppSpacing.md,
+                      horizontal: AppSpacing.m,
+                      vertical: AppSpacing.l,
                     ),
                     children: [
                       for (final section in sections)
@@ -187,10 +187,10 @@ class SettingsMasterDetail extends ConsumerWidget {
                 // number cannot drift the way Plex's hand-tracked copy did.
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.md,
-                    AppSpacing.sm,
-                    AppSpacing.md,
-                    AppSpacing.md,
+                    AppSpacing.l,
+                    AppSpacing.m,
+                    AppSpacing.l,
+                    AppSpacing.l,
                   ),
                   child: Text(
                     kAppIdentityLine,
@@ -263,7 +263,7 @@ class _SectionRowState extends State<_SectionRow> {
             child: Container(
               height: 46,
               margin: const EdgeInsets.only(bottom: 2),
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
               decoration: BoxDecoration(
                 // The room's strong fill, the selected pill of the tab bar and
                 // the rail: monochrome, so the selected row says "here" and
@@ -274,7 +274,7 @@ class _SectionRowState extends State<_SectionRow> {
                     : (_hovered
                           ? colorScheme.onSurface.withValues(alpha: 0.05)
                           : null),
-                borderRadius: BorderRadius.circular(AppRadius.md),
+                borderRadius: BorderRadius.circular(AppRadius.control),
               ),
               child: Row(
                 children: [
@@ -285,7 +285,7 @@ class _SectionRowState extends State<_SectionRow> {
                         ? colorScheme.onSurface
                         : colorScheme.onSurfaceVariant,
                   ),
-                  const SizedBox(width: AppSpacing.md),
+                  const SizedBox(width: AppSpacing.l),
                   Expanded(
                     child: Text(
                       widget.section.label,

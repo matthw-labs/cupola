@@ -242,7 +242,7 @@ class _AiringRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ServiceOverviewDay(day: entry.airsAt, now: now),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           ServiceOverviewArt(
             posterUrl: remotePosterOf(series.images),
             title: series.title,
@@ -287,7 +287,7 @@ class _RecentlyDownloadedSection extends ConsumerWidget {
         skeleton: AppSkeleton.posterRow(height: 138),
         isEmpty: (items) => items.isEmpty,
         emptyBuilder: const Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: ServiceOverviewEmpty(
             icon: Icons.tv_outlined,
             label: 'Nothing downloaded recently',

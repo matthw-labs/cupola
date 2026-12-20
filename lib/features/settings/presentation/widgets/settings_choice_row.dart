@@ -50,8 +50,8 @@ class SettingsChoiceRow extends StatelessWidget {
           },
           child: Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
+              horizontal: AppSpacing.gutter,
+              vertical: AppSpacing.l,
             ),
             child: Row(
               children: [
@@ -89,7 +89,7 @@ class SettingsChoiceRow extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 // Sized whether or not it is drawn, so selecting an option
                 // never shifts the label beside it.
                 SizedBox(

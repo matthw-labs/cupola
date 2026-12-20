@@ -88,15 +88,15 @@ class _TrueNasUpdateScreenState extends ConsumerState<TrueNasUpdateScreen> {
           value: status,
           onRetry: () => ref.invalidate(truenasUpdateStatusProvider),
           skeleton: ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(AppSpacing.gutter),
             children: [AppSkeleton.detailBody()],
           ),
           data: (state) => ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
+              AppSpacing.gutter,
+              AppSpacing.l,
+              AppSpacing.gutter,
               FloatingNavBarMetrics.getScrollViewBottomPadding(context),
             ),
             children: [_UpdateBody(state: state)],
@@ -203,7 +203,7 @@ class _AvailableCard extends ConsumerWidget {
           tone: StatusTone.info,
         ),
         if (version != null) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Text(
             running == null ? version : '$running to $version',
             style: Theme.of(
@@ -213,7 +213,7 @@ class _AvailableCard extends ConsumerWidget {
           ),
         ],
         if (notes != null) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           SettingsCard.grouped(
             title: 'Release notes',
             trailing: ExcludeSemantics(
@@ -226,7 +226,7 @@ class _AvailableCard extends ConsumerWidget {
             onTap: () => _openNotes(context, ref, notes),
           ),
         ],
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         Text(
           'TrueNAS downloads it and installs it beside the running system, and '
           'starts on it at the next restart, whenever that comes. Nothing stops '
@@ -234,7 +234,7 @@ class _AvailableCard extends ConsumerWidget {
           'minutes.',
           style: _bodyStyle(context),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: trueNasGatedButton(
@@ -287,9 +287,9 @@ class _InstallingCard extends StatelessWidget {
     return _Surface(
       children: [
         _ToneLine(text: line, tone: StatusTone.info),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         LinearProgressIndicator(value: percent == null ? null : percent / 100),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         Text('Apps and shares keep running.', style: _bodyStyle(context)),
       ],
     );
@@ -318,10 +318,10 @@ class _FailedCard extends ConsumerWidget {
               : 'Could not install $version',
           tone: StatusTone.warning,
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         Text(reason, style: _bodyStyle(context)),
         if (retry != null) ...[
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: trueNasGatedButton(
@@ -374,14 +374,14 @@ class _RestartCard extends ConsumerWidget {
           tone: StatusTone.info,
         ),
         if (late) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           const _ToneLine(
             text:
                 'TrueNAS has not come back after 15 minutes. Check it from a '
                 'computer at home.',
             tone: StatusTone.warning,
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton(
@@ -393,7 +393,7 @@ class _RestartCard extends ConsumerWidget {
           ),
         ],
         if (refusal case final reason?) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           const _ToneLine(
             text: 'TrueNAS refused to restart.',
             tone: StatusTone.warning,
@@ -401,7 +401,7 @@ class _RestartCard extends ConsumerWidget {
           const SizedBox(height: AppSpacing.xs),
           Text(reason, style: _bodyStyle(context)),
         ],
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         Text(
           installed,
           style: Theme.of(
@@ -410,17 +410,17 @@ class _RestartCard extends ConsumerWidget {
           textScaler: TextScaleMetrics.displayScalerOf(context),
         ),
         if (!restarting) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Text(
             running == null
                 ? 'TrueNAS runs its current version until it restarts.'
                 : 'TrueNAS runs $running until it restarts.',
             style: _bodyStyle(context),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
+            spacing: AppSpacing.m,
+            runSpacing: AppSpacing.m,
             children: [
               trueNasGatedButton(
                 ref: ref,
@@ -496,7 +496,7 @@ class TrueNasRestartSheetBody extends StatelessWidget {
           'is back.',
           style: Theme.of(context).textTheme.bodyMedium,
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
@@ -504,7 +504,7 @@ class TrueNasRestartSheetBody extends StatelessWidget {
               onPressed: () => Navigator.of(context).pop(false),
               child: const Text('Later'),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
               child: const Text('Restart now'),
@@ -524,7 +524,7 @@ class _Surface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppCard.surfaceOutlined(
-    padding: const EdgeInsets.all(AppSpacing.lg),
+    padding: const EdgeInsets.all(AppSpacing.gutter),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: children,
@@ -549,7 +549,7 @@ class _ToneLine extends StatelessWidget {
           decoration: BoxDecoration(color: ink, shape: BoxShape.circle),
           child: const SizedBox(width: 8, height: 8),
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.m),
         Expanded(
           child: Text(
             text,

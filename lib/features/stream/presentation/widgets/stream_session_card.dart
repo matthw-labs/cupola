@@ -132,7 +132,7 @@ class StreamSessionCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _TitleRow(session: session),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         _CostRow(
           session: session,
           reason: reason,
@@ -190,14 +190,14 @@ class StreamSessionCard extends StatelessWidget {
                         httpHeaders: posterHeaders,
                       ),
                     ),
-                    const SizedBox(width: AppSpacing.md),
+                    const SizedBox(width: AppSpacing.l),
                     Expanded(child: lines),
                   ],
                 )
               else
                 lines,
               if (session.progress != null) ...[
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
                 _ProgressBar(progress: session.progress!),
               ],
             ],
@@ -229,7 +229,7 @@ class StreamSessionCard extends StatelessWidget {
           children: [
             Positioned.fill(child: SlabLight(art: art)),
             Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              padding: const EdgeInsets.all(AppSpacing.gutter),
               child: content,
             ),
           ],
@@ -451,7 +451,7 @@ class _CostRow extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Wrap(
-      spacing: AppSpacing.sm,
+      spacing: AppSpacing.m,
       runSpacing: AppSpacing.xs,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [

@@ -149,9 +149,9 @@ class _ReleaseSearchSettingsScreenState
       body: SettingsMasterDetail(
         child: ListView(
           padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg,
+            AppSpacing.gutter,
             0,
-            AppSpacing.lg,
+            AppSpacing.gutter,
             FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           ),
           children: [
@@ -168,7 +168,7 @@ class _ReleaseSearchSettingsScreenState
               )
             else
               const _DesktopStatusCard(),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
             SettingsGroupCard(
               children: [
                 _StepperRow(
@@ -232,7 +232,7 @@ class _ReleaseSearchSettingsScreenState
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
             _LimitsCard(
               pinnedServices: pinnedServices,
               cleartextServices: cleartextServices,
@@ -325,10 +325,10 @@ class _DisclosureBlock extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.m,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -353,7 +353,7 @@ class _DisclosureBlock extends StatelessWidget {
                   ),
                 ),
                 tilePadding: EdgeInsets.zero,
-                childrenPadding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                childrenPadding: const EdgeInsets.only(bottom: AppSpacing.m),
                 expandedCrossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
@@ -406,7 +406,7 @@ class _DesktopStatusCard extends StatelessWidget {
                 size: DesignTokens.sizeIcon,
                 color: colors.onSurfaceVariant,
               ),
-              const SizedBox(width: AppSpacing.lg),
+              const SizedBox(width: AppSpacing.gutter),
               Expanded(
                 child: Text(
                   message,
@@ -571,7 +571,7 @@ class _LimitsCard extends StatelessWidget {
     final colors = theme.colorScheme;
 
     Widget line(String text) => Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      padding: const EdgeInsets.only(top: AppSpacing.m),
       child: Text(
         text,
         style: theme.textTheme.bodySmall?.copyWith(
@@ -683,8 +683,8 @@ class _StepperRow extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.sm,
+        horizontal: AppSpacing.gutter,
+        vertical: AppSpacing.m,
       ),
       child: Row(
         children: [
@@ -701,7 +701,7 @@ class _StepperRow extends StatelessWidget {
               color: colors.primary,
             ),
           ),
-          const SizedBox(width: AppSpacing.lg),
+          const SizedBox(width: AppSpacing.gutter),
           Expanded(
             child: Semantics(
               container: true,

@@ -49,7 +49,7 @@ class HomeHeader extends ConsumerWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.gutter,
-        MediaQuery.paddingOf(context).top + AppSpacing.sm,
+        MediaQuery.paddingOf(context).top + AppSpacing.m,
         AppSpacing.gutter,
         0,
       ),

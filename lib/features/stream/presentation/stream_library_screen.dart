@@ -397,10 +397,10 @@ class _ShelfBar extends StatelessWidget {
     final ink = Theme.of(context).colorScheme.primary;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.sm,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.m,
+        AppSpacing.m,
+        AppSpacing.m,
       ),
       child: Row(
         children: [
@@ -463,7 +463,7 @@ class _LibraryGrid extends StatelessWidget {
     // computed against the floor can.
     return LayoutBuilder(
       builder: (context, constraints) {
-        final width = constraints.maxWidth - (AppSpacing.lg * 2);
+        final width = constraints.maxWidth - (AppSpacing.gutter * 2);
         final columns = MediaGrid.columnsFor(width, 3);
         return _pagedGrid(context, width, columns);
       },
@@ -475,9 +475,9 @@ class _LibraryGrid extends StatelessWidget {
       state: state,
       fetchNextPage: fetchNextPage,
       padding: EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         AppSpacing.xs,
-        AppSpacing.lg,
+        AppSpacing.gutter,
         FloatingNavBarMetrics.getScrollViewBottomPadding(context),
       ),
       gridDelegate: MediaPosterCaption.gridDelegate(
@@ -514,7 +514,7 @@ class _LibraryGrid extends StatelessWidget {
         newPageErrorIndicatorBuilder: (context, _) {
           final error = state.error ?? const StreamLibraryPageFailure();
           return Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.gutter),
             child: InlineErrorRetry(
               message: sectionFailureMessage(
                 service,

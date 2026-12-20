@@ -74,9 +74,9 @@ class SeerrIssueRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.row,
-        AppSpacing.md,
+        AppSpacing.l,
         AppSpacing.xs,
-        AppSpacing.md,
+        AppSpacing.l,
       ),
       decoration: BoxDecoration(
         color: room.door,
@@ -103,7 +103,7 @@ class SeerrIssueRow extends StatelessWidget {
                       borderRadius: BorderRadius.circular(AppRadius.thumb),
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.md),
+                  const SizedBox(width: AppSpacing.l),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -115,7 +115,7 @@ class SeerrIssueRow extends StatelessWidget {
                         const SizedBox(height: 3),
                         Wrap(
                           crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: AppSpacing.sm,
+                          spacing: AppSpacing.m,
                           runSpacing: 2,
                           children: [
                             MediaStateWord(

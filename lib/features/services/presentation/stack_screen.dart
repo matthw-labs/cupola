@@ -217,9 +217,9 @@ class _StackHeadlineState extends ConsumerState<_StackHeadline> {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.gutter,
-        MediaQuery.paddingOf(context).top + AppSpacing.sm,
+        MediaQuery.paddingOf(context).top + AppSpacing.m,
         AppSpacing.gutter,
-        AppSpacing.sm,
+        AppSpacing.m,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -247,7 +247,7 @@ class _StackHeadlineState extends ConsumerState<_StackHeadline> {
           ),
           const SizedBox(height: AppSpacing.xs),
           Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.md),
+            padding: const EdgeInsets.only(right: AppSpacing.l),
             child: Semantics(
               label: spokenFromDotted(sentence),
               excludeSemantics: true,
@@ -260,7 +260,7 @@ class _StackHeadlineState extends ConsumerState<_StackHeadline> {
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           _HealthStrip(standings: standings),
         ],
       ),

@@ -157,7 +157,7 @@ class TrueNasAsyncBody<T> extends StatelessWidget {
   Widget get _defaultSkeleton => _inline
       ? AppSkeleton.listRows(count: 2)
       : ListView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.gutter),
           children: [AppSkeleton.listRows()],
         );
 

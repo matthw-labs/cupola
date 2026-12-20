@@ -61,15 +61,15 @@ class _AsyncSection<T> extends StatelessWidget {
         value: value,
         onRetry: onRefresh,
         skeleton: ListView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.gutter),
           children: [AppSkeleton.detailBody()],
         ),
         data: (data) => ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.md,
-            AppSpacing.lg,
+            AppSpacing.gutter,
+            AppSpacing.l,
+            AppSpacing.gutter,
             FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           ),
           children: [builder(data)],
@@ -483,7 +483,7 @@ class TrueNasNetworkScreen extends ConsumerWidget {
               title: 'This machine',
               showChevron: false,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             _networkCard([
               _editRow(
                 ref: ref,
@@ -516,9 +516,9 @@ class TrueNasNetworkScreen extends ConsumerWidget {
                 ),
               ),
             ]),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             const SectionHeader.flush(title: 'The way out', showChevron: false),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             _networkCard([
               _editRow(
                 ref: ref,
@@ -557,7 +557,7 @@ class TrueNasNetworkScreen extends ConsumerWidget {
                   ),
                 ),
             ]),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             SectionHeader.flush(
               title: 'Interfaces',
               showChevron: false,
@@ -568,7 +568,7 @@ class TrueNasNetworkScreen extends ConsumerWidget {
                   ? null
                   : Text('${list.length}'),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             interfaces.when(
               loading: () => AppSkeleton.listRows(count: 2),
               error: (e, _) => AppErrorState(
@@ -581,7 +581,7 @@ class TrueNasNetworkScreen extends ConsumerWidget {
               ]),
             ),
             if (reach != null) ...[
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.l),
               Text(
                 reach,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -626,7 +626,7 @@ Widget _editRow({
           constraints: const BoxConstraints(minHeight: 44),
           child: Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
+              horizontal: AppSpacing.l,
               vertical: AppSpacing.xs,
             ),
             child: Row(
@@ -706,8 +706,8 @@ Widget _interfaceRow(BuildContext context, TrueNasInterface iface) {
     onTap: open,
     child: Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
+        horizontal: AppSpacing.l,
+        vertical: AppSpacing.m,
       ),
       child: Semantics(
         container: true,
@@ -730,7 +730,7 @@ Widget _interfaceRow(BuildContext context, TrueNasInterface iface) {
                 ],
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             // The dot centred on its word, the pair on the name's line.
             Row(
               mainAxisSize: MainAxisSize.min,
@@ -868,8 +868,8 @@ class TrueNasCertificatesScreen extends ConsumerWidget {
                 for (final cert in list)
                   AppCard.surfaceOutlined(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.sm,
+                      horizontal: AppSpacing.l,
+                      vertical: AppSpacing.m,
                     ),
                     child: Row(
                       children: [
@@ -915,8 +915,8 @@ class TrueNasNtpScreen extends ConsumerWidget {
                 for (final server in list)
                   AppCard.surfaceOutlined(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.sm,
+                      horizontal: AppSpacing.l,
+                      vertical: AppSpacing.m,
                     ),
                     child: Row(
                       children: [
@@ -924,7 +924,7 @@ class TrueNasNtpScreen extends ConsumerWidget {
                           Icons.schedule_rounded,
                           size: DesignTokens.sizeIconXs,
                         ),
-                        const SizedBox(width: AppSpacing.sm),
+                        const SizedBox(width: AppSpacing.m),
                         Expanded(
                           child: Text(
                             stringOrNull(server['address']) ?? '—',
@@ -963,8 +963,8 @@ class TrueNasAlertSettingsScreen extends ConsumerWidget {
                 for (final service in list)
                   AppCard.surfaceOutlined(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.sm,
+                      horizontal: AppSpacing.l,
+                      vertical: AppSpacing.m,
                     ),
                     child: Row(
                       children: [

@@ -58,7 +58,7 @@ class ProwlarrAppProfilesScreen extends ConsumerWidget {
           },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            padding: const EdgeInsets.only(bottom: AppSpacing.m),
             children: [
               const PageTitle(_title),
               for (final profile in profiles)
@@ -69,7 +69,7 @@ class ProwlarrAppProfilesScreen extends ConsumerWidget {
                 ),
               if (profiles.isEmpty)
                 const Padding(
-                  padding: EdgeInsets.all(AppSpacing.xl),
+                  padding: EdgeInsets.all(AppSpacing.x2l),
                   child: Text(
                     'No sync profiles yet.',
                     textAlign: TextAlign.center,
@@ -173,20 +173,20 @@ class _ProfileRow extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: AppSpacing.gutter,
         vertical: AppSpacing.xs,
       ),
       child: Material(
         color: colorScheme.surface,
-        borderRadius: AppRadius.borderRadiusMd,
+        borderRadius: AppRadius.borderRadiusControl,
         child: InkWell(
           onTap: onTap,
-          borderRadius: AppRadius.borderRadiusMd,
+          borderRadius: AppRadius.borderRadiusControl,
           child: Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: const EdgeInsets.all(AppSpacing.l),
             decoration: BoxDecoration(
               border: Border.all(color: colorScheme.outlineVariant),
-              borderRadius: AppRadius.borderRadiusMd,
+              borderRadius: AppRadius.borderRadiusControl,
             ),
             child: Row(
               children: [
@@ -324,7 +324,7 @@ class _ProfileFormState extends State<_ProfileForm> {
             validator: (value) =>
                 int.tryParse((value ?? '').trim()) == null ? 'Required' : null,
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           FilledButton(
             onPressed: _submit,
             child: Text(widget.profile == null ? 'Create' : 'Save'),

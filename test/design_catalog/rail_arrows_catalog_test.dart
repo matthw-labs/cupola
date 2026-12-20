@@ -23,7 +23,7 @@ Widget _rail({
     mainAxisSize: MainAxisSize.min,
     children: [
       header(arrows),
-      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(height: AppSpacing.m),
       SizedBox(
         height: 156,
         child: _ScrolledTo(
@@ -31,7 +31,7 @@ Widget _rail({
           child: ListView.separated(
             controller: controller,
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
             itemCount: count,
             separatorBuilder: (_, _) =>
                 const SizedBox(width: AppSpacing.carouselGap),

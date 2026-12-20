@@ -839,7 +839,7 @@ class _MediaPageState extends ConsumerState<MediaPage> {
       builder: (context, box) {
         // The page's own width, not the window's: in a tablet's detail
         // pane it is a phone's column, full screen it takes two tracks.
-        final column = (box.maxWidth - 2 * AppSpacing.lg).clamp(
+        final column = (box.maxWidth - 2 * AppSpacing.gutter).clamp(
           0.0,
           AppBreakpoints.contentWell,
         );
@@ -847,7 +847,7 @@ class _MediaPageState extends ConsumerState<MediaPage> {
         final head = <Widget>[
           // The back plate floats here, pinned (`MediaPinnedPlates`).
           const SizedBox(height: MediaPinnedPlates.reserve),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           MediaPageHero(
             onArtDrawn: _artDrawn,
             backdropHeight: (column / 2.6).clamp(214, 420),
@@ -862,7 +862,7 @@ class _MediaPageState extends ConsumerState<MediaPage> {
         ];
         final act = <Widget>[
           if (scored) ...[
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
             MediaPageScores(
               scores: mediaScoresOf(rows, identity),
               showMetacritic: audience == Audience.operator,
@@ -941,11 +941,11 @@ class _MediaPageState extends ConsumerState<MediaPage> {
           // A title that is downloading leads to its download's own page, right
           // under the lead.
           if (titleDownloads.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             MediaPageTitleDownloads(items: titleDownloads),
           ],
           if (decisions.isNotEmpty && !decisionLeads) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             _decisionCards(
               decisions,
               title: identity?.title ?? '',
@@ -955,7 +955,7 @@ class _MediaPageState extends ConsumerState<MediaPage> {
             ),
           ],
           if (nextAiring != null) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             MediaNextAiringCard(
               next: nextAiring,
               now: now,
@@ -963,7 +963,7 @@ class _MediaPageState extends ConsumerState<MediaPage> {
             ),
           ],
           if (requestLine != null) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             MediaPageStateLine(
               requestLine,
               tone: switch (request?.gate.state) {
@@ -1061,7 +1061,7 @@ class _MediaPageState extends ConsumerState<MediaPage> {
           if (overview.isNotEmpty)
             Text(overview, style: AppType.body.copyWith(color: room.ink)),
           if (credits.isNotEmpty) ...[
-            if (overview.isNotEmpty) const SizedBox(height: AppSpacing.md),
+            if (overview.isNotEmpty) const SizedBox(height: AppSpacing.l),
             Text(
               credits,
               style: AppType.meta.copyWith(color: room.inkSecondary),
@@ -1131,7 +1131,7 @@ class _MediaPageState extends ConsumerState<MediaPage> {
                 SliverPadding(
                   padding: EdgeInsets.fromLTRB(
                     gutter,
-                    top + AppSpacing.md,
+                    top + AppSpacing.l,
                     gutter,
                     0,
                   ),
@@ -1155,7 +1155,7 @@ class _MediaPageState extends ConsumerState<MediaPage> {
         // Clear of the floating bar, which grows with the reading size;
         // where there is none, a margin.
         final bottom = math.max(
-          AppSpacing.xxxl,
+          AppSpacing.x4l,
           FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         );
         // The route's primary list, on every platform: Manage and a tap on
@@ -1171,7 +1171,7 @@ class _MediaPageState extends ConsumerState<MediaPage> {
                 SliverPadding(
                   padding: EdgeInsets.fromLTRB(
                     gutter,
-                    top + AppSpacing.md,
+                    top + AppSpacing.l,
                     gutter,
                     more.isEmpty ? bottom : 0,
                   ),
@@ -1190,7 +1190,7 @@ class _MediaPageState extends ConsumerState<MediaPage> {
                                 children: [...act, ...reference],
                               ),
                             ),
-                            const SizedBox(width: AppSpacing.xl),
+                            const SizedBox(width: AppSpacing.x2l),
                             SizedBox(
                               width: mediaPageSideTrack,
                               child: Column(
@@ -1295,7 +1295,7 @@ class _MediaPageState extends ConsumerState<MediaPage> {
       minSize: 0.5,
       builder: (sheet, controller) => ListView(
         controller: controller,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
         children: [
           MediaEpisodesGraphSheet(
             connectionId: seerr,
@@ -1375,7 +1375,7 @@ class _MediaPageState extends ConsumerState<MediaPage> {
       minSize: 0.5,
       builder: (context, controller) => ListView(
         controller: controller,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
         children: [
           MediaEpisodeSheet(
             seriesTitle: title,
@@ -1463,7 +1463,7 @@ class _MediaPageState extends ConsumerState<MediaPage> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       for (final (index, pending) in decisions.indexed) ...[
-        if (index > 0) const SizedBox(height: AppSpacing.md),
+        if (index > 0) const SizedBox(height: AppSpacing.l),
         MediaDecisionCard(
           pending: pending,
           title: title,

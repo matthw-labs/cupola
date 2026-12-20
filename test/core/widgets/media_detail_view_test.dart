@@ -563,7 +563,10 @@ void main() {
       await tester.pump();
 
       final box = tester.getRect(find.byKey(const ValueKey('box')));
-      expect(box.width, MediaDetailMetrics.bodyMaxWidth - 2 * AppSpacing.lg);
+      expect(
+        box.width,
+        MediaDetailMetrics.bodyMaxWidth - 2 * AppSpacing.gutter,
+      );
       expect(box.center.dx, closeTo(700, 0.01));
     });
 
@@ -579,7 +582,7 @@ void main() {
           staggerSections: false,
           body: const MediaDetailBody(
             readout: Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
               child: SizedBox(
                 key: ValueKey('cell'),
                 height: 40,
@@ -1046,7 +1049,7 @@ void main() {
       expect(
         AppBreakpoints.contentWell -
             MediaDetailMetrics.sideTrackWidth -
-            AppSpacing.xl,
+            AppSpacing.x2l,
         greaterThanOrEqualTo(MediaDetailMetrics.bodyMaxWidth),
       );
     });

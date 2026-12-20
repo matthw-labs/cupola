@@ -40,15 +40,15 @@ class TrueNasStorageScreen extends ConsumerWidget {
             : ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: EdgeInsets.fromLTRB(
-                  AppSpacing.lg + ServiceTabWell.insetOf(context),
-                  AppSpacing.md,
-                  AppSpacing.lg + ServiceTabWell.insetOf(context),
+                  AppSpacing.gutter + ServiceTabWell.insetOf(context),
+                  AppSpacing.l,
+                  AppSpacing.gutter + ServiceTabWell.insetOf(context),
                   FloatingNavBarMetrics.getScrollViewBottomPadding(context),
                 ),
                 children: [
                   for (final pool in data)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                      padding: const EdgeInsets.only(bottom: AppSpacing.m),
                       child: _PoolCard(pool: pool),
                     ),
                 ],
@@ -93,7 +93,7 @@ class _PoolCard extends StatelessWidget {
                       ? statusToneColor(colorScheme, StatusTone.success)
                       : warning,
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 Expanded(
                   child: Text(
                     pool.name,
@@ -115,7 +115,7 @@ class _PoolCard extends StatelessWidget {
               ],
             ),
             if (used != null) ...[
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
               ClipRRect(
                 borderRadius: BorderRadius.circular(3),
                 child: LinearProgressIndicator(

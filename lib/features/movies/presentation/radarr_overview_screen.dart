@@ -221,7 +221,7 @@ class _ComingUpRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ServiceOverviewDay(day: release.date, now: now),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           ServiceOverviewArt(
             posterUrl: remotePosterOf(movie.images),
             title: movie.title,
@@ -259,7 +259,7 @@ class _RecentlyAddedSection extends ConsumerWidget {
         skeleton: AppSkeleton.posterRow(height: 138),
         isEmpty: (items) => items.isEmpty,
         emptyBuilder: const Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: ServiceOverviewEmpty(
             icon: Icons.movie_outlined,
             label: 'Nothing added yet',

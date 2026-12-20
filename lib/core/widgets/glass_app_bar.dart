@@ -38,9 +38,9 @@ class GlassSurface extends StatelessWidget {
   static const double _alpha = 1;
 
   /// A glass that ends on the page: whole across the bar, then gone over
-  /// [AppSpacing.sm] below it: outside every label it carries, and inside the
+  /// [AppSpacing.m] below it: outside every label it carries, and inside the
   /// air a page leaves above its first line.
-  const GlassSurface({super.key, this.child}) : _fade = AppSpacing.sm;
+  const GlassSurface({super.key, this.child}) : _fade = AppSpacing.m;
 
   /// A glass with another glass under it (a service room's band over its tab
   /// row): whole to its lower edge, so the two read as one and no seam of
@@ -83,12 +83,12 @@ class GlassSurface extends StatelessWidget {
 /// bar of its own (the media page, a person's page): a heading passing under
 /// the clock fades into the room instead of colliding with it. The room's
 /// ground, whole behind the clock and gone a little below it (the top inset
-/// plus [AppSpacing.xl]); no blur, for the reason [GlassSurface] gives. Ignores
+/// plus [AppSpacing.x2l]); no blur, for the reason [GlassSurface] gives. Ignores
 /// touches, and draws nothing where there is no top inset.
 ///
 /// A page with a band under the clock (pinned plates) passes [extraExtent]:
 /// the room stays whole down the band and fades over its last
-/// [AppSpacing.lg]. [opacity] fades the whole scrim, for a page that veils
+/// [AppSpacing.gutter]. [opacity] fades the whole scrim, for a page that veils
 /// only once it has scrolled.
 class StatusBarScrim extends StatelessWidget {
   const StatusBarScrim({super.key, this.extraExtent = 0, this.opacity = 1});
@@ -103,7 +103,7 @@ class StatusBarScrim extends StatelessWidget {
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
     if (top <= 0) return const SizedBox.shrink();
-    final height = top + AppSpacing.xl + extraExtent;
+    final height = top + AppSpacing.x2l + extraExtent;
     final band = extraExtent > 0;
     return IgnorePointer(
       child: Opacity(
@@ -112,7 +112,7 @@ class StatusBarScrim extends StatelessWidget {
           height: height,
           child: _ScrimPaint(
             alphas: band ? const [1, 1, 0] : const [1, 0.92, 0],
-            stops: band ? [0, (height - AppSpacing.lg) / height, 1] : null,
+            stops: band ? [0, (height - AppSpacing.gutter) / height, 1] : null,
             inset: top,
             room: AmbientRoom.maybeOf(context),
             roomBox: context

@@ -163,7 +163,7 @@ class _ImplementationListState extends ConsumerState<_ImplementationList> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: TextField(
             controller: _search,
             onChanged: (value) =>
@@ -178,7 +178,7 @@ class _ImplementationListState extends ConsumerState<_ImplementationList> {
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         Expanded(
           child: schemaAsync.when(
             data: (implementations) {
@@ -203,14 +203,14 @@ class _ImplementationListState extends ConsumerState<_ImplementationList> {
               if (filtered.isEmpty) {
                 return const Center(
                   child: Padding(
-                    padding: EdgeInsets.all(AppSpacing.xl),
+                    padding: EdgeInsets.all(AppSpacing.x2l),
                     child: Text('Nothing matches that search.'),
                   ),
                 );
               }
               return ListView.builder(
                 controller: widget.controller,
-                padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                padding: const EdgeInsets.only(bottom: AppSpacing.gutter),
                 itemCount: filtered.length,
                 itemBuilder: (context, index) {
                   final item = filtered[index];
@@ -255,20 +255,20 @@ class _ImplementationRow extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: AppSpacing.gutter,
         vertical: AppSpacing.xs,
       ),
       child: Material(
         color: colorScheme.surface,
-        borderRadius: AppRadius.borderRadiusMd,
+        borderRadius: AppRadius.borderRadiusControl,
         child: InkWell(
           onTap: onTap,
-          borderRadius: AppRadius.borderRadiusMd,
+          borderRadius: AppRadius.borderRadiusControl,
           child: Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: const EdgeInsets.all(AppSpacing.l),
             decoration: BoxDecoration(
               border: Border.all(color: colorScheme.outlineVariant),
-              borderRadius: AppRadius.borderRadiusMd,
+              borderRadius: AppRadius.borderRadiusControl,
             ),
             child: Row(
               children: [

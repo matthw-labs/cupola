@@ -195,7 +195,7 @@ class _PersonPageState extends ConsumerState<PersonPage> {
         ..._about(person),
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.lg),
+            padding: const EdgeInsets.only(top: AppSpacing.gutter),
             child: Text(
               'Credits from TMDB.',
               style: AppType.caption.copyWith(
@@ -280,7 +280,7 @@ class _PersonPageState extends ConsumerState<PersonPage> {
                 ),
             if (biography.isNotEmpty) ...[
               if (born.isNotEmpty || died.isNotEmpty)
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
               MediaProseSection(text: biography, maxLines: 5),
             ],
           ],
@@ -296,7 +296,7 @@ class _Waiting extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.only(top: AppSpacing.xl),
+    padding: EdgeInsets.only(top: AppSpacing.x2l),
     child: ShimmerList(itemCount: 4, itemHeight: 76),
   );
 }

@@ -93,7 +93,7 @@ class _InspectorHeader extends ConsumerWidget {
             size: DesignTokens.sizeIconXs,
             color: colorScheme.onSurfaceVariant,
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Expanded(
             child: Semantics(
               header: true,

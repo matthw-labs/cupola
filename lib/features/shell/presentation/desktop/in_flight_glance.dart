@@ -196,15 +196,15 @@ class _GlanceTileState extends State<InFlightGlanceTile> {
               constraints: const BoxConstraints(minHeight: 44),
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.row,
-                AppSpacing.sm,
+                AppSpacing.m,
                 AppSpacing.row,
-                AppSpacing.sm,
+                AppSpacing.m,
               ),
               decoration: BoxDecoration(
                 color: _hovered
                     ? room.fillQuiet
                     : room.fillQuiet.withValues(alpha: room.fillQuiet.a / 2),
-                borderRadius: BorderRadius.circular(AppRadius.md),
+                borderRadius: BorderRadius.circular(AppRadius.control),
                 border: Border.all(
                   color: colorScheme.outlineVariant.withValues(alpha: 0.45),
                 ),
@@ -239,7 +239,7 @@ class _GlanceTileState extends State<InFlightGlanceTile> {
                     ],
                   ),
                   if (glance.bars.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.m),
                     Row(
                       children: [
                         for (final (index, bar) in glance.bars.indexed) ...[

@@ -174,7 +174,7 @@ class DecisionRow extends ConsumerWidget {
                                   imageUrl: decision.posterUrl,
                                 ),
                         ),
-                        const SizedBox(width: AppSpacing.sm),
+                        const SizedBox(width: AppSpacing.m),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -210,7 +210,7 @@ class DecisionRow extends ConsumerWidget {
                     Padding(
                       padding: const EdgeInsets.only(
                         top: AppSpacing.xs,
-                        left: 38 + AppSpacing.sm,
+                        left: 38 + AppSpacing.m,
                       ),
                       child: Align(
                         alignment: AlignmentDirectional.centerStart,
@@ -495,7 +495,7 @@ class _GlyphPlate extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerHigh,
-        borderRadius: AppRadius.borderRadiusSm,
+        borderRadius: AppRadius.borderRadiusChip,
       ),
       child: Icon(icon, size: DesignTokens.sizeIcon, color: tone),
     );
@@ -548,7 +548,7 @@ class _DecisionActionButton extends StatelessWidget {
         // 44 into a measured 40 and quietly drops the control under both
         // platforms' floors.
         minimumSize: const Size(56, 44),
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
       ),
       // The hint is annotated from INSIDE the button, not from a `Semantics`
       // wrapped around it. A button is a semantic boundary, so an annotation
@@ -625,7 +625,7 @@ class _RequestRow extends ConsumerWidget {
                         posterUrl: decision.posterUrl,
                         icon: decision.service.icon,
                       ),
-                      const SizedBox(width: AppSpacing.sm),
+                      const SizedBox(width: AppSpacing.m),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -657,8 +657,8 @@ class _RequestRow extends ConsumerWidget {
             if (outcome == null && decision.actionId != null)
               Padding(
                 padding: const EdgeInsets.only(
-                  top: AppSpacing.sm,
-                  left: HomeRowArt.width + AppSpacing.sm,
+                  top: AppSpacing.m,
+                  left: HomeRowArt.width + AppSpacing.m,
                 ),
                 child: RequestAnswerControls.row(
                   // The Seerr the request came off: the module reads every

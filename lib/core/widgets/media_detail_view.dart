@@ -29,7 +29,7 @@ import 'package:cupola/core/widgets/staggered_entrance.dart';
 /// How far the hero's floor fades into the room under it: the art stops this
 /// short of the header's bottom edge and a band of the art's floor tone fades
 /// out over it.
-const double mediaDetailSeamBand = AppSpacing.xl;
+const double mediaDetailSeamBand = AppSpacing.x2l;
 
 /// A reusable view for displaying media details with a cinematic collapsing
 /// hero, compact poster/title block, and a five-region sliver body.
@@ -197,7 +197,7 @@ class MediaDetailView extends StatelessWidget {
   /// The threshold is the sum of the two tracks and their gutters, not a round
   /// number, and it is `AppBreakpoints.contentWell` rather than the 1000 that
   /// used to be typed here: with the side track at its drawn 380 and the
-  /// `AppSpacing.xl` channel between them, 1140 is the first width at which the
+  /// `AppSpacing.x2l` channel between them, 1140 is the first width at which the
   /// main track still clears `MediaDetailMetrics.bodyMaxWidth` (1140 - 380 - 32
   /// = 728). At the old 1000 the main track was 588, narrower than the reading
   /// measure the page exists to hold, and the side track's content was drawn
@@ -242,7 +242,7 @@ class MediaDetailView extends StatelessWidget {
     //
     // This is what the code already did and never admitted: it computed a
     // `mainWidth` capped at `bodyMaxWidth`, fed it to `gutterOf`, which then
-    // always returned exactly `AppSpacing.lg`, because the cap made the surplus
+    // always returned exactly `AppSpacing.gutter`, because the cap made the surplus
     // zero, and let `SliverCrossAxisExpanded(flex: 1)` hand the main track
     // every remaining pixel anyway. So the cap bound nothing here while binding
     // hard on the one-track path, which is a silent difference between two
@@ -290,7 +290,7 @@ class MediaDetailView extends StatelessWidget {
             sliver: SliverMainAxisGroup(
               slivers: _emitBody(
                 context,
-                AppSpacing.lg,
+                AppSpacing.gutter,
                 entranceDelay,
                 only: side,
                 // Continues the main track's cascade rather than restarting it:
@@ -358,11 +358,16 @@ class MediaDetailView extends StatelessWidget {
     // everything it qualified.
     final band = body.band;
     if (band != null) {
-      final surplus = math.max(0.0, gutter - AppSpacing.lg);
+      final surplus = math.max(0.0, gutter - AppSpacing.gutter);
       slivers.add(
         SliverToBoxAdapter(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(surplus, AppSpacing.lg, surplus, 0),
+            padding: EdgeInsets.fromLTRB(
+              surplus,
+              AppSpacing.gutter,
+              surplus,
+              0,
+            ),
             child: stagger(band, staggerIndex++),
           ),
         ),
@@ -384,8 +389,8 @@ class MediaDetailView extends StatelessWidget {
         SliverToBoxAdapter(
           child: Padding(
             padding: EdgeInsets.only(
-              top: AppSpacing.md,
-              left: math.max(0.0, gutter - AppSpacing.lg),
+              top: AppSpacing.l,
+              left: math.max(0.0, gutter - AppSpacing.gutter),
             ),
             child: stagger(body.readout!, staggerIndex++),
           ),
@@ -416,8 +421,8 @@ class MediaDetailView extends StatelessWidget {
               padding: EdgeInsets.only(
                 left: slotGutter,
                 right: slotGutter,
-                top: AppSpacing.xl,
-                bottom: AppSpacing.sm,
+                top: AppSpacing.x2l,
+                bottom: AppSpacing.m,
               ),
               child: stagger(
                 MediaDetailSectionLabel(
@@ -436,7 +441,7 @@ class MediaDetailView extends StatelessWidget {
         // another region or it is the first thing under the hero, which wants
         // the same air.
         slivers.add(
-          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.x2l)),
         );
       }
 
@@ -823,10 +828,12 @@ class _MediaDetailHeader extends StatelessWidget {
           // bar. The damped `stretch * 0.35` holds the row near the bottom
           // while the art stretches further on overscroll.
           Positioned(
-            left: AppSpacing.lg,
-            right: AppSpacing.lg,
+            left: AppSpacing.gutter,
+            right: AppSpacing.gutter,
             bottom:
-                AppSpacing.lg + stretch * 0.35 - t * range * _posterExitFactor,
+                AppSpacing.gutter +
+                stretch * 0.35 -
+                t * range * _posterExitFactor,
             child: ExcludeSemantics(
               // Exactly one spoken title at a time: the row hands off to the
               // collapsed bar on the same threshold the bar becomes real.
@@ -947,7 +954,7 @@ class _MorphingBackButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Positioned(
       top: MediaDetailBackButton.topOffsetFor(context, reveal),
-      // Derived, not `AppSpacing.md`: the inset that keeps the *plate* on the
+      // Derived, not `AppSpacing.l`: the inset that keeps the *plate* on the
       // content gutter is a function of the target and plate sizes, so it moves
       // with them instead of silently drifting when either changes.
       left: MediaDetailBackButton.gutterAlignedLeftInset,
@@ -1108,7 +1115,7 @@ class MediaDetailLoadingView extends StatelessWidget {
                     statusBadge: ShimmerPlaceholder(
                       width: 80,
                       height: 20,
-                      borderRadius: AppRadius.borderRadiusSm,
+                      borderRadius: AppRadius.borderRadiusChip,
                     ),
                     title: ' ',
                     metadataItems: const [' '],
@@ -1148,7 +1155,7 @@ class _MediaDetailLoadingBody extends StatelessWidget {
         // a constant.
         padding: EdgeInsets.fromLTRB(
           gutter,
-          AppSpacing.lg,
+          AppSpacing.gutter,
           gutter,
           FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
@@ -1156,9 +1163,9 @@ class _MediaDetailLoadingBody extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ShimmerPlaceholder.card(height: _leadHeight),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             ShimmerPlaceholder.card(height: _readoutHeight),
-            const SizedBox(height: AppSpacing.xl),
+            const SizedBox(height: AppSpacing.x2l),
             ShimmerPlaceholder.card(height: _sectionHeight),
           ],
         ),

@@ -88,9 +88,9 @@ class _Page extends ConsumerWidget {
     final history = ref.watch(tracearrPersonHistoryProvider(user.id));
     return ListView(
       padding: EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
+        AppSpacing.gutter,
         FloatingNavBarMetrics.getScrollViewBottomPadding(context),
       ),
       children: [
@@ -105,7 +105,7 @@ class _Page extends ConsumerWidget {
                 ),
         ),
         const SectionHeader.flush(title: 'Watching', showChevron: false),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         AsyncValueWidget<TracearrUserStats?>.section(
           value: stats,
           service: _service,
@@ -120,7 +120,7 @@ class _Page extends ConsumerWidget {
           ),
           data: (data) => _Stats(stats: data!),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         AsyncValueWidget<TracearrUserStats?>.section(
           value: stats,
           service: _service,
@@ -131,7 +131,7 @@ class _Page extends ConsumerWidget {
           data: (data) => _Genres(stats: data!),
         ),
         const SectionHeader.flush(title: 'Latest', showChevron: false),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         AsyncValueWidget<TracearrPage<TracearrHistoryEntry>>.section(
           value: history,
           service: _service,
@@ -148,7 +148,7 @@ class _Page extends ConsumerWidget {
             children: [
               for (final entry in data.items)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.m),
                   child: TracearrHistoryRow(
                     entry: entry,
                     // From this page's own context, and told whose page it is:
@@ -166,7 +166,7 @@ class _Page extends ConsumerWidget {
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(
             minimumSize: const Size(double.infinity, 44),
@@ -225,7 +225,7 @@ class _StatRow extends StatelessWidget {
       label: '$label, $plays, $time',
       child: ExcludeSemantics(
         child: Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.md),
+          padding: const EdgeInsets.only(bottom: AppSpacing.l),
           child: Row(
             children: [
               Expanded(
@@ -242,7 +242,7 @@ class _StatRow extends StatelessWidget {
                   theme.brightness,
                 ).copyWith(color: theme.colorScheme.onSurface),
               ),
-              const SizedBox(width: AppSpacing.lg),
+              const SizedBox(width: AppSpacing.gutter),
               SizedBox(
                 width: 84,
                 child: Text(
@@ -270,7 +270,7 @@ class _Genres extends StatelessWidget {
   Widget build(BuildContext context) {
     final genres = stats.topGenres.take(6).toList(growable: false);
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+      padding: const EdgeInsets.only(bottom: AppSpacing.gutter),
       child: Semantics(
         container: true,
         label: 'Likes ${genres.map((g) => g.genre).join(', ')}',

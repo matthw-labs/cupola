@@ -65,7 +65,7 @@ class TrueNasAppDetailScreen extends ConsumerWidget {
             ? ListView(
                 children: const [
                   Padding(
-                    padding: EdgeInsets.all(AppSpacing.xl),
+                    padding: EdgeInsets.all(AppSpacing.x2l),
                     child: Text('App not found.'),
                   ),
                 ],
@@ -148,23 +148,23 @@ class _AppDetailBody extends ConsumerWidget {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.md,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.l,
+        AppSpacing.gutter,
         FloatingNavBarMetrics.getScrollViewBottomPadding(context),
       ),
       children: [
         _Header(app: app),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         _Actions(app: app, portals: portals),
         if (portals.length > 1) ...[
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           const SectionHeader.flush(title: 'Portals', showChevron: false),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           for (final entry in portals)
             AppCard.surfaceOutlined(
               padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
+                horizontal: AppSpacing.l,
                 vertical: AppSpacing.xs,
               ),
               onTap: () => _openPortal(context, entry.value),
@@ -174,7 +174,7 @@ class _AppDetailBody extends ConsumerWidget {
                     Icons.open_in_new_rounded,
                     size: DesignTokens.sizeIconXs,
                   ),
-                  const SizedBox(width: AppSpacing.sm),
+                  const SizedBox(width: AppSpacing.m),
                   Expanded(
                     child: Text(
                       entry.key,
@@ -193,49 +193,49 @@ class _AppDetailBody extends ConsumerWidget {
             ),
         ],
         if (app.upgradeAvailable) ...[
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           TrueNasAppUpdateCard(
             app: app,
             summary: ref.watch(truenasAppUpgradeSummaryProvider(app.name)),
           ),
         ],
         if (earlier != null) ...[
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           const SectionHeader.flush(
             title: 'Earlier versions',
             showChevron: false,
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           TrueNasAppEarlierVersionRow(app: app, version: earlier),
         ],
         if (app.containers.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           const SectionHeader.flush(title: 'Containers', showChevron: false),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           TrueNasAppContainersCard(
             appName: app.name,
             containers: app.containers,
           ),
         ],
         if (app.ports.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           const SectionHeader.flush(title: 'Ports', showChevron: false),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           TrueNasAppPortsCard(ports: app.ports),
         ],
         if (app.folders.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           const SectionHeader.flush(title: 'Folders', showChevron: false),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           TrueNasAppFoldersCard(
             folders: app.folders,
             showContainers: app.containers.length > 1,
           ),
         ],
         if (app.notes != null) ...[
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           const SectionHeader.flush(title: 'Notes', showChevron: false),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           TrueNasAppNotesCard(notes: appPlainText(app.notes!)),
         ],
       ],
@@ -255,7 +255,7 @@ class _Header extends StatelessWidget {
       child: Row(
         children: [
           AppIcon(iconUrl: app.iconUrl, size: 48),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -486,11 +486,11 @@ class _Actions extends ConsumerWidget {
           Row(
             children: [
               Expanded(child: lifecycle),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               more,
             ],
           ),
-          if (open != null) ...[const SizedBox(height: AppSpacing.sm), open],
+          if (open != null) ...[const SizedBox(height: AppSpacing.m), open],
         ],
       );
     }
@@ -498,7 +498,7 @@ class _Actions extends ConsumerWidget {
       children: [
         Expanded(child: lifecycle),
         if (open != null) ...[
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Expanded(child: open),
         ],
         more,

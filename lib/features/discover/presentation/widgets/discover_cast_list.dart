@@ -35,7 +35,7 @@ class DiscoverCastList extends StatelessWidget {
   const DiscoverCastList({
     super.key,
     required this.cast,
-    this.padding = const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+    this.padding = const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
   });
 
   /// Rail height at the default reading size: a 64pt avatar, a 4pt gap and up
@@ -164,7 +164,7 @@ class _CastTile extends StatelessWidget {
         : '${member.name}, as ${member.character}';
 
     return Padding(
-      padding: const EdgeInsets.only(right: AppSpacing.sm),
+      padding: const EdgeInsets.only(right: AppSpacing.m),
       child: tappable
           ? PressableScale(
               onTap: () => context.openPerson(

@@ -444,7 +444,7 @@ class LibrarySelectionHeader extends StatelessWidget {
     final toggleAll = shown == 0 ? null : button(toggle, onToggleAll);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 56),
         child: stacked
@@ -611,9 +611,9 @@ class _BarAction extends StatelessWidget {
                         size: LibrarySelectionBar.iconSize,
                       ),
               ),
-              const SizedBox(height: AppSpacing.xxs),
+              const SizedBox(height: AppSpacing.x2s),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x2s),
                 child: Text(
                   action.label,
                   maxLines: 1,

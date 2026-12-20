@@ -315,7 +315,7 @@ class LidarrAddButton extends StatelessWidget {
             )
           else
             const Icon(Icons.add_rounded, size: DesignTokens.sizeIcon),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Flexible(child: Text(label)),
         ],
       ),
@@ -333,7 +333,7 @@ class LidarrAddClose extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Transform.translate(
-      offset: const Offset(AppSpacing.row, -AppSpacing.sm),
+      offset: const Offset(AppSpacing.row, -AppSpacing.m),
       child: IconButton(
         icon: const Icon(Icons.close_rounded, size: DesignTokens.sizeIconL),
         tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
@@ -362,7 +362,9 @@ class LidarrAddOptionsLoading extends StatelessWidget {
           children: [
             for (var i = 0; i < rows; i++)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+                padding: const EdgeInsets.symmetric(
+                  vertical: AppSpacing.gutter,
+                ),
                 child: Row(
                   children: [
                     ShimmerPlaceholder.text(width: 96),
@@ -452,7 +454,7 @@ class LidarrAddMissing extends StatelessWidget {
               .weight(FontWeight.w400)
               .copyWith(color: room.inkSecondary),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         ShelfOpenIn(name: name, onTap: onOpen),
       ],
     );

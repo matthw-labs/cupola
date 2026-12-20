@@ -7,7 +7,7 @@ Rendered from `lib/core/widgets/domain_section.dart` by `test/design_catalog/dom
 ## Values
 
 - Label: the micro role (`AppTheme.chrome`, 11 / 600 / 14, the role's own tracking), in sentence case (*Media*, never *MEDIA*), `onSurfaceVariant`, `Expanded` across the row; the optional trailing widget sits at the row's end.
-- Default padding: `AppSpacing.md` (12) top, `AppSpacing.lg` (16) sides, `AppSpacing.sm` (8) bottom. Settings › Connections passes `AppSpacing.lg` top, `AppSpacing.xs` (4) sides and `AppSpacing.sm` bottom, because its page already carries the 16 inset and the header only needs to sit a hair inside the group card's edge.
+- Default padding: `AppSpacing.l` (12) top, `AppSpacing.gutter` (16) sides, `AppSpacing.m` (8) bottom. Settings › Connections passes `AppSpacing.gutter` top, `AppSpacing.xs` (4) sides and `AppSpacing.m` bottom, because its page already carries the 16 inset and the header only needs to sit a hair inside the group card's edge.
 - Order is the pipeline, `ServiceDomain` declaration order: Media (Seerr, Radarr, Sonarr, Lidarr, Bazarr, Readarr) → Downloads (qBittorrent, Transmission, Prowlarr, SABnzbd, NZBGet) → Stream (Jellyfin, Plex) → Infrastructure (TrueNAS, Dockge, Unraid, Nginx Proxy Manager).
 
 ## Consumer provides

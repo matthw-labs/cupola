@@ -52,8 +52,8 @@ class _Pills extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Wrap(
-    spacing: AppSpacing.sm,
-    runSpacing: AppSpacing.sm,
+    spacing: AppSpacing.m,
+    runSpacing: AppSpacing.m,
     children: [
       IntrinsicWidth(
         child: SelectionPill(
@@ -85,7 +85,7 @@ class _Empty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+    padding: const EdgeInsets.symmetric(vertical: AppSpacing.gutter),
     child: Text(
       'No requests match these filters.',
       textAlign: TextAlign.center,

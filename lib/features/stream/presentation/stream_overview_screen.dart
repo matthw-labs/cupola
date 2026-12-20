@@ -309,7 +309,7 @@ class _OverviewBody extends ConsumerWidget {
                     // the viewer is partway through, and what was added, each
                     // leading to Activity where it is whole.
                     ServiceOverviewPlaced.across(
-                      child: const SizedBox(height: AppSpacing.lg),
+                      child: const SizedBox(height: AppSpacing.gutter),
                     ),
                     for (final shelf in _glance)
                       ServiceOverviewPlaced.across(

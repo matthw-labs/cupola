@@ -283,13 +283,13 @@ class _FaultCardState extends State<FaultCard> {
                 ),
               ),
               if (card.art case final art?) ...[
-                const SizedBox(width: AppSpacing.md),
+                const SizedBox(width: AppSpacing.l),
                 art,
               ],
             ],
           ),
           if (card.release case final release?) ...[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             Text(
               release,
               maxLines: 1,
@@ -299,15 +299,15 @@ class _FaultCardState extends State<FaultCard> {
             ),
           ],
           if (card.proof case final proof?) ...[
-            const SizedBox(height: AppSpacing.xxs),
+            const SizedBox(height: AppSpacing.x2s),
             Text(proof, style: AppType.meta.copyWith(color: room.inkSecondary)),
           ],
           if (card.facts.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             FaultEvidence(facts: card.facts),
           ],
           if (card.progress case final progress?) ...[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             ClipRRect(
               borderRadius: BorderRadius.circular(2),
               child: LinearProgressIndicator(
@@ -344,7 +344,7 @@ class _FaultCardState extends State<FaultCard> {
                 Row(
                   children: [
                     Expanded(child: card.primary!),
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     _QuietWayOut(action: secondary.single),
                   ],
                 )
@@ -363,12 +363,12 @@ class _FaultCardState extends State<FaultCard> {
               if (!besidePrimary)
                 for (var start = 0; start < secondary.length; start += 2)
                   Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.sm),
+                    padding: const EdgeInsets.only(top: AppSpacing.m),
                     child: Row(
                       children: [
                         for (final (index, action)
                             in secondary.skip(start).take(2).indexed) ...[
-                          if (index > 0) const SizedBox(width: AppSpacing.sm),
+                          if (index > 0) const SizedBox(width: AppSpacing.m),
                           Expanded(child: _QuietWayOut(action: action)),
                         ],
                       ],
@@ -387,7 +387,7 @@ class _FaultCardState extends State<FaultCard> {
 
     final content = Padding(
       padding: EdgeInsets.symmetric(
-        vertical: card._whole ? AppSpacing.lg : AppSpacing.md,
+        vertical: card._whole ? AppSpacing.gutter : AppSpacing.l,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -480,7 +480,7 @@ class _FaultRow extends StatelessWidget {
     final controls = <Widget>[
       if (primary != null) IntrinsicWidth(child: primary),
       if (card.secondary.isNotEmpty) ...[
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.m),
         _MoreWaysOut(actions: card.secondary, about: card.headline),
       ],
     ];
@@ -491,7 +491,7 @@ class _FaultRow extends StatelessWidget {
         border: card.divided ? Border(top: BorderSide(color: room.hair)) : null,
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
         child: LayoutBuilder(
           builder: (context, box) {
             final beside = !large && box.maxWidth >= _besideFrom;
@@ -506,7 +506,7 @@ class _FaultRow extends StatelessWidget {
                   const SizedBox(height: AppSpacing.xs),
                   _Running(running: running),
                 ] else if (!beside && controls.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.m),
                   Row(children: controls),
                 ],
               ],
@@ -519,11 +519,11 @@ class _FaultRow extends StatelessWidget {
                     height: _artHeight,
                     child: FittedBox(child: art),
                   ),
-                  const SizedBox(width: AppSpacing.md),
+                  const SizedBox(width: AppSpacing.l),
                 ],
                 Expanded(child: column),
                 if (beside && !settled && controls.isNotEmpty) ...[
-                  const SizedBox(width: AppSpacing.md),
+                  const SizedBox(width: AppSpacing.l),
                   ...controls,
                 ],
               ],
@@ -618,7 +618,7 @@ class FaultNoteLine extends StatelessWidget {
             ),
           ),
           if (undo != null) ...[
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             TextButton(
               onPressed: undo,
               style: TextButton.styleFrom(
@@ -716,7 +716,7 @@ class _WhyLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.md),
+      padding: const EdgeInsets.only(top: AppSpacing.l),
       child: DecoratedBox(
         decoration: BoxDecoration(
           border: Border(top: BorderSide(color: room.hair)),
@@ -836,7 +836,7 @@ class _FactCell extends StatelessWidget {
     final tone = fact.tone;
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
+        horizontal: AppSpacing.l,
         vertical: AppSpacing.row,
       ),
       child: Column(
@@ -848,7 +848,7 @@ class _FactCell extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: AppType.caption.copyWith(color: room.inkTertiary),
           ),
-          const SizedBox(height: AppSpacing.xxs),
+          const SizedBox(height: AppSpacing.x2s),
           Row(
             children: [
               if (tone != null) ...[

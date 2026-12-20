@@ -158,7 +158,7 @@ class _ArrBulkMonitorSheetState extends State<ArrBulkMonitorSheet> {
         // Only where the editor takes one: a control that is not sent is a
         // promise the arr does not keep.
         if (heading != null) ...[
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           Semantics(
             header: true,
             child: Text(
@@ -166,7 +166,7 @@ class _ArrBulkMonitorSheetState extends State<ArrBulkMonitorSheet> {
               style: AppType.label.copyWith(color: room.inkSecondary),
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           PageTabs<String?>(
             semanticLabel: heading,
             values: const [null, 'all', 'none'],
@@ -179,7 +179,7 @@ class _ArrBulkMonitorSheetState extends State<ArrBulkMonitorSheet> {
             onSelected: (value) => setState(() => _newItems = value),
           ),
         ],
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         FilledButton(
           style: mediaLeadStyle(context, null),
           onPressed: () => Navigator.of(context).pop(
@@ -311,7 +311,7 @@ class _ArrBulkProfileSheetState extends State<ArrBulkProfileSheet> {
         onRetry: widget.onRetry,
       ),
       AsyncData() when !usable => Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
         child: Text(
           '$name has no $missing profile yet. Add one in $name, then come '
           'back.',
@@ -350,7 +350,9 @@ class _ArrBulkProfileSheetState extends State<ArrBulkProfileSheet> {
             children: [
               for (var i = 0; i < (kind.hasMetadataProfile ? 2 : 1); i++)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: AppSpacing.gutter,
+                  ),
                   child: Row(
                     children: [
                       ShimmerPlaceholder.text(width: 96),
@@ -370,7 +372,7 @@ class _ArrBulkProfileSheetState extends State<ArrBulkProfileSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         rows,
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         FilledButton(
           style: mediaLeadStyle(context, null),
           // Nothing to apply until a profile is chosen that they do not all

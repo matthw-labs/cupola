@@ -190,7 +190,7 @@ class _MediaEpisodeSheetState extends ConsumerState<MediaEpisodeSheet> {
           ],
         ),
         if (still != null) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           ClipRRect(
             borderRadius: BorderRadius.circular(AppRadius.door),
             child: AspectRatio(
@@ -211,7 +211,7 @@ class _MediaEpisodeSheetState extends ConsumerState<MediaEpisodeSheet> {
             ),
           ),
         ],
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         Semantics(
           header: true,
           child: Text(
@@ -232,7 +232,7 @@ class _MediaEpisodeSheetState extends ConsumerState<MediaEpisodeSheet> {
               .copyWith(color: room.inkSecondary),
         ),
         if (facts?.voteAverage case final vote?) ...[
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           Semantics(
             label:
                 'TMDB ${vote.toStringAsFixed(1)} from '
@@ -246,7 +246,7 @@ class _MediaEpisodeSheetState extends ConsumerState<MediaEpisodeSheet> {
                   vote.toStringAsFixed(1),
                   style: AppType.figure.copyWith(color: room.ink),
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 Text(
                   'TMDB\u00A0· ${countLabel(facts.voteCount, 'vote')}',
                   style: AppType.meta
@@ -261,7 +261,7 @@ class _MediaEpisodeSheetState extends ConsumerState<MediaEpisodeSheet> {
           final item?,
           final server?,
         )) ...[
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           _ServerCard(
             item: item,
             serverName: server.name,
@@ -270,7 +270,7 @@ class _MediaEpisodeSheetState extends ConsumerState<MediaEpisodeSheet> {
           ),
         ],
         if ((overview ?? '').isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           Text(overview!, style: AppType.body.copyWith(color: room.ink)),
         ],
         if (widget.operator)
@@ -286,7 +286,7 @@ class _MediaEpisodeSheetState extends ConsumerState<MediaEpisodeSheet> {
                 style: AppType.section.copyWith(color: room.ink),
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             MediaGroup(
               children: [
                 if (record.episodeFileId case final fileId?)
@@ -354,7 +354,7 @@ class _MediaEpisodeSheetState extends ConsumerState<MediaEpisodeSheet> {
             season: episode.season,
             number: episode.number,
           ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
       ],
     );
   }
@@ -500,7 +500,7 @@ class _ServerCard extends StatelessWidget {
         : null;
     final progress = item.isInProgress ? item.resumeProgress : null;
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.l),
       decoration: BoxDecoration(
         color: room.door,
         borderRadius: BorderRadius.circular(AppRadius.door),
@@ -532,7 +532,7 @@ class _ServerCard extends StatelessWidget {
             ),
           ),
           if (progress != null) ...[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             ClipRRect(
               borderRadius: BorderRadius.circular(2),
               child: LinearProgressIndicator(
@@ -543,7 +543,7 @@ class _ServerCard extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           FilledButton(
             onPressed: onPlay,
             style: mediaLeadStyle(context, light),
@@ -638,7 +638,7 @@ class _FileRow extends ConsumerWidget {
               color: room.inkSecondary,
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

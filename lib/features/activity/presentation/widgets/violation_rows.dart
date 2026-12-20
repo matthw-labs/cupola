@@ -63,7 +63,7 @@ List<Widget> violationRowsOf(
   if (violations.count == 0) return const [];
   return [
     Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.lg),
+      padding: const EdgeInsets.only(top: AppSpacing.gutter),
       child: Semantics(
         header: true,
         label: violations.floor
@@ -144,7 +144,7 @@ class ViolationDecisionRow extends ConsumerWidget {
                 child: Row(
                   children: [
                     HomeRowArt(posterUrl: null, icon: decision.service.icon),
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

@@ -6,7 +6,7 @@ Rendered from `lib/core/theme.dart` (`inputDecorationTheme`) by `test/design_cat
 
 ## Values
 
-- Fill `room.fillQuiet` (white at 6% dark, ink at 5% light), `AppRadius.borderRadiusField` (16), content padding `AppSpacing.lg` horizontal × `AppSpacing.md` vertical.
+- Fill `room.fillQuiet` (white at 6% dark, ink at 5% light), `AppRadius.borderRadiusField` (16), content padding `AppSpacing.gutter` horizontal × `AppSpacing.l` vertical.
 - Hint in `textTheme.bodyMedium`, coloured `onSurfaceVariant`.
 - Rest and enabled: a 1px `room.edge` border.
 - Focused: a 1.5px `room.focus` border, the secondary ink.

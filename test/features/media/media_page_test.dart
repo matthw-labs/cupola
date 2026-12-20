@@ -164,7 +164,7 @@ Future<void> _answer(WidgetTester tester) async {
 
 void main() {
   for (final (name, width, gutter) in [
-    ('a phone', 390.0, AppSpacing.lg),
+    ('a phone', 390.0, AppSpacing.gutter),
     // A page wider than the well: the column centred in it.
     ('a wide page', 1400.0, (1400 - AppBreakpoints.contentWell) / 2),
   ]) {

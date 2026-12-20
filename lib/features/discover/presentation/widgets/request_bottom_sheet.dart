@@ -195,14 +195,14 @@ class RequestBottomSheet extends ConsumerWidget {
               'Server',
               style: AppType.meta.copyWith(color: room.inkSecondary),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             SelectionPills<SeerrServer>.wrap(
               values: state.servers,
               selected: state.selectedServer ?? state.servers.first,
               labelBuilder: (server) => server.choiceLabel,
               onSelected: (server) => notifier.selectServer(server.id),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
           ],
           MediaGroup(
             children: [
@@ -243,7 +243,7 @@ class RequestBottomSheet extends ConsumerWidget {
                 ),
             ],
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           ..._seasonChoices(
             context,
             state,
@@ -267,7 +267,7 @@ class RequestBottomSheet extends ConsumerWidget {
           ),
         ],
         if (alternative case final other?) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Center(
             child: TextButton(
               onPressed: () {
@@ -278,7 +278,7 @@ class RequestBottomSheet extends ConsumerWidget {
             ),
           ),
         ],
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
       ],
     );
   }
@@ -360,7 +360,7 @@ class RequestBottomSheet extends ConsumerWidget {
 
     return [
       Text('Quality', style: theme.textTheme.labelLarge),
-      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(height: AppSpacing.m),
       if (choose4k)
         SelectionPills<bool>.wrap(
           values: const [false, true],
@@ -370,7 +370,7 @@ class RequestBottomSheet extends ConsumerWidget {
         )
       else
         Text(state.is4k ? '4K' : 'Standard', style: theme.textTheme.bodyMedium),
-      const SizedBox(height: AppSpacing.lg),
+      const SizedBox(height: AppSpacing.gutter),
       ..._seasonChoices(context, state, notifier, picks: picksSeasons),
       Text(
         autoApproved ? Lexicon.startStraightAway : Lexicon.approvedByOwner,
@@ -384,7 +384,7 @@ class RequestBottomSheet extends ConsumerWidget {
         const SizedBox(height: AppSpacing.xs),
         Text(reason, style: quiet),
       ],
-      const SizedBox(height: AppSpacing.xl),
+      const SizedBox(height: AppSpacing.x2l),
     ];
   }
 
@@ -403,11 +403,11 @@ class RequestBottomSheet extends ConsumerWidget {
         'Seasons',
         style: labelStyle ?? Theme.of(context).textTheme.labelLarge,
       ),
-      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(height: AppSpacing.m),
       if (picks)
         Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
+          spacing: AppSpacing.m,
+          runSpacing: AppSpacing.m,
           children: [
             for (final season in state.seasons)
               FilterChip(
@@ -422,7 +422,7 @@ class RequestBottomSheet extends ConsumerWidget {
           Lexicon.seasons(state.seasons),
           style: Theme.of(context).textTheme.bodyMedium,
         ),
-      const SizedBox(height: AppSpacing.lg),
+      const SizedBox(height: AppSpacing.gutter),
     ],
   ];
 }

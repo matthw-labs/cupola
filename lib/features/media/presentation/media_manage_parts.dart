@@ -223,7 +223,7 @@ class MediaHistoryLine extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Expanded(
               child: Text(
                 words.join(dotSeparator),

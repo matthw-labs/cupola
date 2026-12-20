@@ -80,7 +80,7 @@ class TrueNasPoolDetailScreen extends ConsumerWidget {
               ? ListView(
                   children: const [
                     Padding(
-                      padding: EdgeInsets.all(AppSpacing.xl),
+                      padding: EdgeInsets.all(AppSpacing.x2l),
                       child: Text('Pool not found.'),
                     ),
                   ],
@@ -110,15 +110,15 @@ class _PoolDetailBody extends ConsumerWidget {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.md,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.l,
+        AppSpacing.gutter,
         FloatingNavBarMetrics.getScrollViewBottomPadding(context),
       ),
       children: [
         if (pool.scrubRunning || pool.scrubPaused) ...[
           _ScrubCard(pool: pool),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
         ],
         AppCard.surfaceOutlined(
           child: Column(
@@ -163,9 +163,9 @@ class _PoolDetailBody extends ConsumerWidget {
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         const SectionHeader.flush(title: 'Topology', showChevron: false),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         if (!pool.hasTopology)
           AppCard.surfaceOutlined(
             child: Text(
@@ -215,7 +215,7 @@ class _ScrubCard extends ConsumerWidget {
             style: theme.textTheme.titleSmall!.weight(FontWeight.w600),
           ),
           if (percent != null) ...[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             ClipRRect(
               borderRadius: BorderRadius.circular(3),
               child: LinearProgressIndicator(
@@ -255,7 +255,7 @@ class _ScrubCard extends ConsumerWidget {
               ),
             ),
           ],
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           _controls(context, ref, paused: paused, poolName: poolName),
         ],
       ),
@@ -296,7 +296,7 @@ class _ScrubCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           primary,
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           cancel,
         ],
       );
@@ -304,7 +304,7 @@ class _ScrubCard extends ConsumerWidget {
     return Row(
       children: [
         Expanded(child: primary),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.m),
         Expanded(child: cancel),
       ],
     );
@@ -363,7 +363,7 @@ class _TopologyCategory extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.only(bottom: AppSpacing.m),
       child: AppCard.surfaceOutlined(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -383,7 +383,7 @@ class _TopologyCategory extends StatelessWidget {
               // beside `RAIDZ2 of 3` overflows a phone width, and the
               // state drops under the count whole rather than clipped.
               Wrap(
-                spacing: AppSpacing.sm,
+                spacing: AppSpacing.m,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
@@ -436,7 +436,7 @@ class _MemberRow extends StatelessWidget {
     ].join(dotSeparator);
 
     return Padding(
-      padding: const EdgeInsets.only(left: AppSpacing.md, top: 2),
+      padding: const EdgeInsets.only(left: AppSpacing.l, top: 2),
       child: PressableScale(
         onTap: () => context.push(ServiceRoutes.truenasDisk(member.name)),
         child: ConstrainedBox(
@@ -448,7 +448,7 @@ class _MemberRow extends StatelessWidget {
                 size: DesignTokens.sizeIconXs,
                 color: muted,
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

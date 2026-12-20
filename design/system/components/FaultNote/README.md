@@ -6,7 +6,7 @@ Rendered from `lib/core/widgets/fault_note.dart` by `test/design_catalog/fault_n
 
 ## Anatomy
 
-- A row sized to its content, top-aligned: 16px glyph, `AppSpacing.sm` gap, then the sentence in a `Flexible` (wraps).
+- A row sized to its content, top-aligned: 16px glyph, `AppSpacing.m` gap, then the sentence in a `Flexible` (wraps).
 - Sentence in `textTheme.bodySmall`, coloured `onSurfaceVariant`. The tone is spent on the glyph alone, never on the words.
 - Glyph colour is `statusToneColor(colorScheme, tone, surface: surface)`, walked against the ground the note sits on (default `colorScheme.surface`).
 - No fill, no border, no padding of its own; the host places it.

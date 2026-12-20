@@ -1204,8 +1204,8 @@ class AppTheme {
           foregroundColor: colorScheme.onPrimary,
           textStyle: buttonLabel,
           padding: const EdgeInsets.symmetric(
-            horizontal: DesignTokens.spaceLg,
-            vertical: DesignTokens.spaceMd,
+            horizontal: DesignTokens.spaceScaleGutter,
+            vertical: DesignTokens.spaceScaleL,
           ),
         ).copyWith(shape: controlShape),
       ),
@@ -1221,8 +1221,8 @@ class AppTheme {
           textStyle: buttonLabel,
           side: BorderSide(color: room.edge),
           padding: const EdgeInsets.symmetric(
-            horizontal: DesignTokens.spaceLg,
-            vertical: DesignTokens.spaceMd,
+            horizontal: DesignTokens.spaceScaleGutter,
+            vertical: DesignTokens.spaceScaleL,
           ),
         ).copyWith(shape: controlShape),
       ),
@@ -1308,8 +1308,8 @@ class AppTheme {
         ),
         errorStyle: textTheme.bodySmall!.copyWith(color: fault),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: DesignTokens.spaceLg,
-          vertical: DesignTokens.spaceMd,
+          horizontal: DesignTokens.spaceScaleGutter,
+          vertical: DesignTokens.spaceScaleL,
         ),
         hintStyle: textTheme.bodyMedium!.copyWith(
           color: colorScheme.onSurfaceVariant,
@@ -1337,7 +1337,7 @@ class AppTheme {
       // Popover menus sit on their own step.
       popupMenuTheme: PopupMenuThemeData(
         color: room.menu,
-        shape: corners(AppRadius.lg, side: BorderSide(color: room.edge)),
+        shape: corners(AppRadius.button, side: BorderSide(color: room.edge)),
       ),
 
       // Divider
@@ -1360,9 +1360,9 @@ class AppTheme {
       // ListTile
       listTileTheme: ListTileThemeData(
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: DesignTokens.spaceLg,
+          horizontal: DesignTokens.spaceScaleGutter,
         ),
-        shape: corners(AppRadius.md),
+        shape: corners(AppRadius.control),
       ),
 
       // Switch: an off switch is drawn in the secondary ink (the thumb and the

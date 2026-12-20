@@ -48,7 +48,7 @@ class TorrentFilterChipsRow extends ConsumerWidget {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: AppSpacing.gutter,
         vertical: AppSpacing.xs,
       ),
       child: Row(
@@ -96,7 +96,7 @@ class TorrentFilterPillsRow extends ConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: AppSpacing.gutter,
         vertical: AppSpacing.xs,
       ),
       child: Row(
@@ -107,7 +107,7 @@ class TorrentFilterPillsRow extends ConsumerWidget {
               color: colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Expanded(
             child: hasAnyOptions
                 ? SingleChildScrollView(
@@ -203,10 +203,10 @@ class _FilterChip extends StatelessWidget {
       child: ExcludeSemantics(
         child: InkWell(
           onTap: onTap,
-          borderRadius: AppRadius.borderRadiusFull,
+          borderRadius: AppRadius.borderRadiusPill,
           child: Container(
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
+              horizontal: AppSpacing.l,
               vertical: AppSpacing.xs,
             ),
             decoration: BoxDecoration(
@@ -216,7 +216,7 @@ class _FilterChip extends StatelessWidget {
               border: Border.all(
                 color: active ? accent : colorScheme.outlineVariant,
               ),
-              borderRadius: AppRadius.borderRadiusFull,
+              borderRadius: AppRadius.borderRadiusPill,
             ),
             child: Text(
               label,
@@ -260,7 +260,7 @@ class _FilterPill extends StatelessWidget {
     if (options.isEmpty) {
       return Container(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
+          horizontal: AppSpacing.l,
           vertical: AppSpacing.xs,
         ),
         child: Text(
@@ -303,20 +303,20 @@ class _FilterPill extends StatelessWidget {
       child: Material(
         type: MaterialType.transparency,
         clipBehavior: Clip.hardEdge,
-        borderRadius: AppRadius.borderRadiusMd,
+        borderRadius: AppRadius.borderRadiusControl,
         child: InkWell(
           onTap: null,
-          borderRadius: AppRadius.borderRadiusMd,
+          borderRadius: AppRadius.borderRadiusControl,
           child: Container(
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
+              horizontal: AppSpacing.l,
               vertical: AppSpacing.xs,
             ),
             decoration: BoxDecoration(
               color: active
                   ? accent.withValues(alpha: 0.12)
                   : colorScheme.surfaceContainer,
-              borderRadius: AppRadius.borderRadiusMd,
+              borderRadius: AppRadius.borderRadiusControl,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,

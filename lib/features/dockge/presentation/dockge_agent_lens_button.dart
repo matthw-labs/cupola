@@ -70,7 +70,7 @@ class DockgeAgentLensButton extends ConsumerWidget {
               child: Row(
                 children: [
                   _StatusDot(agent: agent),
-                  const SizedBox(width: AppSpacing.sm),
+                  const SizedBox(width: AppSpacing.m),
                   Expanded(child: Text(agent.name)),
                   if (agent.endpoint == selected.endpoint)
                     Icon(
@@ -83,14 +83,14 @@ class DockgeAgentLensButton extends ConsumerWidget {
             ),
         ],
         child: Container(
-          margin: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          margin: const EdgeInsets.symmetric(vertical: AppSpacing.m),
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
+            horizontal: AppSpacing.m,
             vertical: 4,
           ),
           decoration: BoxDecoration(
             color: ServiceKey.dockge.accent.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(AppRadius.md),
+            borderRadius: BorderRadius.circular(AppRadius.control),
             border: Border.all(
               color: ServiceKey.dockge.accent.withValues(alpha: 0.34),
             ),

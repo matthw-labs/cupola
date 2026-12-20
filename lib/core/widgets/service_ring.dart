@@ -13,10 +13,10 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 double serviceRingDiameter(
   BuildContext context, {
   required double preferred,
-  double horizontalPadding = AppSpacing.xl * 2,
+  double horizontalPadding = AppSpacing.x2l * 2,
 }) {
   final available =
-      MediaQuery.sizeOf(context).width - horizontalPadding - AppSpacing.xl;
+      MediaQuery.sizeOf(context).width - horizontalPadding - AppSpacing.x2l;
   final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
   final shrunk = preferred / scale.clamp(1.0, 1.6);
   return shrunk.clamp(96.0, available.clamp(96.0, preferred));

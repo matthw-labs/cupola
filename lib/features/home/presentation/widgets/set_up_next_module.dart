@@ -125,7 +125,7 @@ class _SetUpRow extends StatelessWidget {
                     height: 36,
                     decoration: BoxDecoration(
                       color: room.fillQuiet,
-                      borderRadius: AppRadius.borderRadiusSm,
+                      borderRadius: AppRadius.borderRadiusChip,
                       border: Border.all(color: room.hair),
                     ),
                     child: Icon(
@@ -134,7 +134,7 @@ class _SetUpRow extends StatelessWidget {
                       color: room.ink,
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.md),
+                  const SizedBox(width: AppSpacing.l),
                 ],
                 Expanded(
                   child: Column(
@@ -210,7 +210,7 @@ class EditHomeRow extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.gutter,
-                vertical: AppSpacing.sm,
+                vertical: AppSpacing.m,
               ),
               child: Row(
                 children: [
@@ -219,7 +219,7 @@ class EditHomeRow extends StatelessWidget {
                     size: DesignTokens.sizeIcon,
                     color: room.inkSecondary,
                   ),
-                  const SizedBox(width: AppSpacing.md),
+                  const SizedBox(width: AppSpacing.l),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

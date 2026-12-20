@@ -160,7 +160,7 @@ class _AddTorrentFormState extends ConsumerState<_AddTorrentForm> {
               return null;
             },
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           ValueListenableBuilder<List<PickedTorrentFile>>(
             valueListenable: pickedFilesNotifier,
             builder: (context, files, _) {
@@ -228,19 +228,19 @@ class _AddTorrentFormState extends ConsumerState<_AddTorrentForm> {
               );
             },
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           TextFormField(
             controller: categoryController,
             decoration: const InputDecoration(labelText: 'Category (optional)'),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           TextFormField(
             controller: savePathController,
             decoration: const InputDecoration(
               labelText: 'Save path (optional)',
             ),
           ),
-          const SizedBox(height: AppSpacing.xl),
+          const SizedBox(height: AppSpacing.x2l),
           FilledButton(
             // The sheet's one primary, `button-l`. The label's weight lives
             // here, not on the Text: a `labelLarge` style on the Text carries

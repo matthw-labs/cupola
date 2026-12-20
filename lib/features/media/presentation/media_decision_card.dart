@@ -65,7 +65,7 @@ class MediaDecisionCard extends ConsumerWidget {
     final info = statusToneColor(scheme, StatusTone.info, surface: room.door);
 
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.gutter),
       decoration: BoxDecoration(
         color: room.door,
         borderRadius: BorderRadius.circular(AppRadius.door),
@@ -89,7 +89,7 @@ class MediaDecisionCard extends ConsumerWidget {
                 height: 7,
                 decoration: BoxDecoration(color: info, shape: BoxShape.circle),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Expanded(
                 child: Text(
                   waiting,
@@ -98,7 +98,7 @@ class MediaDecisionCard extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           // The one pair every list of waiting requests draws. Approve takes
           // the page's lit fill when nothing else leads, and the quiet one
           // under a lead that plays or fixes a copy.

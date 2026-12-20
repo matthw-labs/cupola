@@ -137,7 +137,7 @@ class MediaGrid<T> extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final columns = columnsFor(
-          constraints.maxWidth - (AppSpacing.lg * 2),
+          constraints.maxWidth - (AppSpacing.gutter * 2),
           _minColumns,
         );
         return _grid(context, columns);
@@ -149,11 +149,11 @@ class MediaGrid<T> extends StatelessWidget {
     return GridView.builder(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.only(
-        left: AppSpacing.lg,
-        right: AppSpacing.lg,
-        top: AppSpacing.lg,
+        left: AppSpacing.gutter,
+        right: AppSpacing.gutter,
+        top: AppSpacing.gutter,
         bottom:
-            AppSpacing.lg +
+            AppSpacing.gutter +
             FloatingNavBarMetrics.getScrollViewBottomPadding(context),
       ),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(

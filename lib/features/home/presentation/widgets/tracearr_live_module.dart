@@ -272,7 +272,7 @@ class _ViewerDisc extends StatelessWidget {
 
   /// The disc and the gap before the text, the slot every Home person row
   /// keeps so the titles of one list stay on one line.
-  static const _slot = _disc + AppSpacing.sm;
+  static const _slot = _disc + AppSpacing.m;
 
   @override
   Widget build(BuildContext context) {

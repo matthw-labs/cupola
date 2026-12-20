@@ -537,7 +537,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage>
         if (covers.isNotEmpty && !_finding)
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.xl),
+              padding: const EdgeInsets.only(top: AppSpacing.x2l),
               child: ExcludeSemantics(
                 child: _Covers(
                   covers: covers,
@@ -550,7 +550,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage>
         if (!_finding)
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.lg),
+              padding: const EdgeInsets.only(top: AppSpacing.gutter),
               child: _Actions(
                 searching: isAutoSearching,
                 onSearch: () => triggerSearch(
@@ -568,7 +568,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage>
             case final line?)
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.md),
+              padding: const EdgeInsets.only(top: AppSpacing.l),
               child: line,
             ),
           ),
@@ -595,7 +595,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage>
             section('Albums'),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                padding: const EdgeInsets.only(bottom: AppSpacing.l),
                 child: Text(
                   '$name is reading ${artist.artistName}\u2019s albums. '
                   'They appear here in a moment.',
@@ -630,7 +630,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage>
             else ...[
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.lg),
+                  padding: const EdgeInsets.only(top: AppSpacing.gutter),
                   child: hasKinds
                       ? ArtistTypePills(
                           kinds: kinds,
@@ -670,7 +670,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage>
                 else
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.md),
+                      padding: const EdgeInsets.only(top: AppSpacing.l),
                       child: _UnmonitoredLine(
                         words: unmonitoredWords(
                           shelf.unmonitored.length,
@@ -747,7 +747,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage>
         if (artist.foreignArtistId.isNotEmpty)
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.xl),
+              padding: const EdgeInsets.only(top: AppSpacing.x2l),
               child: ShelfOpenIn(
                 name: name,
                 onTap: () => _openInLidarr(connection, artist, name: name),
@@ -1152,7 +1152,7 @@ class _Actions extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           buttons[0],
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           buttons[1],
         ],
       );
@@ -1219,7 +1219,7 @@ class _UnmonitoredLine extends StatelessWidget {
               : Row(
                   children: [
                     Expanded(child: Text(words, style: style)),
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     show,
                   ],
                 ),
@@ -1251,7 +1251,7 @@ class _ReadingAlbums extends StatelessWidget {
                     height: _cover,
                     borderRadius: BorderRadius.circular(AppRadius.chip),
                   ),
-                  const SizedBox(width: AppSpacing.md),
+                  const SizedBox(width: AppSpacing.l),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1283,12 +1283,12 @@ class _Waiting extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.only(top: AppSpacing.xl),
+    padding: EdgeInsets.only(top: AppSpacing.x2l),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ShimmerPlaceholder(height: 110),
-        SizedBox(height: AppSpacing.lg),
+        SizedBox(height: AppSpacing.gutter),
         ShimmerPlaceholder(height: DesignTokens.sizeTouch),
         SizedBox(height: AppSpacing.section),
         ShimmerPlaceholder(height: 220),
@@ -1466,7 +1466,7 @@ class AlbumTracks extends ConsumerWidget {
       children: [
         switch (tracks) {
           AsyncValue(:final value?) when value.isEmpty => Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
             child: Text(
               'Lidarr lists no tracks for this album.',
               style: AppType.meta.copyWith(color: room.inkTertiary),
@@ -1551,7 +1551,7 @@ class AlbumTracks extends ConsumerWidget {
           ),
         ],
         if (onSearch != null) ...[
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           FilledButton.icon(
             onPressed: searching ? null : onSearch,
             icon: const Icon(Icons.search_rounded, size: DesignTokens.sizeIcon),

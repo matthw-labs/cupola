@@ -93,7 +93,7 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
           else
             const SliverToBoxAdapter(
               child: Padding(
-                padding: EdgeInsets.only(top: AppSpacing.xl),
+                padding: EdgeInsets.only(top: AppSpacing.x2l),
                 child: ShimmerList(itemCount: 4, itemHeight: 76),
               ),
             ),
@@ -148,14 +148,14 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
         if (shelf.parts.isNotEmpty)
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.xl),
+              padding: const EdgeInsets.only(top: AppSpacing.x2l),
               child: CollectionTally(shelf: shelf),
             ),
           ),
         for (final (index, request) in pending.indexed)
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.md),
+              padding: const EdgeInsets.only(top: AppSpacing.l),
               child: MediaDecisionCard(
                 pending: request,
                 title: _titleOf(collection, request.request),

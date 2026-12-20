@@ -341,7 +341,7 @@ class _OfflineLeaf extends StatelessWidget {
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
+        padding: const EdgeInsets.all(AppSpacing.x2l),
         child: Semantics(
           container: true,
           explicitChildNodes: true,
@@ -360,7 +360,7 @@ class _OfflineLeaf extends StatelessWidget {
                   color: glyphColor,
                 ),
               ),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.gutter),
               ExcludeSemantics(
                 child: Text(
                   title,
@@ -382,7 +382,7 @@ class _OfflineLeaf extends StatelessWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
               ExcludeSemantics(
                 child: Text(
                   body,
@@ -392,14 +392,14 @@ class _OfflineLeaf extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
               ),
-              const SizedBox(height: AppSpacing.xl),
+              const SizedBox(height: AppSpacing.x2l),
               // A wrap rather than a row: `Check the certificate` beside Retry
               // does not fit a narrow pane on one line.
               Wrap(
                 alignment: WrapAlignment.center,
                 crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
+                spacing: AppSpacing.m,
+                runSpacing: AppSpacing.m,
                 children: [
                   // The remedy of a fault, the form's fix or Retry when retrying
                   // is the fix, is the fault's one amber fill. Retry beside

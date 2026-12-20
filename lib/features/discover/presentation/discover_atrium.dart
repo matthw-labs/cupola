@@ -158,7 +158,7 @@ class _DiscoverAtriumState extends ConsumerState<DiscoverAtrium> {
         const _Doors(),
         const _QuietLinks(),
         const _HideOwned(),
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.x2l),
         const _CompleteTheCollection(),
         const _BecauseYouWatched(),
         const MoreFromYourArtistsShelf(),
@@ -195,7 +195,7 @@ class _DiscoverAtriumState extends ConsumerState<DiscoverAtrium> {
           padding: EdgeInsets.only(bottom: widget.bottomPadding),
           children: [
             ?widget.head,
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             ...children,
           ],
         ),
@@ -220,10 +220,10 @@ class _CompleteTheCollection extends ConsumerWidget {
     final (:detail, :shelf) = invitation;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.xl,
+        AppSpacing.gutter,
+        AppSpacing.x2l,
       ),
       child: CollectionTally.invitation(
         shelf: shelf,
@@ -277,8 +277,8 @@ class _SeerrSilent extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.md,
+        horizontal: AppSpacing.gutter,
+        vertical: AppSpacing.l,
       ),
       child: InlineErrorRetry(
         message:
@@ -307,7 +307,7 @@ class _TileRows extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
       child: LayoutBuilder(
         builder: (context, box) {
           final count = columns(context, box.maxWidth);
@@ -315,13 +315,13 @@ class _TileRows extends StatelessWidget {
             children: [
               for (var start = 0; start < children.length; start += count)
                 Padding(
-                  padding: EdgeInsets.only(top: start == 0 ? 0 : AppSpacing.sm),
+                  padding: EdgeInsets.only(top: start == 0 ? 0 : AppSpacing.m),
                   child: IntrinsicHeight(
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         for (var i = start; i < start + count; i++) ...[
-                          if (i > start) const SizedBox(width: AppSpacing.sm),
+                          if (i > start) const SizedBox(width: AppSpacing.m),
                           Expanded(
                             child: i < children.length
                                 ? children[i]
@@ -348,7 +348,7 @@ class _TileRows extends StatelessWidget {
 const double _indexTileFloor = 160;
 
 int _indexColumns(BuildContext context, double width) {
-  final fits = ((width + AppSpacing.sm) / (_indexTileFloor + AppSpacing.sm))
+  final fits = ((width + AppSpacing.m) / (_indexTileFloor + AppSpacing.m))
       .floor();
   return fits > 2 ? fits : 2;
 }
@@ -360,7 +360,7 @@ int _indexColumns(BuildContext context, double width) {
 const double _doorFloor = 104;
 
 int _doorColumns(BuildContext context, double width) {
-  final row = width >= 6 * _doorFloor + 5 * AppSpacing.sm;
+  final row = width >= 6 * _doorFloor + 5 * AppSpacing.m;
   // Two once the words are large, where three narrow doors would cut every
   // name short; three across a wide window, where two would stretch a door
   // past anything it holds.
@@ -527,15 +527,15 @@ class _QuietLinks extends ConsumerWidget {
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         AppSpacing.xs,
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
       ),
       // A wrap rather than a row: at a large reading size the two links do
       // not fit one phone's line, and the second goes under the first.
       child: Wrap(
-        spacing: AppSpacing.xl,
+        spacing: AppSpacing.x2l,
         children: [link(DiscoverIndex.moods), link(DiscoverIndex.languages)],
       ),
     );
@@ -561,7 +561,7 @@ class _QuietLink extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(label, style: AppType.label.copyWith(color: color)),
-            const SizedBox(width: AppSpacing.xxs),
+            const SizedBox(width: AppSpacing.x2s),
             Icon(
               Icons.chevron_right_rounded,
               size: DesignTokens.sizeIconS,
@@ -705,10 +705,10 @@ class _Lead extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.md,
-        AppSpacing.lg,
-        AppSpacing.md,
+        AppSpacing.gutter,
+        AppSpacing.l,
+        AppSpacing.gutter,
+        AppSpacing.l,
       ),
       child: Text(
         text,
@@ -788,14 +788,14 @@ class _GenresIndexState extends ConsumerState<_GenresIndex> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         SelectionPills<CatalogKind>(
           values: CatalogKind.values,
           selected: _kind,
           labelBuilder: (kind) => kind.label,
           onSelected: (kind) => setState(() => _kind = kind),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         genres.when(
           loading: () => const _TilesLoading(),
           error: (error, _) => _IndexFailure(
@@ -868,14 +868,14 @@ class _TrendingIndexState extends ConsumerState<_TrendingIndex> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         SelectionPills<TrendingWindow>(
           values: TrendingWindow.values,
           selected: _window,
           labelBuilder: (window) => window.label,
           onSelected: (window) => setState(() => _window = window),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         items.when(
           loading: () => const _TilesLoading(),
           error: (error, _) => _IndexFailure(
@@ -921,15 +921,15 @@ class _PosterGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final inner = constraints.maxWidth - 2 * AppSpacing.lg;
+        final inner = constraints.maxWidth - 2 * AppSpacing.gutter;
         final columns = MediaGrid.columnsFor(inner, 3);
         final tileWidth =
             (inner - (columns - 1) * AppSpacing.gridGap) / columns;
         return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: Wrap(
             spacing: AppSpacing.gridGap,
-            runSpacing: AppSpacing.lg,
+            runSpacing: AppSpacing.gutter,
             children: [
               for (final item in items)
                 CatalogPoster(
@@ -956,9 +956,9 @@ class _MoreLink extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.md,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.l,
+        AppSpacing.gutter,
         0,
       ),
       child: _QuietLink(label: label, onTap: onTap),
@@ -985,7 +985,7 @@ class _PeopleIndex extends ConsumerWidget {
             onRetry: () => ref.invalidate(trendingPeopleProvider),
           ),
           data: (list) => Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
             // Rows read across, a face to its name: never wider than a page
             // of one column, and at the head of a wider window, under the
             // line that says what they are.
@@ -1009,8 +1009,8 @@ class _PeopleIndex extends ConsumerWidget {
                           if (i > 0)
                             Divider(
                               height: 1,
-                              indent: AppSpacing.lg,
-                              endIndent: AppSpacing.lg,
+                              indent: AppSpacing.gutter,
+                              endIndent: AppSpacing.gutter,
                               color: CupolaRoom.of(context).hair,
                             ),
                           _PersonRow(person: list[i]),
@@ -1044,7 +1044,7 @@ class _PersonRow extends StatelessWidget {
       face: photo ?? '',
       onTap: () => context.openPerson(person.id, posterUrl: photo),
       selected: context.paneShowsPerson(person.id),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
     );
   }
 }
@@ -1056,7 +1056,7 @@ class _TilesLoading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
       child: AppSkeleton.posterRow(height: 156),
     );
   }
@@ -1077,7 +1077,7 @@ class _IndexFailure extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
       child: InlineErrorRetry(
         message:
             '${describeFailureOf(ServiceKey.seerr, error).headline}, '

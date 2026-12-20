@@ -95,7 +95,7 @@ class NpmOverviewScreen extends StatelessWidget {
         ServiceOverviewPlaced.across(child: const NpmDefaultAdminWarning()),
         ServiceOverviewPlaced.across(child: const NpmCapabilityBannerSlot()),
         ServiceOverviewPlaced.across(
-          child: const SizedBox(height: AppSpacing.sm),
+          child: const SizedBox(height: AppSpacing.m),
         ),
         const _NeedsAttentionSection(),
         const _ProxyHostsSection(),

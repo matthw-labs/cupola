@@ -161,7 +161,7 @@ class MediaEpisodesGraphPanel extends ConsumerWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.l),
               for (final season in graph.seasons)
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.s),
@@ -215,7 +215,7 @@ class MediaEpisodesGraphPanel extends ConsumerWidget {
                     ],
                   ),
                 ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
               Text.rich(
                 TextSpan(
                   children: [
@@ -300,7 +300,7 @@ class _MediaEpisodesGraphSheetState
     );
     if (graph == null) {
       return const Padding(
-        padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.gutter),
         child: ShimmerPlaceholder(height: 320),
       );
     }
@@ -471,7 +471,7 @@ class _MediaEpisodesGraphSheetState
             semanticHint: chosenState == null ? null : 'Opens the episode',
             excludeChildSemantics: true,
             child: Container(
-              padding: const EdgeInsets.all(AppSpacing.md),
+              padding: const EdgeInsets.all(AppSpacing.l),
               decoration: BoxDecoration(
                 color: room.door,
                 borderRadius: BorderRadius.circular(AppRadius.door),
@@ -483,7 +483,7 @@ class _MediaEpisodesGraphSheetState
                     chosenVote?.toStringAsFixed(1) ?? '—',
                     style: AppType.figure.copyWith(color: room.ink),
                   ),
-                  const SizedBox(width: AppSpacing.md),
+                  const SizedBox(width: AppSpacing.l),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -519,14 +519,14 @@ class _MediaEpisodesGraphSheetState
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         grid,
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         ExcludeSemantics(
           child: Row(
             children: [
               Text('under ${MediaEpisodesGraph.steps.first}', style: secondary),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               for (
                 var step = 0;
                 step <= MediaEpisodesGraph.steps.length;
@@ -549,12 +549,12 @@ class _MediaEpisodesGraphSheetState
                     ),
                   ),
                 ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Text('${MediaEpisodesGraph.steps.last}+', style: secondary),
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         ExcludeSemantics(
           child: Row(
             children: [
@@ -569,7 +569,7 @@ class _MediaEpisodesGraphSheetState
                   ),
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Text(
                 'fewer than ${MediaEpisodesGraph.fewVotes} votes',
                 style: secondary,
@@ -577,9 +577,9 @@ class _MediaEpisodesGraphSheetState
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         Divider(height: 1, color: room.hair),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         Text.rich(
           TextSpan(
             children: [
@@ -598,7 +598,7 @@ class _MediaEpisodesGraphSheetState
           ),
         ),
         if (stronger != null) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Text.rich(
             TextSpan(
               children: [
@@ -620,14 +620,14 @@ class _MediaEpisodesGraphSheetState
             ),
           ),
         ],
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         Text(
           'Votes from TMDB, per episode.',
           style: AppType.caption
               .weight(FontWeight.w400)
               .copyWith(color: room.inkTertiary),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
       ],
     );
   }

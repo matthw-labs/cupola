@@ -83,8 +83,8 @@ class _NothingSetUp extends StatelessWidget {
     final scheme = theme.colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.xl,
-        vertical: AppSpacing.xl,
+        horizontal: AppSpacing.x2l,
+        vertical: AppSpacing.x2l,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -96,7 +96,7 @@ class _NothingSetUp extends StatelessWidget {
               diameter: serviceRingDiameter(context, preferred: 252),
             ),
           ),
-          const SizedBox(height: AppSpacing.xl),
+          const SizedBox(height: AppSpacing.x2l),
           Text(
             // Not "Nothing answers": that is the word for a service that was
             // asked and stayed silent, and here nothing has been asked yet.
@@ -106,7 +106,7 @@ class _NothingSetUp extends StatelessWidget {
                 .copyWith(color: scheme.onSurface),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: AppSpacing.xl),
+          const SizedBox(height: AppSpacing.x2l),
           SetupDoors(onSetUp: onSetUp, onCopy: onCopy, onSignIn: onSignIn),
         ],
       ),

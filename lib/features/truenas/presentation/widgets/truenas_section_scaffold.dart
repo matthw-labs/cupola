@@ -184,7 +184,9 @@ class TrueNasSectionScaffold extends StatelessWidget {
                 leading != null ||
                 actions?.isNotEmpty == true)
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg + well),
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppSpacing.gutter + well,
+                ),
                 child: Row(
                   children: [
                     ?leading,
@@ -201,8 +203,7 @@ class TrueNasSectionScaffold extends StatelessWidget {
                     else
                       const Spacer(),
                     if (actions?.isNotEmpty == true) ...[
-                      if (views.length > 1)
-                        const SizedBox(width: AppSpacing.sm),
+                      if (views.length > 1) const SizedBox(width: AppSpacing.m),
                       Row(mainAxisSize: MainAxisSize.min, children: actions!),
                     ],
                   ],
@@ -210,7 +211,9 @@ class TrueNasSectionScaffold extends StatelessWidget {
               ),
             if (appBarBottom case final bottom?)
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg + well),
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppSpacing.gutter + well,
+                ),
                 child: bottom,
               ),
             if (showVersionBanner)

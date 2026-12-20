@@ -434,9 +434,9 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
           ],
           Padding(
             padding: EdgeInsets.fromLTRB(
-              AppSpacing.lg + well,
-              AppSpacing.sm,
-              AppSpacing.lg + well,
+              AppSpacing.gutter + well,
+              AppSpacing.m,
+              AppSpacing.gutter + well,
               0,
             ),
             child: TextField(
@@ -504,7 +504,7 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
                         ),
                         child: Center(
                           child: Padding(
-                            padding: const EdgeInsets.all(AppSpacing.xl),
+                            padding: const EdgeInsets.all(AppSpacing.x2l),
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
@@ -515,7 +515,7 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
                                   textAlign: TextAlign.center,
                                 ),
                                 if (indexers.isEmpty) ...[
-                                  const SizedBox(height: AppSpacing.md),
+                                  const SizedBox(height: AppSpacing.l),
                                   FilledButton.icon(
                                     onPressed: () =>
                                         addIndexerFlow(context, ref),
@@ -548,7 +548,7 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
                     padding: EdgeInsets.only(
                       left: well,
                       right: well,
-                      top: AppSpacing.sm,
+                      top: AppSpacing.m,
                       bottom: FloatingNavBarMetrics.getScrollViewBottomPadding(
                         context,
                       ),
@@ -585,7 +585,7 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
               loading: () => const AppScrollablePage(
                 child: ProwlarrListShimmer(
                   count: 6,
-                  verticalPadding: AppSpacing.sm,
+                  verticalPadding: AppSpacing.m,
                 ),
               ),
               error: (error, _) => AppScrollablePage(
@@ -650,8 +650,8 @@ class _SelectionBar extends StatelessWidget {
       top: false,
       child: Container(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
+          horizontal: AppSpacing.gutter,
+          vertical: AppSpacing.l,
         ),
         decoration: BoxDecoration(
           color: colorScheme.surfaceContainerHigh,
@@ -669,7 +669,7 @@ class _SelectionBar extends StatelessWidget {
                 label: const Text('Edit'),
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: onTags,
@@ -680,7 +680,7 @@ class _SelectionBar extends StatelessWidget {
                 label: const Text('Tags'),
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             IconButton.filled(
               onPressed: onDelete,
               icon: const Icon(
@@ -726,8 +726,8 @@ class _FilterBar extends StatelessWidget {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
+        horizontal: AppSpacing.l,
+        vertical: AppSpacing.m,
       ),
       child: Row(
         children: [
@@ -795,7 +795,7 @@ class _FilterBar extends StatelessWidget {
                 ),
             ],
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
               child: Row(
                 children: [
                   Icon(
@@ -832,7 +832,7 @@ class _FilterDivider extends StatelessWidget {
     return Container(
       width: 1,
       height: 24,
-      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
       color: Theme.of(context).colorScheme.outlineVariant,
     );
   }
@@ -853,22 +853,22 @@ class _FilterChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(right: AppSpacing.sm),
+      padding: const EdgeInsets.only(right: AppSpacing.m),
       child: Material(
         color: selected
             ? ServiceKey.prowlarr.accent.withValues(alpha: 0.15)
             : colorScheme.surfaceContainerHighest,
-        borderRadius: AppRadius.borderRadiusSm,
+        borderRadius: AppRadius.borderRadiusChip,
         child: InkWell(
           onTap: onTap,
-          borderRadius: AppRadius.borderRadiusSm,
+          borderRadius: AppRadius.borderRadiusChip,
           child: Container(
             padding: const EdgeInsets.symmetric(
               horizontal: 14,
-              vertical: AppSpacing.sm,
+              vertical: AppSpacing.m,
             ),
             decoration: BoxDecoration(
-              borderRadius: AppRadius.borderRadiusSm,
+              borderRadius: AppRadius.borderRadiusChip,
               border: Border.all(
                 color: selected
                     ? ServiceKey.prowlarr.accent.withValues(alpha: 0.5)

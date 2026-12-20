@@ -222,7 +222,7 @@ class _Report extends ConsumerWidget {
                         ),
                       ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Container(
                 width: 7,
                 height: 7,
@@ -239,7 +239,7 @@ class _Report extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Text(
             headline,
             style: (whole ? AppType.section : AppType.row).copyWith(
@@ -259,20 +259,20 @@ class _Report extends ConsumerWidget {
 
     final content = Padding(
       padding: EdgeInsets.symmetric(
-        vertical: whole ? AppSpacing.lg : AppSpacing.md,
+        vertical: whole ? AppSpacing.gutter : AppSpacing.l,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           facts,
           if (episodes > 0 && episodes <= 40) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             ExcludeSemantics(
               child: _EpisodeGrid(seasons: grid, color: color),
             ),
           ],
           if (step != null) ...[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             Semantics(
               label: 'From ${step.from} to ${step.to}',
               excludeSemantics: true,
@@ -306,7 +306,7 @@ class _Report extends ConsumerWidget {
             ),
           ],
           if (open != null) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             OutlinedButton(
               onPressed: open,
               child: const Row(
@@ -399,8 +399,8 @@ class _EpisodeGrid extends StatelessWidget {
                 ),
                 Expanded(
                   child: Wrap(
-                    spacing: AppSpacing.xxs,
-                    runSpacing: AppSpacing.xxs,
+                    spacing: AppSpacing.x2s,
+                    runSpacing: AppSpacing.x2s,
                     children: [
                       for (final number in numbers)
                         Container(

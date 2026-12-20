@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
-import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/theme.dart';
 
@@ -53,11 +53,11 @@ class ConnectionBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.s,
-        vertical: AppSpacing.xxs,
+        vertical: AppSpacing.x2s,
       ),
       decoration: BoxDecoration(
         color: accent.withValues(alpha: _tintAlpha),
-        borderRadius: BorderRadius.circular(DesignTokens.radiusXs2),
+        borderRadius: BorderRadius.circular(AppRadius.thumb),
         border: Border.all(color: accent.withValues(alpha: _edgeAlpha)),
       ),
       child: Text(label, style: AppTheme.chrome(context, color: ink)),

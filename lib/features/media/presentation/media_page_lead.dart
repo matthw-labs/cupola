@@ -253,7 +253,7 @@ class MediaPageLeadBar extends StatelessWidget {
                         ? Text(label)
                         : Padding(
                             padding: const EdgeInsets.symmetric(
-                              vertical: AppSpacing.sm,
+                              vertical: AppSpacing.m,
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -341,7 +341,7 @@ class _SecondaryActions extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final (index, action) in actions.indexed) ...[
-          if (index > 0) const SizedBox(height: AppSpacing.sm),
+          if (index > 0) const SizedBox(height: AppSpacing.m),
           button(action, glyph: true),
         ],
       ],
@@ -357,7 +357,7 @@ class _SecondaryActions extends StatelessWidget {
             style?.textStyle?.resolve(const {}) ??
             DefaultTextStyle.of(context).style;
         final padding =
-            style?.padding?.resolve(const {})?.horizontal ?? 2 * AppSpacing.lg;
+            style?.padding?.resolve(const {})?.horizontal ?? 2 * AppSpacing.gutter;
         final scaler = MediaQuery.textScalerOf(context);
         final direction = Directionality.of(context);
         double widthOf(String text) {
@@ -376,7 +376,7 @@ class _SecondaryActions extends StatelessWidget {
             .map((action) => widthOf(action.$1))
             .reduce((a, b) => a > b ? a : b);
         // The glyph, and the gap Material keeps between it and the label.
-        const glyphRoom = _glyph + AppSpacing.sm;
+        const glyphRoom = _glyph + AppSpacing.m;
         final glyph = widest + glyphRoom + padding <= each;
         if (!glyph && widest + padding > each) return column();
         return Row(
@@ -435,7 +435,7 @@ class MediaPageStateLine extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.m),
         Expanded(
           child: Text(
             text,

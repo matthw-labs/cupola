@@ -134,10 +134,10 @@ class _PairScanScreenState extends State<PairScanScreen> {
       alignment: Alignment.bottomCenter,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.xl,
+          AppSpacing.x2l,
           0,
-          AppSpacing.xl,
-          AppSpacing.xxl,
+          AppSpacing.x2l,
+          AppSpacing.x3l,
         ),
         child: Semantics(
           liveRegion: true,
@@ -169,7 +169,7 @@ class _CameraUnavailable extends StatelessWidget {
       color: Colors.black,
       child: Center(
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xl),
+          padding: const EdgeInsets.all(AppSpacing.x2l),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -178,7 +178,7 @@ class _CameraUnavailable extends StatelessWidget {
                 color: Colors.white,
                 size: DesignTokens.sizeIconXl,
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.l),
               Text(
                 refused
                     ? 'Allow the camera for Cupola in Settings, or go back '
@@ -208,7 +208,7 @@ class _WindowScrim extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final hole = RRect.fromRectAndRadius(
       window,
-      const Radius.circular(AppRadius.lg),
+      const Radius.circular(AppRadius.button),
     );
     canvas.drawPath(
       Path.combine(

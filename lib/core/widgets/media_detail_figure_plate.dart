@@ -55,11 +55,11 @@ class MediaDetailFigurePlate extends StatelessWidget {
         // dropped and the plate comes out transparent.
         decoration: BoxDecoration(
           color: colorScheme.surfaceContainerHigh,
-          borderRadius: AppRadius.borderRadiusMd,
+          borderRadius: AppRadius.borderRadiusControl,
         ),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            borderRadius: AppRadius.borderRadiusMd,
+            borderRadius: AppRadius.borderRadiusControl,
             gradient: AppGradients.serviceGlow(
               accent,
               center: Alignment.topLeft,

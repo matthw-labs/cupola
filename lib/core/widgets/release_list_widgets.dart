@@ -170,7 +170,7 @@ class _ReleaseListItemState extends State<ReleaseListItem> {
           overflow: _expanded ? null : TextOverflow.ellipsis,
           style: AppType.mono.copyWith(color: room.inkSecondary),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         _ReleaseMetaRow(
           indexer: indexer,
           sizeStr: sizeStr,
@@ -182,7 +182,7 @@ class _ReleaseListItemState extends State<ReleaseListItem> {
         // Open, the details list every reason: the line would say the first
         // one twice.
         if (tone != ReleaseStatusTone.pending && !_expanded) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           _Verdict(
             tone: tone,
             reason: reasons.isEmpty ? null : reasons.first,
@@ -195,13 +195,13 @@ class _ReleaseListItemState extends State<ReleaseListItem> {
 
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: AppSpacing.gutter,
         vertical: AppSpacing.xs,
       ),
       child: Material(
         color: ground,
         shape: RoundedRectangleBorder(
-          borderRadius: AppRadius.borderRadiusMd,
+          borderRadius: AppRadius.borderRadiusControl,
           side: BorderSide(
             color: tone == ReleaseStatusTone.approved ? room.edge : room.hair,
           ),
@@ -212,7 +212,7 @@ class _ReleaseListItemState extends State<ReleaseListItem> {
           excludeFromSemantics: true,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
+              AppSpacing.gutter,
               AppSpacing.slabY,
               AppSpacing.xs,
               AppSpacing.slabY,
@@ -233,7 +233,7 @@ class _ReleaseListItemState extends State<ReleaseListItem> {
                         child: ExcludeSemantics(child: words),
                       ),
                     ),
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     Column(
                       children: [
                         _GrabButton(
@@ -266,7 +266,7 @@ class _ReleaseListItemState extends State<ReleaseListItem> {
                   alignment: Alignment.topCenter,
                   child: _expanded
                       ? Padding(
-                          padding: const EdgeInsets.only(right: AppSpacing.md),
+                          padding: const EdgeInsets.only(right: AppSpacing.l),
                           child: _ReleaseDetails(
                             release: release,
                             releaseTitle: releaseTitle,
@@ -376,7 +376,7 @@ class _ReleaseMetaRow extends StatelessWidget {
     final peerColor = _peerColor(context);
 
     return Wrap(
-      spacing: AppSpacing.md,
+      spacing: AppSpacing.l,
       runSpacing: AppSpacing.xs,
       children: [
         InfoChip(icon: Icons.storage_outlined, text: sizeStr),
@@ -440,12 +440,12 @@ class _ReleaseDetails extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         Divider(
           height: 1,
           color: colorScheme.outlineVariant.withValues(alpha: 0.5),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
 
         // The name is already whole above, once the row is open: what is
         // left of it here is the copy.
@@ -463,7 +463,7 @@ class _ReleaseDetails extends StatelessWidget {
               foregroundColor: CupolaRoom.of(context).inkSecondary,
               minimumSize: const Size(44, 44),
               visualDensity: VisualDensity.standard,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
             ),
             icon: const Icon(
               Icons.content_copy_rounded,
@@ -474,12 +474,12 @@ class _ReleaseDetails extends StatelessWidget {
         ),
 
         if (customFormats.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           _SectionHeader(title: 'Custom formats', score: score),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
+            spacing: AppSpacing.m,
+            runSpacing: AppSpacing.m,
             children: customFormats.map<Widget>((cf) {
               return CustomFormatChip(
                 name: cf['name'] as String? ?? 'Unknown',
@@ -490,7 +490,7 @@ class _ReleaseDetails extends StatelessWidget {
         ],
 
         if (rejections.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           const _SectionHeader(title: 'Rejection reasons'),
           const SizedBox(height: AppSpacing.xs),
           ...rejections.map(
@@ -507,7 +507,7 @@ class _ReleaseDetails extends StatelessWidget {
                       color: rejectionInk,
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
+                  const SizedBox(width: AppSpacing.m),
                   Expanded(
                     child: Text(
                       reason,
@@ -523,7 +523,7 @@ class _ReleaseDetails extends StatelessWidget {
         ],
 
         if (customFormats.isEmpty && rejections.isEmpty) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Text(
             'No custom format data available',
             style: theme.textTheme.bodySmall?.copyWith(
@@ -682,12 +682,12 @@ class CustomFormatChip extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
+        horizontal: AppSpacing.m,
         vertical: AppSpacing.xs,
       ),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: AppRadius.borderRadiusFull,
+        borderRadius: AppRadius.borderRadiusPill,
         border: Border.all(color: color.withValues(alpha: 0.28)),
       ),
       child: Row(
@@ -783,12 +783,12 @@ class _Pill extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
+        horizontal: AppSpacing.m,
         vertical: 2,
       ),
       decoration: BoxDecoration(
         color: color.withValues(alpha: _tintAlpha),
-        borderRadius: AppRadius.borderRadiusSm,
+        borderRadius: AppRadius.borderRadiusChip,
       ),
       child: Text(
         label,

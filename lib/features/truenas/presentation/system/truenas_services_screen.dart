@@ -49,15 +49,15 @@ class TrueNasServicesScreen extends ConsumerWidget {
           return ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
+              AppSpacing.gutter,
+              AppSpacing.l,
+              AppSpacing.gutter,
               FloatingNavBarMetrics.getScrollViewBottomPadding(context),
             ),
             children: [
               for (final item in list)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.m),
                   child: _ServiceTile(item: item),
                 ),
             ],
@@ -79,7 +79,7 @@ class _ServiceTile extends ConsumerWidget {
 
     return AppCard.surfaceOutlined(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
+        horizontal: AppSpacing.l,
         vertical: AppSpacing.xs,
       ),
       child: Row(
@@ -97,7 +97,7 @@ class _ServiceTile extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

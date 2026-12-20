@@ -54,7 +54,7 @@ class UnraidContainerScreen extends ConsumerWidget {
         actions: [
           if (container?.isUpdateAvailable ?? false)
             const Padding(
-              padding: EdgeInsets.only(right: AppSpacing.lg),
+              padding: EdgeInsets.only(right: AppSpacing.gutter),
               child: UpdateBadge(),
             ),
         ],
@@ -99,16 +99,16 @@ class _ContainerBody extends ConsumerWidget {
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.md,
-          AppSpacing.lg,
+          AppSpacing.gutter,
+          AppSpacing.l,
+          AppSpacing.gutter,
           FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
         children: [
           PageTitle.flush(loaded?.name ?? 'Container'),
           if (containers.hasError)
             Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              padding: const EdgeInsets.only(bottom: AppSpacing.l),
               child: InlineErrorRetry(
                 message: sectionFailureMessage(
                   ServiceKey.unraid,
@@ -122,7 +122,7 @@ class _ContainerBody extends ConsumerWidget {
             ),
           if (loaded == null)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.x2l),
               child: Text(
                 containers.isLoading
                     ? 'Reading the container'
@@ -133,9 +133,9 @@ class _ContainerBody extends ConsumerWidget {
           else ...[
             _Header(container: loaded, connectionId: connectionId),
             if (unraidContainerOfferedAction(loaded) != null)
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.gutter),
             const SectionHeader.flush(title: 'Container', showChevron: false),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             AppCard.surfaceOutlined(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -157,9 +157,9 @@ class _ContainerBody extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
             const SectionHeader.flush(title: 'Ports', showChevron: false),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             if (loaded.ports.isEmpty)
               const AppEmptyState(
                 icon: Icons.lan_outlined,
@@ -240,7 +240,7 @@ class _PortsCard extends StatelessWidget {
     final muted = theme.colorScheme.onSurfaceVariant;
     return AppCard.surfaceOutlined(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
+        horizontal: AppSpacing.l,
         vertical: AppSpacing.xs,
       ),
       child: Column(
@@ -250,7 +250,7 @@ class _PortsCard extends StatelessWidget {
             if (i > 0) const Divider(height: 1),
             MergeSemantics(
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
                 child: _PortLine(port: ports[i], muted: muted),
               ),
             ),
@@ -279,13 +279,13 @@ class _PortLine extends StatelessWidget {
       children: [
         if (host != null) Text(host, style: theme.textTheme.bodyMedium!.mono),
         if (host != null && container != null) ...[
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Icon(
             Icons.arrow_forward_rounded,
             size: DesignTokens.sizeIconXs,
             color: muted,
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
         ],
         if (container != null)
           Expanded(child: Text(container, style: small))

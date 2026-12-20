@@ -47,9 +47,9 @@ class HomeReadyToWatchModule extends ConsumerWidget {
     final mine = read.requests;
     Widget placed(Widget child) => Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         AppSpacing.slabY,
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
       ),
       child: child,
@@ -119,7 +119,7 @@ class HomeReadyToWatchModule extends ConsumerWidget {
               advances: false,
             ),
             if (also != null) ...[
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.l),
               _AlsoReady(
                 mine: also,
                 now: now,
@@ -162,18 +162,18 @@ class _AlsoReady extends StatelessWidget {
       onTap: onTap,
       child: Material(
         color: room.slab,
-        borderRadius: AppRadius.borderRadiusMd,
+        borderRadius: AppRadius.borderRadiusControl,
         child: InkWell(
           onTap: onTap,
-          borderRadius: AppRadius.borderRadiusMd,
+          borderRadius: AppRadius.borderRadiusControl,
           child: Container(
             decoration: BoxDecoration(
-              borderRadius: AppRadius.borderRadiusMd,
+              borderRadius: AppRadius.borderRadiusControl,
               border: Border.all(color: room.edge),
             ),
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
+              horizontal: AppSpacing.l,
+              vertical: AppSpacing.m,
             ),
             child: Row(
               children: [

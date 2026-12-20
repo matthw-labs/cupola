@@ -150,7 +150,7 @@ class StreamWatchingSection extends ConsumerWidget {
       children: [
         SectionHeader(title: shelf.titleOn(service), showChevron: false),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: switch (value) {
             AsyncValue(:final error?) when !value.hasValue =>
               error is JellyfinViewerRequired
@@ -217,7 +217,7 @@ class _ViewerQuestion extends StatelessWidget {
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
       child: Row(
         children: [
           Icon(
@@ -225,7 +225,7 @@ class _ViewerQuestion extends StatelessWidget {
             size: DesignTokens.sizeIcon,
             color: room.inkSecondary,
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Expanded(
             child: Text(
               'Choose whose watch state to show',
@@ -387,7 +387,7 @@ class StreamWatchingRail extends ConsumerWidget {
           error is JellyfinViewerRequired
               ? Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
+                    horizontal: AppSpacing.gutter,
                   ),
                   child: _ViewerQuestion(
                     service: service,
@@ -396,7 +396,7 @@ class StreamWatchingRail extends ConsumerWidget {
                 )
               : Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
+                    horizontal: AppSpacing.gutter,
                   ),
                   child: InlineErrorRetry.flush(
                     message: sectionFailureMessage(
@@ -411,7 +411,7 @@ class StreamWatchingRail extends ConsumerWidget {
                   ),
                 ),
         AsyncValue(:final value?) when value.isEmpty => Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: ServiceOverviewEmpty(
             icon: wide
                 ? Icons.play_circle_outline_rounded
@@ -486,7 +486,7 @@ class _Rail extends ConsumerWidget {
         child: ListView.separated(
           controller: RailArrows.controllerOf(context),
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           itemCount: items.length,
           separatorBuilder: (_, _) =>
               const SizedBox(width: AppSpacing.carouselGap),
@@ -576,7 +576,7 @@ class _RailTile extends StatelessWidget {
               size: size,
               child: wide
                   ? ClipRRect(
-                      borderRadius: AppRadius.borderRadiusSm,
+                      borderRadius: AppRadius.borderRadiusChip,
                       child: image == null
                           ? ColoredBox(
                               color: room.fillQuiet,

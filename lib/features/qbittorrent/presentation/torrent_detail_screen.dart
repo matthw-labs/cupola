@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
+import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/utils/service_routes.dart';
@@ -182,7 +183,7 @@ class _InfoTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.gutter),
       children: [
         _SectionLabel('Transfer'),
         _InfoRow(label: 'Name', value: torrent.name),
@@ -195,7 +196,7 @@ class _InfoTab extends ConsumerWidget {
         _InfoRow(label: 'Downloaded', value: formatSize(torrent.downloaded)),
         _InfoRow(label: 'Uploaded', value: formatSize(torrent.uploaded)),
         _InfoRow(label: 'Share ratio', value: torrent.ratio.toStringAsFixed(2)),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         _SectionLabel('Organization'),
         _EditableInfoRow(
           label: 'Category',
@@ -207,7 +208,7 @@ class _InfoTab extends ConsumerWidget {
           value: torrent.tags.join(', '),
           onTap: () => _editTags(context, ref, torrent),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         _SectionLabel('Activity'),
         _PropRow(
           label: 'Time active',
@@ -243,7 +244,7 @@ class _InfoTab extends ConsumerWidget {
           hash: hash,
           valueOf: (p) => p.reannounceFormatted,
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         _SectionLabel('Limits'),
         _PropRow(
           label: 'Download limit',
@@ -255,7 +256,7 @@ class _InfoTab extends ConsumerWidget {
           hash: hash,
           valueOf: (p) => p.upLimitFormatted,
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         _SectionLabel('Trackers & peers'),
         _PropRow(
           label: 'Connections',
@@ -269,7 +270,7 @@ class _InfoTab extends ConsumerWidget {
           hash: hash,
           valueOf: (p) => p.piecesFormatted,
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         _SectionLabel('File info'),
         _PropRow(
           label: 'Save path',
@@ -291,7 +292,7 @@ class _InfoTab extends ConsumerWidget {
           hash: hash,
           valueOf: (p) => p.pieceSizeFormatted,
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         _SectionLabel('Dates'),
         _InfoRow(label: 'Added on', value: formatEpochDate(torrent.addedOn)),
         _PropRow(
@@ -412,7 +413,7 @@ class _EditableInfoRow extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(DesignTokens.radiusXs2),
+      borderRadius: BorderRadius.circular(AppRadius.thumb),
       child: Padding(
         padding: const EdgeInsets.symmetric(
           vertical: AppSpacing.xs,
@@ -490,7 +491,7 @@ class _FilesTab extends ConsumerWidget {
           return const Center(child: Text('No files'));
         }
         return ListView.builder(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
           itemCount: files.length,
           itemBuilder: (context, index) =>
               _FileRow(file: files[index], index: index, hash: hash),
@@ -618,7 +619,7 @@ class _TrackersTab extends ConsumerWidget {
           return const Center(child: Text('No trackers'));
         }
         return ListView.builder(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
           itemCount: trackers.length,
           itemBuilder: (context, index) =>
               _TrackerRow(tracker: trackers[index]),
@@ -725,7 +726,7 @@ class _ActionsTab extends ConsumerWidget {
       ref.watch(allTorrentsProvider).value ?? const [],
     );
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.gutter),
       children: [
         FilledButton.icon(
           onPressed: () => runTorrentAction(
@@ -742,7 +743,7 @@ class _ActionsTab extends ConsumerWidget {
           ),
           label: const Text('Resume'),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         FilledButton.icon(
           onPressed: () => runTorrentAction(
             context,
@@ -755,7 +756,7 @@ class _ActionsTab extends ConsumerWidget {
           icon: const Icon(Icons.flash_on_rounded, size: DesignTokens.sizeIcon),
           label: const Text('Force resume'),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         // Stop is an action the user chooses, not a state the client reports,
         // so it wears no status tone at all: amber here said "something is
         // wrong" about a button, and hardcoded its ink black to survive it.
@@ -771,7 +772,7 @@ class _ActionsTab extends ConsumerWidget {
           icon: const Icon(Icons.pause_rounded, size: DesignTokens.sizeIcon),
           label: const Text('Stop'),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         // The theme's own fill, like Stop above it: red means unreachable
         // and nothing else, and the confirmation says what Remove will do.
         FilledButton.icon(
@@ -782,7 +783,7 @@ class _ActionsTab extends ConsumerWidget {
           ),
           label: const Text('Remove torrent'),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         OutlinedButton.icon(
           onPressed: () {
             Clipboard.setData(ClipboardData(text: torrent.hash));
@@ -791,7 +792,7 @@ class _ActionsTab extends ConsumerWidget {
           icon: const Icon(Icons.copy_rounded, size: DesignTokens.sizeIcon),
           label: const Text('Copy hash'),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         OutlinedButton.icon(
           onPressed: () {
             Clipboard.setData(ClipboardData(text: torrent.name));
@@ -800,39 +801,39 @@ class _ActionsTab extends ConsumerWidget {
           icon: const Icon(Icons.copy_rounded, size: DesignTokens.sizeIcon),
           label: const Text('Copy name'),
         ),
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.x2l),
         const Divider(),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         if (queueing) ...[
           _SectionLabel('Queue'),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           for (final move in QbittorrentQueueMove.values) ...[
             OutlinedButton.icon(
               onPressed: () => _move(context, ref, move),
               icon: Icon(_moveIcon(move), size: DesignTokens.sizeIcon),
               label: Text(move.label),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
           ],
           const Divider(),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
         ],
         _SectionLabel('Speed limits (this torrent)'),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         OutlinedButton.icon(
           onPressed: () => _setLimit(context, ref, torrent, isDownload: true),
           icon: const Icon(Icons.south_rounded, size: DesignTokens.sizeIcon),
           label: const Text('Download limit'),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         OutlinedButton.icon(
           onPressed: () => _setLimit(context, ref, torrent, isDownload: false),
           icon: const Icon(Icons.north_rounded, size: DesignTokens.sizeIcon),
           label: const Text('Upload limit'),
         ),
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.x2l),
         _SectionLabel('Global'),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         OutlinedButton.icon(
           onPressed: () => _toggleAltSpeed(context, ref),
           icon: const Icon(
@@ -841,15 +842,15 @@ class _ActionsTab extends ConsumerWidget {
           ),
           label: const Text('Toggle alternative speed limits'),
         ),
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.x2l),
         _SectionLabel('Maintenance'),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         OutlinedButton.icon(
           onPressed: () => _recheck(context, ref, torrent),
           icon: const Icon(Icons.refresh_rounded, size: DesignTokens.sizeIcon),
           label: const Text('Force recheck'),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         OutlinedButton.icon(
           onPressed: () => _reannounce(context, ref, torrent),
           icon: const Icon(Icons.campaign_rounded, size: DesignTokens.sizeIcon),

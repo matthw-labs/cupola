@@ -126,7 +126,7 @@ class _AddNzbFormState extends ConsumerState<AddNzbForm> {
               return (value?.trim().isEmpty ?? true) ? 'Required' : null;
             },
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           if (file == null)
             Align(
               alignment: Alignment.centerLeft,
@@ -146,7 +146,7 @@ class _AddNzbFormState extends ConsumerState<AddNzbForm> {
                   Icons.description_rounded,
                   size: DesignTokens.sizeIcon,
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 Expanded(
                   child: Text(
                     file.name,
@@ -165,7 +165,7 @@ class _AddNzbFormState extends ConsumerState<AddNzbForm> {
                 ),
               ],
             ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           categoriesAsync.when(
             data: (categories) => categories.isEmpty
                 ? const SizedBox.shrink()
@@ -188,7 +188,7 @@ class _AddNzbFormState extends ConsumerState<AddNzbForm> {
             // to list them is not a reason to block adding the NZB.
             error: (_, _) => const SizedBox.shrink(),
           ),
-          const SizedBox(height: AppSpacing.xl),
+          const SizedBox(height: AppSpacing.x2l),
           FilledButton(
             style: AppTheme.primaryButtonStyle(context).copyWith(
               textStyle: WidgetStatePropertyAll(
@@ -200,7 +200,7 @@ class _AddNzbFormState extends ConsumerState<AddNzbForm> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Icon(Icons.add_rounded, size: DesignTokens.sizeIcon),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 const Text('Add NZB'),
               ],
             ),

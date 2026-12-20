@@ -51,7 +51,7 @@ Widget _pair() => Row(
   mainAxisSize: MainAxisSize.min,
   children: [
     Expanded(child: _expanded(enabled: true)),
-    const SizedBox(width: AppSpacing.sm),
+    const SizedBox(width: AppSpacing.m),
     _iconOnly(enabled: true),
   ],
 );

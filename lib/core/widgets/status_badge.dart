@@ -148,9 +148,9 @@ class StatusBadge extends StatelessWidget {
         Container(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.s,
-            AppSpacing.xxs,
-            AppSpacing.sm,
-            AppSpacing.xxs,
+            AppSpacing.x2s,
+            AppSpacing.m,
+            AppSpacing.x2s,
           ),
           decoration: BoxDecoration(
             color: backgroundColor,
@@ -276,12 +276,12 @@ class StatusBadge extends StatelessWidget {
 
     Widget badge = Container(
       padding: EdgeInsets.symmetric(
-        horizontal: compact ? AppSpacing.xs : AppSpacing.sm,
+        horizontal: compact ? AppSpacing.xs : AppSpacing.m,
         vertical: compact ? 2 : AppSpacing.xs,
       ),
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: AppRadius.borderRadiusSm,
+        borderRadius: AppRadius.borderRadiusChip,
         border: Border.all(color: borderColor, width: 1),
       ),
       child: content,

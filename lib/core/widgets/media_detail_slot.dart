@@ -61,7 +61,7 @@ class MediaDetailSlot {
   ///
   /// **Not auto-inset, horizontally or vertically.** A selector rail is supposed
   /// to bleed past the content column, so the caller owns this widget's
-  /// horizontal padding; pad it with the screen gutter (`AppSpacing.lg`) when
+  /// horizontal padding; pad it with the screen gutter (`AppSpacing.gutter`) when
   /// the content should align to the column. The caller also owns the gap
   /// between this box and the first row of [sliver]: the spine emits them
   /// flush, because a pill rail and a summary line want different air above the
@@ -170,7 +170,7 @@ class MediaDetailBody {
 
   /// Region 1: the decisive facts, glyph-led, as a bleeding rail. No label.
   ///
-  /// Pass it with its own default screen-gutter padding (`AppSpacing.lg`): a
+  /// Pass it with its own default screen-gutter padding (`AppSpacing.gutter`): a
   /// caller builds this above `MediaDetailView` and so cannot see the resolved
   /// column gutter. The spine adds the surplus a centred column takes on above
   /// `MediaDetailMetrics.bodyMaxWidth`, which is zero on a phone, so the first

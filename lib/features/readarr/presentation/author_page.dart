@@ -159,7 +159,7 @@ class _AuthorPageState extends ConsumerState<AuthorPage>
           else
             const SliverToBoxAdapter(
               child: Padding(
-                padding: EdgeInsets.only(top: AppSpacing.xl),
+                padding: EdgeInsets.only(top: AppSpacing.x2l),
                 child: ShimmerPlaceholder(height: 320),
               ),
             ),
@@ -232,7 +232,7 @@ class _AuthorPageState extends ConsumerState<AuthorPage>
       slivers: [
         const SliverToBoxAdapter(
           child: Padding(
-            padding: EdgeInsets.only(top: AppSpacing.xl),
+            padding: EdgeInsets.only(top: AppSpacing.x2l),
             child: _RetiredNote(),
           ),
         ),
@@ -404,7 +404,7 @@ class _AuthorPageState extends ConsumerState<AuthorPage>
         if (author.titleSlug case final slug? when slug.isNotEmpty)
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.xl),
+              padding: const EdgeInsets.only(top: AppSpacing.x2l),
               child: ShelfOpenIn(
                 name: name,
                 onTap: () => _openInReadarr(connection, slug, name: name),
@@ -795,7 +795,7 @@ class _BookGrid extends StatelessWidget {
     return SliverList.separated(
       itemCount: rows,
       separatorBuilder: (context, index) =>
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
       itemBuilder: (context, row) => Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -846,11 +846,11 @@ class _BookGrid extends StatelessWidget {
                   .weight(FontWeight.w600)
                   .copyWith(color: room.ink),
             ),
-            const SizedBox(height: AppSpacing.xxs),
+            const SizedBox(height: AppSpacing.x2s),
           ],
           Wrap(
             spacing: AppSpacing.s,
-            runSpacing: AppSpacing.xxs,
+            runSpacing: AppSpacing.x2s,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               if (state != null)
@@ -898,7 +898,7 @@ class _BookPlate extends StatelessWidget {
     return ColoredBox(
       color: AppColors.plateSurface,
       child: Padding(
-        padding: EdgeInsets.all(small ? AppSpacing.xs : AppSpacing.md),
+        padding: EdgeInsets.all(small ? AppSpacing.xs : AppSpacing.l),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -915,7 +915,7 @@ class _BookPlate extends StatelessWidget {
               ),
             ),
             Divider(
-              height: small ? 6 : AppSpacing.md,
+              height: small ? 6 : AppSpacing.l,
               color: AppColors.plateOutline,
             ),
             Text(

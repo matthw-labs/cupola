@@ -59,7 +59,7 @@ class BlockedImportWhy extends StatelessWidget {
         border: Border.all(color: room.hair),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.all(AppSpacing.l),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -77,7 +77,7 @@ class BlockedImportWhy extends StatelessWidget {
               ],
             ],
             if (plain case final plain?) ...[
-              if (messages.isNotEmpty) const SizedBox(height: AppSpacing.sm),
+              if (messages.isNotEmpty) const SizedBox(height: AppSpacing.m),
               Text(
                 'In plain words: $plain',
                 style: AppType.meta.copyWith(color: room.inkSecondary),
@@ -115,8 +115,8 @@ class BlockedImportPartHeading extends StatelessWidget {
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.xxs,
+          spacing: AppSpacing.m,
+          runSpacing: AppSpacing.x2s,
           children: [
             Semantics(
               header: true,
@@ -129,7 +129,7 @@ class BlockedImportPartHeading extends StatelessWidget {
           ],
         ),
         if (explanation case final explanation?) ...[
-          const SizedBox(height: AppSpacing.xxs),
+          const SizedBox(height: AppSpacing.x2s),
           Text(
             explanation,
             style: AppType.meta.copyWith(color: room.inkSecondary),
@@ -244,12 +244,12 @@ class BlockedImportClearGroup extends StatelessWidget {
         border: Border.all(color: room.hair),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
               child: Builder(
                 builder: (context) {
                   final words = Column(
@@ -293,11 +293,11 @@ class BlockedImportClearGroup extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             art,
-                            const SizedBox(width: AppSpacing.md),
+                            const SizedBox(width: AppSpacing.l),
                             Expanded(child: words),
                           ],
                         ),
-                        const SizedBox(height: AppSpacing.sm),
+                        const SizedBox(height: AppSpacing.m),
                         toggle,
                       ],
                     );
@@ -305,9 +305,9 @@ class BlockedImportClearGroup extends StatelessWidget {
                   return Row(
                     children: [
                       art,
-                      const SizedBox(width: AppSpacing.md),
+                      const SizedBox(width: AppSpacing.l),
                       Expanded(child: words),
-                      const SizedBox(width: AppSpacing.sm),
+                      const SizedBox(width: AppSpacing.m),
                       toggle,
                     ],
                   );
@@ -364,11 +364,11 @@ class _ClearRow extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 56),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
               child: Row(
                 children: [
                   BlockedImportMark(selected: selected),
-                  const SizedBox(width: AppSpacing.md),
+                  const SizedBox(width: AppSpacing.l),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -440,12 +440,12 @@ class BlockedImportRefusedGroup extends StatelessWidget {
         border: Border.all(color: room.hair),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -456,7 +456,7 @@ class BlockedImportRefusedGroup extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         title,
-                        const SizedBox(height: AppSpacing.sm),
+                        const SizedBox(height: AppSpacing.m),
                         toggle,
                       ],
                     )
@@ -464,12 +464,12 @@ class BlockedImportRefusedGroup extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(child: title),
-                        const SizedBox(width: AppSpacing.sm),
+                        const SizedBox(width: AppSpacing.m),
                         toggle,
                       ],
                     ),
                   if (reasons.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.m),
                     Text(
                       'What ${service.title} says',
                       style: AppType.meta.copyWith(color: room.inkSecondary),
@@ -493,7 +493,7 @@ class BlockedImportRefusedGroup extends StatelessWidget {
                   ),
                   child: Padding(
                     padding: const EdgeInsets.only(
-                      top: AppSpacing.md,
+                      top: AppSpacing.l,
                       bottom: AppSpacing.xs,
                     ),
                     child: Semantics(
@@ -560,11 +560,11 @@ class _RefusedRow extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
               child: Row(
                 children: [
                   BlockedImportMark(selected: selected),
-                  const SizedBox(width: AppSpacing.md),
+                  const SizedBox(width: AppSpacing.l),
                   Expanded(child: MachineName.fileTitle(file.fileName)),
                 ],
               ),
@@ -816,7 +816,7 @@ class _BlockedImportNeedYouRowState
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 56),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
             child: Row(
               children: [
                 GestureDetector(
@@ -884,7 +884,7 @@ class _BlockedImportNeedYouRowState
             Padding(
               padding: const EdgeInsets.only(
                 left: 44 + AppSpacing.xs,
-                bottom: AppSpacing.md,
+                bottom: AppSpacing.l,
               ),
               child: switch (widget.kind) {
                 NeedYouKind.episode => _episodeChoice(context),
@@ -898,7 +898,7 @@ class _BlockedImportNeedYouRowState
   }
 
   Widget _label(BuildContext context, String text) => Padding(
-    padding: const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.xs),
+    padding: const EdgeInsets.only(top: AppSpacing.l, bottom: AppSpacing.xs),
     child: Text(
       text,
       style: AppType.meta.copyWith(color: CupolaRoom.of(context).inkSecondary),
@@ -956,7 +956,7 @@ class _BlockedImportNeedYouRowState
                 ],
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             if (quality != null || language != null)
               Expanded(
                 child: Column(
@@ -966,11 +966,11 @@ class _BlockedImportNeedYouRowState
                     Container(
                       constraints: const BoxConstraints(minHeight: 48),
                       padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.md,
+                        horizontal: AppSpacing.l,
                         vertical: AppSpacing.xs,
                       ),
                       decoration: BoxDecoration(
-                        borderRadius: AppRadius.borderRadiusMd,
+                        borderRadius: AppRadius.borderRadiusControl,
                         border: Border.all(color: room.hair),
                       ),
                       child: Column(
@@ -999,7 +999,7 @@ class _BlockedImportNeedYouRowState
               const Spacer(),
           ],
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         FilledButton(
           onPressed: season == null || _busy ? null : _place,
           child: Text(
@@ -1057,7 +1057,7 @@ class _BlockedImportNeedYouRowState
           _label(context, 'What ${service.title} says'),
           Text(reason, style: AppType.mono.copyWith(color: room.inkSecondary)),
         ],
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         FilledButton(
           onPressed: () => showManualImportFixSheet(
             context: context,
@@ -1088,7 +1088,7 @@ class _BlockedImportNeedYouRowState
             rejection.reason,
             style: AppType.mono.copyWith(color: room.inkSecondary),
           ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         if (widget.selected)
           OutlinedButton(
             onPressed: () => ref
@@ -1170,7 +1170,7 @@ class _SeasonChip extends StatelessWidget {
       child: Material(
         color: selected ? scheme.primary : Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: AppRadius.borderRadiusMd,
+          borderRadius: AppRadius.borderRadiusControl,
           side: selected ? BorderSide.none : BorderSide(color: room.edge),
         ),
         clipBehavior: Clip.antiAlias,
@@ -1179,7 +1179,7 @@ class _SeasonChip extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 56, minHeight: 44),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
               child: Center(
                 widthFactor: 1,
                 heightFactor: 1,
@@ -1220,17 +1220,17 @@ class _TitleTile extends StatelessWidget {
     final room = CupolaRoom.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
+        horizontal: AppSpacing.m,
         vertical: AppSpacing.xs,
       ),
       decoration: BoxDecoration(
-        borderRadius: AppRadius.borderRadiusMd,
+        borderRadius: AppRadius.borderRadiusControl,
         border: Border.all(color: room.hair),
       ),
       child: Row(
         children: [
           HomeRowArt(posterUrl: posterUrl, icon: icon),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1275,7 +1275,7 @@ class _Stepper extends StatelessWidget {
     final room = CupolaRoom.of(context);
     return Container(
       decoration: BoxDecoration(
-        borderRadius: AppRadius.borderRadiusMd,
+        borderRadius: AppRadius.borderRadiusControl,
         border: Border.all(color: room.hair),
       ),
       child: Row(
@@ -1333,9 +1333,9 @@ class BlockedImportBar extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.gutter,
-          AppSpacing.sm,
+          AppSpacing.m,
           AppSpacing.gutter,
-          AppSpacing.sm,
+          AppSpacing.m,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1371,7 +1371,7 @@ class BlockedImportBar extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             FilledButton(
               style: remedyFillStyle(context),
               onPressed: onImport,

@@ -130,7 +130,7 @@ void main() {
             MediaPosterCard(
               heroTag: 'f',
               imageUrl: CatalogArt.poster,
-              borderRadius: AppRadius.borderRadiusSm,
+              borderRadius: AppRadius.borderRadiusChip,
             ),
           ),
           _slot(
@@ -139,7 +139,7 @@ void main() {
             MediaPosterCard(
               heroTag: 'g',
               imageUrl: CatalogArt.poster,
-              borderRadius: AppRadius.borderRadiusLg,
+              borderRadius: AppRadius.borderRadiusButton,
             ),
           ),
         ]),

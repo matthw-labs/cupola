@@ -165,7 +165,7 @@ class HomeArrivedModule extends ConsumerWidget {
                 HomeCoverageNote(note: note, coverage: coverage),
               const SizedBox(height: AppSpacing.xs),
               rail.withController(controller),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
             ],
           ),
         ),
@@ -207,7 +207,7 @@ class _ArrivedRail extends StatelessWidget {
     return SizedBox(
       height: TextScaleMetrics.boxHeight(
         context,
-        base: ArrivedCard.artHeight + AppSpacing.sm + 40,
+        base: ArrivedCard.artHeight + AppSpacing.m + 40,
         textHeight: 40,
       ),
       child: MediaQuery(
@@ -262,7 +262,7 @@ class ArrivedCard extends StatelessWidget {
                   ? DecoratedBox(
                       decoration: BoxDecoration(
                         color: room.fillQuiet,
-                        borderRadius: AppRadius.borderRadiusMd,
+                        borderRadius: AppRadius.borderRadiusControl,
                       ),
                       child: Icon(
                         entry.service.icon,
@@ -271,11 +271,11 @@ class ArrivedCard extends StatelessWidget {
                       ),
                     )
                   : ClipRRect(
-                      borderRadius: AppRadius.borderRadiusMd,
+                      borderRadius: AppRadius.borderRadiusControl,
                       child: ContentCard(imageUrl: art),
                     ),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             Text(
               entry.title,
               maxLines: 1,
@@ -309,7 +309,7 @@ class _ArrivedSkeleton extends StatelessWidget {
       height: 10,
       decoration: BoxDecoration(
         color: room.fillQuiet,
-        borderRadius: AppRadius.borderRadiusSm,
+        borderRadius: AppRadius.borderRadiusChip,
       ),
     );
     // The rail's shape runs off the slab as the rail does.
@@ -329,10 +329,10 @@ class _ArrivedSkeleton extends StatelessWidget {
                     height: ArrivedCard.artHeight,
                     decoration: BoxDecoration(
                       color: room.fillQuiet,
-                      borderRadius: AppRadius.borderRadiusMd,
+                      borderRadius: AppRadius.borderRadiusControl,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.m),
                   bar(120),
                   const SizedBox(height: AppSpacing.xs),
                   bar(80),

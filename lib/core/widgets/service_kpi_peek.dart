@@ -41,10 +41,10 @@ class ServiceKpiPeek extends StatelessWidget {
     required this.kpis,
     required this.service,
     this.padding = const EdgeInsets.fromLTRB(
-      AppSpacing.lg,
+      AppSpacing.gutter,
       AppSpacing.xs,
-      AppSpacing.lg,
-      AppSpacing.md,
+      AppSpacing.gutter,
+      AppSpacing.l,
     ),
   }) : _hero = false;
 
@@ -55,10 +55,10 @@ class ServiceKpiPeek extends StatelessWidget {
     required this.kpis,
     required this.service,
     this.padding = const EdgeInsets.fromLTRB(
-      AppSpacing.lg,
+      AppSpacing.gutter,
       AppSpacing.xs,
-      AppSpacing.lg,
-      AppSpacing.md,
+      AppSpacing.gutter,
+      AppSpacing.l,
     ),
   }) : _hero = true;
 
@@ -208,7 +208,7 @@ class ServiceKpiPeek extends StatelessWidget {
     final inset = padding.resolve(Directionality.of(context));
     return LayoutBuilder(
       builder: (context, constraints) {
-        const gap = AppSpacing.sm;
+        const gap = AppSpacing.m;
         final room =
             constraints.maxWidth - inset.horizontal - gap * (kpis.length - 1);
         final natural = [
@@ -268,7 +268,7 @@ class ServiceKpiPeek extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           padding: padding,
           itemCount: children.length,
-          separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
+          separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.m),
           itemBuilder: (_, index) => children[index],
         ),
       ),
@@ -323,10 +323,10 @@ class _HeroFigure extends StatelessWidget {
       label: kpi.semanticLabel,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.sm,
-          AppSpacing.lg,
-          AppSpacing.md,
+          AppSpacing.gutter,
+          AppSpacing.m,
+          AppSpacing.gutter,
+          AppSpacing.l,
         ),
         child: MediaQuery(
           data: MediaQuery.of(
@@ -334,7 +334,7 @@ class _HeroFigure extends StatelessWidget {
           ).copyWith(textScaler: TextScaleMetrics.clampedScalerOf(context)),
           child: Wrap(
             crossAxisAlignment: WrapCrossAlignment.end,
-            spacing: AppSpacing.sm,
+            spacing: AppSpacing.m,
             children: [
               // ReelLine measures and paints at the scale its MediaQuery gives,
               // so the display ceiling goes over the line itself.

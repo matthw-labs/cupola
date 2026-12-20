@@ -418,27 +418,27 @@ class _TrueNasSettingsFormState extends ConsumerState<TrueNasSettingsForm> {
                 ],
                 body: ListView(
                   padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    AppSpacing.sm,
-                    AppSpacing.lg,
-                    AppSpacing.lg,
+                    AppSpacing.gutter,
+                    AppSpacing.m,
+                    AppSpacing.gutter,
+                    AppSpacing.gutter,
                   ),
                   children: [
                     if (unmapped.isNotEmpty) ...[
                       _RefusalBanner(
                         messages: [for (final e in unmapped) e.message],
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.l),
                     ],
                     for (final section in widget.sections) ...[
                       // Flush to the card's edge, as the other TrueNAS pages set their
                       // headings (`SectionHeader.flush`), with the spacing they use.
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.l),
                       SectionHeader.flush(
                         title: section.title,
                         showChevron: false,
                       ),
-                      const SizedBox(height: AppSpacing.sm),
+                      const SizedBox(height: AppSpacing.m),
                       AppCard.surfaceOutlined(
                         // A Material ancestor for the switches and list tiles: the
                         // card's decoration would otherwise hide their ink.
@@ -474,10 +474,10 @@ class _TrueNasSettingsFormState extends ConsumerState<TrueNasSettingsForm> {
               top: false,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
-                  AppSpacing.sm,
-                  AppSpacing.lg,
-                  AppSpacing.lg,
+                  AppSpacing.gutter,
+                  AppSpacing.m,
+                  AppSpacing.gutter,
+                  AppSpacing.gutter,
                 ),
                 child: FilledButton(
                   onPressed: ready ? () => _review(changes) : null,
@@ -528,7 +528,7 @@ class _SavingLabel extends StatelessWidget {
           height: DesignTokens.sizeIconXs,
           child: CircularProgressIndicator(strokeWidth: 2, color: color),
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.m),
         const Text('Saving…'),
       ],
     );
@@ -546,10 +546,10 @@ class _RefusalBanner extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final amber = statusToneColor(scheme, StatusTone.warning);
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.l),
       decoration: BoxDecoration(
         border: Border.all(color: amber),
-        borderRadius: BorderRadius.circular(AppSpacing.sm),
+        borderRadius: BorderRadius.circular(AppSpacing.m),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -613,7 +613,7 @@ class _FieldRow extends StatelessWidget {
         ? statusToneColor(scheme, StatusTone.info)
         : dim;
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: const EdgeInsets.only(bottom: AppSpacing.l),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -739,7 +739,7 @@ class _ChoiceRow extends StatelessWidget {
                   Expanded(child: Text(shown)),
                   if (trailing != null)
                     Padding(
-                      padding: const EdgeInsets.only(left: AppSpacing.sm),
+                      padding: const EdgeInsets.only(left: AppSpacing.m),
                       child: trailing,
                     ),
                 ],
@@ -757,7 +757,7 @@ class _ChoiceRow extends StatelessWidget {
                     Flexible(child: Text(shown)),
                     if (trailing != null)
                       Padding(
-                        padding: const EdgeInsets.only(left: AppSpacing.sm),
+                        padding: const EdgeInsets.only(left: AppSpacing.m),
                         child: trailing,
                       ),
                   ],
@@ -773,7 +773,7 @@ class _ChoiceRow extends StatelessWidget {
               ? () => _pick(context, choices, current)
               : null,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
             child: row,
           ),
         ),
@@ -872,7 +872,7 @@ class _ChoiceLabel extends StatelessWidget {
       children: [
         Text(label),
         if (current) ...[
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Icon(
             Icons.check_rounded,
             size: DesignTokens.sizeIcon,
@@ -915,7 +915,7 @@ class _SearchableChoicesState extends State<_SearchableChoices> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.gutter),
           child: TextField(
             onChanged: (value) => setState(() => _query = value),
             decoration: const InputDecoration(
@@ -1033,7 +1033,7 @@ class TrueNasChangeReviewSheet extends StatelessWidget {
           Text(change.field.label, style: theme.textTheme.titleSmall),
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AppSpacing.sm,
+            spacing: AppSpacing.m,
             children: [
               Text(
                 settingDisplay(
@@ -1062,7 +1062,7 @@ class TrueNasChangeReviewSheet extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
         ],
         for (final sentence in consequences)
           Padding(
@@ -1089,19 +1089,19 @@ class TrueNasChangeReviewSheet extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 Expanded(
                   child: Text(sentence, style: theme.textTheme.bodySmall),
                 ),
               ],
             ),
           ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         SizedBox(
           width: double.infinity,
           child: FilledButton(onPressed: onApply, child: Text('Apply $count')),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         SizedBox(
           width: double.infinity,
           child: TextButton(

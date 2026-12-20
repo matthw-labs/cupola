@@ -141,10 +141,10 @@ class StoragePoolRow extends StatelessWidget {
       onTap: onTap,
       child: InkWell(
         onTap: onTap,
-        borderRadius: AppRadius.borderRadiusSm,
+        borderRadius: AppRadius.borderRadiusChip,
         child: Padding(
           padding: EdgeInsets.only(
-            top: divided ? AppSpacing.md : AppSpacing.xs,
+            top: divided ? AppSpacing.l : AppSpacing.xs,
             bottom: AppSpacing.xs,
           ),
           child: Column(
@@ -185,7 +185,7 @@ class StoragePoolRow extends StatelessWidget {
               Wrap(
                 alignment: WrapAlignment.spaceBetween,
                 runSpacing: 2,
-                spacing: AppSpacing.sm,
+                spacing: AppSpacing.m,
                 children: [
                   if (capacity != null)
                     Text(
@@ -221,7 +221,7 @@ class StoragePoolRow extends StatelessWidget {
                 ],
               ),
               for (final disk in pool.disks) ...[
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
                 _DiskChip(text: disk),
               ],
             ],
@@ -253,15 +253,15 @@ class _DiskChip extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(minHeight: 40),
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
+        horizontal: AppSpacing.l,
+        vertical: AppSpacing.m,
       ),
       decoration: BoxDecoration(
         color: statusToneFill(
           scheme,
           StatusTone.warning,
         ).withValues(alpha: _wash),
-        borderRadius: AppRadius.borderRadiusMd,
+        borderRadius: AppRadius.borderRadiusControl,
       ),
       child: Row(
         children: [
@@ -270,7 +270,7 @@ class _DiskChip extends StatelessWidget {
             size: DesignTokens.sizeIconXs,
             color: ink,
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Expanded(
             child: Text(
               text,

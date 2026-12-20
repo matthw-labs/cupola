@@ -244,7 +244,7 @@ class _NpmSection extends ConsumerWidget {
               NpmSection.accessLists || NpmSection.auditLog => null,
             },
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           ...switch (section) {
             NpmSection.proxyHosts => _hostChildren(ref, banded: banded),
             NpmSection.certificates => _certificateChildren(
@@ -271,7 +271,7 @@ class _NpmSection extends ConsumerWidget {
         showChevron: false,
         subtitle: _proxyHostSubtitle(hostsAsync.asData?.value),
       ),
-      const SizedBox(height: AppSpacing.xxs),
+      const SizedBox(height: AppSpacing.x2s),
       _ProxyHostList(hostsAsync: hostsAsync),
       // The probe is partial by design: without this sentence a verdict column
       // that answered for eight rows and stayed blank for fifteen would read as
@@ -279,18 +279,18 @@ class _NpmSection extends ConsumerWidget {
       NpmUpstreamCoverageLine(
         report: report,
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
+          AppSpacing.gutter,
           AppSpacing.xs,
-          AppSpacing.lg,
+          AppSpacing.gutter,
           0,
         ),
       ),
-      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(height: AppSpacing.m),
       const SectionHeader(
         title: 'Redirections, 404s and streams',
         showChevron: false,
       ),
-      const SizedBox(height: AppSpacing.xxs),
+      const SizedBox(height: AppSpacing.x2s),
       _SimpleHostList(
         hostsAsync: lastReadUnderBand(
           ref.watch(npmOtherHostsProvider),
@@ -302,7 +302,7 @@ class _NpmSection extends ConsumerWidget {
 
   List<Widget> _certificateChildren(WidgetRef ref, {required bool banded}) => [
     const SectionHeader(title: 'Certificates', showChevron: false),
-    const SizedBox(height: AppSpacing.xxs),
+    const SizedBox(height: AppSpacing.x2s),
     _CertificateList(
       certsAsync: lastReadUnderBand(
         ref.watch(npmCertificatesProvider),
@@ -313,7 +313,7 @@ class _NpmSection extends ConsumerWidget {
 
   List<Widget> _accessListChildren(WidgetRef ref, {required bool banded}) => [
     const SectionHeader(title: 'Access lists', showChevron: false),
-    const SizedBox(height: AppSpacing.xxs),
+    const SizedBox(height: AppSpacing.x2s),
     _AccessListList(
       listsAsync: lastReadUnderBand(
         ref.watch(npmAccessListsProvider),
@@ -326,7 +326,7 @@ class _NpmSection extends ConsumerWidget {
     final account = ref.watch(npmAccountProvider).asData?.value;
     return [
       const SectionHeader(title: 'Audit log', showChevron: false),
-      const SizedBox(height: AppSpacing.xxs),
+      const SizedBox(height: AppSpacing.x2s),
       if (account != null && !account.isAdmin)
         const _NpmCapabilityNote(
           message:
@@ -349,7 +349,7 @@ class _NpmCapabilityNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(AppSpacing.lg),
+    padding: const EdgeInsets.all(AppSpacing.gutter),
     child: Text(
       message,
       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -466,12 +466,12 @@ class _NpmReadOnlyTile extends StatelessWidget {
     child: ExcludeSemantics(
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
+          horizontal: AppSpacing.gutter,
           vertical: AppSpacing.xs,
         ),
         child: ListTile(
           shape: RoundedRectangleBorder(
-            borderRadius: AppRadius.borderRadiusMd,
+            borderRadius: AppRadius.borderRadiusControl,
             side: BorderSide(
               color: Theme.of(context).colorScheme.outlineVariant,
             ),
@@ -523,16 +523,16 @@ class NpmDefaultAdminWarning extends ConsumerWidget {
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.m,
+        AppSpacing.gutter,
         0,
       ),
       child: Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.all(AppSpacing.l),
         decoration: BoxDecoration(
           color: tone.withValues(alpha: 0.12),
-          borderRadius: AppRadius.borderRadiusMd,
+          borderRadius: AppRadius.borderRadiusControl,
           border: Border.all(color: tone.withValues(alpha: 0.45)),
         ),
         child: Row(
@@ -573,8 +573,8 @@ class _ProxyHostList extends ConsumerWidget {
         if (hosts.isEmpty) {
           return const Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
+              horizontal: AppSpacing.gutter,
+              vertical: AppSpacing.l,
             ),
             child: Text('No proxy hosts configured.'),
           );
@@ -643,17 +643,17 @@ class _ProxyHostTile extends ConsumerWidget {
       explicitChildNodes: true,
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
+          horizontal: AppSpacing.gutter,
           vertical: AppSpacing.xs,
         ),
         child: Material(
           color: colorScheme.surface,
-          borderRadius: AppRadius.borderRadiusMd,
+          borderRadius: AppRadius.borderRadiusControl,
           child: Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: const EdgeInsets.all(AppSpacing.l),
             decoration: BoxDecoration(
               border: Border.all(color: colorScheme.outlineVariant),
-              borderRadius: AppRadius.borderRadiusMd,
+              borderRadius: AppRadius.borderRadiusControl,
             ),
             child: Row(
               children: [
@@ -662,7 +662,7 @@ class _ProxyHostTile extends ConsumerWidget {
                   height: 34,
                   decoration: BoxDecoration(
                     color: tone.withValues(alpha: 0.12),
-                    borderRadius: AppRadius.borderRadiusSm,
+                    borderRadius: AppRadius.borderRadiusChip,
                   ),
                   alignment: Alignment.center,
                   child: ExcludeSemantics(
@@ -835,8 +835,8 @@ class _CertificateList extends ConsumerWidget {
         if (certs.isEmpty) {
           return const Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
+              horizontal: AppSpacing.gutter,
+              vertical: AppSpacing.l,
             ),
             child: Text('No certificates.'),
           );
@@ -912,17 +912,17 @@ class _CertificateTile extends ConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: AppSpacing.gutter,
         vertical: AppSpacing.xs,
       ),
       child: Material(
         color: colorScheme.surface,
-        borderRadius: AppRadius.borderRadiusMd,
+        borderRadius: AppRadius.borderRadiusControl,
         child: Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.l),
           decoration: BoxDecoration(
             border: Border.all(color: colorScheme.outlineVariant),
-            borderRadius: AppRadius.borderRadiusMd,
+            borderRadius: AppRadius.borderRadiusControl,
           ),
           child: Row(
             children: [
@@ -1019,8 +1019,8 @@ class _SimpleHostList extends ConsumerWidget {
         if (hosts.isEmpty) {
           return const Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
+              horizontal: AppSpacing.gutter,
+              vertical: AppSpacing.l,
             ),
             child: Text('Nothing else configured.'),
           );
@@ -1056,17 +1056,17 @@ class _SimpleHostTile extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: AppSpacing.gutter,
         vertical: AppSpacing.xs,
       ),
       child: Material(
         color: colorScheme.surface,
-        borderRadius: AppRadius.borderRadiusMd,
+        borderRadius: AppRadius.borderRadiusControl,
         child: Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.l),
           decoration: BoxDecoration(
             border: Border.all(color: colorScheme.outlineVariant),
-            borderRadius: AppRadius.borderRadiusMd,
+            borderRadius: AppRadius.borderRadiusControl,
           ),
           child: Row(
             children: [
@@ -1090,7 +1090,7 @@ class _SimpleHostTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Flexible(
                 child: Text(
                   host.detail,

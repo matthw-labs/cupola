@@ -100,7 +100,7 @@ class AppEmptyState extends StatelessWidget {
             ),
           ),
         ),
-        SizedBox(height: compact ? AppSpacing.md : AppSpacing.lg),
+        SizedBox(height: compact ? AppSpacing.l : AppSpacing.gutter),
         Text(
           title,
           style:
@@ -111,7 +111,7 @@ class AppEmptyState extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
         if (message != null) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Text(
             message!,
             style: theme.textTheme.bodyMedium?.copyWith(
@@ -121,7 +121,7 @@ class AppEmptyState extends StatelessWidget {
           ),
         ],
         if (action != null) ...[
-          SizedBox(height: compact ? AppSpacing.lg : AppSpacing.xl),
+          SizedBox(height: compact ? AppSpacing.gutter : AppSpacing.x2l),
           action!,
         ],
       ],
@@ -141,8 +141,8 @@ class AppEmptyState extends StatelessWidget {
     return Center(
       child: Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: compact ? AppSpacing.xl : 40,
-          vertical: compact ? AppSpacing.xl : AppSpacing.xxl,
+          horizontal: compact ? AppSpacing.x2l : 40,
+          vertical: compact ? AppSpacing.x2l : AppSpacing.x3l,
         ),
         child: column,
       ),
@@ -216,7 +216,7 @@ class _InlineNote extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -235,7 +235,7 @@ class _InlineNote extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

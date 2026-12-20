@@ -153,7 +153,7 @@ class _ComingUpRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ServiceOverviewDay(day: event.day, now: now),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           ServiceOverviewArt(
             posterUrl: poster?.url,
             httpHeaders: poster?.headers,

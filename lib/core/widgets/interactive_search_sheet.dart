@@ -254,8 +254,8 @@ class _InteractiveSearchSheetState extends State<InteractiveSearchSheet> {
               : ListView.builder(
                   controller: widget.scrollController,
                   padding: const EdgeInsets.only(
-                    top: AppSpacing.sm,
-                    bottom: AppSpacing.xl,
+                    top: AppSpacing.m,
+                    bottom: AppSpacing.x2l,
                   ),
                   itemCount: filtered.length + (_showsRejections ? 1 : 0),
                   itemBuilder: (context, at) {
@@ -431,7 +431,7 @@ class _ReleaseToolbar extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: TextField(
             controller: searchController,
             onChanged: onQueryChanged,
@@ -464,24 +464,24 @@ class _ReleaseToolbar extends StatelessWidget {
               filled: true,
               fillColor: colorScheme.surfaceContainerHigh,
               contentPadding: const EdgeInsets.symmetric(
-                vertical: AppSpacing.md,
+                vertical: AppSpacing.l,
               ),
               border: OutlineInputBorder(
-                borderRadius: AppRadius.borderRadiusMd,
+                borderRadius: AppRadius.borderRadiusControl,
                 borderSide: BorderSide.none,
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: AppRadius.borderRadiusMd,
+                borderRadius: AppRadius.borderRadiusControl,
                 borderSide: BorderSide.none,
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: AppRadius.borderRadiusMd,
+                borderRadius: AppRadius.borderRadiusControl,
                 borderSide: BorderSide(color: colorScheme.primary),
               ),
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         _FilterChipRow(
           children: [
             _SortChip(
@@ -490,7 +490,7 @@ class _ReleaseToolbar extends StatelessWidget {
               onSelected: onSortChanged,
               onDirectionToggled: onDirectionToggled,
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             FilterChip(
               label: const Text('Approved only'),
               selected: approvedOnly,
@@ -508,7 +508,7 @@ class _ReleaseToolbar extends StatelessWidget {
             ),
             if (protocols.length > 1)
               for (final protocol in protocols) ...[
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 FilterChip(
                   label: Text(protocol.label),
                   selected: selectedProtocol == protocol,
@@ -521,21 +521,21 @@ class _ReleaseToolbar extends StatelessWidget {
                 ),
               ],
             if (indexers.length > 1) ...[
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               _IndexerChip(
                 indexers: indexers,
                 selected: selectedIndexer,
                 onChanged: onIndexerChanged,
               ),
             ],
-            const SizedBox(width: AppSpacing.xxl),
+            const SizedBox(width: AppSpacing.x3l),
           ],
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.sm,
-            AppSpacing.lg,
+            AppSpacing.gutter,
+            AppSpacing.m,
+            AppSpacing.gutter,
             0,
           ),
           child: Row(
@@ -558,7 +558,7 @@ class _ReleaseToolbar extends StatelessWidget {
                   label: const Text('Clear'),
                   style: TextButton.styleFrom(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm,
+                      horizontal: AppSpacing.m,
                     ),
                   ),
                 ),
@@ -642,7 +642,7 @@ class _FilterChipRowState extends State<_FilterChipRow> {
         child: ListView(
           controller: _controller,
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           children: widget.children,
         ),
       ),
@@ -686,7 +686,7 @@ class _SortChip extends StatelessWidget {
           child: Row(
             children: [
               Icon(type.icon, size: DesignTokens.sizeIcon),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Text(type.label),
               if (isActive) ...[
                 const Spacer(),
@@ -746,7 +746,7 @@ class _ChipShell extends StatelessWidget {
 
     return Container(
       height: 32,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
       decoration: ShapeDecoration(
         color: selected ? colorScheme.primary : room.fillQuiet,
         shape: StadiumBorder(
@@ -757,7 +757,7 @@ class _ChipShell extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: DesignTokens.sizeIconS, color: foreground),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Text(
             label,
             style: theme.textTheme.labelLarge?.copyWith(color: foreground),
@@ -835,7 +835,7 @@ class _IndexerChip extends StatelessWidget {
                 Icons.all_inclusive_rounded,
                 size: DesignTokens.sizeIcon,
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               const Text('All indexers'),
               if (selected == null) ...[
                 const Spacer(),
@@ -855,10 +855,10 @@ class _IndexerChip extends StatelessWidget {
             child: Row(
               children: [
                 const Icon(Icons.dns_outlined, size: DesignTokens.sizeIcon),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 Flexible(child: Text(indexer)),
                 if (indexer == selected) ...[
-                  const SizedBox(width: AppSpacing.sm),
+                  const SizedBox(width: AppSpacing.m),
                   Icon(
                     Icons.check_rounded,
                     size: DesignTokens.sizeIcon,
@@ -925,10 +925,10 @@ class _RejectionSummaryState extends State<_RejectionSummary> {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         AppSpacing.xs,
-        AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.m,
       ),
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -938,7 +938,7 @@ class _RejectionSummaryState extends State<_RejectionSummary> {
         ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
+            AppSpacing.gutter,
             AppSpacing.slabY,
             AppSpacing.xs,
             AppSpacing.xs,
@@ -948,7 +948,7 @@ class _RejectionSummaryState extends State<_RejectionSummary> {
             children: [
               Padding(
                 padding: const EdgeInsets.only(
-                  right: AppSpacing.md,
+                  right: AppSpacing.l,
                   bottom: AppSpacing.s,
                 ),
                 child: Text(
@@ -1015,7 +1015,7 @@ class _ReasonRow extends StatelessWidget {
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: 44),
-          padding: const EdgeInsets.only(right: AppSpacing.md),
+          padding: const EdgeInsets.only(right: AppSpacing.l),
           decoration: BoxDecoration(
             border: Border(top: BorderSide(color: room.hair)),
           ),
@@ -1043,7 +1043,7 @@ class _ReasonRow extends StatelessWidget {
                 ),
               ),
               if (count != null) ...[
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 Text(
                   '$count',
                   style: AppType.label.tabular.copyWith(
@@ -1088,7 +1088,7 @@ class _EmptyReleases extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(
         parent: ClampingScrollPhysics(),
       ),
-      padding: const EdgeInsets.all(AppSpacing.xl),
+      padding: const EdgeInsets.all(AppSpacing.x2l),
       children: [
         hasActiveFilters
             ? AppEmptyState.compact(

@@ -76,7 +76,7 @@ Future<MediaDetailValueOption<T>?> showMediaValueSheet<T>(
     accent: accent,
     // The search field keeps its own gutter, as it does on every screen.
     bodyPadding: searchable
-        ? const EdgeInsets.only(bottom: AppSpacing.lg)
+        ? const EdgeInsets.only(bottom: AppSpacing.gutter)
         : null,
     builder: (sheetContext) {
       Widget row(MediaDetailValueOption<T> option) => MediaValueOptionRow(
@@ -164,7 +164,7 @@ class _MediaValueSearchListState<T> extends State<MediaValueSearchList<T>> {
           onQueryChanged: (query) => setState(() => _query = query),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
@@ -275,7 +275,7 @@ class MediaValueOptionRow extends StatelessWidget {
               size: HeaderActionRow.glyphSize,
               color: isSelected ? selectedInk : colorScheme.onSurfaceVariant,
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -300,7 +300,7 @@ class MediaValueOptionRow extends StatelessWidget {
               ),
             ),
             if (meta case final meta?) ...[
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Text(
                 meta,
                 // Tabular, so a column of counts lines up digit by digit.

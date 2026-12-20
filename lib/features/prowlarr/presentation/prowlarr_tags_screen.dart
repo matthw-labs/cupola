@@ -52,7 +52,7 @@ class ProwlarrTagsScreen extends ConsumerWidget {
               title: _title,
               child: Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  padding: const EdgeInsets.all(AppSpacing.x2l),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -61,7 +61,7 @@ class ProwlarrTagsScreen extends ConsumerWidget {
                         'indexers.',
                         textAlign: TextAlign.center,
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.l),
                       FilledButton.icon(
                         onPressed: () => _create(context, ref),
                         icon: const Icon(
@@ -88,7 +88,7 @@ class ProwlarrTagsScreen extends ConsumerWidget {
             },
             child: ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              padding: const EdgeInsets.only(bottom: AppSpacing.m),
               // The page's name, then a row a tag.
               itemCount: sorted.length + 1,
               itemBuilder: (context, index) => index == 0
@@ -217,7 +217,7 @@ class ProwlarrTagsScreen extends ConsumerWidget {
               if (label.isNotEmpty) Navigator.of(context).pop(label);
             },
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           FilledButton(
             onPressed: () {
               final label = controller.text.trim();
@@ -258,20 +258,20 @@ class _TagRow extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: AppSpacing.gutter,
         vertical: AppSpacing.xs,
       ),
       child: Material(
         color: colorScheme.surface,
-        borderRadius: AppRadius.borderRadiusMd,
+        borderRadius: AppRadius.borderRadiusControl,
         child: InkWell(
           onTap: onRename,
-          borderRadius: AppRadius.borderRadiusMd,
+          borderRadius: AppRadius.borderRadiusControl,
           child: Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: const EdgeInsets.all(AppSpacing.l),
             decoration: BoxDecoration(
               border: Border.all(color: colorScheme.outlineVariant),
-              borderRadius: AppRadius.borderRadiusMd,
+              borderRadius: AppRadius.borderRadiusControl,
             ),
             child: Row(
               children: [

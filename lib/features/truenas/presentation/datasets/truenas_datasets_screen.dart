@@ -42,18 +42,18 @@ class TrueNasDatasetsScreen extends ConsumerWidget {
             : ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: EdgeInsets.fromLTRB(
-                  AppSpacing.lg + ServiceTabWell.insetOf(context),
-                  AppSpacing.md,
-                  AppSpacing.lg + ServiceTabWell.insetOf(context),
+                  AppSpacing.gutter + ServiceTabWell.insetOf(context),
+                  AppSpacing.l,
+                  AppSpacing.gutter + ServiceTabWell.insetOf(context),
                   FloatingNavBarMetrics.getScrollViewBottomPadding(context),
                 ),
                 children: [
                   for (final root in roots)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                      padding: const EdgeInsets.only(bottom: AppSpacing.m),
                       child: AppCard.surfaceOutlined(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.sm,
+                          horizontal: AppSpacing.m,
                           vertical: AppSpacing.xs,
                         ),
                         child: Material(
@@ -104,7 +104,7 @@ class _DatasetNode extends StatelessWidget {
           size: DesignTokens.sizeIcon,
           color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.m),
         Expanded(
           child: Text(
             depth == 0 ? dataset.id : dataset.shortName,
@@ -184,7 +184,7 @@ class DatasetCreateButton extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Icons.add_rounded, size: DesignTokens.sizeIcon),
-              SizedBox(width: AppSpacing.sm),
+              SizedBox(width: AppSpacing.m),
               Text('New dataset'),
             ],
           ),

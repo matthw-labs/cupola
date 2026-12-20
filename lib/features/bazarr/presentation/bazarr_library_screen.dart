@@ -282,16 +282,16 @@ class _BazarrLibraryTabState extends ConsumerState<_BazarrLibraryTab> {
     if (_initialLoading) {
       return ListView.separated(
         padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.md + widget.topPadding + MediaQuery.paddingOf(context).top,
-          AppSpacing.lg,
-          AppSpacing.md,
+          AppSpacing.gutter,
+          AppSpacing.l + widget.topPadding + MediaQuery.paddingOf(context).top,
+          AppSpacing.gutter,
+          AppSpacing.l,
         ),
         itemCount: 8,
-        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.m),
         itemBuilder: (_, _) => ShimmerPlaceholder(
           height: 64,
-          borderRadius: AppRadius.borderRadiusMd,
+          borderRadius: AppRadius.borderRadiusControl,
         ),
       );
     }
@@ -338,13 +338,13 @@ class _BazarrLibraryTabState extends ConsumerState<_BazarrLibraryTab> {
         controller: _scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.md + widget.topPadding + MediaQuery.paddingOf(context).top,
-          AppSpacing.lg,
-          AppSpacing.md,
+          AppSpacing.gutter,
+          AppSpacing.l + widget.topPadding + MediaQuery.paddingOf(context).top,
+          AppSpacing.gutter,
+          AppSpacing.l,
         ),
         itemCount: header + _items.length + (hasMore || footerError ? 1 : 0),
-        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.m),
         itemBuilder: (context, index) {
           // The rows stay up under the line: a failed pull or page says so
           // rather than leaving the list to look current.
@@ -353,7 +353,7 @@ class _BazarrLibraryTabState extends ConsumerState<_BazarrLibraryTab> {
           if (rowIndex >= _items.length) {
             if (footerError) return _failureLine();
             return Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
               child: Center(
                 child: _loadingMore
                     ? const CircularProgressIndicator(strokeWidth: 2.4)
@@ -423,15 +423,15 @@ class _BazarrLibraryRow extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     return Material(
       color: colorScheme.surface,
-      borderRadius: AppRadius.borderRadiusMd,
+      borderRadius: AppRadius.borderRadiusControl,
       child: InkWell(
-        borderRadius: AppRadius.borderRadiusMd,
+        borderRadius: AppRadius.borderRadiusControl,
         onTap: () => _openEntry(context),
         child: Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.l),
           decoration: BoxDecoration(
             border: Border.all(color: colorScheme.outlineVariant),
-            borderRadius: AppRadius.borderRadiusMd,
+            borderRadius: AppRadius.borderRadiusControl,
           ),
           child: Row(
             children: [
@@ -440,7 +440,7 @@ class _BazarrLibraryRow extends StatelessWidget {
                 height: 38,
                 decoration: BoxDecoration(
                   color: colorScheme.surfaceContainerHighest,
-                  borderRadius: AppRadius.borderRadiusSm,
+                  borderRadius: AppRadius.borderRadiusChip,
                 ),
                 alignment: Alignment.center,
                 child: Text(
@@ -448,7 +448,7 @@ class _BazarrLibraryRow extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

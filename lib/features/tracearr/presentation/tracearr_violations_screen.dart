@@ -133,7 +133,7 @@ class _TracearrViolationsScreenState
           // Whole, not a row to scroll: four answers, and a severity scrolled
           // off the edge is one that cannot be chosen.
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
             child: SelectionPills<TracearrSeverity?>.wrap(
               values: const [
                 null,
@@ -200,10 +200,10 @@ class _UserFilterLine extends ConsumerWidget {
         : "Only $name's violations";
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.m,
       ),
       child: Row(
         children: [

@@ -45,7 +45,7 @@ class TrueNasDiskScreen extends ConsumerWidget {
             ? ListView(
                 children: const [
                   Padding(
-                    padding: EdgeInsets.all(AppSpacing.xl),
+                    padding: EdgeInsets.all(AppSpacing.x2l),
                     child: Text('Disk not found.'),
                   ),
                 ],
@@ -88,15 +88,15 @@ class _DiskBody extends ConsumerWidget {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.md,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.l,
+        AppSpacing.gutter,
         FloatingNavBarMetrics.getScrollViewBottomPadding(context),
       ),
       children: [
         if (alerts.hasError)
           Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            padding: const EdgeInsets.only(bottom: AppSpacing.l),
             child: InlineErrorRetry(
               message: sectionFailureMessage(
                 ServiceKey.truenas,
@@ -118,12 +118,12 @@ class _DiskBody extends ConsumerWidget {
             canScrub:
                 loadedPool != null && !loadedPool.isScanning && disk.inPool,
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
         ],
         _TemperatureSection(disk: disk),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         SectionHeader.flush(title: 'Disk', showChevron: false),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         AppCard.surfaceOutlined(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -198,7 +198,7 @@ class _FaultCard extends ConsumerWidget {
                 size: DesignTokens.sizeIcon,
                 color: amber,
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -213,7 +213,7 @@ class _FaultCard extends ConsumerWidget {
             ],
           ),
           if (count != null) ...[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             TrueNasInfoRow(label: 'Disk reports', value: errorCountWord(count)),
             if (disk.inPool) ...[
               TrueNasInfoRow(
@@ -224,7 +224,7 @@ class _FaultCard extends ConsumerWidget {
             ],
           ],
           if (count != null && canScrub && pool != null) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             SizedBox(
               width: double.infinity,
               child: trueNasGatedButton(
@@ -269,7 +269,7 @@ class _TemperatureSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionHeader.flush(title: 'Temperature', showChevron: false),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         AppCard.surfaceOutlined(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

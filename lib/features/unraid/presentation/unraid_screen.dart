@@ -278,9 +278,9 @@ class _UnraidSection extends ConsumerWidget {
       children: [
         Padding(
           padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg + well,
+            AppSpacing.gutter + well,
             topPadding,
-            AppSpacing.lg + well,
+            AppSpacing.gutter + well,
             AppSpacing.xs,
           ),
           child: PageTabs<UnraidView>(
@@ -655,7 +655,7 @@ class _NotificationsTabState extends ConsumerState<_NotificationsTab> {
         Padding(
           // On the rows' gutter: the pills are the tab's header row, and a
           // header that starts 16pt left of its list reads as another page's.
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: Row(
             children: [
               Expanded(
@@ -740,10 +740,10 @@ class _NotificationList extends ConsumerWidget {
                   alignment: Alignment.centerLeft,
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.lg,
+                      AppSpacing.gutter,
                       AppSpacing.xs,
-                      AppSpacing.lg,
-                      AppSpacing.sm,
+                      AppSpacing.gutter,
+                      AppSpacing.m,
                     ),
                     child: Text(
                       note,
@@ -917,7 +917,7 @@ class _UnraidTile extends StatelessWidget {
     button: onTap != null,
     child: Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: AppSpacing.gutter,
         vertical: AppSpacing.xs,
       ),
       // The ink is the pointer's; the row's own node above carries the name,
@@ -926,15 +926,15 @@ class _UnraidTile extends StatelessWidget {
       // the ripple to the row's corner.
       child: Material(
         type: MaterialType.transparency,
-        borderRadius: AppRadius.borderRadiusMd,
+        borderRadius: AppRadius.borderRadiusControl,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          borderRadius: AppRadius.borderRadiusMd,
+          borderRadius: AppRadius.borderRadiusControl,
           onTap: onTap,
           excludeFromSemantics: true,
           child: ListTile(
             shape: RoundedRectangleBorder(
-              borderRadius: AppRadius.borderRadiusMd,
+              borderRadius: AppRadius.borderRadiusControl,
               side: BorderSide(
                 color: Theme.of(context).colorScheme.outlineVariant,
               ),
@@ -997,7 +997,7 @@ class _ParitySection extends ConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: AppSpacing.gutter,
         vertical: AppSpacing.xs,
       ),
       child: AppCard.surfaceOutlined(
@@ -1013,7 +1013,7 @@ class _ParitySection extends ConsumerWidget {
               style: theme.textTheme.titleSmall!.weight(FontWeight.w600),
             ),
             if (running && percent != null) ...[
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
               ClipRRect(
                 borderRadius: BorderRadius.circular(3),
                 child: LinearProgressIndicator(
@@ -1053,7 +1053,7 @@ class _ParitySection extends ConsumerWidget {
                 errorColor: amber,
               ),
             ],
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             _controls(
               context,
               ref,
@@ -1141,7 +1141,7 @@ class _ParitySection extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           primary,
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           cancel,
         ],
       );
@@ -1149,7 +1149,7 @@ class _ParitySection extends ConsumerWidget {
     return Row(
       children: [
         Expanded(child: primary),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.m),
         Expanded(child: cancel),
       ],
     );
@@ -1307,21 +1307,21 @@ class _DiskTile extends StatelessWidget {
       child: ExcludeSemantics(
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
+            horizontal: AppSpacing.gutter,
             vertical: AppSpacing.xs,
           ),
           child: Material(
             color: colorScheme.surface,
-            borderRadius: AppRadius.borderRadiusMd,
+            borderRadius: AppRadius.borderRadiusControl,
             child: InkWell(
-              borderRadius: AppRadius.borderRadiusMd,
+              borderRadius: AppRadius.borderRadiusControl,
               excludeFromSemantics: true,
               onTap: onTap,
               child: Container(
-                padding: const EdgeInsets.all(AppSpacing.md),
+                padding: const EdgeInsets.all(AppSpacing.l),
                 decoration: BoxDecoration(
                   border: Border.all(color: colorScheme.outlineVariant),
-                  borderRadius: AppRadius.borderRadiusMd,
+                  borderRadius: AppRadius.borderRadiusControl,
                 ),
                 child: Row(
                   children: [
@@ -1330,7 +1330,7 @@ class _DiskTile extends StatelessWidget {
                       height: 34,
                       decoration: BoxDecoration(
                         color: ServiceKey.unraid.accent.withValues(alpha: 0.12),
-                        borderRadius: AppRadius.borderRadiusSm,
+                        borderRadius: AppRadius.borderRadiusChip,
                       ),
                       alignment: Alignment.center,
                       child: Icon(
@@ -1392,7 +1392,7 @@ class _DiskTile extends StatelessWidget {
                       ),
                     ),
                     if (!stacked) ...[
-                      const SizedBox(width: AppSpacing.sm),
+                      const SizedBox(width: AppSpacing.m),
                       reading,
                     ],
                   ],
@@ -1503,24 +1503,24 @@ class _ContainerTile extends ConsumerWidget {
       button: container.id.isNotEmpty,
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
+          horizontal: AppSpacing.gutter,
           vertical: AppSpacing.xs,
         ),
         child: Material(
           color: colorScheme.surface,
-          borderRadius: AppRadius.borderRadiusMd,
+          borderRadius: AppRadius.borderRadiusControl,
           child: InkWell(
-            borderRadius: AppRadius.borderRadiusMd,
+            borderRadius: AppRadius.borderRadiusControl,
             excludeFromSemantics: true,
             onTap: container.id.isEmpty
                 ? null
                 : () =>
                       context.push(ServiceRoutes.unraidContainer(container.id)),
             child: Container(
-              padding: const EdgeInsets.all(AppSpacing.md),
+              padding: const EdgeInsets.all(AppSpacing.l),
               decoration: BoxDecoration(
                 border: Border.all(color: colorScheme.outlineVariant),
-                borderRadius: AppRadius.borderRadiusMd,
+                borderRadius: AppRadius.borderRadiusControl,
               ),
               child: Row(
                 children: [
@@ -1530,7 +1530,7 @@ class _ContainerTile extends ConsumerWidget {
                       height: 34,
                       decoration: BoxDecoration(
                         color: tone.withValues(alpha: 0.12),
-                        borderRadius: AppRadius.borderRadiusSm,
+                        borderRadius: AppRadius.borderRadiusChip,
                       ),
                       alignment: Alignment.center,
                       child: Icon(

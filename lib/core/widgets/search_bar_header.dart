@@ -71,10 +71,10 @@ class SearchBarHeader extends StatefulWidget {
     this.cancelLabel = 'Cancel',
     this.label = 'Search',
     this.padding = const EdgeInsets.fromLTRB(
-      AppSpacing.lg,
-      AppSpacing.sm,
-      AppSpacing.lg,
-      AppSpacing.lg,
+      AppSpacing.gutter,
+      AppSpacing.m,
+      AppSpacing.gutter,
+      AppSpacing.gutter,
     ),
   });
 
@@ -189,7 +189,7 @@ class _SearchBarHeaderState extends State<SearchBarHeader> {
             hintText: widget.hintText,
             autoFocus: widget.autofocus,
             leading: Padding(
-              padding: const EdgeInsets.only(left: AppSpacing.sm),
+              padding: const EdgeInsets.only(left: AppSpacing.m),
               child: Icon(
                 Icons.search_rounded,
                 size: DesignTokens.sizeIcon,
@@ -225,7 +225,7 @@ class _SearchBarHeaderState extends State<SearchBarHeader> {
             // caret.
             shape: WidgetStateProperty.resolveWith(
               (states) => RoundedRectangleBorder(
-                borderRadius: AppRadius.borderRadiusMd,
+                borderRadius: AppRadius.borderRadiusControl,
                 side: states.contains(WidgetState.focused)
                     ? BorderSide(
                         color: CupolaRoom.of(context).focus,
@@ -236,7 +236,7 @@ class _SearchBarHeaderState extends State<SearchBarHeader> {
             ),
             constraints: const BoxConstraints(minHeight: 52),
             padding: WidgetStateProperty.all(
-              const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              const EdgeInsets.symmetric(horizontal: AppSpacing.m),
             ),
           ),
         ),
@@ -268,7 +268,7 @@ class _SearchBarHeaderState extends State<SearchBarHeader> {
             style: TextButton.styleFrom(
               minimumSize: const Size(44, 44),
               visualDensity: VisualDensity.standard,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
               foregroundColor: Theme.of(context).colorScheme.onSurface,
               textStyle: AppType.button,
             ),

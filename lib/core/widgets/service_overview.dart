@@ -280,9 +280,9 @@ class ServiceOverviewSection extends StatelessWidget {
               onTap: open,
               rail: arrows,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             child,
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
           ],
         ),
       );
@@ -291,10 +291,10 @@ class ServiceOverviewSection extends StatelessWidget {
     if (_queue) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
+          AppSpacing.gutter,
           0,
-          AppSpacing.lg,
-          AppSpacing.lg,
+          AppSpacing.gutter,
+          AppSpacing.gutter,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -307,14 +307,12 @@ class ServiceOverviewSection extends StatelessWidget {
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(44, 44),
                   visualDensity: VisualDensity.standard,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
                 ),
                 child: const Text('Open queue'),
               ),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             DecoratedBox(
               decoration: BoxDecoration(
                 color: room.door,
@@ -323,9 +321,9 @@ class ServiceOverviewSection extends StatelessWidget {
               ),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.md,
-                  AppSpacing.md,
-                  AppSpacing.md,
+                  AppSpacing.l,
+                  AppSpacing.l,
+                  AppSpacing.l,
                   0,
                 ),
                 child: child,
@@ -337,10 +335,10 @@ class ServiceOverviewSection extends StatelessWidget {
     }
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.md,
+        AppSpacing.gutter,
+        AppSpacing.l,
       ),
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -356,16 +354,16 @@ class ServiceOverviewSection extends StatelessWidget {
                 Positioned.fill(child: SlabLight(art: light)),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
-                  AppSpacing.md,
-                  AppSpacing.lg,
-                  AppSpacing.md,
+                  AppSpacing.gutter,
+                  AppSpacing.l,
+                  AppSpacing.gutter,
+                  AppSpacing.l,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     header,
-                    const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.m),
                     child,
                   ],
                 ),
@@ -545,7 +543,7 @@ class ServiceOverviewRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         leading,
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.m),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -578,7 +576,7 @@ class ServiceOverviewRow extends StatelessWidget {
                   ),
               ],
               if (progress case final value?) ...[
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
                 LinearProgressIndicator(
                   value: value.clamp(0.0, 1.0),
                   minHeight: 3,
@@ -594,7 +592,7 @@ class ServiceOverviewRow extends StatelessWidget {
           ),
         ),
         if (trailing != null) ...[
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: _trailingMaxWidth),
             child: Text(
@@ -622,7 +620,7 @@ class ServiceOverviewRow extends StatelessWidget {
         label: spoken,
         excludeSemantics: true,
         child: Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.md),
+          padding: const EdgeInsets.only(bottom: AppSpacing.l),
           child: lines,
         ),
       );
@@ -640,20 +638,20 @@ class ServiceOverviewRow extends StatelessWidget {
       onTap: door,
       child: InkWell(
         onTap: door,
-        borderRadius: AppRadius.borderRadiusSm,
+        borderRadius: AppRadius.borderRadiusChip,
         // The name and the tap are the node above's.
         excludeFromSemantics: true,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: _doorMinHeight),
           child: ExcludeSemantics(
             child: Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              padding: const EdgeInsets.only(bottom: AppSpacing.l),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(child: lines),
                   if (verb == null) ...[
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     Icon(
                       Icons.chevron_right_rounded,
                       size: DesignTokens.sizeIcon,
@@ -677,7 +675,7 @@ class ServiceOverviewRow extends StatelessWidget {
       verb.remedy ? _withRemedy(body, verb) : _beside(body, verb);
 
   /// Where a row's words start: the attention rows' 18pt glyph and its gap.
-  static const double _wordsInset = 18 + AppSpacing.sm;
+  static const double _wordsInset = 18 + AppSpacing.m;
 
   /// [body], then [verb] in the amber fill under its words.
   static Widget _withRemedy(Widget body, ServiceOverviewRowAction verb) =>
@@ -688,7 +686,7 @@ class ServiceOverviewRow extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(
               left: _wordsInset,
-              bottom: AppSpacing.md,
+              bottom: AppSpacing.l,
             ),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
@@ -749,7 +747,7 @@ class _RowActionButton extends StatelessWidget {
       style: TextButton.styleFrom(
         foregroundColor: theme.colorScheme.primary,
         minimumSize: const Size(56, _doorMinHeight),
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
         // Pinned: the desktop picks compact by itself, and compact cancels
         // `minimumSize` (44 declared, 40 measured).
         visualDensity: VisualDensity.standard,
@@ -841,7 +839,7 @@ class _InitialsPlate extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: room.fillStrong,
-        borderRadius: AppRadius.borderRadiusSm,
+        borderRadius: AppRadius.borderRadiusChip,
         border: Border.all(color: room.edge),
       ),
       child: Center(
@@ -944,7 +942,7 @@ class ServiceOverviewRowsSkeleton extends StatelessWidget {
       children: [
         for (var i = 0; i < rows; i++)
           Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            padding: const EdgeInsets.only(bottom: AppSpacing.l),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1081,10 +1079,10 @@ class ServiceOverviewIdentity extends ConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
-        AppSpacing.md,
+        AppSpacing.gutter,
+        AppSpacing.m,
+        AppSpacing.gutter,
+        AppSpacing.l,
       ),
       child: Semantics(
         container: true,
@@ -1101,7 +1099,7 @@ class ServiceOverviewIdentity extends ConsumerWidget {
         // where it is and what it runs. Tone and word both, because colour is
         // not information: the word is the channel that always works.
         child: Wrap(
-          spacing: AppSpacing.sm,
+          spacing: AppSpacing.m,
           runSpacing: AppSpacing.xs,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
@@ -1146,12 +1144,12 @@ class _LensChip extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
+        horizontal: AppSpacing.m,
         vertical: 2,
       ),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainer,
-        borderRadius: AppRadius.borderRadiusSm,
+        borderRadius: AppRadius.borderRadiusChip,
         border: Border.all(color: colorScheme.outlineVariant),
       ),
       child: Text(
@@ -1630,10 +1628,10 @@ class ServiceOverviewUnanswered extends ConsumerWidget {
     };
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.m,
+        AppSpacing.gutter,
+        AppSpacing.gutter,
       ),
       child: InlineErrorRetry.flush(
         message: message,
@@ -1673,10 +1671,10 @@ class ServiceOverviewOnlyAtHome extends ConsumerWidget {
         service.title;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.m,
+        AppSpacing.gutter,
+        AppSpacing.gutter,
       ),
       // On the page column, its glyph under the identity line's first fact.
       child: InlineErrorRetry.flush(
@@ -2034,7 +2032,7 @@ class ServicePosterRail<T> extends ConsumerWidget {
         child: ListView.separated(
           controller: RailArrows.controllerOf(context),
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           itemCount: items.length,
           separatorBuilder: (_, _) =>
               const SizedBox(width: AppSpacing.carouselGap),
@@ -2183,13 +2181,13 @@ class DownloadOverviewNotice extends StatelessWidget {
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.gutter,
       ),
       child: Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.all(AppSpacing.l),
         decoration: BoxDecoration(
           color: room.door,
           border: Border.all(color: room.hair),
@@ -2204,7 +2202,7 @@ class DownloadOverviewNotice extends StatelessWidget {
                   color: tone,
                   size: DesignTokens.sizeIconS,
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 Expanded(
                   child: Semantics(
                     container: true,
@@ -2248,8 +2246,8 @@ class DownloadOverviewNotice extends StatelessWidget {
             return BesideOrBelow(
               lead: words,
               trailing: review,
-              minLead: BesideOrBelow.sentenceMeasure(em) + 18 + AppSpacing.sm,
-              gap: AppSpacing.sm,
+              minLead: BesideOrBelow.sentenceMeasure(em) + 18 + AppSpacing.m,
+              gap: AppSpacing.m,
             );
           },
         ),

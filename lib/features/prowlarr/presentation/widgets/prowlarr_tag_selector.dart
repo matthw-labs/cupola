@@ -98,8 +98,8 @@ class _ProwlarrTagSelectorState extends ConsumerState<ProwlarrTagSelector> {
           )
         else
           Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
+            spacing: AppSpacing.m,
+            runSpacing: AppSpacing.m,
             children: [
               for (final tag in tags)
                 _TagToggle(
@@ -109,7 +109,7 @@ class _ProwlarrTagSelectorState extends ConsumerState<ProwlarrTagSelector> {
                 ),
             ],
           ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         TextField(
           controller: _controller,
           textInputAction: TextInputAction.done,
@@ -120,7 +120,7 @@ class _ProwlarrTagSelectorState extends ConsumerState<ProwlarrTagSelector> {
             hintText: 'e.g. italian',
             suffixIcon: _creating
                 ? const Padding(
-                    padding: EdgeInsets.all(AppSpacing.md),
+                    padding: EdgeInsets.all(AppSpacing.l),
                     child: SizedBox(
                       width: 16,
                       height: 16,
@@ -160,14 +160,14 @@ class _TagToggle extends StatelessWidget {
       color: selected
           ? ServiceKey.prowlarr.accent.withValues(alpha: 0.16)
           : colorScheme.surfaceContainerHighest,
-      borderRadius: AppRadius.borderRadiusFull,
+      borderRadius: AppRadius.borderRadiusPill,
       child: InkWell(
         onTap: onTap,
-        borderRadius: AppRadius.borderRadiusFull,
+        borderRadius: AppRadius.borderRadiusPill,
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
+            horizontal: AppSpacing.l,
+            vertical: AppSpacing.m,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

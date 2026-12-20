@@ -15,10 +15,10 @@ import 'package:cupola/features/import/presentation/manual_import_widgets.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 const _rowMargin = EdgeInsets.fromLTRB(
-  AppSpacing.lg,
+  AppSpacing.gutter,
   0,
-  AppSpacing.lg,
-  AppSpacing.sm,
+  AppSpacing.gutter,
+  AppSpacing.m,
 );
 
 /// A short positional code: `S2 E1`, a year, a track number.
@@ -34,12 +34,12 @@ class IdentityCodeChip extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
+        horizontal: AppSpacing.m,
         vertical: 1,
       ),
       decoration: BoxDecoration(
         color: accent.withValues(alpha: 0.14),
-        borderRadius: AppRadius.borderRadiusSm,
+        borderRadius: AppRadius.borderRadiusChip,
       ),
       child: Text(
         code,
@@ -113,10 +113,10 @@ class ReadyGroupHeader extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         AppSpacing.xs,
-        AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.m,
       ),
       child: Row(
         children: [
@@ -124,7 +124,7 @@ class ReadyGroupHeader extends StatelessWidget {
           // offer, and a permanently empty checkbox beside it would read as a
           // control that does nothing.
           if (sweepTotal == 0)
-            const SizedBox(width: AppSpacing.lg)
+            const SizedBox(width: AppSpacing.gutter)
           else
             Semantics(
               label: 'Select all $sweepTotal files of $title',
@@ -155,10 +155,10 @@ class ReadyGroupHeader extends StatelessWidget {
               child: InkWell(
                 onTap: onToggleExpanded,
                 excludeFromSemantics: true,
-                borderRadius: AppRadius.borderRadiusSm,
+                borderRadius: AppRadius.borderRadiusChip,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    vertical: AppSpacing.sm,
+                    vertical: AppSpacing.m,
                     horizontal: AppSpacing.xs,
                   ),
                   child: Row(
@@ -350,9 +350,9 @@ class MatchedFileRow extends StatelessWidget {
       child: AppCard.surfaceOutlined(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.xs,
-          AppSpacing.sm,
-          AppSpacing.sm,
-          AppSpacing.sm,
+          AppSpacing.m,
+          AppSpacing.m,
+          AppSpacing.m,
         ),
         // An imported row sits one step *down* the ladder, the same move
         // DESIGN.md uses for an unlit service cell, and the reason it reads as
@@ -422,7 +422,7 @@ class MatchedFileRow extends StatelessWidget {
                             code: identity.code!,
                             accent: service.accent,
                           ),
-                          const SizedBox(width: AppSpacing.sm),
+                          const SizedBox(width: AppSpacing.m),
                         ],
                         Expanded(
                           child: Text(
@@ -463,14 +463,14 @@ class MatchedFileRow extends StatelessWidget {
                       style: dimStyle,
                     ),
                     if (warning != null) ...[
-                      const SizedBox(height: AppSpacing.sm),
+                      const SizedBox(height: AppSpacing.m),
                       RowNote.warning(text: warning),
                     ],
                     // Only once ticked: the consequence of a re-import is worth
                     // spelling out, and spelling it out on every imported row
                     // would be a paragraph of advice nobody asked for.
                     if (reimporting) ...[
-                      const SizedBox(height: AppSpacing.sm),
+                      const SizedBox(height: AppSpacing.m),
                       RowNote.info(
                         text:
                             'Re-importing replaces the copy '
@@ -481,7 +481,7 @@ class MatchedFileRow extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             StatusBadge(info: info, excludeFromSemantics: true),
           ],
         ),
@@ -517,12 +517,12 @@ class RowNote extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
+        horizontal: AppSpacing.m,
         vertical: AppSpacing.xs,
       ),
       decoration: BoxDecoration(
         color: tone.withValues(alpha: 0.1),
-        borderRadius: AppRadius.borderRadiusSm,
+        borderRadius: AppRadius.borderRadiusChip,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -578,9 +578,9 @@ class AttentionFileRow extends StatelessWidget {
       child: AppCard.surfaceOutlined(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.xs,
-          AppSpacing.sm,
-          AppSpacing.md,
-          AppSpacing.sm,
+          AppSpacing.m,
+          AppSpacing.l,
+          AppSpacing.m,
         ),
         borderColor: picked ? service.accent.withValues(alpha: 0.45) : null,
         backgroundColor: picked ? service.accent.withValues(alpha: 0.06) : null,
@@ -632,7 +632,7 @@ class AttentionFileRow extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             StatusBadge(info: info, excludeFromSemantics: true),
             // The affordance that says this row opens something. Neutral, not
             // the status tone: a red chevron reads as a second alarm rather
@@ -668,8 +668,8 @@ class OtherFileRow extends StatelessWidget {
       padding: _rowMargin,
       child: AppCard.filled(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
+          horizontal: AppSpacing.l,
+          vertical: AppSpacing.m,
         ),
         backgroundColor: colorScheme.surfaceContainerLow,
         semanticLabel: item.fileName,
@@ -695,7 +695,7 @@ class OtherFileRow extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Text(
               'Not imported',
               style: theme.textTheme.labelSmall?.copyWith(
@@ -740,8 +740,8 @@ class InFlightFileRow extends StatelessWidget {
       padding: _rowMargin,
       child: AppCard.filled(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
+          horizontal: AppSpacing.l,
+          vertical: AppSpacing.m,
         ),
         backgroundColor: colorScheme.surfaceContainerLow,
         semanticLabel: [
@@ -768,7 +768,7 @@ class InFlightFileRow extends StatelessWidget {
                       color: tone,
                     ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -786,7 +786,7 @@ class InFlightFileRow extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             StatusBadge(info: info, excludeFromSemantics: true),
           ],
         ),
@@ -833,8 +833,8 @@ class ImportChoiceRow extends StatelessWidget {
           child: Container(
             constraints: const BoxConstraints(minHeight: 48),
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.sm,
-              vertical: AppSpacing.md,
+              horizontal: AppSpacing.m,
+              vertical: AppSpacing.l,
             ),
             child: Row(
               children: [
@@ -850,7 +850,7 @@ class ImportChoiceRow extends StatelessWidget {
                         ),
                   ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 SizedBox(
                   width: 24,
                   height: 24,

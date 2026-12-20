@@ -259,12 +259,12 @@ void main() {
         // of them.
         expect(
           tile.right - figure.right,
-          closeTo(AppSpacing.lg + AppSpacing.md, 1),
+          closeTo(AppSpacing.gutter + AppSpacing.l, 1),
         );
         // The status label follows the 6pt dot and its gap.
         expect(
           stateLabel.left - title.right,
-          closeTo(AppSpacing.sm + 6 + AppSpacing.xs, 1),
+          closeTo(AppSpacing.m + 6 + AppSpacing.xs, 1),
         );
       },
     );

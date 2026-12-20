@@ -110,7 +110,7 @@ class DesktopNavRail extends StatelessWidget {
         ),
         child: compact
             ? Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
                 child: Column(
                   children: [
                     for (var i = 0; i < destinations.length; i++)
@@ -118,7 +118,7 @@ class DesktopNavRail extends StatelessWidget {
                         padding: EdgeInsets.only(
                           bottom: i == destinations.length - 1
                               ? 0
-                              : AppSpacing.sm,
+                              : AppSpacing.m,
                         ),
                         child: _RailItem(
                           destination: destinations[i],
@@ -151,7 +151,7 @@ class DesktopNavRail extends StatelessWidget {
   Widget _full(BuildContext context, Color dim) => Padding(
     padding: const EdgeInsets.symmetric(
       horizontal: AppSpacing.row,
-      vertical: AppSpacing.sm,
+      vertical: AppSpacing.m,
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -161,7 +161,7 @@ class DesktopNavRail extends StatelessWidget {
           child: services.isEmpty
               ? const SizedBox.shrink()
               : ListView(
-                  padding: const EdgeInsets.only(top: AppSpacing.sm),
+                  padding: const EdgeInsets.only(top: AppSpacing.m),
                   children: [
                     for (final domain in ServiceDomain.values)
                       ..._domainRows(context, domain, dim),
@@ -169,7 +169,7 @@ class DesktopNavRail extends StatelessWidget {
                 ),
         ),
         if (footer case final footer?) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           footer,
           const SizedBox(height: AppSpacing.xs),
         ],
@@ -233,7 +233,7 @@ class DesktopNavRail extends StatelessWidget {
       Padding(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.row,
-          AppSpacing.md,
+          AppSpacing.l,
           AppSpacing.row,
           AppSpacing.xs,
         ),
@@ -400,7 +400,7 @@ class _SidebarItemState extends State<_SidebarItem> {
                 color: widget.selected
                     ? room.fillStrong
                     : (_hovered ? room.fillQuiet : Colors.transparent),
-                borderRadius: BorderRadius.circular(AppRadius.sm),
+                borderRadius: BorderRadius.circular(AppRadius.chip),
               ),
               child: Row(
                 children: [
@@ -436,11 +436,11 @@ class _SidebarItemState extends State<_SidebarItem> {
                         : name,
                   ),
                   if (badge != null) ...[
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     _RailBadge(label: badge),
                   ],
                   if (count != null) ...[
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     _CountPill(
                       key: ValueKey('desktop-rail-count-${widget.label}'),
                       label: count,
@@ -448,7 +448,7 @@ class _SidebarItemState extends State<_SidebarItem> {
                     ),
                   ],
                   if (figure != null) ...[
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     Text(
                       figure,
                       textScaler: _SidebarItem.scalerOf(context),
@@ -460,7 +460,7 @@ class _SidebarItemState extends State<_SidebarItem> {
                     ),
                   ],
                   if (shortcut != null) ...[
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     Text(
                       shortcut,
                       textScaler: _SidebarItem.scalerOf(context),
@@ -472,7 +472,7 @@ class _SidebarItemState extends State<_SidebarItem> {
                     ),
                   ],
                   if (light != null) ...[
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     Container(
                       key: ValueKey('desktop-rail-light-${widget.label}'),
                       width: 7,
@@ -597,7 +597,7 @@ class _RailItemState extends State<_RailItem> {
               padding: const WidgetStatePropertyAll(EdgeInsets.zero),
               shape: WidgetStatePropertyAll(
                 RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  borderRadius: BorderRadius.circular(AppRadius.control),
                 ),
               ),
               overlayColor: const WidgetStatePropertyAll(Colors.transparent),
@@ -638,7 +638,7 @@ class _CountPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.18),
-        borderRadius: BorderRadius.circular(AppRadius.full),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       alignment: Alignment.center,
       child: Text(
@@ -699,7 +699,7 @@ class _RailBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 3),
       decoration: BoxDecoration(
         color: colors.fill,
-        borderRadius: BorderRadius.circular(AppRadius.full),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
         // A collar in the rail's own ground, so the badge reads as sitting on
         // top of the glyph rather than merging into it.
         border: Border.all(color: colorScheme.surfaceContainerLowest, width: 2),

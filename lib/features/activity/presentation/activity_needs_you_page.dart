@@ -65,7 +65,7 @@ class _ActivityNeedsYouPageState extends ConsumerState<ActivityNeedsYouPage> {
     Widget slab(List<Widget> children) => Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.gutter,
-        AppSpacing.md,
+        AppSpacing.l,
         AppSpacing.gutter,
         0,
       ),
@@ -189,8 +189,8 @@ class _Heading extends StatelessWidget {
           excludeSemantics: true,
           child: Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xxs,
+            spacing: AppSpacing.m,
+            runSpacing: AppSpacing.x2s,
             children: [
               if (faults > 0)
                 Row(
@@ -233,7 +233,7 @@ class _Heading extends StatelessWidget {
           ),
         ),
       if (answeredLine case final line?) ...[
-        const SizedBox(height: AppSpacing.xxs),
+        const SizedBox(height: AppSpacing.x2s),
         Text(line, style: AppType.meta.copyWith(color: room.inkSecondary)),
       ],
       if (note case final note?) ...[

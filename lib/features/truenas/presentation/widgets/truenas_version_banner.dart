@@ -37,17 +37,17 @@ class TrueNasVersionBanner extends ConsumerWidget {
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.m,
+        AppSpacing.gutter,
         0,
       ),
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.all(AppSpacing.l),
         decoration: BoxDecoration(
           color: tone.withValues(alpha: 0.12),
-          borderRadius: AppRadius.borderRadiusMd,
+          borderRadius: AppRadius.borderRadiusControl,
           border: Border.all(color: tone.withValues(alpha: 0.4)),
         ),
         child: Row(
@@ -58,7 +58,7 @@ class TrueNasVersionBanner extends ConsumerWidget {
               size: DesignTokens.sizeIconXs,
               color: ink,
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Expanded(
               child: Text(
                 'TrueNAS $parsed detected. Cupola supports SCALE '

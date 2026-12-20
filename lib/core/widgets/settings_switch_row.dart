@@ -53,8 +53,8 @@ class SettingsSwitchRow extends StatelessWidget {
     return MergeSemantics(
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.sm,
+          horizontal: AppSpacing.gutter,
+          vertical: AppSpacing.m,
         ),
         child: Row(
           children: [
@@ -73,7 +73,7 @@ class SettingsSwitchRow extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: AppSpacing.lg),
+            const SizedBox(width: AppSpacing.gutter),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

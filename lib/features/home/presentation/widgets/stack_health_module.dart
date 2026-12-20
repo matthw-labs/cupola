@@ -96,8 +96,8 @@ class HomeStackHealthModule extends ConsumerWidget {
               behavior: HitTestBehavior.opaque,
               onTap: () => context.go(ServiceRoutes.stack),
               child: Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
+                spacing: AppSpacing.m,
+                runSpacing: AppSpacing.m,
                 children: [
                   for (final row in lights.rows)
                     StackLightMark(
@@ -109,8 +109,8 @@ class HomeStackHealthModule extends ConsumerWidget {
               ),
             ),
           ),
-          if (under != null) ...[const SizedBox(height: AppSpacing.sm), under],
-          const SizedBox(height: AppSpacing.sm),
+          if (under != null) ...[const SizedBox(height: AppSpacing.m), under],
+          const SizedBox(height: AppSpacing.m),
         ],
       ),
     );
@@ -156,7 +156,7 @@ class StackLightMark extends StatelessWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: room.fillStrong,
-                borderRadius: AppRadius.borderRadiusMd,
+                borderRadius: AppRadius.borderRadiusControl,
                 border: Border.all(color: room.hair),
               ),
               child: Icon(icon, size: DesignTokens.sizeIcon, color: room.ink),
@@ -212,7 +212,7 @@ class _Line extends StatelessWidget {
           padding: const EdgeInsets.only(top: 1),
           child: Icon(icon, size: DesignTokens.sizeIconXs, color: color),
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.m),
         Expanded(
           child: Text(text, style: AppType.meta.copyWith(color: color)),
         ),

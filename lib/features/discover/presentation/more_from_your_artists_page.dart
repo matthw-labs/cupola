@@ -92,7 +92,7 @@ class _Albums extends ConsumerWidget {
         );
       }
       return ListView(
-        padding: EdgeInsets.only(top: AppSpacing.sm, bottom: bottom),
+        padding: EdgeInsets.only(top: AppSpacing.m, bottom: bottom),
         children: const [ShimmerList(itemCount: 6, itemHeight: 76)],
       );
     }
@@ -155,7 +155,7 @@ class _Albums extends ConsumerWidget {
               final LidarrArtist artist => SearchHeading(
                 artist.artistName,
                 count: albumsOf[artist.id],
-                top: index == 1 ? AppSpacing.xs : AppSpacing.xl,
+                top: index == 1 ? AppSpacing.xs : AppSpacing.x2l,
               ),
               final LidarrAlbum album => _AlbumRow(
                 album: album,

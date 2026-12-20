@@ -64,15 +64,15 @@ class TrueNasAppsScreen extends ConsumerWidget {
             : ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: EdgeInsets.fromLTRB(
-                  AppSpacing.lg + ServiceTabWell.insetOf(context),
-                  AppSpacing.md,
-                  AppSpacing.lg + ServiceTabWell.insetOf(context),
+                  AppSpacing.gutter + ServiceTabWell.insetOf(context),
+                  AppSpacing.l,
+                  AppSpacing.gutter + ServiceTabWell.insetOf(context),
                   FloatingNavBarMetrics.getScrollViewBottomPadding(context),
                 ),
                 children: [
                   for (final app in list)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                      padding: const EdgeInsets.only(bottom: AppSpacing.m),
                       child: _AppCard(app: app),
                     ),
                 ],
@@ -94,7 +94,7 @@ class _AppCard extends ConsumerWidget {
         child: Row(
           children: [
             AppIcon(iconUrl: app.iconUrl),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

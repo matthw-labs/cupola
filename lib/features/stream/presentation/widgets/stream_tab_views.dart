@@ -14,7 +14,7 @@ import 'package:cupola/features/stream/domain/stream_view.dart';
 /// A tab with a single view draws nothing: a bar whose only segment is already
 /// selected is a control that cannot do anything.
 ///
-/// It carries the page's own horizontal inset ([AppSpacing.lg]) so it lines up
+/// It carries the page's own horizontal inset ([AppSpacing.gutter]) so it lines up
 /// with the rows beneath it; the reading well is the caller's, because a page
 /// slot that already applies it would otherwise count it twice.
 class StreamTabViews extends StatelessWidget {
@@ -41,7 +41,7 @@ class StreamTabViews extends StatelessWidget {
     final views = StreamView.of(tab, service);
     if (views.length < 2) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
       child: PageTabs<StreamView>(
         values: views,
         selected: view,

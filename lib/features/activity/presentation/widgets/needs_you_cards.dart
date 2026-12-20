@@ -117,7 +117,7 @@ List<Widget> requestRowsOf(
   return [
     if (waiting > 0)
       Padding(
-        padding: const EdgeInsets.only(top: AppSpacing.lg),
+        padding: const EdgeInsets.only(top: AppSpacing.gutter),
         child: Row(
           children: [
             Container(
@@ -231,7 +231,7 @@ class RequestsWaitRow extends StatelessWidget {
         border: divided ? Border(top: BorderSide(color: room.hair)) : null,
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
         child: Row(
           children: [
             SizedBox(
@@ -244,20 +244,20 @@ class RequestsWaitRow extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             Expanded(
               child: large
                   ? Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         words,
-                        const SizedBox(height: AppSpacing.sm),
+                        const SizedBox(height: AppSpacing.m),
                         review,
                       ],
                     )
                   : words,
             ),
-            if (!large) ...[const SizedBox(width: AppSpacing.md), review],
+            if (!large) ...[const SizedBox(width: AppSpacing.l), review],
           ],
         ),
       ),

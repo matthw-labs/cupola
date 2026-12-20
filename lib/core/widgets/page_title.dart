@@ -40,7 +40,12 @@ class PageTitle extends StatelessWidget {
     final room = CupolaRoom.of(context);
     final side = _inset ? AppSpacing.gutter : 0.0;
     return Padding(
-      padding: EdgeInsets.fromLTRB(side, AppSpacing.xs, side, AppSpacing.lg),
+      padding: EdgeInsets.fromLTRB(
+        side,
+        AppSpacing.xs,
+        side,
+        AppSpacing.gutter,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -95,7 +95,7 @@ class _ManualImportProgressScreenState
                   item: item,
                   command: command,
                 ),
-              const SizedBox(height: AppSpacing.xl),
+              const SizedBox(height: AppSpacing.x2l),
             ],
           ],
         ),
@@ -125,10 +125,10 @@ class _CommandCard extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.gutter,
       ),
       child: AppCard.elevated(
         accentColor: service.accent,
@@ -156,7 +156,7 @@ class _CommandCard extends StatelessWidget {
                     StatusBadge(info: info),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.gutter),
                 Row(
                   children: [
                     Expanded(
@@ -177,7 +177,7 @@ class _CommandCard extends StatelessWidget {
                   ],
                 ),
                 if (command.message?.isNotEmpty == true) ...[
-                  const SizedBox(height: AppSpacing.md),
+                  const SizedBox(height: AppSpacing.l),
                   Text(
                     command.message!,
                     style: theme.textTheme.bodySmall?.copyWith(
@@ -186,13 +186,13 @@ class _CommandCard extends StatelessWidget {
                   ),
                 ],
                 if (command.exception?.isNotEmpty == true) ...[
-                  const SizedBox(height: AppSpacing.md),
+                  const SizedBox(height: AppSpacing.l),
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.all(AppSpacing.md),
+                    padding: const EdgeInsets.all(AppSpacing.l),
                     decoration: BoxDecoration(
                       color: tone.withValues(alpha: 0.1),
-                      borderRadius: AppRadius.borderRadiusSm,
+                      borderRadius: AppRadius.borderRadiusChip,
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -202,7 +202,7 @@ class _CommandCard extends StatelessWidget {
                           size: DesignTokens.sizeIconXs,
                           color: tone,
                         ),
-                        const SizedBox(width: AppSpacing.sm),
+                        const SizedBox(width: AppSpacing.m),
                         Expanded(
                           child: Text(
                             command.exception!,
@@ -265,10 +265,10 @@ class _HistoryNote extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.gutter,
       ),
       child: Row(
         children: [
@@ -313,15 +313,15 @@ class _SubmittedFileRow extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.m,
       ),
       child: AppCard.filled(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.md,
+          horizontal: AppSpacing.l,
+          vertical: AppSpacing.l,
         ),
         child: Row(
           children: [
@@ -332,7 +332,7 @@ class _SubmittedFileRow extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: tone.withValues(alpha: 0.14),
-                  borderRadius: AppRadius.borderRadiusSm,
+                  borderRadius: AppRadius.borderRadiusChip,
                 ),
                 child: command.isActive
                     ? SizedBox.square(
@@ -351,7 +351,7 @@ class _SubmittedFileRow extends StatelessWidget {
                       ),
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -416,10 +416,10 @@ class _TrackButtons extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         AppSpacing.xs,
-        AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.m,
       ),
       child: Row(
         children: [
@@ -440,7 +440,7 @@ class _TrackButtons extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
           ],
           Expanded(
             child: FilledButton.icon(

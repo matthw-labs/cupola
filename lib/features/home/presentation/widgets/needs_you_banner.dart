@@ -130,7 +130,7 @@ class NeedsYouLine extends StatelessWidget {
       size: DesignTokens.sizeIcon,
       color: glyph,
     );
-    const gap = SizedBox(width: AppSpacing.md);
+    const gap = SizedBox(width: AppSpacing.l);
     final sentence = Expanded(
       child: Text(needs.line, style: AppType.body.copyWith(color: room.ink)),
     );
@@ -139,7 +139,7 @@ class NeedsYouLine extends StatelessWidget {
         : [
             Container(
               padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.sm,
+                horizontal: AppSpacing.m,
                 vertical: 2,
               ),
               decoration: BoxDecoration(
@@ -165,7 +165,7 @@ class NeedsYouLine extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.gutter,
-        AppSpacing.sm,
+        AppSpacing.m,
         AppSpacing.gutter,
         0,
       ),
@@ -179,8 +179,8 @@ class NeedsYouLine extends StatelessWidget {
           child: Container(
             constraints: const BoxConstraints(minHeight: 52),
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
+              horizontal: AppSpacing.l,
+              vertical: AppSpacing.m,
             ),
             decoration: BoxDecoration(
               color: room.door,
@@ -208,7 +208,7 @@ class NeedsYouLine extends StatelessWidget {
                       gap,
                       sentence,
                       if (chip != null) ...[
-                        const SizedBox(width: AppSpacing.sm),
+                        const SizedBox(width: AppSpacing.m),
                         ...chip,
                       ],
                       gap,

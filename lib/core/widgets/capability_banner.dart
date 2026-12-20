@@ -129,7 +129,7 @@ class CapabilityBanner extends StatelessWidget {
         // No `VisualDensity.compact`: it silently takes 8 off `minimumSize`,
         // and 44 declared measured 40.
         minimumSize: const Size(56, 44),
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
       ),
       child: Text(actionLabel),
     );
@@ -144,9 +144,9 @@ class CapabilityBanner extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         AppSpacing.xs,
-        AppSpacing.sm,
+        AppSpacing.m,
         AppSpacing.xs,
       ),
       child: Semantics(
@@ -162,7 +162,7 @@ class CapabilityBanner extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       icon,
-                      const SizedBox(width: AppSpacing.sm),
+                      const SizedBox(width: AppSpacing.m),
                       Expanded(child: text),
                     ],
                   ),
@@ -173,9 +173,9 @@ class CapabilityBanner extends StatelessWidget {
             : Row(
                 children: [
                   icon,
-                  const SizedBox(width: AppSpacing.sm),
+                  const SizedBox(width: AppSpacing.m),
                   Expanded(child: text),
-                  const SizedBox(width: AppSpacing.sm),
+                  const SizedBox(width: AppSpacing.m),
                   action,
                 ],
               ),

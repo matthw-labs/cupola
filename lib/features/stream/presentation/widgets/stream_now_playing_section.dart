@@ -123,12 +123,12 @@ class StreamNowPlayingSection extends ConsumerWidget {
         const SectionHeader(title: 'Now playing', showChevron: false),
         if (ownerOnly)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
             child: PlexOwnerOnlyNote(server: _serverName(ref)),
           )
         else
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
             child: AsyncValueWidget<List<StreamSession>>(
               value: value,
               serviceName: service.title,
@@ -142,7 +142,7 @@ class StreamNowPlayingSection extends ConsumerWidget {
                   for (var i = 0; i < list.length; i++)
                     Padding(
                       padding: EdgeInsets.only(
-                        bottom: i == list.length - 1 ? 0 : AppSpacing.md,
+                        bottom: i == list.length - 1 ? 0 : AppSpacing.l,
                       ),
                       child: StaggeredEntrance(
                         index: i,
@@ -230,7 +230,7 @@ class StreamNowPlayingSection extends ConsumerWidget {
                           if (i > 0)
                             Padding(
                               padding: const EdgeInsets.symmetric(
-                                vertical: AppSpacing.md,
+                                vertical: AppSpacing.l,
                               ),
                               child: Divider(
                                 height: 1,
@@ -663,7 +663,7 @@ class _IdleRoom extends StatelessWidget {
     final color = theme.colorScheme.onSurfaceVariant;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
       child: Row(
         children: [
           Icon(
@@ -671,7 +671,7 @@ class _IdleRoom extends StatelessWidget {
             size: DesignTokens.sizeIconXs,
             color: color,
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           // The sentence takes the line before the dash does: at an even
           // split it broke in two beside half a line of scenery.
           Flexible(
@@ -681,7 +681,7 @@ class _IdleRoom extends StatelessWidget {
               style: theme.textTheme.bodyMedium?.copyWith(color: color),
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           // The dash carries no information, so it is hidden from the screen
           // reader: `streamIdleMessage` already says the room is quiet, and a
           // second node announcing a line would only lengthen the sentence.

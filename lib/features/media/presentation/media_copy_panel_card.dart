@@ -237,7 +237,7 @@ class _Panel extends StatelessWidget {
     final fault = panel.tone;
     final actions = panel.actions;
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.gutter),
       decoration: BoxDecoration(
         color: room.door,
         borderRadius: BorderRadius.circular(AppRadius.door),
@@ -256,7 +256,7 @@ class _Panel extends StatelessWidget {
                   size: DesignTokens.sizeIcon,
                   color: tone(fault),
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
               ],
               Expanded(
                 child: Semantics(
@@ -293,7 +293,7 @@ class _Panel extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 Expanded(
                   child: Text(
                     status,
@@ -303,7 +303,7 @@ class _Panel extends StatelessWidget {
               ],
             ),
           ],
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Text(
             panel.sentence,
             style: AppType.meta
@@ -311,11 +311,11 @@ class _Panel extends StatelessWidget {
                 .copyWith(color: room.inkSecondary),
           ),
           if (panel.release case final release?) ...[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             MachineName.release(release),
           ],
           if (panel.progress case final progress?) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             ExcludeSemantics(
               child: ClipRRect(
                 borderRadius: AppRadius.borderRadiusXs,
@@ -329,7 +329,7 @@ class _Panel extends StatelessWidget {
             ),
           ],
           if (actions.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             // An amber fault's remedy is the one amber fill; anything else
             // here is quiet.
             if (fault == StatusTone.warning)
@@ -345,7 +345,7 @@ class _Panel extends StatelessWidget {
                 label: Text(actions.first.label),
               ),
             if (panel.consequence case final consequence?) ...[
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
               Text(
                 consequence,
                 style: AppType.meta
@@ -354,7 +354,7 @@ class _Panel extends StatelessWidget {
               ),
             ],
             for (final action in actions.skip(1)) ...[
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
               OutlinedButton.icon(
                 onPressed: () => onAction(action),
                 icon: Icon(_iconOf(action), size: DesignTokens.sizeIcon),

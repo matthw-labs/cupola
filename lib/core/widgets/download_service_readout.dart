@@ -66,13 +66,13 @@ class DownloadServiceReadout extends StatelessWidget {
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         AppSpacing.xs,
-        AppSpacing.lg,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.gutter,
       ),
       child: Container(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: const EdgeInsets.all(AppSpacing.gutter),
         decoration: BoxDecoration(
           color: room.door,
           borderRadius: AppRadius.borderRadiusSlab,
@@ -89,7 +89,7 @@ class DownloadServiceReadout extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       main,
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.l),
                       side,
                     ],
                   );
@@ -98,12 +98,12 @@ class DownloadServiceReadout extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Expanded(flex: 3, child: main),
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     Expanded(
                       flex: 2,
                       child: Container(
                         padding: const EdgeInsetsDirectional.only(
-                          start: AppSpacing.md,
+                          start: AppSpacing.l,
                         ),
                         decoration: BoxDecoration(
                           border: BorderDirectional(
@@ -119,11 +119,11 @@ class DownloadServiceReadout extends StatelessWidget {
             ),
             if (unavailable ||
                 (!loading && (facts.isNotEmpty || estimate != null))) ...[
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.l),
               Divider(height: 1, color: room.hair),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.l),
               Wrap(
-                spacing: AppSpacing.md,
+                spacing: AppSpacing.l,
                 runSpacing: AppSpacing.xs,
                 children: [
                   if (unavailable || facts.isNotEmpty)
@@ -212,7 +212,7 @@ class _Figure extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           if (loading)
             ShimmerPlaceholder.text(width: 72, height: 28)
           else

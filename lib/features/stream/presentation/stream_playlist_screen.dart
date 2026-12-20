@@ -223,9 +223,9 @@ class _StreamPlaylistScreenState extends ConsumerState<StreamPlaylistScreen> {
                       state: state,
                       fetchNextPage: fetchNextPage,
                       padding: EdgeInsets.fromLTRB(
-                        AppSpacing.lg,
+                        AppSpacing.gutter,
                         AppSpacing.xs,
-                        AppSpacing.lg,
+                        AppSpacing.gutter,
                         FloatingNavBarMetrics.getScrollViewBottomPadding(
                           context,
                         ),
@@ -235,7 +235,7 @@ class _StreamPlaylistScreenState extends ConsumerState<StreamPlaylistScreen> {
                           padding: EdgeInsets.only(
                             bottom: index == state.items.length - 1
                                 ? 0
-                                : AppSpacing.sm,
+                                : AppSpacing.m,
                           ),
                           child: StreamPlaylistEntryRow(
                             service: widget.service,
@@ -266,7 +266,7 @@ class _StreamPlaylistScreenState extends ConsumerState<StreamPlaylistScreen> {
                               );
                           return Padding(
                             padding: const EdgeInsets.symmetric(
-                              vertical: AppSpacing.lg,
+                              vertical: AppSpacing.gutter,
                             ),
                             child: InlineErrorRetry(
                               message: sectionFailureMessage(

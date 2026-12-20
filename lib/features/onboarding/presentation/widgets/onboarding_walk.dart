@@ -90,7 +90,7 @@ class OnboardingWalkSubject extends StatelessWidget {
       );
     }
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x2l),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -98,7 +98,7 @@ class OnboardingWalkSubject extends StatelessWidget {
             children: [
               _ServiceGlyph(service: service),
               if (step case final step?) ...[
-                const SizedBox(width: AppSpacing.md),
+                const SizedBox(width: AppSpacing.l),
                 Flexible(
                   child: Text(
                     step,
@@ -111,7 +111,7 @@ class OnboardingWalkSubject extends StatelessWidget {
               ],
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Semantics(
             header: true,
             child: MediaQuery(
@@ -132,7 +132,7 @@ class OnboardingWalkSubject extends StatelessWidget {
           // to. Dropped on the compact frame, where the two 308pt columns spend
           // their height on the form and the certificate instead.
           if (!AppBreakpoints.isCompactDesktop(context)) ...[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             Text(
               connectLead(service),
               style: theme.textTheme.bodyMedium!.copyWith(
@@ -224,7 +224,7 @@ class _ServiceGlyph extends StatelessWidget {
         height: 34,
         decoration: BoxDecoration(
           color: service.accent.withValues(alpha: 0.16),
-          borderRadius: AppRadius.borderRadiusMd,
+          borderRadius: AppRadius.borderRadiusControl,
           border: Border.all(color: service.accent.withValues(alpha: 0.5)),
         ),
         child: Icon(
@@ -663,7 +663,7 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           // Back keeps the row to itself until the keyboard is up, at which
           // point the dismiss control joins it rather than taking a third row:
           // that row cost more height than the ring it was competing with.
@@ -786,7 +786,7 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         homeSilent ? notChecked(away: false) : home,
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         awaySilent
             ? notChecked(away: true)
             : _Outcome(
@@ -855,7 +855,7 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
         padding: const EdgeInsets.only(top: AppSpacing.xs),
         child: Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: AppSpacing.md,
+          spacing: AppSpacing.l,
           children: [
             Text(
               "${service.title}'s default port is ${service.defaultPort}.",
@@ -880,7 +880,7 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
         ),
       ),
       if (widget.away.shown) ...[
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         OnboardingField(
           key: const ValueKey('address away'),
           label: 'Address away\u00A0· optional',
@@ -905,7 +905,7 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
           optional: true,
         ),
         if (widget.away.showAccess) ...[
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           Form(
             key: widget.away.accessFormKey,
             child: KeyedSubtree(
@@ -916,7 +916,7 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
         ],
       ],
       if (service.usesApiKey) ...[
-        SizedBox(height: widget.away.shown ? AppSpacing.lg : AppSpacing.xs),
+        SizedBox(height: widget.away.shown ? AppSpacing.gutter : AppSpacing.xs),
         OnboardingField(
           key: const ValueKey('credential'),
           label: service.credentialLabel,
@@ -936,7 +936,7 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
           warningFor: service == ServiceKey.plex ? _plexTokenWarning : null,
         ),
       ] else ...[
-        SizedBox(height: widget.away.shown ? AppSpacing.lg : AppSpacing.xs),
+        SizedBox(height: widget.away.shown ? AppSpacing.gutter : AppSpacing.xs),
         OnboardingField(
           key: const ValueKey('username'),
           label: service.usernameLabel,
@@ -948,7 +948,7 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
               ? 'The email you sign in with'
               : 'Optional',
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         OnboardingField(
           key: const ValueKey('password'),
           label: 'Password',
@@ -964,7 +964,7 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
         ),
       ],
       if (widget.showAccess) ...[
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.x2l),
         Form(
           key: widget.accessFormKey,
           child: KeyedSubtree(
@@ -977,7 +977,7 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
       // data, so Settings and the walk cannot drift apart on which services
       // have something to say.
       if (service.walkNote case final note?) ...[
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         Text(
           note,
           style: theme.textTheme.bodySmall!.copyWith(
@@ -986,7 +986,7 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
         ),
       ],
       if (widget.certificateProbe case final probe?) ...[
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.x2l),
         _CertificateCard(
           service: service,
           origin:
@@ -1001,7 +1001,7 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
         ),
       ],
       if (widget.away.certificateProbe case final probe?) ...[
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.x2l),
         _CertificateCard(
           service: service,
           origin:
@@ -1012,12 +1012,12 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
         ),
       ],
       if (widget.status case final status? when !widget.verifying) ...[
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.x2l),
         _outcomes(status),
       ],
       if (widget.trustedFingerprint != null &&
           widget.certificateProbe == null) ...[
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         Text(
           widget.affectedServices.length > 1
               ? "You trusted this server's own certificate. It also covers "
@@ -1029,7 +1029,7 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
         ),
       ],
       if (widget.onStartElsewhere case final open?) ...[
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         OnboardingStartElsewhere(onPressed: open),
       ],
     ];
@@ -1187,10 +1187,10 @@ class _Outcome extends StatelessWidget {
         : null;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.gutter),
       decoration: BoxDecoration(
         color: scheme.surfaceContainer,
-        borderRadius: AppRadius.borderRadiusMd,
+        borderRadius: AppRadius.borderRadiusControl,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1203,7 +1203,7 @@ class _Outcome extends StatelessWidget {
               decoration: BoxDecoration(shape: BoxShape.circle, color: tone),
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1216,7 +1216,7 @@ class _Outcome extends StatelessWidget {
                   ),
                 ),
                 if (remedy != null) ...[
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.m),
                   Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: FilledButton(
@@ -1259,7 +1259,7 @@ class _Outcome extends StatelessWidget {
                 // everything else is an address or a credential the user is
                 // already looking at.
                 if (reason == ServiceFailureReason.localNetworkBlocked) ...[
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.m),
                   Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: TextButton.icon(
@@ -1322,10 +1322,10 @@ class _OutcomeCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.gutter),
       decoration: BoxDecoration(
         color: scheme.surfaceContainer,
-        borderRadius: AppRadius.borderRadiusMd,
+        borderRadius: AppRadius.borderRadiusControl,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1341,7 +1341,7 @@ class _OutcomeCard extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1396,7 +1396,7 @@ class _UseHttps extends StatelessWidget {
             cleartextRefusal(service, value.text, optional: optional) == null
             ? const SizedBox.shrink()
             : Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.sm),
+                padding: const EdgeInsets.only(top: AppSpacing.m),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: FilledButton(
@@ -1458,10 +1458,10 @@ class _CertificateCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.gutter),
       decoration: BoxDecoration(
         color: ground,
-        borderRadius: AppRadius.borderRadiusMd,
+        borderRadius: AppRadius.borderRadiusControl,
         border: Border.all(color: rotated ? alarm : scheme.outlineVariant),
       ),
       child: Column(
@@ -1474,7 +1474,7 @@ class _CertificateCard extends StatelessWidget {
             sharedWith: sharedWith,
             surface: ground,
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           // Rotated gets no visually-affirmative default: an outlined button
           // is what the first-trust case already used, so the escalation is
           // carried by the card's own tint and border above, not by demoting
@@ -1538,14 +1538,14 @@ class _PortChip extends StatelessWidget {
             HapticFeedback.selectionClick();
             onTap();
           },
-          borderRadius: AppRadius.borderRadiusSm,
+          borderRadius: AppRadius.borderRadiusChip,
           child: Container(
             constraints: const BoxConstraints(minHeight: 32),
             alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
             decoration: BoxDecoration(
               color: scheme.primary.withValues(alpha: 0.14),
-              borderRadius: AppRadius.borderRadiusSm,
+              borderRadius: AppRadius.borderRadiusChip,
             ),
             child: Text(
               ':$port',

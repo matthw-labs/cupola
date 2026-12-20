@@ -495,7 +495,7 @@ class _CopyFilesState extends ConsumerState<_CopyFiles> {
       now: widget.now,
     );
     Widget label(String text) => Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xs),
+      padding: const EdgeInsets.only(top: AppSpacing.m, bottom: AppSpacing.xs),
       child: Text(
         text,
         style: AppType.label.copyWith(color: room.inkSecondary),
@@ -592,7 +592,7 @@ class _History extends ConsumerWidget {
           if (copies.length > 1)
             Padding(
               padding: const EdgeInsets.only(
-                top: AppSpacing.sm,
+                top: AppSpacing.m,
                 bottom: AppSpacing.xs,
               ),
               child: Text(
@@ -674,7 +674,7 @@ class _Subtitles extends StatelessWidget {
         episode.id: episode.title,
     };
     Widget label(String text) => Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.s),
+      padding: const EdgeInsets.only(top: AppSpacing.m, bottom: AppSpacing.s),
       child: Text(
         text,
         style: AppType.label.copyWith(color: room.inkSecondary),
@@ -756,7 +756,7 @@ class _Wanting extends StatelessWidget {
                     .copyWith(color: room.ink),
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Text(
               wanted,
               style: AppType.meta.copyWith(color: room.inkSecondary),

@@ -107,7 +107,7 @@ class ArrCalendarScreen extends ConsumerWidget {
       default:
         body = [
           Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(AppSpacing.gutter),
             child: AppSkeleton.listRows(count: 6),
           ),
         ];
@@ -135,7 +135,7 @@ class ArrCalendarScreen extends ConsumerWidget {
           top: top,
           bottom:
               FloatingNavBarMetrics.getScrollViewBottomPadding(context) +
-              AppSpacing.xl,
+              AppSpacing.x2l,
         ),
         children: body,
       ),

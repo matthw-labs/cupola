@@ -32,15 +32,15 @@ class SettingsHintsScreen extends ConsumerWidget {
       body: SettingsMasterDetail(
         child: ListView(
           padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg,
+            AppSpacing.gutter,
             0,
-            AppSpacing.lg,
+            AppSpacing.gutter,
             FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           ),
           children: [
             const PageTitle.flush('Hints'),
             Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+              padding: const EdgeInsets.only(bottom: AppSpacing.gutter),
               child: Text(
                 'Small nudges that introduce a gesture, then get out of the way. '
                 'The × on a tip turns its switch off here.',

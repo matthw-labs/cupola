@@ -45,7 +45,7 @@ class RequesterAccountCard extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SettingsSectionLabel('Account'),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         SettingsGroupCard(
           children: [
             for (final connection in connections)

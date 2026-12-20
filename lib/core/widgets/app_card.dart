@@ -64,7 +64,7 @@ class AppCard extends StatelessWidget {
   /// How a press is acknowledged. Ignored when [onTap] is null.
   final AppCardPressFeedback pressFeedback;
 
-  /// Optional padding override (defaults to AppSpacing.lg)
+  /// Optional padding override (defaults to AppSpacing.gutter)
   final EdgeInsetsGeometry? padding;
 
   /// Optional border radius override
@@ -250,7 +250,7 @@ class AppCard extends StatelessWidget {
     // `line.hair` edge, lifted softly on paper and flat in the dark room
     // (`level1` is 0 there). It drew 14 with no edge.
     final effectiveBorderRadius = borderRadius ?? AppRadius.borderRadiusSlab;
-    final effectivePadding = padding ?? const EdgeInsets.all(AppSpacing.lg);
+    final effectivePadding = padding ?? const EdgeInsets.all(AppSpacing.gutter);
     final hair = CupolaRoom.of(context).hair;
 
     // Determine styling based on variant
@@ -532,7 +532,7 @@ class SettingsCard extends StatelessWidget {
               height: 36,
               decoration: BoxDecoration(
                 color: leadingTheme.softContainer,
-                borderRadius: AppRadius.borderRadiusSm,
+                borderRadius: AppRadius.borderRadiusChip,
               ),
               child: IconTheme(
                 data: IconThemeData(
@@ -543,7 +543,7 @@ class SettingsCard extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: AppSpacing.lg),
+          const SizedBox(width: AppSpacing.gutter),
         ],
         Expanded(
           child: ExcludeSemantics(
@@ -585,7 +585,7 @@ class SettingsCard extends StatelessWidget {
         // `trailing` is the one slot that can hold a control: a delete button,
         // say; so it is the one slot this row does not silence.
         if (trailing != null) ...[
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           trailing!,
         ] else if (onTap != null) ...[
           ExcludeSemantics(
@@ -601,8 +601,8 @@ class SettingsCard extends StatelessWidget {
 
     final paddedRow = Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.md,
+        horizontal: AppSpacing.gutter,
+        vertical: AppSpacing.l,
       ),
       child: row,
     );
@@ -645,12 +645,12 @@ class SettingsGroupCard extends StatelessWidget {
 
   /// Rows that lead with a glyph in its well (`SettingsCard`).
   const SettingsGroupCard({super.key, required this.children})
-    : _dividerIndent = AppSpacing.lg + 36 + AppSpacing.lg;
+    : _dividerIndent = AppSpacing.gutter + 36 + AppSpacing.gutter;
 
   /// Rows with no glyph (`SettingsChoiceRow`): the hairline starts where
   /// their words do, not under a well that is not there.
   const SettingsGroupCard.choices({super.key, required this.children})
-    : _dividerIndent = AppSpacing.lg;
+    : _dividerIndent = AppSpacing.gutter;
 
   @override
   Widget build(BuildContext context) {
@@ -660,9 +660,9 @@ class SettingsGroupCard extends StatelessWidget {
       padding: EdgeInsets.zero,
       backgroundColor: colorScheme.surfaceContainer,
       borderColor: colorScheme.outlineVariant,
-      borderRadius: AppRadius.borderRadiusLg,
+      borderRadius: AppRadius.borderRadiusButton,
       child: ClipRRect(
-        borderRadius: AppRadius.borderRadiusLg,
+        borderRadius: AppRadius.borderRadiusButton,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

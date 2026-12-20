@@ -164,13 +164,13 @@ class _DonationSheetState extends State<DonationSheet> {
             color: colorScheme.onSurfaceVariant,
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
 
         // ── Tiers / loading / error ──────────────────────────────────────
         if (_loading)
           const Center(
             child: Padding(
-              padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
+              padding: EdgeInsets.symmetric(vertical: AppSpacing.x2l),
               child: CircularProgressIndicator(),
             ),
           )
@@ -194,7 +194,7 @@ class _DonationSheetState extends State<DonationSheet> {
             Divider(height: 1, color: colorScheme.outlineVariant),
         ],
         if (_errorMessage != null) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           _buildInlineError(context),
         ],
       ],
@@ -211,7 +211,7 @@ class _DonationSheetState extends State<DonationSheet> {
     if (product == null) {
       return ListTile(
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
+          horizontal: AppSpacing.m,
           vertical: AppSpacing.xs,
         ),
         title: Text(
@@ -233,7 +233,7 @@ class _DonationSheetState extends State<DonationSheet> {
 
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
+        horizontal: AppSpacing.m,
         vertical: AppSpacing.xs,
       ),
       title: Text(tier.label, style: textTheme.bodyMedium),
@@ -264,7 +264,7 @@ class _DonationSheetState extends State<DonationSheet> {
   // an unreachable store never gets this far, the sheet falls back to Ko-fi.
   Widget _buildError(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.gutter),
       child: Center(
         child: FaultNote.fault(
           message: _errorMessage!,
@@ -291,7 +291,7 @@ class _DonationSheetState extends State<DonationSheet> {
 
     return Padding(
       key: const ValueKey('thanks'),
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.x2l),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -300,7 +300,7 @@ class _DonationSheetState extends State<DonationSheet> {
             color: Theme.of(context).colorScheme.onSurface,
             size: DesignTokens.sizeIconXxl,
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           Text(
             'Thank you',
             style: textTheme.titleLarge!.weight(FontWeight.w600),
@@ -313,7 +313,7 @@ class _DonationSheetState extends State<DonationSheet> {
             ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: AppSpacing.xl),
+          const SizedBox(height: AppSpacing.x2l),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(),
             child: const Text('Close'),

@@ -73,7 +73,7 @@ class MediaNextAiringCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.slabY,
-          vertical: AppSpacing.md,
+          vertical: AppSpacing.l,
         ),
         decoration: BoxDecoration(
           color: room.door,
@@ -83,7 +83,7 @@ class MediaNextAiringCard extends StatelessWidget {
         child: Row(
           children: [
             Text(_day, style: AppType.section.copyWith(color: room.ink)),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -99,7 +99,7 @@ class MediaNextAiringCard extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             MediaStateWord(
               StateWord.notAired.label,
               tone: StatusTone.neutral,
@@ -163,7 +163,7 @@ class _MediaEpisodesState extends State<MediaEpisodes> {
             selected: season.number,
             onSelected: (number) => setState(() => _season = number),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
         ],
         MediaGroup(
           children: [
@@ -177,7 +177,7 @@ class _MediaEpisodesState extends State<MediaEpisodes> {
           ],
         ),
         if (onSearch != null && missing.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           OutlinedButton.icon(
             onPressed: _asking || _asked.contains(season.number)
                 ? null
@@ -295,7 +295,7 @@ class _SeasonTrackState extends State<_SeasonTrack> {
               curve: AppAnimation.standardCurve,
               constraints: const BoxConstraints(minHeight: 44),
               alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
               decoration: BoxDecoration(
                 color: chosen ? room.ink : null,
                 borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -391,7 +391,7 @@ class _EpisodeRow extends StatelessWidget {
                         style: AppType.row.copyWith(color: room.ink),
                       ),
                     ),
-                    const SizedBox(width: AppSpacing.md),
+                    const SizedBox(width: AppSpacing.l),
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 170),
                       child: MediaStateWord(
@@ -403,7 +403,7 @@ class _EpisodeRow extends StatelessWidget {
                   ],
                 ),
                 if (progress != null) ...[
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.m),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(2),
                     child: LinearProgressIndicator(

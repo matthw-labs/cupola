@@ -66,9 +66,9 @@ class HomeFeaturedModule extends ConsumerWidget {
     };
     Widget placed(Widget child) => Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         AppSpacing.slabY,
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
       ),
       child: child,

@@ -179,44 +179,11 @@ abstract final class DesignTokens {
   static const double spaceScaleTop = 56;
 
   // space
-  /// Inside components only: glyph-to-label gap, between two lines of a row.
-  static const double spaceXxs = spaceScale2xs;
-
-  /// Minimal spacing for tight layouts; chip vertical padding.
-  static const double spaceXs = spaceScaleXs;
-
-  /// Inside components only: chip inner padding, nav bar inner padding.
-  static const double spaceS = spaceScaleS;
-
-  /// Small spacing for related elements; badge padding.
-  static const double spaceSm = spaceScaleM;
-
-  /// Inside components only: row line gaps, inner plates.
-  static const double spaceM = spaceScaleRow;
-
-  /// Compact spacing: grid and carousel gaps, button vertical padding.
-  static const double spaceMd = spaceScaleL;
-
-  /// Inside components only: nav pill horizontal padding.
-  static const double spaceMl = spaceScaleSlabY;
-
-  /// The default: page gutter, card padding, input horizontal padding.
-  static const double spaceLg = spaceScaleGutter;
-
-  /// Section separation; button horizontal padding.
-  static const double spaceXl = spaceScale2xl;
-
-  /// Major blocks.
-  static const double spaceXxl = spaceScale3xl;
-
-  /// The largest section break (the scale's largest step).
-  static const double spaceXxxl = spaceScale4xl;
-
   /// Gap between grid items.
-  static const double spaceGridGap = spaceMd;
+  static const double spaceGridGap = spaceScaleL;
 
   /// Gap between carousel items: the rail gap.
-  static const double spaceCarouselGap = spaceMd;
+  static const double spaceCarouselGap = spaceScaleL;
 
   // radius
   /// Sharp corners (full-bleed backdrops).
@@ -231,17 +198,11 @@ abstract final class DesignTokens {
   /// a row thumbnail (36×54), a checkbox.
   static const double radiusThumb = 8;
 
-  /// Small-object geometry: a poster corner in dense rails, a small badge.
-  static const double radiusXs2 = radiusThumb;
-
   /// Small-object geometry: an inner plate, a row's leading tile.
-  static const double radiusSm2 = 10;
+  static const double radiusPlate = 10;
 
   /// chips' inner plates, tiles, fault chips, stale bands.
   static const double radiusChip = 12;
-
-  /// Chips, badges and small objects.
-  static const double radiusSm = radiusChip;
 
   /// a poster.
   static const double radiusPoster = 14;
@@ -249,17 +210,11 @@ abstract final class DesignTokens {
   /// a medium button, a segmented track, a stepper, an icon button.
   static const double radiusControl = 14;
 
-  /// The default: cards, controls, posters, list tiles.
-  static const double radiusMd = radiusControl;
-
   /// a large button, a banner, a toast.
   static const double radiusButton = 16;
 
   /// a text field and the search field.
   static const double radiusField = 16;
-
-  /// Buttons, fields, banners, grouped settings.
-  static const double radiusLg = radiusButton;
 
   /// a door (Discover's entrances, tiles).
   static const double radiusDoor = 20;
@@ -273,16 +228,9 @@ abstract final class DesignTokens {
   /// a bottom sheet's top corners.
   static const double radiusSheet = 30;
 
-  /// The floating navigation bar and sheet tops.
-  static const double radiusXl = radiusSheet;
-
   /// Fully rounded: chips, the selected tab, segment pills, metadata pills.
   /// Every pill is drawn at half its height.
   static const double radiusPill = 999;
-
-  /// Metadata pills (tags, genres, ratings). The same corner as a selected
-  /// pill.
-  static const double radiusFull = radiusPill;
 
   // size
   /// The minimum touch target.

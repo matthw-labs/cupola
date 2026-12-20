@@ -62,7 +62,7 @@ class ArtistTypePills extends StatelessWidget {
           // The glyph sits where the page's edge is, the target reaching
           // past it.
           Transform.translate(
-            offset: const Offset(AppSpacing.sm + AppSpacing.xxs, 0),
+            offset: const Offset(AppSpacing.m + AppSpacing.x2s, 0),
             child: ArtistFindLens(artistName: artistName, onTap: onFindTrack),
           ),
       ],
@@ -177,7 +177,7 @@ class ArtistFindTrackButton extends StatelessWidget {
           visualDensity: VisualDensity.standard,
           foregroundColor: room.inkSecondary,
           textStyle: AppType.label,
-          padding: const EdgeInsets.only(right: AppSpacing.md),
+          padding: const EdgeInsets.only(right: AppSpacing.l),
         ),
       ),
     );

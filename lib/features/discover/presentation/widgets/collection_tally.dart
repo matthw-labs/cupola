@@ -47,13 +47,13 @@ class CollectionTally extends ConsumerWidget {
   /// slab's padding). Its covers stop at 44 wide, so eight of them never need
   /// more; past ten movies the bars alone fill it.
   static const double stripMeasure =
-      AppBreakpoints.splitList - 4 * AppSpacing.lg;
+      AppBreakpoints.splitList - 4 * AppSpacing.gutter;
 
   /// The width inside the slab from which the strip goes beside the words:
   /// where the words keep at least the strip's own measure. A tablet on its
   /// side or a desktop window draws one that wide in the atrium; no phone,
   /// no tablet's list beside a title and no collection's page does.
-  static const double besideFrom = 2 * stripMeasure + AppSpacing.xl;
+  static const double besideFrom = 2 * stripMeasure + AppSpacing.x2l;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -132,7 +132,7 @@ class CollectionTally extends ConsumerWidget {
     final legendLine = coming.isEmpty
         ? null
         : Wrap(
-            spacing: AppSpacing.lg,
+            spacing: AppSpacing.gutter,
             runSpacing: AppSpacing.xs,
             children: [
               for (final (words, color, hollow) in legend)
@@ -150,7 +150,7 @@ class CollectionTally extends ConsumerWidget {
                             : null,
                       ),
                     ),
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     Text(
                       words,
                       style: AppType.label
@@ -176,13 +176,13 @@ class CollectionTally extends ConsumerWidget {
                   children: [
                     ...heading,
                     if (legendLine != null) ...[
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.l),
                       legendLine,
                     ],
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.xl),
+              const SizedBox(width: AppSpacing.x2l),
               SizedBox(
                 width: _Strip.widthOf(shelf.parts.length),
                 child: _Strip(shelf: shelf),
@@ -194,10 +194,10 @@ class CollectionTally extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ...heading,
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             _Strip(shelf: shelf),
             if (legendLine != null) ...[
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.l),
               legendLine,
             ],
           ],
@@ -214,7 +214,10 @@ class CollectionTally extends ConsumerWidget {
       child: Stack(
         children: [
           if (light != null) Positioned.fill(child: SlabLight(art: light)),
-          Padding(padding: const EdgeInsets.all(AppSpacing.lg), child: content),
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.gutter),
+            child: content,
+          ),
         ],
       ),
     );

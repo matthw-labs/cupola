@@ -112,7 +112,7 @@ class _NothingOnItsWay extends StatelessWidget {
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.sm),
+      padding: const EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.m),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -128,7 +128,7 @@ class _NothingOnItsWay extends StatelessWidget {
                     color: room.inkSecondary,
                   ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -147,7 +147,7 @@ class _NothingOnItsWay extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           OutlinedButton.icon(
             onPressed: () => context.go(ServiceRoutes.discover),
             style: OutlinedButton.styleFrom(

@@ -59,14 +59,14 @@ class _EditHomePageState extends ConsumerState<EditHomePage> {
             child: ListView(
               padding: EdgeInsets.fromLTRB(
                 AppSpacing.gutter,
-                MediaQuery.paddingOf(context).top + AppSpacing.sm,
+                MediaQuery.paddingOf(context).top + AppSpacing.m,
                 AppSpacing.gutter,
                 FloatingNavBarMetrics.getScrollViewBottomPadding(context),
               ),
               children: [
                 // The back plate floats here, pinned (`MediaPinnedPlates`).
                 const SizedBox(height: MediaPinnedPlates.reserve),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.l),
                 Semantics(
                   header: true,
                   child: Text(
@@ -75,7 +75,7 @@ class _EditHomePageState extends ConsumerState<EditHomePage> {
                     style: AppType.room.copyWith(color: room.ink),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
                 Text(
                   _intro(layout.audience),
                   style: AppType.body.copyWith(color: room.inkSecondary),
@@ -116,14 +116,14 @@ class _EditHomePageState extends ConsumerState<EditHomePage> {
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
                 Text(
                   'Hold a handle and drag, or tap it and use the arrows. '
                   'With ${_screenReader()}: Move up, Move down.',
                   style: AppType.caption.copyWith(color: room.inkSecondary),
                 ),
                 if (last.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.md),
+                  const SizedBox(height: AppSpacing.l),
                   _Group(
                     label: 'At the foot of Home',
                     children: [
@@ -145,7 +145,7 @@ class _EditHomePageState extends ConsumerState<EditHomePage> {
                           notifier.reset();
                         },
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.gutter),
                 Text(
                   _otherPerson(layout.audience),
                   style: AppType.meta.copyWith(color: room.inkSecondary),
@@ -322,9 +322,9 @@ class _ModuleRow extends ConsumerWidget {
         constraints: const BoxConstraints(minHeight: 64),
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.xs,
-          AppSpacing.sm,
-          AppSpacing.sm,
-          AppSpacing.sm,
+          AppSpacing.m,
+          AppSpacing.m,
+          AppSpacing.m,
         ),
         child: Row(
           children: [
@@ -404,10 +404,10 @@ class _FootRow extends ConsumerWidget {
       constraints: const BoxConstraints(minHeight: 64),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.md,
-          AppSpacing.sm,
-          AppSpacing.sm,
-          AppSpacing.sm,
+          AppSpacing.l,
+          AppSpacing.m,
+          AppSpacing.m,
+          AppSpacing.m,
         ),
         child: Row(
           children: [
@@ -420,7 +420,7 @@ class _FootRow extends ConsumerWidget {
                 color: room.inkTertiary,
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Expanded(
               child: ExcludeSemantics(
                 child: _Words(module: module, dimmed: !on),

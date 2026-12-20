@@ -397,7 +397,7 @@ class _ManualImportReviewScreenState
     return ListView.builder(
       // Lazy: a real downloads folder is hundreds of files, and building every
       // row up front is what made this list feel heavy to scroll.
-      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+      padding: const EdgeInsets.only(bottom: AppSpacing.x2l),
       itemCount: rows.length,
       itemBuilder: (context, index) => rows[index],
     );
@@ -614,10 +614,10 @@ class _ManualImportReviewScreenState
       rows.add(
         Padding(
           padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
+            AppSpacing.gutter,
             0,
-            AppSpacing.lg,
-            AppSpacing.sm,
+            AppSpacing.gutter,
+            AppSpacing.m,
           ),
           child: RowNote.info(text: scopeLine),
         ),
@@ -1030,10 +1030,10 @@ class _FilterField extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.md,
+        AppSpacing.gutter,
+        AppSpacing.l,
       ),
       child: TextField(
         controller: controller,
@@ -1091,15 +1091,15 @@ class _LastImportBanner extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.md,
+        AppSpacing.gutter,
+        AppSpacing.l,
       ),
       child: AppCard.filled(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
+          horizontal: AppSpacing.l,
+          vertical: AppSpacing.m,
         ),
         backgroundColor: tone.withValues(alpha: 0.08),
         onTap: onView,
@@ -1117,7 +1117,7 @@ class _LastImportBanner extends StatelessWidget {
               size: DesignTokens.sizeIcon,
               color: tone,
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Expanded(
               child: Text(
                 command.isActive
@@ -1169,10 +1169,10 @@ class _FilterStatus extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.md,
+        AppSpacing.gutter,
+        AppSpacing.l,
       ),
       child: Row(
         children: [
@@ -1212,10 +1212,10 @@ class _AssignHint extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.md,
+        AppSpacing.gutter,
+        AppSpacing.l,
       ),
       child: Row(
         children: [
@@ -1263,15 +1263,15 @@ class _ScanningState extends StatelessWidget {
           note: manualImportScanNote(service),
           onCancel: onCancel,
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: ExcludeSemantics(
             child: Column(
               children: [
                 for (var index = 0; index < 6; index++) ...[
                   ShimmerPlaceholder.card(height: 72),
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.m),
                 ],
               ],
             ),
@@ -1302,10 +1302,10 @@ class _ScannedFolderLine extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.sm,
-        AppSpacing.sm,
+        AppSpacing.m,
+        AppSpacing.m,
       ),
       // The same clamp, and the same reason, as the station bar directly above
       // it: a path and the action that changes it are one line of chrome that
@@ -1326,7 +1326,7 @@ class _ScannedFolderLine extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Expanded(
               child: Text(
                 // The scan cannot exist without a folder, but the screen can be
@@ -1371,14 +1371,14 @@ class _InlineError extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.md,
+        AppSpacing.gutter,
+        AppSpacing.l,
       ),
       child: AppCard.filled(
         backgroundColor: tone.withValues(alpha: 0.1),
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.all(AppSpacing.l),
         child: Semantics(
           container: true,
           liveRegion: true,
@@ -1389,7 +1389,7 @@ class _InlineError extends StatelessWidget {
                 size: DesignTokens.sizeIconXs,
                 color: tone,
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Expanded(
                 child: Text(
                   error,

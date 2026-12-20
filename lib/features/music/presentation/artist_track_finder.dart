@@ -111,7 +111,7 @@ class _ArtistTrackFinderState extends ConsumerState<ArtistTrackFinder> {
     final tracks = ref.watch(lidarrArtistTracksProvider(widget.record));
     final caption = SliverToBoxAdapter(
       child: Padding(
-        padding: const EdgeInsets.only(top: AppSpacing.md),
+        padding: const EdgeInsets.only(top: AppSpacing.l),
         child: Text(
           'Tracks of ${widget.artistName}’s albums that Lidarr knows. '
           'A tap opens the album on its tracks.',
@@ -129,7 +129,7 @@ class _ArtistTrackFinderState extends ConsumerState<ArtistTrackFinder> {
             focusNode: _focus,
             cancelLabel: 'Done',
             padding: const EdgeInsets.only(
-              top: AppSpacing.lg,
+              top: AppSpacing.gutter,
               bottom: AppSpacing.xs,
             ),
             onQueryChanged: (_) {},
@@ -142,7 +142,7 @@ class _ArtistTrackFinderState extends ConsumerState<ArtistTrackFinder> {
           AsyncValue(:final error?) => [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.md),
+                padding: const EdgeInsets.only(top: AppSpacing.l),
                 child: InlineErrorRetry(
                   message: sectionFailureMessage(
                     ServiceKey.lidarr,
@@ -161,7 +161,7 @@ class _ArtistTrackFinderState extends ConsumerState<ArtistTrackFinder> {
           _ => const [
             SliverToBoxAdapter(
               child: ExcludeSemantics(
-                child: SearchHeading('Asking Lidarr', top: AppSpacing.lg),
+                child: SearchHeading('Asking Lidarr', top: AppSpacing.gutter),
               ),
             ),
             SliverToBoxAdapter(
@@ -194,7 +194,10 @@ class _ArtistTrackFinderState extends ConsumerState<ArtistTrackFinder> {
     }
     return [
       SliverToBoxAdapter(
-        child: SearchHeading(trackCountWords(hits.length), top: AppSpacing.lg),
+        child: SearchHeading(
+          trackCountWords(hits.length),
+          top: AppSpacing.gutter,
+        ),
       ),
       ShelfSliverGroup(
         itemCount: hits.length,

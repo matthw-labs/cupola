@@ -150,12 +150,12 @@ class RequestAnswerControls extends ConsumerWidget {
       // is never cut.
       _Look.row => LayoutBuilder(
         builder: (context, box) {
-          final half = (box.maxWidth - AppSpacing.sm) / 2;
+          final half = (box.maxWidth - AppSpacing.m) / 2;
           if (_verbsFit(context, half)) {
             return Row(
               children: [
                 Expanded(child: approve),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 Expanded(child: decline),
               ],
             );
@@ -164,7 +164,7 @@ class RequestAnswerControls extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               approve,
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
               decline,
             ],
           );
@@ -174,7 +174,7 @@ class RequestAnswerControls extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           approve,
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           decline,
         ],
       ),
@@ -197,7 +197,7 @@ class RequestAnswerControls extends ConsumerWidget {
       painter.dispose();
     }
     // The button's own padding on each side, and the ring with its gap.
-    const chrome = 2 * AppSpacing.lg + 18 + AppSpacing.sm;
+    const chrome = 2 * AppSpacing.gutter + 18 + AppSpacing.m;
     return widest + chrome <= width;
   }
 
@@ -243,7 +243,7 @@ class RequestAnswerControls extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   lead,
-                  const SizedBox(width: AppSpacing.sm),
+                  const SizedBox(width: AppSpacing.m),
                   // Scaled down rather than cut short when the ring leaves
                   // the verb too little room, at a large reading size: the
                   // button says what it is for while it works.

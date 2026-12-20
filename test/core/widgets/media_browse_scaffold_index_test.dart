@@ -126,7 +126,7 @@ Future<void> _jump(WidgetTester tester, String letter) async {
 }
 
 /// Where a heading lands under a bar: its fade, and the wall's own margin.
-const _landing = ScrollEdgeFade.height + AppSpacing.sm;
+const _landing = ScrollEdgeFade.height + AppSpacing.m;
 
 /// What a screen reader does to the strip.
 void _perform(WidgetTester tester, SemanticsAction action) {
@@ -842,7 +842,7 @@ void main() {
       expect(_position(tester).pixels, 0);
       expect(
         _headingTop(tester, '#'),
-        closeTo(_bodyTop(tester) + AppSpacing.sm, 0.01),
+        closeTo(_bodyTop(tester) + AppSpacing.m, 0.01),
       );
 
       await _jump(tester, 'A');
@@ -927,7 +927,7 @@ void main() {
       expect(_bodyTop(tester), 0);
       expect(
         _headingTop(tester, 'M'),
-        closeTo(100 + AppSpacing.sm, 0.01),
+        closeTo(100 + AppSpacing.m, 0.01),
         reason: 'under the 100 of chrome, with the wall\'s own margin',
       );
       // And the strip clears it too, now that the header is gone.

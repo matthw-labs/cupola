@@ -62,9 +62,9 @@ class _DockgeTerminalScreenState extends ConsumerState<DockgeTerminalScreen> {
         onSelected: (name) => setState(() => selectedStack = name),
       ),
       if (selectedStack != null) ...[
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: DockgeTerminalPane(stackName: selectedStack!),
         ),
       ],
@@ -86,7 +86,7 @@ class _StackPicker extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => stacksAsync.when(
     data: (stacks) => stacks.isEmpty
         ? const Padding(
-            padding: EdgeInsets.all(AppSpacing.lg),
+            padding: EdgeInsets.all(AppSpacing.gutter),
             child: Text('No stacks reported by this Dockge instance.'),
           )
         // `SelectionPills`, not a `Wrap` of `ChoiceChip`: the shared control
@@ -134,14 +134,14 @@ class DockgeTerminalPane extends ConsumerWidget {
           '$stackName\u00A0· combined log',
           style: Theme.of(context).textTheme.titleSmall,
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         Container(
           height: terminalHeight,
           width: double.infinity,
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.l),
           decoration: BoxDecoration(
             color: colorScheme.surfaceContainerLowest,
-            borderRadius: AppRadius.borderRadiusMd,
+            borderRadius: AppRadius.borderRadiusControl,
             border: Border.all(
               color: Theme.of(context).colorScheme.outlineVariant,
             ),

@@ -35,10 +35,10 @@ Future<void> showManualImportAdjustSheet(
     icon: service.icon,
     accent: service.accent,
     bodyPadding: const EdgeInsets.fromLTRB(
-      AppSpacing.lg,
+      AppSpacing.gutter,
       0,
-      AppSpacing.lg,
-      AppSpacing.lg,
+      AppSpacing.gutter,
+      AppSpacing.gutter,
     ),
     builder: (sheetContext) => SettingsGroupCard(
       children: [
@@ -182,7 +182,7 @@ Future<void> _showLanguagePicker(
                   });
                 },
               ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             FilledButton(
               onPressed: () async {
                 final selected = options

@@ -70,8 +70,8 @@ void main() {
           tab: ServiceTab.queue,
         );
 
-        expect(left, AppBreakpoints.wellInset(width) + AppSpacing.lg);
-        expect(left, greaterThan(AppSpacing.lg));
+        expect(left, AppBreakpoints.wellInset(width) + AppSpacing.gutter);
+        expect(left, greaterThan(AppSpacing.gutter));
       },
     );
 
@@ -82,7 +82,7 @@ void main() {
         tab: ServiceTab.queue,
       );
 
-      expect(left, AppSpacing.lg);
+      expect(left, AppSpacing.gutter);
     });
 
     testWidgets('a tab that is a wall keeps its rows at the gutter', (
@@ -94,7 +94,7 @@ void main() {
         tab: ServiceTab.library,
       );
 
-      expect(left, AppSpacing.lg);
+      expect(left, AppSpacing.gutter);
     });
   });
 }

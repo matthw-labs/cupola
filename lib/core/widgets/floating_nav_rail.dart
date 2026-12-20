@@ -32,7 +32,7 @@ class FloatingNavRail extends StatelessWidget {
   final ValueChanged<int> onDestinationSelected;
 
   /// Air between the pill and the screen's edge, and between it and the page.
-  static const double margin = AppSpacing.lg;
+  static const double margin = AppSpacing.gutter;
 
   /// The glass's hairline, which the surface's size includes.
   static const double _edge = 1;
@@ -119,11 +119,11 @@ class FloatingNavRail extends StatelessWidget {
     return RoomSheen(
       builder: (context, sheen, pill) => DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppRadius.full),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
           boxShadow: AppElevation.glass(colorScheme),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.full),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
           child: Container(
             key: const ValueKey('floating-nav-rail-surface'),
             padding: const EdgeInsets.all(_inset),
@@ -137,7 +137,7 @@ class FloatingNavRail extends StatelessWidget {
                 ],
                 stops: const [0, 0.7],
               ),
-              borderRadius: BorderRadius.circular(AppRadius.full),
+              borderRadius: BorderRadius.circular(AppRadius.pill),
               border: Border.all(color: borderColor, width: _edge),
             ),
             child: SizedBox(

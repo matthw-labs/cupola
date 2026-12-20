@@ -50,7 +50,7 @@ class UnraidInfoRow extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           Expanded(
             child: Text(
               value?.isNotEmpty == true ? value! : '—',

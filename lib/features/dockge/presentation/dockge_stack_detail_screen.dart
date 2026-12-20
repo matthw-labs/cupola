@@ -134,9 +134,9 @@ class _DetailBody extends ConsumerWidget {
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg,
+          AppSpacing.gutter,
           0,
-          AppSpacing.lg,
+          AppSpacing.gutter,
           FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
         children: [
@@ -153,7 +153,7 @@ class _DetailBody extends ConsumerWidget {
               context,
             ).textTheme.titleSmall!.weight(FontWeight.w600),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           servicesAsync.when(
             data: (services) => _ServiceStatusList(services: services),
             loading: () => const ShimmerPlaceholder(height: 120),
@@ -221,8 +221,8 @@ class _ActionBar extends ConsumerWidget {
       tintAlpha: 0.12,
     );
     return Wrap(
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
+      spacing: AppSpacing.m,
+      runSpacing: AppSpacing.m,
       children: [
         _ActionChip(
           icon: Icons.play_arrow_rounded,
@@ -366,10 +366,10 @@ class _ActionChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: color.withValues(alpha: 0.12),
-      borderRadius: AppRadius.borderRadiusSm,
+      borderRadius: AppRadius.borderRadiusChip,
       child: InkWell(
         onTap: onTap,
-        borderRadius: AppRadius.borderRadiusSm,
+        borderRadius: AppRadius.borderRadiusChip,
         child: Container(
           // A finger's 44pt. The padding and a labelMedium line came to about
           // 34 (measured), so the chip met the floor only once the text had grown. The
@@ -377,12 +377,12 @@ class _ActionChip extends StatelessWidget {
           // its icon and label in.
           constraints: const BoxConstraints(minHeight: 44),
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
+            horizontal: AppSpacing.l,
+            vertical: AppSpacing.m,
           ),
           decoration: BoxDecoration(
             border: Border.all(color: color.withValues(alpha: 0.4)),
-            borderRadius: AppRadius.borderRadiusSm,
+            borderRadius: AppRadius.borderRadiusChip,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -429,11 +429,11 @@ class _ServiceStatusList extends StatelessWidget {
         return Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.s),
           child: Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: const EdgeInsets.all(AppSpacing.l),
             decoration: BoxDecoration(
               color: colorScheme.surface,
               border: Border.all(color: colorScheme.outlineVariant),
-              borderRadius: AppRadius.borderRadiusMd,
+              borderRadius: AppRadius.borderRadiusControl,
             ),
             child: Row(
               children: [
@@ -453,12 +453,12 @@ class _ServiceStatusList extends StatelessWidget {
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
+                    horizontal: AppSpacing.m,
                     vertical: AppSpacing.xs,
                   ),
                   decoration: BoxDecoration(
                     color: color.withValues(alpha: 0.12),
-                    borderRadius: AppRadius.borderRadiusSm,
+                    borderRadius: AppRadius.borderRadiusChip,
                   ),
                   child: Text(
                     service.statusLabel,
@@ -588,14 +588,14 @@ class _TerminalLogState extends ConsumerState<_TerminalLog> {
             context,
           ).textTheme.titleSmall!.weight(FontWeight.w600),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         Container(
           height: 220,
           width: double.infinity,
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.l),
           decoration: BoxDecoration(
             color: AppColors.plateWell,
-            borderRadius: AppRadius.borderRadiusMd,
+            borderRadius: AppRadius.borderRadiusControl,
             border: Border.all(
               color: Theme.of(context).colorScheme.outlineVariant,
             ),

@@ -90,7 +90,7 @@ class SeerrSignInSteps extends ConsumerWidget {
             notice: notice,
             actions: _noticeActions(context, notice),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
         ],
         ...switch (stage) {
           SeerrSignInStage.start => start(context),
@@ -195,13 +195,13 @@ class SeerrSignInSteps extends ConsumerWidget {
         style: _heading(theme),
         textScaler: _headingScaler(context),
       ),
-      const SizedBox(height: AppSpacing.md),
+      const SizedBox(height: AppSpacing.l),
       for (final method in flow.offered) ...[
         SeerrSignInPrimary(
           label: seerrMethodLabel(method),
           onPressed: () => flow.choose(method),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
       ],
       Text(
         "Your password goes only to ${flow.host}. Cupola doesn't keep it.",
@@ -247,7 +247,7 @@ class SeerrSignInSteps extends ConsumerWidget {
           ),
         ),
       ],
-      const SizedBox(height: AppSpacing.md),
+      const SizedBox(height: AppSpacing.l),
       // A refused password reads under the title it answers ("Sign in to
       // Jellyseerr"), next to the fields to change, not above the heading.
       if (flow.notice case final notice?) ...[
@@ -255,7 +255,7 @@ class SeerrSignInSteps extends ConsumerWidget {
           notice: notice,
           actions: _noticeActions(context, notice),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
       ],
       TextField(
         controller: flow.login,
@@ -265,9 +265,9 @@ class SeerrSignInSteps extends ConsumerWidget {
         textInputAction: TextInputAction.next,
         autofillHints: [local ? AutofillHints.email : AutofillHints.username],
       ),
-      const SizedBox(height: AppSpacing.md),
+      const SizedBox(height: AppSpacing.l),
       SeerrSignInPasswordField(controller: flow.password, onSubmitted: send),
-      const SizedBox(height: AppSpacing.md),
+      const SizedBox(height: AppSpacing.l),
       SeerrSignInPrimary(label: 'Sign in', onPressed: send),
       if (forgot != null && UrlUtils.isLaunchableWebUrl(forgot.toString()))
         seerrSignInAction(
@@ -293,7 +293,7 @@ class SeerrSignInSteps extends ConsumerWidget {
         'Approve Cupola on the Plex page, then come back here.',
         style: theme.textTheme.bodyMedium,
       ),
-      const SizedBox(height: AppSpacing.md),
+      const SizedBox(height: AppSpacing.l),
       SeerrSignInPrimary(
         label: 'Open the Plex page again',
         onPressed: flow.openPlexPage,
@@ -317,14 +317,14 @@ class SeerrSignInSteps extends ConsumerWidget {
           style: theme.textTheme.headlineMedium!.weight(FontWeight.w600),
         ),
       ),
-      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(height: AppSpacing.m),
       Text(
         "Open Jellyfin on a device where you're signed in, then enter this "
         'code under Quick Connect.',
         style: theme.textTheme.bodyMedium,
         textAlign: TextAlign.center,
       ),
-      const SizedBox(height: AppSpacing.md),
+      const SizedBox(height: AppSpacing.l),
       seerrSignInAction(context, 'Cancel', flow.cancel),
     ];
   }

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
+import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/theme.dart';
@@ -168,7 +169,7 @@ BoxDecoration _plate(ColorScheme colorScheme) => BoxDecoration(
 );
 
 const _platePadding = EdgeInsets.symmetric(
-  horizontal: AppSpacing.md,
+  horizontal: AppSpacing.l,
   vertical: 11,
 );
 
@@ -183,7 +184,7 @@ Widget _well(ColorScheme colorScheme, IconData icon, Color iconColor) =>
       height: 54,
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(DesignTokens.radiusXs2),
+        borderRadius: BorderRadius.circular(AppRadius.thumb),
       ),
       child: Icon(icon, size: DesignTokens.sizeIcon, color: iconColor),
     );
@@ -219,7 +220,7 @@ class _FileRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _well(colorScheme, Icons.storage_rounded, iconColor),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -287,7 +288,7 @@ class _InfoRow extends StatelessWidget {
       child: Row(
         children: [
           _well(colorScheme, icon, iconColor),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Expanded(
             // One node, so a screen reader hears a whole thought instead of a
             // title and then a path as two unrelated fragments.

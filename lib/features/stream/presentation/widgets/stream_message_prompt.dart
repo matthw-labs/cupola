@@ -90,7 +90,7 @@ class _MessagePromptState extends State<_MessagePrompt> {
             color: theme.colorScheme.onSurface,
             size: DesignTokens.sizeIcon,
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           Expanded(
             child: Text(
               'Message ${widget.userName}',
@@ -115,7 +115,7 @@ class _MessagePromptState extends State<_MessagePrompt> {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           TextField(
             controller: _controller,
             autofocus: true,

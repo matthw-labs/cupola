@@ -66,7 +66,7 @@ class _Asking extends ConsumerWidget {
         // The plates speak it (a live region); the words are for the eye.
         ExcludeSemantics(
           child: Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.xxs),
+            padding: const EdgeInsets.only(top: AppSpacing.x2s),
             child: Text(
               'Asking $name',
               style: AppType.caption.copyWith(

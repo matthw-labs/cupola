@@ -448,7 +448,7 @@ class DownloadRow extends ConsumerWidget {
                         posterUrl: item.posterUrl,
                         icon: item.service.icon,
                       ),
-                      const SizedBox(width: AppSpacing.sm),
+                      const SizedBox(width: AppSpacing.m),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -463,7 +463,7 @@ class DownloadRow extends ConsumerWidget {
                                 children: [
                                   Expanded(child: titleText(maxLines: 1)),
                                   if (value.isNotEmpty) ...[
-                                    const SizedBox(width: AppSpacing.sm),
+                                    const SizedBox(width: AppSpacing.m),
                                     valueText,
                                   ],
                                 ],
@@ -493,8 +493,8 @@ class DownloadRow extends ConsumerWidget {
             if (remedy)
               Padding(
                 padding: const EdgeInsets.only(
-                  top: AppSpacing.sm,
-                  left: HomeRowArt.width + AppSpacing.sm,
+                  top: AppSpacing.m,
+                  left: HomeRowArt.width + AppSpacing.m,
                 ),
                 child: _StuckRemedy(item: item),
               ),
@@ -559,7 +559,7 @@ class _StuckRemedyState extends ConsumerState<_StuckRemedy>
           ),
         ),
         if (actions.secondary.isNotEmpty) ...[
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           PopupMenuButton<StuckAction>(
             enabled: !busy,
             tooltip: 'More for ${item.sentenceTitle}',

@@ -133,7 +133,7 @@ class ShelfPage extends StatelessWidget {
     final top = MediaQuery.paddingOf(context).top;
     final page = LayoutBuilder(
       builder: (context, box) {
-        final column = (box.maxWidth - 2 * AppSpacing.lg).clamp(
+        final column = (box.maxWidth - 2 * AppSpacing.gutter).clamp(
           0.0,
           AppBreakpoints.readingWell,
         );
@@ -146,12 +146,12 @@ class ShelfPage extends StatelessWidget {
             SliverPadding(
               padding: EdgeInsets.fromLTRB(
                 gutter,
-                top + AppSpacing.md,
+                top + AppSpacing.l,
                 gutter,
                 // Clear of the floating bar, which grows with the reading
                 // size; where there is none, a margin.
                 math.max(
-                  AppSpacing.xxxl,
+                  AppSpacing.x4l,
                   FloatingNavBarMetrics.getScrollViewBottomPadding(context),
                 ),
               ),
@@ -163,7 +163,7 @@ class ShelfPage extends StatelessWidget {
                   ),
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.md),
+                      padding: const EdgeInsets.only(top: AppSpacing.l),
                       child: _bannered
                           ? ShelfBanner(
                               name: name,
@@ -320,13 +320,13 @@ class ShelfIdentity extends StatelessWidget {
           ),
         ],
         if (summary.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Row(
             children: [
               if (tally case final tally?
                   when tally.of > 0 && tally.of <= maxDots) ...[
                 ExcludeSemantics(child: _TallyDots(tally: tally)),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
               ],
               Flexible(
                 child: Text(
@@ -346,7 +346,7 @@ class ShelfIdentity extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           disc,
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           words,
         ],
       );
@@ -354,7 +354,7 @@ class ShelfIdentity extends StatelessWidget {
     return Row(
       children: [
         disc,
-        const SizedBox(width: AppSpacing.lg),
+        const SizedBox(width: AppSpacing.gutter),
         Expanded(child: words),
       ],
     );
@@ -463,7 +463,10 @@ class ShelfBanner extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (still != null) ...[still, const SizedBox(height: AppSpacing.lg)],
+        if (still != null) ...[
+          still,
+          const SizedBox(height: AppSpacing.gutter),
+        ],
         Semantics(
           header: true,
           child: Text(
@@ -476,7 +479,7 @@ class ShelfBanner extends StatelessWidget {
           ),
         ),
         if (summary.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Text(
             summary,
             style: AppType.label
@@ -695,7 +698,7 @@ class _ShelfWorkRowState extends State<ShelfWorkRow> {
     final body = widget.body;
     final state = widget.state;
     final header = Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
       child: Row(
         children: [
           widget.cover,
@@ -716,7 +719,7 @@ class _ShelfWorkRowState extends State<ShelfWorkRow> {
                     style: AppType.meta.copyWith(color: room.inkTertiary),
                   ),
                 if (state != null) ...[
-                  const SizedBox(height: AppSpacing.xxs),
+                  const SizedBox(height: AppSpacing.x2s),
                   MediaStateWord(
                     state.word,
                     tone: state.tone,
@@ -732,7 +735,7 @@ class _ShelfWorkRowState extends State<ShelfWorkRow> {
             ),
           ),
           if (body != null) ...[
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             AnimatedRotation(
               turns: _open ? 0.5 : 0,
               duration: MediaQuery.disableAnimationsOf(context)
@@ -775,7 +778,7 @@ class _ShelfWorkRowState extends State<ShelfWorkRow> {
             // Under the words, clear of the cover.
             padding: EdgeInsetsDirectional.only(
               start: _coverWidthOf(widget.cover) + AppSpacing.slabY,
-              bottom: AppSpacing.md,
+              bottom: AppSpacing.l,
             ),
             child: body(context),
           ),
@@ -840,7 +843,7 @@ class ShelfFolderRow extends StatelessWidget {
     final room = CupolaRoom.of(context);
     return MergeSemantics(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -875,7 +878,7 @@ class ShelfOpenIn extends StatelessWidget {
               minHeight: DesignTokens.sizeTouch,
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -885,7 +888,7 @@ class ShelfOpenIn extends StatelessWidget {
                       style: AppType.label.copyWith(color: room.inkSecondary),
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
+                  const SizedBox(width: AppSpacing.m),
                   ExcludeSemantics(
                     child: Icon(
                       Icons.open_in_new_rounded,

@@ -195,7 +195,7 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
           capabilityAreas: {TrueNasCapabilityArea.networkInterface.key},
           leading: running ? _blockedBack() : null,
           body: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: const EdgeInsets.all(AppSpacing.l),
             child: body,
           ),
         ),
@@ -318,7 +318,7 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
                   child: const Text('Keep these settings'),
                 ),
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
               SizedBox(
                 width: double.infinity,
                 child: TextButton(
@@ -361,7 +361,7 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
     final dim = CupolaThemeColors.of(context).dimText;
     return AppCard.surfaceOutlined(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.all(AppSpacing.l),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -379,7 +379,7 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
+                  const SizedBox(width: AppSpacing.m),
                 ],
                 Expanded(
                   child: Text(
@@ -395,7 +395,7 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
               style: theme.textTheme.bodySmall?.copyWith(color: dim),
             ),
             if (countdown != null) ...[
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.l),
               Semantics(
                 label: '$countdown seconds left',
                 child: ExcludeSemantics(
@@ -420,11 +420,11 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
               ),
             ],
             if (actions.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.gutter),
               ...actions,
             ],
             if (action != null) ...[
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
               action,
             ],
           ],
@@ -437,7 +437,7 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
     final colorScheme = Theme.of(context).colorScheme;
     final tone = amber ? StatusTone.warning : StatusTone.info;
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: const EdgeInsets.only(bottom: AppSpacing.l),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -453,7 +453,7 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
               ),
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Expanded(
             child: Text(text, style: Theme.of(context).textTheme.bodySmall),
           ),
@@ -512,19 +512,19 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
         if (_refusal case final refusal?) _noticeLine(refusal, amber: true),
         if (iface.configuredAliases == null)
           Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            padding: const EdgeInsets.only(bottom: AppSpacing.l),
             child: Text(
               'TrueNAS did not send the addresses of this interface, so Cupola cannot write them. Change them in TrueNAS.',
               style: theme.textTheme.bodySmall?.copyWith(color: dim),
             ),
           ),
         Text('Address', style: theme.textTheme.titleSmall),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         AppCard.surfaceOutlined(
           child: Material(
             type: MaterialType.transparency,
             child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
+              padding: const EdgeInsets.all(AppSpacing.l),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -540,7 +540,7 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
                           }),
                   ),
                   if (!_dhcp) ...[
-                    const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.m),
                     TextField(
                       controller: _address,
                       enabled: iface.configuredAliases != null && !_formBusy,
@@ -574,7 +574,7 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         if (changed)
           SizedBox(
             width: double.infinity,
@@ -600,7 +600,7 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
                             ).colorScheme.onSurface.withValues(alpha: 0.38),
                           ),
                         ),
-                        const SizedBox(width: AppSpacing.sm),
+                        const SizedBox(width: AppSpacing.m),
                       ],
                       const Text('Review changes'),
                     ],
@@ -609,9 +609,9 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
               ),
             ),
           ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         Text('Other settings', style: theme.textTheme.titleSmall),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         SizedBox(width: double.infinity, child: _readOnlyCard(iface)),
       ],
     );
@@ -650,7 +650,7 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
       child: Material(
         type: MaterialType.transparency,
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.l),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -659,7 +659,7 @@ class _TrueNasInterfacePageState extends ConsumerState<TrueNasInterfacePage> {
               else
                 for (final (label, value) in rows)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    padding: const EdgeInsets.only(bottom: AppSpacing.m),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -835,7 +835,7 @@ class TrueNasInterfaceReviewSheet extends StatelessWidget {
           Text(field, style: theme.textTheme.titleSmall),
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AppSpacing.sm,
+            spacing: AppSpacing.m,
             children: [
               Text(
                 before,
@@ -853,11 +853,11 @@ class TrueNasInterfaceReviewSheet extends StatelessWidget {
               Text(after, style: theme.textTheme.bodyMedium),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
         ],
         if (keeps case final sentence?)
           Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            padding: const EdgeInsets.only(bottom: AppSpacing.m),
             child: Text(sentence, style: theme.textTheme.bodySmall),
           ),
         Row(
@@ -873,11 +873,11 @@ class TrueNasInterfaceReviewSheet extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Expanded(child: Text(info, style: theme.textTheme.bodySmall)),
           ],
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         SizedBox(
           width: double.infinity,
           child: FilledButton(
@@ -885,7 +885,7 @@ class TrueNasInterfaceReviewSheet extends StatelessWidget {
             child: const Text('Try for $trueNasTrialSeconds seconds'),
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         SizedBox(
           width: double.infinity,
           child: TextButton(
@@ -942,7 +942,7 @@ class _TrueNasMoveServicesSheetState extends State<TrueNasMoveServicesSheet> {
               }
             }),
           ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         SizedBox(
           width: double.infinity,
           child: FilledButton(
@@ -950,7 +950,7 @@ class _TrueNasMoveServicesSheetState extends State<TrueNasMoveServicesSheet> {
             child: Text('Move them to ${widget.newHost}'),
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         SizedBox(
           width: double.infinity,
           child: TextButton(

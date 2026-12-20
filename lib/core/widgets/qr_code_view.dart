@@ -11,7 +11,7 @@ import 'package:cupola/core/app_radius.dart';
 /// one place in the app where a raw `Colors.black` and `Colors.white` are the
 /// right paint, and the only reason they are written here.
 ///
-/// The tile is [size] on a side, its corners [AppRadius.md], and holds the code
+/// The tile is [size] on a side, its corners [AppRadius.control], and holds the code
 /// with the four-module quiet zone the QR standard asks for. The module is
 /// snapped down to a whole **device** pixel (so no module straddles a pixel and
 /// blurs into its neighbour, and a dense code still uses the tile it is on:
@@ -93,7 +93,7 @@ class _QrPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final tile = RRect.fromRectAndRadius(
       Offset.zero & size,
-      const Radius.circular(AppRadius.md),
+      const Radius.circular(AppRadius.control),
     );
     canvas.drawRRect(tile, Paint()..color = _tile);
 

@@ -48,7 +48,7 @@ class DemoSettingsCard extends ConsumerWidget {
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.x2l),
       ],
     );
   }

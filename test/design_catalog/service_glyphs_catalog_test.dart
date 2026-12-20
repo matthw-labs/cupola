@@ -24,7 +24,7 @@ Widget _well(BuildContext context, ServiceKey service, {bool named = true}) {
         height: 48,
         decoration: BoxDecoration(
           color: serviceTheme.softContainer,
-          borderRadius: AppRadius.borderRadiusMd,
+          borderRadius: AppRadius.borderRadiusControl,
         ),
         child: Icon(
           service.icon,
@@ -79,7 +79,7 @@ void main() {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surfaceContainer,
-            borderRadius: AppRadius.borderRadiusMd,
+            borderRadius: AppRadius.borderRadiusControl,
           ),
           child: Wrap(
             spacing: 16,
@@ -129,7 +129,7 @@ void main() {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surfaceContainer,
-            borderRadius: AppRadius.borderRadiusMd,
+            borderRadius: AppRadius.borderRadiusControl,
           ),
           child: Wrap(
             spacing: 16,

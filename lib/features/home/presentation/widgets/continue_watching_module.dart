@@ -147,7 +147,7 @@ class HomeContinueWatchingModule extends ConsumerWidget {
           divided: index > 0,
         ),
       if (asking != null) ...[
-        if (shown.isNotEmpty) const SizedBox(height: AppSpacing.sm),
+        if (shown.isNotEmpty) const SizedBox(height: AppSpacing.m),
         asking,
       ],
     ];
@@ -241,7 +241,7 @@ class ContinueWatchingRow extends ConsumerWidget {
     // picture, rather than a third of it beside.
     final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.3;
     final picture = ClipRRect(
-      borderRadius: AppRadius.borderRadiusSm,
+      borderRadius: AppRadius.borderRadiusChip,
       child: SizedBox.fromSize(
         size: thumb,
         child: image == null
@@ -318,14 +318,14 @@ class ContinueWatchingRow extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Align(alignment: Alignment.centerLeft, child: picture),
-                        const SizedBox(height: AppSpacing.sm),
+                        const SizedBox(height: AppSpacing.m),
                         words,
                       ],
                     )
                   : Row(
                       children: [
                         picture,
-                        const SizedBox(width: AppSpacing.md),
+                        const SizedBox(width: AppSpacing.l),
                         Expanded(child: words),
                       ],
                     ),
@@ -374,7 +374,7 @@ class _WhoAreYou extends ConsumerWidget {
       hint: line,
       excludeSemantics: true,
       child: InkWell(
-        borderRadius: AppRadius.borderRadiusMd,
+        borderRadius: AppRadius.borderRadiusControl,
         onTap: () => openSettings(
           context,
           ref,
@@ -382,9 +382,9 @@ class _WhoAreYou extends ConsumerWidget {
         ),
         child: Container(
           constraints: const BoxConstraints(minHeight: 44),
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.l),
           decoration: BoxDecoration(
-            borderRadius: AppRadius.borderRadiusMd,
+            borderRadius: AppRadius.borderRadiusControl,
             border: Border.all(color: room.hair),
           ),
           child: Row(
@@ -394,7 +394,7 @@ class _WhoAreYou extends ConsumerWidget {
                 size: DesignTokens.sizeIcon,
                 color: room.inkSecondary,
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

@@ -86,21 +86,21 @@ Widget _addTorrent() => AppBottomSheet(
             hintText: 'magnet:?xt=urn:btih:...',
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         OutlinedButton.icon(
           icon: const Icon(Icons.attach_file_rounded, size: 18),
           label: const Text('Pick .torrent files'),
           onPressed: () {},
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         const TextField(
           decoration: InputDecoration(labelText: 'Category (optional)'),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         const TextField(
           decoration: InputDecoration(labelText: 'Save path (optional)'),
         ),
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.x2l),
         FilledButton(
           style: FilledButton.styleFrom(
             textStyle: Theme.of(
@@ -165,7 +165,7 @@ class _ScrollableSheetState extends State<_ScrollableSheet> {
       scrollController: _controller,
       child: ListView(
         controller: _controller,
-        padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+        padding: const EdgeInsets.only(bottom: AppSpacing.gutter),
         children: [
           for (final release in _releases)
             ListTile(
@@ -197,7 +197,7 @@ Widget _asDialog(
       ColoredBox(color: CupolaRoom.of(context).scrim),
       Center(
         child: Dialog(
-          insetPadding: const EdgeInsets.all(AppSpacing.xl),
+          insetPadding: const EdgeInsets.all(AppSpacing.x2l),
           clipBehavior: Clip.antiAlias,
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: width),
@@ -260,8 +260,8 @@ Widget _languages() => AppBottomSheet(
           onTap: () {},
           child: Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
+              horizontal: AppSpacing.gutter,
+              vertical: AppSpacing.l,
             ),
             child: Text(language),
           ),

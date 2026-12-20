@@ -155,7 +155,7 @@ class _UnplayedBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: colorScheme.primary,
-        borderRadius: AppRadius.borderRadiusSm,
+        borderRadius: AppRadius.borderRadiusChip,
       ),
       child: Text(
         '$count',
@@ -181,7 +181,7 @@ class _ResumeBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(
-        bottom: Radius.circular(AppRadius.md),
+        bottom: Radius.circular(AppRadius.control),
       ),
       child: SizedBox(
         height: 3,

@@ -172,7 +172,7 @@ class MediaPageHero extends StatelessWidget {
                     Expanded(
                       child: Padding(
                         // Clear of the artwork: the title starts under it.
-                        padding: EdgeInsets.only(top: rise + AppSpacing.md),
+                        padding: EdgeInsets.only(top: rise + AppSpacing.l),
                         child: title,
                       ),
                     ),
@@ -183,8 +183,8 @@ class MediaPageHero extends StatelessWidget {
           ],
         ),
         // At a large reading size the title takes the whole width.
-        if (stacked) ...[const SizedBox(height: AppSpacing.md), title],
-        const SizedBox(height: AppSpacing.md),
+        if (stacked) ...[const SizedBox(height: AppSpacing.l), title],
+        const SizedBox(height: AppSpacing.l),
         Wrap(
           spacing: AppSpacing.s,
           runSpacing: AppSpacing.xs,
@@ -363,7 +363,7 @@ class MediaPageCollectionBand extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
+                padding: const EdgeInsets.all(AppSpacing.gutter),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
@@ -382,7 +382,7 @@ class MediaPageCollectionBand extends StatelessWidget {
                               color: AppColors.plateInk,
                             ),
                           ),
-                          const SizedBox(height: AppSpacing.sm),
+                          const SizedBox(height: AppSpacing.m),
                           Text(
                             words,
                             style: AppType.label
@@ -392,7 +392,7 @@ class MediaPageCollectionBand extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(width: AppSpacing.md),
+                    const SizedBox(width: AppSpacing.l),
                     const Icon(
                       Icons.chevron_right_rounded,
                       size: DesignTokens.sizeIconL,

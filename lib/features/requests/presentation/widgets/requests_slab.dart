@@ -22,7 +22,7 @@ class RequestsSlab extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
+          horizontal: AppSpacing.gutter,
           vertical: AppSpacing.xs,
         ),
         child: Column(

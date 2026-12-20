@@ -5,7 +5,7 @@ import '../../test_helpers/code_scan.dart';
 /// A `SectionHeader` carries the page's horizontal inset itself:
 /// **never wrap it in horizontal padding.**
 ///
-/// The header pads its own sides by `AppSpacing.lg`. A `Padding` with a
+/// The header pads its own sides by `AppSpacing.gutter`. A `Padding` with a
 /// horizontal component around it puts the title at twice the page inset, out
 /// of line with the rows under it and with every other header. Where the body
 /// is already inset (a `ListView(padding: …horizontal…)`), the header is built
@@ -38,27 +38,27 @@ void main() {
     'lib/features/discover/presentation/widgets/discover_carousel.dart':
         'The rail pads itself by a variable inset (wider on large screens); '
         'the Padding adds only the difference to the header default, '
-        '`inset - AppSpacing.lg`, so the title lands on the rail.',
+        '`inset - AppSpacing.gutter`, so the title lands on the rail.',
   };
 
   test('the scan reads the old shape and finds it', () {
     const old = '''
       children: [
         const Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: SectionHeader(title: 'Now playing', showChevron: false),
         ),
       ]''';
     expect(offendersIn('x.dart', codeOf(old)), hasLength(1));
     const vertical = '''
         Padding(
-          padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          padding: EdgeInsets.symmetric(vertical: AppSpacing.m),
           child: SectionHeader.action(title: 'T', trailing: x),
         )''';
     expect(offendersIn('x.dart', codeOf(vertical)), isEmpty);
     const other = '''
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: DomainSectionHeader(title: 'T'),
         )''';
     expect(offendersIn('x.dart', codeOf(other)), isEmpty);

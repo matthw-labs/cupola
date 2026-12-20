@@ -67,11 +67,11 @@ class QueueSelectionBar extends StatelessWidget {
           // Lift the bar above the floating bottom nav bar so its controls are
           // never covered by it; the bar grows with the reading size.
           padding: EdgeInsets.only(
-            left: AppSpacing.lg,
-            right: AppSpacing.lg,
-            top: AppSpacing.sm,
+            left: AppSpacing.gutter,
+            right: AppSpacing.gutter,
+            top: AppSpacing.m,
             bottom:
-                AppSpacing.sm + FloatingNavBarMetrics.totalHeightFor(context),
+                AppSpacing.m + FloatingNavBarMetrics.totalHeightFor(context),
           ),
           child: LayoutBuilder(
             builder: (context, constraints) {
@@ -105,7 +105,7 @@ class QueueSelectionBar extends StatelessWidget {
             _cancelButton(context),
           ],
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         _actionGrid(
           actions,
           columnsFor(actions.length, _cellOf(context), width),
@@ -124,12 +124,12 @@ class QueueSelectionBar extends StatelessWidget {
     return Row(
       children: [
         _cancelButton(context),
-        const SizedBox(width: AppSpacing.lg),
+        const SizedBox(width: AppSpacing.gutter),
         Text(
           '$count selected',
           style: Theme.of(context).textTheme.bodySmall!.tabular,
         ),
-        const SizedBox(width: AppSpacing.md),
+        const SizedBox(width: AppSpacing.l),
         Expanded(
           child: Row(
             mainAxisAlignment: MainAxisAlignment.end,
@@ -152,7 +152,7 @@ class QueueSelectionBar extends StatelessWidget {
         foregroundColor: Theme.of(context).colorScheme.onSurface,
         minimumSize: const Size(44, 44),
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
+          horizontal: AppSpacing.l,
           vertical: AppSpacing.xs,
         ),
         visualDensity: VisualDensity.standard,
@@ -175,7 +175,7 @@ class QueueSelectionBar extends StatelessWidget {
   static int columnsFor(int count, double cell, double width) {
     for (var columns = math.min(count, 4); columns > 1; columns--) {
       if (count % columns != 0) continue;
-      if (width >= cell * columns + AppSpacing.sm * (columns - 1)) {
+      if (width >= cell * columns + AppSpacing.m * (columns - 1)) {
         return columns;
       }
     }
@@ -203,13 +203,13 @@ class QueueSelectionBar extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (var start = 0; start < actions.length; start += columns) ...[
-          if (start > 0) const SizedBox(height: AppSpacing.sm),
+          if (start > 0) const SizedBox(height: AppSpacing.m),
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (var column = 0; column < columns; column++) ...[
-                  if (column > 0) const SizedBox(width: AppSpacing.sm),
+                  if (column > 0) const SizedBox(width: AppSpacing.m),
                   Expanded(child: actions[start + column]),
                 ],
               ],
@@ -256,7 +256,7 @@ class QueueSelectionAction extends StatelessWidget {
         alignment: Alignment.topCenter,
         minimumSize: const Size(44, 44),
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
+          horizontal: AppSpacing.m,
           vertical: AppSpacing.xs,
         ),
         visualDensity: VisualDensity.standard,
@@ -270,7 +270,7 @@ class QueueSelectionAction extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, size: DesignTokens.sizeIcon),
-            const SizedBox(height: AppSpacing.xxs),
+            const SizedBox(height: AppSpacing.x2s),
             Text(label, style: AppType.label, textAlign: TextAlign.center),
           ],
         ),

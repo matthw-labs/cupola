@@ -23,7 +23,9 @@ class ActivitySection extends StatelessWidget {
     this.onOpen,
     this.openHint,
     this.semanticLabel,
-    this.slabPadding = const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+    this.slabPadding = const EdgeInsets.symmetric(
+      horizontal: AppSpacing.gutter,
+    ),
     this.light,
     this.controls,
   });
@@ -75,7 +77,7 @@ class ActivitySection extends StatelessWidget {
               AppSpacing.gutter,
               0,
               AppSpacing.gutter,
-              AppSpacing.sm,
+              AppSpacing.m,
             ),
             child: controls,
           ),
@@ -149,7 +151,7 @@ class ActivitySectionHeading extends StatelessWidget {
         AppSpacing.gutter,
         AppSpacing.section,
         AppSpacing.gutter,
-        AppSpacing.md,
+        AppSpacing.l,
       ),
       child: Semantics(
         header: true,
@@ -184,13 +186,13 @@ class ActivitySectionHeading extends StatelessWidget {
               children: [
                 if (stacked) titleText else Expanded(child: titleText),
                 if (count != null) ...[
-                  if (!stacked) const SizedBox(width: AppSpacing.md),
+                  if (!stacked) const SizedBox(width: AppSpacing.l),
                   if (open == null)
                     count
                   else
                     InkWell(
                       onTap: open,
-                      borderRadius: AppRadius.borderRadiusSm,
+                      borderRadius: AppRadius.borderRadiusChip,
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(minHeight: 44),
                         child: Row(
@@ -199,7 +201,7 @@ class ActivitySectionHeading extends StatelessWidget {
                             // Under the name, at a large size, the count wraps
                             // rather than run past the page.
                             if (stacked) Flexible(child: count) else count,
-                            const SizedBox(width: AppSpacing.xxs),
+                            const SizedBox(width: AppSpacing.x2s),
                             Icon(
                               Icons.chevron_right_rounded,
                               size: DesignTokens.sizeIconS,
@@ -225,7 +227,7 @@ class ActivitySlab extends StatelessWidget {
   const ActivitySlab({
     super.key,
     required this.children,
-    this.padding = const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+    this.padding = const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
     this.light,
   });
 
@@ -314,7 +316,7 @@ class ActivitySlabLink extends StatelessWidget {
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                        vertical: AppSpacing.sm,
+                        vertical: AppSpacing.m,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -329,7 +331,7 @@ class ActivitySlabLink extends StatelessWidget {
                 else ...[
                   Expanded(child: labelText),
                   if (meta case final meta?) ...[
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     Flexible(
                       child: Text(
                         meta,
@@ -340,7 +342,7 @@ class ActivitySlabLink extends StatelessWidget {
                     ),
                   ],
                 ],
-                const SizedBox(width: AppSpacing.xxs),
+                const SizedBox(width: AppSpacing.x2s),
                 Icon(
                   Icons.chevron_right_rounded,
                   size: DesignTokens.sizeIconS,
@@ -386,9 +388,9 @@ bool _fitsBeside(
     meta,
     led ? metaStyle.weight(FontWeight.w600).tabular : metaStyle,
   );
-  final chevron = led ? 16 + AppSpacing.xxs : 0;
+  final chevron = led ? 16 + AppSpacing.x2s : 0;
   return measure(title, AppType.section) +
-          AppSpacing.md +
+          AppSpacing.l +
           countWidth +
           chevron +
           4 <=
@@ -430,7 +432,7 @@ class ActivitySlabSegment extends StatelessWidget {
           hair: room.hair,
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: child,
         ),
       ),

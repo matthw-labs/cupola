@@ -13,10 +13,10 @@ class DomainSectionHeader extends StatelessWidget {
     required this.label,
     this.trailing,
     this.padding = const EdgeInsets.fromLTRB(
-      AppSpacing.lg,
-      AppSpacing.md,
-      AppSpacing.lg,
-      AppSpacing.sm,
+      AppSpacing.gutter,
+      AppSpacing.l,
+      AppSpacing.gutter,
+      AppSpacing.m,
     ),
   });
 

@@ -130,7 +130,7 @@ class TracearrLoadMore extends StatelessWidget {
     if (!rows.hasMore) return const SizedBox.shrink();
     if (rows.loadingMore) {
       return const Padding(
-        padding: EdgeInsets.all(AppSpacing.md),
+        padding: EdgeInsets.all(AppSpacing.l),
         child: Center(
           child: SizedBox.square(
             dimension: 24,
@@ -145,7 +145,7 @@ class TracearrLoadMore extends StatelessWidget {
       children: [
         if (failed)
           Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            padding: const EdgeInsets.only(bottom: AppSpacing.m),
             child: Text(
               'Could not ask for more $noun',
               textAlign: TextAlign.center,

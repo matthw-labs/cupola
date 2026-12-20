@@ -1086,9 +1086,9 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
         // second Radarr's empty Name above the fold was skipped and saved.
         child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg,
+            AppSpacing.gutter,
             0,
-            AppSpacing.lg,
+            AppSpacing.gutter,
             FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           ),
           child: Column(
@@ -1103,21 +1103,21 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
               // Setup guidance is registry data, alongside the default port and
               // the credential breadcrumb this screen already reads from there.
               if (_found case final found?) ...[
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.l),
                 _buildInfoNote(context, _foundNote(found)),
               ],
               if (service.setupNote case final note?) ...[
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.l),
                 _buildInfoNote(context, note),
               ],
-              const SizedBox(height: AppSpacing.xl),
+              const SizedBox(height: AppSpacing.x2l),
               // Before the address on purpose: name the thing, then say where it
               // lives. By the time someone is here for a second connection they
               // are already thinking "these two are different"; that is the
               // moment the name costs nothing to give.
               if (_needsLabel(settings)) ...[
                 _buildLabelField(settings),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.gutter),
               ],
               _buildAddressField(away: false),
               _buildTrustedCertificateIndicator(settings, away: false),
@@ -1127,9 +1127,9 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
               // which signs in through that gateway and failed before the
               // token field was in view. One under each address: the gateway in
               // front of the address away is rarely the one at home.
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
               _buildAccessRow(away: false),
-              const SizedBox(height: AppSpacing.xl),
+              const SizedBox(height: AppSpacing.x2l),
               // Away from home, a connection held at home (one address that
               // can only be on the local network) is reached only there: said
               // here, above the field that changes it, and nowhere as a fault.
@@ -1140,18 +1140,18 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
                   'only on your home Wi-Fi.',
                   icon: Icons.home_rounded,
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.gutter),
               ],
               _buildAddressField(away: true),
               _buildTrustedCertificateIndicator(settings, away: true),
               if (_hasAway) ...[
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
                 _buildAccessRow(away: true),
               ],
-              const SizedBox(height: AppSpacing.xl),
+              const SizedBox(height: AppSpacing.x2l),
               if (service == ServiceKey.seerr) ...[
                 _buildSignInWithChoice(),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.l),
               ],
               if (_signsInWithAccount)
                 SeerrAccountFields(
@@ -1167,33 +1167,33 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
               else
                 _buildApiKeyField(),
               if (usesCredentials) ...[
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.gutter),
                 _buildPasswordField(),
               ],
               // The owner's access is an addition to a Tracearr that already
               // works: its sign-in goes through the saved connection's route.
               if (service == ServiceKey.tracearr && isConfigured) ...[
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.x2l),
                 TracearrOwnerFields(connectionId: _target.id),
               ],
-              const SizedBox(height: AppSpacing.xl),
+              const SizedBox(height: AppSpacing.x2l),
               // An account not signed in yet has nothing to test: signing in
               // is its test.
               if (!_signsInWithAccount || (saved?.account?.isSignedIn ?? false))
                 _buildTestConnectionRow(context),
               if (_testResult != null) ...[
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.l),
                 _buildTestResults(context, settings),
               ],
               if (_shareCandidates.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
                 _buildShareOffer(context),
               ],
               // Directly under the connection test, because the ceiling is a
               // property of *this instance's path*: a stack can easily have Sonarr
               // behind a proxy and Radarr direct over Tailscale.
               if (SearchHeadroomCard.appliesTo(widget.service)) ...[
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.gutter),
                 SearchHeadroomCard(service: widget.service),
               ],
               // A capability check, the same shape as `appliesTo` two lines up:
@@ -1209,33 +1209,33 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
               // table, which is the exact failure `ServiceInstance.viewerId`
               // exists to prevent.
               if (service.needsViewerSelection && isConfigured) ...[
-                const SizedBox(height: AppSpacing.xxl),
+                const SizedBox(height: AppSpacing.x3l),
                 JellyfinViewerPicker(service: service, instanceId: _target.id),
               ],
               // Phones only: the app a Jellyfin or an Emby title plays in, or
               // asked each time.
               if (StreamPlayer.of(service).isNotEmpty && playsOnPhone()) ...[
-                const SizedBox(height: AppSpacing.xxl),
+                const SizedBox(height: AppSpacing.x3l),
                 _buildPlayWithRow(),
               ],
               // How the operator adds a title nobody holds: Seerr's connection
               // only, and the operator's own (the requester adds nothing).
               if (service == ServiceKey.seerr &&
                   ref.watch(audienceProvider) == Audience.operator) ...[
-                const SizedBox(height: AppSpacing.xxl),
+                const SizedBox(height: AppSpacing.x3l),
                 _buildAddingChoice(),
                 // An invite is for the one who runs the Seerr, made from a
                 // connection that signs in with the key: an account is a
                 // household member's, with nothing to hand on.
                 if (saved != null && isConfigured && saved.account == null) ...[
-                  const SizedBox(height: AppSpacing.lg),
+                  const SizedBox(height: AppSpacing.gutter),
                   _buildInviteRow(saved.id),
                 ],
               ],
-              const SizedBox(height: AppSpacing.xxl),
+              const SizedBox(height: AppSpacing.x3l),
               _buildConnectionsSection(context, settings),
               if (isConfigured || isSignedOut || unreadSecret != null) ...[
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.gutter),
                 _buildRemoveRow(context, twoAddresses: saved?.away != null),
               ],
             ],
@@ -1266,7 +1266,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
           padding: const EdgeInsets.only(top: AppSpacing.xs),
           child: ServiceMarkTile(icon: service.icon),
         ),
-        const SizedBox(width: AppSpacing.md),
+        const SizedBox(width: AppSpacing.l),
         Expanded(
           child: PageTitle.flush(
             service.title,
@@ -1280,7 +1280,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
                     color: colorScheme.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
                 if (_isDirty)
                   _HeaderStatus(
                     icon: Icons.edit_note_rounded,
@@ -1395,7 +1395,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
             style: theme.textTheme.bodyMedium,
           ),
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.m),
         TextButton(onPressed: _shareToken, child: const Text('Use it')),
       ],
     );
@@ -1494,7 +1494,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         one(home, ConnectionRoute.home, homeSilent),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         one(away, ConnectionRoute.away, awaySilent),
       ],
     );
@@ -1637,7 +1637,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           banner,
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: FilledButton(
@@ -1663,7 +1663,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           banner,
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: FilledButton(
@@ -1884,7 +1884,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
               ? 'One ${service.title}. Add another if you run a second.'
               : null,
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         SettingsGroupCard(
           children: [
             for (final sibling in siblings)
@@ -1963,7 +1963,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
       // unlabelled spinner drops the control out of the tree entirely, so the
       // action appears to have vanished mid-save.
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
         child: Semantics(
           label: 'Saving',
           excludeSemantics: true,
@@ -2021,10 +2021,10 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.l),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerHighest,
-        borderRadius: AppRadius.borderRadiusMd,
+        borderRadius: AppRadius.borderRadiusControl,
         border: Border.all(color: colorScheme.outlineVariant),
       ),
       child: Row(
@@ -2035,7 +2035,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
             size: DesignTokens.sizeIcon,
             color: colorScheme.onSurfaceVariant,
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Expanded(
             child: Text(
               message,
@@ -2143,7 +2143,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             field,
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             // The one remedy, in the one amber fill: the same address over
             // https, which the next test checks.
             FilledButton(
@@ -2237,7 +2237,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
             .toList();
 
         return Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.sm),
+          padding: const EdgeInsets.only(top: AppSpacing.m),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -2265,9 +2265,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
                 onPressed: () => _forgetCertificate(rawUrl),
                 style: TextButton.styleFrom(
                   minimumSize: Size.zero,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
                 ),
                 child: const Text('Forget'),
               ),
@@ -2360,7 +2358,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SettingsSectionLabel('Adding a title'),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         SelectionPills<OperatorAddsVia>.wrap(
           values: OperatorAddsVia.values,
           selected: choice,
@@ -2368,7 +2366,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
           onSelected: (value) =>
               ref.read(operatorAddsViaProvider.notifier).set(value),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         Text(
           switch (choice) {
             OperatorAddsVia.seerr =>
@@ -2393,7 +2391,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SettingsSectionLabel('Sign in with'),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         SelectionPills<SeerrSignInWith>.wrap(
           values: SeerrSignInWith.values,
           selected: _signInWith,
@@ -2688,17 +2686,17 @@ class _ResultPanel extends StatelessWidget {
         ...addresses,
       ].join(' '),
       child: Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.all(AppSpacing.l),
         decoration: BoxDecoration(
           color: fill.withValues(alpha: 0.10),
-          borderRadius: AppRadius.borderRadiusMd,
+          borderRadius: AppRadius.borderRadiusControl,
           border: Border.all(color: fill.withValues(alpha: 0.4)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(icon, size: DesignTokens.sizeIcon, color: color),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -2874,7 +2872,7 @@ class _JellyfinQueryKeyWarning extends StatelessWidget {
     final theme = Theme.of(context);
     final color = theme.colorScheme.onSurfaceVariant;
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      padding: const EdgeInsets.only(top: AppSpacing.m),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

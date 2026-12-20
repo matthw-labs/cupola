@@ -125,7 +125,7 @@ class _DayHeading extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     header: true,
     child: Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      padding: const EdgeInsets.only(top: AppSpacing.m),
       child: Text(
         label,
         style: AppType.section.copyWith(
@@ -185,16 +185,16 @@ class _FiltersState extends ConsumerState<_Filters> {
     // The pill at [index], keyed when it is the first active one.
     Widget slot(int index, Widget pill) => Padding(
       key: index == first ? _firstActive : null,
-      padding: const EdgeInsets.only(right: AppSpacing.sm),
+      padding: const EdgeInsets.only(right: AppSpacing.m),
       child: pill,
     );
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.m,
       ),
       child: Row(
         children: [
@@ -255,7 +255,7 @@ class _FiltersState extends ConsumerState<_Filters> {
           ),
           if (filters.isNarrowed)
             Padding(
-              padding: const EdgeInsets.only(left: AppSpacing.sm),
+              padding: const EdgeInsets.only(left: AppSpacing.m),
               child: _pill(
                 label: 'Clear',
                 selected: false,

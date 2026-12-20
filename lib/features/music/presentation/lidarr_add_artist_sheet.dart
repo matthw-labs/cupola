@@ -224,13 +224,13 @@ class _LidarrAddArtistSheetState extends ConsumerState<LidarrAddArtistSheet>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _Header(artist: artist, closeEnabled: !adding),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           if (widget.connections.length > 1) ...[
             Text(
               'Instance',
               style: AppType.meta.copyWith(color: room.inkSecondary),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             SelectionPills<ServiceInstance>.wrap(
               values: widget.connections,
               selected: _to,
@@ -243,11 +243,11 @@ class _LidarrAddArtistSheetState extends ConsumerState<LidarrAddArtistSheet>
                       refusal = null;
                     }),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
           ],
           optionsBody(options, (value) => _rows(value, room, search: search)),
           if (usable && defaultsApplied && touched.isEmpty) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             Text(
               'The folder’s defaults, as set in Lidarr.',
               style: AppType.caption.copyWith(color: room.inkTertiary),
@@ -255,13 +255,13 @@ class _LidarrAddArtistSheetState extends ConsumerState<LidarrAddArtistSheet>
           ],
           // A post that failed: its sentence, and why, over the button.
           if (usable && refusal != null) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             refusal!,
           ],
           // Nothing to press while the options failed or are missing: a
           // primary action that cannot work is not drawn.
           if (options.isLoading || usable) ...[
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
             LidarrAddButton(
               onPressed: usable && !adding ? () => _add(search: search) : null,
               adding: adding,
@@ -374,7 +374,7 @@ class _Header extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.xs),
@@ -405,7 +405,7 @@ class _Header extends StatelessWidget {
           ],
         ),
         if (overview.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           Text(
             overview,
             maxLines: 2,

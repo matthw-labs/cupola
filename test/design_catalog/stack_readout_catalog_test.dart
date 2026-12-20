@@ -139,7 +139,7 @@ class _ReadoutPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const Scaffold(
     body: SingleChildScrollView(
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.m),
       child: ServiceMatrix(),
     ),
   );

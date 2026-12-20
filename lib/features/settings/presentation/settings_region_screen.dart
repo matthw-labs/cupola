@@ -70,9 +70,9 @@ class _SettingsRegionScreenState extends ConsumerState<SettingsRegionScreen> {
       body: SettingsMasterDetail(
         child: ListView(
           padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg,
+            AppSpacing.gutter,
             0,
-            AppSpacing.lg,
+            AppSpacing.gutter,
             FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           ),
           children: [
@@ -83,14 +83,14 @@ class _SettingsRegionScreenState extends ConsumerState<SettingsRegionScreen> {
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             Text(
               _regionDoesNotReachDescription,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
             TextField(
               controller: _queryController,
               decoration: InputDecoration(
@@ -117,7 +117,7 @@ class _SettingsRegionScreenState extends ConsumerState<SettingsRegionScreen> {
               autocorrect: false,
               onChanged: (value) => setState(() => _query = value),
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
             if (_query.isEmpty) ...[
               SettingsGroupCard.choices(
                 children: [
@@ -129,7 +129,7 @@ class _SettingsRegionScreenState extends ConsumerState<SettingsRegionScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.gutter),
             ],
             if (matches.isEmpty)
               AppEmptyState.compact(

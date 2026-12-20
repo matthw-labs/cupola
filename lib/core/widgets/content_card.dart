@@ -104,7 +104,7 @@ class ContentCard extends StatelessWidget {
         // until the light is derived). It cast the older `level2` shadow ink.
         // Under the pointer the light strengthens as the poster rises.
         decoration: BoxDecoration(
-          borderRadius: AppRadius.borderRadiusMd,
+          borderRadius: AppRadius.borderRadiusControl,
           boxShadow: AppElevation.poster(
             colorScheme,
             light: light,
@@ -124,7 +124,7 @@ class ContentCard extends StatelessWidget {
             child: face,
           );
     if (paneTag == null) return tile;
-    return _PaneRing(tag: paneTag, radius: AppRadius.md, child: tile);
+    return _PaneRing(tag: paneTag, radius: AppRadius.control, child: tile);
   }
 
   Widget _face(
@@ -168,7 +168,7 @@ class ContentCard extends StatelessWidget {
             child: Align(
               alignment: Alignment.topRight,
               child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.sm),
+                padding: const EdgeInsets.all(AppSpacing.m),
                 child: badge!,
               ),
             ),
@@ -378,7 +378,7 @@ class _FocusRing extends CustomPainter {
   void paint(Canvas canvas, Size size) => paintFocusRing(
     canvas,
     Offset.zero & size,
-    radius: AppRadius.borderRadiusMd,
+    radius: AppRadius.borderRadiusControl,
     color: color,
   );
 

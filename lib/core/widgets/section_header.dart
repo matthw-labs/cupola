@@ -106,7 +106,7 @@ class SectionHeader extends StatelessWidget {
        );
 
   /// The default header for a body whose own padding already carries the page
-  /// inset (a `ListView(padding: …horizontal: AppSpacing.lg…)`): it adds none,
+  /// inset (a `ListView(padding: …horizontal: AppSpacing.gutter…)`): it adds none,
   /// so its title lines up with the rows under it instead of sitting at twice
   /// the inset. Never wrap a [SectionHeader] in horizontal padding instead;
   /// `test/core/widgets/section_header_inset_guard_test.dart` holds that.
@@ -261,7 +261,7 @@ class SectionHeader extends StatelessWidget {
 
     return Padding(
       padding: _carriesInset
-          ? const EdgeInsets.symmetric(horizontal: AppSpacing.lg)
+          ? const EdgeInsets.symmetric(horizontal: AppSpacing.gutter)
           : EdgeInsets.zero,
       child: Semantics(
         container: true,
@@ -277,7 +277,7 @@ class SectionHeader extends StatelessWidget {
             ? content
             : InkWell(
                 onTap: onTap,
-                borderRadius: BorderRadius.circular(AppSpacing.sm),
+                borderRadius: BorderRadius.circular(AppSpacing.m),
                 // The name and the tap action are published above; without this
                 // the ink response adds a second, unnamed actionable node.
                 excludeFromSemantics: true,

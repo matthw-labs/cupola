@@ -218,7 +218,7 @@ class _NothingComingUp extends StatelessWidget {
     final room = CupolaRoom.of(context);
     return ExcludeSemantics(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

@@ -255,69 +255,14 @@
         "$description": "The top margin of a screen, under the status bar."
       }
     },
-    "xxs": {
-      "$type": "dimension",
-      "$value": "{space.scale.2xs}",
-      "$description": "Inside components only: glyph-to-label gap, between two lines of a row."
-    },
-    "xs": {
-      "$type": "dimension",
-      "$value": "{space.scale.xs}",
-      "$description": "Minimal spacing for tight layouts; chip vertical padding."
-    },
-    "s": {
-      "$type": "dimension",
-      "$value": "{space.scale.s}",
-      "$description": "Inside components only: chip inner padding, nav bar inner padding."
-    },
-    "sm": {
-      "$type": "dimension",
-      "$value": "{space.scale.m}",
-      "$description": "Small spacing for related elements; badge padding."
-    },
-    "m": {
-      "$type": "dimension",
-      "$value": "{space.scale.row}",
-      "$description": "Inside components only: row line gaps, inner plates."
-    },
-    "md": {
-      "$type": "dimension",
-      "$value": "{space.scale.l}",
-      "$description": "Compact spacing: grid and carousel gaps, button vertical padding."
-    },
-    "ml": {
-      "$type": "dimension",
-      "$value": "{space.scale.slab-y}",
-      "$description": "Inside components only: nav pill horizontal padding."
-    },
-    "lg": {
-      "$type": "dimension",
-      "$value": "{space.scale.gutter}",
-      "$description": "The default: page gutter, card padding, input horizontal padding."
-    },
-    "xl": {
-      "$type": "dimension",
-      "$value": "{space.scale.2xl}",
-      "$description": "Section separation; button horizontal padding."
-    },
-    "xxl": {
-      "$type": "dimension",
-      "$value": "{space.scale.3xl}",
-      "$description": "Major blocks."
-    },
-    "xxxl": {
-      "$type": "dimension",
-      "$value": "{space.scale.4xl}",
-      "$description": "The largest section break (the scale's largest step)."
-    },
     "grid-gap": {
       "$type": "dimension",
-      "$value": "{space.md}",
+      "$value": "{space.scale.l}",
       "$description": "Gap between grid items."
     },
     "carousel-gap": {
       "$type": "dimension",
-      "$value": "{space.md}",
+      "$value": "{space.scale.l}",
       "$description": "Gap between carousel items: the rail gap."
     }
   },
@@ -343,12 +288,7 @@
       "$value": "8px",
       "$description": "a row thumbnail (36×54), a checkbox."
     },
-    "xs2": {
-      "$type": "dimension",
-      "$value": "{radius.thumb}",
-      "$description": "Small-object geometry: a poster corner in dense rails, a small badge."
-    },
-    "sm2": {
+    "plate": {
       "$type": "dimension",
       "$value": "10px",
       "$description": "Small-object geometry: an inner plate, a row's leading tile."
@@ -357,11 +297,6 @@
       "$type": "dimension",
       "$value": "12px",
       "$description": "chips' inner plates, tiles, fault chips, stale bands."
-    },
-    "sm": {
-      "$type": "dimension",
-      "$value": "{radius.chip}",
-      "$description": "Chips, badges and small objects."
     },
     "poster": {
       "$type": "dimension",
@@ -373,11 +308,6 @@
       "$value": "14px",
       "$description": "a medium button, a segmented track, a stepper, an icon button."
     },
-    "md": {
-      "$type": "dimension",
-      "$value": "{radius.control}",
-      "$description": "The default: cards, controls, posters, list tiles."
-    },
     "button": {
       "$type": "dimension",
       "$value": "16px",
@@ -387,11 +317,6 @@
       "$type": "dimension",
       "$value": "16px",
       "$description": "a text field and the search field."
-    },
-    "lg": {
-      "$type": "dimension",
-      "$value": "{radius.button}",
-      "$description": "Buttons, fields, banners, grouped settings."
     },
     "door": {
       "$type": "dimension",
@@ -413,20 +338,10 @@
       "$value": "30px",
       "$description": "a bottom sheet's top corners."
     },
-    "xl": {
-      "$type": "dimension",
-      "$value": "{radius.sheet}",
-      "$description": "The floating navigation bar and sheet tops."
-    },
     "pill": {
       "$type": "dimension",
       "$value": "999px",
       "$description": "Fully rounded: chips, the selected tab, segment pills, metadata pills. Every pill is drawn at half its height."
-    },
-    "full": {
-      "$type": "dimension",
-      "$value": "{radius.pill}",
-      "$description": "Metadata pills (tags, genres, ratings). The same corner as a selected pill."
     }
   },
   "size": {

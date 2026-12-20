@@ -166,7 +166,7 @@ class CalendarRow extends StatelessWidget {
         status,
         if (third != null) ...[const SizedBox(height: 3), third],
         if (progress != null) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           // The time keeps at most 70% of the line, so a narrow row or a
           // large reading size cuts it rather than overflowing.
           LayoutBuilder(
@@ -184,7 +184,7 @@ class CalendarRow extends StatelessWidget {
                   ),
                 ),
                 if (state.finishesAt case final at?) ...[
-                  const SizedBox(width: AppSpacing.md),
+                  const SizedBox(width: AppSpacing.l),
                   ConstrainedBox(
                     constraints: BoxConstraints(maxWidth: box.maxWidth * 0.7),
                     child: Text(
@@ -222,7 +222,7 @@ class CalendarRow extends StatelessWidget {
       body = Row(
         children: [
           poster,
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           Expanded(child: words),
         ],
       );
@@ -231,12 +231,12 @@ class CalendarRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(leadWords, style: AppType.label.copyWith(color: room.ink)),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               poster,
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(child: words),
             ],
           ),
@@ -285,9 +285,9 @@ class CalendarRow extends StatelessWidget {
                     ],
                   ),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           SizedBox(width: 40, child: Center(child: poster)),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           Expanded(child: words),
         ],
       );
@@ -302,8 +302,8 @@ class CalendarRow extends StatelessWidget {
         child: Padding(
           // The Home's slab has its own margin; the row does not add one.
           padding: EdgeInsets.symmetric(
-            horizontal: _home ? 0 : AppSpacing.lg,
-            vertical: AppSpacing.md,
+            horizontal: _home ? 0 : AppSpacing.gutter,
+            vertical: AppSpacing.l,
           ),
           child: body,
         ),
@@ -384,16 +384,16 @@ class CalendarDayGroup extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.xl,
-            AppSpacing.lg,
-            AppSpacing.sm,
+            AppSpacing.gutter,
+            AppSpacing.x2l,
+            AppSpacing.gutter,
+            AppSpacing.m,
           ),
           child: Semantics(
             header: true,
             child: Wrap(
               crossAxisAlignment: WrapCrossAlignment.end,
-              spacing: AppSpacing.sm,
+              spacing: AppSpacing.m,
               children: [
                 Text(
                   calendarDayName(day, now),
@@ -412,7 +412,7 @@ class CalendarDayGroup extends StatelessWidget {
               ? Duration.zero
               : AppAnimation.standard,
           curve: AppAnimation.standardCurve,
-          margin: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          margin: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: room.slab,
@@ -460,15 +460,15 @@ class CalendarQuietLine extends StatelessWidget {
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.xl,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.x2l,
+        AppSpacing.gutter,
         0,
       ),
       child: Row(
         children: [
           dash(18),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           // The words take what they need, the dashes what is left.
           Flexible(
             flex: 4,
@@ -477,7 +477,7 @@ class CalendarQuietLine extends StatelessWidget {
               style: AppType.meta.copyWith(color: room.inkTertiary),
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Expanded(
             child: SizedBox(
               height: 1,

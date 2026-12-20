@@ -13,7 +13,7 @@ Rendered from `lib/features/discover/presentation/widgets/calendar_band.dart` (`
 
 The week is never wider than the widest phone draws it (`CalendarBand.weekMeasure`, 376: `breakpoint.split-list` less the band's margins and padding, about 54 to a day); between that and the wide band it keeps its measure under the words, at their start. Spread across a window, its seven days stop reading as one week.
 
-The slab is `slab` under a wash of the next release's light (`titleLightProvider`, read from the poster the band drew), the neutral lamp when there is none; `AppRadius.door`, a hairline edge, padding `AppSpacing.lg` × `AppSpacing.md`.
+The slab is `slab` under a wash of the next release's light (`titleLightProvider`, read from the poster the band drew), the neutral lamp when there is none; `AppRadius.door`, a hairline edge, padding `AppSpacing.gutter` × `AppSpacing.l`.
 
 ## The line
 

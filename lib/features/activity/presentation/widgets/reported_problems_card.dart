@@ -57,7 +57,7 @@ class ReportedProblemsCard extends ConsumerWidget {
       ),
       child: Padding(
         padding: EdgeInsets.symmetric(
-          vertical: whole ? AppSpacing.lg : AppSpacing.md,
+          vertical: whole ? AppSpacing.gutter : AppSpacing.l,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -99,7 +99,7 @@ class ReportedProblemsCard extends ConsumerWidget {
                     ],
                   ),
                   if (words.explanation case final sentence?) ...[
-                    const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.m),
                     Text(
                       sentence,
                       style: AppType.body.copyWith(color: room.inkSecondary),
@@ -110,7 +110,7 @@ class ReportedProblemsCard extends ConsumerWidget {
             ),
             if (decision.members.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.md),
+                padding: const EdgeInsets.only(top: AppSpacing.l),
                 child: Column(
                   children: [
                     for (final member in decision.members)
@@ -118,7 +118,7 @@ class ReportedProblemsCard extends ConsumerWidget {
                   ],
                 ),
               ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
@@ -176,7 +176,7 @@ class _IssueLine extends StatelessWidget {
                   posterUrl: member.posterUrl,
                   icon: Icons.movie_outlined,
                 ),
-                const SizedBox(width: AppSpacing.md),
+                const SizedBox(width: AppSpacing.l),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

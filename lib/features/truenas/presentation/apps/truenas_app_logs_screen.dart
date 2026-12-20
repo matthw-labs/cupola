@@ -136,10 +136,10 @@ class _TrueNasAppLogsScreenState extends ConsumerState<TrueNasAppLogsScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.md,
-                AppSpacing.lg,
-                AppSpacing.md,
+                AppSpacing.gutter,
+                AppSpacing.l,
+                AppSpacing.gutter,
+                AppSpacing.l,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -161,7 +161,7 @@ class _TrueNasAppLogsScreenState extends ConsumerState<TrueNasAppLogsScreen> {
                       ),
                     ),
                   if (log != null && log.hasError) ...[
-                    const SizedBox(height: AppSpacing.md),
+                    const SizedBox(height: AppSpacing.l),
                     InlineErrorRetry(
                       message: sectionFailureMessage(
                         ServiceKey.truenas,
@@ -185,7 +185,7 @@ class _TrueNasAppLogsScreenState extends ConsumerState<TrueNasAppLogsScreen> {
                 slivers: [
                   SliverPadding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
+                      horizontal: AppSpacing.gutter,
                     ),
                     sliver: rows.isEmpty
                         ? SliverToBoxAdapter(child: _Quiet('No lines yet.'))
@@ -204,9 +204,9 @@ class _TrueNasAppLogsScreenState extends ConsumerState<TrueNasAppLogsScreen> {
                   ),
                   SliverPadding(
                     padding: EdgeInsets.fromLTRB(
-                      AppSpacing.lg,
+                      AppSpacing.gutter,
                       0,
-                      AppSpacing.lg,
+                      AppSpacing.gutter,
                       FloatingNavBarMetrics.getScrollViewBottomPadding(context),
                     ),
                     sliver: SliverToBoxAdapter(
@@ -214,7 +214,7 @@ class _TrueNasAppLogsScreenState extends ConsumerState<TrueNasAppLogsScreen> {
                           ? Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const SizedBox(height: AppSpacing.sm),
+                                const SizedBox(height: AppSpacing.m),
                                 _Quiet('The log ended here.'),
                               ],
                             )
@@ -240,7 +240,7 @@ class _DayRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xs),
+      padding: const EdgeInsets.only(top: AppSpacing.m, bottom: AppSpacing.xs),
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(

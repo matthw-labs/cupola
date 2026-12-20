@@ -193,7 +193,7 @@ class BazarrSeriesDetailScreen extends ConsumerWidget {
               sliver: SliverList.builder(
                 itemCount: wantedItems.length,
                 itemBuilder: (context, index) => Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.m),
                   child: BazarrWantedEpisodeTile(item: wantedItems[index]),
                 ),
               ),

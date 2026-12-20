@@ -354,7 +354,7 @@ class _Body extends ConsumerWidget {
                 detail: stateWord,
                 trailing: severity,
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.l),
               ServiceOverviewRow(
                 spoken: joinSpokenParts([person, server]),
                 leading: Icon(
@@ -365,7 +365,7 @@ class _Body extends ConsumerWidget {
                 title: person,
                 detail: server ?? '',
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.l),
               ServiceOverviewRow(
                 spoken: joinSpokenParts([
                   violation.sessionId == null
@@ -398,7 +398,7 @@ class _Body extends ConsumerWidget {
                   children: [
                     for (final (index, action)
                         in violation.actions.indexed) ...[
-                      if (index > 0) const SizedBox(height: AppSpacing.md),
+                      if (index > 0) const SizedBox(height: AppSpacing.l),
                       _ActionRow(action: action, surface: surface),
                     ],
                   ],
@@ -415,10 +415,10 @@ class _Body extends ConsumerWidget {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
+            AppSpacing.gutter,
             0,
-            AppSpacing.lg,
-            AppSpacing.md,
+            AppSpacing.gutter,
+            AppSpacing.l,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -431,7 +431,7 @@ class _Body extends ConsumerWidget {
                   title: TracearrOwnerNotice.singleSignOn.title,
                   sentence: TracearrOwnerNotice.singleSignOn.sentence,
                 ),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.l),
               ] else if (showOwnerControls) ...[
                 if (!violation.isAcknowledged) ...[
                   _OwnerControl(
@@ -440,7 +440,7 @@ class _Body extends ConsumerWidget {
                     instanceId: instanceId,
                     onTap: onAcknowledge,
                   ),
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.m),
                 ],
                 _OwnerControl(
                   label: 'Dismiss',
@@ -448,7 +448,7 @@ class _Body extends ConsumerWidget {
                   instanceId: instanceId,
                   onTap: onDismiss,
                 ),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
               ],
               OutlinedButton.icon(
                 onPressed: () => openInTracearr(
@@ -569,10 +569,10 @@ class _TravelRows extends StatelessWidget {
     return Column(
       children: [
         place(travel.from?.label, 'First stream'),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         place(travel.to?.label, 'Second stream'),
         if (distance != null) ...[
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           ServiceOverviewRow(
             spoken: joinSpokenParts([
               '${tracearrDistanceWord(distance)} apart',

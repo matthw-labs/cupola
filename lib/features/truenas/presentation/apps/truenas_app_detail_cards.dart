@@ -123,7 +123,7 @@ class TrueNasAppUpdateCard extends ConsumerWidget {
             ),
           ],
           if (changelog != null && changelog.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             Text(
               'From the changelog',
               style: theme.textTheme.labelSmall?.copyWith(
@@ -137,12 +137,12 @@ class TrueNasAppUpdateCard extends ConsumerWidget {
               collapsedLines: 4,
             ),
           ],
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           Text(
             '${app.title} stops while it updates, usually under a minute.',
             style: theme.textTheme.bodySmall?.copyWith(color: muted),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           SizedBox(
             width: double.infinity,
             child: trueNasGatedButton(
@@ -257,7 +257,7 @@ class TrueNasAppEarlierVersionRow extends ConsumerWidget {
     final theme = Theme.of(context);
     return AppCard.surfaceOutlined(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
+        horizontal: AppSpacing.l,
         vertical: AppSpacing.xs,
       ),
       onTap: () {
@@ -278,7 +278,7 @@ class TrueNasAppEarlierVersionRow extends ConsumerWidget {
             size: DesignTokens.sizeIcon,
             color: theme.colorScheme.onSurfaceVariant,
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -322,7 +322,7 @@ class TrueNasAppContainersCard extends StatelessWidget {
     final theme = Theme.of(context);
     return AppCard.surfaceOutlined(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
+        horizontal: AppSpacing.l,
         vertical: AppSpacing.xs,
       ),
       child: Column(
@@ -374,7 +374,7 @@ class _ContainerRow extends StatelessWidget {
         ),
       ],
     );
-    final padding = const EdgeInsets.symmetric(vertical: AppSpacing.sm);
+    final padding = const EdgeInsets.symmetric(vertical: AppSpacing.m);
     if (id == null) {
       return MergeSemantics(
         child: Padding(padding: padding, child: text),
@@ -402,7 +402,7 @@ class _ContainerRow extends StatelessWidget {
           child: Row(
             children: [
               Expanded(child: text),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Icon(
                 Icons.chevron_right_rounded,
                 size: DesignTokens.sizeIconXs,
@@ -428,7 +428,7 @@ class TrueNasAppPortsCard extends StatelessWidget {
     final muted = theme.colorScheme.onSurfaceVariant;
     return AppCard.surfaceOutlined(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
+        horizontal: AppSpacing.l,
         vertical: AppSpacing.xs,
       ),
       child: Column(
@@ -438,20 +438,20 @@ class TrueNasAppPortsCard extends StatelessWidget {
             if (i > 0) const Divider(height: 1),
             MergeSemantics(
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
                 child: Row(
                   children: [
                     Text(
                       '${ports[i].hostPort}',
                       style: theme.textTheme.bodyMedium!.mono,
                     ),
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     Icon(
                       Icons.arrow_forward_rounded,
                       size: DesignTokens.sizeIconXs,
                       color: muted,
                     ),
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     Expanded(
                       child: Text(
                         ports[i].protocol == null
@@ -492,7 +492,7 @@ class TrueNasAppFoldersCard extends StatelessWidget {
     final muted = theme.colorScheme.onSurfaceVariant;
     return AppCard.surfaceOutlined(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
+        horizontal: AppSpacing.l,
         vertical: AppSpacing.xs,
       ),
       child: Column(
@@ -502,7 +502,7 @@ class TrueNasAppFoldersCard extends StatelessWidget {
             if (i > 0) const Divider(height: 1),
             MergeSemantics(
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
                 child: _FolderLine(
                   folder: folders[i],
                   muted: muted,
@@ -590,7 +590,7 @@ class _NotesCardState extends State<TrueNasAppNotesCard> {
     final first = appPlainFirstLine(widget.notes) ?? '';
     return AppCard.surfaceOutlined(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
+        horizontal: AppSpacing.l,
         vertical: AppSpacing.xs,
       ),
       onTap: () => setState(() => _expanded = !_expanded),
@@ -598,7 +598,7 @@ class _NotesCardState extends State<TrueNasAppNotesCard> {
         children: [
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
               child: Text(
                 _expanded ? widget.notes : first,
                 style: theme.textTheme.bodySmall?.copyWith(color: muted),

@@ -70,9 +70,9 @@ class TrueNasSystemHubScreen extends ConsumerWidget {
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg + well,
-            AppSpacing.md,
-            AppSpacing.lg + well,
+            AppSpacing.gutter + well,
+            AppSpacing.l,
+            AppSpacing.gutter + well,
             FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           ),
           children: [
@@ -80,7 +80,7 @@ class TrueNasSystemHubScreen extends ConsumerWidget {
               title: 'This machine',
               showChevron: false,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             SettingsGroupCard.choices(
               children: [
                 _SystemRow(
@@ -98,9 +98,9 @@ class TrueNasSystemHubScreen extends ConsumerWidget {
                 const TrueNasPowerCard(),
               ],
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
             const SectionHeader.flush(title: 'Settings', showChevron: false),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             SettingsGroupCard.choices(
               children: [
                 _SystemRow(
@@ -152,12 +152,12 @@ class TrueNasSystemHubScreen extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
             const SectionHeader.flush(
               title: 'Only in TrueNAS, for now',
               showChevron: false,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             SettingsGroupCard.choices(
               children: [
                 for (final page in _webUiPages)
@@ -168,7 +168,7 @@ class TrueNasSystemHubScreen extends ConsumerWidget {
               ],
             ),
             if (kDebugMode) ...[
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.gutter),
               // Entry point for inspecting raw JSON-RPC responses. Debug builds
               // only: the screen dumps server payloads verbatim with a copy
               // button, which must never ship to release even while today's

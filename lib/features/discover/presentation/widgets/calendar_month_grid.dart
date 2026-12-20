@@ -60,10 +60,10 @@ class CalendarMonthGrid extends StatelessWidget {
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.sm,
+                      AppSpacing.m,
                       0,
                       AppSpacing.xs,
-                      AppSpacing.sm,
+                      AppSpacing.m,
                     ),
                     child: Text(
                       name,
@@ -77,7 +77,7 @@ class CalendarMonthGrid extends StatelessWidget {
           ),
         ),
         for (final (index, monday) in weeks.indexed) ...[
-          if (index > 0) const SizedBox(height: AppSpacing.sm),
+          if (index > 0) const SizedBox(height: AppSpacing.m),
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -85,7 +85,7 @@ class CalendarMonthGrid extends StatelessWidget {
                 for (final (column, day) in calendarWeekDays(
                   monday,
                 ).indexed) ...[
-                  if (column > 0) const SizedBox(width: AppSpacing.sm),
+                  if (column > 0) const SizedBox(width: AppSpacing.m),
                   Expanded(
                     child: _Day(
                       day: day,
@@ -149,22 +149,22 @@ class _Day extends StatelessWidget {
 
     final cell = Container(
       constraints: const BoxConstraints(minHeight: _minHeight),
-      padding: const EdgeInsets.all(AppSpacing.sm),
+      padding: const EdgeInsets.all(AppSpacing.m),
       decoration: BoxDecoration(
         color: dim ? null : room.slab,
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderRadius: BorderRadius.circular(AppRadius.control),
         border: Border.all(color: room.hair),
       ),
       // The ring over the border rather than in it, so a selected day's
       // things do not move.
       foregroundDecoration: selected
           ? BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.md),
+              borderRadius: BorderRadius.circular(AppRadius.control),
               border: Border.all(color: room.ink, width: 2),
             )
           : inWindow || before
           ? null
-          : _Hatch(color: room.hair, radius: AppRadius.md),
+          : _Hatch(color: room.hair, radius: AppRadius.control),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -300,7 +300,7 @@ class _Thing extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: room.fillQuiet,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
+          borderRadius: BorderRadius.circular(AppRadius.chip),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

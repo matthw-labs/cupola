@@ -90,10 +90,10 @@ class MediaFindScopeControl extends StatelessWidget {
     final room = CupolaRoom.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.m,
       ),
       child: Container(
         padding: const EdgeInsets.all(2),
@@ -150,8 +150,8 @@ class _Cell extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: DesignTokens.sizeTouch),
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: AppSpacing.sm,
+            horizontal: AppSpacing.m,
+            vertical: AppSpacing.m,
           ),
           decoration: BoxDecoration(
             color: selected ? room.fillStrong : null,

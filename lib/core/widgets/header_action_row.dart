@@ -72,7 +72,7 @@ abstract final class HeaderActionRow {
     Color? disabledForegroundColor,
     Color? disabledBackgroundColor,
   }) => FilledButton.styleFrom(
-    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
     minimumSize: const Size(double.infinity, buttonHeight),
     // Standard density on every platform: the desktop's compact density takes
     // 8 off `minimumSize`, which painted this button 40 tall beside the 48pt

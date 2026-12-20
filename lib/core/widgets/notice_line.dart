@@ -70,7 +70,7 @@ class NoticeLine extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 2),
                   child: Icon(glyph, size: DesignTokens.sizeIconXs, color: ink),
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -98,7 +98,7 @@ class NoticeLine extends StatelessWidget {
         if (actions.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xs),
           Wrap(
-            spacing: AppSpacing.sm,
+            spacing: AppSpacing.m,
             runSpacing: AppSpacing.xs,
             children: actions,
           ),

@@ -161,7 +161,7 @@ class ServiceMatrixMetrics {
   static const int minColumns = 2;
 
   /// Gap between cells, both axes.
-  static const double gap = AppSpacing.sm;
+  static const double gap = AppSpacing.m;
 
   /// The service glyph, drawn straight on the card.
   ///
@@ -259,7 +259,7 @@ class ServiceMatrix extends ConsumerWidget {
         // before it.
         if (readout && unset.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.xl),
+            padding: const EdgeInsets.only(top: AppSpacing.x2l),
             child: _readoutSlab(context, [
               _AddServiceRow(line: addServiceLine(unset)),
             ]),
@@ -560,10 +560,10 @@ class _DomainBand extends ConsumerWidget {
     final parts = health == null ? const <String>[] : splitParts(health);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.xl,
-        AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.x2l,
+        AppSpacing.gutter,
+        AppSpacing.m,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -600,9 +600,9 @@ class _DomainBand extends ConsumerWidget {
       // *previous* band's cards is deliberately several times the gap to its own
       // cards underneath. Proximity is the grouping cue.
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.lg,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.gutter,
+        AppSpacing.gutter,
         AppSpacing.xs,
       ),
       child: Row(
@@ -614,12 +614,12 @@ class _DomainBand extends ConsumerWidget {
               color: colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Text(
             '· ${subjects.length}',
             style: AppTheme.chrome(context, color: dim),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           if (health != null)
             Expanded(
               // A part at a time, its dot with it: on a phone three faults
@@ -750,10 +750,10 @@ class _ServiceMatrixBand extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.m,
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -951,7 +951,7 @@ class ServiceMatrixCell extends ConsumerWidget {
 Widget _readoutSlab(BuildContext context, List<Widget> rows) {
   final room = CupolaRoom.of(context);
   return Padding(
-    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
     child: Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
@@ -998,7 +998,7 @@ class _AddServiceRow extends ConsumerWidget {
       child: Row(
         children: [
           ServiceMarkTile(icon: Icons.add_rounded),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1017,7 +1017,7 @@ class _AddServiceRow extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Icon(
             Icons.chevron_right_rounded,
             size: DesignTokens.sizeIcon,
@@ -1230,8 +1230,8 @@ class _ServiceMatrixCellBody extends ConsumerWidget {
       accentColor: !asRow && answered ? service.accent : null,
       accentGlowAlpha: ServiceMatrixMetrics.accentWashAlpha,
       accentGlowCenter: Alignment.topLeft,
-      borderRadius: asRow ? BorderRadius.zero : AppRadius.borderRadiusLg,
-      padding: asRow ? _rowPadding : const EdgeInsets.all(AppSpacing.md),
+      borderRadius: asRow ? BorderRadius.zero : AppRadius.borderRadiusButton,
+      padding: asRow ? _rowPadding : const EdgeInsets.all(AppSpacing.l),
       child: asRow
           ? _CellRow(
               service: service,
@@ -1412,7 +1412,7 @@ class _CellRow extends StatelessWidget {
           opacity: answered ? 1 : 0.6,
           child: ServiceMarkTile(icon: service.icon),
         ),
-        const SizedBox(width: AppSpacing.md),
+        const SizedBox(width: AppSpacing.l),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1468,7 +1468,7 @@ class _CellRow extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.m),
         Icon(
           Icons.chevron_right_rounded,
           size: DesignTokens.sizeIcon,
@@ -1550,7 +1550,7 @@ class _CellIdentity extends StatelessWidget {
                 )
               : colorScheme.onSurfaceVariant,
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.m),
         Flexible(
           child: Text(
             displayName,

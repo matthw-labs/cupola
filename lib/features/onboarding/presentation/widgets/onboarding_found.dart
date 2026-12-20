@@ -695,19 +695,19 @@ class _OnboardingFoundState extends ConsumerState<OnboardingFound> {
                 minimumSize: const Size(44, 44),
                 backgroundColor: scheme.surfaceContainer,
                 shape: RoundedRectangleBorder(
-                  borderRadius: AppRadius.borderRadiusMd,
+                  borderRadius: AppRadius.borderRadiusControl,
                   side: BorderSide(color: scheme.outlineVariant),
                 ),
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             Text(
               'Step 2 of 2',
               style: AppTheme.chrome(context, color: scheme.onSurfaceVariant),
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.x2l),
         Semantics(
           header: true,
           child: Text(
@@ -719,7 +719,7 @@ class _OnboardingFoundState extends ConsumerState<OnboardingFound> {
           ),
         ),
         if (subtitle != null) ...[
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           Text(
             subtitle,
             style: theme.textTheme.bodyLarge!.copyWith(
@@ -727,7 +727,7 @@ class _OnboardingFoundState extends ConsumerState<OnboardingFound> {
             ),
           ),
         ],
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.x2l),
         body,
       ],
     );
@@ -864,10 +864,10 @@ class _FoundTile extends StatelessWidget {
     final probe = row.probe;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.md,
-        AppSpacing.sm,
-        AppSpacing.md,
+        AppSpacing.gutter,
+        AppSpacing.l,
+        AppSpacing.m,
+        AppSpacing.l,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -876,7 +876,7 @@ class _FoundTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ExcludeSemantics(child: _Glyph(service: row.service)),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 // The row speaks one sentence; its parts are silenced under
                 // it, and the controls beside and below stay their own.
@@ -894,7 +894,7 @@ class _FoundTile extends StatelessWidget {
                           ).copyWith(color: scheme.onSurface),
                         ),
                         if (row.addressLine.isNotEmpty) ...[
-                          const SizedBox(height: AppSpacing.xxs),
+                          const SizedBox(height: AppSpacing.x2s),
                           Text(
                             row.addressLine,
                             style: theme.textTheme.bodySmall!.copyWith(
@@ -903,7 +903,7 @@ class _FoundTile extends StatelessWidget {
                           ),
                         ],
                         if (row.foundLine case final found?) ...[
-                          const SizedBox(height: AppSpacing.xxs),
+                          const SizedBox(height: AppSpacing.x2s),
                           Text(
                             found,
                             style: theme.textTheme.bodySmall!.copyWith(
@@ -911,7 +911,7 @@ class _FoundTile extends StatelessWidget {
                             ),
                           ),
                         ],
-                        const SizedBox(height: AppSpacing.xxs),
+                        const SizedBox(height: AppSpacing.x2s),
                         Row(
                           children: [
                             Icon(
@@ -958,7 +958,7 @@ class _FoundTile extends StatelessWidget {
             ],
           ),
           if (row.stage == _Stage.certificate && probe != null) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             _CertificateBlock(
               row: row,
               probe: probe,
@@ -968,7 +968,7 @@ class _FoundTile extends StatelessWidget {
             ),
           ],
           if (row.stage == _Stage.failed) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             _FailureBlock(
               row: row,
               ground: ground,
@@ -977,7 +977,7 @@ class _FoundTile extends StatelessWidget {
             ),
           ],
           if (row.keyFieldShown) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             OnboardingField(
               label: "${row.name}'s ${row.service.credentialLabel}",
               controller: row.keyController,
@@ -1000,7 +1000,7 @@ class _FoundTile extends StatelessWidget {
             ),
           ],
           if (row.addressOpen) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             OnboardingField(
               label: "${row.name}'s address",
               controller: row.addressController,
@@ -1042,7 +1042,7 @@ class _Glyph extends StatelessWidget {
       height: 40,
       decoration: BoxDecoration(
         color: service.accent.withValues(alpha: 0.16),
-        borderRadius: AppRadius.borderRadiusMd,
+        borderRadius: AppRadius.borderRadiusControl,
         border: Border.all(color: service.accent.withValues(alpha: 0.5)),
       ),
       child: Icon(
@@ -1081,7 +1081,7 @@ class _StateLine extends StatelessWidget {
           height: 8,
           decoration: BoxDecoration(shape: BoxShape.circle, color: color),
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.m),
         Flexible(
           child: Text(
             text,
@@ -1123,10 +1123,10 @@ class _CertificateBlock extends StatelessWidget {
     final alarm = statusToneColor(scheme, StatusTone.error, surface: ground);
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.gutter),
       decoration: BoxDecoration(
         color: ground,
-        borderRadius: AppRadius.borderRadiusMd,
+        borderRadius: AppRadius.borderRadiusControl,
         border: rotated ? Border.all(color: alarm) : null,
       ),
       child: Column(
@@ -1145,7 +1145,7 @@ class _CertificateBlock extends StatelessWidget {
               '${row.name} uses a self-signed certificate',
               style: theme.textTheme.bodyMedium!.weight(FontWeight.w600),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             Text(
               'SHA-256',
               style: theme.textTheme.labelSmall!.copyWith(
@@ -1158,7 +1158,7 @@ class _CertificateBlock extends StatelessWidget {
               _fingerprintLines(probe.certificate.displayFingerprint),
               style: theme.textTheme.bodySmall!.mono,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             Text(
               'Trust it if this matches the fingerprint on your server. '
               'Cupola remembers it and tells you if it ever changes.',
@@ -1167,10 +1167,10 @@ class _CertificateBlock extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
+            spacing: AppSpacing.m,
+            runSpacing: AppSpacing.m,
             children: [
               FilledButton(
                 onPressed: onTrust,
@@ -1239,7 +1239,7 @@ class _FailureBlock extends StatelessWidget {
                 size: DesignTokens.sizeIcon,
                 color: color,
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1264,9 +1264,9 @@ class _FailureBlock extends StatelessWidget {
           ),
         ),
         if (!nothingToOffer && !(remedyOpen && remedy != null)) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Wrap(
-            spacing: AppSpacing.sm,
+            spacing: AppSpacing.m,
             runSpacing: AppSpacing.xs,
             children: [
               if (remedy != null)

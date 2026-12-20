@@ -43,8 +43,8 @@ class TrueNasPowerCard extends ConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.md,
+        horizontal: AppSpacing.gutter,
+        vertical: AppSpacing.l,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -60,13 +60,13 @@ class TrueNasPowerCard extends ConsumerWidget {
               color: colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           if (stacked)
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 restart,
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
                 shutdown,
               ],
             )
@@ -74,7 +74,7 @@ class TrueNasPowerCard extends ConsumerWidget {
             Row(
               children: [
                 Expanded(child: restart),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 Expanded(child: shutdown),
               ],
             ),
@@ -104,7 +104,7 @@ class TrueNasPowerCard extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.restart_alt_rounded, size: DesignTokens.sizeIcon),
-            SizedBox(width: AppSpacing.sm),
+            SizedBox(width: AppSpacing.m),
             Flexible(child: Text('Restart…')),
           ],
         ),
@@ -132,7 +132,7 @@ class TrueNasPowerCard extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.power_settings_new_rounded, size: DesignTokens.sizeIcon),
-            SizedBox(width: AppSpacing.sm),
+            SizedBox(width: AppSpacing.m),
             Flexible(child: Text('Shut down…')),
           ],
         ),

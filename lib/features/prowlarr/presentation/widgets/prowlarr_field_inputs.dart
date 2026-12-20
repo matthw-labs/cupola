@@ -89,7 +89,7 @@ class ProwlarrFieldsSection extends StatelessWidget {
           if (group.section != null) ProwlarrSectionLabel(text: group.section!),
           for (final field in group.fields)
             Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              padding: const EdgeInsets.only(bottom: AppSpacing.l),
               child: ProwlarrFieldInput(
                 field: field,
                 value: values[field.name],
@@ -273,10 +273,10 @@ class _FieldInfo extends StatelessWidget {
     if (body.isEmpty && field.helpText == null) return const SizedBox.shrink();
 
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.l),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerHighest,
-        borderRadius: AppRadius.borderRadiusMd,
+        borderRadius: AppRadius.borderRadiusControl,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -309,7 +309,7 @@ class ProwlarrSectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.only(bottom: AppSpacing.m),
       child: Text(
         text,
         style: Theme.of(context).textTheme.titleSmall!.weight(FontWeight.w600),
@@ -338,11 +338,11 @@ class ProwlarrMessageBanner extends StatelessWidget {
       _ => ServiceKey.prowlarr.accent,
     };
     return Container(
-      margin: const EdgeInsets.only(bottom: AppSpacing.md),
-      padding: const EdgeInsets.all(AppSpacing.md),
+      margin: const EdgeInsets.only(bottom: AppSpacing.l),
+      padding: const EdgeInsets.all(AppSpacing.l),
       decoration: BoxDecoration(
         color: accent.withValues(alpha: 0.1),
-        borderRadius: AppRadius.borderRadiusMd,
+        borderRadius: AppRadius.borderRadiusControl,
         border: Border.all(color: accent.withValues(alpha: 0.4)),
       ),
       child: Row(
@@ -358,7 +358,7 @@ class ProwlarrMessageBanner extends StatelessWidget {
               tintAlpha: 0.1,
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Expanded(
             child: Text(
               prowlarrPlainText(message),

@@ -206,7 +206,7 @@ class _Segment extends StatelessWidget {
               alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(
                 horizontal: PageTabs._labelPadding,
-                vertical: AppSpacing.xxs,
+                vertical: AppSpacing.x2s,
               ),
               decoration: BoxDecoration(
                 color: selected ? scheme.primary : Colors.transparent,

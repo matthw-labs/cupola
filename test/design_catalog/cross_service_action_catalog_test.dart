@@ -50,7 +50,7 @@ Widget _decisionButton(
   style: TextButton.styleFrom(
     foregroundColor: Theme.of(context).colorScheme.primary,
     minimumSize: const Size(56, 44),
-    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
   ),
   child: annotate(Text(label, maxLines: 1)),
 );

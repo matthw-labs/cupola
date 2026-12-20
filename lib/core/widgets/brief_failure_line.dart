@@ -188,7 +188,7 @@ class BriefFailureLine extends ConsumerWidget {
     if (_page) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xl),
+          padding: const EdgeInsets.all(AppSpacing.x2l),
           child: Semantics(
             container: true,
             explicitChildNodes: true,
@@ -204,7 +204,7 @@ class BriefFailureLine extends ConsumerWidget {
                     color: tone,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.gutter),
                 ExcludeSemantics(
                   child: Text(
                     words.headline,
@@ -227,8 +227,8 @@ class BriefFailureLine extends ConsumerWidget {
                   ),
                 ],
                 if (verbs.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.xl),
-                  Wrap(spacing: AppSpacing.sm, children: verbs),
+                  const SizedBox(height: AppSpacing.x2l),
+                  Wrap(spacing: AppSpacing.m, children: verbs),
                 ],
               ],
             ),
@@ -240,10 +240,10 @@ class BriefFailureLine extends ConsumerWidget {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.sm,
+        horizontal: AppSpacing.gutter,
+        vertical: AppSpacing.m,
       ),
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
       child: Semantics(
         container: true,
         explicitChildNodes: true,
@@ -258,7 +258,7 @@ class BriefFailureLine extends ConsumerWidget {
                 color: tone,
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Expanded(
               child: ExcludeSemantics(
                 child: Text(
@@ -270,7 +270,7 @@ class BriefFailureLine extends ConsumerWidget {
               ),
             ),
             for (final verb in verbs) ...[
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               verb,
             ],
           ],

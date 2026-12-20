@@ -173,10 +173,10 @@ class ImportStationBar extends StatelessWidget {
         maxScaleFactor: TextScaleMetrics.singleLineChromeMaxScaleFactor,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
+            AppSpacing.gutter,
             AppSpacing.xs,
-            AppSpacing.lg,
-            AppSpacing.lg,
+            AppSpacing.gutter,
+            AppSpacing.gutter,
           ),
           child: Row(
             children: [
@@ -186,16 +186,16 @@ class ImportStationBar extends StatelessWidget {
                   // pills for the same flex space, which squeezed "Locate" down
                   // to "Lo…" at the default reading size.
                   Container(
-                    width: AppSpacing.lg,
+                    width: AppSpacing.gutter,
                     height: 2,
                     margin: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm,
+                      horizontal: AppSpacing.m,
                     ),
                     decoration: BoxDecoration(
                       color: index <= activeIndex
                           ? accent.withValues(alpha: 0.45)
                           : colorScheme.outlineVariant,
-                      borderRadius: AppRadius.borderRadiusFull,
+                      borderRadius: AppRadius.borderRadiusPill,
                     ),
                   ),
                 Flexible(
@@ -206,7 +206,7 @@ class ImportStationBar extends StatelessWidget {
                     duration: AppAnimation.durationSm,
                     curve: AppAnimation.emphasizedCurve,
                     padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
+                      horizontal: AppSpacing.l,
                       vertical: AppSpacing.s,
                     ),
                     decoration: BoxDecoration(
@@ -308,10 +308,10 @@ class ImportBreadcrumb extends StatelessWidget {
         controller: controller,
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.md,
+          AppSpacing.l,
           0,
-          AppSpacing.lg,
-          AppSpacing.sm,
+          AppSpacing.gutter,
+          AppSpacing.m,
         ),
         child: Row(
           children: [
@@ -340,9 +340,7 @@ class ImportBreadcrumb extends StatelessWidget {
                     : () => onSegmentTap!(_pathForSegment(path!, index)),
                 style: TextButton.styleFrom(
                   minimumSize: const Size(44, 44),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
                   foregroundColor: index == pathSegments.length - 1
                       ? colorScheme.onSurface
                       : colorScheme.onSurfaceVariant,
@@ -439,10 +437,10 @@ class ImportPrimaryButton extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         AppSpacing.xs,
-        AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.m,
       ),
       child: FilledButton.icon(
         onPressed: loading ? null : onPressed,
@@ -493,7 +491,7 @@ class ImportSecondaryButton extends StatelessWidget {
         foregroundColor: colorScheme.onSurface,
         side: BorderSide(color: colorScheme.outlineVariant),
         minimumSize: const Size(0, 48),
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
       ),
       child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
     );
@@ -521,9 +519,9 @@ class ImportFooterNote extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         AppSpacing.xs,
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
       ),
       child: Row(
@@ -698,7 +696,7 @@ class ManualImportReviewFooter extends ConsumerWidget {
     );
 
     return Padding(
-      padding: const EdgeInsets.only(left: AppSpacing.lg),
+      padding: const EdgeInsets.only(left: AppSpacing.gutter),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -708,7 +706,7 @@ class ManualImportReviewFooter extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.xs,
               0,
-              AppSpacing.lg,
+              AppSpacing.gutter,
               AppSpacing.xs,
             ),
             child: Semantics(
@@ -729,7 +727,7 @@ class ManualImportReviewFooter extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.xs,
                 0,
-                AppSpacing.lg,
+                AppSpacing.gutter,
                 AppSpacing.xs,
               ),
               child: Row(
@@ -841,7 +839,7 @@ class _ImportModeMenu extends ConsumerWidget {
               foregroundColor: colorScheme.onSurface,
               side: BorderSide(color: colorScheme.outlineVariant),
               minimumSize: const Size(0, 48),
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
             ),
             icon: Icon(
               Icons.expand_more_rounded,
@@ -959,7 +957,7 @@ class _ImportReadingWaitState extends State<ImportReadingWait> {
     final meta = readingMeta(seconds: seconds, progress: widget.progress);
     final showNote = Duration(seconds: seconds) >= blockedReadingNoteAfter;
     // The spinner's width and the gap after it: where every line starts.
-    const indent = EdgeInsets.only(left: 14 + AppSpacing.md);
+    const indent = EdgeInsets.only(left: 14 + AppSpacing.l);
     // The spinner sits on the sentence's first line, not centred on the block.
     final bodyStyle = AppType.body;
     final firstLine = (bodyStyle.fontSize ?? 16) * (bodyStyle.height ?? 1.2);
@@ -968,7 +966,7 @@ class _ImportReadingWaitState extends State<ImportReadingWait> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.gutter,
-        AppSpacing.sm,
+        AppSpacing.m,
         AppSpacing.gutter,
         0,
       ),
@@ -1001,7 +999,7 @@ class _ImportReadingWaitState extends State<ImportReadingWait> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: AppSpacing.md),
+                    const SizedBox(width: AppSpacing.l),
                     Expanded(
                       child: Text(
                         widget.sentence,
@@ -1042,7 +1040,7 @@ class _ImportReadingWaitState extends State<ImportReadingWait> {
             ),
           ),
           Padding(
-            padding: indent.add(const EdgeInsets.only(top: AppSpacing.sm)),
+            padding: indent.add(const EdgeInsets.only(top: AppSpacing.m)),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: TextButton(

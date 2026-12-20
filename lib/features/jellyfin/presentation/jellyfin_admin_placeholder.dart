@@ -94,7 +94,7 @@ class JellyfinOwnPlaybackNote extends StatelessWidget {
   const JellyfinOwnPlaybackNote({
     super.key,
     this.server,
-    this.padding = const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+    this.padding = const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
   });
 
   /// The connection's name when the household has two Jellyfin servers

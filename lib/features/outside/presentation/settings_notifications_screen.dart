@@ -110,9 +110,9 @@ class _SettingsNotificationsScreenState
       body: SettingsMasterDetail(
         child: ListView(
           padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg,
+            AppSpacing.gutter,
             0,
-            AppSpacing.lg,
+            AppSpacing.gutter,
             FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           ),
           children: [
@@ -135,7 +135,7 @@ class _SettingsNotificationsScreenState
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.gutter),
             ],
             SettingsGroupCard(
               children: [
@@ -179,9 +179,9 @@ class _SettingsNotificationsScreenState
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.md,
-                AppSpacing.lg,
+                AppSpacing.gutter,
+                AppSpacing.l,
+                AppSpacing.gutter,
                 0,
               ),
               child: Text(

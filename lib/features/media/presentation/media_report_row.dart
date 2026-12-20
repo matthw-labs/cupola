@@ -112,7 +112,7 @@ class MediaReportRow extends StatelessWidget {
         padding: const EdgeInsets.only(top: 2),
         child: Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: AppSpacing.sm,
+          spacing: AppSpacing.m,
           runSpacing: 2,
           children: [
             MediaStateWord(word ?? '', tone: t, hollow: false),
@@ -139,7 +139,7 @@ class MediaReportRow extends StatelessWidget {
     final content = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 56),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
         child: Row(
           children: [
             Container(
@@ -147,7 +147,7 @@ class MediaReportRow extends StatelessWidget {
               height: 32,
               decoration: BoxDecoration(
                 color: room.fillQuiet,
-                borderRadius: BorderRadius.circular(AppRadius.sm),
+                borderRadius: BorderRadius.circular(AppRadius.chip),
               ),
               child: Icon(
                 glyph,
@@ -155,7 +155,7 @@ class MediaReportRow extends StatelessWidget {
                 color: glyphColor,
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -297,7 +297,7 @@ class MediaReportSection extends ConsumerWidget {
 
     final own = source.ownCurrent(userId);
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.lg),
+      padding: const EdgeInsets.only(top: AppSpacing.gutter),
       child: MediaGroup(
         children: [
           if (own != null) ...[

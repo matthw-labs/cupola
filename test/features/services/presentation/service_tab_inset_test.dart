@@ -422,11 +422,11 @@ void main() {
         );
 
         expect(find.text('Nothing in the queue'), findsOneWidget);
-        // Under the tab row with `AppSpacing.md` of air, since the desktop
+        // Under the tab row with `AppSpacing.l` of air, since the desktop
         // branch of the scaffold lowers the content by it.
         expect(
           tester.getTopLeft(find.byType(AppEmptyState)).dy,
-          ServiceTabBar.height + AppSpacing.md,
+          ServiceTabBar.height + AppSpacing.l,
         );
       } finally {
         debugDefaultTargetPlatformOverride = null;

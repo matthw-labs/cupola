@@ -29,7 +29,7 @@ class HomeModuleLink extends StatelessWidget {
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
-        borderRadius: AppRadius.borderRadiusSm,
+        borderRadius: AppRadius.borderRadiusChip,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 44),
           child: Row(
@@ -137,7 +137,7 @@ class HomeRowArt extends StatelessWidget {
           ? DecoratedBox(
               decoration: BoxDecoration(
                 color: room.fillQuiet,
-                borderRadius: AppRadius.borderRadiusSm,
+                borderRadius: AppRadius.borderRadiusChip,
               ),
               child: Icon(icon, size: _width * 0.5, color: room.inkSecondary),
             )

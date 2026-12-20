@@ -86,10 +86,10 @@ class _ManualImportEditionSheetState extends State<ManualImportEditionSheet> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
+            AppSpacing.gutter,
             0,
-            AppSpacing.lg,
-            AppSpacing.md,
+            AppSpacing.gutter,
+            AppSpacing.l,
           ),
           child: Text(
             '$summary. Lidarr checks the files again against the one you '
@@ -107,7 +107,7 @@ class _ManualImportEditionSheetState extends State<ManualImportEditionSheet> {
             onTap: () => setState(() => _selected = release),
           ),
         Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.gutter),
           child: FilledButton(
             onPressed: _selected == null
                 ? null
@@ -169,8 +169,8 @@ class _EditionRow extends StatelessWidget {
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.sm,
+            horizontal: AppSpacing.gutter,
+            vertical: AppSpacing.m,
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -182,7 +182,7 @@ class _EditionRow extends StatelessWidget {
                 size: DesignTokens.sizeIconS,
                 color: selected ? ink : colorScheme.onSurfaceVariant,
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -199,7 +199,7 @@ class _EditionRow extends StatelessWidget {
                     if (detail.isNotEmpty) Text(detail, style: dimStyle),
                     if (compared || likeDownload)
                       Wrap(
-                        spacing: AppSpacing.md,
+                        spacing: AppSpacing.l,
                         children: [
                           if (compared) Text('Compared now', style: dimStyle),
                           if (likeDownload)

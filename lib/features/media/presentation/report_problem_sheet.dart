@@ -258,7 +258,7 @@ class _ReportProblemSheetState extends ConsumerState<ReportProblemSheet> {
         title: 'Report a problem',
         subtitle: _subtitle,
         showClose: true,
-        bodyPadding: const EdgeInsets.only(bottom: AppSpacing.lg),
+        bodyPadding: const EdgeInsets.only(bottom: AppSpacing.gutter),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -300,9 +300,9 @@ class _ReportProblemSheetState extends ConsumerState<ReportProblemSheet> {
                 ),
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             _foot(context, room, gate),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
             _Padded(_button(context, verdict)),
           ],
         ),
@@ -318,9 +318,9 @@ class _ReportProblemSheetState extends ConsumerState<ReportProblemSheet> {
     final brief = gate.faultVoice == FaultVoice.brief;
     final stays = Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg + AppSpacing.xl,
+        AppSpacing.gutter + AppSpacing.x2l,
         0,
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
       ),
       child: Text(
@@ -384,7 +384,7 @@ class _ReportProblemSheetState extends ConsumerState<ReportProblemSheet> {
               ),
               const SizedBox(height: 2),
               Padding(
-                padding: const EdgeInsets.only(left: AppSpacing.xl),
+                padding: const EdgeInsets.only(left: AppSpacing.x2l),
                 child: Text(
                   'The server changed what your account may do.',
                   style: AppType.meta
@@ -526,7 +526,7 @@ class _ReportProblemSheetState extends ConsumerState<ReportProblemSheet> {
                         dimension: 18,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       ),
-                      const SizedBox(width: AppSpacing.sm),
+                      const SizedBox(width: AppSpacing.m),
                       const Text('Submitting'),
                     ],
                   )
@@ -557,14 +557,14 @@ class _Padded extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
     child: child,
   );
 }
 
 /// The label over a block, and what is missing from it.
 class _Label extends StatelessWidget {
-  const _Label(this.text, {this.top = AppSpacing.lg, this.error});
+  const _Label(this.text, {this.top = AppSpacing.gutter, this.error});
 
   final String text;
   final double top;
@@ -576,10 +576,10 @@ class _Label extends StatelessWidget {
     final errorStyle = Theme.of(context).inputDecorationTheme.errorStyle;
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        AppSpacing.xl,
+        AppSpacing.x2l,
         top,
-        AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.m,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -632,7 +632,7 @@ class _TypeRow extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 60),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
             child: Row(
               children: [
                 Container(
@@ -655,7 +655,7 @@ class _TypeRow extends StatelessWidget {
                         )
                       : null,
                 ),
-                const SizedBox(width: AppSpacing.md),
+                const SizedBox(width: AppSpacing.l),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -730,7 +730,7 @@ class _PickRow<T> extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 56),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
           child: Row(
             children: [
               SizedBox(
@@ -794,7 +794,7 @@ class _Note extends StatelessWidget {
               color: statusToneColor(scheme, tone, surface: room.raised),
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

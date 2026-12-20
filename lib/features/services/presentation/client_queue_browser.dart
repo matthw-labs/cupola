@@ -40,7 +40,7 @@ class _ClientQueueSortPanel extends StatelessWidget {
         border: Border.all(color: room.hair),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.all(AppSpacing.l),
         child: LayoutBuilder(
           builder: (context, constraints) {
             final fields = [
@@ -65,7 +65,7 @@ class _ClientQueueSortPanel extends StatelessWidget {
                 : Row(
                     children: [
                       Expanded(child: fields.first),
-                      const SizedBox(width: AppSpacing.md),
+                      const SizedBox(width: AppSpacing.l),
                       Expanded(child: fields.last),
                     ],
                   );
@@ -219,10 +219,10 @@ class _ClientQueueBrowserState<T> extends State<ClientQueueBrowser<T>> {
           ),
           SliverPadding(
             padding: EdgeInsets.fromLTRB(
-              AppSpacing.lg + well,
-              AppSpacing.sm,
-              AppSpacing.lg + well,
-              AppSpacing.lg,
+              AppSpacing.gutter + well,
+              AppSpacing.m,
+              AppSpacing.gutter + well,
+              AppSpacing.gutter,
             ),
             sliver: SliverToBoxAdapter(
               child: Column(
@@ -239,7 +239,7 @@ class _ClientQueueBrowserState<T> extends State<ClientQueueBrowser<T>> {
                       title: 'Queue',
                       subtitle: widget.summary,
                     ),
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.m),
                   Row(
                     children: [
                       Expanded(
@@ -252,7 +252,7 @@ class _ClientQueueBrowserState<T> extends State<ClientQueueBrowser<T>> {
                               setState(() => _query = value),
                         ),
                       ),
-                      const SizedBox(width: AppSpacing.sm),
+                      const SizedBox(width: AppSpacing.m),
                       _toggle(
                         'Sort',
                         _sortOpen,
@@ -270,7 +270,7 @@ class _ClientQueueBrowserState<T> extends State<ClientQueueBrowser<T>> {
                     ],
                   ),
                   if (_sortOpen) ...[
-                    const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.m),
                     _ClientQueueSortPanel(
                       options: widget.sorts,
                       sort: _sort,
@@ -283,7 +283,7 @@ class _ClientQueueBrowserState<T> extends State<ClientQueueBrowser<T>> {
                     ),
                   ],
                   if (_filtersOpen) ?widget.extraFilters,
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.m),
                   Wrap(
                     spacing: AppSpacing.xs,
                     children: [
@@ -397,16 +397,16 @@ class ClientQueueGroupSliver<T> extends StatelessWidget {
     final well = ServiceTabWell.insetOf(context);
     return SliverPadding(
       padding: EdgeInsets.fromLTRB(
-        AppSpacing.lg + well,
+        AppSpacing.gutter + well,
         0,
-        AppSpacing.lg + well,
-        AppSpacing.lg,
+        AppSpacing.gutter + well,
+        AppSpacing.gutter,
       ),
       sliver: SliverMainAxisGroup(
         slivers: [
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              padding: const EdgeInsets.only(bottom: AppSpacing.m),
               child: SectionHeader.flush(title: title, subtitle: subtitle),
             ),
           ),
@@ -418,15 +418,15 @@ class ClientQueueGroupSliver<T> extends StatelessWidget {
             ),
             sliver: SliverPadding(
               padding: const EdgeInsets.fromLTRB(
-                AppSpacing.md,
-                AppSpacing.md,
-                AppSpacing.md,
+                AppSpacing.l,
+                AppSpacing.l,
+                AppSpacing.l,
                 0,
               ),
               sliver: SliverList.separated(
                 itemCount: rows.length,
                 separatorBuilder: (context, index) => Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.l),
                   child: Divider(height: 1, color: room.hair),
                 ),
                 itemBuilder: (context, index) =>

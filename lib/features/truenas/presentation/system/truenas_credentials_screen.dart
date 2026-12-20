@@ -124,7 +124,7 @@ class _UserTile extends ConsumerWidget {
     final theme = Theme.of(context);
     return AppCard.surfaceOutlined(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
+        horizontal: AppSpacing.l,
         vertical: AppSpacing.xs,
       ),
       child: Row(
@@ -243,7 +243,7 @@ class _GroupTile extends ConsumerWidget {
     final theme = Theme.of(context);
     return AppCard.surfaceOutlined(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
+        horizontal: AppSpacing.l,
         vertical: AppSpacing.xs,
       ),
       child: Row(
@@ -327,22 +327,22 @@ class _CrudList extends ConsumerWidget {
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
+              AppSpacing.gutter,
+              AppSpacing.l,
+              AppSpacing.gutter,
               FloatingNavBarMetrics.getScrollViewBottomPadding(context),
             ),
             children: [child],
           ),
         ),
         Positioned(
-          right: AppSpacing.lg,
+          right: AppSpacing.gutter,
           // The shell's floating bar overlays this page: the section
           // scaffold lifts its own FAB, and this body-owned one reserves the
           // bar's height through the same bottom padding the list ends with,
           // plus one more 16pt so the whole button sits above the glass.
           bottom:
-              AppSpacing.lg +
+              AppSpacing.gutter +
               FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           // Gated at the tap that opens the form, never after it is filled.
           child: trueNasGatedButton(

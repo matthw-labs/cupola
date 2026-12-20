@@ -145,7 +145,7 @@ class _Body extends ConsumerWidget {
               ),
             ),
           ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         _StateRow(item: item, accent: service.accent),
       ],
     );
@@ -174,31 +174,31 @@ class _Body extends ConsumerWidget {
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.only(
-          top: AppSpacing.md,
+          top: AppSpacing.l,
           bottom: FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _Head(item: item, art: art, words: words),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.gutter),
                 _HandoffButton(
                   service: service,
                   instanceId: instanceId,
                   item: item,
                 ),
                 if (overview != null && overview.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.lg),
+                  const SizedBox(height: AppSpacing.gutter),
                   Text(overview, style: theme.textTheme.bodyMedium),
                 ],
               ],
             ),
           ),
           if (hasChildren) ...[
-            const SizedBox(height: AppSpacing.xl),
+            const SizedBox(height: AppSpacing.x2l),
             _Children(
               service: service,
               instanceId: instanceId,
@@ -244,7 +244,7 @@ class _Head extends StatelessWidget {
         children: [
           if (art != null) ...[
             plate(16 / 9),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
           ],
           words,
         ],
@@ -262,7 +262,7 @@ class _Head extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           poster,
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           words,
         ],
       );
@@ -271,7 +271,7 @@ class _Head extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         poster,
-        const SizedBox(width: AppSpacing.lg),
+        const SizedBox(width: AppSpacing.gutter),
         Expanded(child: words),
       ],
     );
@@ -303,8 +303,8 @@ class _StateRow extends StatelessWidget {
     final runtime = _runtimeLabel(item.runtimeMs);
 
     return Wrap(
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
+      spacing: AppSpacing.m,
+      runSpacing: AppSpacing.m,
       children: [
         if (progress != null)
           TagChip(
@@ -477,7 +477,7 @@ class _Children extends ConsumerWidget {
       children: [
         const SectionHeader(title: 'Contents', showChevron: false),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: AsyncValueWidget<List<StreamItem>>.section(
             value: childrenAsync,
             service: service,

@@ -32,9 +32,9 @@ Widget _titles(BuildContext context) => _inDemo(
       mainAxisSize: MainAxisSize.min,
       children: [
         ScreenTitle('Monday 26'),
-        SizedBox(height: AppSpacing.lg),
+        SizedBox(height: AppSpacing.gutter),
         ScreenTitle('Discover'),
-        SizedBox(height: AppSpacing.lg),
+        SizedBox(height: AppSpacing.gutter),
         ScreenTitle('Activity'),
       ],
     ),
@@ -43,7 +43,7 @@ Widget _titles(BuildContext context) => _inDemo(
 
 Widget _settings(BuildContext context) => _inDemo(
   const Padding(
-    padding: EdgeInsets.all(AppSpacing.lg),
+    padding: EdgeInsets.all(AppSpacing.gutter),
     child: DemoSettingsCard(),
   ),
 );

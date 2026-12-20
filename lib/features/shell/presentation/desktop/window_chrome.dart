@@ -164,7 +164,7 @@ class WindowChrome extends ConsumerWidget {
           height: heightFor(compact: compact),
           child: _DragSurface(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
               child: Row(
                 children: [
                   if (!beside)
@@ -199,7 +199,7 @@ class WindowChrome extends ConsumerWidget {
                   const SizedBox(width: AppSpacing.xs),
                   Expanded(child: _Breadcrumb(crumbs: crumbs)),
                   if (lens != null) ...[
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     _LensChip(
                       compact: compact,
                       label: 'Lens: ${lens.label}',
@@ -212,7 +212,7 @@ class WindowChrome extends ConsumerWidget {
                   // says who answered; elsewhere a mouse has no pull to
                   // refresh, so the strip offers ⌘R as a button.
                   if (!requester && _readsActivity(location)) ...[
-                    const SizedBox(width: AppSpacing.md),
+                    const SizedBox(width: AppSpacing.l),
                     const _AnswerLine(),
                   ] else
                     _StripButton(
@@ -223,20 +223,20 @@ class WindowChrome extends ConsumerWidget {
                       intent: const RefreshAllIntent(),
                     ),
                   if (onCommandDeck case final open?) ...[
-                    SizedBox(width: compact ? AppSpacing.sm : AppSpacing.md),
+                    SizedBox(width: compact ? AppSpacing.m : AppSpacing.l),
                     _JumpField(compact: compact, onPressed: open),
                   ],
                   // The pane is laid out only in a full window: a switch for
                   // it in a compact one would do nothing anyone could see.
                   if (!requester && !compact) ...[
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     _InspectorSwitch(
                       on: inspectorOpen,
                       enabled: inspectorAvailable,
                     ),
                   ],
                   if (DesktopWindow.drawsOwnButtons) ...[
-                    const SizedBox(width: AppSpacing.md),
+                    const SizedBox(width: AppSpacing.l),
                     const _CaptionButtons(),
                   ],
                 ],
@@ -460,23 +460,23 @@ class _JumpFieldState extends State<_JumpField> {
                 width: compact ? null : _JumpField.width,
                 height: compact ? 26 : 30,
                 padding: EdgeInsets.only(
-                  left: compact ? AppSpacing.sm : AppSpacing.row,
+                  left: compact ? AppSpacing.m : AppSpacing.row,
                   right: AppSpacing.xs,
                 ),
                 decoration: BoxDecoration(
                   color: colorScheme.surfaceContainerHighest.withValues(
                     alpha: _hovered ? 0.8 : 0.55,
                   ),
-                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  borderRadius: BorderRadius.circular(AppRadius.control),
                   border: Border.all(color: colorScheme.outlineVariant),
                 ),
                 child: Row(
                   mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
                   children: [
                     Icon(Icons.search_rounded, size: 14, color: dim),
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     if (compact) words else Expanded(child: words),
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     key,
                   ],
                 ),
@@ -551,7 +551,7 @@ class _StripButtonState extends State<_StripButton> {
                   color: enabled && _hovered
                       ? colorScheme.onSurface.withValues(alpha: 0.06)
                       : null,
-                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  borderRadius: BorderRadius.circular(AppRadius.control),
                 ),
                 child: Icon(widget.icon, size: 20, color: glyph),
               ),
@@ -626,7 +626,7 @@ class _InspectorSwitchState extends State<_InspectorSwitch> {
                       : (enabled && _hovered
                             ? colorScheme.onSurface.withValues(alpha: 0.06)
                             : null),
-                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  borderRadius: BorderRadius.circular(AppRadius.control),
                   border: Border.all(
                     color: enabled
                         ? colorScheme.outline
@@ -711,7 +711,7 @@ class WindowDragStrip extends StatelessWidget {
       height: WindowChrome.heightFor(compact: compact),
       child: _DragSurface(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
           child: Row(
             children: [
               // Zero everywhere but macOS, where it is the measured width of
@@ -731,7 +731,7 @@ class WindowDragStrip extends StatelessWidget {
                 ),
               ),
               if (DesktopWindow.drawsOwnButtons) ...[
-                const SizedBox(width: AppSpacing.md),
+                const SizedBox(width: AppSpacing.l),
                 const _CaptionButtons(),
               ],
             ],
@@ -762,7 +762,7 @@ class SidebarHead extends StatelessWidget {
     height: WindowChrome.macosHeight,
     child: _DragSurface(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
         child: Row(
           children: [
             SizedBox(width: DesktopWindow.leadingButtonGutter),
@@ -939,10 +939,10 @@ class _LensChip extends StatelessWidget {
         excludeSemantics: true,
         child: Container(
           height: compact ? 26 : 28,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
           decoration: BoxDecoration(
             color: CupolaRoom.of(context).fillStrong,
-            borderRadius: BorderRadius.circular(AppRadius.md),
+            borderRadius: BorderRadius.circular(AppRadius.control),
             border: Border.all(color: colorScheme.outline),
           ),
           child: Row(
@@ -990,14 +990,14 @@ class _CaptionButtons extends StatelessWidget {
           gnome: gnome,
           onPressed: DesktopWindow.minimize,
         ),
-        SizedBox(width: gnome ? AppSpacing.sm : 0),
+        SizedBox(width: gnome ? AppSpacing.m : 0),
         _CaptionButton(
           icon: Icons.crop_square_rounded,
           label: 'Maximize',
           gnome: gnome,
           onPressed: DesktopWindow.toggleMaximized,
         ),
-        SizedBox(width: gnome ? AppSpacing.sm : 0),
+        SizedBox(width: gnome ? AppSpacing.m : 0),
         _CaptionButton(
           icon: Icons.close_rounded,
           label: 'Close',

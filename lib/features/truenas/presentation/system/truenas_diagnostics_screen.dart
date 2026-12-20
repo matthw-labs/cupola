@@ -128,9 +128,9 @@ class _TrueNasDiagnosticsScreenState
           final results = snapshot.data ?? const [];
           return ListView(
             padding: EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
+              AppSpacing.gutter,
+              AppSpacing.l,
+              AppSpacing.gutter,
               FloatingNavBarMetrics.getScrollViewBottomPadding(context),
             ),
             children: [
@@ -141,10 +141,10 @@ class _TrueNasDiagnosticsScreenState
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.l),
               for (final result in results)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.l),
                   child: _ProbeCard(result: result),
                 ),
             ],
@@ -188,7 +188,7 @@ class _ProbeCard extends StatelessWidget {
                   result.isError ? StatusTone.warning : StatusTone.success,
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Expanded(
                 child: Text(
                   result.probe.label,
@@ -211,11 +211,11 @@ class _ProbeCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Container(
             width: double.infinity,
             constraints: const BoxConstraints(maxHeight: 320),
-            padding: const EdgeInsets.all(AppSpacing.sm),
+            padding: const EdgeInsets.all(AppSpacing.m),
             decoration: BoxDecoration(
               color: theme.colorScheme.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(8),

@@ -18,10 +18,10 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 /// Screen padding for every beat. Wider than the app's 16dp because a beat is a
 /// single centred column with nothing beside it.
 const onboardingPadding = EdgeInsets.fromLTRB(
-  AppSpacing.xl,
-  AppSpacing.xl,
-  AppSpacing.xl,
-  AppSpacing.xxl,
+  AppSpacing.x2l,
+  AppSpacing.x2l,
+  AppSpacing.x2l,
+  AppSpacing.x3l,
 );
 
 /// Widest the column is allowed to get. Past this a field's label and its
@@ -214,8 +214,8 @@ class OnboardingInstrument extends StatelessWidget {
     // compact one is a header strip, and every point it keeps is a point the
     // focused field does not get.
     padding: EdgeInsets.only(
-      top: _lerp(AppSpacing.lg, AppSpacing.sm, c),
-      bottom: _lerp(AppSpacing.md, AppSpacing.sm, c),
+      top: _lerp(AppSpacing.gutter, AppSpacing.m, c),
+      bottom: _lerp(AppSpacing.l, AppSpacing.m, c),
     ),
     child: Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -252,8 +252,8 @@ class OnboardingInstrument extends StatelessWidget {
                     excluding: c < 1,
                     child: Padding(
                       padding: const EdgeInsetsDirectional.only(
-                        start: AppSpacing.lg,
-                        end: AppSpacing.md,
+                        start: AppSpacing.gutter,
+                        end: AppSpacing.l,
                       ),
                       child: label,
                     ),
@@ -409,10 +409,7 @@ class OnboardingBeat extends StatelessWidget {
       // are the edge, and that spare 44pt is exactly what the pinned actions
       // need in order not to overflow once the dismiss bar takes its place.
       padding: OnboardingKeyboardScope.of(context)
-          ? onboardingPadding.copyWith(
-              top: AppSpacing.md,
-              bottom: AppSpacing.sm,
-            )
+          ? onboardingPadding.copyWith(top: AppSpacing.l, bottom: AppSpacing.m)
           : onboardingPadding.copyWith(top: subjectAbove ? 0 : null),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -439,7 +436,7 @@ class OnboardingBeat extends StatelessWidget {
             ),
           ),
           if (actions != null) ...[
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
             actions!,
           ],
         ],
@@ -477,7 +474,7 @@ class OnboardingBeat extends StatelessWidget {
             ),
           ),
           if (actions != null) ...[
-            const SizedBox(height: AppSpacing.xl),
+            const SizedBox(height: AppSpacing.x2l),
             actions!,
           ],
         ],
@@ -512,7 +509,7 @@ class OnboardingFooter extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           primary,
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           secondary!,
         ],
       );
@@ -521,7 +518,7 @@ class OnboardingFooter extends StatelessWidget {
       mainAxisSize: sideBySide ? MainAxisSize.min : MainAxisSize.max,
       children: [
         secondary!,
-        const SizedBox(width: AppSpacing.md),
+        const SizedBox(width: AppSpacing.l),
         // Loose, not tight: the primary keeps its own width while the pair
         // fits, and still yields to the column on the 720x450 board, where a
         // long service name next to "Test connection" does not.
@@ -603,7 +600,7 @@ class OnboardingWelcome extends StatelessWidget {
     final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
     final needed =
         onboardingPadding.vertical +
-        AppSpacing.lg +
+        AppSpacing.gutter +
         (_claimAndDoors + (demo ? _demoDoor : 0)) * scale +
         _spare;
     return height >= needed;
@@ -636,14 +633,14 @@ class OnboardingWelcome extends StatelessWidget {
                   : AlignmentDirectional.center,
             ),
             if (onBack case final back?) ...[
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
               TextButton(onPressed: back, child: const Text('Back')),
             ],
           ],
         ),
         children: [
           const OnePunchline(),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           Text(
             'Cupola talks straight to the services you run at home. No Cupola '
             'account, no cloud in between.',
@@ -759,7 +756,7 @@ class OnboardingClose extends StatelessWidget {
               ),
             ),
           ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         Text(
           _body,
           style: theme.textTheme.bodyLarge!.copyWith(
@@ -795,7 +792,7 @@ class OnboardingStart extends StatelessWidget {
     final theme = Theme.of(context);
     final dim = CupolaThemeColors.of(context).dimText;
     Widget label(String text) => Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.xl, bottom: AppSpacing.sm),
+      padding: const EdgeInsets.only(top: AppSpacing.x2l, bottom: AppSpacing.m),
       child: Semantics(
         header: true,
         child: Text(text, style: AppTheme.chrome(context, color: dim)),
@@ -832,7 +829,7 @@ class OnboardingStart extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         Text(
           'Two services already know most of your stack. Any other one is set '
           'up on its own.',
@@ -856,7 +853,7 @@ class OnboardingStart extends StatelessWidget {
             ],
           ),
         ],
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         Text(
           'Each one asks for its address and key, and is saved only once it '
           'answers.',
@@ -1076,7 +1073,7 @@ class _OnboardingFieldState extends State<OnboardingField> {
                 ),
               ),
               if (widget.breadcrumb case final breadcrumb?) ...[
-                const SizedBox(width: AppSpacing.md),
+                const SizedBox(width: AppSpacing.l),
                 // Wrapping rather than elided: the path is the whole value of
                 // the line, and `Settings → General → API…` sends the user
                 // looking for a menu that does not exist.
@@ -1092,17 +1089,17 @@ class _OnboardingFieldState extends State<OnboardingField> {
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         Focus(
           onFocusChange: _onFocusChange,
           child: Container(
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
+              horizontal: AppSpacing.gutter,
               vertical: AppSpacing.xs,
             ),
             decoration: BoxDecoration(
               color: scheme.surfaceContainerHighest,
-              borderRadius: AppRadius.borderRadiusMd,
+              borderRadius: AppRadius.borderRadiusControl,
               border: error == null
                   ? null
                   : Border.all(color: amber.withValues(alpha: 0.6)),
@@ -1197,7 +1194,7 @@ class _OnboardingFieldState extends State<OnboardingField> {
         // user the sentence that says which port to put there.
         if (note != null)
           Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.sm),
+            padding: const EdgeInsets.only(top: AppSpacing.m),
             child: Text(
               note,
               style: theme.textTheme.bodySmall!.copyWith(
@@ -1210,7 +1207,7 @@ class _OnboardingFieldState extends State<OnboardingField> {
           ),
         if (widget.help case final help?)
           Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.sm),
+            padding: const EdgeInsets.only(top: AppSpacing.m),
             child: Text(
               help,
               style: theme.textTheme.bodySmall!.copyWith(

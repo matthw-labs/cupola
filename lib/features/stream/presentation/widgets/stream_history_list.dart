@@ -74,16 +74,16 @@ class StreamHistoryList extends StatelessWidget {
     final list = ListView.builder(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
-        AppSpacing.lg + well,
-        AppSpacing.md,
-        AppSpacing.lg + well,
+        AppSpacing.gutter + well,
+        AppSpacing.l,
+        AppSpacing.gutter + well,
         FloatingNavBarMetrics.getScrollViewBottomPadding(context),
       ),
       itemCount: rows.length + (capped ? 1 : 0),
       itemBuilder: (context, index) {
         if (index == rows.length) {
           return Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.md),
+            padding: const EdgeInsets.only(top: AppSpacing.l),
             child: Center(
               child: Text(
                 '${items.length}+ recorded',
@@ -97,7 +97,7 @@ class StreamHistoryList extends StatelessWidget {
         return switch (rows[index]) {
           _Day(:final label) => _DayHeading(label: label),
           _Record(:final item) => Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            padding: const EdgeInsets.only(bottom: AppSpacing.m),
             child: _HistoryRow(item: item),
           ),
         };
@@ -160,7 +160,7 @@ class _DayHeading extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     header: true,
     child: Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.sm),
+      padding: const EdgeInsets.only(top: AppSpacing.m, bottom: AppSpacing.m),
       child: Text(
         label,
         style: AppType.section.copyWith(

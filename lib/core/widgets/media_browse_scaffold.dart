@@ -697,7 +697,7 @@ class _MediaBrowseScaffoldState<T>
 
   /// How far the selection bar floats above the foot of the list on a layout
   /// with no navigation bar.
-  static const double _railBarGap = AppSpacing.xl;
+  static const double _railBarGap = AppSpacing.x2l;
 
   /// Taps on an action with nothing selected.
   void _toastNone(BuildContext context) {
@@ -711,12 +711,12 @@ class _MediaBrowseScaffoldState<T>
         margin: _hasNavBar(context)
             ? null
             : EdgeInsets.fromLTRB(
-                AppSpacing.lg,
+                AppSpacing.gutter,
                 0,
-                AppSpacing.lg,
+                AppSpacing.gutter,
                 FloatingNavBarMetrics.barHeightFor(context) +
                     _railBarGap +
-                    AppSpacing.md,
+                    AppSpacing.l,
               ),
       ),
     );
@@ -734,12 +734,12 @@ class _MediaBrowseScaffoldState<T>
         margin: _hasNavBar(context)
             ? null
             : EdgeInsets.fromLTRB(
-                AppSpacing.lg,
+                AppSpacing.gutter,
                 0,
-                AppSpacing.lg,
+                AppSpacing.gutter,
                 FloatingNavBarMetrics.barHeightFor(context) +
                     _railBarGap +
-                    AppSpacing.md,
+                    AppSpacing.l,
               ),
       ),
     );
@@ -1129,7 +1129,7 @@ class _MediaBrowseScaffoldState<T>
                       }
                     },
                   ),
-                  const SizedBox(height: AppSpacing.md),
+                  const SizedBox(height: AppSpacing.l),
                 ],
               ),
             )
@@ -1215,9 +1215,9 @@ class _MediaBrowseScaffoldState<T>
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
+                  AppSpacing.gutter,
                   0,
-                  AppSpacing.lg,
+                  AppSpacing.gutter,
                   AppSpacing.xs,
                 ),
                 child: Text(
@@ -1338,8 +1338,8 @@ class _MediaBrowseScaffoldState<T>
       // distance clear of the foot.
       padding: phone
           ? EdgeInsets.only(
-              left: AppSpacing.lg,
-              right: AppSpacing.lg,
+              left: AppSpacing.gutter,
+              right: AppSpacing.gutter,
               bottom: math.max(
                 MediaQuery.viewPaddingOf(context).bottom +
                     FloatingNavBarMetrics.bottomPadding,
@@ -1350,8 +1350,8 @@ class _MediaBrowseScaffoldState<T>
             )
           // The list's own side margins, so the bar lines up with the tiles.
           : const EdgeInsets.only(
-              left: AppSpacing.lg,
-              right: AppSpacing.lg,
+              left: AppSpacing.gutter,
+              right: AppSpacing.gutter,
               bottom: _railBarGap,
             ),
       child: bar,
@@ -1474,7 +1474,7 @@ class _MediaBrowseScaffoldState<T>
         physics: const AlwaysScrollableScrollPhysics(),
         padding: _stateListPadding(context),
         children: [
-          const SizedBox(height: AppSpacing.xxl),
+          const SizedBox(height: AppSpacing.x3l),
           if (wanted.answer.error case final error?)
             InlineErrorRetry.flush(
               message: sectionFailureMessage(
@@ -1502,7 +1502,7 @@ class _MediaBrowseScaffoldState<T>
         physics: const AlwaysScrollableScrollPhysics(),
         padding: _stateListPadding(context),
         children: [
-          const SizedBox(height: AppSpacing.xxl),
+          const SizedBox(height: AppSpacing.x3l),
           // The two absences are different facts: a library with nothing in
           // it, and a chip that hides everything there is. The second one
           // says which chip and offers the way back.
@@ -1536,7 +1536,7 @@ class _MediaBrowseScaffoldState<T>
         MediaBrowseIndex.showsLettersFor(visibleItems.length);
     // The strip sits in the right margin; the wall gives it that margin so no
     // tile is ever under a finger meant for a letter.
-    final rightMargin = showIndex ? MediaBrowseIndex.width : AppSpacing.lg;
+    final rightMargin = showIndex ? MediaBrowseIndex.width : AppSpacing.gutter;
 
     // **Built a row at a time, as the rows scroll in.** This used to be one
     // `ListView` item per section with every tile of the section in a `Wrap`,
@@ -1566,11 +1566,11 @@ class _MediaBrowseScaffoldState<T>
           slivers: [
             SliverPadding(
               padding: EdgeInsets.only(
-                left: AppSpacing.lg,
+                left: AppSpacing.gutter,
                 right: rightMargin,
                 top: _wallTopPadding,
                 bottom:
-                    AppSpacing.lg +
+                    AppSpacing.gutter +
                     FloatingNavBarMetrics.getScrollViewBottomPadding(context) +
                     _selectionClearance(context),
               ),
@@ -1627,17 +1627,17 @@ class _MediaBrowseScaffoldState<T>
   /// The padding of a body that is not a wall of tiles (a wait, a failure, an
   /// empty chip): the wall's own margins, and room above the bar.
   EdgeInsets _stateListPadding(BuildContext context) => EdgeInsets.only(
-    left: AppSpacing.lg,
-    right: AppSpacing.lg,
-    top: AppSpacing.lg,
+    left: AppSpacing.gutter,
+    right: AppSpacing.gutter,
+    top: AppSpacing.gutter,
     bottom:
-        AppSpacing.lg +
+        AppSpacing.gutter +
         FloatingNavBarMetrics.getScrollViewBottomPadding(context) +
         _selectionClearance(context),
   );
 
   /// The air over the first heading of the wall.
-  static const double _wallTopPadding = AppSpacing.sm;
+  static const double _wallTopPadding = AppSpacing.m;
 
   /// What the wall's column count and tile width come out as for a cross-axis
   /// extent: the one math the layout and a jump to a letter share.
@@ -1845,7 +1845,7 @@ class _MediaBrowseScaffoldState<T>
       headings: headings,
       extent:
           offset +
-          AppSpacing.lg +
+          AppSpacing.gutter +
           FloatingNavBarMetrics.getScrollViewBottomPadding(context),
     );
     _measuredWall = measured;
@@ -1871,7 +1871,7 @@ class _MediaBrowseScaffoldState<T>
     )..layout();
     final height = painter.height;
     painter.dispose();
-    return height + AppSpacing.md;
+    return height + AppSpacing.l;
   }
 
   /// What the tile of [item] says under its title: the screen's own caption,
@@ -1921,8 +1921,8 @@ class _MediaBrowseScaffoldState<T>
             // `runSpacing` inside a section, then the section's own foot:
             // `space-xl` to the next heading, `space-lg` after the last one.
             gapBelow: !isLastRow
-                ? AppSpacing.lg
-                : (isLastSection ? AppSpacing.lg : AppSpacing.xl),
+                ? AppSpacing.gutter
+                : (isLastSection ? AppSpacing.gutter : AppSpacing.x2l),
             key: section.label.isEmpty && start == section.start
                 ? sectionKey
                 : null,
@@ -1948,7 +1948,7 @@ class _MediaBrowseScaffoldState<T>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label, style: _headingStyle(context)),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
         ],
       );
     }
@@ -2227,10 +2227,10 @@ class _MediaBrowseFilterChips extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
-        AppSpacing.md,
+        AppSpacing.gutter,
+        AppSpacing.m,
+        AppSpacing.gutter,
+        AppSpacing.l,
       ),
       // The chips scroll; the sort control does not. It is the one instrument
       // on this strip that has to stay reachable no matter how many chips a
@@ -2350,14 +2350,14 @@ class _BulkNoticeCard<T> extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         AppSpacing.xs,
-        AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.m,
       ),
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.md,
+        horizontal: AppSpacing.gutter,
+        vertical: AppSpacing.l,
       ),
       decoration: BoxDecoration(
         color: room.toneAmberWash,
@@ -2380,8 +2380,8 @@ class _BulkNoticeCard<T> extends StatelessWidget {
                   // The tone is one dot, on the first line.
                   Padding(
                     padding: const EdgeInsets.only(
-                      top: AppSpacing.xs + AppSpacing.xxs,
-                      right: AppSpacing.sm,
+                      top: AppSpacing.xs + AppSpacing.x2s,
+                      right: AppSpacing.m,
                     ),
                     child: DecoratedBox(
                       decoration: BoxDecoration(
@@ -2410,9 +2410,9 @@ class _BulkNoticeCard<T> extends StatelessWidget {
                   ),
                 ),
               ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             Wrap(
-              spacing: AppSpacing.sm,
+              spacing: AppSpacing.m,
               children: [
                 FilledButton(
                   onPressed: busy ? null : onRetry,
@@ -2478,7 +2478,7 @@ class MediaBrowseSortControl extends StatelessWidget {
           // silently overrides a declared minimum and lands the real target at
           // 40.
           constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
           alignment: Alignment.center,
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -2522,7 +2522,7 @@ class MediaBrowseFilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(right: AppSpacing.sm),
+      padding: const EdgeInsets.only(right: AppSpacing.m),
       // `AppRadius.pill`, not a repeated literal 20: a change to the token has
       // to reach this chip too.
       child: Semantics(
@@ -2540,8 +2540,8 @@ class MediaBrowseFilterChip extends StatelessWidget {
                 borderRadius: AppRadius.borderRadiusPill,
               ),
               padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.sm,
+                horizontal: AppSpacing.l,
+                vertical: AppSpacing.m,
               ),
               child: Text(
                 label,
@@ -2737,7 +2737,7 @@ class _BrowsePosterTile extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           onLongPress: onLongPress,
-          borderRadius: AppRadius.borderRadiusMd,
+          borderRadius: AppRadius.borderRadiusControl,
           child: Column(
             crossAxisAlignment: isCircle
                 ? CrossAxisAlignment.center

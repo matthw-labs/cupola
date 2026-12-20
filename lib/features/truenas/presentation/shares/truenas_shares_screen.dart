@@ -90,10 +90,10 @@ class _ServiceStateBanner extends ConsumerWidget {
     final running = item.running;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.only(bottom: AppSpacing.m),
       child: AppCard.surfaceOutlined(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
+          horizontal: AppSpacing.l,
           vertical: AppSpacing.xs,
         ),
         child: Row(
@@ -110,7 +110,7 @@ class _ServiceStateBanner extends ConsumerWidget {
                 running ? StatusTone.success : StatusTone.neutral,
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Expanded(
               child: Text(
                 '$label service ${running ? 'running' : 'stopped'}',
@@ -457,9 +457,9 @@ class _ShareTabScaffold extends ConsumerWidget {
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.fromLTRB(
-              AppSpacing.lg + ServiceTabWell.insetOf(context),
-              AppSpacing.md,
-              AppSpacing.lg + ServiceTabWell.insetOf(context),
+              AppSpacing.gutter + ServiceTabWell.insetOf(context),
+              AppSpacing.l,
+              AppSpacing.gutter + ServiceTabWell.insetOf(context),
               FloatingNavBarMetrics.getScrollViewBottomPadding(context),
             ),
             children: [serviceBanner, child],
@@ -467,14 +467,14 @@ class _ShareTabScaffold extends ConsumerWidget {
         ),
         if (onCreate != null)
           Positioned(
-            right: AppSpacing.lg,
+            right: AppSpacing.gutter,
             // The shell's floating bar overlays this page: the section
             // scaffold lifts its own FAB, and this body-owned one reserves
             // the bar's height through the same bottom padding the list ends
             // with, plus one more 16pt so the whole button sits above the
             // glass.
             bottom:
-                AppSpacing.lg +
+                AppSpacing.gutter +
                 FloatingNavBarMetrics.getScrollViewBottomPadding(context),
             // Gated at the tap that opens the form, never after it is filled.
             child: trueNasGatedButton(
@@ -527,7 +527,7 @@ class _ShareRow extends ConsumerWidget {
       container: true,
       child: AppCard.surfaceOutlined(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
+          horizontal: AppSpacing.l,
           vertical: AppSpacing.xs,
         ),
         child: Row(

@@ -42,10 +42,10 @@ class ShortcutsSheet extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: width),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.md,
-            AppSpacing.sm,
-            AppSpacing.lg,
+            AppSpacing.gutter,
+            AppSpacing.l,
+            AppSpacing.m,
+            AppSpacing.gutter,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -71,12 +71,12 @@ class ShortcutsSheet extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
               for (final row in rows)
                 MergeSemantics(
                   child: Padding(
                     padding: const EdgeInsets.only(
-                      right: AppSpacing.md,
+                      right: AppSpacing.l,
                       top: 5,
                       bottom: 5,
                     ),
@@ -90,7 +90,7 @@ class ShortcutsSheet extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const SizedBox(width: AppSpacing.md),
+                        const SizedBox(width: AppSpacing.l),
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 7,

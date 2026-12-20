@@ -133,8 +133,8 @@ void main() {
         expect(tester.takeException(), isNull);
 
         final surface = _navSurfaceRect(tester);
-        expect(surface.left, closeTo(AppSpacing.lg, 0.5));
-        expect(surface.right, closeTo(390 - AppSpacing.lg, 0.5));
+        expect(surface.left, closeTo(AppSpacing.gutter, 0.5));
+        expect(surface.right, closeTo(390 - AppSpacing.gutter, 0.5));
         expect(surface.height, FloatingNavBarMetrics.barHeight);
 
         final widths = [

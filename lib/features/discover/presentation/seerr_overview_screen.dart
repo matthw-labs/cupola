@@ -171,7 +171,7 @@ class _DecisionRow extends StatelessWidget {
   final SeerrOverviewRow row;
 
   /// The poster's width and the gap after it: where the row's words start.
-  static const double _indent = ServiceOverviewArt.width + AppSpacing.sm;
+  static const double _indent = ServiceOverviewArt.width + AppSpacing.m;
 
   @override
   Widget build(BuildContext context) {
@@ -180,7 +180,7 @@ class _DecisionRow extends StatelessWidget {
       children: [
         _RequestRow(row: row),
         Padding(
-          padding: const EdgeInsets.only(left: _indent, bottom: AppSpacing.md),
+          padding: const EdgeInsets.only(left: _indent, bottom: AppSpacing.l),
           // The lens's own Seerr, which the overview reads.
           child: RequestAnswerControls.row(
             instanceId: '',
@@ -381,7 +381,7 @@ class _TrendingSection extends ConsumerWidget {
         skeleton: AppSkeleton.posterRow(height: 138),
         isEmpty: (items) => items.isEmpty,
         emptyBuilder: const Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: ServiceOverviewEmpty(
             icon: Icons.local_fire_department_outlined,
             label: 'Nothing trending right now',
@@ -413,7 +413,7 @@ class _PosterRail extends StatelessWidget {
         child: ListView.separated(
           controller: RailArrows.controllerOf(context),
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           itemCount: items.length,
           separatorBuilder: (_, _) =>
               const SizedBox(width: AppSpacing.carouselGap),

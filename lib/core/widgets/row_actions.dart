@@ -32,7 +32,7 @@ Future<void> showRowActions(
           child: Row(
             children: [
               Icon(action.icon, size: DesignTokens.sizeIcon),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Flexible(child: Text(action.label)),
             ],
           ),

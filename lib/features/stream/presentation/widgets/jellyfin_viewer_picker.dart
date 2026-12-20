@@ -89,7 +89,7 @@ class JellyfinViewerPicker extends ConsumerWidget {
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         viewersAsync.when(
           loading: () => const _PickerSkeleton(),
           // Not an error state: the viewer list needs a working connection, and
@@ -167,8 +167,8 @@ class _ViewerList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
+      spacing: AppSpacing.m,
+      runSpacing: AppSpacing.m,
       children: [
         for (final viewer in viewers)
           Semantics(
@@ -195,7 +195,7 @@ class _PickerSkeleton extends StatelessWidget {
     return Semantics(
       label: 'Loading viewers',
       child: Wrap(
-        spacing: AppSpacing.sm,
+        spacing: AppSpacing.m,
         children: [
           ShimmerPlaceholder.text(width: 84),
           ShimmerPlaceholder.text(width: 68),

@@ -140,7 +140,7 @@ class _StartupFailurePageState extends State<StartupFailurePage> {
             child: SafeArea(
               child: Center(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  padding: const EdgeInsets.all(AppSpacing.x2l),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 420),
                     child: Column(
@@ -153,7 +153,7 @@ class _StartupFailurePageState extends State<StartupFailurePage> {
                           size: DesignTokens.sizeIconXl,
                           color: amber,
                         ),
-                        const SizedBox(height: AppSpacing.lg),
+                        const SizedBox(height: AppSpacing.gutter),
                         Semantics(
                           header: true,
                           child: Text(
@@ -174,7 +174,7 @@ class _StartupFailurePageState extends State<StartupFailurePage> {
                             textAlign: TextAlign.center,
                           ),
                         ],
-                        const SizedBox(height: AppSpacing.xl),
+                        const SizedBox(height: AppSpacing.x2l),
                         FilledButton.icon(
                           onPressed: _retrying ? null : _retry,
                           style: remedyFillStyle(context),
@@ -186,7 +186,7 @@ class _StartupFailurePageState extends State<StartupFailurePage> {
                         ),
                         if (failure.canForget &&
                             widget.onForgetKeys != null) ...[
-                          const SizedBox(height: AppSpacing.sm),
+                          const SizedBox(height: AppSpacing.m),
                           // Text in ink: the fault has one fill, and it is
                           // on Retry, the step that loses nothing.
                           TextButton(
@@ -195,7 +195,7 @@ class _StartupFailurePageState extends State<StartupFailurePage> {
                           ),
                         ],
                         if (why != null) ...[
-                          const SizedBox(height: AppSpacing.sm),
+                          const SizedBox(height: AppSpacing.m),
                           TextButton.icon(
                             onPressed: () =>
                                 setState(() => _whyOpen = !_whyOpen),

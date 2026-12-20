@@ -483,7 +483,7 @@ class _FeaturedPagerState extends State<FeaturedPager>
         Padding(
           // The control's 44 above the title, its line centred on the
           // title's first.
-          padding: EdgeInsets.only(top: inset ? AppSpacing.sm : 0),
+          padding: EdgeInsets.only(top: inset ? AppSpacing.m : 0),
           child: Stack(
             children: [
               for (final (index, page) in widget.pages.indexed)
@@ -704,7 +704,7 @@ class _FeaturedCopy extends StatelessWidget {
           lead
         else if (stacked) ...[
           lead,
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           quiet,
         ] else
           Row(
@@ -908,7 +908,7 @@ class FeaturedSkeleton extends StatelessWidget {
       height: height,
       decoration: BoxDecoration(
         color: room.fillSkeleton,
-        borderRadius: AppRadius.borderRadiusSm,
+        borderRadius: AppRadius.borderRadiusChip,
       ),
     );
     return Semantics(
@@ -925,9 +925,9 @@ class FeaturedSkeleton extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppRadius.slab),
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             bar(200, 20),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             bar(160, 12),
           ],
         ),

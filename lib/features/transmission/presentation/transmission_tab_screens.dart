@@ -153,7 +153,7 @@ class _TransmissionLabelsScreenState
                       : '${tallies.length} in use',
                   showChevron: false,
                 ),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
                 SelectionPills<String?>(
                   values: [null, ...labels],
                   selected: selected,
@@ -173,15 +173,15 @@ class _TransmissionLabelsScreenState
                       : '${visible.length} of ${torrents.length}',
                   showChevron: false,
                 ),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
               ],
             ),
           ),
           SliverPadding(
             padding: EdgeInsets.fromLTRB(
-              AppSpacing.lg + well,
+              AppSpacing.gutter + well,
               0,
-              AppSpacing.lg + well,
+              AppSpacing.gutter + well,
               FloatingNavBarMetrics.getScrollViewBottomPadding(context),
             ),
             sliver: visible.isEmpty
@@ -194,7 +194,7 @@ class _TransmissionLabelsScreenState
                 : SliverList.separated(
                     itemCount: visible.length,
                     separatorBuilder: (_, _) =>
-                        const SizedBox(height: AppSpacing.sm),
+                        const SizedBox(height: AppSpacing.m),
                     itemBuilder: (context, index) => _TorrentLabelsRow(
                       torrent: visible[index],
                       canEdit: canEdit,
@@ -242,17 +242,17 @@ class _LabelsCapabilityNote extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         AppSpacing.xs,
-        AppSpacing.lg,
-        AppSpacing.md,
+        AppSpacing.gutter,
+        AppSpacing.l,
       ),
       child: Semantics(
         container: true,
         label: message,
         child: ExcludeSemantics(
           child: AppCard.outlined(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: const EdgeInsets.all(AppSpacing.l),
             child: Row(
               children: [
                 Icon(
@@ -260,7 +260,7 @@ class _LabelsCapabilityNote extends StatelessWidget {
                   color: color,
                   size: DesignTokens.sizeIcon,
                 ),
-                const SizedBox(width: AppSpacing.md),
+                const SizedBox(width: AppSpacing.l),
                 Expanded(
                   child: Text(message, style: theme.textTheme.bodyMedium),
                 ),
@@ -298,7 +298,7 @@ class _TorrentLabelsRow extends StatelessWidget {
       explicitChildNodes: true,
       label: '${torrent.name}, $labelSentence',
       child: AppCard.outlined(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.all(AppSpacing.l),
         child: Row(
           children: [
             ExcludeSemantics(
@@ -308,7 +308,7 @@ class _TorrentLabelsRow extends StatelessWidget {
                 size: DesignTokens.sizeIcon,
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             Expanded(
               child: ExcludeSemantics(
                 child: Column(
@@ -341,7 +341,7 @@ class _TorrentLabelsRow extends StatelessWidget {
               ),
             ),
             if (canEdit) ...[
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               IconButton(
                 key: ValueKey('transmission-labels-edit-${torrent.rpcId}'),
                 onPressed: onEdit,
@@ -498,21 +498,21 @@ class _TransmissionSessionBodyState
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg + well,
-          AppSpacing.sm,
-          AppSpacing.lg + well,
+          AppSpacing.gutter + well,
+          AppSpacing.m,
+          AppSpacing.gutter + well,
           FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
         children: [
           _DaemonCard(session: session),
           if (_saving) ...[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             Semantics(
               label: 'Saving Transmission session settings',
               child: const LinearProgressIndicator(),
             ),
           ],
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           _SettingsSection(
             title: 'Connection',
             children: [
@@ -563,7 +563,7 @@ class _TransmissionSessionBodyState
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           _SettingsSection(
             title: 'Peers',
             children: [
@@ -602,7 +602,7 @@ class _TransmissionSessionBodyState
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           _SettingsSection(
             title: 'Seeding',
             children: [
@@ -668,7 +668,7 @@ class _TransmissionSessionBodyState
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           _SettingsSection(
             title: 'Queues',
             children: [
@@ -732,7 +732,7 @@ class _TransmissionSessionBodyState
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           _SettingsSection(
             title: 'Behavior',
             children: [
@@ -774,7 +774,7 @@ class _TransmissionSessionBodyState
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           _SettingsSection(
             title: 'Blocklist',
             children: [
@@ -938,7 +938,7 @@ class _DaemonCard extends StatelessWidget {
                 Icons.settings_ethernet_rounded,
                 size: DesignTokens.sizeIcon,
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 child: Text(
                   'Transmission $version',
@@ -970,7 +970,7 @@ class _SettingsSection extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       SectionHeader.flush(title: title, showChevron: false),
-      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(height: AppSpacing.m),
       SettingsGroupCard(children: children),
     ],
   );

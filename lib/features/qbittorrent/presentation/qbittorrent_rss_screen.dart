@@ -56,11 +56,11 @@ class QbittorrentRssScreen extends ConsumerWidget {
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg + ServiceTabWell.insetOf(context),
+            AppSpacing.gutter + ServiceTabWell.insetOf(context),
             // Under the host's bands, the status bar the upper one consumes
             // included: nothing on this page takes the inset off first.
-            topPadding + MediaQuery.paddingOf(context).top + AppSpacing.md,
-            AppSpacing.lg + ServiceTabWell.insetOf(context),
+            topPadding + MediaQuery.paddingOf(context).top + AppSpacing.l,
+            AppSpacing.gutter + ServiceTabWell.insetOf(context),
             FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           ),
           children: [
@@ -69,15 +69,15 @@ class QbittorrentRssScreen extends ConsumerWidget {
               subtitle: feeds.hasValue ? '${feeds.requireValue.length}' : null,
               showChevron: false,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             _FeedsSection(value: feeds),
-            const SizedBox(height: AppSpacing.xl),
+            const SizedBox(height: AppSpacing.x2l),
             SectionHeader.flush(
               title: 'Automatic download rules',
               subtitle: rules.hasValue ? '${rules.requireValue.length}' : null,
               showChevron: false,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             _RulesSection(value: rules),
           ],
         ),
@@ -120,7 +120,7 @@ class _FeedsSection extends ConsumerWidget {
           children: [
             for (var i = 0; i < feeds.length; i++) ...[
               _FeedRow(feed: feeds[i]),
-              if (i != feeds.length - 1) const SizedBox(height: AppSpacing.sm),
+              if (i != feeds.length - 1) const SizedBox(height: AppSpacing.m),
             ],
           ],
         );
@@ -163,7 +163,7 @@ class _RulesSection extends ConsumerWidget {
           children: [
             for (var i = 0; i < rules.length; i++) ...[
               _RuleRow(rule: rules[i]),
-              if (i != rules.length - 1) const SizedBox(height: AppSpacing.sm),
+              if (i != rules.length - 1) const SizedBox(height: AppSpacing.m),
             ],
           ],
         );
@@ -205,7 +205,7 @@ class _FeedRow extends StatelessWidget {
       label: spoken,
       child: ExcludeSemantics(
         child: AppCard.outlined(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.l),
           child: Row(
             children: [
               Icon(
@@ -213,7 +213,7 @@ class _FeedRow extends StatelessWidget {
                 color: color,
                 size: DesignTokens.sizeIcon,
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -236,7 +236,7 @@ class _FeedRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Text(
                 unread == null ? '—' : '$unread',
                 style: AppTheme.data(theme.brightness).copyWith(color: color),
@@ -276,7 +276,7 @@ class _RuleRow extends StatelessWidget {
           '${rule.affectedFeeds.length} feeds',
       child: ExcludeSemantics(
         child: AppCard.outlined(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.l),
           child: Row(
             children: [
               Icon(
@@ -284,7 +284,7 @@ class _RuleRow extends StatelessWidget {
                 color: color,
                 size: DesignTokens.sizeIcon,
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -307,7 +307,7 @@ class _RuleRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Text(
                 state,
                 style: theme.textTheme.labelSmall
@@ -333,7 +333,7 @@ class _LoadingRows extends StatelessWidget {
       children: [
         for (var i = 0; i < count; i++) ...[
           ShimmerPlaceholder.card(height: 72),
-          if (i != count - 1) const SizedBox(height: AppSpacing.sm),
+          if (i != count - 1) const SizedBox(height: AppSpacing.m),
         ],
       ],
     );

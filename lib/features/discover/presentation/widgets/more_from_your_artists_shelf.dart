@@ -48,13 +48,15 @@ class MoreFromYourArtistsShelf extends ConsumerWidget {
             semanticHint: 'Opens every album, by artist',
             rail: arrows,
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           SizedBox(
             height: ArtistAlbumTile.heightFor(context),
             child: ListView.separated(
               controller: controller,
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.gutter,
+              ),
               itemCount: albums.length,
               separatorBuilder: (_, _) =>
                   const SizedBox(width: AppSpacing.carouselGap),
@@ -65,7 +67,7 @@ class MoreFromYourArtistsShelf extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.xl),
+          const SizedBox(height: AppSpacing.x2l),
         ],
       ),
     );
@@ -101,7 +103,7 @@ class ArtistAlbumTile extends StatelessWidget {
     // Up to the next whole pixel: the lines' heights are fractions, and a
     // column that is a thousandth short is an overflow.
     return (side +
-            AppSpacing.sm +
+            AppSpacing.m +
             2 * line(AppType.label) +
             2 * line(AppType.caption))
         .ceilToDouble();
@@ -143,7 +145,7 @@ class ArtistAlbumTile extends StatelessWidget {
                 fallbackIcon: Icons.album_outlined,
               ),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             // The words lay out on the same clamp the tile grew by.
             Text(
               album.title,

@@ -25,7 +25,7 @@ class ShimmerPlaceholder extends StatefulWidget {
 
   /// Creates a card-shaped shimmer placeholder
   ShimmerPlaceholder.card({super.key, this.width, required this.height})
-    : borderRadius = AppRadius.borderRadiusMd;
+    : borderRadius = AppRadius.borderRadiusControl;
 
   /// Creates a text line shimmer placeholder
   factory ShimmerPlaceholder.text({

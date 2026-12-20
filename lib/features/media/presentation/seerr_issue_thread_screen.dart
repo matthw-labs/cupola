@@ -301,7 +301,7 @@ class _SeerrIssueThreadScreenState
                   posterUrl: poster.isEmpty ? null : poster,
                 ),
         ),
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.x2l),
         Semantics(
           header: true,
           child: Text(
@@ -310,10 +310,10 @@ class _SeerrIssueThreadScreenState
             style: AppType.room.copyWith(color: room.ink),
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: AppSpacing.sm,
+          spacing: AppSpacing.m,
           runSpacing: AppSpacing.xs,
           children: [
             MediaStateWord(state.word, tone: state.tone, hollow: false),
@@ -327,21 +327,21 @@ class _SeerrIssueThreadScreenState
           ],
         ),
         if (issue.replies.isEmpty) ...[
-          const SizedBox(height: AppSpacing.xl),
+          const SizedBox(height: AppSpacing.x2l),
           Text(
             'No replies yet.',
             style: AppType.meta
                 .weight(FontWeight.w400)
                 .copyWith(color: room.inkSecondary),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
         ] else ...[
           MediaHeading('Replies', trailing: '${issue.replies.length}'),
           for (final (index, reply) in issue.replies.indexed) ...[
             if (index > 0) const SizedBox(height: AppSpacing.row),
             _replyTile(reply, userId: userId, gate: gate, now: now, who: other),
           ],
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
         ],
         if (commentVerdict is! Absent) ...[
           IssueComposer(
@@ -365,7 +365,7 @@ class _SeerrIssueThreadScreenState
                 ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           OutlinedButton.icon(
             style: _secondary,
             onPressed: () => _search(files),
@@ -376,7 +376,7 @@ class _SeerrIssueThreadScreenState
             'Replacing a file keeps the issue open until you resolve it.',
           ),
         ],
-        SizedBox(height: operator ? AppSpacing.section : AppSpacing.xl + 4),
+        SizedBox(height: operator ? AppSpacing.section : AppSpacing.x2l + 4),
         ..._actions(
           issue,
           operator: operator,
@@ -468,7 +468,7 @@ class _SeerrIssueThreadScreenState
       return [
         primary,
         if (mayDeleteReport) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           _gated(
             delete,
             () => _deleteIssue(issue),
@@ -493,7 +493,7 @@ class _SeerrIssueThreadScreenState
     }
     return [
       primary,
-      const SizedBox(height: AppSpacing.lg),
+      const SizedBox(height: AppSpacing.gutter),
       Row(
         children: [
           Expanded(
@@ -507,7 +507,7 @@ class _SeerrIssueThreadScreenState
               filled: null,
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Expanded(
             child: TextButton.icon(
               style: _ghost,
@@ -908,7 +908,7 @@ class _Page extends StatelessWidget {
         builder: (context, box) {
           final gutter = MediaDetailMetrics.gutterOf(box.maxWidth);
           final bottom = math.max(
-            AppSpacing.xxxl,
+            AppSpacing.x4l,
             FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           );
           return MediaPinnedPlates(
@@ -916,7 +916,7 @@ class _Page extends StatelessWidget {
             child: body == null
                 ? Padding(
                     padding: EdgeInsets.only(
-                      top: top + MediaPinnedPlates.reserve + AppSpacing.md,
+                      top: top + MediaPinnedPlates.reserve + AppSpacing.l,
                     ),
                     child: child,
                   )
@@ -926,14 +926,14 @@ class _Page extends StatelessWidget {
                       SliverPadding(
                         padding: EdgeInsets.fromLTRB(
                           gutter,
-                          top + AppSpacing.md,
+                          top + AppSpacing.l,
                           gutter,
                           bottom,
                         ),
                         sliver: SliverList.list(
                           children: [
                             const SizedBox(height: MediaPinnedPlates.reserve),
-                            const SizedBox(height: AppSpacing.md),
+                            const SizedBox(height: AppSpacing.l),
                             ...body!(gutter),
                           ],
                         ),
@@ -955,18 +955,18 @@ class _Skeleton extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     label: 'Loading',
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ShimmerPlaceholder.card(height: 80),
-          const SizedBox(height: AppSpacing.xl),
+          const SizedBox(height: AppSpacing.x2l),
           ShimmerPlaceholder.text(width: 260, height: 24),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           ShimmerPlaceholder.text(width: 180, height: 14),
           const SizedBox(height: AppSpacing.section),
           ShimmerPlaceholder.card(height: 72),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           ShimmerPlaceholder.card(height: 72),
         ],
       ),
