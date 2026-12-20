@@ -225,7 +225,16 @@ const _monoUses = <({String file, int uses, String prints})>[
   (
     file:
         'lib/features/truenas/presentation/apps/truenas_app_detail_screen.dart',
-    uses: 5,
+    uses: 1,
+    prints:
+        "a state line's machine detail when its caller asks for it "
+        '(`detailMono`): the container image an app runs, exactly as TrueNAS '
+        'returned it',
+  ),
+  (
+    file:
+        'lib/features/truenas/presentation/apps/truenas_app_detail_cards.dart',
+    uses: 4,
     prints:
         "an app's container image, a published port (part of an address: the "
         "host port and the container port, a machine string, not a figure) and "
