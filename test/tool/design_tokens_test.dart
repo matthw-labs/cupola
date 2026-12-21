@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../tool/design_tokens/generate.dart';
-import 'package:cupola/core/generated/design_tokens.g.dart';
 
 /// A small valid source: one shared set and two themes.
 TokenSource _source({

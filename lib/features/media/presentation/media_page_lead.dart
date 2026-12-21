@@ -363,7 +363,8 @@ class _SecondaryActions extends StatelessWidget {
             style?.textStyle?.resolve(const {}) ??
             DefaultTextStyle.of(context).style;
         final padding =
-            style?.padding?.resolve(const {})?.horizontal ?? 2 * AppSpacing.gutter;
+            style?.padding?.resolve(const {})?.horizontal ??
+            2 * AppSpacing.gutter;
         final scaler = MediaQuery.textScalerOf(context);
         final direction = Directionality.of(context);
         double widthOf(String text) {
