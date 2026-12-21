@@ -1,25 +1,39 @@
 ---
 import Guide from '../layouts/Guide.astro';
 import Get from '../components/Get.astro';
+import Shot from '../components/Shot.astro';
 import { pick } from '../data/faq';
 import { site } from '../config';
+import { serviceCount } from '../lib/repo';
+
+const repo = site.repo.replace('https://', '');
+// Obtainium's own redirect page: it opens the app with the repository filled
+// in, and says where to get Obtainium when the phone does not have it.
+const obtainium = `https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://add/${site.repo}`;
 ---
 <Guide
   page="install"
   lede="Cupola is free, needs no account, and talks straight to the services you already run. Pick your device below; the first launch walks you through your services."
   questions={pick('account', 'away', 'certs', 'desktop')}
-  related={['services', 'privacy', 'faq']}
+  actions={false}
+  related={['services', 'away', 'changelog']}
   get={false}
 >
+  <h2 id="devices" class="sr-only">Your device</h2>
   <div class="not-prose">
     <Get />
   </div>
 
+  <!-- Beside the text where there is room; the downloads above stay first. -->
+  <div class="beside"><Shot id="home" width="280px" /></div>
+  <h2 id="demo">No server at hand?</h2>
+  <p>Look around first. Before you add a service, the first screen offers <strong>Explore a demo home</strong>: an invented household running all {serviceCount()} services. It lives inside the app, so nothing is saved and nothing goes over the network. <strong>Settings › Leave demo</strong> takes you back.</p>
+
   <h2 id="before">Before you start</h2>
   <ul>
-    <li><strong>Your own services.</strong> At least one of the <a href="/services/">nineteen</a>. Cupola does not include any.</li>
+    <li><strong>Your own services.</strong> At least one of the <a href="/services/">{serviceCount()}</a>. Cupola does not include any.</li>
     <li><strong>Each one's address and login.</strong> Most use an API key: <a href="/services/">each service's page</a> says where to find it.</li>
-    <li><strong>A way to reach them.</strong> Your home network is enough. Away from home, use your VPN or a reverse proxy.</li>
+    <li><strong>A way to reach them.</strong> Your home network is enough. Away from home, use your VPN or a reverse proxy: <a href="/away-from-home/">how to set it up</a>.</li>
   </ul>
 
   <h2 id="ios">iPhone and iPad</h2>
@@ -28,15 +42,25 @@ import { site } from '../config';
   ) : (
     <p>Cupola is coming to iPhone and iPad as a public TestFlight beta. It is not open yet: <a href={site.watch} rel="noopener">watch releases</a> to hear when it is.</p>
   )}
+  {site.downloads.testflight && (
+    <p>The beta has a limited number of places. If TestFlight says it is full, try again after the next release{site.downloads.ipa ? ', or sideload it' : ''}.</p>
+  )}
   {site.downloads.ipa && (
     <p>Prefer to sideload? <a href={site.downloads.ipa} rel="noopener">Download the unsigned <code>.ipa</code></a> and install it with AltStore, SideStore or Sideloadly. With a free Apple ID the install lasts seven days and has to be refreshed, and the widgets may stay empty. TestFlight is the way we recommend.</p>
   )}
 
   <h2 id="android">Android</h2>
   {site.downloads.apkArm64 && site.downloads.apk ? (
-    <p><a href={site.downloads.apkArm64} rel="noopener">Download the <code>.apk</code> for 64-bit phones</a>, which is nearly all of them and less than half the size, or <a href={site.downloads.apk} rel="noopener">the one for every device</a>, older 32-bit phones included. Both carry the same signature and version, so a phone can move from one to the other without uninstalling. Open it: Android asks once to allow installs from your browser, and new versions install over the old one. To have them arrive on their own, add <code>{site.repo.replace('https://', '')}</code> to Obtainium; if it asks which file to install, pick the <code>arm64-v8a</code> one.</p>
+    <>
+      <ul>
+        <li><a href={site.downloads.apkArm64} rel="noopener">The <code>.apk</code> for 64-bit phones</a> is right for nearly all of them, and less than half the size.</li>
+        <li><a href={site.downloads.apk} rel="noopener">The <code>.apk</code> for every device</a> covers older 32-bit phones too.</li>
+      </ul>
+      <p>Open the file: Android asks once to allow installs from your browser. New versions install over the old one, and a phone can move from one file to the other without uninstalling.</p>
+      <p><strong>Updates on their own.</strong> <a href={obtainium} rel="noopener">Add Cupola to Obtainium</a>, or paste <code>{repo}</code> there yourself. If it asks which file to install, pick the <code>arm64-v8a</code> one.</p>
+    </>
   ) : site.downloads.apk ? (
-    <p><a href={site.downloads.apk} rel="noopener">Download the <code>.apk</code></a> and open it. Android asks once to allow installs from your browser. New versions install over the old one. To have them arrive on their own, add <code>{site.repo.replace('https://', '')}</code> to Obtainium.</p>
+    <p><a href={site.downloads.apk} rel="noopener">Download the <code>.apk</code></a> and open it. Android asks once to allow installs from your browser. New versions install over the old one. To have them arrive on their own, add <code>{repo}</code> to Obtainium.</p>
   ) : (
     <p>The Android <code>.apk</code> comes with the first release on GitHub. It is not out yet: <a href={site.watch} rel="noopener">watch releases</a> to hear when it is.</p>
   )}
@@ -60,7 +84,7 @@ import { site } from '../config';
 
   <h2 id="source">From source</h2>
   <p>Cupola is a Flutter app. With the Flutter SDK named in <code>pubspec.yaml</code>:</p>
-  <pre><code>git clone {site.repo}.git
+  <pre tabindex="0"><code>git clone {site.repo}.git
 cd {site.repo.split('/').pop()}
 flutter pub get
 flutter run</code></pre>
@@ -74,6 +98,21 @@ flutter run</code></pre>
 </Guide>
 
 <style>
+  /* The page body is the containing block: see Guide.astro. */
+  .beside {
+    position: absolute;
+    right: var(--gutter);
+    width: 280px;
+    margin-top: 72px;
+  }
+  .beside + h2 {
+    margin-top: 2.2em;
+  }
+  @media (max-width: 1080px) {
+    .beside {
+      display: none;
+    }
+  }
   pre {
     overflow-x: auto;
     padding: 18px 20px;

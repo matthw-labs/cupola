@@ -2,6 +2,7 @@
 import Guide from '../layouts/Guide.astro';
 import Mark from '../components/Mark.astro';
 import { site } from '../config';
+import { altOf, pressMac, pressShots } from '../data/shots';
 import { services } from '../lib/repo';
 import { version } from '../lib/seo';
 
@@ -10,7 +11,7 @@ const verified = all.filter((s) => s.tested === 'verified').length;
 ---
 <Guide
   page="press"
-  lede="How to describe Cupola, its mark, and the facts worth checking."
+  lede="How to describe Cupola, screens you can use, its mark, and the facts worth checking."
   related={['services', 'privacy', 'contribute']}
   get={false}
 >
@@ -19,6 +20,29 @@ const verified = all.filter((s) => s.tested === 'verified').length;
 
   <h2>In a paragraph</h2>
   <blockquote>Cupola is an app for the self-hosted media stack. It brings {all.length} services into one place: Seerr, Radarr, Sonarr, Lidarr, Bazarr, Readarr, qBittorrent, Transmission, Prowlarr, SABnzbd, NZBGet, Jellyfin, Plex, Emby, Tracearr, TrueNAS, Dockge, Unraid and Nginx Proxy Manager. It connects directly to the user's own servers, with no account and no server of its own. Home shows what arrived and what needs attention, stuck downloads come with a fix, and family members can request titles with their own Seerr account. It is free and open source under the Apache License 2.0.</blockquote>
+
+  <h2 id="screens">Screens</h2>
+  <p>Real screens, from Cupola's demo home. The artwork is from the Blender open movies, under Creative Commons Attribution: please keep the credit “Blender Foundation / Blender Studio” with it.</p>
+  <ul class="screens phones not-prose">
+    {pressShots.map((s) => (
+      <li>
+        <a href={`/press/cupola-${s.id}.png`} download>
+          <img src={`/shots/${s.id}.webp`} alt={altOf(s.id)} width="780" height="1688" loading="lazy" decoding="async" />
+          <span>{s.caption}<small>PNG, 780 × 1688</small></span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <ul class="screens not-prose">
+    {pressMac.map((s) => (
+      <li>
+        <a href={`/press/cupola-${s.id}.png`} download>
+          <img src={`/shots/${s.id}.webp`} alt={`Cupola: ${s.caption}`} width="2160" height="1350" loading="lazy" decoding="async" />
+          <span>{s.caption}<small>PNG, 2160 × 1350</small></span>
+        </a>
+      </li>
+    ))}
+  </ul>
 
   <h2>Name and tagline</h2>
   <ul>
@@ -47,6 +71,47 @@ const verified = all.filter((s) => s.tested === 'verified').length;
 </Guide>
 
 <style>
+  .screens {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+    padding: 0;
+    list-style: none;
+  }
+  .phones {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 24px;
+  }
+  .screens li {
+    margin: 0;
+  }
+  .screens a {
+    display: grid;
+    gap: 10px;
+    padding-bottom: 8px;
+    color: var(--ink);
+    font-weight: 500;
+    font-size: 15px;
+    text-decoration: none;
+  }
+  .screens a:hover span {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .screens img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+    border: 1px solid var(--hair);
+  }
+  .screens small {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-3);
+  }
   blockquote {
     margin: 0;
     padding: 18px 22px;

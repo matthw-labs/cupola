@@ -2,6 +2,7 @@
 /download        /install/            301
 /downloads       /install/            301
 /get             /install/            301
+/demo            /install/#demo       302
 /testflight      /install/#ios        302
 /android         /install/#android    302
 /mac             /install/#mac        302
@@ -15,5 +16,10 @@
 /helmarr         /alternatives/helmarr/ 301
 /ruddarr         /alternatives/ruddarr/ 301
 /arrmatey        /alternatives/arrmatey/ 301
+/dashboarr       /alternatives/dashboarr/ 301
+/atrium          /alternatives/atrium/ 301
 /seekarr         /faq/#seekarr        301
+/remote          /away-from-home/     301
+/tailscale       /away-from-home/#tailscale 302
+/releases        /changelog/          302
 /github          https://github.com/matthw-labs/cupola 302

@@ -5,12 +5,15 @@
 import Base from './Base.astro';
 import Icon from '../components/Icon.astro';
 import Phone, { type Screen } from '../components/Phone.astro';
+import Shot from '../components/Shot.astro';
 import ServiceTable from '../components/ServiceTable.astro';
 import Faq from '../components/Faq.astro';
 import Get from '../components/Get.astro';
 import { site } from '../config';
 import { pages, type Page, type PageId } from '../data/pages';
+import type { ShotId } from '../data/shots';
 import { lit } from '../data/titles';
+import { serviceCount } from '../lib/repo';
 import { breadcrumbs, faqPage, softwareApplication, type Qa } from '../lib/seo';
 
 interface Props {
@@ -18,7 +21,9 @@ interface Props {
   /** The H1, when it should differ from the page's heading. */
   h1?: string;
   lede: string;
+  /** The phone beside the title: the drawn model on one of its screens, or a real screen. */
   screen?: Screen;
+  shot?: ShotId;
   services?: string[];
   questions?: Qa[];
   related?: (PageId | Page)[];
@@ -27,30 +32,51 @@ interface Props {
   showQuestions?: boolean;
   /** The page this one sits under in the breadcrumb, such as Services. */
   parent?: PageId;
+  /** Lead with the downloads themselves, where people search for the file. */
+  direct?: boolean;
+  /** The buttons under the title; the install page is where they lead. */
+  actions?: boolean;
 }
-const { page: id, h1, lede, screen, services, questions = [], related = [], get = true, showQuestions = true, parent } = Astro.props;
+const { page: id, h1, lede, screen, shot, services, questions = [], related = [], get = true, showQuestions = true, parent, direct = false, actions = true } = Astro.props;
 const page = typeof id === 'string' ? pages[id] : id;
 const links = related.map((r) => (typeof r === 'string' ? pages[r] : r));
 const up = parent ? pages[parent] : undefined;
+const apk = site.downloads.apkArm64 ?? site.downloads.apk;
+const beta = site.downloads.testflight;
 const trail = [...(up ? [{ name: up.name, path: up.path }] : []), { name: page.name, path: page.path }];
 const jsonld: object[] = [breadcrumbs(trail), softwareApplication()];
 if (questions.length) jsonld.push(faqPage(questions));
 ---
 <Base title={page.title} description={page.description} og={page.slug} jsonld={jsonld}>
-  <section class:list={['top', { solo: !screen }]} {...lit(page.light)}>
+  <section class:list={['top', { solo: !screen && !shot }]} {...lit(page.light)}>
     <div class="well grid">
       <div class="intro">
         <nav class="crumbs t-meta" aria-label="Breadcrumb"><a href="/">Cupola</a> <span aria-hidden="true">/</span> {up && <><a href={up.path}>{up.name}</a> <span aria-hidden="true">/</span> </>}<span aria-current="page">{page.name}</span></nav>
         <h1 class="t-screen">{h1 ?? page.heading}</h1>
         <p class="t-lede" set:html={lede} />
-        <div class="ctas">
-          <a class="btn btn-ink" href="/install/">Get Cupola<Icon name="arrow" /></a>
-          <a class="btn btn-ghost" href={site.repo} rel="noopener"><Icon name="github" />Source on GitHub</a>
-        </div>
+        {actions && (direct && apk && beta ? (
+          <>
+            <div class="ctas">
+              <a class="btn btn-ink" href={apk} rel="noopener"><Icon name="android" />Download the APK</a>
+              <a class="btn btn-ghost" href={beta} rel="noopener"><Icon name="apple" />Join the TestFlight beta</a>
+            </div>
+            <p class="t-meta">Free and open source. <a href="/install/">Every way to install it</a>.</p>
+          </>
+        ) : (
+          <div class="ctas">
+            <a class="btn btn-ink" href="/install/">Get Cupola<Icon name="arrow" /></a>
+            <a class="btn btn-ghost" href={site.repo} rel="noopener"><Icon name="github" />Source on GitHub</a>
+          </div>
+        ))}
       </div>
       {screen && (
         <div class="device">
           <Phone show={screen} width="min(320px, 78vw)" />
+        </div>
+      )}
+      {shot && (
+        <div class="device">
+          <Shot id={shot} width="min(300px, 72vw)" eager />
         </div>
       )}
     </div>
@@ -65,7 +91,7 @@ if (questions.length) jsonld.push(faqPage(questions));
   {services && (
     <section class="well block" aria-labelledby="svc-h">
       <h2 id="svc-h" class="t-room">What Cupola does with each</h2>
-      <p class="t-meta sub"><a href="/services/">See all nineteen services</a>.</p>
+      <p class="t-meta sub"><a href="/services/">See all {serviceCount()} services</a>.</p>
       <ServiceTable ids={services} />
     </section>
   )}
@@ -80,7 +106,7 @@ if (questions.length) jsonld.push(faqPage(questions));
   {get && (
     <section class="well block" aria-labelledby="get-h">
       <h2 id="get-h" class="t-room">Get Cupola</h2>
-      <p class="t-meta sub">Free and open source. It works with the services you already run.</p>
+      <p class="t-meta sub">Free and open source. It works with the services you already run. To look around first, open the <a href="/faq/#demo">demo home</a> on its first screen.</p>
       <Get compact />
     </section>
   )}
@@ -138,7 +164,9 @@ if (questions.length) jsonld.push(faqPage(questions));
     gap: 12px;
   }
   .body {
+    position: relative;
     padding-top: 40px;
+    container-type: inline-size;
   }
   .body .prose :global(h2) {
     font-family: var(--display);

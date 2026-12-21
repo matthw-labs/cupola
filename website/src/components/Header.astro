@@ -31,11 +31,11 @@ const here = (href: string) => (href === '/' ? path === '/' : path.startsWith(hr
         <li><a href={n.href} aria-current={here(n.href) ? 'page' : undefined}>{n.label}</a></li>
       ))}
     </ul>
-    <a class="gh" href={site.repo} rel="noopener">
+    <a class="gh" href={site.repo} rel="noopener" aria-label={count === null ? 'GitHub' : `GitHub, ${count} stars`}>
       <Icon name="github" size={18} />
       <span class="gh-label">GitHub</span>
       {count !== null && (
-        <span class="stars tabular" aria-label={`${count} stars`}><Icon name="star" size={14} />{count.toLocaleString('en-US')}</span>
+        <span class="stars tabular"><Icon name="star" size={14} />{count.toLocaleString('en-US')}</span>
       )}
     </a>
     <a class="get btn btn-ink btn-m" href="/install/">Get Cupola</a>

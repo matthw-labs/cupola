@@ -1,0 +1,54 @@
+---
+// How to reach the stack from outside, the question the FAQ answers in two
+// lines. Every behaviour described here is the app's own: the two addresses,
+// the Tailscale range, the refusal of plain http and the access a gateway
+// asks for (design/system/words.md, lib/core/utils/url_utils.dart).
+import Guide from '../layouts/Guide.astro';
+import { pick } from '../data/faq';
+---
+<Guide
+  page="away"
+  shot="stack"
+  lede="Cupola uses the route you already have to your server: Tailscale, WireGuard, a reverse proxy or a Cloudflare Tunnel. Give a service a second address for when you are out, and Cupola uses whichever one answers."
+  questions={pick('certs', 'address', 'account')}
+  related={['install', 'privacy', 'homelab']}
+>
+  <h2>Pick a route</h2>
+  <p>If you have none yet, start with Tailscale: there is no port to open on your router and no certificate to manage.</p>
+
+  <h3 id="tailscale">Tailscale</h3>
+  <ol>
+    <li>Install it on your server and on your phone, with the same account.</li>
+    <li>In Cupola, use the server's Tailscale name or address, with the service's port: <code>http://nas.your-tailnet.ts.net:7878</code> or <code>http://100.101.102.103:7878</code>.</li>
+  </ol>
+  <p>That one address works at home and away. Plain <code>http</code> is fine here, because Tailscale encrypts the whole way.</p>
+
+  <h3 id="wireguard">WireGuard, or any VPN into your home network</h3>
+  <p>With the VPN on, your phone is on your home network. Keep the addresses you use at home, such as <code>http://192.168.1.20:7878</code>. No second address is needed.</p>
+
+  <h3 id="proxy">A reverse proxy</h3>
+  <p>If Nginx Proxy Manager, Caddy or Traefik already serves your apps over <code>https</code>, use that name as the address away: <code>https://radarr.example.com</code>. If the app sits under a path, include it: <code>https://example.com/radarr</code>.</p>
+
+  <h3 id="cloudflare">A Cloudflare Tunnel with Access</h3>
+  <ol>
+    <li>On Cloudflare, create a service token, then add a Service Auth policy for it to the application.</li>
+    <li>In Cupola, open the connection, set <strong>Access</strong> to <strong>Cloudflare Access</strong>, and paste the client ID and secret.</li>
+    <li>Test it. Cupola says whether Access let the token through and whether the service answered.</li>
+  </ol>
+  <p>A proxy that asks for a password or a custom header works the same way, from the same row.</p>
+
+  <h2>Add the second address</h2>
+  <ol>
+    <li>In Cupola, open <strong>Settings › Connections</strong> and choose the service.</li>
+    <li>Keep <strong>Address at home</strong> as it is, and fill in <strong>Address away</strong>.</li>
+    <li>Test it. An address away that reads <em>Not checked from here</em> is fine: many routers cannot reach their own public address from inside.</li>
+  </ol>
+  <p>From then on there is nothing to switch. Cupola tries both and uses the one that answers.</p>
+
+  <h2>What Cupola will not do</h2>
+  <ul>
+    <li><strong>Open a route for you.</strong> There is no Cupola server in the middle, so nothing of yours passes through us.</li>
+    <li><strong>Send a key in the clear.</strong> A plain <code>http</code> address on the internet is refused before anything is sent.</li>
+    <li><strong>Call a home-only service broken.</strong> When you are out, a service with only a home address reads <em>Only at home</em>.</li>
+  </ul>
+</Guide>
