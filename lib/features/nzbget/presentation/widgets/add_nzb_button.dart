@@ -43,8 +43,13 @@ class NzbgetAddButton extends ConsumerWidget {
   }
 }
 
-/// Opens the add form, on the page that asked for it.
-Future<void> showAddNzbSheet(BuildContext context, WidgetRef ref) async {
+/// Opens the add form, on the page that asked for it. [opened] fills it in,
+/// for an .nzb the system opened Cupola with.
+Future<void> showAddNzbSheet(
+  BuildContext context,
+  WidgetRef ref, {
+  PickedNzbFile? opened,
+}) async {
   final result = await AppBottomSheet.show<AddNzbFormResult>(
     context: context,
     title: 'Add NZB',
@@ -53,6 +58,7 @@ Future<void> showAddNzbSheet(BuildContext context, WidgetRef ref) async {
     builder: (_) => AddNzbForm(
       categoriesProvider: _nzbgetCategoryNamesProvider,
       pickerProvider: pickNzbFileProvider,
+      file: opened,
     ),
   );
   if (result == null || !context.mounted) return;

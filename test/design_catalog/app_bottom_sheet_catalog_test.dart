@@ -2,6 +2,7 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
@@ -10,7 +11,13 @@ import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/sheet_utils.dart';
 import 'package:cupola/core/widgets/app_bottom_sheet.dart';
 import 'package:cupola/core/widgets/media_value_sheet.dart';
+import 'package:cupola/features/opened/domain/opened_item.dart';
+import 'package:cupola/features/opened/presentation/add_to_sheet.dart';
+import 'package:cupola/features/opened/presentation/opened_item_host.dart';
+import 'package:cupola/features/settings/data/settings_provider.dart';
+import 'package:cupola/features/settings/domain/service_instance.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/features/settings/domain/settings_model.dart';
 import 'package:cupola/features/stream/domain/stream_players.dart';
 import 'package:cupola/features/stream/presentation/play_with.dart';
 
@@ -49,6 +56,32 @@ Widget _playWith(ServiceKey service) => AppBottomSheet(
   ),
 );
 
+ServiceInstance _client(ServiceKey service, [String label = '']) =>
+    ServiceInstance(
+      id: '${service.name}$label',
+      service: service,
+      label: label,
+      url: 'http://${service.name}.home.arpa',
+      username: 'cupola',
+      credential: 'secret',
+    );
+
+/// Where a torrent the system opened Cupola with goes, over [clients]: what
+/// `OpenedItemHost` asks when the answer is not the only one there is.
+Widget _addTo(List<ServiceInstance> clients) => ProviderScope(
+  overrides: [
+    currentSettingsProvider.overrideWithValue(
+      SettingsModel(instances: clients),
+    ),
+  ],
+  child: AppBottomSheet(
+    title: addToTitle(DownloadKind.torrent),
+    subtitle: clients.isEmpty ? nothingToAddTo(DownloadKind.torrent) : 'Sintel',
+    icon: Symbols.add_link_rounded,
+    child: const AddToSheet(kind: DownloadKind.torrent),
+  ),
+);
+
 const _profiles = ['Any', 'HD-720p', 'HD-1080p', 'Ultra-HD'];
 
 Widget _qualityPicker() => AppBottomSheet(
@@ -71,18 +104,27 @@ Widget _qualityPicker() => AppBottomSheet(
   ),
 );
 
-/// qBittorrent's Add torrent form, as the caller builds it.
-Widget _addTorrent() => AppBottomSheet(
+/// qBittorrent's Add torrent form, as the caller builds it. [link] and [name]
+/// are a magnet link the system opened Cupola with.
+Widget _addTorrent({String? link, String? name}) => AppBottomSheet(
   title: 'Add torrent',
+  subtitle: name,
   icon: Symbols.add_link_rounded,
   accent: ServiceKey.qbittorrent.accent,
+  bodyPadding: EdgeInsets.fromLTRB(
+    AppSpacing.gutter,
+    name == null ? 0 : AppSpacing.m,
+    AppSpacing.gutter,
+    AppSpacing.gutter,
+  ),
   child: Builder(
     builder: (context) => Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const TextField(
-          decoration: InputDecoration(
+        TextFormField(
+          initialValue: link,
+          decoration: const InputDecoration(
             labelText: 'Magnet / URL',
             hintText: 'magnet:?xt=urn:btih:...',
           ),
@@ -417,6 +459,34 @@ void main() {
         ),
         height: 560,
         textScale: catalogTextScale,
+      ),
+      _scene(
+        'The same form opened by a magnet link tapped in a browser · the link '
+        'in its field, the name the link carries under the title',
+        () => _addTorrent(
+          link:
+              'magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10'
+              '&dn=Sintel',
+          name: 'Sintel',
+        ),
+        height: 520,
+      ),
+      _scene(
+        'Add torrent · a magnet link with more than one torrent client set '
+        'up · a row per connection, its name under it where there are two of '
+        'a service',
+        () => _addTo([
+          _client(ServiceKey.qbittorrent, 'Home'),
+          _client(ServiceKey.qbittorrent, 'Seedbox'),
+          _client(ServiceKey.transmission),
+        ]),
+        height: 420,
+      ),
+      _scene(
+        'Add torrent · no torrent client set up · the clients that could take '
+        'it, dimmed, each leading to its setup',
+        () => _addTo(const []),
+        height: 340,
       ),
     ],
   );

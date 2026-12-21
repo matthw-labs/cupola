@@ -50,6 +50,7 @@ class AddNzbForm extends ConsumerStatefulWidget {
     super.key,
     required this.categoriesProvider,
     required this.pickerProvider,
+    this.file,
   });
 
   /// The service's category names, watched for the sheet's whole life.
@@ -57,6 +58,9 @@ class AddNzbForm extends ConsumerStatefulWidget {
 
   /// Reads a local .nzb with. A provider so a test can drive the file path.
   final ProviderListenable<PickNzbFile> pickerProvider;
+
+  /// The .nzb the form opens with, when the system opened Cupola with one.
+  final PickedNzbFile? file;
 
   @override
   ConsumerState<AddNzbForm> createState() => _AddNzbFormState();
@@ -66,7 +70,7 @@ class _AddNzbFormState extends ConsumerState<AddNzbForm> {
   final _urlController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   String? _category;
-  PickedNzbFile? _file;
+  late PickedNzbFile? _file = widget.file;
 
   @override
   void dispose() {

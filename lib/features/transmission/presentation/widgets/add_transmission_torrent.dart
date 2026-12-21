@@ -3,8 +3,10 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/features/transmission/presentation/transmission_actions.dart';
 import 'package:cupola/features/transmission/presentation/transmission_overview_provider.dart';
 import 'package:cupola/features/transmission/presentation/transmission_provider.dart';
@@ -31,13 +33,19 @@ class TransmissionAddRequest {
 /// Lives beside the band action that opens it, not on the queue page: the Add is
 /// the connection's own tool and sits in the header on every Transmission tab,
 /// as qBittorrent's does, so it cannot belong to one tab's body.
+///
+/// [link] or [file] fills it in, for a magnet link or a `.torrent` the system
+/// opened Cupola with; [name] is what the link or the file is called.
 Future<void> showTransmissionAddTorrent(
   BuildContext context,
-  WidgetRef ref,
-) async {
+  WidgetRef ref, {
+  String link = '',
+  Uint8List? file,
+  String? name,
+}) async {
   final request = await showDialog<TransmissionAddRequest>(
     context: context,
-    builder: (context) => const _AddTorrentDialog(),
+    builder: (context) => _AddTorrentDialog(link: link, file: file, name: name),
   );
   if (!context.mounted || request == null) return;
   if (request.file == null && request.link.isEmpty) return;
@@ -98,15 +106,22 @@ List<String> transmissionAddLabels({
 /// says "the default folder" only by accident, and the folder it names is the
 /// one thing an added torrent cannot be asked about afterwards without opening
 /// Transmission.
+///
+/// Opened with a [file], the dialog names it where the link would be typed,
+/// and Add sends it: there is nothing left to choose.
 class _AddTorrentDialog extends ConsumerStatefulWidget {
-  const _AddTorrentDialog();
+  const _AddTorrentDialog({required this.link, this.file, this.name});
+
+  final String link;
+  final Uint8List? file;
+  final String? name;
 
   @override
   ConsumerState<_AddTorrentDialog> createState() => _AddTorrentDialogState();
 }
 
 class _AddTorrentDialogState extends ConsumerState<_AddTorrentDialog> {
-  final _linkController = TextEditingController();
+  late final _linkController = TextEditingController(text: widget.link);
   final _newLabelController = TextEditingController();
   late final TextEditingController _pathController;
   final _pickedLabels = <String>{};
@@ -143,7 +158,7 @@ class _AddTorrentDialogState extends ConsumerState<_AddTorrentDialog> {
     Navigator.of(context).pop(
       TransmissionAddRequest(
         link: _linkController.text.trim(),
-        file: null,
+        file: widget.file,
         downloadDir: downloadDir.isEmpty ? null : downloadDir,
         labels: transmissionAddLabels(
           picked: _pickedLabels,
@@ -156,6 +171,8 @@ class _AddTorrentDialogState extends ConsumerState<_AddTorrentDialog> {
   @override
   Widget build(BuildContext context) {
     final known = _knownLabels;
+    final name = widget.name;
+    final hasFile = widget.file != null;
     return AlertDialog(
       title: const Text('Add torrent'),
       scrollable: true,
@@ -163,17 +180,42 @@ class _AddTorrentDialogState extends ConsumerState<_AddTorrentDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          TextField(
-            controller: _linkController,
-            autofocus: true,
-            keyboardType: TextInputType.url,
-            textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              labelText: 'Magnet link or .torrent URL',
-              hintText: 'magnet:?xt=urn:btih:…',
+          if (name != null) ...[
+            Row(
+              children: [
+                if (hasFile) ...[
+                  const Icon(
+                    Symbols.description_rounded,
+                    size: DesignTokens.sizeIcon,
+                  ),
+                  const SizedBox(width: AppSpacing.m),
+                ],
+                Expanded(
+                  child: Text(
+                    name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: AppSpacing.l),
+            const SizedBox(height: AppSpacing.l),
+          ],
+          if (!hasFile) ...[
+            TextField(
+              controller: _linkController,
+              // Filled in already, there is nothing to type first.
+              autofocus: widget.link.isEmpty,
+              keyboardType: TextInputType.url,
+              textInputAction: TextInputAction.next,
+              decoration: const InputDecoration(
+                labelText: 'Magnet link or .torrent URL',
+                hintText: 'magnet:?xt=urn:btih:…',
+              ),
+            ),
+            const SizedBox(height: AppSpacing.l),
+          ],
           TextField(
             controller: _pathController,
             decoration: const InputDecoration(
@@ -215,10 +257,11 @@ class _AddTorrentDialogState extends ConsumerState<_AddTorrentDialog> {
         ],
       ),
       actions: [
-        TextButton(
-          onPressed: _chooseFile,
-          child: const Text('Choose a .torrent file'),
-        ),
+        if (!hasFile)
+          TextButton(
+            onPressed: _chooseFile,
+            child: const Text('Choose a .torrent file'),
+          ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Cancel'),

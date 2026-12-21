@@ -218,12 +218,12 @@ Two columns say how far each integration goes:
 
 | Service | What Cupola does | Auth | Control | Tested |
 | --- | --- | --- | --- | :-: |
-| **qBittorrent** | Live queue with filters, sorting and search; per-torrent Info / Files / Trackers / Actions; pause, resume, force-start, recheck, reannounce, per-torrent speed limits, the alternative speed switch, a Session tab with limits, queueing and connections, categories, tags, delete | User + password | Read + write | ✅ |
-| **Transmission** | Live queue, labels and session settings; a torrent's page with Files and Trackers; start, stop, verify, reannounce, reorder, add from the bar with a folder and labels, per-torrent speed caps, delete, Slow mode | User + password | Read + write | ✅ |
+| **qBittorrent** | Live queue with filters, sorting and search; add from a magnet link tapped in the browser or a `.torrent` file; per-torrent Info / Files / Trackers / Actions; pause, resume, force-start, recheck, reannounce, per-torrent speed limits, the alternative speed switch, a Session tab with limits, queueing and connections, categories, tags, delete | User + password | Read + write | ✅ |
+| **Transmission** | Live queue, labels and session settings; a torrent's page with Files and Trackers; start, stop, verify, reannounce, reorder, add from the bar, from a magnet link tapped in the browser or from a `.torrent` file, with a folder and labels, per-torrent speed caps, delete, Slow mode | User + password | Read + write | ✅ |
 | **Deluge** | Live queue, labels and session settings; a torrent's page with Files and Trackers; start, stop, verify, look for peers again, move to top, add from the bar with a folder and a label, per-torrent speed caps, delete | Password | Read + write | ✅ |
 | **Prowlarr** | Indexer overview and usage stats; add, edit, test, delete and bulk-manage indexers; push to connected apps; tags and app profiles | API key | Read + write | ✅ |
-| **SABnzbd** | Live queue, history, servers and RSS feeds; pause and resume one job or everything, add by URL or file, select several jobs, delete | API key | Read + write | ✅ |
-| **NZBGet** | Live queue, history, feeds and messages; pause and resume, add by URL or file with a category, select several jobs, delete | User + password | Read + write | ✅ |
+| **SABnzbd** | Live queue, history, servers and RSS feeds; pause and resume one job or everything, add by URL or file (an `.nzb` opens straight into it), select several jobs, delete | API key | Read + write | ✅ |
+| **NZBGet** | Live queue, history, feeds and messages; pause and resume, add by URL or file with a category (an `.nzb` opens straight into it), select several jobs, delete | User + password | Read + write | ✅ |
 
 ### Stream
 
@@ -542,7 +542,7 @@ lib/
 | --- | --- |
 | UI | Flutter + Material 3, a fixed palette and design tokens, bundled Bricolage Grotesque, Onest and Geist Mono |
 | State | Riverpod 3: `FutureProvider` for loads, `NotifierProvider` for persisted state |
-| Navigation | go_router; every detail route resolves from path params alone, so any screen is addressable by path, and the `cupola://` scheme lets a widget, a notification or an invite open one |
+| Navigation | go_router; every detail route resolves from path params alone, so any screen is addressable by path, and the `cupola://` scheme lets a widget, a notification or an invite open one; a `magnet:` link, a `.torrent` or an `.nzb` opens the add form over the page in view (`lib/features/opened/`) |
 | HTTP | Dio, shared `ApiClient` with `X-Api-Key` for the *arr family |
 | Other transports | qBittorrent WebUI v2 form login, Socket.IO for Dockge, WebSocket JSON-RPC for TrueNAS, a WebSocket for Arcane's container log |
 | Storage | `flutter_secure_storage` for secrets, `shared_preferences` for settings |

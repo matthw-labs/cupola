@@ -86,6 +86,7 @@ import 'package:cupola/features/import/presentation/blocked_import_review_page.d
 import 'package:cupola/features/import/presentation/manual_import_review_screen.dart';
 import 'package:cupola/features/import/presentation/manual_import_routes.dart';
 import 'package:cupola/features/onboarding/data/onboarding_provider.dart';
+import 'package:cupola/features/opened/presentation/opened_item_host.dart';
 import 'package:cupola/features/home/presentation/edit_home_page.dart';
 import 'package:cupola/features/home/presentation/home_screen.dart';
 import 'package:cupola/features/home/presentation/whats_new_on_home.dart';
@@ -2680,8 +2681,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       // the wrong tab rather than fail. Asserted below.
       StatefulShellRoute(
         navigatorContainerBuilder: buildBranchTransition,
-        builder: (context, state, navigationShell) =>
-            ShellScreen(navigationShell: navigationShell),
+        builder: (context, state, navigationShell) => OpenedItemHost(
+          child: ShellScreen(navigationShell: navigationShell),
+        ),
         branches: [
           for (final tab in NavTab.values)
             StatefulShellBranch(
