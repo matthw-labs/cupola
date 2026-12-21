@@ -88,7 +88,7 @@ export const pages = {
     name: 'Download clients',
     title: 'qBittorrent, SABnzbd and NZBGet from your phone · Cupola',
     heading: 'Every download in one list.',
-    description: 'qBittorrent, Transmission, SABnzbd, NZBGet and Prowlarr from iPhone or Android: one live queue, stuck downloads explained, speed limits and indexers.',
+    description: 'qBittorrent, Transmission, Deluge, SABnzbd, NZBGet and Prowlarr from iPhone or Android: one live queue, stuck downloads explained, and speed limits.',
     light: 'charge',
   },
   stream: {
@@ -194,6 +194,7 @@ const serviceSearch: Partial<Record<string, Pick<Page, 'title' | 'description'> 
       'A free, open-source app for Seerr, Overseerr and Jellyseerr on iPhone, iPad, Android (APK) and Mac. Discover, request, approve, and follow the download.',
   },
   ...remote('transmission', 'labels, Slow mode'),
+  ...remote('deluge', 'labels, speed limits'),
   ...remote('sabnzbd', 'history, servers'),
   ...remote('nzbget', 'history, feeds'),
   qbittorrent: {

@@ -56,7 +56,7 @@ export const rivals: Rival[] = [
       {
         label: 'Download clients',
         them: 'SABnzbd, NZBGet, qBittorrent, Transmission, Deluge, µTorrent, rTorrent',
-        cupola: 'SABnzbd, NZBGet, qBittorrent, Transmission',
+        cupola: 'SABnzbd, NZBGet, qBittorrent, Transmission, Deluge',
       },
       {
         label: 'Media and requests',
@@ -72,7 +72,7 @@ export const rivals: Rival[] = [
     ],
     ahead: [
       'Around since 2012, with more than 800,000 downloads and a 4.9 rating on Google Play.',
-      'More download clients and indexers: Deluge, µTorrent, rTorrent, NZBHydra2, Jackett and Newznab.',
+      'More download clients and indexers: µTorrent, rTorrent, NZBHydra2, Jackett and Newznab.',
       'Wake-on-LAN and Tautulli.',
     ],
     differs: [
@@ -121,7 +121,7 @@ export const rivals: Rival[] = [
       {
         label: 'Download clients and indexers',
         them: 'SABnzbd, NZBGet, qBittorrent, Transmission, Deluge, rTorrent, Prowlarr, NZBHydra2, Jackett',
-        cupola: 'SABnzbd, NZBGet, qBittorrent, Transmission, Prowlarr',
+        cupola: 'SABnzbd, NZBGet, qBittorrent, Transmission, Deluge, Prowlarr',
       },
       {
         label: 'Streaming and server',
@@ -130,7 +130,7 @@ export const rivals: Rival[] = [
       },
     ],
     ahead: [
-      'More services in places: Tdarr, Deluge, rTorrent, NZBHydra2, Jackett, Tautulli, Jellystat and Wizarr.',
+      'More services in places: Tdarr, rTorrent, NZBHydra2, Jackett, Tautulli, Jellystat and Wizarr.',
       'An SSH client built in.',
       'A strong App Store record: 4.7 out of 5 from 202 ratings when we checked.',
     ],
@@ -183,7 +183,7 @@ export const rivals: Rival[] = [
     heading: 'Comparing Ruddarr and Cupola.',
     description:
       `Ruddarr covers Radarr and Sonarr on iOS 26. Cupola covers ${serviceCount()} services, runs on Android and iOS 17, and is free with no subscription.`,
-    lede: 'Ruddarr is a polished, open-source app for Radarr and Sonarr on iPhone and iPad, from iOS 26. Cupola covers seventeen more services, runs on Android and older iPhones, and is free with nothing to subscribe to.',
+    lede: 'Ruddarr is a polished, open-source app for Radarr and Sonarr on iPhone and iPad, from iOS 26. Cupola covers eighteen more services, runs on Android and older iPhones, and is free with nothing to subscribe to.',
     checked: '8 December 2026',
     facts: [
       {
@@ -198,7 +198,7 @@ export const rivals: Rival[] = [
       {
         label: 'Services',
         them: 'Radarr and Sonarr',
-        cupola: `${ServiceCount()}: Radarr, Sonarr, Lidarr, Readarr, Bazarr, Seerr, Prowlarr, four download clients, Jellyfin, Plex, Emby, Tracearr and the server underneath`,
+        cupola: `${ServiceCount()}: Radarr, Sonarr, Lidarr, Readarr, Bazarr, Seerr, Prowlarr, five download clients, Jellyfin, Plex, Emby, Tracearr and the server underneath`,
       },
       { label: 'Languages', them: 'English and seven more', cupola: 'English only' },
     ],
@@ -245,7 +245,7 @@ export const rivals: Rival[] = [
       {
         label: 'Download clients and indexers',
         them: 'qBittorrent, Transmission, Deluge, rTorrent, SABnzbd, NZBGet, Prowlarr',
-        cupola: 'SABnzbd, NZBGet, qBittorrent, Transmission, Prowlarr',
+        cupola: 'SABnzbd, NZBGet, qBittorrent, Transmission, Deluge, Prowlarr',
       },
       {
         label: 'Streaming and server',
@@ -254,7 +254,7 @@ export const rivals: Rival[] = [
       },
     ],
     ahead: [
-      'More media apps: Bookshelf, Listenarr, Kapowarr and Chaptarr, plus Deluge, rTorrent and Tautulli.',
+      'More media apps: Bookshelf, Listenarr, Kapowarr and Chaptarr, plus rTorrent and Tautulli.',
       'Browses your Plex, Jellyfin and Emby libraries, with playback controls.',
       'A dashboard you arrange yourself, and import and export of settings.',
     ],
@@ -303,7 +303,7 @@ export const rivals: Rival[] = [
       {
         label: 'Download clients and indexers',
         them: 'qBittorrent, Transmission, Deluge, rTorrent, SABnzbd, NZBGet, Prowlarr, Jackett, NZBHydra2, Autobrr, Cleanuparr',
-        cupola: 'SABnzbd, NZBGet, qBittorrent, Transmission, Prowlarr',
+        cupola: 'SABnzbd, NZBGet, qBittorrent, Transmission, Deluge, Prowlarr',
       },
       {
         label: 'Streaming',
@@ -328,7 +328,7 @@ export const rivals: Rival[] = [
     ],
     ahead: [
       'In the App Store and on Google Play, with no beta to join.',
-      'More services: Deluge, rTorrent, Jackett, NZBHydra2, Tautulli, Pi-hole, AdGuard Home and others, 32 in all.',
+      'More services: rTorrent, Jackett, NZBHydra2, Tautulli, Pi-hole, AdGuard Home and others, 32 in all.',
       'Opens magnet links and .torrent files from the browser.',
       'Several dashboards you compose yourself, an encrypted backup file, and Wake-on-LAN.',
       'Instant push notifications, if you host its backend.',
@@ -383,7 +383,7 @@ export const rivals: Rival[] = [
       {
         label: 'Download clients and indexers',
         them: 'qBittorrent, Transmission, Deluge, rTorrent, aria2, slskd, SABnzbd, NZBGet, Prowlarr, Cleanuparr',
-        cupola: 'SABnzbd, NZBGet, qBittorrent, Transmission, Prowlarr',
+        cupola: 'SABnzbd, NZBGet, qBittorrent, Transmission, Deluge, Prowlarr',
       },
       {
         label: 'Streaming',
@@ -398,7 +398,7 @@ export const rivals: Rival[] = [
     ],
     ahead: [
       'On F-Droid, with a build anyone can reproduce.',
-      'More services, 32 in all: Deluge, rTorrent, slskd, Ombi, Navidrome, Tautulli, AdGuard Home and others, a few of them in beta.',
+      'More services, 32 in all: rTorrent, slskd, Ombi, Navidrome, Tautulli, AdGuard Home and others, a few of them in beta.',
       'Controls playback on Plex, Jellyfin and Emby players.',
       'Takes a shared magnet link or .torrent file, and exports your settings to a file.',
       'Client certificates (mutual TLS), a SOCKS5 or HTTP proxy, and Wake-on-LAN.',
