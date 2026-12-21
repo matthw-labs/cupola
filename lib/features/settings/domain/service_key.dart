@@ -151,7 +151,7 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.sonarr => 'Series',
     ServiceKey.lidarr => 'Music',
     ServiceKey.bazarr => 'Subtitles',
-    ServiceKey.readarr => 'Books\u00A0· no longer maintained upstream',
+    ServiceKey.readarr => 'Books\u00A0· Bookshelf too',
     ServiceKey.prowlarr => 'Indexers',
     ServiceKey.qbittorrent ||
     ServiceKey.transmission ||
@@ -847,14 +847,14 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.arcane =>
       'Create a key under System → API Keys, or Settings → API Keys on '
           'Arcane 2.',
-    // Readarr development stopped upstream. Saying so here is the honest
-    // thing: the integration works against the last released API, but the
-    // user should know they are pointing at a project that will not receive
-    // fixes.
+    // Readarr development stopped upstream, and Bookshelf carries it on with
+    // the same API. Saying both here is the honest thing: a Readarr keeps
+    // working and gets no more fixes, and whoever moved to Bookshelf finds no
+    // entry of that name in the list.
     ServiceKey.readarr =>
-      'Readarr development has stopped upstream. Cupola targets its '
-          'last released API, so existing instances keep working, but expect '
-          'no new server-side fixes.',
+      'Readarr development has stopped upstream: existing instances keep '
+          'working, with no new server-side fixes. Bookshelf, the fork that '
+          'carries it on, has the same API: connect it here.',
     ServiceKey.jellyfin =>
       'Create an API key under Dashboard → Advanced → API Keys. The '
           'key authenticates as an administrator but carries no user of its '
@@ -945,9 +945,9 @@ extension ServiceKeyExtension on ServiceKey {
       'Cupola supports TrueNAS SCALE $kTrueNasMinVersion or newer. An older '
           'release may connect and still leave whole sections empty.',
     ServiceKey.readarr =>
-      'Readarr development has stopped upstream. Existing instances keep '
-          'working against its last released API, but expect no new '
-          'server-side fixes.',
+      'Readarr development has stopped upstream, but existing instances '
+          'keep working. Bookshelf, the fork that carries it on, connects '
+          'here too.',
     ServiceKey.unraid =>
       'Before Unraid 7.2 the API comes with the Unraid Connect plugin, and '
           'the endpoint stays silent without it.',

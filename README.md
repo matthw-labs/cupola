@@ -212,7 +212,7 @@ Two columns say how far each integration goes:
 | **Sonarr** | Everything Radarr does, plus seasons and episodes with per-season / per-episode search | API key | Read + write | ✅ |
 | **Lidarr** | Everything Radarr does, plus an artist's page with every album and where it stands | API key | Read + write | ✅ |
 | **Bazarr** | Subtitle library, wanted episodes and movies, history, providers (and resetting their throttles) | API key | Mostly read | ◐ |
-| **Readarr** | Author pages with every book and where it stands; queue, wanted, history and manual import; search, monitor and delete. Adding authors is left out: Readarr is retired and its metadata service no longer answers | API key | Manage | ◐ |
+| **Readarr** and **Bookshelf** | Author pages with every book and where it stands; queue, wanted, history and manual import; search, monitor and delete. [Bookshelf](https://github.com/pennydreadful/bookshelf), the fork that carries Readarr on, connects through the same entry with its own address and API key (tried on 0.4.21, softcover and hardcover). Adding authors is left to Readarr or Bookshelf themselves | API key | Manage | ◐ |
 
 ### Downloads
 

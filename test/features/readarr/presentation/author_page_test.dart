@@ -183,6 +183,7 @@ void main() {
     await harness.unmount(tester);
   });
 
+  _serverTests();
   _detailsTests();
 
   testWidgets('removing asks what it takes, then removes from the page\'s '
@@ -361,6 +362,52 @@ const _readarrInstance = ServiceInstance(
   url: 'http://readarr.lan:8787',
   credential: 'key',
 );
+
+void _serverTests() {
+  final retired = find.textContaining('Readarr is no longer maintained;');
+
+  testWidgets(
+    'on a Bookshelf the author\u2019s page does not say that Readarr is '
+    'retired',
+    (tester) async {
+      await _open(
+        tester,
+        arrange: (harness) => harness.network.on(
+          _readarr,
+          'GET',
+          '/api/v1/system/status',
+          (_) => NetworkReply.json({
+            'appName': 'Readarr',
+            'version': '0.4.21.182',
+            'packageAuthor': 'pennydreadful',
+          }),
+        ),
+      );
+
+      expect(_name('Jules Verne'), findsOneWidget);
+      expect(find.text('by year'), findsOneWidget);
+      expect(retired, findsNothing);
+    },
+  );
+
+  testWidgets('a server that does not say what it is is called neither', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      arrange: (harness) => harness.network.on(
+        _readarr,
+        'GET',
+        '/api/v1/system/status',
+        (_) => NetworkReply.json(const <String, Object?>{}, status: 500),
+      ),
+    );
+
+    expect(_name('Jules Verne'), findsOneWidget);
+    expect(find.text('by year'), findsOneWidget);
+    expect(retired, findsNothing);
+  });
+}
 
 void _detailsTests() {
   testWidgets('the Details carry a Metadata profile row and a Monitor new '

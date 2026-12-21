@@ -67,6 +67,35 @@ services:
       # config.xml pre-seeded with <ApiKey>test-key</ApiKey>.
       - ./test/e2e/seed/readarr:/config
 
+  bookshelf:
+    # The fork that carries Readarr on, on the same v1 API and port, here one
+    # port up. Release 0.4.21.182; `softcover` is the flavour that opens a
+    # Readarr database (`hardcover` is the same build with other metadata).
+    image: ghcr.io/pennydreadful/bookshelf:softcover-v0.4.21.182@sha256:23defe59522d0591ade31b2a59c674648f43be47fae769d93d32bb1e038c7170
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/UTC
+    ports:
+      - "127.0.0.1:8788:8787"
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - --fail
+        - --silent
+        - --show-error
+        - --header
+        - "X-Api-Key: test-key"
+        - http://127.0.0.1:8787/api/v1/system/status
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    volumes:
+      # config.xml pre-seeded with <ApiKey>test-key</ApiKey>.
+      - ./test/e2e/seed/bookshelf:/config
+
   deluge:
     # The daemon and its Web UI in one container. The password is the image's
     # own first-run one, `deluge`; nothing is seeded.
