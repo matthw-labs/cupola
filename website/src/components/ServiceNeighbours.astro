@@ -1,0 +1,50 @@
+---
+// The other services of the same part of the stack, each a link to its page.
+import { services, glyph, type Service } from '../lib/repo';
+interface Props {
+  service: Service;
+}
+const { service: s } = Astro.props;
+const neighbours = services().filter((x) => x.category === s.category && x.id !== s.id);
+---
+<ul class="also not-prose">
+  {neighbours.map((x) => (
+    <li>
+      <a href={`/services/${x.id}/`}><span class="g" set:html={glyph(x.id)} />{x.name}</a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .also {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    list-style: none;
+    padding: 0;
+  }
+  /* Prose spaces list items apart; these sit on one line. */
+  .also li {
+    margin: 0;
+  }
+  .also a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--hair);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .also a:hover {
+    border-color: color-mix(in srgb, var(--light) 50%, transparent);
+  }
+  .also .g {
+    display: inline-flex;
+    width: 18px;
+    height: 18px;
+    color: var(--ink-2);
+  }
+</style>

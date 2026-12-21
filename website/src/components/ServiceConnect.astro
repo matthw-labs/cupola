@@ -1,0 +1,45 @@
+---
+// The steps that connect a service, from the app's own registry: its address
+// and port, where its credential lives, and the caveat Settings shows first.
+// A step passed in the slot comes before them.
+import type { Service } from '../lib/repo';
+import { registryOf } from '../lib/registry';
+import { escape } from '../lib/service';
+interface Props {
+  service: Service;
+}
+const { service: s } = Astro.props;
+const reg = registryOf(s.name);
+// The registry marks a config key with backticks, as the settings screen does.
+const html = (t: string) => escape(t).replace(/`([^`]+)`/g, '<code>$1</code>');
+const address = reg.defaultPort === 443 ? 'https://192.168.1.20' : `http://192.168.1.20:${reg.defaultPort}`;
+---
+{reg.setupNote && <p><strong>Before you start.</strong> <span set:html={html(reg.setupNote)} /></p>}
+<ol>
+  <slot />
+  <li>
+    <strong>Its address</strong>{reg.defaultPort === 443 ? '' : ', with the port'}: <code>{address}</code> by default, or your reverse proxy's address. <a href="/faq/#address">More on addresses</a>.
+  </li>
+  {reg.credentialPath === null ? (
+    <li><strong>{s.auth}</strong>: the same login as its web interface.</li>
+  ) : (
+    <li>
+      <strong>{s.id === 'plex' ? 'The token' : 'The API key'}</strong>, in {s.name}'s web interface: <strong>{reg.credentialPath}</strong>.
+    </li>
+  )}
+  <li>
+    <strong>Test it before you save.</strong> If it fails, Cupola tells you why.
+  </li>
+</ol>
+<p>
+  Away from home, Cupola uses your VPN or reverse proxy: <a href="/faq/#away">how that works</a>.
+</p>
+
+<style>
+  ol {
+    padding-left: 1.3em;
+  }
+  ol > :global(li + li) {
+    margin-top: 0.6em;
+  }
+</style>

@@ -1,0 +1,88 @@
+---
+// qBittorrent's page, written by hand. Most people arrive searching for
+// qBittorrent on Android, which its project does not publish, so the page
+// says that first, then what a remote does, how to switch the WebUI on, and
+// what qBittorrent refuses and why (the reasons qbittorrent_client.dart
+// tells apart). Checked against qBittorrent 5.3.1 on 21 December 2026.
+import Guide from '../../layouts/Guide.astro';
+import ServiceConnect from '../../components/ServiceConnect.astro';
+import ServiceNeighbours from '../../components/ServiceNeighbours.astro';
+import { serviceNamed } from '../../lib/repo';
+import { availability, testedLine } from '../../lib/service';
+import { servicePages } from '../../data/pages';
+import { pick } from '../../data/faq';
+import type { Qa } from '../../lib/seo';
+
+const s = serviceNamed('qBittorrent');
+const page = servicePages.find((p) => p.path === '/services/qbittorrent/')!;
+
+const questions: Qa[] = [
+  {
+    id: 'official',
+    q: 'Is there an official qBittorrent app for Android or iPhone?',
+    a: 'No. The project publishes qBittorrent for Windows, macOS and Linux, so an APK that calls itself qBittorrent does not come from it. On a phone you use either a remote for the qBittorrent you already run, such as Cupola, or a different torrent client.',
+  },
+  {
+    id: 'app',
+    q: 'Is there a free qBittorrent remote for iPhone and Android?',
+    a: `Yes: Cupola is free and open source, with nothing to unlock. ${availability} See <a href="/install/">install</a>.`,
+  },
+  {
+    id: 'where',
+    q: 'Do the torrents download to my phone?',
+    a: 'No. qBittorrent downloads on the machine it runs on, and the files stay there. Cupola shows and controls it.',
+  },
+  {
+    id: 'magnet',
+    q: 'Can I add a magnet link from my phone?',
+    a: 'Yes. Copy the link and paste it where you add a torrent, or pick a <code>.torrent</code> file. Tapping a magnet link in the browser does not open Cupola yet.',
+  },
+  ...pick('away', 'certs'),
+];
+---
+<Guide
+  page={page}
+  parent="services"
+  lede="The qBittorrent project has no Android or iPhone app: qBittorrent runs on your computer, NAS or server. Cupola is a free, open-source remote for it. Add torrents, follow the queue and fix a stuck download from your phone, with no account."
+  screen="activity"
+  direct
+  questions={questions}
+  related={['downloads', 'arr', 'install']}
+>
+  <h2>What you can do from your phone</h2>
+  <ul>
+    <li><strong>Add a torrent.</strong> Paste a magnet link or a web address, or pick <code>.torrent</code> files, then choose the category and the folder.</li>
+    <li><strong>Run the queue.</strong> Filter, sort and search it live. Pause, resume, force-start or recheck a torrent, or select several to pause, resume or remove them together.</li>
+    <li><strong>Open one torrent.</strong> Its files, each with its own priority, its trackers, and speed limits for that torrent alone.</li>
+    <li><strong>Set the speed.</strong> Download and upload limits, the alternative limits, queueing and connections, in one Session tab.</li>
+    <li><strong>Keep it tidy.</strong> Categories, tags and RSS feeds, and removing a torrent with or without its files.</li>
+  </ul>
+
+  <h2>It knows what the download is for</h2>
+  <p>Cupola also connects to Radarr, Sonarr and Lidarr. When a torrent gets stuck, <em>Needs you</em> says why and offers the next step:</p>
+  <ul>
+    <li><strong>Try another download</strong>, when this one can never finish. Radarr or Sonarr drops it and looks for another.</li>
+    <li><strong>Look for peers again</strong>, when nobody with the file is online right now.</li>
+  </ul>
+  <p>Transmission, SABnzbd and NZBGet share the same list. If qBittorrent is all you run, connect only that.</p>
+
+  <h2>Connect qBittorrent</h2>
+  <ServiceConnect service={s}>
+    <li>
+      <strong>Turn on its web interface.</strong> On a computer: <strong>Options → WebUI → Web User Interface (Remote control)</strong>, with a username and password of your own. On a server or in Docker it is already on. The LinuxServer image prints a temporary password for <code>admin</code> in the container's log, and a new one at every start until you set yours.
+    </li>
+  </ServiceConnect>
+
+  <h2>If qBittorrent refuses the connection</h2>
+  <ul>
+    <li><strong>The password is right, and it still says no.</strong> Behind a reverse proxy or a hostname, qBittorrent can refuse the address before it reads the password. In its WebUI settings, add that address to <strong>Server domains</strong>, or turn off <strong>Host header validation</strong>.</li>
+    <li><strong>Too many wrong passwords.</strong> After five, qBittorrent blocks the address for an hour, unless you changed those settings. Cupola never repeats a refused password on its own, so it does not use up your attempts.</li>
+    <li><strong>You changed the port in Docker.</strong> With the LinuxServer image, change it on both sides of the mapping and in <code>WEBUI_PORT</code>, or the web interface stops answering.</li>
+  </ul>
+
+  <h2>How well it is tested</h2>
+  <p>{testedLine(s)}</p>
+
+  <h2>Also in {s.category}</h2>
+  <ServiceNeighbours service={s} />
+</Guide>

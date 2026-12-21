@@ -1,0 +1,81 @@
+---
+// Seerr's page, written by hand. People arrive asking whether Seerr has a
+// phone app and where its APK is. The Seerr team publishes one for Android,
+// so the page says so before it says what Cupola adds. Checked on 21 December
+// 2026: seerr-team/mobile-app, Google Play and the App Store.
+import Guide from '../../layouts/Guide.astro';
+import ServiceConnect from '../../components/ServiceConnect.astro';
+import ServiceNeighbours from '../../components/ServiceNeighbours.astro';
+import { serviceNamed } from '../../lib/repo';
+import { availability, testedLine } from '../../lib/service';
+import { servicePages } from '../../data/pages';
+import { pick } from '../../data/faq';
+import type { Qa } from '../../lib/seo';
+import { site } from '../../config';
+
+const s = serviceNamed('Seerr');
+const page = servicePages.find((p) => p.path === '/services/seerr/')!;
+const d = site.downloads;
+const play = 'https://play.google.com/store/apps/details?id=dev.seerr.mobileapp';
+const source = 'https://github.com/seerr-team/mobile-app';
+
+const questions: Qa[] = [
+  {
+    id: 'official',
+    q: 'Is there an official Seerr app?',
+    a: `For Android, yes: the Seerr team publishes one on <a href="${play}" rel="noopener">Google Play</a> and <a href="${source}" rel="noopener">GitHub</a>. We found none on the App Store on 21 December 2026. Cupola is a separate, independent app, on iPhone, iPad and Mac as well as Android.`,
+  },
+  {
+    id: 'apk',
+    q: 'Where do I get the APK?',
+    a:
+      d.apk && d.apkArm64
+        ? `Cupola's comes from its GitHub releases: <a href="${d.apkArm64}" rel="noopener">for 64-bit phones</a>, nearly all of them, or <a href="${d.apk}" rel="noopener">for every device</a>. See <a href="/install/#android">installing on Android</a>.`
+        : `${availability} See <a href="/install/#android">installing on Android</a>.`,
+  },
+  ...pick('household', 'music', 'player', 'away'),
+];
+---
+<Guide
+  page={page}
+  parent="services"
+  lede="Cupola is a free, open-source app for Seerr on iPhone, iPad, Android and Mac, and for Overseerr and Jellyseerr too. Find something to watch, request it or approve it, then follow the download until it is ready."
+  screen="discover"
+  direct
+  questions={questions}
+  related={['seerr', 'arr', 'install']}
+>
+  <h2>Which Seerr app to pick</h2>
+  <p>The Seerr team has its own app for Android phones and Android TV, on <a href={play} rel="noopener">Google Play</a> and <a href={source} rel="noopener">GitHub</a>. If you use Android and only want to send and approve requests, start there.</p>
+  <p>Cupola is the one to pick when:</p>
+  <ul>
+    <li><strong>You use an iPhone, an iPad or a Mac.</strong> Cupola runs on all three, and on Android.</li>
+    <li><strong>You run what is behind Seerr.</strong> Radarr, Sonarr, your download clients and Jellyfin, Plex or Emby are in the same app, so a request that gets stuck can be fixed where you see it.</li>
+    <li><strong>Others at home only want to watch.</strong> They get a simpler app, with nothing technical in it.</li>
+  </ul>
+
+  <h2>For you, running the server</h2>
+  <ul>
+    <li><strong>Discover.</strong> Trending, a calendar, genres, networks, studios and people, plus the collections you only partly have.</li>
+    <li><strong>Request.</strong> Pick the seasons, and 4K where your Seerr offers it.</li>
+    <li><strong>Approve or decline.</strong> Choose the quality profile and the folder as you approve.</li>
+    <li><strong>Resolve issues.</strong> Read what someone reported, reply, and close it.</li>
+    <li><strong>Search once.</strong> Seerr, Radarr, Sonarr, Jellyfin, Plex and Emby answer together, so you know if you already have it.</li>
+  </ul>
+
+  <h2>For everyone else at home</h2>
+  <p>They sign in to Seerr with their own account (email, Jellyfin, Emby or Plex) and get three tabs: Home, Discover and their requests. Each request says where it stands in plain words, such as <em>Waiting for approval</em> or <em>Ready to watch</em>. You invite them with a link or a QR code that never carries your API key. <a href="/seerr-requests/">More on requests at home</a>.</p>
+
+  <h2>Connect Seerr</h2>
+  <ServiceConnect service={s} />
+  <p>Not the admin? Skip the key and sign in with your own Seerr account.</p>
+
+  <h2>Overseerr and Jellyseerr</h2>
+  <p>Both work in Cupola the same way as Seerr, the project they joined to become. When you move to Seerr, give the connection its new address and key if they changed.</p>
+
+  <h2>How well it is tested</h2>
+  <p>{testedLine(s)}</p>
+
+  <h2>Also in {s.category}</h2>
+  <ServiceNeighbours service={s} />
+</Guide>
