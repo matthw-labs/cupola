@@ -1,0 +1,65 @@
+---
+// A real screen of Cupola in a phone, captured from its demo home. The
+// interactive model of the home page's tour is Phone.astro; this one is a
+// picture, for the pages that show what a service looks like.
+import { altOf, type ShotId } from '../data/shots';
+interface Props {
+  id: ShotId;
+  /** The phone's width on screen, a CSS length. */
+  width?: string;
+  eager?: boolean;
+  /** The light the phone casts on the room; off in a row, where it would be cut. */
+  glow?: boolean;
+}
+const { id, width = '320px', eager = false, glow = true } = Astro.props;
+---
+<div class:list={['shot', { glow }]} style={`--w:${width}`}>
+  <div class="glass">
+    <img src={`/shots/${id}.webp`} alt={altOf(id)} width="780" height="1688" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    <span class="island" aria-hidden="true"></span>
+  </div>
+</div>
+
+<style>
+  /* The same phone as Phone.astro's, in proportions of its width (414 pt). */
+  .shot {
+    --pt: calc(var(--w) / 414);
+    flex: none;
+    width: var(--w);
+    padding: calc(12 * var(--pt));
+    border-radius: calc(66 * var(--pt));
+    background: linear-gradient(145deg, #2a2a31, #0d0d11 40%, #1c1c22);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.08),
+      inset 0 0 0 2px rgb(255 255 255 / 0.06);
+  }
+  .glow {
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.08),
+      inset 0 0 0 2px rgb(255 255 255 / 0.06),
+      0 50px 110px -30px color-mix(in srgb, var(--light) 45%, transparent),
+      0 30px 60px -20px rgb(0 0 0 / 0.8);
+  }
+  .glass {
+    position: relative;
+    aspect-ratio: 390 / 844;
+    border-radius: calc(54 * var(--pt));
+    overflow: hidden;
+    background: var(--ground);
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .island {
+    position: absolute;
+    top: calc(11 * var(--pt));
+    left: 50%;
+    width: calc(124 * var(--pt));
+    height: calc(36 * var(--pt));
+    translate: -50% 0;
+    border-radius: 999px;
+    background: #000;
+  }
+</style>

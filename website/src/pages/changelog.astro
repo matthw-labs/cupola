@@ -1,0 +1,86 @@
+---
+// What changed in each release, from the repository's CHANGELOG.md.
+import Guide from '../layouts/Guide.astro';
+import { releases } from '../lib/changelog';
+import { site } from '../config';
+
+const all = releases();
+const anchor = (version: string) => `v${version}`;
+---
+<Guide
+  page="changelog"
+  lede={`Version ${site.release} is the latest release. These are its notes and the ones before it, as they are written in the repository.`}
+  related={['install', 'services', 'contribute']}
+>
+  <h2>Hear about the next one</h2>
+  <ul>
+    <li><strong>On iPhone, iPad and Mac</strong>, TestFlight installs each new version and tells you.</li>
+    <li><strong>On Android</strong>, <a href="/install/#android">Obtainium</a> does the same from GitHub.</li>
+    <li><strong>In a feed reader</strong>, follow the <a href={`${site.releases}.atom`} rel="noopener">release feed</a>. It needs no account.</li>
+    <li><strong>On GitHub</strong>, <a href={site.watch} rel="noopener">watch releases</a>. Every file is on the <a href={site.releases} rel="noopener">releases page</a>.</li>
+  </ul>
+
+  {all.map((r, i) => (
+    <section class="release" id={anchor(r.version)}>
+      <h2>{r.version}</h2>
+      <Fragment set:html={r.intro} />
+      {i === 0 ? (
+        r.sections.map((s) => (
+          <>
+            <h3>{s.title}</h3>
+            <Fragment set:html={s.html} />
+          </>
+        ))
+      ) : (
+        <details>
+          <summary>Everything in {r.version}</summary>
+          {r.sections.map((s) => (
+            <>
+              <h3>{s.title}</h3>
+              <Fragment set:html={s.html} />
+            </>
+          ))}
+        </details>
+      )}
+    </section>
+  ))}
+</Guide>
+
+<script>
+  // A link to one release (/changelog/#v1.2.0-beta) opens its notes.
+  const open = () => {
+    const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    const notes = el && el.querySelector('details');
+    if (notes) notes.open = true;
+  };
+  open();
+  addEventListener('hashchange', open);
+</script>
+
+<style>
+  .release {
+    margin-top: 5em;
+    scroll-margin-top: 110px;
+  }
+  .release > :global(* + *),
+  details > :global(* + *) {
+    margin-top: 1em;
+  }
+  .release :global(h3) {
+    margin-top: 1.6em;
+  }
+  .release :global(ul) {
+    padding-left: 1.1em;
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: var(--ink-3);
+    text-underline-offset: 4px;
+  }
+</style>

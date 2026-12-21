@@ -1,0 +1,47 @@
+---
+// A row of real screens, each with its name. It runs past the text column to
+// the page's own width, and scrolls sideways where that is not enough.
+import Shot from './Shot.astro';
+import type { ShotId } from '../data/shots';
+interface Props {
+  items: { id: ShotId; caption: string }[];
+}
+const { items } = Astro.props;
+---
+<div class="shots not-prose" role="region" aria-label="Screens of Cupola" tabindex="0">
+<ul>
+  {items.map((s) => (
+    <li>
+      <Shot id={s.id} width="min(250px, 62vw)" glow={false} />
+      <p class="t-meta">{s.caption}</p>
+    </li>
+  ))}
+</ul>
+</div>
+
+<style>
+  .shots {
+    /* The page body is the container: see Guide.astro. */
+    width: calc(100cqw + 2 * var(--gutter));
+    margin: 28px calc(-1 * var(--gutter)) 0;
+    padding: 4px var(--gutter) 24px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--gutter);
+  }
+  .shots ul {
+    display: flex;
+    gap: 28px;
+    width: max-content;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .shots li {
+    display: grid;
+    gap: 14px;
+    justify-items: center;
+    margin: 0;
+    scroll-snap-align: start;
+  }
+</style>

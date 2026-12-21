@@ -48,10 +48,10 @@ export function llmsFull(): string {
 ## What Cupola does
 
 - Home: what arrived on the server, what comes out next, what the person was halfway through, and what needs attention, as modules they keep, order or leave out.
-- Discover (through Seerr, Overseerr or Jellyseerr): trending, a calendar, genres, networks, studios, people, decades, collections, and one search across Seerr, Radarr, Sonarr, Jellyfin and Plex. A title's page shows where it stands on the server and offers adding it to Radarr or Sonarr, requesting it, or choosing a release.
+- Discover (through Seerr, Overseerr or Jellyseerr): trending, a calendar, genres, networks, studios, people, decades, collections, and one search across Seerr, Radarr, Sonarr, Jellyfin, Plex and Emby. A title's page shows where it stands on the server and offers adding it to Radarr or Sonarr, requesting it, or choosing a release.
 - Activity: "Needs you" lists faults (a stuck download, files waiting for import, a stopped container, a disk with errors, an unreachable service) in plain words with the remedy for the cause. Downloads from qBittorrent, Transmission, SABnzbd and NZBGet in one list.
 - Stack: every service in its own room with its own tabs.
-- Household: a member signs in to Seerr with their own account (email, Jellyfin or Plex) and gets Home, Discover and their requests, without operator controls.
+- Household: a member signs in to Seerr with their own account (email, Jellyfin, Emby or Plex) and gets Home, Discover and their requests, without operator controls.
 - Widgets and notifications on iOS and Android, computed on the device; no push server.
 - Home and away: a connection can carry a second address; Cupola uses whichever answers. It does not create a tunnel.
 - Security: keys in the Keychain or Keystore; self-signed certificates trusted on first use and pinned per host; artwork from TMDB's image CDN; plex.tv only for a Plex sign-in to Seerr; the QR code scanner in Copy from another device runs on the device (Apple Vision, zxing-cpp on Android) and sends nothing.

@@ -12,7 +12,7 @@ const platforms = [
     id: 'ios',
     icon: 'apple',
     name: 'iPhone and iPad',
-    how: 'TestFlight beta, from Apple',
+    how: 'TestFlight beta · iOS 17 or later',
     href: d.testflight,
     action: 'Join the beta',
     alt: null,
@@ -21,7 +21,7 @@ const platforms = [
     id: 'android',
     icon: 'android',
     name: 'Android',
-    how: 'APK from GitHub releases',
+    how: 'APK from GitHub · Android 7 or later',
     // The 64-bit APK first, as nearly every phone takes it; the universal one
     // stays one link away.
     href: d.apkArm64 ?? d.apk,
@@ -35,8 +35,8 @@ const platforms = [
     // TestFlight first, as on iPhone; the dmg stays one link away.
     href: d.testflight ?? d.macos,
     action: d.testflight ? 'Join the beta' : 'Download for Mac',
-    how: d.testflight ? 'TestFlight beta, from Apple' : 'Signed and notarized .dmg',
-    alt: d.testflight && d.macos ? { href: d.macos, label: 'Or download the signed .dmg, for Apple silicon' } : null,
+    how: d.testflight ? 'TestFlight beta · macOS 12, Apple silicon' : 'Signed .dmg · macOS 12, Apple silicon',
+    alt: d.testflight && d.macos ? { href: d.macos, label: 'Or download the signed .dmg' } : null,
   },
 ] as const;
 interface Props {

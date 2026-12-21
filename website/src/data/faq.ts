@@ -13,13 +13,17 @@ export const faq = {
     q: 'Is there a Radarr or Sonarr app for iPhone and Android?',
     a: 'Yes. Cupola is a free, open-source app for Radarr, Sonarr, Lidarr and Readarr on iPhone, Android and Mac. It also covers Seerr, the download clients, Jellyfin, Plex, Emby, Tracearr and the server they run on. See <a href="/radarr-sonarr-app/">Radarr and Sonarr on your phone</a>.',
   },
+  demo: {
+    q: 'Can I try Cupola without a server?',
+    a: 'Yes. Before you add a service, the first screen offers <strong>Explore a demo home</strong>: an invented household running every service Cupola supports. It lives inside the app, so nothing is saved and nothing goes over the network. <strong>Settings › Leave demo</strong> takes you back.',
+  },
   account: {
     q: 'Does Cupola need a server or an account?',
     a: 'No. There is no Cupola account and no Cupola server. The app talks straight to your own services, and their keys and passwords stay on your device, in the Keychain or the Android Keystore.',
   },
   away: {
     q: 'How do I manage my home server from my phone when I am away?',
-    a: 'With the route you already have: a VPN such as WireGuard or Tailscale, or a reverse proxy. Give a connection a second address for when you are out, and Cupola uses whichever one answers.',
+    a: 'With the route you already have: a VPN such as WireGuard or Tailscale, or a reverse proxy. Give a connection a second address for when you are out, and Cupola uses whichever one answers. See <a href="/away-from-home/">away from home</a>, step by step.',
   },
   player: {
     q: 'Is Cupola a media player?',

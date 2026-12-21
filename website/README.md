@@ -20,7 +20,9 @@ The site copies none of these, so it cannot drift from the app:
 
 - **The services table** comes from the README's *Supported services* section (`src/lib/repo.ts`). A change of shape there fails the build.
 - **The service marks** come from `tool/service_glyphs/svg/`, the **brand mark** from `assets/brand/`.
-- **The version** comes from `pubspec.yaml`.
+- **The number of services**, in the copy too, is the README's: its first lines and its tables must agree, or the build fails.
+- **The release notes** on `/changelog/` come from `CHANGELOG.md`, from the release in `src/config.ts` back.
+- **The version** is `release` in `src/config.ts`.
 - **The claim and the promise** are quoted in `src/config.ts`, exactly as the brand book has them.
 
 ## Links that change
@@ -65,6 +67,10 @@ Google has no API for asking it to index a page: that stays a click in Search Co
 The posters and stills are Blender open movies under Creative Commons Attribution, credited on `/credits/`. `scripts/build_art.py` bakes them into `public/art/` (WebP), `src/og/` (JPEG for the social cards) and `src/data/light.json` (each title's light); it needs Pillow and a folder of the original images.
 
 The social cards (`/og/<page>.png`) are drawn at build time from `src/og/`, which also holds static instances of Bricolage Grotesque (600, width 80) and Onest (500) cut from `assets/fonts/` with fontTools, since the card renderer reads no variable axes.
+
+## Screens
+
+`public/shots/` holds real screens, captured from the demo home: one per service (its id is the file's name), a few of the app's own, and two of the Mac window. Phones are 390 × 844 at 2x, the Mac 1440 × 900 scaled to 2160 × 1350, both WebP. A service without a file has a page without a phone, so a new integration does not wait for its picture. The press kit's PNGs are drawn from the same files at build time. `Phone.astro` is something else: the interactive model of the home page's tour.
 
 ## Words
 
