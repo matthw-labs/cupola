@@ -32,6 +32,10 @@ import { pick } from '../../data/faq';
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
   }
+  /* Prose spaces list items apart; the grid already does. */
+  .cards li {
+    margin: 0;
+  }
   .cards a {
     position: relative;
     display: grid;

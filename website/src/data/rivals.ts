@@ -271,4 +271,151 @@ export const rivals: Rival[] = [
       { label: 'ArrMatey on F-Droid', url: 'https://f-droid.org/packages/com.dnfapps.arrmatey/' },
     ],
   },
+  {
+    id: 'dashboarr',
+    name: 'Dashboarr',
+    title: 'A Dashboarr alternative for iPhone, Android and Mac · Cupola',
+    heading: 'Comparing Dashboarr and Cupola.',
+    description:
+      'Dashboarr covers 32 services and is in both app stores. Cupola goes further into TrueNAS, adds Dockge, and gives everyone else at home a simpler app.',
+    lede: 'Dashboarr and Cupola have a lot in common: both are free and open source, need no account, and run on iPhone and Android. Dashboarr covers more services and is in both app stores. Cupola goes further into TrueNAS, reaches Dockge and Nginx Proxy Manager, has its own Mac app, and gives everyone else at home a simpler one.',
+    checked: '21 December 2026',
+    facts: [
+      {
+        label: 'Platforms',
+        them: 'iPhone, iPad and Android; on Apple silicon Macs as an iPad app, which the App Store lists as not verified for macOS',
+        cupola: cupola.platforms,
+      },
+      {
+        label: 'Where you get it',
+        them: 'App Store, Google Play or an APK',
+        cupola: 'Public TestFlight beta on iPhone, iPad and Mac; an APK on Android',
+      },
+      { label: 'Price', them: 'Free, no in-app purchases', cupola: cupola.price },
+      { label: 'Source code', them: 'Open source, GPL-3.0', cupola: cupola.source },
+      {
+        label: 'Media and requests',
+        them: 'Sonarr, Radarr, Lidarr, Bindery, Bazarr, Navidrome, Maintainerr, Seerr (API key or your own account)',
+        cupola: 'Sonarr, Radarr, Lidarr, Readarr, Bazarr, Seerr (API key, or a simpler app for household members)',
+      },
+      {
+        label: 'Download clients and indexers',
+        them: 'qBittorrent, Transmission, Deluge, rTorrent, SABnzbd, NZBGet, Prowlarr, Jackett, NZBHydra2, Autobrr, Cleanuparr',
+        cupola: 'SABnzbd, NZBGet, qBittorrent, Transmission, Prowlarr',
+      },
+      {
+        label: 'Streaming',
+        them: 'Plex, Jellyfin, Emby, Tautulli, Tracearr, Jellystat, Tdarr',
+        cupola: 'Jellyfin, Plex, Emby, Tracearr',
+      },
+      {
+        label: 'Server and network',
+        them: 'Unraid, TrueNAS (read-only: system information and pool health), Glances, Beszel, Pi-hole, AdGuard Home',
+        cupola: 'TrueNAS (pools, snapshots, shares, apps, settings and updates), Unraid, Dockge, Nginx Proxy Manager',
+      },
+      {
+        label: 'Notifications',
+        them: 'While the app is open; with it closed, through a companion backend you host',
+        cupola: 'With the app closed and no backend: your phone checks your services itself, as often as the system allows',
+      },
+      {
+        label: 'Self-signed certificates',
+        them: 'A switch that allows invalid certificates for that hostname',
+        cupola: 'Asks once, then trusts only that certificate on that address',
+      },
+    ],
+    ahead: [
+      'In the App Store and on Google Play, with no beta to join.',
+      'More services: Deluge, rTorrent, Jackett, NZBHydra2, Tautulli, Pi-hole, AdGuard Home and others, 32 in all.',
+      'Opens magnet links and .torrent files from the browser.',
+      'Several dashboards you compose yourself, an encrypted backup file, and Wake-on-LAN.',
+      'Instant push notifications, if you host its backend.',
+    ],
+    differs: [
+      'A simpler app for everyone else at home: they sign in with their own Seerr account and see what is ready, Discover and their requests. You invite them with a link or a QR code.',
+      'TrueNAS you can manage, not only read: apps, snapshots, shares, settings and updates.',
+      'Dockge stacks and Nginx Proxy Manager hosts, which Dashboarr does not list.',
+      'Faults come with their fix: a stuck download offers another release, a disk with errors offers the scrub.',
+      'Its own Mac app, signed and notarized.',
+    ],
+    moving: [
+      'Cupola does not import Dashboarr\'s settings file: add each connection again with the same address and key. A local and a remote address become the home and away addresses of one connection.',
+      'Nothing changes on your server, so you can keep both apps while you decide.',
+      'Test each connection before you save it. If it fails, Cupola tells you why.',
+    ],
+    sources: [
+      { label: 'Dashboarr on GitHub', url: 'https://github.com/RenzoBeux/Dashboarr' },
+      { label: 'Dashboarr website and guide', url: 'https://renzobeux.github.io/Dashboarr/' },
+      { label: 'Dashboarr on the App Store', url: 'https://apps.apple.com/us/app/dashboarr/id6762170117' },
+      { label: 'Dashboarr on Google Play', url: 'https://play.google.com/store/apps/details?id=com.dashboarr.app' },
+    ],
+  },
+  {
+    id: 'atrium',
+    name: 'Atrium',
+    title: 'Atrium for iPhone? A free, open-source alternative · Cupola',
+    heading: 'Looking for Atrium on iPhone?',
+    description:
+      'There is no Atrium download for iPhone: it is an Android app. Cupola is free and open source too, on iPhone, iPad, Mac and Android, and reaches TrueNAS.',
+    lede: 'Atrium is an open-source app for Android, and its makers say there will be no iPhone download. Cupola is free and open source too, and runs on iPhone, iPad and Mac as well as Android. It covers fewer services than Atrium, but reaches TrueNAS, Dockge and Nginx Proxy Manager, which Atrium does not list.',
+    checked: '21 December 2026',
+    facts: [
+      {
+        label: 'Platforms',
+        them: 'Android. For iPhone there is only source code to build yourself, never run on a real device',
+        cupola: cupola.platforms,
+      },
+      {
+        label: 'Where you get it',
+        them: 'F-Droid, or the APK from GitHub',
+        cupola: 'Public TestFlight beta on iPhone, iPad and Mac; an APK on Android',
+      },
+      { label: 'Oldest system', them: 'Android 7', cupola: 'iOS 17, Android 7, macOS 12 (Apple silicon)' },
+      { label: 'Price', them: 'No price stated; a donation link', cupola: cupola.price },
+      { label: 'Source code', them: 'Open source, GPL-3.0 or later', cupola: cupola.source },
+      {
+        label: 'Media and requests',
+        them: 'Sonarr, Radarr, Lidarr, Bazarr, Navidrome, Ombi, Seerr (API key, or a Seerr, Jellyfin or Emby account)',
+        cupola: 'Sonarr, Radarr, Lidarr, Readarr, Bazarr, Seerr (API key, or a simpler app for household members, Plex accounts included)',
+      },
+      {
+        label: 'Download clients and indexers',
+        them: 'qBittorrent, Transmission, Deluge, rTorrent, aria2, slskd, SABnzbd, NZBGet, Prowlarr, Cleanuparr',
+        cupola: 'SABnzbd, NZBGet, qBittorrent, Transmission, Prowlarr',
+      },
+      {
+        label: 'Streaming',
+        them: 'Plex, Jellyfin and Emby libraries with remote control, Tautulli, Tracearr',
+        cupola: 'Jellyfin, Plex and Emby sessions and libraries, Tracearr',
+      },
+      {
+        label: 'Server and network',
+        them: 'Unraid, Glances, Beszel, dashdot, Gluetun, AdGuard Home, Technitium DNS, Speedtest Tracker, MySpeed, Gotify',
+        cupola: 'TrueNAS, Unraid, Dockge, Nginx Proxy Manager',
+      },
+    ],
+    ahead: [
+      'On F-Droid, with a build anyone can reproduce.',
+      'More services, 32 in all: Deluge, rTorrent, slskd, Ombi, Navidrome, Tautulli, AdGuard Home and others, a few of them in beta.',
+      'Controls playback on Plex, Jellyfin and Emby players.',
+      'Takes a shared magnet link or .torrent file, and exports your settings to a file.',
+      'Client certificates (mutual TLS), a SOCKS5 or HTTP proxy, and Wake-on-LAN.',
+    ],
+    differs: [
+      'On iPhone, iPad and Mac, as well as Android.',
+      'Reaches TrueNAS, Dockge and Nginx Proxy Manager.',
+      'A simpler app for everyone else at home: they sign in with their own Seerr account, Plex included, and see what is ready, Discover and their requests.',
+      'Faults come with their fix: a stuck download offers another release, a disk with errors offers the scrub.',
+    ],
+    moving: [
+      'Cupola does not import Atrium profiles: add each connection again with the same address and key. The LAN and WAN addresses become the home and away addresses of one connection.',
+      'Custom headers for your reverse proxy go in each connection\'s access settings.',
+      'Test each connection before you save it. If it fails, Cupola tells you why.',
+    ],
+    sources: [
+      { label: 'Atrium on GitHub', url: 'https://github.com/retransmit/Atrium' },
+      { label: 'Atrium\'s status page', url: 'https://github.com/retransmit/Atrium/blob/development/STATUS.md' },
+      { label: 'Atrium on F-Droid', url: 'https://f-droid.org/packages/app.atrium/' },
+    ],
+  },
 ];

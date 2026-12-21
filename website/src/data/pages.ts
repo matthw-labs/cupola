@@ -115,7 +115,7 @@ export const pages = {
     name: 'Alternatives',
     title: 'Cupola compared with nzb360, LunaSea, Ruddarr and more',
     heading: 'Cupola and the other apps.',
-    description: 'How Cupola compares with nzb360, Helmarr, LunaSea, Ruddarr and ArrMatey: platforms, price, source code and services, from each app\'s own pages.',
+    description: 'Cupola next to nzb360, Helmarr, LunaSea, Ruddarr, ArrMatey, Dashboarr and Atrium: platforms, price, source code and services, from each app\'s own pages.',
     light: 'lamp',
   },
   contribute: {
@@ -163,21 +163,27 @@ export const rivalPages: Page[] = rivals.map((r) => ({
 const serviceLight: Record<Category, LightId> = { Media: 'tos', Downloads: 'charge', Stream: 'sintel', Infrastructure: 'lamp' };
 
 // Where people search for a service in their own words, its page answers in
-// them. Seerr's searches ask for an iOS app or an APK, because Seerr itself
-// runs in the browser. Download clients are searched as "<client> android":
-// most of those people want the client itself, so the title says remote and
-// the description says the client stays on the server. Searches name Android
-// first and often ask for an APK, so the default does too.
-const serviceSearch: Partial<Record<string, Pick<Page, 'title' | 'description'>>> = {
+// them. Seerr's searches ask for an iOS app or an APK. Download clients are
+// searched as "<client> android": most of those people want the client itself,
+// so the title says remote and the description says the client stays on the
+// server. Searches name Android first and often ask for an APK, so the default
+// does too.
+const serviceSearch: Partial<Record<string, Pick<Page, 'title' | 'description'> & Partial<Pick<Page, 'heading'>>>> = {
   seerr: {
-    title: 'Seerr app for iOS and Android · Cupola',
+    title: 'Seerr app for iPhone and Android (APK) · Cupola',
+    heading: 'Seerr, on iPhone and Android.',
     description:
-      'Seerr runs in the browser; Cupola is a free, open-source app for it on iPhone, iPad, Android (APK) and Mac. Discover, requests and approvals, with Overseerr and Jellyseerr too.',
+      'A free, open-source app for Seerr, Overseerr and Jellyseerr on iPhone, iPad, Android (APK) and Mac. Discover, request, approve, and follow the download.',
   },
-  ...remote('qbittorrent', 'speed limits, categories, tags'),
   ...remote('transmission', 'labels, Slow mode'),
   ...remote('sabnzbd', 'history, servers'),
   ...remote('nzbget', 'history, feeds'),
+  qbittorrent: {
+    title: 'qBittorrent remote for Android and iPhone · Cupola',
+    heading: 'qBittorrent, on Android and iPhone.',
+    description:
+      'qBittorrent stays on your server; Cupola is a free, open-source remote for it on Android (APK), iPhone and Mac. Add magnets, set limits, fix stuck downloads.',
+  },
 };
 
 function remote(id: string, also: string): Record<string, Pick<Page, 'title' | 'description'>> {
@@ -190,13 +196,19 @@ function remote(id: string, also: string): Record<string, Pick<Page, 'title' | '
   };
 }
 
+/**
+ * Services whose page is written by hand, in src/pages/services/<id>.astro,
+ * because people search for them by name. The others share [id].astro.
+ */
+export const written = ['qbittorrent', 'seerr'];
+
 /** One page per service in the README, at /services/<id>/. */
 export const servicePages: Page[] = services().map((s) => ({
   path: `/services/${s.id}/`,
   slug: `service-${s.id}`,
   name: s.name,
   title: serviceSearch[s.id]?.title ?? `${s.name} app for Android and iPhone · Cupola`,
-  heading: `${s.name}, from your phone.`,
+  heading: serviceSearch[s.id]?.heading ?? `${s.name}, from your phone.`,
   description:
     serviceSearch[s.id]?.description ??
     `Manage ${s.name} from Android (APK), iPhone or Mac with Cupola, free and open source: what it can do, how to connect it, and how well it is tested.`,
