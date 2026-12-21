@@ -6,6 +6,10 @@ import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/network/route_poster.dart';
 import 'package:cupola/core/platform/secure_screen.dart';
 import 'package:cupola/core/widgets/service_tab_bar.dart';
+import 'package:cupola/features/deluge/presentation/deluge_overview_screen.dart';
+import 'package:cupola/features/deluge/presentation/deluge_screen.dart';
+import 'package:cupola/features/deluge/presentation/deluge_tab_screens.dart';
+import 'package:cupola/features/deluge/presentation/deluge_torrent_detail_screen.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/services/domain/wanted_view.dart';
 import 'package:cupola/features/services/presentation/service_bar_action.dart';
@@ -1453,6 +1457,33 @@ RouteBase _transmissionRoutes() => _serviceRoutes(
   },
 );
 
+/// Deluge. Born under the tab model, so there is nothing to forward from: four
+/// roots and the torrent page inside the Queue branch, as Transmission's.
+RouteBase _delugeRoutes() => _serviceRoutes(
+  ServiceKey.deluge,
+  roots: {
+    ServiceTab.overview: (state) =>
+        const DelugeOverviewScreen(topPadding: _serviceTabTopPadding),
+    ServiceTab.queue: (state) => const DelugeScreen(
+      showAppBar: false,
+      topPadding: _serviceTabTopPadding,
+    ),
+    ServiceTab.labels: (state) =>
+        const DelugeLabelsScreen(topPadding: _serviceTabTopPadding),
+    ServiceTab.session: (state) =>
+        const DelugeSessionScreen(topPadding: _serviceTabTopPadding),
+  },
+  inside: {
+    ServiceTab.queue: [
+      _page(
+        'torrent/:hash',
+        (state) =>
+            DelugeTorrentDetailScreen(hash: state.pathParameters['hash'] ?? ''),
+      ),
+    ],
+  },
+);
+
 /// Nginx Proxy Manager. Like Unraid it needs **no compatibility tail**: the
 /// only path it ever shipped is its bare root.
 ///
@@ -2165,6 +2196,7 @@ RouteBase _branchRootFor(NavTab tab) => switch (tab) {
       _nzbgetRoutes(),
       _unraidRoutes(),
       _transmissionRoutes(),
+      _delugeRoutes(),
       _npmRoutes(),
       _streamRoutes(ServiceKey.jellyfin),
       _streamRoutes(ServiceKey.plex),

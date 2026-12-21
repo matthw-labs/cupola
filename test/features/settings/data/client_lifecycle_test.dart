@@ -11,6 +11,7 @@ import 'package:cupola/features/jellyfin/presentation/jellyfin_provider.dart';
 import 'package:cupola/features/movies/data/radarr_service.dart';
 import 'package:cupola/features/music/data/lidarr_service.dart';
 import 'package:cupola/features/npm/presentation/npm_provider.dart';
+import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_provider.dart';
 import 'package:cupola/features/plex/presentation/plex_provider.dart';
 import 'package:cupola/features/prowlarr/presentation/prowlarr_provider.dart';
@@ -101,6 +102,10 @@ void main() {
         'transmission': (
           key: ServiceKey.transmission,
           read: (c) => c.read(transmissionClientProvider),
+        ),
+        'deluge': (
+          key: ServiceKey.deluge,
+          read: (c) => c.read(delugeClientProvider),
         ),
         'npm': (
           key: ServiceKey.nginxProxyManager,

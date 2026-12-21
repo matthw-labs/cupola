@@ -1,7 +1,7 @@
 /// What a row of a download client's own list is to In flight, read off the
 /// client's own fields.
 ///
-/// The four clients are one family and are read by one rule: a row is either
+/// The five clients are one family and are read by one rule: a row is either
 /// not in flight at all (seeding, or stopped on purpose), a transfer, or a
 /// fault, and a fault is never a row that silently drops out. Each reader
 /// below names the wire fields it decides on, so the rule can be checked
@@ -13,6 +13,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:cupola/core/utils/dot_separator.dart';
+import 'package:cupola/features/deluge/domain/models/deluge_models.dart';
 import 'package:cupola/features/nzbget/domain/models/nzbget_models.dart';
 import 'package:cupola/features/qbittorrent/domain/models/torrent.dart';
 import 'package:cupola/features/sabnzbd/domain/models/sabnzbd_models.dart';
@@ -134,6 +135,60 @@ InFlightReading? transmissionInFlight(
   }
   return const InFlightReading.moving();
 }
+
+/// A Deluge torrent (`web.update_ui`), or null when it is not in flight.
+///
+/// Decided on `state`, `message`, `tracker_status` and `is_finished`:
+///
+/// * `Error` is the daemon unable to go on, a disk that is gone, full or
+///   read-only among the reasons `message` gives. It stops the torrent whatever
+///   it was doing, so it is a fault on any row, a seeding one included.
+/// * Otherwise only a torrent that is not finished is in flight. `Paused` is
+///   somebody's stop and is held; `Queued` waits its turn behind the daemon's
+///   own limits.
+/// * A `Downloading` torrent whose tracker failed, with nobody connected and
+///   nothing moving ([DelugeTorrent.trackerProblem]), is a failure. The tracker
+///   error alone is not: Deluge reports the last announce of any one tracker.
+/// * A `Downloading` torrent with no rate is a stall once nothing has arrived
+///   for [stuckAfter], by [delugeIdleSince]. Deluge has no stall flag, so its
+///   clock is the only judge, and with no date the torrent is a transfer.
+InFlightReading? delugeInFlight(
+  DelugeTorrent torrent, {
+  required DateTime now,
+}) {
+  if (torrent.state == DelugeState.error) {
+    return InFlightReading.fault(
+      InFlightFault.failed,
+      reason: torrent.errorMessage,
+    );
+  }
+  if (torrent.isFinished) return null;
+  if (torrent.state == DelugeState.paused) return const InFlightReading.held();
+  if (!torrent.isIncoming) return null;
+  if (torrent.trackerProblem case final reason?) {
+    return InFlightReading.fault(InFlightFault.failed, reason: reason);
+  }
+  if (torrent.state == DelugeState.queued) {
+    return const InFlightReading.queued();
+  }
+  if (torrent.state == DelugeState.downloading && torrent.rateDownload <= 0) {
+    return _stuckOnceIdle(delugeIdleSince(torrent), now, unknownIsStuck: false);
+  }
+  return const InFlightReading.moving();
+}
+
+/// Since when a Deluge torrent has waited with nothing arriving: its last
+/// transfer, or its addition when it never had one, or the moment Cupola saw it
+/// start again ([DelugeTorrent.resumedDate]), whichever is latest.
+///
+/// The time it has been running (`active_time`) bounds the wait too, and is
+/// what saves a torrent resumed before Cupola was looking: one added a month
+/// ago and running for two minutes has waited two minutes, not a month.
+DateTime? delugeIdleSince(DelugeTorrent torrent) => idleSince(
+  lastActivity: torrent.lastTransferDate,
+  added: torrent.addedDate,
+  started: math.max(torrent.resumedDate, torrent.runningSince),
+);
 
 /// A qBittorrent torrent (`/api/v2/torrents/info`), or null when it is not in
 /// flight. Decided on `state`, the raw wire value, and on how long nothing

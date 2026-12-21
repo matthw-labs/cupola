@@ -2,7 +2,7 @@
 
 The leaf for a configured service that has never answered in this session: a glyph, a fact, an age, and the recovery.
 
-Rendered from `lib/core/widgets/service_offline_state.dart` by `test/design_catalog/service_offline_state_catalog_test.dart`. The plain leaf is used by TrueNAS, Unraid, SABnzbd, Transmission, NZBGet and Nginx Proxy Manager; `.failure` (below) by the surfaces that hold the error that failed.
+Rendered from `lib/core/widgets/service_offline_state.dart` by `test/design_catalog/service_offline_state_catalog_test.dart`. The plain leaf is used by TrueNAS, Unraid, SABnzbd, Transmission, Deluge, NZBGet and Nginx Proxy Manager; `.failure` (below) by the surfaces that hold the error that failed.
 
 ## Values
 

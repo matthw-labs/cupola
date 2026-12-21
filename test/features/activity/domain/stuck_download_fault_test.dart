@@ -158,10 +158,10 @@ void main() {
   });
 
   group('the ways out', () {
-    test('a torrent added by hand asks its client for peers again, on either '
+    test('a torrent added by hand asks its client for peers again, on any '
         'torrent client', () {
       // qBittorrent 5 and Transmission 4, live: a magnet nobody shares, no arr
-      // behind it. Both re-announce a torrent by hash; the two usenet clients
+      // behind it. Every torrent client re-announces a torrent by hash; the two usenet clients
       // have no such call.
       final byHand = _stuck(
         service: ServiceKey.qbittorrent,
@@ -172,18 +172,18 @@ void main() {
       expect(stuckActionsFor(byHand).primary, StuckAction.lookForPeers);
       expect(stuckActionsFor(byHand).secondary, [StuckAction.keepWaiting]);
 
-      final transmission = _stuck(
-        service: ServiceKey.transmission,
-        client: ServiceKey.transmission,
-        clientLabel: 'Transmission',
-        id: '89abcdef0123456789abcdef0123456789abcdef',
-        downloadId: null,
-      );
-      expect(canLookForPeers(transmission), isTrue);
-      expect(stuckActionsFor(transmission).primary, StuckAction.lookForPeers);
-      expect(stuckActionsFor(transmission).secondary, [
-        StuckAction.keepWaiting,
-      ]);
+      for (final service in [ServiceKey.transmission, ServiceKey.deluge]) {
+        final other = _stuck(
+          service: service,
+          client: service,
+          clientLabel: service.title,
+          id: '89abcdef0123456789abcdef0123456789abcdef',
+          downloadId: null,
+        );
+        expect(canLookForPeers(other), isTrue, reason: service.title);
+        expect(stuckActionsFor(other).primary, StuckAction.lookForPeers);
+        expect(stuckActionsFor(other).secondary, [StuckAction.keepWaiting]);
+      }
     });
 
     test('nobody has the file: another download first, then Remove and '

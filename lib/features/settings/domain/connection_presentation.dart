@@ -127,7 +127,7 @@ ConnectionPresentation describeConnection(
 
 /// What a refusal of [service]'s credential names as the thing refused:
 /// `key`, `token` (Plex), or `sign-in` for the services that take a username
-/// and a password.
+/// and a password, or a password alone.
 String refusedCredentialOf(ServiceKey service) {
   if (!service.usesApiKey) return kRefusedSignIn;
   return service == ServiceKey.plex ? 'token' : kRefusedCredential;

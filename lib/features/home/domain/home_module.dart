@@ -106,6 +106,7 @@ enum HomeModule {
       ServiceKey.readarr,
       ServiceKey.qbittorrent,
       ServiceKey.transmission,
+      ServiceKey.deluge,
       ServiceKey.sabnzbd,
       ServiceKey.nzbget,
     ],

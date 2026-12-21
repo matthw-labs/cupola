@@ -10,6 +10,7 @@ import 'package:cupola/core/utils/arr_activity_display.dart';
 import 'package:cupola/core/utils/arr_model_helpers.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/core/utils/episode_code.dart';
+import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_provider.dart';
 import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
 import 'package:cupola/features/sabnzbd/data/sabnzbd_client.dart';
@@ -225,8 +226,8 @@ class ServiceQueueItem {
   /// today; these are what the row is.
   MediaNames get names => _names ?? MediaNames.raw(title);
 
-  /// The download client's category (or Transmission's first label) on a
-  /// client's own row: which arr the name can be put to
+  /// The download client's category (or Transmission's first label, or
+  /// Deluge's one) on a client's own row: which arr the name can be put to
   /// ([arrForClientCategory]). Null on an \*arr row.
   final String? category;
 
@@ -276,7 +277,8 @@ class ServiceQueueItem {
   final bool held;
 
   /// Waiting its turn to download, with bytes still to come: in line at its
-  /// client (qBittorrent's `queuedDL`, Transmission's download wait, a
+  /// client (qBittorrent's `queuedDL`, Transmission's download wait, Deluge's
+  /// `Queued`, a
   /// SABnzbd `Queued` job, an NZBGet `QUEUED` group), or an \*arr record
   /// whose `status` is `queued` or `delay`. Not a fault, not held, and not
   /// moving ([isMoving]): it used to be counted as moving, so four transfers
@@ -294,11 +296,11 @@ class ServiceQueueItem {
 
   /// The speed of **this** transfer, in bytes a second, or null when the
   /// source says nothing. Distinct from [clientRateBytesPerSecond], the whole
-  /// client's: qBittorrent's `dlspeed` and Transmission's `rateDownload` are
-  /// per torrent. SABnzbd and NZBGet report a rate for the client only, so
-  /// they give it to the one job that is downloading when exactly one is,
-  /// and none otherwise. An \*arr row joined to a client row takes the
-  /// client row's. Never 0 for a figure nobody took.
+  /// client's: qBittorrent's `dlspeed`, Transmission's `rateDownload` and
+  /// Deluge's `download_payload_rate` are per torrent. SABnzbd and NZBGet
+  /// report a rate for the client only, so they give it to the one job that is
+  /// downloading when exactly one is, and none otherwise. An \*arr row joined
+  /// to a client row takes the client row's. Never 0 for a figure nobody took.
   final int? rateBytesPerSecond;
 
   /// The title's TMDB id on an \*arr row, from the movie Radarr (or the
@@ -324,9 +326,11 @@ class ServiceQueueItem {
   bool get isMoving => isActive && !queued && !isIdle;
 
   /// Whether this row's client dates the last byte it received (qBittorrent,
-  /// Transmission), so that its own clock, not a flag, decides a stall.
+  /// Transmission, Deluge), so that its own clock, not a flag, decides a stall.
   bool get measuresIdle =>
-      service == ServiceKey.qbittorrent || service == ServiceKey.transmission;
+      service == ServiceKey.qbittorrent ||
+      service == ServiceKey.transmission ||
+      service == ServiceKey.deluge;
 }
 
 /// Everything currently transferring, across every configured source.
@@ -497,6 +501,11 @@ List<Future<ServicesQueue>> _readDownloadClients(
       _readQueueSource(
         source,
         () => whole(_loadTransmissionQueueItems(ref, asked(source))),
+      ),
+    for (final source in watchMergeConnections(ref, ServiceKey.deluge))
+      _readQueueSource(
+        source,
+        () => whole(_loadDelugeQueueItems(ref, asked(source))),
       ),
     for (final source in watchMergeConnections(ref, ServiceKey.sabnzbd))
       _readQueueSource(
@@ -730,6 +739,11 @@ Future<List<UnnamedDownload>> _clientList(Ref ref, InstanceRef client) async {
           category: torrent.labels.firstOrNull,
         ),
     ],
+    ServiceKey.deluge => [
+      for (final torrent
+          in (await ref.watch(delugeClientForProvider(id)).snapshot()).torrents)
+        (id: torrent.hash, name: torrent.name, category: torrent.label),
+    ],
     ServiceKey.sabnzbd => [
       for (final slot
           in (await ref
@@ -751,7 +765,7 @@ Future<List<UnnamedDownload>> _clientList(Ref ref, InstanceRef client) async {
 /// of the clients answered.
 ///
 /// What a surface outside Home joins its \*arr records against
-/// ([joinDownloads]): Activity reads the same four clients, by the same rules
+/// ([joinDownloads]): Activity reads the same five clients, by the same rules
 /// (`download_client_faults.dart`), as In flight does. Read fresh, every
 /// connection through its own client: see [_readDownloadClients].
 Future<ServicesQueue> downloadClientQueues(Ref ref) async {
@@ -1115,6 +1129,73 @@ Future<List<ServiceQueueItem>> _loadTransmissionQueueItems(
   ];
 }
 
+/// Deluge's torrents, as in-flight items: the incoming ones, and any torrent in
+/// error. See [delugeInFlight] for the rule.
+Future<List<ServiceQueueItem>> _loadDelugeQueueItems(
+  Ref ref,
+  MergeConnection source,
+) async {
+  // As qBittorrent: the lens's list is the one the Deluge page holds.
+  final snapshot = source.isLens
+      ? await ref.read(delugeSnapshotProvider.future)
+      : await ref.watch(delugeClientForProvider(source.instanceId)).snapshot();
+  final now = ref.watch(stallClockProvider)();
+  final read = [
+    for (final torrent in snapshot.torrents)
+      if (delugeInFlight(torrent, now: now) case final reading?)
+        (torrent: torrent, reading: reading),
+  ];
+
+  // The rate is per torrent; the client's is their sum, carried on each of its
+  // rows and counted once.
+  final clientRate = read.fold<int>(
+    0,
+    (sum, row) => sum + row.torrent.rateDownload,
+  );
+
+  return [
+    for (final (:torrent, :reading) in read)
+      ServiceQueueItem(
+        service: ServiceKey.deluge,
+        id: torrent.hash,
+        title: torrent.name,
+        progress: torrent.progress,
+        // `total_wanted` leaves out the files that are skipped, and what is
+        // left is measured against it, so the pair is taken together or not
+        // at all. It is 0 until a magnet's metadata arrives.
+        doneBytes: torrent.totalWanted > 0
+            ? torrent.totalWanted - torrent.totalRemaining
+            : null,
+        totalBytes: torrent.totalWanted > 0 ? torrent.totalWanted : null,
+        // Negative is "no estimate", never a time.
+        etaSeconds: torrent.eta < 0 ? null : torrent.eta,
+        clientLabel: serviceWithConnection(
+          ServiceKey.deluge,
+          source.name,
+          joiner: ' ',
+        ),
+        clientService: ServiceKey.deluge,
+        instanceId: source.instanceId,
+        clientInstanceId: source.instanceId,
+        clientRateBytesPerSecond: clientRate,
+        fault: reading.fault,
+        warning: reading.reason,
+        held: reading.held,
+        queued: reading.queued,
+        rateBytesPerSecond: torrent.rateDownload,
+        stalledSince: reading.fault == null ? null : delugeIdleSince(torrent),
+        swarmSeeds: torrent.seedsInSwarm < 0 ? null : torrent.seedsInSwarm,
+        awaitingMetadata: torrent.fetchesMetadata,
+        detail: joinDisplayParts([
+          formatSpeed(torrent.rateDownload),
+          countedNoun(torrent.seedsConnected, 'seed', 'seeds'),
+        ]),
+        route: ServiceRoutes.delugeTorrent(torrent.hash),
+        category: torrent.label,
+      ),
+  ];
+}
+
 /// qBittorrent's "no estimate" sentinel, in seconds (100 days).
 ///
 /// Printed literally it reads `100 d left`, which is not an estimate: it is the
@@ -1364,6 +1445,7 @@ Future<_QueueRead> _loadServiceQueueItems(
     ServiceKey.seerr ||
     ServiceKey.qbittorrent ||
     ServiceKey.transmission ||
+    ServiceKey.deluge ||
     ServiceKey.bazarr ||
     ServiceKey.truenas ||
     ServiceKey.dockge ||
@@ -1727,6 +1809,7 @@ String? _queueTypeLabel(ServiceKey service) {
     ServiceKey.seerr ||
     ServiceKey.qbittorrent ||
     ServiceKey.transmission ||
+    ServiceKey.deluge ||
     ServiceKey.bazarr ||
     ServiceKey.truenas ||
     ServiceKey.dockge ||

@@ -164,6 +164,7 @@ void main() {
   for (final id in const [
     'qbittorrent.list',
     'transmission.queue',
+    'deluge.queue',
     'sabnzbd.queue',
     'nzbget.queue',
   ]) {

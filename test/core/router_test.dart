@@ -71,6 +71,10 @@ import 'package:cupola/features/bazarr/presentation/bazarr_library_screen.dart';
 import 'package:cupola/features/bazarr/presentation/bazarr_providers_screen.dart';
 import 'package:cupola/features/bazarr/presentation/bazarr_wanted_screen.dart';
 import 'package:cupola/features/discover/presentation/seerr_admin_screens.dart';
+import 'package:cupola/features/deluge/presentation/deluge_overview_screen.dart';
+import 'package:cupola/features/deluge/presentation/deluge_screen.dart';
+import 'package:cupola/features/deluge/presentation/deluge_tab_screens.dart';
+import 'package:cupola/features/deluge/presentation/deluge_torrent_detail_screen.dart';
 import 'package:cupola/features/dockge/presentation/dockge_terminal_screen.dart';
 import 'package:cupola/features/jellyfin/presentation/jellyfin_tab_screens.dart';
 import 'package:cupola/features/music/presentation/music_screen.dart';
@@ -874,6 +878,7 @@ void main() {
         ServiceRoutes.readarr: ServiceRoutes.readarrOverview,
         ServiceRoutes.qbittorrent: ServiceRoutes.qbittorrentOverview,
         ServiceRoutes.transmission: ServiceRoutes.transmissionOverview,
+        ServiceRoutes.deluge: ServiceRoutes.delugeOverview,
         ServiceRoutes.sabnzbd: ServiceRoutes.sabnzbdOverview,
         ServiceRoutes.nzbget: ServiceRoutes.nzbgetOverview,
       }.entries) {
@@ -1036,6 +1041,7 @@ void main() {
         for (final service in [
           ServiceKey.qbittorrent,
           ServiceKey.transmission,
+          ServiceKey.deluge,
           ServiceKey.sabnzbd,
           ServiceKey.nzbget,
         ]) {
@@ -1054,17 +1060,20 @@ void main() {
       },
     );
 
-    testWidgets('the two torrent clients carry Add in their band on every tab', (
-      tester,
-    ) async {
+    testWidgets('the three torrent clients carry Add in their band on every '
+        'tab', (tester) async {
       // Matt's decision: Add is a band action, not a Queue header button. It is
-      // asserted on every tab of both clients because the thing that goes wrong
+      // asserted on every tab of each client because the thing that goes wrong
       // is a client keeping a second Add on the page, which `findsOneWidget`
       // catches: one header action and one page button is two.
       final container = await _pumpRouter(tester);
       final router = container.read(routerProvider);
 
-      for (final service in [ServiceKey.qbittorrent, ServiceKey.transmission]) {
+      for (final service in [
+        ServiceKey.qbittorrent,
+        ServiceKey.transmission,
+        ServiceKey.deluge,
+      ]) {
         for (final tab in tabsFor(service)!) {
           router.go('/stack/${service.routeParam}/${tab.segment}');
           await tester.pumpAndSettle();
@@ -1111,6 +1120,7 @@ void main() {
         ServiceRoutes.readarrOverview: ReadarrOverviewScreen,
         ServiceRoutes.qbittorrentOverview: QbittorrentOverviewScreen,
         ServiceRoutes.transmissionOverview: TransmissionOverviewScreen,
+        ServiceRoutes.delugeOverview: DelugeOverviewScreen,
         ServiceRoutes.sabnzbdOverview: SabnzbdOverviewScreen,
         ServiceRoutes.nzbgetOverview: NzbgetOverviewScreen,
         ServiceRoutes.seerrOverview: SeerrOverviewScreen,
@@ -1273,6 +1283,21 @@ void main() {
 
         expect(router.state.uri.toString(), entry.value, reason: entry.key);
       }
+    });
+
+    testWidgets('a Deluge torrent link opens the torrent page', (tester) async {
+      final container = await _pumpRouter(tester);
+      final router = container.read(routerProvider);
+
+      router.go(ServiceRoutes.delugeTorrent('abcdef0123456789'));
+      await tester.pumpAndSettle();
+
+      expect(
+        router.state.uri.toString(),
+        ServiceRoutes.delugeTorrent('abcdef0123456789'),
+      );
+      expect(find.byType(DelugeTorrentDetailScreen), findsOneWidget);
+      expect(find.byType(NotConfiguredPlaceholder), findsOneWidget);
     });
 
     testWidgets('a Transmission torrent link opens the torrent page', (
@@ -2501,6 +2526,12 @@ void main() {
         ServiceTab.queue: find.byType(TransmissionScreen),
         ServiceTab.labels: find.byType(TransmissionLabelsScreen),
         ServiceTab.session: find.byType(TransmissionSessionScreen),
+      },
+      ServiceKey.deluge: {
+        ServiceTab.overview: find.byType(DelugeOverviewScreen),
+        ServiceTab.queue: find.byType(DelugeScreen),
+        ServiceTab.labels: find.byType(DelugeLabelsScreen),
+        ServiceTab.session: find.byType(DelugeSessionScreen),
       },
       ServiceKey.sabnzbd: {
         ServiceTab.overview: find.byType(SabnzbdOverviewScreen),

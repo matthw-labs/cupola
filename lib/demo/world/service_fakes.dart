@@ -171,6 +171,7 @@ ServiceFake serviceFakeFor(ServiceKey service) => switch (service) {
   ServiceKey.tracearr => const TracearrFake(),
   ServiceKey.qbittorrent => const QbittorrentFake(),
   ServiceKey.transmission => const TransmissionFake(),
+  ServiceKey.deluge => const DelugeFake(),
   ServiceKey.sabnzbd => const SabnzbdFake(),
   ServiceKey.nzbget => const NzbgetFake(),
   ServiceKey.truenas => const TrueNasFake(),

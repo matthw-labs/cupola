@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/features/activity/domain/stuck_download_fault.dart';
 import 'package:cupola/features/activity/presentation/widgets/stuck_action_taker.dart';
+import 'package:cupola/features/deluge/data/deluge_client.dart';
+import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/readarr/data/readarr_service.dart';
 import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
 import 'package:cupola/features/services/domain/in_flight.dart';
@@ -21,6 +23,17 @@ class _RecordingTransmission implements TransmissionClient {
 
   @override
   Future<void> reannounce(List<String> ids) async => reannounced.add(ids);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// The same, of a Deluge.
+class _RecordingDeluge implements DelugeClient {
+  final List<List<String>> reannounced = [];
+
+  @override
+  Future<void> reannounce(List<String> hashes) async => reannounced.add(hashes);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -74,20 +87,20 @@ class _HarnessState extends ConsumerState<_Harness>
 
 const _hash = '89abcdef0123456789abcdef0123456789abcdef';
 
-ServiceQueueItem _transmissionItem() => const ServiceQueueItem(
-  service: ServiceKey.transmission,
+ServiceQueueItem _torrentItem(ServiceKey client) => ServiceQueueItem(
+  service: client,
   id: _hash,
   title: 'Big Buck Bunny',
   progress: 0.47,
-  clientLabel: 'Transmission',
-  clientService: ServiceKey.transmission,
+  clientLabel: client.title,
+  clientService: client,
   clientInstanceId: '',
   downloadId: _hash,
   fault: InFlightFault.stalled,
 );
 
 void main() {
-  // The remedy is offered on both torrent clients now; this holds that the
+  // The remedy is offered on every torrent client; this holds that the
   // action goes to the client that was asked, with the torrent's own hash.
   testWidgets('Look for peers again reaches Transmission', (tester) async {
     final client = _RecordingTransmission();
@@ -100,7 +113,35 @@ void main() {
           ),
           transmissionClientProvider.overrideWith((ref) => client),
         ],
-        child: MaterialApp(home: _Harness(item: _transmissionItem())),
+        child: MaterialApp(
+          home: _Harness(item: _torrentItem(ServiceKey.transmission)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Look for peers again'));
+    await tester.pumpAndSettle();
+
+    expect(client.reannounced, [
+      [_hash],
+    ]);
+  });
+
+  testWidgets('Look for peers again reaches Deluge', (tester) async {
+    final client = _RecordingDeluge();
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
+          ...await settingsScopeOverrides(
+            configured: const [ServiceKey.deluge],
+          ),
+          delugeClientProvider.overrideWith((ref) => client),
+        ],
+        child: MaterialApp(
+          home: _Harness(item: _torrentItem(ServiceKey.deluge)),
+        ),
       ),
     );
     await tester.pumpAndSettle();

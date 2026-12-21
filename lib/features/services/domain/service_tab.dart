@@ -191,6 +191,15 @@ const Map<ServiceKey, List<ServiceTab>> serviceTabs = {
     ServiceTab.labels,
     ServiceTab.session,
   ],
+  // Labels is a plugin in Deluge, on by default in no install: the tab stays
+  // and says so, with the switch that turns it on, rather than a bar that
+  // changes shape with the server's plugins.
+  ServiceKey.deluge: [
+    ServiceTab.overview,
+    ServiceTab.queue,
+    ServiceTab.labels,
+    ServiceTab.session,
+  ],
   // Apps is a section of Prowlarr's own Settings page, not a tab
   // (decision 26, bonus rule 2).
   ServiceKey.prowlarr: [

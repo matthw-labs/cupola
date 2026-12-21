@@ -120,7 +120,7 @@ class StackScreen extends ConsumerWidget {
       ),
       child: AmbientScaffold(
         // No accent passed: the room on this screen is lit by the neutral lamp,
-        // like every room with no artwork. The fleet below is nineteen
+        // like every room with no artwork. The fleet below is twenty
         // services, and each is named by its mark and its title, never a hue.
         body: allUnconfigured
             ? NothingSetUpView(bottomPadding: bottomPadding)

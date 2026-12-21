@@ -184,6 +184,34 @@ void main() {
       );
     });
 
+    test('Deluge: the title of its own page, whatever follows the name', () {
+      for (final page in [
+        // 2.2.0, recorded.
+        '<html><head>\n    <title>Deluge WebUI 2.2.0</title></head></html>',
+        '<html><head><title>Deluge: Web UI 1.3.15</title></head></html>',
+      ]) {
+        expect(_answers(ServiceKey.deluge, _answer(200, page)), isTrue);
+      }
+      for (final stranger in [
+        '<title>Transmission Web Interface</title>',
+        '<title>Sign in</title><p>Deluge</p>',
+        '<title>Delugeous</title>',
+      ]) {
+        expect(
+          _answers(ServiceKey.deluge, _answer(200, stranger)),
+          isFalse,
+          reason: stranger,
+        );
+      }
+      expect(
+        _answers(
+          ServiceKey.deluge,
+          _answer(502, '<title>Deluge WebUI 2.2.0</title>'),
+        ),
+        isFalse,
+      );
+    });
+
     test('NZBGet: its own realm', () {
       expect(
         _answers(

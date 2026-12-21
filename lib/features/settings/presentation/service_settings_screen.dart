@@ -28,6 +28,7 @@ import 'package:cupola/core/widgets/failure_remedy.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:cupola/core/widgets/glass_app_bar.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
+import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/transmission/presentation/transmission_provider.dart';
 import 'package:cupola/features/qbittorrent/data/qbittorrent_client_provider.dart';
 import 'package:cupola/features/release_search/presentation/widgets/search_headroom_card.dart';
@@ -767,9 +768,14 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
     // again, even unchanged (the password was fixed on the daemon, not here).
     // Transmission's client stops asking after a refusal, so as not to spend
     // the daemon's allowed failures, and only a new client asks again.
+    // Deluge's does the same.
     if (service == ServiceKey.transmission) {
       ref.invalidate(transmissionClientProvider);
       ref.invalidate(transmissionClientForProvider);
+    }
+    if (service == ServiceKey.deluge) {
+      ref.invalidate(delugeClientProvider);
+      ref.invalidate(delugeClientForProvider);
     }
 
     // Offer to trust a self-signed certificate so the connection is
@@ -1163,14 +1169,14 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
                   onCheckAddress: _urlFocus.requestFocus,
                   onUseHttps: _useHttps,
                 )
-              else if (usesCredentials)
-                _buildUsernameField()
-              else
-                _buildApiKeyField(),
-              if (usesCredentials) ...[
+              else if (service.takesPasswordOnly)
+                _buildPasswordField()
+              else if (usesCredentials) ...[
+                _buildUsernameField(),
                 const SizedBox(height: AppSpacing.gutter),
                 _buildPasswordField(),
-              ],
+              ] else
+                _buildApiKeyField(),
               // The owner's access is an addition to a Tracearr that already
               // works: its sign-in goes through the saved connection's route.
               if (service == ServiceKey.tracearr && isConfigured) ...[
@@ -2523,17 +2529,20 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
   }
 
   Widget _buildPasswordField() {
+    // Optional beside a username, for a client that runs without a sign-in
+    // behind a proxy. Where the password is the whole sign-in, there is no
+    // such setup, and the field says whose password it wants.
+    final hint = service.takesPasswordOnly
+        ? 'The one its web page asks for'
+        : 'Optional';
     return Semantics(
       label: 'Password',
-      hint: 'Optional',
+      hint: hint,
       child: TextFormField(
         key: _passwordFieldKey,
         focusNode: _passwordFocus,
         controller: _passwordController,
-        decoration: const InputDecoration(
-          labelText: 'Password',
-          hintText: 'Optional',
-        ),
+        decoration: InputDecoration(labelText: 'Password', hintText: hint),
         keyboardType: TextInputType.visiblePassword,
         textInputAction: TextInputAction.done,
         // Same as the API-key field: the return key tests, it does not save.

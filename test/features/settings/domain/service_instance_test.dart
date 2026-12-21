@@ -44,6 +44,11 @@ const _onDisk = <ServiceKey, ({String url, String secret, String? username})>{
     secret: 'secure_transmission_password',
     username: 'transmission_username',
   ),
+  ServiceKey.deluge: (
+    url: 'deluge_url',
+    secret: 'secure_deluge_password',
+    username: null,
+  ),
   ServiceKey.nginxProxyManager: (
     url: 'npm_url',
     secret: 'secure_npm_password',

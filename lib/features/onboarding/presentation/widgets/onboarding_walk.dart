@@ -200,6 +200,8 @@ String walkInstruction(ServiceKey service) => service.usesApiKey
     // of its initialism, and `Plex token` its name.
     ? 'Enter the address and the ${service.credentialLabel}, '
           'then test.'
+    : service.takesPasswordOnly
+    ? 'Enter the address and the password, then test.'
     : 'Enter the address, then test.';
 
 /// The service's identity, now that the eyebrow's is neutral.
@@ -937,6 +939,18 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
               ? null
               : '${service.title} → ${service.credentialPath}',
           warningFor: service == ServiceKey.plex ? _plexTokenWarning : null,
+        ),
+      ] else if (service.takesPasswordOnly) ...[
+        SizedBox(height: widget.away.shown ? AppSpacing.gutter : AppSpacing.xs),
+        OnboardingField(
+          key: const ValueKey('password'),
+          label: 'Password',
+          controller: widget.passwordController,
+          isSecret: true,
+          focusNode: _credential,
+          action: TextInputAction.done,
+          onSubmitted: (_) => _submit(),
+          hint: 'The one its web page asks for',
         ),
       ] else ...[
         SizedBox(height: widget.away.shown ? AppSpacing.gutter : AppSpacing.xs),

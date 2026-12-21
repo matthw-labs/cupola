@@ -1030,6 +1030,37 @@ void main() {
       expect(find.text('Nothing to send yet.'), findsOneWidget);
     });
 
+    testWidgets('Deluge asks for an address and a password, and no username', (
+      tester,
+    ) async {
+      await _pumpOnboarding(tester);
+      await _openService(tester, 'Deluge');
+
+      expect(find.byType(TextField), findsNWidgets(2));
+      expect(find.text('Username'), findsNothing);
+      expect(
+        find.text('Enter the address and the password, then test.'),
+        findsOneWidget,
+      );
+      expect(
+        tester.widget<TextField>(find.byType(TextField).last).obscureText,
+        isTrue,
+      );
+
+      // The password is the last field, so its return key runs the test,
+      // which finds no address to send it to.
+      await tester.tap(find.byType(TextField).last);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<TextField>(find.byType(TextField).first)
+            .focusNode
+            ?.hasFocus,
+        isTrue,
+      );
+    });
+
     testWidgets('the address field stays clear of the keyboard', (
       tester,
     ) async {

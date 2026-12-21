@@ -1073,6 +1073,7 @@ ServiceKey? _clientServiceFor(ServiceQueueItem item) {
     final label when label.contains('sab') => ServiceKey.sabnzbd,
     final label when label.contains('nzbget') => ServiceKey.nzbget,
     final label when label.contains('transmission') => ServiceKey.transmission,
+    final label when label.contains('deluge') => ServiceKey.deluge,
     _ => null,
   };
 }

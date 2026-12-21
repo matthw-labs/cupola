@@ -157,6 +157,10 @@ class AppColors {
   /// Transmission red while clearing ΔE 10.8 from Readarr.
   static const Color transmission = DesignTokens.colorServiceTransmission;
 
+  /// Deluge blue: the brand value, used unchanged. Registry data like the rest
+  /// of the class; the interface never paints with it.
+  static const Color deluge = DesignTokens.colorServiceDeluge;
+
   /// Nginx Proxy Manager vermilion: the brand value, used unchanged.
   ///
   /// Unlike [transmission] and [plex] this one needed no adjustment: it sits

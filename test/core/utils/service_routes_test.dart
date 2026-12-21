@@ -219,6 +219,21 @@ void main() {
       );
     });
 
+    test('the Deluge tab roots are spelled by the tabs they mount', () {
+      for (final (route, tab) in [
+        (ServiceRoutes.delugeOverview, ServiceTab.overview),
+        (ServiceRoutes.delugeQueue, ServiceTab.queue),
+        (ServiceRoutes.delugeLabels, ServiceTab.labels),
+        (ServiceRoutes.delugeSession, ServiceTab.session),
+      ]) {
+        expect(route, '${ServiceRoutes.deluge}/${tab.segment}');
+      }
+      expect(
+        ServiceRoutes.delugeTorrent('abc123'),
+        '${ServiceRoutes.delugeQueue}/torrent/abc123',
+      );
+    });
+
     test('the SABnzbd tab roots are spelled by the tabs they mount', () {
       expect(
         ServiceRoutes.sabnzbdOverview,

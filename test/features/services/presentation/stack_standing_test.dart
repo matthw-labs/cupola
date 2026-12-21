@@ -61,8 +61,8 @@ void main() {
 
   group('StackHealth.sentenceAt(needYou:)', () {
     const health = StackHealth(
-      configured: 19,
-      answering: 19,
+      configured: 20,
+      answering: 20,
       degraded: 0,
       unreachable: 0,
       checking: 0,
@@ -72,21 +72,21 @@ void main() {
     test('the bands\' count takes the place of the faults count', () {
       expect(
         health.sentenceAt(DateTime(2026), needYou: 5),
-        '19 of 19 answering\u00A0· 5 need you',
+        '20 of 20 answering\u00A0· 5 need you',
       );
     });
 
     test('one service needing you is singular', () {
       expect(
         health.sentenceAt(DateTime(2026), needYou: 1),
-        '19 of 19 answering\u00A0· 1 needs you',
+        '20 of 20 answering\u00A0· 1 needs you',
       );
     });
 
     test('without the count, the line is as before', () {
       expect(
         health.sentenceAt(DateTime(2026)),
-        '19 of 19 answering\u00A0· 1 fault',
+        '20 of 20 answering\u00A0· 1 fault',
       );
     });
   });

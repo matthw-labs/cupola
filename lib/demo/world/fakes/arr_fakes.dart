@@ -3203,6 +3203,7 @@ Map<String, Object?> arrQueueRecord(
       'sabnzbd' => 'SABnzbd',
       'nzbget' => 'NZBGet',
       'transmission' => 'Transmission',
+      'deluge' => 'Deluge',
       _ => 'qBittorrent',
     },
     'indexer': _usenet(d) ? 'Atlas NZB' : 'Fjord Tracker',

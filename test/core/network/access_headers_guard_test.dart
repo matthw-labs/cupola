@@ -94,6 +94,7 @@ const _openers = [
   'SabnzbdClient',
   'NzbgetClient',
   'TransmissionClient',
+  'DelugeClient',
   'NpmClient',
   'UnraidClient',
   'JellyfinClient',

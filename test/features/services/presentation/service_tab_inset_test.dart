@@ -40,6 +40,8 @@ import 'package:cupola/features/discover/presentation/discover_provider.dart';
 import 'package:cupola/features/discover/presentation/library_calendar_provider.dart';
 import 'package:cupola/features/discover/presentation/seerr_admin_screens.dart';
 import 'package:cupola/features/dockge/domain/models/dockge_stack.dart';
+import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
+import 'package:cupola/features/deluge/presentation/deluge_tab_screens.dart';
 import 'package:cupola/features/dockge/presentation/dockge_provider.dart';
 import 'package:cupola/features/dockge/presentation/dockge_screen.dart';
 import 'package:cupola/features/dockge/presentation/dockge_terminal_screen.dart';
@@ -843,6 +845,30 @@ void main() {
           transmissionSessionProvider.overrideWith((ref) => _pending()),
         ],
         child: const TransmissionSessionScreen(topPadding: _hostedTopPadding),
+      );
+
+      expectClearsTheBar(tester, find.byType(ListRowsShimmer));
+    });
+
+    testWidgets('Deluge Labels starts below the tab bar', (tester) async {
+      await pumpHosted(
+        tester,
+        service: ServiceKey.deluge,
+        tab: ServiceTab.labels,
+        overrides: [delugeSnapshotProvider.overrideWith((ref) => _pending())],
+        child: const DelugeLabelsScreen(topPadding: _hostedTopPadding),
+      );
+
+      expectClearsTheBar(tester, find.byType(ListRowsShimmer));
+    });
+
+    testWidgets('Deluge Session starts below the tab bar', (tester) async {
+      await pumpHosted(
+        tester,
+        service: ServiceKey.deluge,
+        tab: ServiceTab.session,
+        overrides: [delugeSessionProvider.overrideWith((ref) => _pending())],
+        child: const DelugeSessionScreen(topPadding: _hostedTopPadding),
       );
 
       expectClearsTheBar(tester, find.byType(ListRowsShimmer));

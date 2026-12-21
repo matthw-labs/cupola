@@ -316,10 +316,12 @@ const Map<String, String> _excused = {
   'StreamOverviewScreen': _safeAreaOverview,
   'TracearrOverviewScreen': _overviewPage,
   'TransmissionOverviewScreen': _overviewPage,
+  'DelugeOverviewScreen': _overviewPage,
   'UnraidOverviewScreen': _overviewPage,
   'NzbgetScreen': _safeAreaDashboard,
   'SabnzbdScreen': _safeAreaDashboard,
   'TransmissionScreen': _safeAreaDashboard,
+  'DelugeScreen': _safeAreaDashboard,
   'SeriesScreen':
       'it hands topPadding straight to MediaBrowseScaffold, whose header adds '
       'the inset, as the Radarr Library case measures',

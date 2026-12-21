@@ -77,6 +77,7 @@ class ServiceRoutes {
   /// the segment that is *not* derivable from the enum name, so a hand-built
   /// path is a spelling nobody checks.
   static const transmission = '$stack/transmission';
+  static const deluge = '$stack/deluge';
   static const nginxProxyManager = '$stack/npm';
 
   /// The home of any service, by key.
@@ -532,8 +533,8 @@ class ServiceRoutes {
   // nothing the analyzer sees ties a spelling to its tab. A test does, one per
   // service.
   //
-  // The four do **not** share a bar the way the four \*arr do; qBittorrent has
-  // RSS where Transmission has Labels and Session, and the two Usenet clients
+  // The five do **not** share a bar the way the four \*arr do; qBittorrent has
+  // RSS where Transmission and Deluge have Labels, and the two Usenet clients
   // carry History; so there is no shared list to factor out here. What they do
   // share is the shape: Overview first, the queue that was the whole service
   // second, and the job detail pushed inside that Queue branch.
@@ -561,6 +562,17 @@ class ServiceRoutes {
   /// that opens a torrent's own facts, pushed from the row it belongs to.
   static const transmissionTorrentBase = '$transmissionQueue/torrent';
 
+  /// Deluge's four are Transmission's four, tab for tab, and like it there is
+  /// no legacy path to forward from: the service was born under the tab model.
+  static const delugeOverview = '$deluge/overview';
+  static const delugeQueue = '$deluge/queue';
+  static const delugeLabels = '$deluge/labels';
+  static const delugeSession = '$deluge/session';
+
+  /// One torrent, inside the Queue tab's branch, as the other two torrent
+  /// clients' is.
+  static const delugeTorrentBase = '$delugeQueue/torrent';
+
   /// SABnzbd and NZBGet both keep a History tab, and neither has a job detail:
   /// a queue slot and a history slot are each one row that expands, so both
   /// Queue branches are leaves like Transmission's.
@@ -570,7 +582,7 @@ class ServiceRoutes {
   static const sabnzbdServers = '$sabnzbd/servers';
   static const sabnzbdFeeds = '$sabnzbd/feeds';
 
-  /// NZBGet carries the widest bar of the four: five tabs, because the daemon
+  /// NZBGet carries the widest bar of the five: five tabs, because the daemon
   /// keeps its feeds and its log as first-class things the other three do not
   /// have.
   static const nzbgetOverview = '$nzbget/overview';
@@ -823,6 +835,11 @@ class ServiceRoutes {
   /// session id for one that has none yet).
   static String transmissionTorrent(String id) {
     return '$transmissionTorrentBase/$id';
+  }
+
+  /// A Deluge torrent's page, keyed by its info hash.
+  static String delugeTorrent(String hash) {
+    return '$delugeTorrentBase/$hash';
   }
 
   /// No `i` on the two Bazarr routes, and that is the honest shape rather than

@@ -48,6 +48,10 @@ abstract final class DesignTokens {
   /// 10.8).
   static const Color colorServiceTransmission = Color(0xFFE11D48);
 
+  /// Deluge Blue, the brand value unchanged. Registry data only: the interface
+  /// paints every service with the lamp.
+  static const Color colorServiceDeluge = Color(0xFF094491);
+
   /// SABnzbd Gold, a usenet client accent.
   static const Color colorServiceSabnzbd = Color(0xFFF0A800);
 

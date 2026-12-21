@@ -19,7 +19,7 @@ winding.
 | Source | Services |
 |---|---|
 | [Simple Icons](https://simpleicons.org) (CC0 1.0) | Radarr, Sonarr, qBittorrent, Transmission, Nginx Proxy Manager, Jellyfin, Emby |
-| Drawn from the project's own logo | Seerr, Lidarr, Readarr, Prowlarr, Bazarr, SABnzbd, NZBGet, Dockge, Tracearr |
+| Drawn from the project's own logo | Seerr, Lidarr, Readarr, Prowlarr, Bazarr, SABnzbd, NZBGet, Dockge, Tracearr, Deluge |
 | Drawn for Cupola, deliberately not the logo | TrueNAS, Unraid, Plex |
 
 The last three follow their owners' trademark policies. TrueNAS limits fair use
@@ -32,6 +32,11 @@ rule out.
 Tracearr's mark is the shield with a T of the project's logo, as one filled
 shape with the T cut out (`evenodd`) and without the radar arcs. The project is
 AGPL-3.0 and publishes no trademark guide.
+
+Deluge's mark is the drop with a wave inside of the project's logo, redrawn for
+this set with its own geometry and one wave where the logo has two, which holds
+at 18pt. Simple Icons has a Deluge icon too, but marks it GPL-3.0-only because
+it is traced from the project's own file, so it is not the source here.
 
 `plex_official.svg` is the Plex chevron (Simple Icons), kept for when that
 permission exists. It is not built into the font. If it ever is, it must stay

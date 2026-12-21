@@ -1,12 +1,12 @@
 # DownloadQueueTile
 
-One row of a download client's queue: name, state marker, percentage, a thin bar and a counting-down line, shared by qBittorrent, Transmission, SABnzbd and NZBGet.
+One row of a download client's queue: name, state marker, percentage, a thin bar and a counting-down line, shared by qBittorrent, Transmission, Deluge, SABnzbd and NZBGet.
 
 Rendered from `lib/core/widgets/download_queue_tile.dart`, with the qBittorrent mapping in `lib/features/qbittorrent/presentation/widgets/torrent_tile.dart`, by `test/design_catalog/download_queue_tile_catalog_test.dart`. Release names, sizes and rates in the catalog are illustrative.
 
 ## Values
 
-`DownloadQueueTile.inGroup` uses the surrounding group for the surface and horizontal inset. All four grouped Queues use this variant. Transmission also uses it in its Overview preview. The grouped title can wrap to two lines.
+`DownloadQueueTile.inGroup` uses the surrounding group for the surface and horizontal inset. All five grouped Queues use this variant. Transmission and Deluge also use it in their Overview preview. The grouped title can wrap to two lines.
 
 - Outer padding `AppSpacing.gutter` (16) horizontal × `AppSpacing.xs` (4) vertical. Plate: a `Material` in `surface` with a 1px `outlineVariant` side, `AppRadius.control`, inner padding `AppSpacing.l` (12). Selected: the client's accent (the lamp) at 8% with a 40% lamp side. The ink splash exists only when the row has a tap or long-press.
 - First line: title in `bodyMedium` w600, one line, ellipsised; `AppSpacing.m` (8); the state marker; 8; the percentage (glued, `62%`, through `formatPercent`: nearest whole percent, never `100%` before 100) in `labelMedium` w600 with tabular figures, in the primary ink (the client's accent is the lamp, which `ServiceTheme.onTint` resolves to ink), or `—` when the percentage is null; then the optional trailing `actions`. The title takes the free width while it keeps ten of its own em; past that, the marker and the percentage go under it at the trailing edge (`BesideOrBelow`), so a long label, or any label at a large text size, never starves the name. Under it, a label longer than the whole line ellipsises before the percentage does.
@@ -21,15 +21,15 @@ Rendered from `lib/core/widgets/download_queue_tile.dart`, with the qBittorrent 
 As qBittorrent maps them (the tone rule, applied once in `_toneFor`):
 
 - **Downloading**, **Fetching metadata**, **Checking**: `info`; the bar in blue, `↓` rate accented (ink) and `↑` rate neutral.
-- **Queued**: `info`, as queued is blue in every queue the app draws (an arr's, SABnzbd's, NZBGet's, Transmission's): in line, waiting its turn. No bar, and qBittorrent's unknown ETA prints `∞`.
+- **Queued**: `info`, as queued is blue in every queue the app draws (an arr's, SABnzbd's, NZBGet's, Transmission's, Deluge's): in line, waiting its turn. No bar, and qBittorrent's unknown ETA prints `∞`.
 - **Stuck** and **Error** (`warning`): a fault the client reported. An errored torrent draws no bar.
 - **Stopped** (neutral): a deliberate stop. It keeps its bar and prints no ETA.
 - **Seeding** (complete), `success`, no bar (a full bar would say "finishing").
 
 Across clients:
 
-- **Stale** (`sampleAge` set): the counting-down figures become *as of 6 min ago* (`formatDurationAge`), or *not updating* under a minute, where the age would read *just now* beside a band saying the figures stopped updating; the metrics (rates) are not drawn or spoken, since they stopped being true with the sample; after the lead when there is one (*Downloading · as of 6 min ago*: the state is still what the client last said, as the torrent rows keep their marker), and the bar keeps its position but drains to `onSurfaceVariant`. The four client queue pages pass it while they show their last read under a fault band or under the stale band they raise when no read has come back for a while (`FaultBand.stale`), as the time since that read came back (`ReadClock`, `lib/core/status/read_clock.dart`), and nowhere else.
-- **Transmission** prints the remaining size while downloading and *Ratio …* while seeding, and a blocking error (the client's own error string) or *Stuck* replaces the marker's label.
+- **Stale** (`sampleAge` set): the counting-down figures become *as of 6 min ago* (`formatDurationAge`), or *not updating* under a minute, where the age would read *just now* beside a band saying the figures stopped updating; the metrics (rates) are not drawn or spoken, since they stopped being true with the sample; after the lead when there is one (*Downloading · as of 6 min ago*: the state is still what the client last said, as the torrent rows keep their marker), and the bar keeps its position but drains to `onSurfaceVariant`. The five client queue pages pass it while they show their last read under a fault band or under the stale band they raise when no read has come back for a while (`FaultBand.stale`), as the time since that read came back (`ReadClock`, `lib/core/status/read_clock.dart`), and nowhere else.
+- **Transmission** and **Deluge** print the remaining size while downloading and *Ratio …* while seeding, and a blocking error (the client's own error string, and on Deluge its tracker's too) or *Stuck* replaces the marker's label.
 - **Usenet rows** (SABnzbd, NZBGet) carry a marker for actionable faults and no transfer-rate metrics: the state heads the second line as `subtitleLead`, in the app's words and never the client's raw ones (`Paused`, `PP_QUEUED`): SABnzbd *Downloading · 12 min · 1.2 GB left of 3.4 GB* (`sabnzbdStatusLabel`), NZBGet *Stopped · movies · 2.1 GB left* (`nzbgetGroupStageLabel`, then the category), or *progress unknown* with a null percentage and no bar, and `DownloadQueueActionsMenu` trails the first line.
 
 ## Consumer provides

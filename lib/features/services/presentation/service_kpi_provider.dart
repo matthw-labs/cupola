@@ -17,6 +17,8 @@ import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/duration_format.dart';
 import 'package:cupola/core/utils/percent_format.dart';
 import 'package:cupola/core/utils/string_utils.dart';
+import 'package:cupola/features/deluge/domain/models/deluge_models.dart';
+import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/bazarr/presentation/bazarr_provider.dart';
 import 'package:cupola/features/bazarr/domain/models/bazarr_models.dart';
@@ -129,6 +131,8 @@ final serviceKpiProvider = FutureProvider.autoDispose
           return _unraidKpis(ref);
         case ServiceKey.transmission:
           return _transmissionKpis(ref);
+        case ServiceKey.deluge:
+          return _delugeKpis(ref);
         case ServiceKey.nginxProxyManager:
           return _npmKpis(ref);
         case ServiceKey.tracearr:
@@ -225,6 +229,7 @@ List<ProviderOrFamily> serviceKpiSources(ServiceKey service) =>
         transmissionStatsProvider,
         transmissionTorrentsProvider,
       ],
+      ServiceKey.deluge => [delugeSnapshotProvider],
       ServiceKey.nginxProxyManager => [
         npmProxyHostsProvider,
         npmCertificatesProvider,
@@ -334,6 +339,7 @@ final serviceKpiForProvider = FutureProvider.autoDispose
           ref,
           key.instanceId,
         ),
+        ServiceKey.deluge => await _delugeKpisFor(ref, key.instanceId),
         ServiceKey.nginxProxyManager => await _npmKpisFor(ref, key.instanceId),
         ServiceKey.jellyfin || ServiceKey.emby => await _mediaBrowserKpisFor(
           ref,
@@ -1868,7 +1874,7 @@ ServiceKpi _usenetStatusKpi({
   tone: _faultIf(stoppedByDisk),
 );
 
-/// Transmission's rail, shaped like qBittorrent's so the two torrent clients
+/// Transmission's rail, shaped like qBittorrent's so the torrent clients
 /// read the same way in the matrix: `Download` first, flagged while bytes are
 /// actually moving, so the resting cell says "0 B/s" rather than a library
 /// total.
@@ -1925,6 +1931,64 @@ List<ServiceKpi> _transmissionKpisFrom(
     // qBittorrent's rail carries the same figure in the same place: a seedbox
     // that is doing exactly what it was asked to looks idle on a rail that
     // counts only what is downloading.
+    ServiceKpi(
+      label: 'Seeding',
+      value: formatCount(seeding),
+      icon: Symbols.upload_rounded,
+    ),
+    ServiceKpi(
+      label: 'Downloading',
+      value: formatCount(downloading),
+      icon: Symbols.download_rounded,
+    ),
+    ServiceKpi(
+      label: StateWord.stuck.label,
+      value: formatCount(stalled),
+      icon: Symbols.report_gmailerrorred_rounded,
+      tone: _faultIf(stalled > 0),
+    ),
+  ];
+}
+
+/// Deluge's rail, figure for figure Transmission's. One `web.update_ui` answer
+/// holds the speeds and the list, so the rail is one request.
+Future<List<ServiceKpi>> _delugeKpis(Ref ref) async =>
+    _delugeKpisFrom(await ref.watch(delugeSnapshotProvider.future));
+
+Future<List<ServiceKpi>> _delugeKpisFor(Ref ref, String instanceId) async =>
+    _delugeKpisFrom(
+      await ref.watch(delugeClientForProvider(instanceId)).snapshot(),
+    );
+
+List<ServiceKpi> _delugeKpisFrom(DelugeSnapshot snapshot) {
+  final torrents = snapshot.torrents;
+  final stats = snapshot.stats;
+  final downloading = torrents.where((t) => t.isIncoming).length;
+  final seeding = torrents.where((t) => t.state == DelugeState.seeding).length;
+  final stalled = torrents.where((t) => t.warning != null).length;
+  // Deluge counts no active torrents of its own, so this is the two rates of
+  // each: what is moving bytes either way.
+  final active = torrents
+      .where((t) => t.rateDownload > 0 || t.rateUpload > 0)
+      .length;
+
+  return [
+    ServiceKpi(
+      label: 'Download',
+      value: stats.downloadSpeedLabel,
+      icon: Symbols.south_rounded,
+      tone: _activityIf(stats.downloadSpeed > 0),
+    ),
+    ServiceKpi(
+      label: 'Upload',
+      value: stats.uploadSpeedLabel,
+      icon: Symbols.north_rounded,
+    ),
+    ServiceKpi(
+      label: 'Active',
+      value: formatCount(active),
+      icon: Symbols.bolt_rounded,
+    ),
     ServiceKpi(
       label: 'Seeding',
       value: formatCount(seeding),

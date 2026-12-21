@@ -602,6 +602,21 @@ const _allowed = <({String file, String literal, String reason})>[
         'reads "Look for peers again"',
   ),
   (
+    file: 'lib/features/deluge/presentation/deluge_screen.dart',
+    literal: 'reannounce',
+    reason: 'the same menu value, on Deluge\'s rows',
+  ),
+  (
+    file: 'lib/features/deluge/data/deluge_client.dart',
+    literal: 'web.connected',
+    reason: "the name of a method of Deluge's own API",
+  ),
+  (
+    file: 'lib/features/deluge/domain/models/deluge_models.dart',
+    literal: 'Paused',
+    reason: "Deluge's own word on the wire; the row reads \"Stopped\"",
+  ),
+  (
     file: 'lib/features/dockge/domain/models/dockge_agent.dart',
     literal: 'online',
     reason: "Dockge's own agent status, the wire default the model parses",

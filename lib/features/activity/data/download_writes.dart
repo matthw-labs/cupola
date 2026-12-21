@@ -4,6 +4,7 @@ library;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/features/activity/domain/download_page.dart';
+import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_provider.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_provider.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_provider.dart';
@@ -14,8 +15,8 @@ import 'package:cupola/features/transmission/presentation/transmission_provider.
 
 /// Stops [download] in its client, keeping what has arrived, or resumes it
 /// ([stopped] false): qBittorrent's stop and start, Transmission's
-/// `torrent-stop` and `torrent-start`, SABnzbd's and NZBGet's pause and
-/// resume of one job.
+/// `torrent-stop` and `torrent-start`, Deluge's pause and resume, SABnzbd's and
+/// NZBGet's pause and resume of one job.
 ///
 /// NZBGet edits a job by its NZBID, which a row does not carry when an
 /// \*arr named the job (its `drone` id): the client's groups are read to
@@ -37,6 +38,11 @@ Future<void> setDownloadStopped(
       final client = ref.read(
         transmissionClientForProvider(download.instanceId),
       );
+      stopped
+          ? await client.stop([download.id])
+          : await client.start([download.id]);
+    case ServiceKey.deluge:
+      final client = ref.read(delugeClientForProvider(download.instanceId));
       stopped
           ? await client.stop([download.id])
           : await client.start([download.id]);

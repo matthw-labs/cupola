@@ -290,7 +290,7 @@ final stackRowFaultProvider = Provider.autoDispose.family<String?, ServiceKey>((
 ///
 /// One verdict per service, derived once: the band line used to work this out
 /// inline while the header's strip counted reachability alone, so a page could
-/// open on nineteen green segments over a band saying `Radarr needs you`. Both
+/// open on twenty green segments over a band saying `Radarr needs you`. Both
 /// now read [stackServiceStandingProvider], so they cannot disagree.
 enum StackStanding {
   /// Answering, with nothing flagged on its figures or in Needs you.

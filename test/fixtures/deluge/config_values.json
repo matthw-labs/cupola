@@ -1,0 +1,35 @@
+{
+  "result": {
+    "download_location": "/downloads",
+    "move_completed": false,
+    "move_completed_path": "/downloads",
+    "max_download_speed": -1.0,
+    "max_upload_speed": -1.0,
+    "listen_ports": [
+      6881,
+      6891
+    ],
+    "random_port": true,
+    "upnp": true,
+    "natpmp": true,
+    "dht": true,
+    "utpex": true,
+    "lsd": true,
+    "enc_in_policy": 1,
+    "enc_out_policy": 1,
+    "max_connections_global": 200,
+    "max_connections_per_torrent": -1,
+    "max_active_downloading": 3,
+    "max_active_seeding": 5,
+    "max_active_limit": 8,
+    "dont_count_slow_torrents": false,
+    "queue_new_to_top": false,
+    "stop_seed_at_ratio": false,
+    "stop_seed_ratio": 2.0,
+    "remove_seed_at_ratio": false,
+    "add_paused": false,
+    "pre_allocate_storage": false
+  },
+  "error": null,
+  "id": 2
+}

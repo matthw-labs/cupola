@@ -173,6 +173,7 @@ class ServiceKpiPeek extends StatelessWidget {
     const byService = {
       ServiceKey.qbittorrent: 'Download',
       ServiceKey.transmission: 'Download',
+      ServiceKey.deluge: 'Download',
       ServiceKey.sabnzbd: 'Download',
       ServiceKey.nzbget: 'Download',
     };

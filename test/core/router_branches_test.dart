@@ -52,7 +52,7 @@ const _secondSeerr = ServiceInstance(
 /// case here loops over this list, so a service missing from it is a service
 /// whose branch order, nesting and detail placement nothing checks.
 ///
-/// Nineteen: TrueNAS joined the model with five tabs, its views are the query
+/// Twenty: TrueNAS joined the model with five tabs, its views are the query
 /// values of two of them.
 const List<ServiceKey> _tabbedServices = [
   ServiceKey.seerr,
@@ -63,6 +63,7 @@ const List<ServiceKey> _tabbedServices = [
   ServiceKey.bazarr,
   ServiceKey.qbittorrent,
   ServiceKey.transmission,
+  ServiceKey.deluge,
   ServiceKey.sabnzbd,
   ServiceKey.nzbget,
   ServiceKey.prowlarr,
@@ -79,7 +80,7 @@ const List<ServiceKey> _tabbedServices = [
 /// Every page pushed from inside a tab's branch, by the branch that owns it, in
 /// the order the router declares them.
 ///
-/// One table for all nineteen rather than one per record type, because the rule
+/// One table for all twenty rather than one per record type, because the rule
 /// is one rule: a page pushed *inside* its tab survives a switch away from the
 /// service and back, and a Hero still flies because the list it came from is
 /// under it on the same Navigator. Beside the branch it would be neither.
@@ -141,6 +142,8 @@ _tabDetailPaths = [
     tab: ServiceTab.queue,
     path: 'torrent/:hash',
   ),
+  // Deluge's, for the same reason.
+  (service: ServiceKey.deluge, tab: ServiceTab.queue, path: 'torrent/:hash'),
   (service: ServiceKey.prowlarr, tab: ServiceTab.indexers, path: 'indexer/:id'),
   (service: ServiceKey.jellyfin, tab: ServiceTab.libraries, path: 'item/:id'),
   (

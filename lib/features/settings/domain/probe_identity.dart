@@ -75,10 +75,10 @@ final class ProbeNotThisService extends ProbeIdentity {
 ///  * SABnzbd: `mode=version` answers `{"version": …}`.
 ///  * qBittorrent: `/api/v2/app/version` is text, `v` and a digit.
 ///  * Nginx Proxy Manager: `GET /api/` answers `{"status": "OK", "version"}`.
-///  * NZBGet, Transmission, Unraid: the envelope is the proof (JSON-RPC's
-///    `result` or `error`, Transmission's `result`, GraphQL's `data` or
-///    `errors`); their clients already refuse any other envelope as the API
-///    not being at the address.
+///  * NZBGet, Transmission, Deluge, Unraid: the envelope is the proof
+///    (JSON-RPC's `result` or `error`, Transmission's and Deluge's `result`,
+///    GraphQL's `data` or `errors`); their clients already refuse any other
+///    envelope as the API not being at the address.
 ///  * TrueNAS, Dockge: the WebSocket handshake and its framing are the proof,
 ///    so whatever their clients accepted is them.
 ProbeIdentity identifyProbeAnswer(ServiceKey service, Object? body) {
@@ -104,7 +104,8 @@ ProbeIdentity identifyProbeAnswer(ServiceKey service, Object? body) {
     ServiceKey.qbittorrent => _qbittorrent(body),
     ServiceKey.nginxProxyManager => _hasAny(body, const ['status', 'version']),
     ServiceKey.nzbget => _hasAny(body, const ['result', 'error']),
-    ServiceKey.transmission => _hasAny(body, const ['result']),
+    ServiceKey.transmission ||
+    ServiceKey.deluge => _hasAny(body, const ['result']),
     ServiceKey.unraid => _hasAny(body, const ['data', 'errors']),
     ServiceKey.truenas || ServiceKey.dockge => ProbeIdentity.matches,
   };
@@ -125,6 +126,9 @@ String? conventionalBasePath(ServiceKey service) => switch (service) {
   ServiceKey.qbittorrent => 'qbittorrent',
   ServiceKey.sabnzbd => 'sabnzbd',
   ServiceKey.nzbget => 'nzbget',
+  // Deluge's own word for it is the `base` of its `web.conf`, and the path in
+  // every proxy guide it publishes.
+  ServiceKey.deluge => 'deluge',
   ServiceKey.tracearr => 'tracearr',
   // Emby's `/emby` is the API's own prefix, which its client adds, and not a
   // path to put in front of the address. Plex and Nginx Proxy Manager do not

@@ -142,7 +142,7 @@ test's description. Seerr's own states are `SeerrBehaviour`s
 
 | Profile | Connections | Cases | Use it for |
 |---|---|---|---|
-| `p1` Full household | 12, including Radarr + Radarr 4K. Plex, Readarr, Transmission, NZBGet, Unraid and NPM are not set up. | e, a, f (Jellyfin files Elephants Dream under another TMDB id) | Every surface, and the design default. |
+| `p1` Full household | 12, including Radarr + Radarr 4K. Plex, Readarr, Transmission, Deluge, NZBGet, Unraid and NPM are not set up. | e, a, f (Jellyfin files Elephants Dream under another TMDB id) | Every surface, and the design default. |
 | `p2` Requester (Anna) | Seerr only, signed in with Anna's local account (REQUEST, 32) | d, c | Requester surfaces. See *Seerr accounts* for what the app holds today. |
 | `p2ViaJellyfin` (P2-J) | P2 on Seerr 3.5.0 with Jellyfin; Anna is the Jellyfin user Seerr imported | d, c | The Jellyfin sign-in and Quick Connect. |
 | `p2ViaPlex` (P2-P) | P2 on a Seerr set up with Plex (`mediaServerType` 1); Anna is a Plex user. No Plex connection | d, c | The plex.tv PIN and the Plex sign-in. |
@@ -157,7 +157,8 @@ test's description. Seerr's own states are `SeerrBehaviour`s
 
 `WorldConnections` also holds connections no profile configures, for a
 test that adds one with `withConnection`: World B's Readarr, NZBGet, Unraid,
-NPM, Tracearr (`tracearr` on `tower:3000`, watching the Jellyfin, the Plex and the Emby: its streams,
+NPM, Deluge (`deluge` on `tower:8112`, a password with no username, an installer
+added by hand and a short film it seeds; `DelugeFake`), Tracearr (`tracearr` on `tower:3000`, watching the Jellyfin, the Plex and the Emby: its streams,
 history, people and violations are the household's own, Anna's Sintel on the Jellyfin and on the Emby and
 Luca's Elephants Dream on the Plex, each with the item id the server itself gives it, from the recorded
 3.1.4 rows in `test/fixtures/tracearr/real_*.json`; `TracearrFake`) and Emby (`emby` on `tower:8096`, the
@@ -343,8 +344,8 @@ and the `404` an older release answers for a route it does not have.
   was not given are not modelled.
 - **Client faults in the world itself.** The world as written has none. A
   test adds one with `withDownloads`: `DownloadState.failed` is qBittorrent's
-  `error` and a Transmission local error (`error: 3`, the daemon's own
-  words), `missingFiles` is qBittorrent's `missingFiles`, and `heldByClient`
+  `error`, a Transmission local error (`error: 3`, the daemon's own
+  words) and Deluge's `Error` with its `message`, `missingFiles` is qBittorrent's `missingFiles`, and `heldByClient`
   is a SABnzbd slot `Paused` with an `ENCRYPTED` label (its arr says
   paused). On NZBGet, `failed` and `heldByClient` are a group whose `Health`
   is below its `CriticalHealth`, the second one `PAUSED` by the health

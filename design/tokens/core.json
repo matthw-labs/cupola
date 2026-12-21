@@ -58,6 +58,11 @@
         "$value": "#e11d48",
         "$description": "Transmission Crimson: walked off the brand red so it clears readarr (ΔE 10.8)."
       },
+      "deluge": {
+        "$type": "color",
+        "$value": "#094491",
+        "$description": "Deluge Blue, the brand value unchanged. Registry data only: the interface paints every service with the lamp."
+      },
       "sabnzbd": {
         "$type": "color",
         "$value": "#f0a800",

@@ -67,6 +67,18 @@ void main() {
     },
   );
 
+  test('Deluge has no username to say it had a password, and is marked all '
+      'the same', () async {
+    await prefs.setString('deluge_url', 'http://nas.lan:8112');
+    await secureStore.write(key: 'secure_deluge_password', value: 'pass');
+    secureStore.unreadable.add('secure_deluge_password');
+
+    final deluge = only(await service.loadSettings(), ServiceKey.deluge);
+
+    expect(deluge.unreadSecret, UnreadSecret.credential);
+    expect(deluge.isConfigured, isFalse);
+  });
+
   test('saving does not delete a key it could not read', () async {
     secureStore.unreadable.add('secure_radarr_api_key');
     final settings = await service.loadSettings();

@@ -18,6 +18,7 @@ import 'package:cupola/features/activity/domain/service_type.dart';
 import 'package:cupola/features/activity/domain/stuck_download_fault.dart';
 import 'package:cupola/features/activity/presentation/activity_provider.dart'
     show connectionArrServiceProvider;
+import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/home/data/home_live.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_provider.dart';
 import 'package:cupola/features/services/domain/dashboard_decision.dart';
@@ -111,6 +112,10 @@ mixin StuckActionTaker<T extends ConsumerStatefulWidget> on ConsumerState<T> {
               ref
                   .read(transmissionClientForProvider(torrent.instanceId))
                   .reannounce([torrent.id]),
+            ServiceKey.deluge =>
+              ref.read(delugeClientForProvider(torrent.instanceId)).reannounce([
+                torrent.id,
+              ]),
             _ =>
               ref
                   .read(qbittorrentServiceForProvider(torrent.instanceId))

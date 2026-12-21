@@ -31,7 +31,7 @@ Used on a desktop window 720 wide or more, for every service with a bar, TrueNAS
 
 ## Real bars
 
-The four *arr: `Overview · Library · Calendar · Queue · Wanted · History`. Seerr: `Overview · Requests · Issues · Discover · Users`. qBittorrent: `Overview · Queue · RSS`. Transmission: `Overview · Queue · Labels · Session`. Nginx Proxy Manager: `Overview · Proxy hosts · Certificates · Access lists · Audit log`. Every bar starts with Overview and holds at most six. TrueNAS: `Overview · Apps · Storage · Protection · System`. A service not in `serviceTabs` has no bar: `tabsFor` returns null and nothing is drawn.
+The four *arr: `Overview · Library · Calendar · Queue · Wanted · History`. Seerr: `Overview · Requests · Issues · Discover · Users`. qBittorrent: `Overview · Queue · RSS`. Transmission and Deluge: `Overview · Queue · Labels · Session` (Deluge's Labels stays when its Label plugin is off, and offers to turn it on). Nginx Proxy Manager: `Overview · Proxy hosts · Certificates · Access lists · Audit log`. Every bar starts with Overview and holds at most six. TrueNAS: `Overview · Apps · Storage · Protection · System`. A service not in `serviceTabs` has no bar: `tabsFor` returns null and nothing is drawn.
 
 ## States in the catalog
 

@@ -13,7 +13,7 @@
 library;
 
 /// Addresses, from the brief: everything on `nas.home.arpa`, one port each.
-/// The six World-B services live on `tower.home.arpa`.
+/// The seven World-B services live on `tower.home.arpa`.
 abstract final class WorldHosts {
   static const radarr = 'http://nas.home.arpa:7878';
   static const radarr4k = 'https://nas.home.arpa:7879';
@@ -66,6 +66,7 @@ abstract final class WorldHosts {
   static const emby = 'http://tower.home.arpa:8096';
   static const tracearr = 'http://tower.home.arpa:3000';
   static const nzbget = 'http://tower.home.arpa:6789';
+  static const deluge = 'http://tower.home.arpa:8112';
   static const unraid = 'https://tower.home.arpa';
   static const npm = 'http://tower.home.arpa:81';
 }
@@ -122,6 +123,7 @@ abstract final class WorldIds {
   static const emby = 'emby';
   static const tracearr = 'tracearr';
   static const transmission = 'transmission';
+  static const deluge = 'deluge';
   static const jellyfinCabin = 'jellyfin-cabin01';
   static const seerrCabin = 'seerr-cabin001';
   static const plexCabin = 'plex-cabin01';
@@ -843,12 +845,14 @@ enum DownloadState {
   stopped,
 
   /// The client cannot read or write the data: qBittorrent's `error`,
-  /// Transmission's local error. None of the world's own downloads is in this
-  /// state; a test adds one with `ConfigProfile.withDownloads`.
+  /// Transmission's local error, Deluge's `Error`. None of the world's own
+  /// downloads is in this state; a test adds one with
+  /// `ConfigProfile.withDownloads`.
   failed,
 
   /// The data is not where the client left it: qBittorrent's `missingFiles`,
-  /// Transmission's local error. Added the same way as [failed].
+  /// Transmission's local error, Deluge's `Error`. Added the same way as
+  /// [failed].
   missingFiles,
 
   /// The client paused the job itself and waits on a person: a SABnzbd slot
@@ -857,8 +861,8 @@ enum DownloadState {
   heldByClient,
 
   /// Somebody paused the download, with bytes still to come: qBittorrent's
-  /// `stoppedDL`, a stopped Transmission torrent, a SABnzbd slot `Paused`
-  /// with no label, an NZBGet group `PAUSED`. The arr's queue calls it
+  /// `stoppedDL`, a stopped Transmission or Deluge torrent, a SABnzbd slot
+  /// `Paused` with no label, an NZBGet group `PAUSED`. The arr's queue calls it
   /// paused. Added the same way as [failed].
   paused,
 }
@@ -866,7 +870,8 @@ enum DownloadState {
 /// One download of the world, as both the arr's queue and the client see it.
 ///
 /// [id] is the join: a qBittorrent hash (lower-case in qB, upper-case in the
-/// arr's `downloadId`), a SABnzbd `nzo_id`, a Transmission `hashString`.
+/// arr's `downloadId`), a SABnzbd `nzo_id`, a Transmission `hashString`, a
+/// Deluge torrent id.
 class WorldDownload {
   const WorldDownload({
     required this.id,
@@ -888,7 +893,8 @@ class WorldDownload {
   final String id;
   final String release;
 
-  /// `qbittorrent`, `sabnzbd` or `transmission`, a `ServiceKey` name.
+  /// `qbittorrent`, `sabnzbd`, `transmission` or `deluge`, a `ServiceKey`
+  /// name.
   final String client;
   final DownloadState state;
 
@@ -1073,6 +1079,29 @@ abstract final class WorldDownloads {
     onlyWithClient: true,
   );
 
+  /// What the household's Deluge on `tower` moves: an installer somebody added
+  /// by hand, and a short film it goes on seeding. No arr asked for either.
+  static const debianDeluge = WorldDownload(
+    id: 'd4e3f6a7b8c90a1b2c3d4e5f607182930a4b5c01',
+    release: 'debian-13.2.0-amd64-DVD-1.iso',
+    client: 'deluge',
+    state: DownloadState.downloading,
+    progress: 0.54,
+    size: (3.7 * _gb) ~/ 1,
+    speed: (5.6 * _mb) ~/ 1,
+    eta: Duration(minutes: 5),
+    onlyWithClient: true,
+  );
+  static const agent327Deluge = WorldDownload(
+    id: 'd4e3f6a7b8c90a1b2c3d4e5f607182930a4b5c02',
+    release: 'Agent.327.Operation.Barbershop.2017.1080p.WEB',
+    client: 'deluge',
+    state: DownloadState.seeding,
+    progress: 1,
+    size: (0.3 * _gb) ~/ 1,
+    onlyWithClient: true,
+  );
+
   /// The 18 finished Sonarr grabs that need a manual import: 12 WEB upgrades
   /// whose names say their episode, 6 tapes whose names do not.
   static final List<WorldDownload> blockedImports = [
@@ -1127,6 +1156,8 @@ abstract final class WorldDownloads {
     tearsOfSteelSeeding,
     ubuntu,
     nightShiftTransmission,
+    debianDeluge,
+    agent327Deluge,
     ...blockedImports,
   ];
 

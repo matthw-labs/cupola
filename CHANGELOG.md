@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Deluge, the twentieth service.** Add a Deluge 2 with the address of its Web UI and
+  its password and it gets four tabs, as Transmission has: Overview, Queue, Labels and
+  Session. A torrent opens with its Files and Trackers, a file takes its own priority,
+  and from the queue you can stop, resume, verify, move to the top, cap the speeds, look
+  for peers again or remove several at once. Its downloads join the others on Home and in
+  Activity, a stuck one says why in *Needs you*, and if Deluge's Label plugin is off you
+  can turn it on from the Labels tab.
+
 ## 1.4.0-beta
 
 TrueNAS becomes a console you can change things from, Unraid and the media servers

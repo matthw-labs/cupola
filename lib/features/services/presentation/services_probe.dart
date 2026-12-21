@@ -7,6 +7,7 @@ import 'package:cupola/core/api/api_client.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/network/host_reach.dart';
 import 'package:cupola/core/status/silence_clock.dart';
+import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/dockge/data/dockge_client.dart';
 import 'package:cupola/features/emby/data/emby_client.dart';
 import 'package:cupola/features/jellyfin/data/jellyfin_client.dart';
@@ -643,6 +644,20 @@ Future<String?> _loadVersion(
     final client = ref.watch(transmissionClientForProvider(instance.id));
     // Two hops on a cold client: the 409 handshake, then the real call, so
     // this gets the same headroom as qBittorrent's login-then-version pair.
+    return _versionOrNull(
+      client.version,
+      timeout: const Duration(seconds: 8),
+      close: () {},
+    );
+  }
+
+  if (service == ServiceKey.deluge) {
+    // The connection's own client, for the reason SABnzbd's is, and because it
+    // keeps the hour-long session it signed in for, and a password it was
+    // refused with, which is asked once and not on every tick.
+    final client = ref.watch(delugeClientForProvider(instance.id));
+    // Up to three hops on a cold client: the sign-in, whether the Web UI has a
+    // daemon behind it, then the daemon's version.
     return _versionOrNull(
       client.version,
       timeout: const Duration(seconds: 8),

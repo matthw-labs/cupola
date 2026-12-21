@@ -205,6 +205,7 @@ void main() {
       WorldConnections.jellyfin,
       WorldConnections.plex,
       WorldConnections.transmission,
+      WorldConnections.deluge,
       WorldConnections.nzbget,
       WorldConnections.unraid,
       WorldConnections.npm,

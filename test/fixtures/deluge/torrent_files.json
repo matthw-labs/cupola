@@ -1,0 +1,36 @@
+{
+  "result": {
+    "file_progress": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "files": [
+      {
+        "index": 0,
+        "path": "pack/sub/c.nfo",
+        "size": 4096,
+        "offset": 0
+      },
+      {
+        "index": 1,
+        "path": "pack/a.mkv",
+        "size": 6291456,
+        "offset": 4096
+      },
+      {
+        "index": 2,
+        "path": "pack/b.srt",
+        "size": 40960,
+        "offset": 6295552
+      }
+    ],
+    "file_priorities": [
+      4,
+      4,
+      4
+    ]
+  },
+  "error": null,
+  "id": 5
+}

@@ -17,6 +17,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
+import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/discover/domain/library_calendar.dart'
     show CalendarKind;
 import 'package:cupola/features/discover/presentation/discover_provider.dart';
@@ -50,6 +51,7 @@ List<ProviderOrFamily> dashboardSourcesOf(ServiceKey service) =>
     switch (service) {
       ServiceKey.qbittorrent => [allTorrentsProvider],
       ServiceKey.transmission => [transmissionTorrentsProvider],
+      ServiceKey.deluge => [delugeSnapshotProvider],
       ServiceKey.sabnzbd => [sabnzbdQueueProvider],
       ServiceKey.nzbget => [nzbgetQueueProvider, nzbgetStatusProvider],
       // The lens's list, every other Seerr's, which the region reads too, the

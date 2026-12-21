@@ -215,6 +215,13 @@ class SettingsService {
       secureApiKey: 'secure_transmission_password',
       username: 'transmission_username',
     ),
+    // No `username`: the Web UI signs in with a password alone
+    // (`takesPasswordOnly`).
+    ServiceKey.deluge: _ServiceStorageKeys(
+      url: 'deluge_url',
+      legacyApiKey: '',
+      secureApiKey: 'secure_deluge_password',
+    ),
     // Keyed `npm_*` to match `routeParam`, so a storage key, a route segment
     // and a fixture directory all spell the service the same way.
     ServiceKey.nginxProxyManager: _ServiceStorageKeys(
@@ -539,7 +546,7 @@ class SettingsService {
 
     // Only the values with no `ServiceKey` to hang them on are named here;
     // everything per-service is folded in below, through the same registry that
-    // produced it. Naming all 19 services a third time in a constructor literal
+    // produced it. Naming all 20 services a third time in a constructor literal
     // is the hazard `copyWithCredentials` was written to kill; see its doc.
     var model = SettingsModel(
       plexClientId: plexClientId,
@@ -630,9 +637,13 @@ class SettingsService {
   /// [instance], marked with the secret this load could not read.
   ServiceInstance _markUnread(ServiceInstance instance) {
     // A sign-in service with no username ran without one (behind a proxy
-    // that does the signing in), so it had no password to lose.
+    // that does the signing in), so it had no password to lose. One that
+    // takes a password alone never has a username to say so with, and always
+    // had a password.
     if (instance.credential.isEmpty &&
-        (instance.service.usesApiKey || instance.username.isNotEmpty) &&
+        (instance.service.usesApiKey ||
+            instance.service.takesPasswordOnly ||
+            instance.username.isNotEmpty) &&
         instance.account == null &&
         _forgottenSecrets().contains(instance.id)) {
       return instance.withUnreadSecret(UnreadSecret.credential);

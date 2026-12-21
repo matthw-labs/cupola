@@ -47,6 +47,7 @@ Audience audienceOf(Iterable<AudienceConnection> connections) {
           ServiceKey.lidarr ||
           ServiceKey.qbittorrent ||
           ServiceKey.transmission ||
+          ServiceKey.deluge ||
           ServiceKey.bazarr ||
           ServiceKey.truenas ||
           ServiceKey.dockge ||

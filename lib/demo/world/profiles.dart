@@ -158,6 +158,14 @@ abstract final class WorldConnections {
     WorldHosts.transmission,
   );
 
+  /// Deluge on `tower`: a password and no username, which is all its Web UI
+  /// has.
+  static final deluge = _api(
+    WorldIds.deluge,
+    ServiceKey.deluge,
+    WorldHosts.deluge,
+  );
+
   /// The cabin's Jellyfin, named by the user: in no profile, for a test that
   /// adds it with `ConfigProfile.withConnection` beside the unnamed one at
   /// home: two of a media server, one of them nobody named.
@@ -304,7 +312,7 @@ abstract final class Profiles {
     summary:
         'Seerr, Jellyfin, Radarr, Radarr 4K, Sonarr, Lidarr, Bazarr, Prowlarr, '
         'qBittorrent, SABnzbd, TrueNAS and Dockge, all answering. Plex, '
-        'Readarr, Transmission, NZBGet, Unraid and NPM not set up.',
+        'Readarr, Transmission, Deluge, NZBGet, Unraid and NPM not set up.',
     cases: const {
       ConfigCase.severalInstances,
       ConfigCase.notSetUp,
