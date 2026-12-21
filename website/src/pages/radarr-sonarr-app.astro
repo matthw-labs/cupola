@@ -1,11 +1,12 @@
 ---
 import Guide from '../layouts/Guide.astro';
+import Shots from '../components/Shots.astro';
 import { pick } from '../data/faq';
 ---
 <Guide
   page="arr"
   lede="Yes. Cupola is a free, open-source app for Radarr, Sonarr, Lidarr and Readarr on iPhone, Android and Mac. Your library, calendar, queue and releases, on your phone."
-  screen="title"
+  shot="library"
   services={['radarr', 'sonarr', 'lidarr', 'readarr', 'bazarr', 'prowlarr']}
   questions={pick('arrApp', 'account', 'away', 'certs', 'free')}
   related={['seerr', 'downloads', 'install']}
@@ -18,6 +19,8 @@ import { pick } from '../data/faq';
     <li><strong>Fix what got stuck.</strong> Manual import for misnamed files, and a search for anything wanted.</li>
     <li><strong>Change your mind.</strong> Toggle monitoring, switch the quality profile, or delete, with or without the files.</li>
   </ul>
+
+  <Shots items={[{ id: 'radarr', caption: 'Radarr' }, { id: 'sonarr', caption: 'Sonarr' }, { id: 'title', caption: 'A title' }, { id: 'prowlarr', caption: 'Prowlarr' }]} />
 
   <h2>Seasons, artists and authors</h2>
   <p>Series open on their seasons and episodes, each with its own search. Artists and authors get a page with every album or book. Bazarr and Prowlarr sit alongside.</p>

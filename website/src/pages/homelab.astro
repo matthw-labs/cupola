@@ -1,16 +1,19 @@
 ---
 import Guide from '../layouts/Guide.astro';
+import Shots from '../components/Shots.astro';
 import { pick } from '../data/faq';
 ---
 <Guide
   page="homelab"
+  shot="truenas"
   lede="Your media apps run on a server, and Cupola reaches it too: TrueNAS, Unraid, Dockge and Nginx Proxy Manager, in the same app."
   services={['truenas', 'unraid', 'dockge', 'nginx_proxy_manager']}
   questions={pick('away', 'certs', 'tested')}
-  related={['downloads', 'stream', 'contribute']}
+  related={['away', 'downloads', 'contribute']}
 >
   <h2>The whole lab on one screen</h2>
   <p>The Stack tab shows every service and which ones need a look. A stopped container or a failing disk lands in <em>Needs you</em>, next to stuck downloads, with the fix.</p>
+  <Shots items={[{ id: 'stack', caption: 'Stack' }, { id: 'dockge', caption: 'Dockge' }, { id: 'unraid', caption: 'Unraid' }, { id: 'nginx_proxy_manager', caption: 'Nginx Proxy Manager' }]} />
 
   <h2>TrueNAS</h2>
   <p>A full console: pools, disks, datasets, snapshots, shares, apps, virtual machines, replication, tasks, reports and users. Change its settings in one form that asks before it applies them, try a network interface for 60 seconds before you keep it, and install an update. A disk with errors offers the scrub that repairs it.</p>

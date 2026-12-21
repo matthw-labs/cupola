@@ -3,7 +3,7 @@
 // related links all read from here.
 import type { LightId } from './titles';
 import { rivals } from './rivals';
-import { services, type Category } from '../lib/repo';
+import { ServiceCount, services, type Category } from '../lib/repo';
 
 export interface Page {
   path: string;
@@ -33,7 +33,7 @@ export const pages = {
     slug: 'services',
     name: 'Services',
     title: 'Cupola services: Radarr, Sonarr, Seerr, qBittorrent, TrueNAS',
-    heading: 'Nineteen services, tested honestly.',
+    heading: `${ServiceCount()} services, tested honestly.`,
     description: 'Every service Cupola connects to, what it can do with each, how it signs in, and whether it has been verified against a real, running instance.',
     light: 'lamp',
   },
@@ -43,7 +43,7 @@ export const pages = {
     name: 'Install',
     title: 'Install Cupola on iPhone, Android, Mac, Windows and Linux',
     heading: 'Get Cupola on every device you use.',
-    description: 'How to install Cupola: the TestFlight beta on iPhone, iPad and Mac, the APK on Android, the dmg, Windows and Linux builds, building from source, and what you need first.',
+    description: 'Install Cupola: the TestFlight beta on iPhone, iPad and Mac, the APK on Android, the dmg, Windows and Linux builds. No server at hand? It opens a demo home.',
     light: 'spring',
   },
   privacy: {
@@ -95,9 +95,9 @@ export const pages = {
     path: '/jellyfin-plex/',
     slug: 'jellyfin-plex',
     name: 'Jellyfin and Plex',
-    title: 'Jellyfin and Plex sessions from your phone · Cupola',
+    title: 'Jellyfin, Plex and Emby sessions on your phone · Cupola',
     heading: 'Who is watching, and why it is transcoding.',
-    description: 'See who is watching on Jellyfin and Plex, why a stream transcodes, and pause, stop or message a session from your phone. Libraries, devices and tasks too.',
+    description: 'See who is watching on Jellyfin, Plex and Emby, why a stream transcodes, and pause, stop or message a session from your phone. Libraries, devices and tasks too.',
     light: 'sintel',
   },
   homelab: {
@@ -118,6 +118,24 @@ export const pages = {
     description: 'Cupola next to nzb360, Helmarr, LunaSea, Ruddarr, ArrMatey, Dashboarr and Atrium: platforms, price, source code and services, from each app\'s own pages.',
     light: 'lamp',
   },
+  away: {
+    path: '/away-from-home/',
+    slug: 'away-from-home',
+    name: 'Away from home',
+    title: 'Radarr, Sonarr and your NAS away from home · Cupola',
+    heading: 'Your server, away from home.',
+    description: 'How to reach Radarr, Sonarr, Jellyfin and your NAS from your phone when you are out: Tailscale, WireGuard, a reverse proxy or a Cloudflare Tunnel, step by step.',
+    light: 'cosmos',
+  },
+  changelog: {
+    path: '/changelog/',
+    slug: 'changelog',
+    name: 'What\'s new',
+    title: 'What\'s new in Cupola: release notes',
+    heading: 'What\'s new in Cupola.',
+    description: 'The notes of every Cupola release, from the latest back to 1.0: what was added, changed and fixed, and how to hear about the next one.',
+    light: 'sprite',
+  },
   contribute: {
     path: '/contribute/',
     slug: 'contribute',
@@ -133,7 +151,7 @@ export const pages = {
     name: 'Press kit',
     title: 'Press kit · Cupola',
     heading: 'Writing about Cupola?',
-    description: 'Cupola described in a line and in a paragraph, the mark, the tagline, and the facts worth checking.',
+    description: 'Cupola described in a line and in a paragraph, screenshots to download, the mark, the tagline, and the facts worth checking.',
     light: 'lamp',
   },
   credits: {

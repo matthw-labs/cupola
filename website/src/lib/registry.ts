@@ -7,6 +7,7 @@
 // changes fails the build here.
 import { readFileSync } from 'node:fs';
 import { inRepo } from './paths';
+import { services } from './repo';
 
 const SOURCE = 'lib/features/settings/domain/service_key.dart';
 const CONSTANTS = [
@@ -59,7 +60,7 @@ function switchOf(getter: string): Map<string, Value> {
     const value = literal(arm[2], getter);
     for (const key of arm[1].matchAll(/ServiceKey\.(\w+)/g)) out.set(key[1], value);
   }
-  if (out.size !== 19) throw new Error(`${SOURCE}: ${getter} covers ${out.size} services, not 19`);
+  if (out.size !== services().length) throw new Error(`${SOURCE}: ${getter} covers ${out.size} services, not the README's ${services().length}`);
   return out;
 }
 

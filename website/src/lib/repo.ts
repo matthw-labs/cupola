@@ -77,10 +77,23 @@ export function services(): Service[] {
       note: mark ? footnotes.get(mark) : undefined,
     });
   }
-  if (out.length !== 19) throw new Error(`README: expected 19 services, read ${out.length}`);
+  // The README's first lines say how many there are: a row this reader missed,
+  // or a count nobody updated, fails here.
+  const said = Number(md.match(/\*\*(\d+) services\./)?.[1]);
+  if (out.length !== said) throw new Error(`README: says ${said} services, its tables list ${out.length}`);
   cache = out;
   return out;
 }
+
+const ONES = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty'];
+
+/** How many services there are, in words, as the copy writes it: "nineteen". */
+export const serviceCount = (): string => {
+  const n = services().length;
+  return n < 20 ? ONES[n] : [TENS[Math.floor(n / 10)], ONES[n % 10]].filter(Boolean).join('-');
+};
+export const ServiceCount = (): string => serviceCount().replace(/^./, (c) => c.toUpperCase());
 
 export const serviceNamed = (name: string) => {
   const s = services().find((x) => x.name === name);

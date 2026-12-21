@@ -3,6 +3,8 @@
 // is not on those pages it is left out rather than guessed. Re-check every
 // row before changing `checked`.
 
+import { ServiceCount, serviceCount } from '../lib/repo';
+
 export interface Fact {
   label: string;
   them: string;
@@ -180,7 +182,7 @@ export const rivals: Rival[] = [
     title: 'A Ruddarr alternative, also on Android · Cupola',
     heading: 'Comparing Ruddarr and Cupola.',
     description:
-      'Ruddarr covers Radarr and Sonarr on iOS 26. Cupola covers nineteen services, runs on Android and iOS 17, and is free with no subscription.',
+      `Ruddarr covers Radarr and Sonarr on iOS 26. Cupola covers ${serviceCount()} services, runs on Android and iOS 17, and is free with no subscription.`,
     lede: 'Ruddarr is a polished, open-source app for Radarr and Sonarr on iPhone and iPad, from iOS 26. Cupola covers seventeen more services, runs on Android and older iPhones, and is free with nothing to subscribe to.',
     checked: '8 December 2026',
     facts: [
@@ -196,7 +198,7 @@ export const rivals: Rival[] = [
       {
         label: 'Services',
         them: 'Radarr and Sonarr',
-        cupola: 'Nineteen: Radarr, Sonarr, Lidarr, Readarr, Bazarr, Seerr, Prowlarr, four download clients, Jellyfin, Plex, Emby, Tracearr and the server underneath',
+        cupola: `${ServiceCount()}: Radarr, Sonarr, Lidarr, Readarr, Bazarr, Seerr, Prowlarr, four download clients, Jellyfin, Plex, Emby, Tracearr and the server underneath`,
       },
       { label: 'Languages', them: 'English and seven more', cupola: 'English only' },
     ],
@@ -206,7 +208,7 @@ export const rivals: Rival[] = [
       'A long App Store record: 4.9 out of 5 from 798 ratings when we checked.',
     ],
     differs: [
-      'Nineteen services instead of two: Seerr, Lidarr, Bazarr, Prowlarr, download clients, Jellyfin, Plex, Emby, Tracearr and your server.',
+      `${ServiceCount()} services instead of two: Seerr, Lidarr, Bazarr, Prowlarr, download clients, Jellyfin, Plex, Emby, Tracearr and your server.`,
       'On Android too, and on iPhones back to iOS 17.',
       'Notifications are free: your phone checks your services itself.',
       'Family members can request with their own Seerr account.',
@@ -227,7 +229,7 @@ export const rivals: Rival[] = [
     title: 'An ArrMatey alternative for iPhone, Android and Mac · Cupola',
     heading: 'Comparing ArrMatey and Cupola.',
     description:
-      'ArrMatey is on Android, and on iPhone as a file you sideload. Cupola installs on iPhone, iPad and Mac from a public beta, on Android from an APK, and reaches your server.',
+      'ArrMatey is on Android, and on iPhone as a file you sideload. Cupola installs on iPhone, iPad and Mac from a public beta, and on Android from an APK.',
     lede: 'ArrMatey is an open-source arr client for Android, also offered for iPhone as an .ipa file you sideload. Cupola installs on iPhone, iPad and Mac from a public TestFlight beta and on Android from an APK, and reaches the server underneath: TrueNAS, Unraid, Dockge and Nginx Proxy Manager.',
     checked: '8 December 2026',
     facts: [

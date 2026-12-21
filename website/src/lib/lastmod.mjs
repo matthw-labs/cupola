@@ -26,6 +26,7 @@ try {
 const extras = [
   [/^\/faq\/$/, ['src/data/faq.ts']],
   [/^\/alternatives\//, ['src/data/rivals.ts']],
+  [/^\/changelog\/$/, ['../CHANGELOG.md']],
   [/^\/services\/$/, ['../README.md']],
   [/^\/services\/.+\/$/, ['../README.md', '../lib/features/settings/domain/service_key.dart']],
 ];

@@ -3,8 +3,7 @@
 // connect it (the app's own registry: port, where the credential lives, the
 // caveat Settings shows first), how far it has been tested, and its
 // neighbours. Everything is read from the repository, so a page says what the
-// app says. No phone here: its screens are the same on every page, and
-// nineteen pages sharing them would read as one page nineteen times.
+// app says, and the phone beside the title shows the service's own Overview.
 // The services people search for by name have a page of their own beside this
 // one (`written` in data/pages.ts).
 import type { GetStaticPaths } from 'astro';
@@ -14,6 +13,7 @@ import ServiceNeighbours from '../../components/ServiceNeighbours.astro';
 import { services, type Service } from '../../lib/repo';
 import { registryOf } from '../../lib/registry';
 import { availability, escape, testedLine } from '../../lib/service';
+import { shotOf } from '../../data/shots';
 import { servicePages, written, type PageId } from '../../data/pages';
 import { pick } from '../../data/faq';
 import type { Qa } from '../../lib/seo';
@@ -62,6 +62,7 @@ const questions: Qa[] = [
 <Guide
   page={page}
   parent="services"
+  shot={shotOf(s.id)}
   lede={`Cupola is a free, open-source app for ${s.name}${aka ? ` (${aka} too)` : ''} on iPhone, iPad, Android and Mac. It connects straight to your own ${s.name}, with no account.`}
   questions={questions}
   related={[home, 'services', 'install']}

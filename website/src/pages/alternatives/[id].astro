@@ -15,7 +15,7 @@ const own: Partial<Record<string, FaqId>> = { nzb360: 'nzb360', lunasea: 'lunase
 const questions = pick(...([own[rival.id], 'account', 'free', 'away'].filter(Boolean) as FaqId[]));
 const others = rivalPages.filter((p) => p !== page);
 ---
-<Guide page={page} lede={rival.lede} screen="discover" questions={questions} related={others}>
+<Guide page={page} lede={rival.lede} shot="home" questions={questions} related={others}>
   <h2>Where Cupola stands out</h2>
   <ul>{rival.differs.map((x) => <li>{x}</li>)}</ul>
 

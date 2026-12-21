@@ -1,11 +1,12 @@
 ---
 import Guide from '../layouts/Guide.astro';
+import Shots from '../components/Shots.astro';
 import { pick } from '../data/faq';
 ---
 <Guide
   page="downloads"
   lede="Cupola puts qBittorrent, Transmission, SABnzbd and NZBGet in one list on your phone. When a download gets stuck, it tells you why and offers the fix."
-  screen="activity"
+  shot="activity"
   services={['qbittorrent', 'transmission', 'sabnzbd', 'nzbget', 'prowlarr']}
   questions={pick('away', 'certs', 'widgets')}
   related={['arr', 'homelab', 'install']}
@@ -30,6 +31,8 @@ import { pick } from '../data/faq';
     <li><strong>NZBGet</strong>: queue, history, feeds and messages; pause, add and delete.</li>
     <li><strong>Prowlarr</strong>: your indexers and their stats; add, test and sync them to your apps.</li>
   </ul>
+
+  <Shots items={[{ id: 'qbittorrent', caption: 'qBittorrent' }, { id: 'transmission', caption: 'Transmission' }, { id: 'sabnzbd', caption: 'SABnzbd' }, { id: 'nzbget', caption: 'NZBGet' }]} />
 
   <h2>Widgets and alerts</h2>
   <p>A <em>Downloads</em> widget on iOS and Android, and on the iPhone lock screen. Turn on <em>Needs you</em> to get a notification when something breaks. Your phone checks your services itself, so the system decides how often.</p>
