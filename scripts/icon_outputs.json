@@ -22,7 +22,7 @@
       "path": "android/app/src/main/AndroidManifest.xml",
       "role": "Android icon entry points",
       "source_family": "cupola_mark.svg + cupola_launcher.svg",
-      "sha256": "f3faeab8aa76c0a392cc4b4db1cef12f1961fab7bfc6b28a3b1d67474ef45728"
+      "sha256": "4d06a39dd06aa85d94af577affe13094717b18730d55823ea64c2659a022c726"
     },
     {
       "path": "android/app/src/main/res/drawable-night/cupola_icon_bg_gradient.xml",
