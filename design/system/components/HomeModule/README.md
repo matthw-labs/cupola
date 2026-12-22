@@ -125,7 +125,10 @@ answering` already answers) or before anything answered (no space is held for it
   (`Retry both` for two). Its faults cannot be seen while it is silent.
 - Otherwise the largest group of equal faults leads, the glyph amber: `18 downloads need a manual import`; a single
   fault is a sentence about it (`Big Buck Bunny is stuck`, `The media indexer is failing`, `The certificate for
-  nas.home.arpa expires in 6 days`). The line is Review, which opens the place that fault is fixed today.
+  nas.home.arpa expires in 6 days`). A season pack is named by its episodes (`Slow Horses S4 E1–E6 needs a manual
+  import`); past two seasons, by how many and where (`Cosmos Laundromat (413 episodes in S1–S19) needs a manual
+  import`), so a complete series takes three lines at 390pt and not ten. The line is Review, which opens the place that
+  fault is fixed today.
 - Problems people reported on a Seerr are one group by Seerr's own count: `3 reported problems` (`1 reported problem`), with the flag in amber in place of the warning glyph.
 - Connections that failed alike are one group, weighed as many as they are and said in one sentence, the way a module
   says them: `Seerr, Radarr and 11 others were reached but did not reply in time`, never the first of them and `+12`.
@@ -315,7 +318,8 @@ need you. Review`), announced when it appears. Each Set up next row is one butto
 
 ## States in the catalog
 
-Needs you leading with the problems people reported (the flag), and again at 200% beside the blocked imports.
+Needs you leading with the problems people reported (the flag), and again at 200% beside the blocked imports; and with
+one blocked pack of a complete series, whole and with a season missing.
 
 Each sheet is drawn in the dark and the light room: the frame ready, loading, silent and needing a service; Needs
 you led by a group, by one fault and by a silent service; Set up next over Radarr, Sonarr and Seerr, and with what Seerr and Prowlarr know first; Downloads moving

@@ -506,6 +506,23 @@ void main() {
         'S1\u00A0E1–E3, E5 and S3\u00A0E7',
       );
     });
+
+    // A sentence that leads a page shortens a pack (`episodePackLine`); the
+    // import's own receipt says exactly what went in.
+    test('many seasons keep every run', () {
+      expect(
+        episodeRunsLine(
+          {
+            1: [1, 2],
+            2: [1, 2, 3],
+            3: [1],
+            5: [2, 3],
+          },
+          sizes: {2: 3},
+        ),
+        'S1\u00A0E1–E2, S2, S3\u00A0E1 and S5\u00A0E2–E3',
+      );
+    });
   });
 
   group('compareImportPaths', () {

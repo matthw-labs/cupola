@@ -12,6 +12,7 @@ import 'package:cupola/core/last_known/last_known_store.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/status/media_names.dart';
 import 'package:cupola/core/theme.dart';
+import 'package:cupola/core/utils/arr_activity_display.dart';
 import 'package:cupola/features/discover/domain/library_calendar.dart';
 import 'package:cupola/features/discover/presentation/library_calendar_provider.dart';
 import 'package:cupola/features/home/data/stack_lights.dart';
@@ -59,6 +60,7 @@ import 'package:cupola/features/tracearr/domain/models/tracearr_stream.dart';
 import 'package:cupola/features/tracearr/presentation/tracearr_live_provider.dart';
 import 'package:cupola/features/tracearr/presentation/tracearr_provider.dart';
 
+import '../test_helpers/episode_pack.dart';
 import '../test_helpers/settings_scope.dart';
 import 'calendar_world.dart';
 import 'catalog.dart';
@@ -796,6 +798,49 @@ void main() {
             decisions: [_fault(DecisionKind.stalledDownload, 'Big Buck Bunny')],
           ),
           onTap: () {},
+        ),
+        width: 390,
+      ),
+      CatalogScene(
+        'Needs you · one blocked pack of a complete series: how many episodes '
+        'and in which seasons, never run by run; under it one with a season '
+        'missing, and two more things that wait',
+        (_) => Column(
+          children: [
+            NeedsYouLine(
+              needs: _needs(
+                decisions: [
+                  _fault(
+                    DecisionKind.importBlocked,
+                    arrEpisodePackSubject(
+                      episodePackRecords('Cosmos Laundromat', nineteenSeasons),
+                    )!,
+                    service: ServiceKey.sonarr,
+                  ),
+                ],
+              ),
+              onTap: () {},
+            ),
+            NeedsYouLine(
+              needs: _needs(
+                decisions: [
+                  _fault(
+                    DecisionKind.importBlocked,
+                    arrEpisodePackSubject(
+                      episodePackRecords(
+                        'Cosmos Laundromat',
+                        {...nineteenSeasons}..remove(4),
+                      ),
+                    )!,
+                    service: ServiceKey.sonarr,
+                  ),
+                  _fault(DecisionKind.stalledDownload, 'Big Buck Bunny'),
+                  _fault(DecisionKind.failingIndexer, 'media'),
+                ],
+              ),
+              onTap: () {},
+            ),
+          ],
         ),
         width: 390,
       ),

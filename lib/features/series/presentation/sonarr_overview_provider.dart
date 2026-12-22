@@ -319,7 +319,7 @@ List<SonarrAttentionItem> sonarrQueueFaults(
 
     final subject = download.length == 1
         ? sonarrRecordSubject(record)
-        : _packSubject(download) ?? sonarrRecordSubject(record);
+        : arrEpisodePackSubject(download) ?? sonarrRecordSubject(record);
     final when = parseLocalInstant(stringOrNull(record['added']));
     final age = when == null ? null : formatRelativeDateTime(when, now: now);
     final message =
@@ -392,31 +392,6 @@ List<List<Map<String, dynamic>>> _byDownload(
     }
   }
   return downloads;
-}
-
-/// A pack in a sentence: the series and the episodes its records name,
-/// `Slow Horses S4 E1–E6`. Null when the records name no series or no
-/// episode.
-String? _packSubject(List<Map<String, dynamic>> records) {
-  final series = arrSeriesTitle(records.first);
-  final bySeason = <int, List<int>>{};
-  for (final record in records) {
-    final episode = mapOrNull(record['episode']);
-    final season = intOrNull(
-      episode?['seasonNumber'] ?? record['seasonNumber'],
-    );
-    final number = intOrNull(
-      episode?['episodeNumber'] ?? record['episodeNumber'],
-    );
-    if (season == null || number == null) continue;
-    bySeason.putIfAbsent(season, () => []).add(number);
-  }
-  final runs = episodeRunsLine({
-    for (final season in bySeason.keys.toList()..sort())
-      season: bySeason[season]!.toSet().toList()..sort(),
-  });
-  if (series == null || runs == null) return null;
-  return '$series $runs';
 }
 
 /// The missing-episodes backlog row, or null when there is nothing to report,

@@ -63,6 +63,7 @@ Each sheet is drawn in the dark and the light room, on the phone and on the desk
 
 - A stuck download: proof, fill, what it does, Remove and Keep waiting. The arr whose queue record it is names the drop and the search (Radarr, Sonarr, Lidarr, Readarr).
 - A group of blocked imports with its cause behind Why? and one way out.
+- `FaultCard.whole`: one blocked pack of a complete series, its headline the episodes' count and the seasons they are in.
 - Two cards after a way out: a note alone, and one with Undo.
 - A scrub that runs, in place of the fill, with Open alert beside it.
 - A health check failing on four \*arrs: one card, the \*arrs on the source line, the other three two a row.

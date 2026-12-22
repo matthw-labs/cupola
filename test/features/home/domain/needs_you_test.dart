@@ -1,9 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/network/connection_failure.dart';
+import 'package:cupola/core/utils/arr_activity_display.dart';
 import 'package:cupola/features/home/domain/needs_you.dart';
 import 'package:cupola/features/services/domain/dashboard_decision.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+
+import '../../../test_helpers/episode_pack.dart';
 
 /// Needs you: who leads, how many more, and the sentence it leads with.
 void main() {
@@ -395,6 +398,23 @@ void main() {
       now: now,
     )!;
     expect(one.spoken, 'The media indexer is failing. Review');
+
+    final pack = needsYouOf(
+      silent: const [],
+      decisions: [
+        decision(
+          DecisionKind.importBlocked,
+          arrEpisodePackSubject(
+            episodePackRecords("Grey's Anatomy", nineteenSeasons),
+          )!,
+        ),
+      ],
+      now: now,
+    )!;
+    expect(
+      pack.spoken,
+      "Grey's Anatomy (413 episodes in S1–S19) needs a manual import. Review",
+    );
 
     final floor = needsYouOf(
       silent: const [],

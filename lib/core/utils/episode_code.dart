@@ -13,6 +13,7 @@
 /// spelled anywhere else.
 library;
 
+import 'package:cupola/core/utils/count_format.dart';
 import 'package:cupola/core/utils/unit_space.dart';
 
 /// The space between a code's halves: U+00A0, so `S2 E4` never splits.
@@ -80,14 +81,7 @@ String? episodeRunsLine(
       seasons.add(formatSeasonCode(season));
       continue;
     }
-    final runs = <List<int>>[];
-    for (final number in numbers) {
-      if (runs.isNotEmpty && number == runs.last.last + 1) {
-        runs.last.add(number);
-      } else {
-        runs.add([number]);
-      }
-    }
+    final runs = _runsOf(numbers);
     final first = formatEpisodeRange(season, runs.first)!;
     seasons.add(
       [
@@ -100,8 +94,64 @@ String? episodeRunsLine(
       ].join(', '),
     );
   }
-  if (seasons.isEmpty) return null;
-  if (seasons.length == 1) return seasons.single;
-  return '${seasons.sublist(0, seasons.length - 1).join(', ')} and '
-      '${seasons.last}';
+  return seasons.isEmpty ? null : _listed(seasons);
 }
+
+/// What a pack holds, after its series' name in a sentence: the runs of
+/// [episodeRunsLine] (`S4 E1–E6`) while they are few, and past two seasons or
+/// three runs how many episodes and in which seasons, `(413 episodes in
+/// S1–S19)`. A whole series by its runs was ten lines on a phone.
+///
+/// The count is there because the seasons alone would say too much: `S1–S19`
+/// reads as nineteen whole seasons, and a queue record does not say how many
+/// episodes a season has. A gap between the seasons shows, `S1–S3 and S5–S19`;
+/// past one gap they are counted too, `in 9 seasons`. The specials are named,
+/// never a season of the span.
+String? episodePackLine(Map<int, List<int>> bySeason) {
+  final seasons = [
+    for (final MapEntry(key: season, value: numbers) in bySeason.entries)
+      if (numbers.isNotEmpty) season,
+  ]..sort();
+  var episodes = 0;
+  var runs = 0;
+  for (final season in seasons) {
+    episodes += bySeason[season]!.length;
+    runs += _runsOf(bySeason[season]!).length;
+  }
+  if (seasons.length <= 2 && runs <= 3) return episodeRunsLine(bySeason);
+
+  final numbered = [
+    for (final season in seasons)
+      if (season != 0) season,
+  ];
+  final spans = _runsOf(numbered);
+  final places = _listed([
+    if (spans.length > 2)
+      '${numbered.length} seasons'
+    else
+      for (final span in spans)
+        span.length == 1
+            ? formatSeasonCode(span.single)
+            : '${formatSeasonCode(span.first)}–${formatSeasonCode(span.last)}',
+    if (seasons.first == 0) 'Specials',
+  ]);
+  return '(${formatCount(episodes)} episodes in $places)';
+}
+
+/// [sorted] cut where a number is missing: `[1, 2, 5]` is `[1, 2]` and `[5]`.
+List<List<int>> _runsOf(Iterable<int> sorted) {
+  final runs = <List<int>>[];
+  for (final number in sorted) {
+    if (runs.isNotEmpty && number == runs.last.last + 1) {
+      runs.last.add(number);
+    } else {
+      runs.add([number]);
+    }
+  }
+  return runs;
+}
+
+/// `S1`, `S1 and S2`, `S1, S2 and S3`.
+String _listed(List<String> parts) => parts.length == 1
+    ? parts.single
+    : '${parts.sublist(0, parts.length - 1).join(', ')} and ${parts.last}';
