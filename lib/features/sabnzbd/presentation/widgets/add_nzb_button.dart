@@ -43,14 +43,19 @@ class SabnzbdAddButton extends ConsumerWidget {
 /// Opens the add form, on the page that asked for it.
 ///
 /// Told on the page rather than inside the form: the sheet is gone by the time
-/// the toast is due.
-Future<void> showAddNzbSheet(BuildContext context, WidgetRef ref) async {
+/// the toast is due. [opened] fills the form in, for an .nzb the system opened
+/// Cupola with.
+Future<void> showAddNzbSheet(
+  BuildContext context,
+  WidgetRef ref, {
+  PickedNzbFile? opened,
+}) async {
   final result = await AppBottomSheet.show<AddNzbFormResult>(
     context: context,
     title: 'Add NZB',
     icon: Symbols.add_link_rounded,
     accent: ServiceKey.sabnzbd.accent,
-    builder: (_) => const SabnzbdAddNzbForm(),
+    builder: (_) => SabnzbdAddNzbForm(file: opened),
   );
   if (result == null || !context.mounted) return;
 
@@ -104,13 +109,17 @@ Future<PickedNzbFile?> _pickNzbFile() async {
 /// itself is the shared [AddNzbForm]; what is SABnzbd's own is which
 /// categories it watches and which picker it reads a file with.
 class SabnzbdAddNzbForm extends StatelessWidget {
-  const SabnzbdAddNzbForm({super.key});
+  const SabnzbdAddNzbForm({super.key, this.file});
+
+  /// The .nzb the form opens with; null when the user picks one.
+  final PickedNzbFile? file;
 
   @override
   Widget build(BuildContext context) {
     return AddNzbForm(
       categoriesProvider: sabnzbdCategoriesProvider,
       pickerProvider: pickSabnzbdNzbFileProvider,
+      file: file,
     );
   }
 }

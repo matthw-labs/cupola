@@ -34,8 +34,8 @@ class DelugeAddRequest {
 /// Lives beside the band action that opens it, not on the queue page: the Add is
 /// the connection's own tool and sits in the header on every Deluge tab.
 ///
-/// [link] or [file] fills it in, for a torrent that did not start from this
-/// page; [name] is what the link or the file is called.
+/// [link] or [file] fills it in, for a magnet link or a `.torrent` the system
+/// opened Cupola with; [name] is what the link or the file is called.
 Future<void> showDelugeAddTorrent(
   BuildContext context,
   WidgetRef ref, {

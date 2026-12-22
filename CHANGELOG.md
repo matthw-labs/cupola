@@ -11,6 +11,17 @@
   for peers again or remove several at once. Its downloads join the others on Home and in
   Activity, a stuck one says why in *Needs you*, and if Deluge's Label plugin is off you
   can turn it on from the Labels tab.
+- **Portainer, Dockhand, Komodo and Arcane.** If one of them runs your containers instead
+  of Dockge, Cupola now speaks to it. All four share one set of screens: every stack and
+  container on a board, with what crashed, is unhealthy or keeps restarting on top, and
+  you can start, stop, restart and update a stack, or start, stop and restart a container
+  and read its log.
+- **Magnet links, .torrent and .nzb files open in Cupola.** Tap a magnet link in the
+  browser, or open a file, and the add form of your download client comes up filled in,
+  over the page you were on. With more than one client we ask which. Nothing is added
+  until you say so. On Android, iPhone, iPad and Mac.
+- **Bookshelf connects through the Readarr entry.** Use its address and API key there, and
+  author pages no longer call it retired.
 
 ## 1.4.0-beta
 

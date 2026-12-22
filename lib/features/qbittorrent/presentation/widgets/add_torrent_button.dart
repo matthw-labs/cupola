@@ -49,28 +49,48 @@ class AddTorrentButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return IconButton(
       icon: Icon(Symbols.add_rounded, color: qbittorrentBarInk(context)),
-      onPressed: () => _showAddTorrentSheet(context, ref),
+      onPressed: () => showAddTorrentSheet(context),
       tooltip: 'Add torrent',
     );
   }
-
-  void _showAddTorrentSheet(BuildContext context, WidgetRef ref) {
-    AppBottomSheet.show<void>(
-      context: context,
-      title: 'Add torrent',
-      icon: Symbols.add_link_rounded,
-      accent: ServiceKey.qbittorrent.accent,
-      builder: (_) => _AddTorrentForm(
-        // Told on the page that opened the sheet: the sheet is gone by then.
-        onAdded: () {
-          if (context.mounted) {
-            SnackBarHelper.success(context, 'Torrent added');
-          }
-        },
-      ),
-    );
-  }
 }
+
+/// Opens the add form, on the page that asked for it.
+///
+/// [link] and [files] fill it in, for a magnet link or a `.torrent` the system
+/// opened Cupola with; [name] is what that link calls the torrent, said under
+/// the title.
+Future<void> showAddTorrentSheet(
+  BuildContext context, {
+  String link = '',
+  List<PickedTorrentFile> files = const [],
+  String? name,
+}) => AppBottomSheet.show<void>(
+  context: context,
+  title: 'Add torrent',
+  subtitle: name,
+  icon: Symbols.add_link_rounded,
+  accent: ServiceKey.qbittorrent.accent,
+  // A filled field wears its label on its top edge: room for it under the name.
+  bodyPadding: name == null
+      ? null
+      : const EdgeInsets.fromLTRB(
+          AppSpacing.gutter,
+          AppSpacing.m,
+          AppSpacing.gutter,
+          AppSpacing.gutter,
+        ),
+  builder: (_) => _AddTorrentForm(
+    link: link,
+    files: files,
+    // Told on the page that opened the sheet: the sheet is gone by then.
+    onAdded: () {
+      if (context.mounted) {
+        SnackBarHelper.success(context, 'Torrent added');
+      }
+    },
+  ),
+);
 
 /// The add-torrent form.
 ///
@@ -78,7 +98,15 @@ class AddTorrentButton extends ConsumerWidget {
 /// and the form key live exactly as long as the form and are disposed with it.
 /// They used to be created each time the sheet opened and never disposed.
 class _AddTorrentForm extends ConsumerStatefulWidget {
-  const _AddTorrentForm({required this.onAdded});
+  const _AddTorrentForm({
+    required this.link,
+    required this.files,
+    required this.onAdded,
+  });
+
+  /// What the form opens filled in with; empty when the user starts it.
+  final String link;
+  final List<PickedTorrentFile> files;
 
   final VoidCallback onAdded;
 
@@ -102,11 +130,13 @@ Future<List<PickedTorrentFile>> _readTorrents(List<PlatformFile> picked) async {
 }
 
 class _AddTorrentFormState extends ConsumerState<_AddTorrentForm> {
-  final urlController = TextEditingController();
+  late final urlController = TextEditingController(text: widget.link);
   final categoryController = TextEditingController();
   final savePathController = TextEditingController();
   final formKey = GlobalKey<FormState>();
-  final pickedFilesNotifier = ValueNotifier<List<PickedTorrentFile>>([]);
+  late final pickedFilesNotifier = ValueNotifier<List<PickedTorrentFile>>(
+    widget.files,
+  );
   bool _submitting = false;
 
   @override

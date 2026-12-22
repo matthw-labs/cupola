@@ -35,6 +35,7 @@ import 'package:cupola/demo/demo_session.dart';
 import 'package:cupola/demo/world/artwork.dart';
 import 'package:cupola/features/discover/data/seerr_accounts.dart';
 import 'package:cupola/features/tracearr/data/tracearr_owner_accounts.dart';
+import 'package:cupola/features/opened/data/opened_items.dart';
 import 'package:cupola/features/outside/data/outside_background.dart';
 import 'package:cupola/features/outside/data/outside_keeper.dart';
 import 'package:cupola/features/release_search/data/release_search_bootstrap.dart';
@@ -248,6 +249,9 @@ class CupolaApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
+    // Magnet links and files, heard before the router hears them: watched here,
+    // above the `Router` widget, because the first to listen is the first asked.
+    ref.watch(openedItemsProvider.select((_) => null));
     final themeMode = ref.watch(themeModeProvider);
     // Keeps the listener for the phone's clock and day order alive: a real
     // change rebuilds the whole tree from the notifier (`phone_formats.dart`).

@@ -24,7 +24,7 @@ From 720 wide with a short side of 500 (`AppBreakpoints.sheetsAreDialogs`: a tab
 
 ## Variants
 
-- `AppBottomSheet.show`: min-content forms and pickers. The body sits in a `SingleChildScrollView`, so the keyboard can never overflow it. Callers: the one-field value pickers (`showMediaValueSheet`, e.g. *Quality profile*, subtitle *Currently HD-1080p*), Sonarr's *Series type*, qBittorrent's *Add torrent* form.
+- `AppBottomSheet.show`: min-content forms and pickers. The body sits in a `SingleChildScrollView`, so the keyboard can never overflow it. Callers: the one-field value pickers (`showMediaValueSheet`, e.g. *Quality profile*, subtitle *Currently HD-1080p*), Sonarr's *Series type*, qBittorrent's *Add torrent* form, and the picker that comes before it when a magnet link or a `.torrent` opened Cupola and there is more than one client to add it to (`AddToSheet`).
 - `AppBottomSheet.showScrollable`: a drag-to-resize list in a `DraggableScrollableSheet` (0.6 initial / 0.4 min / 0.95 max). The builder receives the sheet's `ScrollController`, and every branch of its body must attach it or drag-to-close stops working. See ReleaseRow for the Choose a release sheet.
 - Both take `isDismissible` and `enableDrag`.
 
@@ -40,7 +40,7 @@ The sheet adds no node of its own; the header reads as its text, and the close b
 
 Each sheet is drawn in the dark and the light room; the picker also on the desktop.
 
-- A picker with icon, accent and subtitle; qBittorrent's Add torrent form; `showScrollable` with its close button; no title and no accent; `showHandle: false`; a long title and subtitle; Play with (`PlayWithSheet`, the body of the sheet `playWith` opens) for an Emby title (Emby, Emby in the browser) and, for contrast, a Jellyfin one (its apps and Jellyfin in the browser).
+- A picker with icon, accent and subtitle; qBittorrent's Add torrent form, empty and filled in by a magnet link (the link in its field, its name as the subtitle); where to add a torrent (`AddToSheet`: a `SettingsCard` row per connection, or the clients that could take it, dimmed, when none is set up); `showScrollable` with its close button; no title and no accent; `showHandle: false`; a long title and subtitle; Play with (`PlayWithSheet`, the body of the sheet `playWith` opens) for an Emby title (Emby, Emby in the browser) and, for contrast, a Jellyfin one (its apps and Jellyfin in the browser).
 - Text at 200%: the picker, and the long title and subtitle with the close button.
 - Desktop: the sheet in a window under 720; where there is room, the picker, the Add torrent form and the long list as dialogs, and the picker as a dialog at 200%.
 

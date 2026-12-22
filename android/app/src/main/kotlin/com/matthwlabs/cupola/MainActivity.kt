@@ -14,6 +14,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.PersistableBundle
+import android.provider.OpenableColumns
 import android.provider.Settings
 import android.view.View
 import android.view.ViewTreeObserver
@@ -22,14 +23,42 @@ import androidx.work.WorkManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import kotlin.concurrent.thread
 
 class MainActivity : FlutterActivity() {
     /** Whether Flutter has drawn its first frame: see [holdLaunchScreen]. */
     private var flutterDrawn = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // First: Flutter takes its initial route from this intent.
+        holdOpenedLink(restored = savedInstanceState != null)
         super.onCreate(savedInstanceState)
         holdLaunchScreen()
+    }
+
+    /**
+     * Keeps a magnet link or a file that started the app out of Flutter's
+     * initial route, and holds it for when Dart is listening.
+     *
+     * Neither names a page, so as the initial route the router would open on
+     * an error. As a pushed route it takes the way it takes with Cupola already
+     * open, and opens the add form over the first page (`OpenedItemsNotifier`).
+     *
+     * Android hands the same intent over again when it brings the activity
+     * back, from its saved state or from the recents. The link was answered the
+     * first time, so it is dropped then.
+     */
+    private fun holdOpenedLink(restored: Boolean) {
+        val link = intent.data ?: return
+        if (link.scheme?.lowercase() !in OPENED_SCHEMES) return
+        val fromRecents =
+            intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (!restored && !fromRecents && intent.action == Intent.ACTION_VIEW) {
+            earlyLink = link.toString()
+        }
+        intent = Intent(intent).setData(null)
     }
 
     /**
@@ -71,7 +100,8 @@ class MainActivity : FlutterActivity() {
         flutterDrawn = true
         uiDisplayed = true
         findViewById<View>(android.R.id.content)?.invalidate()
-        // The link a widget's tap brought while the app was starting (below).
+        // The link that started the app, or that came while it was starting
+        // (below).
         earlyLink?.let { flutterEngine?.navigationChannel?.pushRouteInformation(it) }
         earlyLink = null
     }
@@ -86,6 +116,8 @@ class MainActivity : FlutterActivity() {
      * engine is then still starting: the router does not listen yet, and the
      * route Flutter is told of (`FlutterActivity.onNewIntent`) reaches nothing,
      * so the app opens on the screen it was last on and the tap is lost.
+     *
+     * [holdOpenedLink] leaves the link that started the app here too.
      */
     private var earlyLink: String? = null
     private var uiDisplayed = false
@@ -163,7 +195,90 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, OPENED_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "read" -> {
+                        val address = call.argument<String>("uri")
+                        val limit = call.argument<Int>("limit")
+                        if (address == null || limit == null) {
+                            result.error(UNREADABLE, "No address or no limit", null)
+                        } else {
+                            readOpened(Uri.parse(address), limit, result)
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
     }
+
+    /**
+     * Reads the file behind a `content:` address the app was opened with
+     * (`lib/features/opened/data/opened_items.dart`): its name and its bytes.
+     *
+     * Off the main thread, because the file may be one its app downloads as it
+     * is read.
+     */
+    private fun readOpened(uri: Uri, limit: Int, result: MethodChannel.Result) {
+        thread(name = "read-opened") {
+            val answer = runCatching {
+                if (!isFromAnotherApp(uri)) throw IOException("Not another app's file")
+                // A file without a name can still be added.
+                val name = runCatching { openedName(uri) }.getOrNull()
+                mapOf("name" to name, "bytes" to openedBytes(uri, limit))
+            }
+            runOnUiThread {
+                answer.fold(
+                    onSuccess = { result.success(it) },
+                    onFailure = {
+                        // The message may hold the file's address: only the
+                        // reason goes back.
+                        val code = if (it is TooLarge) TOO_LARGE else UNREADABLE
+                        result.error(code, null, null)
+                    },
+                )
+            }
+        }
+    }
+
+    /**
+     * Whether [uri] is a file another app offers. Any app can send any address
+     * here, and one of Cupola's own would be read with Cupola's own rights.
+     */
+    private fun isFromAnotherApp(uri: Uri): Boolean {
+        if (uri.scheme != "content") return false
+        // An address may name a user before its authority: `0@authority`.
+        val authority = uri.authority?.substringAfterLast('@') ?: return false
+        val owner = packageManager.resolveContentProvider(authority, 0)?.packageName
+        return owner != packageName
+    }
+
+    /** What the app that offers [uri] calls it, or null when it does not say. */
+    private fun openedName(uri: Uri): String? {
+        val columns = arrayOf(OpenableColumns.DISPLAY_NAME)
+        return contentResolver.query(uri, columns, null, null, null)?.use { row ->
+            if (row.moveToFirst() && !row.isNull(0)) row.getString(0) else null
+        }
+    }
+
+    /** The bytes of [uri]. Stops at [limit]: a size declared is not a size read. */
+    private fun openedBytes(uri: Uri, limit: Int): ByteArray {
+        val stream = contentResolver.openInputStream(uri) ?: throw IOException("No stream")
+        return stream.use { input ->
+            val bytes = ByteArrayOutputStream()
+            val part = ByteArray(DEFAULT_BUFFER_SIZE)
+            while (true) {
+                val read = input.read(part)
+                if (read < 0) break
+                if (bytes.size() + read > limit) throw TooLarge()
+                bytes.write(part, 0, read)
+            }
+            bytes.toByteArray()
+        }
+    }
+
+    private class TooLarge : IOException()
 
     /**
      * The night mode the app asks the system for, from `system`, `light` or
@@ -343,6 +458,14 @@ class MainActivity : FlutterActivity() {
         const val LOCAL_NETWORK_CHANNEL = "com.matthwlabs.cupola/local_network"
         const val TASK_HYGIENE_CHANNEL = "com.matthwlabs.cupola/background_task_hygiene"
         const val APPEARANCE_CHANNEL = "cupola/appearance"
+        const val OPENED_CHANNEL = "cupola/opened"
+
+        /** What the manifest opens Cupola with that is not a page of it. */
+        val OPENED_SCHEMES = setOf("magnet", "content")
+
+        /** How [readOpened] says no. Dart reads the first by name. */
+        const val TOO_LARGE = "too_large"
+        const val UNREADABLE = "unreadable"
 
         /**
          * Spelled out rather than taken from `Manifest.permission`: the constant
