@@ -193,22 +193,34 @@ class MediaPageLeadBar extends StatelessWidget {
     final trailerLeads = primary == null && lead is MediaLeadTrailer;
     final leadStyle = mediaLeadStyle(context, light);
     final watchlist = this.watchlist;
-    final secondaries = <(String, IconData, VoidCallback?, String?)>[
+    final secondaries = <_Secondary>[
       if (hasTrailer && !trailerLeads)
-        ('Trailer', Symbols.smart_display_rounded, onTrailer, null),
+        (
+          text: 'Trailer',
+          icon: Symbols.smart_display_rounded,
+          filled: false,
+          onPressed: onTrailer,
+          spoken: null,
+        ),
       // The watchlist of the user the Seerr connection acts as
       // (F-seerr-actas): the glyph fills while the title is on it.
       if (watchlist != null)
         (
-          'Watchlist',
-          watchlist.on
-              ? Symbols.bookmark_rounded
-              : Symbols.bookmark_border_rounded,
-          watchlist.onTap,
+          text: 'Watchlist',
+          icon: Symbols.bookmark_rounded,
+          filled: watchlist.on,
+          onPressed: watchlist.onTap,
           // Heard as a state, since the glyph alone shows it.
-          watchlist.on ? 'On your watchlist' : null,
+          spoken: watchlist.on ? 'On your watchlist' : null,
         ),
-      if (showManage) ('Manage', Symbols.tune_rounded, onManage, null),
+      if (showManage)
+        (
+          text: 'Manage',
+          icon: Symbols.tune_rounded,
+          filled: false,
+          onPressed: onManage,
+          spoken: null,
+        ),
     ];
     final onLead = switch (lead) {
       final MediaLeadPlay play => () => onPlay(play),
@@ -306,6 +318,16 @@ class MediaPageLeadBar extends StatelessWidget {
   }
 }
 
+/// One of them. [filled] is a glyph that shows a state: Symbols draws on and
+/// off as one glyph, and the fill is the whole difference.
+typedef _Secondary = ({
+  String text,
+  IconData icon,
+  bool filled,
+  VoidCallback? onPressed,
+  String? spoken,
+});
+
 /// The quiet actions under the lead, side by side, each the same width.
 ///
 /// They keep their glyphs while every label fits beside one; a phone too
@@ -315,19 +337,15 @@ class MediaPageLeadBar extends StatelessWidget {
 class _SecondaryActions extends StatelessWidget {
   const _SecondaryActions(this.actions);
 
-  final List<(String, IconData, VoidCallback?, String?)> actions;
+  final List<_Secondary> actions;
 
   static const double _glyph = DesignTokens.sizeIcon;
 
   @override
   Widget build(BuildContext context) {
     if (actions.isEmpty) return const SizedBox.shrink();
-    Widget button(
-      (String, IconData, VoidCallback?, String?) action, {
-      required bool glyph,
-      bool clip = false,
-    }) {
-      final (text, icon, onPressed, spoken) = action;
+    Widget button(_Secondary action, {required bool glyph, bool clip = false}) {
+      final (:text, :icon, :filled, :onPressed, :spoken) = action;
       final label = Text(
         text,
         semanticsLabel: spoken,
@@ -337,7 +355,7 @@ class _SecondaryActions extends StatelessWidget {
       return glyph
           ? OutlinedButton.icon(
               onPressed: onPressed,
-              icon: Icon(icon, size: _glyph),
+              icon: Icon(icon, size: _glyph, fill: filled ? 1 : 0),
               label: label,
             )
           : OutlinedButton(onPressed: onPressed, child: label);
@@ -380,7 +398,7 @@ class _SecondaryActions extends StatelessWidget {
         }
 
         final widest = actions
-            .map((action) => widthOf(action.$1))
+            .map((action) => widthOf(action.text))
             .reduce((a, b) => a > b ? a : b);
         // The glyph, and the gap Material keeps between it and the label.
         const glyphRoom = _glyph + AppSpacing.m;
