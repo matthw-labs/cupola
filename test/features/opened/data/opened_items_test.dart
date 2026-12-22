@@ -200,7 +200,58 @@ void main() {
     });
   });
 
-  group("a file on Apple's systems", () {
+  group('a file on iOS', () {
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    late Directory folder;
+
+    setUp(() {
+      folder = Directory.systemTemp.createTempSync('opened');
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    });
+    tearDown(() {
+      debugDefaultTargetPlatformOverride = null;
+      messenger.setMockMethodCallHandler(openedChannel, null);
+      folder.deleteSync(recursive: true);
+    });
+
+    test("is read by the app's Swift, and never touched from here", () async {
+      // Files opens the person's own file. One kept in a folder called Inbox
+      // looks like the copies iOS makes, and is not ours to delete.
+      Directory('${folder.path}/Inbox').createSync();
+      final file = File('${folder.path}/Inbox/Big Buck Bunny.torrent')
+        ..writeAsBytesSync(_torrent);
+      MethodCall? asked;
+      messenger.setMockMethodCallHandler(openedChannel, (call) async {
+        asked = call;
+        return {'name': 'Big Buck Bunny.torrent', 'bytes': _torrent};
+      });
+
+      final item = await readOpenedFile(file.uri) as OpenedFile;
+
+      expect(item.name, 'Big Buck Bunny.torrent');
+      expect(item.bytes, _torrent);
+      expect(asked!.method, 'read');
+      expect(asked!.arguments, {
+        'uri': file.uri.toString(),
+        'limit': openedFileLimit,
+      });
+      expect(file.existsSync(), isTrue);
+    });
+
+    test('that iOS does not let us read says so', () async {
+      messenger.setMockMethodCallHandler(
+        openedChannel,
+        (_) async => throw PlatformException(code: 'unreadable'),
+      );
+      expect(
+        await readOpenedFile(folder.uri.resolve('a.torrent')),
+        _refuses(OpenedRefusalReason.unreadable),
+      );
+    });
+  });
+
+  group('a file on the Mac', () {
     late Directory folder;
 
     setUp(() => folder = Directory.systemTemp.createTempSync('opened'));
@@ -214,29 +265,7 @@ void main() {
       return File('${folder.path}/tmp-Inbox/$name')..writeAsBytesSync(_torrent);
     }
 
-    test('on iOS is read from the copy made for the app, which is then '
-        'deleted', () async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-      final file = inbox('Big Buck Bunny.torrent');
-      final item = await readOpenedFile(file.uri) as OpenedFile;
-
-      expect(item.name, 'Big Buck Bunny.torrent');
-      expect(item.bytes, _torrent);
-      expect(file.existsSync(), isFalse);
-    });
-
-    test('on iOS a copy that is not a download is deleted too', () async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-      final file = inbox('page.nzb')..writeAsStringSync('<html></html>');
-
-      expect(
-        await readOpenedFile(file.uri),
-        _refuses(OpenedRefusalReason.notADownload),
-      );
-      expect(file.existsSync(), isFalse);
-    });
-
-    test("on the Mac the user's own file stays where it is", () async {
+    test("that is the user's own stays where it is", () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
       final file = inbox('a.torrent');
 

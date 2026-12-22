@@ -18,9 +18,8 @@
   and read its log.
 - **Magnet links, .torrent and .nzb files open in Cupola.** Tap a magnet link in the
   browser, or open a file, and the add form of your download client comes up filled in,
-  over the page you were on. On iPhone and iPad a file comes from Share, since a tap in
-  Files only previews it. With more than one client we ask which. Nothing is added until
-  you say so. On Android, iPhone, iPad and Mac.
+  over the page you were on. With more than one client we ask which. Nothing is added
+  until you say so. On Android, iPhone, iPad and Mac.
 - **Bookshelf connects through the Readarr entry.** Use its address and API key there, and
   author pages no longer call it retired.
 

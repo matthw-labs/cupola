@@ -145,9 +145,13 @@
 		</dict>
 	</array>
 	<!-- A .torrent or an .nzb opened from Files or from another app's share
-	     sheet. Not opened in place: iOS then hands over a copy inside the
-	     app's own Inbox, which Dart reads without asking for access and
-	     deletes (lib/features/opened/data/opened_items.dart). -->
+	     sheet. A tap on one in Files opens Cupola only with both of these: in
+	     place, and as the owner of the type. As its default or an alternate, a
+	     tap previews the file with a Cupola button under it (measured on iOS
+	     27.0). Where a torrent client is installed too, Files still offers it
+	     under Open With. The Mac, where such clients are common, keeps Cupola
+	     an alternate. iOS hands over the person's own file, which Cupola reads
+	     and never changes (`OpenedFilesChannel` in AppDelegate.swift). -->
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
@@ -156,7 +160,7 @@
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
-			<string>Alternate</string>
+			<string>Owner</string>
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>org.bittorrent.torrent</string>
@@ -168,7 +172,7 @@
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
-			<string>Alternate</string>
+			<string>Owner</string>
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>com.matthwlabs.cupola.nzb</string>
@@ -176,7 +180,7 @@
 		</dict>
 	</array>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
-	<false/>
+	<true/>
 	<!-- Neither system knows these two types by itself. The torrent's
 	     identifier is the one Transmission exports; no app publishes one for
 	     .nzb, so that one is Cupola's. -->
