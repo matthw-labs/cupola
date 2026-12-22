@@ -54,6 +54,11 @@ GLYPHS = [
     ("plex", "plex", 0xE011),
     ("emby", "emby", 0xE012),
     ("tracearr", "tracearr", 0xE013),
+    # 0xE014 and 0xE015 are Deluge's and Bookshelf's.
+    ("portainer", "portainer", 0xE016),
+    ("dockhand", "dockhand", 0xE017),
+    ("komodo", "komodo", 0xE018),
+    ("arcane", "arcane", 0xE019),
 ]
 
 NS = "{http://www.w3.org/2000/svg}"

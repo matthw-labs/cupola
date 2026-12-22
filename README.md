@@ -7,7 +7,7 @@
 **A Cupola over your server.**
 
 One native app for your entire self-hosted media stack, and the box it runs on.<br/>
-**19 services. iOS, Android, macOS. No cloud, no account, no middleman.**<br/>
+**23 services. iOS, Android, macOS. No cloud, no account, no middleman.**<br/>
 [**Install**](#install) · [Supported services](#supported-services) · [Security & privacy](#security--privacy)
 
 [![CI](https://github.com/matthw-labs/cupola/actions/workflows/ci.yml/badge.svg)](https://github.com/matthw-labs/cupola/actions/workflows/ci.yml)
@@ -34,8 +34,9 @@ unusable, and none of them know about each other. Cupola is one app that knows
 about all of them.
 
 - **The whole stack.** Seerr, the *arr family, four download clients,
-  three media servers, and the infrastructure underneath: TrueNAS, Unraid, Dockge,
-  Nginx Proxy Manager, each with its own screens.
+  three media servers, and the infrastructure underneath: TrueNAS, Unraid, Nginx
+  Proxy Manager, and the container manager you already use, whether that is Dockge,
+  Portainer, Dockhand, Komodo or Arcane. Each has its own screens.
 - **No Cupola server.** No relay, no sign-up, and no telemetry of ours. The app
   speaks directly to the hosts you own, and credentials live in the device keychain.
   One exception, explained under [Security & privacy](#security--privacy):
@@ -107,7 +108,7 @@ about all of them.
 > No toolchain needed. The App Store and Google Play come later.
 
 > **No server at hand?** On the first screen, **Explore a demo home** opens an invented
-> household with all nineteen services. It runs entirely inside the app: nothing is
+> household with all twenty-three services. It runs entirely inside the app: nothing is
 > saved and nothing goes out to the network. **Settings → Leave demo** takes you back.
 
 | Platform | Status | Get it |
@@ -242,6 +243,10 @@ Two columns say how far each integration goes:
 | **TrueNAS** | Full console: dashboard, pools and disks, datasets and snapshots, SMB/NFS shares, apps with their containers and logs, virtualization, replication and periodic tasks, reporting, users and groups; edit General, Network, Advanced and Email settings in one form, try a network interface for 60 seconds, install an update; a disk with errors offers the scrub that repairs it | API key | Read + write | ◐ |
 | **Dockge** | Compose stacks with live terminal output: start, stop, restart, update, down, and edit or deploy the compose file itself | User + password | Read + write | ✅ |
 | **Unraid** | Array status and the parity check, disks, shares, Docker containers, CPU and memory, VMs, notifications and a System tab; start and stop containers and VMs, run the parity check, archive notifications | API key | Read + write | ○ ¹ |
+| **Portainer** | Every environment's stacks and containers on one board, with what crashed, is unhealthy or keeps restarting on top; start, stop, restart and update a stack, start, stop and restart a container, read its log. A stack Portainer follows from git updates in Portainer | Access token | Read + write | ✅ |
+| **Dockhand** | The same board over every Docker host Dockhand knows, stacks it did not create included; start, stop, restart and update a stack, start, stop and restart a container, read its log | API token | Read + write | ✅ |
+| **Komodo** | The same board over every server Komodo reaches; start, stop, restart and update a stack, start, stop and restart a container, read its log. Tested with Komodo 2 | API key + secret | Read + write | ✅ |
+| **Arcane** | The same board over the local host and every remote one; start, stop, restart and update a project, start, stop and restart a container, read its log. Tested with Arcane 2 and 3 | API key | Read + write | ✅ |
 | **Nginx Proxy Manager** | What the box is fronting, what is broken, which certificates are about to lapse; enable/disable hosts, renew a certificate | Email + password | Read + write | ◐ |
 
 ¹ Unraid is a whole operating system and we do not run it, so its integration is
@@ -403,7 +408,7 @@ Good to know:
 
 - **A guided first run.** On first launch Cupola helps you set up one service, then
   offers the ones your Seerr or Prowlarr already knows about.
-- **Everything is optional.** Configure one service or all nineteen. Unconfigured
+- **Everything is optional.** Configure one service or all twenty-three. Unconfigured
   services show a placeholder and never block a screen.
 - **More than one of each.** Two Radarrs (say, one for 4K) are two connections; the
   app shows them together and lets you look at one at a time.
@@ -538,7 +543,7 @@ lib/
 | State | Riverpod 3: `FutureProvider` for loads, `NotifierProvider` for persisted state |
 | Navigation | go_router; every detail route resolves from path params alone, so any screen is addressable by path, and the `cupola://` scheme lets a widget, a notification or an invite open one |
 | HTTP | Dio, shared `ApiClient` with `X-Api-Key` for the *arr family |
-| Other transports | qBittorrent WebUI v2 form login, Socket.IO for Dockge, WebSocket JSON-RPC for TrueNAS |
+| Other transports | qBittorrent WebUI v2 form login, Socket.IO for Dockge, WebSocket JSON-RPC for TrueNAS, a WebSocket for Arcane's container log |
 | Storage | `flutter_secure_storage` for secrets, `shared_preferences` for settings |
 | Lists | `infinite_scroll_pagination`, `cached_network_image` behind a pinned cache |
 
@@ -567,7 +572,7 @@ page is in the app today. The badge at the top points at the
 latest published release, which trails `main` between tags. 1.0.0 is the first release
 of the Cupola line, and everything before it was published as Seekarr.
 
-- **19 services integrated.** **13 we have verified against real instances**, 5
+- **23 services integrated.** **17 we have verified against real instances**, 5
   partially, and Unraid against recorded answers only. The
   [tables above](#supported-services) say which is which, per service.
 - **Nearly 1,000 test files** covering models, services, providers and widgets, offline
@@ -607,7 +612,7 @@ sign in to Seerr with Plex: see [Security & privacy](#security--privacy).
 <summary><b>Can I try it without a server?</b></summary>
 <br/>
 Yes. With no connections set up, the first screen offers <b>Explore a demo home</b>: an
-invented household running all nineteen services, answered from inside the app. It
+invented household running all twenty-three services, answered from inside the app. It
 keeps nothing and sends nothing over the network, and widgets, notifications and
 background work stay off while it runs. <b>Settings → Leave demo</b> brings you back to
 the start.

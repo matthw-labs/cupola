@@ -399,6 +399,14 @@ const _apiClientSites = <String, String>{
       'Tracearr as its owner, the one place: the sign-ins and the two writes '
       'only the owner\'s session may make '
       '(test/features/tracearr/tracearr_owner_client_guard_test.dart).',
+  'lib/features/containers/data/portainer_client.dart':
+      'Portainer, under an access token.',
+  'lib/features/containers/data/dockhand_client.dart':
+      'Dockhand, under an API token.',
+  'lib/features/containers/data/komodo_client.dart':
+      'Komodo, under a key and its secret.',
+  'lib/features/containers/data/arcane_client.dart':
+      'Arcane, under an API key.',
 };
 
 /// What a `SeerrService` may be built over.

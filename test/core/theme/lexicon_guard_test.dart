@@ -566,6 +566,13 @@ const _allowed = <({String file, String literal, String reason})>[
         '"stopped"',
   ),
   (
+    file: 'lib/features/containers/domain/models/managed_container.dart',
+    literal: 'paused',
+    reason:
+        "Docker's paused container, held in memory and apart from an exited "
+        'one, which reads "stopped"',
+  ),
+  (
     file: 'lib/core/status/lexicon.dart',
     literal: 'Paused',
     reason:

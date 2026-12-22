@@ -222,6 +222,14 @@ class WorldLife {
 
   final Map<String, Map<String, int>> _stacks = {};
 
+  /// What the visitor changed on container manager [serverId]'s hosts, by
+  /// container name: `started`, `stopped` or `gone` (`container_fakes.dart`).
+  /// A container not named here is as the world wrote it.
+  Map<String, String> containers(String serverId) =>
+      _containers.putIfAbsent(serverId, () => {});
+
+  final Map<String, Map<String, String>> _containers = {};
+
   /// Pauses or resumes the whole queue of usenet client [connectionId].
   void setQueuePaused(String connectionId, {required bool paused}) =>
       _queuePaused[connectionId] = paused;

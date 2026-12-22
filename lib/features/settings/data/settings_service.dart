@@ -239,6 +239,29 @@ class SettingsService {
       secureApiKey: 'secure_dockge_password',
       username: 'dockge_username',
     ),
+    ServiceKey.portainer: _ServiceStorageKeys(
+      url: 'portainer_url',
+      legacyApiKey: '',
+      secureApiKey: 'secure_portainer_api_key',
+    ),
+    ServiceKey.dockhand: _ServiceStorageKeys(
+      url: 'dockhand_url',
+      legacyApiKey: '',
+      secureApiKey: 'secure_dockhand_api_key',
+    ),
+    // A pair: the key sits where a user name would, and the secret is the
+    // half that is a secret.
+    ServiceKey.komodo: _ServiceStorageKeys(
+      url: 'komodo_url',
+      legacyApiKey: '',
+      secureApiKey: 'secure_komodo_password',
+      username: 'komodo_username',
+    ),
+    ServiceKey.arcane: _ServiceStorageKeys(
+      url: 'arcane_url',
+      legacyApiKey: '',
+      secureApiKey: 'secure_arcane_api_key',
+    ),
     ServiceKey.prowlarr: _ServiceStorageKeys(
       url: 'prowlarr_url',
       legacyApiKey: '',
@@ -539,7 +562,7 @@ class SettingsService {
 
     // Only the values with no `ServiceKey` to hang them on are named here;
     // everything per-service is folded in below, through the same registry that
-    // produced it. Naming all 19 services a third time in a constructor literal
+    // produced it. Naming every service a third time in a constructor literal
     // is the hazard `copyWithCredentials` was written to kill; see its doc.
     var model = SettingsModel(
       plexClientId: plexClientId,

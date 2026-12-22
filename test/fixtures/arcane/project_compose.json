@@ -1,0 +1,9 @@
+{
+  "data": {
+    "id": "5eaeaf07-e087-46ea-b01d-d02164096fe1",
+    "name": "ar-media",
+    "composeFileName": "compose.yaml",
+    "composeContent": "services:\n  web:\n    image: nginx:alpine\n    healthcheck:\n      test: [\"CMD\", \"wget\", \"-qO-\", \"http://127.0.0.1/\"]\n      interval: 5s\n    restart: unless-stopped\n  worker:\n    image: busybox:latest\n    entrypoint: [\"/bin/sh\", \"-c\"]\n    command:\n      - |\n        i=0\n        while true; do\n          i=$$((i + 1))\n          echo \"ar line $$i\"\n          sleep 2\n        done\n    restart: unless-stopped\n"
+  },
+  "success": true
+}

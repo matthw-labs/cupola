@@ -183,6 +183,21 @@ class ApiClient {
   /// to the rest. The receive timeout is lifted for this request alone: a quiet
   /// stream is a healthy one, and the caller owns what to do when it ends.
   /// [headers] override the client's, which ask for JSON.
+  /// A body that is not JSON and not text either (Docker's framed logs), as it
+  /// arrived: decoding it would replace the bytes that say how to read it.
+  Future<Response<List<int>>> getBytes(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+    CancelToken? cancelToken,
+  }) {
+    return _dio.get<List<int>>(
+      path,
+      queryParameters: queryParameters,
+      cancelToken: cancelToken,
+      options: Options(responseType: ResponseType.bytes),
+    );
+  }
+
   Future<Response<ResponseBody>> getStream(
     String path, {
     Map<String, dynamic>? queryParameters,

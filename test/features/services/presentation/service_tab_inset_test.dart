@@ -39,6 +39,8 @@ import 'package:cupola/features/discover/domain/seerr_grant.dart';
 import 'package:cupola/features/discover/presentation/discover_provider.dart';
 import 'package:cupola/features/discover/presentation/library_calendar_provider.dart';
 import 'package:cupola/features/discover/presentation/seerr_admin_screens.dart';
+import 'package:cupola/features/containers/presentation/container_lists_screen.dart';
+import 'package:cupola/features/containers/presentation/containers_provider.dart';
 import 'package:cupola/features/dockge/domain/models/dockge_stack.dart';
 import 'package:cupola/features/dockge/presentation/dockge_provider.dart';
 import 'package:cupola/features/dockge/presentation/dockge_screen.dart';
@@ -1163,6 +1165,46 @@ void main() {
         expectClearsTheBar(tester, find.byType(AppEmptyState));
       },
     );
+  });
+
+  group('The container managers\' tabs clear the glass bars', () {
+    // One set of screens for the four, so one of them speaks for all: a list
+    // whose first read has not come back, below the tab bar.
+    for (final (tab, screen) in const <(ServiceTab, Widget)>[
+      (
+        ServiceTab.stacks,
+        ContainerStacksScreen(
+          service: ServiceKey.portainer,
+          topPadding: _hostedTopPadding,
+        ),
+      ),
+      (
+        ServiceTab.containers,
+        ContainersScreen(
+          service: ServiceKey.portainer,
+          topPadding: _hostedTopPadding,
+        ),
+      ),
+    ]) {
+      testWidgets('${tab.name} starts below the tab bar', (tester) async {
+        await pumpHosted(
+          tester,
+          service: ServiceKey.portainer,
+          tab: tab,
+          overrides: [
+            containerHostsProvider(
+              ServiceKey.portainer,
+            ).overrideWith((ref) => _pending()),
+            containerReadingProvider(
+              ServiceKey.portainer,
+            ).overrideWith((ref) => _pending()),
+          ],
+          child: screen,
+        );
+
+        expectClearsTheBar(tester, find.byType(ListRowsShimmer));
+      });
+    }
   });
 
   group('Tracearr\'s tabs clear the glass bars', () {

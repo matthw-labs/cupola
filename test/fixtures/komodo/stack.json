@@ -1,0 +1,22 @@
+{
+  "_id": {
+    "$oid": "000000000000000000000003"
+  },
+  "name": "ko-media",
+  "info": {
+    "missing_files": [],
+    "deployed_project_name": "ko-media",
+    "deployed_contents": [
+      {
+        "path": "compose.yaml",
+        "contents": "services:\n  web:\n    image: nginx:alpine\n    healthcheck:\n      test: [\"CMD\", \"wget\", \"-qO-\", \"http://127.0.0.1/\"]\n      interval: 5s\n    restart: unless-stopped\n  worker:\n    image: busybox:latest\n    entrypoint: [\"/bin/sh\", \"-c\"]\n    command:\n      - |\n        i=0\n        while true; do\n          i=$$((i + 1))\n          echo \"ko line $$i\"\n          sleep 2\n        done\n    restart: unless-stopped\n"
+      }
+    ]
+  },
+  "config": {
+    "project_name": "",
+    "auto_pull": true,
+    "file_contents": "services:\n  web:\n    image: nginx:alpine\n    healthcheck:\n      test: [\"CMD\", \"wget\", \"-qO-\", \"http://127.0.0.1/\"]\n      interval: 5s\n    restart: unless-stopped\n  worker:\n    image: busybox:latest\n    entrypoint: [\"/bin/sh\", \"-c\"]\n    command:\n      - |\n        i=0\n        while true; do\n          i=$$((i + 1))\n          echo \"ko line $$i\"\n          sleep 2\n        done\n    restart: unless-stopped\n",
+    "server_id": "000000000000000000000001"
+  }
+}

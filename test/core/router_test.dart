@@ -24,6 +24,8 @@ import 'package:cupola/core/router.dart';
 import 'package:cupola/core/widgets/not_configured_placeholder.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/features/discover/data/seerr_service.dart';
+import 'package:cupola/features/containers/presentation/container_lists_screen.dart';
+import 'package:cupola/features/containers/presentation/containers_overview_screen.dart';
 import 'package:cupola/features/dockge/presentation/dockge_overview_screen.dart';
 import 'package:cupola/features/dockge/presentation/dockge_screen.dart';
 import 'package:cupola/features/dockge/presentation/dockge_stack_detail_screen.dart';
@@ -2546,6 +2548,19 @@ void main() {
         ServiceTab.stacks: find.byType(DockgeScreen),
         ServiceTab.terminal: find.byType(DockgeTerminalScreen),
       },
+      for (final service in containerManagers)
+        service: {
+          for (final MapEntry(key: tab, value: screen) in const {
+            ServiceTab.overview: ContainersOverviewScreen,
+            ServiceTab.stacks: ContainerStacksScreen,
+            ServiceTab.containers: ContainersScreen,
+          }.entries)
+            tab: find.byWidgetPredicate(
+              (widget) =>
+                  widget.runtimeType == screen && _serviceOf(widget) == service,
+              description: '$screen(${service.name})',
+            ),
+        },
       ServiceKey.unraid: {
         ServiceTab.overview: find.byType(UnraidOverviewScreen),
         ServiceTab.storage: find.byWidgetPredicate(
@@ -2906,6 +2921,9 @@ ServiceKey? _serviceOf(Widget widget) => switch (widget) {
   JellyfinUsersScreen(:final service) ||
   JellyfinDevicesScreen(:final service) ||
   JellyfinTasksScreen(:final service) ||
-  JellyfinActivityScreen(:final service) => service,
+  JellyfinActivityScreen(:final service) ||
+  ContainersOverviewScreen(:final service) ||
+  ContainerStacksScreen(:final service) ||
+  ContainersScreen(:final service) => service,
   _ => null,
 };

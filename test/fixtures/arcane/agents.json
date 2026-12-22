@@ -1,0 +1,20 @@
+{
+  "data": [
+    {
+      "id": "0",
+      "name": "vm",
+      "status": "online",
+      "enabled": true,
+      "localDockerEnabled": true
+    }
+  ],
+  "pagination": {
+    "totalPages": 1,
+    "totalItems": 1,
+    "currentPage": 1,
+    "itemsPerPage": 20,
+    "grandTotalItems": 0,
+    "hasNextPage": false
+  },
+  "success": true
+}

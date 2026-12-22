@@ -1367,6 +1367,10 @@ Future<_QueueRead> _loadServiceQueueItems(
     ServiceKey.bazarr ||
     ServiceKey.truenas ||
     ServiceKey.dockge ||
+    ServiceKey.portainer ||
+    ServiceKey.dockhand ||
+    ServiceKey.komodo ||
+    ServiceKey.arcane ||
     ServiceKey.prowlarr ||
     ServiceKey.sabnzbd ||
     ServiceKey.nzbget ||
@@ -1730,6 +1734,10 @@ String? _queueTypeLabel(ServiceKey service) {
     ServiceKey.bazarr ||
     ServiceKey.truenas ||
     ServiceKey.dockge ||
+    ServiceKey.portainer ||
+    ServiceKey.dockhand ||
+    ServiceKey.komodo ||
+    ServiceKey.arcane ||
     ServiceKey.prowlarr ||
     ServiceKey.sabnzbd ||
     ServiceKey.nzbget ||

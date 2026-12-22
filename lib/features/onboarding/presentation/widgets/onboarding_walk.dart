@@ -200,6 +200,9 @@ String walkInstruction(ServiceKey service) => service.usesApiKey
     // of its initialism, and `Plex token` its name.
     ? 'Enter the address and the ${service.credentialLabel}, '
           'then test.'
+    : service.takesKeyPair
+    ? 'Enter the address, the ${service.usernameLabel} and the '
+          '${service.secretLabel}, then test.'
     : 'Enter the address, then test.';
 
 /// The service's identity, now that the eyebrow's is neutral.
@@ -947,23 +950,25 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
           focusNode: _credential,
           action: TextInputAction.next,
           onSubmitted: (_) => _pass(_password),
-          hint: service == ServiceKey.nginxProxyManager
-              ? 'The email you sign in with'
-              : 'Optional',
+          hint: service.usernameHint,
+          breadcrumb: service.takesKeyPair && service.credentialPath != null
+              ? '${service.title} → ${service.credentialPath}'
+              : null,
         ),
         const SizedBox(height: AppSpacing.gutter),
         OnboardingField(
           key: const ValueKey('password'),
-          label: 'Password',
+          label: service.secretLabel,
           controller: widget.passwordController,
           isSecret: true,
           focusNode: _password,
           action: TextInputAction.done,
           onSubmitted: (_) => _submit(),
-          hint: 'Optional',
-          help:
-              'Leave both empty if your ${service.title} instance does not '
-              'require a login.',
+          hint: service.secretHint,
+          help: service.takesKeyPair
+              ? null
+              : 'Leave both empty if your ${service.title} instance does not '
+                    'require a login.',
         ),
       ],
       if (widget.showAccess) ...[

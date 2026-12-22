@@ -11,6 +11,7 @@ void main() {
       ServiceKey.nzbget,
       ServiceKey.transmission,
       ServiceKey.tracearr,
+      ServiceKey.dockhand,
     };
 
     for (final service in ServiceKey.values) {

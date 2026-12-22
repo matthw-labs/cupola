@@ -68,6 +68,12 @@ abstract final class WorldHosts {
   static const nzbget = 'http://tower.home.arpa:6789';
   static const unraid = 'https://tower.home.arpa';
   static const npm = 'http://tower.home.arpa:81';
+
+  /// The container managers, each on a machine of its own (`docker_world.dart`).
+  static const portainer = 'https://nas.home.arpa:9443';
+  static const dockhand = 'http://pi.home.arpa:3000';
+  static const komodo = 'http://vps.home.arpa:9120';
+  static const arcane = 'http://mini.home.arpa:3552';
 }
 
 /// The arrs as the containers beside them reach them on the household's
@@ -130,6 +136,10 @@ abstract final class WorldIds {
   static const prowlarrTower = 'prowlarr-tower1';
   static const dockgeTower = 'dockge-tower01';
   static const npmNas = 'npm-nas000001';
+  static const portainer = 'portainer';
+  static const dockhand = 'dockhand';
+  static const komodo = 'komodo';
+  static const arcane = 'arcane';
 }
 
 /// The credential a world connection is configured with, and the one the

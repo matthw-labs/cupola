@@ -11,6 +11,7 @@ import 'package:cupola/features/release_search/domain/release_search_reach.dart'
 import 'package:cupola/features/release_search/domain/release_search_target.dart';
 import 'package:cupola/features/release_search/presentation/release_search_entry.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
+import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
 
 /// The demo runs inside the production app, on a phone that may hold the
@@ -129,7 +130,7 @@ void main() {
     );
     expect(
       session.network.profile.connections.map((c) => c.service).toSet(),
-      hasLength(19),
+      ServiceKey.values.toSet(),
     );
   });
 

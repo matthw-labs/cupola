@@ -1,0 +1,15 @@
+[
+  {
+    "type": "Server",
+    "name": "Local",
+    "template": false,
+    "tags": [],
+    "id": "000000000000000000000001",
+    "info": {
+      "state": "Ok",
+      "err": null,
+      "address": "https://periphery:8120",
+      "version": "2.4.0"
+    }
+  }
+]

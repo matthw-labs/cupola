@@ -49,6 +49,10 @@ final Map<ServiceKey, Object?> _genuine = {
   },
   ServiceKey.truenas: {'version': 'TrueNAS-SCALE-25.04.2'},
   ServiceKey.dockge: '1.5.0',
+  ServiceKey.portainer: _fixture('portainer/system_status.json'),
+  ServiceKey.dockhand: _fixture('dockhand/auth_session.json'),
+  ServiceKey.komodo: _fixture('komodo/version.json'),
+  ServiceKey.arcane: _fixture('arcane/version.json'),
 };
 
 void main() {

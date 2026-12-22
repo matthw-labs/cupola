@@ -81,6 +81,23 @@ abstract final class DesignTokens {
   /// interface paints every service with the lamp.
   static const Color colorServiceTracearr = Color(0xFF18D1E7);
 
+  /// Portainer Blue, the brand value unchanged. Registry data only: the
+  /// interface paints every service with the lamp.
+  static const Color colorServicePortainer = Color(0xFF13BEF9);
+
+  /// Dockhand Orange, the containers of its mark, the brand value unchanged.
+  /// Registry data only: the interface paints every service with the lamp.
+  static const Color colorServiceDockhand = Color(0xFFFF6600);
+
+  /// Komodo Green, lifted from a brand value too dark to see. Registry data
+  /// only: the interface paints every service with the lamp.
+  static const Color colorServiceKomodo = Color(0xFF4F9E6E);
+
+  /// Arcane Violet, one step deeper than its brand value, which Sonarr already
+  /// holds. Registry data only: the interface paints every service with the
+  /// lamp.
+  static const Color colorServiceArcane = Color(0xFF7C3AED);
+
   // color.status
   /// GREEN, the dark room's green: available, complete, healthy. Quiet: in a
   /// status line the dot carries it and the words stay secondary ink.

@@ -1,0 +1,14 @@
+{
+  "_id": {
+    "$oid": "000000000000000000000004"
+  },
+  "operation": "RestartStack",
+  "success": true,
+  "target": {
+    "type": "Stack",
+    "id": "000000000000000000000003"
+  },
+  "logs": [],
+  "end_ts": null,
+  "status": "InProgress"
+}

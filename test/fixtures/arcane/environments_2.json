@@ -1,0 +1,19 @@
+{
+  "data": [
+    {
+      "id": "0",
+      "name": "vm",
+      "status": "online",
+      "enabled": true,
+      "isEdge": false
+    }
+  ],
+  "pagination": {
+    "totalPages": 1,
+    "totalItems": 1,
+    "currentPage": 1,
+    "itemsPerPage": 20,
+    "grandTotalItems": 0
+  },
+  "success": true
+}

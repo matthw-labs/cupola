@@ -15,6 +15,10 @@ enum ServiceKey {
   bazarr,
   truenas,
   dockge,
+  portainer,
+  dockhand,
+  komodo,
+  arcane,
   prowlarr,
   readarr,
   sabnzbd,
@@ -82,6 +86,10 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.tracearr => ServiceDomain.stream,
     ServiceKey.truenas ||
     ServiceKey.dockge ||
+    ServiceKey.portainer ||
+    ServiceKey.dockhand ||
+    ServiceKey.komodo ||
+    ServiceKey.arcane ||
     ServiceKey.unraid ||
     // A reverse proxy is not a download client that happens to run on the
     // box: it is the box's front door. Every other service in the app is
@@ -94,7 +102,9 @@ extension ServiceKeyExtension on ServiceKey {
   /// own inner navigation) rather than a single detail screen. Heavy services
   /// like TrueNAS and Dockge are effectively sub-apps.
   bool get isFullConsole =>
-      this == ServiceKey.truenas || this == ServiceKey.dockge;
+      this == ServiceKey.truenas ||
+      this == ServiceKey.dockge ||
+      isContainerManager;
 
   /// The name where a half-width tile has room for about a dozen letters:
   /// the Stack's cells. The full [title] everywhere else, and always for a
@@ -115,6 +125,10 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.bazarr => 'Bazarr',
     ServiceKey.truenas => 'TrueNAS',
     ServiceKey.dockge => 'Dockge',
+    ServiceKey.portainer => 'Portainer',
+    ServiceKey.dockhand => 'Dockhand',
+    ServiceKey.komodo => 'Komodo',
+    ServiceKey.arcane => 'Arcane',
     ServiceKey.prowlarr => 'Prowlarr',
     ServiceKey.readarr => 'Readarr',
     ServiceKey.sabnzbd => 'SABnzbd',
@@ -143,7 +157,11 @@ extension ServiceKeyExtension on ServiceKey {
     // one Tracearr uses of itself.
     ServiceKey.tracearr => 'Monitoring',
     ServiceKey.truenas || ServiceKey.unraid => 'Server',
-    ServiceKey.dockge => 'Containers',
+    ServiceKey.dockge ||
+    ServiceKey.portainer ||
+    ServiceKey.dockhand ||
+    ServiceKey.komodo ||
+    ServiceKey.arcane => 'Containers',
     ServiceKey.nginxProxyManager => 'Reverse proxy',
   };
 
@@ -183,6 +201,10 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.bazarr => ServiceGlyphs.bazarr,
     ServiceKey.truenas => ServiceGlyphs.truenas,
     ServiceKey.dockge => ServiceGlyphs.dockge,
+    ServiceKey.portainer => ServiceGlyphs.portainer,
+    ServiceKey.dockhand => ServiceGlyphs.dockhand,
+    ServiceKey.komodo => ServiceGlyphs.komodo,
+    ServiceKey.arcane => ServiceGlyphs.arcane,
     ServiceKey.prowlarr => ServiceGlyphs.prowlarr,
     ServiceKey.readarr => ServiceGlyphs.readarr,
     ServiceKey.sabnzbd => ServiceGlyphs.sabnzbd,
@@ -229,6 +251,10 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.bazarr => AppColors.bazarr,
     ServiceKey.truenas => AppColors.truenas,
     ServiceKey.dockge => AppColors.dockge,
+    ServiceKey.portainer => AppColors.portainer,
+    ServiceKey.dockhand => AppColors.dockhand,
+    ServiceKey.komodo => AppColors.komodo,
+    ServiceKey.arcane => AppColors.arcane,
     ServiceKey.prowlarr => AppColors.prowlarr,
     ServiceKey.readarr => AppColors.readarr,
     ServiceKey.sabnzbd => AppColors.sabnzbd,
@@ -256,6 +282,10 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.qbittorrent ||
     ServiceKey.dockge ||
     ServiceKey.nzbget ||
+    // A pair, and both halves are needed: the key names the caller and the
+    // secret proves it. The username field holds the first and the password
+    // field the second ([usernameLabel], [secretLabel]).
+    ServiceKey.komodo ||
     // HTTP Basic, straight from `rpc-username`/`rpc-password`. Transmission
     // mints no key of any kind.
     ServiceKey.transmission ||
@@ -271,6 +301,9 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.lidarr ||
     ServiceKey.bazarr ||
     ServiceKey.truenas ||
+    ServiceKey.portainer ||
+    ServiceKey.dockhand ||
+    ServiceKey.arcane ||
     ServiceKey.prowlarr ||
     ServiceKey.readarr ||
     ServiceKey.sabnzbd ||
@@ -316,6 +349,10 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.bazarr ||
     ServiceKey.truenas ||
     ServiceKey.dockge ||
+    ServiceKey.portainer ||
+    ServiceKey.dockhand ||
+    ServiceKey.komodo ||
+    ServiceKey.arcane ||
     ServiceKey.prowlarr ||
     ServiceKey.readarr ||
     ServiceKey.sabnzbd ||
@@ -348,6 +385,10 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.bazarr ||
     ServiceKey.truenas ||
     ServiceKey.dockge ||
+    ServiceKey.portainer ||
+    ServiceKey.dockhand ||
+    ServiceKey.komodo ||
+    ServiceKey.arcane ||
     ServiceKey.prowlarr ||
     ServiceKey.readarr ||
     ServiceKey.sabnzbd ||
@@ -355,6 +396,14 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.unraid ||
     ServiceKey.nginxProxyManager => false,
   };
+
+  /// Looks after the containers of one or more Docker hosts, and is reached
+  /// through a `ContainerManagerClient`: the four share their rooms, their
+  /// actions and their tests, and differ in the dialect alone.
+  ///
+  /// Dockge is not one of them. It speaks Socket.IO, knows stacks and no
+  /// containers, and has rooms of its own.
+  bool get isContainerManager => containerManagers.contains(this);
 
   /// Speaks the MediaBrowser API (Emby, and Jellyfin, which forked it): an API key with no
   /// user behind it (so [needsViewerSelection]), sessions that take Pause and
@@ -414,9 +463,13 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.nginxProxyManager => 81,
     ServiceKey.jellyfin || ServiceKey.emby => 8096,
     ServiceKey.plex => 32400,
-    // The port its container image publishes.
-    ServiceKey.tracearr => 3000,
+    // The port each container image publishes.
+    ServiceKey.tracearr || ServiceKey.dockhand => 3000,
     ServiceKey.dockge => 5001,
+    // Its https port. 9000 is plain http, and off unless it is asked for.
+    ServiceKey.portainer => 9443,
+    ServiceKey.komodo => 9120,
+    ServiceKey.arcane => 3552,
     // Both ship a TLS web UI on the standard port.
     ServiceKey.truenas || ServiceKey.unraid => 443,
   };
@@ -427,8 +480,12 @@ extension ServiceKeyExtension on ServiceKey {
   /// integration shipped; everything else keeps the wording the settings form
   /// already used, so moving the string into the registry changes where it lives
   /// and not what it says.
-  String get credentialLabel =>
-      this == ServiceKey.plex ? 'Plex token' : 'API key';
+  String get credentialLabel => switch (this) {
+    ServiceKey.plex => 'Plex token',
+    ServiceKey.portainer => 'Access token',
+    ServiceKey.dockhand => 'API token',
+    _ => 'API key',
+  };
 
   /// The header this service's own client carries the credential in, when it
   /// carries it in one: the header a custom access header of the same name
@@ -449,6 +506,8 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.bazarr ||
     ServiceKey.prowlarr ||
     ServiceKey.readarr ||
+    ServiceKey.portainer ||
+    ServiceKey.arcane ||
     ServiceKey.unraid => 'X-Api-Key',
     ServiceKey.plex => 'X-Plex-Token',
     ServiceKey.jellyfin || ServiceKey.emby => 'X-Emby-Token',
@@ -459,7 +518,10 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.transmission ||
     ServiceKey.nzbget ||
     ServiceKey.nginxProxyManager ||
-    // Its key travels as `Authorization: Bearer`, which `ownHeaders` holds.
+    // A pair in two headers, which `ownHeaders` holds.
+    ServiceKey.komodo ||
+    // Their key travels as `Authorization: Bearer`, which `ownHeaders` holds.
+    ServiceKey.dockhand ||
     ServiceKey.tracearr => null,
   };
 
@@ -468,9 +530,9 @@ extension ServiceKeyExtension on ServiceKey {
   /// access header by one of these names would never be sent, because the
   /// service's own header wins (`guardedDio`), so the Access row refuses it.
   ///
-  /// `Authorization` is here for the four services that sign in with it
-  /// (NZBGet and Transmission with Basic, Nginx Proxy Manager and Tracearr with
-  /// a bearer token) and not for Jellyfin, whose token moves to `X-Emby-Token` and
+  /// `Authorization` is here for the five services that sign in with it
+  /// (NZBGet and Transmission with Basic; Nginx Proxy Manager, Tracearr and
+  /// Dockhand with a bearer token) and not for Jellyfin, whose token moves to `X-Emby-Token` and
   /// leaves `Authorization` to the proxy.
   Set<String> get ownHeaders => switch (this) {
     ServiceKey.plex => const {
@@ -487,7 +549,9 @@ extension ServiceKeyExtension on ServiceKey {
     },
     ServiceKey.nzbget ||
     ServiceKey.nginxProxyManager ||
+    ServiceKey.dockhand ||
     ServiceKey.tracearr => const {'authorization'},
+    ServiceKey.komodo => const {'x-api-key', 'x-api-secret'},
     ServiceKey.qbittorrent => const {'referer', 'origin'},
     _ => {?credentialHeader?.toLowerCase()},
   };
@@ -529,6 +593,14 @@ extension ServiceKeyExtension on ServiceKey {
     // connection needs; the owner's session, when it comes, is a second
     // credential with its own job, not a narrower scope of this one.
     ServiceKey.tracearr => false,
+    // Their keys can be narrower than their account, or their account
+    // narrower than an administrator, and none of the four has a read that
+    // says how: which commands a key may give is known only by giving one. So
+    // nothing is dimmed beforehand, and a refusal says it was the key.
+    ServiceKey.portainer ||
+    ServiceKey.dockhand ||
+    ServiceKey.komodo ||
+    ServiceKey.arcane => false,
     // One key compared for equality, or one account with no role: nothing to
     // be narrower than. SABnzbd's NZB key and NZBGet's add-only user are
     // narrower, but they cannot *read* either, which makes them a connection
@@ -586,6 +658,7 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.transmission ||
     ServiceKey.nginxProxyManager ||
     ServiceKey.dockge ||
+    ServiceKey.komodo ||
     ServiceKey.nzbget => 'password',
     ServiceKey.plex => 'token',
     ServiceKey.seerr ||
@@ -594,6 +667,9 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.lidarr ||
     ServiceKey.bazarr ||
     ServiceKey.truenas ||
+    ServiceKey.portainer ||
+    ServiceKey.dockhand ||
+    ServiceKey.arcane ||
     ServiceKey.prowlarr ||
     ServiceKey.readarr ||
     ServiceKey.sabnzbd ||
@@ -631,13 +707,38 @@ extension ServiceKeyExtension on ServiceKey {
 
   /// What the *non-secret* half of a credential pair is called.
   ///
-  /// The sibling of [credentialLabel], and it exists for one service: Nginx
+  /// The sibling of [credentialLabel], and it exists for two services. Nginx
   /// Proxy Manager authenticates on an account's **email**, and its
   /// `POST /api/tokens` rejects a bare username outright. Labelling that field
   /// "Username" would be an invitation to fail the login and then blame the
-  /// password. Every other credential service really does want a username.
-  String get usernameLabel =>
-      this == ServiceKey.nginxProxyManager ? 'Email' : 'Username';
+  /// password. Komodo has no login here at all, only a key and its secret.
+  /// Every other credential service really does want a username.
+  String get usernameLabel => switch (this) {
+    ServiceKey.nginxProxyManager => 'Email',
+    ServiceKey.komodo => 'API key',
+    _ => 'Username',
+  };
+
+  /// What the *secret* half of a credential pair is called: a password, except
+  /// for Komodo, whose pair is a key and the secret shown once beside it.
+  String get secretLabel => takesKeyPair ? 'API secret' : 'Password';
+
+  /// Whether the pair is a key with its secret and not somebody's login: both
+  /// halves come from the service's own page of keys, neither may stay empty,
+  /// and a refusal is of the key.
+  bool get takesKeyPair => this == ServiceKey.komodo;
+
+  /// What the empty [usernameLabel] field says. Optional for the download
+  /// clients, which commonly run without a login behind a reverse proxy; Nginx
+  /// Proxy Manager has no anonymous mode and its login needs an address.
+  String get usernameHint => switch (this) {
+    ServiceKey.nginxProxyManager => 'The email you sign in with',
+    ServiceKey.komodo => 'It begins K_',
+    _ => 'Optional',
+  };
+
+  /// What the empty [secretLabel] field says; see [usernameHint].
+  String get secretHint => takesKeyPair ? 'It begins S_' : 'Optional';
 
   /// Where the credential lives inside *this service's* own interface.
   ///
@@ -658,6 +759,10 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.tracearr => 'Settings → Data & API → API',
     ServiceKey.truenas => 'Credentials → API Keys',
     ServiceKey.unraid => 'Settings → Management Access → API Keys',
+    ServiceKey.portainer => 'My account → Access tokens',
+    ServiceKey.dockhand => 'Profile → API tokens',
+    ServiceKey.komodo => 'Profile → API Keys',
+    ServiceKey.arcane => 'System → API Keys',
     ServiceKey.plex => 'any item → Get Info → View XML → copy X-Plex-Token',
     // Web-UI login: the user already has these.
     ServiceKey.qbittorrent ||
@@ -686,6 +791,24 @@ extension ServiceKeyExtension on ServiceKey {
       'Unraid 7.2 and later have the API built in; on an older release, '
           'install the Unraid Connect plugin first. Then create an API key '
           'under Settings → Management Access → API Keys.',
+    ServiceKey.portainer =>
+      'Create an access token under My account → Access tokens and use the '
+          'https:// address of the web UI, port 9443 as a rule. The token can '
+          'do whatever its account can, so give Cupola a user of its own if '
+          'it should reach only some environments.',
+    // Dockhand ships with its authentication off, and refuses to make a token
+    // until it is on ("Authentication is not enabled").
+    ServiceKey.dockhand =>
+      'Turn authentication on in Dockhand first: it makes no tokens without '
+          'it. Then create one in your profile, under API tokens.',
+    ServiceKey.komodo =>
+      'Komodo gives a key and a secret, and needs both. Create them in your '
+          'profile, under API Keys, and copy the secret at once: it is shown '
+          'one time.',
+    // The page moved with 3.0, and Cupola speaks both series.
+    ServiceKey.arcane =>
+      'Create a key under System → API Keys, or Settings → API Keys on '
+          'Arcane 2.',
     // Readarr development stopped upstream. Saying so here is the honest
     // thing: the integration works against the last released API, but the
     // user should know they are pointing at a project that will not receive
@@ -782,6 +905,14 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.unraid =>
       'Before Unraid 7.2 the API comes with the Unraid Connect plugin, and '
           'the endpoint stays silent without it.',
+    ServiceKey.portainer =>
+      'The web UI answers on port 9443 over https as a rule. The token can do '
+          'whatever its account can.',
+    ServiceKey.dockhand =>
+      'Dockhand makes tokens only while its authentication is on.',
+    ServiceKey.komodo =>
+      'Komodo gives a key and a secret, and shows the secret one time.',
+    ServiceKey.arcane => 'On Arcane 2 the keys are under Settings → API Keys.',
     ServiceKey.jellyfin =>
       'The key signs in as an administrator but carries no user of its '
           'own, so pick whose watch state to read in Settings afterwards.',
@@ -812,6 +943,7 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.qbittorrent ||
     ServiceKey.bazarr ||
     ServiceKey.dockge ||
+    ServiceKey.portainer ||
     ServiceKey.prowlarr ||
     ServiceKey.sabnzbd ||
     ServiceKey.nzbget => null,
@@ -838,7 +970,11 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.radarr || ServiceKey.sonarr => 'v3',
     ServiceKey.qbittorrent => 'WebUI',
     ServiceKey.transmission => 'RPC',
-    ServiceKey.nginxProxyManager => 'API',
+    ServiceKey.nginxProxyManager ||
+    ServiceKey.portainer ||
+    ServiceKey.dockhand ||
+    ServiceKey.komodo ||
+    ServiceKey.arcane => 'API',
     ServiceKey.bazarr => 'v1',
     ServiceKey.truenas => 'v25',
     ServiceKey.dockge => 'Socket.IO',
@@ -901,6 +1037,12 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.truenas ||
     // Handled over Socket.IO in _loadVersion; no REST endpoint.
     ServiceKey.dockge ||
+    // Each through its own client, in _loadVersion: the route that says the
+    // version is not the one that proves the key.
+    ServiceKey.portainer ||
+    ServiceKey.dockhand ||
+    ServiceKey.komodo ||
+    ServiceKey.arcane ||
     // Handled over the query-string API in _loadVersion; no REST endpoint.
     ServiceKey.sabnzbd ||
     // Handled over JSON-RPC in _loadVersion; no REST endpoint.
@@ -920,7 +1062,11 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.nginxProxyManager => 'proxy hosts',
     ServiceKey.bazarr => 'subtitles',
     ServiceKey.truenas => 'pools',
-    ServiceKey.dockge => 'stacks',
+    ServiceKey.dockge ||
+    ServiceKey.portainer ||
+    ServiceKey.dockhand ||
+    ServiceKey.komodo ||
+    ServiceKey.arcane => 'stacks',
     ServiceKey.prowlarr => 'indexers',
     ServiceKey.readarr => 'authors',
     ServiceKey.sabnzbd => 'downloads',
@@ -949,6 +1095,10 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.bazarr ||
     ServiceKey.truenas ||
     ServiceKey.dockge ||
+    ServiceKey.portainer ||
+    ServiceKey.dockhand ||
+    ServiceKey.komodo ||
+    ServiceKey.arcane ||
     ServiceKey.prowlarr ||
     ServiceKey.readarr ||
     ServiceKey.sabnzbd ||
@@ -977,6 +1127,15 @@ extension ServiceKeyExtension on ServiceKey {
     }
   }
 }
+
+/// The container managers behind one client
+/// ([ServiceKeyExtension.isContainerManager]), in registry order.
+const List<ServiceKey> containerManagers = [
+  ServiceKey.portainer,
+  ServiceKey.dockhand,
+  ServiceKey.komodo,
+  ServiceKey.arcane,
+];
 
 /// The media servers, in registry order ([ServiceKeyExtension.isMediaServer]).
 ///

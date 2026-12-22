@@ -2499,19 +2499,19 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
       label: service.usernameLabel,
       hint: service == ServiceKey.nginxProxyManager
           ? 'Enter the email you sign in with'
-          : 'Optional',
+          : service.usernameHint,
       child: TextFormField(
         key: _usernameFieldKey,
         focusNode: _usernameFocus,
         controller: _usernameController,
         decoration: InputDecoration(
           labelText: service.usernameLabel,
-          // Optional for the download clients, which commonly run without auth
-          // behind a reverse proxy. Nginx Proxy Manager is the exception: there
-          // is no anonymous mode, and its login needs an email address.
-          hintText: service == ServiceKey.nginxProxyManager
-              ? 'The email you sign in with'
-              : 'Optional',
+          hintText: service.usernameHint,
+          // A key comes from the service's own page, so the way there is said
+          // here as it is under an API key's field. A login needs none.
+          helperText: service.takesKeyPair && service.credentialPath != null
+              ? '${service.title} → ${service.credentialPath}'
+              : null,
         ),
         keyboardType: service == ServiceKey.nginxProxyManager
             ? TextInputType.emailAddress
@@ -2524,15 +2524,15 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
 
   Widget _buildPasswordField() {
     return Semantics(
-      label: 'Password',
-      hint: 'Optional',
+      label: service.secretLabel,
+      hint: service.secretHint,
       child: TextFormField(
         key: _passwordFieldKey,
         focusNode: _passwordFocus,
         controller: _passwordController,
-        decoration: const InputDecoration(
-          labelText: 'Password',
-          hintText: 'Optional',
+        decoration: InputDecoration(
+          labelText: service.secretLabel,
+          hintText: service.secretHint,
         ),
         keyboardType: TextInputType.visiblePassword,
         textInputAction: TextInputAction.done,

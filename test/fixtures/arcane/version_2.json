@@ -1,0 +1,10 @@
+{
+  "currentVersion": "v2.17.3",
+  "currentTag": "v2.17.3",
+  "displayVersion": "v2.17.3",
+  "enabledFeatures": [
+    "mobile-push-v1"
+  ],
+  "isSemverVersion": true,
+  "updateAvailable": false
+}

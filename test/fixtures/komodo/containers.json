@@ -1,0 +1,210 @@
+[
+  {
+    "server_name": "Local",
+    "name": "arcane2",
+    "image": "getarcaneapp/manager:v2.17.3",
+    "created": 1797887645,
+    "state": "running",
+    "status": "Up 6 minutes",
+    "health": "none",
+    "ports": [
+      {
+        "IP": "127.0.0.1",
+        "PrivatePort": 3552,
+        "PublicPort": 3553,
+        "Type": "tcp"
+      }
+    ],
+    "compose_project": "",
+    "id": "2b1474bf51dc",
+    "server_id": "000000000000000000000001"
+  },
+  {
+    "server_name": "Local",
+    "name": "ko-lab-crash-1",
+    "image": "busybox:latest",
+    "created": 1797887586,
+    "state": "exited",
+    "status": "Exited (3) 4 minutes ago",
+    "health": "none",
+    "compose_project": "ko-lab",
+    "id": "c6423061e4d9",
+    "server_id": "000000000000000000000001"
+  },
+  {
+    "server_name": "Local",
+    "name": "ko-lab-sick-1",
+    "image": "busybox:latest",
+    "created": 1797887586,
+    "state": "running",
+    "status": "Up 4 minutes (unhealthy)",
+    "health": "unhealthy",
+    "compose_project": "ko-lab",
+    "id": "955fa56ba1de",
+    "server_id": "000000000000000000000001"
+  },
+  {
+    "server_name": "Local",
+    "name": "ko-media-web-1",
+    "image": "nginx:alpine",
+    "created": 1797887586,
+    "state": "running",
+    "status": "Up 4 minutes (healthy)",
+    "health": "healthy",
+    "ports": [
+      {
+        "IP": "",
+        "PrivatePort": 80,
+        "PublicPort": null,
+        "Type": "tcp"
+      }
+    ],
+    "compose_project": "ko-media",
+    "id": "7a6391c40ded",
+    "server_id": "000000000000000000000001"
+  },
+  {
+    "server_name": "Local",
+    "name": "ko-media-worker-1",
+    "image": "busybox:latest",
+    "created": 1797887586,
+    "state": "running",
+    "status": "Up 3 minutes",
+    "health": "none",
+    "compose_project": "ko-media",
+    "id": "86e70c70b448",
+    "server_id": "000000000000000000000001"
+  },
+  {
+    "server_name": "Local",
+    "name": "lab-arcane-1",
+    "image": "getarcaneapp/manager:latest",
+    "created": 1797887474,
+    "state": "running",
+    "status": "Up 9 minutes",
+    "health": "none",
+    "ports": [
+      {
+        "IP": "127.0.0.1",
+        "PrivatePort": 3552,
+        "PublicPort": 3552,
+        "Type": "tcp"
+      }
+    ],
+    "compose_project": "lab",
+    "id": "f4c89b394f06",
+    "server_id": "000000000000000000000001"
+  },
+  {
+    "server_name": "Local",
+    "name": "lab-dockhand-1",
+    "image": "fnsys/dockhand:latest",
+    "created": 1797887449,
+    "state": "running",
+    "status": "Up 9 minutes (healthy)",
+    "health": "healthy",
+    "ports": [
+      {
+        "IP": "127.0.0.1",
+        "PrivatePort": 3000,
+        "PublicPort": 3100,
+        "Type": "tcp"
+      }
+    ],
+    "compose_project": "lab",
+    "id": "c1274f00f099",
+    "server_id": "000000000000000000000001"
+  },
+  {
+    "server_name": "Local",
+    "name": "lab-komodo-1",
+    "image": "moghtech/komodo-core:2",
+    "created": 1797887498,
+    "state": "running",
+    "status": "Up 8 minutes (healthy)",
+    "health": "healthy",
+    "ports": [
+      {
+        "IP": "127.0.0.1",
+        "PrivatePort": 9120,
+        "PublicPort": 9120,
+        "Type": "tcp"
+      }
+    ],
+    "compose_project": "lab",
+    "id": "e15c0c93d961",
+    "server_id": "000000000000000000000001"
+  },
+  {
+    "server_name": "Local",
+    "name": "lab-mongo-1",
+    "image": "mongo:7",
+    "created": 1797887449,
+    "state": "running",
+    "status": "Up 9 minutes",
+    "health": "none",
+    "ports": [
+      {
+        "IP": "",
+        "PrivatePort": 27017,
+        "PublicPort": null,
+        "Type": "tcp"
+      }
+    ],
+    "compose_project": "lab",
+    "id": "aec99f740116",
+    "server_id": "000000000000000000000001"
+  },
+  {
+    "server_name": "Local",
+    "name": "lab-periphery-1",
+    "image": "moghtech/komodo-periphery:2",
+    "created": 1797887498,
+    "state": "running",
+    "status": "Up 8 minutes (healthy)",
+    "health": "healthy",
+    "ports": [
+      {
+        "IP": "",
+        "PrivatePort": 8120,
+        "PublicPort": null,
+        "Type": "tcp"
+      }
+    ],
+    "compose_project": "lab",
+    "id": "2493aa0c0b15",
+    "server_id": "000000000000000000000001"
+  },
+  {
+    "server_name": "Local",
+    "name": "lab-portainer-1",
+    "image": "portainer/portainer-ce:latest",
+    "created": 1797887449,
+    "state": "running",
+    "status": "Up 9 minutes",
+    "health": "none",
+    "ports": [
+      {
+        "IP": "127.0.0.1",
+        "PrivatePort": 9000,
+        "PublicPort": 9000,
+        "Type": "tcp"
+      },
+      {
+        "IP": "127.0.0.1",
+        "PrivatePort": 9443,
+        "PublicPort": 9443,
+        "Type": "tcp"
+      },
+      {
+        "IP": "",
+        "PrivatePort": 8000,
+        "PublicPort": null,
+        "Type": "tcp"
+      }
+    ],
+    "compose_project": "lab",
+    "id": "7e4fc569e540",
+    "server_id": "000000000000000000000001"
+  }
+]

@@ -1,0 +1,288 @@
+{
+  "data": [
+    {
+      "image": "busybox:latest",
+      "state": "exited",
+      "status": "Exited (3) 6 minutes ago",
+      "names": [
+        "ar-lab-crash-1"
+      ],
+      "ports": [],
+      "id": "5c6341e8abaf",
+      "labels": {
+        "com.docker.compose.project": "ar-lab",
+        "com.docker.compose.service": "crash",
+        "com.docker.compose.container-number": "1"
+      },
+      "updateInfo": {
+        "updateType": "digest",
+        "error": "",
+        "hasUpdate": false
+      }
+    },
+    {
+      "image": "busybox:latest",
+      "state": "running",
+      "status": "Up 6 minutes (unhealthy)",
+      "names": [
+        "ar-lab-sick-1"
+      ],
+      "ports": [],
+      "id": "fae9ff2db125",
+      "labels": {
+        "com.docker.compose.project": "ar-lab",
+        "com.docker.compose.service": "sick",
+        "com.docker.compose.container-number": "1"
+      },
+      "updateInfo": {
+        "updateType": "digest",
+        "error": "",
+        "hasUpdate": false
+      }
+    },
+    {
+      "image": "nginx:alpine",
+      "state": "running",
+      "status": "Up 3 minutes (healthy)",
+      "names": [
+        "ar-media-web-1"
+      ],
+      "ports": [
+        {
+          "type": "tcp",
+          "privatePort": 80,
+          "publicPort": 0
+        }
+      ],
+      "id": "cae2c8fe4af0",
+      "labels": {
+        "com.docker.compose.project": "ar-media",
+        "com.docker.compose.service": "web",
+        "com.docker.compose.container-number": "1"
+      },
+      "updateInfo": {
+        "updateType": "digest",
+        "error": "",
+        "hasUpdate": false
+      }
+    },
+    {
+      "image": "busybox:latest",
+      "state": "running",
+      "status": "Up 3 minutes",
+      "names": [
+        "ar-media-worker-1"
+      ],
+      "ports": [],
+      "id": "18f70a148270",
+      "labels": {
+        "com.docker.compose.project": "ar-media",
+        "com.docker.compose.service": "worker",
+        "com.docker.compose.container-number": "1"
+      },
+      "updateInfo": {
+        "updateType": "digest",
+        "error": "",
+        "hasUpdate": false
+      }
+    },
+    {
+      "image": "getarcaneapp/manager:v2.17.3",
+      "state": "running",
+      "status": "Up 6 minutes",
+      "names": [
+        "arcane2"
+      ],
+      "ports": [
+        {
+          "ip": "127.0.0.1",
+          "type": "tcp",
+          "privatePort": 3552,
+          "publicPort": 3553
+        }
+      ],
+      "id": "2b1474bf51dc",
+      "labels": {}
+    },
+    {
+      "image": "getarcaneapp/manager:latest",
+      "state": "running",
+      "status": "Up 9 minutes",
+      "names": [
+        "lab-arcane-1"
+      ],
+      "ports": [
+        {
+          "ip": "127.0.0.1",
+          "type": "tcp",
+          "privatePort": 3552,
+          "publicPort": 3552
+        }
+      ],
+      "id": "f4c89b394f06",
+      "labels": {
+        "com.docker.compose.project": "lab",
+        "com.docker.compose.service": "arcane",
+        "com.docker.compose.container-number": "1"
+      },
+      "updateInfo": {
+        "updateType": "digest",
+        "error": "",
+        "hasUpdate": false
+      }
+    },
+    {
+      "image": "fnsys/dockhand:latest",
+      "state": "running",
+      "status": "Up 9 minutes (healthy)",
+      "names": [
+        "lab-dockhand-1"
+      ],
+      "ports": [
+        {
+          "ip": "127.0.0.1",
+          "type": "tcp",
+          "privatePort": 3000,
+          "publicPort": 3100
+        }
+      ],
+      "id": "c1274f00f099",
+      "labels": {
+        "com.docker.compose.project": "lab",
+        "com.docker.compose.service": "dockhand",
+        "com.docker.compose.container-number": "1"
+      },
+      "updateInfo": {
+        "updateType": "digest",
+        "error": "",
+        "hasUpdate": false
+      }
+    },
+    {
+      "image": "moghtech/komodo-core:2",
+      "state": "running",
+      "status": "Up 8 minutes (healthy)",
+      "names": [
+        "lab-komodo-1"
+      ],
+      "ports": [
+        {
+          "ip": "127.0.0.1",
+          "type": "tcp",
+          "privatePort": 9120,
+          "publicPort": 9120
+        }
+      ],
+      "id": "e15c0c93d961",
+      "labels": {
+        "com.docker.compose.project": "lab",
+        "com.docker.compose.service": "komodo",
+        "com.docker.compose.container-number": "1"
+      },
+      "updateInfo": {
+        "updateType": "digest",
+        "error": "",
+        "hasUpdate": false
+      }
+    },
+    {
+      "image": "mongo:7",
+      "state": "running",
+      "status": "Up 9 minutes",
+      "names": [
+        "lab-mongo-1"
+      ],
+      "ports": [
+        {
+          "type": "tcp",
+          "privatePort": 27017,
+          "publicPort": 0
+        }
+      ],
+      "id": "aec99f740116",
+      "labels": {
+        "com.docker.compose.project": "lab",
+        "com.docker.compose.service": "mongo",
+        "com.docker.compose.container-number": "1"
+      },
+      "updateInfo": {
+        "updateType": "digest",
+        "error": "",
+        "hasUpdate": false
+      }
+    },
+    {
+      "image": "moghtech/komodo-periphery:2",
+      "state": "running",
+      "status": "Up 8 minutes (healthy)",
+      "names": [
+        "lab-periphery-1"
+      ],
+      "ports": [
+        {
+          "type": "tcp",
+          "privatePort": 8120,
+          "publicPort": 0
+        }
+      ],
+      "id": "2493aa0c0b15",
+      "labels": {
+        "com.docker.compose.project": "lab",
+        "com.docker.compose.service": "periphery",
+        "com.docker.compose.container-number": "1"
+      },
+      "updateInfo": {
+        "updateType": "digest",
+        "error": "",
+        "hasUpdate": false
+      }
+    },
+    {
+      "image": "portainer/portainer-ce:latest",
+      "state": "running",
+      "status": "Up 9 minutes",
+      "names": [
+        "lab-portainer-1"
+      ],
+      "ports": [
+        {
+          "ip": "127.0.0.1",
+          "type": "tcp",
+          "privatePort": 9000,
+          "publicPort": 9000
+        },
+        {
+          "ip": "127.0.0.1",
+          "type": "tcp",
+          "privatePort": 9443,
+          "publicPort": 9443
+        },
+        {
+          "type": "tcp",
+          "privatePort": 8000,
+          "publicPort": 0
+        }
+      ],
+      "id": "7e4fc569e540",
+      "labels": {
+        "com.docker.compose.project": "lab",
+        "com.docker.compose.service": "portainer",
+        "com.docker.compose.container-number": "1"
+      },
+      "updateInfo": {
+        "updateType": "digest",
+        "error": "",
+        "hasUpdate": false
+      }
+    }
+  ],
+  "pagination": {
+    "totalPages": 1,
+    "totalItems": 11,
+    "currentPage": 1,
+    "itemsPerPage": 100,
+    "grandTotalItems": 25,
+    "hasNextPage": false
+  },
+  "success": true
+}

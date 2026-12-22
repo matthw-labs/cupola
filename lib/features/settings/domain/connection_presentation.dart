@@ -126,12 +126,13 @@ ConnectionPresentation describeConnection(
 }
 
 /// What a refusal of [service]'s credential names as the thing refused:
-/// `key`, `token` (Plex), or `sign-in` for the services that take a username
-/// and a password.
-String refusedCredentialOf(ServiceKey service) {
-  if (!service.usesApiKey) return kRefusedSignIn;
-  return service == ServiceKey.plex ? 'token' : kRefusedCredential;
-}
+/// `key`, `token` for the services that call it one, or `sign-in` for those
+/// that take a username and a password.
+String refusedCredentialOf(ServiceKey service) => switch (service) {
+  ServiceKey.plex || ServiceKey.portainer || ServiceKey.dockhand => 'token',
+  _ when service.usesApiKey || service.takesKeyPair => kRefusedCredential,
+  _ => kRefusedSignIn,
+};
 
 /// A failure resolved into everything a surface draws: its tone, a glyph, the
 /// short label, the fault sentence's title and its remedy.
@@ -331,9 +332,8 @@ String? cleartextRefusal(
   bool optional = false,
 }) {
   if (UrlUtils.cleartextWarning(rawUrl) == null) return null;
-  final credential = !service.usesApiKey
-      ? 'password'
-      : (service == ServiceKey.plex ? 'token' : 'key');
+  final refused = refusedCredentialOf(service);
+  final credential = refused == kRefusedSignIn ? 'password' : refused;
   return "Cupola doesn't send your $credential over plain http across the "
       'internet. ${optional ? 'Use its https address, or leave this empty.' : 'Use its https address.'}';
 }
