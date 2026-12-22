@@ -296,6 +296,7 @@ class _HealthStrip extends StatelessWidget {
     final amber = count(
       (s) =>
           _needsYou(s) ||
+          s == StackStanding.timedOut ||
           s == StackStanding.degraded ||
           s == StackStanding.figuresUnavailable,
     );
