@@ -17,6 +17,7 @@ import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/duration_format.dart';
 import 'package:cupola/core/utils/percent_format.dart';
 import 'package:cupola/core/utils/string_utils.dart';
+import 'package:cupola/features/deluge/domain/deluge_queue_order.dart';
 import 'package:cupola/features/deluge/domain/models/deluge_models.dart';
 import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
@@ -2019,20 +2020,33 @@ List<ServiceKpi> _transmissionKpisFrom(
 
 /// Deluge's rail, figure for figure Transmission's. One `web.update_ui` answer
 /// holds the speeds and the list, so the rail is one request.
-Future<List<ServiceKpi>> _delugeKpis(Ref ref) async =>
-    _delugeKpisFrom(await ref.watch(delugeSnapshotProvider.future));
+Future<List<ServiceKpi>> _delugeKpis(Ref ref) async {
+  final now = ref.watch(stallClockProvider);
+  return _delugeKpisFrom(
+    await ref.watch(delugeSnapshotProvider.future),
+    now: now(),
+  );
+}
 
-Future<List<ServiceKpi>> _delugeKpisFor(Ref ref, String instanceId) async =>
-    _delugeKpisFrom(
-      await ref.watch(delugeClientForProvider(instanceId)).snapshot(),
-    );
+Future<List<ServiceKpi>> _delugeKpisFor(Ref ref, String instanceId) async {
+  final now = ref.watch(stallClockProvider);
+  return _delugeKpisFrom(
+    await ref.watch(delugeClientForProvider(instanceId)).snapshot(),
+    now: now(),
+  );
+}
 
-List<ServiceKpi> _delugeKpisFrom(DelugeSnapshot snapshot) {
+List<ServiceKpi> _delugeKpisFrom(
+  DelugeSnapshot snapshot, {
+  required DateTime now,
+}) {
   final torrents = snapshot.torrents;
   final stats = snapshot.stats;
   final downloading = torrents.where((t) => t.isIncoming).length;
   final seeding = torrents.where((t) => t.state == DelugeState.seeding).length;
-  final stalled = torrents.where((t) => t.warning != null).length;
+  // By the clock too: Deluge has no word for a stall, so a download with
+  // nothing arriving has no warning of its own, and its row says `Stuck`.
+  final stalled = torrents.where((t) => delugeTrouble(t, now) != null).length;
   // Deluge counts no active torrents of its own, so this is the two rates of
   // each: what is moving bytes either way.
   final active = torrents

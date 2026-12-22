@@ -497,6 +497,8 @@ class DelugeFake extends ServiceFake {
 
   static const sessionId = 'world-deluge-session';
 
+  static const _addedHash = 'de1a9e0000000000000000000000000000000001';
+
   static const _reads = {
     'auth.check_session',
     'auth.login',
@@ -786,6 +788,13 @@ class DelugeFake extends ServiceFake {
       case 'core.remove_torrents':
         _write(r, c);
         return _reply(r, const <Object?>[]);
+      // The daemon answers an add with the torrent's hash, and nothing at all
+      // is how it says no. The world takes in nothing new, here as in the other
+      // clients.
+      case 'core.add_torrent_magnet' ||
+          'core.add_torrent_url' ||
+          'core.add_torrent_file':
+        return _reply(r, _addedHash);
     }
     _write(r, c);
     return _reply(r, null);

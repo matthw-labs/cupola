@@ -189,6 +189,20 @@ void main() {
       expect(web.to('auth.login'), hasLength(2));
     });
 
+    test('an expired session is renewed once for all that was asked', () async {
+      final web = FakeDelugeWeb();
+      final client = _clientOver(web);
+      await client.snapshot();
+      await client.sessionTotals();
+
+      web.restart();
+      // What one poll of an open page asks. The second call used to fail, with
+      // a sentence about a proxy that eats cookies.
+      await Future.wait([client.snapshot(), client.sessionTotals()]);
+
+      expect(web.to('auth.login'), hasLength(2));
+    });
+
     test('a proxy that eats the cookie does not sign in for ever', () async {
       final web = FakeDelugeWeb()..keepsSessions = false;
       final client = _clientOver(web);
@@ -247,6 +261,46 @@ void main() {
       expect(await client.version(), '2.2.0');
 
       expect(web.to('web.connect').single.params, ['host-1']);
+    });
+
+    test('is connected again after the Web UI restarts, for all that was '
+        'asked', () async {
+      final web = FakeDelugeWeb();
+      final client = _clientOver(web);
+      // A poll a moment ago: the proof it left still stands.
+      await Future.wait([client.snapshot(), client.sessionTotals()]);
+
+      web
+        ..restart()
+        ..connected = false;
+      await Future.wait([client.snapshot(), client.sessionTotals()]);
+
+      expect(web.to('web.connect'), hasLength(1));
+      expect(web.to('auth.login'), hasLength(2));
+    });
+
+    test('is connected once, whatever asks at the same moment', () async {
+      final web = FakeDelugeWeb()..connected = false;
+      final client = _clientOver(web);
+      var connecting = 0;
+      // The real one refuses a second connection while the first is made.
+      web.reply('web.connect', (_) {
+        if (++connecting > 1) web.connected = false;
+        return null;
+      });
+      web.reply('web.connected', (_) => connecting == 1);
+      web.replace('web.update_ui', {
+        'connected': true,
+        'torrents': const <String, Object?>{},
+        'filters': const <String, Object?>{},
+        'stats': const <String, Object?>{},
+      });
+      web.on('core.get_session_status', const <String, Object?>{});
+      web.on('daemon.get_version', '2.2.0');
+
+      await Future.wait([client.sessionTotals(), client.version()]);
+
+      expect(web.to('web.connect'), hasLength(1));
     });
 
     test('of several, the one on its own machine is', () async {
