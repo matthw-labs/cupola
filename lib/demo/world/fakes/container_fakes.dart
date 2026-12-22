@@ -225,7 +225,7 @@ class PortainerFake extends _ContainerManagerFake {
     if (route(r, 'GET', '/api/stacks')) {
       return NetworkReply.json([
         for (final (id, endpoint, stack) in _stacks(c))
-          _stackJson(id, endpoint, stack),
+          _stackJson(c, id, endpoint, stack),
       ]);
     }
     if (_stackPath.firstMatch(r.path) case final match?) {
@@ -243,13 +243,20 @@ class PortainerFake extends _ContainerManagerFake {
     r'^/api/endpoints/(\d+)/docker/containers/(.+)$',
   );
 
-  JsonMap _stackJson(int id, int endpoint, WorldDockerStack stack) => {
+  /// Active (1) until somebody stops it from Portainer, whose stop takes the
+  /// containers away: one whose containers only stopped is active still.
+  JsonMap _stackJson(
+    ServerContext c,
+    int id,
+    int endpoint,
+    WorldDockerStack stack,
+  ) => {
     'Id': id,
     'Name': stack.name,
     'Type': 2,
     'EndpointId': endpoint,
     'Env': const <Object?>[],
-    'Status': 1,
+    'Status': containersOf(c, stack).isEmpty ? 2 : 1,
     'GitConfig': null,
   };
 
@@ -272,6 +279,12 @@ class PortainerFake extends _ContainerManagerFake {
         break;
       case ('GET', 'file'):
         return NetworkReply.json({'StackFileContent': stack.compose});
+      // It starts only what it stopped itself (measured on 2.45.6).
+      case ('POST', 'start') when containersOf(c, stack).isNotEmpty:
+        return NetworkReply.json({
+          'message': 'Stack is already active',
+          'details': 'Stack is already active',
+        }, status: 409);
       case ('POST', 'start'):
         run(c, stack.containers, 'start');
       // Portainer's stop is a `compose down`.
@@ -282,7 +295,7 @@ class PortainerFake extends _ContainerManagerFake {
       default:
         return null;
     }
-    return NetworkReply.json(_stackJson(id, endpoint, stack));
+    return NetworkReply.json(_stackJson(c, id, endpoint, stack));
   }
 
   NetworkReply? _docker(

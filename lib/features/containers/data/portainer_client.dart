@@ -99,7 +99,6 @@ class PortainerClient implements ContainerManagerClient {
   }
 
   static ReportedStack _stackFrom(Map<String, dynamic> row) {
-    final compose = intOrNull(row['Type']) == _composeStack;
     return ReportedStack(
       id: '${row['Id']}',
       name: stringOrNull(row['Name']) ?? 'Stack ${row['Id']}',
@@ -107,7 +106,7 @@ class PortainerClient implements ContainerManagerClient {
         // 1 is "active", which only says nobody stopped it from Portainer: a
         // stack whose containers are gone is still active. Its containers say
         // whether it runs, so with none of them it does not.
-        1 || 2 => StackCondition.stopped,
+        _activeStack || 2 => StackCondition.stopped,
         3 => StackCondition.deploying,
         _ => StackCondition.unknown,
       },
@@ -115,9 +114,7 @@ class PortainerClient implements ContainerManagerClient {
         StackVerb.start,
         StackVerb.stop,
         StackVerb.restart,
-        // A stack kept in git is redeployed from its repository, through a
-        // route that takes the repository's credentials: not ours to send.
-        if (compose && row['GitConfig'] == null) StackVerb.update,
+        if (_deploysFromItsFile(row)) StackVerb.update,
       },
     );
   }
@@ -135,28 +132,75 @@ class PortainerClient implements ContainerManagerClient {
     StackVerb verb,
   ) => withRefusalReason(
     () => switch (verb) {
-      StackVerb.start || StackVerb.stop => _api.post(
-        '/api/stacks/${stack.id}/${verb.name}',
-        queryParameters: {'endpointId': hostId},
-        receiveTimeout: kContainerCommandTimeout,
-      ),
+      StackVerb.start => _start(hostId, stack),
+      StackVerb.stop => _switch(hostId, stack.id, 'stop'),
       // Portainer has no restart for a stack. Its containers restart together,
       // as `docker compose restart` does it.
       StackVerb.restart => Future.wait([
         for (final container in stack.containers)
           if (container.isUp) _container(hostId, container.id, 'restart'),
       ]),
-      StackVerb.update => _update(hostId, stack.id),
+      StackVerb.update => _deploy(hostId, stack.id, pull: true),
     },
     reasonOf: _reasonOf,
   );
 
-  /// Redeploys the stack from the file it already has, pulling its images.
+  /// Starts a stack, whoever stopped it.
+  ///
+  /// Portainer starts only a stack it stopped itself. One whose containers
+  /// crashed, or were stopped on the host, is still active to it, and it answers
+  /// `Stack is already active`: those containers are started one by one, as
+  /// `docker compose start` does. When they were removed, deploying the file it
+  /// has makes them again.
+  ///
+  /// Both are read now, because the row may be older than what happened, and
+  /// nothing here ever stops a stack to start it: one we only failed to match
+  /// with its containers would go down. A stack that can take neither (from
+  /// git, or a Swarm's) is asked as it is, and Portainer says why not.
+  Future<void> _start(String hostId, ManagedStack stack) async {
+    final row = mapOrNull((await _api.get('/api/stacks/${stack.id}')).data);
+    if (intOrNull(row?['Status']) == _activeStack) {
+      final now = (await getSnapshot(hostId)).stack(stack.id)?.containers;
+      if (now != null && now.isNotEmpty) {
+        await Future.wait([
+          for (final container in now)
+            if (!container.isUp) _container(hostId, container.id, 'start'),
+        ]);
+        return;
+      }
+      if (row != null && _deploysFromItsFile(row)) {
+        return _deploy(hostId, stack.id, pull: false);
+      }
+    }
+    await _switch(hostId, stack.id, 'start');
+  }
+
+  /// Whether we can deploy it. A stack kept in git is redeployed from its
+  /// repository, through a route that takes the repository's credentials: not
+  /// ours to send.
+  static bool _deploysFromItsFile(Map<String, dynamic> row) =>
+      intOrNull(row['Type']) == _composeStack && row['GitConfig'] == null;
+
+  /// Portainer's own start and stop of a whole stack, `docker compose up` and
+  /// `docker compose down`.
+  Future<void> _switch(String hostId, String stackId, String command) =>
+      _api.post(
+        '/api/stacks/$stackId/$command',
+        queryParameters: {'endpointId': hostId},
+        receiveTimeout: kContainerCommandTimeout,
+      );
+
+  /// Deploys the stack from the file it already has, with [pull] fetching its
+  /// images first. A container that is up and unchanged is left alone.
   ///
   /// The API takes the whole stack back, so the file and the variables are
   /// read first and sent as they are. Portainer answers at once and deploys
   /// afterwards.
-  Future<void> _update(String hostId, String stackId) async {
+  Future<void> _deploy(
+    String hostId,
+    String stackId, {
+    required bool pull,
+  }) async {
     final (stack, file) = await (
       _api.get('/api/stacks/$stackId'),
       _api.get('/api/stacks/$stackId/file'),
@@ -168,7 +212,7 @@ class PortainerClient implements ContainerManagerClient {
         'stackFileContent': mapOrNull(file.data)?['StackFileContent'],
         'env': mapOrNull(stack.data)?['Env'] ?? const <Object>[],
         'prune': false,
-        'pullImage': true,
+        'pullImage': pull,
       },
     );
   }
@@ -218,6 +262,9 @@ class PortainerClient implements ContainerManagerClient {
 
   static bool _isManager(String image) => runsImage(image, _ownImages);
 }
+
+/// Portainer's status of a stack nobody stopped from Portainer.
+const int _activeStack = 1;
 
 /// Portainer's stack and environment types (`api/portainer.go`).
 const int _composeStack = 2;

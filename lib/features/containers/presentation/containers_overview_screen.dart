@@ -279,10 +279,9 @@ class _HostsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final hosts = ref.watch(containerHostsProvider(service)).value ?? const [];
     if (hosts.length < 2) return const SizedBox.shrink();
-    final shown = hostInView(
-      hosts,
-      ref.watch(containerHostLensProvider(service)),
-    );
+    final shown = ref
+        .watch(containerRoomHostProvider(service))
+        .of(hosts, ref.watch(containerHostLensProvider(service)));
     final silent = hosts.where((host) => host.answering == false).length;
     return ServiceOverviewSection(
       service: service,

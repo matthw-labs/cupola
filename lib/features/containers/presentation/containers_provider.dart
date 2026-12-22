@@ -64,21 +64,55 @@ class ContainerHostLens extends Notifier<String?> {
 
   @override
   String? build() {
-    ref.watch(
-      activeInstanceProvider(
-        service,
-      ).select((instance) => (instance?.id, instance?.url)),
-    );
+    _forgetWithConnection(ref, service);
     return null;
   }
 
   void select(String hostId) => state = hostId;
 }
 
+/// Starts [ref] again when the connection lens moves or the connection is
+/// pointed elsewhere: what is remembered of a host means nothing there.
+void _forgetWithConnection(Ref ref, ServiceKey service) => ref.watch(
+  activeInstanceProvider(
+    service,
+  ).select((instance) => (instance?.id, instance?.url)),
+);
+
 final containerHostLensProvider =
     NotifierProvider.family<ContainerHostLens, String?, ServiceKey>(
       ContainerHostLens.new,
     );
+
+/// The host a manager's room opened on, held while the room or any page over it
+/// is open.
+///
+/// With nothing chosen in the lens a room opens on the first host that answers.
+/// Asked again at every poll, that rule moved an open room to another machine
+/// the moment its own went off: the page of `cache` on one host became the page
+/// of the other host's `cache`, under the same title and the same Stop. So the
+/// rule is asked once. A host that goes off afterwards is said to be off, and
+/// moving to another one is the lens's to do.
+class ContainerRoomHost {
+  String? _openedOn;
+
+  /// The host to show out of [hosts]: the one [chosen], else the one the room
+  /// opened on, else what [hostInView] picks.
+  ContainerHost? of(List<ContainerHost> hosts, String? chosen) {
+    final host = hostInView(hosts, chosen ?? _openedOn);
+    // Held through a list that comes back empty: the next one has it again.
+    if (host != null) _openedOn = host.id;
+    return host;
+  }
+}
+
+/// [ContainerRoomHost] of each manager. Gone with the last page that shows it,
+/// so a room opened afresh starts on a host that answers.
+final containerRoomHostProvider = Provider.autoDispose
+    .family<ContainerRoomHost, ServiceKey>((ref, service) {
+      _forgetWithConnection(ref, service);
+      return ContainerRoomHost();
+    });
 
 /// The hosts a manager looks after.
 final containerHostsProvider =
@@ -87,9 +121,10 @@ final containerHostsProvider =
       retry: noProviderRetry,
     );
 
-/// The host a room shows: the one [chosen] while the manager still lists it,
-/// otherwise the first that answers. A manager whose first host is a laptop
-/// that is off opens on the one that is on.
+/// The host a room opens on: the one [chosen] while the manager still lists
+/// it, otherwise the first that answers. A manager whose first host is a laptop
+/// that is off opens on the one that is on. An open room asks through
+/// [ContainerRoomHost], which does not change its mind.
 ContainerHost? hostInView(List<ContainerHost> hosts, String? chosen) =>
     hosts.where((host) => host.id == chosen).firstOrNull ??
     hosts.where((host) => host.answering ?? false).firstOrNull ??
@@ -121,8 +156,9 @@ final containerReadingProvider = FutureProvider.autoDispose
     .family<ContainerReading, ServiceKey>((ref, service) async {
       final client = ref.watch(containerClientProvider(service));
       final chosen = ref.watch(containerHostLensProvider(service));
+      final room = ref.watch(containerRoomHostProvider(service));
       final hosts = await ref.watch(containerHostsProvider(service).future);
-      final host = hostInView(hosts, chosen);
+      final host = room.of(hosts, chosen);
       return ContainerReading(
         hosts: hosts,
         host: host,

@@ -128,11 +128,12 @@ void main() {
     await room.close();
   });
 
-  for (final (service, stack, removed) in const [
-    (ServiceKey.portainer, 'media', true),
-    (ServiceKey.dockhand, 'home', false),
-    (ServiceKey.komodo, 'blog', false),
-    (ServiceKey.arcane, 'books', true),
+  // Portainer has two hosts here, so its question says which one.
+  for (final (service, stack, asked, removed) in const [
+    (ServiceKey.portainer, 'media', 'media on nas', true),
+    (ServiceKey.dockhand, 'home', 'home', false),
+    (ServiceKey.komodo, 'blog', 'blog', false),
+    (ServiceKey.arcane, 'books', 'books', true),
   ]) {
     testWidgets('${service.title}: a stack stops from its row, after it is '
         'asked, and starts again', (tester) async {
@@ -143,7 +144,7 @@ void main() {
       expect(_detail(tester, stack), startsWith('running'));
 
       await room.tap(find.byUiTooltip('Stop $stack'));
-      expect(find.text('Stop $stack?'), findsOneWidget);
+      expect(find.text('Stop $asked?'), findsOneWidget);
       // Said before it is done, because the two are not the same thing.
       expect(
         find.textContaining('removes its containers'),
@@ -159,6 +160,18 @@ void main() {
       await room.close();
     });
   }
+
+  testWidgets('a stack stopped behind Portainer\'s back starts again', (
+    tester,
+  ) async {
+    final room = await _Room.open(tester, '${ServiceRoutes.portainer}/stacks');
+    expect(_detail(tester, 'paperless'), 'stopped');
+
+    await room.tap(find.byUiTooltip('Start paperless'));
+
+    expect(_detail(tester, 'paperless'), startsWith('running'));
+    await room.close();
+  });
 
   testWidgets('a stop that is not confirmed does nothing', (tester) async {
     final room = await _Room.open(tester, '${ServiceRoutes.komodo}/stacks');
