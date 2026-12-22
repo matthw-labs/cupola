@@ -4,6 +4,7 @@ library;
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Consumer;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -101,10 +102,12 @@ ServiceQueueItem _download(
   InFlightFault? fault,
   bool queued = false,
   ServiceKey service = ServiceKey.radarr,
+  String? subject,
 }) => ServiceQueueItem(
   service: service,
   id: id,
   title: title,
+  subject: subject,
   progress: progress,
   clientLabel: 'qBittorrent',
   etaSeconds: eta,
@@ -170,6 +173,37 @@ final _evening = (
   held: 0,
   rateBytesPerSecond: 40400000,
   clients: 2,
+  coverage: SourceCoverage.none,
+);
+
+/// A season and a complete series, each one stuck download.
+final _stuckPacks = (
+  preview: const <ServiceQueueItem>[],
+  activeCount: 0,
+  movingCount: 0,
+  idleCount: 0,
+  queued: const <ServiceQueueItem>[],
+  faults: [
+    for (final (index, seasons) in [
+      {1: firstEpisodes(8)},
+      nineteenSeasons,
+    ].indexed)
+      _download(
+        'Cosmos Laundromat\u00A0· '
+            '${seasons.values.expand((episodes) => episodes).length} episodes',
+        'Cosmos.Laundromat.COMPLETE.1080p.WEB',
+        id: 'pack-$index',
+        progress: 0.47,
+        fault: InFlightFault.stalled,
+        service: ServiceKey.sonarr,
+        subject: arrEpisodePackSubject(
+          episodePackRecords('Cosmos Laundromat', seasons),
+        ),
+      ),
+  ],
+  held: 0,
+  rateBytesPerSecond: 0,
+  clients: 1,
   coverage: SourceCoverage.none,
 );
 
@@ -843,6 +877,36 @@ void main() {
           ],
         ),
         width: 390,
+      ),
+      CatalogScene(
+        'Needs you · one stuck pack is named as a sentence names it, never '
+        'by its row\'s title: a season, and under it a complete series',
+        // From the queue itself, whose fault becomes the decision: the title
+        // is what the scene is about.
+        (_) => Consumer(
+          builder: (_, ref, _) => Column(
+            children: [
+              for (final decision
+                  in ref
+                          .watch(
+                            dashboardDecisionSourceProvider(
+                              DecisionSource.queue,
+                            ),
+                          )
+                          .value
+                          ?.decisions ??
+                      const <DashboardDecision>[])
+                NeedsYouLine(
+                  needs: _needs(decisions: [decision]),
+                  onTap: () {},
+                ),
+            ],
+          ),
+        ),
+        width: 390,
+        overrides: [
+          servicesInFlightProvider.overrideWith((ref) async => _stuckPacks),
+        ],
       ),
       CatalogScene(
         'Needs you · connections that failed alike lead as one sentence, '

@@ -319,7 +319,7 @@ need you. Review`), announced when it appears. Each Set up next row is one butto
 ## States in the catalog
 
 Needs you leading with the problems people reported (the flag), and again at 200% beside the blocked imports; and with
-one blocked pack of a complete series, whole and with a season missing.
+one blocked pack of a complete series, whole and with a season missing, and one stuck pack, a season and a series.
 
 Each sheet is drawn in the dark and the light room: the frame ready, loading, silent and needing a service; Needs
 you led by a group, by one fault and by a silent service; Set up next over Radarr, Sonarr and Seerr, and with what Seerr and Prowlarr know first; Downloads moving

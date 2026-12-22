@@ -1001,7 +1001,7 @@ DashboardDecision _queueFaultDecision(ServiceQueueItem item) {
       service: item.service,
       // Read in a sentence (`… needs a manual import`), so a pack is named
       // by its episodes, not by the row's count of them.
-      title: item.subject ?? item.title,
+      title: item.sentenceTitle,
       // No client: the bytes are on disk, and the client is not where this is
       // fixed. The connection is named when there are two.
       detail: joinDisplayParts([
@@ -1026,7 +1026,8 @@ DashboardDecision _queueFaultDecision(ServiceQueueItem item) {
     reason: item.warning,
     id: 'stall-${item.service.routeParam}-${item.instanceId}-${item.id}',
     service: item.service,
-    title: item.title,
+    // Read in a sentence too (`… is stuck`).
+    title: item.sentenceTitle,
     detail: joinDisplayParts([
       item.warning ??
           switch (item.fault) {

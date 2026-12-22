@@ -9,6 +9,7 @@ import 'package:cupola/core/api/api_client.dart';
 import 'package:cupola/features/discover/data/seerr_session.dart';
 import 'package:cupola/core/api/base_arr_service.dart';
 import 'package:cupola/core/status/media_status.dart';
+import 'package:cupola/features/home/domain/needs_you.dart';
 import 'package:cupola/features/movies/domain/radarr_status.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/features/bazarr/data/bazarr_service.dart';
@@ -615,6 +616,34 @@ void main() {
         expect(decisions.single.requiresService, ServiceKey.qbittorrent);
       },
     );
+
+    test('a stuck pack is named as a sentence names it', () async {
+      final container = _container(
+        settings: settingsWith(
+          sonarrUrl: 'http://sonarr.local:8989',
+          sonarrApiKey: 'key',
+        ),
+        sonarrService: _QueueSonarrService(
+          episodePackRecords(
+            'Slow Horses',
+            {4: firstEpisodes(6)},
+            record: const {
+              'status': 'warning',
+              'errorMessage': 'The download is stalled with no connections',
+            },
+          ),
+        ),
+      );
+
+      final decision = (await _settledDecisions(container)).single;
+      expect(decision.kind, DecisionKind.stalledDownload);
+      // `Slow Horses · 6 episodes` is the row's title, and no sentence can
+      // carry it.
+      expect(
+        needsYouLine(decision, now: DateTime(2026, 9, 29)),
+        'Slow Horses S4\u00A0E1–E6 is stuck',
+      );
+    });
 
     test(
       'a tick of the client page does not start the arr queue again',

@@ -27,6 +27,8 @@
 
 - A complete series waiting for a manual import no longer fills half the Home with every
   run of episodes: *Needs you* says how many episodes and in which seasons.
+- A season pack that is stuck reads as a sentence in *Needs you* and its notification,
+  `Slow Horses S4 E1–E6 is stuck`.
 
 ## 1.4.0-beta
 
