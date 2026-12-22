@@ -121,12 +121,17 @@ class KomodoClient implements ContainerManagerClient {
 
     // A stack may deploy under a project name of its own, which the short list
     // leaves out: a person who adopted an existing project named it so. The
-    // full list, with every Compose file in it, is read only when a stack that
-    // is up has no containers under its own name.
+    // full list, with every Compose file in it, is read only when a stack has
+    // no containers under its own name and there is something to find: it is
+    // up, or the host has a project no stack here is named for. Stopped counts
+    // too. Without its containers a stack somebody stopped looked taken down,
+    // and Start deployed it again, with whatever was changed in the file since.
+    final own = {for (final row in rows) composeProjectKey('${row['name']}')};
+    final unclaimed = projects.difference(own).isNotEmpty;
     final lost = rows.any(
       (row) =>
-          _conditionOf(row) != StackCondition.stopped &&
-          !projects.contains(composeProjectKey('${row['name']}')),
+          !projects.contains(composeProjectKey('${row['name']}')) &&
+          (unclaimed || _conditionOf(row) != StackCondition.stopped),
     );
     final names = lost ? await _projectNames() : const <String, String>{};
 
@@ -235,6 +240,11 @@ class KomodoClient implements ContainerManagerClient {
 
   /// Asks after an update until Komodo says it is complete, and fails with the
   /// reason of the step that did.
+  ///
+  /// Komodo has the command by now and carries on without us. A question about
+  /// it that gets no answer (the phone changed network, a proxy asked for a
+  /// wait) says nothing of the command: it is [KomodoUpdateLost], never a
+  /// command that failed.
   Future<void> _follow(Map<String, dynamic>? update) async {
     final id = stringOrNull(mapOrNull(update?['_id'])?[r'$oid']);
     var state = update;
@@ -246,7 +256,11 @@ class KomodoClient implements ContainerManagerClient {
       }
       await Future<void>.delayed(followEvery);
       if (_closed) throw const KomodoUpdateLost();
-      state = mapOrNull(await _read('GetUpdate', {'id': id}));
+      try {
+        state = mapOrNull(await _read('GetUpdate', {'id': id}));
+      } catch (_) {
+        throw const KomodoUpdateLost();
+      }
     }
     if (state?['success'] == true) return;
     final failed = [

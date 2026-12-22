@@ -5,9 +5,11 @@ import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/lifecycle/page_activity.dart';
+import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/page_title.dart';
 import 'package:cupola/core/widgets/widgets.dart';
+import 'package:cupola/features/containers/data/container_manager_client.dart';
 import 'package:cupola/features/containers/presentation/containers_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
@@ -19,7 +21,11 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 /// the row shows, and it stays current while it is open. What the two pages
 /// share is here: the bar, the pull, the failure above the content, and what is
 /// said when the thing is not on the host.
-class ContainerRecordPage<T extends Object> extends ConsumerWidget {
+///
+/// Its commands reach a machine, so it stays on the one it opened on. When the
+/// room comes to show another host, or another connection, whatever has the
+/// same name there is not this thing, and the page says where it was.
+class ContainerRecordPage<T extends Object> extends ConsumerStatefulWidget {
   const ContainerRecordPage({
     super.key,
     required this.service,
@@ -44,7 +50,20 @@ class ContainerRecordPage<T extends Object> extends ConsumerWidget {
   final List<Widget> Function(ContainerReading reading, T record) sections;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ContainerRecordPage<T>> createState() =>
+      _ContainerRecordPageState<T>();
+}
+
+class _ContainerRecordPageState<T extends Object>
+    extends ConsumerState<ContainerRecordPage<T>> {
+  /// Where the thing was first found: its connection, and its host there.
+  ({String? connection, String host, String name})? _home;
+
+  ServiceKey get service => widget.service;
+  String get kind => widget.kind;
+
+  @override
+  Widget build(BuildContext context) {
     final configured = ref.watch(
       currentSettingsProvider.select(
         (settings) => settings.isServiceConfigured(service),
@@ -65,8 +84,20 @@ class ContainerRecordPage<T extends Object> extends ConsumerWidget {
     ref.watchWhileLive(context, containerPollingProvider(service));
     final reading = ref.watch(containerReadingProvider(service));
     final read = reading.value;
-    final record = read == null ? null : find(read);
-    final title = record == null ? placeholder : nameOf(record);
+    final connection = ref.watch(
+      activeInstanceProvider(service).select((instance) => instance?.id),
+    );
+    final host = read?.host;
+    final home = _home;
+    final elsewhere =
+        home != null &&
+        host != null &&
+        (home.connection != connection || home.host != host.id);
+    final record = read == null || elsewhere ? null : widget.find(read);
+    if (home == null && record != null && host != null) {
+      _home = (connection: connection, host: host.id, name: host.name);
+    }
+    final title = record == null ? placeholder : widget.nameOf(record);
     void readAgain() {
       ref.invalidate(containerHostsProvider(service));
       ref.invalidate(containerReadingProvider(service));
@@ -77,7 +108,7 @@ class ContainerRecordPage<T extends Object> extends ConsumerWidget {
       appBar: GlassAppBar.inPage(
         pageTitle: title,
         actions: [
-          if (record != null && updateOf(record))
+          if (record != null && widget.updateOf(record))
             const Padding(
               padding: EdgeInsets.only(right: AppSpacing.gutter),
               child: UpdateBadge(),
@@ -102,16 +133,20 @@ class ContainerRecordPage<T extends Object> extends ConsumerWidget {
             children: [
               PageTitle.flush(
                 title,
-                summary: record == null ? null : summaryOf(read!, record),
+                summary: record == null
+                    ? null
+                    : widget.summaryOf(read!, record),
               ),
               if (reading.hasError)
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.l),
                   child: InlineErrorRetry(
-                    message: sectionFailureMessage(
+                    message: _failureSentence(
                       service,
                       reading.error,
-                      consequence: 'the $kind is not shown',
+                      consequence: record == null
+                          ? 'the $kind is not shown'
+                          : 'what is below is from the last read',
                     ),
                     error: reading.error,
                     service: service,
@@ -119,16 +154,20 @@ class ContainerRecordPage<T extends Object> extends ConsumerWidget {
                   ),
                 ),
               if (record != null)
-                ...sections(read!, record)
+                ...widget.sections(read!, record)
               else if (reading.isLoading)
                 const ListRowsShimmer(count: 3)
               else if (!reading.hasError)
                 Text(
-                  // An update gives a container a new id, so its old page is
-                  // where somebody can be left standing.
-                  'This $kind is not on '
-                  '${read?.host?.name ?? 'the host'} any more. An update may '
-                  'have made it again: open it from the list.',
+                  elsewhere
+                      ? 'This $kind is on ${home.name}, and ${service.title} '
+                            'shows ${host.name} now. Go back and choose '
+                            '${home.name} to see it.'
+                      // An update gives a container a new id, so its old page
+                      // is where somebody can be left standing.
+                      : 'This $kind is not on '
+                            '${host?.name ?? 'the host'} any more. An update '
+                            'may have made it again: open it from the list.',
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
             ],
@@ -137,6 +176,21 @@ class ContainerRecordPage<T extends Object> extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Why the read failed. A host that its manager cannot reach is named: the
+/// manager answered, and the general sentence would blame it.
+String _failureSentence(
+  ServiceKey service,
+  Object? error, {
+  required String consequence,
+}) {
+  final failure = error == null ? null : unwrapFailure(error);
+  if (failure is! ContainerHostUnanswered) {
+    return sectionFailureMessage(service, error, consequence: consequence);
+  }
+  final said = failure.failureDetail;
+  return '${said.substring(0, said.length - 1)}, so $consequence.';
 }
 
 /// How the thing stands, under its name: a dot and the words, both in the tone.

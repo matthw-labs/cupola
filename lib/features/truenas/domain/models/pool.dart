@@ -16,9 +16,12 @@ class TrueNasVdevMember {
   });
 
   /// Whether ZFS reports trouble with it: a state other than `ONLINE`, or an
-  /// error counted.
+  /// error counted. A spare waiting its turn (`AVAIL`) is as it should be.
   bool get troubled =>
-      (status.toUpperCase() != 'ONLINE' && status != 'UNKNOWN') ||
+      switch (status.toUpperCase()) {
+        'ONLINE' || 'AVAIL' || 'UNKNOWN' => false,
+        _ => true,
+      } ||
       (errors ?? 0) > 0;
 
   factory TrueNasVdevMember.fromJson(Map<String, dynamic> json) {
@@ -131,9 +134,16 @@ class TrueNasPool {
   /// Whether ZFS calls it sound: TrueNAS's health flag, and `ONLINE`.
   bool get sound => healthy && status.toUpperCase() == 'ONLINE';
 
+  /// Whether it is healthy to the person reading it: [sound], and no disk of
+  /// its own in trouble. ZFS still calls a pool healthy with errors counted on
+  /// one of its disks, and `Healthy` in green over that disk is two answers.
+  /// Every surface that says how a pool stands reads this one; a pool listed
+  /// without its topology has no disk to count.
+  bool get clean => sound && !members.any((disk) => disk.troubled);
+
   /// Its state as the app says it: `Healthy`, `Degraded`, `Has errors`.
   /// Never ZFS's own `ONLINE`, which the lexicon bans as a state.
-  String get stateWord => zfsStateWord(status, errors: !healthy);
+  String get stateWord => zfsStateWord(status, errors: !clean);
 
   /// Every disk of every vdev, in topology order.
   List<TrueNasVdevMember> get members => [

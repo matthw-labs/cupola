@@ -187,6 +187,7 @@ Widget _room(
   ContainerSnapshot? snapshot,
   List<ContainerHost> hosts = const [_nas],
   Object? failure,
+  Object? laterFailure,
   Map<String, String> commands = const {},
 }) {
   final settings = SettingsModel(
@@ -201,6 +202,7 @@ Widget _room(
       ),
     ],
   );
+  var reads = 0;
   return _Isolated(
     [
       sharedPreferencesProvider.overrideWithValue(_prefs),
@@ -219,6 +221,7 @@ Widget _room(
       containerHostsProvider(service).overrideWith((ref) async => hosts),
       containerReadingProvider(service).overrideWith((ref) async {
         if (failure != null) throw failure;
+        if (laterFailure != null && reads++ > 0) throw laterFailure;
         return ContainerReading(
           hosts: hosts,
           host: hosts.firstOrNull,
@@ -475,6 +478,45 @@ void main() {
         width: 390,
         height: 1180,
         textScale: catalogTextScale,
+      ),
+      CatalogScene(
+        'A container\'s page whose host went off · it stays on that host, says '
+        'which one, and keeps what it last read',
+        (_) => _room(
+          const ManagedContainerScreen(
+            service: _service,
+            containerName: 'media-radarr-1',
+          ),
+          hosts: const [_nas, _tower],
+          laterFailure: const ContainerHostUnanswered(_service, 'nas'),
+        ),
+        width: 390,
+        height: 844,
+        // The next read of an open page.
+        act: (tester, scene) async {
+          final page = find.descendant(
+            of: scene,
+            matching: find.byType(ManagedContainerScreen),
+          );
+          ProviderScope.containerOf(
+            tester.element(page),
+          ).invalidate(containerReadingProvider(_service));
+          await tester.pump();
+        },
+      ),
+      CatalogScene(
+        'Stopping a container on one of several hosts · the question names the '
+        'host, because another may have a container of the same name',
+        (_) => _asked(
+          containerConfirmation(
+            _service,
+            _household.container('media-radarr-1')!,
+            ContainerVerb.stop,
+            host: 'nas',
+          )!,
+        ),
+        width: 390,
+        height: 320,
       ),
     ],
   );

@@ -249,6 +249,7 @@ List<MediaRow> _household({List<Object?> images = _art}) => [
 /// the title, and the collection it belongs to.
 List<MediaRow> _withSeerr({
   Map<String, dynamic> mediaInfo = const {'status': 5},
+  bool watchlisted = false,
 }) => [
   ..._household().where((row) => row is! MediaNotSetUpRow),
   MediaConnectionRow<MediaSeerrRecord>(
@@ -257,6 +258,7 @@ List<MediaRow> _withSeerr({
       MediaSeerrRecord(
         details: {
           'id': 653,
+          'onUserWatchlist': watchlisted,
           'title': 'Nosferatu',
           'releaseDate': '1922-02-16',
           'runtime': 94,
@@ -1464,6 +1466,13 @@ void main() {
         _household(),
         height: 2400,
         textScale: catalogTextScale,
+      ),
+      _scene(
+        'On the watchlist · the bookmark is filled; off it, the same glyph is '
+        'an outline',
+        _withSeerr(watchlisted: true),
+        width: 600,
+        height: 1100,
       ),
     ],
   );

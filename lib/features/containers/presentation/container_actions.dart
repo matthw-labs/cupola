@@ -23,7 +23,15 @@ Future<void> runStackCommand(
   required ManagedStack stack,
   required StackVerb verb,
 }) async {
-  if (!await _confirmed(context, stackConfirmation(service, stack, verb))) {
+  if (!await _confirmed(
+    context,
+    stackConfirmation(
+      service,
+      stack,
+      verb,
+      host: _hostToName(ref, service, hostId),
+    ),
+  )) {
     return;
   }
   if (!context.mounted) return;
@@ -53,7 +61,12 @@ Future<void> runContainerCommand(
 }) async {
   if (!await _confirmed(
     context,
-    containerConfirmation(service, container, verb),
+    containerConfirmation(
+      service,
+      container,
+      verb,
+      host: _hostToName(ref, service, hostId),
+    ),
   )) {
     return;
   }
@@ -72,6 +85,15 @@ Future<void> runContainerCommand(
       (now) => client.runContainer(hostId, now, verb),
     ),
   );
+}
+
+/// The name of [hostId], null when it is the manager's only host and there is
+/// nothing to tell it from.
+String? _hostToName(WidgetRef ref, ServiceKey service, String hostId) {
+  final hosts = ref.read(containerHostsProvider(service)).value ?? const [];
+  return hosts.length < 2
+      ? null
+      : hosts.where((host) => host.id == hostId).firstOrNull?.name;
 }
 
 Future<bool> _confirmed(

@@ -74,7 +74,7 @@ class _PoolCard extends StatelessWidget {
     // answer at all. `colorScheme.error` here said "unreachable" about a server
     // that was talking to us.
     final warning = statusToneColor(colorScheme, StatusTone.warning);
-    final barColor = !pool.sound || (used != null && used >= 0.9)
+    final barColor = !pool.clean || (used != null && used >= 0.9)
         ? warning
         // A healthy pool's usage is a reading, not a state: the brand book's usage bar, in
         // the secondary ink.
@@ -89,11 +89,11 @@ class _PoolCard extends StatelessWidget {
             Row(
               children: [
                 Icon(
-                  pool.sound
+                  pool.clean
                       ? Symbols.check_circle_rounded
                       : Symbols.error_rounded,
                   size: DesignTokens.sizeIcon,
-                  color: pool.sound
+                  color: pool.clean
                       ? statusToneColor(colorScheme, StatusTone.success)
                       : warning,
                 ),

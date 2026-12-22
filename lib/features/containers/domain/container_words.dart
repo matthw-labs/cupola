@@ -74,17 +74,21 @@ bool updatesAfterAnswering(ServiceKey service) =>
 
 /// The question before [verb] runs on [stack], or null for the one that asks
 /// nothing: starting adds, it interrupts nothing.
+///
+/// [host] is the machine it runs on, given when the manager has more than one:
+/// two hosts can each have a `media`, and the question says which one stops.
 CommandConfirmation? stackConfirmation(
   ServiceKey service,
   ManagedStack stack,
-  StackVerb verb,
-) {
+  StackVerb verb, {
+  String? host,
+}) {
   final manager = service.title;
   final inside = stack.holdsManager;
   return switch (verb) {
     StackVerb.start => null,
     StackVerb.stop => (
-      title: 'Stop ${stack.name}?',
+      title: 'Stop ${_placed(stack.name, host)}?',
       message: [
         if (stopRemovesContainers(service))
           '$manager removes its containers. Volumes and the compose file stay, '
@@ -96,7 +100,7 @@ CommandConfirmation? stackConfirmation(
       confirmLabel: 'Stop stack',
     ),
     StackVerb.restart => (
-      title: 'Restart ${stack.name}?',
+      title: 'Restart ${_placed(stack.name, host)}?',
       message: [
         'The stack will be briefly unavailable while it restarts.',
         if (inside) _backWithIt(manager, 'this stack'),
@@ -104,7 +108,7 @@ CommandConfirmation? stackConfirmation(
       confirmLabel: 'Restart stack',
     ),
     StackVerb.update => (
-      title: 'Update ${stack.name}?',
+      title: 'Update ${_placed(stack.name, host)}?',
       message: [
         '$manager pulls the newest images and recreates the containers whose '
             'image changed, so the stack is briefly unavailable.',
@@ -117,18 +121,20 @@ CommandConfirmation? stackConfirmation(
   };
 }
 
-/// The question before [verb] runs on [container], null for a start.
+/// The question before [verb] runs on [container], null for a start. [host] as
+/// in [stackConfirmation].
 CommandConfirmation? containerConfirmation(
   ServiceKey service,
   ManagedContainer container,
-  ContainerVerb verb,
-) {
+  ContainerVerb verb, {
+  String? host,
+}) {
   final manager = service.title;
   final inside = container.isManagerItself;
   return switch (verb) {
     ContainerVerb.start => null,
     ContainerVerb.stop => (
-      title: 'Stop ${container.name}?',
+      title: 'Stop ${_placed(container.name, host)}?',
       message: [
         'The container stays stopped until you start it again.',
         if (inside) _goesWithIt(manager, 'this container'),
@@ -136,7 +142,7 @@ CommandConfirmation? containerConfirmation(
       confirmLabel: 'Stop container',
     ),
     ContainerVerb.restart => (
-      title: 'Restart ${container.name}?',
+      title: 'Restart ${_placed(container.name, host)}?',
       message: [
         'The container will be briefly unavailable while it restarts.',
         if (inside) _backWithIt(manager, 'this container'),
@@ -145,6 +151,10 @@ CommandConfirmation? containerConfirmation(
     ),
   };
 }
+
+/// `cache`, or `cache on nas` where there is more than one host to be on.
+String _placed(String name, String? host) =>
+    host == null ? name : '$name on $host';
 
 /// Stopping the manager takes away the only way to start it again from here.
 String _goesWithIt(String manager, String place) =>

@@ -1802,7 +1802,7 @@ void main() {
         ),
       );
       expect(word.didExceedMaxLines, isFalse);
-      expect(find.byIcon(Symbols.bookmark_border_rounded), findsNothing);
+      expect(find.byIcon(Symbols.bookmark_rounded), findsNothing);
 
       await harness.unmount(tester);
     });
@@ -1815,7 +1815,14 @@ void main() {
         width: 560,
       );
 
-      expect(find.byIcon(Symbols.bookmark_border_rounded), findsOneWidget);
+      // On and off are one glyph in Symbols: the fill tells them apart.
+      final glyph = find.byIcon(Symbols.bookmark_rounded);
+      expect(tester.widget<Icon>(glyph).fill, 0);
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Watchlist'));
+      // At once: the world keeps no watchlist to read back afterwards.
+      await tester.pump();
+      expect(tester.widget<Icon>(glyph).fill, 1);
+      await _answer(tester);
 
       await harness.unmount(tester);
     });

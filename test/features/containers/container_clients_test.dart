@@ -326,6 +326,101 @@ void main() {
       expect(server.asked.single.query, {'endpointId': '5'});
     });
 
+    test('starts a stack it stopped itself', () async {
+      final server = _Server({
+        'GET /api/stacks/2': const {'Id': 2, 'Status': 2},
+        'POST /api/stacks/2/start': const <String, Object>{},
+      });
+
+      await _portainer(server).runStack('5', _stack('2'), StackVerb.start);
+
+      expect(server.calls.last, 'POST /api/stacks/2/start');
+      expect(server.asked.last.query, {'endpointId': '5'});
+    });
+
+    group('starts a stack that is still active to it', () {
+      // It answers `Stack is already active` to a start of its own.
+      Map<String, Object?> active({int type = 2, Object? git}) => {
+        'Id': 2,
+        'Name': 'media',
+        'Type': type,
+        'EndpointId': 5,
+        'Status': 1,
+        'Env': const <Object>[],
+        'GitConfig': git,
+      };
+      Map<String, Object?> container(String id, String state) => {
+        'Id': id,
+        'Names': ['/media-$id-1'],
+        'Image': 'nginx',
+        'State': state,
+        'Status': state == 'running' ? 'Up 2 hours' : 'Exited (1) 1 minute ago',
+        'Labels': const {'com.docker.compose.project': 'media'},
+      };
+      const list = 'GET /api/endpoints/5/docker/containers/json';
+
+      test(
+        'by the containers that are down now, not by those of an old row',
+        () async {
+          final server = _Server({
+            'GET /api/stacks/2': active(),
+            'GET /api/stacks': [active()],
+            list: [container('web', 'running'), container('db', 'exited')],
+            'POST /api/endpoints/5/docker/containers/db/start': const _Reply(
+              '',
+              status: 204,
+            ),
+          });
+
+          // The row had none: it was drawn before they were there.
+          await _portainer(server).runStack('5', _stack('2'), StackVerb.start);
+
+          expect(server.calls.where((call) => call.startsWith('POST')), [
+            'POST /api/endpoints/5/docker/containers/db/start',
+          ]);
+        },
+      );
+
+      test('by deploying its file when the containers were removed', () async {
+        final server = _Server({
+          'GET /api/stacks/2': active(),
+          'GET /api/stacks': [active()],
+          list: const <Object>[],
+          'GET /api/stacks/2/file': jsonFixture('portainer/stack_file.json'),
+          'PUT /api/stacks/2': const <String, Object>{},
+        });
+
+        await _portainer(server).runStack('5', _stack('2'), StackVerb.start);
+
+        final sent = server.call('PUT /api/stacks/2').body! as Map;
+        expect(sent['pullImage'], isFalse);
+        expect(server.calls, isNot(contains(contains('/stop'))));
+      });
+
+      test('never by stopping one it cannot deploy', () async {
+        for (final stack in [
+          active(type: 1),
+          active(git: const {'URL': 'https://git.test/media'}),
+        ]) {
+          final server = _Server({
+            'GET /api/stacks/2': stack,
+            'GET /api/stacks': [stack],
+            list: const <Object>[],
+            'POST /api/stacks/2/start': const _Reply({
+              'message': 'Stack is already active',
+              'details': 'Stack is already active',
+            }, status: 409),
+          });
+
+          await expectLater(
+            _portainer(server).runStack('5', _stack('2'), StackVerb.start),
+            throwsA(_refusedWith('Stack is already active')),
+          );
+          expect(server.calls, isNot(contains(contains('/stop'))));
+        }
+      });
+    });
+
     test('restarts a stack by restarting what is up in it', () async {
       final server = _Server({
         'POST /api/endpoints/5/docker/containers/c0ffee/restart': const _Reply(
@@ -373,6 +468,7 @@ void main() {
 
     test('a refused command says why, by the details', () async {
       final server = _Server({
+        'GET /api/stacks/2': const {'Id': 2, 'Status': 2},
         'POST /api/stacks/2/start': const _Reply({
           'message': 'Unable to start stack',
           'details': 'Stack deployment is already in progress',
@@ -683,6 +779,65 @@ void main() {
         expect(stacks.single.containers.single.name, 'media-web-1');
       },
     );
+
+    test('a stopped stack keeps the containers it has under another name, and '
+        'one that has none does not have the files read for it', () async {
+      Map<String, Object?> stack(String id, String name) => {
+        'id': id,
+        'name': name,
+        'info': {'server_id': 'h1', 'state': 'stopped'},
+      };
+      Map<String, Object?> container(String project) => {
+        'id': 'c-$project',
+        'name': '$project-web-1',
+        'state': 'exited',
+        'status': 'Exited (143) 1 minute ago',
+        'compose_project': project,
+      };
+      final server = _Server({
+        'POST /read/ListStacks': [stack('s1', 'Media at home')],
+        'POST /read/ListFullStacks': [
+          {
+            '_id': {r'$oid': 's1'},
+            'config': {'project_name': 'media'},
+          },
+        ],
+        'POST /read/ListDockerContainers': [container('media')],
+      });
+
+      final stacks = (await _komodo(server).getSnapshot('h1')).stacks;
+
+      // Without them Start would deploy it again, changes in the file included.
+      expect(stacks.single.containers.single.name, 'media-web-1');
+
+      final down = _Server({
+        'POST /read/ListStacks': [stack('s1', 'blog'), stack('s2', 'wiki')],
+        'POST /read/ListDockerContainers': [container('blog')],
+      });
+      await _komodo(down).getSnapshot('h1');
+      expect(down.calls, isNot(contains('POST /read/ListFullStacks')));
+    });
+
+    test('a command it took is never a failure for want of its news', () async {
+      for (final status in [429, 502]) {
+        final server = _Server({
+          'POST /execute/StopStack': update('InProgress'),
+          'POST /read/GetUpdate': _Reply(const {'error': 'no'}, status: status),
+        });
+
+        await expectLater(
+          _komodo(server).runStack('h1', _stack('s1'), StackVerb.stop),
+          throwsA(
+            isA<KomodoUpdateLost>().having(
+              writeMayHaveLanded,
+              'may have landed',
+              isTrue,
+            ),
+          ),
+          reason: '$status',
+        );
+      }
+    });
 
     test('follows a command to its end', () async {
       final server = _Server({

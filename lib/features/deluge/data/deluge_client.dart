@@ -179,8 +179,10 @@ class DelugeClient {
     final asked = _session;
     var answer = await _post(method, params);
     if (answer.code == _codeNotSignedIn) {
-      // Another call may have signed in again while this one was out.
-      if (_session == asked) await _signIn();
+      // Another call may have signed in again while this one was out, or be
+      // doing it now: a poll asks two things at once, and the session is
+      // already cleared while the first of them waits for the answer.
+      if (_session == asked || _signingIn != null) await _signIn();
       answer = await _post(method, params);
       if (answer.code == _codeNotSignedIn) {
         throw const DelugeException(
@@ -357,6 +359,13 @@ class DelugeClient {
     await _ensureDaemon();
     try {
       return await _call(method, params);
+    } on DelugeDaemonDetached {
+      // The Web UI restarted since the last proof and has nothing behind it
+      // yet. The question reached no daemon, so asking it again once there is
+      // one repeats nothing, a write included.
+      await _attachDaemon();
+      _daemonSeenAt = clock();
+      return await _call(method, params);
     } on DelugeException catch (e) {
       // How a daemon that went away since the last proof shows itself: the Web
       // UI passes the question on and nothing comes back.
@@ -379,17 +388,29 @@ class DelugeClient {
     final seen = _daemonSeenAt;
     if (seen != null && clock().difference(seen) < _proofLasts) return;
     _daemonSeenAt = null;
-    if (await _call('web.connected') != true) await _attachDaemon();
+    await _attachDaemon();
     _daemonSeenAt = clock();
   }
 
-  /// Connects the Web UI to its daemon, the way Connection Manager does, or
-  /// throws [DelugeDaemonDetached].
+  /// One connection at a time: after the Web UI restarts, everything a page
+  /// asks at once finds it detached, and a second `web.connect` while the first
+  /// is under way comes to nothing and would be taken for a daemon that is off.
+  Future<void>? _attaching;
+
+  Future<void> _attachDaemon() =>
+      _attaching ??= _connectDaemon().whenComplete(() => _attaching = null);
+
+  /// Connects the Web UI to its daemon unless it already is, the way Connection
+  /// Manager does, or throws [DelugeDaemonDetached].
   ///
   /// Only when there is no choice to make: the one daemon on its list, or the
   /// one on its own machine. That is what Sonarr and Radarr do too. With two
   /// remote daemons to pick from, picking is the person's.
-  Future<void> _attachDaemon() async {
+  Future<void> _connectDaemon() async {
+    if (await _call('web.connected') == true) {
+      _attachFailedAt = null;
+      return;
+    }
     final failed = _attachFailedAt;
     if (failed != null && clock().difference(failed) < _attachPause) {
       throw const DelugeDaemonDetached();

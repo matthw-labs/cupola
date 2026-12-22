@@ -34,10 +34,9 @@ class ContainerHostLensButton extends ConsumerWidget {
     if (!configured) return const SizedBox.shrink();
 
     final hosts = ref.watch(containerHostsProvider(service)).value ?? const [];
-    final selected = hostInView(
-      hosts,
-      ref.watch(containerHostLensProvider(service)),
-    );
+    final selected = ref
+        .watch(containerRoomHostProvider(service))
+        .of(hosts, ref.watch(containerHostLensProvider(service)));
     if (hosts.length < 2 || selected == null) return const SizedBox.shrink();
 
     final colorScheme = Theme.of(context).colorScheme;
