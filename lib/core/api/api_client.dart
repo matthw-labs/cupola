@@ -238,8 +238,16 @@ class ApiClient {
     String path, {
     dynamic data,
     Map<String, dynamic>? queryParameters,
+    Duration? receiveTimeout,
   }) {
-    return _dio.put(path, data: data, queryParameters: queryParameters);
+    return _dio.put(
+      path,
+      data: data,
+      queryParameters: queryParameters,
+      options: receiveTimeout == null
+          ? null
+          : Options(receiveTimeout: receiveTimeout),
+    );
   }
 
   Future<Response> patch(

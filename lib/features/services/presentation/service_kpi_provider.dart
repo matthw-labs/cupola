@@ -1506,24 +1506,24 @@ Future<List<ServiceKpi>> _containerKpisFor(
 List<ServiceKpi> containerKpisOf(ContainerCensus census) => [
   ServiceKpi(
     label: 'Stacks',
-    value: formatCount(census.stacks),
+    value: _leastOf(census.stacks, floor: census.isFloor),
     icon: Symbols.layers_rounded,
   ),
   ServiceKpi(
     label: 'Running',
-    value: formatCount(census.runningStacks),
+    value: _leastOf(census.runningStacks, floor: census.isFloor),
     icon: Symbols.play_circle_rounded,
   ),
   ServiceKpi(
     label: 'Containers',
     value:
         '${formatCount(census.upContainers)} of '
-        '${formatCount(census.containers)}',
+        '${_leastOf(census.containers, floor: census.isFloor)}',
     icon: Symbols.deployed_code_rounded,
   ),
   ServiceKpi(
     label: 'Faults',
-    value: formatCount(census.faults),
+    value: _leastOf(census.faults, floor: census.isFloor),
     icon: Symbols.error_rounded,
     tone: _faultIf(census.faults > 0),
   ),
@@ -1533,9 +1533,18 @@ List<ServiceKpi> containerKpisOf(ContainerCensus census) => [
       label: 'Hosts',
       value: '${formatCount(census.answered)} of ${formatCount(census.hosts)}',
       icon: Symbols.dns_rounded,
-      tone: _faultIf(census.answered < census.hosts),
+      // A host we did not ask is not one that is off.
+      tone: _faultIf(census.answered < census.asked),
+      note: census.asked < census.hosts
+          ? 'the first ${formatCount(census.asked)} are read'
+          : null,
     ),
 ];
+
+/// [count], or `40+` when it is only the least there is. None counted is `0`
+/// either way: the hosts beside it say how many were read.
+String _leastOf(int count, {required bool floor}) =>
+    floor && count > 0 ? '${formatCount(count)}+' : formatCount(count);
 
 Future<List<ServiceKpi>> _bazarrKpis(Ref ref) async {
   final results = await Future.wait([

@@ -64,20 +64,25 @@ class ContainerHostLens extends Notifier<String?> {
 
   @override
   String? build() {
-    _forgetWithConnection(ref, service);
+    ref.watch(containerConnectionProvider(service));
     return null;
   }
 
   void select(String hostId) => state = hostId;
 }
 
-/// Starts [ref] again when the connection lens moves or the connection is
-/// pointed elsewhere: what is remembered of a host means nothing there.
-void _forgetWithConnection(Ref ref, ServiceKey service) => ref.watch(
-  activeInstanceProvider(
-    service,
-  ).select((instance) => (instance?.id, instance?.url)),
-);
+/// The connection a room looks through and where it points. What is remembered
+/// of a host, and what was read from one, mean nothing on another.
+typedef ContainerConnection = ({String? id, String? url});
+
+final containerConnectionProvider = Provider.autoDispose
+    .family<ContainerConnection, ServiceKey>(
+      (ref, service) => ref.watch(
+        activeInstanceProvider(
+          service,
+        ).select((instance) => (id: instance?.id, url: instance?.url)),
+      ),
+    );
 
 final containerHostLensProvider =
     NotifierProvider.family<ContainerHostLens, String?, ServiceKey>(
@@ -110,7 +115,7 @@ class ContainerRoomHost {
 /// so a room opened afresh starts on a host that answers.
 final containerRoomHostProvider = Provider.autoDispose
     .family<ContainerRoomHost, ServiceKey>((ref, service) {
-      _forgetWithConnection(ref, service);
+      ref.watch(containerConnectionProvider(service));
       return ContainerRoomHost();
     });
 
@@ -138,7 +143,11 @@ class ContainerReading {
     required this.hosts,
     required this.host,
     required this.snapshot,
+    this.connection,
   });
+
+  /// The connection it was read from, null where a test or a scene made it.
+  final ContainerConnection? connection;
 
   final List<ContainerHost> hosts;
 
@@ -154,12 +163,14 @@ class ContainerReading {
 /// one read, so none of them can disagree with another about a container.
 final containerReadingProvider = FutureProvider.autoDispose
     .family<ContainerReading, ServiceKey>((ref, service) async {
+      final connection = ref.watch(containerConnectionProvider(service));
       final client = ref.watch(containerClientProvider(service));
       final chosen = ref.watch(containerHostLensProvider(service));
       final room = ref.watch(containerRoomHostProvider(service));
       final hosts = await ref.watch(containerHostsProvider(service).future);
       final host = room.of(hosts, chosen);
       return ContainerReading(
+        connection: connection,
         hosts: hosts,
         host: host,
         snapshot: host == null
@@ -167,6 +178,22 @@ final containerReadingProvider = FutureProvider.autoDispose
             : await _snapshotOf(client, host),
       );
     }, retry: noProviderRetry);
+
+extension ContainerRoomReading on WidgetRef {
+  /// [containerReadingProvider] for a page to draw.
+  ///
+  /// A page keeps its last answer while the next is read. When the connection
+  /// lens moves that answer is another manager's: its rows would stand under
+  /// this one's name, and a Stop tapped on one goes by the container's name to
+  /// whichever has it here. So it is dropped, and the page waits.
+  AsyncValue<ContainerReading> watchContainers(ServiceKey service) {
+    final reading = watch(containerReadingProvider(service));
+    final from = reading.value?.connection;
+    return from == null || from == watch(containerConnectionProvider(service))
+        ? reading
+        : const AsyncLoading();
+  }
+}
 
 /// Reads [host], or says that it is the host which does not answer.
 ///
@@ -254,6 +281,7 @@ final containerLogProvider = FutureProvider.autoDispose
 class ContainerCensus {
   const ContainerCensus({
     required this.hosts,
+    required this.asked,
     required this.answered,
     required this.stacks,
     required this.runningStacks,
@@ -265,11 +293,13 @@ class ContainerCensus {
   factory ContainerCensus.of(
     List<ContainerSnapshot> snapshots, {
     required int hosts,
+    int? asked,
   }) {
     int sum(int Function(ContainerSnapshot) of) =>
         snapshots.fold(0, (total, snapshot) => total + of(snapshot));
     return ContainerCensus(
       hosts: hosts,
+      asked: asked ?? hosts,
       answered: snapshots.length,
       stacks: sum((s) => s.stacks.length),
       runningStacks: sum(
@@ -285,8 +315,15 @@ class ContainerCensus {
 
   final int hosts;
 
+  /// The hosts that were asked: all of them up to [kContainerCensusHosts].
+  final int asked;
+
   /// The hosts these figures were read from.
   final int answered;
+
+  /// Whether a host is missing from the figures, asked or not: they are then
+  /// the least there is and never a total.
+  bool get isFloor => answered < hosts;
 
   final int stacks;
   final int runningStacks;
@@ -296,7 +333,7 @@ class ContainerCensus {
 }
 
 /// How many hosts a card reads. Past this the figures are of the first ones,
-/// and the hosts figure says how many of how many.
+/// written as floors (`40+`), and the hosts figure says how many were read.
 const int kContainerCensusHosts = 12;
 
 /// [ContainerCensus] of a connection: the lens's for an empty id.
@@ -309,10 +346,11 @@ final containerCensusProvider = FutureProvider.autoDispose
         containerClientForProvider(key.service, key.instanceId),
       );
       final hosts = await client.getHosts();
+      final asked = hosts.take(kContainerCensusHosts).toList();
       Object? failure;
       StackTrace? trace;
       final read = await Future.wait([
-        for (final host in hosts.take(kContainerCensusHosts))
+        for (final host in asked)
           _snapshotOf(client, host).then<ContainerSnapshot?>(
             (snapshot) => snapshot,
             onError: (Object error, StackTrace at) {
@@ -326,7 +364,11 @@ final containerCensusProvider = FutureProvider.autoDispose
       if (snapshots.isEmpty && failure != null) {
         Error.throwWithStackTrace(failure!, trace!);
       }
-      return ContainerCensus.of(snapshots, hosts: hosts.length);
+      return ContainerCensus.of(
+        snapshots,
+        hosts: hosts.length,
+        asked: asked.length,
+      );
     }, retry: noProviderRetry);
 
 /// Everything [service]'s surfaces read: what a pull and a Retry ask again.

@@ -232,7 +232,6 @@ Two columns say how far each integration goes:
 | **Jellyfin** | Who is watching right now, transcode reasons, resume points, libraries, playlists, users, devices, tasks and the activity log; pause, stop or message a session | API key + viewer | Read + sessions | ✅ |
 | **Plex** | The same session-first board, driven by Plex's own semantics: libraries, on deck, devices, playlists and their entries, users, tasks, playback history; stop a session | Token | Read + stop | ◐ |
 | **Emby** | The same session-first board as Jellyfin, from Emby's own API: who is watching right now, resume points, libraries, playlists, users, devices, tasks and the activity log; pause, stop or message a session | API key + viewer | Read + sessions | ✅ |
-
 | **Tracearr** | Watches the media servers for you: every stream playing now across Plex, Jellyfin and Emby with how it reaches the viewer, who watched what and when, the people it knows, and the rules that were broken, by severity | API key | Read | ✅ ² |
 
 ² Tracearr needs version 2.7.0 or newer.

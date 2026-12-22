@@ -3,7 +3,10 @@
 /// host kept its title, and its Stop reached another container.
 library;
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,6 +22,7 @@ import 'package:cupola/features/containers/presentation/containers_provider.dart
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 import '../../test_helpers/profiles/profiles.dart';
+import '../../test_helpers/tooltip_finders.dart';
 
 const _service = ServiceKey.portainer;
 
@@ -101,12 +105,50 @@ void main() {
     expect(find.text('Stop'), findsNothing);
     await _close(tester);
   });
+
+  testWidgets('the rows of one connection are gone when the lens moves to '
+      'another', (tester) async {
+    final home = _TwoHosts();
+    final cabin = _TwoHosts()..reading = Completer<void>();
+    var connection = (id: 'home', url: 'https://home.test');
+    final container = await _open(
+      tester,
+      home,
+      location: '${ServiceRoutes.portainer}/containers',
+      overrides: [
+        containerConnectionProvider(_service).overrideWith((ref) => connection),
+        containerClientProvider(_service).overrideWith(
+          (ref) => ref.watch(containerConnectionProvider(_service)).id == 'home'
+              ? home
+              : cabin,
+        ),
+      ],
+    );
+    expect(find.byUiTooltip('Stop cache'), findsOneWidget);
+
+    connection = (id: 'cabin', url: 'https://cabin.test');
+    container.invalidate(containerConnectionProvider(_service));
+    await _settle(tester);
+    // Home's `cache` under the cabin's name, with a Stop that reached the
+    // cabin's: there is nothing to tap until the cabin has answered.
+    expect(find.byUiTooltip('Stop cache'), findsNothing);
+
+    cabin.reading!.complete();
+    await _settle(tester);
+    expect(find.byUiTooltip('Stop cache'), findsOneWidget);
+    await _close(tester);
+  });
 }
 
 ContainerHost _host(String name, {bool answering = true}) =>
     ContainerHost(id: name, name: name, answering: answering);
 
-Future<ProviderContainer> _open(WidgetTester tester, _TwoHosts manager) async {
+Future<ProviderContainer> _open(
+  WidgetTester tester,
+  _TwoHosts manager, {
+  String? location,
+  List<Override>? overrides,
+}) async {
   final harness = await ProfileHarness.start(
     Profiles.p1.withConnection(WorldConnections.portainer),
   );
@@ -115,13 +157,14 @@ Future<ProviderContainer> _open(WidgetTester tester, _TwoHosts manager) async {
   final container = ProviderContainer(
     overrides: [
       ...harness.overrides,
-      containerClientProvider(_service).overrideWithValue(manager),
+      ...overrides ??
+          [containerClientProvider(_service).overrideWithValue(manager)],
     ],
     retry: (_, _) => null,
   );
   addTearDown(container.dispose);
   final router = container.read(routerProvider)
-    ..go(ServiceRoutes.managedContainer(_service, 'cache'));
+    ..go(location ?? ServiceRoutes.managedContainer(_service, 'cache'));
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
@@ -154,6 +197,9 @@ Future<void> _close(WidgetTester tester) async {
 /// A manager of two hosts, `nas` and `attic`, with a `cache` on each.
 class _TwoHosts implements ContainerManagerClient {
   bool nasAnswers = true;
+
+  /// What a read waits for, when a test holds it.
+  Completer<void>? reading;
   final stopped = <String>[];
 
   @override
@@ -166,16 +212,18 @@ class _TwoHosts implements ContainerManagerClient {
   ];
 
   @override
-  Future<ContainerSnapshot> getSnapshot(String hostId) async =>
-      ContainerSnapshot.of(const [], [
-        ManagedContainer.fromDocker(
-          id: '$hostId-cache',
-          name: 'cache',
-          state: 'running',
-          status: 'Up 3 days',
-          image: 'redis:8',
-        ),
-      ]);
+  Future<ContainerSnapshot> getSnapshot(String hostId) async {
+    await reading?.future;
+    return ContainerSnapshot.of(const [], [
+      ManagedContainer.fromDocker(
+        id: '$hostId-cache',
+        name: 'cache',
+        state: 'running',
+        status: 'Up 3 days',
+        image: 'redis:8',
+      ),
+    ]);
+  }
 
   @override
   Future<void> runContainer(

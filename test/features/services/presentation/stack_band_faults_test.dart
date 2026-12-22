@@ -7,11 +7,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/features/home/data/stack_lights.dart';
 import 'package:cupola/features/home/domain/stack_lights.dart';
 import 'package:cupola/features/services/domain/dashboard_decision.dart';
+import 'package:cupola/features/services/domain/service_summary.dart';
 import 'package:cupola/features/services/presentation/services_decisions.dart';
+import 'package:cupola/features/services/presentation/services_probe.dart';
 import 'package:cupola/features/services/presentation/stack_screen.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
@@ -61,6 +64,53 @@ void main() {
     // The last part of the line has no dot after it.
     expect(find.text('Radarr and 2 others need you'), findsOneWidget);
     expect(find.textContaining('not set up'), findsNothing);
+
+    await harness.unmount(tester);
+  });
+
+  testWidgets('P1: a Lidarr that timed out is one service in the header and in '
+      'its band, never one that needs you as well', (tester) async {
+    final harness = await ProfileHarness.start(Profiles.p1);
+    harness.network.followFakeTime(tester.binding);
+    await tester.binding.setSurfaceSize(const Size(430, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...harness.overrides,
+          // Reached, and silent until the wait ran out.
+          instanceSummaryProvider((
+            service: ServiceKey.lidarr,
+            instanceId: WorldIds.lidarr,
+          )).overrideWith(
+            (ref) async => const ServiceSummary(
+              service: ServiceKey.lidarr,
+              host: 'nas.lan',
+              version: null,
+              status: ServiceSummaryStatus.fault,
+              failure: ClassifiedFailure(ServiceFailureReason.timeout),
+            ),
+          ),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.darkTheme(),
+          home: const StackScreen(),
+        ),
+      ),
+    );
+    await harness.settle(tester);
+
+    expect(find.textContaining('Lidarr timed out'), findsOneWidget);
+    final header = tester
+        .widgetList<Text>(find.textContaining('answering'))
+        .map((text) => text.data!)
+        .firstWhere((text) => text.contains(' of '));
+    expect(header, contains('1 timed out'));
+    // The four the bands name, and Lidarr is not a fifth.
+    expect(find.textContaining('Radarr and Sonarr need you'), findsOneWidget);
+    expect(find.text('qBittorrent needs you'), findsOneWidget);
+    expect(find.text('TrueNAS needs you'), findsOneWidget);
+    expect(header, contains('4 need you'));
 
     await harness.unmount(tester);
   });

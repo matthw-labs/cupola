@@ -23,6 +23,8 @@ Future<void> runStackCommand(
   required ManagedStack stack,
   required StackVerb verb,
 }) async {
+  // Before the question: the answer is for the manager the row came from.
+  final client = ref.read(containerClientProvider(service));
   if (!await _confirmed(
     context,
     stackConfirmation(
@@ -35,7 +37,6 @@ Future<void> runStackCommand(
     return;
   }
   if (!context.mounted) return;
-  final client = ref.read(containerClientProvider(service));
   await _run(
     context,
     ref,
@@ -59,6 +60,7 @@ Future<void> runContainerCommand(
   required ManagedContainer container,
   required ContainerVerb verb,
 }) async {
+  final client = ref.read(containerClientProvider(service));
   if (!await _confirmed(
     context,
     containerConfirmation(
@@ -71,7 +73,6 @@ Future<void> runContainerCommand(
     return;
   }
   if (!context.mounted) return;
-  final client = ref.read(containerClientProvider(service));
   await _run(
     context,
     ref,

@@ -76,6 +76,28 @@ void main() {
       );
     });
 
+    test('a service that timed out is said once, beside those needing you', () {
+      const oneSilent = StackHealth(
+        configured: 12,
+        answering: 11,
+        degraded: 0,
+        unreachable: 0,
+        checking: 0,
+        stuck: 1,
+      );
+      expect(
+        oneSilent.sentenceAt(DateTime(2026), needYou: 0),
+        '11 of 12 answering\u00A0· 1 timed out',
+      );
+      expect(
+        groupedStandingClauses([
+          (ServiceKey.radarr, StackStanding.timedOut),
+          (ServiceKey.sonarr, StackStanding.needsYou),
+        ]),
+        ['Radarr timed out', 'Sonarr needs you'],
+      );
+    });
+
     test('one service needing you is singular', () {
       expect(
         health.sentenceAt(DateTime(2026), needYou: 1),

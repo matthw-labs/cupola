@@ -1198,7 +1198,7 @@ String connectionFailureMessage(
       }
       return service.usesApiKey
           ? '${service.title} answered, and does not accept this '
-                '${service.credentialLabel}. Copy it again from '
+                '${service.credentialInline}. Copy it again from '
                 "${service.title}'s own settings."
           : service.takesKeyPair
           ? '${service.title} answered, and does not accept this '
@@ -1214,7 +1214,7 @@ String connectionFailureMessage(
           'only on your home Wi-Fi.';
     case ServiceFailureReason.secretUnread:
       return "${secureStoreName()} didn't hand over the saved "
-          '${service.credentialLabel}. Paste it again.';
+          '${service.credentialInline}. Paste it again.';
     case ServiceFailureReason.csrfRefused:
       return '${service.title} refused the security token it had just handed '
           'out. Nothing changed. Retry in a moment.';
@@ -1242,7 +1242,7 @@ String connectionFailureMessage(
           'another app on this port, is the usual cause.';
     case ServiceFailureReason.insecureTransport:
       return 'The address starts with http://, so Cupola did not send the '
-          '${service.credentialLabel} over it. Change it to https://.';
+          '${service.credentialInline} over it. Change it to https://.';
     case ServiceFailureReason.localNetworkBlocked:
       // Names the device, not the server, and never mentions the address: the
       // request never left this phone, so everything in the form is still

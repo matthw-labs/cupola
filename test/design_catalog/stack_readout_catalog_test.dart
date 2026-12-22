@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
+import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/status/media_status.dart';
 import 'package:cupola/features/qbittorrent/domain/models/parse_utils.dart';
@@ -19,6 +20,7 @@ import 'package:cupola/features/services/presentation/service_matrix.dart';
 import 'package:cupola/features/services/presentation/services_decisions.dart';
 import 'package:cupola/features/services/presentation/services_probe.dart';
 import 'package:cupola/features/services/presentation/services_signals.dart';
+import 'package:cupola/features/services/presentation/stack_screen.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_instance.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -35,11 +37,15 @@ class _Household {
     required this.figures,
     required this.silent,
     required this.decisions,
+    this.timedOut = const {},
   });
 
   final List<ServiceInstance> instances;
   final Map<ServiceKey, ServiceSignalPair?> figures;
   final Set<ServiceKey> silent;
+
+  /// Reached, and silent until the wait ran out.
+  final Set<ServiceKey> timedOut;
   final List<DashboardDecision> decisions;
 }
 
@@ -118,6 +124,15 @@ final _mixed = _Household(
   ],
 );
 
+/// The same household with Lidarr reached and never replying.
+final _oneTimedOut = _Household(
+  instances: _mixed.instances,
+  figures: _mixed.figures,
+  silent: _mixed.silent,
+  timedOut: const {ServiceKey.lidarr},
+  decisions: _mixed.decisions,
+);
+
 /// Every service set up and answering: no foot row, no fault.
 final _everyService = _Household(
   instances: [for (final service in ServiceKey.values) _instance(service)],
@@ -177,7 +192,12 @@ ServiceSummary _summary(ServiceKey service, _Household household) =>
       service: service,
       status: household.silent.contains(service)
           ? ServiceSummaryStatus.offline
+          : household.timedOut.contains(service)
+          ? ServiceSummaryStatus.fault
           : ServiceSummaryStatus.online,
+      failure: household.timedOut.contains(service)
+          ? const ClassifiedFailure(ServiceFailureReason.timeout)
+          : null,
       host: 'lan',
       version: '1.0',
     );
@@ -240,6 +260,14 @@ void main() {
         height: 1800,
         textScale: catalogTextScale,
         overrides: _overridesFor(_mixed),
+      ),
+      CatalogScene(
+        'The page · Lidarr timed out: the header and its band say so once, and '
+        'only Sonarr needs you; Bazarr did not answer',
+        (_) => const StackScreen(),
+        width: phone.width,
+        height: phone.height,
+        overrides: _overridesFor(_oneTimedOut),
       ),
     ],
   );

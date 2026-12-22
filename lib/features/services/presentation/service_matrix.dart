@@ -104,6 +104,7 @@ import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
+import 'package:cupola/features/shell/domain/stack_health.dart';
 import 'package:cupola/features/shell/domain/settings_return.dart';
 import 'package:cupola/features/shell/presentation/portal_dismiss_scope.dart';
 
@@ -307,6 +308,10 @@ enum StackStanding {
   /// Some connections answered and some did not.
   degraded,
 
+  /// Reached, and nothing replied in time. Its own word in the band and in the
+  /// header: counted among those needing you as well, one service read as two.
+  timedOut,
+
   /// Nothing answered.
   didNotAnswer,
 
@@ -341,6 +346,7 @@ enum StackStanding {
     needsYou || unreadConnection => plural ? 'need you' : 'needs you',
     sessionEnded || signedOut => 'signed out',
     degraded => 'degraded',
+    timedOut => 'timed out',
     didNotAnswer => 'did not answer',
     figuresUnavailable => servicesFiguresUnavailableLabel,
     checking => 'checking',
@@ -381,6 +387,19 @@ final stackServiceStandingProvider = Provider.autoDispose
       final silent = folded.offline + folded.stuck;
       if (folded.total > 1 && silent > 0 && silent < folded.total) {
         return StackStanding.degraded;
+      }
+      // The header's own fold, so its `timed out` and the band's are the same
+      // services.
+      if (foldServiceState(
+            total: folded.total,
+            offline: folded.offline,
+            faulted: folded.faulted,
+            stuck: folded.stuck,
+            checking: folded.checking,
+            onlyAtHome: folded.onlyAtHome,
+          ) ==
+          StackServiceState.stuck) {
+        return StackStanding.timedOut;
       }
       if (reachability == ServiceReachability.offline) {
         return StackStanding.didNotAnswer;

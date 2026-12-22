@@ -223,7 +223,7 @@ class ManagedContainer {
       name: name.replaceFirst(RegExp('^/'), ''),
       condition: condition,
       exitCode: exitCode,
-      age: age,
+      age: _inline(age),
       status: line,
       image: image.trim(),
       project: project,
@@ -244,8 +244,8 @@ class ManagedContainer {
   /// when it did not: 0 is "closed on its own", a different claim.
   final int? exitCode;
 
-  /// How long, as Docker words it: `2 hours`, `6 minutes ago`. Empty when the
-  /// line had none.
+  /// How long, as Docker words it: `2 hours`, `about a minute`, `6 minutes
+  /// ago`. Empty when the line had none.
   final String age;
 
   /// Docker's line, untouched.
@@ -308,6 +308,11 @@ class ManagedContainer {
   @override
   String toString() => 'ManagedContainer($name, ${condition.label})';
 }
+
+/// Docker starts some ages with a capital (`Up About a minute`, `Up Less than a
+/// second`), and here they are the middle of a line.
+String _inline(String age) =>
+    age.isEmpty ? age : age[0].toLowerCase() + age.substring(1);
 
 /// `Up 3 days`, `Up 20 minutes (unhealthy)`, `Up 2 hours (Paused)`.
 final _upPattern = RegExp(

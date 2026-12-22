@@ -8,7 +8,7 @@ Dockge keeps its own room: it follows a terminal and edits the Compose file, and
 
 ## Values
 
-- **One host at a time.** A manager can look after many Docker hosts, and every figure and row in the room belongs to the one in view. The lens in the app bar names it (`nas`), and appears only from two hosts on. The room opens on the first host that answers and stays on it: a host that goes off is said to be off, and only the lens moves the room. The Stack's card counts the connection whole.
+- **One host at a time.** A manager can look after many Docker hosts, and every figure and row in the room belongs to the one in view. The lens in the app bar names it (`nas`), and appears only from two hosts on. The room opens on the first host that answers and stays on it: a host that goes off is said to be off, and only the lens moves the room. The Stack's card counts the connection whole: over its first 12 hosts, and with one it could not read its counts are floors (`12+`).
 - **The Overview** is built on [`ServiceOverview`](../ServiceOverview/README.md). **Needs you** comes first and holds the containers with something wrong, each a door to its page; with none the section is not drawn. **Stacks** previews the faults first, then what runs, then what is down. **Hosts** is a readout from two hosts on: `in view`, and *did not answer* for one the manager cannot reach.
 - **Rows** are Unraid's container row: the outlined plate, a 34pt glyph plate in the state's tone at 12%, the name in `bodyMedium` at 600, one line in `bodySmall`, and one command at the row's end with a 44pt target.
 - **A stack's line** names its fault by the container: `database unhealthy`, `2 faults`, then `3 of 4 up`. With nothing wrong it reads `running` and the count. A stack the manager did not create ends in `not created here`.
@@ -18,8 +18,8 @@ Dockge keeps its own room: it follows a terminal and edits the Compose file, and
 - **A stack the manager did not create** takes only what the manager can do with it. Dockhand stops and restarts one and cannot update it; the other three take no command for the whole of it, so the page says why, and its containers still start and stop one by one.
 - **The Compose file** is behind `Show`, and read only then: most visits are for the containers, and a file can hold a password. It sits in the dark plate of Dockge's log, and long lines scroll sideways, because in YAML the indentation is the meaning.
 - **A container's page** goes by its name, never its id: an update recreates a container under a new id, and an open page follows it. It never follows the name to another host: when the room moves, the page says which host it was on. The log's door sits above the facts, because it answers the question the page was opened with.
-- **The log** opens on its newest line and holds the last 300, drawn by [`TrueNasAppLogs`](../TrueNasAppLogs/README.md)'s rows. It does not follow; the bar has *Read the log again*.
-- An open room reads its host again every 10 seconds.
+- **The log** opens on its newest line and holds the last 300, drawn by [`TrueNasAppLogs`](../TrueNasAppLogs/README.md)'s rows. It does not follow; the bar has *Read the log again*. A log the manager could not read is said to have failed: Docker's own error is never drawn as a line of it.
+- An open room reads its host again every 10 seconds. When the connection lens moves, the rows of the connection left behind go at once: a Stop on one of them would reach the other manager.
 
 ## Semantics
 

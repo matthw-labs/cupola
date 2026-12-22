@@ -49,7 +49,7 @@ class ContainersOverviewScreen extends StatelessWidget {
     topPadding: topPadding,
     poller: containerPollingProvider(service),
     kpis: (ref) => ref
-        .watch(containerReadingProvider(service))
+        .watchContainers(service)
         .whenDataKept(
           (reading) =>
               containerKpisOf(ContainerCensus.of([reading.snapshot], hosts: 1)),
@@ -82,7 +82,7 @@ class _NeedsYouSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final faults =
-        ref.watch(containerReadingProvider(service)).value?.snapshot.faults ??
+        ref.watchContainers(service).value?.snapshot.faults ??
         const <ManagedContainer>[];
     if (faults.isEmpty) return const SizedBox.shrink();
     final colorScheme = Theme.of(context).colorScheme;
@@ -144,7 +144,7 @@ class _StacksSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final reading = ref.watch(containerReadingProvider(service));
+    final reading = ref.watchContainers(service);
     final read = reading.value;
     final total = read?.snapshot.stacks.length ?? 0;
     final host = hostNameWhenSeveral(read);

@@ -287,6 +287,11 @@ class KomodoClient implements ContainerManagerClient {
         'timestamps': true,
       }),
     );
+    // It runs `docker logs` for us and answers 200 whatever came of it: what
+    // Docker said about a container that is gone would read as its last line.
+    if (json?['success'] == false) {
+      throw ContainerCommandFailed(json?['stderr']?.toString());
+    }
     // The two streams come apart, each in order; their times put them back
     // together. A line with no time stays after the one above it.
     final out = logLinesOf(json?['stdout']?.toString() ?? '');
