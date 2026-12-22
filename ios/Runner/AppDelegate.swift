@@ -43,6 +43,108 @@ import workmanager_apple
     OutsideChannel.register(with: messenger)
     TestlabIdentityChannel.register(with: messenger)
     AppearanceChannel.register(with: messenger)
+    OpenedFilesChannel.register(with: messenger)
+  }
+}
+
+/// Reads the `.torrent` or `.nzb` the system opened Cupola with: `read` on
+/// `cupola/opened` (`lib/features/opened/data/opened_items.dart`), which
+/// Android answers in `MainActivity`.
+///
+/// Files opens the person's own file and not a copy, and iOS lets us read it
+/// only through the very `URL` it handed over. Dart is given its text, as a
+/// route, so the `URL` waits here until Dart asks for it.
+enum OpenedFilesChannel {
+  /// One file iOS opened Cupola with. `isCopy` is iOS's word for one it made
+  /// for us (a share sheet may still send those), and only that is ours to
+  /// delete.
+  struct Opened {
+    let url: URL
+    let isCopy: Bool
+  }
+
+  private struct TooLarge: Error {}
+
+  /// Read and written on the main thread alone.
+  private static var waiting: [Opened] = []
+
+  /// Keeps the files among `contexts` for when Dart asks. Called before Flutter
+  /// passes the addresses on.
+  static func hold(_ contexts: Set<UIOpenURLContext>) {
+    for context in contexts where context.url.isFileURL {
+      waiting.append(
+        Opened(url: context.url, isCopy: !context.options.openInPlace))
+    }
+  }
+
+  static func register(with messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(
+      name: "cupola/opened",
+      binaryMessenger: messenger
+    )
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "read" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      // By path: Dart writes the same address with its own percent-encoding.
+      guard let arguments = call.arguments as? [String: Any],
+        let limit = arguments["limit"] as? Int,
+        let path = (arguments["uri"] as? String).flatMap({ URL(string: $0) })?.path,
+        let index = waiting.firstIndex(where: { $0.url.path == path })
+      else {
+        result(refusal("unreadable"))
+        return
+      }
+      let opened = waiting.remove(at: index)
+      // Off the main thread: a file kept in iCloud is downloaded as it is read.
+      DispatchQueue.global(qos: .userInitiated).async {
+        let answer = Result { try read(opened, limit: limit) }
+        DispatchQueue.main.async {
+          switch answer {
+          case .success(let bytes):
+            result([
+              "name": opened.url.lastPathComponent,
+              "bytes": FlutterStandardTypedData(bytes: bytes),
+            ])
+          case .failure(let error):
+            // The message may hold the file's address: only the reason goes
+            // back.
+            result(refusal(error is TooLarge ? "too_large" : "unreadable"))
+          }
+        }
+      }
+    }
+  }
+
+  /// The bytes of `opened`. A copy made for us is deleted whatever comes of it,
+  /// since nothing else ever empties the folder iOS puts them in. The person's
+  /// own file is read and left alone.
+  static func read(_ opened: Opened, limit: Int) throws -> Data {
+    let url = opened.url
+    let scoped = url.startAccessingSecurityScopedResource()
+    defer {
+      if opened.isCopy { try? FileManager.default.removeItem(at: url) }
+      if scoped { url.stopAccessingSecurityScopedResource() }
+    }
+    var refused: NSError?
+    var answer: Result<Data, Error>?
+    NSFileCoordinator().coordinate(
+      readingItemAt: url, options: .withoutChanges, error: &refused
+    ) { readable in
+      answer = Result {
+        let size = try readable.resourceValues(forKeys: [.fileSizeKey]).fileSize
+        if let size, size > limit { throw TooLarge() }
+        return try Data(contentsOf: readable)
+      }
+    }
+    if let refused { throw refused }
+    guard let answer else { throw CocoaError(.fileReadUnknown) }
+    return try answer.get()
+  }
+
+  private static func refusal(_ code: String) -> FlutterError {
+    FlutterError(code: code, message: nil, details: nil)
   }
 }
 
@@ -438,6 +540,9 @@ private final class LocalNetworkProbe {
 /// the opened iPhone Duo cannot know where its screen folds. This adds a probe
 /// to the Flutter view that does (`FoldProbeView`) and hands the answer to Dart
 /// on `cupola/fold`, where it becomes a `DisplayFeature` like Android's own.
+///
+/// It also keeps the files iOS opens Cupola with (`OpenedFilesChannel`), at
+/// launch and while it runs, before Flutter passes their addresses on.
 class SceneDelegate: FlutterSceneDelegate {
   private var foldProbe: UIView?
 
@@ -446,6 +551,7 @@ class SceneDelegate: FlutterSceneDelegate {
     willConnectTo session: UISceneSession,
     options connectionOptions: UIScene.ConnectionOptions
   ) {
+    OpenedFilesChannel.hold(connectionOptions.urlContexts)
     super.scene(scene, willConnectTo: session, options: connectionOptions)
     // Before Flutter's first frame. The launch view itself stays the dark room
     // whatever the app's theme (the system draws it before any code runs); this
@@ -459,6 +565,14 @@ class SceneDelegate: FlutterSceneDelegate {
     probe.autoresizingMask = [.flexibleWidth, .flexibleHeight]
     controller.view.addSubview(probe)
     foldProbe = probe
+  }
+
+  override func scene(
+    _ scene: UIScene,
+    openURLContexts URLContexts: Set<UIOpenURLContext>
+  ) {
+    OpenedFilesChannel.hold(URLContexts)
+    super.scene(scene, openURLContexts: URLContexts)
   }
 }
 

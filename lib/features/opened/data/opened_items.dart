@@ -66,18 +66,20 @@ final openedFileReaderProvider = Provider<ReadOpenedFile>(
   (ref) => readOpenedFile,
 );
 
-/// Asked for the content behind a `content:` address, which only Android's own
-/// API can read (`MainActivity.readOpened`).
+/// Asked for a file only the system's own API can read: what is behind a
+/// `content:` address on Android (`MainActivity.readOpened`), and on iOS the
+/// person's own file, opened in place (`OpenedFilesChannel`).
 const openedChannel = MethodChannel('cupola/opened');
 
-/// The refusal `MainActivity.readOpened` answers a file past the limit with.
+/// The refusal both answer a file past the limit with.
 const _tooLarge = 'too_large';
 
 @visibleForTesting
 Future<OpenedItem> readOpenedFile(Uri uri) async {
   try {
-    return uri.isScheme('content')
-        ? await _readContent(uri)
+    return uri.isScheme('content') ||
+            defaultTargetPlatform == TargetPlatform.iOS
+        ? await _readThroughSystem(uri)
         : await _readFile(uri);
   } on PlatformException catch (error) {
     return OpenedRefusal(
@@ -95,7 +97,7 @@ Future<OpenedItem> readOpenedFile(Uri uri) async {
   }
 }
 
-Future<OpenedItem> _readContent(Uri uri) async {
+Future<OpenedItem> _readThroughSystem(Uri uri) async {
   final answer = await openedChannel.invokeMapMethod<String, Object?>('read', {
     'uri': uri.toString(),
     'limit': openedFileLimit,
@@ -107,36 +109,20 @@ Future<OpenedItem> _readContent(Uri uri) async {
   return openedFile(name: answer?['name'] as String? ?? '', bytes: bytes);
 }
 
+/// Reads the file at [uri] on the Mac, which opens the user's own and leaves it
+/// readable. It is left alone.
 Future<OpenedItem> _readFile(Uri uri) async {
   // Never on Android, where any app can name a path in an intent it sends
-  // here, Cupola's own preferences included. The systems that hand over a
-  // `file:` address are the ones that let nobody else choose it.
+  // here, Cupola's own preferences included.
   if (defaultTargetPlatform == TargetPlatform.android) {
     return const OpenedRefusal(OpenedRefusalReason.unreadable);
   }
   final file = File.fromUri(uri);
-  try {
-    if (await file.length() > openedFileLimit) {
-      return const OpenedRefusal(OpenedRefusalReason.tooLarge);
-    }
-    return openedFile(
-      name: uri.pathSegments.lastOrNull ?? '',
-      bytes: await file.readAsBytes(),
-    );
-  } finally {
-    await _discardInboxCopy(file);
+  if (await file.length() > openedFileLimit) {
+    return const OpenedRefusal(OpenedRefusalReason.tooLarge);
   }
-}
-
-/// iOS opens a copy it made for Cupola, in an `Inbox` folder of the app's own
-/// that nothing else ever empties. The Mac opens the user's own file, which is
-/// left alone.
-Future<void> _discardInboxCopy(File file) async {
-  if (defaultTargetPlatform != TargetPlatform.iOS) return;
-  if (!file.parent.path.endsWith('Inbox')) return;
-  try {
-    await file.delete();
-  } on FileSystemException {
-    // Still there: a few kilobytes, and not worth a word.
-  }
+  return openedFile(
+    name: uri.pathSegments.lastOrNull ?? '',
+    bytes: await file.readAsBytes(),
+  );
 }
