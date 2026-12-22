@@ -9,7 +9,6 @@ import 'package:cupola/core/status/media_names.dart';
 import 'package:cupola/core/utils/arr_activity_display.dart';
 import 'package:cupola/core/utils/arr_model_helpers.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
-import 'package:cupola/core/utils/episode_code.dart';
 import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_provider.dart';
 import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
@@ -100,7 +99,8 @@ class ServiceQueueItem {
 
   /// What a sentence calls it, when that is not [title]: `Cupertino S1
   /// E1–E8` for the season pack a row calls `Cupertino · 8 episodes`, which
-  /// cannot be the subject of `… needs a manual import`.
+  /// cannot be the subject of `… needs a manual import`
+  /// ([arrEpisodePackSubject]).
   final String? subject;
 
   /// What a sentence or a spoken label calls it: [subject], or [title].
@@ -1600,7 +1600,10 @@ ServiceQueueItem _queueItemFromRecords(
     service: service,
     id: '${intOrNull(typedItem['id']) ?? 0}',
     title: title,
-    subject: records.length == 1 ? null : _packSubject(service, records),
+    // Only Sonarr's: the other arrs' pack titles already read as a noun.
+    subject: records.length > 1 && service == ServiceKey.sonarr
+        ? arrEpisodePackSubject(records)
+        : null,
     progress: queueProgress(typedItem),
     quality: _queueQualityLabel(typedItem['quality']),
     // Derived from the two figures the record actually carries, and only when
@@ -1746,32 +1749,6 @@ String _packTitle(ServiceKey service, List<Map<String, dynamic>> records) {
     name ?? arrReleaseTitle(first) ?? 'Unknown release',
     '${records.length} $unit',
   ]);
-}
-
-/// A Sonarr pack in a sentence: the series and the episodes its records
-/// name, `Cupertino S1 E1–E8`. Null for the other arrs, whose packs' titles
-/// already read as a noun, and when the records name no episode.
-String? _packSubject(ServiceKey service, List<Map<String, dynamic>> records) {
-  if (service != ServiceKey.sonarr) return null;
-  final series = arrSeriesTitle(records.first);
-  final bySeason = <int, List<int>>{};
-  for (final record in records) {
-    final episode = mapOrNull(record['episode']);
-    final season = intOrNull(
-      episode?['seasonNumber'] ?? record['seasonNumber'],
-    );
-    final number = intOrNull(
-      episode?['episodeNumber'] ?? record['episodeNumber'],
-    );
-    if (season == null || number == null) continue;
-    bySeason.putIfAbsent(season, () => []).add(number);
-  }
-  final runs = episodeRunsLine({
-    for (final season in bySeason.keys.toList()..sort())
-      season: bySeason[season]!.toSet().toList()..sort(),
-  });
-  if (series == null || runs == null) return null;
-  return '$series $runs';
 }
 
 /// A pack's names: `The Boys · 8 episodes` and the pack's release, or the

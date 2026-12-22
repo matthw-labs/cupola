@@ -38,6 +38,7 @@ import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
 
+import '../../../test_helpers/episode_pack.dart';
 import '../../../test_helpers/fake_api_client.dart';
 import '../../../test_helpers/fake_services.dart';
 import '../../../test_helpers/model_builders.dart';
@@ -752,6 +753,33 @@ void main() {
       expect(items.single.totalBytes, 300);
       expect(items.single.progress, 0.5);
       expect(items.single.mediaId, 5);
+    });
+
+    test('a complete series is named by its seasons in a sentence', () async {
+      final container = _container(
+        settings: settingsWith(
+          sonarrUrl: 'http://sonarr.local:8989',
+          sonarrApiKey: 'key',
+        ),
+        sonarrService: _QueueSonarrService(
+          episodePackRecords(
+            "Grey's Anatomy",
+            nineteenSeasons,
+            record: const {
+              'status': 'completed',
+              'trackedDownloadState': 'importBlocked',
+              'trackedDownloadStatus': 'warning',
+            },
+          ),
+        ),
+      );
+
+      final item = (await container.read(
+        servicesQueueProvider.future,
+      )).items.single;
+
+      expect(item.title, "Grey's Anatomy\u00A0· 413 episodes");
+      expect(item.sentenceTitle, "Grey's Anatomy (413 episodes in S1–S19)");
     });
   });
 

@@ -85,6 +85,34 @@ String? arrEpisodeCode(Map<String, dynamic> item) {
   );
 }
 
+/// A Sonarr pack in a sentence, from the record per episode it is filed as: the
+/// series and what the pack holds, `Slow Horses S4 E1–E6`, or for a whole
+/// series `Grey's Anatomy (413 episodes in S1–S19)` ([episodePackLine]). Null
+/// when the records name no series or no episode.
+///
+/// A noun a sentence can carry (`… needs a manual import`), short enough to
+/// lead one. Every place that names a pack in words takes it from here.
+String? arrEpisodePackSubject(List<Map<String, dynamic>> records) {
+  final bySeason = <int, Set<int>>{};
+  for (final record in records) {
+    final episode = mapOrNull(record['episode']);
+    final season = intOrNull(
+      episode?['seasonNumber'] ?? record['seasonNumber'],
+    );
+    final number = intOrNull(
+      episode?['episodeNumber'] ?? record['episodeNumber'],
+    );
+    if (season == null || number == null) continue;
+    bySeason.putIfAbsent(season, () => {}).add(number);
+  }
+  final series = records.isEmpty ? null : arrSeriesTitle(records.first);
+  final held = episodePackLine({
+    for (final season in bySeason.keys.toList()..sort())
+      season: bySeason[season]!.toList()..sort(),
+  });
+  return series == null || held == null ? null : '$series $held';
+}
+
 String? arrArtistName(Map<String, dynamic> item) {
   return stringOrNull(mapOrNull(item['artist'])?['artistName']);
 }

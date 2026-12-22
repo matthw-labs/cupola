@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/utils/arr_activity_display.dart';
 
+import '../../test_helpers/episode_pack.dart';
+
 void main() {
   group('arrPrimaryMediaTitle', () {
     test('names the movie, the series, the album and the artist', () {
@@ -70,6 +72,66 @@ void main() {
       // reach for the release string, and a non-null empty answer would print
       // a blank row.
       expect(arrPrimaryMediaTitle(const {'title': 'Some.Release-GRP'}), isNull);
+    });
+  });
+
+  group('arrEpisodePackSubject', () {
+    test(
+      'names a season by its episodes, a complete series by its seasons',
+      () {
+        expect(
+          arrEpisodePackSubject(
+            episodePackRecords('Slow Horses', {4: firstEpisodes(6)}),
+          ),
+          'Slow Horses S4\u00A0E1–E6',
+        );
+        expect(
+          arrEpisodePackSubject(
+            episodePackRecords("Grey's Anatomy", nineteenSeasons),
+          ),
+          "Grey's Anatomy (413 episodes in S1–S19)",
+        );
+      },
+    );
+
+    test('the order of the records and a record twice change nothing', () {
+      final records = episodePackRecords("Grey's Anatomy", nineteenSeasons);
+      expect(
+        arrEpisodePackSubject([...records.reversed, records.first]),
+        "Grey's Anatomy (413 episodes in S1–S19)",
+      );
+    });
+
+    test('a record that names no episode is not counted', () {
+      expect(
+        arrEpisodePackSubject([
+          ...episodePackRecords('Slow Horses', {4: firstEpisodes(6)}),
+          const {
+            'series': {'title': 'Slow Horses'},
+          },
+        ]),
+        'Slow Horses S4\u00A0E1–E6',
+      );
+    });
+
+    test('answers null without a series, or without an episode', () {
+      expect(arrEpisodePackSubject(const []), isNull);
+      expect(
+        arrEpisodePackSubject(const [
+          {
+            'episode': {'seasonNumber': 1, 'episodeNumber': 1},
+          },
+        ]),
+        isNull,
+      );
+      expect(
+        arrEpisodePackSubject(const [
+          {
+            'series': {'title': 'Slow Horses'},
+          },
+        ]),
+        isNull,
+      );
     });
   });
 }

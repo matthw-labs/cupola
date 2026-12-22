@@ -24,6 +24,11 @@
 - **Bookshelf connects through the Readarr entry.** Use its address and API key there, and
   author pages no longer call it retired.
 
+### Fixed
+
+- A complete series waiting for a manual import no longer fills half the Home with every
+  run of episodes: *Needs you* says how many episodes and in which seasons.
+
 ## 1.4.0-beta
 
 TrueNAS becomes a console you can change things from, Unraid and the media servers

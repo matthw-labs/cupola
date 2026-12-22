@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
+import 'package:cupola/core/utils/arr_activity_display.dart';
 import 'package:cupola/core/utils/image_utils.dart';
 import 'package:cupola/core/widgets/failure_remedy.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
@@ -24,6 +25,7 @@ import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/services/domain/dashboard_decision.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
+import '../test_helpers/episode_pack.dart';
 import 'catalog.dart';
 
 /// The amber fill, as the cards build it.
@@ -192,6 +194,24 @@ void main() {
                   'matched to series by ID. Automatic import is not possible.',
               art: HomeRowArt.large(posterUrl: '', icon: Symbols.tv_rounded),
               primary: _Fill('Review 18'),
+            ),
+          ],
+        ),
+        width: 390,
+      ),
+      CatalogScene(
+        'FaultCard.whole() · one blocked pack of a complete series: the '
+        'headline says how many episodes and in which seasons',
+        (_) => ActivitySlab(
+          children: [
+            FaultCard.whole(
+              headline:
+                  '${arrEpisodePackSubject(episodePackRecords('Cosmos Laundromat', nineteenSeasons))} '
+                  'needs a manual import',
+              explanation: "Sonarr finished it and won't import it on its own.",
+              source: 'Sonarr',
+              art: _poster,
+              primary: const _Fill('Review'),
             ),
           ],
         ),

@@ -11,6 +11,7 @@ import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/services/domain/wanted_view.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 
+import '../../../test_helpers/episode_pack.dart';
 import '../../../test_helpers/fake_services.dart';
 
 void main() {
@@ -239,6 +240,25 @@ void main() {
       expect(items.single.headline, 'Stuck\u00A0· Slow Horses S4\u00A0E1–E6');
       expect(items.single.count, 1);
       expect(items.single.door, isA<AttentionDownload>());
+    });
+
+    test('a complete series is named by its seasons, not run by run', () {
+      final items = sonarrQueueFaults(
+        episodePackRecords(
+          "Grey's Anatomy",
+          nineteenSeasons,
+          record: const {
+            'status': 'completed',
+            'trackedDownloadState': 'importBlocked',
+          },
+        ),
+        now: now,
+      );
+
+      expect(
+        items.single.headline,
+        "Import failed\u00A0· Grey's Anatomy (413 episodes in S1–S19)",
+      );
     });
 
     test('several stuck downloads are one row that opens the Queue tab', () {
