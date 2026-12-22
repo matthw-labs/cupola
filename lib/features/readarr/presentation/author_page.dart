@@ -27,6 +27,7 @@ import 'package:cupola/features/media/presentation/shelf_page.dart';
 import 'package:cupola/features/readarr/data/readarr_service.dart';
 import 'package:cupola/features/readarr/domain/author_shelf.dart';
 import 'package:cupola/features/readarr/domain/models/readarr_models.dart';
+import 'package:cupola/features/readarr/domain/readarr_server.dart';
 import 'package:cupola/features/readarr/presentation/author_page_providers.dart';
 import 'package:cupola/features/readarr/presentation/readarr_bulk.dart';
 import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
@@ -42,7 +43,8 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 ///
 /// Readarr is no longer maintained and its metadata host no longer answers,
 /// so the page says so once, under the name: what is in the library, and a
-/// search for a wanted book, still work; finding new books may not.
+/// search for a wanted book, still work; finding new books may not. None of
+/// it is true of a Bookshelf, so there the page says nothing.
 class AuthorPage extends ConsumerStatefulWidget {
   const AuthorPage({
     super.key,
@@ -190,6 +192,9 @@ class _AuthorPageState extends ConsumerState<AuthorPage>
             ?.name ??
         '';
 
+    final retired =
+        ref.watch(readarrServerProvider(_instanceId)).value ==
+        ReadarrServer.readarr;
     final now = DateTime.now();
     final booksAsync = ref.watch(readarrAuthorBooksProvider(_record));
     final books = booksAsync.value;
@@ -231,12 +236,13 @@ class _AuthorPageState extends ConsumerState<AuthorPage>
       onMore: (plate) => _more(author, name: name, shelf: shelf, plate: plate),
       onRefresh: () async => _readAgain(),
       slivers: [
-        const SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.only(top: AppSpacing.x2l),
-            child: _RetiredNote(),
+        if (retired)
+          const SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.only(top: AppSpacing.x2l),
+              child: _RetiredNote(),
+            ),
           ),
-        ),
         ...switch (booksAsync) {
           AsyncValue(:final error?) when books == null => [
             const SliverToBoxAdapter(child: MediaHeading('Books')),

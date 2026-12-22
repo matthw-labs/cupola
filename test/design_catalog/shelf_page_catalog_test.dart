@@ -41,6 +41,7 @@ import 'package:cupola/features/music/presentation/lidarr_add_options_provider.d
 import 'package:cupola/features/music/presentation/artist_page_providers.dart';
 import 'package:cupola/features/readarr/data/readarr_service.dart';
 import 'package:cupola/features/readarr/domain/models/readarr_models.dart';
+import 'package:cupola/features/readarr/domain/readarr_server.dart';
 import 'package:cupola/features/readarr/presentation/author_page.dart';
 import 'package:cupola/features/readarr/presentation/author_page_providers.dart';
 import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
@@ -605,6 +606,7 @@ CatalogScene _authorScene(
   String caption, {
   double height = 1500,
   double textScale = 1,
+  ReadarrServer server = ReadarrServer.readarr,
 }) => CatalogScene(
   caption,
   (_) => const AuthorPage(authorId: 1),
@@ -613,6 +615,7 @@ CatalogScene _authorScene(
   textScale: textScale,
   overrides: [
     readarrServiceProvider.overrideWithValue(_Readarr()),
+    readarrServerProvider.overrideWith((ref, id) async => server),
     readarrAuthorProvider.overrideWith((ref, item) async => _author()),
     readarrAuthorBooksProvider.overrideWith((ref, item) async => _books),
     readarrQueueSnapshotForProvider.overrideWith(
@@ -834,6 +837,11 @@ void main() {
       _authorScene(
         'AuthorPage · Readarr retired, said once; the books by year, the '
         'wanted one dashed and searched for from its card',
+      ),
+      _authorScene(
+        'AuthorPage · the same author on a Bookshelf: not retired, so nothing '
+        'is said and the books come first',
+        server: ReadarrServer.bookshelf,
       ),
       _personScene(
         'PersonPage · a director by Seerr\'s credits: the role, one dot per '

@@ -6,8 +6,8 @@ gate; dart_test.yaml skips it unless the caller opts in.
 
 ## Small Docker tier
 
-This is the fast contract tier for the SABnzbd, NZBGet, Readarr and Deluge
-tests:
+This is the fast contract tier for the SABnzbd, NZBGet, Readarr, Bookshelf and
+Deluge tests:
 
 ~~~bash
 docker compose -f docker-compose.e2e.yml up -d --wait

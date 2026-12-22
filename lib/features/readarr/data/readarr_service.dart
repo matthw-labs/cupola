@@ -2,12 +2,15 @@ import 'package:cupola/core/api/api_client.dart';
 import 'package:cupola/core/api/arr_bulk.dart';
 import 'package:cupola/core/api/base_arr_service.dart';
 import 'package:cupola/features/readarr/domain/models/readarr_models.dart';
+import 'package:cupola/features/readarr/domain/readarr_server.dart';
 
 /// Service for interacting with the Readarr API (v1).
 ///
 /// Reuses the shared *arr contract via [ArrActivityMixin] (queue, history,
 /// wanted, releases). Readarr is archived upstream but its v1 API is unchanged,
-/// so the same header-auth [ApiClient] and mixin apply as for Lidarr.
+/// so the same header-auth [ApiClient] and mixin apply as for Lidarr. Bookshelf,
+/// the fork that carries it on, serves the same v1 API and is reached by this
+/// client too: [getServer] says which of the two answered.
 ///
 /// The tab surfaces are backed by the shared activity mixin and the dedicated
 /// presentation screens; an author's page by the author, their books and the
@@ -25,6 +28,11 @@ class ReadarrService with ArrActivityMixin {
 
   @override
   final ArrServiceConfig config = ArrServiceConfig.readarr;
+
+  /// Whether a Readarr or a Bookshelf answers here ([readarrServerOf]). A
+  /// failed read reaches the caller: nobody is named on a guess.
+  Future<ReadarrServer> getServer() async =>
+      readarrServerOf((await client.get('/api/v1/system/status')).data);
 
   /// Asks for the book and the author with every queue record.
   ///

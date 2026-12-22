@@ -83,6 +83,7 @@ test/failures/
 # land next to the seed files. Only the seed files are tracked.
 test/e2e/seed/*/*
 !test/e2e/seed/readarr/config.xml
+!test/e2e/seed/bookshelf/config.xml
 !test/e2e/seed/sabnzbd/sabnzbd.ini
 
 # Coverage reports (`flutter test --coverage`).

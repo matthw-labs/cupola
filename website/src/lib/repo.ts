@@ -39,6 +39,9 @@ const testedOf = (cell: string): Tested => {
 
 let cache: Service[] | undefined;
 
+/** A cell's words: the pages set them as text, so a link keeps its label and code its letters. */
+const plain = (md: string) => md.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/`/g, '');
+
 export function services(): Service[] {
   if (cache) return cache;
   const md = read('README.md');
@@ -61,7 +64,7 @@ export function services(): Service[] {
     }
     const row = line.match(/^\|\s*\*\*(.+?)\*\*\s*(\((.+?)\))?\s*\|(.+)\|\s*$/);
     if (!row || !category) continue;
-    const cells = row[4].split('|').map((c) => c.trim());
+    const cells = row[4].split('|').map((c) => plain(c.trim()));
     if (cells.length !== 4) throw new Error(`README: row "${row[1]}" has ${cells.length + 1} cells`);
     const [what, auth, control, testedCell] = cells;
     const mark = testedCell.match(/[¹²³]/)?.[0];
