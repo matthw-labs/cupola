@@ -233,6 +233,7 @@ class _Seerr extends FakeApiClient {
     String path, {
     dynamic data,
     Map<String, dynamic>? queryParameters,
+    Duration? receiveTimeout,
   }) async {
     _note('PUT', path, data);
     _checkWrite();

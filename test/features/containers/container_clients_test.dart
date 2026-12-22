@@ -33,6 +33,7 @@ typedef _Asked = ({
   Map<String, String> query,
   Map<String, dynamic> headers,
   Object? body,
+  Duration? waits,
 });
 
 /// A reply: JSON for a map or a list, the bytes for bytes, the text for text.
@@ -78,6 +79,7 @@ class _Server implements HttpClientAdapter {
       query: options.uri.queryParameters,
       headers: {...options.headers},
       body: sent.isEmpty ? null : jsonDecode(utf8.decode(sent)),
+      waits: options.receiveTimeout,
     ));
     if (!_routes.containsKey(route)) {
       return _send(const _Reply('404 page not found', status: 404));
@@ -456,6 +458,8 @@ void main() {
 
       final sent = server.call('PUT /api/stacks/2');
       expect(sent.query, {'endpointId': '5'});
+      // One that deploys before it answers takes as long as the images do.
+      expect(sent.waits, kContainerCommandTimeout);
       expect(sent.body, {
         'stackFileContent': contains('image: nginx:alpine'),
         'env': [
@@ -943,6 +947,23 @@ void main() {
             'reason',
             ServiceFailureReason.unauthorized,
           ),
+        ),
+      );
+    });
+
+    test('a log it could not read is a failure, never a line of it', () async {
+      final server = _Server({
+        'POST /read/GetContainerLog': const {
+          'stdout': '',
+          'stderr': 'Error response from daemon: No such container: gone',
+          'success': false,
+        },
+      });
+
+      await expectLater(
+        _komodo(server).getLog('h1', (id: 'c0ffee', name: 'gone')),
+        throwsA(
+          _refusedWith('Error response from daemon: No such container: gone'),
         ),
       );
     });

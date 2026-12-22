@@ -121,6 +121,7 @@ class FakeApiClient extends ApiClient {
     String path, {
     dynamic data,
     Map<String, dynamic>? queryParameters,
+    Duration? receiveTimeout,
   }) async {
     lastPutPath = path;
     lastPutData = data;

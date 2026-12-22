@@ -214,6 +214,9 @@ class PortainerClient implements ContainerManagerClient {
         'prune': false,
         'pullImage': pull,
       },
+      // Answered at once by the Portainer we know; one that deploys before it
+      // answers takes as long as the images do.
+      receiveTimeout: kContainerCommandTimeout,
     );
   }
 

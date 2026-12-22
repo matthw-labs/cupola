@@ -57,7 +57,7 @@ class ContainerRecordPage<T extends Object> extends ConsumerStatefulWidget {
 class _ContainerRecordPageState<T extends Object>
     extends ConsumerState<ContainerRecordPage<T>> {
   /// Where the thing was first found: its connection, and its host there.
-  ({String? connection, String host, String name})? _home;
+  ({ContainerConnection connection, String host, String name})? _home;
 
   ServiceKey get service => widget.service;
   String get kind => widget.kind;
@@ -82,11 +82,9 @@ class _ContainerRecordPageState<T extends Object>
     }
 
     ref.watchWhileLive(context, containerPollingProvider(service));
-    final reading = ref.watch(containerReadingProvider(service));
+    final reading = ref.watchContainers(service);
     final read = reading.value;
-    final connection = ref.watch(
-      activeInstanceProvider(service).select((instance) => instance?.id),
-    );
+    final connection = ref.watch(containerConnectionProvider(service));
     final host = read?.host;
     final home = _home;
     final elsewhere =

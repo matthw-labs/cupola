@@ -154,6 +154,16 @@ void main() {
       });
     }
 
+    test('an age Docker starts with a capital sits inside the line', () {
+      for (final (status, line) in const [
+        ('Up About a minute', 'running · about a minute'),
+        ('Up Less than a second', 'running · less than a second'),
+        ('Up About an hour (healthy)', 'running · about an hour'),
+      ]) {
+        expect(_plain(_read(status, state: 'running').summary), line);
+      }
+    });
+
     test('amber is a fault the process chose, never a stop', () {
       expect(
         {

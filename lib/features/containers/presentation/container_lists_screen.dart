@@ -29,7 +29,7 @@ class ContainerStacksScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (!_configured(ref, service)) return _notConfigured(service);
     ref.watchWhileLive(context, containerPollingProvider(service));
-    final reading = ref.watch(containerReadingProvider(service));
+    final reading = ref.watchContainers(service);
     final hostId = reading.value?.host?.id;
     return ServiceListPage<ManagedStack>(
       service: service,
@@ -69,7 +69,7 @@ class ContainersScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (!_configured(ref, service)) return _notConfigured(service);
     ref.watchWhileLive(context, containerPollingProvider(service));
-    final reading = ref.watch(containerReadingProvider(service));
+    final reading = ref.watchContainers(service);
     final hostId = reading.value?.host?.id;
     return ServiceListPage<ManagedContainer>(
       service: service,
