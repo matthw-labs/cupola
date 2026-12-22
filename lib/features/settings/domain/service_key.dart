@@ -514,6 +514,11 @@ extension ServiceKeyExtension on ServiceKey {
     _ => 'API key',
   };
 
+  /// [credentialLabel] inside a sentence: `the access token`. `API key` keeps
+  /// the capitals of its initialism, and `Plex token` its name.
+  String get credentialInline =>
+      this == ServiceKey.portainer ? 'access token' : credentialLabel;
+
   /// The header this service's own client carries the credential in, when it
   /// carries it in one: the header a custom access header of the same name
   /// duplicates, which the Access row offers to move into the credential

@@ -2474,8 +2474,8 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
                 ),
                 onPressed: () => setState(() => _revealApiKey = !_revealApiKey),
                 tooltip: _revealApiKey
-                    ? 'Hide ${service.credentialLabel}'
-                    : 'Show ${service.credentialLabel}',
+                    ? 'Hide ${service.credentialInline}'
+                    : 'Show ${service.credentialInline}',
               ),
               IconButton(
                 icon: const Icon(
@@ -2483,7 +2483,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
                   size: DesignTokens.sizeIcon,
                 ),
                 onPressed: _copyApiKey,
-                tooltip: 'Copy ${service.credentialLabel}',
+                tooltip: 'Copy ${service.credentialInline}',
               ),
             ],
           ),

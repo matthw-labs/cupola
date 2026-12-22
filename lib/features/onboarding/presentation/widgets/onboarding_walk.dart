@@ -196,9 +196,7 @@ String connectLead(ServiceKey service) => switch (service) {
 /// under the headline as a standing instruction, and, when a test runs against
 /// an empty form, as the reason nothing was sent.
 String walkInstruction(ServiceKey service) => service.usesApiKey
-    // The credential as the registry spells it: `API key` keeps the capitals
-    // of its initialism, and `Plex token` its name.
-    ? 'Enter the address and the ${service.credentialLabel}, '
+    ? 'Enter the address and the ${service.credentialInline}, '
           'then test.'
     : service.takesPasswordOnly
     ? 'Enter the address and the password, then test.'
@@ -933,7 +931,7 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
           focusNode: _credential,
           action: TextInputAction.done,
           onSubmitted: (_) => _submit(),
-          hint: 'Paste the ${service.credentialLabel}',
+          hint: 'Paste the ${service.credentialInline}',
           // On the label row, not under the field. Under it, a Plex token
           // warning replaced the very breadcrumb that says where a better
           // token lives: the note slot is validation's, and this is not a

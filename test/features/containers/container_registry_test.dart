@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cupola/core/capability/audience.dart';
 import 'package:cupola/core/capability/role_gate.dart';
 import 'package:cupola/core/utils/service_routes.dart';
+import 'package:cupola/features/onboarding/presentation/widgets/onboarding_walk.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/settings/data/route_knock.dart';
 import 'package:cupola/features/settings/data/settings_service.dart';
@@ -47,6 +48,17 @@ void main() {
         expect(service.walkNote, isNotNull, reason: service.title);
         expect(service.credentialPath, isNotNull, reason: service.title);
       }
+    });
+
+    test('a credential inside a sentence has no capital of its own', () {
+      expect(
+        walkInstruction(ServiceKey.portainer),
+        'Enter the address and the access token, then test.',
+      );
+      expect(ServiceKey.portainer.credentialLabel, 'Access token');
+      // An initialism and a name keep theirs.
+      expect(ServiceKey.dockhand.credentialInline, 'API token');
+      expect(ServiceKey.plex.credentialInline, 'Plex token');
     });
 
     test('Komodo alone takes a pair', () {

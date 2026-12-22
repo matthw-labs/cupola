@@ -982,10 +982,10 @@ class _FoundTile extends StatelessWidget {
           if (row.keyFieldShown) ...[
             const SizedBox(height: AppSpacing.l),
             OnboardingField(
-              label: "${row.name}'s ${row.service.credentialLabel}",
+              label: "${row.name}'s ${row.service.credentialInline}",
               controller: row.keyController,
               isSecret: true,
-              hint: 'Paste the ${row.service.credentialLabel}',
+              hint: 'Paste the ${row.service.credentialInline}',
               help: 'In ${row.name}: Settings › General › Security',
               action: TextInputAction.done,
               onSubmitted: (_) => onSubmitKey(),
