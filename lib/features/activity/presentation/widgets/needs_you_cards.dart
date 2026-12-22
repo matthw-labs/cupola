@@ -117,7 +117,7 @@ List<Widget> requestRowsOf(
   return [
     if (waiting > 0)
       Padding(
-        padding: const EdgeInsets.only(top: AppSpacing.lg),
+        padding: const EdgeInsets.only(top: AppSpacing.gutter),
         child: Row(
           children: [
             Container(
@@ -125,7 +125,7 @@ List<Widget> requestRowsOf(
               height: 7,
               decoration: BoxDecoration(shape: BoxShape.circle, color: blue),
             ),
-            const SizedBox(width: 7),
+            const SizedBox(width: AppSpacing.m),
             Expanded(
               child: Text(
                 requestsWaitLine(waiting),
@@ -204,7 +204,7 @@ class RequestsWaitRow extends StatelessWidget {
                 height: 7,
                 decoration: BoxDecoration(shape: BoxShape.circle, color: blue),
               ),
-              const SizedBox(width: 9),
+              const SizedBox(width: AppSpacing.m),
               Expanded(
                 child: Text(
                   line,
@@ -215,7 +215,7 @@ class RequestsWaitRow extends StatelessWidget {
             ],
           ),
           Padding(
-            padding: const EdgeInsets.only(left: 16),
+            padding: const EdgeInsets.only(left: AppSpacing.gutter),
             child: Text(
               summary,
               maxLines: 1,
@@ -231,7 +231,7 @@ class RequestsWaitRow extends StatelessWidget {
         border: divided ? Border(top: BorderSide(color: room.hair)) : null,
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
         child: Row(
           children: [
             SizedBox(
@@ -244,20 +244,20 @@ class RequestsWaitRow extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             Expanded(
               child: large
                   ? Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         words,
-                        const SizedBox(height: AppSpacing.sm),
+                        const SizedBox(height: AppSpacing.m),
                         review,
                       ],
                     )
                   : words,
             ),
-            if (!large) ...[const SizedBox(width: AppSpacing.md), review],
+            if (!large) ...[const SizedBox(width: AppSpacing.l), review],
           ],
         ),
       ),

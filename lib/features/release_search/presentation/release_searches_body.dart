@@ -94,9 +94,9 @@ class ReleaseSearchesGroup extends ConsumerWidget {
       children: [
         ?heading?.call(jobs.length),
         for (final (index, job) in jobs.indexed) ...[
-          if (index > 0) const SizedBox(height: AppSpacing.sm),
+          if (index > 0) const SizedBox(height: AppSpacing.m),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
             child: ReleaseSearchJobCard(
               job: job,
               now: now,

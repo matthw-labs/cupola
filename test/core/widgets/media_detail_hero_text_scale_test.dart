@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/media_detail_header_metrics.dart';
@@ -50,7 +51,7 @@ MediaDetailView _detailView() {
       ],
       posterCard: MediaPosterCard(heroTag: 'poster_1'),
     ),
-    heroFallbackIcon: Icons.movie_outlined,
+    heroFallbackIcon: Symbols.movie_rounded,
     body: const MediaDetailBody(
       operate: [
         MediaDetailSlot.box(

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -202,7 +203,7 @@ class AppErrorState extends StatelessWidget {
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
+        padding: const EdgeInsets.all(AppSpacing.x2l),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -211,7 +212,7 @@ class AppErrorState extends StatelessWidget {
               size: compact ? DesignTokens.sizeIconL : DesignTokens.sizeIconXl,
               color: toneInk,
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
             // What happened, naming who, in the tone of the state: the
             // brand book's fault sentence, said once: the classification's
             // headline, never "Couldn't load Radarr", and red only when
@@ -248,7 +249,7 @@ class AppErrorState extends StatelessWidget {
               ),
             ],
             if (_actions(context, reason, remedy) case final actions?) ...[
-              const SizedBox(height: AppSpacing.xl),
+              const SizedBox(height: AppSpacing.x2l),
               actions,
             ],
           ],
@@ -267,7 +268,7 @@ class AppErrorState extends StatelessWidget {
     final retry = onRetry;
     if (remedy == null) {
       if (retry == null) return null;
-      const glyph = Icon(Icons.refresh_rounded, size: DesignTokens.sizeIcon);
+      const glyph = Icon(Symbols.refresh_rounded, size: DesignTokens.sizeIcon);
       const label = Text(Lexicon.retry);
       // Retry is the remedy here. Of a fault it takes the fault's one amber
       // fill; beside silence it is a ghost in ink, never filled and never red,
@@ -284,8 +285,8 @@ class AppErrorState extends StatelessWidget {
     return Wrap(
       alignment: WrapAlignment.center,
       crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
+      spacing: AppSpacing.m,
+      runSpacing: AppSpacing.m,
       children: [
         FilledButton(
           onPressed: () => remedy.open(context),

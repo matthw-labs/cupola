@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/api/api_client.dart';
 import 'package:cupola/core/status/media_names.dart';
@@ -865,7 +866,7 @@ void main() {
             service: ServiceKey.radarr.title,
           );
           return AppEmptyState(
-            icon: Icons.history_rounded,
+            icon: Symbols.history_rounded,
             title: words.title,
             message: words.message,
           );

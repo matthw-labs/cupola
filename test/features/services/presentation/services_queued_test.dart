@@ -38,6 +38,16 @@ const _transmissionQueued = WorldDownload(
   size: _gb,
 );
 
+/// The same, in Deluge's queue.
+const _delugeQueued = WorldDownload(
+  id: 'd4e3f6a7b8c90a1b2c3d4e5f6a7b8c9d0e1f2a31',
+  release: 'Agent.327.Operation.Barbershop.1080p',
+  client: 'deluge',
+  state: DownloadState.queued,
+  progress: 0,
+  size: _gb,
+);
+
 WorldDownload _nzbget(
   String id,
   String release,
@@ -157,6 +167,21 @@ void main() {
       final queued = _of(items, _transmissionQueued.id);
       expect(queued.queued, isTrue);
       expect(queued.service, ServiceKey.transmission);
+      expect(queued.isMoving, isFalse);
+    });
+
+    test('a Deluge torrent waiting its turn is queued', () async {
+      final items = await _items(
+        await _start(
+          Profiles.p4.withConnection(WorldConnections.deluge).withDownloads([
+            _delugeQueued,
+          ]),
+        ),
+      );
+
+      final queued = _of(items, _delugeQueued.id);
+      expect(queued.queued, isTrue);
+      expect(queued.service, ServiceKey.deluge);
       expect(queued.isMoving, isFalse);
     });
 

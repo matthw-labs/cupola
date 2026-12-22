@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/network/cert_trust.dart';
 import 'package:cupola/core/theme.dart';
@@ -160,7 +161,7 @@ void main() {
         ),
       );
       expect(
-        tester.widget<Icon>(find.byIcon(Icons.gpp_maybe_rounded)).color,
+        tester.widget<Icon>(find.byIcon(Symbols.gpp_maybe_rounded)).color,
         scheme.onSurfaceVariant,
       );
 
@@ -174,7 +175,7 @@ void main() {
       );
       // Red, walked against the dialog it is drawn in rather than raw.
       expect(
-        tester.widget<Icon>(find.byIcon(Icons.gpp_bad_rounded)).color,
+        tester.widget<Icon>(find.byIcon(Symbols.gpp_bad_rounded)).color,
         statusToneColor(
           scheme,
           StatusTone.error,

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_breakpoints.dart';
@@ -172,7 +173,7 @@ class HomeScreen extends ConsumerWidget {
                                     ))
                                       _homeRow(row, column),
                                     if (!requester) column(const EditHomeRow()),
-                                    const SizedBox(height: AppSpacing.lg),
+                                    const SizedBox(height: AppSpacing.gutter),
                                   ],
                                 ),
                               );
@@ -265,9 +266,9 @@ class _RequesterFailureLine extends ConsumerWidget {
     if (error == null) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         AppSpacing.xs,
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
       ),
       child: BriefFailureLine.line(
@@ -371,7 +372,7 @@ class _AccountButton extends ConsumerWidget {
         ),
         child: initial == null
             ? Icon(
-                Icons.person_outline_rounded,
+                Symbols.person_rounded,
                 color: room.ink,
                 size: DesignTokens.sizeIcon,
               )

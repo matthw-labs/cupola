@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/status/lexicon.dart';
@@ -44,7 +45,7 @@ class TorrentRowMenu extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final hashes = [torrent.hash];
     return PopupMenuButton<String>(
-      icon: const Icon(Icons.more_vert_rounded, size: DesignTokens.sizeIcon),
+      icon: const Icon(Symbols.more_vert_rounded, size: DesignTokens.sizeIcon),
       tooltip: 'Actions for ${torrent.name}',
       onSelected: (value) {
         switch (value) {

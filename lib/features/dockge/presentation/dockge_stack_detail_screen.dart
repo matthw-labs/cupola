@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -64,7 +65,7 @@ class DockgeStackDetailScreen extends ConsumerWidget {
           if (isConfigured)
             IconButton(
               tooltip: 'Edit compose',
-              icon: const Icon(Icons.edit_note_rounded),
+              icon: const Icon(Symbols.edit_note_rounded),
               onPressed: () =>
                   context.push(ServiceRoutes.dockgeStackEdit(name)),
             ),
@@ -134,9 +135,9 @@ class _DetailBody extends ConsumerWidget {
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg,
+          AppSpacing.gutter,
           0,
-          AppSpacing.lg,
+          AppSpacing.gutter,
           FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
         children: [
@@ -146,21 +147,21 @@ class _DetailBody extends ConsumerWidget {
             summary: _StatusHeader(status: detail.status),
           ),
           _ActionBar(name: detail.name),
-          const SizedBox(height: AppSpacing.scaleXl),
+          const SizedBox(height: AppSpacing.xl),
           Text(
             'Services',
             style: Theme.of(
               context,
             ).textTheme.titleSmall!.weight(FontWeight.w600),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           servicesAsync.when(
             data: (services) => _ServiceStatusList(services: services),
             loading: () => const ShimmerPlaceholder(height: 120),
             error: (error, _) =>
                 AppErrorState.compact(error: error, service: ServiceKey.dockge),
           ),
-          const SizedBox(height: AppSpacing.scaleXl),
+          const SizedBox(height: AppSpacing.xl),
           _TerminalLog(stackName: detail.name),
         ],
       ),
@@ -221,11 +222,11 @@ class _ActionBar extends ConsumerWidget {
       tintAlpha: 0.12,
     );
     return Wrap(
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
+      spacing: AppSpacing.m,
+      runSpacing: AppSpacing.m,
       children: [
         _ActionChip(
-          icon: Icons.play_arrow_rounded,
+          icon: Symbols.play_arrow_rounded,
           label: 'Start',
           color: accent,
           onTap: () => runDockgeStackAction(
@@ -238,7 +239,7 @@ class _ActionBar extends ConsumerWidget {
           ),
         ),
         _ActionChip(
-          icon: Icons.stop_rounded,
+          icon: Symbols.stop_rounded,
           label: 'Stop',
           color: accent,
           onTap: () => _confirmThenRun(
@@ -251,7 +252,7 @@ class _ActionBar extends ConsumerWidget {
           ),
         ),
         _ActionChip(
-          icon: Icons.restart_alt_rounded,
+          icon: Symbols.restart_alt_rounded,
           label: 'Restart',
           color: accent,
           onTap: () => _confirmThenRun(
@@ -264,7 +265,7 @@ class _ActionBar extends ConsumerWidget {
           ),
         ),
         _ActionChip(
-          icon: Icons.system_update_alt_rounded,
+          icon: Symbols.system_update_alt_rounded,
           label: 'Update',
           color: accent,
           onTap: () => _confirmThenRun(
@@ -277,7 +278,7 @@ class _ActionBar extends ConsumerWidget {
           ),
         ),
         _ActionChip(
-          icon: Icons.arrow_downward_rounded,
+          icon: Symbols.arrow_downward_rounded,
           label: 'Down',
           color: accent,
           onTap: () => _confirmThenRun(
@@ -290,7 +291,7 @@ class _ActionBar extends ConsumerWidget {
           ),
         ),
         _ActionChip(
-          icon: Icons.delete_outline_rounded,
+          icon: Symbols.delete_rounded,
           label: 'Delete stack',
           color: accent,
           onTap: () => _confirmDelete(context, ref),
@@ -366,10 +367,14 @@ class _ActionChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: color.withValues(alpha: 0.12),
-      borderRadius: AppRadius.borderRadiusSm,
+      shape: RoundedSuperellipseBorder(
+        borderRadius: AppRadius.borderRadiusChip,
+      ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: AppRadius.borderRadiusSm,
+        customBorder: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+        ),
         child: Container(
           // A finger's 44pt. The padding and a labelMedium line came to about
           // 34 (measured), so the chip met the floor only once the text had grown. The
@@ -377,12 +382,14 @@ class _ActionChip extends StatelessWidget {
           // its icon and label in.
           constraints: const BoxConstraints(minHeight: 44),
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
+            horizontal: AppSpacing.l,
+            vertical: AppSpacing.m,
           ),
-          decoration: BoxDecoration(
-            border: Border.all(color: color.withValues(alpha: 0.4)),
-            borderRadius: AppRadius.borderRadiusSm,
+          decoration: ShapeDecoration(
+            shape: RoundedSuperellipseBorder(
+              borderRadius: AppRadius.borderRadiusChip,
+              side: BorderSide(color: color.withValues(alpha: 0.4)),
+            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -412,7 +419,7 @@ class _ServiceStatusList extends StatelessWidget {
   Widget build(BuildContext context) {
     if (services.isEmpty) {
       return const AppEmptyState.compact(
-        icon: Icons.dns_rounded,
+        icon: Symbols.dns_rounded,
         title: 'No running services',
       );
     }
@@ -429,16 +436,18 @@ class _ServiceStatusList extends StatelessWidget {
         return Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.s),
           child: Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(
+            padding: const EdgeInsets.all(AppSpacing.l),
+            decoration: ShapeDecoration(
               color: colorScheme.surface,
-              border: Border.all(color: colorScheme.outlineVariant),
-              borderRadius: AppRadius.borderRadiusMd,
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+                side: BorderSide(color: colorScheme.outlineVariant),
+              ),
             ),
             child: Row(
               children: [
                 Icon(
-                  Icons.widgets_rounded,
+                  Symbols.widgets_rounded,
                   size: DesignTokens.sizeIcon,
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -453,12 +462,14 @@ class _ServiceStatusList extends StatelessWidget {
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
+                    horizontal: AppSpacing.m,
                     vertical: AppSpacing.xs,
                   ),
-                  decoration: BoxDecoration(
+                  decoration: ShapeDecoration(
                     color: color.withValues(alpha: 0.12),
-                    borderRadius: AppRadius.borderRadiusSm,
+                    shape: RoundedSuperellipseBorder(
+                      borderRadius: AppRadius.borderRadiusChip,
+                    ),
                   ),
                   child: Text(
                     service.statusLabel,
@@ -588,16 +599,18 @@ class _TerminalLogState extends ConsumerState<_TerminalLog> {
             context,
           ).textTheme.titleSmall!.weight(FontWeight.w600),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         Container(
           height: 220,
           width: double.infinity,
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
+          padding: const EdgeInsets.all(AppSpacing.l),
+          decoration: ShapeDecoration(
             color: AppColors.plateWell,
-            borderRadius: AppRadius.borderRadiusMd,
-            border: Border.all(
-              color: Theme.of(context).colorScheme.outlineVariant,
+            shape: RoundedSuperellipseBorder(
+              borderRadius: AppRadius.borderRadiusControl,
+              side: BorderSide(
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
             ),
           ),
           child: text.isEmpty

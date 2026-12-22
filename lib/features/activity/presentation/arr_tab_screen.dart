@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/api/base_arr_service.dart';
 import 'package:cupola/core/lifecycle/gated_poll.dart';
@@ -459,9 +460,9 @@ class _ArrTabScreenState extends ConsumerState<ArrTabScreen> {
         context,
         AppEmptyState(
           icon: switch (widget.mode) {
-            ArrTabMode.queue => Icons.download_done_rounded,
-            ArrTabMode.history => Icons.history_rounded,
-            ArrTabMode.wanted => Icons.manage_search_rounded,
+            ArrTabMode.queue => Symbols.download_done_rounded,
+            ArrTabMode.history => Symbols.history_rounded,
+            ArrTabMode.wanted => Symbols.manage_search_rounded,
           },
           title: words.title,
           message: words.message,

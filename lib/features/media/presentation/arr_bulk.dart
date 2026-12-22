@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/api/arr_bulk.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -158,7 +159,7 @@ class _ArrBulkMonitorSheetState extends State<ArrBulkMonitorSheet> {
         // Only where the editor takes one: a control that is not sent is a
         // promise the arr does not keep.
         if (heading != null) ...[
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           Semantics(
             header: true,
             child: Text(
@@ -166,7 +167,7 @@ class _ArrBulkMonitorSheetState extends State<ArrBulkMonitorSheet> {
               style: AppType.label.copyWith(color: room.inkSecondary),
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           PageTabs<String?>(
             semanticLabel: heading,
             values: const [null, 'all', 'none'],
@@ -179,7 +180,7 @@ class _ArrBulkMonitorSheetState extends State<ArrBulkMonitorSheet> {
             onSelected: (value) => setState(() => _newItems = value),
           ),
         ],
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         FilledButton(
           style: mediaLeadStyle(context, null),
           onPressed: () => Navigator.of(context).pop(
@@ -311,7 +312,7 @@ class _ArrBulkProfileSheetState extends State<ArrBulkProfileSheet> {
         onRetry: widget.onRetry,
       ),
       AsyncData() when !usable => Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
         child: Text(
           '$name has no $missing profile yet. Add one in $name, then come '
           'back.',
@@ -350,7 +351,9 @@ class _ArrBulkProfileSheetState extends State<ArrBulkProfileSheet> {
             children: [
               for (var i = 0; i < (kind.hasMetadataProfile ? 2 : 1); i++)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: AppSpacing.gutter,
+                  ),
                   child: Row(
                     children: [
                       ShimmerPlaceholder.text(width: 96),
@@ -370,7 +373,7 @@ class _ArrBulkProfileSheetState extends State<ArrBulkProfileSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         rows,
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         FilledButton(
           style: mediaLeadStyle(context, null),
           // Nothing to apply until a profile is chosen that they do not all
@@ -445,7 +448,7 @@ Future<ArrBulkRemoval?> showArrBulkRemoveDialog(
     useRootNavigator: useRootNavigator,
     title: 'Remove $count $noun from $name?',
     message: rest == null ? stops : '$stops $rest',
-    icon: Icons.delete_outline_rounded,
+    icon: Symbols.delete_rounded,
     cancelLabel: 'Keep them',
     confirmLabel: confirm(files: false, exclude: false),
     confirmLabelFor: (checked) =>
@@ -609,7 +612,7 @@ MediaBulk<T> arrBulk<T>(
       // (`Search 51 artists`).
       MediaBulkAction<T>(
         label: 'Search',
-        icon: Icons.search_rounded,
+        icon: Symbols.search_rounded,
         prepare: (context, titles) async {
           if (titles.length > arrBulkSearchConfirmAbove) {
             final answer = await showAppConfirmDialog(
@@ -619,7 +622,7 @@ MediaBulk<T> arrBulk<T>(
               message:
                   '$name searches them one by one, and the searches can’t be '
                   'stopped from here.',
-              icon: Icons.search_rounded,
+              icon: Symbols.search_rounded,
               cancelLabel: 'Not now',
               confirmLabel: 'Search ${bulk.countOf(titles.length)}',
             );
@@ -636,7 +639,7 @@ MediaBulk<T> arrBulk<T>(
       ),
       MediaBulkAction<T>(
         label: 'Monitor',
-        icon: Icons.visibility_rounded,
+        icon: Symbols.visibility_rounded,
         prepare: (context, titles) async {
           final edit = await ask(
             context,
@@ -665,7 +668,7 @@ MediaBulk<T> arrBulk<T>(
       ),
       MediaBulkAction<T>(
         label: 'Profile',
-        icon: Icons.tune_rounded,
+        icon: Symbols.tune_rounded,
         prepare: (context, titles) async {
           final edit = await ask(
             context,
@@ -699,7 +702,7 @@ MediaBulk<T> arrBulk<T>(
       ),
       MediaBulkAction<T>(
         label: 'Remove',
-        icon: Icons.delete_outline_rounded,
+        icon: Symbols.delete_rounded,
         // A title the chip hides is not on the screen the person decides on.
         shownOnly: true,
         prepare: (context, titles) async {

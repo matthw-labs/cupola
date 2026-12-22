@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/side_bleed.dart';
 import 'package:cupola/core/title_light.dart';
@@ -73,6 +74,7 @@ final _activityServices = [
   ServiceKey.readarr,
   ServiceKey.qbittorrent,
   ServiceKey.transmission,
+  ServiceKey.deluge,
   ServiceKey.sabnzbd,
   ServiceKey.nzbget,
   ServiceKey.seerr,
@@ -196,7 +198,7 @@ class ActivityPage extends ConsumerWidget {
                                     Padding(
                                       padding: const EdgeInsets.fromLTRB(
                                         AppSpacing.gutter,
-                                        AppSpacing.md,
+                                        AppSpacing.l,
                                         AppSpacing.gutter,
                                         0,
                                       ),
@@ -211,7 +213,7 @@ class ActivityPage extends ConsumerWidget {
                                   ),
                                   for (final section in _sectionsOf(tab))
                                     column(section),
-                                  const SizedBox(height: AppSpacing.lg),
+                                  const SizedBox(height: AppSpacing.gutter),
                                 ],
                               ),
                             );
@@ -281,7 +283,7 @@ class _ActivityHeader extends ConsumerWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.gutter,
-        MediaQuery.paddingOf(context).top + AppSpacing.sm,
+        MediaQuery.paddingOf(context).top + AppSpacing.m,
         AppSpacing.xs,
         0,
       ),
@@ -300,7 +302,7 @@ class _ActivityHeader extends ConsumerWidget {
             ],
           ),
           const Padding(
-            padding: EdgeInsets.only(right: AppSpacing.md),
+            padding: EdgeInsets.only(right: AppSpacing.l),
             child: _Readout(),
           ),
         ],
@@ -319,7 +321,7 @@ class _ActivityMenu extends StatelessWidget {
     final room = CupolaRoom.of(context);
     return PopupMenuButton<_MenuItem>(
       tooltip: 'More',
-      icon: Icon(Icons.more_horiz_rounded, color: room.ink),
+      icon: Icon(Symbols.more_horiz_rounded, color: room.ink),
       onSelected: (item) => switch (item) {
         _MenuItem.manualImport => showImportServicePickerSheet(context),
       },
@@ -407,7 +409,7 @@ class _Readout extends ConsumerWidget {
     );
     final figure = AppType.figureSmall;
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.md),
+      padding: const EdgeInsets.only(top: AppSpacing.l),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -416,8 +418,8 @@ class _Readout extends ConsumerWidget {
             excludeSemantics: true,
             child: Wrap(
               crossAxisAlignment: WrapCrossAlignment.end,
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.xxs,
+              spacing: AppSpacing.m,
+              runSpacing: AppSpacing.x2s,
               children: [
                 for (final (index, part) in parts.indexed) ...[
                   if (index > 0)
@@ -472,7 +474,7 @@ class _GroupHeading extends StatelessWidget {
         AppSpacing.gutter,
         AppSpacing.section,
         AppSpacing.gutter,
-        AppSpacing.md,
+        AppSpacing.l,
       ),
       child: Semantics(
         header: true,
@@ -573,7 +575,7 @@ class _NeedsYouSectionState extends ConsumerState<_NeedsYouSection> {
         title: 'Needs you',
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
             child: HomeCoverageNote(note: note, coverage: coverage),
           ),
         ],
@@ -612,7 +614,7 @@ class _NeedsYouSectionState extends ConsumerState<_NeedsYouSection> {
         children: [
           if (note != null)
             Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.md),
+              padding: const EdgeInsets.only(top: AppSpacing.l),
               child: HomeCoverageNote(note: note, coverage: coverage),
             ),
           if (report != null) ImportDoneCard(report: report),
@@ -647,7 +649,7 @@ class _NeedsYouSectionState extends ConsumerState<_NeedsYouSection> {
           children: [
             if (note != null)
               Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.md),
+                padding: const EdgeInsets.only(top: AppSpacing.l),
                 child: HomeCoverageNote(note: note, coverage: coverage),
               ),
             if (report != null) ImportDoneCard(report: report),
@@ -668,7 +670,7 @@ class _NeedsYouSectionState extends ConsumerState<_NeedsYouSection> {
           Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.gutter,
-              AppSpacing.md,
+              AppSpacing.l,
               AppSpacing.gutter,
               0,
             ),
@@ -707,7 +709,7 @@ class _EveryonesRequestsSection extends ConsumerWidget {
     final failures = [
       for (final source in household.failed)
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
           child: BriefFailureLine.line(
             error: source.read.error!,
             service: ServiceKey.seerr,
@@ -820,7 +822,7 @@ class _DownloadsSection extends ConsumerWidget {
         title: _title,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
             child: BriefFailureLine.line(
               error: read.error!,
               service: ServiceKey.radarr,
@@ -882,7 +884,7 @@ class _DownloadsSection extends ConsumerWidget {
       children: [
         if (note != null)
           Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.md),
+            padding: const EdgeInsets.only(top: AppSpacing.l),
             child: HomeCoverageNote(note: note, coverage: coverage),
           ),
         // A desktop window reads them as a table, the chosen one in the
@@ -993,7 +995,7 @@ class _NothingDownloading extends ConsumerWidget {
       title: 'Downloads',
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1127,7 +1129,7 @@ class _HistoryDays extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.gutter,
-              AppSpacing.md,
+              AppSpacing.l,
               AppSpacing.gutter,
               0,
             ),
@@ -1182,7 +1184,7 @@ class _HistoryFoot extends ConsumerWidget {
             'Older history stays in each service, under its History tab.',
             style: AppType.meta.copyWith(color: room.inkSecondary),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           ActivitySlab(
             children: [
               for (final (index, service) in services.indexed)

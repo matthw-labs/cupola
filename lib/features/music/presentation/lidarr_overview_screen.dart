@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 
@@ -166,9 +167,9 @@ class _RecentlyAddedSection extends ConsumerWidget {
         skeleton: AppSkeleton.posterRow(height: 138),
         isEmpty: (items) => items.isEmpty,
         emptyBuilder: const Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: ServiceOverviewEmpty(
-            icon: Icons.library_music_outlined,
+            icon: Symbols.library_music_rounded,
             label: 'Nothing added yet',
           ),
         ),
@@ -178,7 +179,7 @@ class _RecentlyAddedSection extends ConsumerWidget {
           idOf: (artist) => artist.id,
           titleOf: (artist) => artist.artistName,
           imagesOf: (artist) => artist.images,
-          fallbackIcon: Icons.person_outline_rounded,
+          fallbackIcon: Symbols.person_rounded,
           // An artist is round here as in the Library (`MediaBrowseTileShape`).
           tileShape: MediaBrowseTileShape.circle,
           // Albums, never tracks: the two are different counts of different

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -157,9 +158,9 @@ class _PairOfferScreenState extends ConsumerState<PairOfferScreen> {
       body: SettingsMasterDetail(
         child: ListView(
           padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg,
+            AppSpacing.gutter,
             0,
-            AppSpacing.lg,
+            AppSpacing.gutter,
             FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           ),
           children: [
@@ -177,7 +178,7 @@ class _PairOfferScreenState extends ConsumerState<PairOfferScreen> {
                       'another device.',
                       style: theme.textTheme.bodyMedium,
                     ),
-                    const SizedBox(height: AppSpacing.xl),
+                    const SizedBox(height: AppSpacing.x2l),
                     ..._body(context, state),
                   ],
                 ),
@@ -247,7 +248,7 @@ class _PairOfferScreenState extends ConsumerState<PairOfferScreen> {
           semanticLabel: 'QR code to copy from this device',
         ),
       ),
-      const SizedBox(height: AppSpacing.md),
+      const SizedBox(height: AppSpacing.l),
       Text(
         'Scan with the camera on the other phone',
         textAlign: TextAlign.center,
@@ -255,14 +256,14 @@ class _PairOfferScreenState extends ConsumerState<PairOfferScreen> {
       ),
       const SizedBox(height: AppSpacing.xs),
       PairCountdown(closesAt: link.closesAt, now: network.now, style: dim),
-      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(height: AppSpacing.m),
       // The way to a Mac, which has no camera: the link, as a message.
       Center(
         child: TextButton.icon(
           onPressed: () => _copy(link),
           style: retryInkStyle(theme.colorScheme),
           icon: Icon(
-            _copied ? Icons.check_rounded : Icons.link_rounded,
+            _copied ? Symbols.check_rounded : Symbols.link_rounded,
             size: DesignTokens.sizeIconS,
           ),
           label: Text(_copied ? 'Link copied' : 'Copy link'),
@@ -276,9 +277,9 @@ class _PairOfferScreenState extends ConsumerState<PairOfferScreen> {
           style: dim,
         ),
       ],
-      const SizedBox(height: AppSpacing.xl),
+      const SizedBox(height: AppSpacing.x2l),
       const SettingsSectionLabel('What moves'),
-      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(height: AppSpacing.m),
       SettingsGroupCard(
         children: [
           for (final move in pairMovesOf(package))
@@ -292,9 +293,9 @@ class _PairOfferScreenState extends ConsumerState<PairOfferScreen> {
             ),
         ],
       ),
-      const SizedBox(height: AppSpacing.xl),
+      const SizedBox(height: AppSpacing.x2l),
       const SettingsSectionLabel("Why it's safe"),
-      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(height: AppSpacing.m),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
         child: Text(
@@ -303,7 +304,7 @@ class _PairOfferScreenState extends ConsumerState<PairOfferScreen> {
           style: theme.textTheme.bodyMedium,
         ),
       ),
-      const SizedBox(height: AppSpacing.lg),
+      const SizedBox(height: AppSpacing.gutter),
       Center(
         child: TextButton(
           onPressed: ref.read(pairOfferProvider.notifier).close,
@@ -319,7 +320,7 @@ class _PairOfferScreenState extends ConsumerState<PairOfferScreen> {
     return [
       PairCodeSlot(
         child: Icon(
-          Icons.check_rounded,
+          Symbols.check_rounded,
           size: PairCodeSlot.side * 0.31,
           color: statusToneColor(
             colorScheme,
@@ -341,7 +342,7 @@ class _PairOfferScreenState extends ConsumerState<PairOfferScreen> {
     return [
       PairCodeSlot(
         child: Icon(
-          Icons.qr_code_2_rounded,
+          Symbols.qr_code_2_rounded,
           size: PairCodeSlot.side * 0.31,
           color: statusToneColor(
             colorScheme,

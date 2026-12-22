@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
@@ -53,7 +54,7 @@ const _profiles = ['Any', 'HD-720p', 'HD-1080p', 'Ultra-HD'];
 Widget _qualityPicker() => AppBottomSheet(
   title: 'Quality profile',
   subtitle: 'Currently HD-1080p',
-  icon: Icons.tune_rounded,
+  icon: Symbols.tune_rounded,
   accent: ServiceKey.radarr.accent,
   child: Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -73,7 +74,7 @@ Widget _qualityPicker() => AppBottomSheet(
 /// qBittorrent's Add torrent form, as the caller builds it.
 Widget _addTorrent() => AppBottomSheet(
   title: 'Add torrent',
-  icon: Icons.add_link_rounded,
+  icon: Symbols.add_link_rounded,
   accent: ServiceKey.qbittorrent.accent,
   child: Builder(
     builder: (context) => Column(
@@ -86,21 +87,21 @@ Widget _addTorrent() => AppBottomSheet(
             hintText: 'magnet:?xt=urn:btih:...',
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         OutlinedButton.icon(
-          icon: const Icon(Icons.attach_file_rounded, size: 18),
+          icon: const Icon(Symbols.attach_file_rounded, size: 18),
           label: const Text('Pick .torrent files'),
           onPressed: () {},
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         const TextField(
           decoration: InputDecoration(labelText: 'Category (optional)'),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         const TextField(
           decoration: InputDecoration(labelText: 'Save path (optional)'),
         ),
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.x2l),
         FilledButton(
           style: FilledButton.styleFrom(
             textStyle: Theme.of(
@@ -112,7 +113,7 @@ Widget _addTorrent() => AppBottomSheet(
           child: const Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.add_rounded, size: 18),
+              Icon(Symbols.add_rounded, size: 18),
               SizedBox(width: 8),
               Text('Add torrent'),
             ],
@@ -158,14 +159,14 @@ class _ScrollableSheetState extends State<_ScrollableSheet> {
     child: AppBottomSheet(
       title: 'Choose a release',
       subtitle: 'Nosferatu (1922)',
-      icon: Icons.manage_search_rounded,
+      icon: Symbols.manage_search_rounded,
       accent: ServiceKey.radarr.accent,
       showClose: true,
       bodyPadding: EdgeInsets.zero,
       scrollController: _controller,
       child: ListView(
         controller: _controller,
-        padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+        padding: const EdgeInsets.only(bottom: AppSpacing.gutter),
         children: [
           for (final release in _releases)
             ListTile(
@@ -197,7 +198,7 @@ Widget _asDialog(
       ColoredBox(color: CupolaRoom.of(context).scrim),
       Center(
         child: Dialog(
-          insetPadding: const EdgeInsets.all(AppSpacing.xl),
+          insetPadding: const EdgeInsets.all(AppSpacing.x2l),
           clipBehavior: Clip.antiAlias,
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: width),
@@ -249,7 +250,7 @@ CatalogScene _scene(
 /// it: their ink is drawn on the nearest Material.
 Widget _languages() => AppBottomSheet(
   title: 'Select languages',
-  icon: Icons.translate_rounded,
+  icon: Symbols.translate_rounded,
   accent: ServiceKey.radarr.accent,
   child: Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -260,8 +261,8 @@ Widget _languages() => AppBottomSheet(
           onTap: () {},
           child: Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
+              horizontal: AppSpacing.gutter,
+              vertical: AppSpacing.l,
             ),
             child: Text(language),
           ),
@@ -324,7 +325,7 @@ void main() {
         () => AppBottomSheet(
           title: 'Series type',
           subtitle: 'How Sonarr reads episode numbers out of a release name',
-          icon: Icons.tv_rounded,
+          icon: Symbols.tv_rounded,
           accent: ServiceKey.sonarr.accent,
           showHandle: false,
           child: const SizedBox(height: 48),
@@ -338,7 +339,7 @@ void main() {
           subtitle:
               'The Cabinet of Dr. Caligari (1920) · Das Cabinet des Dr. '
               'Caligari · restored edition from the 2014 tinted negative scan',
-          icon: Icons.delete_outline_rounded,
+          icon: Symbols.delete_rounded,
           accent: ServiceKey.radarr.accent,
           showClose: true,
           child: const SizedBox(height: 48),
@@ -409,7 +410,7 @@ void main() {
           subtitle:
               'The Cabinet of Dr. Caligari (1920) · Das Cabinet des Dr. '
               'Caligari · restored edition from the 2014 tinted negative scan',
-          icon: Icons.delete_outline_rounded,
+          icon: Symbols.delete_rounded,
           accent: ServiceKey.radarr.accent,
           showClose: true,
           child: const SizedBox(height: 48),

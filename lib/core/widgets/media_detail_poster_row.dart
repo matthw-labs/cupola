@@ -100,7 +100,7 @@ class MediaDetailPosterRow extends StatelessWidget {
             child: ExcludeSemantics(child: posterCard),
           ),
           if (showTextContent) ...[
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             Expanded(
               child: _HeroSummaryBlock(
                 title: title,

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/features/outside/presentation/settings_notifications_screen.dart';
@@ -57,9 +58,9 @@ class SettingsHomeScreen extends ConsumerWidget {
     final settings = ref.watch(currentSettingsProvider);
     // The page's name opens the list, and carries the space above itself.
     final padding = EdgeInsets.fromLTRB(
-      AppSpacing.lg,
+      AppSpacing.gutter,
       0,
-      AppSpacing.lg,
+      AppSpacing.gutter,
       FloatingNavBarMetrics.getScrollViewBottomPadding(context),
     );
 
@@ -113,16 +114,16 @@ class SettingsHomeScreen extends ConsumerWidget {
                         heading,
                         const DemoSettingsCard(),
                         const ConnectionsSummaryCard(),
-                        const SizedBox(height: AppSpacing.xl),
+                        const SizedBox(height: AppSpacing.x2l),
                         ..._buildGeneralSection(context, settings),
-                        const SizedBox(height: AppSpacing.xl),
+                        const SizedBox(height: AppSpacing.x2l),
                         ..._buildSecuritySection(context, settings),
-                        const SizedBox(height: AppSpacing.xl),
+                        const SizedBox(height: AppSpacing.x2l),
                         ..._buildAboutSection(
                           context,
                           showsWhatsNew: ref.watch(whatsNewAvailableProvider),
                         ),
-                        const SizedBox(height: AppSpacing.xl),
+                        const SizedBox(height: AppSpacing.x2l),
                         ..._buildDangerZoneSection(),
                         const SettingsSignature(),
                       ],
@@ -161,9 +162,9 @@ class SettingsHomeScreen extends ConsumerWidget {
   }) {
     return [
       const RequesterAccountCard(),
-      const SizedBox(height: AppSpacing.xl),
+      const SizedBox(height: AppSpacing.x2l),
       const SettingsSectionLabel('General'),
-      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(height: AppSpacing.m),
       SettingsGroupCard(
         children: [
           _regionRow(context, settings),
@@ -172,9 +173,9 @@ class SettingsHomeScreen extends ConsumerWidget {
           const SettingsNotificationsRow(),
         ],
       ),
-      const SizedBox(height: AppSpacing.xl),
+      const SizedBox(height: AppSpacing.x2l),
       const SettingsSectionLabel('About'),
-      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(height: AppSpacing.m),
       SettingsGroupCard(
         children: settingsAboutRows(
           context,
@@ -182,7 +183,7 @@ class SettingsHomeScreen extends ConsumerWidget {
           showsWhatsNew: showsWhatsNew,
         ),
       ),
-      const SizedBox(height: AppSpacing.xl),
+      const SizedBox(height: AppSpacing.x2l),
       const SettingsGroupCard(children: [SetUpAServiceRow()]),
       const SettingsSignature(),
     ];
@@ -191,7 +192,7 @@ class SettingsHomeScreen extends ConsumerWidget {
   Widget _regionRow(BuildContext context, SettingsModel settings) =>
       SettingsCard.grouped(
         leading: const Icon(
-          Icons.language_rounded,
+          Symbols.language_rounded,
           size: DesignTokens.sizeIcon,
         ),
         title: 'Region',
@@ -202,7 +203,10 @@ class SettingsHomeScreen extends ConsumerWidget {
 
   Widget _appearanceRow(BuildContext context, SettingsModel settings) =>
       SettingsCard.grouped(
-        leading: const Icon(Icons.palette_rounded, size: DesignTokens.sizeIcon),
+        leading: const Icon(
+          Symbols.palette_rounded,
+          size: DesignTokens.sizeIcon,
+        ),
         title: 'Appearance',
         subtitle: settings.themeMode.label,
         semanticHint: 'opens the appearance picker',
@@ -215,7 +219,7 @@ class SettingsHomeScreen extends ConsumerWidget {
   ) {
     return [
       const SettingsSectionLabel('General'),
-      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(height: AppSpacing.m),
       SettingsGroupCard(
         children: [
           // None of these carries an accent. The accent slot on a settings
@@ -229,7 +233,7 @@ class SettingsHomeScreen extends ConsumerWidget {
           const SettingsNotificationsRow(),
           SettingsCard.grouped(
             leading: const Icon(
-              Icons.travel_explore_rounded,
+              Symbols.travel_explore_rounded,
               size: DesignTokens.sizeIcon,
             ),
             title: 'Background search',
@@ -239,7 +243,7 @@ class SettingsHomeScreen extends ConsumerWidget {
           ),
           SettingsCard.grouped(
             leading: const Icon(
-              Icons.tips_and_updates_rounded,
+              Symbols.tips_and_updates_rounded,
               size: DesignTokens.sizeIcon,
             ),
             title: 'Hints',
@@ -268,12 +272,12 @@ class SettingsHomeScreen extends ConsumerWidget {
   ) {
     return [
       const SettingsSectionLabel('Security'),
-      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(height: AppSpacing.m),
       SettingsGroupCard(
         children: [
           SettingsCard.grouped(
             leading: const Icon(
-              Icons.verified_user_rounded,
+              Symbols.verified_user_rounded,
               size: DesignTokens.sizeIcon,
             ),
             title: 'Trusted certificates',
@@ -299,7 +303,7 @@ class SettingsHomeScreen extends ConsumerWidget {
   }) {
     return [
       const SettingsSectionLabel('About'),
-      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(height: AppSpacing.m),
       SettingsGroupCard(
         children: settingsAboutRows(context, showsWhatsNew: showsWhatsNew),
       ),
@@ -309,7 +313,7 @@ class SettingsHomeScreen extends ConsumerWidget {
   List<Widget> _buildDangerZoneSection() {
     return const [
       SettingsSectionLabel('Danger zone'),
-      SizedBox(height: AppSpacing.sm),
+      SizedBox(height: AppSpacing.m),
       SettingsGroupCard(children: [SettingsResetAppDataRow()]),
     ];
   }
@@ -367,8 +371,8 @@ class _SettingsSummary extends ConsumerWidget {
             Text(dotSeparator.trim()),
             Icon(
               where == ConnectionRoute.home
-                  ? Icons.home_rounded
-                  : Icons.public_rounded,
+                  ? Symbols.home_rounded
+                  : Symbols.public_rounded,
               size: DesignTokens.sizeIconS,
               color: room.inkSecondary,
             ),

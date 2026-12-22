@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/utils/string_utils.dart';
 import 'package:cupola/core/utils/unit_space.dart';
@@ -25,24 +26,24 @@ import 'package:cupola/features/prowlarr/domain/models/prowlarr_models.dart';
     return (
       label: 'Failed',
       color: statusToneColor(colorScheme, StatusTone.warning),
-      icon: Icons.close_rounded,
+      icon: Symbols.close_rounded,
     );
   }
   return switch (item.eventType) {
     'releaseGrabbed' => (
       label: 'Grab',
       color: statusToneColor(colorScheme, StatusTone.success),
-      icon: Icons.download_rounded,
+      icon: Symbols.download_rounded,
     ),
     'indexerQuery' => (
       label: 'Query',
       color: colorScheme.onSurfaceVariant,
-      icon: Icons.search_rounded,
+      icon: Symbols.search_rounded,
     ),
     'indexerRss' => (
       label: 'RSS',
       color: colorScheme.onSurfaceVariant,
-      icon: Icons.rss_feed_rounded,
+      icon: Symbols.rss_feed_rounded,
     ),
     // A *successful* auth handshake, because the `!item.successful` arm above
     // has already taken every failure. It was amber, which spent the fault
@@ -51,14 +52,14 @@ import 'package:cupola/features/prowlarr/domain/models/prowlarr_models.dart';
     'indexerAuth' => (
       label: 'Auth',
       color: statusToneColor(colorScheme, StatusTone.info),
-      icon: Icons.key_rounded,
+      icon: Symbols.key_rounded,
     ),
     _ => (
       // Humanised, not uppercased: the badge is a dense label repeated on
       // every row, and the eyebrow is the only voice that uppercases.
       label: humanizeCamelCase(item.eventType ?? 'Event'),
       color: colorScheme.onSurfaceVariant,
-      icon: Icons.bolt_rounded,
+      icon: Symbols.bolt_rounded,
     ),
   };
 }

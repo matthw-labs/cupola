@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -42,10 +43,10 @@ class ShortcutsSheet extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: width),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.md,
-            AppSpacing.sm,
-            AppSpacing.lg,
+            AppSpacing.gutter,
+            AppSpacing.l,
+            AppSpacing.m,
+            AppSpacing.gutter,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -67,18 +68,18 @@ class ShortcutsSheet extends StatelessWidget {
                   IconButton(
                     tooltip: 'Close',
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded),
+                    icon: const Icon(Symbols.close_rounded),
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
               for (final row in rows)
                 MergeSemantics(
                   child: Padding(
                     padding: const EdgeInsets.only(
-                      right: AppSpacing.md,
-                      top: 5,
-                      bottom: 5,
+                      right: AppSpacing.l,
+                      top: AppSpacing.s,
+                      bottom: AppSpacing.s,
                     ),
                     child: Row(
                       children: [
@@ -90,19 +91,21 @@ class ShortcutsSheet extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const SizedBox(width: AppSpacing.md),
+                        const SizedBox(width: AppSpacing.l),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 2,
+                            horizontal: AppSpacing.m,
+                            vertical: AppSpacing.x2s,
                           ),
-                          decoration: BoxDecoration(
+                          decoration: ShapeDecoration(
                             color: colorScheme.onSurface.withValues(
                               alpha: 0.06,
                             ),
-                            borderRadius: BorderRadius.circular(AppRadius.xs),
-                            border: Border.all(
-                              color: colorScheme.outlineVariant,
+                            shape: RoundedSuperellipseBorder(
+                              borderRadius: BorderRadius.circular(AppRadius.xs),
+                              side: BorderSide(
+                                color: colorScheme.outlineVariant,
+                              ),
                             ),
                           ),
                           child: Text(

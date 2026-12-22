@@ -566,6 +566,13 @@ const _allowed = <({String file, String literal, String reason})>[
         '"stopped"',
   ),
   (
+    file: 'lib/features/containers/domain/models/managed_container.dart',
+    literal: 'paused',
+    reason:
+        "Docker's paused container, held in memory and apart from an exited "
+        'one, which reads "stopped"',
+  ),
+  (
     file: 'lib/core/status/lexicon.dart',
     literal: 'Paused',
     reason:
@@ -600,6 +607,21 @@ const _allowed = <({String file, String literal, String reason})>[
     reason:
         'the menu item\'s value, a code key its switch matches; the item '
         'reads "Look for peers again"',
+  ),
+  (
+    file: 'lib/features/deluge/presentation/deluge_screen.dart',
+    literal: 'reannounce',
+    reason: 'the same menu value, on Deluge\'s rows',
+  ),
+  (
+    file: 'lib/features/deluge/data/deluge_client.dart',
+    literal: 'web.connected',
+    reason: "the name of a method of Deluge's own API",
+  ),
+  (
+    file: 'lib/features/deluge/domain/models/deluge_models.dart',
+    literal: 'Paused',
+    reason: "Deluge's own word on the wire; the row reads \"Stopped\"",
   ),
   (
     file: 'lib/features/dockge/domain/models/dockge_agent.dart',

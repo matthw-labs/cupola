@@ -7,6 +7,9 @@ import 'package:cupola/core/api/api_client.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/network/host_reach.dart';
 import 'package:cupola/core/status/silence_clock.dart';
+import 'package:cupola/features/containers/data/container_manager_client.dart';
+import 'package:cupola/features/containers/data/container_managers.dart';
+import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/dockge/data/dockge_client.dart';
 import 'package:cupola/features/emby/data/emby_client.dart';
 import 'package:cupola/features/jellyfin/data/jellyfin_client.dart';
@@ -621,6 +624,25 @@ Future<String?> _loadVersion(
     );
   }
 
+  // The container managers, through the client their rooms use. A version is
+  // public on three of the four, so the check asks for the hosts as well,
+  // which none of them lists without a key.
+  if (service.isContainerManager) {
+    final client = openContainerManager(
+      service,
+      url: reach.url,
+      secret: instance.credential,
+      username: instance.username,
+      pin: reach.pin,
+      accessHeaders: reach.access.headers(),
+    );
+    return _versionOrNull(
+      () async => await client.checkCredentialAndVersion() ?? '',
+      timeout: const Duration(seconds: 8),
+      close: client.close,
+    );
+  }
+
   // Past both arms above, so none is left: a media server on the generic
   // branch below would be read as answering whatever key it is given.
   assert(!service.isMediaServer, '${service.name} has no credential probe');
@@ -643,6 +665,20 @@ Future<String?> _loadVersion(
     final client = ref.watch(transmissionClientForProvider(instance.id));
     // Two hops on a cold client: the 409 handshake, then the real call, so
     // this gets the same headroom as qBittorrent's login-then-version pair.
+    return _versionOrNull(
+      client.version,
+      timeout: const Duration(seconds: 8),
+      close: () {},
+    );
+  }
+
+  if (service == ServiceKey.deluge) {
+    // The connection's own client, for the reason SABnzbd's is, and because it
+    // keeps the hour-long session it signed in for, and a password it was
+    // refused with, which is asked once and not on every tick.
+    final client = ref.watch(delugeClientForProvider(instance.id));
+    // Up to three hops on a cold client: the sign-in, whether the Web UI has a
+    // daemon behind it, then the daemon's version.
     return _versionOrNull(
       client.version,
       timeout: const Duration(seconds: 8),

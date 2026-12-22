@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_elevation.dart';
@@ -20,12 +21,14 @@ class AppSheetHandle extends StatelessWidget {
       child: Container(
         width: 36,
         height: 4,
-        margin: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-        decoration: BoxDecoration(
+        margin: const EdgeInsets.symmetric(vertical: AppSpacing.m),
+        decoration: ShapeDecoration(
           color: Theme.of(
             context,
           ).colorScheme.onSurfaceVariant.withValues(alpha: 0.35),
-          borderRadius: AppRadius.borderRadiusFull,
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusPill,
+          ),
         ),
       ),
     );
@@ -65,9 +68,11 @@ class AppSheetHeader extends StatelessWidget {
           Container(
             width: 40,
             height: 40,
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: accentColor.withValues(alpha: 0.14),
-              borderRadius: AppRadius.borderRadiusMd,
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+              ),
             ),
             // The glyph is measured against its 14% tile over the sheet's
             // own container, not painted in the raw brand byte.
@@ -81,7 +86,7 @@ class AppSheetHeader extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
         ],
         Expanded(
           child: Column(
@@ -119,7 +124,7 @@ class AppSheetHeader extends StatelessWidget {
         ?trailing,
         if (showClose)
           IconButton(
-            icon: const Icon(Icons.close_rounded),
+            icon: const Icon(Symbols.close_rounded),
             onPressed: () => Navigator.of(context).maybePop(),
             tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
           ),
@@ -172,10 +177,10 @@ class AppBottomSheet extends StatelessWidget {
     this.showClose = false,
     this.showHandle = true,
     this.bodyPadding = const EdgeInsets.fromLTRB(
-      AppSpacing.lg,
+      AppSpacing.gutter,
       0,
-      AppSpacing.lg,
-      AppSpacing.lg,
+      AppSpacing.gutter,
+      AppSpacing.gutter,
     ),
     this.scrollController,
   });
@@ -194,10 +199,10 @@ class AppBottomSheet extends StatelessWidget {
     final header = _hasHeader
         ? Padding(
             padding: EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              showHandle ? 0 : AppSpacing.md,
-              AppSpacing.lg,
-              AppSpacing.md,
+              AppSpacing.gutter,
+              showHandle ? 0 : AppSpacing.l,
+              AppSpacing.gutter,
+              AppSpacing.l,
             ),
             child: AppSheetHeader(
               title: title!,
@@ -236,7 +241,7 @@ class AppBottomSheet extends StatelessWidget {
           if (accent != null) _glow(accent!),
           Padding(
             padding: EdgeInsets.only(
-              top: _hasHeader ? AppSpacing.sm : AppSpacing.lg,
+              top: _hasHeader ? AppSpacing.m : AppSpacing.gutter,
             ),
             child: column,
           ),
@@ -329,10 +334,10 @@ class AppBottomSheet extends StatelessWidget {
     final padding =
         bodyPadding ??
         const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
+          AppSpacing.gutter,
           0,
-          AppSpacing.lg,
-          AppSpacing.lg,
+          AppSpacing.gutter,
+          AppSpacing.gutter,
         );
     return SheetUtils.showCupolaModalSheet<T>(
       context: context,

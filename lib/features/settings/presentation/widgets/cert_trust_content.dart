@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/date_format.dart';
@@ -103,7 +104,7 @@ class CertTrustContent extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(
-              rotated ? Icons.gpp_bad_rounded : Icons.gpp_maybe_rounded,
+              rotated ? Symbols.gpp_bad_rounded : Symbols.gpp_maybe_rounded,
               // The shield was red in both states, which spent the alarm on the
               // routine case: a server presenting its own certificate is the
               // normal condition on a home install, and if the first trust
@@ -112,7 +113,7 @@ class CertTrustContent extends StatelessWidget {
               color: rotated ? alarm : scheme.onSurfaceVariant,
               size: DesignTokens.sizeIcon,
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Expanded(
               child: Text(
                 // "Self-signed", not "Untrusted": untrusted names the device's
@@ -129,7 +130,7 @@ class CertTrustContent extends StatelessWidget {
           ],
         ),
         if (_notInvited) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Text(
             "This isn't the certificate in the invite",
             style: theme.textTheme.bodyMedium!
@@ -137,16 +138,16 @@ class CertTrustContent extends StatelessWidget {
                 .copyWith(color: fault),
           ),
         ],
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         Text(_body(), style: theme.textTheme.bodyMedium),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         _CertRow(label: 'Address', value: displayOrigin(origin)),
         if (sharedWith.isNotEmpty)
           _CertRow(
             label: 'Also used by',
             value: sharedWith.map((s) => s.title).join(', '),
           ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         if (rotated && previousFingerprint != null)
           _CertRow(
             label: 'Previously trusted',

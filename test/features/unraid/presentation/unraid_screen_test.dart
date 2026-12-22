@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/capability/capability_scope.dart';
 import 'package:cupola/core/models/service_kpi.dart';
@@ -217,7 +218,11 @@ Future<void> _pump(
         unraidParityPollProvider.overrideWith((ref) {}),
         serviceKpiProvider(ServiceKey.unraid).overrideWith(
           (ref) async => const [
-            ServiceKpi(label: 'Used', value: '42%', icon: Icons.storage),
+            ServiceKpi(
+              label: 'Used',
+              value: '42%',
+              icon: Symbols.storage_rounded,
+            ),
           ],
         ),
         serviceSummaryProvider(ServiceKey.unraid).overrideWith(

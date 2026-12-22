@@ -262,10 +262,10 @@ String renderNativeStyle() {
       '  static let tinyPosterRadius: CGFloat = ${_number(AppRadius.xs)}',
     )
     ..writeln()
-    ..writeln('  static let spaceXxs: CGFloat = ${_number(AppSpacing.xxs)}')
+    ..writeln('  static let spaceXxs: CGFloat = ${_number(AppSpacing.x2s)}')
     ..writeln('  static let spaceXs: CGFloat = ${_number(AppSpacing.xs)}')
     ..writeln('  static let spaceS: CGFloat = ${_number(AppSpacing.s)}')
-    ..writeln('  static let spaceSm: CGFloat = ${_number(AppSpacing.sm)}')
+    ..writeln('  static let spaceSm: CGFloat = ${_number(AppSpacing.m)}')
     ..writeln('  static let spaceRow: CGFloat = ${_number(AppSpacing.row)}')
     ..writeln('  static let spaceSlabY: CGFloat = ${_number(AppSpacing.slabY)}')
     ..writeln('}');
@@ -397,10 +397,10 @@ Map<String, String> renderAndroidStyle() {
       '',
       _androidDimen('poster_radius', AppRadius.poster),
       _androidDimen('tiny_poster_radius', AppRadius.xs),
-      _androidDimen('space_xxs', AppSpacing.xxs),
+      _androidDimen('space_xxs', AppSpacing.x2s),
       _androidDimen('space_xs', AppSpacing.xs),
       _androidDimen('space_s', AppSpacing.s),
-      _androidDimen('space_sm', AppSpacing.sm),
+      _androidDimen('space_sm', AppSpacing.m),
       _androidDimen('space_row', AppSpacing.row),
       _androidDimen('space_slab_y', AppSpacing.slabY),
       '</resources>',

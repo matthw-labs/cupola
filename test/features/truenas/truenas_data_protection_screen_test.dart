@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/capability/capability_scope.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -206,7 +207,7 @@ void main() {
     await _pump(tester);
     // Three replications; the running one has no Run now. The scrub of tank
     // is scheduled and not running, so it has one too; archive has one.
-    final runButtons = find.byIcon(Icons.play_arrow_rounded);
+    final runButtons = find.byIcon(Symbols.play_arrow_rounded);
     // flash-to-data, flash-to-other, tank, archive.
     expect(runButtons, findsNWidgets(4));
     expect(

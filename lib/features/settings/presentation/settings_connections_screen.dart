@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/audience.dart';
@@ -98,9 +99,9 @@ class _SettingsConnectionsScreenState
         child: SingleChildScrollView(
           controller: _scroll,
           padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg,
+            AppSpacing.gutter,
             0,
-            AppSpacing.lg,
+            AppSpacing.gutter,
             // The nav bar floats over this content and grows with the reading
             // size, so the last row is only reachable if the list reserves for it.
             FloatingNavBarMetrics.getScrollViewBottomPadding(context),
@@ -117,7 +118,7 @@ class _SettingsConnectionsScreenState
                       'Your services already know these: the address, and the '
                       'key when they have it, are filled in.',
                 ),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
                 SettingsGroupCard(
                   children: [
                     for (final candidate in found)
@@ -131,7 +132,7 @@ class _SettingsConnectionsScreenState
                         // The add of the rows under it: this one only comes
                         // filled in.
                         trailing: Icon(
-                          Icons.add_rounded,
+                          Symbols.add_rounded,
                           color: colorScheme.onSurfaceVariant,
                           size: DesignTokens.sizeIcon,
                         ),
@@ -152,7 +153,7 @@ class _SettingsConnectionsScreenState
                       ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.x2l),
               ],
               if (configured.isNotEmpty) ...[
                 SectionHeader.flushAction(
@@ -161,14 +162,14 @@ class _SettingsConnectionsScreenState
                   title: 'Your services',
                   // The count and the command share the trailing slot: the chip
                   // says how much "all" is, and the button is the only way to
-                  // re-ask without opening nineteen forms. `.action` is what
+                  // re-ask without opening every form. `.action` is what
                   // keeps the button reachable; the plain header silences its
                   // own subtree, which would have left a nested control unnamed.
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       _CountChip(count: configured.length),
-                      const SizedBox(width: AppSpacing.sm),
+                      const SizedBox(width: AppSpacing.m),
                       const TestAllConnectionsButton(),
                     ],
                   ),
@@ -178,7 +179,7 @@ class _SettingsConnectionsScreenState
                 ),
                 for (final domain in ServiceDomain.values)
                   ..._domainGroup(context, domain, configured),
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.x2l),
               ],
               KeyedSubtree(
                 key: _addKey,
@@ -198,7 +199,7 @@ class _SettingsConnectionsScreenState
                                 'anywhere but this device.',
                     ),
                     if (available.isNotEmpty) ...[
-                      const SizedBox(height: AppSpacing.sm),
+                      const SizedBox(height: AppSpacing.m),
                       SettingsGroupCard(
                         children: [
                           for (final service in available)
@@ -210,9 +211,9 @@ class _SettingsConnectionsScreenState
                       ),
                     ] else
                       Padding(
-                        padding: const EdgeInsets.only(top: AppSpacing.sm),
+                        padding: const EdgeInsets.only(top: AppSpacing.m),
                         child: Icon(
-                          Icons.check_circle_rounded,
+                          Symbols.check_circle_rounded,
                           color: colorScheme.onSurfaceVariant,
                         ),
                       ),
@@ -223,12 +224,12 @@ class _SettingsConnectionsScreenState
               // not a service. The operator's: a requester has nothing to copy
               // onto this device from another.
               if (operator) ...[
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.x2l),
                 SettingsGroupCard(
                   children: [
                     SettingsCard.grouped(
                       leading: const Icon(
-                        Icons.qr_code_scanner_rounded,
+                        Symbols.qr_code_scanner_rounded,
                         size: DesignTokens.sizeIcon,
                       ),
                       title: 'Copy from another device',
@@ -243,12 +244,12 @@ class _SettingsConnectionsScreenState
               // origin can outlive every service that once used it, but with
               // nothing ever trusted there is nothing this row could find.
               if (settings.trustedCertificates.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.x2l),
                 SettingsGroupCard(
                   children: [
                     SettingsCard.grouped(
                       leading: const Icon(
-                        Icons.verified_user_rounded,
+                        Symbols.verified_user_rounded,
                         size: DesignTokens.sizeIcon,
                       ),
                       title: 'Trusted certificates',
@@ -283,9 +284,9 @@ class _SettingsConnectionsScreenState
         label: domain.label,
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.xs,
-          AppSpacing.lg,
+          AppSpacing.gutter,
           AppSpacing.xs,
-          AppSpacing.sm,
+          AppSpacing.m,
         ),
       ),
       SettingsGroupCard(

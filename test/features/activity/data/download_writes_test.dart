@@ -21,6 +21,15 @@ const _torrent = WorldDownload(
   size: 800 * _mib,
 );
 
+const _delugeTorrent = WorldDownload(
+  id: 'c3d4e5f60718293a4b5c6d7e8f90123456789abc',
+  release: 'Other.Torrent.Job.2024.1080p',
+  client: 'deluge',
+  state: DownloadState.downloading,
+  progress: 0.3,
+  size: 800 * _mib,
+);
+
 const _usenet = WorldDownload(
   id: 'SABnzbd_nzo_4kq2',
   release: 'Usenet.Job.2024.1080p',
@@ -49,8 +58,9 @@ void main() {
     final harness = await ProfileHarness.start(
       Profiles.p1
           .withConnection(WorldConnections.transmission)
+          .withConnection(WorldConnections.deluge)
           .withConnection(WorldConnections.nzbget)
-          .withDownloads(const [_torrent, _usenet, _drone]),
+          .withDownloads(const [_torrent, _delugeTorrent, _usenet, _drone]),
     );
     late WidgetRef captured;
     await tester.pumpWidget(
@@ -125,6 +135,34 @@ void main() {
     expect(calls, [
       'torrent-stop [${_torrent.id}]',
       'torrent-start [${_torrent.id}]',
+    ]);
+    await harness.unmount(tester);
+  });
+
+  testWidgets('Deluge stops and starts the torrent by its hash', (
+    tester,
+  ) async {
+    final (harness, ref) = await pump(tester);
+    final handle = (
+      client: ServiceKey.deluge,
+      instanceId: WorldIds.deluge,
+      id: _delugeTorrent.id,
+    );
+
+    expect(await write(tester, harness, ref, handle, stopped: true), isNull);
+    expect(await write(tester, harness, ref, handle, stopped: false), isNull);
+
+    final calls = [
+      for (final request in writesTo(harness, WorldIds.deluge))
+        if (request.json case {
+          'method': String method,
+          'params': List params,
+        } when method.startsWith('core.') && method.contains('_torrent'))
+          if (!method.startsWith('core.get_')) '$method $params',
+    ];
+    expect(calls, [
+      'core.pause_torrents [[${_delugeTorrent.id}]]',
+      'core.resume_torrents [[${_delugeTorrent.id}]]',
     ]);
     await harness.unmount(tester);
   });

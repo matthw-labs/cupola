@@ -51,16 +51,16 @@ double _contrast(Color a, Color b) {
 void main() {
   group('MediaDetailMetrics', () {
     test('is the screen gutter on a phone and centres on a wide window', () {
-      expect(MediaDetailMetrics.gutterOf(390), AppSpacing.lg);
-      expect(MediaDetailMetrics.gutterOf(720), AppSpacing.lg);
+      expect(MediaDetailMetrics.gutterOf(390), AppSpacing.gutter);
+      expect(MediaDetailMetrics.gutterOf(720), AppSpacing.gutter);
       expect(
         MediaDetailMetrics.gutterOf(1400),
-        AppSpacing.lg + (1400 - MediaDetailMetrics.bodyMaxWidth) / 2,
+        AppSpacing.gutter + (1400 - MediaDetailMetrics.bodyMaxWidth) / 2,
       );
       // The column never gets wider than its measure.
       expect(
         1400 - 2 * MediaDetailMetrics.gutterOf(1400),
-        MediaDetailMetrics.bodyMaxWidth - 2 * AppSpacing.lg,
+        MediaDetailMetrics.bodyMaxWidth - 2 * AppSpacing.gutter,
       );
     });
 

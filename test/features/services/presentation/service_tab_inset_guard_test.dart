@@ -302,6 +302,7 @@ const String _safeAreaDashboard =
 /// none. A reason is true of the class's code: read it before copying one.
 const Map<String, String> _excused = {
   'BazarrOverviewScreen': _overviewPage,
+  'ContainersOverviewScreen': _overviewPage,
   'DockgeOverviewScreen': _overviewPage,
   'LidarrOverviewScreen': _overviewPage,
   'NpmOverviewScreen': _overviewPage,
@@ -316,10 +317,12 @@ const Map<String, String> _excused = {
   'StreamOverviewScreen': _safeAreaOverview,
   'TracearrOverviewScreen': _overviewPage,
   'TransmissionOverviewScreen': _overviewPage,
+  'DelugeOverviewScreen': _overviewPage,
   'UnraidOverviewScreen': _overviewPage,
   'NzbgetScreen': _safeAreaDashboard,
   'SabnzbdScreen': _safeAreaDashboard,
   'TransmissionScreen': _safeAreaDashboard,
+  'DelugeScreen': _safeAreaDashboard,
   'SeriesScreen':
       'it hands topPadding straight to MediaBrowseScaffold, whose header adds '
       'the inset, as the Radarr Library case measures',

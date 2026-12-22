@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -70,11 +71,11 @@ class DockgeAgentLensButton extends ConsumerWidget {
               child: Row(
                 children: [
                   _StatusDot(agent: agent),
-                  const SizedBox(width: AppSpacing.sm),
+                  const SizedBox(width: AppSpacing.m),
                   Expanded(child: Text(agent.name)),
                   if (agent.endpoint == selected.endpoint)
                     Icon(
-                      Icons.check_rounded,
+                      Symbols.check_rounded,
                       size: DesignTokens.sizeIcon,
                       color: colorScheme.onSurfaceVariant,
                     ),
@@ -83,23 +84,25 @@ class DockgeAgentLensButton extends ConsumerWidget {
             ),
         ],
         child: Container(
-          margin: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          margin: const EdgeInsets.symmetric(vertical: AppSpacing.m),
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: 4,
+            horizontal: AppSpacing.m,
+            vertical: AppSpacing.xs,
           ),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: ServiceKey.dockge.accent.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            border: Border.all(
-              color: ServiceKey.dockge.accent.withValues(alpha: 0.34),
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(AppRadius.control),
+              side: BorderSide(
+                color: ServiceKey.dockge.accent.withValues(alpha: 0.34),
+              ),
             ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               _StatusDot(agent: selected),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpacing.s),
               Text(
                 selected.name,
                 style: AppTheme.chrome(
@@ -109,7 +112,7 @@ class DockgeAgentLensButton extends ConsumerWidget {
                   color: colorScheme.onSurface,
                 ),
               ),
-              const SizedBox(width: 2),
+              const SizedBox(width: AppSpacing.x2s),
               // The count is what makes the control legible before it is opened:
               // "local" alone does not say there is anywhere else to go.
               Text(
@@ -121,7 +124,7 @@ class DockgeAgentLensButton extends ConsumerWidget {
                 ),
               ),
               Icon(
-                Icons.expand_more_rounded,
+                Symbols.expand_more_rounded,
                 size: DesignTokens.sizeIconXxs,
                 color: colorScheme.onSurfaceVariant,
               ),

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -74,14 +75,16 @@ class SeerrIssueRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.row,
-        AppSpacing.md,
+        AppSpacing.l,
         AppSpacing.xs,
-        AppSpacing.md,
+        AppSpacing.l,
       ),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.door,
-        borderRadius: BorderRadius.circular(AppRadius.group),
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.group),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -103,7 +106,7 @@ class SeerrIssueRow extends StatelessWidget {
                       borderRadius: BorderRadius.circular(AppRadius.thumb),
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.md),
+                  const SizedBox(width: AppSpacing.l),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -112,11 +115,11 @@ class SeerrIssueRow extends StatelessWidget {
                           title,
                           style: AppType.row.copyWith(color: room.ink),
                         ),
-                        const SizedBox(height: 3),
+                        const SizedBox(height: AppSpacing.x2s),
                         Wrap(
                           crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: AppSpacing.sm,
-                          runSpacing: 2,
+                          spacing: AppSpacing.m,
+                          runSpacing: AppSpacing.x2s,
                           children: [
                             MediaStateWord(
                               state.word,
@@ -178,7 +181,7 @@ class SeerrIssueRow extends StatelessWidget {
                   ),
                   icon: annotate(
                     Icon(
-                      Icons.check_circle_outline_rounded,
+                      Symbols.check_circle_rounded,
                       size: DesignTokens.sizeIcon,
                       color: room.inkSecondary,
                     ),

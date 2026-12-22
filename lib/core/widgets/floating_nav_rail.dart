@@ -32,7 +32,7 @@ class FloatingNavRail extends StatelessWidget {
   final ValueChanged<int> onDestinationSelected;
 
   /// Air between the pill and the screen's edge, and between it and the page.
-  static const double margin = AppSpacing.lg;
+  static const double margin = AppSpacing.gutter;
 
   /// The glass's hairline, which the surface's size includes.
   static const double _edge = 1;
@@ -118,16 +118,18 @@ class FloatingNavRail extends StatelessWidget {
     // its pill tinted by the same light ([RoomSheen]).
     return RoomSheen(
       builder: (context, sheen, pill) => DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppRadius.full),
-          boxShadow: AppElevation.glass(colorScheme),
+        decoration: ShapeDecoration(
+          shadows: AppElevation.glass(colorScheme),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+          ),
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.full),
+        child: ClipRSuperellipse(
+          borderRadius: BorderRadius.circular(AppRadius.pill),
           child: Container(
             key: const ValueKey('floating-nav-rail-surface'),
             padding: const EdgeInsets.all(_inset),
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
@@ -137,8 +139,10 @@ class FloatingNavRail extends StatelessWidget {
                 ],
                 stops: const [0, 0.7],
               ),
-              borderRadius: BorderRadius.circular(AppRadius.full),
-              border: Border.all(color: borderColor, width: _edge),
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+                side: BorderSide(color: borderColor, width: _edge),
+              ),
             ),
             child: SizedBox(
               width: itemWidth,
@@ -158,9 +162,11 @@ class FloatingNavRail extends StatelessWidget {
                       child: IgnorePointer(
                         child: DecoratedBox(
                           key: const ValueKey('floating-nav-rail-indicator'),
-                          decoration: BoxDecoration(
+                          decoration: ShapeDecoration(
                             color: pill,
-                            borderRadius: BorderRadius.circular(_item / 2),
+                            shape: RoundedSuperellipseBorder(
+                              borderRadius: BorderRadius.circular(_item / 2),
+                            ),
                           ),
                         ),
                       ),
@@ -247,6 +253,8 @@ class _RailItem extends StatelessWidget {
                 child: Icon(
                   lit ? destination.selectedIcon : destination.icon,
                   key: ValueKey(lit),
+                  fill: lit ? 1 : 0,
+                  weight: lit ? 500 : 400,
                   color: ink,
                   size: FloatingNavRail._iconSize,
                 ),

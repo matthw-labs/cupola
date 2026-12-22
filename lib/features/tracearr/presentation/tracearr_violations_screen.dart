@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/providers/async_value_kept.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/utils/arr_activity_display.dart';
 import 'package:cupola/core/utils/date_format.dart';
@@ -133,7 +134,7 @@ class _TracearrViolationsScreenState
           // Whole, not a row to scroll: four answers, and a severity scrolled
           // off the edge is one that cannot be chosen.
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
             child: SelectionPills<TracearrSeverity?>.wrap(
               values: const [
                 null,
@@ -158,7 +159,7 @@ class _TracearrViolationsScreenState
       ),
       value: violations.whenDataKept((data) => data.items),
       serviceName: 'Tracearr violations',
-      emptyIcon: Icons.flag_outlined,
+      emptyIcon: Symbols.flag_rounded,
       emptyTitle: narrowed
           ? 'No violations match'
           : unseen
@@ -200,10 +201,10 @@ class _UserFilterLine extends ConsumerWidget {
         : "Only $name's violations";
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.m,
       ),
       child: Row(
         children: [
@@ -247,7 +248,7 @@ class _ViolationRow extends StatelessWidget {
     ]);
     final severity = tracearrSeverityWord(violation.severity);
     return ServiceRecordRow(
-      icon: Icons.flag_outlined,
+      icon: Symbols.flag_rounded,
       // Blue until somebody has looked; an acknowledged one has been read.
       tone: violation.isAcknowledged ? StatusTone.neutral : StatusTone.info,
       title: title,

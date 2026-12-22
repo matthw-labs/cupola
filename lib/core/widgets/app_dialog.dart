@@ -215,7 +215,7 @@ Future<AppConfirmResult> showAppConfirmDialog({
             children: [
               if (icon != null) ...[
                 Icon(icon, color: colorScheme.onSurface),
-                const SizedBox(width: AppSpacing.md),
+                const SizedBox(width: AppSpacing.l),
               ],
               Expanded(
                 child: Text(
@@ -236,7 +236,7 @@ Future<AppConfirmResult> showAppConfirmDialog({
               // choice and is no part of it (`Watched by 3 people · last 12 days
               // ago`).
               if (note != null && note.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
                 Text(
                   note,
                   style: theme.textTheme.bodySmall?.copyWith(
@@ -245,14 +245,14 @@ Future<AppConfirmResult> showAppConfirmDialog({
                 ),
               ],
               if (field != null) ...[
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.l),
                 _ConfirmTextField(
                   field: field,
                   onChanged: (value) => typed = value.trim(),
                 ),
               ],
               if (options.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.l),
                 for (final opt in options)
                   CheckboxListTile(
                     value: values[opt.key] ?? false,
@@ -280,7 +280,7 @@ Future<AppConfirmResult> showAppConfirmDialog({
           // confirm goes on top (Material's stacked order), rather than
           // Cancel floating above it.
           actionsOverflowDirection: VerticalDirection.up,
-          actionsOverflowButtonSpacing: AppSpacing.sm,
+          actionsOverflowButtonSpacing: AppSpacing.m,
           actions: [
             TextButton(
               onPressed: () =>
@@ -454,7 +454,7 @@ class _TypedConfirmDialogState extends State<_TypedConfirmDialog> {
         children: [
           if (icon != null) ...[
             Icon(icon, color: colorScheme.onSurface),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
           ],
           Expanded(
             child: Text(
@@ -469,23 +469,25 @@ class _TypedConfirmDialogState extends State<_TypedConfirmDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(widget.message, style: theme.textTheme.bodyMedium),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
+              horizontal: AppSpacing.l,
+              vertical: AppSpacing.m,
             ),
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: colorScheme.surfaceContainerHighest,
-              borderRadius: AppRadius.borderRadiusSm,
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusChip,
+              ),
             ),
             child: SelectableText(
               widget.phrase,
               style: theme.textTheme.bodyMedium?.weight(FontWeight.w600),
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           TextField(
             controller: _controller,
             autofocus: true,
@@ -497,7 +499,7 @@ class _TypedConfirmDialogState extends State<_TypedConfirmDialog> {
       ),
       // Stacked like the plain confirm: the confirm on top.
       actionsOverflowDirection: VerticalDirection.up,
-      actionsOverflowButtonSpacing: AppSpacing.sm,
+      actionsOverflowButtonSpacing: AppSpacing.m,
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),

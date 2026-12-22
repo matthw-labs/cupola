@@ -16,6 +16,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/capability_scope.dart';
@@ -153,13 +154,13 @@ class PlexOwnerOnlyNote extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ExcludeSemantics(
             child: Icon(
-              Icons.person_outline_rounded,
+              Symbols.person_rounded,
               size: DesignTokens.sizeIconXs,
               color: statusToneColor(
                 colorScheme,
@@ -168,7 +169,7 @@ class PlexOwnerOnlyNote extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Flexible(
             child: Text(
               plexOwnerOnlyMessage(server: server),

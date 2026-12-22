@@ -55,6 +55,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/providers/provider_retry.dart';
 import 'package:cupola/core/models/service_kpi.dart';
@@ -227,12 +228,16 @@ String? sabnzbdEtaLabel(Duration? remaining) {
 ServiceKpi sabnzbdEtaKpi(SabnzbdQueue queue) {
   final label = sabnzbdEtaLabel(sabnzbdParseTimeLeft(queue.timeLeft));
   if (label != null && !queue.paused && queue.kbPerSec > 0) {
-    return ServiceKpi(label: 'ETA', value: label, icon: Icons.schedule_rounded);
+    return ServiceKpi(
+      label: 'ETA',
+      value: label,
+      icon: Symbols.schedule_rounded,
+    );
   }
 
   return ServiceKpi.unavailable(
     label: 'ETA',
-    icon: Icons.schedule_rounded,
+    icon: Symbols.schedule_rounded,
     note: queue.paused
         ? (sabnzbdQueueStoppedByDisk(queue)
               ? diskFullReason.toLowerCase()
@@ -268,7 +273,7 @@ List<ServiceKpi> sabnzbdOverviewReadouts(SabnzbdQueue queue) {
     ServiceKpi(
       label: 'Speed',
       value: queue.speedLabel,
-      icon: Icons.south_rounded,
+      icon: Symbols.south_rounded,
       // Blue, and only while bytes are moving: activity is informational, and
       // a rate that is simply a rate wants no colour at all.
       tone: queue.kbPerSec > 0 ? StatusTone.info : null,
@@ -279,14 +284,14 @@ List<ServiceKpi> sabnzbdOverviewReadouts(SabnzbdQueue queue) {
       // for fifty slots and a deeper queue would read as fifty jobs for as long
       // as it stayed deep.
       value: '${queue.jobCount}',
-      icon: Icons.list_rounded,
+      icon: Symbols.list_rounded,
       // Untoned on purpose, paused or not: a paused queue is the client obeying
       // an instruction, and the Queue section's own subtitle says so in words.
     ),
     ServiceKpi(
       label: 'Left',
       value: queue.sizeLeftLabel,
-      icon: Icons.download_rounded,
+      icon: Symbols.download_rounded,
     ),
     sabnzbdEtaKpi(queue),
   ]);

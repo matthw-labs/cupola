@@ -11,6 +11,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_elevation.dart';
@@ -65,7 +66,7 @@ class _PortalCoachMarkState extends ConsumerState<PortalCoachMark> {
     return Positioned(
       left: 0,
       right: 0,
-      bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.sm,
+      bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.m,
       child: IgnorePointer(
         ignoring: !visible,
         child: ExcludeSemantics(
@@ -88,16 +89,18 @@ class _PortalCoachMarkState extends ConsumerState<PortalCoachMark> {
                 duration: AppAnimation.durationSm,
                 child: Center(
                   child: Container(
-                    padding: const EdgeInsets.only(left: AppSpacing.lg),
-                    decoration: BoxDecoration(
+                    padding: const EdgeInsets.only(left: AppSpacing.gutter),
+                    decoration: ShapeDecoration(
                       color: colorScheme.surfaceContainerHigh,
-                      borderRadius: AppRadius.borderRadiusLg,
-                      border: Border.all(
-                        color: isDark
-                            ? Colors.white.withValues(alpha: 0.12)
-                            : colorScheme.outline,
+                      shadows: AppElevation.level2(colorScheme),
+                      shape: RoundedSuperellipseBorder(
+                        borderRadius: AppRadius.borderRadiusButton,
+                        side: BorderSide(
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.12)
+                              : colorScheme.outline,
+                        ),
                       ),
-                      boxShadow: AppElevation.level2(colorScheme),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -115,7 +118,7 @@ class _PortalCoachMarkState extends ConsumerState<PortalCoachMark> {
                         const SizedBox(width: AppSpacing.xs),
                         IconButton(
                           icon: Icon(
-                            Icons.close_rounded,
+                            Symbols.close_rounded,
                             size: DesignTokens.sizeIcon,
                             color: colorScheme.onSurfaceVariant,
                           ),

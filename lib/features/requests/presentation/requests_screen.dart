@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -166,9 +167,9 @@ class _RequestsBody extends ConsumerWidget {
         ? null
         : Padding(
             padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.sm,
-              AppSpacing.lg,
+              AppSpacing.gutter,
+              AppSpacing.m,
+              AppSpacing.gutter,
               0,
             ),
             child: BriefFailureLine.line(
@@ -190,7 +191,7 @@ class _RequestsBody extends ConsumerWidget {
               excludeSemantics: true,
               label: 'Loading your requests',
               child: Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.md),
+                padding: const EdgeInsets.only(top: AppSpacing.l),
                 child: AppSkeleton.listRows(count: 4, rowHeight: 78),
               ),
             ),
@@ -220,9 +221,9 @@ class _RequestsBody extends ConsumerWidget {
           Padding(
             key: ValueKey('waiting-${waiting.request.id}'),
             padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
+              AppSpacing.gutter,
+              AppSpacing.l,
+              AppSpacing.gutter,
               0,
             ),
             child: RequesterWaitingCard(
@@ -252,9 +253,9 @@ class _RequestsBody extends ConsumerWidget {
         if (rest.isNotEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
+              AppSpacing.gutter,
+              AppSpacing.l,
+              AppSpacing.gutter,
               0,
             ),
             child: RequestsSlab(
@@ -275,7 +276,7 @@ class _RequestsBody extends ConsumerWidget {
             ),
           ),
         const YourReportsSection(),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
       ],
     );
   }
@@ -301,7 +302,7 @@ class _Header extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.gutter,
-        MediaQuery.paddingOf(context).top + AppSpacing.sm,
+        MediaQuery.paddingOf(context).top + AppSpacing.m,
         AppSpacing.gutter,
         0,
       ),
@@ -320,8 +321,8 @@ class _Header extends StatelessWidget {
                       excludeSemantics: true,
                       child: Wrap(
                         crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: AppSpacing.sm,
-                        runSpacing: AppSpacing.xxs,
+                        spacing: AppSpacing.m,
+                        runSpacing: AppSpacing.x2s,
                         children: [
                           for (final (index, (tone, words))
                               in counts.indexed) ...[
@@ -367,7 +368,7 @@ class _Count extends StatelessWidget {
           height: 7,
           decoration: BoxDecoration(shape: BoxShape.circle, color: color),
         ),
-        const SizedBox(width: 7),
+        const SizedBox(width: AppSpacing.m),
         Flexible(
           child: Text(
             words,
@@ -389,9 +390,9 @@ class _NothingAsked extends StatelessWidget {
     final room = CupolaRoom.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.xxl,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.x3l,
+        AppSpacing.gutter,
         0,
       ),
       child: Column(
@@ -401,7 +402,7 @@ class _NothingAsked extends StatelessWidget {
             textAlign: TextAlign.center,
             style: AppType.body.copyWith(color: room.inkSecondary),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           OutlinedButton.icon(
             onPressed: () => context.go(ServiceRoutes.discover),
             style: OutlinedButton.styleFrom(
@@ -409,7 +410,7 @@ class _NothingAsked extends StatelessWidget {
               minimumSize: const Size(0, 44),
             ),
             icon: const Icon(
-              Icons.explore_outlined,
+              Symbols.explore_rounded,
               size: DesignTokens.sizeIcon,
             ),
             label: const Text('Discover'),

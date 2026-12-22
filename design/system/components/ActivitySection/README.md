@@ -10,9 +10,9 @@ Every section of the Activity page: Needs you, Everyone's requests, Watching now
 
 ## Anatomy
 
-- Heading, on the page: `AppSpacing.gutter` on each side, `AppSpacing.section` above, `AppSpacing.md` below. The name in `AppType.section` in the ink; the count after it in `AppType.meta` in `inkSecondary`.
+- Heading, on the page: `AppSpacing.gutter` on each side, `AppSpacing.section` above, `AppSpacing.l` below. The name in `AppType.section` in the ink; the count after it in `AppType.meta` in `inkSecondary`.
 - Count, led somewhere (`onOpen`): the same words in weight 600 and tabular figures, then a 16px chevron, in a target at least 44 tall. Not led: plain `meta`, no target.
-- Slab (`ActivitySlab`): the room's slab fill (`slab`), a 1px hairline (`hair`), `AppRadius.borderRadiusSlab`, its rows clipped to the corners, `AppSpacing.lg` inside on each side by default (`slabPadding` for rows that run edge to edge). The slab sits `AppSpacing.gutter` in from the page.
+- Slab (`ActivitySlab`): the room's slab fill (`slab`), a 1px hairline (`hair`), `AppRadius.borderRadiusSlab`, its rows clipped to the corners, `AppSpacing.gutter` inside on each side by default (`slabPadding` for rows that run edge to edge). The slab sits `AppSpacing.gutter` in from the page.
 - Lit slab (`ActivitySection(light:)`, `ActivitySlab(light:)`): a section about titles may carry its first title's light inside its slab (`SlabLight`, the picture at 0.5 clipped to the corners, in the dark room only: by day the slab stays white). Downloads does, from the first download with a poster.
 - Slab link (`ActivitySlabLink`): a line of at least 44, the label in `AppType.label` in `inkSecondary`, the count after it in `AppType.meta` in `inkTertiary` (one line beside the label, ellipsised before the label is; under it at a large reading size), a 18px chevron at the end, over a hairline when it follows rows (`divided: false` when it is the slab's only line).
 
@@ -23,13 +23,13 @@ At a large reading size (a text scale of 1.3 and over) the count goes under the 
 A list that may hold thousands of rows (a service's History, its Wanted) stays a `ListView.builder`: it never builds a whole section in one `Column`. So the section is drawn as its parts, each a lazy entry of the list:
 
 - `ActivitySectionHeading(title, meta, semanticLabel, onOpen, openHint)` is the heading `ActivitySection` draws, public, with the same gutter, the same type and the same semantics. A day of History is one heading (`Today`, `Yesterday`, `Tue 6 Oct`) with its count of items.
-- `ActivitySlabSegment(first, last, child)` is one row's slice of the slab `ActivitySlab` draws: the room's slab fill and hairline, `AppRadius.borderRadiusSlab`, painted as a slice of that one slab. The slab keeps the page gutter (`activitySlabGutter`), and the segment pads its row by `AppSpacing.lg` on each side. Its `first` rounds the top corners only, its `last` the bottom only, and a middle segment shows only its two sides, so the rows read as one slab although each is its own list entry. A section of one row is first and last at once.
+- `ActivitySlabSegment(first, last, child)` is one row's slice of the slab `ActivitySlab` draws: the room's slab fill and hairline, `AppRadius.borderRadiusSlab`, painted as a slice of that one slab. The slab keeps the page gutter (`activitySlabGutter`), and the segment pads its row by `AppSpacing.gutter` on each side. Its `first` rounds the top corners only, its `last` the bottom only, and a middle segment shows only its two sides, so the rows read as one slab although each is its own list entry. A section of one row is first and last at once.
 
 The segments of one section sit under its heading, in the order the list gives them; a row that follows another is `divided`, the hairline over it.
 
 ## Controls
 
-`ActivitySection(controls:)` takes a widget that narrows the rows and draws it between the heading and the slab, on the gutter, `AppSpacing.sm` above the slab. Everyone's requests puts its filter pills there (`SelectionPill` with `expand_more` in a `Wrap`: `Any state`, `Anyone` where the connection names who asked, `Clear` while either narrows). The pills sit on as many lines as they need, never a row to scroll. While they narrow the list the count reads `41 of 348` (`41+ of 348` where the rows are not whole). A filter that keeps no request leaves the section and its pills, and its slab holds one centred line in `AppType.body` in `inkSecondary`: `No requests match these filters.` Never the page's `No requests yet`, which says nobody asked.
+`ActivitySection(controls:)` takes a widget that narrows the rows and draws it between the heading and the slab, on the gutter, `AppSpacing.m` above the slab. Everyone's requests puts its filter pills there (`SelectionPill` with `expand_more` in a `Wrap`: `Any state`, `Anyone` where the connection names who asked, `Clear` while either narrows). The pills sit on as many lines as they need, never a row to scroll. While they narrow the list the count reads `41 of 348` (`41+ of 348` where the rows are not whole). A filter that keeps no request leaves the section and its pills, and its slab holds one centred line in `AppType.body` in `inkSecondary`: `No requests match these filters.` Never the page's `No requests yet`, which says nobody asked.
 
 ## The consumer provides
 

@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/models/service_kpi.dart';
 import 'package:cupola/core/status/media_status.dart';
@@ -25,19 +25,19 @@ List<ServiceKpi> streamKpis({required int streams, required int transcodes}) =>
       ServiceKpi(
         label: 'Streams',
         value: '$streams',
-        icon: Icons.play_circle_outline_rounded,
+        icon: Symbols.play_circle_rounded,
         tone: streams > 0 && transcodes == 0 ? StatusTone.info : null,
       ),
       ServiceKpi(
         label: 'Transcodes',
         value: '$transcodes',
-        icon: Icons.memory_rounded,
+        icon: Symbols.memory_rounded,
         tone: transcodes > 0 ? StatusTone.warning : null,
       ),
       const ServiceKpi(
         label: 'Libraries',
         value: '3',
-        icon: Icons.video_library_outlined,
+        icon: Symbols.video_library_rounded,
       ),
     ];
 

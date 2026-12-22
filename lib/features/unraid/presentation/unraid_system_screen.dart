@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -75,7 +76,7 @@ class _SystemBody extends ConsumerWidget {
     final services = ref.watch(unraidServicesProvider);
     final vars = ref.watch(unraidVarsProvider);
     final info = ref.watch(unraidInfoProvider);
-    final column = EdgeInsets.symmetric(horizontal: AppSpacing.lg + well);
+    final column = EdgeInsets.symmetric(horizontal: AppSpacing.gutter + well);
 
     return RefreshIndicator(
       onRefresh: () => _refresh(ref),
@@ -89,7 +90,7 @@ class _SystemBody extends ConsumerWidget {
         ),
         children: [
           const SectionHeader.flush(title: 'This machine', showChevron: false),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           AsyncValueWidget<UnraidInfo>.section(
             value: info,
             service: ServiceKey.unraid,
@@ -109,13 +110,13 @@ class _SystemBody extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           SectionHeader.flush(
             title: 'Services',
             subtitle: 'Read only in Cupola: Unraid declares no service write.',
             showChevron: false,
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           AsyncValueWidget<List<UnraidService>>.section(
             value: services,
             service: ServiceKey.unraid,
@@ -125,7 +126,7 @@ class _SystemBody extends ConsumerWidget {
             onRetry: () => ref.invalidate(unraidServicesProvider),
             isEmpty: (list) => list.isEmpty,
             emptyBuilder: const AppEmptyState(
-              icon: Icons.dns_outlined,
+              icon: Symbols.dns_rounded,
               title: 'No services',
               message: 'Unraid reports no services on this server.',
             ),
@@ -144,14 +145,14 @@ class _SystemBody extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           SectionHeader.flush(
             title: 'Settings',
             subtitle:
                 'Read only in Cupola: Unraid declares no write for these.',
             showChevron: false,
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           AsyncValueWidget<UnraidVars>.section(
             value: vars,
             service: ServiceKey.unraid,
@@ -181,9 +182,9 @@ class _SystemBody extends ConsumerWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.gutter),
                 const SectionHeader.flush(title: 'Network', showChevron: false),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
                 SettingsGroupCard.choices(
                   children: [
                     _ReadOnlyRow(
@@ -214,12 +215,12 @@ class _SystemBody extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           const SectionHeader.flush(
             title: 'Only in Unraid',
             showChevron: false,
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           SettingsGroupCard.choices(
             children: [
               SettingsCard.grouped(
@@ -227,7 +228,7 @@ class _SystemBody extends ConsumerWidget {
                 subtitle: 'The box\'s own web interface',
                 trailing: ExcludeSemantics(
                   child: Icon(
-                    Icons.open_in_new_rounded,
+                    Symbols.open_in_new_rounded,
                     size: DesignTokens.sizeIcon,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -297,7 +298,8 @@ class _ReadOnlyRow extends StatelessWidget {
             ),
       trailing: ExcludeSemantics(
         child: Icon(
-          machine ? Icons.terminal_rounded : Icons.visibility_outlined,
+          machine ? Symbols.terminal_rounded : Symbols.visibility_rounded,
+          fill: machine ? 1 : 0,
           size: DesignTokens.sizeIcon,
           color: colorScheme.onSurfaceVariant,
         ),

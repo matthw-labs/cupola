@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -89,11 +90,11 @@ class _InspectorHeader extends ConsumerWidget {
           // named by its title beside the glyph, and a section colour here once
           // measured 2.20:1 on paper.
           Icon(
-            Icons.download_rounded,
+            Symbols.download_rounded,
             size: DesignTokens.sizeIconXs,
             color: colorScheme.onSurfaceVariant,
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Expanded(
             child: Semantics(
               header: true,
@@ -118,7 +119,7 @@ class _InspectorHeader extends ConsumerWidget {
               ),
             ),
             icon: const Icon(
-              Icons.open_in_full_rounded,
+              Symbols.open_in_full_rounded,
               size: DesignTokens.sizeIconXs,
             ),
             iconSize: DesignTokens.sizeIconXs,
@@ -128,7 +129,7 @@ class _InspectorHeader extends ConsumerWidget {
             onPressed: () =>
                 ref.read(selectedDownloadProvider.notifier).clear(),
             icon: const Icon(
-              Icons.close_rounded,
+              Symbols.close_rounded,
               size: DesignTokens.sizeIconXs,
             ),
             iconSize: DesignTokens.sizeIconXs,

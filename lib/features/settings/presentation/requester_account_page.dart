@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -60,9 +61,9 @@ class RequesterAccountPage extends ConsumerWidget {
       body: SettingsMasterDetail(
         child: ListView(
           padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg,
+            AppSpacing.gutter,
             0,
-            AppSpacing.lg,
+            AppSpacing.gutter,
             FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           ),
           children: [
@@ -73,12 +74,12 @@ class RequesterAccountPage extends ConsumerWidget {
                 // Signed in, the page is hers: who she is, large, and under it
                 // the two things she can do about it.
                 _AccountHeader(connection: connection, account: account),
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.x2l),
                 SettingsGroupCard(
                   children: [
                     SettingsCard.grouped(
                       leading: const Icon(
-                        Icons.logout_rounded,
+                        Symbols.logout_rounded,
                         size: DesignTokens.sizeIcon,
                       ),
                       title: Lexicon.signOut,
@@ -100,7 +101,7 @@ class RequesterAccountPage extends ConsumerWidget {
                 SettingsGroupCard(
                   children: [
                     Padding(
-                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      padding: const EdgeInsets.all(AppSpacing.gutter),
                       child: SeerrAccountFields(
                         key: ValueKey(connection.id),
                         connection: () =>
@@ -119,7 +120,7 @@ class RequesterAccountPage extends ConsumerWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.x2l),
                 SettingsGroupCard(
                   children: [_removeRow(context, ref, connection)],
                 ),
@@ -135,7 +136,7 @@ class RequesterAccountPage extends ConsumerWidget {
     WidgetRef ref,
     ServiceInstance connection,
   ) => SettingsCard.grouped(
-    leading: const Icon(Icons.link_off_rounded, size: DesignTokens.sizeIcon),
+    leading: const Icon(Symbols.link_off_rounded, size: DesignTokens.sizeIcon),
     title: 'Remove this server',
     subtitle: 'From this device only',
     semanticHint: 'asks before removing',
@@ -154,7 +155,7 @@ class RequesterAccountPage extends ConsumerWidget {
   ) async {
     final result = await showAppConfirmDialog(
       context: context,
-      icon: Icons.link_off_rounded,
+      icon: Symbols.link_off_rounded,
       title: 'Remove this server?',
       message:
           'Cupola signs you out and forgets its address. Your requests stay '
@@ -207,7 +208,7 @@ class _AccountHeader extends ConsumerWidget {
       label: '${Lexicon.signedInAs(name)}. $how. $where',
       child: Column(
         children: [
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           Container(
             width: 80,
             height: 80,
@@ -219,7 +220,8 @@ class _AccountHeader extends ConsumerWidget {
             ),
             child: initial == null
                 ? Icon(
-                    Icons.person_rounded,
+                    Symbols.person_rounded,
+                    opticalSize: DesignTokens.sizeIconXl,
                     color: room.ink,
                     size: DesignTokens.sizeIconXl,
                   )
@@ -229,7 +231,7 @@ class _AccountHeader extends ConsumerWidget {
                     style: AppType.room.copyWith(color: room.ink),
                   ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           Text(
             name,
             textAlign: TextAlign.center,

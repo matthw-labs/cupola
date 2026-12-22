@@ -157,6 +157,8 @@ SettingsModel settingsWith({
   String transmissionUrl = '',
   String transmissionUsername = '',
   String transmissionPassword = '',
+  String delugeUrl = '',
+  String delugePassword = '',
   String npmUrl = '',
   String npmUsername = '',
   String npmPassword = '',
@@ -208,6 +210,7 @@ SettingsModel settingsWith({
     transmissionUsername,
     transmissionPassword,
   );
+  settings = _cred(settings, ServiceKey.deluge, delugeUrl, '', delugePassword);
   settings = _cred(
     settings,
     ServiceKey.nginxProxyManager,

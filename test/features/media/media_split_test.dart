@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/pressable_scale.dart';
 import 'package:cupola/features/discover/domain/catalog_query.dart';
@@ -99,7 +100,7 @@ Future<void> _tapPaneControl(WidgetTester tester, String label) async {
     find.descendant(
       of: find.byType(MediaPage),
       matching: find.byIcon(
-        label == 'Close' ? Icons.close_rounded : Icons.chevron_left_rounded,
+        label == 'Close' ? Symbols.close_rounded : Symbols.chevron_left_rounded,
       ),
     ),
   );
@@ -115,7 +116,9 @@ Future<void> _tapShelfControl(WidgetTester tester, String label) async {
   await tester.tap(
     find
         .byIcon(
-          label == 'Close' ? Icons.close_rounded : Icons.chevron_left_rounded,
+          label == 'Close'
+              ? Symbols.close_rounded
+              : Symbols.chevron_left_rounded,
         )
         .hitTestable()
         .last,

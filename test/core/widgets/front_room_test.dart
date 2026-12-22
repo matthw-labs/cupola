@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/theme.dart';
@@ -107,7 +108,7 @@ void main() {
   });
 
   group('the bar in a lit room', () {
-    Future<BoxDecoration> surface(WidgetTester tester, Color? light) async {
+    Future<ShapeDecoration> surface(WidgetTester tester, Color? light) async {
       final board = FrontRoomLight();
       addTearDown(board.dispose);
       await tester.pumpWidget(
@@ -122,13 +123,13 @@ void main() {
                 onDestinationSelected: (_) {},
                 destinations: const [
                   FloatingNavDestination(
-                    icon: Icons.home_outlined,
-                    selectedIcon: Icons.home_rounded,
+                    icon: Symbols.home_rounded,
+                    selectedIcon: Symbols.home_rounded,
                     label: 'Home',
                   ),
                   FloatingNavDestination(
-                    icon: Icons.bolt_outlined,
-                    selectedIcon: Icons.bolt_rounded,
+                    icon: Symbols.bolt_rounded,
+                    selectedIcon: Symbols.bolt_rounded,
                     label: 'Activity',
                   ),
                 ],
@@ -141,7 +142,7 @@ void main() {
       final box = tester.widget<Container>(
         find.byKey(const ValueKey('floating-nav-surface')),
       );
-      return box.decoration! as BoxDecoration;
+      return box.decoration! as ShapeDecoration;
     }
 
     Color pill(WidgetTester tester) =>
@@ -150,7 +151,7 @@ void main() {
                       find.byKey(const ValueKey('floating-nav-indicator')),
                     )
                     .decoration
-                as BoxDecoration)
+                as ShapeDecoration)
             .color)!;
 
     testWidgets('the enamel carries a sheen of the light at its top and the '

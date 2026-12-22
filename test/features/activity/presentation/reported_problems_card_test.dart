@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/service_routes.dart';
@@ -109,7 +110,7 @@ void main() {
 
     expect(find.text('3 reported problems'), findsOneWidget);
     expect(find.text('Seerr\u00A0· Issues'), findsOneWidget);
-    expect(find.byIcon(Icons.flag_rounded), findsOneWidget);
+    expect(find.byIcon(Symbols.flag_rounded), findsOneWidget);
     expect(
       find.text('Luca and Anna say something is wrong with what they watch.'),
       findsOneWidget,
@@ -254,8 +255,8 @@ void main() {
       expect(find.text('3 reported problems'), findsOneWidget);
       expect(find.text('+1'), findsOneWidget);
       expect(find.text('Review'), findsOneWidget);
-      expect(find.byIcon(Icons.flag_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.warning_amber_rounded), findsNothing);
+      expect(find.byIcon(Symbols.flag_rounded), findsOneWidget);
+      expect(find.byIcon(Symbols.warning_amber_rounded), findsNothing);
     });
 
     testWidgets('another lead keeps its warning', (tester) async {
@@ -270,8 +271,8 @@ void main() {
         ),
       ]);
 
-      expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.flag_rounded), findsNothing);
+      expect(find.byIcon(Symbols.warning_amber_rounded), findsOneWidget);
+      expect(find.byIcon(Symbols.flag_rounded), findsNothing);
     });
   });
 }

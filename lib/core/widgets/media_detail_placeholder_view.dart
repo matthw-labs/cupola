@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/ambient_scaffold.dart';
@@ -94,7 +95,7 @@ class MediaDetailPlaceholderView extends StatelessWidget {
             );
     } else {
       body = AppEmptyState(
-        icon: icon ?? Icons.help_outline_rounded,
+        icon: icon ?? Symbols.help_rounded,
         title: title ?? '$serviceName has no record of this',
         message: message,
         accentColor: accent,
@@ -105,7 +106,7 @@ class MediaDetailPlaceholderView extends StatelessWidget {
             : FilledButton.tonalIcon(
                 onPressed: onRetry,
                 icon: const Icon(
-                  Icons.refresh_rounded,
+                  Symbols.refresh_rounded,
                   size: DesignTokens.sizeIcon,
                 ),
                 label: const Text('Retry'),

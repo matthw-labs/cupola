@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -39,7 +40,7 @@ class TrueNasDisksScreen extends ConsumerWidget {
         },
         data: (data) => data.isEmpty
             ? const AppEmptyState(
-                icon: Icons.storage_rounded,
+                icon: Symbols.storage_rounded,
                 title: 'No disks',
                 message: 'The server reports no disks.',
               )
@@ -78,9 +79,9 @@ class _DiskSections extends ConsumerWidget {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
-        AppSpacing.lg + ServiceTabWell.insetOf(context),
-        AppSpacing.md,
-        AppSpacing.lg + ServiceTabWell.insetOf(context),
+        AppSpacing.gutter + ServiceTabWell.insetOf(context),
+        AppSpacing.l,
+        AppSpacing.gutter + ServiceTabWell.insetOf(context),
         FloatingNavBarMetrics.getScrollViewBottomPadding(context),
       ),
       // A section with no disk is left out, not drawn empty: a server whose
@@ -95,7 +96,7 @@ class _DiskSections extends ConsumerWidget {
             loadingTemperatures: loadingTemps,
           ),
         if (inPool.isNotEmpty && unused.isNotEmpty)
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
         if (unused.isNotEmpty)
           _Section(
             title: 'Not in a pool',
@@ -139,10 +140,10 @@ class _Section extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         for (final disk in disks)
           Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            padding: const EdgeInsets.only(bottom: AppSpacing.m),
             child: _DiskRow(
               disk: disk,
               reported: reported[disk.name],
@@ -181,11 +182,11 @@ class _DiskRow extends StatelessWidget {
         child: Row(
           children: [
             Icon(
-              Icons.storage_rounded,
+              Symbols.storage_rounded,
               size: DesignTokens.sizeIcon,
               color: colorScheme.onSurfaceVariant,
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -216,7 +217,7 @@ class _DiskRow extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             if (!loadingTemperature)
               Text(
                 temperatureWord(temperature?.celsius),
@@ -233,7 +234,7 @@ class _DiskRow extends StatelessWidget {
               ),
             const SizedBox(width: AppSpacing.xs),
             Icon(
-              Icons.chevron_right_rounded,
+              Symbols.chevron_right_rounded,
               size: DesignTokens.sizeIcon,
               color: colorScheme.onSurfaceVariant,
             ),

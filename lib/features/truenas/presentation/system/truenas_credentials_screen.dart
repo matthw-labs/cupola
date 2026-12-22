@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
@@ -104,7 +105,7 @@ class _UsersTab extends ConsumerWidget {
         onRetry: () => ref.invalidate(truenasUsersProvider),
         data: (list) => list.isEmpty
             ? const AppEmptyState.inline(
-                icon: Icons.person_off_outlined,
+                icon: Symbols.person_off_rounded,
                 title: 'No users configured.',
               )
             : Column(
@@ -124,7 +125,7 @@ class _UserTile extends ConsumerWidget {
     final theme = Theme.of(context);
     return AppCard.surfaceOutlined(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
+        horizontal: AppSpacing.l,
         vertical: AppSpacing.xs,
       ),
       child: Row(
@@ -154,7 +155,7 @@ class _UserTile extends ConsumerWidget {
               verbPhrase: 'delete users',
               // Neutral: the confirmation says what goes, in words.
               icon: const Icon(
-                Icons.delete_outline_rounded,
+                Symbols.delete_rounded,
                 size: DesignTokens.sizeIcon,
               ),
               tooltip: 'Delete user',
@@ -223,7 +224,7 @@ class _GroupsTab extends ConsumerWidget {
         onRetry: () => ref.invalidate(truenasGroupsProvider),
         data: (list) => list.isEmpty
             ? const AppEmptyState.inline(
-                icon: Icons.group_off_outlined,
+                icon: Symbols.group_off_rounded,
                 title: 'No groups configured.',
               )
             : Column(
@@ -243,7 +244,7 @@ class _GroupTile extends ConsumerWidget {
     final theme = Theme.of(context);
     return AppCard.surfaceOutlined(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
+        horizontal: AppSpacing.l,
         vertical: AppSpacing.xs,
       ),
       child: Row(
@@ -273,7 +274,7 @@ class _GroupTile extends ConsumerWidget {
               verbPhrase: 'delete groups',
               // Neutral: the confirmation says what goes, in words.
               icon: const Icon(
-                Icons.delete_outline_rounded,
+                Symbols.delete_rounded,
                 size: DesignTokens.sizeIcon,
               ),
               tooltip: 'Delete group',
@@ -327,22 +328,22 @@ class _CrudList extends ConsumerWidget {
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
+              AppSpacing.gutter,
+              AppSpacing.l,
+              AppSpacing.gutter,
               FloatingNavBarMetrics.getScrollViewBottomPadding(context),
             ),
             children: [child],
           ),
         ),
         Positioned(
-          right: AppSpacing.lg,
+          right: AppSpacing.gutter,
           // The shell's floating bar overlays this page: the section
           // scaffold lifts its own FAB, and this body-owned one reserves the
           // bar's height through the same bottom padding the list ends with,
           // plus one more 16pt so the whole button sits above the glass.
           bottom:
-              AppSpacing.lg +
+              AppSpacing.gutter +
               FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           // Gated at the tap that opens the form, never after it is filled.
           child: trueNasGatedButton(
@@ -354,7 +355,7 @@ class _CrudList extends ConsumerWidget {
               heroTag: null,
               tooltip: 'New',
               onPressed: onPressed,
-              child: annotate(const Icon(Icons.add_rounded)),
+              child: annotate(const Icon(Symbols.add_rounded)),
             ),
           ),
         ),

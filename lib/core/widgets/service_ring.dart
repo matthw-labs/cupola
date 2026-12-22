@@ -13,10 +13,10 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 double serviceRingDiameter(
   BuildContext context, {
   required double preferred,
-  double horizontalPadding = AppSpacing.xl * 2,
+  double horizontalPadding = AppSpacing.x2l * 2,
 }) {
   final available =
-      MediaQuery.sizeOf(context).width - horizontalPadding - AppSpacing.xl;
+      MediaQuery.sizeOf(context).width - horizontalPadding - AppSpacing.x2l;
   final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
   final shrunk = preferred / scale.clamp(1.0, 1.6);
   return shrunk.clamp(96.0, available.clamp(96.0, preferred));
@@ -205,7 +205,7 @@ class _ServiceRingState extends State<ServiceRing>
         .where((s) => s == ServiceRingState.silent)
         .length;
     // What has answered, never what was picked: the way in sets services up
-    // one at a time, so there is no choice among the nineteen to report.
+    // one at a time, so there is no choice among them all to report.
     final parts = <String>[
       if (connected > 0) '$connected of ${ServiceKey.values.length} answering',
       if (silent > 0) '$silent ${StateWord.didNotAnswer.inline}',

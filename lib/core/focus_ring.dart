@@ -122,11 +122,11 @@ void paintFocusRing(
   double width = 2,
 }) {
   final out = gap + width / 2;
-  canvas.drawRRect(
+  canvas.drawRSuperellipse(
     radius
         .add(BorderRadius.circular(out))
         .resolve(TextDirection.ltr)
-        .toRRect(rect.inflate(out)),
+        .toRSuperellipse(rect.inflate(out)),
     Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = width

@@ -44,14 +44,14 @@ class MediaDetailMetrics {
   /// with a 140pt margin on each side, not a readable measure. A table and a
   /// grid are read down their columns, not across their lines, so the return
   /// sweep argument that justifies [bodyMaxWidth] does not apply to them.
-  static const double trackGutter = AppSpacing.lg;
+  static const double trackGutter = AppSpacing.gutter;
 
   /// Horizontal inset for every body slot at [availableWidth].
   ///
-  /// Below [bodyMaxWidth] this is exactly `AppSpacing.lg`, the app's screen
+  /// Below [bodyMaxWidth] this is exactly `AppSpacing.gutter`, the app's screen
   /// padding; above it the surplus is split evenly so the column centres. One
   /// number for every slot is what removes the mid-page jog a section that
-  /// inset itself at `AppSpacing.xl` used to produce.
+  /// inset itself at `AppSpacing.x2l` used to produce.
   static double gutterOf(double availableWidth) =>
-      AppSpacing.lg + math.max(0.0, (availableWidth - bodyMaxWidth) / 2);
+      AppSpacing.gutter + math.max(0.0, (availableWidth - bodyMaxWidth) / 2);
 }

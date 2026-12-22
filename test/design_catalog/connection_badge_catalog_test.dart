@@ -23,7 +23,7 @@ Widget _row(String title, String label, String status) => Builder(
           style: AppTheme.rowTitle(Theme.of(context).brightness),
         ),
       ),
-      const SizedBox(width: AppSpacing.md),
+      const SizedBox(width: AppSpacing.l),
       StatusBadge(
         info: switch (status) {
           'downloading' => const MediaStatusInfo(
@@ -33,7 +33,7 @@ Widget _row(String title, String label, String status) => Builder(
           _ => const MediaStatusInfo(availability: MediaAvailability.available),
         },
       ),
-      const SizedBox(width: AppSpacing.sm),
+      const SizedBox(width: AppSpacing.m),
       ConnectionBadge(label: label, accent: ServiceKey.radarr.accent),
     ],
   ),
@@ -64,7 +64,7 @@ void main() {
         'ConnectionBadge(surface: colorScheme.surfaceContainer) · on a card, '
         'the ground passed explicitly',
         (context) => Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.l),
           color: Theme.of(context).colorScheme.surfaceContainer,
           child: Wrap(
             spacing: 12,
@@ -100,7 +100,7 @@ void main() {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _row('Nosferatu (1922)', '4K', 'downloading'),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             _row('Metropolis (1927)', 'Main', 'available'),
           ],
         ),
@@ -113,9 +113,9 @@ void main() {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ConnectionBadge(label: '4K', accent: ServiceKey.radarr.accent),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             _row('Nosferatu (1922)', '4K', 'downloading'),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             _row('Metropolis (1927)', 'Main', 'available'),
           ],
         ),

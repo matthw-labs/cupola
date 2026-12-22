@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -41,10 +42,10 @@ class ServiceKpiPeek extends StatelessWidget {
     required this.kpis,
     required this.service,
     this.padding = const EdgeInsets.fromLTRB(
-      AppSpacing.lg,
+      AppSpacing.gutter,
       AppSpacing.xs,
-      AppSpacing.lg,
-      AppSpacing.md,
+      AppSpacing.gutter,
+      AppSpacing.l,
     ),
   }) : _hero = false;
 
@@ -55,10 +56,10 @@ class ServiceKpiPeek extends StatelessWidget {
     required this.kpis,
     required this.service,
     this.padding = const EdgeInsets.fromLTRB(
-      AppSpacing.lg,
+      AppSpacing.gutter,
       AppSpacing.xs,
-      AppSpacing.lg,
-      AppSpacing.md,
+      AppSpacing.gutter,
+      AppSpacing.l,
     ),
   }) : _hero = true;
 
@@ -123,7 +124,7 @@ class ServiceKpiPeek extends StatelessWidget {
               // been refused, not unanswered.
               kpi: ServiceKpi.unavailable(
                 label: 'Figures',
-                icon: Icons.remove_rounded,
+                icon: Symbols.remove_rounded,
                 note: failureLabel(
                   classifyConnectionFailure(error),
                   credential: refusedCredentialOf(service),
@@ -159,14 +160,7 @@ class ServiceKpiPeek extends StatelessWidget {
           children: [
             _HeroFigure(kpi: lead),
             if (rest.isNotEmpty)
-              _rail(
-                context: context,
-                height: railHeight,
-                children: [
-                  for (final kpi in rest)
-                    _KpiCard(kpi: kpi, fallbackAccent: service.accent),
-                ],
-              ),
+              _tiles(context: context, height: railHeight, kpis: rest),
           ],
         );
       },
@@ -179,6 +173,7 @@ class ServiceKpiPeek extends StatelessWidget {
     const byService = {
       ServiceKey.qbittorrent: 'Download',
       ServiceKey.transmission: 'Download',
+      ServiceKey.deluge: 'Download',
       ServiceKey.sabnzbd: 'Download',
       ServiceKey.nzbget: 'Download',
     };
@@ -188,6 +183,71 @@ class ServiceKpiPeek extends StatelessWidget {
       orElse: () => items.first,
     );
   }
+
+  /// The room's tiles under its hero, in one row that spans the room: equal
+  /// tiles when every tile's figure and label fit an equal share, else each
+  /// as wide as its words and the room's spare width shared between them in
+  /// the same proportion. The scrolling rail only when the words of all of
+  /// them do not fit the room at all.
+  ///
+  /// The rail alone sized each tile to its words, so a room read as three
+  /// tiles of three widths with the last cut by the screen's edge
+  /// (`25/33 Episodes`, `8 Missing episodes`, `15 Que…`): a scroll hint
+  /// nobody needed for three figures that fit.
+  Widget _tiles({
+    required BuildContext context,
+    required double height,
+    required List<ServiceKpi> kpis,
+  }) {
+    final cards = [
+      for (final kpi in kpis)
+        _KpiCard(kpi: kpi, fallbackAccent: service.accent),
+    ];
+    if (kpis.length > _equalTilesMax) {
+      return _rail(context: context, height: height, children: cards);
+    }
+    final scaler = TextScaleMetrics.clampedScalerOf(context);
+    final inset = padding.resolve(Directionality.of(context));
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const gap = AppSpacing.m;
+        final room =
+            constraints.maxWidth - inset.horizontal - gap * (kpis.length - 1);
+        final natural = [
+          for (final kpi in kpis) _KpiCard.naturalWidth(kpi, scaler),
+        ];
+        final total = natural.fold(0.0, (sum, width) => sum + width);
+        if (total > room) {
+          return _rail(context: context, height: height, children: cards);
+        }
+        final equal = natural.every((width) => width <= room / kpis.length);
+        return Padding(
+          padding: inset,
+          child: SizedBox(
+            height: height,
+            child: MediaQuery(
+              data: MediaQuery.of(context).copyWith(textScaler: scaler),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (index, card) in cards.indexed) ...[
+                    if (index > 0) const SizedBox(width: gap),
+                    Expanded(
+                      flex: equal ? 1 : (natural[index] * 10).round(),
+                      child: card,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// The most tiles that share one row; more scroll.
+  static const _equalTilesMax = 3;
 
   Widget _rail({
     required BuildContext context,
@@ -210,7 +270,7 @@ class ServiceKpiPeek extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           padding: padding,
           itemCount: children.length,
-          separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
+          separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.m),
           itemBuilder: (_, index) => children[index],
         ),
       ),
@@ -265,10 +325,10 @@ class _HeroFigure extends StatelessWidget {
       label: kpi.semanticLabel,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.sm,
-          AppSpacing.lg,
-          AppSpacing.md,
+          AppSpacing.gutter,
+          AppSpacing.m,
+          AppSpacing.gutter,
+          AppSpacing.l,
         ),
         child: MediaQuery(
           data: MediaQuery.of(
@@ -276,7 +336,7 @@ class _HeroFigure extends StatelessWidget {
           ).copyWith(textScaler: TextScaleMetrics.clampedScalerOf(context)),
           child: Wrap(
             crossAxisAlignment: WrapCrossAlignment.end,
-            spacing: AppSpacing.sm,
+            spacing: AppSpacing.m,
             children: [
               // ReelLine measures and paints at the scale its MediaQuery gives,
               // so the display ceiling goes over the line itself.
@@ -295,7 +355,7 @@ class _HeroFigure extends StatelessWidget {
               ),
               Padding(
                 // The unit sits on the figure's baseline, not its foot.
-                padding: const EdgeInsets.only(bottom: 4),
+                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                 child: Text(
                   unit,
                   style: AppType.section.copyWith(color: room.inkSecondary),
@@ -314,6 +374,37 @@ class _KpiCard extends StatelessWidget {
   final Color fallbackAccent;
 
   const _KpiCard({required this.kpi, required this.fallbackAccent});
+
+  static const _padding = EdgeInsets.fromLTRB(
+    AppSpacing.gutter,
+    AppSpacing.slabY,
+    AppSpacing.gutter,
+    AppSpacing.l,
+  );
+  static const _dot = 7.0;
+  static const _dotGap = AppSpacing.s;
+
+  /// The width [kpi]'s tile needs to show its figure and its label whole, at
+  /// [scaler]: the wider of the two lines, plus the tile's padding and border.
+  static double naturalWidth(ServiceKpi kpi, TextScaler scaler) {
+    double measure(String text, TextStyle style) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      final width = painter.width;
+      painter.dispose();
+      return width;
+    }
+
+    final figure = measure(kpi.value, AppType.figure);
+    final dot = kpi.tone != null && !kpi.isUnavailable ? _dot + _dotGap : 0.0;
+    final label = dot + measure(kpi.note ?? kpi.label, AppType.meta);
+    // The border's two hairlines, and a pixel of slack for rounding.
+    return _padding.horizontal + (figure > label ? figure : label) + 3;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -347,11 +438,13 @@ class _KpiCard extends StatelessWidget {
     // figure rather than one.
     final card = Container(
       constraints: const BoxConstraints(minWidth: 104),
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-      decoration: BoxDecoration(
+      padding: _padding,
+      decoration: ShapeDecoration(
         color: room.slab,
-        borderRadius: BorderRadius.circular(AppRadius.door),
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.door),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -371,20 +464,20 @@ class _KpiCard extends StatelessWidget {
             ),
             fallbackMaxLines: 1,
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: AppSpacing.s),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (kpi.tone != null && !kpi.isUnavailable) ...[
                 Container(
-                  width: 7,
-                  height: 7,
+                  width: _dot,
+                  height: _dot,
                   decoration: BoxDecoration(
                     color: accent,
                     shape: BoxShape.circle,
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: _dotGap),
               ],
               // The note replaces the label rather than joining it: the tile
               // is two lines tall by construction. When the source did not
@@ -425,18 +518,25 @@ class _KpiSkeletonCard extends StatelessWidget {
     final room = CupolaRoom.of(context);
     return Container(
       width: 104,
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-      decoration: BoxDecoration(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.gutter,
+        AppSpacing.slabY,
+        AppSpacing.gutter,
+        AppSpacing.l,
+      ),
+      decoration: ShapeDecoration(
         color: room.slab,
-        borderRadius: BorderRadius.circular(AppRadius.door),
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.door),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ShimmerPlaceholder.text(width: 44, height: 22),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.m),
           ShimmerPlaceholder.text(width: 64, height: 11),
         ],
       ),

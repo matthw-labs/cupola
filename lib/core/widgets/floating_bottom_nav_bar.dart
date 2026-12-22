@@ -92,7 +92,7 @@ class FloatingNavBarMetrics {
   static const double barHeight = DesignTokens.sizeTabbar;
 
   /// Top padding above the nav bar.
-  static const double topPadding = AppSpacing.sm; // 8dp
+  static const double topPadding = AppSpacing.m; // 8dp
 
   /// Bottom padding below the nav bar (excluding safe area).
   static const double bottomPadding = AppSpacing.xs;
@@ -139,7 +139,7 @@ class FloatingNavBarMetrics {
       barHeightFor(context) + topPadding + bottomPadding;
 
   /// The bottom padding a page's scroll view needs to end above the bar,
-  /// with [AppSpacing.lg] of air between its last row and the glass.
+  /// with [AppSpacing.gutter] of air between its last row and the glass.
   ///
   /// The shell lays every page under the bar with `Scaffold(extendBody:
   /// true)`, and that Scaffold already hands its body the bar's height and the
@@ -161,7 +161,7 @@ class FloatingNavBarMetrics {
     // MediaQueryData change, including `viewInsets`, which animates every frame
     // the soft keyboard opens or closes. The padding aspect changes only on a
     // real safe-area change (rotation, notch) and when the bar comes or goes.
-    return MediaQuery.paddingOf(context).bottom + AppSpacing.lg;
+    return MediaQuery.paddingOf(context).bottom + AppSpacing.gutter;
   }
 }
 
@@ -187,8 +187,8 @@ class FloatingNavBarMetrics {
 ///   onDestinationSelected: (index) => print('Selected: $index'),
 ///   destinations: [
 ///     FloatingNavDestination(
-///       icon: Icons.home_outlined,
-///       selectedIcon: Icons.home_rounded,
+///       icon: Symbols.home_rounded,
+///       selectedIcon: Symbols.home_rounded,
 ///       label: 'Home',
 ///     ),
 ///   ],
@@ -453,8 +453,8 @@ class _FloatingBottomNavBarState extends State<FloatingBottomNavBar>
       child: Padding(
         // Outer padding to make it float
         padding: EdgeInsets.only(
-          left: AppSpacing.lg,
-          right: AppSpacing.lg,
+          left: AppSpacing.gutter,
+          right: AppSpacing.gutter,
           bottom: bottomPadding + FloatingNavBarMetrics.bottomPadding,
           top: FloatingNavBarMetrics.topPadding,
         ),
@@ -494,9 +494,11 @@ class _FloatingBottomNavBarState extends State<FloatingBottomNavBar>
                                 // of the room in front, and no edge: the pill
                                 // says "you are here" and nothing about which
                                 // section "here" is.
-                                decoration: BoxDecoration(
+                                decoration: ShapeDecoration(
                                   color: pill,
-                                  borderRadius: AppRadius.borderRadiusFull,
+                                  shape: RoundedSuperellipseBorder(
+                                    borderRadius: AppRadius.borderRadiusPill,
+                                  ),
                                 ),
                               ),
                             ),
@@ -562,12 +564,14 @@ class FloatingBarSurface extends StatelessWidget {
         : colorScheme.outline.withValues(alpha: 0.85);
 
     return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: AppRadius.borderRadiusFull,
-        boxShadow: AppElevation.glass(colorScheme),
+      decoration: ShapeDecoration(
+        shadows: AppElevation.glass(colorScheme),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusPill,
+        ),
       ),
-      child: ClipRRect(
-        borderRadius: AppRadius.borderRadiusFull,
+      child: ClipRSuperellipse(
+        borderRadius: AppRadius.borderRadiusPill,
         // Lit enamel: a sheen of the room in front at its top, gone by
         // 70% of its height, and its pill tinted by the same light
         // ([RoomSheen]).
@@ -575,7 +579,7 @@ class FloatingBarSurface extends StatelessWidget {
           builder: (context, sheen, pill) => Container(
             key: surfaceKey,
             height: barHeight,
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
@@ -585,8 +589,10 @@ class FloatingBarSurface extends StatelessWidget {
                 ],
                 stops: const [0, 0.7],
               ),
-              borderRadius: AppRadius.borderRadiusFull,
-              border: Border.all(color: borderColor),
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusPill,
+                side: BorderSide(color: borderColor),
+              ),
             ),
             padding: const EdgeInsets.all(FloatingNavBarMetrics.surfacePadding),
             child: builder(context, pill),
@@ -602,7 +608,7 @@ class _NavBarItem extends StatelessWidget {
   static const double iconSize = DesignTokens.sizeIcon;
 
   /// Between the glyph and its name.
-  static const double labelGap = AppSpacing.xxs;
+  static const double labelGap = AppSpacing.x2s;
 
   /// How far a count badge reaches past the icon's right edge.
   static const double badgeOverhang = 6.0;
@@ -686,6 +692,10 @@ class _NavBarItem extends StatelessWidget {
                 child: Icon(
                   isSelected ? destination.selectedIcon : destination.icon,
                   key: ValueKey(isSelected),
+                  // The lit tab is the one filled glyph in the bar, a step
+                  // heavier (brand book, Interface symbols).
+                  fill: isSelected ? 1 : 0,
+                  weight: isSelected ? 500 : 400,
                   color: itemColor,
                   size: iconSize,
                 ),
@@ -693,7 +703,7 @@ class _NavBarItem extends StatelessWidget {
             ),
             const SizedBox(height: labelGap),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x2s),
               child: Text(
                 destination.label,
                 maxLines: 1,
@@ -769,14 +779,16 @@ class NavBadgedIcon extends StatelessWidget {
                 minWidth: _minSize,
                 minHeight: _minSize,
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 4),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
               alignment: Alignment.center,
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: colors.fill,
-                borderRadius: BorderRadius.circular(AppRadius.full),
-                border: Border.all(
-                  color: colorScheme.surface,
-                  width: _collarWidth,
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  side: BorderSide(
+                    color: colorScheme.surface,
+                    width: _collarWidth,
+                  ),
                 ),
               ),
               child: Text(

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/models/service_kpi.dart';
 import 'package:cupola/features/qbittorrent/domain/models/torrent.dart';
@@ -42,7 +43,7 @@ void main() {
     await pump(tester);
 
     expect(find.text('No torrents'), findsOneWidget);
-    expect(find.byIcon(Icons.cloud_off_outlined), findsNothing);
+    expect(find.byIcon(Symbols.cloud_off_rounded), findsNothing);
   });
 
   testWidgets('a filter that hides everything says so', (tester) async {

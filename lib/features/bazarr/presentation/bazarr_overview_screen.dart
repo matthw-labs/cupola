@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/title_light.dart';
 import 'package:cupola/core/widgets/widgets.dart';
@@ -13,6 +14,7 @@ import 'package:cupola/features/bazarr/presentation/bazarr_provider.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/core/generated/design_tokens.g.dart';
 
 /// The first tab of Bazarr's service home.
 ///
@@ -107,7 +109,7 @@ class _WantedSection extends ConsumerWidget {
         // A resting state wears no alarm chrome, and an empty backlog is the
         // best state Bazarr can be in.
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.subtitles_rounded,
+          icon: Symbols.subtitles_rounded,
           label: 'Nothing wanted',
         ),
         data: (data) => Column(
@@ -146,7 +148,7 @@ class _HistorySection extends ConsumerWidget {
         skeleton: const ServiceOverviewRowsSkeleton(rows: 2),
         isEmpty: (items) => items.isEmpty,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.history_rounded,
+          icon: Symbols.history_rounded,
           label: 'Nothing yet',
         ),
         data: (items) =>
@@ -202,7 +204,7 @@ class _BazarrRow extends StatelessWidget {
       leading: Container(
         width: 8,
         height: 8,
-        margin: const EdgeInsets.only(top: 5),
+        margin: const EdgeInsets.only(top: DesignTokens.sizeDotInset),
         decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
       ),
       title: row.headline,

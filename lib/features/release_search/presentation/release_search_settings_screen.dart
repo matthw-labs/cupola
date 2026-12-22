@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -27,6 +28,7 @@ import 'package:cupola/features/release_search/presentation/release_search_setti
 import 'package:cupola/features/release_search/presentation/widgets/search_headroom_card.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/presentation/widgets/settings_master_detail.dart';
+import 'package:cupola/core/app_radius.dart';
 
 /// Settings for background release search, and, underneath them, the limits.
 ///
@@ -149,9 +151,9 @@ class _ReleaseSearchSettingsScreenState
       body: SettingsMasterDetail(
         child: ListView(
           padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg,
+            AppSpacing.gutter,
             0,
-            AppSpacing.lg,
+            AppSpacing.gutter,
             FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           ),
           children: [
@@ -168,11 +170,11 @@ class _ReleaseSearchSettingsScreenState
               )
             else
               const _DesktopStatusCard(),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
             SettingsGroupCard(
               children: [
                 _StepperRow(
-                  icon: Icons.call_split_rounded,
+                  icon: Symbols.call_split_rounded,
                   title: 'At the same time',
                   subtitle: 'More is harder on rate-limited indexers',
                   value: '${settings.concurrency}',
@@ -191,7 +193,7 @@ class _ReleaseSearchSettingsScreenState
                       : null,
                 ),
                 _StepperRow(
-                  icon: Icons.schedule_rounded,
+                  icon: Symbols.schedule_rounded,
                   title: 'Give up after',
                   subtitle: 'Above every common proxy ceiling on purpose',
                   value: withUnit(settings.timeout.inMinutes, 'min'),
@@ -232,7 +234,7 @@ class _ReleaseSearchSettingsScreenState
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
             _LimitsCard(
               pinnedServices: pinnedServices,
               cleartextServices: cleartextServices,
@@ -268,7 +270,7 @@ class _MasterRow extends StatelessWidget {
               'their own.';
 
     return SettingsSwitchRow(
-      icon: Icons.cloud_sync_outlined,
+      icon: Symbols.cloud_sync_rounded,
       title: title,
       description: subtitle,
       value: enabled,
@@ -325,10 +327,10 @@ class _DisclosureBlock extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.m,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -353,7 +355,7 @@ class _DisclosureBlock extends StatelessWidget {
                   ),
                 ),
                 tilePadding: EdgeInsets.zero,
-                childrenPadding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                childrenPadding: const EdgeInsets.only(bottom: AppSpacing.m),
                 expandedCrossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
@@ -402,11 +404,11 @@ class _DesktopStatusCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(
-                Icons.desktop_mac_outlined,
+                Symbols.desktop_mac_rounded,
                 size: DesignTokens.sizeIcon,
                 color: colors.onSurfaceVariant,
               ),
-              const SizedBox(width: AppSpacing.lg),
+              const SizedBox(width: AppSpacing.gutter),
               Expanded(
                 child: Text(
                   message,
@@ -509,7 +511,7 @@ class _NotifyRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final line = _permissionLine;
     return SettingsSwitchRow(
-      icon: Icons.notifications_active_outlined,
+      icon: Symbols.notifications_active_rounded,
       title: 'Tell me when one finishes',
       description: _subtitle,
       // The status vocabulary's own amber for a denial, not `tertiary`, which
@@ -571,7 +573,7 @@ class _LimitsCard extends StatelessWidget {
     final colors = theme.colorScheme;
 
     Widget line(String text) => Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      padding: const EdgeInsets.only(top: AppSpacing.m),
       child: Text(
         text,
         style: theme.textTheme.bodySmall?.copyWith(
@@ -683,17 +685,19 @@ class _StepperRow extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.sm,
+        horizontal: AppSpacing.gutter,
+        vertical: AppSpacing.m,
       ),
       child: Row(
         children: [
           Container(
             width: 36,
             height: 36,
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: colors.primary.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(8),
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(AppRadius.thumb),
+              ),
             ),
             child: Icon(
               icon,
@@ -701,7 +705,7 @@ class _StepperRow extends StatelessWidget {
               color: colors.primary,
             ),
           ),
-          const SizedBox(width: AppSpacing.lg),
+          const SizedBox(width: AppSpacing.gutter),
           Expanded(
             child: Semantics(
               container: true,
@@ -731,7 +735,7 @@ class _StepperRow extends StatelessWidget {
             child: IconButton(
               onPressed: onDecrement == null ? null : () => tap(onDecrement),
               icon: const Icon(
-                Icons.remove_rounded,
+                Symbols.remove_rounded,
                 size: DesignTokens.sizeIcon,
               ),
               tooltip: 'Decrease $title',
@@ -747,7 +751,10 @@ class _StepperRow extends StatelessWidget {
             excludeSemantics: true,
             child: IconButton(
               onPressed: onIncrement == null ? null : () => tap(onIncrement),
-              icon: const Icon(Icons.add_rounded, size: DesignTokens.sizeIcon),
+              icon: const Icon(
+                Symbols.add_rounded,
+                size: DesignTokens.sizeIcon,
+              ),
               tooltip: 'Increase $title',
             ),
           ),

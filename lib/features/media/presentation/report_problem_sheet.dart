@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/role_gate.dart';
@@ -258,7 +259,7 @@ class _ReportProblemSheetState extends ConsumerState<ReportProblemSheet> {
         title: 'Report a problem',
         subtitle: _subtitle,
         showClose: true,
-        bodyPadding: const EdgeInsets.only(bottom: AppSpacing.lg),
+        bodyPadding: const EdgeInsets.only(bottom: AppSpacing.gutter),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -300,9 +301,9 @@ class _ReportProblemSheetState extends ConsumerState<ReportProblemSheet> {
                 ),
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             _foot(context, room, gate),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
             _Padded(_button(context, verdict)),
           ],
         ),
@@ -318,9 +319,9 @@ class _ReportProblemSheetState extends ConsumerState<ReportProblemSheet> {
     final brief = gate.faultVoice == FaultVoice.brief;
     final stays = Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg + AppSpacing.xl,
+        AppSpacing.gutter + AppSpacing.x2l,
         0,
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
       ),
       child: Text(
@@ -362,7 +363,7 @@ class _ReportProblemSheetState extends ConsumerState<ReportProblemSheet> {
       case _Outcome.signedOut:
         return _Padded(
           _Note(
-            icon: Icons.info_rounded,
+            icon: Symbols.info_rounded,
             tone: StatusTone.info,
             text: brief
                 ? Lexicon.youWereSignedOut
@@ -382,9 +383,9 @@ class _ReportProblemSheetState extends ConsumerState<ReportProblemSheet> {
                 message: gate.reportIssueAction().reason ?? _refusedLine(gate),
                 surface: scheme.surfaceContainer,
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: AppSpacing.x2s),
               Padding(
-                padding: const EdgeInsets.only(left: AppSpacing.xl),
+                padding: const EdgeInsets.only(left: AppSpacing.x2l),
                 child: Text(
                   'The server changed what your account may do.',
                   style: AppType.meta
@@ -398,7 +399,7 @@ class _ReportProblemSheetState extends ConsumerState<ReportProblemSheet> {
       case _Outcome.gone:
         return _Padded(
           const _Note(
-            icon: Icons.info_rounded,
+            icon: Symbols.info_rounded,
             tone: StatusTone.neutral,
             text: 'This title is no longer on the server.',
           ),
@@ -526,7 +527,7 @@ class _ReportProblemSheetState extends ConsumerState<ReportProblemSheet> {
                         dimension: 18,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       ),
-                      const SizedBox(width: AppSpacing.sm),
+                      const SizedBox(width: AppSpacing.m),
                       const Text('Submitting'),
                     ],
                   )
@@ -557,14 +558,14 @@ class _Padded extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
     child: child,
   );
 }
 
 /// The label over a block, and what is missing from it.
 class _Label extends StatelessWidget {
-  const _Label(this.text, {this.top = AppSpacing.lg, this.error});
+  const _Label(this.text, {this.top = AppSpacing.gutter, this.error});
 
   final String text;
   final double top;
@@ -576,10 +577,10 @@ class _Label extends StatelessWidget {
     final errorStyle = Theme.of(context).inputDecorationTheme.errorStyle;
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        AppSpacing.xl,
+        AppSpacing.x2l,
         top,
-        AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.m,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -632,7 +633,7 @@ class _TypeRow extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 60),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
             child: Row(
               children: [
                 Container(
@@ -655,7 +656,7 @@ class _TypeRow extends StatelessWidget {
                         )
                       : null,
                 ),
-                const SizedBox(width: AppSpacing.md),
+                const SizedBox(width: AppSpacing.l),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -719,7 +720,7 @@ class _PickRow<T> extends StatelessWidget {
                 ),
                 if (option == selected)
                   Icon(
-                    Icons.check_rounded,
+                    Symbols.check_rounded,
                     size: DesignTokens.sizeIcon,
                     color: room.ink,
                   ),
@@ -730,7 +731,7 @@ class _PickRow<T> extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 56),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
           child: Row(
             children: [
               SizedBox(
@@ -749,7 +750,7 @@ class _PickRow<T> extends StatelessWidget {
                 ),
               ),
               Icon(
-                Icons.expand_more_rounded,
+                Symbols.expand_more_rounded,
                 size: DesignTokens.sizeIcon,
                 color: room.inkSecondary,
               ),
@@ -794,7 +795,7 @@ class _Note extends StatelessWidget {
               color: statusToneColor(scheme, tone, surface: room.raised),
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

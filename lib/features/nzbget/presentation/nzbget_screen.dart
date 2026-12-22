@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/app_animation.dart';
@@ -235,6 +236,7 @@ class _NzbgetActionsBar extends ConsumerWidget {
     // that was already paused. The toggle is inert until its state is known.
     final paused = ref.watch(nzbgetStatusProvider).value?.paused;
     return PopupMenuButton<bool>(
+      icon: const Icon(Symbols.more_vert_rounded),
       tooltip: 'Queue options',
       enabled: paused != null,
       onSelected: (_) {
@@ -285,7 +287,7 @@ class _NzbgetSelectionBar extends ConsumerWidget {
       actions: [
         QueueSelectionAction(
           buttonKey: const ValueKey('nzbget-selection-resume'),
-          icon: Icons.play_arrow_rounded,
+          icon: Symbols.play_arrow_rounded,
           label: 'Resume',
           onPressed: () => runNzbgetAction(
             context,
@@ -300,7 +302,7 @@ class _NzbgetSelectionBar extends ConsumerWidget {
           buttonKey: const ValueKey('nzbget-selection-stop'),
           // An action, not a fault: the same glyph and word the single-job
           // menu uses.
-          icon: Icons.pause_rounded,
+          icon: Symbols.pause_rounded,
           label: 'Stop',
           onPressed: () => runNzbgetAction(
             context,
@@ -315,7 +317,7 @@ class _NzbgetSelectionBar extends ConsumerWidget {
           buttonKey: const ValueKey('nzbget-selection-remove'),
           // Neutral like its neighbours: the confirmation carries the weight,
           // in words. Red means unreachable and nothing else.
-          icon: Icons.delete_outline_rounded,
+          icon: Symbols.delete_rounded,
           label: 'Remove jobs',
           semanticLabel: 'Remove selected jobs',
           filled: true,
@@ -335,7 +337,7 @@ class _NzbgetSelectionBar extends ConsumerWidget {
     final count = ids.length;
     final result = await showAppConfirmDialog(
       context: context,
-      icon: Icons.delete_outline_rounded,
+      icon: Symbols.delete_rounded,
       title: count > 1 ? 'Remove $count jobs?' : 'Remove this job?',
       message: count > 1
           ? 'They leave the NZBGet queue and stop downloading. NZBGet moves '
@@ -497,7 +499,7 @@ class _QueueTile extends ConsumerWidget {
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
     final result = await showAppConfirmDialog(
       context: context,
-      icon: Icons.delete_outline_rounded,
+      icon: Symbols.delete_rounded,
       title: 'Remove this job?',
       message:
           '${group.name} leaves the NZBGet queue and stops downloading. '

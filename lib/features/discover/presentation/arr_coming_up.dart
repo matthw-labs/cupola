@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/providers/provider_retry.dart';
@@ -112,7 +113,7 @@ class ArrComingUpSection extends ConsumerWidget {
         skeleton: const ServiceOverviewRowsSkeleton(rows: 2),
         isEmpty: (items) => items.isEmpty,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.event_available_rounded,
+          icon: Symbols.event_available_rounded,
           label: 'Nothing releasing this week',
         ),
         data: (items) => Column(
@@ -153,7 +154,7 @@ class _ComingUpRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ServiceOverviewDay(day: event.day, now: now),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           ServiceOverviewArt(
             posterUrl: poster?.url,
             httpHeaders: poster?.headers,

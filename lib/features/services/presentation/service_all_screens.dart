@@ -68,7 +68,7 @@ class ServiceAllRequestsScreen extends ConsumerWidget {
                 topPadding +
                 (topPadding > 0 ? MediaQuery.paddingOf(context).top : 0),
             bottom:
-                AppSpacing.lg +
+                AppSpacing.gutter +
                 FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           ),
           children: [

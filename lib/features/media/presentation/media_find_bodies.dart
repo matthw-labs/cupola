@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -31,10 +32,10 @@ String findCount(int count, {required String one, required String many}) =>
 
 /// The padding under a list of results: the room the floating nav bar takes.
 EdgeInsets findListPadding(BuildContext context) => EdgeInsets.fromLTRB(
-  AppSpacing.lg,
-  AppSpacing.sm,
-  AppSpacing.lg,
-  AppSpacing.lg + FloatingNavBarMetrics.getScrollViewBottomPadding(context),
+  AppSpacing.gutter,
+  AppSpacing.m,
+  AppSpacing.gutter,
+  AppSpacing.gutter + FloatingNavBarMetrics.getScrollViewBottomPadding(context),
 );
 
 /// The connection a wall is reading, as a sentence says it (`Radarr`,
@@ -138,7 +139,7 @@ class _MediaFindLibraryBodyState<T>
                 : OutlinedButton.icon(
                     onPressed: ask,
                     icon: const Icon(
-                      Icons.search_rounded,
+                      Symbols.search_rounded,
                       size: DesignTokens.sizeIcon,
                     ),
                     label: Text('Search $name for “$asked”'),
@@ -151,7 +152,7 @@ class _MediaFindLibraryBodyState<T>
       padding: findListPadding(context),
       itemCount: found.length + 1,
       itemBuilder: (context, index) => index == 0
-          ? SearchHeading(widget.heading(found.length), top: AppSpacing.lg)
+          ? SearchHeading(widget.heading(found.length), top: AppSpacing.gutter)
           : widget.rowOf(context, found[index - 1]),
     );
   }
@@ -193,10 +194,10 @@ class MediaFindLookupBody<T> extends ConsumerWidget {
     // new question (the words changed) shows the plates.
     if (answer.isLoading && !answer.isRefreshing) {
       return ListView(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
         children: [
           ExcludeSemantics(
-            child: SearchHeading('Asking $name', top: AppSpacing.lg),
+            child: SearchHeading('Asking $name', top: AppSpacing.gutter),
           ),
           SearchRowsPending(label: 'Asking $name', rows: 4),
         ],
@@ -216,7 +217,7 @@ class MediaFindLookupBody<T> extends ConsumerWidget {
       return ListView(
         children: [
           SearchNothing(
-            icon: Icons.search_rounded,
+            icon: Symbols.search_rounded,
             title: '$name found nothing called “${query.trim()}”',
           ),
         ],
@@ -226,7 +227,7 @@ class MediaFindLookupBody<T> extends ConsumerWidget {
       padding: findListPadding(context),
       itemCount: rows.length + 1,
       itemBuilder: (context, index) => index == 0
-          ? SearchHeading(heading(rows.length), top: AppSpacing.lg)
+          ? SearchHeading(heading(rows.length), top: AppSpacing.gutter)
           : rowOf(context, rows[index - 1]),
     );
   }

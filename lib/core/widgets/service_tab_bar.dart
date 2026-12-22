@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
-import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -119,7 +118,7 @@ class ServiceTabBar extends StatelessWidget {
     final strip = SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: EdgeInsets.symmetric(
-        horizontal: _header ? AppSpacing.sm : AppSpacing.lg,
+        horizontal: _header ? AppSpacing.m : AppSpacing.gutter,
       ),
       child: Row(
         // Stretch, so every cell is the bar's full height and the whole
@@ -186,10 +185,10 @@ class ServiceTabBar extends StatelessWidget {
               Positioned.fill(
                 child: Row(
                   children: [
-                    const SizedBox(width: AppSpacing.lg),
+                    const SizedBox(width: AppSpacing.gutter),
                     _Identity(service: service),
                     ?lens,
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     Container(
                       width: 1,
                       height: 20,
@@ -200,7 +199,7 @@ class ServiceTabBar extends StatelessWidget {
                     // does not.
                     Expanded(child: strip),
                     ...actions,
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                   ],
                 ),
               ),
@@ -272,10 +271,12 @@ class _Identity extends StatelessWidget {
           child: Container(
             width: _markTile,
             height: _markTile,
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: room.fillStrong,
-              borderRadius: BorderRadius.circular(DesignTokens.radiusSm2),
-              border: Border.all(color: room.edge),
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(AppRadius.plate),
+                side: BorderSide(color: room.edge),
+              ),
             ),
             child: Icon(
               service.icon,
@@ -373,7 +374,9 @@ class _Tab extends StatelessWidget {
       child: ExcludeSemantics(
         child: InkWell(
           onTap: selected ? null : onTap,
-          borderRadius: AppRadius.borderRadiusPill,
+          customBorder: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusPill,
+          ),
           child: ConstrainedBox(
             // The floor for a touch target, even for a two-letter label.
             constraints: const BoxConstraints(minWidth: 44),
@@ -394,16 +397,18 @@ class _Tab extends StatelessWidget {
                     child: Container(
                       key: const ValueKey('service-tab-pill'),
                       height: pillHeight,
-                      decoration: BoxDecoration(
+                      decoration: ShapeDecoration(
                         color: CupolaRoom.of(context).fillStrong,
-                        borderRadius: AppRadius.borderRadiusPill,
+                        shape: RoundedSuperellipseBorder(
+                          borderRadius: AppRadius.borderRadiusPill,
+                        ),
                       ),
                     ),
                   ),
                 Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                    vertical: AppSpacing.sm,
+                    horizontal: AppSpacing.l,
+                    vertical: AppSpacing.m,
                   ),
                   child: Text(
                     tab.label,

@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 // ignore: implementation_imports
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/models/service_kpi.dart';
 import 'package:cupola/core/providers/navigation_refresh_provider.dart';
@@ -219,19 +220,19 @@ final _queries = [
 ];
 
 const _kpis = AsyncValue<List<ServiceKpi>>.data([
-  ServiceKpi(label: 'Movies', value: '1,284', icon: Icons.movie_rounded),
+  ServiceKpi(label: 'Movies', value: '1,284', icon: Symbols.movie_rounded),
   ServiceKpi(
     label: 'Monitored',
     value: '1,190',
-    icon: Icons.visibility_rounded,
+    icon: Symbols.visibility_rounded,
   ),
   ServiceKpi(
     label: 'Missing',
     value: '37',
-    icon: Icons.report_gmailerrorred_rounded,
+    icon: Symbols.report_gmailerrorred_rounded,
     tone: StatusTone.neutral,
   ),
-  ServiceKpi(label: 'Queue', value: '3', icon: Icons.download_rounded),
+  ServiceKpi(label: 'Queue', value: '3', icon: Symbols.download_rounded),
 ]);
 
 Widget _scaffold(
@@ -244,12 +245,12 @@ Widget _scaffold(
   String title = 'Movies',
   ServiceKey? service,
   bool status = true,
-  IconData emptyIcon = Icons.video_library_outlined,
+  IconData emptyIcon = Symbols.video_library_rounded,
   String? emptyMessage,
   MediaBulk<_Film>? bulk,
   bool showAppBar = true,
   double topPadding = 0,
-  IconData posterIcon = Icons.movie_outlined,
+  IconData posterIcon = Symbols.movie_rounded,
 }) {
   return MediaBrowseScaffold<_Film>(
     title: title,
@@ -1085,23 +1086,23 @@ List<Override> _selectOverrides() => [
 
 const _navDestinations = [
   FloatingNavDestination(
-    icon: Icons.home_outlined,
-    selectedIcon: Icons.home_rounded,
+    icon: Symbols.home_rounded,
+    selectedIcon: Symbols.home_rounded,
     label: 'Home',
   ),
   FloatingNavDestination(
-    icon: Icons.explore_outlined,
-    selectedIcon: Icons.explore_rounded,
+    icon: Symbols.explore_rounded,
+    selectedIcon: Symbols.explore_rounded,
     label: 'Discover',
   ),
   FloatingNavDestination(
-    icon: Icons.monitor_heart_outlined,
-    selectedIcon: Icons.monitor_heart_rounded,
+    icon: Symbols.monitor_heart_rounded,
+    selectedIcon: Symbols.monitor_heart_rounded,
     label: 'Activity',
   ),
   FloatingNavDestination(
-    icon: Icons.layers_outlined,
-    selectedIcon: Icons.layers_rounded,
+    icon: Symbols.layers_rounded,
+    selectedIcon: Symbols.layers_rounded,
     label: 'Stack',
   ),
 ];
@@ -1228,10 +1229,10 @@ MediaBulk<LidarrArtist> _partialBulk() => MediaBulk<LidarrArtist>(
   instanceId: '',
   actions: [
     for (final (label, icon) in const [
-      ('Search', Icons.search_rounded),
-      ('Monitor', Icons.visibility_rounded),
-      ('Profile', Icons.tune_rounded),
-      ('Remove', Icons.delete_outline_rounded),
+      ('Search', Symbols.search_rounded),
+      ('Monitor', Symbols.visibility_rounded),
+      ('Profile', Symbols.tune_rounded),
+      ('Remove', Symbols.delete_rounded),
     ])
       MediaBulkAction<LidarrArtist>(
         label: label,
@@ -1271,7 +1272,7 @@ Widget _filmWall({
   MediaBulk<_Film>? bulk,
   String title = 'Movies',
   FutureProvider<List<_Film>>? library,
-  IconData posterIcon = Icons.movie_outlined,
+  IconData posterIcon = Symbols.movie_rounded,
 }) => _scaffold(
   14,
   library: library ?? _shelfProvider,
@@ -1339,10 +1340,10 @@ MediaBulk<_Film> _filmBulk({ArrBulkKind kind = radarrBulkKind}) =>
       instanceId: '',
       actions: [
         for (final (label, icon) in const [
-          ('Search', Icons.search_rounded),
-          ('Monitor', Icons.visibility_rounded),
-          ('Profile', Icons.tune_rounded),
-          ('Remove', Icons.delete_outline_rounded),
+          ('Search', Symbols.search_rounded),
+          ('Monitor', Symbols.visibility_rounded),
+          ('Profile', Symbols.tune_rounded),
+          ('Remove', Symbols.delete_rounded),
         ])
           MediaBulkAction<_Film>(
             label: label,
@@ -1676,7 +1677,7 @@ void main() {
             status: false,
             sorts: false,
             cutoff: null,
-            emptyIcon: Icons.menu_book_outlined,
+            emptyIcon: Symbols.menu_book_rounded,
             emptyMessage: 'Authors are added in the service itself.',
           ),
         ]),
@@ -2209,7 +2210,7 @@ void main() {
                 wall: _filmWall(
                   title: 'TV series',
                   library: _showsProvider,
-                  posterIcon: Icons.tv_outlined,
+                  posterIcon: Symbols.tv_rounded,
                   bulk: _filmBulk(kind: sonarrBulkKind),
                 ),
               ),

@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -173,25 +174,25 @@ class _MediaEpisodeSheetState extends ConsumerState<MediaEpisodeSheet> {
                   ? null
                   : 'Previous episode, ${_codeOf(previous, episode)}',
               onPressed: previous == null ? null : () => _go(-1),
-              icon: const Icon(Icons.chevron_left_rounded),
+              icon: const Icon(Symbols.chevron_left_rounded),
             ),
             IconButton(
               tooltip: next == null
                   ? null
                   : 'Next episode, ${_codeOf(next, episode)}',
               onPressed: next == null ? null : () => _go(1),
-              icon: const Icon(Icons.chevron_right_rounded),
+              icon: const Icon(Symbols.chevron_right_rounded),
             ),
             IconButton(
               tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
               onPressed: () => Navigator.of(context).maybePop(),
-              icon: const Icon(Icons.close_rounded),
+              icon: const Icon(Symbols.close_rounded),
             ),
           ],
         ),
         if (still != null) ...[
-          const SizedBox(height: AppSpacing.sm),
-          ClipRRect(
+          const SizedBox(height: AppSpacing.m),
+          ClipRSuperellipse(
             borderRadius: BorderRadius.circular(AppRadius.door),
             child: AspectRatio(
               aspectRatio: 16 / 9,
@@ -211,7 +212,7 @@ class _MediaEpisodeSheetState extends ConsumerState<MediaEpisodeSheet> {
             ),
           ),
         ],
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         Semantics(
           header: true,
           child: Text(
@@ -232,7 +233,7 @@ class _MediaEpisodeSheetState extends ConsumerState<MediaEpisodeSheet> {
               .copyWith(color: room.inkSecondary),
         ),
         if (facts?.voteAverage case final vote?) ...[
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           Semantics(
             label:
                 'TMDB ${vote.toStringAsFixed(1)} from '
@@ -246,7 +247,7 @@ class _MediaEpisodeSheetState extends ConsumerState<MediaEpisodeSheet> {
                   vote.toStringAsFixed(1),
                   style: AppType.figure.copyWith(color: room.ink),
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 Text(
                   'TMDB\u00A0· ${countLabel(facts.voteCount, 'vote')}',
                   style: AppType.meta
@@ -261,7 +262,7 @@ class _MediaEpisodeSheetState extends ConsumerState<MediaEpisodeSheet> {
           final item?,
           final server?,
         )) ...[
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           _ServerCard(
             item: item,
             serverName: server.name,
@@ -270,7 +271,7 @@ class _MediaEpisodeSheetState extends ConsumerState<MediaEpisodeSheet> {
           ),
         ],
         if ((overview ?? '').isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           Text(overview!, style: AppType.body.copyWith(color: room.ink)),
         ],
         if (widget.operator)
@@ -286,7 +287,7 @@ class _MediaEpisodeSheetState extends ConsumerState<MediaEpisodeSheet> {
                 style: AppType.section.copyWith(color: room.ink),
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             MediaGroup(
               children: [
                 if (record.episodeFileId case final fileId?)
@@ -301,7 +302,7 @@ class _MediaEpisodeSheetState extends ConsumerState<MediaEpisodeSheet> {
                           ? null
                           : () => _search(sonarr, record.id),
                       icon: const Icon(
-                        Icons.search_rounded,
+                        Symbols.search_rounded,
                         size: DesignTokens.sizeIcon,
                       ),
                       label: Text(label),
@@ -354,7 +355,7 @@ class _MediaEpisodeSheetState extends ConsumerState<MediaEpisodeSheet> {
             season: episode.season,
             number: episode.number,
           ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
       ],
     );
   }
@@ -500,11 +501,13 @@ class _ServerCard extends StatelessWidget {
         : null;
     final progress = item.isInProgress ? item.resumeProgress : null;
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
+      padding: const EdgeInsets.all(AppSpacing.l),
+      decoration: ShapeDecoration(
         color: room.door,
-        borderRadius: BorderRadius.circular(AppRadius.door),
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.door),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -532,9 +535,9 @@ class _ServerCard extends StatelessWidget {
             ),
           ),
           if (progress != null) ...[
-            const SizedBox(height: AppSpacing.sm),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(2),
+            const SizedBox(height: AppSpacing.m),
+            ClipRSuperellipse(
+              borderRadius: BorderRadius.circular(AppRadius.pill),
               child: LinearProgressIndicator(
                 value: progress,
                 minHeight: 4,
@@ -543,7 +546,7 @@ class _ServerCard extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           FilledButton(
             onPressed: onPlay,
             style: mediaLeadStyle(context, light),
@@ -551,7 +554,8 @@ class _ServerCard extends StatelessWidget {
               children: [
                 Expanded(child: Text(item.isInProgress ? 'Resume' : 'Play')),
                 const Icon(
-                  Icons.play_arrow_rounded,
+                  Symbols.play_arrow_rounded,
+                  fill: 1,
                   size: DesignTokens.sizeIcon,
                 ),
               ],
@@ -628,17 +632,19 @@ class _FileRow extends ConsumerWidget {
           Container(
             width: 32,
             height: 32,
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: room.fillControl,
-              borderRadius: BorderRadius.circular(AppRadius.thumb),
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(AppRadius.thumb),
+              ),
             ),
             child: Icon(
-              Icons.folder_outlined,
+              Symbols.folder_rounded,
               size: DesignTokens.sizeIcon,
               color: room.inkSecondary,
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -647,10 +653,10 @@ class _FileRow extends ConsumerWidget {
                   qualityWords(file.qualityName ?? ''),
                   style: AppType.row.copyWith(color: room.ink),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.x2s),
                 MachineName.fileInFull(file.relativePath),
                 if (line.isNotEmpty) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpacing.x2s),
                   Text(
                     line,
                     style: AppType.meta

@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/status/media_status.dart';
@@ -40,16 +41,16 @@ Widget _phone(Widget child) => Builder(
 Widget _radarrBody({double offset = 72}) => SafeArea(
   child: ListView(
     controller: ScrollController(initialScrollOffset: offset),
-    padding: const EdgeInsets.only(top: _tabTop, bottom: AppSpacing.xl),
+    padding: const EdgeInsets.only(top: _tabTop, bottom: AppSpacing.x2l),
     children: [
       const SectionHeader(title: 'Recently added'),
       SizedBox(
         height: 165,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           itemCount: 5,
-          separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
+          separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.l),
           itemBuilder: (_, _) => ClipRRect(
             borderRadius: BorderRadius.circular(12),
             child: Image(
@@ -61,7 +62,7 @@ Widget _radarrBody({double offset = 72}) => SafeArea(
           ),
         ),
       ),
-      const SizedBox(height: AppSpacing.lg),
+      const SizedBox(height: AppSpacing.gutter),
       const SectionHeader(title: 'Queue'),
       for (final (name, progress) in const [
         ('Nosferatu.1922.1080p.BluRay.x264-GROUP', 0.63),
@@ -99,19 +100,19 @@ Widget _truenasSection() => AmbientScaffold(
   accent: ServiceKey.truenas.accent,
   appBar: const GlassAppBar(title: Text('TrueNAS')),
   body: ListView(
-    padding: const EdgeInsets.all(AppSpacing.lg),
+    padding: const EdgeInsets.all(AppSpacing.gutter),
     children: const [
       ServiceRecordRow(
-        icon: Icons.storage_rounded,
+        icon: Symbols.storage_rounded,
         tone: StatusTone.success,
         title: 'tank',
         detail: 'RAIDZ2 · 6 disks · 41% used',
         trailing: 'Online',
         semanticLabel: 'tank, Online, RAIDZ2, 6 disks, 41% used',
       ),
-      SizedBox(height: AppSpacing.sm),
+      SizedBox(height: AppSpacing.m),
       ServiceRecordRow(
-        icon: Icons.warning_amber_rounded,
+        icon: Symbols.warning_amber_rounded,
         tone: StatusTone.warning,
         title: 'archive',
         detail: 'Mirror · 2 disks · one disk reporting errors',
@@ -130,7 +131,7 @@ Widget _scrolledUnderBar() => AmbientScaffold(
   appBar: const GlassAppBar(title: Text('Settings')),
   body: ListView(
     controller: ScrollController(initialScrollOffset: 44),
-    padding: const EdgeInsets.all(AppSpacing.lg),
+    padding: const EdgeInsets.all(AppSpacing.gutter),
     children: [
       for (final (title, detail) in const [
         ('Region', 'Italy (IT)'),
@@ -142,14 +143,14 @@ Widget _scrolledUnderBar() => AmbientScaffold(
         ('Trusted certificates', 'Pinned by address, not by service'),
       ]) ...[
         ServiceRecordRow(
-          icon: Icons.tune_rounded,
+          icon: Symbols.tune_rounded,
           tone: StatusTone.neutral,
           title: title,
           detail: detail,
           trailing: '',
           semanticLabel: '$title, $detail',
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
       ],
     ],
   ),

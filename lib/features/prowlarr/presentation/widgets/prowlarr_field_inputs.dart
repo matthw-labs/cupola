@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/service_theme.dart';
@@ -89,7 +90,7 @@ class ProwlarrFieldsSection extends StatelessWidget {
           if (group.section != null) ProwlarrSectionLabel(text: group.section!),
           for (final field in group.fields)
             Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              padding: const EdgeInsets.only(bottom: AppSpacing.l),
               child: ProwlarrFieldInput(
                 field: field,
                 value: values[field.name],
@@ -150,6 +151,7 @@ class ProwlarrFieldInput extends StatelessWidget {
     }
     if (field.isSelect) {
       return DropdownButtonFormField<int>(
+        icon: const Icon(Symbols.arrow_drop_down_rounded),
         // Seeded (and normalised) by the form state, so the value is always one
         // of the options below: a stray one would make the dropdown assert.
         initialValue: value is int ? value : field.selectOptions.first.value,
@@ -248,7 +250,9 @@ class _PasswordInputState extends State<_PasswordInput> {
         isDense: true,
         suffixIcon: IconButton(
           icon: Icon(
-            _obscured ? Icons.visibility_rounded : Icons.visibility_off_rounded,
+            _obscured
+                ? Symbols.visibility_rounded
+                : Symbols.visibility_off_rounded,
             size: DesignTokens.sizeIcon,
           ),
           tooltip: _obscured ? 'Show' : 'Hide',
@@ -273,10 +277,12 @@ class _FieldInfo extends StatelessWidget {
     if (body.isEmpty && field.helpText == null) return const SizedBox.shrink();
 
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
+      padding: const EdgeInsets.all(AppSpacing.l),
+      decoration: ShapeDecoration(
         color: colorScheme.surfaceContainerHighest,
-        borderRadius: AppRadius.borderRadiusMd,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -309,7 +315,7 @@ class ProwlarrSectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.only(bottom: AppSpacing.m),
       child: Text(
         text,
         style: Theme.of(context).textTheme.titleSmall!.weight(FontWeight.w600),
@@ -338,19 +344,21 @@ class ProwlarrMessageBanner extends StatelessWidget {
       _ => ServiceKey.prowlarr.accent,
     };
     return Container(
-      margin: const EdgeInsets.only(bottom: AppSpacing.md),
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
+      margin: const EdgeInsets.only(bottom: AppSpacing.l),
+      padding: const EdgeInsets.all(AppSpacing.l),
+      decoration: ShapeDecoration(
         color: accent.withValues(alpha: 0.1),
-        borderRadius: AppRadius.borderRadiusMd,
-        border: Border.all(color: accent.withValues(alpha: 0.4)),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+          side: BorderSide(color: accent.withValues(alpha: 0.4)),
+        ),
       ),
       child: Row(
         children: [
           // The banner rides in a form sheet; the glyph is measured against
           // its 10% wash over the sheet's container.
           Icon(
-            Icons.info_outline_rounded,
+            Symbols.info_rounded,
             size: DesignTokens.sizeIconXs,
             color: ServiceTheme.onTint(
               accent,
@@ -358,7 +366,7 @@ class ProwlarrMessageBanner extends StatelessWidget {
               tintAlpha: 0.1,
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Expanded(
             child: Text(
               prowlarrPlainText(message),

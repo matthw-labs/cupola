@@ -78,9 +78,9 @@ void main() {
     };
     final brand = RegExp(
       r'\bbrandAccent\b|DesignTokens\.colorService[A-Z]\w*|'
-      r'AppColors\.(?:seerr|radarr|sonarr|lidarr|qbittorrent|transmission|'
+      r'AppColors\.(?:seerr|radarr|sonarr|lidarr|qbittorrent|transmission|deluge|'
       r'nginxProxyManager|bazarr|truenas|dockge|prowlarr|readarr|sabnzbd|'
-      r'nzbget|unraid|jellyfin|plex|emby)\b',
+      r'nzbget|unraid|jellyfin|plex|emby|tracearr)\b',
     );
     final offenders = <String>[];
     for (final file in libFiles) {

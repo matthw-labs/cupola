@@ -162,19 +162,19 @@ class CalendarRow extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: AppType.row.copyWith(color: room.ink),
         ),
-        const SizedBox(height: 3),
+        const SizedBox(height: AppSpacing.x2s),
         status,
-        if (third != null) ...[const SizedBox(height: 3), third],
+        if (third != null) ...[const SizedBox(height: AppSpacing.x2s), third],
         if (progress != null) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           // The time keeps at most 70% of the line, so a narrow row or a
           // large reading size cuts it rather than overflowing.
           LayoutBuilder(
             builder: (context, box) => Row(
               children: [
                 Expanded(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(1.5),
+                  child: ClipRSuperellipse(
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
                     child: LinearProgressIndicator(
                       value: progress.clamp(0, 1).toDouble(),
                       minHeight: 3,
@@ -184,7 +184,7 @@ class CalendarRow extends StatelessWidget {
                   ),
                 ),
                 if (state.finishesAt case final at?) ...[
-                  const SizedBox(width: AppSpacing.md),
+                  const SizedBox(width: AppSpacing.l),
                   ConstrainedBox(
                     constraints: BoxConstraints(maxWidth: box.maxWidth * 0.7),
                     child: Text(
@@ -205,7 +205,7 @@ class CalendarRow extends StatelessWidget {
       ],
     );
     final size = _requester ? _posterLarge : _poster;
-    final poster = ClipRRect(
+    final poster = ClipRSuperellipse(
       borderRadius: BorderRadius.circular(AppRadius.thumb),
       child: SizedBox.fromSize(
         size: event.kind == CalendarKind.album ? Size.square(size.width) : size,
@@ -222,7 +222,7 @@ class CalendarRow extends StatelessWidget {
       body = Row(
         children: [
           poster,
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           Expanded(child: words),
         ],
       );
@@ -231,12 +231,12 @@ class CalendarRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(leadWords, style: AppType.label.copyWith(color: room.ink)),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               poster,
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(child: words),
             ],
           ),
@@ -285,9 +285,9 @@ class CalendarRow extends StatelessWidget {
                     ],
                   ),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           SizedBox(width: 40, child: Center(child: poster)),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           Expanded(child: words),
         ],
       );
@@ -302,8 +302,8 @@ class CalendarRow extends StatelessWidget {
         child: Padding(
           // The Home's slab has its own margin; the row does not add one.
           padding: EdgeInsets.symmetric(
-            horizontal: _home ? 0 : AppSpacing.lg,
-            vertical: AppSpacing.md,
+            horizontal: _home ? 0 : AppSpacing.gutter,
+            vertical: AppSpacing.l,
           ),
           child: body,
         ),
@@ -384,16 +384,16 @@ class CalendarDayGroup extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.xl,
-            AppSpacing.lg,
-            AppSpacing.sm,
+            AppSpacing.gutter,
+            AppSpacing.x2l,
+            AppSpacing.gutter,
+            AppSpacing.m,
           ),
           child: Semantics(
             header: true,
             child: Wrap(
               crossAxisAlignment: WrapCrossAlignment.end,
-              spacing: AppSpacing.sm,
+              spacing: AppSpacing.m,
               children: [
                 Text(
                   calendarDayName(day, now),
@@ -412,13 +412,15 @@ class CalendarDayGroup extends StatelessWidget {
               ? Duration.zero
               : AppAnimation.standard,
           curve: AppAnimation.standardCurve,
-          margin: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          margin: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: room.slab,
-            borderRadius: BorderRadius.circular(AppRadius.group),
-            border: Border.all(
-              color: highlighted ? room.inkSecondary : room.hair,
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(AppRadius.group),
+              side: BorderSide(
+                color: highlighted ? room.inkSecondary : room.hair,
+              ),
             ),
           ),
           child: Column(
@@ -460,15 +462,15 @@ class CalendarQuietLine extends StatelessWidget {
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.xl,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.x2l,
+        AppSpacing.gutter,
         0,
       ),
       child: Row(
         children: [
           dash(18),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           // The words take what they need, the dashes what is left.
           Flexible(
             flex: 4,
@@ -477,7 +479,7 @@ class CalendarQuietLine extends StatelessWidget {
               style: AppType.meta.copyWith(color: room.inkTertiary),
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Expanded(
             child: SizedBox(
               height: 1,
@@ -545,10 +547,12 @@ class _Initials extends StatelessWidget {
         .map((word) => word[0].toUpperCase())
         .join();
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.raised,
-        border: Border.all(color: room.hair),
-        borderRadius: BorderRadius.circular(AppRadius.thumb),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.thumb),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xs),

@@ -1,0 +1,282 @@
+[
+  {
+    "Created": 1797887687,
+    "Health": {
+      "FailingStreak": 0,
+      "Status": "healthy"
+    },
+    "Image": "nginx:alpine",
+    "Names": [
+      "/pt-media-web-1"
+    ],
+    "Ports": [
+      {
+        "IP": "",
+        "PrivatePort": 80,
+        "Type": "tcp"
+      }
+    ],
+    "State": "running",
+    "Status": "Up 5 minutes (healthy)",
+    "Id": "ed2621b741f8",
+    "Labels": {
+      "com.docker.compose.project": "pt-media",
+      "com.docker.compose.service": "web",
+      "com.docker.compose.container-number": "1"
+    }
+  },
+  {
+    "Created": 1797887687,
+    "Health": {
+      "FailingStreak": 0,
+      "Status": "none"
+    },
+    "Image": "busybox:latest",
+    "Names": [
+      "/pt-media-worker-1"
+    ],
+    "Ports": [],
+    "State": "running",
+    "Status": "Up Less than a second",
+    "Id": "b2ab554469c2",
+    "Labels": {
+      "com.docker.compose.project": "pt-media",
+      "com.docker.compose.service": "worker",
+      "com.docker.compose.container-number": "1"
+    }
+  },
+  {
+    "Created": 1797887645,
+    "Health": {
+      "FailingStreak": 0,
+      "Status": "none"
+    },
+    "Image": "getarcaneapp/manager:v2.17.3",
+    "Names": [
+      "/arcane2"
+    ],
+    "Ports": [
+      {
+        "IP": "127.0.0.1",
+        "PrivatePort": 3552,
+        "PublicPort": 3553,
+        "Type": "tcp"
+      }
+    ],
+    "State": "running",
+    "Status": "Up 6 minutes",
+    "Id": "2b1474bf51dc",
+    "Labels": {}
+  },
+  {
+    "Created": 1797887584,
+    "Health": {
+      "FailingStreak": 145,
+      "Status": "unhealthy"
+    },
+    "Image": "busybox:latest",
+    "Names": [
+      "/pt-lab-sick-1"
+    ],
+    "Ports": [],
+    "State": "running",
+    "Status": "Up 7 minutes (unhealthy)",
+    "Id": "babdae5d95cf",
+    "Labels": {
+      "com.docker.compose.project": "pt-lab",
+      "com.docker.compose.service": "sick",
+      "com.docker.compose.container-number": "1"
+    }
+  },
+  {
+    "Created": 1797887584,
+    "Health": {
+      "FailingStreak": 0,
+      "Status": "none"
+    },
+    "Image": "busybox:latest",
+    "Names": [
+      "/pt-lab-crash-1"
+    ],
+    "Ports": [],
+    "State": "exited",
+    "Status": "Exited (3) 7 minutes ago",
+    "Id": "73c36d1d3d2c",
+    "Labels": {
+      "com.docker.compose.project": "pt-lab",
+      "com.docker.compose.service": "crash",
+      "com.docker.compose.container-number": "1"
+    }
+  },
+  {
+    "Created": 1797887498,
+    "Health": {
+      "FailingStreak": 0,
+      "Status": "healthy"
+    },
+    "Image": "moghtech/komodo-periphery:2",
+    "Names": [
+      "/lab-periphery-1"
+    ],
+    "Ports": [
+      {
+        "IP": "",
+        "PrivatePort": 8120,
+        "Type": "tcp"
+      }
+    ],
+    "State": "running",
+    "Status": "Up 8 minutes (healthy)",
+    "Id": "2493aa0c0b15",
+    "Labels": {
+      "com.docker.compose.project": "lab",
+      "com.docker.compose.service": "periphery",
+      "com.docker.compose.container-number": "1"
+    }
+  },
+  {
+    "Created": 1797887498,
+    "Health": {
+      "FailingStreak": 0,
+      "Status": "healthy"
+    },
+    "Image": "moghtech/komodo-core:2",
+    "Names": [
+      "/lab-komodo-1"
+    ],
+    "Ports": [
+      {
+        "IP": "127.0.0.1",
+        "PrivatePort": 9120,
+        "PublicPort": 9120,
+        "Type": "tcp"
+      }
+    ],
+    "State": "running",
+    "Status": "Up 8 minutes (healthy)",
+    "Id": "e15c0c93d961",
+    "Labels": {
+      "com.docker.compose.project": "lab",
+      "com.docker.compose.service": "komodo",
+      "com.docker.compose.container-number": "1"
+    }
+  },
+  {
+    "Created": 1797887474,
+    "Health": {
+      "FailingStreak": 0,
+      "Status": "none"
+    },
+    "Image": "getarcaneapp/manager:latest",
+    "Names": [
+      "/lab-arcane-1"
+    ],
+    "Ports": [
+      {
+        "IP": "127.0.0.1",
+        "PrivatePort": 3552,
+        "PublicPort": 3552,
+        "Type": "tcp"
+      }
+    ],
+    "State": "running",
+    "Status": "Up 9 minutes",
+    "Id": "f4c89b394f06",
+    "Labels": {
+      "com.docker.compose.project": "lab",
+      "com.docker.compose.service": "arcane",
+      "com.docker.compose.container-number": "1"
+    }
+  },
+  {
+    "Created": 1797887449,
+    "Health": {
+      "FailingStreak": 0,
+      "Status": "healthy"
+    },
+    "Image": "fnsys/dockhand:latest",
+    "Names": [
+      "/lab-dockhand-1"
+    ],
+    "Ports": [
+      {
+        "IP": "127.0.0.1",
+        "PrivatePort": 3000,
+        "PublicPort": 3100,
+        "Type": "tcp"
+      }
+    ],
+    "State": "running",
+    "Status": "Up 9 minutes (healthy)",
+    "Id": "c1274f00f099",
+    "Labels": {
+      "com.docker.compose.project": "lab",
+      "com.docker.compose.service": "dockhand",
+      "com.docker.compose.container-number": "1"
+    }
+  },
+  {
+    "Created": 1797887449,
+    "Health": {
+      "FailingStreak": 0,
+      "Status": "none"
+    },
+    "Image": "portainer/portainer-ce:latest",
+    "Names": [
+      "/lab-portainer-1"
+    ],
+    "Ports": [
+      {
+        "IP": "",
+        "PrivatePort": 8000,
+        "Type": "tcp"
+      },
+      {
+        "IP": "127.0.0.1",
+        "PrivatePort": 9000,
+        "PublicPort": 9000,
+        "Type": "tcp"
+      },
+      {
+        "IP": "127.0.0.1",
+        "PrivatePort": 9443,
+        "PublicPort": 9443,
+        "Type": "tcp"
+      }
+    ],
+    "State": "running",
+    "Status": "Up 9 minutes",
+    "Id": "7e4fc569e540",
+    "Labels": {
+      "com.docker.compose.project": "lab",
+      "com.docker.compose.service": "portainer",
+      "com.docker.compose.container-number": "1"
+    }
+  },
+  {
+    "Created": 1797887449,
+    "Health": {
+      "FailingStreak": 0,
+      "Status": "none"
+    },
+    "Image": "mongo:7",
+    "Names": [
+      "/lab-mongo-1"
+    ],
+    "Ports": [
+      {
+        "IP": "",
+        "PrivatePort": 27017,
+        "Type": "tcp"
+      }
+    ],
+    "State": "running",
+    "Status": "Up 9 minutes",
+    "Id": "aec99f740116",
+    "Labels": {
+      "com.docker.compose.project": "lab",
+      "com.docker.compose.service": "mongo",
+      "com.docker.compose.container-number": "1"
+    }
+  }
+]

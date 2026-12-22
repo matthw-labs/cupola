@@ -110,7 +110,7 @@ void main() {
           (HomeMode.at(width) == HomeMode.single
               ? AppBreakpoints.wellInset(width)
               : 0) +
-          AppSpacing.lg;
+          AppSpacing.gutter;
       final heading = find.text(HomeModule.trending.label);
       expect(heading, findsOneWidget);
       expect(tester.getTopLeft(heading).dx, line);

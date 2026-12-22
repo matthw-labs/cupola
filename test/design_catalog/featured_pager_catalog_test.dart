@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/title_light.dart';
 import 'package:cupola/core/widgets/ambient_background.dart';
@@ -43,7 +44,7 @@ final _resume = FeaturedPage(
   art: _art,
   label: 'Cosmos Laundromat, continue watching, S2 E3, 5 min left',
   onOpen: _none,
-  lead: const FeaturedAction('Resume', _none, icon: Icons.play_arrow_rounded),
+  lead: const FeaturedAction('Resume', _none, icon: Symbols.play_arrow_rounded),
   second: const FeaturedAction('Details', _none),
   light: _lights[0],
 );
@@ -54,7 +55,7 @@ final _arrival = FeaturedPage(
   art: _art,
   label: 'Spring, new on your server, 2 h ago, Radarr 4K',
   onOpen: _none,
-  lead: const FeaturedAction('Play', _none, icon: Icons.play_arrow_rounded),
+  lead: const FeaturedAction('Play', _none, icon: Symbols.play_arrow_rounded),
   second: const FeaturedAction('Details', _none),
   light: _lights[1],
 );

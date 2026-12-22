@@ -53,7 +53,7 @@ class NpmAdvancedConfigScreen extends ConsumerWidget {
         final host = all.where((h) => h.id == hostId).firstOrNull;
         if (host == null) {
           return const Padding(
-            padding: EdgeInsets.all(AppSpacing.lg),
+            padding: EdgeInsets.all(AppSpacing.gutter),
             child: Text('This proxy host is no longer on Nginx Proxy Manager.'),
           );
         }
@@ -203,10 +203,10 @@ class _AdvancedEditorState extends ConsumerState<_AdvancedEditor> {
         : _controller.text.trim().split('\n').length;
     return ListView(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.md,
-        AppSpacing.lg,
-        AppSpacing.xxl,
+        AppSpacing.gutter,
+        AppSpacing.l,
+        AppSpacing.gutter,
+        AppSpacing.x3l,
       ),
       children: [
         Text(
@@ -216,7 +216,7 @@ class _AdvancedEditorState extends ConsumerState<_AdvancedEditor> {
             color: colorScheme.onSurfaceVariant,
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         TextField(
           controller: _controller,
           minLines: 12,
@@ -235,18 +235,22 @@ class _AdvancedEditorState extends ConsumerState<_AdvancedEditor> {
             hintText: '# nothing yet',
             filled: true,
             fillColor: colorScheme.surface,
-            contentPadding: const EdgeInsets.all(14),
-            border: OutlineInputBorder(
-              borderRadius: AppRadius.borderRadiusMd,
+            contentPadding: const EdgeInsets.all(AppSpacing.slabY),
+            border: ShapedInputBorder(
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+              ),
               borderSide: BorderSide(color: colorScheme.outlineVariant),
             ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: AppRadius.borderRadiusMd,
+            enabledBorder: ShapedInputBorder(
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+              ),
               borderSide: BorderSide(color: colorScheme.outlineVariant),
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         Text(
           'No validation, no autocomplete, no formatter. Cupola cannot tell '
           'you a line is wrong before you save it.',
@@ -255,13 +259,13 @@ class _AdvancedEditorState extends ConsumerState<_AdvancedEditor> {
           ),
         ),
         if (_nginxError.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           _NginxVerdict(
             message: _nginxError,
             domain: widget.host.primaryDomain,
           ),
         ],
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         Row(
           children: [
             Expanded(
@@ -275,7 +279,7 @@ class _AdvancedEditorState extends ConsumerState<_AdvancedEditor> {
                 child: const Text('Revert to the block I opened'),
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             Expanded(
               // Gated on the account's scope, and still `null` while there
               // is nothing to save. That is a different reason, and the
@@ -331,11 +335,13 @@ class _NginxVerdict extends StatelessWidget {
       label: 'nginx refused this block. $domain is not being served. $message',
       child: ExcludeSemantics(
         child: Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
+          padding: const EdgeInsets.all(AppSpacing.l),
+          decoration: ShapeDecoration(
             color: tone.withValues(alpha: 0.12),
-            borderRadius: AppRadius.borderRadiusMd,
-            border: Border.all(color: tone.withValues(alpha: 0.45)),
+            shape: RoundedSuperellipseBorder(
+              borderRadius: AppRadius.borderRadiusControl,
+              side: BorderSide(color: tone.withValues(alpha: 0.45)),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -347,7 +353,7 @@ class _NginxVerdict extends StatelessWidget {
                   color: colorScheme.onSurface,
                 ),
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
               SelectableText(
                 message,
                 style: theme.textTheme.bodySmall!.mono.copyWith(color: tone),

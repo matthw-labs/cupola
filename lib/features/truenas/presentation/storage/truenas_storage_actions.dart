@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/app_dialog.dart';
 import 'package:cupola/features/truenas/presentation/storage/truenas_storage_providers.dart';
@@ -21,7 +22,7 @@ Future<bool> confirmStartScrub(BuildContext context, String poolName) async {
         'adds disk load, but is safe to run.',
     confirmLabel: 'Start scrub',
     enterConfirms: true,
-    icon: Icons.cleaning_services_rounded,
+    icon: Symbols.cleaning_services_rounded,
   );
   return result.confirmed && context.mounted;
 }
@@ -89,7 +90,7 @@ Future<void> cancelPoolScrub(
     message: 'The next scrub starts from the beginning.',
     confirmLabel: 'Cancel scrub',
     cancelLabel: 'Keep scrubbing',
-    icon: Icons.stop_circle_outlined,
+    icon: Symbols.stop_circle_rounded,
   );
   if (!result.confirmed || !context.mounted) return;
   await runTrueNasAction(

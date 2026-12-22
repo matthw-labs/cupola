@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
 import 'package:cupola/core/lifecycle/gated_poll.dart';
 import 'package:cupola/core/providers/navigation_refresh_provider.dart';
+import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/home/data/home_layout_provider.dart';
 import 'package:cupola/features/home/data/stack_lights.dart';
 import 'package:cupola/features/home/data/storage.dart';
@@ -44,6 +45,7 @@ const homeLivePollId = 'home.live';
 final List<ProviderOrFamily> homeDownloadsSources = [
   allTorrentsProvider,
   transmissionTorrentsProvider,
+  delugeSnapshotProvider,
   sabnzbdQueueProvider,
   nzbgetQueueProvider,
   nzbgetStatusProvider,
@@ -56,6 +58,7 @@ final List<ProviderOrFamily> homeDownloadsSources = [
 final List<ProviderOrFamily> downloadClientLists = [
   allTorrentsProvider,
   transmissionTorrentsProvider,
+  delugeSnapshotProvider,
   sabnzbdQueueProvider,
   nzbgetQueueProvider,
   nzbgetStatusProvider,

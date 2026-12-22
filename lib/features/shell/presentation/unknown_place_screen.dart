@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/widgets/app_empty_state.dart';
@@ -17,7 +18,7 @@ class UnknownPlaceScreen extends StatelessWidget {
       body: SafeArea(
         child: Center(
           child: AppEmptyState(
-            icon: Icons.explore_off_outlined,
+            icon: Symbols.explore_off_rounded,
             title: "This page isn't in Cupola",
             message: 'The link may come from an older version of the app.',
             action: FilledButton(

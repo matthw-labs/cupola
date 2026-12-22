@@ -322,6 +322,12 @@ const _exceptions = <String, ({int count, String reason})>{
         'The agent lens goes back to the hub when the connection is pointed '
         'elsewhere; the route moving reaches the same hub and keeps it.',
   ),
+  'lib/features/containers/presentation/containers_provider.dart  .url': (
+    count: 1,
+    reason:
+        'The host lens goes back to every host when the connection is pointed '
+        'elsewhere; the route moving reaches the same manager and keeps it.',
+  ),
   'lib/features/settings/data/connection_reach_provider.dart  .url': (
     count: 4,
     reason:

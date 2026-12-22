@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -95,7 +96,7 @@ class NpmOverviewScreen extends StatelessWidget {
         ServiceOverviewPlaced.across(child: const NpmDefaultAdminWarning()),
         ServiceOverviewPlaced.across(child: const NpmCapabilityBannerSlot()),
         ServiceOverviewPlaced.across(
-          child: const SizedBox(height: AppSpacing.sm),
+          child: const SizedBox(height: AppSpacing.m),
         ),
         const _NeedsAttentionSection(),
         const _ProxyHostsSection(),
@@ -156,7 +157,7 @@ class _NeedsAttentionSection extends ConsumerWidget {
         // A resting state wears no alarm chrome: nothing is wrong, and saying
         // so is not an error state.
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.check_circle_outline_rounded,
+          icon: Symbols.check_circle_rounded,
           label: 'Every host is serving and no certificate is due',
         ),
         data: (data) => Column(
@@ -231,7 +232,7 @@ class _ProxyHostsSection extends ConsumerWidget {
         skeleton: const ServiceOverviewRowsSkeleton(rows: 3),
         isEmpty: (data) => data.isEmpty,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.alt_route_rounded,
+          icon: Symbols.alt_route_rounded,
           label: 'No proxy hosts configured',
         ),
         data: (data) => Column(
@@ -308,7 +309,7 @@ class _CertificatesSection extends ConsumerWidget {
         skeleton: const ServiceOverviewRowsSkeleton(rows: 2),
         isEmpty: (data) => data.isEmpty,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.lock_outline_rounded,
+          icon: Symbols.lock_rounded,
           label: 'No certificates yet',
         ),
         data: (data) => Column(

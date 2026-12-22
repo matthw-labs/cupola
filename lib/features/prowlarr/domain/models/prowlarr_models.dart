@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
 
@@ -685,28 +686,28 @@ enum ProwlarrProviderKind {
     path: 'applications',
     title: 'Apps',
     singular: 'app',
-    icon: Icons.apps_rounded,
+    icon: Symbols.apps_rounded,
     routeSegment: 'apps',
   ),
   downloadClient(
     path: 'downloadclient',
     title: 'Download clients',
     singular: 'download client',
-    icon: Icons.download_rounded,
+    icon: Symbols.download_rounded,
     routeSegment: 'download-clients',
   ),
   notification(
     path: 'notification',
     title: 'Notifications',
     singular: 'notification',
-    icon: Icons.notifications_active_outlined,
+    icon: Symbols.notifications_active_rounded,
     routeSegment: 'notifications',
   ),
   indexerProxy(
     path: 'indexerproxy',
     title: 'Indexer proxies',
     singular: 'indexer proxy',
-    icon: Icons.vpn_lock_rounded,
+    icon: Symbols.vpn_lock_rounded,
     routeSegment: 'proxies',
   );
 

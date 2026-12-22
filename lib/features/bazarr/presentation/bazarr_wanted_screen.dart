@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -330,11 +331,11 @@ class _BazarrWantedTabState extends ConsumerState<_BazarrWantedTab> {
         controller: _scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg + ServiceTabWell.insetOf(context),
-          vertical: AppSpacing.md,
+          horizontal: AppSpacing.gutter + ServiceTabWell.insetOf(context),
+          vertical: AppSpacing.l,
         ),
         itemCount: header + _items.length + (hasMore || footerError ? 1 : 0),
-        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.m),
         itemBuilder: (context, index) {
           // The rows stay up under the line: a failed pull or page says so
           // rather than leaving the list to look current.
@@ -343,7 +344,7 @@ class _BazarrWantedTabState extends ConsumerState<_BazarrWantedTab> {
           if (rowIndex >= _items.length) {
             if (footerError) return _failureLine();
             return Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
               child: Center(
                 child: _loadingMore
                     ? const CircularProgressIndicator(strokeWidth: 2.4)
@@ -381,24 +382,32 @@ class _BazarrWantedRow extends StatelessWidget {
 
     return Material(
       color: colorScheme.surface,
-      borderRadius: AppRadius.borderRadiusMd,
+      shape: RoundedSuperellipseBorder(
+        borderRadius: AppRadius.borderRadiusControl,
+      ),
       child: InkWell(
-        borderRadius: AppRadius.borderRadiusMd,
+        customBorder: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
         onTap: () => _openDetail(context, item),
         child: Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            border: Border.all(color: colorScheme.outlineVariant),
-            borderRadius: AppRadius.borderRadiusMd,
+          padding: const EdgeInsets.all(AppSpacing.l),
+          decoration: ShapeDecoration(
+            shape: RoundedSuperellipseBorder(
+              borderRadius: AppRadius.borderRadiusControl,
+              side: BorderSide(color: colorScheme.outlineVariant),
+            ),
           ),
           child: Row(
             children: [
               Container(
                 width: 38,
                 height: 38,
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: colorScheme.surfaceContainerHighest,
-                  borderRadius: AppRadius.borderRadiusSm,
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: AppRadius.borderRadiusChip,
+                  ),
                 ),
                 alignment: Alignment.center,
                 child: Text(
@@ -406,7 +415,7 @@ class _BazarrWantedRow extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -431,15 +440,17 @@ class _BazarrWantedRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm,
-                  vertical: 3,
+                  horizontal: AppSpacing.m,
+                  vertical: AppSpacing.xs,
                 ),
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: ServiceKey.bazarr.accent.withValues(alpha: 0.12),
-                  borderRadius: AppRadius.borderRadiusSm,
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: AppRadius.borderRadiusChip,
+                  ),
                 ),
                 child: Text(
                   langCodes.isNotEmpty ? langCodes : 'Wanted',
@@ -482,14 +493,14 @@ class _BazarrWantedShimmerList extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView.separated(
       padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg + ServiceTabWell.insetOf(context),
-        vertical: AppSpacing.md,
+        horizontal: AppSpacing.gutter + ServiceTabWell.insetOf(context),
+        vertical: AppSpacing.l,
       ),
       itemCount: 6,
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.m),
       itemBuilder: (_, _) => ShimmerPlaceholder(
         height: 64,
-        borderRadius: AppRadius.borderRadiusMd,
+        borderRadius: AppRadius.borderRadiusControl,
       ),
     );
   }
@@ -505,16 +516,17 @@ class _BazarrWantedEmpty extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
+        padding: const EdgeInsets.all(AppSpacing.x2l),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.check_circle_outline_rounded,
+              Symbols.check_circle_rounded,
+              opticalSize: DesignTokens.sizeIconXl,
               size: DesignTokens.sizeIconXl,
               color: statusToneColor(colorScheme, StatusTone.success),
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             Text(
               label,
               textAlign: TextAlign.center,

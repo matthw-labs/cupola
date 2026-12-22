@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/models/service_kpi.dart';
 import 'package:cupola/core/status/media_status.dart';
@@ -11,8 +11,12 @@ import 'package:cupola/features/services/domain/service_signal.dart';
 ServiceSignal? _single(List<ServiceKpi> kpis) =>
     resolveServiceSignalPair(kpis)?.primary;
 
-ServiceKpi _kpi(String label, String value, {StatusTone? tone}) =>
-    ServiceKpi(label: label, value: value, icon: Icons.circle, tone: tone);
+ServiceKpi _kpi(String label, String value, {StatusTone? tone}) => ServiceKpi(
+  label: label,
+  value: value,
+  icon: Symbols.circle_rounded,
+  tone: tone,
+);
 
 void main() {
   group('the matrix line of a Sonarr or Lidarr card', () {
@@ -211,12 +215,12 @@ void _twoFigures() {
         const ServiceKpi(
           label: 'Movies',
           value: '2038',
-          icon: Icons.movie_rounded,
+          icon: Symbols.movie_rounded,
         ),
         const ServiceKpi(
           label: 'Missing',
           value: '34',
-          icon: Icons.report_gmailerrorred_rounded,
+          icon: Symbols.report_gmailerrorred_rounded,
           tone: StatusTone.neutral,
         ),
       ];
@@ -232,13 +236,13 @@ void _twoFigures() {
         const ServiceKpi(
           label: 'Wanted',
           value: '47',
-          icon: Icons.subtitles_rounded,
+          icon: Symbols.subtitles_rounded,
           tone: StatusTone.neutral,
         ),
         const ServiceKpi(
           label: 'Status',
           value: 'API key rejected',
-          icon: Icons.error_outline_rounded,
+          icon: Symbols.error_rounded,
           tone: StatusTone.warning,
         ),
       ];
@@ -255,7 +259,7 @@ void _twoFigures() {
         const ServiceKpi(
           label: 'Download',
           value: '12.4 MB/\u2060s',
-          icon: Icons.download_rounded,
+          icon: Symbols.download_rounded,
           tone: StatusTone.info,
         ),
       ])!;
@@ -270,14 +274,14 @@ void _twoFigures() {
 
     test('ranking is flagged first, then the builder\'s own order', () {
       final ranked = rankServiceKpis([
-        const ServiceKpi(label: 'A', value: '1', icon: Icons.abc),
+        const ServiceKpi(label: 'A', value: '1', icon: Symbols.abc_rounded),
         const ServiceKpi(
           label: 'B',
           value: '2',
-          icon: Icons.abc,
+          icon: Symbols.abc_rounded,
           tone: StatusTone.warning,
         ),
-        const ServiceKpi(label: 'C', value: '3', icon: Icons.abc),
+        const ServiceKpi(label: 'C', value: '3', icon: Symbols.abc_rounded),
       ]);
 
       expect(ranked.map((kpi) => kpi.label), ['B', 'A', 'C']);
@@ -288,7 +292,7 @@ void _twoFigures() {
     const problems = ServiceKpi(
       label: 'Open problems',
       value: '3',
-      icon: Icons.flag,
+      icon: Symbols.flag_rounded,
       tone: StatusTone.warning,
       overviewOnly: true,
     );
@@ -313,7 +317,7 @@ void _twoFigures() {
           resolveServiceSignalPair(const [
             ServiceKpi.unavailable(
               label: 'Open problems',
-              icon: Icons.flag,
+              icon: Symbols.flag_rounded,
               overviewOnly: true,
             ),
           ]),

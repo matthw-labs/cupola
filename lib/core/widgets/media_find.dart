@@ -90,20 +90,22 @@ class MediaFindScopeControl extends StatelessWidget {
     final room = CupolaRoom.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.m,
       ),
       child: Container(
-        padding: const EdgeInsets.all(2),
-        decoration: BoxDecoration(
+        padding: const EdgeInsets.all(AppSpacing.x2s),
+        decoration: ShapeDecoration(
           color: room.fillQuiet,
-          borderRadius: AppRadius.borderRadiusPill,
-          border: Border.all(color: room.hair),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusPill,
+            side: BorderSide(color: room.hair),
+          ),
         ),
         child: Row(
-          spacing: 2,
+          spacing: AppSpacing.x2s,
           children: [
             for (final (scope, label) in [
               (MediaFindScope.library, libraryLabel),
@@ -145,19 +147,23 @@ class _Cell extends StatelessWidget {
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
-        borderRadius: AppRadius.borderRadiusPill,
+        customBorder: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusPill,
+        ),
         child: Container(
           constraints: const BoxConstraints(minHeight: DesignTokens.sizeTouch),
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: AppSpacing.sm,
+            horizontal: AppSpacing.m,
+            vertical: AppSpacing.m,
           ),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: selected ? room.fillStrong : null,
-            borderRadius: AppRadius.borderRadiusPill,
-            border: Border.all(
-              color: selected ? room.edge : Colors.transparent,
+            shape: RoundedSuperellipseBorder(
+              borderRadius: AppRadius.borderRadiusPill,
+              side: BorderSide(
+                color: selected ? room.edge : Colors.transparent,
+              ),
             ),
           ),
           child: Text(

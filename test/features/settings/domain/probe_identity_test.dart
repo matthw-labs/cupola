@@ -40,6 +40,7 @@ final Map<ServiceKey, Object?> _genuine = {
     'arguments': {'version': '4.0.6'},
     'result': 'success',
   },
+  ServiceKey.deluge: {'result': true, 'error': null, 'id': 1},
   ServiceKey.unraid: {
     'data': {
       'info': {
@@ -49,6 +50,10 @@ final Map<ServiceKey, Object?> _genuine = {
   },
   ServiceKey.truenas: {'version': 'TrueNAS-SCALE-25.04.2'},
   ServiceKey.dockge: '1.5.0',
+  ServiceKey.portainer: _fixture('portainer/system_status.json'),
+  ServiceKey.dockhand: _fixture('dockhand/auth_session.json'),
+  ServiceKey.komodo: _fixture('komodo/version.json'),
+  ServiceKey.arcane: _fixture('arcane/version.json'),
 };
 
 void main() {
@@ -156,6 +161,7 @@ void main() {
         (ServiceKey.nginxProxyManager, {'message': 'Hello'}),
         (ServiceKey.nzbget, {'jsonrpc': '2.0'}),
         (ServiceKey.transmission, {'arguments': <String, Object?>{}}),
+        (ServiceKey.deluge, {'message': 'Not Found'}),
         (ServiceKey.unraid, {'message': 'Not Found'}),
       ];
       for (final (service, body) in strangers) {

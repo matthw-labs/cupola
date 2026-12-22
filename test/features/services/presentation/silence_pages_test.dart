@@ -15,6 +15,7 @@ import 'package:cupola/core/lifecycle/poll_probe.dart';
 import 'package:cupola/core/status/read_clock.dart';
 import 'package:cupola/core/widgets/fault_band.dart';
 import 'package:cupola/core/widgets/service_offline_state.dart';
+import 'package:cupola/features/deluge/presentation/deluge_screen.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_screen.dart';
 import 'package:cupola/features/npm/presentation/npm_screen.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_screen.dart';
@@ -58,6 +59,14 @@ final _pages = <_Page>[
     profile: Profiles.p1.withConnection(WorldConnections.transmission),
     screen: () => const TransmissionScreen(),
     type: TransmissionScreen,
+  ),
+  (
+    name: 'Deluge',
+    service: ServiceKey.deluge,
+    id: WorldIds.deluge,
+    profile: Profiles.p1.withConnection(WorldConnections.deluge),
+    screen: () => const DelugeScreen(),
+    type: DelugeScreen,
   ),
   (
     name: 'Unraid',

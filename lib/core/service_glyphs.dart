@@ -49,4 +49,14 @@ abstract final class ServiceGlyphs {
   static const IconData emby = IconData(0xE012, fontFamily: fontFamily);
 
   static const IconData tracearr = IconData(0xE013, fontFamily: fontFamily);
+
+  static const IconData deluge = IconData(0xE014, fontFamily: fontFamily);
+
+  static const IconData portainer = IconData(0xE016, fontFamily: fontFamily);
+
+  static const IconData dockhand = IconData(0xE017, fontFamily: fontFamily);
+
+  static const IconData komodo = IconData(0xE018, fontFamily: fontFamily);
+
+  static const IconData arcane = IconData(0xE019, fontFamily: fontFamily);
 }

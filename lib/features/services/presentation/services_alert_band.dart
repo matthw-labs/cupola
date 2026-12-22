@@ -55,6 +55,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -169,9 +170,9 @@ class _AlertBandBody extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         AppSpacing.xs,
-        AppSpacing.sm,
+        AppSpacing.m,
         AppSpacing.xs,
       ),
       child: Semantics(
@@ -189,12 +190,12 @@ class _AlertBandBody extends StatelessWidget {
           children: [
             ExcludeSemantics(
               child: Icon(
-                Icons.cloud_off_rounded,
+                Symbols.cloud_off_rounded,
                 size: DesignTokens.sizeIconXs,
                 color: alarm,
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Expanded(
               child: ExcludeSemantics(
                 child: Text(
@@ -215,7 +216,7 @@ class _AlertBandBody extends StatelessWidget {
                 // 44pt on iOS / 48dp on Android is the floor, and this button
                 // shares its row with body text that would otherwise size it.
                 minimumSize: const Size(56, 44),
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
               ),
               child: Text(
                 servicesRetryLabel(services.length),
@@ -236,7 +237,7 @@ class _AlertBandBody extends StatelessWidget {
               style: TextButton.styleFrom(
                 foregroundColor: colorScheme.primary,
                 minimumSize: const Size(56, 44),
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
               ),
               child: Text(
                 'Settings',
@@ -248,7 +249,7 @@ class _AlertBandBody extends StatelessWidget {
             IconButton(
               onPressed: onDismiss,
               icon: const Icon(
-                Icons.close_rounded,
+                Symbols.close_rounded,
                 size: DesignTokens.sizeIcon,
               ),
               color: colorScheme.onSurfaceVariant,
@@ -256,8 +257,8 @@ class _AlertBandBody extends StatelessWidget {
               constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
               padding: EdgeInsets.zero,
               style: IconButton.styleFrom(
-                shape: RoundedRectangleBorder(
-                  borderRadius: AppRadius.borderRadiusSm,
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: AppRadius.borderRadiusChip,
                 ),
               ),
             ),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/widgets.dart';
@@ -52,7 +53,7 @@ void main() {
     expect(find.text('Needs you'), findsOneWidget);
     expect(find.text('Nothing stuck or errored'), findsOneWidget);
     // No alarm chrome over nothing: the resting state is a plain row.
-    expect(find.byIcon(Icons.warning_amber_rounded), findsNothing);
+    expect(find.byIcon(Symbols.warning_amber_rounded), findsNothing);
   });
 
   testWidgets('a torrent with a warning still leads as the notice', (
@@ -289,7 +290,7 @@ void main() {
     // The cap is applied in the screen and the count is read off the whole
     // list, which is the only arrangement where the subtitle is true: a
     // seventh label is reported even though it is not drawn.
-    expect(find.byIcon(Icons.sell_outlined), findsNWidgets(6));
+    expect(find.byIcon(Symbols.sell_rounded), findsNWidgets(6));
     expect(
       tester
           .widgetList<SectionHeader>(find.byType(SectionHeader))

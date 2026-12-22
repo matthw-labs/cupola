@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/utils/service_routes.dart';
@@ -397,10 +398,10 @@ class _ShelfBar extends StatelessWidget {
     final ink = Theme.of(context).colorScheme.primary;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.sm,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.m,
+        AppSpacing.m,
+        AppSpacing.m,
       ),
       child: Row(
         children: [
@@ -463,7 +464,7 @@ class _LibraryGrid extends StatelessWidget {
     // computed against the floor can.
     return LayoutBuilder(
       builder: (context, constraints) {
-        final width = constraints.maxWidth - (AppSpacing.lg * 2);
+        final width = constraints.maxWidth - (AppSpacing.gutter * 2);
         final columns = MediaGrid.columnsFor(width, 3);
         return _pagedGrid(context, width, columns);
       },
@@ -475,9 +476,9 @@ class _LibraryGrid extends StatelessWidget {
       state: state,
       fetchNextPage: fetchNextPage,
       padding: EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         AppSpacing.xs,
-        AppSpacing.lg,
+        AppSpacing.gutter,
         FloatingNavBarMetrics.getScrollViewBottomPadding(context),
       ),
       gridDelegate: MediaPosterCaption.gridDelegate(
@@ -514,7 +515,7 @@ class _LibraryGrid extends StatelessWidget {
         newPageErrorIndicatorBuilder: (context, _) {
           final error = state.error ?? const StreamLibraryPageFailure();
           return Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.gutter),
             child: InlineErrorRetry(
               message: sectionFailureMessage(
                 service,
@@ -547,7 +548,7 @@ class _NeedsViewer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppEmptyState(
-      icon: Icons.person_outline_rounded,
+      icon: Symbols.person_rounded,
       accentColor: service.accent,
       title: 'Choose whose watch state to show',
       message:
@@ -573,8 +574,8 @@ class _EmptyShelf extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppEmptyState(
       icon: unplayedOnly
-          ? Icons.visibility_off_outlined
-          : Icons.video_library_outlined,
+          ? Symbols.visibility_off_rounded
+          : Symbols.video_library_rounded,
       title: unplayedOnly
           ? 'Everything has been played'
           : 'This library is empty',

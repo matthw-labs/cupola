@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/bazarr/domain/models/bazarr_models.dart';
@@ -258,7 +259,7 @@ void main() {
     // has not done yet leaves the user guessing whether it re-checks Bazarr or
     // asks Bazarr to go hunting.
     final refresh = tester.widget<IconButton>(
-      find.widgetWithIcon(IconButton, Icons.refresh_rounded),
+      find.widgetWithIcon(IconButton, Symbols.refresh_rounded),
     );
     expect(refresh.tooltip, 'Refresh from Bazarr');
   });

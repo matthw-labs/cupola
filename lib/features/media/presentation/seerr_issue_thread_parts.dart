@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -40,13 +41,15 @@ class IssueTitleCard extends StatelessWidget {
     final room = CupolaRoom.of(context);
     final body = Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
+        horizontal: AppSpacing.l,
         vertical: AppSpacing.row,
       ),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.door,
-        borderRadius: BorderRadius.circular(AppRadius.door),
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.door),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Row(
         children: [
@@ -59,7 +62,7 @@ class IssueTitleCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadius.thumb),
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -77,7 +80,7 @@ class IssueTitleCard extends StatelessWidget {
           if (onTap != null) ...[
             const SizedBox(width: AppSpacing.xs),
             Icon(
-              Icons.chevron_right_rounded,
+              Symbols.chevron_right_rounded,
               size: DesignTokens.sizeIcon,
               color: room.inkTertiary,
             ),
@@ -112,7 +115,7 @@ class IssueCaption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: AppSpacing.sm),
+    padding: const EdgeInsets.only(top: AppSpacing.m),
     child: Text(
       text,
       style: AppType.caption
@@ -169,7 +172,7 @@ class IssueReplyBubble extends StatelessWidget {
             ),
             child: own
                 ? Icon(
-                    Icons.person_outline_rounded,
+                    Symbols.person_rounded,
                     size: DesignTokens.sizeIcon,
                     color: room.inkSecondary,
                   )
@@ -179,7 +182,7 @@ class IssueReplyBubble extends StatelessWidget {
                   ),
           ),
         ),
-        const SizedBox(width: AppSpacing.md),
+        const SizedBox(width: AppSpacing.l),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -192,7 +195,7 @@ class IssueReplyBubble extends StatelessWidget {
                       child: ExcludeSemantics(
                         child: Wrap(
                           crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: AppSpacing.sm,
+                          spacing: AppSpacing.m,
                           children: [
                             Text(
                               author,
@@ -220,17 +223,19 @@ class IssueReplyBubble extends StatelessWidget {
                 child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
+                    horizontal: AppSpacing.gutter,
                     vertical: AppSpacing.row,
                   ),
-                  decoration: BoxDecoration(
+                  decoration: ShapeDecoration(
                     color: own ? room.fillControl : room.fillQuiet,
-                    border: Border.all(color: room.hair),
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(4),
-                      topRight: Radius.circular(18),
-                      bottomLeft: Radius.circular(18),
-                      bottomRight: Radius.circular(18),
+                    shape: RoundedSuperellipseBorder(
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(AppRadius.xs),
+                        topRight: Radius.circular(AppRadius.bubble),
+                        bottomLeft: Radius.circular(AppRadius.bubble),
+                        bottomRight: Radius.circular(AppRadius.bubble),
+                      ),
+                      side: BorderSide(color: room.hair),
                     ),
                   ),
                   child: Text(
@@ -273,7 +278,7 @@ class IssueReplyMenu extends StatelessWidget {
           child: Row(
             children: [
               Icon(icon, size: DesignTokens.sizeIcon, color: room.ink),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Text(text, style: AppType.row.copyWith(color: room.ink)),
             ],
           ),
@@ -289,7 +294,7 @@ class IssueReplyMenu extends StatelessWidget {
         visualDensity: VisualDensity.standard,
       ),
       icon: Icon(
-        Icons.more_horiz_rounded,
+        Symbols.more_horiz_rounded,
         size: DesignTokens.sizeIcon,
         color: room.inkSecondary,
       ),
@@ -305,12 +310,12 @@ class IssueReplyMenu extends StatelessWidget {
         if (edit is! Absent)
           PopupMenuItem(
             value: IssueReplyAction.edit,
-            child: label(edit, Icons.edit_outlined, 'Edit reply'),
+            child: label(edit, Symbols.edit_rounded, 'Edit reply'),
           ),
         if (delete is! Absent)
           PopupMenuItem(
             value: IssueReplyAction.delete,
-            child: label(delete, Icons.delete_outline_rounded, 'Delete reply'),
+            child: label(delete, Symbols.delete_rounded, 'Delete reply'),
           ),
       ],
     );
@@ -352,13 +357,13 @@ class IssueReplyEditor extends StatelessWidget {
               border: Border.all(color: room.edge),
             ),
             child: Icon(
-              Icons.person_outline_rounded,
+              Symbols.person_rounded,
               size: DesignTokens.sizeIcon,
               color: room.inkSecondary,
             ),
           ),
         ),
-        const SizedBox(width: AppSpacing.md),
+        const SizedBox(width: AppSpacing.l),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -367,7 +372,7 @@ class IssueReplyEditor extends StatelessWidget {
                 'Editing your reply',
                 style: AppType.label.copyWith(color: room.ink),
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
               TextField(
                 controller: controller,
                 autofocus: true,
@@ -377,12 +382,12 @@ class IssueReplyEditor extends StatelessWidget {
                 keyboardType: TextInputType.multiline,
                 decoration: const InputDecoration(hintText: 'Your reply'),
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
               Align(
                 alignment: Alignment.centerRight,
                 child: Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
+                  spacing: AppSpacing.m,
+                  runSpacing: AppSpacing.m,
                   children: [
                     TextButton(
                       onPressed: onCancel,
@@ -448,11 +453,11 @@ class IssueComposer extends StatelessWidget {
             keyboardType: TextInputType.multiline,
             decoration: InputDecoration(
               hintText: label,
-              contentPadding: const EdgeInsets.all(AppSpacing.md),
+              contentPadding: const EdgeInsets.all(AppSpacing.l),
             ),
           ),
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.m),
         _SendButton(
           sending: sending,
           // Dimmed: the whole composer is the one target.
@@ -501,17 +506,20 @@ class _SendButton extends StatelessWidget {
             ),
           )
         : Icon(
-            Icons.send_rounded,
+            Symbols.send_rounded,
+            opticalSize: DesignTokens.sizeIconL,
             size: DesignTokens.sizeIconL,
             color: room.ink,
           );
     final plate = Container(
       width: 52,
       height: 52,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.fillControl,
-        borderRadius: BorderRadius.circular(AppRadius.control),
-        border: Border.all(color: room.edge),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.control),
+          side: BorderSide(color: room.edge),
+        ),
       ),
       child: Center(child: glyph),
     );
@@ -567,23 +575,25 @@ class IssueFileRow extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 56),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
           child: Row(
             children: [
               Container(
                 width: 32,
                 height: 32,
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: room.fillQuiet,
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.chip),
+                  ),
                 ),
                 child: Icon(
-                  file.episode ? Icons.tv_outlined : Icons.movie_outlined,
+                  file.episode ? Symbols.tv_rounded : Symbols.movie_rounded,
                   size: DesignTokens.sizeIcon,
                   color: room.inkSecondary,
                 ),
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -610,7 +620,7 @@ class IssueFileRow extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.xs),
               Icon(
-                Icons.chevron_right_rounded,
+                Symbols.chevron_right_rounded,
                 size: DesignTokens.sizeIcon,
                 color: room.inkTertiary,
               ),

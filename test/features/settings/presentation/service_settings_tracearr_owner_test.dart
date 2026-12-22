@@ -9,6 +9,7 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/platform/browser_opener.dart';
 import 'package:cupola/core/platform/local_network_access.dart';
@@ -408,8 +409,8 @@ void main() {
       expect(find.text('Sign in again'), findsOneWidget);
       // The info glyph is the blue notice's, not the circled `!` of a fault
       // nor the struck-through cloud of silence.
-      expect(find.byIcon(Icons.info_outline_rounded), findsWidgets);
-      expect(find.byIcon(Icons.error_outline_rounded), findsNothing);
+      expect(find.byIcon(Symbols.info_rounded), findsWidgets);
+      expect(find.byIcon(Symbols.error_rounded), findsNothing);
       await harness.unmount(tester);
     });
 

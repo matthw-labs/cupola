@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -134,10 +135,10 @@ class _PairScanScreenState extends State<PairScanScreen> {
       alignment: Alignment.bottomCenter,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.xl,
+          AppSpacing.x2l,
           0,
-          AppSpacing.xl,
-          AppSpacing.xxl,
+          AppSpacing.x2l,
+          AppSpacing.x3l,
         ),
         child: Semantics(
           liveRegion: true,
@@ -169,16 +170,17 @@ class _CameraUnavailable extends StatelessWidget {
       color: Colors.black,
       child: Center(
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xl),
+          padding: const EdgeInsets.all(AppSpacing.x2l),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               const Icon(
-                Icons.no_photography_outlined,
+                Symbols.no_photography_rounded,
+                opticalSize: DesignTokens.sizeIconXl,
                 color: Colors.white,
                 size: DesignTokens.sizeIconXl,
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.l),
               Text(
                 refused
                     ? 'Allow the camera for Cupola in Settings, or go back '
@@ -206,19 +208,19 @@ class _WindowScrim extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final hole = RRect.fromRectAndRadius(
+    final hole = RSuperellipse.fromRectAndRadius(
       window,
-      const Radius.circular(AppRadius.lg),
+      const Radius.circular(AppRadius.button),
     );
     canvas.drawPath(
       Path.combine(
         PathOperation.difference,
         Path()..addRect(Offset.zero & size),
-        Path()..addRRect(hole),
+        Path()..addRSuperellipse(hole),
       ),
       Paint()..color = Colors.black.withValues(alpha: 0.55),
     );
-    canvas.drawRRect(
+    canvas.drawRSuperellipse(
       hole,
       Paint()
         ..color = Colors.white

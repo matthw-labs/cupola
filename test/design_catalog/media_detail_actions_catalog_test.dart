@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/widgets/app_bottom_sheet.dart';
@@ -22,7 +23,7 @@ Widget _profileSheet() {
   return AppBottomSheet(
     title: 'Quality profile',
     subtitle: 'Currently HD-1080p',
-    icon: Icons.tune_rounded,
+    icon: Symbols.tune_rounded,
     accent: ServiceKey.radarr.accent,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -47,8 +48,8 @@ Widget _episodeSheet() {
   return AppBottomSheet(
     title: "Grey's.Anatomy.S21E17.1080p.WEB",
     subtitle: 'Currently none',
-    icon: Icons.tune_rounded,
-    bodyPadding: const EdgeInsets.only(bottom: AppSpacing.lg),
+    icon: Symbols.tune_rounded,
+    bodyPadding: const EdgeInsets.only(bottom: AppSpacing.gutter),
     child: MediaValueSearchList<int>(
       options: [
         for (var n = 1; n <= 24; n++)
@@ -76,7 +77,7 @@ Widget _stateSheet({bool floor = false}) {
   return AppBottomSheet(
     title: 'State',
     subtitle: 'Currently Declined',
-    icon: Icons.tune_rounded,
+    icon: Symbols.tune_rounded,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,

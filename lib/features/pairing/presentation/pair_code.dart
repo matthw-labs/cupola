@@ -25,10 +25,12 @@ class PairCodeSlot extends StatelessWidget {
       child: SizedBox.square(
         dimension: side,
         child: DecoratedBox(
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: colorScheme.surfaceContainer,
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            border: Border.all(color: colorScheme.outlineVariant),
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(AppRadius.control),
+              side: BorderSide(color: colorScheme.outlineVariant),
+            ),
           ),
           child: Center(child: child),
         ),
@@ -105,7 +107,7 @@ class PairCodeOutcome extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         Semantics(
           container: true,
           liveRegion: true,
@@ -130,7 +132,7 @@ class PairCodeOutcome extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.x2l),
         primary,
       ],
     );

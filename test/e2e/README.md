@@ -6,7 +6,8 @@ gate; dart_test.yaml skips it unless the caller opts in.
 
 ## Small Docker tier
 
-This is the fast contract tier for the SABnzbd, NZBGet and Readarr tests:
+This is the fast contract tier for the SABnzbd, NZBGet, Readarr and Deluge
+tests:
 
 ~~~bash
 docker compose -f docker-compose.e2e.yml up -d --wait
@@ -60,8 +61,11 @@ flutter test test/e2e/testlab_transport_e2e_test.dart \
   --tags e2e --run-skipped
 ~~~
 
-The docker harness covers all nineteen registry services, Emby (the free edition
-of Emby Server 4.10, with no Premiere) and Tracearr included, and
+The docker harness covers nineteen of the registry's services, Emby (the free
+edition of Emby Server 4.10, with no Premiere) and Tracearr included. Deluge has
+the small tier above to itself. The four container managers (Portainer,
+Dockhand, Komodo and Arcane) are not in it yet: their clients are tested over
+answers recorded from live servers, in `test/fixtures/`. The harness
 asserts a successful typed read, not merely that a container is running. Empty lists are valid
 data; a failed health, authentication or payload probe fails the test.
 It also probes wrong credentials against every transport: eighteen services

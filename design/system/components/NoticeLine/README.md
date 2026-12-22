@@ -6,8 +6,8 @@ Rendered from `lib/core/widgets/notice_line.dart` (`NoticeLine`, `noticeAction`)
 
 ## Anatomy
 
-- A column, stretched to the width it is given: the notice, then `AppSpacing.xs` below it its verbs in a `Wrap` (`AppSpacing.sm` apart across, `AppSpacing.xs` between lines).
-- **The notice** is a row, top-aligned: a 16px glyph, `AppSpacing.sm` gap, then the words.
+- A column, stretched to the width it is given: the notice, then `AppSpacing.xs` below it its verbs in a `Wrap` (`AppSpacing.m` apart across, `AppSpacing.xs` between lines).
+- **The notice** is a row, top-aligned: a 16px glyph, `AppSpacing.m` gap, then the words.
 - **The glyph** follows the tone, so a notice read without colour still says which kind it is: `cloud_off_rounded` for red, `info_outline_rounded` for blue, `error_outline_rounded` for amber (and any other).
 - **The headline**: `titleSmall` at 600, in the tone's ink. **The sentence**, when there is one, under it in `bodySmall`, `onSurfaceVariant`. The tone is spent on the glyph and the headline; the sentence stays quiet.
 - The ink is `statusToneColor(colorScheme, tone, surface: colorScheme.surface)`: walked against the ground the notice sits on.

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/api/quality_profile_mixin.dart';
 import 'package:cupola/core/app_animation.dart';
@@ -126,7 +127,7 @@ mixin ArrDetailActionsMixin<T extends ConsumerStatefulWidget>
     final result = await showAppConfirmDialog(
       context: context,
       title: 'Change quality profile?',
-      icon: Icons.high_quality_rounded,
+      icon: Symbols.high_quality_rounded,
       message:
           '${truncateTitle(mediaTitle)} moves from $from to $to. '
           '$serviceName may start searching for $consequence as soon as this '

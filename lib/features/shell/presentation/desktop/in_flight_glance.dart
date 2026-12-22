@@ -196,17 +196,19 @@ class _GlanceTileState extends State<InFlightGlanceTile> {
               constraints: const BoxConstraints(minHeight: 44),
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.row,
-                AppSpacing.sm,
+                AppSpacing.m,
                 AppSpacing.row,
-                AppSpacing.sm,
+                AppSpacing.m,
               ),
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: _hovered
                     ? room.fillQuiet
                     : room.fillQuiet.withValues(alpha: room.fillQuiet.a / 2),
-                borderRadius: BorderRadius.circular(AppRadius.md),
-                border: Border.all(
-                  color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.control),
+                  side: BorderSide(
+                    color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+                  ),
                 ),
               ),
               child: Column(
@@ -239,11 +241,11 @@ class _GlanceTileState extends State<InFlightGlanceTile> {
                     ],
                   ),
                   if (glance.bars.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.m),
                     Row(
                       children: [
                         for (final (index, bar) in glance.bars.indexed) ...[
-                          if (index > 0) const SizedBox(width: 4),
+                          if (index > 0) const SizedBox(width: AppSpacing.xs),
                           Expanded(
                             child: _Bar(
                               progress: bar.progress,
@@ -255,7 +257,7 @@ class _GlanceTileState extends State<InFlightGlanceTile> {
                           ),
                         ],
                         if (glance.more > 0) ...[
-                          const SizedBox(width: 6),
+                          const SizedBox(width: AppSpacing.s),
                           Text(
                             '+${glance.more}',
                             textScaler: scaler,
@@ -270,7 +272,7 @@ class _GlanceTileState extends State<InFlightGlanceTile> {
                     ),
                   ],
                   if (under.isNotEmpty) ...[
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AppSpacing.s),
                     Wrap(
                       spacing: AppSpacing.xs,
                       children: [
@@ -311,8 +313,8 @@ class _Bar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(2),
+    return ClipRSuperellipse(
+      borderRadius: BorderRadius.circular(AppRadius.pill),
       child: SizedBox(
         height: 4,
         child: Stack(

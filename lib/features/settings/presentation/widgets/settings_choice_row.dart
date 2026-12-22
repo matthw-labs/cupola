@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -50,8 +51,8 @@ class SettingsChoiceRow extends StatelessWidget {
           },
           child: Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
+              horizontal: AppSpacing.gutter,
+              vertical: AppSpacing.l,
             ),
             child: Row(
               children: [
@@ -78,7 +79,7 @@ class SettingsChoiceRow extends StatelessWidget {
                             ),
                       ),
                       if (description != null) ...[
-                        const SizedBox(height: 2),
+                        const SizedBox(height: AppSpacing.x2s),
                         Text(
                           description!,
                           style: theme.textTheme.bodySmall?.copyWith(
@@ -89,7 +90,7 @@ class SettingsChoiceRow extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 // Sized whether or not it is drawn, so selecting an option
                 // never shifts the label beside it.
                 SizedBox(
@@ -97,7 +98,7 @@ class SettingsChoiceRow extends StatelessWidget {
                   height: 24,
                   child: selected
                       ? Icon(
-                          Icons.check_circle_rounded,
+                          Symbols.check_circle_rounded,
                           size: DesignTokens.sizeIcon,
                           color: colorScheme.primary,
                         )

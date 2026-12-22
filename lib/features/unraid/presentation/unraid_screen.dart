@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -278,9 +279,9 @@ class _UnraidSection extends ConsumerWidget {
       children: [
         Padding(
           padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg + well,
+            AppSpacing.gutter + well,
             topPadding,
-            AppSpacing.lg + well,
+            AppSpacing.gutter + well,
             AppSpacing.xs,
           ),
           child: PageTabs<UnraidView>(
@@ -346,7 +347,7 @@ class _VmList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => vmsAsync.when(
     data: (vms) => vms.isEmpty
         ? const AppEmptyState(
-            icon: Icons.computer_rounded,
+            icon: Symbols.computer_rounded,
             title: 'No virtual machines',
             message: 'Unraid reports no virtual machines on this server.',
           )
@@ -394,7 +395,7 @@ class _VmTile extends ConsumerWidget {
     final connectionId = capabilityConnectionId(ref, ServiceKey.unraid);
     final actions = _actions;
     return _UnraidTile(
-      icon: Icons.computer_rounded,
+      icon: Symbols.computer_rounded,
       iconColor: color,
       title: vm.name,
       // `PMSUSPENDED` and `SHUTOFF` are libvirt's words, not anyone else's.
@@ -411,8 +412,8 @@ class _VmTile extends ConsumerWidget {
               // Green for a start, as TrueNAS's stopped instances draw it.
               icon: Icon(
                 actions.single == UnraidVmAction.start
-                    ? Icons.play_arrow_rounded
-                    : Icons.stop_rounded,
+                    ? Symbols.play_arrow_rounded
+                    : Symbols.stop_rounded,
                 size: DesignTokens.sizeIcon,
                 color: actions.single == UnraidVmAction.start
                     ? statusToneColor(
@@ -424,7 +425,7 @@ class _VmTile extends ConsumerWidget {
             )
           : PopupMenuButton<UnraidVmAction>(
               icon: const Icon(
-                Icons.more_vert_rounded,
+                Symbols.more_vert_rounded,
                 size: DesignTokens.sizeIcon,
               ),
               tooltip: 'Actions for ${vm.name}',
@@ -505,7 +506,7 @@ class _VmTile extends ConsumerWidget {
               'It is like pulling the plug: anything running inside it is '
               'lost.',
           confirmLabel: 'Force stop',
-          icon: Icons.power_settings_new_rounded,
+          icon: Symbols.power_settings_new_rounded,
         );
         if (!result.confirmed || !context.mounted) return;
         break;
@@ -655,7 +656,7 @@ class _NotificationsTabState extends ConsumerState<_NotificationsTab> {
         Padding(
           // On the rows' gutter: the pills are the tab's header row, and a
           // header that starts 16pt left of its list reads as another page's.
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: Row(
             children: [
               Expanded(
@@ -722,7 +723,7 @@ class _NotificationList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => notificationsAsync.when(
     data: (value) => value.items.isEmpty
         ? AppEmptyState(
-            icon: Icons.notifications_none_rounded,
+            icon: Symbols.notifications_none_rounded,
             title: archived ? 'Nothing archived' : 'No unread notifications',
             message: archived
                 ? 'Notifications Unraid has archived are kept here.'
@@ -740,10 +741,10 @@ class _NotificationList extends ConsumerWidget {
                   alignment: Alignment.centerLeft,
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.lg,
+                      AppSpacing.gutter,
                       AppSpacing.xs,
-                      AppSpacing.lg,
-                      AppSpacing.sm,
+                      AppSpacing.gutter,
+                      AppSpacing.m,
                     ),
                     child: Text(
                       note,
@@ -795,7 +796,7 @@ class _NotificationTile extends ConsumerWidget {
     );
     final archive = archival;
     return _UnraidTile(
-      icon: Icons.notifications_outlined,
+      icon: Symbols.notifications_rounded,
       iconColor: color,
       title: item.title.isEmpty ? item.subject : item.title,
       detail: item.description.isEmpty ? item.subject : item.description,
@@ -814,7 +815,7 @@ class _NotificationTile extends ConsumerWidget {
                 notification: item,
                 connectionId: archive,
               ),
-              icon: const Icon(Icons.archive_outlined),
+              icon: const Icon(Symbols.archive_rounded),
             ),
     );
   }
@@ -828,7 +829,7 @@ class _ShareList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => sharesAsync.when(
     data: (shares) => shares.isEmpty
         ? const AppEmptyState(
-            icon: Icons.folder_outlined,
+            icon: Symbols.folder_rounded,
             title: 'No shares',
             message: 'Unraid reports no user shares on this server.',
           )
@@ -845,7 +846,7 @@ class _ShareList extends ConsumerWidget {
                     if (share.comment.isNotEmpty) share.comment,
                   ].join(dotSeparator);
                   return _UnraidTile(
-                    icon: Icons.folder_outlined,
+                    icon: Symbols.folder_rounded,
                     // The accent walked for contrast against the surface it
                     // lands on, not the raw brand orange: Unraid's is one of
                     // the seven that fails the check on a light ground.
@@ -917,7 +918,7 @@ class _UnraidTile extends StatelessWidget {
     button: onTap != null,
     child: Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: AppSpacing.gutter,
         vertical: AppSpacing.xs,
       ),
       // The ink is the pointer's; the row's own node above carries the name,
@@ -926,15 +927,19 @@ class _UnraidTile extends StatelessWidget {
       // the ripple to the row's corner.
       child: Material(
         type: MaterialType.transparency,
-        borderRadius: AppRadius.borderRadiusMd,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          borderRadius: AppRadius.borderRadiusMd,
+          customBorder: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+          ),
           onTap: onTap,
           excludeFromSemantics: true,
           child: ListTile(
-            shape: RoundedRectangleBorder(
-              borderRadius: AppRadius.borderRadiusMd,
+            shape: RoundedSuperellipseBorder(
+              borderRadius: AppRadius.borderRadiusControl,
               side: BorderSide(
                 color: Theme.of(context).colorScheme.outlineVariant,
               ),
@@ -997,7 +1002,7 @@ class _ParitySection extends ConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: AppSpacing.gutter,
         vertical: AppSpacing.xs,
       ),
       child: AppCard.surfaceOutlined(
@@ -1013,9 +1018,9 @@ class _ParitySection extends ConsumerWidget {
               style: theme.textTheme.titleSmall!.weight(FontWeight.w600),
             ),
             if (running && percent != null) ...[
-              const SizedBox(height: AppSpacing.sm),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(3),
+              const SizedBox(height: AppSpacing.m),
+              ClipRSuperellipse(
+                borderRadius: BorderRadius.circular(AppRadius.hair),
                 child: LinearProgressIndicator(
                   value: (percent / 100).clamp(0, 1).toDouble(),
                   minHeight: 6,
@@ -1053,7 +1058,7 @@ class _ParitySection extends ConsumerWidget {
                 errorColor: amber,
               ),
             ],
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             _controls(
               context,
               ref,
@@ -1141,7 +1146,7 @@ class _ParitySection extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           primary,
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           cancel,
         ],
       );
@@ -1149,7 +1154,7 @@ class _ParitySection extends ConsumerWidget {
     return Row(
       children: [
         Expanded(child: primary),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.m),
         Expanded(child: cancel),
       ],
     );
@@ -1212,7 +1217,7 @@ class _DiskList extends ConsumerWidget {
         final drives = array.drives;
         if (drives.isEmpty) {
           return const AppEmptyState(
-            icon: Icons.storage_rounded,
+            icon: Symbols.storage_rounded,
             title: 'No array disks',
             message: 'Unraid reports no drives in this array.',
           );
@@ -1307,34 +1312,42 @@ class _DiskTile extends StatelessWidget {
       child: ExcludeSemantics(
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
+            horizontal: AppSpacing.gutter,
             vertical: AppSpacing.xs,
           ),
           child: Material(
             color: colorScheme.surface,
-            borderRadius: AppRadius.borderRadiusMd,
+            shape: RoundedSuperellipseBorder(
+              borderRadius: AppRadius.borderRadiusControl,
+            ),
             child: InkWell(
-              borderRadius: AppRadius.borderRadiusMd,
+              customBorder: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+              ),
               excludeFromSemantics: true,
               onTap: onTap,
               child: Container(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                decoration: BoxDecoration(
-                  border: Border.all(color: colorScheme.outlineVariant),
-                  borderRadius: AppRadius.borderRadiusMd,
+                padding: const EdgeInsets.all(AppSpacing.l),
+                decoration: ShapeDecoration(
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: AppRadius.borderRadiusControl,
+                    side: BorderSide(color: colorScheme.outlineVariant),
+                  ),
                 ),
                 child: Row(
                   children: [
                     Container(
                       width: 34,
                       height: 34,
-                      decoration: BoxDecoration(
+                      decoration: ShapeDecoration(
                         color: ServiceKey.unraid.accent.withValues(alpha: 0.12),
-                        borderRadius: AppRadius.borderRadiusSm,
+                        shape: RoundedSuperellipseBorder(
+                          borderRadius: AppRadius.borderRadiusChip,
+                        ),
                       ),
                       alignment: Alignment.center,
                       child: Icon(
-                        Icons.storage_rounded,
+                        Symbols.storage_rounded,
                         size: DesignTokens.sizeIcon,
                         color: plateInk,
                       ),
@@ -1387,12 +1400,15 @@ class _DiskTile extends StatelessWidget {
                               maxLines: stacked ? 3 : 2,
                               overflow: TextOverflow.ellipsis,
                             ),
-                          if (stacked) ...[const SizedBox(height: 2), reading],
+                          if (stacked) ...[
+                            const SizedBox(height: AppSpacing.x2s),
+                            reading,
+                          ],
                         ],
                       ),
                     ),
                     if (!stacked) ...[
-                      const SizedBox(width: AppSpacing.sm),
+                      const SizedBox(width: AppSpacing.m),
                       reading,
                     ],
                   ],
@@ -1417,7 +1433,7 @@ class _DockerList extends ConsumerWidget {
       data: (containers) {
         if (containers.isEmpty) {
           return const AppEmptyState(
-            icon: Icons.widgets_outlined,
+            icon: Symbols.widgets_rounded,
             title: 'No containers',
             message: 'Unraid reports no Docker containers on this server.',
           );
@@ -1459,15 +1475,15 @@ class _ContainerTile extends ConsumerWidget {
   /// picture: the first is a warning about something running, the second is a
   /// thing that is down.
   IconData get _glyph => switch (container.condition) {
-    UnraidContainerCondition.running => Icons.play_circle_rounded,
-    UnraidContainerCondition.unhealthy => Icons.monitor_heart_rounded,
-    UnraidContainerCondition.paused => Icons.pause_circle_rounded,
-    UnraidContainerCondition.stopped => Icons.stop_circle_rounded,
+    UnraidContainerCondition.running => Symbols.play_circle_rounded,
+    UnraidContainerCondition.unhealthy => Symbols.monitor_heart_rounded,
+    UnraidContainerCondition.paused => Symbols.pause_circle_rounded,
+    UnraidContainerCondition.stopped => Symbols.stop_circle_rounded,
     UnraidContainerCondition.exitedUnexpectedly ||
-    UnraidContainerCondition.dead => Icons.error_outline_rounded,
-    UnraidContainerCondition.restarting => Icons.sync_problem_rounded,
-    UnraidContainerCondition.created => Icons.schedule_rounded,
-    UnraidContainerCondition.unknown => Icons.help_outline_rounded,
+    UnraidContainerCondition.dead => Symbols.error_rounded,
+    UnraidContainerCondition.restarting => Symbols.sync_problem_rounded,
+    UnraidContainerCondition.created => Symbols.schedule_rounded,
+    UnraidContainerCondition.unknown => Symbols.help_rounded,
   };
 
   @override
@@ -1503,24 +1519,30 @@ class _ContainerTile extends ConsumerWidget {
       button: container.id.isNotEmpty,
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
+          horizontal: AppSpacing.gutter,
           vertical: AppSpacing.xs,
         ),
         child: Material(
           color: colorScheme.surface,
-          borderRadius: AppRadius.borderRadiusMd,
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+          ),
           child: InkWell(
-            borderRadius: AppRadius.borderRadiusMd,
+            customBorder: RoundedSuperellipseBorder(
+              borderRadius: AppRadius.borderRadiusControl,
+            ),
             excludeFromSemantics: true,
             onTap: container.id.isEmpty
                 ? null
                 : () =>
                       context.push(ServiceRoutes.unraidContainer(container.id)),
             child: Container(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(
-                border: Border.all(color: colorScheme.outlineVariant),
-                borderRadius: AppRadius.borderRadiusMd,
+              padding: const EdgeInsets.all(AppSpacing.l),
+              decoration: ShapeDecoration(
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: AppRadius.borderRadiusControl,
+                  side: BorderSide(color: colorScheme.outlineVariant),
+                ),
               ),
               child: Row(
                 children: [
@@ -1528,9 +1550,11 @@ class _ContainerTile extends ConsumerWidget {
                     child: Container(
                       width: 34,
                       height: 34,
-                      decoration: BoxDecoration(
+                      decoration: ShapeDecoration(
                         color: tone.withValues(alpha: 0.12),
-                        borderRadius: AppRadius.borderRadiusSm,
+                        shape: RoundedSuperellipseBorder(
+                          borderRadius: AppRadius.borderRadiusChip,
+                        ),
                       ),
                       alignment: Alignment.center,
                       child: Icon(
@@ -1558,7 +1582,7 @@ class _ContainerTile extends ConsumerWidget {
                                 ),
                               ),
                               if (container.isUpdateAvailable) ...[
-                                const SizedBox(width: 6),
+                                const SizedBox(width: AppSpacing.s),
                                 const UpdateBadge(),
                               ],
                             ],
@@ -1602,8 +1626,9 @@ class _ContainerTile extends ConsumerWidget {
                       ),
                       icon: Icon(
                         starting
-                            ? Icons.play_circle_outline_rounded
-                            : Icons.stop_circle_outlined,
+                            ? Symbols.play_circle_rounded
+                            : Symbols.stop_circle_rounded,
+                        fill: starting ? 1 : 0,
                         color: starting
                             ? statusToneColor(colorScheme, StatusTone.success)
                             : null,

@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/platform/secure_clipboard.dart';
 import 'package:cupola/core/status/lexicon.dart';
@@ -357,11 +358,11 @@ void main() {
       ]) {
         expect(find.text(words), findsOneWidget, reason: words);
       }
-      expect(find.byIcon(Icons.key_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.verified_user_outlined), findsOneWidget);
-      expect(find.byIcon(Icons.person_outline_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.key_off_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.wifi_rounded), findsOneWidget);
+      expect(find.byIcon(Symbols.key_rounded), findsOneWidget);
+      expect(find.byIcon(Symbols.verified_user_rounded), findsOneWidget);
+      expect(find.byIcon(Symbols.person_rounded), findsOneWidget);
+      expect(find.byIcon(Symbols.key_off_rounded), findsOneWidget);
+      expect(find.byIcon(Symbols.wifi_rounded), findsOneWidget);
     });
 
     testWidgets('leaves out what does not apply', (tester) async {
@@ -381,10 +382,10 @@ void main() {
 
       expect(find.text('1 service and its key'), findsOneWidget);
       expect(find.text('Radarr'), findsOneWidget);
-      expect(find.byIcon(Icons.verified_user_outlined), findsNothing);
-      expect(find.byIcon(Icons.person_outline_rounded), findsNothing);
-      expect(find.byIcon(Icons.key_off_rounded), findsNothing);
-      expect(find.byIcon(Icons.wifi_rounded), findsOneWidget);
+      expect(find.byIcon(Symbols.verified_user_rounded), findsNothing);
+      expect(find.byIcon(Symbols.person_rounded), findsNothing);
+      expect(find.byIcon(Symbols.key_off_rounded), findsNothing);
+      expect(find.byIcon(Symbols.wifi_rounded), findsOneWidget);
     });
 
     testWidgets('says why it is safe', (tester) async {
@@ -471,7 +472,7 @@ void main() {
       expect(find.text('What moves'), findsNothing);
       final scheme = _scheme(tester);
       expect(
-        tester.widget<Icon>(find.byIcon(Icons.check_rounded)).color,
+        tester.widget<Icon>(find.byIcon(Symbols.check_rounded)).color,
         statusToneColor(
           scheme,
           StatusTone.success,
@@ -506,7 +507,7 @@ void main() {
         expect(find.byType(QrCodeView), findsNothing);
         final scheme = _scheme(tester);
         expect(
-          tester.widget<Icon>(find.byIcon(Icons.qr_code_2_rounded)).color,
+          tester.widget<Icon>(find.byIcon(Symbols.qr_code_2_rounded)).color,
           statusToneColor(
             scheme,
             StatusTone.neutral,
@@ -534,7 +535,7 @@ void main() {
       );
       final scheme = _scheme(tester);
       expect(
-        tester.widget<Icon>(find.byIcon(Icons.info_outline_rounded)).color,
+        tester.widget<Icon>(find.byIcon(Symbols.info_rounded)).color,
         statusToneColor(scheme, StatusTone.info, surface: scheme.surface),
       );
       expect(find.byType(FilledButton), findsNothing);
@@ -553,7 +554,7 @@ void main() {
       expect(find.text('Wait a moment, then make a new code.'), findsOneWidget);
       final scheme = _scheme(tester);
       expect(
-        tester.widget<Icon>(find.byIcon(Icons.error_outline_rounded)).color,
+        tester.widget<Icon>(find.byIcon(Symbols.error_rounded)).color,
         statusToneColor(scheme, StatusTone.warning, surface: scheme.surface),
       );
       expect(find.text(Lexicon.retry), findsNothing);

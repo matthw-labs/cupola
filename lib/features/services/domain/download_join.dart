@@ -13,10 +13,10 @@ import 'package:cupola/features/services/domain/in_flight.dart';
 /// The key a download goes by on both sides, case-folded.
 ///
 /// An \*arr queue record names the client's own id for the transfer it tracks
-/// in `downloadId`: the torrent hash (upper case; qBittorrent and
-/// Transmission report it in lower), the SABnzbd `nzo_id`, the NZBGet job's
-/// `drone` parameter (its NZBID only when it has none). So the two rows for
-/// one grab are the same key in two spellings.
+/// in `downloadId`: the torrent hash (upper case; qBittorrent,
+/// Transmission and Deluge report it in lower), the SABnzbd `nzo_id`, the
+/// NZBGet job's `drone` parameter (its NZBID only when it has none). So the two
+/// rows for one grab are the same key in two spellings.
 String downloadJoinKey(String? id) => id?.trim().toLowerCase() ?? '';
 
 /// One arr row and the client row moving the same bytes, when one is.

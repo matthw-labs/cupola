@@ -119,15 +119,15 @@ class _FormBodyState extends State<_FormBody> {
       child: ListView(
         controller: widget.controller,
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.sm,
-          AppSpacing.lg,
-          AppSpacing.lg,
+          AppSpacing.gutter,
+          AppSpacing.m,
+          AppSpacing.gutter,
+          AppSpacing.gutter,
         ),
         children: [
           for (final f in widget.fields)
             Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              padding: const EdgeInsets.only(bottom: AppSpacing.l),
               child: f.boolField
                   ? SwitchListTile(
                       contentPadding: EdgeInsets.zero,
@@ -153,7 +153,7 @@ class _FormBodyState extends State<_FormBody> {
                           : null,
                     ),
             ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           FilledButton(onPressed: _submit, child: Text(widget.submitLabel)),
         ],
       ),

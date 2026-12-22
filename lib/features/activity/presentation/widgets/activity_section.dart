@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -23,7 +24,9 @@ class ActivitySection extends StatelessWidget {
     this.onOpen,
     this.openHint,
     this.semanticLabel,
-    this.slabPadding = const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+    this.slabPadding = const EdgeInsets.symmetric(
+      horizontal: AppSpacing.gutter,
+    ),
     this.light,
     this.controls,
   });
@@ -75,7 +78,7 @@ class ActivitySection extends StatelessWidget {
               AppSpacing.gutter,
               0,
               AppSpacing.gutter,
-              AppSpacing.sm,
+              AppSpacing.m,
             ),
             child: controls,
           ),
@@ -149,7 +152,7 @@ class ActivitySectionHeading extends StatelessWidget {
         AppSpacing.gutter,
         AppSpacing.section,
         AppSpacing.gutter,
-        AppSpacing.md,
+        AppSpacing.l,
       ),
       child: Semantics(
         header: true,
@@ -184,13 +187,15 @@ class ActivitySectionHeading extends StatelessWidget {
               children: [
                 if (stacked) titleText else Expanded(child: titleText),
                 if (count != null) ...[
-                  if (!stacked) const SizedBox(width: AppSpacing.md),
+                  if (!stacked) const SizedBox(width: AppSpacing.l),
                   if (open == null)
                     count
                   else
                     InkWell(
                       onTap: open,
-                      borderRadius: AppRadius.borderRadiusSm,
+                      customBorder: RoundedSuperellipseBorder(
+                        borderRadius: AppRadius.borderRadiusChip,
+                      ),
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(minHeight: 44),
                         child: Row(
@@ -199,9 +204,9 @@ class ActivitySectionHeading extends StatelessWidget {
                             // Under the name, at a large size, the count wraps
                             // rather than run past the page.
                             if (stacked) Flexible(child: count) else count,
-                            const SizedBox(width: AppSpacing.xxs),
+                            const SizedBox(width: AppSpacing.x2s),
                             Icon(
-                              Icons.chevron_right_rounded,
+                              Symbols.chevron_right_rounded,
                               size: DesignTokens.sizeIconS,
                               color: room.inkSecondary,
                             ),
@@ -225,7 +230,7 @@ class ActivitySlab extends StatelessWidget {
   const ActivitySlab({
     super.key,
     required this.children,
-    this.padding = const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+    this.padding = const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
     this.light,
   });
 
@@ -239,12 +244,14 @@ class ActivitySlab extends StatelessWidget {
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.slab,
-        borderRadius: AppRadius.borderRadiusSlab,
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusSlab,
+          side: BorderSide(color: room.hair),
+        ),
       ),
-      child: ClipRRect(
+      child: ClipRSuperellipse(
         borderRadius: AppRadius.borderRadiusSlab,
         child: Stack(
           children: [
@@ -314,7 +321,7 @@ class ActivitySlabLink extends StatelessWidget {
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                        vertical: AppSpacing.sm,
+                        vertical: AppSpacing.m,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -329,7 +336,7 @@ class ActivitySlabLink extends StatelessWidget {
                 else ...[
                   Expanded(child: labelText),
                   if (meta case final meta?) ...[
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     Flexible(
                       child: Text(
                         meta,
@@ -340,9 +347,9 @@ class ActivitySlabLink extends StatelessWidget {
                     ),
                   ],
                 ],
-                const SizedBox(width: AppSpacing.xxs),
+                const SizedBox(width: AppSpacing.x2s),
                 Icon(
-                  Icons.chevron_right_rounded,
+                  Symbols.chevron_right_rounded,
                   size: DesignTokens.sizeIconS,
                   color: room.inkSecondary,
                 ),
@@ -386,9 +393,9 @@ bool _fitsBeside(
     meta,
     led ? metaStyle.weight(FontWeight.w600).tabular : metaStyle,
   );
-  final chevron = led ? 16 + AppSpacing.xxs : 0;
+  final chevron = led ? 16 + AppSpacing.x2s : 0;
   return measure(title, AppType.section) +
-          AppSpacing.md +
+          AppSpacing.l +
           countWidth +
           chevron +
           4 <=
@@ -430,7 +437,7 @@ class ActivitySlabSegment extends StatelessWidget {
           hair: room.hair,
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: child,
         ),
       ),
@@ -465,13 +472,13 @@ class _SlabSlicePainter extends CustomPainter {
       size.width,
       last ? size.height : size.height + 2 * _radius,
     );
-    final rrect = RRect.fromRectAndRadius(
+    final shape = RSuperellipse.fromRectAndRadius(
       rect.deflate(0.5),
       const Radius.circular(_radius),
     );
-    canvas.drawRRect(rrect, Paint()..color = fill);
-    canvas.drawRRect(
-      rrect,
+    canvas.drawRSuperellipse(shape, Paint()..color = fill);
+    canvas.drawRSuperellipse(
+      shape,
       Paint()
         ..color = hair
         ..style = PaintingStyle.stroke

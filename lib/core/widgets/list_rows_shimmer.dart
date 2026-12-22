@@ -25,12 +25,12 @@ class ListRowsShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
     child: Column(
       children: List.generate(
         count,
         (_) => Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+          padding: const EdgeInsets.only(bottom: AppSpacing.m),
           // The card's radius, as the rows it stands in for: a square plate
           // under a rounded row reads as a different thing arriving.
           child: ShimmerPlaceholder.card(height: rowHeight),

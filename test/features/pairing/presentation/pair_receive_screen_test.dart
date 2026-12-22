@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/cupola_back_button.dart';
 import 'package:cupola/core/status/lexicon.dart';
@@ -337,7 +338,7 @@ void main() {
       );
       expect(find.text('Both need to be on the same Wi-Fi.'), findsOneWidget);
       expect(
-        _noticeInk(tester, Icons.cloud_off_rounded),
+        _noticeInk(tester, Symbols.cloud_off_rounded),
         statusToneColor(
           _scheme(tester),
           StatusTone.error,
@@ -362,7 +363,7 @@ void main() {
       expect(find.text('This code has expired'), findsOneWidget);
       expect(find.text('Make a new code on the other device.'), findsOneWidget);
       expect(
-        _noticeInk(tester, Icons.info_outline_rounded),
+        _noticeInk(tester, Symbols.info_rounded),
         statusToneColor(
           _scheme(tester),
           StatusTone.info,
@@ -397,7 +398,7 @@ void main() {
         expect(find.text(words.$1), findsOneWidget);
         expect(find.text(words.$2), findsOneWidget);
         expect(
-          _noticeInk(tester, Icons.error_outline_rounded),
+          _noticeInk(tester, Symbols.error_rounded),
           statusToneColor(
             _scheme(tester),
             StatusTone.warning,
@@ -530,7 +531,7 @@ void main() {
       expect(find.text('From your Mac'), findsOneWidget);
       expect(find.text('1 service'), findsOneWidget);
       expect(find.text('Add 1 service'), findsOneWidget);
-      expect(find.byIcon(Icons.info_outline_rounded), findsNothing);
+      expect(find.byIcon(Symbols.info_rounded), findsNothing);
     });
 
     for (final (n, words) in [

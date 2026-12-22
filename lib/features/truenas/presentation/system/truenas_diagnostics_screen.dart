@@ -5,6 +5,7 @@ import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
@@ -13,6 +14,7 @@ import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
+import 'package:cupola/core/app_radius.dart';
 
 /// A raw JSON-RPC probe: a human label plus the method + params to send.
 class _Probe {
@@ -115,7 +117,7 @@ class _TrueNasDiagnosticsScreenState
       actions: [
         IconButton(
           tooltip: 'Re-run',
-          icon: const Icon(Icons.refresh_rounded),
+          icon: const Icon(Symbols.refresh_rounded),
           onPressed: _refresh,
         ),
       ],
@@ -128,9 +130,9 @@ class _TrueNasDiagnosticsScreenState
           final results = snapshot.data ?? const [];
           return ListView(
             padding: EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
+              AppSpacing.gutter,
+              AppSpacing.l,
+              AppSpacing.gutter,
               FloatingNavBarMetrics.getScrollViewBottomPadding(context),
             ),
             children: [
@@ -141,10 +143,10 @@ class _TrueNasDiagnosticsScreenState
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.l),
               for (final result in results)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.l),
                   child: _ProbeCard(result: result),
                 ),
             ],
@@ -177,8 +179,8 @@ class _ProbeCard extends StatelessWidget {
             children: [
               Icon(
                 result.isError
-                    ? Icons.warning_amber_rounded
-                    : Icons.check_circle_outline_rounded,
+                    ? Symbols.warning_amber_rounded
+                    : Symbols.check_circle_rounded,
                 size: DesignTokens.sizeIcon,
                 // A probe that threw is a fault this screen can name, which is
                 // amber; red would claim the whole connection is gone while the
@@ -188,7 +190,7 @@ class _ProbeCard extends StatelessWidget {
                   result.isError ? StatusTone.warning : StatusTone.success,
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Expanded(
                 child: Text(
                   result.probe.label,
@@ -198,7 +200,7 @@ class _ProbeCard extends StatelessWidget {
               IconButton(
                 tooltip: 'Copy',
                 icon: const Icon(
-                  Icons.copy_rounded,
+                  Symbols.content_copy_rounded,
                   size: DesignTokens.sizeIcon,
                 ),
                 onPressed: () {
@@ -211,14 +213,16 @@ class _ProbeCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Container(
             width: double.infinity,
             constraints: const BoxConstraints(maxHeight: 320),
-            padding: const EdgeInsets.all(AppSpacing.sm),
-            decoration: BoxDecoration(
+            padding: const EdgeInsets.all(AppSpacing.m),
+            decoration: ShapeDecoration(
               color: theme.colorScheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(8),
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(AppRadius.thumb),
+              ),
             ),
             child: SingleChildScrollView(
               child: SelectableText(

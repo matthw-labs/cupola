@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -35,7 +36,7 @@ class DiscoverCastList extends StatelessWidget {
   const DiscoverCastList({
     super.key,
     required this.cast,
-    this.padding = const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+    this.padding = const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
   });
 
   /// Rail height at the default reading size: a 64pt avatar, a 4pt gap and up
@@ -114,7 +115,8 @@ class _CastTile extends StatelessWidget {
           : null,
       child: imageUrl == null
           ? Icon(
-              Icons.person_rounded,
+              Symbols.person_rounded,
+              opticalSize: DesignTokens.sizeIconXl,
               size: DesignTokens.sizeIconXl,
               color: colorScheme.onSurfaceVariant,
             )
@@ -164,7 +166,7 @@ class _CastTile extends StatelessWidget {
         : '${member.name}, as ${member.character}';
 
     return Padding(
-      padding: const EdgeInsets.only(right: AppSpacing.sm),
+      padding: const EdgeInsets.only(right: AppSpacing.m),
       child: tappable
           ? PressableScale(
               onTap: () => context.openPerson(

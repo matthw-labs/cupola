@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -29,10 +30,10 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 
 /// The padding under a list of results: the room the floating nav bar takes.
 EdgeInsets _listPadding(BuildContext context) => EdgeInsets.fromLTRB(
-  AppSpacing.lg,
-  AppSpacing.sm,
-  AppSpacing.lg,
-  AppSpacing.lg + FloatingNavBarMetrics.getScrollViewBottomPadding(context),
+  AppSpacing.gutter,
+  AppSpacing.m,
+  AppSpacing.gutter,
+  AppSpacing.gutter + FloatingNavBarMetrics.getScrollViewBottomPadding(context),
 );
 
 /// The state of a row, in the words the rows share.
@@ -152,7 +153,7 @@ class _MusicFindLibraryState extends ConsumerState<MusicFindLibrary> {
             action: OutlinedButton.icon(
               onPressed: widget.onAskLidarr,
               icon: const Icon(
-                Icons.search_rounded,
+                Symbols.search_rounded,
                 size: DesignTokens.sizeIcon,
               ),
               label: Text('Search $name for “$asked”'),
@@ -167,14 +168,14 @@ class _MusicFindLibraryState extends ConsumerState<MusicFindLibrary> {
     // follows them.
     final entries = <Object>[
       if (found.artists.isNotEmpty) ...[
-        _Section('Artists', found.artists.length, AppSpacing.lg),
+        _Section('Artists', found.artists.length, AppSpacing.gutter),
         ...found.artists,
       ],
       if (found.albums.isNotEmpty) ...[
         _Section(
           'Albums',
           found.albums.length,
-          found.artists.isEmpty ? AppSpacing.lg : AppSpacing.xl,
+          found.artists.isEmpty ? AppSpacing.gutter : AppSpacing.x2l,
         ),
         ...found.albums,
       ],
@@ -260,7 +261,7 @@ class _PendingAlbums extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       const ExcludeSemantics(
-        child: SearchHeading('Albums', top: AppSpacing.lg),
+        child: SearchHeading('Albums', top: AppSpacing.gutter),
       ),
       const SearchRowsPending(
         label: 'Reading your albums',
@@ -277,7 +278,7 @@ class _Footer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: AppSpacing.lg),
+    padding: const EdgeInsets.only(top: AppSpacing.gutter),
     child: Text(
       'Names of artists and albums. Lidarr keeps albums, so a song is found by '
       'its album.',
@@ -358,12 +359,14 @@ class _MusicFindLidarrState extends ConsumerState<MusicFindLidarr> {
         children: [
           ExcludeSemantics(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-              child: SearchHeading('Asking $name', top: AppSpacing.lg),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.gutter,
+              ),
+              child: SearchHeading('Asking $name', top: AppSpacing.gutter),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
             child: SearchRowsPending(
               label: 'Asking $name',
               rows: 4,
@@ -379,7 +382,7 @@ class _MusicFindLidarrState extends ConsumerState<MusicFindLidarr> {
         // Lidarr answered: this is a fault, not silence, and the library
         // still works.
         return ListView(
-          padding: const EdgeInsets.only(top: AppSpacing.lg),
+          padding: const EdgeInsets.only(top: AppSpacing.gutter),
           children: [
             InlineErrorRetry(
               message:
@@ -420,7 +423,7 @@ class _MusicFindLidarrState extends ConsumerState<MusicFindLidarr> {
       return ListView(
         children: [
           SearchNothing(
-            icon: Icons.search_rounded,
+            icon: Symbols.search_rounded,
             title: '$name found nothing called “${widget.query.trim()}”',
             message:
                 'Lidarr finds artists and albums, not songs. Try the album '
@@ -435,14 +438,14 @@ class _MusicFindLidarrState extends ConsumerState<MusicFindLidarr> {
       padding: _listPadding(context),
       children: [
         if (artistHits.isNotEmpty) ...[
-          const SearchHeading('Artists', top: AppSpacing.lg),
+          const SearchHeading('Artists', top: AppSpacing.gutter),
           for (final hit in artistHits)
             MusicHitRow.sectioned(hit: hit, held: held),
         ],
         if (albumHits.isNotEmpty) ...[
           SearchHeading(
             'Albums',
-            top: artistHits.isEmpty ? AppSpacing.lg : AppSpacing.xl,
+            top: artistHits.isEmpty ? AppSpacing.gutter : AppSpacing.x2l,
           ),
           for (final hit in albumHits)
             MusicHitRow.sectioned(hit: hit, held: held),

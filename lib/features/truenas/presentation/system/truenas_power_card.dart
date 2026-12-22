@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -43,8 +44,8 @@ class TrueNasPowerCard extends ConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.md,
+        horizontal: AppSpacing.gutter,
+        vertical: AppSpacing.l,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -60,13 +61,13 @@ class TrueNasPowerCard extends ConsumerWidget {
               color: colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           if (stacked)
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 restart,
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
                 shutdown,
               ],
             )
@@ -74,7 +75,7 @@ class TrueNasPowerCard extends ConsumerWidget {
             Row(
               children: [
                 Expanded(child: restart),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 Expanded(child: shutdown),
               ],
             ),
@@ -103,8 +104,8 @@ class TrueNasPowerCard extends ConsumerWidget {
         const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.restart_alt_rounded, size: DesignTokens.sizeIcon),
-            SizedBox(width: AppSpacing.sm),
+            Icon(Symbols.restart_alt_rounded, size: DesignTokens.sizeIcon),
+            SizedBox(width: AppSpacing.m),
             Flexible(child: Text('Restart…')),
           ],
         ),
@@ -131,8 +132,11 @@ class TrueNasPowerCard extends ConsumerWidget {
         const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.power_settings_new_rounded, size: DesignTokens.sizeIcon),
-            SizedBox(width: AppSpacing.sm),
+            Icon(
+              Symbols.power_settings_new_rounded,
+              size: DesignTokens.sizeIcon,
+            ),
+            SizedBox(width: AppSpacing.m),
             Flexible(child: Text('Shut down…')),
           ],
         ),
@@ -150,8 +154,8 @@ class TrueNasPowerCard extends ConsumerWidget {
     final ok = await showAppTypedConfirmDialog(
       context,
       icon: restart
-          ? Icons.restart_alt_rounded
-          : Icons.power_settings_new_rounded,
+          ? Symbols.restart_alt_rounded
+          : Symbols.power_settings_new_rounded,
       title: restart ? 'Restart $phrase?' : 'Shut down $phrase?',
       // The drawn copy. It enumerates instead of generalising because "this
       // will stop the server" is a sentence people read past; "the SMB · NFS ·

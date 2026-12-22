@@ -324,9 +324,14 @@ final class RoleGate {
       ServiceKey.lidarr ||
       ServiceKey.qbittorrent ||
       ServiceKey.transmission ||
+      ServiceKey.deluge ||
       ServiceKey.bazarr ||
       ServiceKey.truenas ||
       ServiceKey.dockge ||
+      ServiceKey.portainer ||
+      ServiceKey.dockhand ||
+      ServiceKey.komodo ||
+      ServiceKey.arcane ||
       ServiceKey.prowlarr ||
       ServiceKey.readarr ||
       ServiceKey.sabnzbd ||

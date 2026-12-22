@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -64,7 +65,7 @@ class TracearrPersonScreen extends ConsumerWidget {
           isEmpty: (data) => data == null,
           emptyBuilder: const AppEmptyStatePage(
             emptyState: AppEmptyState(
-              icon: Icons.person_off_outlined,
+              icon: Symbols.person_off_rounded,
               title: 'Tracearr does not know this person',
               message: 'They may have been deleted from Tracearr.',
             ),
@@ -88,9 +89,9 @@ class _Page extends ConsumerWidget {
     final history = ref.watch(tracearrPersonHistoryProvider(user.id));
     return ListView(
       padding: EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
+        AppSpacing.gutter,
         FloatingNavBarMetrics.getScrollViewBottomPadding(context),
       ),
       children: [
@@ -105,7 +106,7 @@ class _Page extends ConsumerWidget {
                 ),
         ),
         const SectionHeader.flush(title: 'Watching', showChevron: false),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         AsyncValueWidget<TracearrUserStats?>.section(
           value: stats,
           service: _service,
@@ -115,12 +116,12 @@ class _Page extends ConsumerWidget {
           skeleton: const ServiceOverviewRowsSkeleton(rows: 3),
           isEmpty: (data) => data == null,
           emptyBuilder: const ServiceOverviewEmpty(
-            icon: Icons.insights_outlined,
+            icon: Symbols.insights_rounded,
             label: 'Tracearr has no figures for them yet',
           ),
           data: (data) => _Stats(stats: data!),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         AsyncValueWidget<TracearrUserStats?>.section(
           value: stats,
           service: _service,
@@ -131,7 +132,7 @@ class _Page extends ConsumerWidget {
           data: (data) => _Genres(stats: data!),
         ),
         const SectionHeader.flush(title: 'Latest', showChevron: false),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         AsyncValueWidget<TracearrPage<TracearrHistoryEntry>>.section(
           value: history,
           service: _service,
@@ -141,14 +142,14 @@ class _Page extends ConsumerWidget {
           skeleton: const ServiceOverviewRowsSkeleton(rows: 3),
           isEmpty: (data) => data.items.isEmpty,
           emptyBuilder: const ServiceOverviewEmpty(
-            icon: Icons.history_rounded,
+            icon: Symbols.history_rounded,
             label: 'Nothing watched yet',
           ),
           data: (data) => Column(
             children: [
               for (final entry in data.items)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.m),
                   child: TracearrHistoryRow(
                     entry: entry,
                     // From this page's own context, and told whose page it is:
@@ -166,14 +167,14 @@ class _Page extends ConsumerWidget {
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(
             minimumSize: const Size(double.infinity, 44),
             visualDensity: VisualDensity.standard,
           ),
           onPressed: () => openTracearrViolationsOf(context, user.id),
-          icon: const Icon(Icons.flag_outlined, size: DesignTokens.sizeIcon),
+          icon: const Icon(Symbols.flag_rounded, size: DesignTokens.sizeIcon),
           label: const Text('Violations'),
         ),
       ],
@@ -225,7 +226,7 @@ class _StatRow extends StatelessWidget {
       label: '$label, $plays, $time',
       child: ExcludeSemantics(
         child: Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.md),
+          padding: const EdgeInsets.only(bottom: AppSpacing.l),
           child: Row(
             children: [
               Expanded(
@@ -242,7 +243,7 @@ class _StatRow extends StatelessWidget {
                   theme.brightness,
                 ).copyWith(color: theme.colorScheme.onSurface),
               ),
-              const SizedBox(width: AppSpacing.lg),
+              const SizedBox(width: AppSpacing.gutter),
               SizedBox(
                 width: 84,
                 child: Text(
@@ -270,7 +271,7 @@ class _Genres extends StatelessWidget {
   Widget build(BuildContext context) {
     final genres = stats.topGenres.take(6).toList(growable: false);
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+      padding: const EdgeInsets.only(bottom: AppSpacing.gutter),
       child: Semantics(
         container: true,
         label: 'Likes ${genres.map((g) => g.genre).join(', ')}',

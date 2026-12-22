@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/text_scale.dart';
@@ -48,13 +49,15 @@ class MoreFromYourArtistsShelf extends ConsumerWidget {
             semanticHint: 'Opens every album, by artist',
             rail: arrows,
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           SizedBox(
             height: ArtistAlbumTile.heightFor(context),
             child: ListView.separated(
               controller: controller,
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.gutter,
+              ),
               itemCount: albums.length,
               separatorBuilder: (_, _) =>
                   const SizedBox(width: AppSpacing.carouselGap),
@@ -65,7 +68,7 @@ class MoreFromYourArtistsShelf extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.xl),
+          const SizedBox(height: AppSpacing.x2l),
         ],
       ),
     );
@@ -101,7 +104,7 @@ class ArtistAlbumTile extends StatelessWidget {
     // Up to the next whole pixel: the lines' heights are fractions, and a
     // column that is a thousandth short is an overflow.
     return (side +
-            AppSpacing.sm +
+            AppSpacing.m +
             2 * line(AppType.label) +
             2 * line(AppType.caption))
         .ceilToDouble();
@@ -140,10 +143,10 @@ class ArtistAlbumTile extends StatelessWidget {
               child: ContentCard.lit(
                 imageUrl: art.url,
                 httpHeaders: art.headers,
-                fallbackIcon: Icons.album_outlined,
+                fallbackIcon: Symbols.album_rounded,
               ),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             // The words lay out on the same clamp the tile grew by.
             Text(
               album.title,

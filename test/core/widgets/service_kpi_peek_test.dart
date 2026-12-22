@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/models/service_kpi.dart';
 import 'package:cupola/core/widgets/service_kpi_peek.dart';
@@ -134,7 +135,7 @@ void main() {
       await _pump(
         tester,
         const AsyncValue.data([
-          ServiceKpi(label: 'Series', value: '128', icon: Icons.tv_rounded),
+          ServiceKpi(label: 'Series', value: '128', icon: Symbols.tv_rounded),
         ]),
       );
 
@@ -164,7 +165,11 @@ void main() {
       final rail = FutureProvider<List<ServiceKpi>>((ref) async {
         final series = await ref.watch(source.future);
         return [
-          ServiceKpi(label: 'Series', value: '$series', icon: Icons.tv_rounded),
+          ServiceKpi(
+            label: 'Series',
+            value: '$series',
+            icon: Symbols.tv_rounded,
+          ),
         ];
       });
       await tester.pumpWidget(

@@ -86,7 +86,9 @@ class PressableScale extends StatefulWidget {
     this.customSemanticsActions,
     this.excludeChildSemantics = false,
     this.semanticSelected,
-    this.ringRadius = const BorderRadius.all(Radius.circular(AppRadius.md)),
+    this.ringRadius = const BorderRadius.all(
+      Radius.circular(AppRadius.control),
+    ),
   });
 
   @override

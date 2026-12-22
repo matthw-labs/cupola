@@ -1,9 +1,11 @@
-/// The four download clients on the fake network: qBittorrent, Transmission,
-/// SABnzbd and NZBGet.
+/// The five download clients on the fake network: qBittorrent, Transmission,
+/// Deluge, SABnzbd and NZBGet.
 ///
 /// Rows come from `WorldDownloads`, so a torrent here and its row in the
 /// Radarr or Sonarr queue share the download id the Dashboard joins on.
 library;
+
+import 'dart:convert';
 
 import 'package:cupola/demo/world/fixtures.dart';
 import 'package:cupola/demo/world/profile_network.dart';
@@ -480,6 +482,332 @@ class TransmissionFake extends ServiceFake {
     };
     if (act == null) return;
     named.forEach(act);
+  }
+}
+
+// === Deluge ================================================================
+
+/// Deluge's Web UI: every call a POST to `/json`, every answer a `200`, and a
+/// session cookie that `auth.login` buys with the password alone.
+///
+/// A refused password is `result: false`, not an error, and a caller who is
+/// not signed in gets `code: 1` on everything else.
+class DelugeFake extends ServiceFake {
+  const DelugeFake();
+
+  static const sessionId = 'world-deluge-session';
+
+  static const _reads = {
+    'auth.check_session',
+    'auth.login',
+    'web.connected',
+    'web.get_hosts',
+    'web.update_ui',
+    'daemon.get_version',
+    'core.get_config_values',
+    'core.get_enabled_plugins',
+    'core.get_listen_port',
+    'core.get_session_state',
+    'core.get_session_status',
+    'core.get_torrent_status',
+    'core.get_torrents_status',
+    'label.get_labels',
+  };
+
+  /// What a daemon as it comes answers for the settings the app reads.
+  static const _config = <String, Object?>{
+    'download_location': '/mnt/tank/downloads',
+    'move_completed': false,
+    'move_completed_path': '/mnt/tank/downloads',
+    'max_download_speed': -1.0,
+    'max_upload_speed': 2048.0,
+    'random_port': false,
+    'listen_ports': [6881, 6881],
+    'upnp': true,
+    'natpmp': true,
+    'dht': true,
+    'utpex': true,
+    'lsd': true,
+    'enc_in_policy': 1,
+    'enc_out_policy': 1,
+    'max_connections_global': 200,
+    'max_connections_per_torrent': -1,
+    'max_active_downloading': 3,
+    'max_active_seeding': 5,
+    'max_active_limit': 8,
+    'dont_count_slow_torrents': false,
+    'queue_new_to_top': false,
+    'stop_seed_at_ratio': true,
+    'stop_seed_ratio': 2.0,
+    'remove_seed_at_ratio': false,
+    'add_paused': false,
+    'pre_allocate_storage': false,
+  };
+
+  String _method(NetworkRequest r) {
+    final body = r.json;
+    return body is Map ? '${body['method']}' : '';
+  }
+
+  static List<Object?> _params(NetworkRequest r) {
+    final body = r.json;
+    final params = body is Map ? body['params'] : null;
+    return params is List ? params : const [];
+  }
+
+  static NetworkReply _reply(
+    NetworkRequest r,
+    Object? result, {
+    Map<String, Object?>? error,
+    Map<String, List<String>> headers = const {},
+  }) {
+    final body = r.json;
+    return NetworkReply(
+      200,
+      body: jsonEncode({
+        'result': result,
+        'error': error,
+        'id': body is Map ? body['id'] : null,
+      }),
+      headers: headers,
+    );
+  }
+
+  // The page a browser opens, which is what the route probe reads.
+  @override
+  bool isPublic(NetworkRequest request) => request.method == 'GET';
+
+  @override
+  bool isWrite(NetworkRequest request) =>
+      request.method == 'POST' && !_reads.contains(_method(request));
+
+  @override
+  NetworkReply refuseKey(NetworkRequest request) =>
+      _method(request) == 'auth.login'
+      ? _reply(request, false)
+      : _notSignedIn(request);
+
+  static NetworkReply _notSignedIn(NetworkRequest r) =>
+      _reply(r, null, error: const {'message': 'Not authenticated', 'code': 1});
+
+  @override
+  NetworkReply? gate(NetworkRequest request, ServerContext context) {
+    final refused = super.gate(request, context);
+    if (refused != null) return refused;
+    final method = _method(request);
+    if (request.method == 'POST' &&
+        !method.startsWith('auth.') &&
+        !'${request.headers['cookie']}'.contains('_session_id=$sessionId')) {
+      return _notSignedIn(request);
+    }
+    return null;
+  }
+
+  static String _state(WorldDownload d) => switch (d.state) {
+    DownloadState.downloading || DownloadState.stuck => 'Downloading',
+    DownloadState.queued => 'Queued',
+    DownloadState.importBlocked || DownloadState.seeding => 'Seeding',
+    DownloadState.failed || DownloadState.missingFiles => 'Error',
+    DownloadState.stopped ||
+    DownloadState.heldByClient ||
+    DownloadState.paused => 'Paused',
+  };
+
+  /// Sonarr's and Radarr's own label on what they grabbed, and the household's
+  /// on the rest.
+  static String _label(WorldDownload d) => switch (d.arr) {
+    WorldIds.radarr || WorldIds.radarr4k => 'radarr',
+    WorldIds.sonarr || WorldIds.sonarrAnime => 'tv-sonarr',
+    _ => d.release.endsWith('.iso') ? 'linux' : 'movies',
+  };
+
+  static JsonMap _torrent(ServerContext c, WorldDownload d, int place) {
+    final now = c.now.millisecondsSinceEpoch ~/ 1000;
+    final state = _state(d);
+    final done = d.size - d.sizeLeft;
+    final finished = d.progress == 1;
+    final seeding = state == 'Seeding';
+    final stuck = d.state == DownloadState.stuck;
+    return {
+      'name': d.release,
+      'state': state,
+      'message': switch (d.state) {
+        DownloadState.failed => '/mnt/tank/downloads: No space left on device',
+        DownloadState.missingFiles =>
+          'Missing or invalid torrent data! (No such file or directory)',
+        _ => 'OK',
+      },
+      'progress': d.progress * 100,
+      'total_size': d.size,
+      'total_wanted': d.size,
+      'total_done': done,
+      'total_remaining': d.sizeLeft,
+      'download_payload_rate': d.speed,
+      'upload_payload_rate': seeding ? 180000 : 0,
+      'eta': d.eta?.inSeconds ?? 0,
+      'ratio': finished ? 1.36 : 0.04,
+      'total_uploaded': (done * (finished ? 1.36 : 0.04)).round(),
+      'all_time_download': done,
+      'download_location': '/mnt/tank/downloads',
+      'time_added': now - (finished ? 9 * 24 * 3600 : 3600),
+      'completed_time': finished ? now - 9 * 24 * 3600 + 1800 : 0,
+      'time_since_transfer': stuck ? 3 * 3600 : (seeding ? 40 : 2),
+      'active_time': stuck ? 5 * 3600 : 3600,
+      'num_peers': seeding ? 2 : 3,
+      'num_seeds': finished ? 0 : (d.peers ?? (stuck ? 0 : 14)),
+      'total_peers': 9,
+      'total_seeds': stuck ? 0 : 61,
+      'queue': finished ? -1 : place,
+      'is_finished': finished,
+      'private': false,
+      'max_download_speed': -1,
+      'max_upload_speed': -1,
+      'tracker_host': 'example.net',
+      'tracker_status': 'Announce OK',
+      'label': _label(d),
+    };
+  }
+
+  /// The one torrent the page of [d] opens, file by file and tracker by
+  /// tracker.
+  static JsonMap _detail(ServerContext c, WorldDownload d) {
+    final now = c.now.millisecondsSinceEpoch ~/ 1000;
+    return {
+      'files': [
+        {'index': 0, 'path': d.release, 'size': d.size, 'offset': 0},
+      ],
+      'file_progress': [d.progress],
+      'file_priorities': const [4],
+      'trackers': [
+        {
+          'url': 'https://tracker.example.net/announce',
+          'tier': 0,
+          'message': '',
+          'fails': 0,
+          'verified': true,
+          'updating': false,
+          'next_announce': now + 1260,
+          'scrape_complete': 61,
+          'scrape_incomplete': 9,
+          'scrape_downloaded': 418,
+        },
+      ],
+    };
+  }
+
+  @override
+  NetworkReply? answer(NetworkRequest r, ServerContext c) {
+    if (r.method == 'GET' && r.path == '/') {
+      return NetworkReply.html('<title>Deluge WebUI 2.2.0</title>');
+    }
+    if (r.method != 'POST' || r.path != '/json') return null;
+    final rows = _rowsOf(c, 'deluge');
+    final params = _params(r);
+    JsonMap torrents() => {
+      for (final (i, d) in rows.indexed) d.id.toLowerCase(): _torrent(c, d, i),
+    };
+    final moved = rows.fold<int>(0, (sum, d) => sum + (d.size - d.sizeLeft));
+    switch (_method(r)) {
+      case 'auth.login':
+        return _reply(
+          r,
+          true,
+          headers: {
+            'set-cookie': ['_session_id=$sessionId; Path=/'],
+          },
+        );
+      case 'auth.check_session':
+        return _reply(r, true);
+      case 'web.connected':
+        return _reply(r, true);
+      case 'web.get_hosts':
+        return _reply(r, const [
+          ['world-deluge-host', '127.0.0.1', 58846, 'localclient'],
+        ]);
+      case 'web.update_ui':
+        final labels = <String, int>{};
+        for (final d in rows) {
+          labels.update(_label(d), (n) => n + 1, ifAbsent: () => 1);
+        }
+        return _reply(r, {
+          'connected': true,
+          'torrents': torrents(),
+          'filters': {
+            'label': [
+              ['All', rows.length],
+              ['', 0],
+              for (final MapEntry(:key, :value) in labels.entries) [key, value],
+            ],
+          },
+          'stats': {
+            'max_download': -1.0,
+            'max_upload': 2048.0,
+            'max_num_connections': 200,
+            'num_connections': rows.isEmpty ? 0 : 21,
+            'upload_rate': 180000,
+            'download_rate': rows.fold<int>(0, (sum, d) => sum + d.speed),
+            'download_protocol_rate': 1200,
+            'upload_protocol_rate': 900,
+            'dht_nodes': 312,
+            'has_incoming_connections': true,
+            'free_space': 12400000000000,
+          },
+        });
+      case 'daemon.get_version':
+        return _reply(r, '2.2.0');
+      case 'core.get_config_values':
+        final keys = params.firstOrNull;
+        return _reply(r, {
+          if (keys is List)
+            for (final key in keys) '$key': _config[key],
+        });
+      case 'core.get_listen_port':
+        return _reply(r, 6881);
+      case 'core.get_enabled_plugins':
+        return _reply(r, const ['Label']);
+      case 'label.get_labels':
+        return _reply(r, {for (final d in rows) _label(d)}.toList());
+      case 'core.get_session_state':
+        return _reply(r, [for (final d in rows) d.id.toLowerCase()]);
+      case 'core.get_session_status':
+        return _reply(r, {
+          'total_payload_download': moved,
+          'total_payload_upload': (moved * 0.4).round(),
+        });
+      case 'core.get_torrents_status':
+        return _reply(r, torrents());
+      case 'core.get_torrent_status':
+        final wanted = '${params.firstOrNull}'.toLowerCase();
+        final row = rows.where((d) => d.id.toLowerCase() == wanted).firstOrNull;
+        return _reply(
+          r,
+          row == null ? const <String, Object?>{} : _detail(c, row),
+        );
+      case 'core.remove_torrents':
+        _write(r, c);
+        return _reply(r, const <Object?>[]);
+    }
+    _write(r, c);
+    return _reply(r, null);
+  }
+
+  /// What a write does to a living world: pause, resume, remove. The rest
+  /// (labels, limits, a recheck) is answered and changes nothing the world
+  /// draws.
+  void _write(NetworkRequest r, ServerContext c) {
+    final life = c.life;
+    final hashes = _params(r).firstOrNull;
+    if (life == null || hashes is! List) return;
+    final act = switch (_method(r)) {
+      'core.pause_torrents' => life.pause,
+      'core.resume_torrents' => life.resume,
+      'core.remove_torrents' => life.remove,
+      _ => null,
+    };
+    if (act == null) return;
+    for (final hash in hashes) {
+      act('$hash');
+    }
   }
 }
 

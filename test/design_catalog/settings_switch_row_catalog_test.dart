@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/status/media_status.dart';
 import 'package:cupola/core/widgets/app_card.dart';
@@ -21,21 +22,21 @@ const _needsYou =
 
 Widget _states(BuildContext context) => _group([
   SettingsSwitchRow(
-    icon: Icons.priority_high_rounded,
+    icon: Symbols.priority_high_rounded,
     title: 'Needs you',
     description: _needsYou,
     value: true,
     onChanged: (_) {},
   ),
   SettingsSwitchRow(
-    icon: Icons.play_circle_outline_rounded,
+    icon: Symbols.play_circle_rounded,
     title: 'Ready to watch',
     description: 'When something someone asked for arrives.',
     value: false,
     onChanged: (_) {},
   ),
   SettingsSwitchRow(
-    icon: Icons.flag_outlined,
+    icon: Symbols.flag_rounded,
     title: 'Flagged by Tracearr',
     description: 'When someone breaks a rule Tracearr watches.',
     value: false,
@@ -45,7 +46,7 @@ Widget _states(BuildContext context) => _group([
 
 Widget _withNote(BuildContext context) => _group([
   SettingsSwitchRow(
-    icon: Icons.notifications_active_outlined,
+    icon: Symbols.notifications_active_rounded,
     title: 'Tell me when one finishes',
     description: 'Only when Cupola is not in front of you',
     note: (
@@ -56,7 +57,7 @@ Widget _withNote(BuildContext context) => _group([
     onChanged: (_) {},
   ),
   SettingsSwitchRow(
-    icon: Icons.notifications_active_outlined,
+    icon: Symbols.notifications_active_rounded,
     title: 'Tell me when one finishes',
     description: 'Only when Cupola is not in front of you',
     note: (text: 'System permission: granted', tone: null),
@@ -67,7 +68,7 @@ Widget _withNote(BuildContext context) => _group([
 
 Widget _held(BuildContext context) => _group([
   const SettingsSwitchRow(
-    icon: Icons.notifications_active_outlined,
+    icon: Symbols.notifications_active_rounded,
     title: 'Tell me when one finishes',
     description:
         'Needs Background search, a search that ends with the app has '
@@ -76,7 +77,7 @@ Widget _held(BuildContext context) => _group([
     onChanged: null,
   ),
   SettingsSwitchRow(
-    icon: Icons.priority_high_rounded,
+    icon: Symbols.priority_high_rounded,
     title: 'Needs you',
     description: _needsYou,
     value: false,

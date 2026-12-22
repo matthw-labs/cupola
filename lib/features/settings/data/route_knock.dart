@@ -130,6 +130,17 @@ KnockPlan? knockPlanOf(ServiceKey service, String url) => switch (service) {
               'Transmission',
             )),
   ),
+  // Deluge's Web UI names itself in its own page's title. Its API only takes a
+  // POST, which a knock never sends.
+  ServiceKey.deluge => KnockPlan(
+    '/',
+    (answer) =>
+        answer.status == 200 &&
+        RegExp(
+          r'<title>\s*deluge\b',
+          caseSensitive: false,
+        ).hasMatch(answer.body),
+  ),
   // NZBGet asks for its password in its own realm, or answers JSON-RPC.
   ServiceKey.nzbget => KnockPlan('/jsonrpc', (answer) {
     final realm = _header(answer, 'www-authenticate') ?? '';
@@ -149,6 +160,30 @@ KnockPlan? knockPlanOf(ServiceKey service, String url) => switch (service) {
         answer.status == 200 &&
         answer.body.toLowerCase().contains('<title>dockge</title>'),
   ),
+  ServiceKey.portainer => KnockPlan(
+    '/api/system/status',
+    (answer) => _identifies(ServiceKey.portainer, answer),
+  ),
+  ServiceKey.dockhand => KnockPlan(
+    '/api/auth/session',
+    (answer) => _identifies(ServiceKey.dockhand, answer),
+  ),
+  // Every route of its API asks for the pair, so its page is the proof.
+  ServiceKey.komodo => KnockPlan(
+    '/',
+    (answer) =>
+        answer.status == 200 &&
+        answer.body.toLowerCase().contains('<title>komodo</title>'),
+  ),
+  // The route is 3.x's. A 2.x has none there and says so in its own words,
+  // which no other service uses.
+  ServiceKey.arcane => KnockPlan('/api/app/version', (answer) {
+    final json = _json(answer);
+    return _identifies(ServiceKey.arcane, answer) ||
+        (answer.status == 404 &&
+            json is Map &&
+            '${json['error']}'.startsWith('API endpoint not found'));
+  }),
   // Unraid's GraphQL endpoint answers a bare GET with nothing that names
   // it; an answer that is not a redirect is the most a knock can ask.
   ServiceKey.unraid => KnockPlan(

@@ -6,6 +6,7 @@ import 'package:cupola/core/utils/sample_age.dart';
 import 'package:cupola/core/status/read_age.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/utils/arr_activity_display.dart';
@@ -172,7 +173,7 @@ class _NeedsAttentionSection extends ConsumerWidget {
         // A resting state wears no alarm chrome: nothing is wrong, and saying
         // so is not an error state.
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.check_circle_outline_rounded,
+          icon: Symbols.check_circle_rounded,
           label: 'Nothing stuck or errored',
         ),
         data: (data) => Column(
@@ -298,7 +299,7 @@ class _QueueSection extends ConsumerWidget {
         skeleton: const ServiceOverviewRowsSkeleton(rows: 3),
         isEmpty: (data) => data.isEmpty,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.pause_circle_outline_rounded,
+          icon: Symbols.pause_circle_rounded,
           label: 'Nothing transferring',
         ),
         data: (data) => Column(
@@ -357,7 +358,7 @@ class _TransferRow extends ConsumerWidget {
       leading: Container(
         width: 8,
         height: 8,
-        margin: const EdgeInsets.only(top: 5),
+        margin: const EdgeInsets.only(top: DesignTokens.sizeDotInset),
         decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
       ),
       // The name is left in ink rather than tinted: the tone belongs to the
@@ -418,7 +419,7 @@ class _CategoriesSection extends ConsumerWidget {
         skeleton: const ServiceOverviewRowsSkeleton(rows: 3),
         isEmpty: (data) => data.isEmpty,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.folder_outlined,
+          icon: Symbols.folder_rounded,
           label: 'Nothing to file yet',
         ),
         data: (data) =>
@@ -443,7 +444,7 @@ class _CategoryRow extends StatelessWidget {
       // category is inventory, not a status, so it takes no tone from the
       // five-arm rule.
       leading: Icon(
-        Icons.folder_rounded,
+        Symbols.folder_rounded,
         size: DesignTokens.sizeIcon,
         color: serviceOverviewInk(ServiceKey.qbittorrent, colorScheme),
       ),
@@ -565,7 +566,7 @@ class _FinishedTodaySection extends ConsumerWidget {
         skeleton: const ServiceOverviewRowsSkeleton(rows: 2),
         isEmpty: (items) => items.isEmpty,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.done_all_rounded,
+          icon: Symbols.done_all_rounded,
           label: 'Nothing finished today',
         ),
         data: (items) => Column(
@@ -597,7 +598,7 @@ class _FinishedRow extends StatelessWidget {
       leading: Container(
         width: 8,
         height: 8,
-        margin: const EdgeInsets.only(top: 5),
+        margin: const EdgeInsets.only(top: DesignTokens.sizeDotInset),
         decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
       ),
       title: item.name,

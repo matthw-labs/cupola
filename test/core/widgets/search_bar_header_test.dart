@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/search_bar_header.dart';
@@ -18,7 +19,7 @@ void main() {
         home: Scaffold(body: SearchBarHeader(onQueryChanged: (_) {})),
       ),
     );
-    return tester.widget<Icon>(find.byIcon(Icons.search_rounded)).color!;
+    return tester.widget<Icon>(find.byIcon(Symbols.search_rounded)).color!;
   }
 
   double contrast(Color a, Color b) {

@@ -10,6 +10,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/status/arr_queue_snapshot.dart';
 import 'package:cupola/core/theme.dart';
@@ -165,8 +166,10 @@ Future<void> _askRadarr(WidgetTester tester) async {
 Finder _row(String title) =>
     find.ancestor(of: find.text(title), matching: find.byType(SearchRow));
 
-Finder _disc(String title) =>
-    find.descendant(of: _row(title), matching: find.byIcon(Icons.add_rounded));
+Finder _disc(String title) => find.descendant(
+  of: _row(title),
+  matching: find.byIcon(Symbols.add_rounded),
+);
 
 SemanticsNode _node(WidgetTester tester, String title) => tester.getSemantics(
   find
@@ -625,7 +628,7 @@ void main() {
       await _askRadarr(tester);
 
       expect(find.text('Radarr found nothing called “smells”'), findsOneWidget);
-      expect(find.byIcon(Icons.search_rounded), findsWidgets);
+      expect(find.byIcon(Symbols.search_rounded), findsWidgets);
     });
 
     testWidgets('a Radarr that did not answer is the app\'s own failure '

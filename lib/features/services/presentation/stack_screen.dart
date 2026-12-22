@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/side_bleed.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -31,6 +32,7 @@ import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/stream/presentation/stream_activity_provider.dart';
 import 'package:cupola/core/widgets/screen_title.dart';
+import 'package:cupola/core/app_radius.dart';
 
 /// The Stack tab: every service, its light, and the way into its room.
 ///
@@ -118,8 +120,8 @@ class StackScreen extends ConsumerWidget {
       ),
       child: AmbientScaffold(
         // No accent passed: the room on this screen is lit by the neutral lamp,
-        // like every room with no artwork. The fleet below is nineteen
-        // services, and each is named by its mark and its title, never a hue.
+        // like every room with no artwork. The fleet below is every
+        // service, and each is named by its mark and its title, never a hue.
         body: allUnconfigured
             ? NothingSetUpView(bottomPadding: bottomPadding)
             : Stack(
@@ -201,14 +203,25 @@ class _StackHeadlineState extends ConsumerState<_StackHeadline> {
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
     final health = ref.watch(stackHealthProvider);
-    final sentence = health.sentenceAt(DateTime.now());
+    final standings = ref.watch(stackStandingsProvider);
+    final now = DateTime.now();
+    final sentence = health.sentenceAt(
+      now,
+      needYou: standings.where(_needsYou).length,
+    );
+    // The age moves to a second line whole: `checked just` over a lone `now`
+    // was the line breaking inside the one part that is a single thought.
+    final age = health.ageLabel(now);
+    final shown = age == null
+        ? sentence
+        : sentence.replaceFirst(age, age.replaceAll(' ', '\u00A0'));
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.gutter,
-        MediaQuery.paddingOf(context).top + AppSpacing.sm,
+        MediaQuery.paddingOf(context).top + AppSpacing.m,
         AppSpacing.gutter,
-        AppSpacing.sm,
+        AppSpacing.m,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -228,7 +241,7 @@ class _StackHeadlineState extends ConsumerState<_StackHeadline> {
                 excludeFromSemantics: true,
                 child: MediaPlate(
                   label: 'Settings',
-                  icon: Icons.settings_outlined,
+                  icon: Symbols.settings_rounded,
                   onTap: () => openSettings(context, ref),
                 ),
               ),
@@ -236,12 +249,12 @@ class _StackHeadlineState extends ConsumerState<_StackHeadline> {
           ),
           const SizedBox(height: AppSpacing.xs),
           Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.md),
+            padding: const EdgeInsets.only(right: AppSpacing.l),
             child: Semantics(
               label: spokenFromDotted(sentence),
               excludeSemantics: true,
               child: Text(
-                sentence,
+                shown,
                 // Neutral, always: no permanent green. A stack that is entirely
                 // healthy says so in words and spends no colour on it; the tone
                 // this page has to spare belongs to the one card that is not.
@@ -249,42 +262,71 @@ class _StackHeadlineState extends ConsumerState<_StackHeadline> {
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
-          _HealthStrip(health: health),
+          const SizedBox(height: AppSpacing.l),
+          _HealthStrip(standings: standings),
         ],
       ),
     );
   }
 }
 
-/// The fleet at a glance: one segment a service that has a connection, lit by
-/// how it stands, in the order the sentence above counts them: answering, at
-/// fault, signed out, silent, still asked. A service nobody has set up has no
-/// segment: the readout lists only what is set up. The sentence is what a
-/// screen reader hears; the strip says nothing more.
-class _HealthStrip extends StatelessWidget {
-  const _HealthStrip({required this.health});
+/// Whether [standing] is one the header counts as needing the person.
+bool _needsYou(StackStanding standing) =>
+    standing == StackStanding.needsYou ||
+    standing == StackStanding.unreadConnection;
 
-  final StackHealth health;
+/// The fleet at a glance: one segment a service that has a connection, lit by
+/// where its band says it stands ([stackServiceStandingProvider]), grouped in
+/// the order the sentence above counts them: clean, needing you, signed out,
+/// silent, still asked. The strip and the band lines read one verdict, so a
+/// band naming a service that needs you is never under a green segment for
+/// it. The sentence is what a screen reader hears; the strip says nothing more.
+class _HealthStrip extends StatelessWidget {
+  const _HealthStrip({required this.standings});
+
+  final List<StackStanding> standings;
 
   @override
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
     final scheme = Theme.of(context).colorScheme;
     Color tone(StatusTone tone) => statusToneColor(scheme, tone);
-    final clean = (health.answering - health.faulted - health.degraded).clamp(
-      0,
-      health.configured,
+    int count(bool Function(StackStanding s) test) =>
+        standings.where(test).length;
+    final amber = count(
+      (s) =>
+          _needsYou(s) ||
+          s == StackStanding.degraded ||
+          s == StackStanding.figuresUnavailable,
     );
     final segments = <Color>[
-      for (var i = 0; i < clean; i++) tone(StatusTone.success),
-      // A fault, a disagreement and a silence that timed out are all amber:
-      // the host is there.
-      for (var i = 0; i < health.faulted + health.degraded + health.stuck; i++)
-        tone(StatusTone.warning),
-      for (var i = 0; i < health.signedOut; i++) tone(StatusTone.info),
-      for (var i = 0; i < health.unreachable; i++) tone(StatusTone.error),
-      for (var i = 0; i < health.checking + health.onlyAtHome; i++)
+      for (var i = 0; i < count((s) => s == StackStanding.clean); i++)
+        tone(StatusTone.success),
+      // A fault, a disagreement and missing figures are all amber: the host
+      // is there.
+      for (var i = 0; i < amber; i++) tone(StatusTone.warning),
+      for (
+        var i = 0;
+        i <
+            count(
+              (s) =>
+                  s == StackStanding.signedOut ||
+                  s == StackStanding.sessionEnded,
+            );
+        i++
+      )
+        tone(StatusTone.info),
+      for (var i = 0; i < count((s) => s == StackStanding.didNotAnswer); i++)
+        tone(StatusTone.error),
+      for (
+        var i = 0;
+        i <
+            count(
+              (s) =>
+                  s == StackStanding.checking || s == StackStanding.onlyAtHome,
+            );
+        i++
+      )
         room.fillStrong,
     ];
     if (segments.isEmpty) return const SizedBox.shrink();
@@ -296,12 +338,14 @@ class _HealthStrip extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (final (index, color) in segments.indexed) ...[
-              if (index > 0) const SizedBox(width: 4),
+              if (index > 0) const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: DecoratedBox(
-                  decoration: BoxDecoration(
+                  decoration: ShapeDecoration(
                     color: color.withValues(alpha: 0.8),
-                    borderRadius: BorderRadius.circular(3),
+                    shape: RoundedSuperellipseBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.hair),
+                    ),
                   ),
                 ),
               ),

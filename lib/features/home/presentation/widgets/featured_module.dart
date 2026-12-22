@@ -4,6 +4,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/lifecycle/page_activity.dart';
@@ -66,9 +67,9 @@ class HomeFeaturedModule extends ConsumerWidget {
     };
     Widget placed(Widget child) => Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         AppSpacing.slabY,
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
       ),
       child: child,
@@ -142,7 +143,7 @@ class HomeFeaturedModule extends ConsumerWidget {
             itemId: row.item.id,
             title: row.item.title,
           ),
-          icon: Icons.play_arrow_rounded,
+          icon: Symbols.play_arrow_rounded,
         ),
         FeaturedArrival(:final play?) => FeaturedAction(
           'Play',
@@ -154,7 +155,7 @@ class HomeFeaturedModule extends ConsumerWidget {
             itemId: play.item.id,
             title: play.item.title,
           ),
-          icon: Icons.play_arrow_rounded,
+          icon: Symbols.play_arrow_rounded,
         ),
         _ => FeaturedAction('Details', details),
       },

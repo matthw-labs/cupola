@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/features/search/presentation/recent_searches_provider.dart';
 import 'package:cupola/core/models/media_preview.dart';
@@ -261,7 +262,7 @@ void main() {
       final glyph = tester.widget<Icon>(
         find.descendant(
           of: find.byType(SearchBarHeader),
-          matching: find.byIcon(Icons.search_rounded),
+          matching: find.byIcon(Symbols.search_rounded),
         ),
       );
       expect(glyph.color, Theme.of(context).colorScheme.onSurfaceVariant);

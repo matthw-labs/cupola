@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -35,7 +36,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 /// ## Why this is not the picker that was removed
 ///
 /// The dashboard used to carry a chevron next to the title opening a list of
-/// all nineteen services. The Portal replaced it and it was deleted, which is
+/// every service. The Portal replaced it and it was deleted, which is
 /// what freed this spot. The two are not the same control and must not become
 /// it: the Portal answers *where do I go*, this answers *which one of these am
 /// I looking at*. The boundary is one rule: **this never lists another
@@ -94,7 +95,9 @@ class InstanceLensBadge extends ConsumerWidget {
       child: ExcludeSemantics(
         child: InkWell(
           onTap: () => _showLensSheet(context, ref, service, view),
-          borderRadius: AppRadius.borderRadiusPill,
+          customBorder: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusPill,
+          ),
           child: ConstrainedBox(
             // The pill is 24pt so it sits inside a 22pt title without pushing the
             // bar around; the tap target is the full bar height regardless.
@@ -105,12 +108,17 @@ class InstanceLensBadge extends ConsumerWidget {
                 widthFactor: 1,
                 child: Container(
                   height: 24,
-                  padding: const EdgeInsets.only(left: 10, right: 6),
-                  decoration: BoxDecoration(
+                  padding: const EdgeInsets.only(
+                    left: AppSpacing.row,
+                    right: AppSpacing.s,
+                  ),
+                  decoration: ShapeDecoration(
                     color: service.accent.withValues(alpha: _pillAlpha),
-                    borderRadius: AppRadius.borderRadiusPill,
-                    border: Border.all(
-                      color: service.accent.withValues(alpha: 0.40),
+                    shape: RoundedSuperellipseBorder(
+                      borderRadius: AppRadius.borderRadiusPill,
+                      side: BorderSide(
+                        color: service.accent.withValues(alpha: 0.40),
+                      ),
                     ),
                   ),
                   child: Row(
@@ -118,7 +126,7 @@ class InstanceLensBadge extends ConsumerWidget {
                     children: [
                       Text(label, style: AppTheme.chrome(context, color: ink)),
                       Icon(
-                        Icons.keyboard_arrow_down_rounded,
+                        Symbols.keyboard_arrow_down_rounded,
                         size: DesignTokens.sizeIconXxs,
                         color: ink,
                       ),
@@ -245,7 +253,7 @@ class _LensOptions extends ConsumerWidget {
       accentColor: service.accent,
       trailing: instance.id == shownId
           ? Icon(
-              Icons.check_rounded,
+              Symbols.check_rounded,
               color: ServiceTheme.onTint(
                 service.accent,
                 surface: colorScheme.surfaceContainer,

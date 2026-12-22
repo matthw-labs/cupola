@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/features/deluge/domain/models/deluge_models.dart';
 import 'package:cupola/features/nzbget/domain/models/nzbget_models.dart';
 import 'package:cupola/features/qbittorrent/domain/models/torrent.dart';
 import 'package:cupola/features/sabnzbd/domain/models/sabnzbd_models.dart';
@@ -51,6 +52,35 @@ Torrent _qb(
   'last_activity': lastActivity,
   'added_on': addedOn,
 });
+
+DelugeTorrent _deluge(
+  String state, {
+  String message = 'OK',
+  String trackerStatus = 'Announce OK',
+  bool finished = false,
+  int rateDownload = 0,
+  int peers = 0,
+  Duration? sinceTransfer,
+  Duration addedAgo = Duration.zero,
+  Duration? active,
+  int resumedDate = 0,
+}) => DelugeTorrent.fromJson(
+  'abc',
+  {
+    'name': 'Night.Shift.S02E04.1080p.WEB',
+    'state': state,
+    'message': message,
+    'tracker_status': trackerStatus,
+    'is_finished': finished,
+    'download_payload_rate': rateDownload,
+    'num_peers': peers,
+    'time_since_transfer': sinceTransfer?.inSeconds ?? -1,
+    'time_added': _secondsAgo(addedAgo),
+    'active_time': active?.inSeconds ?? 0,
+  },
+  readAt: _secondsAgo(Duration.zero),
+  resumedDate: resumedDate,
+);
 
 void main() {
   group('transmissionInFlight', () {
@@ -180,6 +210,87 @@ void main() {
       expect(
         transmissionInFlight(
           _torrent(error: 1, errorString: 'Timed out'),
+          now: _now,
+        ),
+        const InFlightReading.moving(),
+      );
+    });
+  });
+
+  group('delugeInFlight', () {
+    test('a downloading, checking, allocating or moving torrent is a '
+        'transfer', () {
+      for (final state in ['Downloading', 'Checking', 'Allocating', 'Moving']) {
+        expect(
+          delugeInFlight(_deluge(state, rateDownload: 1024), now: _now),
+          const InFlightReading.moving(),
+          reason: state,
+        );
+      }
+    });
+
+    test('Deluge says Queued for both waits: a download is in line, a '
+        'finished torrent waiting to seed is done', () {
+      expect(
+        delugeInFlight(_deluge('Queued'), now: _now),
+        const InFlightReading.queued(),
+      );
+      expect(
+        delugeInFlight(_deluge('Queued', finished: true), now: _now),
+        isNull,
+      );
+    });
+
+    test('a stopped download is held, a finished one stopped is done', () {
+      expect(
+        delugeInFlight(_deluge('Paused'), now: _now),
+        const InFlightReading.held(),
+      );
+      expect(
+        delugeInFlight(_deluge('Paused', finished: true), now: _now),
+        isNull,
+      );
+      expect(
+        delugeInFlight(_deluge('Seeding', finished: true), now: _now),
+        isNull,
+      );
+    });
+
+    test('an error is a failure on any torrent, in the daemon\'s words', () {
+      for (final finished in [false, true]) {
+        expect(
+          delugeInFlight(
+            _deluge(
+              'Error',
+              message: 'No space left on device',
+              finished: finished,
+            ),
+            now: _now,
+          ),
+          const InFlightReading.fault(
+            InFlightFault.failed,
+            reason: 'No space left on device',
+          ),
+        );
+      }
+    });
+
+    test('a tracker that refuses fails a download nothing reaches, and not '
+        'one that still has peers', () {
+      const refused = 'Error: unregistered torrent';
+      expect(
+        delugeInFlight(
+          _deluge('Downloading', trackerStatus: refused),
+          now: _now,
+        ),
+        const InFlightReading.fault(
+          InFlightFault.failed,
+          reason: 'Tracker error: unregistered torrent',
+        ),
+      );
+      expect(
+        delugeInFlight(
+          _deluge('Downloading', trackerStatus: refused, peers: 3),
           now: _now,
         ),
         const InFlightReading.moving(),
@@ -383,6 +494,71 @@ void main() {
           now: _now,
         ),
         const InFlightReading.fault(InFlightFault.stalled),
+      );
+    });
+
+    test('Deluge has no stall flag: a download is stuck by its last '
+        'transfer', () {
+      DelugeTorrent idle(Duration ago) => _deluge(
+        'Downloading',
+        sinceTransfer: ago,
+        addedAgo: const Duration(days: 2),
+      );
+      expect(
+        delugeInFlight(idle(const Duration(minutes: 29)), now: _now),
+        const InFlightReading.moving(),
+      );
+      expect(
+        delugeInFlight(idle(stuckAfter), now: _now),
+        const InFlightReading.fault(InFlightFault.stalled),
+      );
+    });
+
+    test('Deluge: a torrent that never received a byte waits from when it '
+        'was added', () {
+      expect(
+        delugeInFlight(
+          _deluge('Downloading', addedAgo: const Duration(minutes: 10)),
+          now: _now,
+        ),
+        const InFlightReading.moving(),
+      );
+      expect(
+        delugeInFlight(
+          _deluge('Downloading', addedAgo: const Duration(hours: 5)),
+          now: _now,
+        ),
+        const InFlightReading.fault(InFlightFault.stalled),
+      );
+    });
+
+    test('Deluge: a torrent stopped for weeks and started again waits from '
+        'when it started, seen by Cupola or not', () {
+      // Seen: the app recorded the moment.
+      expect(
+        delugeInFlight(
+          _deluge(
+            'Downloading',
+            sinceTransfer: const Duration(days: 26),
+            addedAgo: const Duration(days: 40),
+            resumedDate: _secondsAgo(const Duration(minutes: 10)),
+          ),
+          now: _now,
+        ),
+        const InFlightReading.moving(),
+      );
+      // Not seen: the time it has spent running bounds the wait.
+      expect(
+        delugeInFlight(
+          _deluge(
+            'Downloading',
+            sinceTransfer: const Duration(days: 26),
+            addedAgo: const Duration(days: 40),
+            active: const Duration(minutes: 2),
+          ),
+          now: _now,
+        ),
+        const InFlightReading.moving(),
       );
     });
 

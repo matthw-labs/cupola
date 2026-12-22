@@ -1,6 +1,6 @@
 /// The download clients are one family on Home.
 ///
-/// qBittorrent, Transmission, SABnzbd and NZBGet each feed Downloads, each
+/// qBittorrent, Transmission, Deluge, SABnzbd and NZBGet each feed Downloads, each
 /// add their rate to the line under its name, each raise their faults in
 /// Needs you and each are named under the module when they do not answer.
 library;
@@ -34,6 +34,31 @@ const _brokenTransmission = WorldDownload(
   state: DownloadState.failed,
   progress: 0.3,
   size: 12 * _gb,
+);
+
+/// A torrent somebody added to Deluge by hand, whose disk is full.
+const _brokenDeluge = WorldDownload(
+  id: 'd4e3f6a7b8c90a1b2c3d4e5f6a7b8c9d0e1f2a41',
+  release: 'Spring.2019.2160p.WEB',
+  client: 'deluge',
+  state: DownloadState.failed,
+  progress: 0.3,
+  size: 12 * _gb,
+);
+
+/// A Sonarr grab moving through Deluge.
+const _delugeGrab = WorldDownload(
+  id: 'd4e3f6a7b8c90a1b2c3d4e5f6a7b8c9d0e1f2a42',
+  release: 'Night.Shift.S02E03.1080p.WEB',
+  client: 'deluge',
+  state: DownloadState.downloading,
+  progress: 0.5,
+  size: 2 * _gb,
+  arr: WorldIds.sonarr,
+  title: WorldTitles.nightShift,
+  season: 2,
+  episode: 3,
+  speed: 8 * _mb,
 );
 
 /// An upgrade Radarr grabbed whose torrent qBittorrent can no longer write:
@@ -146,6 +171,11 @@ Future<ServiceQueueItem> _magnetWaiting(String state) async {
   final inFlight = await container.read(servicesInFlightProvider.future);
   return inFlight.faults.singleWhere((item) => item.id == hash);
 }
+
+/// What Deluge moves that no arr asked for: the world's own torrents on it.
+int _delugeOwnRate(ServicesInFlight inFlight) => inFlight.preview
+    .where((item) => item.service == ServiceKey.deluge)
+    .fold(0, (sum, item) => sum + (item.rateBytesPerSecond ?? 0));
 
 Future<ProviderContainer> _start(ConfigProfile profile) async {
   final harness = await ProfileHarness.start(profile);
@@ -313,6 +343,70 @@ void main() {
       );
 
       await harness.unmount(tester);
+    });
+  });
+
+  group('Deluge', () {
+    ConfigProfile withDeluge(List<WorldDownload> downloads) => Profiles.p4
+        .withConnection(WorldConnections.deluge)
+        .withDownloads(downloads);
+
+    test('P4 + Deluge: a Sonarr grab moving through it is one row, with '
+        'Deluge\'s rate in the sum', () async {
+      final before = await (await _start(
+        Profiles.p4,
+      )).read(servicesInFlightProvider.future);
+      final container = await _start(withDeluge(const [_delugeGrab]));
+      final inFlight = await container.read(servicesInFlightProvider.future);
+
+      final grab = inFlight.preview.singleWhere(
+        (item) => item.downloadId?.toLowerCase() == _delugeGrab.id,
+      );
+      expect(grab.service, ServiceKey.sonarr);
+      expect(grab.clientService, ServiceKey.deluge);
+      expect(grab.clientInstanceId, WorldIds.deluge);
+      expect(inFlight.clients, before.clients + 1);
+      expect(
+        inFlight.rateBytesPerSecond,
+        before.rateBytesPerSecond! + 8 * _mb + _delugeOwnRate(inFlight),
+      );
+    });
+
+    test('P4 + Deluge: a torrent in error is a decision in the daemon\'s '
+        'words, opened in Deluge', () async {
+      final container = await _start(withDeluge(const [_brokenDeluge]));
+      final inFlight = await container.read(servicesInFlightProvider.future);
+
+      final broken = inFlight.faults.singleWhere(
+        (item) => item.id == _brokenDeluge.id,
+      );
+      expect(broken.service, ServiceKey.deluge);
+      expect(broken.fault, InFlightFault.failed);
+      expect(broken.warning, contains('No space left on device'));
+
+      final decisions = await container.read(
+        dashboardDecisionSourceProvider(DecisionSource.queue).future,
+      );
+      final decision = decisions.decisions.singleWhere(
+        (d) => d.title == _brokenDeluge.release,
+      );
+      expect(decision.kind, DecisionKind.stalledDownload);
+      expect(decision.actionTarget, ServiceKey.deluge);
+      expect(decision.actionInstanceId, WorldIds.deluge);
+    });
+
+    test('P4, Deluge dark: it is named under the region', () async {
+      final container = await _start(
+        withDeluge(
+          const [],
+        ).withBehaviour(WorldIds.deluge, ConnectionBehaviour.didNotAnswer),
+      );
+      final inFlight = await container.read(servicesInFlightProvider.future);
+
+      expect(inFlight.coverage.failed.keys.map((source) => source.service), [
+        ServiceKey.deluge,
+      ]);
+      expect(coverageNote(inFlight.coverage), contains('Deluge'));
     });
   });
 

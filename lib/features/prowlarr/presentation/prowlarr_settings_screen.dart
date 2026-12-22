@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/cupola_back_button.dart';
@@ -37,7 +38,7 @@ class ProwlarrSettingsScreen extends ConsumerWidget {
         ),
       ),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+        padding: const EdgeInsets.only(bottom: AppSpacing.m),
         children: [
           const PageTitle(_title),
           for (final kind in ProwlarrProviderKind.values)
@@ -54,25 +55,28 @@ class ProwlarrSettingsScreen extends ConsumerWidget {
                   context.push(ServiceRoutes.prowlarrSettingsSection(kind)),
             ),
           _SettingsRow(
-            icon: Icons.tune_rounded,
+            icon: Symbols.tune_rounded,
             title: 'Sync profiles',
             subtitle: 'Search and RSS settings pushed to the apps',
             count: ref.watch(prowlarrAppProfilesProvider).asData?.value.length,
             onTap: () => context.push(ServiceRoutes.prowlarrSyncProfiles),
           ),
           _SettingsRow(
-            icon: Icons.sell_outlined,
+            icon: Symbols.sell_rounded,
             title: 'Tags',
             subtitle: 'Decide which apps receive which indexers',
             count: ref.watch(prowlarrTagsProvider).asData?.value.length,
             onTap: () => context.push(ServiceRoutes.prowlarrTags),
           ),
-          const Divider(height: AppSpacing.xl),
+          const Divider(height: AppSpacing.x2l),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
             child: OutlinedButton.icon(
               onPressed: () => syncAppIndexersFlow(context, ref),
-              icon: const Icon(Icons.sync_rounded, size: DesignTokens.sizeIcon),
+              icon: const Icon(
+                Symbols.sync_rounded,
+                size: DesignTokens.sizeIcon,
+              ),
               label: const Text('Sync app indexers'),
             ),
           ),
@@ -115,20 +119,26 @@ class _SettingsRow extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: AppSpacing.gutter,
         vertical: AppSpacing.xs,
       ),
       child: Material(
         color: colorScheme.surface,
-        borderRadius: AppRadius.borderRadiusMd,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
         child: InkWell(
           onTap: onTap,
-          borderRadius: AppRadius.borderRadiusMd,
+          customBorder: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+          ),
           child: Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(
-              border: Border.all(color: colorScheme.outlineVariant),
-              borderRadius: AppRadius.borderRadiusMd,
+            padding: const EdgeInsets.all(AppSpacing.l),
+            decoration: ShapeDecoration(
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+                side: BorderSide(color: colorScheme.outlineVariant),
+              ),
             ),
             child: Row(
               children: [
@@ -136,9 +146,11 @@ class _SettingsRow extends StatelessWidget {
                   width: 34,
                   height: 34,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(
+                  decoration: ShapeDecoration(
                     color: ServiceKey.prowlarr.accent.withValues(alpha: 0.12),
-                    borderRadius: AppRadius.borderRadiusSm,
+                    shape: RoundedSuperellipseBorder(
+                      borderRadius: AppRadius.borderRadiusChip,
+                    ),
                   ),
                   child: Icon(
                     icon,
@@ -146,7 +158,7 @@ class _SettingsRow extends StatelessWidget {
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(width: AppSpacing.md),
+                const SizedBox(width: AppSpacing.l),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -169,7 +181,7 @@ class _SettingsRow extends StatelessWidget {
                 ),
                 if (count != null)
                   Padding(
-                    padding: const EdgeInsets.only(left: AppSpacing.sm),
+                    padding: const EdgeInsets.only(left: AppSpacing.m),
                     child: Text(
                       '$count',
                       style: Theme.of(context).textTheme.titleSmall!
@@ -179,7 +191,7 @@ class _SettingsRow extends StatelessWidget {
                     ),
                   ),
                 Icon(
-                  Icons.chevron_right_rounded,
+                  Symbols.chevron_right_rounded,
                   size: DesignTokens.sizeIcon,
                   color: colorScheme.onSurfaceVariant,
                 ),

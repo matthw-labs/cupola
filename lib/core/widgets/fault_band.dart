@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -82,7 +83,7 @@ class FaultBand extends StatelessWidget {
     required VoidCallback onRetry,
     VoidCallback? onOpenSettings,
   }) : tone = StatusTone.error,
-       icon = Icons.cloud_off_rounded,
+       icon = Symbols.cloud_off_rounded,
        message = _unreachableMessage(serviceName, since),
        primaryAction = FaultBandAction('Retry', onRetry),
        secondaryAction = onOpenSettings == null
@@ -214,7 +215,7 @@ class FaultBand extends StatelessWidget {
     required VoidCallback onRetry,
     VoidCallback? onOpenSettings,
   }) : tone = StatusTone.error,
-       icon = Icons.link_off_rounded,
+       icon = Symbols.link_off_rounded,
        primaryAction = FaultBandAction('Retry', onRetry),
        secondaryAction = onOpenSettings == null
            ? null
@@ -269,7 +270,7 @@ class FaultBand extends StatelessWidget {
     required this.message,
     required VoidCallback onRetry,
   }) : tone = StatusTone.warning,
-       icon = Icons.playlist_remove_rounded,
+       icon = Symbols.playlist_remove_rounded,
        // Asking for the rest again is this fault's remedy: the amber fill.
        primaryAction = FaultBandAction.remedy('Retry', onRetry),
        secondaryAction = null;
@@ -289,7 +290,7 @@ class FaultBand extends StatelessWidget {
     required String detail,
     required VoidCallback onRefresh,
   }) : tone = StatusTone.warning,
-       icon = Icons.history_toggle_off_rounded,
+       icon = Symbols.history_toggle_off_rounded,
        message = _staleMessage(age, detail),
        primaryAction = FaultBandAction('Refresh', onRefresh),
        secondaryAction = null;
@@ -308,7 +309,7 @@ class FaultBand extends StatelessWidget {
     required VoidCallback onRetry,
     VoidCallback? onOpen,
   }) : tone = StatusTone.error,
-       icon = Icons.cloud_off_rounded,
+       icon = Symbols.cloud_off_rounded,
        message =
            '$serviceName stopped answering while this page was open. '
            'Everything here is the last render; a write will fail until it '
@@ -385,9 +386,9 @@ class FaultBand extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         AppSpacing.xs,
-        AppSpacing.sm,
+        AppSpacing.m,
         AppSpacing.xs,
       ),
       child: Semantics(
@@ -403,7 +404,7 @@ class FaultBand extends StatelessWidget {
         child: BesideOrBelow(
           gap: AppSpacing.xs,
           minLead:
-              BesideOrBelow.sentenceMeasure(em) + _glyphSize + AppSpacing.sm,
+              BesideOrBelow.sentenceMeasure(em) + _glyphSize + AppSpacing.m,
           lead: Row(
             // The glyph sits on the sentence's first line, so a sentence that
             // wraps keeps its mark where the reading starts.
@@ -417,7 +418,7 @@ class FaultBand extends StatelessWidget {
                   child: Icon(icon, size: _glyphSize, color: alarm),
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Expanded(
                 child: ExcludeSemantics(
                   child: Text(message, style: messageStyle),
@@ -452,7 +453,7 @@ class FaultBand extends StatelessWidget {
                       visualDensity: VisualDensity.standard,
                       minimumSize: const Size(56, 44),
                       padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm,
+                        horizontal: AppSpacing.m,
                       ),
                     ),
                     child: Text(action.label),

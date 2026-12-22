@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -41,7 +42,7 @@ class SonarrWantedHierarchy extends StatelessWidget {
     final sortedSeries = grouped.keys.toList()..sort();
 
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
+      padding: const EdgeInsets.only(top: AppSpacing.m, bottom: AppSpacing.x2l),
       child: Padding(
         padding: activitySlabGutter,
         child: ActivitySlab(
@@ -157,8 +158,8 @@ class _SeriesBlockState extends State<_SeriesBlock> {
               child: Center(
                 child: Icon(
                   _expanded
-                      ? Icons.expand_less_rounded
-                      : Icons.expand_more_rounded,
+                      ? Symbols.expand_less_rounded
+                      : Symbols.expand_more_rounded,
                   size: DesignTokens.sizeIcon,
                   color: room.inkSecondary,
                 ),
@@ -172,7 +173,7 @@ class _SeriesBlockState extends State<_SeriesBlock> {
                 style: AppType.row.copyWith(color: room.ink),
               ),
               Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.xxs),
+                padding: const EdgeInsets.only(top: AppSpacing.x2s),
                 child: Text(
                   line,
                   style: AppType.meta.copyWith(color: room.inkSecondary),
@@ -226,8 +227,8 @@ class _SeasonExpansionTile extends StatelessWidget {
     return ExpansionTile(
       initiallyExpanded: initiallyExpanded,
       tilePadding: const EdgeInsets.only(
-        left: AppSpacing.lg,
-        right: AppSpacing.md,
+        left: AppSpacing.gutter,
+        right: AppSpacing.l,
       ),
       // A season number states no status, so the badge is the measured
       // neutral pair (`onSurfaceVariant` on `surfaceContainerHighest`), not
@@ -291,8 +292,8 @@ class _EpisodeListTile extends ConsumerWidget {
     return ListTile(
       dense: true,
       contentPadding: const EdgeInsets.only(
-        left: AppSpacing.xxxl,
-        right: AppSpacing.lg,
+        left: AppSpacing.x4l,
+        right: AppSpacing.gutter,
       ),
       title: Text(title, style: AppType.row.copyWith(color: room.ink)),
       subtitle: Text(

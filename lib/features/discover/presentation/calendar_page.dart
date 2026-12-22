@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/providers/async_value_kept.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_breakpoints.dart';
@@ -142,20 +143,20 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     if (!ref.watch(hasCalendarProvider)) {
       return AmbientScaffold(
         body: MediaPinnedPlates(
-          inset: AppSpacing.lg,
+          inset: AppSpacing.gutter,
           child: ListView(
             padding: EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              top + AppSpacing.md,
-              AppSpacing.lg,
+              AppSpacing.gutter,
+              top + AppSpacing.l,
+              AppSpacing.gutter,
               bottom,
             ),
             children: [
               // The back plate floats here, pinned (`MediaPinnedPlates`).
               const SizedBox(height: MediaPinnedPlates.reserve),
-              const SizedBox(height: AppSpacing.xxl),
+              const SizedBox(height: AppSpacing.x3l),
               AppEmptyState(
-                icon: Icons.calendar_month_rounded,
+                icon: Symbols.calendar_month_rounded,
                 title: 'Nothing to put on a calendar yet',
                 message:
                     'Set up Radarr, Sonarr, Lidarr or Readarr to see what '
@@ -195,9 +196,9 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
         for (final silence in value.silent)
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.sm,
-              AppSpacing.lg,
+              AppSpacing.gutter,
+              AppSpacing.m,
+              AppSpacing.gutter,
               0,
             ),
             sliver: SliverToBoxAdapter(
@@ -216,9 +217,9 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     ];
     Widget head({bool wide = false}) => SliverPadding(
       padding: EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        top + AppSpacing.md,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        top + AppSpacing.l,
+        AppSpacing.gutter,
         0,
       ),
       sliver: SliverToBoxAdapter(
@@ -236,7 +237,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
         ? null
         : SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.lg),
+              padding: const EdgeInsets.only(top: AppSpacing.gutter),
               child: _Kinds(
                 calendar: value,
                 requester: requester,
@@ -251,9 +252,9 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
         ? null
         : SliverPadding(
             padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.xl,
-              AppSpacing.lg,
+              AppSpacing.gutter,
+              AppSpacing.x2l,
+              AppSpacing.gutter,
               0,
             ),
             sliver: SliverToBoxAdapter(
@@ -270,9 +271,9 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
       if (value != null)
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.lg,
-            AppSpacing.lg,
+            AppSpacing.gutter,
+            AppSpacing.gutter,
+            AppSpacing.gutter,
             0,
           ),
           sliver: SliverToBoxAdapter(
@@ -288,7 +289,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
       if (watchSeerrConfigured(ref))
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.xxl),
+            padding: const EdgeInsets.only(top: AppSpacing.x3l),
             child: DiscoverCarousel(
               title: requester
                   ? 'Coming out, not on the server'
@@ -318,7 +319,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
             ),
           ),
         ),
-      SliverToBoxAdapter(child: SizedBox(height: bottom + AppSpacing.xl)),
+      SliverToBoxAdapter(child: SizedBox(height: bottom + AppSpacing.x2l)),
     ];
 
     // The phone's page: the strip a week at a time, the agenda under it.
@@ -328,9 +329,9 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
       SliverToBoxAdapter(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
-            AppSpacing.sm,
-            AppSpacing.lg,
-            AppSpacing.sm,
+            AppSpacing.m,
+            AppSpacing.gutter,
+            AppSpacing.m,
             0,
           ),
           child: _WeekPager(
@@ -342,7 +343,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
         ),
       ),
       SliverPadding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
         sliver: SliverToBoxAdapter(
           child: CalendarWeekStrip(
             days: days,
@@ -365,9 +366,9 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
           (byDay[selected]?.isNotEmpty ?? false)))
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.sm,
-            AppSpacing.lg,
+            AppSpacing.gutter,
+            AppSpacing.m,
+            AppSpacing.gutter,
             0,
           ),
           sliver: SliverToBoxAdapter(
@@ -430,9 +431,9 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
       unread ??
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.lg,
+              AppSpacing.gutter,
+              AppSpacing.gutter,
+              AppSpacing.gutter,
               0,
             ),
             sliver: SliverToBoxAdapter(
@@ -485,7 +486,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                   final side = ((box.maxWidth - AppBreakpoints.readingWell) / 2)
                       .clamp(0.0, double.infinity);
                   return MediaPinnedPlates(
-                    inset: side + AppSpacing.lg,
+                    inset: side + AppSpacing.gutter,
                     trailing: _TodayPlate(onTap: () => _today(window)),
                     child: scroll(agenda(), side: side),
                   );
@@ -683,10 +684,10 @@ class _DayPanel extends StatelessWidget {
       ),
       child: ListView(
         padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          top + AppSpacing.md,
-          AppSpacing.lg,
-          bottom + AppSpacing.xl,
+          AppSpacing.gutter,
+          top + AppSpacing.l,
+          AppSpacing.gutter,
+          bottom + AppSpacing.x2l,
         ),
         children: [
           Text(
@@ -720,7 +721,7 @@ class _DayPanel extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           if (events == null)
             AppSkeleton.listRows(count: 2)
           else ...[
@@ -730,13 +731,15 @@ class _DayPanel extends StatelessWidget {
                 style: AppType.body.copyWith(color: room.inkSecondary),
               ),
             if (rows.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.gutter),
               Container(
                 clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: room.slab,
-                  borderRadius: BorderRadius.circular(AppRadius.group),
-                  border: Border.all(color: room.hair),
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.group),
+                    side: BorderSide(color: room.hair),
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -764,7 +767,7 @@ class _DayPanel extends StatelessWidget {
               ),
             ],
             for (final episode in seasons) ...[
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.l),
               _LaterInSeason(
                 episode: episode,
                 later: calendarLaterInSeason(episode, events),
@@ -772,7 +775,7 @@ class _DayPanel extends StatelessWidget {
               ),
             ],
             if (first != null) ...[
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.gutter),
               FilledButton(
                 onPressed: () => onOpen(first),
                 child: Text(
@@ -787,11 +790,11 @@ class _DayPanel extends StatelessWidget {
               ),
             ],
             if (next != null) ...[
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.l),
               _NextDay(event: next, onTap: () => onSelect(next.day)),
             ],
             if (AppBreakpoints.isDesktopShell(context)) ...[
-              const SizedBox(height: AppSpacing.xl),
+              const SizedBox(height: AppSpacing.x2l),
               ExcludeSemantics(
                 child: Text(
                   'Arrow keys move the day. Enter opens its first title.',
@@ -833,11 +836,13 @@ class _LaterInSeason extends StatelessWidget {
           '${[for (final e in later) 'episode ${e.episode} ${spokenDay(e.day, now)}'].join(', ')}',
       child: ExcludeSemantics(
         child: Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
+          padding: const EdgeInsets.all(AppSpacing.l),
+          decoration: ShapeDecoration(
             color: room.slab,
-            borderRadius: BorderRadius.circular(AppRadius.group),
-            border: Border.all(color: room.hair),
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(AppRadius.group),
+              side: BorderSide(color: room.hair),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -846,14 +851,14 @@ class _LaterInSeason extends StatelessWidget {
                 '${episode.title}\u00A0· season ${episode.season}',
                 style: AppType.label.copyWith(color: room.ink),
               ),
-              const SizedBox(height: AppSpacing.xxs),
+              const SizedBox(height: AppSpacing.x2s),
               Text(
                 '$count in the next ${CalendarWindow.days} days',
                 style: AppType.meta.copyWith(color: room.inkSecondary),
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
               Wrap(
-                spacing: AppSpacing.md,
+                spacing: AppSpacing.l,
                 runSpacing: AppSpacing.xs,
                 children: [
                   for (final event in later)
@@ -898,12 +903,14 @@ class _NextDay extends StatelessWidget {
           child: Container(
             constraints: const BoxConstraints(minHeight: 44),
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
+              horizontal: AppSpacing.l,
+              vertical: AppSpacing.m,
             ),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.group),
-              border: Border.all(color: room.hair),
+            decoration: ShapeDecoration(
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(AppRadius.group),
+                side: BorderSide(color: room.hair),
+              ),
             ),
             child: Row(
               children: [
@@ -927,7 +934,7 @@ class _NextDay extends StatelessWidget {
                   ),
                 ),
                 Icon(
-                  Icons.chevron_right_rounded,
+                  Symbols.chevron_right_rounded,
                   size: DesignTokens.sizeIcon,
                   color: room.inkSecondary,
                 ),
@@ -988,7 +995,7 @@ class _Head extends StatelessWidget {
           Row(
             children: [
               const MediaBackPlate(),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(child: name),
               _TodayPlate(onTap: onToday),
             ],
@@ -997,10 +1004,10 @@ class _Head extends StatelessWidget {
           // Back and Today float here, pinned over the agenda
           // (`MediaPinnedPlates`).
           const SizedBox(height: MediaPinnedPlates.reserve),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           name,
         ],
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         if (loading)
           AppSkeleton.listRows(count: 1)
         else if (calendar != null) ...[
@@ -1063,12 +1070,14 @@ class _TodayPlate extends StatelessWidget {
           onTap: onTap,
           child: Container(
             height: 44,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
             alignment: Alignment.center,
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: room.fillControl,
-              borderRadius: BorderRadius.circular(AppRadius.control),
-              border: Border.all(color: room.edge),
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(AppRadius.control),
+                side: BorderSide(color: room.edge),
+              ),
             ),
             child: Text(
               'Today',
@@ -1107,7 +1116,7 @@ class _WeekPager extends StatelessWidget {
     return Row(
       children: [
         arrow(
-          Icons.chevron_left_rounded,
+          Symbols.chevron_left_rounded,
           'Week before',
           index > 0 ? index - 1 : null,
         ),
@@ -1129,7 +1138,7 @@ class _WeekPager extends StatelessWidget {
           ),
         ),
         arrow(
-          Icons.chevron_right_rounded,
+          Symbols.chevron_right_rounded,
           'Week after',
           index < count - 1 ? index + 1 : null,
         ),
@@ -1181,7 +1190,7 @@ class _Kinds extends StatelessWidget {
               children: [
                 for (final kind in values)
                   Padding(
-                    padding: const EdgeInsets.only(right: AppSpacing.sm),
+                    padding: const EdgeInsets.only(right: AppSpacing.m),
                     child: Stack(
                       clipBehavior: Clip.none,
                       children: [
@@ -1221,9 +1230,9 @@ class _Kinds extends StatelessWidget {
             missing.length < CalendarKind.values.length)
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
+              AppSpacing.gutter,
               AppSpacing.xs,
-              AppSpacing.lg,
+              AppSpacing.gutter,
               0,
             ),
             child: Text(
@@ -1292,7 +1301,7 @@ class _SilentSource extends ConsumerWidget {
           size: DesignTokens.sizeIconS,
           color: statusToneColor(scheme, failureTone(reason)),
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.m),
         Expanded(
           child: Text(
             [
@@ -1308,7 +1317,7 @@ class _SilentSource extends ConsumerWidget {
         ? Row(
             children: [
               Expanded(child: sentence),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               verbs.single,
             ],
           )

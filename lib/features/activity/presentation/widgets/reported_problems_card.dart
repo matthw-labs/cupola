@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -57,7 +58,7 @@ class ReportedProblemsCard extends ConsumerWidget {
       ),
       child: Padding(
         padding: EdgeInsets.symmetric(
-          vertical: whole ? AppSpacing.lg : AppSpacing.md,
+          vertical: whole ? AppSpacing.gutter : AppSpacing.l,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -83,7 +84,7 @@ class ReportedProblemsCard extends ConsumerWidget {
                   Row(
                     children: [
                       Icon(
-                        Icons.flag_rounded,
+                        Symbols.flag_rounded,
                         size: DesignTokens.sizeIconXs,
                         color: amber,
                       ),
@@ -99,7 +100,7 @@ class ReportedProblemsCard extends ConsumerWidget {
                     ],
                   ),
                   if (words.explanation case final sentence?) ...[
-                    const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.m),
                     Text(
                       sentence,
                       style: AppType.body.copyWith(color: room.inkSecondary),
@@ -110,7 +111,7 @@ class ReportedProblemsCard extends ConsumerWidget {
             ),
             if (decision.members.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.md),
+                padding: const EdgeInsets.only(top: AppSpacing.l),
                 child: Column(
                   children: [
                     for (final member in decision.members)
@@ -118,7 +119,7 @@ class ReportedProblemsCard extends ConsumerWidget {
                   ],
                 ),
               ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
@@ -126,7 +127,7 @@ class ReportedProblemsCard extends ConsumerWidget {
                 style: remedyFillStyle(context),
                 iconAlignment: IconAlignment.end,
                 icon: const Icon(
-                  Icons.chevron_right_rounded,
+                  Symbols.chevron_right_rounded,
                   size: DesignTokens.sizeIcon,
                 ),
                 label: Text(
@@ -174,9 +175,9 @@ class _IssueLine extends StatelessWidget {
               children: [
                 HomeRowArt(
                   posterUrl: member.posterUrl,
-                  icon: Icons.movie_outlined,
+                  icon: Symbols.movie_rounded,
                 ),
-                const SizedBox(width: AppSpacing.md),
+                const SizedBox(width: AppSpacing.l),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -187,7 +188,7 @@ class _IssueLine extends StatelessWidget {
                       ),
                       if (detail.isNotEmpty)
                         Padding(
-                          padding: const EdgeInsets.only(top: 2),
+                          padding: const EdgeInsets.only(top: AppSpacing.x2s),
                           child: Text(
                             detail,
                             style: AppType.meta.copyWith(

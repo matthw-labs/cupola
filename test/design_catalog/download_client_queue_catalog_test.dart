@@ -3,10 +3,18 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/app_bottom_sheet.dart';
 import 'package:cupola/core/widgets/service_overview.dart';
+import 'package:cupola/features/deluge/domain/models/deluge_models.dart';
+import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
+import 'package:cupola/features/deluge/presentation/deluge_screen.dart';
+import 'package:cupola/features/deluge/presentation/deluge_tab_screens.dart';
+import 'package:cupola/features/deluge/presentation/deluge_torrent_detail_screen.dart';
+import 'package:cupola/features/deluge/presentation/widgets/add_deluge_torrent.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_screen.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_session_screen.dart';
@@ -41,6 +49,7 @@ void main() {
     width: 1328,
     overrides: () => startEmbyWorld(
       Profiles.p4
+          .withConnection(WorldConnections.deluge)
           .withConnection(WorldConnections.sabnzbd)
           .withConnection(WorldConnections.nzbget),
     ),
@@ -275,6 +284,64 @@ void main() {
         id: 'transmission-torrent-trackers',
         act: _openTrackersTab,
       ),
+      CatalogScene(
+        'Deluge Queue',
+        (_) => _delugeTab(ServiceTab.queue),
+        width: 390,
+        height: 1000,
+      ),
+      CatalogScene(
+        'Deluge Queue · selection',
+        (_) => _delugeTab(ServiceTab.queue),
+        width: 390,
+        height: 1000,
+        id: 'deluge-queue-selection',
+        act: _selectTwoInDeluge,
+      ),
+      CatalogScene(
+        'Deluge Queue · add a torrent, with a label from the plugin\'s list',
+        (_) => _delugeTab(ServiceTab.queue, opens: true),
+        width: 390,
+        height: 1000,
+        id: 'deluge-queue-add',
+      ),
+      CatalogScene(
+        'Deluge torrent Files',
+        (_) => _delugeTorrentPage(),
+        width: 390,
+        height: 1000,
+        id: 'deluge-torrent-files',
+        act: _openFilesTab,
+      ),
+      CatalogScene(
+        'Deluge torrent Trackers',
+        (_) => _delugeTorrentPage(),
+        width: 390,
+        height: 1000,
+        id: 'deluge-torrent-trackers',
+        act: _openTrackersTab,
+      ),
+      CatalogScene(
+        'Deluge Labels',
+        (_) => _delugeTab(ServiceTab.labels),
+        width: 390,
+        height: 1000,
+        id: 'deluge-labels',
+      ),
+      CatalogScene(
+        'Deluge Labels · the Label plugin is off',
+        (_) => _delugeTab(ServiceTab.labels, labels: null),
+        width: 390,
+        height: 650,
+        id: 'deluge-labels-off',
+      ),
+      CatalogScene(
+        'Deluge Session',
+        (_) => _delugeTab(ServiceTab.session),
+        width: 390,
+        height: 1700,
+        id: 'deluge-session',
+      ),
       // At the end, after every act that needs a pointer: the sheet is long,
       // and a gesture act this far down it lands past the window the harness
       // grows for its acts. None of these needs one (the sheet is opened
@@ -475,7 +542,7 @@ Widget _addSheetOpen(Widget queue) => Builder(
           height: 400,
           child: AppBottomSheet(
             title: 'Add NZB',
-            icon: Icons.add_link_rounded,
+            icon: Symbols.add_link_rounded,
             accent: ServiceKey.sabnzbd.accent,
             child: SabnzbdAddNzbForm(),
           ),
@@ -515,7 +582,7 @@ Future<void> _openSortMenu(WidgetTester tester, Finder scene) async {
 Future<void> _openFirstRowMenu(WidgetTester tester, Finder scene) async {
   final menu = find.descendant(
     of: find.descendant(of: scene, matching: find.byType(TorrentTile)).first,
-    matching: find.byIcon(Icons.more_vert_rounded),
+    matching: find.byIcon(Symbols.more_vert_rounded),
   );
   await tester.tap(menu);
   await tester.pumpAndSettle();
@@ -644,6 +711,229 @@ Future<void> _selectTwoSabnzbdJobs(WidgetTester tester, Finder scene) async {
     findsOneWidget,
   );
 }
+
+/// Deluge's selection, set through its own provider for the reason SABnzbd's
+/// is: the scene sits too far down the sheet for a long press.
+Future<void> _selectTwoInDeluge(WidgetTester tester, Finder scene) async {
+  final container = ProviderScope.containerOf(
+    tester.element(
+      find.descendant(of: scene, matching: find.byType(DelugeScreen)),
+    ),
+    listen: false,
+  );
+  final instanceId =
+      container.read(activeInstanceProvider(ServiceKey.deluge))?.id ?? '';
+  container.read(selectedDelugeHashesProvider(instanceId).notifier).state = {
+    'torrent-1',
+    'torrent-2',
+  };
+  await tester.pump(const Duration(milliseconds: 100));
+  expect(
+    find.descendant(of: scene, matching: find.text('2 selected')),
+    findsOneWidget,
+  );
+}
+
+/// One of Deluge's tabs, over the queue the Transmission scenes draw.
+///
+/// With [opens], the Add dialog stands over the page, inside the scene: the
+/// navigator is the scene's own, under the world, so the dialog reads it too.
+Widget _delugeTab(
+  ServiceTab tab, {
+  List<String>? labels = const ['movies', 'music', 'shows'],
+  bool opens = false,
+}) {
+  final page = ServiceHomeScreen(
+    service: ServiceKey.deluge,
+    trailingAction: serviceBarAction(ServiceKey.deluge),
+    child: ServiceTabScaffold(
+      service: ServiceKey.deluge,
+      tab: tab,
+      child: switch (tab) {
+        ServiceTab.labels => const DelugeLabelsScreen(
+          topPadding: ServiceOverviewPage.hostedTopPadding,
+        ),
+        ServiceTab.session => const DelugeSessionScreen(
+          topPadding: ServiceOverviewPage.hostedTopPadding,
+        ),
+        _ => const DelugeScreen(
+          showAppBar: false,
+          topPadding: ServiceOverviewPage.hostedTopPadding,
+        ),
+      },
+    ),
+  );
+  return EmbyWorldScope(
+    overrides: _delugeWorld(labels: labels),
+    child: opens
+        ? ClipRect(child: _withLocalNavigator(_DelugeAddOpen(child: page)))
+        : page,
+  );
+}
+
+class _DelugeAddOpen extends ConsumerStatefulWidget {
+  const _DelugeAddOpen({required this.child});
+
+  final Widget child;
+
+  @override
+  ConsumerState<_DelugeAddOpen> createState() => _DelugeAddOpenState();
+}
+
+class _DelugeAddOpenState extends ConsumerState<_DelugeAddOpen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // The dialog starts at the daemon's own folder, which it reads once.
+      await ref.read(delugeSessionProvider.future);
+      if (!mounted) return;
+      await showDelugeAddTorrent(context, ref, useRootNavigator: false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// Deluge's torrent page, its Files and Trackers tabs opened in turn.
+Widget _delugeTorrentPage() => EmbyWorldScope(
+  overrides: [
+    ..._delugeWorld(),
+    delugeTorrentFilesProvider.overrideWith(
+      (ref, hash) async => const [
+        DelugeTorrentFile(
+          index: 0,
+          path: 'night-shift/night.shift.mkv',
+          size: 1181000000,
+          progress: 0.51,
+          priority: DelugeFilePriority.high,
+        ),
+        DelugeTorrentFile(
+          index: 1,
+          path: 'night-shift/extras/sample.mkv',
+          size: 392896,
+          progress: 0,
+          priority: DelugeFilePriority.skip,
+        ),
+      ],
+    ),
+    delugeTorrentTrackersProvider.overrideWith(
+      (ref, hash) async => const [
+        DelugeTracker(
+          url: 'https://tracker.example.org/announce',
+          message: 'connection timed out',
+          fails: 3,
+          verified: true,
+          nextAnnounce: 1796893600,
+          seeders: 124,
+          leechers: 17,
+          downloads: 412,
+        ),
+        DelugeTracker(url: 'https://backup.example.org/announce', tier: 1),
+      ],
+    ),
+    delugeDetailPollingProvider.overrideWith((ref, hash) {}),
+  ],
+  child: const DelugeTorrentDetailScreen(hash: 'torrent-2'),
+);
+
+/// The same six torrents as [_queue], as `web.update_ui` tells them.
+List<Override> _delugeWorld({
+  List<String>? labels = const ['movies', 'music', 'shows'],
+}) => [
+  delugeSnapshotProvider.overrideWith(
+    (ref) async => DelugeSnapshot(
+      labels: labels,
+      stats: const DelugeStats(
+        downloadSpeed: 4718592,
+        uploadSpeed: 2249682,
+        hasIncomingConnections: true,
+        freeSpace: 1979120929996,
+      ),
+      torrents: [
+        _delugeTorrent(
+          1,
+          'Cosmos Laundromat',
+          'Downloading',
+          progress: 42,
+          label: 'movies',
+        ),
+        _delugeTorrent(
+          2,
+          'Night Shift S02E04',
+          'Downloading',
+          progress: 40,
+          rate: 3145728,
+          label: 'shows',
+        ),
+        _delugeTorrent(
+          3,
+          'Tears of Steel',
+          'Downloading',
+          progress: 76,
+          rate: 1572864,
+          label: 'movies',
+        ),
+        _delugeTorrent(4, 'Spring', 'Queued', label: 'movies'),
+        _delugeTorrent(5, 'Big Buck Bunny', 'Seeding', progress: 100),
+        _delugeTorrent(6, 'Elephants Dream', 'Paused', progress: 55),
+      ],
+    ),
+  ),
+  delugeSessionProvider.overrideWith(
+    (ref) async => const DelugeSession(
+      version: '2.2.0',
+      downloadLocation: '/mnt/tank/downloads',
+      downloadLimitKb: 12000,
+      activePort: 58291,
+      upnp: true,
+      natPmp: true,
+      dht: true,
+      peerExchange: true,
+      localDiscovery: true,
+      maxConnections: 200,
+      maxConnectionsPerTorrent: 50,
+      encryptionIn: DelugeEncryption.enabled,
+      encryptionOut: DelugeEncryption.enabled,
+      maxActiveDownloading: 3,
+      maxActiveSeeding: 5,
+      maxActive: 8,
+      stopSeedAtRatio: true,
+      stopSeedRatio: 2,
+    ),
+  ),
+];
+
+DelugeTorrent _delugeTorrent(
+  int id,
+  String name,
+  String state, {
+  double progress = 0,
+  int rate = 0,
+  String label = '',
+}) => DelugeTorrent.fromJson('torrent-$id', {
+  'name': name,
+  'state': state,
+  'message': 'OK',
+  'progress': progress,
+  'total_size': 1181392896,
+  'total_wanted': 1181392896,
+  'total_remaining': (1181392896 * (1 - progress / 100)).round(),
+  'download_payload_rate': rate,
+  'upload_payload_rate': state == 'Seeding' ? 2249682 : 0,
+  'eta': rate == 0 ? 0 : (1181392896 * (1 - progress / 100) / rate).round(),
+  'ratio': 1.42,
+  'queue': id - 1,
+  'is_finished': progress == 100,
+  // Nothing for two hours, so the first one is stuck and not only slow.
+  'time_since_transfer': id == 1 ? 7200 : 4,
+  'active_time': 9000,
+  'max_download_speed': -1,
+  'max_upload_speed': -1,
+  'num_peers': rate == 0 ? 0 : 12,
+  'label': label,
+}, readAt: DateTime.now().millisecondsSinceEpoch ~/ 1000);
 
 Widget _queue() => EmbyWorldScope(
   overrides: [

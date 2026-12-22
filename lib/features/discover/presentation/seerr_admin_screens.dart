@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/providers/async_value_kept.dart';
 
@@ -48,7 +49,7 @@ class _SeerrIssuesScreenState extends ConsumerState<SeerrIssuesScreen> {
     final blocked = _SeerrBlockedTab.of(
       ref,
       SeerrAbility.viewIssues,
-      icon: Icons.report_problem_outlined,
+      icon: Symbols.report_problem_rounded,
       topPadding: widget.topPadding,
     );
     if (blocked != null) return blocked;
@@ -80,14 +81,14 @@ class _SeerrIssuesScreenState extends ConsumerState<SeerrIssuesScreen> {
         };
         return '$count $what${dotSeparator}the newest change first';
       },
-      emptyIcon: Icons.report_problem_outlined,
+      emptyIcon: Symbols.report_problem_rounded,
       emptyTitle: 'No issues',
       emptyMessage: 'Seerr has no issues in this view.',
       topPadding: widget.topPadding,
       // Top only: the pills carry the gutter themselves, so a side inset here
       // put them a second gutter in from the rows below.
       header: Padding(
-        padding: const EdgeInsets.only(top: AppSpacing.md),
+        padding: const EdgeInsets.only(top: AppSpacing.l),
         child: SelectionPills<SeerrIssueFilter>(
           values: SeerrIssueFilter.values,
           selected: filter,
@@ -167,7 +168,7 @@ Future<AppConfirmResult> showResolveIssueConfirm(
   return showAppConfirmDialog(
     context: context,
     useRootNavigator: useRootNavigator,
-    icon: Icons.check_circle_outline_rounded,
+    icon: Symbols.check_circle_rounded,
     title: 'Resolve this issue?',
     message: [
       '${issue.media?.title ?? 'Unknown media'}\u00A0· ${issue.issueTypeLabel}.',
@@ -196,7 +197,7 @@ class SeerrUsersScreen extends ConsumerWidget {
     final blocked = _SeerrBlockedTab.of(
       ref,
       SeerrAbility.manageUsers,
-      icon: Icons.people_outline_rounded,
+      icon: Symbols.people_rounded,
       topPadding: topPadding,
     );
     if (blocked != null) return blocked;
@@ -207,7 +208,7 @@ class SeerrUsersScreen extends ConsumerWidget {
       value: users.whenDataKept((result) => result.items),
       serviceName: 'Seerr users',
       onRetry: () => ref.invalidate(seerrUsersProvider),
-      emptyIcon: Icons.people_outline_rounded,
+      emptyIcon: Symbols.people_rounded,
       emptyTitle: 'No users',
       emptyMessage: 'Seerr returned no users.',
       topPadding: topPadding,
@@ -281,7 +282,7 @@ class _UserCard extends StatelessWidget {
       semanticLabel: user.displayName,
       semanticValue: '${user.requestCount ?? '—'} requests',
       backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.l),
       child: Row(
         children: [
           CircleAvatar(
@@ -289,7 +290,7 @@ class _UserCard extends StatelessWidget {
             backgroundColor: ServiceKey.seerr.accent.withValues(alpha: 0.15),
             child: Text(initial),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

@@ -6,6 +6,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -63,7 +64,7 @@ List<Widget> violationRowsOf(
   if (violations.count == 0) return const [];
   return [
     Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.lg),
+      padding: const EdgeInsets.only(top: AppSpacing.gutter),
       child: Semantics(
         header: true,
         label: violations.floor
@@ -77,7 +78,7 @@ List<Widget> violationRowsOf(
               height: 7,
               decoration: BoxDecoration(shape: BoxShape.circle, color: blue),
             ),
-            const SizedBox(width: 7),
+            const SizedBox(width: AppSpacing.m),
             Expanded(
               child: Text(
                 violationsWaitLine(violations.count, floor: violations.floor),
@@ -144,7 +145,7 @@ class ViolationDecisionRow extends ConsumerWidget {
                 child: Row(
                   children: [
                     HomeRowArt(posterUrl: null, icon: decision.service.icon),
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -169,7 +170,7 @@ class ViolationDecisionRow extends ConsumerWidget {
                       ),
                     ),
                     Icon(
-                      Icons.chevron_right_rounded,
+                      Symbols.chevron_right_rounded,
                       size: DesignTokens.sizeIcon,
                       color: room.inkSecondary,
                     ),

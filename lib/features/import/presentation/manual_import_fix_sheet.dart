@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -530,7 +531,9 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
           // results; past it, each row a file names its own.
           if (_step == _Step.title) ...[
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.gutter,
+              ),
               child: _Files(items: widget.items, bulk: _bulk),
             ),
             SearchBarHeader(
@@ -548,10 +551,10 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
             child: ListView(
               controller: _scroll,
               padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
+                AppSpacing.gutter,
                 0,
-                AppSpacing.lg,
-                AppSpacing.lg,
+                AppSpacing.gutter,
+                AppSpacing.gutter,
               ),
               children: [
                 if (_step != _Step.title && !_bulk) ...[
@@ -569,7 +572,7 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.m),
                 ],
                 ...switch (_step) {
                   _Step.title => _titleStep(context),
@@ -582,10 +585,10 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
           if (lead != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.sm,
-                AppSpacing.lg,
-                AppSpacing.lg,
+                AppSpacing.gutter,
+                AppSpacing.m,
+                AppSpacing.gutter,
+                AppSpacing.gutter,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -601,7 +604,7 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.m),
                   ],
                   FilledButton(
                     onPressed: _complete && !_applying ? _apply : null,
@@ -630,7 +633,7 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
         )
     else if (_shown.isEmpty)
       AppEmptyState.compact(
-        icon: Icons.manage_search_rounded,
+        icon: Symbols.manage_search_rounded,
         title: _query.trim().isEmpty
             ? 'Nothing in your library yet'
             : 'Nothing called "${_query.trim()}"',
@@ -695,7 +698,7 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
           const ShimmerPlaceholder(height: 3 * SearchRow.minHeight)
         else if (_books.isEmpty)
           const AppEmptyState.compact(
-            icon: Icons.menu_book_outlined,
+            icon: Symbols.menu_book_rounded,
             title: 'No books for this author',
           )
         else if (_bulk)
@@ -721,7 +724,7 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
         const ShimmerPlaceholder(height: 3 * SearchRow.minHeight)
       else if (_albums.isEmpty)
         const AppEmptyState.compact(
-          icon: Icons.album_outlined,
+          icon: Symbols.album_rounded,
           title: 'No albums for this artist',
         )
       else
@@ -743,7 +746,7 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
           const ShimmerPlaceholder(height: 4 * 56)
         else if (_books.isEmpty)
           const AppEmptyState.compact(
-            icon: Icons.menu_book_outlined,
+            icon: Symbols.menu_book_rounded,
             title: 'No books for this author',
           )
         else if (_bulk)
@@ -776,7 +779,7 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
           const ShimmerPlaceholder(height: 4 * 56)
         else if (_tracks.isEmpty)
           const AppEmptyState.compact(
-            icon: Icons.music_note_outlined,
+            icon: Symbols.music_note_rounded,
             title: 'No tracks on this album',
           )
         else if (_bulk)
@@ -812,7 +815,7 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
         const ShimmerPlaceholder(height: 5 * 56)
       else if (seasons.isEmpty || season == null)
         const AppEmptyState.compact(
-          icon: Icons.live_tv_outlined,
+          icon: Symbols.live_tv_rounded,
           title: 'No episodes for this series',
         )
       else ...[
@@ -1054,8 +1057,8 @@ class _Label extends StatelessWidget {
     final room = CupolaRoom.of(context);
     return Padding(
       padding: EdgeInsets.only(
-        top: AppSpacing.md,
-        bottom: trailing == null ? AppSpacing.sm : 0,
+        top: AppSpacing.l,
+        bottom: trailing == null ? AppSpacing.m : 0,
       ),
       child: Row(
         children: [
@@ -1106,15 +1109,18 @@ class _PickRow extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 56),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
           child: Row(
             children: [
               Icon(
-                selected ? Icons.check_circle_rounded : Icons.circle_outlined,
+                selected
+                    ? Symbols.check_circle_rounded
+                    : Symbols.circle_rounded,
+                fill: selected ? 1 : 0,
                 size: HeaderActionRow.glyphSize,
                 color: selected ? room.ink : room.inkTertiary,
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1181,7 +1187,7 @@ class _FileRow extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 56),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
           child: Row(
             children: [
               Expanded(
@@ -1202,7 +1208,7 @@ class _FileRow extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.xs),
               Icon(
-                Icons.chevron_right_rounded,
+                Symbols.chevron_right_rounded,
                 size: DesignTokens.sizeIcon,
                 color: room.inkTertiary,
               ),

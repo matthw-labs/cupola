@@ -21,10 +21,11 @@ import 'package:cupola/features/services/domain/in_flight.dart';
 import 'package:cupola/features/services/domain/source_coverage.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
-/// The four download clients: where speeds come from.
+/// The five download clients: where speeds come from.
 const downloadClients = [
   ServiceKey.qbittorrent,
   ServiceKey.transmission,
+  ServiceKey.deluge,
   ServiceKey.sabnzbd,
   ServiceKey.nzbget,
 ];

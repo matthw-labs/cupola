@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -91,10 +92,12 @@ class MediaGroup extends StatelessWidget {
     final room = CupolaRoom.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.slabY),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.door,
-        borderRadius: BorderRadius.circular(AppRadius.group),
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.group),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -172,7 +175,7 @@ class MediaValueRow extends StatelessWidget {
     final row = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 56),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
         child: Row(
           children: [
             // At a large reading size the value goes under its label: side
@@ -187,7 +190,7 @@ class MediaValueRow extends StatelessWidget {
               )
             else ...[
               label,
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 child: Align(alignment: Alignment.centerRight, child: value),
               ),
@@ -195,7 +198,7 @@ class MediaValueRow extends StatelessWidget {
             if (onTap != null) ...[
               const SizedBox(width: AppSpacing.xs),
               Icon(
-                Icons.chevron_right_rounded,
+                Symbols.chevron_right_rounded,
                 size: DesignTokens.sizeIcon,
                 color: room.inkTertiary,
               ),
@@ -274,7 +277,7 @@ class MediaSwitchRow extends StatelessWidget {
       child: InkWell(
         onTap: onChanged == null ? null : () => onChanged!(!value),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
           child: Row(
             children: [
               Expanded(
@@ -291,7 +294,7 @@ class MediaSwitchRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Switch(value: value, onChanged: onChanged),
             ],
           ),
@@ -326,7 +329,7 @@ class MediaLinkRow extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 56),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
               child: Row(
                 children: [
                   Expanded(
@@ -348,7 +351,7 @@ class MediaLinkRow extends StatelessWidget {
                   ),
                   const SizedBox(width: AppSpacing.xs),
                   Icon(
-                    Icons.chevron_right_rounded,
+                    Symbols.chevron_right_rounded,
                     size: DesignTokens.sizeIconXs,
                     color: room.inkTertiary,
                   ),
@@ -382,8 +385,9 @@ class MediaPinnedPlates extends StatefulWidget {
   static const double reserve = DesignTokens.sizeTouch;
 
   /// The band under the clock the veil covers on a page with plates: the top
-  /// inset's gap, the plates, and a fade ([AppSpacing.lg]) below them.
-  static const double bandBelowClock = AppSpacing.md + reserve + AppSpacing.lg;
+  /// inset's gap, the plates, and a fade ([AppSpacing.gutter]) below them.
+  static const double bandBelowClock =
+      AppSpacing.l + reserve + AppSpacing.gutter;
 
   /// From each side of the page: its column's gutter.
   final double inset;
@@ -396,7 +400,7 @@ class MediaPinnedPlates extends StatefulWidget {
 
 class _MediaPinnedPlatesState extends State<MediaPinnedPlates> {
   /// How far the page has scrolled, 0 at rest to 1 once it has gone
-  /// [AppSpacing.xl]: the veil under the plates comes up with the scroll, so
+  /// [AppSpacing.x2l]: the veil under the plates comes up with the scroll, so
   /// the hero's art stays unveiled at rest.
   final _scrolled = ValueNotifier<double>(0);
 
@@ -408,7 +412,7 @@ class _MediaPinnedPlatesState extends State<MediaPinnedPlates> {
 
   bool _onScroll(ScrollNotification notification) {
     if (notification.metrics.axis == Axis.vertical) {
-      _scrolled.value = (notification.metrics.pixels / AppSpacing.xl).clamp(
+      _scrolled.value = (notification.metrics.pixels / AppSpacing.x2l).clamp(
         0.0,
         1.0,
       );
@@ -430,13 +434,13 @@ class _MediaPinnedPlatesState extends State<MediaPinnedPlates> {
         child: ValueListenableBuilder<double>(
           valueListenable: _scrolled,
           builder: (context, veiled, _) => StatusBarScrim(
-            extraExtent: MediaPinnedPlates.bandBelowClock - AppSpacing.xl,
+            extraExtent: MediaPinnedPlates.bandBelowClock - AppSpacing.x2l,
             opacity: veiled,
           ),
         ),
       ),
       PositionedDirectional(
-        top: MediaQuery.paddingOf(context).top + AppSpacing.md,
+        top: MediaQuery.paddingOf(context).top + AppSpacing.l,
         start: widget.inset,
         end: widget.inset,
         // Only the plates take a touch: the gap between them is the page's.
@@ -462,9 +466,11 @@ class _Glass extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
+    decoration: ShapeDecoration(
       color: CupolaThemeColors.of(context).glassSurface,
-      borderRadius: BorderRadius.circular(AppRadius.control),
+      shape: RoundedSuperellipseBorder(
+        borderRadius: BorderRadius.circular(AppRadius.control),
+      ),
     ),
     child: child,
   );
@@ -484,7 +490,7 @@ class MediaBackPlate extends StatelessWidget {
     // the page and a pointer aimed at its middle missed the plate.
     return MediaPlate(
       label: closes ? words.closeButtonTooltip : words.backButtonTooltip,
-      icon: closes ? Icons.close_rounded : Icons.chevron_left_rounded,
+      icon: closes ? Symbols.close_rounded : Symbols.chevron_left_rounded,
       iconSize: DesignTokens.sizeIconL,
       onTap: pane?.onBack ?? () => Navigator.of(context).maybePop(),
     );
@@ -520,10 +526,12 @@ class MediaPlate extends StatelessWidget {
       child: Container(
         width: DesignTokens.sizeTouch,
         height: DesignTokens.sizeTouch,
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: room.fillControl,
-          borderRadius: BorderRadius.circular(AppRadius.control),
-          border: Border.all(color: room.edge),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(AppRadius.control),
+            side: BorderSide(color: room.edge),
+          ),
         ),
         child: Icon(icon, size: iconSize, color: room.ink),
       ),
@@ -550,7 +558,7 @@ class MediaHeading extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(
         top: AppSpacing.section,
-        bottom: AppSpacing.md,
+        bottom: AppSpacing.l,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.baseline,

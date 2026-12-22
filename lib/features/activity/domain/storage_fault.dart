@@ -42,11 +42,14 @@ List<FaultFact> poolEvidence(String disk, TrueNasPool pool, {DateTime? now}) {
   final errors = member?.errors;
   final ended = pool.scanEndedAt;
   final lastWasScrub = (pool.scanFunction?.toUpperCase() ?? 'SCRUB') == 'SCRUB';
+  // The disk this card is about counts against the pool: `Healthy` in green
+  // beside `ZFS errors 8` was two answers on one card.
+  final sound = pool.healthy && !(member?.troubled ?? false);
   return [
     (
       label: 'Pool',
-      value: zfsStateWord(pool.status, errors: !pool.healthy && _online(pool)),
-      tone: pool.healthy ? StatusTone.success : StatusTone.warning,
+      value: zfsStateWord(pool.status, errors: !sound && _online(pool)),
+      tone: sound ? StatusTone.success : StatusTone.warning,
     ),
     (
       label: lastWasScrub ? 'Last scrub' : 'Last resilver',

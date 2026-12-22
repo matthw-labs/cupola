@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart'
     show ProviderListenable, ProviderOrFamily;
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/api/base_arr_service.dart';
 import 'package:cupola/core/app_breakpoints.dart';
@@ -65,7 +66,7 @@ import 'package:cupola/features/settings/domain/service_only_at_home.dart';
 /// The furniture every service Overview is built out of: the identity line, the
 /// section frame, the row, the empty note and the skeleton.
 ///
-/// **It lives here because nineteen services get one of these pages and four
+/// **It lives here because every service gets one of these pages and four
 /// of them were already written.** Radarr, Seerr, Bazarr and Prowlarr each
 /// carried a private `_OverviewSection` / `_OverviewRow` / `_SectionEmpty` /
 /// `_RowsSkeleton` / `_IdentityBlock` that differed only in which `ServiceKey`
@@ -280,9 +281,9 @@ class ServiceOverviewSection extends StatelessWidget {
               onTap: open,
               rail: arrows,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             child,
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
           ],
         ),
       );
@@ -291,10 +292,10 @@ class ServiceOverviewSection extends StatelessWidget {
     if (_queue) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
+          AppSpacing.gutter,
           0,
-          AppSpacing.lg,
-          AppSpacing.lg,
+          AppSpacing.gutter,
+          AppSpacing.gutter,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -307,25 +308,25 @@ class ServiceOverviewSection extends StatelessWidget {
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(44, 44),
                   visualDensity: VisualDensity.standard,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
                 ),
                 child: const Text('Open queue'),
               ),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             DecoratedBox(
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: room.door,
-                border: Border.all(color: room.hair),
-                borderRadius: BorderRadius.circular(AppRadius.group),
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.group),
+                  side: BorderSide(color: room.hair),
+                ),
               ),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.md,
-                  AppSpacing.md,
-                  AppSpacing.md,
+                  AppSpacing.l,
+                  AppSpacing.l,
+                  AppSpacing.l,
                   0,
                 ),
                 child: child,
@@ -337,18 +338,20 @@ class ServiceOverviewSection extends StatelessWidget {
     }
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.md,
+        AppSpacing.gutter,
+        AppSpacing.l,
       ),
       child: DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: room.slab,
-          borderRadius: BorderRadius.circular(AppRadius.slab),
-          border: Border.all(color: room.hair),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(AppRadius.slab),
+            side: BorderSide(color: room.hair),
+          ),
         ),
-        child: ClipRRect(
+        child: ClipRSuperellipse(
           borderRadius: BorderRadius.circular(AppRadius.slab),
           child: Stack(
             children: [
@@ -356,16 +359,16 @@ class ServiceOverviewSection extends StatelessWidget {
                 Positioned.fill(child: SlabLight(art: light)),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
-                  AppSpacing.md,
-                  AppSpacing.lg,
-                  AppSpacing.md,
+                  AppSpacing.gutter,
+                  AppSpacing.l,
+                  AppSpacing.gutter,
+                  AppSpacing.l,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     header,
-                    const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.m),
                     child,
                   ],
                 ),
@@ -398,7 +401,7 @@ class _TabLink extends StatelessWidget {
           WidgetSpan(
             alignment: PlaceholderAlignment.middle,
             child: Icon(
-              Icons.chevron_right_rounded,
+              Symbols.chevron_right_rounded,
               size: DesignTokens.sizeIconS,
               color: color,
             ),
@@ -545,7 +548,7 @@ class ServiceOverviewRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         leading,
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.m),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -557,7 +560,7 @@ class ServiceOverviewRow extends StatelessWidget {
                 ).copyWith(color: titleColor ?? colorScheme.onSurface),
               ),
               if (detail.isNotEmpty) ...[
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.x2s),
                 if (detailSpans case final spans?)
                   Text.rich(
                     TextSpan(children: spans),
@@ -578,7 +581,7 @@ class ServiceOverviewRow extends StatelessWidget {
                   ),
               ],
               if (progress case final value?) ...[
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
                 LinearProgressIndicator(
                   value: value.clamp(0.0, 1.0),
                   minHeight: 3,
@@ -594,7 +597,7 @@ class ServiceOverviewRow extends StatelessWidget {
           ),
         ),
         if (trailing != null) ...[
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: _trailingMaxWidth),
             child: Text(
@@ -622,7 +625,7 @@ class ServiceOverviewRow extends StatelessWidget {
         label: spoken,
         excludeSemantics: true,
         child: Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.md),
+          padding: const EdgeInsets.only(bottom: AppSpacing.l),
           child: lines,
         ),
       );
@@ -640,22 +643,24 @@ class ServiceOverviewRow extends StatelessWidget {
       onTap: door,
       child: InkWell(
         onTap: door,
-        borderRadius: AppRadius.borderRadiusSm,
+        customBorder: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+        ),
         // The name and the tap are the node above's.
         excludeFromSemantics: true,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: _doorMinHeight),
           child: ExcludeSemantics(
             child: Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              padding: const EdgeInsets.only(bottom: AppSpacing.l),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(child: lines),
                   if (verb == null) ...[
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     Icon(
-                      Icons.chevron_right_rounded,
+                      Symbols.chevron_right_rounded,
                       size: DesignTokens.sizeIcon,
                       color: colorScheme.onSurfaceVariant,
                     ),
@@ -677,7 +682,7 @@ class ServiceOverviewRow extends StatelessWidget {
       verb.remedy ? _withRemedy(body, verb) : _beside(body, verb);
 
   /// Where a row's words start: the attention rows' 18pt glyph and its gap.
-  static const double _wordsInset = 18 + AppSpacing.sm;
+  static const double _wordsInset = 18 + AppSpacing.m;
 
   /// [body], then [verb] in the amber fill under its words.
   static Widget _withRemedy(Widget body, ServiceOverviewRowAction verb) =>
@@ -688,7 +693,7 @@ class ServiceOverviewRow extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(
               left: _wordsInset,
-              bottom: AppSpacing.md,
+              bottom: AppSpacing.l,
             ),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
@@ -749,7 +754,7 @@ class _RowActionButton extends StatelessWidget {
       style: TextButton.styleFrom(
         foregroundColor: theme.colorScheme.primary,
         minimumSize: const Size(56, _doorMinHeight),
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
         // Pinned: the desktop picks compact by itself, and compact cancels
         // `minimumSize` (44 declared, 40 measured).
         visualDensity: VisualDensity.standard,
@@ -839,16 +844,18 @@ class _InitialsPlate extends StatelessWidget {
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.fillStrong,
-        borderRadius: AppRadius.borderRadiusSm,
-        border: Border.all(color: room.edge),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+          side: BorderSide(color: room.edge),
+        ),
       ),
       child: Center(
         // Scaled down into the plate, never out of it: the plate is 36 wide
         // at any reading size, and two letters at 200% are wider than that.
         child: Padding(
-          padding: const EdgeInsets.all(2),
+          padding: const EdgeInsets.all(AppSpacing.x2s),
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
@@ -899,7 +906,7 @@ class ServiceOverviewDay extends StatelessWidget {
               style: AppType.figureSmall.copyWith(color: room.ink),
             ),
           ),
-          const SizedBox(height: 3),
+          const SizedBox(height: AppSpacing.x2s),
           Text(
             formatDayMonthNoYear(day),
             maxLines: 1,
@@ -944,7 +951,7 @@ class ServiceOverviewRowsSkeleton extends StatelessWidget {
       children: [
         for (var i = 0; i < rows; i++)
           Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            padding: const EdgeInsets.only(bottom: AppSpacing.l),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1081,10 +1088,10 @@ class ServiceOverviewIdentity extends ConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
-        AppSpacing.md,
+        AppSpacing.gutter,
+        AppSpacing.m,
+        AppSpacing.gutter,
+        AppSpacing.l,
       ),
       child: Semantics(
         container: true,
@@ -1101,7 +1108,7 @@ class ServiceOverviewIdentity extends ConsumerWidget {
         // where it is and what it runs. Tone and word both, because colour is
         // not information: the word is the channel that always works.
         child: Wrap(
-          spacing: AppSpacing.sm,
+          spacing: AppSpacing.m,
           runSpacing: AppSpacing.xs,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
@@ -1116,7 +1123,7 @@ class ServiceOverviewIdentity extends ConsumerWidget {
                     shape: BoxShape.circle,
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: AppSpacing.s),
                 Flexible(
                   child: Text(
                     [presentation.label, ...facts].join(dotSeparator),
@@ -1146,13 +1153,15 @@ class _LensChip extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: 2,
+        horizontal: AppSpacing.m,
+        vertical: AppSpacing.x2s,
       ),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: colorScheme.surfaceContainer,
-        borderRadius: AppRadius.borderRadiusSm,
-        border: Border.all(color: colorScheme.outlineVariant),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+          side: BorderSide(color: colorScheme.outlineVariant),
+        ),
       ),
       child: Text(
         label,
@@ -1354,7 +1363,8 @@ class _ServiceOverviewBody extends ConsumerWidget {
                       ref.watch(serviceKpiProvider(service)),
             torrent:
                 service == ServiceKey.qbittorrent ||
-                service == ServiceKey.transmission,
+                service == ServiceKey.transmission ||
+                service == ServiceKey.deluge,
             lastKnown: unavailable,
             activity: unavailable ? const [] : activity(ref),
           );
@@ -1630,10 +1640,10 @@ class ServiceOverviewUnanswered extends ConsumerWidget {
     };
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.m,
+        AppSpacing.gutter,
+        AppSpacing.gutter,
       ),
       child: InlineErrorRetry.flush(
         message: message,
@@ -1673,10 +1683,10 @@ class ServiceOverviewOnlyAtHome extends ConsumerWidget {
         service.title;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.m,
+        AppSpacing.gutter,
+        AppSpacing.gutter,
       ),
       // On the page column, its glyph under the identity line's first fact.
       child: InlineErrorRetry.flush(
@@ -1757,7 +1767,7 @@ class ServiceHistoryRow extends StatelessWidget {
       leading: Container(
         width: 8,
         height: 8,
-        margin: const EdgeInsets.only(top: 5),
+        margin: const EdgeInsets.only(top: DesignTokens.sizeDotInset),
         decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
       ),
       title: '${entry.subject}\u00A0· ${entry.event.toLowerCase()}',
@@ -1821,7 +1831,13 @@ class ArrNeedsYouSection<K extends ArrAttentionKind> extends ConsumerWidget {
     return ServiceOverviewSection(
       service: service,
       title: 'Needs you',
-      subtitle: count == null ? '—' : (floor ? Lexicon.floor(count) : '$count'),
+      // Counted in the word every Needs you heads its count with (`1 fault`,
+      // `18 faults`), as TrueNAS's does: a bare `18` under the heading read
+      // as a stray figure beside the row that says it again.
+      subtitle: count == null
+          ? '—'
+          : '${floor ? Lexicon.floor(count) : '$count'} '
+                '${count == 1 && !floor ? 'fault' : 'faults'}',
       child: AsyncValueWidget<List<ArrAttentionItem<K>>>.section(
         value: value,
         service: service,
@@ -1839,7 +1855,7 @@ class ArrNeedsYouSection<K extends ArrAttentionKind> extends ConsumerWidget {
         // A resting state wears no alarm chrome: nothing is wrong, and saying
         // so is not an error state.
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.check_circle_outline_rounded,
+          icon: Symbols.check_circle_rounded,
           label: 'Nothing needs you',
         ),
         data: (data) => Column(
@@ -1942,7 +1958,7 @@ class ArrHistoryTodaySection<E extends OverviewHistoryEntry>
         skeleton: const ServiceOverviewRowsSkeleton(rows: 2),
         isEmpty: (items) => items.isEmpty,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.history_rounded,
+          icon: Symbols.history_rounded,
           label: 'Nothing yet today',
         ),
         data: (items) => Column(
@@ -1982,7 +1998,7 @@ class ServicePosterRail<T> extends ConsumerWidget {
     required this.imagesOf,
     required this.captionOf,
     required this.onTap,
-    this.fallbackIcon = Icons.movie_outlined,
+    this.fallbackIcon = Symbols.movie_rounded,
     this.tileShape = MediaBrowseTileShape.poster,
   });
 
@@ -2028,7 +2044,7 @@ class ServicePosterRail<T> extends ConsumerWidget {
         child: ListView.separated(
           controller: RailArrows.controllerOf(context),
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           itemCount: items.length,
           separatorBuilder: (_, _) =>
               const SizedBox(width: AppSpacing.carouselGap),
@@ -2177,28 +2193,30 @@ class DownloadOverviewNotice extends StatelessWidget {
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.gutter,
       ),
       child: Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
+        padding: const EdgeInsets.all(AppSpacing.l),
+        decoration: ShapeDecoration(
           color: room.door,
-          border: Border.all(color: room.hair),
-          borderRadius: BorderRadius.circular(AppRadius.door),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(AppRadius.door),
+            side: BorderSide(color: room.hair),
+          ),
         ),
         child: Builder(
           builder: (context) {
             final caption = Row(
               children: [
                 Icon(
-                  Icons.warning_amber_rounded,
+                  Symbols.warning_amber_rounded,
                   color: tone,
                   size: DesignTokens.sizeIconS,
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 Expanded(
                   child: Semantics(
                     container: true,
@@ -2242,8 +2260,8 @@ class DownloadOverviewNotice extends StatelessWidget {
             return BesideOrBelow(
               lead: words,
               trailing: review,
-              minLead: BesideOrBelow.sentenceMeasure(em) + 18 + AppSpacing.sm,
-              gap: AppSpacing.sm,
+              minLead: BesideOrBelow.sentenceMeasure(em) + 18 + AppSpacing.m,
+              gap: AppSpacing.m,
             );
           },
         ),
@@ -2297,7 +2315,7 @@ class ArrRootFoldersSection extends ConsumerWidget {
         skeleton: const ServiceOverviewRowsSkeleton(rows: 1),
         isEmpty: (items) => items.isEmpty,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.folder_off_outlined,
+          icon: Symbols.folder_off_rounded,
           label: 'No root folder configured',
         ),
         data: (items) => Column(
@@ -2324,7 +2342,7 @@ class _OverviewRootFolderRow extends StatelessWidget {
       // folder, and read as two nodes the figure has lost its subject.
       spoken: folder.spoken,
       leading: Icon(
-        Icons.folder_outlined,
+        Symbols.folder_rounded,
         size: DesignTokens.sizeIcon,
         // Neutral ink, deliberately: a path is not a status, and disk pressure
         // is a figure this section cannot compute without a capacity.

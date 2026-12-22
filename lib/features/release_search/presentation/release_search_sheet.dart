@@ -301,12 +301,12 @@ class _QueuedBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.all(AppSpacing.xl),
+      padding: const EdgeInsets.all(AppSpacing.x2l),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Queued', style: theme.textTheme.titleMedium),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Text(
             'Another search is using the slot. This one starts as soon as it '
             'frees, nothing has been sent to your indexers yet.',
@@ -314,7 +314,7 @@ class _QueuedBody extends StatelessWidget {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton(
@@ -388,8 +388,8 @@ class _RunningBodyState extends State<_RunningBody> {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.sm,
+            horizontal: AppSpacing.gutter,
+            vertical: AppSpacing.m,
           ),
           child: Row(
             children: [
@@ -408,7 +408,7 @@ class _RunningBodyState extends State<_RunningBody> {
                           height: 14,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         ),
-                        const SizedBox(width: AppSpacing.md),
+                        const SizedBox(width: AppSpacing.l),
                         Expanded(
                           child: Text(
                             'Searching for releases…',
@@ -450,10 +450,10 @@ class _RunningBodyState extends State<_RunningBody> {
           child: showHandoff
               ? Padding(
                   padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
+                    AppSpacing.gutter,
                     0,
-                    AppSpacing.lg,
-                    AppSpacing.sm,
+                    AppSpacing.gutter,
+                    AppSpacing.m,
                   ),
                   child: _HandoffOffer(
                     reach: widget.reach,
@@ -465,13 +465,13 @@ class _RunningBodyState extends State<_RunningBody> {
         Expanded(
           child: ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
             itemCount: 5,
             itemBuilder: (context, index) => Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              padding: const EdgeInsets.only(bottom: AppSpacing.m),
               child: ShimmerPlaceholder(
                 height: 104,
-                borderRadius: AppRadius.borderRadiusMd,
+                borderRadius: AppRadius.borderRadiusControl,
               ),
             ),
           ),
@@ -502,7 +502,7 @@ class _HandoffOffer extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: AppSpacing.md),
+        const SizedBox(width: AppSpacing.l),
         FilledButton(
           onPressed: onHandOff,
           child: const Text(ReleaseSearchHandoffCopy.action),
@@ -534,7 +534,7 @@ class _HandoffConfirmation extends StatelessWidget {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     final card = Padding(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.gutter),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -543,7 +543,7 @@ class _HandoffConfirmation extends StatelessWidget {
             now: DateTime.now(),
             connection: connection,
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           Text(
             ReleaseSearchHandoffCopy.confirmation(reach),
             style: theme.textTheme.bodySmall?.copyWith(
@@ -579,7 +579,7 @@ class _FailedBody extends StatelessWidget {
     final failure = job.failure;
 
     return Padding(
-      padding: const EdgeInsets.all(AppSpacing.xl),
+      padding: const EdgeInsets.all(AppSpacing.x2l),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -588,7 +588,7 @@ class _FailedBody extends StatelessWidget {
             style: theme.textTheme.titleMedium,
           ),
           if (failure != null) ...[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             Text(
               failure.diagnosis,
               style: theme.textTheme.bodyMedium?.copyWith(
@@ -596,7 +596,7 @@ class _FailedBody extends StatelessWidget {
               ),
             ),
             if (failure.detail != null) ...[
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
               Text(
                 failure.detail!,
                 style: theme.textTheme.labelSmall?.mono.copyWith(
@@ -607,7 +607,7 @@ class _FailedBody extends StatelessWidget {
               ),
             ],
           ],
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           // After a gateway cut the connection the server is probably still
           // searching, so the retry is offered without emphasis and the reason
           // not to take it is already in the diagnosis above.
@@ -670,10 +670,10 @@ class _ResultsBody extends StatelessWidget {
         if (note != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.sm,
-              AppSpacing.lg,
-              AppSpacing.sm,
+              AppSpacing.gutter,
+              AppSpacing.m,
+              AppSpacing.gutter,
+              AppSpacing.m,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -685,7 +685,7 @@ class _ResultsBody extends StatelessWidget {
                   ),
                 ),
                 if (expired) ...[
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.m),
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton(
@@ -698,7 +698,7 @@ class _ResultsBody extends StatelessWidget {
             ),
           )
         else
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
         Expanded(
           child: Opacity(
             // Expired releases stay readable but stop inviting a tap.
@@ -730,10 +730,10 @@ class _Disclosure extends StatelessWidget {
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.m,
       ),
       child: Text(
         message,
@@ -755,12 +755,12 @@ class _SheetMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.all(AppSpacing.xl),
+      padding: const EdgeInsets.all(AppSpacing.x2l),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title, style: theme.textTheme.titleMedium),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Text(
             message,
             style: theme.textTheme.bodyMedium?.copyWith(

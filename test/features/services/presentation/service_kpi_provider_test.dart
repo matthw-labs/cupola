@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/api/base_arr_service.dart';
 import 'package:cupola/core/models/service_kpi.dart';
@@ -295,9 +295,17 @@ void main() {
   test('two Seerr fold only the readouts both have: the fleet card keeps its '
       'figures when one account may not view issues', () {
     List<ServiceKpi> rail({required bool problems}) => [
-      const ServiceKpi(label: 'Processing', value: '1', icon: Icons.sync),
+      const ServiceKpi(
+        label: 'Processing',
+        value: '1',
+        icon: Symbols.sync_rounded,
+      ),
       if (problems)
-        const ServiceKpi(label: 'Open problems', value: '2', icon: Icons.flag),
+        const ServiceKpi(
+          label: 'Open problems',
+          value: '2',
+          icon: Symbols.flag_rounded,
+        ),
     ];
 
     final folded = aggregateServiceKpis(
@@ -683,7 +691,7 @@ void main() {
       ]);
 
       expect(kpis['Queue']!.value, '3');
-      expect(kpis['Queue']!.icon, Icons.download_rounded);
+      expect(kpis['Queue']!.icon, Symbols.download_rounded);
     });
 
     test('Lidarr counts the albums in its queue, not the tracks', () async {

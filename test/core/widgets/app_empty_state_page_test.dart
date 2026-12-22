@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/app_empty_state.dart';
 
@@ -31,7 +32,7 @@ void main() {
         _host(
           AppEmptyStatePage(
             emptyState: AppEmptyState(
-              icon: Icons.cloud_off_rounded,
+              icon: Symbols.cloud_off_rounded,
               title: 'Manual import unavailable',
               message: _longMessage,
               action: FilledButton(
@@ -55,7 +56,7 @@ void main() {
         _host(
           const AppEmptyStatePage(
             emptyState: AppEmptyState(
-              icon: Icons.movie_filter_outlined,
+              icon: Symbols.movie_filter_rounded,
               title: 'No importable files',
             ),
           ),

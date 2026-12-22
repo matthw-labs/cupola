@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/providers/async_value_kept.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -193,10 +194,10 @@ class _DockgeStackEditScreenState extends ConsumerState<DockgeStackEditScreen> {
   Widget _loadState(AsyncValue<DockgeStackDetail> detail) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.gutter,
       ),
       children: [
         PageTitle.flush(_title),
@@ -217,10 +218,10 @@ class _DockgeStackEditScreenState extends ConsumerState<DockgeStackEditScreen> {
     final canSubmit = !_busy && _hasContent;
     return ListView(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.xxl,
+        AppSpacing.gutter,
+        AppSpacing.x3l,
       ),
       children: [
         PageTitle.flush(_title),
@@ -233,29 +234,29 @@ class _DockgeStackEditScreenState extends ConsumerState<DockgeStackEditScreen> {
             autocorrect: false,
             enableSuggestions: false,
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
         ],
         _Label('compose.yaml'),
         const SizedBox(height: AppSpacing.s),
         _CodeField(controller: _yamlCtrl, minLines: 14),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         _Label('.env (optional)'),
         const SizedBox(height: AppSpacing.s),
         _CodeField(controller: _envCtrl, minLines: 4),
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.x2l),
         Row(
           children: [
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: canSubmit ? () => _submit(deploy: false) : null,
                 icon: const Icon(
-                  Icons.save_outlined,
+                  Symbols.save_rounded,
                   size: DesignTokens.sizeIcon,
                 ),
                 label: const Text('Save'),
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             Expanded(
               child: FilledButton.icon(
                 onPressed: canSubmit ? () => _submit(deploy: true) : null,
@@ -266,7 +267,7 @@ class _DockgeStackEditScreenState extends ConsumerState<DockgeStackEditScreen> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(
-                        Icons.rocket_launch_rounded,
+                        Symbols.rocket_launch_rounded,
                         size: DesignTokens.sizeIcon,
                       ),
                 label: const Text('Deploy'),
@@ -285,10 +286,12 @@ class _DockgeStackEditScreenState extends ConsumerState<DockgeStackEditScreen> {
       fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
       contentPadding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.slabY,
-        vertical: AppSpacing.md,
+        vertical: AppSpacing.l,
       ),
-      border: OutlineInputBorder(
-        borderRadius: AppRadius.borderRadiusMd,
+      border: ShapedInputBorder(
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
         borderSide: BorderSide.none,
       ),
     );
@@ -341,14 +344,18 @@ class _CodeField extends StatelessWidget {
         filled: true,
         fillColor: Theme.of(context).colorScheme.surface,
         contentPadding: const EdgeInsets.all(AppSpacing.slabY),
-        border: OutlineInputBorder(
-          borderRadius: AppRadius.borderRadiusMd,
+        border: ShapedInputBorder(
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+          ),
           borderSide: BorderSide(
             color: Theme.of(context).colorScheme.outlineVariant,
           ),
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: AppRadius.borderRadiusMd,
+        enabledBorder: ShapedInputBorder(
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+          ),
           borderSide: BorderSide(
             color: Theme.of(context).colorScheme.outlineVariant,
           ),

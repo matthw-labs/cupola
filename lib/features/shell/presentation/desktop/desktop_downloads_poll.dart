@@ -24,7 +24,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 /// poll (`home_live.dart`), the Activity polls and the sidebar glance
 /// (`activity_live.dart`).
 ///
-/// The four download clients' list polls are not readers of the group: each
+/// The five download clients' list polls are not readers of the group: each
 /// re-reads only its own client's list, not `homeDownloadsSources` (in
 /// particular `servicesQueueProvider`, which reads the client lists as they
 /// stand without watching them). Standing aside for a client tick, which

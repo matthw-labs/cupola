@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
@@ -302,7 +303,7 @@ class MediaSeriesManage extends ConsumerWidget {
       title: removal.title,
       message: removal.message,
       note: mediaKey == null ? null : mediaWatchedByNote(ref, mediaKey!),
-      icon: Icons.delete_outline_rounded,
+      icon: Symbols.delete_rounded,
       cancelLabel: 'Keep it',
       confirmLabel: removal.confirm(deleteFiles: false, exclude: false),
       confirmLabelFor: (checked) => removal.confirm(
@@ -495,7 +496,7 @@ class _CopyFilesState extends ConsumerState<_CopyFiles> {
       now: widget.now,
     );
     Widget label(String text) => Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xs),
+      padding: const EdgeInsets.only(top: AppSpacing.m, bottom: AppSpacing.xs),
       child: Text(
         text,
         style: AppType.label.copyWith(color: room.inkSecondary),
@@ -592,7 +593,7 @@ class _History extends ConsumerWidget {
           if (copies.length > 1)
             Padding(
               padding: const EdgeInsets.only(
-                top: AppSpacing.sm,
+                top: AppSpacing.m,
                 bottom: AppSpacing.xs,
               ),
               child: Text(
@@ -674,7 +675,7 @@ class _Subtitles extends StatelessWidget {
         episode.id: episode.title,
     };
     Widget label(String text) => Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.s),
+      padding: const EdgeInsets.only(top: AppSpacing.m, bottom: AppSpacing.s),
       child: Text(
         text,
         style: AppType.label.copyWith(color: room.inkSecondary),
@@ -756,7 +757,7 @@ class _Wanting extends StatelessWidget {
                     .copyWith(color: room.ink),
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Text(
               wanted,
               style: AppType.meta.copyWith(color: room.inkSecondary),

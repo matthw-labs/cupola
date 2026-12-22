@@ -81,6 +81,9 @@ const _exceptions = <String, String>{
       'Socket.IO takes its headers in the options it is handed, built two '
       'lines up with setExtraHeaders(accessHeaders); the connector it calls '
       'adds them to the upgrade as well.',
+  'lib/features/containers/data/arcane_client.dart  WebSocket.connect':
+      'The log socket takes its headers ready made: _upgradeHeaders puts the '
+      'connection\'s own beside the key, and says why it adds no Origin.',
 };
 
 /// The transports, and the client classes that own one.
@@ -94,6 +97,7 @@ const _openers = [
   'SabnzbdClient',
   'NzbgetClient',
   'TransmissionClient',
+  'DelugeClient',
   'NpmClient',
   'UnraidClient',
   'JellyfinClient',
@@ -102,6 +106,11 @@ const _openers = [
   'PlexClient',
   'TrueNasWsClient',
   'DockgeClient',
+  'openContainerManager',
+  'PortainerClient',
+  'DockhandClient',
+  'KomodoClient',
+  'ArcaneClient',
 ];
 
 typedef _Construction = ({

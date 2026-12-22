@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -282,16 +283,16 @@ class _BazarrLibraryTabState extends ConsumerState<_BazarrLibraryTab> {
     if (_initialLoading) {
       return ListView.separated(
         padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.md + widget.topPadding + MediaQuery.paddingOf(context).top,
-          AppSpacing.lg,
-          AppSpacing.md,
+          AppSpacing.gutter,
+          AppSpacing.l + widget.topPadding + MediaQuery.paddingOf(context).top,
+          AppSpacing.gutter,
+          AppSpacing.l,
         ),
         itemCount: 8,
-        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.m),
         itemBuilder: (_, _) => ShimmerPlaceholder(
           height: 64,
-          borderRadius: AppRadius.borderRadiusMd,
+          borderRadius: AppRadius.borderRadiusControl,
         ),
       );
     }
@@ -316,7 +317,7 @@ class _BazarrLibraryTabState extends ConsumerState<_BazarrLibraryTab> {
         onRefresh: _loadInitial,
         child: AppEmptyStatePage(
           emptyState: AppEmptyState(
-            icon: series ? Icons.tv_rounded : Icons.movie_rounded,
+            icon: series ? Symbols.tv_rounded : Symbols.movie_rounded,
             title: 'No items found',
             message:
                 'Bazarr has no ${series ? 'series' : 'movies'} in its library '
@@ -338,13 +339,13 @@ class _BazarrLibraryTabState extends ConsumerState<_BazarrLibraryTab> {
         controller: _scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.md + widget.topPadding + MediaQuery.paddingOf(context).top,
-          AppSpacing.lg,
-          AppSpacing.md,
+          AppSpacing.gutter,
+          AppSpacing.l + widget.topPadding + MediaQuery.paddingOf(context).top,
+          AppSpacing.gutter,
+          AppSpacing.l,
         ),
         itemCount: header + _items.length + (hasMore || footerError ? 1 : 0),
-        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.m),
         itemBuilder: (context, index) {
           // The rows stay up under the line: a failed pull or page says so
           // rather than leaving the list to look current.
@@ -353,7 +354,7 @@ class _BazarrLibraryTabState extends ConsumerState<_BazarrLibraryTab> {
           if (rowIndex >= _items.length) {
             if (footerError) return _failureLine();
             return Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
               child: Center(
                 child: _loadingMore
                     ? const CircularProgressIndicator(strokeWidth: 2.4)
@@ -423,24 +424,32 @@ class _BazarrLibraryRow extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     return Material(
       color: colorScheme.surface,
-      borderRadius: AppRadius.borderRadiusMd,
+      shape: RoundedSuperellipseBorder(
+        borderRadius: AppRadius.borderRadiusControl,
+      ),
       child: InkWell(
-        borderRadius: AppRadius.borderRadiusMd,
+        customBorder: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
         onTap: () => _openEntry(context),
         child: Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            border: Border.all(color: colorScheme.outlineVariant),
-            borderRadius: AppRadius.borderRadiusMd,
+          padding: const EdgeInsets.all(AppSpacing.l),
+          decoration: ShapeDecoration(
+            shape: RoundedSuperellipseBorder(
+              borderRadius: AppRadius.borderRadiusControl,
+              side: BorderSide(color: colorScheme.outlineVariant),
+            ),
           ),
           child: Row(
             children: [
               Container(
                 width: 38,
                 height: 38,
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: colorScheme.surfaceContainerHighest,
-                  borderRadius: AppRadius.borderRadiusSm,
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: AppRadius.borderRadiusChip,
+                  ),
                 ),
                 alignment: Alignment.center,
                 child: Text(
@@ -448,7 +457,7 @@ class _BazarrLibraryRow extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -474,7 +483,7 @@ class _BazarrLibraryRow extends StatelessWidget {
                 ),
               ),
               Icon(
-                Icons.chevron_right_rounded,
+                Symbols.chevron_right_rounded,
                 color: colorScheme.onSurfaceVariant,
                 size: DesignTokens.sizeIcon,
               ),

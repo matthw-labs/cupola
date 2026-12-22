@@ -58,7 +58,10 @@ void main() {
     "Seerr's row says when nobody asked for what it found on the server",
     () async {
       final words = await _words(Profiles.p1, WorldTitles.elephantsDream);
-      expect(words.last, startsWith('Seerr. Not requested. Available'));
+      expect(
+        words.last,
+        startsWith('Seerr. Added without a request. Available'),
+      );
     },
   );
 

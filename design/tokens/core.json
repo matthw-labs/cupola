@@ -58,6 +58,11 @@
         "$value": "#e11d48",
         "$description": "Transmission Crimson: walked off the brand red so it clears readarr (ΔE 10.8)."
       },
+      "deluge": {
+        "$type": "color",
+        "$value": "#094491",
+        "$description": "Deluge Blue, the brand value unchanged. Registry data only: the interface paints every service with the lamp."
+      },
       "sabnzbd": {
         "$type": "color",
         "$value": "#f0a800",
@@ -107,6 +112,26 @@
         "$type": "color",
         "$value": "#18d1e7",
         "$description": "Tracearr Cyan, the brand value unchanged. Registry data only: the interface paints every service with the lamp."
+      },
+      "portainer": {
+        "$type": "color",
+        "$value": "#13bef9",
+        "$description": "Portainer Blue, the brand value unchanged. Registry data only: the interface paints every service with the lamp."
+      },
+      "dockhand": {
+        "$type": "color",
+        "$value": "#ff6600",
+        "$description": "Dockhand Orange, the containers of its mark, the brand value unchanged. Registry data only: the interface paints every service with the lamp."
+      },
+      "komodo": {
+        "$type": "color",
+        "$value": "#4f9e6e",
+        "$description": "Komodo Green, lifted from a brand value too dark to see. Registry data only: the interface paints every service with the lamp."
+      },
+      "arcane": {
+        "$type": "color",
+        "$value": "#7c3aed",
+        "$description": "Arcane Violet, one step deeper than its brand value, which Sonarr already holds. Registry data only: the interface paints every service with the lamp."
       }
     },
     "status": {
@@ -255,69 +280,14 @@
         "$description": "The top margin of a screen, under the status bar."
       }
     },
-    "xxs": {
-      "$type": "dimension",
-      "$value": "{space.scale.2xs}",
-      "$description": "Inside components only: glyph-to-label gap, between two lines of a row."
-    },
-    "xs": {
-      "$type": "dimension",
-      "$value": "{space.scale.xs}",
-      "$description": "Minimal spacing for tight layouts; chip vertical padding."
-    },
-    "s": {
-      "$type": "dimension",
-      "$value": "{space.scale.s}",
-      "$description": "Inside components only: chip inner padding, nav bar inner padding."
-    },
-    "sm": {
-      "$type": "dimension",
-      "$value": "{space.scale.m}",
-      "$description": "Small spacing for related elements; badge padding."
-    },
-    "m": {
-      "$type": "dimension",
-      "$value": "{space.scale.row}",
-      "$description": "Inside components only: row line gaps, inner plates."
-    },
-    "md": {
-      "$type": "dimension",
-      "$value": "{space.scale.l}",
-      "$description": "Compact spacing: grid and carousel gaps, button vertical padding."
-    },
-    "ml": {
-      "$type": "dimension",
-      "$value": "{space.scale.slab-y}",
-      "$description": "Inside components only: nav pill horizontal padding."
-    },
-    "lg": {
-      "$type": "dimension",
-      "$value": "{space.scale.gutter}",
-      "$description": "The default: page gutter, card padding, input horizontal padding."
-    },
-    "xl": {
-      "$type": "dimension",
-      "$value": "{space.scale.2xl}",
-      "$description": "Section separation; button horizontal padding."
-    },
-    "xxl": {
-      "$type": "dimension",
-      "$value": "{space.scale.3xl}",
-      "$description": "Major blocks."
-    },
-    "xxxl": {
-      "$type": "dimension",
-      "$value": "{space.scale.4xl}",
-      "$description": "The largest section break (the scale's largest step)."
-    },
     "grid-gap": {
       "$type": "dimension",
-      "$value": "{space.md}",
+      "$value": "{space.scale.l}",
       "$description": "Gap between grid items."
     },
     "carousel-gap": {
       "$type": "dimension",
-      "$value": "{space.md}",
+      "$value": "{space.scale.l}",
       "$description": "Gap between carousel items: the rail gap."
     }
   },
@@ -343,12 +313,7 @@
       "$value": "8px",
       "$description": "a row thumbnail (36×54), a checkbox."
     },
-    "xs2": {
-      "$type": "dimension",
-      "$value": "{radius.thumb}",
-      "$description": "Small-object geometry: a poster corner in dense rails, a small badge."
-    },
-    "sm2": {
+    "plate": {
       "$type": "dimension",
       "$value": "10px",
       "$description": "Small-object geometry: an inner plate, a row's leading tile."
@@ -357,11 +322,6 @@
       "$type": "dimension",
       "$value": "12px",
       "$description": "chips' inner plates, tiles, fault chips, stale bands."
-    },
-    "sm": {
-      "$type": "dimension",
-      "$value": "{radius.chip}",
-      "$description": "Chips, badges and small objects."
     },
     "poster": {
       "$type": "dimension",
@@ -373,11 +333,6 @@
       "$value": "14px",
       "$description": "a medium button, a segmented track, a stepper, an icon button."
     },
-    "md": {
-      "$type": "dimension",
-      "$value": "{radius.control}",
-      "$description": "The default: cards, controls, posters, list tiles."
-    },
     "button": {
       "$type": "dimension",
       "$value": "16px",
@@ -387,11 +342,6 @@
       "$type": "dimension",
       "$value": "16px",
       "$description": "a text field and the search field."
-    },
-    "lg": {
-      "$type": "dimension",
-      "$value": "{radius.button}",
-      "$description": "Buttons, fields, banners, grouped settings."
     },
     "door": {
       "$type": "dimension",
@@ -403,6 +353,11 @@
       "$value": "22px",
       "$description": "grouped rows (settings, record lists)."
     },
+    "bubble": {
+      "$type": "dimension",
+      "$value": "18px",
+      "$description": "A message in an issue thread: three round corners, and the speaker's corner at radius.xs."
+    },
     "slab": {
       "$type": "dimension",
       "$value": "26px",
@@ -413,20 +368,10 @@
       "$value": "30px",
       "$description": "a bottom sheet's top corners."
     },
-    "xl": {
-      "$type": "dimension",
-      "$value": "{radius.sheet}",
-      "$description": "The floating navigation bar and sheet tops."
-    },
     "pill": {
       "$type": "dimension",
       "$value": "999px",
       "$description": "Fully rounded: chips, the selected tab, segment pills, metadata pills. Every pill is drawn at half its height."
-    },
-    "full": {
-      "$type": "dimension",
-      "$value": "{radius.pill}",
-      "$description": "Metadata pills (tags, genres, ratings). The same corner as a selected pill."
     }
   },
   "size": {
@@ -515,6 +460,11 @@
       "$type": "dimension",
       "$value": "54px",
       "$description": "A row thumbnail's height."
+    },
+    "dot-inset": {
+      "$type": "dimension",
+      "$value": "5px",
+      "$description": "How far an 8dp status dot sits below the top of the row it leads, so it centres on the first line (18 high). Geometry, not rhythm."
     }
   },
   "breakpoint": {

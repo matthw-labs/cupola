@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_identity.dart';
 import 'package:cupola/core/capability/audience.dart';
@@ -407,7 +408,7 @@ void main() {
 
         expect(find.text('Set up another device'), findsOneWidget);
         expect(find.text('Copy everything to a new phone'), findsOneWidget);
-        expect(find.byIcon(Icons.qr_code_2_rounded), findsOneWidget);
+        expect(find.byIcon(Symbols.qr_code_2_rounded), findsOneWidget);
         // Under Trusted certificates in its group, and above About.
         final row = tester.getTopLeft(find.text('Set up another device')).dy;
         expect(

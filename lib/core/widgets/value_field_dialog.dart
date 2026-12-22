@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:cupola/core/app_radius.dart';
 
 /// One text field, Cancel and Save, for a value a record's page edits.
 ///
@@ -60,7 +61,11 @@ class _ValueFieldDialogState<T> extends State<ValueFieldDialog<T>> {
         decoration: InputDecoration(
           labelText: widget.labelText,
           hintText: widget.hintText,
-          border: const OutlineInputBorder(),
+          border: ShapedInputBorder(
+            shape: RoundedSuperellipseBorder(
+              borderRadius: AppRadius.borderRadiusField,
+            ),
+          ),
         ),
         textInputAction: TextInputAction.done,
         onSubmitted: (_) => _save(),
@@ -90,10 +95,11 @@ class SpeedLimitResult {
 /// Asks for a per-record speed limit in KB/s, starting from [currentLimitBytes]
 /// and treating an empty field as *no limit*.
 ///
-/// Shared by both torrent clients: Transmission's per-torrent limits are KB/s
-/// on the wire and qBittorrent's are bytes/s, so the dialog edits one unit and
-/// each caller converts on its own side. That conversion is the client's, and
-/// the words here are the same as the limit rows both Session regions draw.
+/// Shared by the torrent clients: Transmission's and Deluge's per-torrent
+/// limits are KB/s on the wire and qBittorrent's are bytes/s, so the dialog
+/// edits one unit and each caller converts on its own side. That conversion is
+/// the client's, and the words here are the same as the limit rows both Session
+/// regions draw.
 Future<SpeedLimitResult?> showSpeedLimitDialog(
   BuildContext context, {
   required String title,

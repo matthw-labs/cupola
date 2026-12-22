@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -48,7 +49,7 @@ class TorrentFilterChipsRow extends ConsumerWidget {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: AppSpacing.gutter,
         vertical: AppSpacing.xs,
       ),
       child: Row(
@@ -96,7 +97,7 @@ class TorrentFilterPillsRow extends ConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: AppSpacing.gutter,
         vertical: AppSpacing.xs,
       ),
       child: Row(
@@ -107,7 +108,7 @@ class TorrentFilterPillsRow extends ConsumerWidget {
               color: colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Expanded(
             child: hasAnyOptions
                 ? SingleChildScrollView(
@@ -203,20 +204,24 @@ class _FilterChip extends StatelessWidget {
       child: ExcludeSemantics(
         child: InkWell(
           onTap: onTap,
-          borderRadius: AppRadius.borderRadiusFull,
+          customBorder: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusPill,
+          ),
           child: Container(
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
+              horizontal: AppSpacing.l,
               vertical: AppSpacing.xs,
             ),
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: active
                   ? accent.withValues(alpha: 0.15)
                   : colorScheme.surfaceContainer,
-              border: Border.all(
-                color: active ? accent : colorScheme.outlineVariant,
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusPill,
+                side: BorderSide(
+                  color: active ? accent : colorScheme.outlineVariant,
+                ),
               ),
-              borderRadius: AppRadius.borderRadiusFull,
             ),
             child: Text(
               label,
@@ -260,7 +265,7 @@ class _FilterPill extends StatelessWidget {
     if (options.isEmpty) {
       return Container(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
+          horizontal: AppSpacing.l,
           vertical: AppSpacing.xs,
         ),
         child: Text(
@@ -303,20 +308,26 @@ class _FilterPill extends StatelessWidget {
       child: Material(
         type: MaterialType.transparency,
         clipBehavior: Clip.hardEdge,
-        borderRadius: AppRadius.borderRadiusMd,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
         child: InkWell(
           onTap: null,
-          borderRadius: AppRadius.borderRadiusMd,
+          customBorder: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+          ),
           child: Container(
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
+              horizontal: AppSpacing.l,
               vertical: AppSpacing.xs,
             ),
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: active
                   ? accent.withValues(alpha: 0.12)
                   : colorScheme.surfaceContainer,
-              borderRadius: AppRadius.borderRadiusMd,
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+              ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -329,9 +340,9 @@ class _FilterPill extends StatelessWidget {
                         color: active ? accent : colorScheme.onSurfaceVariant,
                       ),
                 ),
-                const SizedBox(width: 2),
+                const SizedBox(width: AppSpacing.x2s),
                 Icon(
-                  Icons.expand_more_rounded,
+                  Symbols.expand_more_rounded,
                   size: DesignTokens.sizeIconXxs,
                   color: active ? accent : colorScheme.onSurfaceVariant,
                 ),

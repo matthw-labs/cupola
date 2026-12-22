@@ -2,6 +2,7 @@ import 'package:dio/dio.dart' show CancelToken;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -150,7 +151,7 @@ class StreamWatchingSection extends ConsumerWidget {
       children: [
         SectionHeader(title: shelf.titleOn(service), showChevron: false),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: switch (value) {
             AsyncValue(:final error?) when !value.hasValue =>
               error is JellyfinViewerRequired
@@ -170,8 +171,8 @@ class StreamWatchingSection extends ConsumerWidget {
             AsyncValue(:final value?) when value.isEmpty =>
               ServiceOverviewEmpty(
                 icon: shelf == StreamWatchingShelf.recentlyAdded
-                    ? Icons.new_releases_outlined
-                    : Icons.play_circle_outline_rounded,
+                    ? Symbols.new_releases_rounded
+                    : Symbols.play_circle_rounded,
                 label: streamWatchingEmptyLine(shelf),
               ),
             AsyncValue(:final value?) =>
@@ -217,15 +218,15 @@ class _ViewerQuestion extends StatelessWidget {
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
       child: Row(
         children: [
           Icon(
-            Icons.person_outline_rounded,
+            Symbols.person_rounded,
             size: DesignTokens.sizeIcon,
             color: room.inkSecondary,
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Expanded(
             child: Text(
               'Choose whose watch state to show',
@@ -387,7 +388,7 @@ class StreamWatchingRail extends ConsumerWidget {
           error is JellyfinViewerRequired
               ? Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
+                    horizontal: AppSpacing.gutter,
                   ),
                   child: _ViewerQuestion(
                     service: service,
@@ -396,7 +397,7 @@ class StreamWatchingRail extends ConsumerWidget {
                 )
               : Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
+                    horizontal: AppSpacing.gutter,
                   ),
                   child: InlineErrorRetry.flush(
                     message: sectionFailureMessage(
@@ -411,11 +412,11 @@ class StreamWatchingRail extends ConsumerWidget {
                   ),
                 ),
         AsyncValue(:final value?) when value.isEmpty => Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: ServiceOverviewEmpty(
             icon: wide
-                ? Icons.play_circle_outline_rounded
-                : Icons.new_releases_outlined,
+                ? Symbols.play_circle_rounded
+                : Symbols.new_releases_rounded,
             label: streamWatchingEmptyLine(shelf),
           ),
         ),
@@ -486,7 +487,7 @@ class _Rail extends ConsumerWidget {
         child: ListView.separated(
           controller: RailArrows.controllerOf(context),
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           itemCount: items.length,
           separatorBuilder: (_, _) =>
               const SizedBox(width: AppSpacing.carouselGap),
@@ -575,8 +576,8 @@ class _RailTile extends StatelessWidget {
             SizedBox.fromSize(
               size: size,
               child: wide
-                  ? ClipRRect(
-                      borderRadius: AppRadius.borderRadiusSm,
+                  ? ClipRSuperellipse(
+                      borderRadius: AppRadius.borderRadiusChip,
                       child: image == null
                           ? ColoredBox(
                               color: room.fillQuiet,

@@ -6,6 +6,7 @@ import 'package:cupola/core/utils/sample_age.dart';
 import 'package:cupola/core/status/read_age.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/providers/async_value_kept.dart';
 
@@ -159,7 +160,7 @@ class _HistoryAttention extends ConsumerWidget {
         skeleton: const ServiceOverviewRowsSkeleton(rows: 2),
         isEmpty: (value) => value.failed == 0,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.check_circle_outline_rounded,
+          icon: Symbols.check_circle_rounded,
           label: 'Nothing stuck or errored',
         ),
         // A failure was drawn above, as the notice, so the list that gets here
@@ -248,7 +249,7 @@ class _QueueSection extends ConsumerWidget {
         skeleton: const ServiceOverviewRowsSkeleton(rows: 2),
         isEmpty: (value) => value.rows.isEmpty,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.download_done_rounded,
+          icon: Symbols.download_done_rounded,
           label: 'Nothing in the queue',
         ),
         data: (value) => Column(
@@ -296,7 +297,7 @@ class _QueueRow extends StatelessWidget {
       leading: Container(
         width: 8,
         height: 8,
-        margin: const EdgeInsets.only(top: 5),
+        margin: const EdgeInsets.only(top: DesignTokens.sizeDotInset),
         decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
       ),
       title: row.name,
@@ -364,7 +365,7 @@ class _HistoryTodaySection extends ConsumerWidget {
         // Nothing failed and nothing is missing: the day has simply been quiet,
         // and saying so is not an error state.
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.history_rounded,
+          icon: Symbols.history_rounded,
           label: 'Nothing finished today',
         ),
         data: (value) => Column(
@@ -402,7 +403,7 @@ class _HistoryRow extends StatelessWidget {
       leading: Container(
         width: 8,
         height: 8,
-        margin: const EdgeInsets.only(top: 5),
+        margin: const EdgeInsets.only(top: DesignTokens.sizeDotInset),
         decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
       ),
       title: '${entry.name}\u00A0· ${entry.event}',
@@ -472,7 +473,7 @@ class _DiskRow extends StatelessWidget {
     return ServiceOverviewRow(
       spoken: fact.spoken,
       leading: Icon(
-        Icons.sd_storage_outlined,
+        Symbols.sd_storage_rounded,
         size: DesignTokens.sizeIcon,
         color: tone,
       ),

@@ -4,6 +4,7 @@ import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/network/pinned_image_cache.dart';
@@ -25,6 +26,7 @@ import 'package:cupola/features/truenas/presentation/widgets/truenas_section_sca
 import 'package:cupola/features/truenas/presentation/truenas_capability.dart';
 import 'package:cupola/features/truenas/domain/truenas_capability.dart';
 import 'package:cupola/features/services/presentation/service_tab_well.dart';
+import 'package:cupola/core/app_radius.dart';
 
 class TrueNasAppsScreen extends ConsumerWidget {
   const TrueNasAppsScreen({super.key});
@@ -47,7 +49,7 @@ class TrueNasAppsScreen extends ConsumerWidget {
             tooltip: 'Update all ($upgradableCount)',
             icon: Badge(
               label: Text('$upgradableCount'),
-              child: const Icon(Icons.system_update_alt_rounded),
+              child: const Icon(Symbols.system_update_alt_rounded),
             ),
             onTap: () => updateAllApps(context, ref, apps: appList),
           ),
@@ -57,22 +59,22 @@ class TrueNasAppsScreen extends ConsumerWidget {
         onRetry: () => ref.invalidate(truenasAppsProvider),
         data: (list) => list.isEmpty
             ? const AppEmptyState(
-                icon: Icons.apps_rounded,
+                icon: Symbols.apps_rounded,
                 title: 'No apps installed',
                 message: 'Install apps from the TrueNAS catalog.',
               )
             : ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: EdgeInsets.fromLTRB(
-                  AppSpacing.lg + ServiceTabWell.insetOf(context),
-                  AppSpacing.md,
-                  AppSpacing.lg + ServiceTabWell.insetOf(context),
+                  AppSpacing.gutter + ServiceTabWell.insetOf(context),
+                  AppSpacing.l,
+                  AppSpacing.gutter + ServiceTabWell.insetOf(context),
                   FloatingNavBarMetrics.getScrollViewBottomPadding(context),
                 ),
                 children: [
                   for (final app in list)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                      padding: const EdgeInsets.only(bottom: AppSpacing.m),
                       child: _AppCard(app: app),
                     ),
                 ],
@@ -94,7 +96,7 @@ class _AppCard extends ConsumerWidget {
         child: Row(
           children: [
             AppIcon(iconUrl: app.iconUrl),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -111,7 +113,7 @@ class _AppCard extends ConsumerWidget {
                         ),
                       ),
                       if (app.upgradeAvailable) ...[
-                        const SizedBox(width: 6),
+                        const SizedBox(width: AppSpacing.s),
                         const UpdateBadge(),
                       ],
                     ],
@@ -141,20 +143,22 @@ class AppIcon extends StatelessWidget {
     final placeholder = Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: ServiceKey.truenas.accent.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(10),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.plate),
+        ),
       ),
       child: Icon(
-        Icons.apps_rounded,
+        Symbols.apps_rounded,
         size: DesignTokens.sizeIcon,
         color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
     );
     final url = iconUrl;
     if (url == null || url.isEmpty) return placeholder;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(10),
+    return ClipRSuperellipse(
+      borderRadius: BorderRadius.circular(AppRadius.plate),
       child: ArtworkDecodeBox(
         box: Size.square(size),
         builder: (context, decode) => CachedNetworkImage(
@@ -196,7 +200,7 @@ class AppStateLabel extends StatelessWidget {
           height: 7,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: AppSpacing.s),
         Text(
           version != null ? '${word.label}\u00A0· $version' : word.label,
           style: theme.textTheme.labelSmall?.copyWith(color: color),
@@ -222,8 +226,9 @@ class AppLifecycleControl extends ConsumerWidget {
           verbPhrase: 'start or stop apps',
           icon: Icon(
             app.isRunning
-                ? Icons.stop_circle_outlined
-                : Icons.play_circle_outline_rounded,
+                ? Symbols.stop_circle_rounded
+                : Symbols.play_circle_rounded,
+            fill: app.isRunning ? 0 : 1,
             color: app.isRunning
                 ? null
                 : statusToneColor(
@@ -242,7 +247,7 @@ class AppLifecycleControl extends ConsumerWidget {
         ),
         PopupMenuButton<AppAction>(
           icon: const Icon(
-            Icons.more_vert_rounded,
+            Symbols.more_vert_rounded,
             size: DesignTokens.sizeIcon,
           ),
           onSelected: (action) {

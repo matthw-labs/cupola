@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/transmission/presentation/transmission_actions.dart';
@@ -49,7 +50,7 @@ class TransmissionSelectionBar extends ConsumerWidget {
       actions: [
         QueueSelectionAction(
           buttonKey: const ValueKey('transmission-selection-resume'),
-          icon: Icons.play_arrow_rounded,
+          icon: Symbols.play_arrow_rounded,
           label: 'Resume',
           onPressed: () => runTransmissionAction(
             context,
@@ -63,7 +64,7 @@ class TransmissionSelectionBar extends ConsumerWidget {
         QueueSelectionAction(
           buttonKey: const ValueKey('transmission-selection-stop'),
           // An action, not a fault: the glyph and the word are neutral.
-          icon: Icons.pause_rounded,
+          icon: Symbols.pause_rounded,
           label: 'Stop',
           onPressed: () => runTransmissionAction(
             context,
@@ -76,7 +77,7 @@ class TransmissionSelectionBar extends ConsumerWidget {
         ),
         QueueSelectionAction(
           buttonKey: const ValueKey('transmission-selection-delete'),
-          icon: Icons.delete_outline_rounded,
+          icon: Symbols.delete_rounded,
           label: 'Remove torrents',
           semanticLabel: 'Remove selected torrents',
           filled: true,
@@ -101,7 +102,7 @@ Future<bool> confirmRemoveTransmissionTorrents(
   final count = ids.length;
   final result = await showAppConfirmDialog(
     context: context,
-    icon: Icons.delete_outline_rounded,
+    icon: Symbols.delete_rounded,
     title: count > 1 ? 'Remove $count torrents?' : 'Remove this torrent?',
     message: count > 1
         ? 'They stop downloading and leave the list. The files they have '

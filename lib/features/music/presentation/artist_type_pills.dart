@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -62,7 +63,7 @@ class ArtistTypePills extends StatelessWidget {
           // The glyph sits where the page's edge is, the target reaching
           // past it.
           Transform.translate(
-            offset: const Offset(AppSpacing.sm + AppSpacing.xxs, 0),
+            offset: const Offset(AppSpacing.m + AppSpacing.x2s, 0),
             child: ArtistFindLens(artistName: artistName, onTap: onFindTrack),
           ),
       ],
@@ -145,7 +146,7 @@ class ArtistFindLens extends StatelessWidget {
         dimension: DesignTokens.sizeTouch,
         child: Center(
           child: Icon(
-            Icons.search_rounded,
+            Symbols.search_rounded,
             size: DesignTokens.sizeIcon,
             color: room.inkSecondary,
           ),
@@ -170,14 +171,14 @@ class ArtistFindTrackButton extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       child: TextButton.icon(
         onPressed: onTap,
-        icon: const Icon(Icons.search_rounded, size: DesignTokens.sizeIconS),
+        icon: const Icon(Symbols.search_rounded, size: DesignTokens.sizeIconS),
         label: const Text('Find a track'),
         style: TextButton.styleFrom(
           minimumSize: const Size(0, DesignTokens.sizeTouch),
           visualDensity: VisualDensity.standard,
           foregroundColor: room.inkSecondary,
           textStyle: AppType.label,
-          padding: const EdgeInsets.only(right: AppSpacing.md),
+          padding: const EdgeInsets.only(right: AppSpacing.l),
         ),
       ),
     );

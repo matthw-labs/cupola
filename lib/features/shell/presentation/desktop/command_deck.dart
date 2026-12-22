@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_elevation.dart';
@@ -75,7 +76,7 @@ class _CommandDeckState extends ConsumerState<CommandDeck> {
         label: 'Search everything for “$typed”',
         location: ServiceRoutes.discover,
         detail: 'Discover',
-        icon: Icons.search_rounded,
+        icon: Symbols.search_rounded,
         searchQuery: typed,
       ),
     ];
@@ -138,14 +139,18 @@ class _CommandDeckState extends ConsumerState<CommandDeck> {
             ),
             Flexible(
               child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                decoration: BoxDecoration(
+                margin: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.gutter,
+                ),
+                decoration: ShapeDecoration(
                   color: colorScheme.surfaceContainer,
-                  borderRadius: const BorderRadius.vertical(
-                    bottom: Radius.circular(AppRadius.control),
+                  shadows: AppElevation.level3(colorScheme),
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: BorderRadius.vertical(
+                      bottom: Radius.circular(AppRadius.control),
+                    ),
+                    side: BorderSide(color: colorScheme.outlineVariant),
                   ),
-                  border: Border.all(color: colorScheme.outlineVariant),
-                  boxShadow: AppElevation.level3(colorScheme),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -154,7 +159,7 @@ class _CommandDeckState extends ConsumerState<CommandDeck> {
                     Flexible(
                       child: results.isEmpty
                           ? Padding(
-                              padding: EdgeInsets.all(AppSpacing.xl),
+                              padding: EdgeInsets.all(AppSpacing.x2l),
                               child: Text(
                                 'Nothing by that name.',
                                 textAlign: TextAlign.center,
@@ -168,7 +173,7 @@ class _CommandDeckState extends ConsumerState<CommandDeck> {
                           : ListView.builder(
                               shrinkWrap: true,
                               padding: const EdgeInsets.symmetric(
-                                vertical: AppSpacing.sm,
+                                vertical: AppSpacing.m,
                               ),
                               itemCount: results.length,
                               itemBuilder: (context, index) => _EntryRow(
@@ -211,22 +216,24 @@ class _DeckField extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     return Container(
       margin: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.m,
+        AppSpacing.gutter,
+        AppSpacing.m,
       ),
       height: 34,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.slabY),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: colorScheme.primary, width: 2),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.control),
+          side: BorderSide(color: colorScheme.primary, width: 2),
+        ),
       ),
       child: Row(
         children: [
           Icon(
-            Icons.search_rounded,
+            Symbols.search_rounded,
             size: DesignTokens.sizeIconXs,
             color: colorScheme.onSurface,
           ),
@@ -316,29 +323,31 @@ class _EntryRow extends StatelessWidget {
             child: Container(
               height: 38,
               margin: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.sm,
-                vertical: AppSpacing.xxs,
+                horizontal: AppSpacing.m,
+                vertical: AppSpacing.x2s,
               ),
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.row),
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: selected
                     ? colorScheme.surfaceContainerHighest.withValues(alpha: 0.6)
                     : null,
-                borderRadius: BorderRadius.circular(AppRadius.md),
-                border: selected
-                    ? Border.all(
-                        color: colorScheme.primary.withValues(alpha: 0.5),
-                      )
-                    : null,
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.control),
+                  side: selected
+                      ? BorderSide(
+                          color: colorScheme.primary.withValues(alpha: 0.5),
+                        )
+                      : BorderSide.none,
+                ),
               ),
               child: Row(
                 children: [
                   Icon(
                     entry.icon ??
                         switch (entry.kind) {
-                          CommandDeckKind.recent => Icons.history_rounded,
-                          CommandDeckKind.screen => Icons.article_outlined,
-                          CommandDeckKind.connection => Icons.dns_outlined,
+                          CommandDeckKind.recent => Symbols.history_rounded,
+                          CommandDeckKind.screen => Symbols.article_rounded,
+                          CommandDeckKind.connection => Symbols.dns_rounded,
                         },
                     size: DesignTokens.sizeIconXxs,
                     color: entry.kind == CommandDeckKind.connection
@@ -364,7 +373,7 @@ class _EntryRow extends StatelessWidget {
                     ),
                   ),
                   if (entry.detail != null) ...[
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     Text(
                       entry.detail!,
                       maxLines: 1,
@@ -409,7 +418,7 @@ class _DeckFooter extends ConsumerWidget {
     final dim = CupolaThemeColors.of(context).dimText;
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.scaleXl,
+        horizontal: AppSpacing.xl,
         vertical: AppSpacing.row,
       ),
       decoration: BoxDecoration(
@@ -423,7 +432,7 @@ class _DeckFooter extends ConsumerWidget {
       // key that is cut off has not taught anybody anything. In a narrow window
       // the bar grows a second line instead.
       child: Wrap(
-        spacing: AppSpacing.lg,
+        spacing: AppSpacing.gutter,
         runSpacing: AppSpacing.xs,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [

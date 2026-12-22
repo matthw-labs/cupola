@@ -45,15 +45,15 @@ const _secondSeerr = ServiceInstance(
 /// actually mounted, and while the migration was in flight the gap between the
 /// two was its remaining work.
 ///
-/// **The gap is closed**: all eighteen tabbed services are mounted, so the list is now tied to
+/// **The gap is closed**: every tabbed service is mounted, so the list is now tied to
 /// the map by its own case below, and what it guards has changed with it. A
 /// hand-kept list that silently covered eight of thirteen is exactly how these
 /// invariants stopped being asserted for five services that had landed: every
 /// case here loops over this list, so a service missing from it is a service
 /// whose branch order, nesting and detail placement nothing checks.
 ///
-/// Nineteen: TrueNAS joined the model with five tabs, its views are the query
-/// values of two of them.
+/// TrueNAS joined the model with five tabs, its views are the query values of
+/// two of them.
 const List<ServiceKey> _tabbedServices = [
   ServiceKey.seerr,
   ServiceKey.radarr,
@@ -63,6 +63,7 @@ const List<ServiceKey> _tabbedServices = [
   ServiceKey.bazarr,
   ServiceKey.qbittorrent,
   ServiceKey.transmission,
+  ServiceKey.deluge,
   ServiceKey.sabnzbd,
   ServiceKey.nzbget,
   ServiceKey.prowlarr,
@@ -71,6 +72,7 @@ const List<ServiceKey> _tabbedServices = [
   ServiceKey.emby,
   ServiceKey.tracearr,
   ServiceKey.dockge,
+  ...containerManagers,
   ServiceKey.unraid,
   ServiceKey.nginxProxyManager,
   ServiceKey.truenas,
@@ -79,7 +81,7 @@ const List<ServiceKey> _tabbedServices = [
 /// Every page pushed from inside a tab's branch, by the branch that owns it, in
 /// the order the router declares them.
 ///
-/// One table for all nineteen rather than one per record type, because the rule
+/// One table for all of them rather than one per record type, because the rule
 /// is one rule: a page pushed *inside* its tab survives a switch away from the
 /// service and back, and a Hero still flies because the list it came from is
 /// under it on the same Navigator. Beside the branch it would be neither.
@@ -93,7 +95,7 @@ const List<ServiceKey> _tabbedServices = [
 /// Spelled as the route paths the router declares, so this reads as the tree
 /// does: `':id'` where the tab's own segment already names the record type,
 /// `'<record>/:id'` where it does not.
-const List<({ServiceKey service, ServiceTab tab, String path})>
+final List<({ServiceKey service, ServiceTab tab, String path})>
 _tabDetailPaths = [
   (service: ServiceKey.truenas, tab: ServiceTab.overview, path: 'graphs'),
   (service: ServiceKey.truenas, tab: ServiceTab.apps, path: 'app/:name'),
@@ -141,6 +143,8 @@ _tabDetailPaths = [
     tab: ServiceTab.queue,
     path: 'torrent/:hash',
   ),
+  // Deluge's, for the same reason.
+  (service: ServiceKey.deluge, tab: ServiceTab.queue, path: 'torrent/:hash'),
   (service: ServiceKey.prowlarr, tab: ServiceTab.indexers, path: 'indexer/:id'),
   (service: ServiceKey.jellyfin, tab: ServiceTab.libraries, path: 'item/:id'),
   (
@@ -182,6 +186,14 @@ _tabDetailPaths = [
   // row of its own.
   (service: ServiceKey.dockge, tab: ServiceTab.stacks, path: 'new'),
   (service: ServiceKey.dockge, tab: ServiceTab.stacks, path: 'stack/:name'),
+  // The container managers share one set of pages: a stack, and a container
+  // under the tab it was opened from. Each resolves from its id in the query,
+  // and the log hangs off its container a segment deeper.
+  for (final service in containerManagers) ...[
+    (service: service, tab: ServiceTab.stacks, path: 'stack'),
+    (service: service, tab: ServiceTab.stacks, path: 'container'),
+    (service: service, tab: ServiceTab.containers, path: 'container'),
+  ],
   // A proxy host's custom Nginx block, opened from the host's own menu. Its
   // page carries its own app bar, which the service header would sit on top
   // of anywhere but a child of the tab.

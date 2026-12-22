@@ -2,14 +2,18 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// The app draws one glyph family: `_rounded`, with `_outlined` as the
-/// unselected twin of a selected `_rounded` (the tabs, a radio, a toggle).
-/// The baseline name (`Icons.settings`) and the `_outline` spelling
-/// (`Icons.delete_outline`) are another family with square corners, and one
-/// of them beside a rounded set reads as a stray.
+/// The app draws one glyph family: **Material Symbols Rounded**.
+///
+/// Every interface glyph is `Symbols.<name>_rounded`, its axes set by the
+/// theme (`fill` 0, `wght` 400, `GRAD` −25 in the dark room, `opsz` 20) and
+/// by the few states that change them: the lit tab and play fill, the lit
+/// tab steps to 500, the desktop rail draws at 300. Material Icons
+/// (`Icons.*`) is another drawing with one weight and no axes, and the
+/// Outlined and Sharp styles of Symbols are other families; one of them
+/// beside the rounded set reads as a stray.
 ///
 /// A source scan, comments and doc examples included: an example that shows
-/// the baseline glyph is the first thing a new call site copies.
+/// another family is the first thing a new call site copies.
 void main() {
   final libFiles = Directory('lib')
       .listSync(recursive: true)
@@ -18,99 +22,64 @@ void main() {
       .where((f) => !f.path.startsWith('lib/core/generated/'))
       .toList(growable: false);
 
-  test('no icon in lib/ is a baseline Material glyph', () {
-    final offenders = <String>[];
-    for (final file in libFiles) {
-      for (final (index, line) in file.readAsLinesSync().indexed) {
-        for (final name in _iconNames(line)) {
-          if (_isFamily(name) || _allowed.contains(name)) continue;
-          offenders.add('${file.path}:${index + 1}  Icons.$name');
-        }
-      }
-    }
+  test('no glyph in lib/ is a Material Icons glyph', () {
+    final offenders = [
+      for (final file in libFiles)
+        for (final (index, line) in file.readAsLinesSync().indexed)
+          for (final hit in _materialIcons.allMatches(line))
+            '${file.path}:${index + 1}  ${hit.group(0)}',
+    ];
     expect(
       offenders,
       isEmpty,
       reason:
-          'Use the _rounded glyph (or _outlined for the unselected twin of a '
-          'selected _rounded one). A baseline glyph with a reason to stay '
-          'goes in _allowed.',
+          'Use Symbols.<name>_rounded (package:material_symbols_icons/'
+          'symbols.dart). Selection is a fill, not another glyph: '
+          'Icon(Symbols.x_rounded, fill: selected ? 1 : 0).',
     );
   });
 
-  test('the matcher tells the families apart', () {
+  test('every Symbols glyph in lib/ is the rounded style', () {
+    final offenders = [
+      for (final file in libFiles)
+        for (final (index, line) in file.readAsLinesSync().indexed)
+          for (final name in _symbolNames(line))
+            if (!name.endsWith('_rounded'))
+              '${file.path}:${index + 1}  Symbols.$name',
+    ];
+    expect(
+      offenders,
+      isEmpty,
+      reason: 'Use the _rounded glyph: Symbols.settings_rounded.',
+    );
+  });
+
+  test('the matchers tell the families apart', () {
     const planted = '''
-const a = Icon(Icons.settings);
-const b = Icon(Icons.delete_outline);
-const c = Icon(Icons.delete_outline_rounded);
-const d = Icon(Icons.settings_outlined);
+const a = Icon(Icons.settings_rounded);
+const b = Icon(Symbols.delete);
+const c = Icon(Symbols.delete_rounded);
+const d = Icon(Symbols.settings_sharp);
 /// selectedIcon: Icons.home,
 ''';
-    final caught = [
-      for (final line in planted.split('\n'))
-        for (final name in _iconNames(line))
-          if (!_isFamily(name)) name,
-    ];
-    expect(caught, ['settings', 'delete_outline', 'home']);
-  });
-
-  test('settings speaks one icon family: no outlined glyph in its list', () {
-    final offenders = <String>[];
-    for (final file in libFiles.where(
-      (f) => f.path.startsWith('lib/features/settings/'),
-    )) {
-      for (final (index, line) in file.readAsLinesSync().indexed) {
-        for (final name in _iconNames(line)) {
-          if (!name.contains('_outline')) continue;
-          // The unselected twin of a selected rounded tab, kept on purpose.
-          if (file.path.endsWith('/nav_tab.dart') && _tabTwins.contains(name)) {
-            continue;
-          }
-          offenders.add('${file.path}:${index + 1}  Icons.$name');
-        }
-      }
-    }
     expect(
-      offenders,
-      isEmpty,
-      reason:
-          'Settings uses the filled rounded twin of every glyph (tips_and_'
-          'updates_rounded, not tips_and_updates_outlined).',
+      [for (final hit in _materialIcons.allMatches(planted)) hit.group(0)],
+      ['Icons.settings_rounded', 'Icons.home'],
     );
-  });
-
-  test('every allowed glyph is still used', () {
-    final source = libFiles.map((f) => f.readAsStringSync()).join('\n');
-    final unused = [
-      for (final name in _allowed)
-        if (!RegExp('Icons\\.$name\\b').hasMatch(source)) name,
-    ];
-    expect(unused, isEmpty);
+    expect(
+      [
+        for (final line in planted.split('\n'))
+          for (final name in _symbolNames(line))
+            if (!name.endsWith('_rounded')) name,
+      ],
+      ['delete', 'settings_sharp'],
+    );
   });
 }
 
-/// The glyphs that stay baseline, each with the reason.
-const _allowed = <String>{
-  // The filled twin of `circle_outlined`: an 8pt status dot. A circle has no
-  // corner for a rounded cut to soften, and the pair is the interface list's
-  // up/down marker.
-  'circle',
-};
+final _materialIcons = RegExp(r'\bIcons\.[a-z][a-z0-9_]*');
 
-/// The unselected twins of the bar's selected rounded tabs
-/// (`nav_tab.dart`): the one place outlined glyphs are a state, not a style.
-const _tabTwins = <String>{
-  'home_outlined',
-  'explore_outlined',
-  'layers_outlined',
-  'inbox_outlined',
-  'settings_outlined',
-};
+final _symbolPattern = RegExp(r'\bSymbols\.([a-z][a-z0-9_]*)');
 
-final _iconPattern = RegExp(r'\bIcons\.([a-z][a-z0-9_]*)');
-
-Iterable<String> _iconNames(String line) =>
-    _iconPattern.allMatches(line).map((m) => m.group(1)!);
-
-bool _isFamily(String name) =>
-    name.endsWith('_rounded') || name.endsWith('_outlined');
+Iterable<String> _symbolNames(String line) =>
+    _symbolPattern.allMatches(line).map((m) => m.group(1)!);

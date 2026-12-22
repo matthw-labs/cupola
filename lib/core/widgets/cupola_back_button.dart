@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 
@@ -20,7 +21,11 @@ class CupolaBackButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton(
     tooltip: tooltip,
-    icon: const Icon(Icons.chevron_left_rounded, size: DesignTokens.sizeIconL),
+    icon: const Icon(
+      Symbols.chevron_left_rounded,
+      opticalSize: DesignTokens.sizeIconL,
+      size: DesignTokens.sizeIconL,
+    ),
     onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
     style: IconButton.styleFrom(
       minimumSize: const Size.square(44),

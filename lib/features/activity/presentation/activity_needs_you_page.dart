@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/status/lexicon.dart';
@@ -65,7 +66,7 @@ class _ActivityNeedsYouPageState extends ConsumerState<ActivityNeedsYouPage> {
     Widget slab(List<Widget> children) => Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.gutter,
-        AppSpacing.md,
+        AppSpacing.l,
         AppSpacing.gutter,
         0,
       ),
@@ -126,7 +127,7 @@ class _ActivityNeedsYouPageState extends ConsumerState<ActivityNeedsYouPage> {
               slab(requestRowsOf(requests, answered, blue)),
             if (nothing)
               const AppEmptyState(
-                icon: Icons.check_circle_outline_rounded,
+                icon: Symbols.check_circle_rounded,
                 title: 'Nothing needs you',
                 message:
                     'A download that stops, a disk that reports errors, a '
@@ -178,7 +179,7 @@ class _Heading extends StatelessWidget {
     Widget dot(Color color) => Container(
       width: 7,
       height: 7,
-      margin: const EdgeInsets.only(right: 6),
+      margin: const EdgeInsets.only(right: AppSpacing.s),
       decoration: BoxDecoration(shape: BoxShape.circle, color: color),
     );
 
@@ -189,8 +190,8 @@ class _Heading extends StatelessWidget {
           excludeSemantics: true,
           child: Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xxs,
+            spacing: AppSpacing.m,
+            runSpacing: AppSpacing.x2s,
             children: [
               if (faults > 0)
                 Row(
@@ -233,7 +234,7 @@ class _Heading extends StatelessWidget {
           ),
         ),
       if (answeredLine case final line?) ...[
-        const SizedBox(height: AppSpacing.xxs),
+        const SizedBox(height: AppSpacing.x2s),
         Text(line, style: AppType.meta.copyWith(color: room.inkSecondary)),
       ],
       if (note case final note?) ...[

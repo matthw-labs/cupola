@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
@@ -69,7 +70,7 @@ class ServiceHistoryRow extends StatelessWidget {
         if (item.mediaId case final mediaId?)
           (
             label: _openLabel(item.type),
-            icon: Icons.open_in_new_rounded,
+            icon: Symbols.open_in_new_rounded,
             onSelected: () => openArrTitle(
               context,
               service: service,

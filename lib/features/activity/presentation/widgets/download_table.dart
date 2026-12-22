@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -54,7 +55,7 @@ const double _leftWidth = 96;
 
 /// Room for Stop on the row under the pointer, and its ⋯.
 const double _trailWidth = 80;
-const double _gap = AppSpacing.lg;
+const double _gap = AppSpacing.gutter;
 
 /// Downloads as a desktop window reads them: a table of Title, Progress,
 /// Speed and Left, sortable by each from its header, a row a download.
@@ -256,7 +257,7 @@ class _Header extends StatelessWidget {
     Widget cell(DownloadColumn column) =>
         _HeaderCell(column: column, sort: sort, onSort: onSort);
     return Padding(
-      padding: const EdgeInsets.only(left: HomeRowArt.width + AppSpacing.md),
+      padding: const EdgeInsets.only(left: HomeRowArt.width + AppSpacing.l),
       child: Row(
         children: [
           Expanded(
@@ -312,7 +313,9 @@ class _HeaderCell extends StatelessWidget {
       onTap: () => onSort(column),
       child: InkWell(
         onTap: () => onSort(column),
-        borderRadius: AppRadius.borderRadiusSm,
+        customBorder: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+        ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 36),
           child: Row(
@@ -327,11 +330,11 @@ class _HeaderCell extends StatelessWidget {
                 ),
               ),
               if (active) ...[
-                const SizedBox(width: AppSpacing.xxs),
+                const SizedBox(width: AppSpacing.x2s),
                 Icon(
                   sort.descending
-                      ? Icons.arrow_downward_rounded
-                      : Icons.arrow_upward_rounded,
+                      ? Symbols.arrow_downward_rounded
+                      : Symbols.arrow_upward_rounded,
                   size: DesignTokens.sizeIconXs,
                   color: color,
                 ),
@@ -402,23 +405,19 @@ class _RowState extends State<_Row> {
     return [
       (
         label: 'Open download',
-        icon: Icons.open_in_new_rounded,
+        icon: Symbols.open_in_new_rounded,
         onSelected: widget.onOpen,
       ),
       if (stop != null && !widget.busy)
         item.held
             ? (
                 label: 'Resume',
-                icon: Icons.play_arrow_rounded,
+                icon: Symbols.play_arrow_rounded,
                 onSelected: stop,
               )
-            : (label: 'Stop', icon: Icons.stop_rounded, onSelected: stop),
+            : (label: 'Stop', icon: Symbols.stop_rounded, onSelected: stop),
       if (remove != null)
-        (
-          label: 'Remove',
-          icon: Icons.delete_outline_rounded,
-          onSelected: remove,
-        ),
+        (label: 'Remove', icon: Symbols.delete_rounded, onSelected: remove),
     ];
   }
 
@@ -502,7 +501,9 @@ class _RowState extends State<_Row> {
         children: [
           if (_hovered && widget.onStop != null)
             _RowButton(
-              icon: item.held ? Icons.play_arrow_rounded : Icons.stop_rounded,
+              icon: item.held
+                  ? Symbols.play_arrow_rounded
+                  : Symbols.stop_rounded,
               tooltip: item.held
                   ? 'Resume\u00A0· picks up where it stopped'
                   : 'Stop\u00A0· keeps what has arrived',
@@ -510,7 +511,7 @@ class _RowState extends State<_Row> {
             ),
           Builder(
             builder: (context) => _RowButton(
-              icon: Icons.more_horiz_rounded,
+              icon: Symbols.more_horiz_rounded,
               tooltip: 'More',
               onPressed: () {
                 final box = context.findRenderObject() as RenderBox?;
@@ -588,7 +589,9 @@ class _RowState extends State<_Row> {
                         _pressedAt = details.globalPosition,
                     onSecondaryTap: () =>
                         showRowActions(context, _pressedAt, actions),
-                    borderRadius: AppRadius.borderRadiusMd,
+                    customBorder: RoundedSuperellipseBorder(
+                      borderRadius: AppRadius.borderRadiusControl,
+                    ),
                     excludeFromSemantics: true,
                     child: ExcludeSemantics(
                       child: CustomPaint(
@@ -605,7 +608,7 @@ class _RowState extends State<_Row> {
                                 posterUrl: item.posterUrl,
                                 icon: item.service.icon,
                               ),
-                              const SizedBox(width: AppSpacing.md),
+                              const SizedBox(width: AppSpacing.l),
                               Expanded(child: title),
                               const SizedBox(width: _gap),
                               SizedBox(

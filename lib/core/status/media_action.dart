@@ -166,7 +166,7 @@ MediaPrimaryAction resolveMediaAction(
           return MediaPrimaryAction(
             kind: MediaActionKind.manualImport,
             label: 'Finish import',
-            icon: Icons.download_for_offline_outlined,
+            icon: Symbols.download_for_offline_rounded,
             consequence: consequence,
           );
         }
@@ -249,7 +249,7 @@ MediaPrimaryAction resolveMediaAction(
       return MediaPrimaryAction(
         kind: MediaActionKind.monitor,
         label: 'Monitor',
-        icon: Icons.bookmark_add_outlined,
+        icon: Symbols.bookmark_add_rounded,
         consequence: consequence,
       );
     }
@@ -266,7 +266,7 @@ MediaPrimaryAction resolveMediaAction(
         return MediaPrimaryAction(
           kind: MediaActionKind.request,
           label: 'Request',
-          icon: Icons.add_circle_outline_rounded,
+          icon: Symbols.add_circle_rounded,
           consequence: consequence,
         );
       }
@@ -274,7 +274,7 @@ MediaPrimaryAction resolveMediaAction(
         return MediaPrimaryAction(
           kind: MediaActionKind.add,
           label: 'Add to $serviceName',
-          icon: Icons.add_circle_outline_rounded,
+          icon: Symbols.add_circle_rounded,
           consequence: consequence,
         );
       }
@@ -291,7 +291,7 @@ MediaPrimaryAction resolveMediaAction(
         return MediaPrimaryAction(
           kind: MediaActionKind.search,
           label: 'Automatic search',
-          icon: Icons.saved_search_rounded,
+          icon: Symbols.saved_search_rounded,
           consequence: consequence,
         );
       }
@@ -305,7 +305,7 @@ MediaPrimaryAction resolveMediaAction(
         return MediaPrimaryAction(
           kind: MediaActionKind.search,
           label: 'Automatic search',
-          icon: Icons.saved_search_rounded,
+          icon: Symbols.saved_search_rounded,
           consequence: consequence,
         );
       }
@@ -321,7 +321,7 @@ MediaPrimaryAction resolveMediaAction(
         return MediaPrimaryAction(
           kind: MediaActionKind.interactiveSearch,
           label: 'Choose a release',
-          icon: Icons.search_rounded,
+          icon: Symbols.search_rounded,
           consequence: consequence,
         );
       }
@@ -425,7 +425,7 @@ MediaPrimaryAction _findAnotherRelease(
   return MediaPrimaryAction(
     kind: MediaActionKind.interactiveSearch,
     label: 'Choose a release',
-    icon: Icons.search_rounded,
+    icon: Symbols.search_rounded,
     consequence: consequence,
   );
 }
@@ -433,6 +433,6 @@ MediaPrimaryAction _findAnotherRelease(
 MediaPrimaryAction _nothing(String consequence) => MediaPrimaryAction(
   kind: MediaActionKind.none,
   label: '',
-  icon: Icons.check_circle_outline_rounded,
+  icon: Symbols.check_circle_rounded,
   consequence: consequence,
 );

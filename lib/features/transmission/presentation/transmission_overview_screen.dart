@@ -6,6 +6,7 @@ import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/core/status/read_age.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
@@ -142,7 +143,7 @@ class _TransmissionAttention extends ConsumerWidget {
         skeleton: const ServiceOverviewRowsSkeleton(rows: 2),
         isEmpty: (items) => !items.any(isFault),
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.check_circle_outline_rounded,
+          icon: Symbols.check_circle_rounded,
           label: 'Nothing stuck or errored',
         ),
         // A torrent with a fault was drawn above, as the notice, so the list
@@ -202,7 +203,7 @@ class _TransferringSection extends ConsumerWidget {
         skeleton: const ServiceOverviewRowsSkeleton(rows: 2),
         isEmpty: (items) => items.isEmpty,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.inbox_outlined,
+          icon: Symbols.inbox_rounded,
           label: 'No torrents on this daemon',
         ),
         data: (items) => Column(
@@ -242,7 +243,7 @@ class _LabelsSection extends ConsumerWidget {
         // Nothing is wrong with a daemon whose owner never filed anything, so
         // the absence costs a line rather than an alarm.
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.label_off_outlined,
+          icon: Symbols.label_off_rounded,
           label: 'Nothing is labeled',
         ),
         data: (items) => Column(
@@ -268,7 +269,7 @@ class _LabelRow extends StatelessWidget {
     return ServiceOverviewRow(
       spoken: tally.spoken,
       leading: Icon(
-        Icons.sell_outlined,
+        Symbols.sell_rounded,
         size: DesignTokens.sizeIcon,
         // The service accent walked until it can carry ink. A label is not a
         // state, so it takes the service's own colour rather than a tone:
@@ -381,7 +382,7 @@ class _FinishedTodaySection extends ConsumerWidget {
         skeleton: const ServiceOverviewRowsSkeleton(rows: 2),
         isEmpty: (items) => items.isEmpty,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.done_all_rounded,
+          icon: Symbols.done_all_rounded,
           label: 'Nothing finished today',
         ),
         data: (items) => Column(
@@ -413,7 +414,7 @@ class _FinishedRow extends StatelessWidget {
       leading: Container(
         width: 8,
         height: 8,
-        margin: const EdgeInsets.only(top: 5),
+        margin: const EdgeInsets.only(top: DesignTokens.sizeDotInset),
         decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
       ),
       title: item.name,

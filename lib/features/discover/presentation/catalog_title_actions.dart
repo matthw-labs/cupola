@@ -9,6 +9,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/capability/audience.dart';
 import 'package:cupola/core/capability/role_gate.dart';
@@ -214,7 +215,7 @@ Future<List<RowAction>> catalogTitleActions(
   RowAction? request() => switch (verdict) {
     Live() => (
       label: 'Request',
-      icon: Icons.add_rounded,
+      icon: Symbols.add_rounded,
       onSelected: () => requestCatalogTitle(
         context,
         media,
@@ -224,7 +225,7 @@ Future<List<RowAction>> catalogTitleActions(
     ),
     Dimmed(:final reason) => (
       label: 'Request',
-      icon: Icons.add_rounded,
+      icon: Symbols.add_rounded,
       onSelected: () => SnackBarHelper.info(context, reason),
     ),
     _ => null,
@@ -248,7 +249,7 @@ Future<List<RowAction>> catalogTitleActions(
             ? request()
             : (
                 label: 'Add to $where',
-                icon: Icons.add_rounded,
+                icon: Symbols.add_rounded,
                 onSelected: () => addCatalogTitle(
                   context,
                   ref,
@@ -265,12 +266,12 @@ Future<List<RowAction>> catalogTitleActions(
 
   final held = heldBy;
   return [
-    (label: 'Open', icon: Icons.open_in_new_rounded, onSelected: onOpen),
+    (label: 'Open', icon: Symbols.open_in_new_rounded, onSelected: onOpen),
     ?lead,
     if (held != null)
       (
         label: 'Open in ${name(held.connection)}',
-        icon: Icons.explore_outlined,
+        icon: Symbols.explore_rounded,
         onSelected: () => openArrTitle(
           context,
           service: arr,
@@ -280,7 +281,7 @@ Future<List<RowAction>> catalogTitleActions(
       ),
     (
       label: 'Copy TMDB link',
-      icon: Icons.content_copy_rounded,
+      icon: Symbols.content_copy_rounded,
       onSelected: () async {
         await Clipboard.setData(
           ClipboardData(text: tmdbPageOf(media, mediaType: mediaType)),

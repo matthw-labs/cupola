@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:cupola/features/truenas/data/truenas_ws_client.dart';
 import 'package:cupola/features/truenas/domain/models/app_live.dart';
 import 'package:cupola/features/truenas/presentation/apps/truenas_apps_providers.dart';
@@ -271,7 +272,7 @@ final _pages = <(String, Widget Function(), List<_Control> Function())>[
       _c(
         find.text('Upgrade'),
         'upgrade apps',
-        menu: find.byIcon(Icons.more_vert_rounded).last,
+        menu: find.byIcon(Symbols.more_vert_rounded).last,
       ),
     ],
   ),

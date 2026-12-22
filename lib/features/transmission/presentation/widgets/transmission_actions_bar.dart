@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/features/services/presentation/service_band_ink.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
@@ -36,7 +37,7 @@ class _AddTorrentButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return IconButton(
       icon: Icon(
-        Icons.add_rounded,
+        Symbols.add_rounded,
         color: serviceBandInk(context, ServiceKey.transmission),
       ),
       onPressed: () => showTransmissionAddTorrent(context, ref),
@@ -62,7 +63,7 @@ class _TransmissionOverflowMenu extends ConsumerWidget {
             false);
     return PopupMenuButton<bool>(
       icon: Icon(
-        Icons.more_vert_rounded,
+        Symbols.more_vert_rounded,
         color: serviceBandInk(context, ServiceKey.transmission),
       ),
       tooltip: 'Queue options',

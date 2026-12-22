@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/lifecycle/gated_poll.dart';
@@ -61,7 +62,7 @@ class _TracearrOwnerFieldsState extends ConsumerState<TracearrOwnerFields> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SettingsSectionLabel('Owner access'),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         ListenableBuilder(
           listenable: _flow,
           builder: (context, _) => VisibilityPoller(
@@ -84,7 +85,7 @@ class _TracearrOwnerFieldsState extends ConsumerState<TracearrOwnerFields> {
       children: [
         if (notice != null) ...[
           _line(context, notice),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
         ],
         ...switch (stage) {
           TracearrOwnerSignInStage.start => _start(context, owner, notice),
@@ -150,7 +151,7 @@ class _TracearrOwnerFieldsState extends ConsumerState<TracearrOwnerFields> {
             title: TracearrOwnerNotice.signedOut.title,
             sentence: TracearrOwnerNotice.signedOut.sentence,
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
         ],
         SeerrSignInPrimary(
           label: Lexicon.signInAgain,
@@ -166,7 +167,7 @@ class _TracearrOwnerFieldsState extends ConsumerState<TracearrOwnerFields> {
           color: theme.colorScheme.onSurfaceVariant,
         ),
       ),
-      const SizedBox(height: AppSpacing.md),
+      const SizedBox(height: AppSpacing.l),
       SeerrSignInPrimary(label: 'Sign in as the owner', onPressed: _flow.begin),
     ];
   }
@@ -185,7 +186,7 @@ class _TracearrOwnerFieldsState extends ConsumerState<TracearrOwnerFields> {
                   Lexicon.signedInAs(name),
                   style: theme.textTheme.titleSmall!.weight(FontWeight.w600),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.x2s),
                 Text(
                   'Tracearr\u00A0· ${_flow.host}',
                   style: theme.textTheme.bodySmall?.copyWith(
@@ -196,7 +197,7 @@ class _TracearrOwnerFieldsState extends ConsumerState<TracearrOwnerFields> {
             ),
           ),
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.m),
         OutlinedButton(
           onPressed: _signOut,
           style: OutlinedButton.styleFrom(
@@ -212,7 +213,7 @@ class _TracearrOwnerFieldsState extends ConsumerState<TracearrOwnerFields> {
   Future<void> _signOut() async {
     final result = await showAppConfirmDialog(
       context: context,
-      icon: Icons.logout_rounded,
+      icon: Symbols.logout_rounded,
       title: 'Sign out of Tracearr?',
       message:
           'Acknowledge and Dismiss go dim until you sign in as the owner '
@@ -235,7 +236,7 @@ class _TracearrOwnerFieldsState extends ConsumerState<TracearrOwnerFields> {
         'Sign in as the owner',
         style: theme.textTheme.titleSmall!.weight(FontWeight.w600),
       ),
-      const SizedBox(height: AppSpacing.md),
+      const SizedBox(height: AppSpacing.l),
       TextField(
         controller: _flow.login,
         decoration: const InputDecoration(labelText: 'Name or email'),
@@ -244,9 +245,9 @@ class _TracearrOwnerFieldsState extends ConsumerState<TracearrOwnerFields> {
         textInputAction: TextInputAction.next,
         autofillHints: const [AutofillHints.username],
       ),
-      const SizedBox(height: AppSpacing.md),
+      const SizedBox(height: AppSpacing.l),
       SeerrSignInPasswordField(controller: _flow.password, onSubmitted: send),
-      const SizedBox(height: AppSpacing.md),
+      const SizedBox(height: AppSpacing.l),
       SeerrSignInPrimary(label: 'Sign in', onPressed: send),
       if (_flow.ways?.plex ?? false)
         seerrSignInAction(context, 'Continue with Plex', _flow.startPlex),
@@ -273,7 +274,7 @@ class _TracearrOwnerFieldsState extends ConsumerState<TracearrOwnerFields> {
         'Approve Tracearr on the Plex page, then come back here.',
         style: theme.textTheme.bodyMedium,
       ),
-      const SizedBox(height: AppSpacing.md),
+      const SizedBox(height: AppSpacing.l),
       SeerrSignInPrimary(
         label: 'Open the Plex page again',
         onPressed: _flow.openPlexPage,

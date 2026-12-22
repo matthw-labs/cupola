@@ -165,7 +165,7 @@ class HomeArrivedModule extends ConsumerWidget {
                 HomeCoverageNote(note: note, coverage: coverage),
               const SizedBox(height: AppSpacing.xs),
               rail.withController(controller),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
             ],
           ),
         ),
@@ -207,7 +207,7 @@ class _ArrivedRail extends StatelessWidget {
     return SizedBox(
       height: TextScaleMetrics.boxHeight(
         context,
-        base: ArrivedCard.artHeight + AppSpacing.sm + 40,
+        base: ArrivedCard.artHeight + AppSpacing.m + 40,
         textHeight: 40,
       ),
       child: MediaQuery(
@@ -260,9 +260,11 @@ class ArrivedCard extends StatelessWidget {
               height: artHeight,
               child: art.isEmpty
                   ? DecoratedBox(
-                      decoration: BoxDecoration(
+                      decoration: ShapeDecoration(
                         color: room.fillQuiet,
-                        borderRadius: AppRadius.borderRadiusMd,
+                        shape: RoundedSuperellipseBorder(
+                          borderRadius: AppRadius.borderRadiusControl,
+                        ),
                       ),
                       child: Icon(
                         entry.service.icon,
@@ -270,12 +272,12 @@ class ArrivedCard extends StatelessWidget {
                         color: room.inkSecondary,
                       ),
                     )
-                  : ClipRRect(
-                      borderRadius: AppRadius.borderRadiusMd,
+                  : ClipRSuperellipse(
+                      borderRadius: AppRadius.borderRadiusControl,
                       child: ContentCard(imageUrl: art),
                     ),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             Text(
               entry.title,
               maxLines: 1,
@@ -307,9 +309,11 @@ class _ArrivedSkeleton extends StatelessWidget {
     Widget bar(double width) => Container(
       width: width,
       height: 10,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.fillQuiet,
-        borderRadius: AppRadius.borderRadiusSm,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+        ),
       ),
     );
     // The rail's shape runs off the slab as the rail does.
@@ -327,12 +331,14 @@ class _ArrivedSkeleton extends StatelessWidget {
                 children: [
                   Container(
                     height: ArrivedCard.artHeight,
-                    decoration: BoxDecoration(
+                    decoration: ShapeDecoration(
                       color: room.fillQuiet,
-                      borderRadius: AppRadius.borderRadiusMd,
+                      shape: RoundedSuperellipseBorder(
+                        borderRadius: AppRadius.borderRadiusControl,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.m),
                   bar(120),
                   const SizedBox(height: AppSpacing.xs),
                   bar(80),

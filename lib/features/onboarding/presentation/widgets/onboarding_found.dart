@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -687,27 +688,27 @@ class _OnboardingFoundState extends ConsumerState<OnboardingFound> {
             IconButton(
               onPressed: widget.onBack,
               tooltip: 'Back',
-              icon: const Icon(Icons.chevron_left_rounded),
+              icon: const Icon(Symbols.chevron_left_rounded),
               style: IconButton.styleFrom(
                 // Pinned: the desktop's compact density takes 8 off the
                 // minimum size.
                 visualDensity: VisualDensity.standard,
                 minimumSize: const Size(44, 44),
                 backgroundColor: scheme.surfaceContainer,
-                shape: RoundedRectangleBorder(
-                  borderRadius: AppRadius.borderRadiusMd,
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: AppRadius.borderRadiusControl,
                   side: BorderSide(color: scheme.outlineVariant),
                 ),
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             Text(
               'Step 2 of 2',
               style: AppTheme.chrome(context, color: scheme.onSurfaceVariant),
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.x2l),
         Semantics(
           header: true,
           child: Text(
@@ -719,7 +720,7 @@ class _OnboardingFoundState extends ConsumerState<OnboardingFound> {
           ),
         ),
         if (subtitle != null) ...[
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           Text(
             subtitle,
             style: theme.textTheme.bodyLarge!.copyWith(
@@ -727,7 +728,7 @@ class _OnboardingFoundState extends ConsumerState<OnboardingFound> {
             ),
           ),
         ],
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.x2l),
         body,
       ],
     );
@@ -800,10 +801,12 @@ class _FoundList extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: scheme.surfaceContainer,
-        borderRadius: AppRadius.borderRadiusSlab,
-        border: Border.all(color: scheme.outlineVariant),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusSlab,
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -864,10 +867,10 @@ class _FoundTile extends StatelessWidget {
     final probe = row.probe;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.md,
-        AppSpacing.sm,
-        AppSpacing.md,
+        AppSpacing.gutter,
+        AppSpacing.l,
+        AppSpacing.m,
+        AppSpacing.l,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -876,7 +879,7 @@ class _FoundTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ExcludeSemantics(child: _Glyph(service: row.service)),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 // The row speaks one sentence; its parts are silenced under
                 // it, and the controls beside and below stay their own.
@@ -894,7 +897,7 @@ class _FoundTile extends StatelessWidget {
                           ).copyWith(color: scheme.onSurface),
                         ),
                         if (row.addressLine.isNotEmpty) ...[
-                          const SizedBox(height: AppSpacing.xxs),
+                          const SizedBox(height: AppSpacing.x2s),
                           Text(
                             row.addressLine,
                             style: theme.textTheme.bodySmall!.copyWith(
@@ -903,7 +906,7 @@ class _FoundTile extends StatelessWidget {
                           ),
                         ],
                         if (row.foundLine case final found?) ...[
-                          const SizedBox(height: AppSpacing.xxs),
+                          const SizedBox(height: AppSpacing.x2s),
                           Text(
                             found,
                             style: theme.textTheme.bodySmall!.copyWith(
@@ -911,13 +914,13 @@ class _FoundTile extends StatelessWidget {
                             ),
                           ),
                         ],
-                        const SizedBox(height: AppSpacing.xxs),
+                        const SizedBox(height: AppSpacing.x2s),
                         Row(
                           children: [
                             Icon(
                               row.candidate.hasKey || row.key.isNotEmpty
-                                  ? Icons.key_rounded
-                                  : Icons.key_off_rounded,
+                                  ? Symbols.key_rounded
+                                  : Symbols.key_off_rounded,
                               size: DesignTokens.sizeIconXs,
                               color: scheme.onSurfaceVariant,
                             ),
@@ -958,7 +961,7 @@ class _FoundTile extends StatelessWidget {
             ],
           ),
           if (row.stage == _Stage.certificate && probe != null) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             _CertificateBlock(
               row: row,
               probe: probe,
@@ -968,7 +971,7 @@ class _FoundTile extends StatelessWidget {
             ),
           ],
           if (row.stage == _Stage.failed) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             _FailureBlock(
               row: row,
               ground: ground,
@@ -977,7 +980,7 @@ class _FoundTile extends StatelessWidget {
             ),
           ],
           if (row.keyFieldShown) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             OnboardingField(
               label: "${row.name}'s ${row.service.credentialLabel}",
               controller: row.keyController,
@@ -989,7 +992,7 @@ class _FoundTile extends StatelessWidget {
               trailing: IconButton(
                 onPressed: onPasteKey,
                 icon: Icon(
-                  Icons.content_paste_rounded,
+                  Symbols.content_paste_rounded,
                   size: DesignTokens.sizeIcon,
                   color: scheme.onSurfaceVariant,
                 ),
@@ -1000,7 +1003,7 @@ class _FoundTile extends StatelessWidget {
             ),
           ],
           if (row.addressOpen) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             OnboardingField(
               label: "${row.name}'s address",
               controller: row.addressController,
@@ -1011,7 +1014,7 @@ class _FoundTile extends StatelessWidget {
               trailing: IconButton(
                 onPressed: onSubmitAddress,
                 icon: Icon(
-                  Icons.arrow_forward_rounded,
+                  Symbols.arrow_forward_rounded,
                   size: DesignTokens.sizeIcon,
                   color: scheme.onSurfaceVariant,
                 ),
@@ -1040,10 +1043,12 @@ class _Glyph extends StatelessWidget {
     return Container(
       width: 40,
       height: 40,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: service.accent.withValues(alpha: 0.16),
-        borderRadius: AppRadius.borderRadiusMd,
-        border: Border.all(color: service.accent.withValues(alpha: 0.5)),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+          side: BorderSide(color: service.accent.withValues(alpha: 0.5)),
+        ),
       ),
       child: Icon(
         service.icon,
@@ -1081,7 +1086,7 @@ class _StateLine extends StatelessWidget {
           height: 8,
           decoration: BoxDecoration(shape: BoxShape.circle, color: color),
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.m),
         Flexible(
           child: Text(
             text,
@@ -1123,11 +1128,13 @@ class _CertificateBlock extends StatelessWidget {
     final alarm = statusToneColor(scheme, StatusTone.error, surface: ground);
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
+      padding: const EdgeInsets.all(AppSpacing.gutter),
+      decoration: ShapeDecoration(
         color: ground,
-        borderRadius: AppRadius.borderRadiusMd,
-        border: rotated ? Border.all(color: alarm) : null,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+          side: rotated ? BorderSide(color: alarm) : BorderSide.none,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1145,7 +1152,7 @@ class _CertificateBlock extends StatelessWidget {
               '${row.name} uses a self-signed certificate',
               style: theme.textTheme.bodyMedium!.weight(FontWeight.w600),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             Text(
               'SHA-256',
               style: theme.textTheme.labelSmall!.copyWith(
@@ -1158,7 +1165,7 @@ class _CertificateBlock extends StatelessWidget {
               _fingerprintLines(probe.certificate.displayFingerprint),
               style: theme.textTheme.bodySmall!.mono,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             Text(
               'Trust it if this matches the fingerprint on your server. '
               'Cupola remembers it and tells you if it ever changes.',
@@ -1167,10 +1174,10 @@ class _CertificateBlock extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
+            spacing: AppSpacing.m,
+            runSpacing: AppSpacing.m,
             children: [
               FilledButton(
                 onPressed: onTrust,
@@ -1239,7 +1246,7 @@ class _FailureBlock extends StatelessWidget {
                 size: DesignTokens.sizeIcon,
                 color: color,
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1264,9 +1271,9 @@ class _FailureBlock extends StatelessWidget {
           ),
         ),
         if (!nothingToOffer && !(remedyOpen && remedy != null)) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Wrap(
-            spacing: AppSpacing.sm,
+            spacing: AppSpacing.m,
             runSpacing: AppSpacing.xs,
             children: [
               if (remedy != null)

@@ -164,14 +164,14 @@ class HomeModuleFrame extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _heading(context),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Semantics(
             container: true,
             excludeSemantics: true,
             label: 'Loading ${title.toLowerCase()}',
             child: child ?? AppSkeleton.listRows(count: 2, rowHeight: 56),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
         ],
       ),
       _FrameState.silent => Column(
@@ -181,7 +181,7 @@ class HomeModuleFrame extends StatelessWidget {
           ?child,
           const SizedBox(height: AppSpacing.xs),
           _fault(context, room),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
         ],
       ),
       _FrameState.needsService => const SizedBox.shrink(),
@@ -190,9 +190,9 @@ class HomeModuleFrame extends StatelessWidget {
     if (_state == _FrameState.needsService) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.md,
-          AppSpacing.lg,
+          AppSpacing.gutter,
+          AppSpacing.l,
+          AppSpacing.gutter,
           0,
         ),
         child: _setUp(context, room),
@@ -201,21 +201,23 @@ class HomeModuleFrame extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.md,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.l,
+        AppSpacing.gutter,
         0,
       ),
       child: Semantics(
         container: true,
         explicitChildNodes: true,
         child: DecoratedBox(
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: room.slab,
-            borderRadius: BorderRadius.circular(AppRadius.slab),
-            border: Border.all(color: room.hair),
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(AppRadius.slab),
+              side: BorderSide(color: room.hair),
+            ),
           ),
-          child: ClipRRect(
+          child: ClipRSuperellipse(
             borderRadius: BorderRadius.circular(AppRadius.slab),
             child: Stack(
               children: [
@@ -223,9 +225,9 @@ class HomeModuleFrame extends StatelessWidget {
                   Positioned.fill(child: SlabLight(art: light)),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
+                    AppSpacing.gutter,
                     AppSpacing.slabY,
-                    AppSpacing.lg,
+                    AppSpacing.gutter,
                     AppSpacing.xs,
                   ),
                   child: body,
@@ -333,10 +335,12 @@ class HomeModuleFrame extends StatelessWidget {
       width: 36,
       height: 36,
       alignment: Alignment.center,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.fillStrong,
-        borderRadius: AppRadius.borderRadiusSm,
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Icon(
         service.icon,
@@ -348,18 +352,20 @@ class HomeModuleFrame extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(headline!, style: AppType.row.copyWith(color: room.ink)),
-        const SizedBox(height: 2),
+        const SizedBox(height: AppSpacing.x2s),
         Text(setUpLine!, style: AppType.meta.copyWith(color: room.inkTertiary)),
       ],
     );
     final button = Container(
       constraints: const BoxConstraints(minHeight: 40),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
       alignment: Alignment.center,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.fillStrong,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        border: Border.all(color: room.edge),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          side: BorderSide(color: room.edge),
+        ),
       ),
       child: Text(
         setUp,
@@ -374,7 +380,7 @@ class HomeModuleFrame extends StatelessWidget {
       child: CustomPaint(
         painter: _DashedOutline(color: room.edge, radius: AppRadius.slab),
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.l),
           child: stacked
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -383,20 +389,20 @@ class HomeModuleFrame extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         mark,
-                        const SizedBox(width: AppSpacing.md),
+                        const SizedBox(width: AppSpacing.l),
                         Expanded(child: words),
                       ],
                     ),
-                    const SizedBox(height: AppSpacing.md),
+                    const SizedBox(height: AppSpacing.l),
                     button,
                   ],
                 )
               : Row(
                   children: [
                     mark,
-                    const SizedBox(width: AppSpacing.md),
+                    const SizedBox(width: AppSpacing.l),
                     Expanded(child: words),
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     button,
                   ],
                 ),
@@ -420,8 +426,8 @@ class _DashedOutline extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final outline = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
+      ..addRSuperellipse(
+        RSuperellipse.fromRectAndRadius(
           (Offset.zero & size).deflate(0.5),
           Radius.circular(radius),
         ),
@@ -468,11 +474,13 @@ class _ActionLink extends StatelessWidget {
       excludeSemantics: true,
       child: InkWell(
         onTap: action.onTap,
-        borderRadius: AppRadius.borderRadiusSm,
+        customBorder: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+        ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
           child: Padding(
-            padding: const EdgeInsets.only(left: AppSpacing.sm),
+            padding: const EdgeInsets.only(left: AppSpacing.m),
             child: Center(
               child: Text(
                 action.label,

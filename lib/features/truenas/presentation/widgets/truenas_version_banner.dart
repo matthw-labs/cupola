@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -37,28 +38,30 @@ class TrueNasVersionBanner extends ConsumerWidget {
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.m,
+        AppSpacing.gutter,
         0,
       ),
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
+        padding: const EdgeInsets.all(AppSpacing.l),
+        decoration: ShapeDecoration(
           color: tone.withValues(alpha: 0.12),
-          borderRadius: AppRadius.borderRadiusMd,
-          border: Border.all(color: tone.withValues(alpha: 0.4)),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+            side: BorderSide(color: tone.withValues(alpha: 0.4)),
+          ),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(
-              Icons.warning_amber_rounded,
+              Symbols.warning_amber_rounded,
               size: DesignTokens.sizeIconXs,
               color: ink,
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Expanded(
               child: Text(
                 'TrueNAS $parsed detected. Cupola supports SCALE '

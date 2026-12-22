@@ -1,0 +1,37 @@
+[
+  {
+    "version": "1.0.62",
+    "date": "2026-12-20",
+    "comingSoon": false,
+    "imageTag": "fnsys/dockhand:v1.0.62",
+    "changes": [
+      {
+        "type": "feature",
+        "text": "images list shows and filters Docker Hardened Image status (hardened, ending soon, end of life)"
+      }
+    ]
+  },
+  {
+    "version": "1.0.61",
+    "date": "2026-12-10",
+    "comingSoon": false,
+    "imageTag": "fnsys/dockhand:v1.0.61",
+    "changes": [
+      {
+        "type": "feature",
+        "text": "view containers, stacks, images, volumes and networks from multiple environments in one view"
+      }
+    ]
+  },
+  {
+    "version": "1.0.60",
+    "date": "2026-11-28",
+    "imageTag": "fnsys/dockhand:v1.0.60",
+    "changes": [
+      {
+        "type": "feature",
+        "text": "re-pull a container's image from the edit modal (#1943, PR#1943, @vgezer)"
+      }
+    ]
+  }
+]

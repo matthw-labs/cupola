@@ -23,11 +23,13 @@ into token sets:
 | `$metadata.json` | — | The order of the sets. |
 
 Some groups carry two vocabularies over one scale: the component names the
-layouts are drawn with (`space.scale`, `radius.slab`, `motion.standard`,
-`type.role.screen`) and the older ladder the code has always read
-(`space.lg`, `radius.md`, `duration.sm`, `type.headline.large`), whose steps
-are aliases of the component value each one stands for. Change a value in the
-component vocabulary; the ladder follows.
+layouts are drawn with (`motion.standard`, `type.role.screen`) and the older
+ladder the code has always read (`duration.sm`, `type.headline.large`), whose
+steps are aliases of the component value each one stands for. Change a value
+in the component vocabulary; the ladder follows. Space and radius have only
+the one vocabulary: `space.scale` (with `grid-gap` and `carousel-gap` as
+aliases of its `l` step) and the radii named for their object
+(`radius.control`, `radius.slab`); their older ladders were retired.
 
 Beyond the format's simple types the generator reads two composites:
 

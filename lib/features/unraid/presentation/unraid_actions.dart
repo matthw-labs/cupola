@@ -7,6 +7,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/capability/capability_copy.dart';
 import 'package:cupola/core/network/write_outcome.dart';
@@ -230,7 +231,7 @@ Future<void> _runUnraidParityAction(
                 'found. Off, the check only reports what it found.',
           ),
         ],
-        icon: Icons.fact_check_outlined,
+        icon: Symbols.fact_check_rounded,
       );
       if (!result.confirmed || !context.mounted) return;
       correct = result.option('correct');
@@ -242,7 +243,7 @@ Future<void> _runUnraidParityAction(
         message: 'The next check starts from the beginning.',
         confirmLabel: 'Cancel check',
         cancelLabel: 'Keep checking',
-        icon: Icons.stop_circle_outlined,
+        icon: Symbols.stop_circle_rounded,
       );
       if (!result.confirmed || !context.mounted) return;
       break;
@@ -380,7 +381,7 @@ Future<void> _archiveAllUnraidNotifications(
         'Every unread notification on $host moves to the archive. Unraid '
         'keeps them there.',
     confirmLabel: 'Archive all',
-    icon: Icons.archive_outlined,
+    icon: Symbols.archive_rounded,
   );
   if (!result.confirmed || !context.mounted) return;
 

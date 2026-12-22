@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -75,7 +76,7 @@ Future<void> showMediaDetailActions(
     context: context,
     title: 'Actions',
     subtitle: title,
-    icon: Icons.more_horiz_rounded,
+    icon: Symbols.more_horiz_rounded,
     accent: accent,
     builder: (sheetContext) => _MediaOverflowRows(actions: safe),
   );
@@ -110,7 +111,7 @@ Future<void> _showMenu(
         child: Row(
           children: [
             Icon(action.icon, size: DesignTokens.sizeIcon),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Flexible(child: Text(action.label)),
           ],
         ),
@@ -198,7 +199,7 @@ class _MediaOverflowRowsState extends State<_MediaOverflowRows> {
         for (final action in ordinary) row(action),
         if (destructive.isNotEmpty && ordinary.isNotEmpty)
           Divider(
-            height: AppSpacing.xl,
+            height: AppSpacing.x2l,
             thickness: 1,
             color: Theme.of(context).colorScheme.outlineVariant,
           ),
@@ -249,7 +250,7 @@ class _MediaOverflowRow extends StatelessWidget {
               size: HeaderActionRow.glyphSize,
               color: glyphColor,
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             // A full-width labelled row cannot truncate, which is what retires
             // the 58pt captions that ellipsised to "Inter…" / "Auto…".
             Expanded(

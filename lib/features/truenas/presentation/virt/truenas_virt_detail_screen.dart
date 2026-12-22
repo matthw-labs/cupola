@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/widgets/app_card.dart';
@@ -45,7 +46,7 @@ class TrueNasVirtDetailScreen extends ConsumerWidget {
           ref: ref,
           area: TrueNasCapabilityArea.virt.key,
           verbPhrase: 'delete instances',
-          icon: const Icon(Icons.delete_outline_rounded),
+          icon: const Icon(Symbols.delete_rounded),
           tooltip: 'Delete instance',
           onTap: () async {
             final result = await showAppConfirmDialog(
@@ -76,14 +77,14 @@ class TrueNasVirtDetailScreen extends ConsumerWidget {
           ref.invalidate(truenasVirtDevicesProvider(id));
         },
         skeleton: ListView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.gutter),
           children: [AppSkeleton.detailBody()],
         ),
         data: (data) => data == null
             ? ListView(
                 children: const [
                   Padding(
-                    padding: EdgeInsets.all(AppSpacing.xl),
+                    padding: EdgeInsets.all(AppSpacing.x2l),
                     child: Text('Instance not found.'),
                   ),
                 ],
@@ -106,9 +107,9 @@ class _DetailBody extends ConsumerWidget {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.md,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.l,
+        AppSpacing.gutter,
         FloatingNavBarMetrics.getScrollViewBottomPadding(context),
       ),
       children: [
@@ -149,9 +150,9 @@ class _DetailBody extends ConsumerWidget {
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         const SectionHeader.flush(title: 'Devices', showChevron: false),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         devices.when(
           loading: () => AppSkeleton.listRows(count: 3),
           error: (error, _) => InlineErrorRetry(
@@ -177,8 +178,8 @@ class _DetailBody extends ConsumerWidget {
                     for (final device in list)
                       AppCard.surfaceOutlined(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.md,
-                          vertical: AppSpacing.sm,
+                          horizontal: AppSpacing.l,
+                          vertical: AppSpacing.m,
                         ),
                         child: Row(
                           children: [

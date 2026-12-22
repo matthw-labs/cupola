@@ -6,24 +6,24 @@ Rendered from `lib/features/pairing/presentation/pair_offer_screen.dart` (`PairO
 
 ## Anatomy
 
-A page of Settings: `AmbientScaffold` under a `GlassAppBar` titled `Set up another device`, a `ListView` at `AppSpacing.lg` on each side, its column at most 560pt wide. Top to bottom:
+A page of Settings: `AmbientScaffold` under a `GlassAppBar` titled `Set up another device`, a `ListView` at `AppSpacing.gutter` on each side, its column at most 560pt wide. Top to bottom:
 
 - **Lede**, `bodyMedium`: *On the other phone, open Cupola and choose Copy from another device.*
-- **The code's place**, `AppSpacing.xl` below, centred: a 232pt square, there from the first frame in every state but the two notices, so nothing below it jumps when the code arrives or goes. The code is `QrCodeView` of the link (black on white in both rooms, as the invite's is); in the other states the same square is a `surfaceContainer` tile with an `outlineVariant` border and `AppRadius.md`.
-- **While the code is up**, `AppSpacing.md` below it, centred:
+- **The code's place**, `AppSpacing.x2l` below, centred: a 232pt square, there from the first frame in every state but the two notices, so nothing below it jumps when the code arrives or goes. The code is `QrCodeView` of the link (black on white in both rooms, as the invite's is); in the other states the same square is a `surfaceContainer` tile with an `outlineVariant` border and `AppRadius.control`.
+- **While the code is up**, `AppSpacing.l` below it, centred:
   - *Scan with the camera on the other phone*, `bodyMedium`.
   - **The countdown**, `AppSpacing.xs` below, `bodySmall` in `dimText`: *Closes in 1:52*, minutes and seconds to the code's own closing time, ticking each second and never below 0:00. Not a live region: a reader hears the time it is on, and the end says nothing new, because the page changes by itself.
   - **Copy link**, a text button in ink with an 18pt `link_rounded`, 44pt: it copies exactly the link, then for two seconds reads *Link copied* with `check_rounded` and goes back; the change is announced (`announce()`).
   - On a Mac only, a `bodySmall` dim line: *If your Mac asks, allow Cupola to accept incoming connections.*
-  - **What moves**, `AppSpacing.xl` below, a section label and a `SettingsGroupCard` of rows that are not doors (no chevron, no hint): the glyph's well, a title, and under it a sentence in `onSurfaceVariant` that wraps to four lines. In this order, each only when it applies:
+  - **What moves**, `AppSpacing.x2l` below, a section label and a `SettingsGroupCard` of rows that are not doors (no chevron, no hint): the glyph's well, a title, and under it a sentence in `onSurfaceVariant` that wraps to four lines. In this order, each only when it applies:
     - `key_rounded` · *4 services and their keys* · the first four titles in the order they go, then *and 8 more* (*1 service and its key* · *Radarr*; four or fewer are joined with commas and an *and*).
     - `verified_user_outlined` · *1 trusted certificate* · *So the new phone trusts the same servers you already trusted*.
     - `person_outline_rounded` · *Seerr signs in again on the new phone* · *A sign-in stays on the device it was made on*, when a Seerr account travels.
     - `key_off_rounded` · *Radarr's key stays behind* (`password`, `token` or `access` as the service calls it), one row for each connection whose secret the device could not read · *This device could not read it. Paste it on the new phone.*
     - `wifi_rounded` · *Encrypted, over your home network only* · *Both phones need to be on your Wi-Fi*.
-  - **Why it's safe**, `AppSpacing.xl` below, a section label and a `bodyMedium` sentence: *The code holds no secrets: only where to fetch them and the key to open them. It works once.*
-  - **Close the code now**, `AppSpacing.lg` below, a text button in ink, centred.
-- **Sent**: in the square, a 72pt `check_rounded` in `statusToneColor(…, StatusTone.success)`; under it, `AppSpacing.lg` below, *Copied to the other phone* (`titleMedium` at 600) and *It has everything now. The code is closed.* (`bodySmall`, `dimText`); `AppSpacing.xl` below, a filled **Done**, which goes back to Settings.
+  - **Why it's safe**, `AppSpacing.x2l` below, a section label and a `bodyMedium` sentence: *The code holds no secrets: only where to fetch them and the key to open them. It works once.*
+  - **Close the code now**, `AppSpacing.gutter` below, a text button in ink, centred.
+- **Sent**: in the square, a 72pt `check_rounded` in `statusToneColor(…, StatusTone.success)`; under it, `AppSpacing.gutter` below, *Copied to the other phone* (`titleMedium` at 600) and *It has everything now. The code is closed.* (`bodySmall`, `dimText`); `AppSpacing.x2l` below, a filled **Done**, which goes back to Settings.
 - **Closed**, the same way: in the square a neutral 72pt `qr_code_2_rounded`; *The code closed* and why, by how it ended: *Its two minutes are up.* · *It can't be used any more.* · *Something on your network asked for the wrong thing three times.*; a filled **Make a new code**.
 - **No home network**: a blue `NoticeLine` in the code's place: *Join your Wi-Fi to make a code* · *The other phone fetches everything over your home network.* · `Retry` in ink.
 - **The server did not open**: an amber `NoticeLine`: *Cupola could not open the code* · *Wait a moment, then make a new code.* · **Make a new code**, the one amber fill.

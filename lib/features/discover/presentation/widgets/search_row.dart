@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -288,7 +289,7 @@ class SearchRow extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: minHeight),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
           child: Row(
             children: [
               switch (_kind) {
@@ -296,7 +297,7 @@ class SearchRow extends StatelessWidget {
                 _Kind.album => _coverOf(room),
                 _Kind.title => _posterOf(room),
               },
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -304,7 +305,7 @@ class SearchRow extends StatelessWidget {
                   children: [
                     _titleOf(room),
                     if (meta.isNotEmpty) ...[
-                      const SizedBox(height: AppSpacing.xxs),
+                      const SizedBox(height: AppSpacing.x2s),
                       Text(
                         meta,
                         maxLines: _roomy ? 2 : 1,
@@ -313,7 +314,7 @@ class SearchRow extends StatelessWidget {
                       ),
                     ],
                     if (status != null) ...[
-                      const SizedBox(height: AppSpacing.xxs),
+                      const SizedBox(height: AppSpacing.x2s),
                       Row(
                         // The dot stays level with the first line of a word
                         // that wraps.
@@ -383,9 +384,9 @@ class SearchRow extends StatelessWidget {
                 ),
               ),
               if (_person) ...[
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 Icon(
-                  Icons.chevron_right_rounded,
+                  Symbols.chevron_right_rounded,
                   color: room.inkSecondary,
                   size: DesignTokens.sizeIcon,
                 ),
@@ -428,7 +429,7 @@ class SearchRow extends StatelessWidget {
               foregroundColor: room.ink,
               side: BorderSide(color: room.hair),
               textStyle: AppType.button,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
             ),
             child: annotate(
               Semantics(
@@ -458,13 +459,13 @@ class SearchRow extends StatelessWidget {
             children: [
               row,
               Align(alignment: AlignmentDirectional.centerEnd, child: trailing),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
             ],
           ),
           final trailing => Row(
             children: [
               Expanded(child: row),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               trailing,
             ],
           ),
@@ -517,10 +518,14 @@ class SearchRow extends StatelessWidget {
       height: _poster.height,
       clipBehavior: Clip.antiAlias,
       alignment: Alignment.center,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.fillQuiet,
-        borderRadius: BorderRadius.circular(AppRadius.thumb),
-        border: imageUrl.isEmpty ? Border.all(color: room.hair) : null,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.thumb),
+          side: imageUrl.isEmpty
+              ? BorderSide(color: room.hair)
+              : BorderSide.none,
+        ),
       ),
       child: imageUrl.isEmpty
           ? _initials(room)
@@ -553,10 +558,12 @@ class SearchRow extends StatelessWidget {
     height: _square.height,
     clipBehavior: Clip.antiAlias,
     alignment: Alignment.center,
-    decoration: BoxDecoration(
+    decoration: ShapeDecoration(
       color: room.fillQuiet,
-      borderRadius: BorderRadius.circular(AppRadius.thumb),
-      border: Border.all(color: room.hair),
+      shape: RoundedSuperellipseBorder(
+        borderRadius: BorderRadius.circular(AppRadius.thumb),
+        side: BorderSide(color: room.hair),
+      ),
     ),
     child: imageUrl.isEmpty
         ? _initials(room)
@@ -622,15 +629,15 @@ class SearchRow extends StatelessWidget {
 /// scrolls the whole width, and on a phone this is the gutter alone.
 EdgeInsets searchRowsPadding(double width, {required double bottom}) =>
     EdgeInsets.fromLTRB(
-      AppSpacing.lg,
+      AppSpacing.gutter,
       0,
-      AppSpacing.lg + searchRowsInset(width),
+      AppSpacing.gutter + searchRowsInset(width),
       bottom,
     );
 
 /// How much of [width] lies right of the rows' column, past its gutter.
 double searchRowsInset(double width) =>
-    math.max(0, width - 2 * AppSpacing.lg - AppBreakpoints.readingWell);
+    math.max(0, width - 2 * AppSpacing.gutter - AppBreakpoints.readingWell);
 
 /// What a row is a picture of, which is its shape.
 enum _Kind { title, person, album, artist }
@@ -661,7 +668,7 @@ class _Plus extends StatelessWidget {
               ),
             )
           : Icon(
-              Icons.add_rounded,
+              Symbols.add_rounded,
               size: DesignTokens.sizeIcon,
               color: room.ink,
             ),
@@ -675,7 +682,7 @@ class SearchHeading extends StatelessWidget {
   const SearchHeading(
     this.text, {
     super.key,
-    this.top = AppSpacing.md,
+    this.top = AppSpacing.l,
     this.count,
   });
 
@@ -687,7 +694,7 @@ class SearchHeading extends StatelessWidget {
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
     return Padding(
-      padding: EdgeInsets.only(top: top, bottom: AppSpacing.xxs),
+      padding: EdgeInsets.only(top: top, bottom: AppSpacing.x2s),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
@@ -747,7 +754,7 @@ class SearchRowsPending extends StatelessWidget {
         children: [
           for (var i = 0; i < rows; i++)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
               child: Row(
                 children: [
                   ShimmerPlaceholder(
@@ -755,7 +762,7 @@ class SearchRowsPending extends StatelessWidget {
                     height: shape.height,
                     borderRadius: BorderRadius.circular(shape.radius),
                   ),
-                  const SizedBox(width: AppSpacing.md),
+                  const SizedBox(width: AppSpacing.l),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -765,7 +772,7 @@ class SearchRowsPending extends StatelessWidget {
                           width: 160,
                           borderRadius: AppRadius.borderRadiusXs,
                         ),
-                        const SizedBox(height: AppSpacing.sm),
+                        const SizedBox(height: AppSpacing.m),
                         ShimmerPlaceholder(
                           height: 12,
                           width: 100,
@@ -804,7 +811,7 @@ class SearchNothing extends StatelessWidget {
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.xl),
+      padding: const EdgeInsets.only(top: AppSpacing.x2l),
       child: Semantics(
         container: true,
         liveRegion: true,
@@ -815,11 +822,12 @@ class SearchNothing extends StatelessWidget {
               ExcludeSemantics(
                 child: Icon(
                   icon,
+                  opticalSize: DesignTokens.sizeIconXl,
                   size: DesignTokens.sizeIconXl,
                   color: room.inkTertiary,
                 ),
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.l),
             ],
             Text(
               title,
@@ -827,7 +835,7 @@ class SearchNothing extends StatelessWidget {
               style: AppType.section.copyWith(color: room.ink),
             ),
             if (message != null) ...[
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
               Text(
                 message!,
                 textAlign: TextAlign.center,
@@ -835,7 +843,7 @@ class SearchNothing extends StatelessWidget {
               ),
             ],
             if (action != null) ...[
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.gutter),
               action!,
             ],
           ],
@@ -852,13 +860,16 @@ class _Selected extends CustomPainter {
 
   final Color color;
 
-  static const double _reach = AppSpacing.sm;
+  static const double _reach = AppSpacing.m;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Rect.fromLTRB(-_reach, 0, size.width + _reach, size.height);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(rect, const Radius.circular(AppRadius.md)),
+    canvas.drawRSuperellipse(
+      RSuperellipse.fromRectAndRadius(
+        rect,
+        const Radius.circular(AppRadius.control),
+      ),
       Paint()..color = color,
     );
   }

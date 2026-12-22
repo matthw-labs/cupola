@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/audience.dart';
@@ -140,7 +141,7 @@ class _SeerrAccountFieldsState extends ConsumerState<SeerrAccountFields> {
       return [
         if (notice == null) ...[
           SeerrSignInNoticeLine(notice: _signedOutNotice, actions: const []),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
         ],
         SeerrSignInPrimary(
           label: Lexicon.signInAgain,
@@ -175,7 +176,7 @@ class _SeerrAccountFieldsState extends ConsumerState<SeerrAccountFields> {
                   Lexicon.signedInAs(account.displayName),
                   style: theme.textTheme.titleSmall!.weight(FontWeight.w600),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.x2s),
                 Text(
                   '$title\u00A0· ${_flow.host}',
                   style: theme.textTheme.bodySmall?.copyWith(
@@ -186,7 +187,7 @@ class _SeerrAccountFieldsState extends ConsumerState<SeerrAccountFields> {
             ),
           ),
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.m),
         OutlinedButton(
           onPressed: () => _signOut(account),
           style: OutlinedButton.styleFrom(
@@ -211,7 +212,7 @@ Future<void> confirmSeerrSignOut(
 }) async {
   final result = await showAppConfirmDialog(
     context: context,
-    icon: Icons.logout_rounded,
+    icon: Symbols.logout_rounded,
     title: 'Sign out of $title?',
     message: account.kind == SeerrAccountKind.plex
         ? "You'll sign in with Plex again."

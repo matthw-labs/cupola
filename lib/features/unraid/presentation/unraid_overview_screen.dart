@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/capability/connection_capability.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -234,7 +235,7 @@ class _Dot extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: 8,
     height: 8,
-    margin: const EdgeInsets.only(top: 5),
+    margin: const EdgeInsets.only(top: DesignTokens.sizeDotInset),
     decoration: BoxDecoration(
       color: statusToneColor(
         colorScheme,
@@ -295,7 +296,7 @@ class _ArraySection extends ConsumerWidget {
         skeleton: const ServiceOverviewRowsSkeleton(rows: 3),
         isEmpty: (value) => value.preview.isEmpty,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.storage_rounded,
+          icon: Symbols.storage_rounded,
           label: 'No disks reported',
         ),
         data: (value) => Column(
@@ -354,7 +355,7 @@ class _DiskRow extends StatelessWidget {
       leading: Container(
         width: 8,
         height: 8,
-        margin: const EdgeInsets.only(top: 5),
+        margin: const EdgeInsets.only(top: DesignTokens.sizeDotInset),
         decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
       ),
       // The slot as Unraid's pages name it (`Disk 1`), and its state in the
@@ -415,7 +416,7 @@ class _DockerSection extends ConsumerWidget {
         skeleton: const ServiceOverviewRowsSkeleton(rows: 3),
         isEmpty: (value) => value.preview.isEmpty,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.widgets_outlined,
+          icon: Symbols.widgets_rounded,
           label: 'No containers reported',
         ),
         data: (value) => Column(
@@ -457,7 +458,7 @@ class _ContainerRow extends StatelessWidget {
       leading: Container(
         width: 8,
         height: 8,
-        margin: const EdgeInsets.only(top: 5),
+        margin: const EdgeInsets.only(top: DesignTokens.sizeDotInset),
         decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
       ),
       // The name stays in ink: the tone belongs to the dot, and a page where

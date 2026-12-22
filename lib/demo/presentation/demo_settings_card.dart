@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -27,7 +28,7 @@ class DemoSettingsCard extends ConsumerWidget {
           children: [
             const SettingsCard.grouped(
               leading: Icon(
-                Icons.cottage_outlined,
+                Symbols.cottage_rounded,
                 size: DesignTokens.sizeIcon,
               ),
               title: "You're exploring a demo home",
@@ -37,7 +38,7 @@ class DemoSettingsCard extends ConsumerWidget {
             ),
             SettingsCard.grouped(
               leading: const Icon(
-                Icons.logout_rounded,
+                Symbols.logout_rounded,
                 size: DesignTokens.sizeIcon,
               ),
               title: 'Leave demo',
@@ -48,7 +49,7 @@ class DemoSettingsCard extends ConsumerWidget {
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.x2l),
       ],
     );
   }

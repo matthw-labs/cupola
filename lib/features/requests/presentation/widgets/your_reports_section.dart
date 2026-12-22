@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/role_gate_provider.dart';
@@ -61,7 +62,7 @@ class YourReportsSection extends ConsumerWidget {
         ) ??
         '';
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -163,18 +164,18 @@ class _ReportRow extends ConsumerWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 56),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
             child: Row(
               children: [
-                HomeRowArt(posterUrl: poster, icon: Icons.movie_outlined),
-                const SizedBox(width: AppSpacing.md),
+                HomeRowArt(posterUrl: poster, icon: Symbols.movie_rounded),
+                const SizedBox(width: AppSpacing.l),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(title, style: AppType.row.copyWith(color: room.ink)),
                       Padding(
-                        padding: const EdgeInsets.only(top: 3),
+                        padding: const EdgeInsets.only(top: AppSpacing.x2s),
                         child: MediaStateWord(
                           state.word,
                           tone: state.tone,
@@ -183,7 +184,7 @@ class _ReportRow extends ConsumerWidget {
                       ),
                       if (meta.isNotEmpty)
                         Padding(
-                          padding: const EdgeInsets.only(top: 2),
+                          padding: const EdgeInsets.only(top: AppSpacing.x2s),
                           child: Text(
                             meta,
                             style: AppType.meta.copyWith(
@@ -195,7 +196,7 @@ class _ReportRow extends ConsumerWidget {
                   ),
                 ),
                 Icon(
-                  Icons.chevron_right_rounded,
+                  Symbols.chevron_right_rounded,
                   size: DesignTokens.sizeIcon,
                   color: room.inkTertiary,
                 ),

@@ -22,7 +22,7 @@ class DemoMark extends ConsumerWidget {
     if (!ref.watch(demoRunningProvider)) return const SizedBox.shrink();
     void open() => openSettings(context, ref);
     return Padding(
-      padding: const EdgeInsets.only(left: AppSpacing.sm),
+      padding: const EdgeInsets.only(left: AppSpacing.m),
       // One button, said once: the chip's own text is left out.
       child: Semantics(
         button: true,

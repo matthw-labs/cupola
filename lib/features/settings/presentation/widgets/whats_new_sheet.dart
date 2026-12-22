@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_identity.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -11,7 +12,7 @@ Future<void> showWhatsNewSheet(BuildContext context, List<String> lines) {
   return AppBottomSheet.show<void>(
     context: context,
     title: "What's new in $kAppRelease",
-    icon: Icons.auto_awesome_rounded,
+    icon: Symbols.auto_awesome_rounded,
     builder: (_) => WhatsNewBody(lines: lines),
   );
 }
@@ -48,7 +49,7 @@ class WhatsNewBody extends StatelessWidget {
       children: [
         for (final line in lines)
           Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            padding: const EdgeInsets.only(bottom: AppSpacing.m),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -68,12 +69,12 @@ class WhatsNewBody extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 Expanded(child: Text(line, style: style)),
               ],
             ),
           ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Done'),

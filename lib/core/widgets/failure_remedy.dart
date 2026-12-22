@@ -213,7 +213,7 @@ ButtonStyle remedyFillStyle(
     visualDensity: VisualDensity.standard,
     minimumSize: Size(compact ? 56 : 64, DesignTokens.sizeButtonM),
     padding: compact
-        ? const EdgeInsets.symmetric(horizontal: AppSpacing.md)
+        ? const EdgeInsets.symmetric(horizontal: AppSpacing.l)
         : null,
   );
 }
@@ -290,5 +290,5 @@ ButtonStyle retryInkStyle(ColorScheme colorScheme) => TextButton.styleFrom(
   // measured 40.
   visualDensity: VisualDensity.standard,
   minimumSize: const Size(56, 44),
-  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
 );

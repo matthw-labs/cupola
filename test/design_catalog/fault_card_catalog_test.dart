@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/image_utils.dart';
@@ -42,7 +43,7 @@ class _Fill extends StatelessWidget {
   );
 }
 
-const _poster = HomeRowArt.large(posterUrl: '', icon: Icons.movie_outlined);
+const _poster = HomeRowArt.large(posterUrl: '', icon: Symbols.movie_rounded);
 
 FaultCard _stuck({bool divided = false}) => FaultCard(
   headline: 'Big Buck Bunny is stuck at 47%',
@@ -189,7 +190,7 @@ void main() {
               why:
                   'Found matching series via grab history, but release was '
                   'matched to series by ID. Automatic import is not possible.',
-              art: HomeRowArt.large(posterUrl: '', icon: Icons.tv_outlined),
+              art: HomeRowArt.large(posterUrl: '', icon: Symbols.tv_rounded),
               primary: _Fill('Review 18'),
             ),
           ],
@@ -353,7 +354,7 @@ void main() {
               source: 'TrueNAS · pool tank',
               art: const HomeRowArt.large(
                 posterUrl: '',
-                icon: Icons.storage_rounded,
+                icon: Symbols.storage_rounded,
               ),
               running: (
                 text: 'Scrubbing tank · 2% · about 9\u00A0h left',
@@ -506,14 +507,14 @@ Widget _rows() => ActivitySlab(
     const FaultCard.row(
       headline: '18 downloads need a manual import',
       source: 'Sonarr · Cosmos Laundromat',
-      art: HomeRowArt.large(posterUrl: '', icon: Icons.tv_outlined),
+      art: HomeRowArt.large(posterUrl: '', icon: Symbols.tv_rounded),
       primary: _Fill('Review 18'),
       divided: true,
     ),
     FaultCard.row(
       headline: 'Disk sdd reports 8 uncorrectable errors',
       source: 'TrueNAS · pool tank',
-      art: const HomeRowArt.large(posterUrl: '', icon: Icons.storage_rounded),
+      art: const HomeRowArt.large(posterUrl: '', icon: Symbols.storage_rounded),
       primary: const _Fill('Start scrub'),
       secondary: [(label: 'Open alert', onPressed: () {}, semanticLabel: null)],
       divided: true,

@@ -1,0 +1,48 @@
+[
+  {
+    "Id": 1,
+    "Name": "pt-media",
+    "Type": 2,
+    "EndpointId": 2,
+    "EntryPoint": "docker-compose.yml",
+    "Env": [],
+    "Status": 1,
+    "CreationDate": 1797887583,
+    "UpdateDate": 1797887686,
+    "AutoUpdate": null,
+    "GitConfig": null,
+    "DeploymentStatus": [
+      {
+        "Status": 3,
+        "Time": 1797887686
+      },
+      {
+        "Status": 1,
+        "Time": 1797887688
+      }
+    ]
+  },
+  {
+    "Id": 2,
+    "Name": "pt-lab",
+    "Type": 2,
+    "EndpointId": 2,
+    "EntryPoint": "docker-compose.yml",
+    "Env": [],
+    "Status": 1,
+    "CreationDate": 1797887584,
+    "UpdateDate": 0,
+    "AutoUpdate": null,
+    "GitConfig": null,
+    "DeploymentStatus": [
+      {
+        "Status": 3,
+        "Time": 1797887584
+      },
+      {
+        "Status": 1,
+        "Time": 1797887584
+      }
+    ]
+  }
+]

@@ -13,6 +13,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/utils/parallel_reads.dart';
 import 'package:cupola/core/api/base_arr_service.dart';
@@ -194,14 +195,14 @@ final radarrRecentlyAddedProvider =
 /// upgrades ends up wearing the same amber as a broken import.
 enum RadarrAttentionKind implements ArrAttentionKind {
   /// Radarr grabbed the release and could not move it into the library.
-  importFailed(StatusTone.warning, Icons.file_download_off_rounded),
+  importFailed(StatusTone.warning, Symbols.file_download_off_rounded),
 
   /// The transfer is not moving. A fault: the user did not ask for this.
-  stalled(StatusTone.warning, Icons.sync_problem_rounded),
+  stalled(StatusTone.warning, Symbols.sync_problem_rounded),
 
   /// Files on disk below the configured quality cutoff. Backlog, so neutral:
   /// nothing is broken, there is simply work outstanding.
-  belowCutoff(StatusTone.neutral, Icons.upgrade_rounded);
+  belowCutoff(StatusTone.neutral, Symbols.upgrade_rounded);
 
   const RadarrAttentionKind(this.tone, this.icon);
 

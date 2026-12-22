@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // ignore: implementation_imports
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/providers/navigation_refresh_provider.dart';
@@ -85,7 +86,7 @@ MediaBulk<String> _bulk(
     actions: [
       MediaBulkAction<String>(
         label: 'Search',
-        icon: Icons.search_rounded,
+        icon: Symbols.search_rounded,
         prepare: (context, titles) async {
           asked.prepared++;
           return MediaBulkJob<String>(
@@ -100,7 +101,7 @@ MediaBulk<String> _bulk(
       ),
       MediaBulkAction<String>(
         label: 'Remove',
-        icon: Icons.delete_outline_rounded,
+        icon: Symbols.delete_rounded,
         shownOnly: true,
         // Backs out of what it asks, unless the test lets it run.
         prepare: (context, titles) async {
@@ -194,23 +195,23 @@ class _Shell extends StatelessWidget {
           onDestinationSelected: tapped.add,
           destinations: const [
             FloatingNavDestination(
-              icon: Icons.home_outlined,
-              selectedIcon: Icons.home_rounded,
+              icon: Symbols.home_rounded,
+              selectedIcon: Symbols.home_rounded,
               label: 'Home',
             ),
             FloatingNavDestination(
-              icon: Icons.explore_outlined,
-              selectedIcon: Icons.explore_rounded,
+              icon: Symbols.explore_rounded,
+              selectedIcon: Symbols.explore_rounded,
               label: 'Discover',
             ),
             FloatingNavDestination(
-              icon: Icons.monitor_heart_outlined,
-              selectedIcon: Icons.monitor_heart_rounded,
+              icon: Symbols.monitor_heart_rounded,
+              selectedIcon: Symbols.monitor_heart_rounded,
               label: 'Activity',
             ),
             FloatingNavDestination(
-              icon: Icons.layers_outlined,
-              selectedIcon: Icons.layers_rounded,
+              icon: Symbols.layers_rounded,
+              selectedIcon: Symbols.layers_rounded,
               label: 'Stack',
             ),
           ],
@@ -718,7 +719,7 @@ void main() {
       final rect = tester.getRect(_bar);
       expect(
         760 - rect.bottom,
-        AppSpacing.xl,
+        AppSpacing.x2l,
         reason: 'a rail layout has no navigation bar to stand where',
       );
       expect(rect.height, FloatingNavBarMetrics.barHeight);

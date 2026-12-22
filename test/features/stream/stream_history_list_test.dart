@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/widgets.dart';
@@ -13,7 +14,7 @@ StreamHistoryItem _item(String title, DateTime? at) => StreamHistoryItem(
   title: title,
   detail: '',
   at: at,
-  icon: Icons.play_circle_outline_rounded,
+  icon: Symbols.play_circle_rounded,
   tone: StatusTone.neutral,
 );
 

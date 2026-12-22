@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -41,7 +42,7 @@ Future<double> _firstRowLeft(
               service: ServiceKey.radarr,
               value: const AsyncData(['first']),
               serviceName: 'Radarr',
-              emptyIcon: Icons.inbox_rounded,
+              emptyIcon: Symbols.inbox_rounded,
               emptyTitle: 'Nothing here',
               emptyMessage: 'Nothing to show.',
               onRetry: () {},
@@ -70,8 +71,8 @@ void main() {
           tab: ServiceTab.queue,
         );
 
-        expect(left, AppBreakpoints.wellInset(width) + AppSpacing.lg);
-        expect(left, greaterThan(AppSpacing.lg));
+        expect(left, AppBreakpoints.wellInset(width) + AppSpacing.gutter);
+        expect(left, greaterThan(AppSpacing.gutter));
       },
     );
 
@@ -82,7 +83,7 @@ void main() {
         tab: ServiceTab.queue,
       );
 
-      expect(left, AppSpacing.lg);
+      expect(left, AppSpacing.gutter);
     });
 
     testWidgets('a tab that is a wall keeps its rows at the gutter', (
@@ -94,7 +95,7 @@ void main() {
         tab: ServiceTab.library,
       );
 
-      expect(left, AppSpacing.lg);
+      expect(left, AppSpacing.gutter);
     });
   });
 }

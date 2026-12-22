@@ -327,7 +327,7 @@ void main() {
         // A hosted screen reserves the phone's band and bar, whatever window it
         // is in. On the desktop the band is not drawn, so the first line must
         // land under the bar, not 56pt lower, where the band would be: and
-        // `AppSpacing.md` below the bar's edge, so the opaque header does not
+        // `AppSpacing.l` below the bar's edge, so the opaque header does not
         // sit glued to the first line.
         await _onPlatform(TargetPlatform.macOS, () async {
           await tester.pumpWidget(
@@ -362,7 +362,7 @@ void main() {
 
           expect(
             tester.getTopLeft(find.text('first line')).dy,
-            ServiceTabBar.height + AppSpacing.md,
+            ServiceTabBar.height + AppSpacing.l,
           );
         });
       },

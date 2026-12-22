@@ -54,19 +54,12 @@ void main() {
     await harness.settle(tester);
 
     // Drawn a part at a time, each with its dot, so a phone breaks the line
-    // only between them. The third, Lidarr, is counted, not named: a band
-    // header is not a list. What is not set up is said apart, never as one
-    // of the others.
-    for (final part in [
-      '2 of 5 clean\u00A0·',
-      'Radarr needs you\u00A0·',
-      'Sonarr needs you\u00A0·',
-    ]) {
-      expect(find.text(part), findsOneWidget, reason: part);
-    }
-    // The last part of the line is the count of the others, with no dot after
-    // it. A service not set up is in no band line.
-    expect(find.text('1 other'), findsOneWidget);
+    // only between them. The three that need you are said in one clause, the
+    // first named and the rest counted: a band header is not a list. What is
+    // not set up is said apart, never as one of the others.
+    expect(find.text('2 of 5 clean\u00A0·'), findsOneWidget);
+    // The last part of the line has no dot after it.
+    expect(find.text('Radarr and 2 others need you'), findsOneWidget);
     expect(find.textContaining('not set up'), findsNothing);
 
     await harness.unmount(tester);

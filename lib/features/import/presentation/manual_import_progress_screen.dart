@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/lifecycle/gated_poll.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -77,7 +78,7 @@ class _ManualImportProgressScreenState
             ImportStationBar(service: widget.service, activeIndex: 2),
             if (command == null)
               AppEmptyState(
-                icon: Icons.downloading_rounded,
+                icon: Symbols.downloading_rounded,
                 title: 'Import has not started',
                 message: 'Go back and confirm selected files to begin.',
                 accentColor: widget.service.accent,
@@ -95,7 +96,7 @@ class _ManualImportProgressScreenState
                   item: item,
                   command: command,
                 ),
-              const SizedBox(height: AppSpacing.xl),
+              const SizedBox(height: AppSpacing.x2l),
             ],
           ],
         ),
@@ -125,10 +126,10 @@ class _CommandCard extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.gutter,
       ),
       child: AppCard.elevated(
         accentColor: service.accent,
@@ -156,7 +157,7 @@ class _CommandCard extends StatelessWidget {
                     StatusBadge(info: info),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.gutter),
                 Row(
                   children: [
                     Expanded(
@@ -177,7 +178,7 @@ class _CommandCard extends StatelessWidget {
                   ],
                 ),
                 if (command.message?.isNotEmpty == true) ...[
-                  const SizedBox(height: AppSpacing.md),
+                  const SizedBox(height: AppSpacing.l),
                   Text(
                     command.message!,
                     style: theme.textTheme.bodySmall?.copyWith(
@@ -186,23 +187,25 @@ class _CommandCard extends StatelessWidget {
                   ),
                 ],
                 if (command.exception?.isNotEmpty == true) ...[
-                  const SizedBox(height: AppSpacing.md),
+                  const SizedBox(height: AppSpacing.l),
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    decoration: BoxDecoration(
+                    padding: const EdgeInsets.all(AppSpacing.l),
+                    decoration: ShapeDecoration(
                       color: tone.withValues(alpha: 0.1),
-                      borderRadius: AppRadius.borderRadiusSm,
+                      shape: RoundedSuperellipseBorder(
+                        borderRadius: AppRadius.borderRadiusChip,
+                      ),
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Icon(
-                          Icons.error_outline_rounded,
+                          Symbols.error_rounded,
                           size: DesignTokens.sizeIconXs,
                           color: tone,
                         ),
-                        const SizedBox(width: AppSpacing.sm),
+                        const SizedBox(width: AppSpacing.m),
                         Expanded(
                           child: Text(
                             command.exception!,
@@ -265,15 +268,15 @@ class _HistoryNote extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.gutter,
       ),
       child: Row(
         children: [
           Icon(
-            Icons.info_outline_rounded,
+            Symbols.info_rounded,
             size: DesignTokens.sizeIconXs,
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -313,15 +316,15 @@ class _SubmittedFileRow extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.m,
       ),
       child: AppCard.filled(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.md,
+          horizontal: AppSpacing.l,
+          vertical: AppSpacing.l,
         ),
         child: Row(
           children: [
@@ -330,9 +333,11 @@ class _SubmittedFileRow extends StatelessWidget {
                 width: 36,
                 height: 36,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: tone.withValues(alpha: 0.14),
-                  borderRadius: AppRadius.borderRadiusSm,
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: AppRadius.borderRadiusChip,
+                  ),
                 ),
                 child: command.isActive
                     ? SizedBox.square(
@@ -344,14 +349,14 @@ class _SubmittedFileRow extends StatelessWidget {
                       )
                     : Icon(
                         command.isFailure
-                            ? Icons.close_rounded
-                            : Icons.check_rounded,
+                            ? Symbols.close_rounded
+                            : Symbols.check_rounded,
                         size: DesignTokens.sizeIcon,
                         color: tone,
                       ),
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -416,10 +421,10 @@ class _TrackButtons extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         AppSpacing.xs,
-        AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.m,
       ),
       child: Row(
         children: [
@@ -428,7 +433,7 @@ class _TrackButtons extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: submitting ? null : () => context.pop(),
                 icon: const Icon(
-                  Icons.chevron_left_rounded,
+                  Symbols.chevron_left_rounded,
                   size: DesignTokens.sizeIcon,
                 ),
                 label: const Text('Back to review'),
@@ -440,7 +445,7 @@ class _TrackButtons extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
           ],
           Expanded(
             child: FilledButton.icon(
@@ -454,7 +459,7 @@ class _TrackButtons extends StatelessWidget {
                       ),
                     )
                   : Icon(
-                      failed ? Icons.refresh_rounded : Icons.done_rounded,
+                      failed ? Symbols.refresh_rounded : Symbols.done_rounded,
                       size: DesignTokens.sizeIcon,
                     ),
               label: Text(failed ? 'Retry' : 'Done'),

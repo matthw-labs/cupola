@@ -5,6 +5,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -59,10 +60,12 @@ class DownloadHero extends StatelessWidget {
       height: width * 1.5,
       child: url == null || url.isEmpty
           ? DecoratedBox(
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: room.fillQuiet,
-                borderRadius: BorderRadius.circular(AppRadius.poster),
-                border: Border.all(color: room.hair),
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.poster),
+                  side: BorderSide(color: room.hair),
+                ),
               ),
               child: Icon(icon, size: width * 0.32, color: room.inkSecondary),
             )
@@ -91,7 +94,7 @@ class DownloadHero extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           poster,
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           words,
         ],
       );
@@ -100,7 +103,7 @@ class DownloadHero extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         poster,
-        const SizedBox(width: AppSpacing.lg),
+        const SizedBox(width: AppSpacing.gutter),
         Expanded(child: words),
       ],
     );
@@ -182,7 +185,7 @@ class DownloadReadout extends StatelessWidget {
             children: [
               if (figureText != null) ...[
                 figureText,
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
               ],
               Flexible(child: wordText),
             ],
@@ -228,7 +231,7 @@ class DownloadReadout extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: AppSpacing.xxs),
+              const SizedBox(height: AppSpacing.x2s),
               Text(
                 rateTraceCaption(watched!),
                 style: AppType.caption.copyWith(color: room.inkTertiary),
@@ -238,7 +241,7 @@ class DownloadReadout extends StatelessWidget {
         );
 
     return ActivitySlab(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.gutter),
       children: [
         LayoutBuilder(
           builder: (context, box) {
@@ -251,7 +254,7 @@ class DownloadReadout extends StatelessWidget {
                   children: [
                     figure,
                     if (paceArea != null) ...[
-                      const SizedBox(height: AppSpacing.xxs),
+                      const SizedBox(height: AppSpacing.x2s),
                       paceArea,
                     ],
                   ],
@@ -266,7 +269,7 @@ class DownloadReadout extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(child: head),
-                  const SizedBox(width: AppSpacing.lg),
+                  const SizedBox(width: AppSpacing.gutter),
                   traceBox(width: 160, height: 40),
                 ],
               );
@@ -275,20 +278,20 @@ class DownloadReadout extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 head,
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.l),
                 traceBox(width: box.maxWidth, height: 36),
               ],
             );
           },
         ),
         if (progress case final progress?) ...[
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           ExcludeSemantics(
             child: _Bar(value: progress, color: tone),
           ),
         ],
         if (steps.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           DownloadSteps(steps: steps),
         ],
       ],
@@ -309,8 +312,8 @@ class _Bar extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(3),
+  Widget build(BuildContext context) => ClipRSuperellipse(
+    borderRadius: BorderRadius.circular(AppRadius.hair),
     child: LinearProgressIndicator(
       value: value.clamp(0, 1).toDouble(),
       minHeight: 6,
@@ -400,7 +403,7 @@ class DownloadSteps extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      const gap = AppSpacing.sm;
+      const gap = AppSpacing.m;
       final perLine = downloadStacked(context)
           ? 1
           : (box.maxWidth + gap) / (_least + gap) >= steps.length
@@ -435,7 +438,7 @@ class _StepTile extends StatelessWidget {
         statusToneColor(scheme, tone, surface: room.slab);
     final glyph = switch (step.state) {
       DownloadStepState.done => Icon(
-        Icons.check_circle_rounded,
+        Symbols.check_circle_rounded,
         size: DesignTokens.sizeIconS,
         color: tone(StatusTone.success),
       ),
@@ -449,7 +452,7 @@ class _StepTile extends StatelessWidget {
         ),
       ),
       DownloadStepState.stopped => Icon(
-        Icons.pause_circle_rounded,
+        Symbols.pause_circle_rounded,
         size: DesignTokens.sizeIconS,
         color: room.inkSecondary,
       ),
@@ -462,7 +465,7 @@ class _StepTile extends StatelessWidget {
         ),
       ),
       DownloadStepState.fault => Icon(
-        Icons.warning_rounded,
+        Symbols.warning_rounded,
         size: DesignTokens.sizeIconXs,
         color: tone(StatusTone.warning),
       ),
@@ -487,10 +490,12 @@ class _StepTile extends StatelessWidget {
       label: [step.name, step.detail, ?spokenState].join(', '),
       child: ExcludeSemantics(
         child: Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            border: Border.all(color: room.hair),
+          padding: const EdgeInsets.all(AppSpacing.l),
+          decoration: ShapeDecoration(
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(AppRadius.control),
+              side: BorderSide(color: room.hair),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -509,7 +514,7 @@ class _StepTile extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.xxs),
+              const SizedBox(height: AppSpacing.x2s),
               detail,
             ],
           ),
@@ -545,7 +550,7 @@ class DownloadFacts extends StatelessWidget {
               label: [fact.label, fact.value, ?fact.address].join(', '),
               child: ExcludeSemantics(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
                   child: _fact(fact, room, stacked: stacked),
                 ),
               ),
@@ -583,7 +588,7 @@ class DownloadFacts extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           label,
-          const SizedBox(height: AppSpacing.xxs),
+          const SizedBox(height: AppSpacing.x2s),
           value,
         ],
       );
@@ -593,7 +598,7 @@ class DownloadFacts extends StatelessWidget {
       textBaseline: TextBaseline.alphabetic,
       children: [
         label,
-        const SizedBox(width: AppSpacing.lg),
+        const SizedBox(width: AppSpacing.gutter),
         Expanded(child: value),
       ],
     );

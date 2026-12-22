@@ -51,7 +51,7 @@ class HomeDiscoverShelfModule extends ConsumerWidget {
       );
     }
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.lg),
+      padding: const EdgeInsets.only(top: AppSpacing.gutter),
       child: DiscoverCarousel(
         title: 'Trending this week',
         sectionId: 'home_shelf',

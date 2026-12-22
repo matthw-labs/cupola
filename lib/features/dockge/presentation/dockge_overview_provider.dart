@@ -41,6 +41,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/providers/provider_retry.dart';
 import 'package:cupola/core/status/media_status.dart';
@@ -244,7 +245,7 @@ List<DockgeIdleGroup> dockgeIdleGroups(List<DockgeStack> stacks) {
     if (stopped.isNotEmpty)
       DockgeIdleGroup(
         tone: StatusTone.neutral,
-        icon: Icons.stop_circle_outlined,
+        icon: Symbols.stop_circle_rounded,
         headline: stopped.length == 1
             ? '1 stack is stopped'
             : '${stopped.length} stacks are stopped',
@@ -261,7 +262,7 @@ List<DockgeIdleGroup> dockgeIdleGroups(List<DockgeStack> stacks) {
     if (inactive.isNotEmpty)
       DockgeIdleGroup(
         tone: StatusTone.neutral,
-        icon: Icons.pause_circle_outline_rounded,
+        icon: Symbols.pause_circle_rounded,
         headline: inactive.length == 1
             ? '1 stack is inactive'
             : '${inactive.length} stacks are inactive',
@@ -277,7 +278,7 @@ List<DockgeIdleGroup> dockgeIdleGroups(List<DockgeStack> stacks) {
     if (unknown.isNotEmpty)
       DockgeIdleGroup(
         tone: StatusTone.neutral,
-        icon: Icons.help_outline_rounded,
+        icon: Symbols.help_rounded,
         headline: unknown.length == 1
             ? '1 stack reports no state'
             : '${unknown.length} stacks report no state',

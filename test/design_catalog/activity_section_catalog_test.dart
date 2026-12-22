@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
@@ -52,15 +53,15 @@ class _Pills extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Wrap(
-    spacing: AppSpacing.sm,
-    runSpacing: AppSpacing.sm,
+    spacing: AppSpacing.m,
+    runSpacing: AppSpacing.m,
     children: [
       IntrinsicWidth(
         child: SelectionPill(
           label: state ?? 'Any state',
           selected: state != null,
           onTap: () {},
-          trailing: Icons.expand_more_rounded,
+          trailing: Symbols.expand_more_rounded,
         ),
       ),
       IntrinsicWidth(
@@ -68,7 +69,7 @@ class _Pills extends StatelessWidget {
           label: person ?? 'Anyone',
           selected: person != null,
           onTap: () {},
-          trailing: Icons.expand_more_rounded,
+          trailing: Symbols.expand_more_rounded,
         ),
       ),
       if (state != null || person != null)
@@ -85,7 +86,7 @@ class _Empty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+    padding: const EdgeInsets.symmetric(vertical: AppSpacing.gutter),
     child: Text(
       'No requests match these filters.',
       textAlign: TextAlign.center,

@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/features/deluge/presentation/deluge_overview_screen.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_overview_screen.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_overview_screen.dart';
 import 'package:cupola/features/sabnzbd/domain/models/sabnzbd_models.dart';
@@ -30,6 +31,7 @@ void main() {
       Profiles.p1
           .withConnection(WorldConnections.qbittorrent)
           .withConnection(WorldConnections.transmission)
+          .withConnection(WorldConnections.deluge)
           .withConnection(WorldConnections.sabnzbd)
           .withConnection(WorldConnections.nzbget),
     ),
@@ -170,6 +172,19 @@ void main() {
         width: 390,
         height: 960,
         id: 'nzbget-overview-disk',
+      ),
+      CatalogScene(
+        'Deluge Overview',
+        (_) => _room(ServiceKey.deluge, const DelugeOverviewScreen()),
+        width: 390,
+        height: 650,
+      ),
+      CatalogScene(
+        'Deluge Overview · labels, the session totals and what finished today',
+        (_) => _room(ServiceKey.deluge, const DelugeOverviewScreen()),
+        width: 390,
+        height: 1500,
+        id: 'deluge-overview-session',
       ),
     ],
   );

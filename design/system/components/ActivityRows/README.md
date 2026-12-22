@@ -23,7 +23,7 @@ The remedy of a stuck download is in Needs you, once: the row only shows where i
 
 ## Anatomy
 
-- Frame: `AppSpacing.md` above and below, the art (`HomeRowArt.large`, 44 × 66: the title's poster, or the plate of the service when there is none), `AppSpacing.md`, then the lines. A hairline over the row when it follows another (`divided`).
+- Frame: `AppSpacing.l` above and below, the art (`HomeRowArt.large`, 44 × 66: the title's poster, or the plate of the service when there is none), `AppSpacing.l`, then the lines. A hairline over the row when it follows another (`divided`).
 - Title: `AppType.row` in the ink: one line on a download (three at a large reading size), two on a history record.
 - Machine line: the release a download is, or the file an import became, in `AppType.mono` in `inkSecondary`, one line that fades rather than ellipsising. Only when it is not the title again. It is a machine's spelling and keeps the mono face.
 - **Download, moving**: the route (`Radarr → qBittorrent`, `Radarr 4K → SABnzbd` on a second connection of the arr, the client alone for a transfer no arr asked for) in `AppType.meta` in `inkSecondary`, and at the end of the same line the value in the info tone (`88% · 1 min`, weight 600, tabular). Under it a 4pt bar in the same tone over the track fill; under the bar, at its end, the speed (`12.1 MB/s`) in `meta`.
@@ -44,7 +44,7 @@ At a large reading size (a text scale of 1.3 and over) a download's route and it
 
 ## What a row opens
 
-- A download opens its own page ([DownloadDetail](../DownloadDetail/README.md), `openDownload`), pushed over the view it was opened from, so Back returns to it; from there the title's page, or a transfer's client. On a tablet the page opens beside the list, and the row it was opened from wears the selection: the room's strong fill behind it, reaching `AppSpacing.sm` into the slab's inset with `AppRadius.md` corners, as a selected search row's, and `selected` to a screen reader (`ActivityRowFrame(selected:)`).
+- A download opens its own page ([DownloadDetail](../DownloadDetail/README.md), `openDownload`), pushed over the view it was opened from, so Back returns to it; from there the title's page, or a transfer's client. On a tablet the page opens beside the list, and the row it was opened from wears the selection: the room's strong fill behind it, reaching `AppSpacing.m` into the slab's inset with `AppRadius.control` corners, as a selected search row's, and `selected` to a screen reader (`ActivityRowFrame(selected:)`).
 - A history record opens the title's page in its arr, the same way.
 - A request opens the title's page (`openMyRequest`).
 

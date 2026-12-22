@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/sabnzbd/data/sabnzbd_client.dart';
@@ -136,7 +137,7 @@ void main() {
     expect(find.textContaining('0\u00A0B'), findsOneWidget);
     expect(find.textContaining('· —\u00A0· Missing articles'), findsOneWidget);
 
-    final icon = tester.widget<Icon>(find.byIcon(Icons.error_outline_rounded));
+    final icon = tester.widget<Icon>(find.byIcon(Symbols.error_rounded));
     final colorScheme = Theme.of(
       tester.element(find.byType(SabnzbdHistoryScreen)),
     ).colorScheme;

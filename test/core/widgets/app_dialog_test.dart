@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/app_dialog.dart';
@@ -103,7 +104,7 @@ void main() {
           theme,
           (context) => showAppConfirmDialog(
             context: context,
-            icon: Icons.delete_outline_rounded,
+            icon: Symbols.delete_rounded,
             title: 'Delete Nosferatu?',
             message: 'This will remove this movie from Radarr.',
             confirmLabel: 'Delete movie',
@@ -138,7 +139,7 @@ void main() {
         // The glyph is plain title ink, and the confirm is the theme's own
         // button: no style of its own to paint anything with.
         expect(
-          tester.widget<Icon>(find.byIcon(Icons.delete_outline_rounded)).color,
+          tester.widget<Icon>(find.byIcon(Symbols.delete_rounded)).color,
           theme.colorScheme.onSurface,
         );
         expect(
@@ -146,8 +147,8 @@ void main() {
           isNull,
         );
         // No banner, no warning glyph: the sentence is the subtitle's.
-        expect(find.byIcon(Icons.warning_rounded), findsNothing);
-        expect(find.byIcon(Icons.warning_amber_rounded), findsNothing);
+        expect(find.byIcon(Symbols.warning_rounded), findsNothing);
+        expect(find.byIcon(Symbols.warning_amber_rounded), findsNothing);
         expect(
           find.text(
             'Deletes the downloaded files from disk. This cannot be undone.',
@@ -164,7 +165,7 @@ void main() {
           theme,
           (context) => showAppTypedConfirmDialog(
             context,
-            icon: Icons.power_settings_new_rounded,
+            icon: Symbols.power_settings_new_rounded,
             title: 'Shut down nas?',
             message: 'Everything on this host stops.',
             phrase: 'nas',
@@ -181,7 +182,7 @@ void main() {
           tester.widget<FilledButton>(find.byType(FilledButton)).style,
           isNull,
         );
-        expect(find.byIcon(Icons.warning_amber_rounded), findsNothing);
+        expect(find.byIcon(Symbols.warning_amber_rounded), findsNothing);
       });
     });
   }

@@ -10,6 +10,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/fault_band.dart';
 import 'package:cupola/core/widgets/fault_note.dart';
@@ -99,10 +100,7 @@ void main() {
       matching: find.byType(FaultNote),
     );
     expect(
-      find.descendant(
-        of: note,
-        matching: find.byIcon(Icons.error_outline_rounded),
-      ),
+      find.descendant(of: note, matching: find.byIcon(Symbols.error_rounded)),
       findsOne,
     );
 
@@ -113,7 +111,7 @@ void main() {
           of: _inArrived(find.text('Lidarr did not answer.')),
           matching: find.byType(FaultNote),
         ),
-        matching: find.byIcon(Icons.error_outline_rounded),
+        matching: find.byIcon(Symbols.error_rounded),
       ),
       findsOne,
     );

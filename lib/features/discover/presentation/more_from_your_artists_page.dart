@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -92,7 +93,7 @@ class _Albums extends ConsumerWidget {
         );
       }
       return ListView(
-        padding: EdgeInsets.only(top: AppSpacing.sm, bottom: bottom),
+        padding: EdgeInsets.only(top: AppSpacing.m, bottom: bottom),
         children: const [ShimmerList(itemCount: 6, itemHeight: 76)],
       );
     }
@@ -105,7 +106,7 @@ class _Albums extends ConsumerWidget {
           children: const [
             PageTitle('More from your artists'),
             AppEmptyState(
-              icon: Icons.album_outlined,
+              icon: Symbols.album_rounded,
               title: 'Nothing left to find',
               message:
                   'Every album by your artists is monitored or on disk. '
@@ -155,7 +156,7 @@ class _Albums extends ConsumerWidget {
               final LidarrArtist artist => SearchHeading(
                 artist.artistName,
                 count: albumsOf[artist.id],
-                top: index == 1 ? AppSpacing.xs : AppSpacing.xl,
+                top: index == 1 ? AppSpacing.xs : AppSpacing.x2l,
               ),
               final LidarrAlbum album => _AlbumRow(
                 album: album,

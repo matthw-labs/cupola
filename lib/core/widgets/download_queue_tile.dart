@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -218,7 +219,7 @@ class DownloadQueueTile extends StatelessWidget {
         padding: _inGroup
             ? EdgeInsets.zero
             : const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
+                horizontal: AppSpacing.gutter,
                 vertical: AppSpacing.xs,
               ),
         // In a group the selection plate is [_SelectionBleed]'s: it is drawn
@@ -237,8 +238,8 @@ class DownloadQueueTile extends StatelessWidget {
                 : surface,
             shape: _inGroup
                 ? null
-                : RoundedRectangleBorder(
-                    borderRadius: AppRadius.borderRadiusMd,
+                : RoundedSuperellipseBorder(
+                    borderRadius: AppRadius.borderRadiusControl,
                     side: BorderSide(
                       color: selected
                           ? accent.withValues(alpha: 0.4)
@@ -256,8 +257,8 @@ class DownloadQueueTile extends StatelessWidget {
               onLongPress: onLongPress,
               child: Padding(
                 padding: _inGroup
-                    ? const EdgeInsets.only(bottom: AppSpacing.md)
-                    : const EdgeInsets.all(AppSpacing.md),
+                    ? const EdgeInsets.only(bottom: AppSpacing.l)
+                    : const EdgeInsets.all(AppSpacing.l),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -271,7 +272,7 @@ class DownloadQueueTile extends StatelessWidget {
                             // at a large text size, used to leave the name six
                             // letters and the chip "Downloa…".
                             child: BesideOrBelow(
-                              gap: AppSpacing.sm,
+                              gap: AppSpacing.m,
                               minLead: 10 * titleEm,
                               lead: Text(
                                 title,
@@ -294,7 +295,7 @@ class DownloadQueueTile extends StatelessWidget {
                                         surface: surface,
                                       ),
                                     ),
-                                    const SizedBox(width: AppSpacing.sm),
+                                    const SizedBox(width: AppSpacing.m),
                                   ],
                                   Text(
                                     percentage == null
@@ -320,7 +321,7 @@ class DownloadQueueTile extends StatelessWidget {
                     if (progress != null) ...[
                       const SizedBox(height: AppSpacing.xs),
                       ExcludeSemantics(
-                        child: ClipRRect(
+                        child: ClipRSuperellipse(
                           borderRadius: AppRadius.borderRadiusXs,
                           child: LinearProgressIndicator(
                             value: progress!.clamp(0, 1),
@@ -370,7 +371,7 @@ class DownloadQueueTile extends StatelessWidget {
                         child: Row(
                           children: [
                             for (var i = 0; i < metrics.length; i++) ...[
-                              if (i > 0) const SizedBox(width: AppSpacing.md),
+                              if (i > 0) const SizedBox(width: AppSpacing.l),
                               Flexible(
                                 child: _Metric(
                                   metric: metrics[i],
@@ -463,15 +464,17 @@ class _SelectionBleed extends StatelessWidget {
       fit: StackFit.passthrough,
       children: [
         Positioned(
-          left: -AppSpacing.sm,
-          right: -AppSpacing.sm,
-          top: -AppSpacing.sm,
-          bottom: AppSpacing.md - AppSpacing.sm,
+          left: -AppSpacing.m,
+          right: -AppSpacing.m,
+          top: -AppSpacing.m,
+          bottom: AppSpacing.l - AppSpacing.m,
           child: DecoratedBox(
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: Color.alphaBlend(accent.withValues(alpha: 0.08), surface),
-              borderRadius: AppRadius.borderRadiusMd,
-              border: Border.all(color: accent.withValues(alpha: 0.4)),
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+                side: BorderSide(color: accent.withValues(alpha: 0.4)),
+              ),
             ),
           ),
         ),
@@ -502,7 +505,9 @@ class _MaybeInk extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       onLongPress: onLongPress,
-      borderRadius: AppRadius.borderRadiusMd,
+      customBorder: RoundedSuperellipseBorder(
+        borderRadius: AppRadius.borderRadiusControl,
+      ),
       excludeFromSemantics: true,
       child: child,
     );
@@ -659,7 +664,7 @@ class DownloadQueueActionsMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PopupMenuButton<DownloadQueueCommand>(
-      icon: const Icon(Icons.more_vert_rounded, size: DesignTokens.sizeIcon),
+      icon: const Icon(Symbols.more_vert_rounded, size: DesignTokens.sizeIcon),
       tooltip: 'Actions for $subject',
       onSelected: onCommand,
       itemBuilder: (context) => [

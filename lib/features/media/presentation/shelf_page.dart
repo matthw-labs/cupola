@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_elevation.dart';
@@ -133,7 +134,7 @@ class ShelfPage extends StatelessWidget {
     final top = MediaQuery.paddingOf(context).top;
     final page = LayoutBuilder(
       builder: (context, box) {
-        final column = (box.maxWidth - 2 * AppSpacing.lg).clamp(
+        final column = (box.maxWidth - 2 * AppSpacing.gutter).clamp(
           0.0,
           AppBreakpoints.readingWell,
         );
@@ -146,12 +147,12 @@ class ShelfPage extends StatelessWidget {
             SliverPadding(
               padding: EdgeInsets.fromLTRB(
                 gutter,
-                top + AppSpacing.md,
+                top + AppSpacing.l,
                 gutter,
                 // Clear of the floating bar, which grows with the reading
                 // size; where there is none, a margin.
                 math.max(
-                  AppSpacing.xxxl,
+                  AppSpacing.x4l,
                   FloatingNavBarMetrics.getScrollViewBottomPadding(context),
                 ),
               ),
@@ -163,7 +164,7 @@ class ShelfPage extends StatelessWidget {
                   ),
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.md),
+                      padding: const EdgeInsets.only(top: AppSpacing.l),
                       child: _bannered
                           ? ShelfBanner(
                               name: name,
@@ -197,7 +198,7 @@ class ShelfPage extends StatelessWidget {
             final onMore? => Builder(
               builder: (plate) => MediaPlate(
                 label: moreLabel ?? 'More actions',
-                icon: Icons.more_horiz_rounded,
+                icon: Symbols.more_horiz_rounded,
                 onTap: () => onMore(plate),
               ),
             ),
@@ -320,13 +321,13 @@ class ShelfIdentity extends StatelessWidget {
           ),
         ],
         if (summary.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Row(
             children: [
               if (tally case final tally?
                   when tally.of > 0 && tally.of <= maxDots) ...[
                 ExcludeSemantics(child: _TallyDots(tally: tally)),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
               ],
               Flexible(
                 child: Text(
@@ -346,7 +347,7 @@ class ShelfIdentity extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           disc,
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           words,
         ],
       );
@@ -354,7 +355,7 @@ class ShelfIdentity extends StatelessWidget {
     return Row(
       children: [
         disc,
-        const SizedBox(width: AppSpacing.lg),
+        const SizedBox(width: AppSpacing.gutter),
         Expanded(child: words),
       ],
     );
@@ -432,12 +433,14 @@ class ShelfBanner extends StatelessWidget {
       still = AspectRatio(
         aspectRatio: 16 / 9,
         child: DecoratedBox(
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: room.raised,
-            borderRadius: BorderRadius.circular(AppRadius.door),
-            boxShadow: AppElevation.poster(scheme, light: light?.light),
+            shadows: AppElevation.poster(scheme, light: light?.light),
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(AppRadius.door),
+            ),
           ),
-          child: ClipRRect(
+          child: ClipRSuperellipse(
             borderRadius: BorderRadius.circular(AppRadius.door),
             child: ExcludeSemantics(
               child: LayoutBuilder(
@@ -463,7 +466,10 @@ class ShelfBanner extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (still != null) ...[still, const SizedBox(height: AppSpacing.lg)],
+        if (still != null) ...[
+          still,
+          const SizedBox(height: AppSpacing.gutter),
+        ],
         Semantics(
           header: true,
           child: Text(
@@ -476,7 +482,7 @@ class ShelfBanner extends StatelessWidget {
           ),
         ),
         if (summary.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Text(
             summary,
             style: AppType.label
@@ -590,13 +596,17 @@ class ShelfCover extends StatelessWidget {
     final picture = SizedBox.fromSize(
       size: size,
       child: DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: room.raised,
-          borderRadius: BorderRadius.circular(radius),
-          border: dashed ? null : Border.all(color: AppColors.plateOutline),
-          boxShadow: AppElevation.poster(scheme, light: light?.light),
+          shadows: AppElevation.poster(scheme, light: light?.light),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(radius),
+            side: dashed
+                ? BorderSide.none
+                : BorderSide(color: AppColors.plateOutline),
+          ),
         ),
-        child: ClipRRect(
+        child: ClipRSuperellipse(
           borderRadius: BorderRadius.circular(radius),
           child: ShelfArtwork(
             art: art,
@@ -628,11 +638,11 @@ class _DashedEdge extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
     final outline = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          Offset.zero & size,
-          Radius.circular(radius),
-        ).deflate(0.75),
+      ..addRSuperellipse(
+        RSuperellipse.fromRectAndRadius(
+          (Offset.zero & size).deflate(0.75),
+          Radius.circular(radius - 0.75),
+        ),
       );
     const dash = 5.0;
     const gap = 4.0;
@@ -695,7 +705,7 @@ class _ShelfWorkRowState extends State<ShelfWorkRow> {
     final body = widget.body;
     final state = widget.state;
     final header = Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
       child: Row(
         children: [
           widget.cover,
@@ -716,7 +726,7 @@ class _ShelfWorkRowState extends State<ShelfWorkRow> {
                     style: AppType.meta.copyWith(color: room.inkTertiary),
                   ),
                 if (state != null) ...[
-                  const SizedBox(height: AppSpacing.xxs),
+                  const SizedBox(height: AppSpacing.x2s),
                   MediaStateWord(
                     state.word,
                     tone: state.tone,
@@ -732,7 +742,7 @@ class _ShelfWorkRowState extends State<ShelfWorkRow> {
             ),
           ),
           if (body != null) ...[
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             AnimatedRotation(
               turns: _open ? 0.5 : 0,
               duration: MediaQuery.disableAnimationsOf(context)
@@ -740,7 +750,7 @@ class _ShelfWorkRowState extends State<ShelfWorkRow> {
                   : AppAnimation.standard,
               curve: AppAnimation.standardCurve,
               child: Icon(
-                Icons.expand_more_rounded,
+                Symbols.expand_more_rounded,
                 size: DesignTokens.sizeIcon,
                 color: room.inkSecondary,
               ),
@@ -775,7 +785,7 @@ class _ShelfWorkRowState extends State<ShelfWorkRow> {
             // Under the words, clear of the cover.
             padding: EdgeInsetsDirectional.only(
               start: _coverWidthOf(widget.cover) + AppSpacing.slabY,
-              bottom: AppSpacing.md,
+              bottom: AppSpacing.l,
             ),
             child: body(context),
           ),
@@ -804,10 +814,12 @@ class ShelfSliverGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
     return DecoratedSliver(
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.door,
-        borderRadius: BorderRadius.circular(AppRadius.group),
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.group),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       sliver: SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.slabY),
@@ -840,7 +852,7 @@ class ShelfFolderRow extends StatelessWidget {
     final room = CupolaRoom.of(context);
     return MergeSemantics(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -875,7 +887,7 @@ class ShelfOpenIn extends StatelessWidget {
               minHeight: DesignTokens.sizeTouch,
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -885,10 +897,10 @@ class ShelfOpenIn extends StatelessWidget {
                       style: AppType.label.copyWith(color: room.inkSecondary),
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
+                  const SizedBox(width: AppSpacing.m),
                   ExcludeSemantics(
                     child: Icon(
-                      Icons.open_in_new_rounded,
+                      Symbols.open_in_new_rounded,
                       size: DesignTokens.sizeIconS,
                       color: room.inkSecondary,
                     ),

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/header_action_row.dart';
@@ -48,7 +49,7 @@ void main() {
               TextButton(onPressed: () {}, child: const Text('Retry')),
               IconButton(
                 onPressed: () {},
-                icon: const Icon(Icons.refresh_rounded),
+                icon: const Icon(Symbols.refresh_rounded),
               ),
             ],
           ),
@@ -84,13 +85,13 @@ void main() {
               FilledButton.icon(
                 style: HeaderActionRow.expandedButtonStyle(context),
                 onPressed: () {},
-                icon: const Icon(Icons.add_rounded),
+                icon: const Icon(Symbols.add_rounded),
                 label: const Text('Request'),
               ),
               OutlinedButton.icon(
                 style: HeaderActionRow.expandedButtonStyle(context),
                 onPressed: () {},
-                icon: const Icon(Icons.search_rounded),
+                icon: const Icon(Symbols.search_rounded),
                 label: const Text('Search'),
               ),
             ],

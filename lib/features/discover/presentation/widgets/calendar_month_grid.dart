@@ -60,10 +60,10 @@ class CalendarMonthGrid extends StatelessWidget {
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.sm,
+                      AppSpacing.m,
                       0,
                       AppSpacing.xs,
-                      AppSpacing.sm,
+                      AppSpacing.m,
                     ),
                     child: Text(
                       name,
@@ -77,7 +77,7 @@ class CalendarMonthGrid extends StatelessWidget {
           ),
         ),
         for (final (index, monday) in weeks.indexed) ...[
-          if (index > 0) const SizedBox(height: AppSpacing.sm),
+          if (index > 0) const SizedBox(height: AppSpacing.m),
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -85,7 +85,7 @@ class CalendarMonthGrid extends StatelessWidget {
                 for (final (column, day) in calendarWeekDays(
                   monday,
                 ).indexed) ...[
-                  if (column > 0) const SizedBox(width: AppSpacing.sm),
+                  if (column > 0) const SizedBox(width: AppSpacing.m),
                   Expanded(
                     child: _Day(
                       day: day,
@@ -149,22 +149,26 @@ class _Day extends StatelessWidget {
 
     final cell = Container(
       constraints: const BoxConstraints(minHeight: _minHeight),
-      padding: const EdgeInsets.all(AppSpacing.sm),
-      decoration: BoxDecoration(
+      padding: const EdgeInsets.all(AppSpacing.m),
+      decoration: ShapeDecoration(
         color: dim ? null : room.slab,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.control),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       // The ring over the border rather than in it, so a selected day's
       // things do not move.
       foregroundDecoration: selected
-          ? BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(color: room.ink, width: 2),
+          ? ShapeDecoration(
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(AppRadius.control),
+                side: BorderSide(color: room.ink, width: 2),
+              ),
             )
           : inWindow || before
           ? null
-          : _Hatch(color: room.hair, radius: AppRadius.md),
+          : _Hatch(color: room.hair, radius: AppRadius.control),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -174,13 +178,15 @@ class _Day extends StatelessWidget {
                 padding: isToday
                     ? const EdgeInsets.symmetric(
                         horizontal: AppSpacing.xs,
-                        vertical: 1,
+                        vertical: AppSpacing.x2s,
                       )
                     : EdgeInsets.zero,
                 decoration: isToday
-                    ? BoxDecoration(
-                        borderRadius: BorderRadius.circular(AppRadius.pill),
-                        border: Border.all(color: room.ink, width: 1.5),
+                    ? ShapeDecoration(
+                        shape: RoundedSuperellipseBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
+                          side: BorderSide(color: room.ink, width: 1.5),
+                        ),
                       )
                     : null,
                 child: Text(
@@ -298,9 +304,11 @@ class _Thing extends StatelessWidget {
           AppSpacing.xs,
           AppSpacing.xs,
         ),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: room.fillQuiet,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(AppRadius.chip),
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -370,7 +378,9 @@ class _HatchPainter extends BoxPainter {
     if (size == null) return;
     final rect = offset & size;
     canvas.save();
-    canvas.clipRRect(RRect.fromRectAndRadius(rect, Radius.circular(radius)));
+    canvas.clipRSuperellipse(
+      RSuperellipse.fromRectAndRadius(rect, Radius.circular(radius)),
+    );
     final paint = Paint()
       ..color = color
       ..strokeWidth = 1;

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/download_queue_tile.dart';
@@ -169,7 +170,7 @@ void main() {
         _torrent(),
         actions: IconButton(
           tooltip: 'Torrent actions',
-          icon: const Icon(Icons.more_vert_rounded),
+          icon: const Icon(Symbols.more_vert_rounded),
           onPressed: () {},
         ),
       );

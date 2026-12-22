@@ -75,7 +75,7 @@ class CatalogPoster extends ConsumerWidget {
     double line(TextStyle? style) =>
         scaler.scale(style?.fontSize ?? 14) * (style?.height ?? 1.3);
     return width * 3 / 2 +
-        AppSpacing.sm +
+        AppSpacing.m +
         2 * line(_titleStyle(theme)) +
         line(_scoreStyle(theme));
   }
@@ -147,7 +147,7 @@ class CatalogPoster extends ConsumerWidget {
                 ),
               ),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             // The words lay out on the same clamp the tile grew by.
             MediaQuery(
               data: MediaQuery.of(

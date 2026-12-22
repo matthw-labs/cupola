@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/utils/byte_format.dart';
 import 'package:cupola/core/utils/unit_space.dart';
@@ -10,10 +11,10 @@ final _whitespace = RegExp(r'\s+');
 
 /// Sort options for releases in Interactive Search.
 enum ReleaseSortType {
-  score('CF score', Icons.star_rounded),
-  size('Size', Icons.storage_rounded),
-  seeders('Seeders', Icons.arrow_upward_rounded),
-  age('Age', Icons.schedule_rounded);
+  score('CF score', Symbols.star_rounded),
+  size('Size', Symbols.storage_rounded),
+  seeders('Seeders', Symbols.arrow_upward_rounded),
+  age('Age', Symbols.schedule_rounded);
 
   final String label;
   final IconData icon;
@@ -22,8 +23,8 @@ enum ReleaseSortType {
 
 /// Download protocol of a release, used both as a facet and as a filter value.
 enum ReleaseProtocol {
-  usenet('Usenet', Icons.cloud_download_rounded),
-  torrent('Torrent', Icons.swap_vert_rounded);
+  usenet('Usenet', Symbols.cloud_download_rounded),
+  torrent('Torrent', Symbols.swap_vert_rounded);
 
   final String label;
   final IconData icon;

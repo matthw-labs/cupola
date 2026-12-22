@@ -1,0 +1,249 @@
+{
+  "result": {
+    "connected": true,
+    "torrents": {
+      "33efc160e7375e5bf9c7d8c8474cce97dee8f7ea": {
+        "upload_payload_rate": 0,
+        "completed_time": 1797887622,
+        "queue": -1,
+        "state": "Seeding",
+        "ratio": 0.0,
+        "total_done": 6336512,
+        "eta": 0,
+        "max_download_speed": 100,
+        "time_added": 1797887622,
+        "total_seeds": -1,
+        "download_location": "/downloads",
+        "tracker_status": "Error: Host not found (authoritative)",
+        "message": "OK",
+        "active_time": 223,
+        "tracker_host": "tracker.invalid",
+        "num_seeds": 0,
+        "name": "pack",
+        "private": false,
+        "total_remaining": 0,
+        "seeding_time": 223,
+        "total_size": 6336512,
+        "is_finished": true,
+        "all_time_download": 0,
+        "total_wanted": 6336512,
+        "total_peers": -1,
+        "total_uploaded": 0,
+        "progress": 100.0,
+        "num_peers": 0,
+        "max_upload_speed": 50,
+        "download_payload_rate": 0,
+        "time_since_transfer": -1,
+        "label": "movies"
+      },
+      "f7b0bd44bef67b82b5bb20e0ba4748f40fa0d0ca": {
+        "upload_payload_rate": 0,
+        "completed_time": 0,
+        "queue": 0,
+        "state": "Paused",
+        "ratio": -1.0,
+        "total_done": 0,
+        "eta": 0,
+        "max_download_speed": 100,
+        "time_added": 1797887622,
+        "total_seeds": -1,
+        "download_location": "/downloads/other",
+        "tracker_status": "",
+        "message": "OK",
+        "active_time": 0,
+        "tracker_host": "127.0.0.1",
+        "num_seeds": 0,
+        "name": "solo.iso",
+        "private": true,
+        "total_remaining": 3145728,
+        "seeding_time": 0,
+        "total_size": 3145728,
+        "is_finished": false,
+        "all_time_download": 0,
+        "total_wanted": 3145728,
+        "total_peers": -1,
+        "total_uploaded": 0,
+        "progress": 0.0,
+        "num_peers": 0,
+        "max_upload_speed": 50,
+        "download_payload_rate": 0,
+        "time_since_transfer": -1,
+        "label": ""
+      },
+      "71eb45b5d09cec7d284d92efd374755e50bb3fda": {
+        "upload_payload_rate": 0,
+        "completed_time": 0,
+        "queue": 1,
+        "state": "Downloading",
+        "ratio": 0.0,
+        "total_done": 10108928,
+        "eta": 0,
+        "max_download_speed": -1,
+        "time_added": 1797887622,
+        "total_seeds": -1,
+        "download_location": "/downloads/show-dl",
+        "tracker_status": "Error: Host not found (authoritative)",
+        "message": "OK",
+        "active_time": 223,
+        "tracker_host": "tracker.invalid",
+        "num_seeds": 0,
+        "name": "show",
+        "private": false,
+        "total_remaining": 39893072,
+        "seeding_time": 0,
+        "total_size": 50200576,
+        "is_finished": false,
+        "all_time_download": 9833667,
+        "total_wanted": 50002000,
+        "total_peers": -1,
+        "total_uploaded": 0,
+        "progress": 20.216999053955078,
+        "num_peers": 0,
+        "max_upload_speed": -1,
+        "download_payload_rate": 0,
+        "time_since_transfer": 315,
+        "label": "tv"
+      },
+      "0123456789abcdef0123456789abcdef01234567": {
+        "upload_payload_rate": 0,
+        "completed_time": 0,
+        "queue": 2,
+        "state": "Downloading",
+        "ratio": -1.0,
+        "total_done": 0,
+        "eta": 0,
+        "max_download_speed": -1,
+        "time_added": 1797887622,
+        "total_seeds": -1,
+        "download_location": "/downloads",
+        "tracker_status": "Error: Host not found (authoritative)",
+        "message": "OK",
+        "active_time": 225,
+        "tracker_host": "tracker.invalid",
+        "num_seeds": 0,
+        "name": "Some Magnet",
+        "private": false,
+        "total_remaining": 0,
+        "seeding_time": 0,
+        "total_size": 0,
+        "is_finished": false,
+        "all_time_download": 0,
+        "total_wanted": 0,
+        "total_peers": -1,
+        "total_uploaded": 0,
+        "progress": 0.0,
+        "num_peers": 0,
+        "max_upload_speed": -1,
+        "download_payload_rate": 0,
+        "time_since_transfer": -1,
+        "label": ""
+      }
+    },
+    "filters": {
+      "state": [
+        [
+          "All",
+          4
+        ],
+        [
+          "Active",
+          0
+        ],
+        [
+          "Allocating",
+          0
+        ],
+        [
+          "Checking",
+          0
+        ],
+        [
+          "Downloading",
+          2
+        ],
+        [
+          "Seeding",
+          1
+        ],
+        [
+          "Paused",
+          1
+        ],
+        [
+          "Error",
+          0
+        ],
+        [
+          "Queued",
+          0
+        ],
+        [
+          "Moving",
+          0
+        ]
+      ],
+      "tracker_host": [
+        [
+          "127.0.0.1",
+          1
+        ],
+        [
+          "All",
+          4
+        ],
+        [
+          "Error",
+          3
+        ],
+        [
+          "tracker.invalid",
+          3
+        ]
+      ],
+      "owner": [
+        [
+          "",
+          0
+        ],
+        [
+          "localclient",
+          4
+        ]
+      ],
+      "label": [
+        [
+          "",
+          2
+        ],
+        [
+          "All",
+          4
+        ],
+        [
+          "movies",
+          1
+        ],
+        [
+          "tv",
+          1
+        ]
+      ]
+    },
+    "stats": {
+      "max_download": -1.0,
+      "max_upload": -1.0,
+      "max_num_connections": 200,
+      "num_connections": 0,
+      "upload_rate": 0.0,
+      "download_rate": 0.0,
+      "download_protocol_rate": 0.0,
+      "upload_protocol_rate": 0.0,
+      "dht_nodes": 0,
+      "has_incoming_connections": 0,
+      "free_space": 60121919488,
+      "external_ip": null
+    }
+  },
+  "error": null,
+  "id": 4
+}

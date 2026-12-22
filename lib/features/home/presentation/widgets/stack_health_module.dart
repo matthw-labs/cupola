@@ -4,6 +4,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -66,13 +67,13 @@ class HomeStackHealthModule extends ConsumerWidget {
       );
     } else if (faultLine != null) {
       under = _Line(
-        icon: Icons.warning_amber_rounded,
+        icon: Symbols.warning_amber_rounded,
         text: faultLine,
         tone: StatusTone.warning,
       );
     } else if (lights.checking) {
       under = const _Line(
-        icon: Icons.hourglass_top_rounded,
+        icon: Symbols.hourglass_top_rounded,
         text: 'Asking each service',
       );
     } else {
@@ -96,8 +97,8 @@ class HomeStackHealthModule extends ConsumerWidget {
               behavior: HitTestBehavior.opaque,
               onTap: () => context.go(ServiceRoutes.stack),
               child: Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
+                spacing: AppSpacing.m,
+                runSpacing: AppSpacing.m,
                 children: [
                   for (final row in lights.rows)
                     StackLightMark(
@@ -109,8 +110,8 @@ class HomeStackHealthModule extends ConsumerWidget {
               ),
             ),
           ),
-          if (under != null) ...[const SizedBox(height: AppSpacing.sm), under],
-          const SizedBox(height: AppSpacing.sm),
+          if (under != null) ...[const SizedBox(height: AppSpacing.m), under],
+          const SizedBox(height: AppSpacing.m),
         ],
       ),
     );
@@ -154,10 +155,12 @@ class StackLightMark extends StatelessWidget {
         children: [
           Positioned.fill(
             child: DecoratedBox(
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: room.fillStrong,
-                borderRadius: AppRadius.borderRadiusMd,
-                border: Border.all(color: room.hair),
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: AppRadius.borderRadiusControl,
+                  side: BorderSide(color: room.hair),
+                ),
               ),
               child: Icon(icon, size: DesignTokens.sizeIcon, color: room.ink),
             ),
@@ -212,7 +215,7 @@ class _Line extends StatelessWidget {
           padding: const EdgeInsets.only(top: 1),
           child: Icon(icon, size: DesignTokens.sizeIconXs, color: color),
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.m),
         Expanded(
           child: Text(text, style: AppType.meta.copyWith(color: color)),
         ),

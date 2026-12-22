@@ -6,10 +6,10 @@ Rendered from `lib/core/widgets/capability_banner.dart` (`CapabilityBanner`, `Ca
 
 ## Anatomy
 
-- A line, no fill, no border. Padding `AppSpacing.xs` top and bottom, `AppSpacing.lg` leading, `AppSpacing.sm` trailing; `AppSpacing.sm` gaps.
+- A line, no fill, no border. Padding `AppSpacing.xs` top and bottom, `AppSpacing.gutter` leading, `AppSpacing.m` trailing; `AppSpacing.m` gaps.
 - Glyph `Icons.key_outlined`, 16px, the info tone walked against `colorScheme.surface` through `statusToneColor`, the only coloured thing on the line.
 - Message in `textTheme.bodySmall`, coloured `onSurfaceVariant`.
-- Verb: `TextButton` in `colorScheme.primary`, `minimumSize: Size(56, 44)`, `AppSpacing.sm` horizontal padding. No compact density.
+- Verb: `TextButton` in `colorScheme.primary`, `minimumSize: Size(56, 44)`, `AppSpacing.m` horizontal padding. No compact density.
 - When the reading size grows the sentence's own role (`bodySmall`) past `CapabilityBanner.stackScale` (1.6×, `TextScaleMetrics.defaultMaxScaleFactor`) the verb moves to its own line, right-aligned, `AppSpacing.xs` below the glyph and sentence. A `Row` cannot shrink a 44pt-target button, so past that scale the layout stacks instead of overflowing.
 
 ## Variants

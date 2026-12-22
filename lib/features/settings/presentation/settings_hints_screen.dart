@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/widgets/ambient_scaffold.dart';
@@ -32,15 +33,15 @@ class SettingsHintsScreen extends ConsumerWidget {
       body: SettingsMasterDetail(
         child: ListView(
           padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg,
+            AppSpacing.gutter,
             0,
-            AppSpacing.lg,
+            AppSpacing.gutter,
             FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           ),
           children: [
             const PageTitle.flush('Hints'),
             Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+              padding: const EdgeInsets.only(bottom: AppSpacing.gutter),
               child: Text(
                 'Small nudges that introduce a gesture, then get out of the way. '
                 'The × on a tip turns its switch off here.',
@@ -52,7 +53,7 @@ class SettingsHintsScreen extends ConsumerWidget {
             SettingsGroupCard(
               children: [
                 SettingsSwitchRow(
-                  icon: Icons.swipe_up_rounded,
+                  icon: Symbols.swipe_up_rounded,
                   title: 'Portal',
                   description:
                       'The bar lifts once to hint at the swipe, and a tip '

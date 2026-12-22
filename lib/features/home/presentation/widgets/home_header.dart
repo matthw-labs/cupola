@@ -49,7 +49,7 @@ class HomeHeader extends ConsumerWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.gutter,
-        MediaQuery.paddingOf(context).top + AppSpacing.sm,
+        MediaQuery.paddingOf(context).top + AppSpacing.m,
         AppSpacing.gutter,
         0,
       ),
@@ -82,7 +82,9 @@ class HomeHeader extends ConsumerWidget {
               excludeSemantics: true,
               child: InkWell(
                 onTap: () => context.go(ServiceRoutes.stack),
-                borderRadius: BorderRadius.circular(AppRadius.thumb),
+                customBorder: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.thumb),
+                ),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 44),
                   // One line of words with the light set in it, so at a large
@@ -100,7 +102,9 @@ class HomeHeader extends ConsumerWidget {
                           WidgetSpan(
                             alignment: PlaceholderAlignment.middle,
                             child: Padding(
-                              padding: const EdgeInsets.only(right: 7),
+                              padding: const EdgeInsets.only(
+                                right: AppSpacing.m,
+                              ),
                               child: _HealthDot(health: health),
                             ),
                           ),

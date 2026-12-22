@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/glass_app_bar.dart';
@@ -40,7 +41,7 @@ void main() {
         await tester.tap(find.text('Open'));
         await tester.pumpAndSettle();
 
-        expect(find.byIcon(Icons.chevron_left_rounded), findsOneWidget);
+        expect(find.byIcon(Symbols.chevron_left_rounded), findsOneWidget);
         expect(find.byType(BackButton), findsNothing);
         expect(find.byType(BackButtonIcon), findsNothing);
         debugDefaultTargetPlatformOverride = null;
@@ -69,7 +70,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Beside'), findsOneWidget);
-      expect(find.byIcon(Icons.chevron_left_rounded), findsNothing);
+      expect(find.byIcon(Symbols.chevron_left_rounded), findsNothing);
     },
   );
 }

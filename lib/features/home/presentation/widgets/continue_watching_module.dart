@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -147,7 +148,7 @@ class HomeContinueWatchingModule extends ConsumerWidget {
           divided: index > 0,
         ),
       if (asking != null) ...[
-        if (shown.isNotEmpty) const SizedBox(height: AppSpacing.sm),
+        if (shown.isNotEmpty) const SizedBox(height: AppSpacing.m),
         asking,
       ],
     ];
@@ -240,8 +241,8 @@ class ContinueWatchingRow extends ConsumerWidget {
     // At a large reading size the words take the slab's width under the
     // picture, rather than a third of it beside.
     final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.3;
-    final picture = ClipRRect(
-      borderRadius: AppRadius.borderRadiusSm,
+    final picture = ClipRSuperellipse(
+      borderRadius: AppRadius.borderRadiusChip,
       child: SizedBox.fromSize(
         size: thumb,
         child: image == null
@@ -281,7 +282,7 @@ class ContinueWatchingRow extends ConsumerWidget {
                 .copyWith(color: room.ink),
           ),
         if (item.resumeProgress case final progress?) ...[
-          const SizedBox(height: 7),
+          const SizedBox(height: AppSpacing.m),
           // Ink: how far somebody got is not a status.
           HomeRowBar(value: progress, color: room.ink),
         ],
@@ -318,14 +319,14 @@ class ContinueWatchingRow extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Align(alignment: Alignment.centerLeft, child: picture),
-                        const SizedBox(height: AppSpacing.sm),
+                        const SizedBox(height: AppSpacing.m),
                         words,
                       ],
                     )
                   : Row(
                       children: [
                         picture,
-                        const SizedBox(width: AppSpacing.md),
+                        const SizedBox(width: AppSpacing.l),
                         Expanded(child: words),
                       ],
                     ),
@@ -374,7 +375,9 @@ class _WhoAreYou extends ConsumerWidget {
       hint: line,
       excludeSemantics: true,
       child: InkWell(
-        borderRadius: AppRadius.borderRadiusMd,
+        customBorder: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
         onTap: () => openSettings(
           context,
           ref,
@@ -382,19 +385,21 @@ class _WhoAreYou extends ConsumerWidget {
         ),
         child: Container(
           constraints: const BoxConstraints(minHeight: 44),
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            borderRadius: AppRadius.borderRadiusMd,
-            border: Border.all(color: room.hair),
+          padding: const EdgeInsets.all(AppSpacing.l),
+          decoration: ShapeDecoration(
+            shape: RoundedSuperellipseBorder(
+              borderRadius: AppRadius.borderRadiusControl,
+              side: BorderSide(color: room.hair),
+            ),
           ),
           child: Row(
             children: [
               Icon(
-                Icons.person_outline_rounded,
+                Symbols.person_rounded,
                 size: DesignTokens.sizeIcon,
                 color: room.inkSecondary,
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -413,7 +418,7 @@ class _WhoAreYou extends ConsumerWidget {
                 ),
               ),
               Icon(
-                Icons.chevron_right_rounded,
+                Symbols.chevron_right_rounded,
                 size: DesignTokens.sizeIcon,
                 color: room.inkSecondary,
               ),

@@ -185,10 +185,10 @@ class InlineErrorRetry extends StatelessWidget {
     return Container(
       width: double.infinity,
       margin: EdgeInsets.symmetric(
-        horizontal: _flush ? 0 : AppSpacing.lg,
-        vertical: AppSpacing.sm,
+        horizontal: _flush ? 0 : AppSpacing.gutter,
+        vertical: AppSpacing.m,
       ),
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
       child: Semantics(
         container: true,
         // Retry stays its own control; this node owns the sentence only.
@@ -198,14 +198,14 @@ class InlineErrorRetry extends StatelessWidget {
         liveRegion: true,
         label: message,
         child: BesideOrBelow(
-          gap: AppSpacing.sm,
+          gap: AppSpacing.m,
           minLead:
-              BesideOrBelow.sentenceMeasure(em) + _glyphSize + AppSpacing.sm,
+              BesideOrBelow.sentenceMeasure(em) + _glyphSize + AppSpacing.m,
           lead: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               glyphMark,
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Expanded(child: sentence),
             ],
           ),

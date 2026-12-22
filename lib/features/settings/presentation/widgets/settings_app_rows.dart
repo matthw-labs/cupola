@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_identity.dart';
@@ -62,7 +63,7 @@ List<Widget> settingsAboutRows(
     if (showsWhatsNew) const SettingsWhatsNewRow(),
     SettingsCard.grouped(
       leading: const Icon(
-        Icons.privacy_tip_rounded,
+        Symbols.privacy_tip_rounded,
         size: DesignTokens.sizeIcon,
       ),
       title: 'Privacy',
@@ -76,7 +77,7 @@ List<Widget> settingsAboutRows(
     ),
     if (audience == Audience.operator)
       SettingsCard.grouped(
-        leading: const Icon(Icons.code_rounded, size: DesignTokens.sizeIcon),
+        leading: const Icon(Symbols.code_rounded, size: DesignTokens.sizeIcon),
         title: 'GitHub',
         subtitle: 'Source, issues and releases',
         accentColor: colorScheme.onSurfaceVariant,
@@ -89,7 +90,10 @@ List<Widget> settingsAboutRows(
       ),
     SettingsFeedbackRow(audience: audience),
     SettingsCard.grouped(
-      leading: const Icon(Icons.favorite_rounded, size: DesignTokens.sizeIcon),
+      leading: const Icon(
+        Symbols.favorite_rounded,
+        size: DesignTokens.sizeIcon,
+      ),
       title: 'Support development',
       subtitle: 'Buy us a coffee',
       onTap: () => _openDonation(context),
@@ -99,7 +103,7 @@ List<Widget> settingsAboutRows(
     // binary is that its text travels with it, which it did not, in any
     // build, while nothing in the app opened the page.
     SettingsCard.grouped(
-      leading: const Icon(Icons.gavel_rounded, size: DesignTokens.sizeIcon),
+      leading: const Icon(Symbols.gavel_rounded, size: DesignTokens.sizeIcon),
       title: 'Licenses & trademarks',
       subtitle: 'Open-source licenses and trademark notices',
       accentColor: colorScheme.onSurfaceVariant,
@@ -108,7 +112,7 @@ List<Widget> settingsAboutRows(
         applicationName: kAppName,
         applicationVersion: kAppRelease,
         applicationIcon: const Padding(
-          padding: EdgeInsets.all(AppSpacing.sm),
+          padding: EdgeInsets.all(AppSpacing.m),
           child: CupolaMark.sized(56),
         ),
         applicationLegalese: trademarkNotice,
@@ -126,7 +130,7 @@ class SettingsWhatsNewRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return SettingsCard.grouped(
       leading: const Icon(
-        Icons.auto_awesome_rounded,
+        Symbols.auto_awesome_rounded,
         size: DesignTokens.sizeIcon,
       ),
       title: "What's new",
@@ -153,7 +157,10 @@ class SettingsFeedbackRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return SettingsCard.grouped(
-      leading: const Icon(Icons.feedback_rounded, size: DesignTokens.sizeIcon),
+      leading: const Icon(
+        Symbols.feedback_rounded,
+        size: DesignTokens.sizeIcon,
+      ),
       title: 'Send feedback',
       subtitle: 'Email us',
       semanticHint: 'opens your email composer',
@@ -212,7 +219,10 @@ class SettingsAnotherDeviceRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SettingsCard.grouped(
-      leading: const Icon(Icons.qr_code_2_rounded, size: DesignTokens.sizeIcon),
+      leading: const Icon(
+        Symbols.qr_code_2_rounded,
+        size: DesignTokens.sizeIcon,
+      ),
       title: 'Set up another device',
       subtitle: 'Copy everything to a new phone',
       semanticHint: 'opens a code the other device copies from',
@@ -228,7 +238,7 @@ class SettingsRevisitOnboardingRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return SettingsCard.grouped(
-      leading: const Icon(Icons.replay_rounded, size: DesignTokens.sizeIcon),
+      leading: const Icon(Symbols.replay_rounded, size: DesignTokens.sizeIcon),
       title: 'Revisit onboarding',
       subtitle: 'See the Welcome again',
       semanticHint: 'opens the Welcome',
@@ -242,7 +252,7 @@ class SettingsRevisitOnboardingRow extends ConsumerWidget {
   ) async {
     final result = await showAppConfirmDialog(
       context: context,
-      icon: Icons.replay_rounded,
+      icon: Symbols.replay_rounded,
       title: 'Revisit onboarding?',
       message:
           "You'll see the Welcome again. Nothing about your services or "
@@ -268,7 +278,7 @@ class SettingsResetAppDataRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return SettingsCard.grouped(
       leading: const Icon(
-        Icons.restart_alt_rounded,
+        Symbols.restart_alt_rounded,
         size: DesignTokens.sizeIcon,
       ),
       title: 'Reset app data',
@@ -282,7 +292,7 @@ class SettingsResetAppDataRow extends ConsumerWidget {
   Future<void> _confirmReset(BuildContext context, WidgetRef ref) async {
     final result = await showAppConfirmDialog(
       context: context,
-      icon: Icons.restart_alt_rounded,
+      icon: Symbols.restart_alt_rounded,
       title: 'Reset all data?',
       message:
           'This clears all saved services, credentials, and preferences. '
@@ -307,7 +317,7 @@ Future<void> _openDonation(BuildContext context) async {
     final useFallback = await AppBottomSheet.show<bool>(
       context: context,
       title: 'Support Cupola',
-      icon: Icons.favorite_rounded,
+      icon: Symbols.favorite_rounded,
       builder: (_) => const DonationSheet(),
     );
     // Sheet returned true when IAP products aren't available: open Ko-fi.

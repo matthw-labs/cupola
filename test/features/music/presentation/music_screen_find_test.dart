@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/service_routes.dart';
@@ -313,8 +314,10 @@ Finder _row(String title) =>
     find.ancestor(of: find.text(title), matching: find.byType(SearchRow));
 
 /// The disc at the end of the row named [title].
-Finder _disc(String title) =>
-    find.descendant(of: _row(title), matching: find.byIcon(Icons.add_rounded));
+Finder _disc(String title) => find.descendant(
+  of: _row(title),
+  matching: find.byIcon(Symbols.add_rounded),
+);
 
 /// The semantics node the row named [title] speaks with.
 SemanticsNode _node(WidgetTester tester, String title) => tester.getSemantics(

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -170,7 +171,7 @@ class _ReleaseListItemState extends State<ReleaseListItem> {
           overflow: _expanded ? null : TextOverflow.ellipsis,
           style: AppType.mono.copyWith(color: room.inkSecondary),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         _ReleaseMetaRow(
           indexer: indexer,
           sizeStr: sizeStr,
@@ -182,7 +183,7 @@ class _ReleaseListItemState extends State<ReleaseListItem> {
         // Open, the details list every reason: the line would say the first
         // one twice.
         if (tone != ReleaseStatusTone.pending && !_expanded) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           _Verdict(
             tone: tone,
             reason: reasons.isEmpty ? null : reasons.first,
@@ -195,13 +196,13 @@ class _ReleaseListItemState extends State<ReleaseListItem> {
 
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: AppSpacing.gutter,
         vertical: AppSpacing.xs,
       ),
       child: Material(
         color: ground,
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadius.borderRadiusMd,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
           side: BorderSide(
             color: tone == ReleaseStatusTone.approved ? room.edge : room.hair,
           ),
@@ -212,7 +213,7 @@ class _ReleaseListItemState extends State<ReleaseListItem> {
           excludeFromSemantics: true,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
+              AppSpacing.gutter,
               AppSpacing.slabY,
               AppSpacing.xs,
               AppSpacing.slabY,
@@ -233,7 +234,7 @@ class _ReleaseListItemState extends State<ReleaseListItem> {
                         child: ExcludeSemantics(child: words),
                       ),
                     ),
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     Column(
                       children: [
                         _GrabButton(
@@ -249,7 +250,7 @@ class _ReleaseListItemState extends State<ReleaseListItem> {
                               duration: AppAnimation.durationSm,
                               curve: AppAnimation.standardCurve,
                               child: Icon(
-                                Icons.expand_more_rounded,
+                                Symbols.expand_more_rounded,
                                 size: DesignTokens.sizeIcon,
                                 color: room.inkTertiary,
                               ),
@@ -266,7 +267,7 @@ class _ReleaseListItemState extends State<ReleaseListItem> {
                   alignment: Alignment.topCenter,
                   child: _expanded
                       ? Padding(
-                          padding: const EdgeInsets.only(right: AppSpacing.md),
+                          padding: const EdgeInsets.only(right: AppSpacing.l),
                           child: _ReleaseDetails(
                             release: release,
                             releaseTitle: releaseTitle,
@@ -331,9 +332,9 @@ class _Verdict extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 2),
+          padding: const EdgeInsets.only(top: AppSpacing.x2s),
           child: Icon(
-            Icons.block_rounded,
+            Symbols.block_rounded,
             size: DesignTokens.sizeIconXs,
             color: ink,
           ),
@@ -376,18 +377,18 @@ class _ReleaseMetaRow extends StatelessWidget {
     final peerColor = _peerColor(context);
 
     return Wrap(
-      spacing: AppSpacing.md,
+      spacing: AppSpacing.l,
       runSpacing: AppSpacing.xs,
       children: [
-        InfoChip(icon: Icons.storage_outlined, text: sizeStr),
+        InfoChip(icon: Symbols.storage_rounded, text: sizeStr),
         if (isTorrent && seeders != null)
           InfoChip(
-            icon: Icons.arrow_upward_rounded,
+            icon: Symbols.arrow_upward_rounded,
             text: '$seeders',
             color: peerColor,
           ),
-        InfoChip(icon: Icons.schedule_outlined, text: ageStr),
-        InfoChip(icon: Icons.dns_outlined, text: indexer),
+        InfoChip(icon: Symbols.schedule_rounded, text: ageStr),
+        InfoChip(icon: Symbols.dns_rounded, text: indexer),
         if (protocol case final protocol?)
           InfoChip(icon: protocol.icon, text: protocol.label),
       ],
@@ -440,12 +441,12 @@ class _ReleaseDetails extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         Divider(
           height: 1,
           color: colorScheme.outlineVariant.withValues(alpha: 0.5),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
 
         // The name is already whole above, once the row is open: what is
         // left of it here is the copy.
@@ -463,10 +464,10 @@ class _ReleaseDetails extends StatelessWidget {
               foregroundColor: CupolaRoom.of(context).inkSecondary,
               minimumSize: const Size(44, 44),
               visualDensity: VisualDensity.standard,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
             ),
             icon: const Icon(
-              Icons.content_copy_rounded,
+              Symbols.content_copy_rounded,
               size: DesignTokens.sizeIconS,
             ),
             label: const Text('Copy name', semanticsLabel: 'Copy release name'),
@@ -474,12 +475,12 @@ class _ReleaseDetails extends StatelessWidget {
         ),
 
         if (customFormats.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           _SectionHeader(title: 'Custom formats', score: score),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
+            spacing: AppSpacing.m,
+            runSpacing: AppSpacing.m,
             children: customFormats.map<Widget>((cf) {
               return CustomFormatChip(
                 name: cf['name'] as String? ?? 'Unknown',
@@ -490,7 +491,7 @@ class _ReleaseDetails extends StatelessWidget {
         ],
 
         if (rejections.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           const _SectionHeader(title: 'Rejection reasons'),
           const SizedBox(height: AppSpacing.xs),
           ...rejections.map(
@@ -500,14 +501,14 @@ class _ReleaseDetails extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.only(top: 2),
+                    padding: const EdgeInsets.only(top: AppSpacing.x2s),
                     child: Icon(
-                      Icons.block_rounded,
+                      Symbols.block_rounded,
                       size: DesignTokens.sizeIconXs,
                       color: rejectionInk,
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
+                  const SizedBox(width: AppSpacing.m),
                   Expanded(
                     child: Text(
                       reason,
@@ -523,7 +524,7 @@ class _ReleaseDetails extends StatelessWidget {
         ],
 
         if (customFormats.isEmpty && rejections.isEmpty) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Text(
             'No custom format data available',
             style: theme.textTheme.bodySmall?.copyWith(
@@ -585,7 +586,7 @@ class _GrabButton extends StatelessWidget {
           : Center(
               child: IconButton(
                 icon: const Icon(
-                  Icons.download_rounded,
+                  Symbols.download_rounded,
                   size: DesignTokens.sizeIcon,
                 ),
                 color: ink,
@@ -682,13 +683,15 @@ class CustomFormatChip extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
+        horizontal: AppSpacing.m,
         vertical: AppSpacing.xs,
       ),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: AppRadius.borderRadiusFull,
-        border: Border.all(color: color.withValues(alpha: 0.28)),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusPill,
+          side: BorderSide(color: color.withValues(alpha: 0.28)),
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -783,12 +786,14 @@ class _Pill extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: 2,
+        horizontal: AppSpacing.m,
+        vertical: AppSpacing.x2s,
       ),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: color.withValues(alpha: _tintAlpha),
-        borderRadius: AppRadius.borderRadiusSm,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+        ),
       ),
       child: Text(
         label,

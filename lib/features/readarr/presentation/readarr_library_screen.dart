@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/providers/navigation_refresh_provider.dart';
 import 'package:cupola/core/status/arr_queue_snapshot.dart';
@@ -176,7 +177,7 @@ class ReadarrLibraryScreen extends ConsumerWidget {
       // An author is not a poster: see `MusicScreen`, whose artists are drawn
       // the same way for the same reason.
       tileShape: MediaBrowseTileShape.circle,
-      emptyIcon: Icons.menu_book_outlined,
+      emptyIcon: Symbols.menu_book_rounded,
       // Cupola manages Readarr's library but adds no one to it (its metadata
       // source is gone), so an empty shelf points to Readarr itself.
       emptyMessage: 'Authors are added in Readarr itself.',

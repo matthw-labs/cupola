@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/media_value_sheet.dart';
 import 'package:cupola/core/widgets/pressable_scale.dart';
@@ -77,7 +78,7 @@ void main() {
       await _pumpPicker(tester, accent: ServiceKey.sonarr.accent);
 
       final check = tester.widget<Icon>(
-        find.byIcon(Icons.check_circle_rounded),
+        find.byIcon(Symbols.check_circle_rounded),
       );
       final context = tester.element(find.text('HD-1080p'));
       expect(check.color, isNot(Theme.of(context).colorScheme.primary));

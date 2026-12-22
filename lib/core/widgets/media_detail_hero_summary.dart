@@ -55,7 +55,7 @@ class MediaDetailHeroSummary extends StatelessWidget {
             MediaMetadataLine(items: metadataItems, maxLines: 1),
           ],
           if (tags.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             Wrap(
               spacing: AppSpacing.xs,
               runSpacing: AppSpacing.xs,

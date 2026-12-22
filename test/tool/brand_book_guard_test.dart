@@ -189,7 +189,7 @@ String normalisedCode(String code) => code
 /// What the code fills in: a service, a person, a figure, a credential.
 final _filled = RegExp(
   r'Radarr 4K|Radarr|Sonarr|Lidarr|Readarr|Prowlarr|Bazarr|qBittorrent|'
-  r'Transmission|SABnzbd|NZBGet|Seerr|Jellyfin|Plex|TrueNAS|Unraid|Dockge|'
+  r'Transmission|Deluge|SABnzbd|NZBGet|Seerr|Jellyfin|Plex|TrueNAS|Unraid|Dockge|'
   r'Nginx Proxy Manager|Cloudflare Access|Anna|tank|'
   r'\b(?:key|password|token)\b|\d+(?:[:.]\d+)?\s?%?',
 );

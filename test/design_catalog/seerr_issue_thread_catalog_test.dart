@@ -8,6 +8,7 @@ import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/capability/audience.dart';
 import 'package:cupola/core/capability/role_gate.dart';
@@ -570,7 +571,7 @@ void main() {
             _in(scene, find.byType(TextField)).first,
             'Got it, a new copy is on its way.',
           );
-          await tester.tap(_in(scene, find.byIcon(Icons.send_rounded)));
+          await tester.tap(_in(scene, find.byIcon(Symbols.send_rounded)));
           await tester.pumpAndSettle();
           await _toast(
             tester,

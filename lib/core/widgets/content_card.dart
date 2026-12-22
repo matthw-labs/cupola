@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_elevation.dart';
 import 'package:cupola/core/app_gradients.dart';
@@ -54,7 +55,7 @@ class ContentCard extends StatelessWidget {
     this.onTap,
     this.semanticLabel,
     this.paneTag,
-    this.fallbackIcon = Icons.movie_outlined,
+    this.fallbackIcon = Symbols.movie_rounded,
   }) : assert(
          onTap == null || semanticLabel != null,
          'A card that is tapped says what it opens: onTap comes with semanticLabel',
@@ -71,7 +72,7 @@ class ContentCard extends StatelessWidget {
     this.onTap,
     this.semanticLabel,
     this.paneTag,
-    this.fallbackIcon = Icons.movie_outlined,
+    this.fallbackIcon = Symbols.movie_rounded,
   }) : assert(
          onTap == null || semanticLabel != null,
          'A card that is tapped says what it opens: onTap comes with semanticLabel',
@@ -103,12 +104,14 @@ class ContentCard extends StatelessWidget {
         // A poster glows with its light (brand book, `shadow.poster`; the lamp
         // until the light is derived). It cast the older `level2` shadow ink.
         // Under the pointer the light strengthens as the poster rises.
-        decoration: BoxDecoration(
-          borderRadius: AppRadius.borderRadiusMd,
-          boxShadow: AppElevation.poster(
+        decoration: ShapeDecoration(
+          shadows: AppElevation.poster(
             colorScheme,
             light: light,
             lifted: lifted,
+          ),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
           ),
         ),
         clipBehavior: Clip.antiAlias,
@@ -124,7 +127,7 @@ class ContentCard extends StatelessWidget {
             child: face,
           );
     if (paneTag == null) return tile;
-    return _PaneRing(tag: paneTag, radius: AppRadius.md, child: tile);
+    return _PaneRing(tag: paneTag, radius: AppRadius.control, child: tile);
   }
 
   Widget _face(
@@ -168,7 +171,7 @@ class ContentCard extends StatelessWidget {
             child: Align(
               alignment: Alignment.topRight,
               child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.sm),
+                padding: const EdgeInsets.all(AppSpacing.m),
                 child: badge!,
               ),
             ),
@@ -221,6 +224,7 @@ class ContentCard extends StatelessWidget {
       color: AppColors.plateSurface,
       child: Icon(
         fallbackIcon,
+        opticalSize: DesignTokens.sizeIconXl,
         color: AppColors.plateDimInk,
         size: DesignTokens.sizeIconXl,
       ),
@@ -231,7 +235,8 @@ class ContentCard extends StatelessWidget {
     return Container(
       color: AppColors.plateSurface,
       child: const Icon(
-        Icons.broken_image_outlined,
+        Symbols.broken_image_rounded,
+        opticalSize: DesignTokens.sizeIconXl,
         color: AppColors.plateDimInk,
         size: DesignTokens.sizeIconXl,
       ),
@@ -357,7 +362,7 @@ class _MoreButton extends StatelessWidget {
                 ),
               ),
               child: Icon(
-                Icons.more_horiz_rounded,
+                Symbols.more_horiz_rounded,
                 size: size * 0.64,
                 color: colors.statusBadgeForeground,
               ),
@@ -378,7 +383,7 @@ class _FocusRing extends CustomPainter {
   void paint(Canvas canvas, Size size) => paintFocusRing(
     canvas,
     Offset.zero & size,
-    radius: AppRadius.borderRadiusMd,
+    radius: AppRadius.borderRadiusControl,
     color: color,
   );
 
@@ -487,8 +492,8 @@ class _Ring extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
+    canvas.drawRSuperellipse(
+      RSuperellipse.fromRectAndRadius(
         (Offset.zero & size).inflate(_gap),
         Radius.circular(radius + _gap),
       ),

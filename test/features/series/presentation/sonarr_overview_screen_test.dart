@@ -231,7 +231,7 @@ void main() {
     );
     // One fault, and two backlog rows: Needs you counts the fault, and Wanted
     // prints no count, since its rows state theirs in their own units.
-    expect(_subtitleOf(tester, 'Needs you'), '1');
+    expect(_subtitleOf(tester, 'Needs you'), '1 fault');
     expect(_subtitleOf(tester, 'Wanted'), isNull);
   });
 

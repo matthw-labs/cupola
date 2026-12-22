@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/features/shell/domain/shell_shortcuts.dart';
 import 'package:cupola/core/router.dart';
@@ -228,7 +229,7 @@ void main() {
         'Elephants Dream',
         'Cosmos Laundromat\u00A0· S2\u00A0E5',
       ]);
-      expect(_inTable(find.byIcon(Icons.arrow_downward_rounded)), findsOne);
+      expect(_inTable(find.byIcon(Symbols.arrow_downward_rounded)), findsOne);
 
       await _tap(tester, _inTable(find.text('Progress')));
       expect(_order(tester, _moving), [
@@ -237,7 +238,7 @@ void main() {
         'Sprite Fright',
         'Cosmos Laundromat\u00A0· S2\u00A0E4',
       ]);
-      expect(_inTable(find.byIcon(Icons.arrow_upward_rounded)), findsOne);
+      expect(_inTable(find.byIcon(Symbols.arrow_upward_rounded)), findsOne);
 
       await _tap(tester, _inTable(find.text('Progress')));
       expect(_order(tester, _moving), queue);

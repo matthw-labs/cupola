@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/api/arr_bulk.dart';
 import 'package:cupola/core/api/arr_detail_actions_mixin.dart';
@@ -159,7 +160,7 @@ class _AuthorPageState extends ConsumerState<AuthorPage>
           else
             const SliverToBoxAdapter(
               child: Padding(
-                padding: EdgeInsets.only(top: AppSpacing.xl),
+                padding: EdgeInsets.only(top: AppSpacing.x2l),
                 child: ShimmerPlaceholder(height: 320),
               ),
             ),
@@ -232,7 +233,7 @@ class _AuthorPageState extends ConsumerState<AuthorPage>
       slivers: [
         const SliverToBoxAdapter(
           child: Padding(
-            padding: EdgeInsets.only(top: AppSpacing.xl),
+            padding: EdgeInsets.only(top: AppSpacing.x2l),
             child: _RetiredNote(),
           ),
         ),
@@ -330,7 +331,7 @@ class _AuthorPageState extends ConsumerState<AuthorPage>
                             ? null
                             : () => _searchBook(book, name: name),
                         icon: const Icon(
-                          Icons.search_rounded,
+                          Symbols.search_rounded,
                           size: DesignTokens.sizeIcon,
                         ),
                         label: const Text('Search for this book'),
@@ -404,7 +405,7 @@ class _AuthorPageState extends ConsumerState<AuthorPage>
         if (author.titleSlug case final slug? when slug.isNotEmpty)
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.xl),
+              padding: const EdgeInsets.only(top: AppSpacing.x2l),
               child: ShelfOpenIn(
                 name: name,
                 onTap: () => _openInReadarr(connection, slug, name: name),
@@ -608,7 +609,7 @@ class _AuthorPageState extends ConsumerState<AuthorPage>
         if (shelf != null && shelf.wanted.isNotEmpty)
           MediaOverflowAction(
             label: 'Search for every wanted book',
-            icon: Icons.manage_search_rounded,
+            icon: Symbols.manage_search_rounded,
             onInvoke: () => triggerSearch(
               context: context,
               serviceName: name,
@@ -619,12 +620,12 @@ class _AuthorPageState extends ConsumerState<AuthorPage>
         if (import != null)
           MediaOverflowAction(
             label: 'Import files',
-            icon: Icons.drive_folder_upload_outlined,
+            icon: Symbols.drive_folder_upload_rounded,
             onInvoke: import,
           ),
         MediaOverflowAction.destructive(
           label: 'Remove from $name',
-          icon: Icons.delete_outline_rounded,
+          icon: Symbols.delete_rounded,
           onInvoke: () => _remove(author, name: name),
         ),
       ],
@@ -644,7 +645,7 @@ class _AuthorPageState extends ConsumerState<AuthorPage>
       context: context,
       title: removal.title,
       message: removal.message,
-      icon: Icons.delete_outline_rounded,
+      icon: Symbols.delete_rounded,
       cancelLabel: 'Keep them',
       confirmLabel: removal.confirm(deleteFiles: false, exclude: false),
       confirmLabelFor: (checked) => removal.confirm(
@@ -720,18 +721,20 @@ class _RetiredNote extends StatelessWidget {
     );
     return Container(
       padding: const EdgeInsets.all(AppSpacing.slabY),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.door,
-        borderRadius: BorderRadius.circular(AppRadius.button),
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.button),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: 2),
+            padding: const EdgeInsets.only(top: AppSpacing.x2s),
             child: Icon(
-              Icons.info_outline_rounded,
+              Symbols.info_rounded,
               size: DesignTokens.sizeIconXs,
               color: info,
             ),
@@ -795,7 +798,7 @@ class _BookGrid extends StatelessWidget {
     return SliverList.separated(
       itemCount: rows,
       separatorBuilder: (context, index) =>
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
       itemBuilder: (context, row) => Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -846,11 +849,11 @@ class _BookGrid extends StatelessWidget {
                   .weight(FontWeight.w600)
                   .copyWith(color: room.ink),
             ),
-            const SizedBox(height: AppSpacing.xxs),
+            const SizedBox(height: AppSpacing.x2s),
           ],
           Wrap(
             spacing: AppSpacing.s,
-            runSpacing: AppSpacing.xxs,
+            runSpacing: AppSpacing.x2s,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               if (state != null)
@@ -898,7 +901,7 @@ class _BookPlate extends StatelessWidget {
     return ColoredBox(
       color: AppColors.plateSurface,
       child: Padding(
-        padding: EdgeInsets.all(small ? AppSpacing.xs : AppSpacing.md),
+        padding: EdgeInsets.all(small ? AppSpacing.xs : AppSpacing.l),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -915,7 +918,7 @@ class _BookPlate extends StatelessWidget {
               ),
             ),
             Divider(
-              height: small ? 6 : AppSpacing.md,
+              height: small ? 6 : AppSpacing.l,
               color: AppColors.plateOutline,
             ),
             Text(

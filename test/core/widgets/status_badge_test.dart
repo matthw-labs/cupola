@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
 
 void main() {
@@ -236,7 +237,7 @@ void main() {
             pipeline: MediaPipeline.downloading,
           ),
         ),
-        Icons.downloading_rounded,
+        Symbols.downloading_rounded,
       );
     });
 
@@ -248,7 +249,7 @@ void main() {
             unmonitored: true,
           ),
         ),
-        Icons.bookmark_border_rounded,
+        Symbols.bookmark_border_rounded,
       );
     });
   });
@@ -266,7 +267,7 @@ void main() {
       );
 
       expect(find.text('Available'), findsOneWidget);
-      expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+      expect(find.byIcon(Symbols.check_circle_rounded), findsOneWidget);
     });
 
     testWidgets('compact mode renders no label', (tester) async {
@@ -282,7 +283,7 @@ void main() {
       );
 
       expect(find.text('Available'), findsNothing);
-      expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+      expect(find.byIcon(Symbols.check_circle_rounded), findsOneWidget);
     });
 
     testWidgets('an active download renders a progress ring and percentage', (
@@ -305,7 +306,7 @@ void main() {
       expect(find.text('Downloading'), findsOneWidget);
       expect(find.text('42%'), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
-      expect(find.byIcon(Icons.downloading_rounded), findsNothing);
+      expect(find.byIcon(Symbols.downloading_rounded), findsNothing);
     });
 
     testWidgets('a waiting state shows its icon, not a ring', (tester) async {
@@ -326,7 +327,7 @@ void main() {
       expect(find.text('Queued'), findsOneWidget);
       expect(find.text('42%'), findsNothing);
       expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(find.byIcon(Icons.schedule_rounded), findsOneWidget);
+      expect(find.byIcon(Symbols.schedule_rounded), findsOneWidget);
     });
 
     testWidgets('iconOnly renders a bare dot', (tester) async {

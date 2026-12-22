@@ -7,6 +7,7 @@ import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_elevation.dart';
@@ -416,10 +417,12 @@ class _FeaturedPagerState extends State<FeaturedPager>
           duration: AppAnimation.light,
           curve: AppAnimation.standardCurve,
           height: size.height,
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: room.raised,
-            borderRadius: BorderRadius.circular(AppRadius.slab),
-            boxShadow: AppElevation.hero(scheme, light: page.light?.light),
+            shadows: AppElevation.hero(scheme, light: page.light?.light),
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(AppRadius.slab),
+            ),
           ),
           clipBehavior: Clip.antiAlias,
           child: AnimatedBuilder(
@@ -483,7 +486,7 @@ class _FeaturedPagerState extends State<FeaturedPager>
         Padding(
           // The control's 44 above the title, its line centred on the
           // title's first.
-          padding: EdgeInsets.only(top: inset ? AppSpacing.sm : 0),
+          padding: EdgeInsets.only(top: inset ? AppSpacing.m : 0),
           child: Stack(
             children: [
               for (final (index, page) in widget.pages.indexed)
@@ -568,7 +571,7 @@ class _FeaturedPagerState extends State<FeaturedPager>
           count: count,
           onTap: _togglePause,
           child: Icon(
-            _paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+            _paused ? Symbols.play_arrow_rounded : Symbols.pause_rounded,
             size: DesignTokens.sizeIcon,
             color: room.inkTertiary,
           ),
@@ -704,7 +707,7 @@ class _FeaturedCopy extends StatelessWidget {
           lead
         else if (stacked) ...[
           lead,
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           quiet,
         ] else
           Row(
@@ -753,7 +756,7 @@ class _FeaturedControl extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+            paused ? Symbols.play_arrow_rounded : Symbols.pause_rounded,
             size: DesignTokens.sizeIconXs,
             color: room.inkTertiary,
           ),
@@ -848,9 +851,11 @@ class _Pill extends StatelessWidget {
       curve: AppAnimation.standardCurve,
       width: on ? 24 : 6,
       height: 6,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: on ? room.fillTrack : room.inkDisabled,
-        borderRadius: BorderRadius.circular(3),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.hair),
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       alignment: Alignment.centerLeft,
@@ -906,9 +911,11 @@ class FeaturedSkeleton extends StatelessWidget {
     Widget bar(double width, double height) => Container(
       width: width,
       height: height,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.fillSkeleton,
-        borderRadius: AppRadius.borderRadiusSm,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+        ),
       ),
     );
     return Semantics(
@@ -920,14 +927,16 @@ class FeaturedSkeleton extends StatelessWidget {
           children: [
             Container(
               height: FeaturedPager.artHeightFor(box.maxWidth),
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: room.fillSkeleton,
-                borderRadius: BorderRadius.circular(AppRadius.slab),
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.slab),
+                ),
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             bar(200, 20),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             bar(160, 12),
           ],
         ),

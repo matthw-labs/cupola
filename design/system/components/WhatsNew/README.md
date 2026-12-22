@@ -8,7 +8,7 @@ Rendered from `lib/features/settings/presentation/widgets/whats_new_sheet.dart` 
 
 - The app's `AppBottomSheet`, with the title and the `icon` (`Icons.auto_awesome_rounded`, a mark that is not a warning), body padding as a sheet has it.
 - One row per line: a dot in `onSurfaceVariant`, centred on the first line. The line is `MediaQuery.textScalerOf` of `textTheme.bodyMedium`'s font size × its height, so it scales with the reading size; the dot is about 0.3 of the scaled font, never under 5pt. Then the words in `bodyMedium` and `onSurface`. Words wrap under the text, not under the dot.
-- `AppSpacing.md` above one `FilledButton`, *Done*, which closes the sheet.
+- `AppSpacing.l` above one `FilledButton`, *Done*, which closes the sheet.
 
 ## The consumer provides
 

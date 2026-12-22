@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/capability/connection_capability.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -127,7 +128,7 @@ class _StorageAlertCardState extends ConsumerState<StorageAlertCard> {
           onPressed: _starting ? null : onPressed,
           style: remedyFillStyle(context),
           icon: const Icon(
-            Icons.cleaning_services_rounded,
+            Symbols.cleaning_services_rounded,
             size: DesignTokens.sizeIcon,
           ),
           label: annotate(
@@ -176,7 +177,7 @@ class _StorageAlertCardState extends ConsumerState<StorageAlertCard> {
       title: ask.title,
       message: ask.message,
       confirmLabel: ask.confirm,
-      icon: Icons.cleaning_services_rounded,
+      icon: Symbols.cleaning_services_rounded,
     );
     if (!answer.confirmed || !mounted) return;
     setState(() => _starting = true);

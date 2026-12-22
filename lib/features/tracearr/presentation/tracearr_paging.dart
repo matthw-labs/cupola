@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -130,7 +131,7 @@ class TracearrLoadMore extends StatelessWidget {
     if (!rows.hasMore) return const SizedBox.shrink();
     if (rows.loadingMore) {
       return const Padding(
-        padding: EdgeInsets.all(AppSpacing.md),
+        padding: EdgeInsets.all(AppSpacing.l),
         child: Center(
           child: SizedBox.square(
             dimension: 24,
@@ -145,7 +146,7 @@ class TracearrLoadMore extends StatelessWidget {
       children: [
         if (failed)
           Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            padding: const EdgeInsets.only(bottom: AppSpacing.m),
             child: Text(
               'Could not ask for more $noun',
               textAlign: TextAlign.center,
@@ -157,7 +158,7 @@ class TracearrLoadMore extends StatelessWidget {
         OutlinedButton.icon(
           onPressed: onLoadMore,
           icon: Icon(
-            failed ? Icons.refresh_rounded : Icons.expand_more_rounded,
+            failed ? Symbols.refresh_rounded : Symbols.expand_more_rounded,
             size: DesignTokens.sizeIcon,
           ),
           label: Text(failed ? Lexicon.retry : 'Load more'),

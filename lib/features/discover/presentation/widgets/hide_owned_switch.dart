@@ -37,7 +37,7 @@ class HideOwnedSwitch extends StatelessWidget {
     final row = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: minHeight),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
         child: Row(
           children: [
             Expanded(

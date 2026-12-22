@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -70,9 +71,9 @@ class _SettingsRegionScreenState extends ConsumerState<SettingsRegionScreen> {
       body: SettingsMasterDetail(
         child: ListView(
           padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg,
+            AppSpacing.gutter,
             0,
-            AppSpacing.lg,
+            AppSpacing.gutter,
             FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           ),
           children: [
@@ -83,27 +84,27 @@ class _SettingsRegionScreenState extends ConsumerState<SettingsRegionScreen> {
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             Text(
               _regionDoesNotReachDescription,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
             TextField(
               controller: _queryController,
               decoration: InputDecoration(
                 hintText: 'Search regions',
                 prefixIcon: const Icon(
-                  Icons.search_rounded,
+                  Symbols.search_rounded,
                   size: DesignTokens.sizeIcon,
                 ),
                 suffixIcon: _query.isEmpty
                     ? null
                     : IconButton(
                         icon: const Icon(
-                          Icons.clear_rounded,
+                          Symbols.clear_rounded,
                           size: DesignTokens.sizeIcon,
                         ),
                         tooltip: 'Clear search',
@@ -117,7 +118,7 @@ class _SettingsRegionScreenState extends ConsumerState<SettingsRegionScreen> {
               autocorrect: false,
               onChanged: (value) => setState(() => _query = value),
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
             if (_query.isEmpty) ...[
               SettingsGroupCard.choices(
                 children: [
@@ -129,11 +130,11 @@ class _SettingsRegionScreenState extends ConsumerState<SettingsRegionScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.gutter),
             ],
             if (matches.isEmpty)
               AppEmptyState.compact(
-                icon: Icons.travel_explore_rounded,
+                icon: Symbols.travel_explore_rounded,
                 title: 'No matching region',
                 message: 'Try the country name or its two-letter code.',
               )

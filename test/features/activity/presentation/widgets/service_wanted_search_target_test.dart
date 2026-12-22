@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/features/activity/domain/service_type.dart';
@@ -51,7 +52,7 @@ void main() {
   /// The 44pt box the search menu sits in: the one sized box of 44 by 44 that
   /// holds it.
   Finder searchBox() => find.ancestor(
-    of: find.byIcon(Icons.search_rounded),
+    of: find.byIcon(Symbols.search_rounded),
     matching: find.byWidgetPredicate(
       (widget) =>
           widget is SizedBox && widget.width == 44 && widget.height == 44,

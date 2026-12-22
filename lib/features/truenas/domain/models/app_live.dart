@@ -1,5 +1,5 @@
-import 'package:cupola/core/utils/date_format.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
+import 'package:cupola/core/utils/log_line.dart';
 
 /// One app's figures from an `app.stats` frame: one element of the frame's
 /// `fields` list (`plugins/apps/stats_util.py`, release/25.10.9 and
@@ -74,22 +74,9 @@ class TrueNasAppStats {
 }
 
 /// One line of `app.container_log_follow`: `fields` is `{data, timestamp}`
-/// (`plugins/apps/logs.py`). [timestamp] is the line's own, null when the
-/// server sent none.
-class TrueNasLogLine {
-  const TrueNasLogLine({required this.text, this.timestamp});
-
-  final DateTime? timestamp;
-  final String text;
-
-  /// A warning or error level, by what the line says of it:
-  ///  * a bracketed level in any case: `[warn]`, `[Warn]`, `[ERR]`;
-  ///  * a bare level word in capitals only: `WARNING:`, `ERROR`, `FATAL`;
-  ///  * a logfmt or JSON level in any case: `level=error`, `"level":"warn"`.
-  /// A lowercase bare word never counts (`no error found` is not flagged), and
-  /// neither does a word inside another (`errors`, `FATALITY`).
-  bool get flagged =>
-      _levelInAnyCase.hasMatch(text) || _levelInCapitals.hasMatch(text);
+/// (`plugins/apps/logs.py`).
+class TrueNasLogLine extends LogLine {
+  const TrueNasLogLine({required super.text, super.timestamp});
 
   /// Null when the frame carries no fields to read a line from.
   static TrueNasLogLine? tryFromFields(Object? fields) {
@@ -98,34 +85,9 @@ class TrueNasLogLine {
     final data = stringOrNull(json['data']) ?? '';
     return TrueNasLogLine(
       text: data.trimRight(),
-      timestamp: _timestampOf(stringOrNull(json['timestamp'])),
+      timestamp: parseLogTimestamp(stringOrNull(json['timestamp'])),
     );
   }
-}
-
-const _levels = r'(?:wrn|warn|warning|err|error|ftl|fatal)';
-
-/// The levels a line writes in brackets or as a logfmt or JSON value: any case.
-final _levelInAnyCase = RegExp(
-  '\\[$_levels\\]'
-  '|(?<![A-Za-z0-9])level\\s*=\\s*"?$_levels(?![A-Za-z0-9])'
-  '|"level"\\s*:\\s*"$_levels"',
-  caseSensitive: false,
-);
-
-/// A bare level word, in capitals only: `WARNING: disk slow`, `FATAL`.
-final _levelInCapitals = RegExp(
-  r'(?<![A-Za-z0-9])(WRN|WARN|WARNING|ERR|ERROR|FTL|FATAL)(?![A-Za-z0-9])',
-);
-
-/// Docker stamps nanoseconds; Dart keeps six digits. Cut the rest so the line
-/// keeps its time instead of losing it to a failed parse.
-final _nanoseconds = RegExp(r'(\.\d{6})\d+');
-
-DateTime? _timestampOf(String? raw) {
-  final text = raw?.trim();
-  if (text == null || text.isEmpty) return null;
-  return DateTime.tryParse(text.replaceFirstMapped(_nanoseconds, (m) => m[1]!));
 }
 
 /// [lines] with [line] added at the end and the oldest dropped past [cap].
@@ -136,59 +98,4 @@ List<TrueNasLogLine> keepNewestLines(
 }) {
   final next = [...lines, line];
   return next.length > cap ? next.sublist(next.length - cap) : next;
-}
-
-/// One row of a Logs page: a day heading, or a line.
-sealed class TrueNasLogRow {
-  const TrueNasLogRow();
-}
-
-/// The heading of a day: `Today`, or the day's name and date (`Fri 4 Dec`,
-/// with the year when it is not this year).
-final class TrueNasLogDayRow extends TrueNasLogRow {
-  const TrueNasLogDayRow(this.label);
-
-  final String label;
-}
-
-final class TrueNasLogLineRow extends TrueNasLogRow {
-  const TrueNasLogLineRow(this.line);
-
-  final TrueNasLogLine line;
-}
-
-/// The rows of a log, in order. A day heading goes before the first line of
-/// each local day that is not today, and before today's first line when an
-/// earlier day precedes it, so a log of today alone has no heading. A line
-/// with no timestamp belongs to the day before it and never starts one.
-List<TrueNasLogRow> logRows(
-  List<TrueNasLogLine> lines, {
-  required DateTime now,
-}) {
-  final clock = now.toLocal();
-  final today = DateTime(clock.year, clock.month, clock.day);
-  final rows = <TrueNasLogRow>[];
-  DateTime? day;
-  for (final line in lines) {
-    final at = line.timestamp?.toLocal();
-    if (at == null) {
-      rows.add(TrueNasLogLineRow(line));
-      continue;
-    }
-    final here = DateTime(at.year, at.month, at.day);
-    if (here != day) {
-      final isToday = here == today;
-      // A first day that is today has nothing to set it apart from.
-      if (day != null || !isToday) {
-        rows.add(
-          TrueNasLogDayRow(
-            isToday ? 'Today' : formatShortDay(here, now: clock),
-          ),
-        );
-      }
-      day = here;
-    }
-    rows.add(TrueNasLogLineRow(line));
-  }
-  return rows;
 }

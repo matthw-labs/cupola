@@ -192,7 +192,7 @@ class _TracearrLiveRow extends StatelessWidget {
                               .weight(FontWeight.w600)
                               .copyWith(color: room.ink),
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: AppSpacing.x2s),
                         // The time is its own part of a wrap, and the two
                         // ends of the line when they fit: on a narrow width,
                         // or at a large text size, it drops to its own line
@@ -200,7 +200,7 @@ class _TracearrLiveRow extends StatelessWidget {
                         Wrap(
                           alignment: WrapAlignment.spaceBetween,
                           spacing: AppSpacing.xs,
-                          runSpacing: 2,
+                          runSpacing: AppSpacing.x2s,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             Text(
@@ -218,7 +218,7 @@ class _TracearrLiveRow extends StatelessWidget {
                               ),
                           ],
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: AppSpacing.x2s),
                         // One line that wraps as prose: the method is blue,
                         // and what it costs follows it, only when Tracearr
                         // said it.
@@ -245,7 +245,7 @@ class _TracearrLiveRow extends StatelessWidget {
                           ),
                         ),
                         if (progress != null) ...[
-                          const SizedBox(height: 7),
+                          const SizedBox(height: AppSpacing.m),
                           // Ink: how far somebody got is not a status.
                           HomeRowBar(value: progress, color: room.ink),
                         ],
@@ -272,7 +272,7 @@ class _ViewerDisc extends StatelessWidget {
 
   /// The disc and the gap before the text, the slot every Home person row
   /// keeps so the titles of one list stay on one line.
-  static const _slot = _disc + AppSpacing.sm;
+  static const _slot = _disc + AppSpacing.m;
 
   @override
   Widget build(BuildContext context) {

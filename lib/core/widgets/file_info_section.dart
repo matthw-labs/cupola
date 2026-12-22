@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
+import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/theme.dart';
@@ -115,7 +117,7 @@ class FileInfoSection extends StatelessWidget {
         // beside it.
         return _InfoRow(
           title: 'Nothing on disk yet',
-          icon: Icons.drive_folder_upload_rounded,
+          icon: Symbols.drive_folder_upload_rounded,
           iconColor: _glyphColor(colorScheme),
           colorScheme: colorScheme,
           theme: theme,
@@ -135,7 +137,7 @@ class FileInfoSection extends StatelessWidget {
           title: path!,
           titleStyle: AppType.mono.copyWith(color: colorScheme.onSurface),
           titleMaxLines: null,
-          icon: Icons.storage_rounded,
+          icon: Symbols.storage_rounded,
           iconColor: _glyphColor(colorScheme),
           colorScheme: colorScheme,
           theme: theme,
@@ -150,7 +152,7 @@ class FileInfoSection extends StatelessWidget {
           // under the title that names it.
           subtitleStyle: _pathStyle(context),
           subtitleMaxLines: null,
-          icon: Icons.storage_rounded,
+          icon: Symbols.storage_rounded,
           iconColor: _glyphColor(colorScheme),
           colorScheme: colorScheme,
           theme: theme,
@@ -161,15 +163,17 @@ class FileInfoSection extends StatelessWidget {
 
 enum _FileInfoShape { titledFolder, folder, file, missing }
 
-BoxDecoration _plate(ColorScheme colorScheme) => BoxDecoration(
+ShapeDecoration _plate(ColorScheme colorScheme) => ShapeDecoration(
   color: colorScheme.surfaceContainer,
-  borderRadius: BorderRadius.circular(12),
-  border: Border.all(color: colorScheme.outlineVariant),
+  shape: RoundedSuperellipseBorder(
+    borderRadius: BorderRadius.circular(AppRadius.chip),
+    side: BorderSide(color: colorScheme.outlineVariant),
+  ),
 );
 
 const _platePadding = EdgeInsets.symmetric(
-  horizontal: AppSpacing.md,
-  vertical: 11,
+  horizontal: AppSpacing.l,
+  vertical: AppSpacing.row,
 );
 
 /// A folder path: a machine string, so mono, in the tertiary ink a secondary
@@ -181,9 +185,11 @@ Widget _well(ColorScheme colorScheme, IconData icon, Color iconColor) =>
     Container(
       width: 38,
       height: 54,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(DesignTokens.radiusXs2),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.thumb),
+        ),
       ),
       child: Icon(icon, size: DesignTokens.sizeIcon, color: iconColor),
     );
@@ -218,8 +224,8 @@ class _FileRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _well(colorScheme, Icons.storage_rounded, iconColor),
-          const SizedBox(width: AppSpacing.sm),
+          _well(colorScheme, Symbols.storage_rounded, iconColor),
+          const SizedBox(width: AppSpacing.m),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -287,7 +293,7 @@ class _InfoRow extends StatelessWidget {
       child: Row(
         children: [
           _well(colorScheme, icon, iconColor),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Expanded(
             // One node, so a screen reader hears a whole thought instead of a
             // title and then a path as two unrelated fragments.
@@ -311,7 +317,7 @@ class _InfoRow extends StatelessWidget {
                               .copyWith(color: colorScheme.onSurface),
                     ),
                     if (subtitle != null) ...[
-                      const SizedBox(height: 2),
+                      const SizedBox(height: AppSpacing.x2s),
                       Text(
                         subtitle!,
                         maxLines: subtitleMaxLines,

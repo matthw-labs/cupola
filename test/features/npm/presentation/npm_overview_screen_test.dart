@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/models/service_kpi.dart';
 import 'package:cupola/core/theme.dart';
@@ -432,7 +433,7 @@ Future<void> _pump(
         // two apart would pass on a page that had lost the rail.
         serviceKpiProvider(ServiceKey.nginxProxyManager).overrideWith(
           (ref) async => const [
-            ServiceKpi(label: 'Hosts', value: '3', icon: Icons.dns_outlined),
+            ServiceKpi(label: 'Hosts', value: '3', icon: Symbols.dns_rounded),
           ],
         ),
         serviceSummaryProvider(ServiceKey.nginxProxyManager).overrideWith(

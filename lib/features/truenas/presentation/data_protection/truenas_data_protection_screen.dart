@@ -3,6 +3,7 @@ import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/app_bottom_sheet.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/providers/provider_retry.dart';
@@ -110,9 +111,9 @@ class TrueNasDataProtectionScreen extends ConsumerWidget {
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg + ServiceTabWell.insetOf(context),
-            AppSpacing.md,
-            AppSpacing.lg + ServiceTabWell.insetOf(context),
+            AppSpacing.gutter + ServiceTabWell.insetOf(context),
+            AppSpacing.l,
+            AppSpacing.gutter + ServiceTabWell.insetOf(context),
             FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           ),
           children: const [
@@ -149,7 +150,7 @@ class _Summary extends ConsumerWidget {
     if (summary == null) return const SizedBox.shrink();
     final body = theme.textTheme.bodyMedium;
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+      padding: const EdgeInsets.only(bottom: AppSpacing.gutter),
       child: Text.rich(
         TextSpan(
           children: [
@@ -178,9 +179,9 @@ class _Group extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionHeader.flush(title: title, showChevron: false),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         body,
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
       ],
     );
   }
@@ -375,7 +376,8 @@ class _TaskRow extends ConsumerWidget {
             area: task.runArea.key,
             verbPhrase: 'run ${task.kind.label.toLowerCase()}',
             icon: const Icon(
-              Icons.play_arrow_rounded,
+              Symbols.play_arrow_rounded,
+              fill: 1,
               size: DesignTokens.sizeIcon,
             ),
             tooltip: 'Run now',
@@ -448,7 +450,8 @@ class _ScrubRow extends ConsumerWidget {
             area: areaTask.runArea.key,
             verbPhrase: 'run scrub',
             icon: const Icon(
-              Icons.play_arrow_rounded,
+              Symbols.play_arrow_rounded,
+              fill: 1,
               size: DesignTokens.sizeIcon,
             ),
             tooltip: 'Run now',
@@ -513,7 +516,7 @@ class _ProtectionRow extends StatelessWidget {
         ? _dim(context)
         : statusToneColor(scheme, tone);
     final text = Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -555,7 +558,7 @@ class _ProtectionRow extends StatelessWidget {
 
     final tappable = onOpen == null
         ? Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.sm),
+            padding: const EdgeInsets.only(right: AppSpacing.m),
             child: text,
           )
         : Semantics(
@@ -565,14 +568,14 @@ class _ProtectionRow extends StatelessWidget {
             child: InkWell(
               onTap: onOpen,
               child: Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.sm),
+                padding: const EdgeInsets.only(right: AppSpacing.m),
                 child: text,
               ),
             ),
           );
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
       child: Row(
         children: [
           Expanded(child: tappable),
@@ -662,22 +665,22 @@ class TrueNasTaskSheet extends ConsumerWidget {
           ],
         ),
         if (failed && task.failure != null) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           SelectableText(
             task.failure!,
             style: theme.textTheme.bodySmall!.copyWith(color: _dim(context)),
           ),
         ],
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         for (final fact in facts)
           Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            padding: const EdgeInsets.only(bottom: AppSpacing.m),
             child: _Fact(label: fact.$1, value: fact.$2, mono: fact.$3),
           ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
+          spacing: AppSpacing.m,
+          runSpacing: AppSpacing.m,
           children: [
             if (!running)
               trueNasGatedButton(

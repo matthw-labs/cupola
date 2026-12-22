@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -23,7 +24,7 @@ Future<Set<int>?> showProwlarrCategoryPicker({
     context: context,
     title: 'Categories',
     subtitle: 'Show indexers that cover any of these',
-    icon: Icons.category_outlined,
+    icon: Symbols.category_rounded,
     accent: ServiceKey.prowlarr.accent,
     showClose: true,
     initialSize: 0.7,
@@ -73,15 +74,15 @@ class _CategoryPickerState extends ConsumerState<_CategoryPicker> {
         return ListView(
           controller: widget.controller,
           padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
+            AppSpacing.gutter,
             0,
-            AppSpacing.lg,
-            AppSpacing.lg,
+            AppSpacing.gutter,
+            AppSpacing.gutter,
           ),
           children: [
             Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
+              spacing: AppSpacing.m,
+              runSpacing: AppSpacing.m,
               children: [
                 for (final category in sorted)
                   _CategoryChip(
@@ -95,7 +96,7 @@ class _CategoryPickerState extends ConsumerState<_CategoryPicker> {
                   ),
               ],
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
             Row(
               children: [
                 Expanded(
@@ -104,7 +105,7 @@ class _CategoryPickerState extends ConsumerState<_CategoryPicker> {
                     child: const Text('Clear'),
                   ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 Expanded(
                   child: FilledButton(
                     onPressed: () => Navigator.of(context).pop(_selected),
@@ -145,14 +146,18 @@ class _CategoryChip extends StatelessWidget {
       color: selected
           ? ServiceKey.prowlarr.accent.withValues(alpha: 0.16)
           : colorScheme.surfaceContainerHighest,
-      borderRadius: AppRadius.borderRadiusFull,
+      shape: RoundedSuperellipseBorder(
+        borderRadius: AppRadius.borderRadiusPill,
+      ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: AppRadius.borderRadiusFull,
+        customBorder: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusPill,
+        ),
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
+            horizontal: AppSpacing.l,
+            vertical: AppSpacing.m,
           ),
           child: Text(
             label,

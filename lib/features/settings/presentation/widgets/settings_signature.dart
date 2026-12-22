@@ -31,14 +31,14 @@ class SettingsSignature extends StatelessWidget {
       excludeSemantics: true,
       child: Padding(
         padding: const EdgeInsets.only(
-          top: AppSpacing.xxl,
-          bottom: AppSpacing.md,
+          top: AppSpacing.x3l,
+          bottom: AppSpacing.l,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             const CupolaMark.sized(40),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             // The display face, as the claim is set on the Welcome, at the
             // size of a section heading rather than a screen's.
             Text(

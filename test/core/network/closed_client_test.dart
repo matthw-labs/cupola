@@ -20,6 +20,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/providers/provider_retry.dart';
+import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/bazarr/presentation/bazarr_provider.dart';
 import 'package:cupola/features/discover/data/seerr_service.dart';
 import 'package:cupola/features/dockge/presentation/dockge_provider.dart';
@@ -49,6 +50,7 @@ final _everyService = Profiles.p1
     .withConnection(WorldConnections.plex)
     .withConnection(WorldConnections.readarr)
     .withConnection(WorldConnections.transmission)
+    .withConnection(WorldConnections.deluge)
     .withConnection(WorldConnections.nzbget)
     .withConnection(WorldConnections.unraid)
     .withConnection(WorldConnections.npm);
@@ -150,6 +152,12 @@ final _dioClients = <_Holder<Object>>[
     'Transmission',
     WorldIds.transmission,
     transmissionClientProvider,
+    (c) => (c as dynamic).version() as Future<Object?>,
+  ),
+  _Holder(
+    'Deluge',
+    WorldIds.deluge,
+    delugeClientProvider,
     (c) => (c as dynamic).version() as Future<Object?>,
   ),
   _Holder(

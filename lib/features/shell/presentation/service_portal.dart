@@ -641,7 +641,7 @@ class _PortalFloor extends StatelessWidget {
     final finalBottom =
         PortalPhysics.cardTopInset + h * PortalPhysics.cardScale;
     final cardBottom = h - t * (h - finalBottom);
-    final spacerHeight = cardBottom + AppSpacing.md;
+    final spacerHeight = cardBottom + AppSpacing.l;
     // Near-opaque, not opaque: the card should read as a presence under the
     // veil, not vanish. Surface-based so both themes get their own ground.
     final panelColor = Theme.of(
@@ -704,8 +704,8 @@ class _PortalFloor extends StatelessWidget {
                     Container(
                       color: panelColor,
                       padding: EdgeInsets.only(
-                        left: AppSpacing.lg,
-                        right: AppSpacing.lg,
+                        left: AppSpacing.gutter,
+                        right: AppSpacing.gutter,
                         bottom:
                             FloatingNavBarMetrics.getScrollViewBottomPadding(
                               context,
@@ -792,12 +792,14 @@ class _PortalCard extends StatelessWidget {
           // nameless tap target on the card would be a stop that says nothing.
           excludeFromSemantics: true,
           child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(radius),
-              boxShadow: shadows,
-              border: t == 0 ? null : Border.all(color: borderColor),
+            decoration: ShapeDecoration(
+              shadows: shadows,
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(radius),
+                side: t == 0 ? BorderSide.none : BorderSide(color: borderColor),
+              ),
             ),
-            child: ClipRRect(
+            child: ClipRSuperellipse(
               borderRadius: BorderRadius.circular(radius),
               child: SnapshotWidget(
                 controller: controller.snapshot,

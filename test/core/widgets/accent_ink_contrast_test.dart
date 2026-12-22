@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/app_bottom_sheet.dart';
@@ -39,7 +40,7 @@ void main() {
     _InkCase(
       'TagChip',
       build: (accent) =>
-          TagChip(text: 'Tag', color: accent, icon: Icons.label_outline),
+          TagChip(text: 'Tag', color: accent, icon: Symbols.label_rounded),
       ground: (scheme, accent) => _tint(accent, 0.12, scheme.surface),
     ),
     _InkCase(
@@ -60,16 +61,19 @@ void main() {
     ),
     _InkCase(
       'AppSheetHeader glyph',
-      build: (accent) =>
-          AppSheetHeader(title: 'Sheet', icon: Icons.tune, accent: accent),
+      build: (accent) => AppSheetHeader(
+        title: 'Sheet',
+        icon: Symbols.tune_rounded,
+        accent: accent,
+      ),
       ground: (scheme, accent) => _tint(accent, 0.14, scheme.surfaceContainer),
-      inks: () => find.byIcon(Icons.tune),
+      inks: () => find.byIcon(Symbols.tune_rounded),
     ),
     _InkCase(
       'FileInfoSection glyph',
       build: (accent) => FileInfoSection(path: '/movies', accent: accent),
       ground: (scheme, _) => scheme.surfaceContainerHighest,
-      inks: () => find.byIcon(Icons.storage_rounded),
+      inks: () => find.byIcon(Symbols.storage_rounded),
     ),
   ];
 

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderAbstractViewport;
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -73,17 +74,19 @@ class MediaNextAiringCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.slabY,
-          vertical: AppSpacing.md,
+          vertical: AppSpacing.l,
         ),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: room.door,
-          borderRadius: BorderRadius.circular(AppRadius.door),
-          border: Border.all(color: room.hair),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(AppRadius.door),
+            side: BorderSide(color: room.hair),
+          ),
         ),
         child: Row(
           children: [
             Text(_day, style: AppType.section.copyWith(color: room.ink)),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -99,7 +102,7 @@ class MediaNextAiringCard extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             MediaStateWord(
               StateWord.notAired.label,
               tone: StatusTone.neutral,
@@ -163,7 +166,7 @@ class _MediaEpisodesState extends State<MediaEpisodes> {
             selected: season.number,
             onSelected: (number) => setState(() => _season = number),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
         ],
         MediaGroup(
           children: [
@@ -177,7 +180,7 @@ class _MediaEpisodesState extends State<MediaEpisodes> {
           ],
         ),
         if (onSearch != null && missing.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           OutlinedButton.icon(
             onPressed: _asking || _asked.contains(season.number)
                 ? null
@@ -190,7 +193,10 @@ class _MediaEpisodesState extends State<MediaEpisodes> {
                       if (mounted) setState(() => _asking = false);
                     }
                   },
-            icon: const Icon(Icons.search_rounded, size: DesignTokens.sizeIcon),
+            icon: const Icon(
+              Symbols.search_rounded,
+              size: DesignTokens.sizeIcon,
+            ),
             label: Text(
               missing.length == 1
                   ? 'Search the missing one'
@@ -295,10 +301,12 @@ class _SeasonTrackState extends State<_SeasonTrack> {
               curve: AppAnimation.standardCurve,
               constraints: const BoxConstraints(minHeight: 44),
               alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              decoration: BoxDecoration(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
+              decoration: ShapeDecoration(
                 color: chosen ? room.ink : null,
-                borderRadius: BorderRadius.circular(AppRadius.pill),
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
               ),
               child: Text(
                 season.label,
@@ -315,10 +323,12 @@ class _SeasonTrackState extends State<_SeasonTrack> {
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xs),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.fillQuiet,
-        borderRadius: BorderRadius.circular(AppRadius.door),
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.door),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: LayoutBuilder(
         builder: (context, box) {
@@ -391,7 +401,7 @@ class _EpisodeRow extends StatelessWidget {
                         style: AppType.row.copyWith(color: room.ink),
                       ),
                     ),
-                    const SizedBox(width: AppSpacing.md),
+                    const SizedBox(width: AppSpacing.l),
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 170),
                       child: MediaStateWord(
@@ -403,9 +413,9 @@ class _EpisodeRow extends StatelessWidget {
                   ],
                 ),
                 if (progress != null) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(2),
+                  const SizedBox(height: AppSpacing.m),
+                  ClipRSuperellipse(
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
                     child: LinearProgressIndicator(
                       value: progress.clamp(0.0, 1.0),
                       minHeight: 4,

@@ -120,7 +120,7 @@ void main() {
 
       final row = tester.getRect(find.byType(SearchRow));
       expect(row.width, lessThanOrEqualTo(AppBreakpoints.readingWell));
-      expect(row.left, AppSpacing.lg);
+      expect(row.left, AppSpacing.gutter);
     });
   });
 
@@ -155,7 +155,7 @@ void main() {
       final week = tester.getRect(find.byType(CalendarWeekStrip));
       expect(week.top, greaterThan(words.bottom));
       // The band's margins, its padding and its hairline edges.
-      expect(week.width, 390 - 4 * AppSpacing.lg - 2);
+      expect(week.width, 390 - 4 * AppSpacing.gutter - 2);
     });
 
     testWidgets('between the two: under the words, and no wider than the '
@@ -238,13 +238,13 @@ void main() {
         for (final element in rows.evaluate()) {
           final rect = tester.getRect(find.byWidget(element.widget));
           expect(rect.width, lessThanOrEqualTo(AppBreakpoints.readingWell));
-          expect(rect.left, atrium.left + AppSpacing.lg);
+          expect(rect.left, atrium.left + AppSpacing.gutter);
         }
         // The field and its Cancel end where the answers do.
         final right = tester.getRect(rows.first).right;
         expect(
           tester.getRect(find.byType(SearchBar)).left,
-          atrium.left + AppSpacing.lg,
+          atrium.left + AppSpacing.gutter,
         );
         expect(
           tester.getRect(find.text('Cancel')).right,
@@ -272,7 +272,7 @@ void main() {
         final right = posters.map((rect) => rect.right).reduce(_max);
         expect(
           right - left,
-          closeTo(AppBreakpoints.contentWell - 2 * AppSpacing.lg, 0.5),
+          closeTo(AppBreakpoints.contentWell - 2 * AppSpacing.gutter, 0.5),
         );
         expect((left + right) / 2, closeTo(_desktop.width / 2, 0.5));
         expect(posters.map((rect) => rect.left).toSet(), hasLength(7));

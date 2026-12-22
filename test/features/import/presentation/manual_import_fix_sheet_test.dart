@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/features/import/domain/blocked_import.dart';
@@ -178,7 +179,7 @@ void main() {
     ) async {
       final second = _file('Laundromat.Tapes.Reel.B');
       await _review(tester, second, flow: _Flow([_placed, second]));
-      await tester.tap(find.byIcon(Icons.remove_rounded));
+      await tester.tap(find.byIcon(Symbols.remove_rounded));
       await _settle(tester);
 
       expect(find.text('E3'), findsOne);
@@ -364,7 +365,7 @@ Future<void> _review(
   required _Flow flow,
 }) async {
   await _pump(tester, flow, Scaffold(body: _OpenRow(item: item)));
-  await tester.tap(find.byIcon(Icons.expand_more_rounded));
+  await tester.tap(find.byIcon(Symbols.expand_more_rounded));
   await _settle(tester);
 }
 

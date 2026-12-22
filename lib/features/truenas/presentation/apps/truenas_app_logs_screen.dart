@@ -4,10 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/theme.dart';
-import 'package:cupola/core/utils/date_format.dart';
+import 'package:cupola/core/utils/log_line.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:cupola/core/widgets/inline_error_retry.dart';
-import 'package:cupola/core/widgets/status_badge.dart';
+import 'package:cupola/core/widgets/log_row_view.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/truenas/domain/models/app_live.dart';
@@ -136,10 +136,10 @@ class _TrueNasAppLogsScreenState extends ConsumerState<TrueNasAppLogsScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.md,
-                AppSpacing.lg,
-                AppSpacing.md,
+                AppSpacing.gutter,
+                AppSpacing.l,
+                AppSpacing.gutter,
+                AppSpacing.l,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -161,7 +161,7 @@ class _TrueNasAppLogsScreenState extends ConsumerState<TrueNasAppLogsScreen> {
                       ),
                     ),
                   if (log != null && log.hasError) ...[
-                    const SizedBox(height: AppSpacing.md),
+                    const SizedBox(height: AppSpacing.l),
                     InlineErrorRetry(
                       message: sectionFailureMessage(
                         ServiceKey.truenas,
@@ -185,28 +185,21 @@ class _TrueNasAppLogsScreenState extends ConsumerState<TrueNasAppLogsScreen> {
                 slivers: [
                   SliverPadding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
+                      horizontal: AppSpacing.gutter,
                     ),
                     sliver: rows.isEmpty
                         ? SliverToBoxAdapter(child: _Quiet('No lines yet.'))
                         : SliverList.builder(
                             itemCount: rows.length,
                             itemBuilder: (context, index) =>
-                                switch (rows[index]) {
-                                  TrueNasLogDayRow(:final label) => _DayRow(
-                                    label: label,
-                                  ),
-                                  TrueNasLogLineRow(:final line) => _LogRow(
-                                    line: line,
-                                  ),
-                                },
+                                LogRowView(rows[index]),
                           ),
                   ),
                   SliverPadding(
                     padding: EdgeInsets.fromLTRB(
-                      AppSpacing.lg,
+                      AppSpacing.gutter,
                       0,
-                      AppSpacing.lg,
+                      AppSpacing.gutter,
                       FloatingNavBarMetrics.getScrollViewBottomPadding(context),
                     ),
                     sliver: SliverToBoxAdapter(
@@ -214,7 +207,7 @@ class _TrueNasAppLogsScreenState extends ConsumerState<TrueNasAppLogsScreen> {
                           ? Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const SizedBox(height: AppSpacing.sm),
+                                const SizedBox(height: AppSpacing.m),
                                 _Quiet('The log ended here.'),
                               ],
                             )
@@ -223,64 +216,6 @@ class _TrueNasAppLogsScreenState extends ConsumerState<TrueNasAppLogsScreen> {
                   ),
                 ],
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// A day heading in the log: dim, small, above the lines of that day.
-class _DayRow extends StatelessWidget {
-  const _DayRow({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xs),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: CupolaThemeColors.of(context).dimText,
-        ),
-      ),
-    );
-  }
-}
-
-class _LogRow extends StatelessWidget {
-  const _LogRow({required this.line});
-
-  final TrueNasLogLine line;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final small = theme.textTheme.labelSmall!.mono;
-    final timestamp = line.timestamp;
-    final text = line.flagged
-        ? statusToneColor(theme.colorScheme, StatusTone.warning)
-        : theme.colorScheme.onSurface;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Text.rich(
-        TextSpan(
-          children: [
-            TextSpan(
-              text: timestamp == null
-                  ? '—'
-                  : formatClockTimeWithSeconds(timestamp),
-              style: small.copyWith(
-                color: CupolaThemeColors.of(context).dimText,
-              ),
-            ),
-            const TextSpan(text: ' '),
-            TextSpan(
-              text: line.text,
-              style: small.weight(FontWeight.w400).copyWith(color: text),
             ),
           ],
         ),

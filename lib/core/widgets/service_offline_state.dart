@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -341,7 +342,7 @@ class _OfflineLeaf extends StatelessWidget {
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
+        padding: const EdgeInsets.all(AppSpacing.x2l),
         child: Semantics(
           container: true,
           explicitChildNodes: true,
@@ -356,11 +357,12 @@ class _OfflineLeaf extends StatelessWidget {
               ExcludeSemantics(
                 child: Icon(
                   icon,
+                  opticalSize: DesignTokens.sizeIconXl,
                   size: DesignTokens.sizeIconXl,
                   color: glyphColor,
                 ),
               ),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.gutter),
               ExcludeSemantics(
                 child: Text(
                   title,
@@ -382,7 +384,7 @@ class _OfflineLeaf extends StatelessWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
               ExcludeSemantics(
                 child: Text(
                   body,
@@ -392,14 +394,14 @@ class _OfflineLeaf extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
               ),
-              const SizedBox(height: AppSpacing.xl),
+              const SizedBox(height: AppSpacing.x2l),
               // A wrap rather than a row: `Check the certificate` beside Retry
               // does not fit a narrow pane on one line.
               Wrap(
                 alignment: WrapAlignment.center,
                 crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
+                spacing: AppSpacing.m,
+                runSpacing: AppSpacing.m,
                 children: [
                   // The remedy of a fault, the form's fix or Retry when retrying
                   // is the fix, is the fault's one amber fill. Retry beside
@@ -408,7 +410,7 @@ class _OfflineLeaf extends StatelessWidget {
                     OutlinedButton.icon(
                       onPressed: primary.onPressed,
                       icon: const Icon(
-                        Icons.refresh_rounded,
+                        Symbols.refresh_rounded,
                         size: DesignTokens.sizeIcon,
                       ),
                       label: Text(primary.label),
@@ -418,7 +420,7 @@ class _OfflineLeaf extends StatelessWidget {
                       onPressed: primary.onPressed,
                       style: remedyFillStyle(context),
                       icon: const Icon(
-                        Icons.refresh_rounded,
+                        Symbols.refresh_rounded,
                         size: DesignTokens.sizeIcon,
                       ),
                       label: Text(primary.label),

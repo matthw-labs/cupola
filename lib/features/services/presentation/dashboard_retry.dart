@@ -17,10 +17,12 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
+import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/discover/domain/library_calendar.dart'
     show CalendarKind;
 import 'package:cupola/features/discover/presentation/discover_provider.dart';
 import 'package:cupola/features/discover/presentation/library_calendar_provider.dart';
+import 'package:cupola/features/containers/presentation/containers_provider.dart';
 import 'package:cupola/features/dockge/presentation/dockge_provider.dart';
 import 'package:cupola/features/home/data/resume.dart';
 import 'package:cupola/features/home/data/storage.dart';
@@ -50,6 +52,7 @@ List<ProviderOrFamily> dashboardSourcesOf(ServiceKey service) =>
     switch (service) {
       ServiceKey.qbittorrent => [allTorrentsProvider],
       ServiceKey.transmission => [transmissionTorrentsProvider],
+      ServiceKey.deluge => [delugeSnapshotProvider],
       ServiceKey.sabnzbd => [sabnzbdQueueProvider],
       ServiceKey.nzbget => [nzbgetQueueProvider, nzbgetStatusProvider],
       // The lens's list, every other Seerr's, which the region reads too, the
@@ -68,6 +71,10 @@ List<ProviderOrFamily> dashboardSourcesOf(ServiceKey service) =>
         prowlarrIndexersProvider,
       ],
       ServiceKey.dockge => [dockgeStackListProvider],
+      ServiceKey.portainer ||
+      ServiceKey.dockhand ||
+      ServiceKey.komodo ||
+      ServiceKey.arcane => containerSourcesOf(service),
       ServiceKey.nginxProxyManager => [npmCertificatesProvider],
       // The violations Needs you reads, one cached page per connection: left
       // out, a failed read was served again by every Retry and pull, and an

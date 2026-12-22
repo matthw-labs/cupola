@@ -57,7 +57,7 @@ class MediaBrowseIndex extends StatefulWidget {
   static const double bubbleSize = 72;
 
   /// Between the bubble and the strip.
-  static const double bubbleGap = AppSpacing.lg + AppSpacing.sm;
+  static const double bubbleGap = AppSpacing.gutter + AppSpacing.m;
 
   /// The fewest titles a wall has before it grows a strip.
   ///

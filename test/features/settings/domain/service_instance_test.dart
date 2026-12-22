@@ -44,6 +44,11 @@ const _onDisk = <ServiceKey, ({String url, String secret, String? username})>{
     secret: 'secure_transmission_password',
     username: 'transmission_username',
   ),
+  ServiceKey.deluge: (
+    url: 'deluge_url',
+    secret: 'secure_deluge_password',
+    username: null,
+  ),
   ServiceKey.nginxProxyManager: (
     url: 'npm_url',
     secret: 'secure_npm_password',
@@ -63,6 +68,26 @@ const _onDisk = <ServiceKey, ({String url, String secret, String? username})>{
     url: 'dockge_url',
     secret: 'secure_dockge_password',
     username: 'dockge_username',
+  ),
+  ServiceKey.portainer: (
+    url: 'portainer_url',
+    secret: 'secure_portainer_api_key',
+    username: null,
+  ),
+  ServiceKey.dockhand: (
+    url: 'dockhand_url',
+    secret: 'secure_dockhand_api_key',
+    username: null,
+  ),
+  ServiceKey.komodo: (
+    url: 'komodo_url',
+    secret: 'secure_komodo_password',
+    username: 'komodo_username',
+  ),
+  ServiceKey.arcane: (
+    url: 'arcane_url',
+    secret: 'secure_arcane_api_key',
+    username: null,
   ),
   ServiceKey.prowlarr: (
     url: 'prowlarr_url',

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/utils/service_routes.dart';
@@ -312,7 +313,7 @@ void main() {
     expect(find.textContaining('xn'), findsNothing);
     expect(find.text('Unnamed account'), findsNothing);
     // An empty thumb draws the person glyph.
-    expect(find.byIcon(Icons.person_outline_rounded), findsOneWidget);
+    expect(find.byIcon(Symbols.person_rounded), findsOneWidget);
     expect(
       tester.getSemantics(find.text('Owner')).label,
       'Owner, Account, Subtitles in Italian',

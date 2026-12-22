@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 
@@ -25,7 +26,7 @@ class MediaSearchPopupMenu extends StatelessWidget {
   /// Whether to show a loading indicator instead of the menu.
   final bool isLoading;
 
-  /// Optional custom icon. Defaults to [Icons.search_rounded].
+  /// Optional custom icon. Defaults to [Symbols.search_rounded].
   final IconData icon;
 
   /// Optional icon size. Defaults to 20.
@@ -39,7 +40,7 @@ class MediaSearchPopupMenu extends StatelessWidget {
     this.onAutoSearch,
     this.onInteractiveSearch,
     this.isLoading = false,
-    this.icon = Icons.search_rounded,
+    this.icon = Symbols.search_rounded,
     this.iconSize = DesignTokens.sizeIcon,
     this.tooltip = 'Search options',
   });

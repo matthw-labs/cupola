@@ -69,6 +69,10 @@ class ServiceRoutes {
   static const jellyfin = '$stack/jellyfin';
   static const plex = '$stack/plex';
   static const emby = '$stack/emby';
+  static const portainer = '$stack/portainer';
+  static const dockhand = '$stack/dockhand';
+  static const komodo = '$stack/komodo';
+  static const arcane = '$stack/arcane';
   static const tracearr = '$stack/tracearr';
 
   /// The two the file was missing. Both services shipped with their callers
@@ -77,6 +81,7 @@ class ServiceRoutes {
   /// the segment that is *not* derivable from the enum name, so a hand-built
   /// path is a spelling nobody checks.
   static const transmission = '$stack/transmission';
+  static const deluge = '$stack/deluge';
   static const nginxProxyManager = '$stack/npm';
 
   /// The home of any service, by key.
@@ -532,8 +537,8 @@ class ServiceRoutes {
   // nothing the analyzer sees ties a spelling to its tab. A test does, one per
   // service.
   //
-  // The four do **not** share a bar the way the four \*arr do; qBittorrent has
-  // RSS where Transmission has Labels and Session, and the two Usenet clients
+  // The five do **not** share a bar the way the four \*arr do; qBittorrent has
+  // RSS where Transmission and Deluge have Labels, and the two Usenet clients
   // carry History; so there is no shared list to factor out here. What they do
   // share is the shape: Overview first, the queue that was the whole service
   // second, and the job detail pushed inside that Queue branch.
@@ -561,6 +566,17 @@ class ServiceRoutes {
   /// that opens a torrent's own facts, pushed from the row it belongs to.
   static const transmissionTorrentBase = '$transmissionQueue/torrent';
 
+  /// Deluge's four are Transmission's four, tab for tab, and like it there is
+  /// no legacy path to forward from: the service was born under the tab model.
+  static const delugeOverview = '$deluge/overview';
+  static const delugeQueue = '$deluge/queue';
+  static const delugeLabels = '$deluge/labels';
+  static const delugeSession = '$deluge/session';
+
+  /// One torrent, inside the Queue tab's branch, as the other two torrent
+  /// clients' is.
+  static const delugeTorrentBase = '$delugeQueue/torrent';
+
   /// SABnzbd and NZBGet both keep a History tab, and neither has a job detail:
   /// a queue slot and a history slot are each one row that expands, so both
   /// Queue branches are leaves like Transmission's.
@@ -570,7 +586,7 @@ class ServiceRoutes {
   static const sabnzbdServers = '$sabnzbd/servers';
   static const sabnzbdFeeds = '$sabnzbd/feeds';
 
-  /// NZBGet carries the widest bar of the four: five tabs, because the daemon
+  /// NZBGet carries the widest bar of the five: five tabs, because the daemon
   /// keeps its feeds and its log as first-class things the other three do not
   /// have.
   static const nzbgetOverview = '$nzbget/overview';
@@ -701,6 +717,42 @@ class ServiceRoutes {
   /// `/dashboard/dockge/stacks/stack/immich/edit`.
   static String dockgeStackEdit(String name) => '$dockgeStackBase/$name/edit';
 
+  // ── The container managers ────────────────────────────────────────────────
+  //
+  // Portainer, Dockhand, Komodo and Arcane share their rooms, so they share
+  // their shapes too and take the service as a parameter. What names the thing
+  // travels in the query. For a stack that is its id: a number in one manager, a
+  // free name in another, `compose:name` for a Compose project a manager did not
+  // create. For a container it is its name, because an update recreates it
+  // under a new id and a page open on it has to follow.
+
+  /// A stack's page, over the Stacks tab.
+  static String containerStack(ServiceKey service, String stackId) =>
+      _withQuery('${forService(service)}/stacks/stack', {'id': stackId});
+
+  /// A container's page. It is mounted in both tabs that list containers and
+  /// opens in the one it was tapped in: a stack's page ([inStacks]) or the
+  /// Containers tab.
+  static String managedContainer(
+    ServiceKey service,
+    String containerName, {
+    bool inStacks = false,
+  }) => _withQuery(_managedContainerBase(service, inStacks), {
+    'name': containerName,
+  });
+
+  /// A container's log, over its page.
+  static String managedContainerLog(
+    ServiceKey service,
+    String containerName, {
+    bool inStacks = false,
+  }) => _withQuery('${_managedContainerBase(service, inStacks)}/log', {
+    'name': containerName,
+  });
+
+  static String _managedContainerBase(ServiceKey service, bool inStacks) =>
+      '${forService(service)}/${inStacks ? 'stacks' : 'containers'}/container';
+
   /// Unraid's six, and not one of them moved: the service shipped exactly one
   /// path (its bare root), so there is no pre-tab spelling to keep resolving
   /// beyond that root, the way Transmission had none.
@@ -823,6 +875,11 @@ class ServiceRoutes {
   /// session id for one that has none yet).
   static String transmissionTorrent(String id) {
     return '$transmissionTorrentBase/$id';
+  }
+
+  /// A Deluge torrent's page, keyed by its info hash.
+  static String delugeTorrent(String hash) {
+    return '$delugeTorrentBase/$hash';
   }
 
   /// No `i` on the two Bazarr routes, and that is the honest shape rather than

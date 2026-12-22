@@ -78,16 +78,16 @@ class _ShareBody extends ConsumerWidget {
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.md,
-          AppSpacing.lg,
+          AppSpacing.gutter,
+          AppSpacing.l,
+          AppSpacing.gutter,
           FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
         children: [
           PageTitle.flush(loaded?.name ?? 'Share'),
           if (shares.hasError)
             Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              padding: const EdgeInsets.only(bottom: AppSpacing.l),
               child: InlineErrorRetry(
                 message: sectionFailureMessage(
                   ServiceKey.unraid,
@@ -101,7 +101,7 @@ class _ShareBody extends ConsumerWidget {
             ),
           if (loaded == null)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.x2l),
               child: Text(
                 shares.isLoading
                     ? 'Reading the share'
@@ -115,7 +115,7 @@ class _ShareBody extends ConsumerWidget {
               subtitle: 'Read only in Cupola: Unraid declares no share write.',
               showChevron: false,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             AppCard.surfaceOutlined(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -144,9 +144,9 @@ class _ShareBody extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
             const SectionHeader.flush(title: 'Placement', showChevron: false),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             AppCard.surfaceOutlined(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -177,9 +177,9 @@ class _ShareBody extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
             const SectionHeader.flush(title: 'Comment', showChevron: false),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             AppCard.surfaceOutlined(
               child: Text(
                 loaded.comment.isEmpty ? 'No comment' : loaded.comment,

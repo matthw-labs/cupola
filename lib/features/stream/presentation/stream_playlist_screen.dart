@@ -2,6 +2,7 @@ import 'package:dio/dio.dart' show CancelToken;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/network/connection_failure.dart'
@@ -223,9 +224,9 @@ class _StreamPlaylistScreenState extends ConsumerState<StreamPlaylistScreen> {
                       state: state,
                       fetchNextPage: fetchNextPage,
                       padding: EdgeInsets.fromLTRB(
-                        AppSpacing.lg,
+                        AppSpacing.gutter,
                         AppSpacing.xs,
-                        AppSpacing.lg,
+                        AppSpacing.gutter,
                         FloatingNavBarMetrics.getScrollViewBottomPadding(
                           context,
                         ),
@@ -235,7 +236,7 @@ class _StreamPlaylistScreenState extends ConsumerState<StreamPlaylistScreen> {
                           padding: EdgeInsets.only(
                             bottom: index == state.items.length - 1
                                 ? 0
-                                : AppSpacing.sm,
+                                : AppSpacing.m,
                           ),
                           child: StreamPlaylistEntryRow(
                             service: widget.service,
@@ -266,7 +267,7 @@ class _StreamPlaylistScreenState extends ConsumerState<StreamPlaylistScreen> {
                               );
                           return Padding(
                             padding: const EdgeInsets.symmetric(
-                              vertical: AppSpacing.lg,
+                              vertical: AppSpacing.gutter,
                             ),
                             child: InlineErrorRetry(
                               message: sectionFailureMessage(
@@ -329,7 +330,7 @@ class _EmptyPlaylist extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const AppEmptyState(
-      icon: Icons.playlist_play_rounded,
+      icon: Symbols.playlist_play_rounded,
       title: 'This playlist is empty',
       message: 'The server reports no entries here.',
     );

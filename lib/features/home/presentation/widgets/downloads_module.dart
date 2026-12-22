@@ -5,6 +5,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/features/activity/domain/download_page.dart'
@@ -37,6 +38,7 @@ import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
+import 'package:cupola/core/app_radius.dart';
 
 /// Downloads: the transfers that move and the ones that stopped, four rows,
 /// then the way to Activity.
@@ -448,7 +450,7 @@ class DownloadRow extends ConsumerWidget {
                         posterUrl: item.posterUrl,
                         icon: item.service.icon,
                       ),
-                      const SizedBox(width: AppSpacing.sm),
+                      const SizedBox(width: AppSpacing.m),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -463,7 +465,7 @@ class DownloadRow extends ConsumerWidget {
                                 children: [
                                   Expanded(child: titleText(maxLines: 1)),
                                   if (value.isNotEmpty) ...[
-                                    const SizedBox(width: AppSpacing.sm),
+                                    const SizedBox(width: AppSpacing.m),
                                     valueText,
                                   ],
                                 ],
@@ -479,7 +481,7 @@ class DownloadRow extends ConsumerWidget {
                                 ),
                               ),
                             if (item.progress case final progress?) ...[
-                              const SizedBox(height: 7),
+                              const SizedBox(height: AppSpacing.m),
                               HomeRowBar(value: progress, color: tone),
                             ],
                           ],
@@ -493,8 +495,8 @@ class DownloadRow extends ConsumerWidget {
             if (remedy)
               Padding(
                 padding: const EdgeInsets.only(
-                  top: AppSpacing.sm,
-                  left: HomeRowArt.width + AppSpacing.sm,
+                  top: AppSpacing.m,
+                  left: HomeRowArt.width + AppSpacing.m,
                 ),
                 child: _StuckRemedy(item: item),
               ),
@@ -559,7 +561,7 @@ class _StuckRemedyState extends ConsumerState<_StuckRemedy>
           ),
         ),
         if (actions.secondary.isNotEmpty) ...[
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           PopupMenuButton<StuckAction>(
             enabled: !busy,
             tooltip: 'More for ${item.sentenceTitle}',
@@ -574,13 +576,15 @@ class _StuckRemedyState extends ConsumerState<_StuckRemedy>
             child: SizedBox.square(
               dimension: 44,
               child: DecoratedBox(
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: room.fillControl,
-                  borderRadius: BorderRadius.circular(15),
-                  border: Border.all(color: room.edge),
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.control),
+                    side: BorderSide(color: room.edge),
+                  ),
                 ),
                 child: Icon(
-                  Icons.more_horiz_rounded,
+                  Symbols.more_horiz_rounded,
                   color: room.ink,
                   size: DesignTokens.sizeIcon,
                 ),
@@ -649,7 +653,7 @@ class _SpeedsComeFromAClient extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            Icons.info_outline_rounded,
+            Symbols.info_rounded,
             size: DesignTokens.sizeIconXs,
             color: room.inkSecondary,
           ),

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/lifecycle/pull_settle.dart';
 import 'package:cupola/core/widgets/widgets.dart';
@@ -59,7 +60,7 @@ class PlexActivityHistory extends ConsumerWidget {
       isEmpty: (page) => page.entries.isEmpty,
       emptyBuilder: const AppEmptyStatePage(
         emptyState: AppEmptyState(
-          icon: Icons.history_rounded,
+          icon: Symbols.history_rounded,
           title: 'No history yet',
           message: 'Plex has recorded no playback on this server.',
         ),
@@ -85,10 +86,10 @@ StreamHistoryItem _itemOf(PlexHistoryEntry entry) {
     detail: show,
     at: entry.viewedAt,
     icon: switch (entry.type) {
-      'episode' => Icons.play_circle_outline_rounded,
-      'movie' => Icons.movie_outlined,
-      'track' => Icons.music_note_rounded,
-      _ => Icons.play_circle_outline_rounded,
+      'episode' => Symbols.play_circle_rounded,
+      'movie' => Symbols.movie_rounded,
+      'track' => Symbols.music_note_rounded,
+      _ => Symbols.play_circle_rounded,
     },
     // A playback is news, not a fault: the log's neutral, as on the other two.
     tone: StatusTone.neutral,

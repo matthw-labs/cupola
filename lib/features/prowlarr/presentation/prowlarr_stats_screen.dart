@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
@@ -44,7 +45,7 @@ class _ProwlarrStatsScreenState extends ConsumerState<ProwlarrStatsScreen> {
       isEmpty: (value) => value.indexers.isEmpty,
       emptyBuilder: const AppEmptyStatePage(
         emptyState: AppEmptyState(
-          icon: Icons.query_stats_rounded,
+          icon: Symbols.query_stats_rounded,
           title: 'No indexer activity',
           message: 'Prowlarr reported no indexer statistics for this window.',
         ),
@@ -115,17 +116,17 @@ class _StatsBody extends StatelessWidget {
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg + well,
-          AppSpacing.sm,
-          AppSpacing.lg + well,
+          AppSpacing.gutter + well,
+          AppSpacing.m,
+          AppSpacing.gutter + well,
           FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
         children: [
           _Totals(stats: stats),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           for (var i = 0; i < rows.length; i++) ...[
             _IndexerStatsRow(stat: rows[i]),
-            if (i != rows.length - 1) const SizedBox(height: AppSpacing.sm),
+            if (i != rows.length - 1) const SizedBox(height: AppSpacing.m),
           ],
         ],
       ),
@@ -143,8 +144,8 @@ class _Totals extends StatelessWidget {
     return AppCard.filled(
       accentColor: ServiceKey.prowlarr.accent,
       child: Wrap(
-        spacing: AppSpacing.xl,
-        runSpacing: AppSpacing.md,
+        spacing: AppSpacing.x2l,
+        runSpacing: AppSpacing.l,
         children: [
           _Total(label: 'Queries', value: stats.totalQueries),
           _Total(label: 'Grabs', value: stats.totalGrabs),
@@ -214,7 +215,7 @@ class _IndexerStatsRow extends StatelessWidget {
       label: spoken,
       child: ExcludeSemantics(
         child: AppCard.outlined(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.l),
           child: Row(
             children: [
               Expanded(
@@ -238,9 +239,9 @@ class _IndexerStatsRow extends StatelessWidget {
                 ),
               ),
               _Metric(label: 'Q', value: stat.numberOfQueries),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               _Metric(label: 'G', value: stat.numberOfGrabs),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               _Metric(
                 label: 'F',
                 value: stat.numberOfFailures,

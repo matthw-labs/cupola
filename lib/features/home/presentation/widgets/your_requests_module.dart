@@ -4,6 +4,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -112,7 +113,7 @@ class _NothingOnItsWay extends StatelessWidget {
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.sm),
+      padding: const EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.m),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -123,12 +124,12 @@ class _NothingOnItsWay extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: 1),
                   child: Icon(
-                    Icons.check_rounded,
+                    Symbols.check_rounded,
                     size: DesignTokens.sizeIcon,
                     color: room.inkSecondary,
                   ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -147,7 +148,7 @@ class _NothingOnItsWay extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           OutlinedButton.icon(
             onPressed: () => context.go(ServiceRoutes.discover),
             style: OutlinedButton.styleFrom(
@@ -155,7 +156,7 @@ class _NothingOnItsWay extends StatelessWidget {
               minimumSize: const Size(0, 44),
             ),
             icon: const Icon(
-              Icons.explore_outlined,
+              Symbols.explore_rounded,
               size: DesignTokens.sizeIcon,
             ),
             label: const Text('Discover'),

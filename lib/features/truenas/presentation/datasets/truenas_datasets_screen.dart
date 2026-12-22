@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -36,24 +37,24 @@ class TrueNasDatasetsScreen extends ConsumerWidget {
         onRetry: () => ref.invalidate(truenasDatasetTreeProvider),
         data: (roots) => roots.isEmpty
             ? const AppEmptyState(
-                icon: Icons.account_tree_rounded,
+                icon: Symbols.account_tree_rounded,
                 title: 'No datasets',
               )
             : ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: EdgeInsets.fromLTRB(
-                  AppSpacing.lg + ServiceTabWell.insetOf(context),
-                  AppSpacing.md,
-                  AppSpacing.lg + ServiceTabWell.insetOf(context),
+                  AppSpacing.gutter + ServiceTabWell.insetOf(context),
+                  AppSpacing.l,
+                  AppSpacing.gutter + ServiceTabWell.insetOf(context),
                   FloatingNavBarMetrics.getScrollViewBottomPadding(context),
                 ),
                 children: [
                   for (final root in roots)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                      padding: const EdgeInsets.only(bottom: AppSpacing.m),
                       child: AppCard.surfaceOutlined(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.sm,
+                          horizontal: AppSpacing.m,
                           vertical: AppSpacing.xs,
                         ),
                         child: Material(
@@ -100,11 +101,11 @@ class _DatasetNode extends StatelessWidget {
     final tileTitle = Row(
       children: [
         Icon(
-          dataset.isVolume ? Icons.storage_rounded : Icons.folder_rounded,
+          dataset.isVolume ? Symbols.storage_rounded : Symbols.folder_rounded,
           size: DesignTokens.sizeIcon,
           color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.m),
         Expanded(
           child: Text(
             depth == 0 ? dataset.id : dataset.shortName,
@@ -112,10 +113,7 @@ class _DatasetNode extends StatelessWidget {
           ),
         ),
         IconButton(
-          icon: const Icon(
-            Icons.info_outline_rounded,
-            size: DesignTokens.sizeIcon,
-          ),
+          icon: const Icon(Symbols.info_rounded, size: DesignTokens.sizeIcon),
           tooltip: 'Details',
           padding: EdgeInsets.zero,
           // The row's own floor even though the glyph is 16pt: the visual
@@ -183,8 +181,8 @@ class DatasetCreateButton extends ConsumerWidget {
           const Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.add_rounded, size: DesignTokens.sizeIcon),
-              SizedBox(width: AppSpacing.sm),
+              Icon(Symbols.add_rounded, size: DesignTokens.sizeIcon),
+              SizedBox(width: AppSpacing.m),
               Text('New dataset'),
             ],
           ),

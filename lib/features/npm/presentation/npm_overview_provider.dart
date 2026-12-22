@@ -55,6 +55,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/providers/provider_retry.dart';
 import 'package:cupola/core/status/media_status.dart';
@@ -155,13 +156,13 @@ String? npmUpstreamClause(NpmUpstream upstream) => switch (upstream) {
 enum NpmAttentionKind {
   /// `meta.nginx_online` is false on an enabled host: nginx would not load the
   /// configuration the last time it was asked to.
-  nginxRefused(Icons.error_outline_rounded),
+  nginxRefused(Symbols.error_rounded),
 
   /// The certificate's `expires_on` is in the past.
-  certificateExpired(Icons.gpp_bad_rounded),
+  certificateExpired(Symbols.gpp_bad_rounded),
 
   /// Inside twenty-one days, and still here.
-  certificateExpiring(Icons.lock_clock_rounded);
+  certificateExpiring(Symbols.lock_clock_rounded);
 
   const NpmAttentionKind(this.icon);
 
@@ -439,10 +440,10 @@ class NpmProxyHostRow {
   }
 
   IconData get icon {
-    if (host.hasConfigError) return Icons.error_outline_rounded;
-    if (!host.enabled) return Icons.pause_circle_outline_rounded;
-    if (unreached) return Icons.help_outline_rounded;
-    return Icons.check_circle_outline_rounded;
+    if (host.hasConfigError) return Symbols.error_rounded;
+    if (!host.enabled) return Symbols.pause_circle_rounded;
+    if (unreached) return Symbols.help_rounded;
+    return Symbols.check_circle_rounded;
   }
 
   /// `radarr.lan:7878 · serving · upstream answering · TLS · access list`.
@@ -535,9 +536,9 @@ class NpmCertificateRow {
   final StatusTone tone;
 
   IconData get icon => switch (tone) {
-    StatusTone.warning => Icons.lock_clock_rounded,
-    StatusTone.success => Icons.lock_outline_rounded,
-    _ => Icons.help_outline_rounded,
+    StatusTone.warning => Symbols.lock_clock_rounded,
+    StatusTone.success => Symbols.lock_rounded,
+    _ => Symbols.help_rounded,
   };
 
   String get detail =>

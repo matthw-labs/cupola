@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/providers/async_value_kept.dart';
 
@@ -62,7 +63,7 @@ class TracearrHistoryScreen extends ConsumerWidget {
         (data) => _itemsOf(tracearrDaysOf(data.items, now: now)),
       ),
       serviceName: 'Tracearr history',
-      emptyIcon: Icons.history_rounded,
+      emptyIcon: Symbols.history_rounded,
       emptyTitle: filters.isNarrowed ? 'Nothing matches' : 'No history yet',
       emptyMessage: filters.isNarrowed
           ? 'No viewing Tracearr recorded fits these filters.'
@@ -125,7 +126,7 @@ class _DayHeading extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     header: true,
     child: Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      padding: const EdgeInsets.only(top: AppSpacing.m),
       child: Text(
         label,
         style: AppType.section.copyWith(
@@ -185,16 +186,16 @@ class _FiltersState extends ConsumerState<_Filters> {
     // The pill at [index], keyed when it is the first active one.
     Widget slot(int index, Widget pill) => Padding(
       key: index == first ? _firstActive : null,
-      padding: const EdgeInsets.only(right: AppSpacing.sm),
+      padding: const EdgeInsets.only(right: AppSpacing.m),
       child: pill,
     );
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.m,
       ),
       child: Row(
         children: [
@@ -255,7 +256,7 @@ class _FiltersState extends ConsumerState<_Filters> {
           ),
           if (filters.isNarrowed)
             Padding(
-              padding: const EdgeInsets.only(left: AppSpacing.sm),
+              padding: const EdgeInsets.only(left: AppSpacing.m),
               child: _pill(
                 label: 'Clear',
                 selected: false,
@@ -277,7 +278,7 @@ class _FiltersState extends ConsumerState<_Filters> {
       label: label,
       selected: selected,
       onTap: onTap,
-      trailing: chevron ? Icons.expand_more_rounded : null,
+      trailing: chevron ? Symbols.expand_more_rounded : null,
     ),
   );
 

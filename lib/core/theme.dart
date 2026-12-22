@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/focus_ring.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -156,6 +157,10 @@ class AppColors {
   /// Transmission red while clearing ΔE 10.8 from Readarr.
   static const Color transmission = DesignTokens.colorServiceTransmission;
 
+  /// Deluge blue: the brand value, used unchanged. Registry data like the rest
+  /// of the class; the interface never paints with it.
+  static const Color deluge = DesignTokens.colorServiceDeluge;
+
   /// Nginx Proxy Manager vermilion: the brand value, used unchanged.
   ///
   /// Unlike [transmission] and [plex] this one needed no adjustment: it sits
@@ -180,6 +185,13 @@ class AppColors {
   /// Tracearr cyan: the brand value, used unchanged. Registry data like the
   /// rest of the class; the interface never paints with it.
   static const Color tracearr = DesignTokens.colorServiceTracearr;
+
+  /// The container managers' own colours. Registry data like the rest of the
+  /// class; the interface never paints with them.
+  static const Color portainer = DesignTokens.colorServicePortainer;
+  static const Color dockhand = DesignTokens.colorServiceDockhand;
+  static const Color komodo = DesignTokens.colorServiceKomodo;
+  static const Color arcane = DesignTokens.colorServiceArcane;
 
   // === DARK THEME SURFACES ===
   //
@@ -1120,6 +1132,28 @@ class AppTheme {
         room,
       ],
       textTheme: textTheme,
+      // Material Symbols Rounded, every axis set (brand book, Interface
+      // symbols): outlined at weight 400, a grade lighter in the dark room
+      // where light ink on a dark ground blooms, drawn at the optical size of
+      // the 20pt row glyph, the size most of the app sets. The lit tab fills
+      // and steps to 500 on its own.
+      iconTheme: IconThemeData(
+        // The colour ThemeData gives when none is set: kept, so a glyph that
+        // names no ink draws as it did.
+        color: brightness == Brightness.dark
+            ? kDefaultIconLightColor
+            : kDefaultIconDarkColor,
+        fill: 0,
+        weight: 400,
+        grade: brightness == Brightness.dark ? -25 : 0,
+        opticalSize: DesignTokens.sizeIcon,
+      ),
+      // The glyphs the framework draws for itself (an app bar's back and
+      // close) in the same family as the rest.
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (_) => const Icon(Symbols.chevron_left_rounded),
+        closeButtonIconBuilder: (_) => const Icon(Symbols.close_rounded),
+      ),
       scaffoldBackgroundColor: colorScheme.surface,
 
       // AppBar
@@ -1204,8 +1238,8 @@ class AppTheme {
           foregroundColor: colorScheme.onPrimary,
           textStyle: buttonLabel,
           padding: const EdgeInsets.symmetric(
-            horizontal: DesignTokens.spaceLg,
-            vertical: DesignTokens.spaceMd,
+            horizontal: DesignTokens.spaceScaleGutter,
+            vertical: DesignTokens.spaceScaleL,
           ),
         ).copyWith(shape: controlShape),
       ),
@@ -1221,8 +1255,8 @@ class AppTheme {
           textStyle: buttonLabel,
           side: BorderSide(color: room.edge),
           padding: const EdgeInsets.symmetric(
-            horizontal: DesignTokens.spaceLg,
-            vertical: DesignTokens.spaceMd,
+            horizontal: DesignTokens.spaceScaleGutter,
+            vertical: DesignTokens.spaceScaleL,
           ),
         ).copyWith(shape: controlShape),
       ),
@@ -1286,30 +1320,40 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: room.fillQuiet,
-        border: OutlineInputBorder(
-          borderRadius: AppRadius.borderRadiusField,
+        border: ShapedInputBorder(
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusField,
+          ),
           borderSide: BorderSide(color: room.edge),
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: AppRadius.borderRadiusField,
+        enabledBorder: ShapedInputBorder(
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusField,
+          ),
           borderSide: BorderSide(color: room.edge),
         ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: AppRadius.borderRadiusField,
+        focusedBorder: ShapedInputBorder(
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusField,
+          ),
           borderSide: BorderSide(color: room.focus, width: 1.5),
         ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: AppRadius.borderRadiusField,
+        errorBorder: ShapedInputBorder(
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusField,
+          ),
           borderSide: BorderSide(color: fault, width: 1.5),
         ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: AppRadius.borderRadiusField,
+        focusedErrorBorder: ShapedInputBorder(
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusField,
+          ),
           borderSide: BorderSide(color: fault, width: 1.5),
         ),
         errorStyle: textTheme.bodySmall!.copyWith(color: fault),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: DesignTokens.spaceLg,
-          vertical: DesignTokens.spaceMd,
+          horizontal: DesignTokens.spaceScaleGutter,
+          vertical: DesignTokens.spaceScaleL,
         ),
         hintStyle: textTheme.bodyMedium!.copyWith(
           color: colorScheme.onSurfaceVariant,
@@ -1337,7 +1381,7 @@ class AppTheme {
       // Popover menus sit on their own step.
       popupMenuTheme: PopupMenuThemeData(
         color: room.menu,
-        shape: corners(AppRadius.lg, side: BorderSide(color: room.edge)),
+        shape: corners(AppRadius.button, side: BorderSide(color: room.edge)),
       ),
 
       // Divider
@@ -1360,9 +1404,9 @@ class AppTheme {
       // ListTile
       listTileTheme: ListTileThemeData(
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: DesignTokens.spaceLg,
+          horizontal: DesignTokens.spaceScaleGutter,
         ),
-        shape: corners(AppRadius.md),
+        shape: corners(AppRadius.control),
       ),
 
       // Switch: an off switch is drawn in the secondary ink (the thumb and the

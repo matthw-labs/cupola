@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -43,7 +44,7 @@ class TrustedCertificatesScreen extends ConsumerWidget {
             ? const TitledBody(
                 title: _title,
                 child: AppEmptyState(
-                  icon: Icons.verified_user_rounded,
+                  icon: Symbols.verified_user_rounded,
                   title: 'Nothing trusted yet',
                   message:
                       'A self-signed certificate you choose to trust, for a '
@@ -54,9 +55,9 @@ class TrustedCertificatesScreen extends ConsumerWidget {
               )
             : ListView(
                 padding: EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
+                  AppSpacing.gutter,
                   0,
-                  AppSpacing.lg,
+                  AppSpacing.gutter,
                   FloatingNavBarMetrics.getScrollViewBottomPadding(context),
                 ),
                 children: [
@@ -67,14 +68,14 @@ class TrustedCertificatesScreen extends ConsumerWidget {
                   // list of *addresses* rather than of services, and the
                   // answer is ADR-6.
                   _PinnedOriginsHeader(count: origins.length),
-                  const SizedBox(height: AppSpacing.lg),
+                  const SizedBox(height: AppSpacing.gutter),
                   for (final origin in origins) ...[
                     _TrustedOriginCard(
                       origin: origin,
                       fingerprint: settings.trustedCertificates[origin]!,
                       services: settings.servicesSharingOriginOf(origin),
                     ),
-                    const SizedBox(height: AppSpacing.md),
+                    const SizedBox(height: AppSpacing.l),
                   ],
                 ],
               ),
@@ -105,7 +106,7 @@ class _PinnedOriginsHeader extends StatelessWidget {
               style: AppTheme.panelHeader(theme.brightness),
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Text(
             'A self-signed certificate you trust belongs to a server address, '
             'not to one service: every service you reach at that address uses '
@@ -138,7 +139,7 @@ class _TrustedOriginCard extends ConsumerWidget {
   Future<void> _forget(BuildContext context, WidgetRef ref) async {
     final result = await showAppConfirmDialog(
       context: context,
-      icon: Icons.gpp_bad_rounded,
+      icon: Symbols.gpp_bad_rounded,
       title: 'Forget this certificate?',
       message: services.isEmpty
           ? 'No service currently uses this address. Forgetting it just '
@@ -173,11 +174,11 @@ class _TrustedOriginCard extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(
-                Icons.verified_user_rounded,
+                Symbols.verified_user_rounded,
                 size: DesignTokens.sizeIcon,
                 color: colorScheme.onSurfaceVariant,
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Expanded(
                 child: Text(
                   displayOrigin(origin),
@@ -190,7 +191,7 @@ class _TrustedOriginCard extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Text(
             'SHA-256',
             style: theme.textTheme.labelSmall?.copyWith(
@@ -201,7 +202,7 @@ class _TrustedOriginCard extends ConsumerWidget {
             _displayFingerprint(fingerprint),
             style: theme.textTheme.bodySmall?.mono,
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Text(
             services.isEmpty
                 ? 'No configured service currently uses this address.'

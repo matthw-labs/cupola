@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -73,7 +74,7 @@ class _TransmissionLabelsScreenState
           isEmpty: (items) => items.isEmpty,
           emptyBuilder: AppEmptyStatePage(
             emptyState: AppEmptyState(
-              icon: Icons.label_off_outlined,
+              icon: Symbols.label_off_rounded,
               title: 'No torrents to label',
               message: 'Labels can be assigned after a torrent is added.',
               accentColor: ServiceKey.transmission.accent,
@@ -153,7 +154,7 @@ class _TransmissionLabelsScreenState
                       : '${tallies.length} in use',
                   showChevron: false,
                 ),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
                 SelectionPills<String?>(
                   values: [null, ...labels],
                   selected: selected,
@@ -173,28 +174,28 @@ class _TransmissionLabelsScreenState
                       : '${visible.length} of ${torrents.length}',
                   showChevron: false,
                 ),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
               ],
             ),
           ),
           SliverPadding(
             padding: EdgeInsets.fromLTRB(
-              AppSpacing.lg + well,
+              AppSpacing.gutter + well,
               0,
-              AppSpacing.lg + well,
+              AppSpacing.gutter + well,
               FloatingNavBarMetrics.getScrollViewBottomPadding(context),
             ),
             sliver: visible.isEmpty
                 ? const SliverToBoxAdapter(
                     child: AppEmptyState.inline(
-                      icon: Icons.filter_alt_off_rounded,
+                      icon: Symbols.filter_alt_off_rounded,
                       title: 'No matching torrents',
                     ),
                   )
                 : SliverList.separated(
                     itemCount: visible.length,
                     separatorBuilder: (_, _) =>
-                        const SizedBox(height: AppSpacing.sm),
+                        const SizedBox(height: AppSpacing.m),
                     itemBuilder: (context, index) => _TorrentLabelsRow(
                       torrent: visible[index],
                       canEdit: canEdit,
@@ -242,25 +243,25 @@ class _LabelsCapabilityNote extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         AppSpacing.xs,
-        AppSpacing.lg,
-        AppSpacing.md,
+        AppSpacing.gutter,
+        AppSpacing.l,
       ),
       child: Semantics(
         container: true,
         label: message,
         child: ExcludeSemantics(
           child: AppCard.outlined(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: const EdgeInsets.all(AppSpacing.l),
             child: Row(
               children: [
                 Icon(
-                  Icons.info_outline_rounded,
+                  Symbols.info_rounded,
                   color: color,
                   size: DesignTokens.sizeIcon,
                 ),
-                const SizedBox(width: AppSpacing.md),
+                const SizedBox(width: AppSpacing.l),
                 Expanded(
                   child: Text(message, style: theme.textTheme.bodyMedium),
                 ),
@@ -298,17 +299,17 @@ class _TorrentLabelsRow extends StatelessWidget {
       explicitChildNodes: true,
       label: '${torrent.name}, $labelSentence',
       child: AppCard.outlined(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.all(AppSpacing.l),
         child: Row(
           children: [
             ExcludeSemantics(
               child: Icon(
-                Icons.sell_outlined,
+                Symbols.sell_rounded,
                 color: theme.colorScheme.onSurfaceVariant,
                 size: DesignTokens.sizeIcon,
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             Expanded(
               child: ExcludeSemantics(
                 child: Column(
@@ -341,13 +342,13 @@ class _TorrentLabelsRow extends StatelessWidget {
               ),
             ),
             if (canEdit) ...[
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               IconButton(
                 key: ValueKey('transmission-labels-edit-${torrent.rpcId}'),
                 onPressed: onEdit,
                 tooltip: 'Edit labels for ${torrent.name}',
                 icon: const Icon(
-                  Icons.edit_outlined,
+                  Symbols.edit_rounded,
                   size: DesignTokens.sizeIcon,
                 ),
               ),
@@ -498,26 +499,26 @@ class _TransmissionSessionBodyState
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg + well,
-          AppSpacing.sm,
-          AppSpacing.lg + well,
+          AppSpacing.gutter + well,
+          AppSpacing.m,
+          AppSpacing.gutter + well,
           FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
         children: [
           _DaemonCard(session: session),
           if (_saving) ...[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             Semantics(
               label: 'Saving Transmission session settings',
               child: const LinearProgressIndicator(),
             ),
           ],
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           _SettingsSection(
             title: 'Connection',
             children: [
               _valueRow(
-                icon: Icons.router_outlined,
+                icon: Symbols.router_rounded,
                 title: 'Peer port',
                 value: _figure(session.peerPort),
                 hint: 'edits the peer port',
@@ -533,7 +534,7 @@ class _TransmissionSessionBodyState
                 ),
               ),
               _toggleRow(
-                icon: Icons.shuffle_rounded,
+                icon: Symbols.shuffle_rounded,
                 title: 'Random port on start',
                 value: session.peerPortRandomOnStart,
                 onChanged: (value) => _write(
@@ -544,7 +545,7 @@ class _TransmissionSessionBodyState
                 ),
               ),
               _toggleRow(
-                icon: Icons.device_hub_outlined,
+                icon: Symbols.device_hub_rounded,
                 title: 'Port forwarding',
                 value: session.portForwardingEnabled,
                 onChanged: (value) => _write(
@@ -555,7 +556,7 @@ class _TransmissionSessionBodyState
                 ),
               ),
               _valueRow(
-                icon: Icons.lock_outline_rounded,
+                icon: Symbols.lock_rounded,
                 title: 'Encryption',
                 value: _displayEncryption(session.encryption),
                 hint: 'edits peer encryption',
@@ -563,12 +564,12 @@ class _TransmissionSessionBodyState
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           _SettingsSection(
             title: 'Peers',
             children: [
               _valueRow(
-                icon: Icons.groups_outlined,
+                icon: Symbols.groups_rounded,
                 title: 'Global peer limit',
                 value: _figure(session.peerLimitGlobal),
                 hint: 'edits the global peer limit',
@@ -584,7 +585,7 @@ class _TransmissionSessionBodyState
                 ),
               ),
               _valueRow(
-                icon: Icons.group_outlined,
+                icon: Symbols.group_rounded,
                 title: 'Per-torrent peer limit',
                 value: _figure(session.peerLimitPerTorrent),
                 hint: 'edits the per-torrent peer limit',
@@ -602,12 +603,12 @@ class _TransmissionSessionBodyState
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           _SettingsSection(
             title: 'Seeding',
             children: [
               _toggleRow(
-                icon: Icons.percent_rounded,
+                icon: Symbols.percent_rounded,
                 title: 'Stop at ratio',
                 value: session.seedRatioLimited,
                 subtitle: session.seedRatioLimited
@@ -620,7 +621,7 @@ class _TransmissionSessionBodyState
                 ),
               ),
               _valueRow(
-                icon: Icons.balance_rounded,
+                icon: Symbols.balance_rounded,
                 title: 'Seed ratio limit',
                 value: _ratio(session.seedRatioLimit),
                 hint: 'edits the seed ratio limit',
@@ -636,7 +637,7 @@ class _TransmissionSessionBodyState
                 ),
               ),
               _toggleRow(
-                icon: Icons.timer_outlined,
+                icon: Symbols.timer_rounded,
                 title: 'Stop after idle time',
                 value: session.idleSeedingLimitEnabled,
                 subtitle: session.idleSeedingLimitEnabled
@@ -650,7 +651,7 @@ class _TransmissionSessionBodyState
                 ),
               ),
               _valueRow(
-                icon: Icons.schedule_rounded,
+                icon: Symbols.schedule_rounded,
                 title: 'Idle seeding limit',
                 value: _figure(session.idleSeedingLimitMinutes, unit: 'min'),
                 hint: 'edits the idle seeding limit',
@@ -668,12 +669,12 @@ class _TransmissionSessionBodyState
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           _SettingsSection(
             title: 'Queues',
             children: [
               _toggleRow(
-                icon: Icons.download_outlined,
+                icon: Symbols.download_rounded,
                 title: 'Download queue',
                 value: session.downloadQueueEnabled,
                 subtitle: session.downloadQueueEnabled
@@ -686,7 +687,7 @@ class _TransmissionSessionBodyState
                 ),
               ),
               _valueRow(
-                icon: Icons.format_list_numbered_rounded,
+                icon: Symbols.format_list_numbered_rounded,
                 title: 'Download queue size',
                 value: _figure(session.downloadQueueSize),
                 hint: 'edits the download queue size',
@@ -702,7 +703,7 @@ class _TransmissionSessionBodyState
                 ),
               ),
               _toggleRow(
-                icon: Icons.upload_outlined,
+                icon: Symbols.upload_rounded,
                 title: 'Seed queue',
                 value: session.seedQueueEnabled,
                 subtitle: session.seedQueueEnabled
@@ -715,7 +716,7 @@ class _TransmissionSessionBodyState
                 ),
               ),
               _valueRow(
-                icon: Icons.format_list_numbered_rounded,
+                icon: Symbols.format_list_numbered_rounded,
                 title: 'Seed queue size',
                 value: _figure(session.seedQueueSize),
                 hint: 'edits the seed queue size',
@@ -732,12 +733,12 @@ class _TransmissionSessionBodyState
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           _SettingsSection(
             title: 'Behavior',
             children: [
               _toggleRow(
-                icon: Icons.play_arrow_rounded,
+                icon: Symbols.play_arrow_rounded,
                 title: 'Start added torrents',
                 value: session.startAddedTorrents,
                 onChanged: (value) => _write(
@@ -747,7 +748,7 @@ class _TransmissionSessionBodyState
                 ),
               ),
               _toggleRow(
-                icon: Icons.drive_file_rename_outline_rounded,
+                icon: Symbols.drive_file_rename_outline_rounded,
                 title: 'Rename partial files',
                 value: session.renamePartialFiles,
                 onChanged: (value) => _write(
@@ -757,7 +758,7 @@ class _TransmissionSessionBodyState
                 ),
               ),
               _valueRow(
-                icon: Icons.memory_rounded,
+                icon: Symbols.memory_rounded,
                 title: 'Cache size',
                 value: _figure(session.cacheSizeMb, unit: 'MB'),
                 hint: 'edits the cache size',
@@ -774,12 +775,12 @@ class _TransmissionSessionBodyState
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           _SettingsSection(
             title: 'Blocklist',
             children: [
               _toggleRow(
-                icon: Icons.shield_outlined,
+                icon: Symbols.shield_rounded,
                 title: 'Use blocklist',
                 value: session.blocklistEnabled,
                 onChanged: (value) => _write(
@@ -789,7 +790,7 @@ class _TransmissionSessionBodyState
                 ),
               ),
               _valueRow(
-                icon: Icons.rule_rounded,
+                icon: Symbols.rule_rounded,
                 title: 'Rules reported',
                 value: _figure(session.blocklistSize),
               ),
@@ -935,10 +936,10 @@ class _DaemonCard extends StatelessWidget {
           child: Row(
             children: [
               const Icon(
-                Icons.settings_ethernet_rounded,
+                Symbols.settings_ethernet_rounded,
                 size: DesignTokens.sizeIcon,
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 child: Text(
                   'Transmission $version',
@@ -970,7 +971,7 @@ class _SettingsSection extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       SectionHeader.flush(title: title, showChevron: false),
-      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(height: AppSpacing.m),
       SettingsGroupCard(children: children),
     ],
   );

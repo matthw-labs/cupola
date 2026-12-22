@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/capability/audience.dart';
@@ -164,7 +165,7 @@ Future<void> _answer(WidgetTester tester) async {
 
 void main() {
   for (final (name, width, gutter) in [
-    ('a phone', 390.0, AppSpacing.lg),
+    ('a phone', 390.0, AppSpacing.gutter),
     // A page wider than the well: the column centred in it.
     ('a wide page', 1400.0, (1400 - AppBreakpoints.contentWell) / 2),
   ]) {
@@ -339,7 +340,7 @@ void main() {
 
     // The copy panel speaks for its own download: no row repeats it.
     expect(find.byType(DownloadRow), findsNothing);
-    final open = find.widgetWithText(OutlinedButton, 'Open download');
+    final open = find.widgetWithText(TextButton, 'Open download');
     await tester.ensureVisible(open);
     await tester.tap(open);
     await _answer(tester);
@@ -1142,7 +1143,7 @@ void main() {
       );
       expect(find.text('Sonarr looks for it once it airs'), findsOneWidget);
       // Two scores: TMDB's, and Rotten Tomatoes' through Seerr.
-      expect(find.text('88'), findsOneWidget);
+      expect(find.text('88%'), findsOneWidget);
       expect(find.text('IMDb'), findsNothing);
       // Manage, in the header and over its sections.
       expect(find.text('Manage'), findsNWidgets(2));
@@ -1801,7 +1802,7 @@ void main() {
         ),
       );
       expect(word.didExceedMaxLines, isFalse);
-      expect(find.byIcon(Icons.bookmark_border_rounded), findsNothing);
+      expect(find.byIcon(Symbols.bookmark_border_rounded), findsNothing);
 
       await harness.unmount(tester);
     });
@@ -1814,7 +1815,7 @@ void main() {
         width: 560,
       );
 
-      expect(find.byIcon(Icons.bookmark_border_rounded), findsOneWidget);
+      expect(find.byIcon(Symbols.bookmark_border_rounded), findsOneWidget);
 
       await harness.unmount(tester);
     });

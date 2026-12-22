@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
@@ -40,7 +41,7 @@ class TrueNasServicesScreen extends ConsumerWidget {
           if (list.isEmpty) {
             return const AppEmptyStatePage(
               emptyState: AppEmptyState(
-                icon: Icons.miscellaneous_services_rounded,
+                icon: Symbols.manufacturing_rounded,
                 title: 'No services reported',
                 message: 'TrueNAS returned no system services.',
               ),
@@ -49,15 +50,15 @@ class TrueNasServicesScreen extends ConsumerWidget {
           return ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
+              AppSpacing.gutter,
+              AppSpacing.l,
+              AppSpacing.gutter,
               FloatingNavBarMetrics.getScrollViewBottomPadding(context),
             ),
             children: [
               for (final item in list)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.m),
                   child: _ServiceTile(item: item),
                 ),
             ],
@@ -79,7 +80,7 @@ class _ServiceTile extends ConsumerWidget {
 
     return AppCard.surfaceOutlined(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
+        horizontal: AppSpacing.l,
         vertical: AppSpacing.xs,
       ),
       child: Row(
@@ -97,7 +98,7 @@ class _ServiceTile extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,7 +124,9 @@ class _ServiceTile extends ConsumerWidget {
               verbPhrase: 'change ${item.name}',
               tooltip: item.enabled ? 'Disable autostart' : 'Enable autostart',
               icon: Icon(
-                item.enabled ? Icons.flash_on_rounded : Icons.flash_off_rounded,
+                item.enabled
+                    ? Symbols.flash_on_rounded
+                    : Symbols.flash_off_rounded,
                 size: DesignTokens.sizeIcon,
                 // Autostart on is a *setting*, not a fault. Amber said
                 // something was wrong with a service configured correctly,

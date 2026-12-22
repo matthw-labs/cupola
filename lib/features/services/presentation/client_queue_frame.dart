@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/status/read_age.dart';
@@ -105,9 +106,9 @@ Widget clientRowsSliver<T, R>({
       if (rows.isEmpty) {
         return SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
             child: AppEmptyState.inline(
-              icon: Icons.download_done_rounded,
+              icon: Symbols.download_done_rounded,
               title: emptyTitle,
             ),
           ),

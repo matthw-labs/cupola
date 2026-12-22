@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -66,7 +67,7 @@ class _Asking extends ConsumerWidget {
         // The plates speak it (a live region); the words are for the eye.
         ExcludeSemantics(
           child: Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.xxs),
+            padding: const EdgeInsets.only(top: AppSpacing.x2s),
             child: Text(
               'Asking $name',
               style: AppType.caption.copyWith(
@@ -119,7 +120,7 @@ class _ShowAll extends ConsumerWidget {
               ),
             ),
             Icon(
-              Icons.chevron_right_rounded,
+              Symbols.chevron_right_rounded,
               size: DesignTokens.sizeIconS,
               color: color,
             ),

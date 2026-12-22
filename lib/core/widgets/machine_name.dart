@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
@@ -291,7 +292,10 @@ class _MachineNameState extends State<MachineName> {
           onPressed: _copy,
           tooltip: widget._kind.copyLabel,
           color: theme.colorScheme.onSurfaceVariant,
-          icon: const Icon(Icons.copy_rounded, size: DesignTokens.sizeIcon),
+          icon: const Icon(
+            Symbols.content_copy_rounded,
+            size: DesignTokens.sizeIcon,
+          ),
         ),
       ],
     );

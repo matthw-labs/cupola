@@ -1,4 +1,4 @@
-/// The status probe of SABnzbd, NZBGet and Transmission reads the
+/// The status probe of SABnzbd, NZBGet, Transmission and Deluge reads the
 /// connection's own client.
 ///
 /// Their Queue pages ask the probe again every three seconds, and it used to
@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/network/connection_failure.dart';
+import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_provider.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_provider.dart';
 import 'package:cupola/features/services/domain/service_summary.dart';
@@ -25,7 +26,7 @@ import 'package:cupola/features/transmission/presentation/transmission_provider.
 
 import '../../test_helpers/profiles/profiles.dart';
 
-/// One of the three, with how to reach its connection's client.
+/// One of the four, with how to reach its connection's client.
 class _Client {
   const _Client(this.service, this.id, this.profile, this.clientOf);
 
@@ -38,6 +39,20 @@ class _Client {
 
   String get name => service.name;
 }
+
+final _transmission = _Client(
+  ServiceKey.transmission,
+  WorldIds.transmission,
+  Profiles.p1.withConnection(WorldConnections.transmission),
+  (c) => c.read(transmissionClientForProvider(WorldIds.transmission)),
+);
+
+final _deluge = _Client(
+  ServiceKey.deluge,
+  WorldIds.deluge,
+  Profiles.p1.withConnection(WorldConnections.deluge),
+  (c) => c.read(delugeClientForProvider(WorldIds.deluge)),
+);
 
 final _clients = [
   _Client(
@@ -52,12 +67,8 @@ final _clients = [
     Profiles.p1.withConnection(WorldConnections.nzbget),
     (c) => c.read(nzbgetClientForProvider('nzbget')),
   ),
-  _Client(
-    ServiceKey.transmission,
-    WorldIds.transmission,
-    Profiles.p1.withConnection(WorldConnections.transmission),
-    (c) => c.read(transmissionClientForProvider(WorldIds.transmission)),
-  ),
+  _transmission,
+  _deluge,
 ];
 
 /// Counts the `HttpClient`s the app opens, and hands each to whatever was
@@ -178,7 +189,7 @@ void main() {
   test(
     'Transmission\'s probe pays the 409 handshake once, not per tick',
     () async {
-      final c = _clients.last;
+      final c = _transmission;
       final harness = await ProfileHarness.start(c.profile);
       final container = harness.container();
 
@@ -198,7 +209,7 @@ void main() {
   test(
     'a wrong Transmission password is sent once, not on every tick',
     () async {
-      final c = _clients.last;
+      final c = _transmission;
       final harness = await ProfileHarness.start(
         c.profile.withBehaviour(c.id, ConnectionBehaviour.refusesKey),
       );
@@ -216,6 +227,37 @@ void main() {
       expect(harness.network.requestsTo(c.id), hasLength(1));
     },
   );
+
+  test('Deluge\'s probe signs in once, not per tick', () async {
+    final harness = await ProfileHarness.start(_deluge.profile);
+    final container = harness.container();
+
+    await _probe(container, _deluge);
+    for (var tick = 0; tick < 4; tick++) {
+      expect((await _tick(container, _deluge)).isOnline, isTrue);
+    }
+
+    final signIns = harness.network
+        .requestsTo(_deluge.id)
+        .where((request) => request.body.contains('auth.login'));
+    expect(signIns, hasLength(1));
+  });
+
+  test('a wrong Deluge password is sent once, not on every tick', () async {
+    final harness = await ProfileHarness.start(
+      _deluge.profile.withBehaviour(_deluge.id, ConnectionBehaviour.refusesKey),
+    );
+    final container = harness.container();
+
+    for (var tick = 0; tick < 5; tick++) {
+      expect(
+        (await _tick(container, _deluge)).failureReason,
+        ServiceFailureReason.unauthorized,
+      );
+    }
+
+    expect(harness.network.requestsTo(_deluge.id), hasLength(1));
+  });
 }
 
 const _sessionIdHeader = 'x-transmission-session-id';

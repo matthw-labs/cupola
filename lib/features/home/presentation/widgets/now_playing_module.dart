@@ -207,7 +207,7 @@ class NowPlayingRow extends ConsumerWidget {
                             ),
                           ),
                         if (session.progress case final progress?) ...[
-                          const SizedBox(height: 7),
+                          const SizedBox(height: AppSpacing.m),
                           // Ink: how far somebody got is not a status.
                           HomeRowBar(value: progress, color: room.ink),
                         ],
@@ -248,7 +248,7 @@ class _PersonDisc extends ConsumerWidget {
 
   /// The disc and the gap before the text: 44pt, which is also the target of
   /// a door.
-  static const double _slot = _disc + AppSpacing.sm;
+  static const double _slot = _disc + AppSpacing.m;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

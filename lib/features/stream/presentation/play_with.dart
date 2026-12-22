@@ -186,12 +186,12 @@ class _PlayWithSheetState extends State<PlayWithSheet> {
             selected: false,
             onSelected: () => Navigator.of(context).pop((player, _remember)),
           ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         CheckboxListTile(
           value: _remember,
           onChanged: (value) => setState(() => _remember = value ?? false),
           controlAffinity: ListTileControlAffinity.leading,
-          contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+          contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
           title: const Text('Remember my choice'),
           // The secondary ink, as every subtitle.
           subtitle: Text(

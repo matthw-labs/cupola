@@ -170,6 +170,28 @@ void main() {
         ],
       ),
       CatalogScene(
+        'ServiceSettingsScreen · Deluge, which has one password and no '
+        'account name: no Username field, and nothing asks for one',
+        (_) => const ServiceSettingsScreen(
+          service: ServiceKey.deluge,
+          instanceId: 'deluge',
+        ),
+        width: 390,
+        height: 900,
+        id: 'settings-deluge-password-only',
+        overrides: [
+          currentSettingsProvider.overrideWith(
+            (ref) => settingsWith(
+              delugeUrl: 'http://192.168.1.20:8112',
+              delugePassword: 'deluge',
+            ),
+          ),
+          instanceDiagnosisProvider.overrideWith(
+            (ref, id) async => const ServiceDiagnosis.connectedAs('2.2.0'),
+          ),
+        ],
+      ),
+      CatalogScene(
         'Trusted certificates · one address pinned: the count, and the words '
         'that say the trust belongs to an address, not to one service',
         (_) => const TrustedCertificatesScreen(),

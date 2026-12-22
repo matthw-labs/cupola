@@ -59,6 +59,7 @@ enum ServiceTab {
 
   // ── Infrastructure ───────────────────────────────────────────────────────
   stacks('stacks', 'Stacks'),
+  containers('containers', 'Containers'),
   terminal('terminal', 'Log'),
   array('array', 'Array'),
   docker('docker', 'Docker'),
@@ -123,6 +124,7 @@ enum ServiceTab {
     live ||
     violations ||
     stacks ||
+    containers ||
     array ||
     docker ||
     vms ||
@@ -140,7 +142,7 @@ enum ServiceTab {
 
 /// The bar, per service, in the order it is drawn.
 ///
-/// Read off the nineteen service home boards. Three rules hold over the whole
+/// Read off the service home boards. Three rules hold over the whole
 /// table and are asserted by its tests rather than left to review:
 ///
 ///  * every list starts with [ServiceTab.overview]: opening a service always
@@ -186,6 +188,15 @@ const Map<ServiceKey, List<ServiceTab>> serviceTabs = {
     ServiceTab.session,
   ],
   ServiceKey.transmission: [
+    ServiceTab.overview,
+    ServiceTab.queue,
+    ServiceTab.labels,
+    ServiceTab.session,
+  ],
+  // Labels is a plugin in Deluge, on by default in no install: the tab stays
+  // and says so, with the switch that turns it on, rather than a bar that
+  // changes shape with the server's plugins.
+  ServiceKey.deluge: [
     ServiceTab.overview,
     ServiceTab.queue,
     ServiceTab.labels,
@@ -265,6 +276,11 @@ const Map<ServiceKey, List<ServiceTab>> serviceTabs = {
     ServiceTab.stacks,
     ServiceTab.terminal,
   ],
+  // Four managers and one bar ([_containerTabs]).
+  ServiceKey.portainer: _containerTabs,
+  ServiceKey.dockhand: _containerTabs,
+  ServiceKey.komodo: _containerTabs,
+  ServiceKey.arcane: _containerTabs,
   // Array and Shares are one Storage tab with a views bar (Array | Shares),
   // exactly as TrueNAS's Storage holds Pools, Datasets, Shares and Disks; the
   // slot the merge freed takes System, which reads the box itself
@@ -302,6 +318,15 @@ const List<ServiceTab> _arrTabs = [
   ServiceTab.queue,
   ServiceTab.wanted,
   ServiceTab.history,
+];
+
+/// The container managers share a bar as they share their rooms. The Docker host
+/// is the app-bar lens, as Dockge's agent is, and the log is a page of the
+/// container it belongs to, not a tab.
+const List<ServiceTab> _containerTabs = [
+  ServiceTab.overview,
+  ServiceTab.stacks,
+  ServiceTab.containers,
 ];
 
 /// The bar for [service], or null where the service does not have one.

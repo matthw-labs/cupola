@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
@@ -64,7 +65,7 @@ Future<ProwlarrBulkEdit?> showProwlarrBulkEditSheet({
     context: context,
     title: 'Edit $count ${count == 1 ? 'indexer' : 'indexers'}',
     subtitle: 'Empty fields are left unchanged',
-    icon: Icons.tune_rounded,
+    icon: Symbols.tune_rounded,
     accent: ServiceKey.prowlarr.accent,
     showClose: true,
     initialSize: 0.8,
@@ -81,7 +82,7 @@ Future<ProwlarrBulkTags?> showProwlarrBulkTagsSheet({
   return AppBottomSheet.showScrollable<ProwlarrBulkTags>(
     context: context,
     title: 'Tags for $count ${count == 1 ? 'indexer' : 'indexers'}',
-    icon: Icons.sell_outlined,
+    icon: Symbols.sell_rounded,
     accent: ServiceKey.prowlarr.accent,
     showClose: true,
     initialSize: 0.7,
@@ -140,10 +141,10 @@ class _BulkEditBodyState extends ConsumerState<_BulkEditBody> {
     return ListView(
       controller: widget.controller,
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.m,
+        AppSpacing.gutter,
+        AppSpacing.gutter,
       ),
       children: [
         _TriStateField(
@@ -153,9 +154,10 @@ class _BulkEditBodyState extends ConsumerState<_BulkEditBody> {
           falseLabel: 'Disabled',
           onChanged: (value) => setState(() => _enable = value),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         if (profiles != null && profiles.isNotEmpty) ...[
           DropdownButtonFormField<int?>(
+            icon: const Icon(Symbols.arrow_drop_down_rounded),
             initialValue: _appProfileId,
             isExpanded: true,
             decoration: const InputDecoration(
@@ -172,7 +174,7 @@ class _BulkEditBodyState extends ConsumerState<_BulkEditBody> {
             ],
             onChanged: (value) => setState(() => _appProfileId = value),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
         ],
         _NumberField(
           controller: _priority,
@@ -206,7 +208,7 @@ class _BulkEditBodyState extends ConsumerState<_BulkEditBody> {
           falseLabel: 'No',
           onChanged: (value) => setState(() => _preferMagnetUrl = value),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         FilledButton(onPressed: _apply, child: const Text('Apply changes')),
       ],
     );
@@ -231,10 +233,10 @@ class _BulkTagsBodyState extends ConsumerState<_BulkTagsBody> {
     return ListView(
       controller: widget.controller,
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.m,
+        AppSpacing.gutter,
+        AppSpacing.gutter,
       ),
       children: [
         SegmentedButton<String>(
@@ -247,12 +249,12 @@ class _BulkTagsBodyState extends ConsumerState<_BulkTagsBody> {
           onSelectionChanged: (selection) =>
               setState(() => _applyTags = selection.first),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         ProwlarrTagSelector(
           selected: _tags,
           onChanged: (tags) => setState(() => _tags = tags),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         FilledButton(
           onPressed: _tags.isEmpty && _applyTags != 'replace'
               ? null
@@ -330,7 +332,7 @@ class _NumberField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: const EdgeInsets.only(bottom: AppSpacing.l),
       child: TextField(
         controller: controller,
         keyboardType: TextInputType.numberWithOptions(decimal: decimal),

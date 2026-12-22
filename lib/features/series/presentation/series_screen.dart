@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/status/arr_queue_snapshot.dart';
 import 'package:cupola/core/providers/navigation_refresh_provider.dart';
@@ -116,7 +117,7 @@ class SeriesScreen extends ConsumerWidget {
       navigationSection: NavigationSection.stack,
       serviceName: 'Sonarr',
       service: ServiceKey.sonarr,
-      posterFallbackIcon: Icons.tv_outlined,
+      posterFallbackIcon: Symbols.tv_rounded,
       accentColor: ServiceKey.sonarr.accent,
       heroTagPrefix: 'series',
       libraryProvider: seriesProvider,

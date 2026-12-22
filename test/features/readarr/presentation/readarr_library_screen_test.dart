@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/status/arr_queue_snapshot.dart';
 import 'package:cupola/core/theme.dart';
@@ -374,7 +375,7 @@ void main() {
       expect(find.text('Your Readarr library is empty'), findsOneWidget);
       expect(find.text('Authors are added in Readarr itself.'), findsOneWidget);
       // A book, not the film strip the other libraries draw.
-      expect(find.byIcon(Icons.menu_book_outlined), findsOneWidget);
+      expect(find.byIcon(Symbols.menu_book_rounded), findsOneWidget);
     });
 
     testWidgets('a Readarr that was never set up says so, at its own form, '

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/features/truenas/data/network_api.dart';
@@ -548,7 +549,7 @@ void main() {
 
     Finder checkIn(int index) => find.descendant(
       of: find.byType(PopupMenuItem<TrueNasChoice>).at(index),
-      matching: find.byIcon(Icons.check_rounded),
+      matching: find.byIcon(Symbols.check_rounded),
     );
     expect(checkIn(0), findsOneWidget);
     expect(checkIn(1), findsNothing);

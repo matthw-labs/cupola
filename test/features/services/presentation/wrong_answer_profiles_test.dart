@@ -591,7 +591,7 @@ void main() {
 
     // The clients that wrap a failure in their own exception keep the
     // gateway as its cause, and none reads a gateway's 401 or 403 as its own
-    // refusal (Plex's token, Transmission's whitelist, NPM's login,
+    // refusal (Plex's token, Transmission's whitelist, Deluge's session, NPM's login,
     // qBittorrent's session, Jellyfin's narrower token).
     final clients = <(ServiceKey, ProfileConnection)>[
       (ServiceKey.qbittorrent, WorldConnections.qbittorrent),
@@ -600,6 +600,7 @@ void main() {
       (ServiceKey.emby, WorldConnections.emby),
       (ServiceKey.plex, WorldConnections.plex),
       (ServiceKey.transmission, WorldConnections.transmission),
+      (ServiceKey.deluge, WorldConnections.deluge),
       (ServiceKey.nzbget, WorldConnections.nzbget),
       (ServiceKey.unraid, WorldConnections.unraid),
       (ServiceKey.nginxProxyManager, WorldConnections.npm),

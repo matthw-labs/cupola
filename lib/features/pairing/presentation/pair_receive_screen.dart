@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -195,7 +196,7 @@ class _PairReceiveScreenState extends ConsumerState<PairReceiveScreen> {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 480),
                   child: SingleChildScrollView(
-                    padding: onboardingPadding.copyWith(top: AppSpacing.xl),
+                    padding: onboardingPadding.copyWith(top: AppSpacing.x2l),
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
                     child: Column(
@@ -215,7 +216,7 @@ class _PairReceiveScreenState extends ConsumerState<PairReceiveScreen> {
                             ),
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.lg),
+                        const SizedBox(height: AppSpacing.gutter),
                         ..._body(context, state),
                       ],
                     ),
@@ -266,7 +267,7 @@ class _PairReceiveScreenState extends ConsumerState<PairReceiveScreen> {
                   'another device, then scan its code.',
         style: theme.textTheme.bodyMedium,
       ),
-      const SizedBox(height: AppSpacing.xl),
+      const SizedBox(height: AppSpacing.x2l),
       if (!_pastesTheLink) ...[
         FilledButton.icon(
           key: const ValueKey('pair scan'),
@@ -276,12 +277,12 @@ class _PairReceiveScreenState extends ConsumerState<PairReceiveScreen> {
             minimumSize: const Size(64, 44),
           ),
           icon: const Icon(
-            Icons.qr_code_scanner_rounded,
+            Symbols.qr_code_scanner_rounded,
             size: DesignTokens.sizeIcon,
           ),
           label: const Text('Scan code'),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
       ],
       OnboardingField(
         key: const ValueKey('pair link'),
@@ -354,7 +355,7 @@ class _PairReceiveScreenState extends ConsumerState<PairReceiveScreen> {
         Text(counts, style: dim),
       ],
       if (plan.toAdd.isNotEmpty) ...[
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         SettingsGroupCard(
           children: [for (final c in plan.toAdd) _ConnectionRow(c)],
         ),
@@ -363,7 +364,7 @@ class _PairReceiveScreenState extends ConsumerState<PairReceiveScreen> {
       // rather than counted: the person can see that this copy also trusts a
       // certificate, and exactly where.
       if (plan.certificates.isNotEmpty) ...[
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         SettingsGroupCard(
           children: [
             for (final origin in plan.certificates.keys)
@@ -372,10 +373,10 @@ class _PairReceiveScreenState extends ConsumerState<PairReceiveScreen> {
         ),
       ],
       for (final note in notes) ...[
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         _Note(note),
       ],
-      const SizedBox(height: AppSpacing.xl),
+      const SizedBox(height: AppSpacing.x2l),
       if (plan.addsAnything) ...[
         if (adding)
           SeerrSignInBusy(pairAddLabel(plan))
@@ -384,7 +385,7 @@ class _PairReceiveScreenState extends ConsumerState<PairReceiveScreen> {
             label: pairAddLabel(plan),
             onPressed: notifier.add,
           ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         TextButton(
           onPressed: adding ? null : notifier.reset,
           style: retryInkStyle(Theme.of(context).colorScheme),
@@ -397,9 +398,9 @@ class _PairReceiveScreenState extends ConsumerState<PairReceiveScreen> {
               : 'Everything from ${plan.from.phrase} is already here.',
           style: theme.textTheme.bodyMedium,
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         SeerrSignInPrimary(label: 'Done', onPressed: _goHome),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         TextButton(
           onPressed: notifier.reset,
           style: retryInkStyle(Theme.of(context).colorScheme),
@@ -423,7 +424,7 @@ class _CertificateRow extends StatelessWidget {
         : origin;
     return SettingsCard.grouped(
       leading: const Icon(
-        Icons.verified_user_outlined,
+        Symbols.verified_user_rounded,
         size: DesignTokens.sizeIcon,
       ),
       title: 'Trusted certificate',
@@ -475,14 +476,14 @@ class _Note extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.only(top: 2),
+              padding: const EdgeInsets.only(top: AppSpacing.x2s),
               child: Icon(
-                Icons.info_outline_rounded,
+                Symbols.info_rounded,
                 size: DesignTokens.sizeIconXs,
                 color: dim,
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Expanded(
               child: Text(
                 text,

@@ -25,8 +25,8 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 /// The band every service screen lives under: the back plate, the service's
 /// identity (its mark in a tile and its name), and one trailing action.
 ///
-/// The dot + title used to be a button opening a dropdown picker of all
-/// nineteen services (the dashboard's own switcher). The Portal made it a
+/// The dot + title used to be a button opening a dropdown picker of
+/// every service (the dashboard's own switcher). The Portal made it a
 /// second, worse copy of the same instrument (drag the nav bar up from
 /// anywhere, land on the real matrix), so the picker is gone and the title
 /// went back to being what it looks like: the name of the room you are in.
@@ -174,7 +174,7 @@ class _ServiceDashboardAppBar extends ConsumerWidget {
     return SizedBox(
       height: kToolbarHeight,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
         child: Row(
           children: [
             // The plate speaks the same words, so the tooltip stays silent
@@ -184,7 +184,7 @@ class _ServiceDashboardAppBar extends ConsumerWidget {
               excludeFromSemantics: true,
               child: MediaPlate(
                 label: 'Back to Stack',
-                icon: Icons.chevron_left_rounded,
+                icon: Symbols.chevron_left_rounded,
                 iconSize: DesignTokens.sizeIconL,
                 // Back to Stack, as it says, when there is no page to pop:
                 // the service's own location was this very page, so the
@@ -193,9 +193,9 @@ class _ServiceDashboardAppBar extends ConsumerWidget {
                 onTap: () => RouteUtils.popOrGo(context, ServiceRoutes.stack),
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             ServiceMarkTile(icon: service.icon, size: 36),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             // Flexible, and the badge beside it is not: when the bar runs
             // out of room the *service name* is what gives way. Which service
             // you are in you already know: you navigated here. Which

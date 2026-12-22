@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/widgets/header_action_row.dart';
@@ -16,7 +17,7 @@ Widget _expanded({required bool enabled}) => Builder(
     height: HeaderActionRow.buttonHeight,
     child: FilledButton.icon(
       onPressed: enabled ? () {} : null,
-      icon: const Icon(Icons.play_circle_outline_rounded),
+      icon: const Icon(Symbols.play_circle_rounded),
       label: const Text('Videos'),
       style: HeaderActionRow.expandedButtonStyle(context),
     ),
@@ -36,7 +37,7 @@ Widget _iconOnly({required bool enabled}) => Builder(
         onPressed: enabled ? () {} : null,
         style: HeaderActionRow.iconOnlyButtonStyle(context),
         child: Icon(
-          Icons.play_circle_outline_rounded,
+          Symbols.play_circle_rounded,
           size: HeaderActionRow.glyphSize,
           semanticLabel: 'Videos',
         ),
@@ -51,7 +52,7 @@ Widget _pair() => Row(
   mainAxisSize: MainAxisSize.min,
   children: [
     Expanded(child: _expanded(enabled: true)),
-    const SizedBox(width: AppSpacing.sm),
+    const SizedBox(width: AppSpacing.m),
     _iconOnly(enabled: true),
   ],
 );

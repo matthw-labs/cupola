@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -76,8 +77,8 @@ void main() {
       // is selected.
       final scheme = AppTheme.darkTheme().colorScheme;
       for (final (index, selected, unselected) in const [
-        (1, Icons.bolt_rounded, Icons.view_list_outlined),
-        (3, Icons.settings_rounded, Icons.search_outlined),
+        (1, Symbols.bolt_rounded, Symbols.view_list_rounded),
+        (3, Symbols.settings_rounded, Symbols.search_rounded),
       ]) {
         await _pumpNavBar(tester, selectedIndex: index);
 
@@ -92,9 +93,13 @@ void main() {
         final pill = tester.widget<DecoratedBox>(
           find.byKey(const ValueKey('floating-nav-indicator')),
         );
-        final decoration = pill.decoration as BoxDecoration;
+        final decoration = pill.decoration as ShapeDecoration;
         expect(decoration.color, CupolaRoom.dark.fillStrong);
-        expect(decoration.border, isNull, reason: 'no accent edge');
+        expect(
+          (decoration.shape as RoundedSuperellipseBorder).side,
+          BorderSide.none,
+          reason: 'no accent edge',
+        );
       }
     });
 
@@ -133,8 +138,8 @@ void main() {
         expect(tester.takeException(), isNull);
 
         final surface = _navSurfaceRect(tester);
-        expect(surface.left, closeTo(AppSpacing.lg, 0.5));
-        expect(surface.right, closeTo(390 - AppSpacing.lg, 0.5));
+        expect(surface.left, closeTo(AppSpacing.gutter, 0.5));
+        expect(surface.right, closeTo(390 - AppSpacing.gutter, 0.5));
         expect(surface.height, FloatingNavBarMetrics.barHeight);
 
         final widths = [
@@ -214,13 +219,13 @@ void main() {
               onDestinationSelected: (_) {},
               destinations: const [
                 FloatingNavDestination(
-                  icon: Icons.home_outlined,
-                  selectedIcon: Icons.home_rounded,
+                  icon: Symbols.home_rounded,
+                  selectedIcon: Symbols.home_rounded,
                   label: 'Home',
                 ),
                 FloatingNavDestination(
-                  icon: Icons.bolt_outlined,
-                  selectedIcon: Icons.bolt_rounded,
+                  icon: Symbols.bolt_rounded,
+                  selectedIcon: Symbols.bolt_rounded,
                   label: 'Activity',
                 ),
               ],
@@ -593,13 +598,13 @@ void main() {
                     onDestinationSelected: (_) {},
                     destinations: const [
                       FloatingNavDestination(
-                        icon: Icons.home_outlined,
-                        selectedIcon: Icons.home_rounded,
+                        icon: Symbols.home_rounded,
+                        selectedIcon: Symbols.home_rounded,
                         label: 'Home',
                       ),
                       FloatingNavDestination(
-                        icon: Icons.search_rounded,
-                        selectedIcon: Icons.search_rounded,
+                        icon: Symbols.search_rounded,
+                        selectedIcon: Symbols.search_rounded,
                         label: 'Discover',
                       ),
                     ],
@@ -641,19 +646,19 @@ void main() {
                 onDestinationSelected: (_) {},
                 destinations: [
                   const FloatingNavDestination(
-                    icon: Icons.view_list_outlined,
-                    selectedIcon: Icons.view_list_rounded,
+                    icon: Symbols.view_list_rounded,
+                    selectedIcon: Symbols.view_list_rounded,
                     label: 'Dashboard',
                   ),
                   FloatingNavDestination(
-                    icon: Icons.bolt_outlined,
-                    selectedIcon: Icons.bolt_rounded,
+                    icon: Symbols.bolt_rounded,
+                    selectedIcon: Symbols.bolt_rounded,
                     label: 'Activity',
                     badgeCount: count,
                   ),
                   const FloatingNavDestination(
-                    icon: Icons.search_outlined,
-                    selectedIcon: Icons.search_rounded,
+                    icon: Symbols.search_rounded,
+                    selectedIcon: Symbols.search_rounded,
                     label: 'Search',
                   ),
                 ],
@@ -728,7 +733,7 @@ void main() {
       ) async {
         for (final count in [3, 12]) {
           await pumpBadged(tester, selectedIndex: 2, count: count);
-          final glyph = tester.getRect(find.byIcon(Icons.bolt_outlined));
+          final glyph = tester.getRect(find.byIcon(Symbols.bolt_rounded));
           expect(
             tester.getRect(badge()).left,
             greaterThanOrEqualTo(glyph.center.dx),
@@ -745,7 +750,7 @@ void main() {
         await pumpBadged(tester, selectedIndex: 0, count: 3);
         final scheme = AppTheme.lightTheme().colorScheme;
         final disc = tester.widget<Container>(badge());
-        expect((disc.decoration! as BoxDecoration).color, scheme.primary);
+        expect((disc.decoration! as ShapeDecoration).color, scheme.primary);
         final numeral = tester.widget<Text>(
           find.descendant(of: badge(), matching: find.text('3')),
         );
@@ -786,23 +791,23 @@ Future<void> _pumpNavBar(
           onDestinationSelected: (_) {},
           destinations: const [
             FloatingNavDestination(
-              icon: Icons.view_list_outlined,
-              selectedIcon: Icons.view_list_rounded,
+              icon: Symbols.view_list_rounded,
+              selectedIcon: Symbols.view_list_rounded,
               label: 'Services',
             ),
             FloatingNavDestination(
-              icon: Icons.bolt_outlined,
-              selectedIcon: Icons.bolt_rounded,
+              icon: Symbols.bolt_rounded,
+              selectedIcon: Symbols.bolt_rounded,
               label: 'Activity',
             ),
             FloatingNavDestination(
-              icon: Icons.search_outlined,
-              selectedIcon: Icons.search_rounded,
+              icon: Symbols.search_rounded,
+              selectedIcon: Symbols.search_rounded,
               label: 'Search',
             ),
             FloatingNavDestination(
-              icon: Icons.settings_outlined,
-              selectedIcon: Icons.settings_rounded,
+              icon: Symbols.settings_rounded,
+              selectedIcon: Symbols.settings_rounded,
               label: 'Settings',
             ),
           ],

@@ -394,9 +394,21 @@ typedef DownloadClientHandle = ({
 const _clients = {
   ServiceKey.qbittorrent,
   ServiceKey.transmission,
+  ServiceKey.deluge,
   ServiceKey.sabnzbd,
   ServiceKey.nzbget,
 };
+
+/// The clients that move torrents, and so know a transfer by its info hash and
+/// can ask its trackers again.
+const _torrentClients = {
+  ServiceKey.qbittorrent,
+  ServiceKey.transmission,
+  ServiceKey.deluge,
+};
+
+/// Whether [client] moves torrents: see [_torrentClients].
+bool isTorrentClient(ServiceKey client) => _torrentClients.contains(client);
 
 DownloadClientHandle? downloadClientOf(ServiceQueueItem item) {
   final own = _clients.contains(item.service);
@@ -407,10 +419,7 @@ DownloadClientHandle? downloadClientOf(ServiceQueueItem item) {
   if (raw == null || raw.isEmpty) return null;
   // A torrent's hash in the case its client reads it; an \*arr records it
   // upper-cased.
-  final id =
-      client == ServiceKey.qbittorrent || client == ServiceKey.transmission
-      ? raw.toLowerCase()
-      : raw;
+  final id = _torrentClients.contains(client) ? raw.toLowerCase() : raw;
   return (client: client, instanceId: instanceId, id: id);
 }
 

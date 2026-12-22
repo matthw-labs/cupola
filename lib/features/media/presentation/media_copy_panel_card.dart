@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/lifecycle/page_activity.dart';
@@ -237,11 +238,13 @@ class _Panel extends StatelessWidget {
     final fault = panel.tone;
     final actions = panel.actions;
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
+      padding: const EdgeInsets.all(AppSpacing.gutter),
+      decoration: ShapeDecoration(
         color: room.door,
-        borderRadius: BorderRadius.circular(AppRadius.door),
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.door),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -251,12 +254,12 @@ class _Panel extends StatelessWidget {
               if (fault != null) ...[
                 Icon(
                   fault == StatusTone.error
-                      ? Icons.cloud_off_rounded
-                      : Icons.warning_amber_rounded,
+                      ? Symbols.cloud_off_rounded
+                      : Symbols.warning_amber_rounded,
                   size: DesignTokens.sizeIcon,
                   color: tone(fault),
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
               ],
               Expanded(
                 child: Semantics(
@@ -293,7 +296,7 @@ class _Panel extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 Expanded(
                   child: Text(
                     status,
@@ -303,7 +306,7 @@ class _Panel extends StatelessWidget {
               ],
             ),
           ],
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Text(
             panel.sentence,
             style: AppType.meta
@@ -311,13 +314,13 @@ class _Panel extends StatelessWidget {
                 .copyWith(color: room.inkSecondary),
           ),
           if (panel.release case final release?) ...[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             MachineName.release(release),
           ],
           if (panel.progress case final progress?) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             ExcludeSemantics(
-              child: ClipRRect(
+              child: ClipRSuperellipse(
                 borderRadius: AppRadius.borderRadiusXs,
                 child: LinearProgressIndicator(
                   value: progress.clamp(0, 1),
@@ -329,7 +332,7 @@ class _Panel extends StatelessWidget {
             ),
           ],
           if (actions.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             // An amber fault's remedy is the one amber fill; anything else
             // here is quiet.
             if (fault == StatusTone.warning)
@@ -345,7 +348,7 @@ class _Panel extends StatelessWidget {
                 label: Text(actions.first.label),
               ),
             if (panel.consequence case final consequence?) ...[
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
               Text(
                 consequence,
                 style: AppType.meta
@@ -354,7 +357,7 @@ class _Panel extends StatelessWidget {
               ),
             ],
             for (final action in actions.skip(1)) ...[
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
               OutlinedButton.icon(
                 onPressed: () => onAction(action),
                 icon: Icon(_iconOf(action), size: DesignTokens.sizeIcon),
@@ -362,16 +365,22 @@ class _Panel extends StatelessWidget {
               ),
             ],
           ],
-          // The download's own page, quiet, after the panel's ways out.
+          // The download's own page, quiet, after the panel's ways out: a
+          // way somewhere rather than a remedy, so a link with its chevron
+          // after it, not a third slab of button under the two that act.
           if (onOpenDownload case final open?) ...[
-            const SizedBox(height: AppSpacing.sm),
-            OutlinedButton.icon(
-              onPressed: open,
-              icon: const Icon(
-                Icons.chevron_right_rounded,
-                size: DesignTokens.sizeIcon,
+            const SizedBox(height: AppSpacing.xs),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: open,
+                iconAlignment: IconAlignment.end,
+                icon: const Icon(
+                  Symbols.chevron_right_rounded,
+                  size: DesignTokens.sizeIcon,
+                ),
+                label: const Text('Open download'),
               ),
-              label: const Text('Open download'),
             ),
           ],
         ],
@@ -380,11 +389,11 @@ class _Panel extends StatelessWidget {
   }
 
   static IconData _iconOf(MediaCopyAction action) => switch (action) {
-    MediaCopyAction.tryAnother => Icons.refresh_rounded,
-    MediaCopyAction.removeDownload => Icons.delete_outline_rounded,
-    MediaCopyAction.finishImport => Icons.drive_file_move_rounded,
-    MediaCopyAction.automaticSearch => Icons.search_rounded,
-    MediaCopyAction.chooseRelease => Icons.list_rounded,
-    MediaCopyAction.monitor => Icons.bookmark_add_outlined,
+    MediaCopyAction.tryAnother => Symbols.refresh_rounded,
+    MediaCopyAction.removeDownload => Symbols.delete_rounded,
+    MediaCopyAction.finishImport => Symbols.drive_file_move_rounded,
+    MediaCopyAction.automaticSearch => Symbols.search_rounded,
+    MediaCopyAction.chooseRelease => Symbols.list_rounded,
+    MediaCopyAction.monitor => Symbols.bookmark_add_rounded,
   };
 }

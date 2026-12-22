@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -81,11 +82,11 @@ class _SearchHeadroomCardState extends ConsumerState<SearchHeadroomCard> {
               // accent byte-identical to the warning tone, and a status colour
               // indistinguishable from the room's own light carries nothing.
               Icon(
-                Icons.speed_rounded,
+                Symbols.speed_rounded,
                 size: DesignTokens.sizeIconS,
                 color: colors.onSurfaceVariant,
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Expanded(
                 child: Text(
                   'Search headroom',
@@ -126,9 +127,9 @@ class _SearchHeadroomCardState extends ConsumerState<SearchHeadroomCard> {
             ),
           ],
           if (_hasEvidence(headroom)) ...[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             Divider(height: 1, color: colors.outlineVariant),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             Text.rich(
               TextSpan(
                 style: theme.textTheme.bodySmall?.copyWith(

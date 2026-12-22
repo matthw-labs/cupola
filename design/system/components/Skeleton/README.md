@@ -8,15 +8,15 @@ Rendered from `lib/core/widgets/shimmer_placeholder.dart` (`ShimmerPlaceholder`,
 
 - Fill: base `CupolaRoom.fillSkeleton` (`fill.skeleton`: white 8% in the dark room, ink 8% in the day room), highlight `fillSkeletonGlint` (`fill.skeleton-glint`: white 14% · white 55%), alphas so a block reads on the ground, a slab and a lit header alike and the band always passes as light. A linear gradient base / highlight / base from `Alignment(v − 1, 0)` to `Alignment(v, 0)` as `v` runs −1 → 2 on a 1600ms (`AppAnimation.shimmerDuration`) `easeInOutSine` cycle, one `AnimationController` per block.
 - **Reduce Motion** (`MediaQuery.disableAnimationsOf`): the controller stops and the block paints the flat base colour, no gradient.
-- Shapes: `.card` → `AppRadius.borderRadiusMd`; `.text` → `AppRadius.borderRadiusXs`, 14 tall by default; the bare constructor takes whatever `borderRadius` it is given (none by default, so square).
+- Shapes: `.card` → `AppRadius.borderRadiusControl`; `.text` → `AppRadius.borderRadiusXs`, 14 tall by default; the bare constructor takes whatever `borderRadius` it is given (none by default, so square).
 
 ## Presets
 
-- `AppSkeleton.listRows()` (`ShimmerList`): 5 cards 104pt tall by default (the settled height of an activity tile, so nothing jumps on load), 8pt apart, `AppSpacing.lg` padding. `ShimmerList.page` is the scrolling twin for a skeleton that is the whole page.
-- `ListRowsShimmer()`: dashboard section rows: 4 rows 60pt tall by default, `AppSpacing.lg` side padding, `AppSpacing.sm` below each; the card's `AppRadius.md` corners (`ShimmerPlaceholder.card`), the radius of the rows it stands in for.
-- `AppSkeleton.posterRow()`: 168pt tall at 2:3 (112 wide), `AppSpacing.md` apart, `AppSpacing.lg` side padding, 6 posters by default, not scrollable.
-- `AppSkeleton.posterGrid()` (`ShimmerGrid`): 3 columns at 2:3, 12pt gaps, `AppSpacing.lg` padding, 9 cells by default. Needs a bounded height from its host; it is a plain `GridView.builder`, not shrink-wrapped.
-- `AppSkeleton.detailBody()`: a 220pt backdrop band (no radius), then a 96 × 144 `AppRadius.borderRadiusMd` poster beside lines of 200 × 22, 120 and 160, then after `AppSpacing.xl` two full-width lines and one of 240.
+- `AppSkeleton.listRows()` (`ShimmerList`): 5 cards 104pt tall by default (the settled height of an activity tile, so nothing jumps on load), 8pt apart, `AppSpacing.gutter` padding. `ShimmerList.page` is the scrolling twin for a skeleton that is the whole page.
+- `ListRowsShimmer()`: dashboard section rows: 4 rows 60pt tall by default, `AppSpacing.gutter` side padding, `AppSpacing.m` below each; the card's `AppRadius.control` corners (`ShimmerPlaceholder.card`), the radius of the rows it stands in for.
+- `AppSkeleton.posterRow()`: 168pt tall at 2:3 (112 wide), `AppSpacing.l` apart, `AppSpacing.gutter` side padding, 6 posters by default, not scrollable.
+- `AppSkeleton.posterGrid()` (`ShimmerGrid`): 3 columns at 2:3, 12pt gaps, `AppSpacing.gutter` padding, 9 cells by default. Needs a bounded height from its host; it is a plain `GridView.builder`, not shrink-wrapped.
+- `AppSkeleton.detailBody()`: a 220pt backdrop band (no radius), then a 96 × 144 `AppRadius.borderRadiusControl` poster beside lines of 200 × 22, 120 and 160, then after `AppSpacing.x2l` two full-width lines and one of 240.
 
 ## Consumer provides
 

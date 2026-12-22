@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/providers/async_value_kept.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -80,11 +81,14 @@ class _DockgeDashboard extends ConsumerWidget {
             title: 'Stacks',
             trailing: TextButton.icon(
               onPressed: () => context.push(ServiceRoutes.dockgeNewStack),
-              icon: const Icon(Icons.add_rounded, size: DesignTokens.sizeIconS),
+              icon: const Icon(
+                Symbols.add_rounded,
+                size: DesignTokens.sizeIconS,
+              ),
               label: const Text('New'),
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpacing.x2s),
           stacksAsync.when(
             data: (stacks) => _StackList(stacks: stacks),
             loading: () => const ListRowsShimmer(),
@@ -110,11 +114,11 @@ class _StackList extends StatelessWidget {
     if (stacks.isEmpty) {
       return const Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.xl,
+          horizontal: AppSpacing.gutter,
+          vertical: AppSpacing.x2l,
         ),
         child: AppEmptyState(
-          icon: Icons.layers_clear_rounded,
+          icon: Symbols.layers_clear_rounded,
           title: 'No stacks yet',
           message: 'Compose stacks managed by Dockge will appear here.',
         ),
@@ -136,20 +140,26 @@ class _StackTile extends ConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: AppSpacing.gutter,
         vertical: AppSpacing.xs,
       ),
       child: Material(
         color: colorScheme.surface,
-        borderRadius: AppRadius.borderRadiusMd,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
         child: InkWell(
-          borderRadius: AppRadius.borderRadiusMd,
+          customBorder: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+          ),
           onTap: () => context.push(ServiceRoutes.dockgeStack(stack.name)),
           child: Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(
-              border: Border.all(color: colorScheme.outlineVariant),
-              borderRadius: AppRadius.borderRadiusMd,
+            padding: const EdgeInsets.all(AppSpacing.l),
+            decoration: ShapeDecoration(
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+                side: BorderSide(color: colorScheme.outlineVariant),
+              ),
             ),
             child: Row(
               children: [
@@ -161,7 +171,7 @@ class _StackTile extends ConsumerWidget {
                     shape: BoxShape.circle,
                   ),
                 ),
-                const SizedBox(width: AppSpacing.md),
+                const SizedBox(width: AppSpacing.l),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -212,7 +222,7 @@ class _StackQuickActions extends ConsumerWidget {
         if (isRunning)
           IconButton(
             tooltip: 'Stop',
-            icon: const Icon(Icons.stop_rounded, size: DesignTokens.sizeIcon),
+            icon: const Icon(Symbols.stop_rounded, size: DesignTokens.sizeIcon),
             // Not red. Red on this canvas means a connection that did not
             // answer, and this is a button offering to stop something that is
             // running fine: the confirm below is where the weight belongs.
@@ -233,7 +243,8 @@ class _StackQuickActions extends ConsumerWidget {
           IconButton(
             tooltip: 'Start',
             icon: const Icon(
-              Icons.play_arrow_rounded,
+              Symbols.play_arrow_rounded,
+              fill: 1,
               size: DesignTokens.sizeIcon,
             ),
             color: statusToneColor(colorScheme, StatusTone.success),
@@ -252,7 +263,7 @@ class _StackQuickActions extends ConsumerWidget {
         IconButton(
           tooltip: 'Restart',
           icon: const Icon(
-            Icons.restart_alt_rounded,
+            Symbols.restart_alt_rounded,
             size: DesignTokens.sizeIcon,
           ),
           onPressed: () => _confirmThenRun(

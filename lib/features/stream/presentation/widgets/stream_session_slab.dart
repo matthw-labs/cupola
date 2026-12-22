@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -63,13 +64,13 @@ class StreamSessionFeature extends StatelessWidget {
                   child: ContentCard(
                     imageUrl: picture.url,
                     httpHeaders: picture.headers,
-                    fallbackIcon: Icons.play_circle_outline_rounded,
+                    fallbackIcon: Symbols.play_circle_rounded,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.l),
               ],
               _Words(session: session, large: true),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
               _Remaining(session: session),
             ],
           ),
@@ -132,14 +133,14 @@ class StreamSessionLine extends StatelessWidget {
                     child: ContentCard(
                       imageUrl: picture?.url,
                       httpHeaders: picture?.headers,
-                      fallbackIcon: Icons.play_circle_outline_rounded,
+                      fallbackIcon: Symbols.play_circle_rounded,
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.md),
+                  const SizedBox(width: AppSpacing.l),
                   Expanded(child: _Words(session: session, large: false)),
                 ],
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
               _Remaining(session: session),
             ],
           ),
@@ -246,7 +247,7 @@ class _Words extends StatelessWidget {
           title,
           const SizedBox(height: AppSpacing.xs),
           Wrap(
-            spacing: AppSpacing.md,
+            spacing: AppSpacing.l,
             runSpacing: AppSpacing.xs,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [?where, how],
@@ -331,7 +332,7 @@ class _Remaining extends StatelessWidget {
         Expanded(
           child: progress == null
               ? const SizedBox.shrink()
-              : ClipRRect(
+              : ClipRSuperellipse(
                   borderRadius: AppRadius.borderRadiusXs,
                   child: LinearProgressIndicator(
                     value: progress,
@@ -342,7 +343,7 @@ class _Remaining extends StatelessWidget {
                 ),
         ),
         if (remaining != null) ...[
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           Text(
             '${formatTimeSpan(remaining)} left',
             maxLines: 1,

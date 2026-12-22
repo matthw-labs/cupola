@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/core/utils/log_line.dart';
 import 'package:cupola/features/truenas/domain/models/app.dart';
 import 'package:cupola/features/truenas/domain/models/app_live.dart';
 import 'package:cupola/features/truenas/presentation/apps/truenas_apps_providers.dart';
@@ -190,11 +191,11 @@ void main() {
     final now = DateTime(2026, 12, 8, 10);
     TrueNasLogLine at(DateTime? when, String text) =>
         TrueNasLogLine(text: text, timestamp: when);
-    List<String> shape(List<TrueNasLogRow> rows) => [
+    List<String> shape(List<LogRow> rows) => [
       for (final row in rows)
         switch (row) {
-          TrueNasLogDayRow(:final label) => 'day:$label',
-          TrueNasLogLineRow(:final line) => 'line:${line.text}',
+          LogDayRow(:final label) => 'day:$label',
+          LogLineRow(:final line) => 'line:${line.text}',
         },
     ];
 
@@ -222,7 +223,7 @@ void main() {
         'day:Today',
         'line:today',
       ]);
-      expect(rows.whereType<TrueNasLogDayRow>(), hasLength(3));
+      expect(rows.whereType<LogDayRow>(), hasLength(3));
     });
 
     test('a line with no timestamp never starts a day of its own', () {

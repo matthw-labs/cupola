@@ -66,3 +66,32 @@ services:
     volumes:
       # config.xml pre-seeded with <ApiKey>test-key</ApiKey>.
       - ./test/e2e/seed/readarr:/config
+
+  deluge:
+    # The daemon and its Web UI in one container. The password is the image's
+    # own first-run one, `deluge`; nothing is seeded.
+    image: ghcr.io/linuxserver/deluge:2.2.0-ls390@sha256:9ec59d3d46e51240159e147aa7c54769573c5f7e30163b0f6a6818c9992c4f8c
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/UTC
+    ports:
+      - "127.0.0.1:8112:8112"
+    tmpfs:
+      # The image downloads here and never makes the folder, and a Deluge with
+      # no folder reports no free space.
+      - /downloads:uid=1000,gid=1000
+    healthcheck:
+      # Signs in as the app does: the Web UI answers a while before it takes a
+      # password.
+      test:
+        - CMD-SHELL
+        - >-
+          curl --fail --silent --compressed
+          --header 'Content-Type: application/json'
+          --data '{"method":"auth.login","params":["deluge"],"id":1}'
+          http://127.0.0.1:8112/json | grep -q '"result": true'
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s

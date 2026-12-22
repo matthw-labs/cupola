@@ -6,6 +6,10 @@ import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/network/route_poster.dart';
 import 'package:cupola/core/platform/secure_screen.dart';
 import 'package:cupola/core/widgets/service_tab_bar.dart';
+import 'package:cupola/features/deluge/presentation/deluge_overview_screen.dart';
+import 'package:cupola/features/deluge/presentation/deluge_screen.dart';
+import 'package:cupola/features/deluge/presentation/deluge_tab_screens.dart';
+import 'package:cupola/features/deluge/presentation/deluge_torrent_detail_screen.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/services/domain/wanted_view.dart';
 import 'package:cupola/features/services/presentation/service_bar_action.dart';
@@ -153,6 +157,11 @@ import 'package:cupola/features/unraid/presentation/unraid_share_screen.dart';
 import 'package:cupola/features/unraid/presentation/unraid_system_screen.dart';
 import 'package:cupola/features/bazarr/presentation/bazarr_series_detail_screen.dart';
 import 'package:cupola/features/bazarr/presentation/bazarr_wanted_screen.dart';
+import 'package:cupola/features/containers/presentation/container_lists_screen.dart';
+import 'package:cupola/features/containers/presentation/container_log_screen.dart';
+import 'package:cupola/features/containers/presentation/container_screen.dart';
+import 'package:cupola/features/containers/presentation/container_stack_screen.dart';
+import 'package:cupola/features/containers/presentation/containers_overview_screen.dart';
 import 'package:cupola/features/dockge/presentation/dockge_overview_screen.dart';
 import 'package:cupola/features/dockge/presentation/dockge_screen.dart';
 import 'package:cupola/features/dockge/presentation/dockge_stack_detail_screen.dart';
@@ -1201,6 +1210,80 @@ String? _rejectBlankDockgeStackName(
     ? ServiceRoutes.dockgeStacks
     : null;
 
+/// Portainer, Dockhand, Komodo and Arcane: one set of rooms, keyed by the
+/// service.
+///
+/// A container's page is mounted twice, under Stacks and under Containers, so
+/// it is pushed in the tab it was tapped in and Back returns to the list, or to
+/// the stack's page, that it came from.
+RouteBase _containerRoutes(ServiceKey service) => _serviceRoutes(
+  service,
+  roots: {
+    ServiceTab.overview: (state) => ContainersOverviewScreen(
+      service: service,
+      topPadding: _serviceTabTopPadding,
+    ),
+    ServiceTab.stacks: (state) => ContainerStacksScreen(
+      service: service,
+      topPadding: _serviceTabTopPadding,
+    ),
+    ServiceTab.containers: (state) =>
+        ContainersScreen(service: service, topPadding: _serviceTabTopPadding),
+  },
+  inside: {
+    ServiceTab.stacks: [
+      _page('stack', (state) {
+        final id = state.uri.queryParameters['id']!;
+        return ContainerStackScreen(
+          key: ValueKey(id),
+          service: service,
+          stackId: id,
+        );
+      }, redirect: _toTabWithout('id', service, ServiceTab.stacks)),
+      _managedContainerRoute(service, ServiceTab.stacks),
+    ],
+    ServiceTab.containers: [
+      _managedContainerRoute(service, ServiceTab.containers),
+    ],
+  },
+);
+
+GoRoute _managedContainerRoute(ServiceKey service, ServiceTab tab) => _page(
+  'container',
+  (state) {
+    // The name is in the query, so the page key is the same for every
+    // container: keyed by name, one page's scroll never reaches another's.
+    final name = state.uri.queryParameters['name']!;
+    return ManagedContainerScreen(
+      key: ValueKey(name),
+      service: service,
+      containerName: name,
+      inStacks: tab == ServiceTab.stacks,
+    );
+  },
+  // It fires for the log below it too, which takes the same name.
+  redirect: _toTabWithout('name', service, tab),
+  routes: [
+    _page('log', (state) {
+      final name = state.uri.queryParameters['name']!;
+      return ContainerLogScreen(
+        key: ValueKey(name),
+        service: service,
+        containerName: name,
+      );
+    }),
+  ],
+);
+
+GoRouterRedirect _toTabWithout(
+  String parameter,
+  ServiceKey service,
+  ServiceTab tab,
+) =>
+    (context, state) => (state.uri.queryParameters[parameter] ?? '').isEmpty
+    ? '${ServiceRoutes.forService(service)}/${tab.segment}'
+    : null;
+
 /// Prowlarr.
 ///
 /// What is Prowlarr's own is **Settings**, which is not a tab (decision 26) and
@@ -1448,6 +1531,33 @@ RouteBase _transmissionRoutes() => _serviceRoutes(
         (state) => TransmissionTorrentDetailScreen(
           id: state.pathParameters['hash'] ?? '',
         ),
+      ),
+    ],
+  },
+);
+
+/// Deluge. Born under the tab model, so there is nothing to forward from: four
+/// roots and the torrent page inside the Queue branch, as Transmission's.
+RouteBase _delugeRoutes() => _serviceRoutes(
+  ServiceKey.deluge,
+  roots: {
+    ServiceTab.overview: (state) =>
+        const DelugeOverviewScreen(topPadding: _serviceTabTopPadding),
+    ServiceTab.queue: (state) => const DelugeScreen(
+      showAppBar: false,
+      topPadding: _serviceTabTopPadding,
+    ),
+    ServiceTab.labels: (state) =>
+        const DelugeLabelsScreen(topPadding: _serviceTabTopPadding),
+    ServiceTab.session: (state) =>
+        const DelugeSessionScreen(topPadding: _serviceTabTopPadding),
+  },
+  inside: {
+    ServiceTab.queue: [
+      _page(
+        'torrent/:hash',
+        (state) =>
+            DelugeTorrentDetailScreen(hash: state.pathParameters['hash'] ?? ''),
       ),
     ],
   },
@@ -2159,12 +2269,14 @@ RouteBase _branchRootFor(NavTab tab) => switch (tab) {
       _bazarrRoutes(),
       _truenasRoutes(),
       _dockgeRoutes(),
+      for (final service in containerManagers) _containerRoutes(service),
       _prowlarrRoutes(),
       _readarrRoutes(),
       _sabnzbdRoutes(),
       _nzbgetRoutes(),
       _unraidRoutes(),
       _transmissionRoutes(),
+      _delugeRoutes(),
       _npmRoutes(),
       _streamRoutes(ServiceKey.jellyfin),
       _streamRoutes(ServiceKey.plex),

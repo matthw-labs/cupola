@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -74,14 +75,16 @@ class ProwlarrIndexerTile extends StatelessWidget {
     ];
 
     final content = Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        border: Border.all(
-          color: selected == true
-              ? ServiceKey.prowlarr.accent.withValues(alpha: 0.6)
-              : colorScheme.outlineVariant,
+      padding: const EdgeInsets.all(AppSpacing.l),
+      decoration: ShapeDecoration(
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+          side: BorderSide(
+            color: selected == true
+                ? ServiceKey.prowlarr.accent.withValues(alpha: 0.6)
+                : colorScheme.outlineVariant,
+          ),
         ),
-        borderRadius: AppRadius.borderRadiusMd,
       ),
       child: Row(
         children: [
@@ -97,14 +100,14 @@ class ProwlarrIndexerTile extends StatelessWidget {
           else
             Icon(
               selected!
-                  ? Icons.check_box_rounded
-                  : Icons.check_box_outline_blank_rounded,
+                  ? Symbols.check_box_rounded
+                  : Symbols.check_box_outline_blank_rounded,
               size: DesignTokens.sizeIcon,
               color: selected!
                   ? colorScheme.onSurface
                   : colorScheme.onSurfaceVariant,
             ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -141,27 +144,29 @@ class ProwlarrIndexerTile extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           if (!indexer.enable && selected == null)
             Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.sm),
+              padding: const EdgeInsets.only(right: AppSpacing.m),
               child: Icon(
-                Icons.pause_circle_outline_rounded,
+                Symbols.pause_circle_rounded,
                 size: DesignTokens.sizeIconS,
                 color: colorScheme.onSurfaceVariant,
               ),
             ),
           Container(
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.sm,
-              vertical: 3,
+              horizontal: AppSpacing.m,
+              vertical: AppSpacing.xs,
             ),
             // Neutral: the badge says "Torrent" or "Usenet" in words, so a
             // hue per protocol (two services' accents, once) told nothing the
             // word did not.
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: CupolaRoom.of(context).fillControl,
-              borderRadius: AppRadius.borderRadiusSm,
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusChip,
+              ),
             ),
             child: Text(
               // Sentence case: a dense per-row badge, and the eyebrow is the
@@ -175,7 +180,7 @@ class ProwlarrIndexerTile extends StatelessWidget {
           if (onTap != null && selected == null) ...[
             const SizedBox(width: AppSpacing.xs),
             Icon(
-              Icons.chevron_right_rounded,
+              Symbols.chevron_right_rounded,
               size: DesignTokens.sizeIcon,
               color: colorScheme.onSurfaceVariant,
             ),
@@ -186,20 +191,24 @@ class ProwlarrIndexerTile extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: AppSpacing.gutter,
         vertical: AppSpacing.xs,
       ),
       child: Material(
         color: selected == true
             ? ServiceKey.prowlarr.accent.withValues(alpha: 0.08)
             : colorScheme.surface,
-        borderRadius: AppRadius.borderRadiusMd,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
         child: onTap == null
             ? content
             : InkWell(
                 onTap: onTap,
                 onLongPress: onLongPress,
-                borderRadius: AppRadius.borderRadiusMd,
+                customBorder: RoundedSuperellipseBorder(
+                  borderRadius: AppRadius.borderRadiusControl,
+                ),
                 child: content,
               ),
       ),

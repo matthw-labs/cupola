@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -27,12 +28,12 @@ class FaultNote extends StatelessWidget {
   /// The source did not answer.
   const FaultNote.unreachable({super.key, required this.message, this.surface})
     : _tone = StatusTone.error,
-      _icon = Icons.error_outline_rounded;
+      _icon = Symbols.error_rounded;
 
   /// The source answered with a failure.
   const FaultNote.fault({super.key, required this.message, this.surface})
     : _tone = StatusTone.warning,
-      _icon = Icons.warning_amber_rounded;
+      _icon = Symbols.warning_amber_rounded;
 
   final String message;
   final Color? surface;
@@ -62,7 +63,7 @@ class FaultNote extends StatelessWidget {
               color: statusToneColor(colorScheme, _tone, surface: surface),
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Flexible(
             child: Text(
               message,

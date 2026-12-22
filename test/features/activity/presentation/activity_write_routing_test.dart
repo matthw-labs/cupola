@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/status/media_status.dart';
 import 'package:cupola/features/activity/domain/service_type.dart';
@@ -81,7 +82,7 @@ void main() {
 
     // Through the row's overflow menu: the blocklist detail sheet carries no
     // action buttons, so the menu is the only way in.
-    await tester.tap(find.byIcon(Icons.more_vert_rounded));
+    await tester.tap(find.byIcon(Symbols.more_vert_rounded));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Remove from blocklist'));
     await tester.pumpAndSettle();

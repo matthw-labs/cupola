@@ -59,7 +59,7 @@ class SheetUtils {
         useRootNavigator: true,
         barrierDismissible: isDismissible,
         builder: (context) => Dialog(
-          insetPadding: const EdgeInsets.all(AppSpacing.xl),
+          insetPadding: const EdgeInsets.all(AppSpacing.x2l),
           clipBehavior: Clip.antiAlias,
           child: ConstrainedBox(
             constraints: BoxConstraints(

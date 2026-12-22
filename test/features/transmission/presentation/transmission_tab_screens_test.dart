@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
@@ -79,7 +80,7 @@ void main() {
 
     expect(find.text('movies\u00A0· 1'), findsOneWidget);
     expect(find.textContaining('does not support labels'), findsNothing);
-    expect(find.byIcon(Icons.edit_outlined), findsOneWidget);
+    expect(find.byIcon(Symbols.edit_rounded), findsOneWidget);
   });
 
   testWidgets('labels are readable but not editable before RPC 16', (
@@ -102,7 +103,7 @@ void main() {
 
     expect(find.text('movies\u00A0· 1'), findsOneWidget);
     expect(find.textContaining('does not support labels'), findsOneWidget);
-    expect(find.byIcon(Icons.edit_outlined), findsNothing);
+    expect(find.byIcon(Symbols.edit_rounded), findsNothing);
   });
 
   testWidgets('label editor trims and deduplicates one label per line', (

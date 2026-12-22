@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
@@ -61,15 +62,15 @@ class _AsyncSection<T> extends StatelessWidget {
         value: value,
         onRetry: onRefresh,
         skeleton: ListView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.gutter),
           children: [AppSkeleton.detailBody()],
         ),
         data: (data) => ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.md,
-            AppSpacing.lg,
+            AppSpacing.gutter,
+            AppSpacing.l,
+            AppSpacing.gutter,
             FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           ),
           children: [builder(data)],
@@ -100,7 +101,7 @@ class TrueNasGeneralScreen extends ConsumerWidget {
           ref: ref,
           area: TrueNasCapabilityArea.systemGeneral.key,
           verbPhrase: 'change general settings',
-          icon: const Icon(Icons.edit_outlined),
+          icon: const Icon(Symbols.edit_rounded),
           tooltip: 'Edit',
           onTap: () {
             final data = config.asData?.value ?? const {};
@@ -403,7 +404,7 @@ class TrueNasAdvancedScreen extends ConsumerWidget {
           ref: ref,
           area: TrueNasCapabilityArea.systemAdvanced.key,
           verbPhrase: 'change advanced settings',
-          icon: const Icon(Icons.edit_outlined),
+          icon: const Icon(Symbols.edit_rounded),
           tooltip: 'Edit',
           onTap: () {
             final data = config.asData?.value ?? const {};
@@ -483,7 +484,7 @@ class TrueNasNetworkScreen extends ConsumerWidget {
               title: 'This machine',
               showChevron: false,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             _networkCard([
               _editRow(
                 ref: ref,
@@ -516,9 +517,9 @@ class TrueNasNetworkScreen extends ConsumerWidget {
                 ),
               ),
             ]),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             const SectionHeader.flush(title: 'The way out', showChevron: false),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             _networkCard([
               _editRow(
                 ref: ref,
@@ -557,7 +558,7 @@ class TrueNasNetworkScreen extends ConsumerWidget {
                   ),
                 ),
             ]),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             SectionHeader.flush(
               title: 'Interfaces',
               showChevron: false,
@@ -568,7 +569,7 @@ class TrueNasNetworkScreen extends ConsumerWidget {
                   ? null
                   : Text('${list.length}'),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             interfaces.when(
               loading: () => AppSkeleton.listRows(count: 2),
               error: (e, _) => AppErrorState(
@@ -581,7 +582,7 @@ class TrueNasNetworkScreen extends ConsumerWidget {
               ]),
             ),
             if (reach != null) ...[
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.l),
               Text(
                 reach,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -626,14 +627,14 @@ Widget _editRow({
           constraints: const BoxConstraints(minHeight: 44),
           child: Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
+              horizontal: AppSpacing.l,
               vertical: AppSpacing.xs,
             ),
             child: Row(
               children: [
                 Expanded(child: _networkValue(context, label, value)),
                 Icon(
-                  Icons.chevron_right_rounded,
+                  Symbols.chevron_right_rounded,
                   size: DesignTokens.sizeIconS,
                   color: CupolaThemeColors.of(context).dimText,
                 ),
@@ -706,8 +707,8 @@ Widget _interfaceRow(BuildContext context, TrueNasInterface iface) {
     onTap: open,
     child: Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
+        horizontal: AppSpacing.l,
+        vertical: AppSpacing.m,
       ),
       child: Semantics(
         container: true,
@@ -730,7 +731,7 @@ Widget _interfaceRow(BuildContext context, TrueNasInterface iface) {
                 ],
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             // The dot centred on its word, the pair on the name's line.
             Row(
               mainAxisSize: MainAxisSize.min,
@@ -754,7 +755,7 @@ Widget _interfaceRow(BuildContext context, TrueNasInterface iface) {
             ),
             const SizedBox(width: AppSpacing.xs),
             Icon(
-              Icons.chevron_right_rounded,
+              Symbols.chevron_right_rounded,
               size: DesignTokens.sizeIconS,
               color: dim,
             ),
@@ -785,7 +786,7 @@ class TrueNasEmailScreen extends ConsumerWidget {
           ref: ref,
           area: TrueNasCapabilityArea.mailConfig.key,
           verbPhrase: 'change email settings',
-          icon: const Icon(Icons.edit_outlined),
+          icon: const Icon(Symbols.edit_rounded),
           tooltip: 'Edit',
           onTap: () {
             final data = config.asData?.value ?? const {};
@@ -809,7 +810,7 @@ class TrueNasEmailScreen extends ConsumerWidget {
           ref: ref,
           area: TrueNasCapabilityArea.mailSend.key,
           verbPhrase: 'send a test email',
-          icon: const Icon(Icons.send_rounded),
+          icon: const Icon(Symbols.send_rounded),
           tooltip: 'Send test email',
           onTap: () => runTrueNasAction(
             context,
@@ -868,8 +869,8 @@ class TrueNasCertificatesScreen extends ConsumerWidget {
                 for (final cert in list)
                   AppCard.surfaceOutlined(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.sm,
+                      horizontal: AppSpacing.l,
+                      vertical: AppSpacing.m,
                     ),
                     child: Row(
                       children: [
@@ -915,16 +916,16 @@ class TrueNasNtpScreen extends ConsumerWidget {
                 for (final server in list)
                   AppCard.surfaceOutlined(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.sm,
+                      horizontal: AppSpacing.l,
+                      vertical: AppSpacing.m,
                     ),
                     child: Row(
                       children: [
                         const Icon(
-                          Icons.schedule_rounded,
+                          Symbols.schedule_rounded,
                           size: DesignTokens.sizeIconXs,
                         ),
-                        const SizedBox(width: AppSpacing.sm),
+                        const SizedBox(width: AppSpacing.m),
                         Expanded(
                           child: Text(
                             stringOrNull(server['address']) ?? '—',
@@ -963,8 +964,8 @@ class TrueNasAlertSettingsScreen extends ConsumerWidget {
                 for (final service in list)
                   AppCard.surfaceOutlined(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.sm,
+                      horizontal: AppSpacing.l,
+                      vertical: AppSpacing.m,
                     ),
                     child: Row(
                       children: [

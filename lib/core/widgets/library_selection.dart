@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -334,7 +335,7 @@ class LibrarySelectionMark extends StatelessWidget {
         ),
         child: selected
             ? Icon(
-                Icons.check_rounded,
+                Symbols.check_rounded,
                 size: size * 0.6,
                 color: colorScheme.onPrimary,
               )
@@ -444,7 +445,7 @@ class LibrarySelectionHeader extends StatelessWidget {
     final toggleAll = shown == 0 ? null : button(toggle, onToggleAll);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 56),
         child: stacked
@@ -465,7 +466,7 @@ class LibrarySelectionHeader extends StatelessWidget {
                   cancel,
                   Expanded(child: Center(child: title)),
                   // Keeps the count centred when there is nothing to toggle.
-                  toggleAll ?? const SizedBox(width: 44),
+                  toggleAll ?? const SizedBox(width: DesignTokens.sizeTouch),
                 ],
               ),
       ),
@@ -599,7 +600,7 @@ class _BarAction extends StatelessWidget {
                 dimension: LibrarySelectionBar.iconSize,
                 child: working
                     ? Padding(
-                        padding: const EdgeInsets.all(2),
+                        padding: const EdgeInsets.all(AppSpacing.x2s),
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           color: colorScheme.onSurface,
@@ -611,9 +612,9 @@ class _BarAction extends StatelessWidget {
                         size: LibrarySelectionBar.iconSize,
                       ),
               ),
-              const SizedBox(height: AppSpacing.xxs),
+              const SizedBox(height: AppSpacing.x2s),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x2s),
                 child: Text(
                   action.label,
                   maxLines: 1,

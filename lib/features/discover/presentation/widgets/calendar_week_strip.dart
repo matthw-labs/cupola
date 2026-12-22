@@ -111,7 +111,7 @@ class CalendarWeekStrip extends StatelessWidget {
       children: [
         // A name scales down rather than lose its letters at a large size.
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x2s),
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(

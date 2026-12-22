@@ -29,6 +29,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/providers/provider_retry.dart';
 import 'package:cupola/core/status/media_status.dart';
@@ -291,13 +292,13 @@ List<TransmissionSessionFact> transmissionSessionFacts(
       label: 'Downloaded this session',
       value: sessionBytesLabel(stats.downloadedBytes),
       detail: '',
-      icon: Icons.south_rounded,
+      icon: Symbols.south_rounded,
     ),
     TransmissionSessionFact(
       label: 'Uploaded this session',
       value: sessionBytesLabel(stats.uploadedBytes),
       detail: '',
-      icon: Icons.north_rounded,
+      icon: Symbols.north_rounded,
     ),
     TransmissionSessionFact(
       label: 'Session ratio',
@@ -306,7 +307,7 @@ List<TransmissionSessionFact> transmissionSessionFacts(
         uploaded: stats.uploadedBytes,
       ),
       detail: '',
-      icon: Icons.balance_rounded,
+      icon: Symbols.balance_rounded,
     ),
     TransmissionSessionFact(
       label: 'Slow mode',
@@ -317,8 +318,8 @@ List<TransmissionSessionFact> transmissionSessionFacts(
           ? 'alternative limits are in force'
           : 'the global limits apply',
       icon: session.altSpeedEnabled
-          ? Icons.hourglass_bottom_rounded
-          : Icons.speed_rounded,
+          ? Symbols.hourglass_bottom_rounded
+          : Symbols.speed_rounded,
       // Informational, never a fault: the user switched this on. Blue is the
       // arm for a state that explains what you are seeing; amber is reserved
       // for something that went wrong on its own.
@@ -331,7 +332,7 @@ List<TransmissionSessionFact> transmissionSessionFacts(
         enabled: session.speedLimitDownEnabled,
       ),
       detail: '',
-      icon: Icons.south_rounded,
+      icon: Symbols.south_rounded,
     ),
     TransmissionSessionFact(
       label: 'Upload limit',
@@ -340,7 +341,7 @@ List<TransmissionSessionFact> transmissionSessionFacts(
         enabled: session.speedLimitUpEnabled,
       ),
       detail: '',
-      icon: Icons.north_rounded,
+      icon: Symbols.north_rounded,
     ),
     TransmissionSessionFact(
       label: 'Free space',
@@ -359,7 +360,7 @@ List<TransmissionSessionFact> transmissionSessionFacts(
           : session.usesIncompleteDir
           ? '$measuredDir\u00A0· incomplete directory'
           : measuredDir,
-      icon: Icons.sd_storage_outlined,
+      icon: Symbols.sd_storage_rounded,
       // The one fault this region can carry. Every other row is a setting the
       // user chose, but a volume with nothing left is not a choice and is the
       // reason the next grab will fail.

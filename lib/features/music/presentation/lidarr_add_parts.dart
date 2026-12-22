@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -314,8 +315,8 @@ class LidarrAddButton extends StatelessWidget {
               child: CircularProgressIndicator(strokeWidth: 2),
             )
           else
-            const Icon(Icons.add_rounded, size: DesignTokens.sizeIcon),
-          const SizedBox(width: AppSpacing.sm),
+            const Icon(Symbols.add_rounded, size: DesignTokens.sizeIcon),
+          const SizedBox(width: AppSpacing.m),
           Flexible(child: Text(label)),
         ],
       ),
@@ -333,9 +334,13 @@ class LidarrAddClose extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Transform.translate(
-      offset: const Offset(AppSpacing.row, -AppSpacing.sm),
+      offset: const Offset(AppSpacing.row, -AppSpacing.m),
       child: IconButton(
-        icon: const Icon(Icons.close_rounded, size: DesignTokens.sizeIconL),
+        icon: const Icon(
+          Symbols.close_rounded,
+          opticalSize: DesignTokens.sizeIconL,
+          size: DesignTokens.sizeIconL,
+        ),
         tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
         onPressed: enabled ? () => Navigator.of(context).maybePop() : null,
         constraints: const BoxConstraints.tightFor(
@@ -362,7 +367,9 @@ class LidarrAddOptionsLoading extends StatelessWidget {
           children: [
             for (var i = 0; i < rows; i++)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+                padding: const EdgeInsets.symmetric(
+                  vertical: AppSpacing.gutter,
+                ),
                 child: Row(
                   children: [
                     ShimmerPlaceholder.text(width: 96),
@@ -452,7 +459,7 @@ class LidarrAddMissing extends StatelessWidget {
               .weight(FontWeight.w400)
               .copyWith(color: room.inkSecondary),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         ShelfOpenIn(name: name, onTap: onOpen),
       ],
     );

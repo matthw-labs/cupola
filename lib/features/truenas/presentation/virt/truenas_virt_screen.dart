@@ -5,7 +5,9 @@ import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:cupola/core/widgets/instance_questions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
+import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
@@ -104,7 +106,7 @@ class _TrueNasVirtScreenState extends ConsumerState<TrueNasVirtScreen> {
         builder: (context, onPressed, annotate) => FloatingActionButton(
           onPressed: onPressed,
           tooltip: 'New ${kind.singular}',
-          child: annotate(const Icon(Icons.add_rounded)),
+          child: annotate(const Icon(Symbols.add_rounded)),
         ),
       ),
       body: Column(
@@ -112,7 +114,7 @@ class _TrueNasVirtScreenState extends ConsumerState<TrueNasVirtScreen> {
         children: [
           if (!hosted)
             Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              padding: const EdgeInsets.only(top: AppSpacing.m),
               child: SelectionPills<TrueNasVirtKind>(
                 values: TrueNasVirtKind.values,
                 selected: kind,
@@ -161,9 +163,9 @@ class _VirtPane extends ConsumerWidget {
       return ListView(
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.xxl),
+            padding: const EdgeInsets.only(top: AppSpacing.x3l),
             child: AppEmptyState(
-              icon: Icons.layers_clear_rounded,
+              icon: Symbols.layers_clear_rounded,
               title: 'Virtualization needs SCALE $kTrueNasMinVersion',
               message:
                   'This server reports $parsed. Incus virtualization '
@@ -179,9 +181,9 @@ class _VirtPane extends ConsumerWidget {
       return ListView(
         children: const [
           Padding(
-            padding: EdgeInsets.only(top: AppSpacing.xxl),
+            padding: EdgeInsets.only(top: AppSpacing.x3l),
             child: AppEmptyState(
-              icon: Icons.settings_suggest_rounded,
+              icon: Symbols.settings_suggest_rounded,
               title: 'Virtualization is not set up on this TrueNAS',
               message:
                   'Choose a storage pool for instances in the '
@@ -211,15 +213,15 @@ class _InstanceList extends ConsumerWidget {
       data: (list) => ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg + ServiceTabWell.insetOf(context),
-          AppSpacing.md,
-          AppSpacing.lg + ServiceTabWell.insetOf(context),
+          AppSpacing.gutter + ServiceTabWell.insetOf(context),
+          AppSpacing.l,
+          AppSpacing.gutter + ServiceTabWell.insetOf(context),
           FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
         children: [
           if (kind == TrueNasVirtKind.container)
             const Padding(
-              padding: EdgeInsets.only(bottom: AppSpacing.sm),
+              padding: EdgeInsets.only(bottom: AppSpacing.m),
               child: _ExperimentalNote(),
             ),
           if (list.isEmpty)
@@ -232,7 +234,7 @@ class _InstanceList extends ConsumerWidget {
           else
             for (final instance in list)
               Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                padding: const EdgeInsets.only(bottom: AppSpacing.m),
                 child: _InstanceCard(instance: instance, kind: kind),
               ),
         ],
@@ -258,20 +260,22 @@ class _ExperimentalNote extends StatelessWidget {
       surface: colorScheme.surface,
     );
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
+      padding: const EdgeInsets.all(AppSpacing.l),
+      decoration: ShapeDecoration(
         color: tone.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(AppSpacing.md),
-        border: Border.all(color: tone.withValues(alpha: 0.3)),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.l),
+          side: BorderSide(color: tone.withValues(alpha: 0.3)),
+        ),
       ),
       child: Row(
         children: [
           Icon(
-            Icons.science_rounded,
+            Symbols.science_rounded,
             size: DesignTokens.sizeIconXs,
             color: ink,
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Expanded(
             child: Text(
               'LXC containers are experimental in TrueNAS SCALE.',
@@ -308,7 +312,7 @@ class _InstanceCard extends ConsumerWidget {
         child: Row(
           children: [
             _StatusDot(running: instance.isRunning),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -325,7 +329,7 @@ class _InstanceCard extends ConsumerWidget {
                         ),
                       ),
                       if (instance.autostart) ...[
-                        const SizedBox(width: AppSpacing.sm),
+                        const SizedBox(width: AppSpacing.m),
                         const _AutostartBadge(),
                       ],
                     ],
@@ -357,16 +361,21 @@ class _AutostartBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s,
+        vertical: AppSpacing.x2s,
+      ),
+      decoration: ShapeDecoration(
         color: ServiceKey.truenas.accent.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(DesignTokens.radiusXs2),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.thumb),
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            Icons.power_settings_new_rounded,
+            Symbols.power_settings_new_rounded,
             size: DesignTokens.sizeIconXxs,
             color: ServiceTheme.onTint(
               ServiceKey.truenas.accent,
@@ -374,7 +383,7 @@ class _AutostartBadge extends StatelessWidget {
               tintAlpha: 0.12,
             ),
           ),
-          const SizedBox(width: 3),
+          const SizedBox(width: AppSpacing.x2s),
           Text(
             'Autostart',
             style: theme.textTheme.labelSmall!
@@ -436,7 +445,10 @@ class VirtLifecycleButton extends ConsumerWidget {
 
     if (instance.isRunning) {
       return PopupMenuButton<String>(
-        icon: const Icon(Icons.more_vert_rounded, size: DesignTokens.sizeIcon),
+        icon: const Icon(
+          Symbols.more_vert_rounded,
+          size: DesignTokens.sizeIcon,
+        ),
         tooltip: 'Actions for ${instance.name}',
         onSelected: (value) async {
           if (!trueNasWriteAllowed(
@@ -492,7 +504,11 @@ class VirtLifecycleButton extends ConsumerWidget {
       ref: ref,
       area: TrueNasCapabilityArea.virt.key,
       verbPhrase: 'start instances',
-      icon: const Icon(Icons.play_arrow_rounded, size: DesignTokens.sizeIcon),
+      icon: const Icon(
+        Symbols.play_arrow_rounded,
+        fill: 1,
+        size: DesignTokens.sizeIcon,
+      ),
       color: statusToneColor(Theme.of(context).colorScheme, StatusTone.success),
       tooltip: 'Start ${instance.name}',
       onTap: () => runTrueNasAction(

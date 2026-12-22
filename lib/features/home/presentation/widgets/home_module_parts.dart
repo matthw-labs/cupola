@@ -4,6 +4,7 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -29,7 +30,9 @@ class HomeModuleLink extends StatelessWidget {
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
-        borderRadius: AppRadius.borderRadiusSm,
+        customBorder: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+        ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 44),
           child: Row(
@@ -45,7 +48,7 @@ class HomeModuleLink extends StatelessWidget {
                 ),
               ),
               Icon(
-                Icons.chevron_right_rounded,
+                Symbols.chevron_right_rounded,
                 size: DesignTokens.sizeIconXs,
                 color: room.inkSecondary,
               ),
@@ -135,9 +138,11 @@ class HomeRowArt extends StatelessWidget {
       height: _height,
       child: url == null || url.isEmpty
           ? DecoratedBox(
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: room.fillQuiet,
-                borderRadius: AppRadius.borderRadiusSm,
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: AppRadius.borderRadiusChip,
+                ),
               ),
               child: Icon(icon, size: _width * 0.5, color: room.inkSecondary),
             )
@@ -156,8 +161,8 @@ class HomeRowBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(2),
+    return ClipRSuperellipse(
+      borderRadius: BorderRadius.circular(AppRadius.pill),
       child: SizedBox(
         height: 4,
         child: LinearProgressIndicator(

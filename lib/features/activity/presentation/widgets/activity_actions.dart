@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/capability/role_gate_provider.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
@@ -68,7 +69,7 @@ class ActivityActions {
       context: context,
       title: 'Remove from queue?',
       message: title,
-      icon: Icons.delete_outline_rounded,
+      icon: Symbols.delete_rounded,
       confirmLabel: 'Remove and delete files',
       // The button names both decisions as they stand, so what it says is what
       // the tap sends.
@@ -135,7 +136,7 @@ class ActivityActions {
       message:
           '$title will be removed and never picked again, then a new search '
           'looks for a different release.',
-      icon: Icons.refresh_rounded,
+      icon: Symbols.refresh_rounded,
       confirmLabel: 'Try another download',
       enterConfirms: true,
     );
@@ -168,7 +169,7 @@ class ActivityActions {
       context: context,
       title: 'Remove from blocklist?',
       message: '$title becomes eligible to be grabbed again.',
-      icon: Icons.playlist_add_check_rounded,
+      icon: Symbols.playlist_add_check_rounded,
       confirmLabel: 'Remove from blocklist',
       enterConfirms: true,
     );
@@ -278,7 +279,7 @@ class ActivityActions {
           context: context,
           title: 'Approve this request?',
           message: confirmation.message,
-          icon: Icons.check_circle_outline_rounded,
+          icon: Symbols.check_circle_rounded,
           confirmLabel: 'Approve request',
           enterConfirms: true,
         );
@@ -387,7 +388,7 @@ class ActivityActions {
       message:
           '$title will not be downloaded. The request stays on record as '
           'declined.',
-      icon: Icons.cancel_outlined,
+      icon: Symbols.cancel_rounded,
       confirmLabel: 'Decline request',
     );
 

@@ -79,7 +79,7 @@ class DiscoverCarousel extends StatelessWidget {
     this.onRetry,
     this.subtitle,
     this.metaOf,
-    this.inset = AppSpacing.lg,
+    this.inset = AppSpacing.gutter,
   });
 
   @override
@@ -112,7 +112,7 @@ class DiscoverCarousel extends StatelessWidget {
           child: retry != null
               ? Padding(
                   padding: EdgeInsets.symmetric(
-                    horizontal: inset - AppSpacing.lg,
+                    horizontal: inset - AppSpacing.gutter,
                   ),
                   child: InlineErrorRetry(
                     message: message,
@@ -162,7 +162,7 @@ class DiscoverCarousel extends StatelessWidget {
       children: [
         // The heading pads itself by the default margin.
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: inset - AppSpacing.lg),
+          padding: EdgeInsets.symmetric(horizontal: inset - AppSpacing.gutter),
           child: SectionHeader(
             title: title,
             subtitle: subtitle,
@@ -172,9 +172,9 @@ class DiscoverCarousel extends StatelessWidget {
             rail: rail,
           ),
         ),
-        SizedBox(height: compact ? 0 : AppSpacing.md),
+        SizedBox(height: compact ? 0 : AppSpacing.l),
         child,
-        SizedBox(height: compact ? AppSpacing.md : AppSpacing.xl),
+        SizedBox(height: compact ? AppSpacing.l : AppSpacing.x2l),
       ],
     );
   }

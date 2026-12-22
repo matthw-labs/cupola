@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -208,7 +209,7 @@ class _Report extends ConsumerWidget {
                 decoration: BoxDecoration(shape: BoxShape.circle, color: color),
                 child: done
                     ? Icon(
-                        Icons.check_rounded,
+                        Symbols.check_rounded,
                         size: whole
                             ? DesignTokens.sizeIconL
                             : DesignTokens.sizeIcon,
@@ -222,11 +223,11 @@ class _Report extends ConsumerWidget {
                         ),
                       ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Container(
                 width: 7,
                 height: 7,
-                margin: const EdgeInsetsDirectional.only(end: 6),
+                margin: const EdgeInsetsDirectional.only(end: AppSpacing.s),
                 decoration: BoxDecoration(shape: BoxShape.circle, color: color),
               ),
               Expanded(
@@ -239,7 +240,7 @@ class _Report extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Text(
             headline,
             style: (whole ? AppType.section : AppType.row).copyWith(
@@ -259,20 +260,20 @@ class _Report extends ConsumerWidget {
 
     final content = Padding(
       padding: EdgeInsets.symmetric(
-        vertical: whole ? AppSpacing.lg : AppSpacing.md,
+        vertical: whole ? AppSpacing.gutter : AppSpacing.l,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           facts,
           if (episodes > 0 && episodes <= 40) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             ExcludeSemantics(
               child: _EpisodeGrid(seasons: grid, color: color),
             ),
           ],
           if (step != null) ...[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             Semantics(
               label: 'From ${step.from} to ${step.to}',
               excludeSemantics: true,
@@ -290,7 +291,7 @@ class _Report extends ConsumerWidget {
                       horizontal: AppSpacing.xs,
                     ),
                     child: Icon(
-                      Icons.chevron_right_rounded,
+                      Symbols.chevron_right_rounded,
                       size: DesignTokens.sizeIconXs,
                       color: room.inkTertiary,
                     ),
@@ -306,14 +307,14 @@ class _Report extends ConsumerWidget {
             ),
           ],
           if (open != null) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             OutlinedButton(
               onPressed: open,
               child: const Row(
                 children: [
                   Expanded(child: Text('Open in library')),
                   Icon(
-                    Icons.chevron_right_rounded,
+                    Symbols.chevron_right_rounded,
                     size: DesignTokens.sizeIcon,
                   ),
                 ],
@@ -399,8 +400,8 @@ class _EpisodeGrid extends StatelessWidget {
                 ),
                 Expanded(
                   child: Wrap(
-                    spacing: AppSpacing.xxs,
-                    runSpacing: AppSpacing.xxs,
+                    spacing: AppSpacing.x2s,
+                    runSpacing: AppSpacing.x2s,
                     children: [
                       for (final number in numbers)
                         Container(
@@ -408,10 +409,14 @@ class _EpisodeGrid extends StatelessWidget {
                             minWidth: 28,
                             minHeight: 28,
                           ),
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          decoration: BoxDecoration(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.xs,
+                          ),
+                          decoration: ShapeDecoration(
                             color: color.withValues(alpha: 0.22),
-                            borderRadius: AppRadius.borderRadiusXs,
+                            shape: RoundedSuperellipseBorder(
+                              borderRadius: AppRadius.borderRadiusXs,
+                            ),
                           ),
                           // Sized by its number: a centred child with no
                           // factor would take the whole row.

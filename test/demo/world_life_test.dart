@@ -249,5 +249,42 @@ void main() {
       );
       expect((await list()).first['status'], 0);
     });
+
+    test('Deluge stops a torrent by its hash, once signed in', () async {
+      Future<Object?> call(
+        String method,
+        List<Object?> params, {
+        bool signedIn = true,
+      }) async {
+        final reply =
+            await send(
+                  'POST',
+                  '${WorldHosts.deluge}/json',
+                  json: {'method': method, 'params': params, 'id': 1},
+                  headers: {
+                    if (signedIn)
+                      'cookie': '_session_id=${DelugeFake.sessionId}',
+                  },
+                )
+                as Map;
+        return reply['error'] ?? reply['result'];
+      }
+
+      Future<Map<String, Object?>> list() async =>
+          ((await call('web.update_ui', [<String>[], <String, Object?>{}])
+                      as Map)['torrents']
+                  as Map)
+              .cast<String, Object?>();
+
+      expect(
+        await call('web.update_ui', const [], signedIn: false),
+        containsPair('message', 'Not authenticated'),
+      );
+      final hash = (await list()).keys.first;
+      await call('core.pause_torrents', [
+        [hash],
+      ]);
+      expect((await list())[hash], containsPair('state', 'Paused'));
+    });
   });
 }

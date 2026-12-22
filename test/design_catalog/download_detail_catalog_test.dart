@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/status/media_names.dart';
 import 'package:cupola/core/title_light.dart';
@@ -227,7 +228,7 @@ void main() {
           title: 'Sprite Fright',
           meta: '2021 · out on digital today · Anna asked for it',
           posterUrl: CatalogArt.poster,
-          icon: Icons.movie_outlined,
+          icon: Symbols.movie_rounded,
         ),
         width: 390,
       ),

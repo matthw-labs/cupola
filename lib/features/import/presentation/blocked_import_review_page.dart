@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -94,7 +95,7 @@ class _BlockedImportReviewPageState
     final viewport = RenderAbstractViewport.maybeOf(box);
     if (viewport == null) return;
     final reveal = viewport.getOffsetToReveal(box, 0).offset;
-    final next = _scroll.offset >= reveal - AppSpacing.xxl
+    final next = _scroll.offset >= reveal - AppSpacing.x3l
         ? _Part.needYou
         : _Part.clear;
     if (next != _part) setState(() => _part = next);
@@ -193,7 +194,7 @@ class _BlockedImportReviewPageState
       final total = review?.readTotal;
       final done = review?.readDone ?? 0;
       body = ListView(
-        padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+        padding: const EdgeInsets.only(bottom: AppSpacing.x2l),
         children: [
           ImportReadingWait(
             sentence: blockedReadingSentence(total),
@@ -219,7 +220,7 @@ class _BlockedImportReviewPageState
       final one = review.downloads.length == 1;
       body = AppEmptyStatePage(
         emptyState: AppEmptyState(
-          icon: Icons.check_circle_outline_rounded,
+          icon: Symbols.check_circle_rounded,
           title: 'Nothing left to import',
           message: blockedImportSpentWords(
             service,
@@ -238,7 +239,7 @@ class _BlockedImportReviewPageState
     } else if (total == 0) {
       body = AppEmptyStatePage(
         emptyState: AppEmptyState(
-          icon: Icons.check_circle_outline_rounded,
+          icon: Symbols.check_circle_rounded,
           title: 'Nothing to import',
           message:
               '${service.title} has no download waiting for a manual '
@@ -339,7 +340,7 @@ class _BlockedImportReviewPageState
     final blue = statusToneColor(scheme, StatusTone.info, surface: room.slab);
     final notifier = ref.read(manualImportFlowProvider.notifier);
 
-    Widget gutter(Widget child, {double top = AppSpacing.md}) => Padding(
+    Widget gutter(Widget child, {double top = AppSpacing.l}) => Padding(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.gutter,
         top,
@@ -354,7 +355,7 @@ class _BlockedImportReviewPageState
       child: SingleChildScrollView(
         controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+        padding: const EdgeInsets.only(bottom: AppSpacing.x2l),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -366,7 +367,7 @@ class _BlockedImportReviewPageState
                 blockedImportExplanation(service, cause, one: total == 1),
                 style: AppType.body.copyWith(color: room.inkSecondary),
               ),
-              top: AppSpacing.sm,
+              top: AppSpacing.m,
             ),
             if (messages.isNotEmpty || plain != null) ...[
               gutter(
@@ -377,8 +378,8 @@ class _BlockedImportReviewPageState
                     iconAlignment: IconAlignment.end,
                     icon: Icon(
                       _whyOpen
-                          ? Icons.expand_less_rounded
-                          : Icons.expand_more_rounded,
+                          ? Symbols.expand_less_rounded
+                          : Symbols.expand_more_rounded,
                       size: DesignTokens.sizeIcon,
                     ),
                     label: Text(
@@ -387,7 +388,7 @@ class _BlockedImportReviewPageState
                     ),
                   ),
                 ),
-                top: AppSpacing.sm,
+                top: AppSpacing.m,
               ),
               if (_whyOpen)
                 gutter(
@@ -396,7 +397,7 @@ class _BlockedImportReviewPageState
                     messages: messages,
                     plain: plain,
                   ),
-                  top: AppSpacing.sm,
+                  top: AppSpacing.m,
                 ),
             ],
             if (clear.isNotEmpty && needYou.isNotEmpty)
@@ -418,7 +419,7 @@ class _BlockedImportReviewPageState
                   semanticLabel: 'Jump to',
                   onSelected: _jump,
                 ),
-                top: AppSpacing.lg,
+                top: AppSpacing.gutter,
               ),
             if (clear.isNotEmpty) ...[
               gutter(
@@ -434,7 +435,9 @@ class _BlockedImportReviewPageState
                         Container(
                           width: 7,
                           height: 7,
-                          margin: const EdgeInsetsDirectional.only(end: 6),
+                          margin: const EdgeInsetsDirectional.only(
+                            end: AppSpacing.s,
+                          ),
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: blue,
@@ -448,7 +451,7 @@ class _BlockedImportReviewPageState
                     ),
                   ),
                 ),
-                top: AppSpacing.xl,
+                top: AppSpacing.x2l,
               ),
               for (final MapEntry(key: title, value: files) in groups.entries)
                 gutter(
@@ -461,7 +464,7 @@ class _BlockedImportReviewPageState
                     onToggle: notifier.toggleItem,
                     onAll: notifier.setGroupSelected,
                   ),
-                  top: AppSpacing.sm,
+                  top: AppSpacing.m,
                 ),
             ],
             if (needYou.isNotEmpty) ...[
@@ -479,7 +482,7 @@ class _BlockedImportReviewPageState
                     ),
                   ),
                 ),
-                top: AppSpacing.xl,
+                top: AppSpacing.x2l,
               ),
               if (layout.rows.isNotEmpty)
                 gutter(
@@ -501,7 +504,7 @@ class _BlockedImportReviewPageState
                         ),
                     ],
                   ),
-                  top: AppSpacing.sm,
+                  top: AppSpacing.m,
                 ),
               for (final group in layout.groups)
                 gutter(
@@ -513,7 +516,7 @@ class _BlockedImportReviewPageState
                     onToggle: notifier.toggleItem,
                     onAll: notifier.setGroupSelected,
                   ),
-                  top: AppSpacing.sm,
+                  top: AppSpacing.m,
                 ),
             ],
             if (review.leftOut > 0 || review.unread > 0)
@@ -532,7 +535,7 @@ class _BlockedImportReviewPageState
                   ].join(' '),
                   style: AppType.meta.copyWith(color: room.inkTertiary),
                 ),
-                top: AppSpacing.lg,
+                top: AppSpacing.gutter,
               ),
           ],
         ),

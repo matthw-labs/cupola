@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -35,7 +36,7 @@ Future<ProwlarrFormOutcome> showProwlarrIndexerFormSheet({
     subtitle: indexer.displayImplementation.isEmpty
         ? null
         : indexer.displayImplementation,
-    icon: Icons.travel_explore_rounded,
+    icon: Symbols.travel_explore_rounded,
     accent: ServiceKey.prowlarr.accent,
     showClose: true,
     initialSize: 0.9,
@@ -159,10 +160,10 @@ class _IndexerFormState extends ConsumerState<_IndexerForm> {
       child: ListView(
         controller: widget.controller,
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.sm,
-          AppSpacing.lg,
-          AppSpacing.lg,
+          AppSpacing.gutter,
+          AppSpacing.m,
+          AppSpacing.gutter,
+          AppSpacing.gutter,
         ),
         children: [
           if (indexer.message != null)
@@ -178,7 +179,7 @@ class _IndexerFormState extends ConsumerState<_IndexerForm> {
                 ? 'Name is required'
                 : null,
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Enable'),
@@ -198,20 +199,20 @@ class _IndexerFormState extends ConsumerState<_IndexerForm> {
               value: _redirect,
               onChanged: (value) => setState(() => _redirect = value),
             ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           ProwlarrSyncProfileField(
             value: _appProfileId,
             onChanged: (value) => setState(() => _appProfileId = value),
           ),
           if (_showAdvanced) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             ProwlarrDownloadClientField(
               value: _downloadClientId,
               protocol: indexer.protocol,
               onChanged: (value) => setState(() => _downloadClientId = value),
             ),
           ],
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           ProwlarrFieldsSection(
             fields: indexer.fields,
             values: _values,
@@ -235,7 +236,7 @@ class _IndexerFormState extends ConsumerState<_IndexerForm> {
               return null;
             },
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           Text(
             'Tags',
             style: Theme.of(
@@ -250,7 +251,7 @@ class _IndexerFormState extends ConsumerState<_IndexerForm> {
               color: colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           ProwlarrTagSelector(
             selected: _tags,
             onChanged: (tags) => setState(() => _tags = tags),
@@ -262,7 +263,7 @@ class _IndexerFormState extends ConsumerState<_IndexerForm> {
             value: _showAdvanced,
             onChanged: (value) => setState(() => _showAdvanced = value),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           Row(
             children: [
               Expanded(
@@ -275,13 +276,13 @@ class _IndexerFormState extends ConsumerState<_IndexerForm> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(
-                          Icons.network_check_rounded,
+                          Symbols.network_check_rounded,
                           size: DesignTokens.sizeIcon,
                         ),
                   label: const Text('Test'),
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Expanded(
                 child: FilledButton.icon(
                   onPressed: _saving || _testing ? null : _save,
@@ -292,7 +293,7 @@ class _IndexerFormState extends ConsumerState<_IndexerForm> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(
-                          Icons.save_rounded,
+                          Symbols.save_rounded,
                           size: DesignTokens.sizeIcon,
                         ),
                   label: Text(widget.isNew ? 'Add' : 'Save'),
@@ -301,7 +302,7 @@ class _IndexerFormState extends ConsumerState<_IndexerForm> {
             ],
           ),
           if (!widget.isNew) ...[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             TextButton.icon(
               onPressed: _saving || _testing
                   ? null
@@ -309,7 +310,7 @@ class _IndexerFormState extends ConsumerState<_IndexerForm> {
                       context,
                     ).pop(ProwlarrFormOutcome.deleteRequested),
               icon: const Icon(
-                Icons.delete_outline_rounded,
+                Symbols.delete_rounded,
                 size: DesignTokens.sizeIconS,
               ),
               // The theme's own text button: red means unreachable and nothing

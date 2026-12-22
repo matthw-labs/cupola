@@ -107,12 +107,12 @@ class ServiceRecordRow extends StatelessWidget {
     final theme = Theme.of(context);
     final color = statusToneColor(theme.colorScheme, tone);
     final card = AppCard.outlined(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.l),
       child: LayoutBuilder(
         builder: (context, constraints) => Row(
           children: [
             art ?? Icon(icon, size: DesignTokens.sizeIcon, color: color),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -137,13 +137,13 @@ class ServiceRecordRow extends StatelessWidget {
                     ),
                   ],
                   if (footer case final footer?) ...[
-                    const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.m),
                     footer,
                   ],
                 ],
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             // Not Flexible: beside an Expanded body a Flexible of the same
             // flex is handed half the free width whether it fills it or
             // not, which floated a short figure mid-row and wrapped the

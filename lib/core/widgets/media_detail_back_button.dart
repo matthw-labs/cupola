@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -103,16 +104,16 @@ class MediaDetailBackButton extends StatelessWidget {
   /// The target is centred on the plate, so the plate starts
   /// `(targetSize - discSize) / 2` inside the target's own box. Deriving the
   /// inset from both constants means [targetSize] can move again without the
-  /// chevron drifting off the [AppSpacing.lg] column the hero copy and every
+  /// chevron drifting off the [AppSpacing.gutter] column the hero copy and every
   /// body slot align to: which is exactly the coupling that made the old 44
   /// unraisable.
   static const double gutterAlignedLeftInset =
-      AppSpacing.lg - (targetSize - discSize) / 2;
+      AppSpacing.gutter - (targetSize - discSize) / 2;
 
   /// Horizontal room the collapsed bar must reserve on each side so its centred
   /// title never collides with this button.
   static const double barClearance =
-      gutterAlignedLeftInset + targetSize + AppSpacing.md;
+      gutterAlignedLeftInset + targetSize + AppSpacing.l;
 
   /// Plate opacity while the plate is the ground. See the class doc for the
   /// derivation: this is a computed floor, not a taste value.
@@ -176,7 +177,8 @@ class MediaDetailBackButton extends StatelessWidget {
             tapTargetSize: MaterialTapTargetSize.padded,
           ),
           icon: const Icon(
-            Icons.chevron_left_rounded,
+            Symbols.chevron_left_rounded,
+            opticalSize: DesignTokens.sizeIconL,
             size: DesignTokens.sizeIconL,
           ),
         ),
@@ -189,7 +191,7 @@ class MediaDetailBackButton extends StatelessWidget {
   static double topOffsetFor(BuildContext context, double reveal) {
     final topPadding = MediaQuery.paddingOf(context).top;
     return lerpDouble(
-      topPadding + AppSpacing.md,
+      topPadding + AppSpacing.l,
       topPadding +
           math.max(
             0,

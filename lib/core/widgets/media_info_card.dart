@@ -81,7 +81,7 @@ class _InfoGrid extends StatelessWidget {
   /// columns (and a 375pt phone's 147) and still folds a 360pt phone, whose
   /// 140pt columns would ellipsise a studio or a release label.
   static const double _minColumnWidth = 144;
-  static const double _columnGap = AppSpacing.lg;
+  static const double _columnGap = AppSpacing.gutter;
 
   @override
   Widget build(BuildContext context) {
@@ -95,7 +95,7 @@ class _InfoGrid extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (var i = 0; i < cells.length; i++) ...[
-                if (i > 0) const SizedBox(height: AppSpacing.md),
+                if (i > 0) const SizedBox(height: AppSpacing.l),
                 cells[i],
               ],
             ],
@@ -125,7 +125,7 @@ class _InfoGrid extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             for (var i = 0; i < rows.length; i++) ...[
-              if (i > 0) const SizedBox(height: AppSpacing.sm),
+              if (i > 0) const SizedBox(height: AppSpacing.m),
               rows[i],
             ],
           ],
@@ -161,7 +161,7 @@ class _InfoGridCell extends StatelessWidget {
               .weight(FontWeight.w600)
               .copyWith(color: colorScheme.onSurfaceVariant),
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: AppSpacing.x2s),
         DefaultTextStyle.merge(
           maxLines: 2,
           overflow: TextOverflow.ellipsis,

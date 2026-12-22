@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -47,9 +48,9 @@ class HomeReadyToWatchModule extends ConsumerWidget {
     final mine = read.requests;
     Widget placed(Widget child) => Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         AppSpacing.slabY,
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
       ),
       child: child,
@@ -99,7 +100,7 @@ class HomeReadyToWatchModule extends ConsumerWidget {
           : FeaturedAction(
               SeerrMediaServer.watchLabel(player),
               () => watchMyRequest(context, watchAt),
-              icon: Icons.play_arrow_rounded,
+              icon: Symbols.play_arrow_rounded,
             ),
       second: watchAt == null ? null : FeaturedAction('Details', details),
     );
@@ -119,7 +120,7 @@ class HomeReadyToWatchModule extends ConsumerWidget {
               advances: false,
             ),
             if (also != null) ...[
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.l),
               _AlsoReady(
                 mine: also,
                 now: now,
@@ -162,18 +163,24 @@ class _AlsoReady extends StatelessWidget {
       onTap: onTap,
       child: Material(
         color: room.slab,
-        borderRadius: AppRadius.borderRadiusMd,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
         child: InkWell(
           onTap: onTap,
-          borderRadius: AppRadius.borderRadiusMd,
+          customBorder: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+          ),
           child: Container(
-            decoration: BoxDecoration(
-              borderRadius: AppRadius.borderRadiusMd,
-              border: Border.all(color: room.edge),
+            decoration: ShapeDecoration(
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+                side: BorderSide(color: room.edge),
+              ),
             ),
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
+              horizontal: AppSpacing.l,
+              vertical: AppSpacing.m,
             ),
             child: Row(
               children: [
@@ -185,7 +192,7 @@ class _AlsoReady extends StatelessWidget {
                       mine.request.media?.posterPath,
                       size: 'w185',
                     ),
-                    icon: Icons.movie_outlined,
+                    icon: Symbols.movie_rounded,
                   ),
                 ),
                 const SizedBox(width: AppSpacing.row),
@@ -207,7 +214,7 @@ class _AlsoReady extends StatelessWidget {
                   ),
                 ),
                 Icon(
-                  Icons.chevron_right_rounded,
+                  Symbols.chevron_right_rounded,
                   size: DesignTokens.sizeIconXs,
                   color: room.inkSecondary,
                 ),

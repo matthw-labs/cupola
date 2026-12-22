@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_identity.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -140,7 +141,7 @@ class _StartupFailurePageState extends State<StartupFailurePage> {
             child: SafeArea(
               child: Center(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  padding: const EdgeInsets.all(AppSpacing.x2l),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 420),
                     child: Column(
@@ -148,12 +149,13 @@ class _StartupFailurePageState extends State<StartupFailurePage> {
                       children: [
                         Icon(
                           failure.step == StartupStep.connections
-                              ? Icons.key_off_rounded
-                              : Icons.error_outline_rounded,
+                              ? Symbols.key_off_rounded
+                              : Symbols.error_rounded,
+                          opticalSize: DesignTokens.sizeIconXl,
                           size: DesignTokens.sizeIconXl,
                           color: amber,
                         ),
-                        const SizedBox(height: AppSpacing.lg),
+                        const SizedBox(height: AppSpacing.gutter),
                         Semantics(
                           header: true,
                           child: Text(
@@ -174,19 +176,19 @@ class _StartupFailurePageState extends State<StartupFailurePage> {
                             textAlign: TextAlign.center,
                           ),
                         ],
-                        const SizedBox(height: AppSpacing.xl),
+                        const SizedBox(height: AppSpacing.x2l),
                         FilledButton.icon(
                           onPressed: _retrying ? null : _retry,
                           style: remedyFillStyle(context),
                           icon: const Icon(
-                            Icons.refresh_rounded,
+                            Symbols.refresh_rounded,
                             size: DesignTokens.sizeIcon,
                           ),
                           label: const Text(Lexicon.retry),
                         ),
                         if (failure.canForget &&
                             widget.onForgetKeys != null) ...[
-                          const SizedBox(height: AppSpacing.sm),
+                          const SizedBox(height: AppSpacing.m),
                           // Text in ink: the fault has one fill, and it is
                           // on Retry, the step that loses nothing.
                           TextButton(
@@ -195,7 +197,7 @@ class _StartupFailurePageState extends State<StartupFailurePage> {
                           ),
                         ],
                         if (why != null) ...[
-                          const SizedBox(height: AppSpacing.sm),
+                          const SizedBox(height: AppSpacing.m),
                           TextButton.icon(
                             onPressed: () =>
                                 setState(() => _whyOpen = !_whyOpen),
@@ -207,8 +209,8 @@ class _StartupFailurePageState extends State<StartupFailurePage> {
                             ),
                             icon: Icon(
                               _whyOpen
-                                  ? Icons.expand_less_rounded
-                                  : Icons.expand_more_rounded,
+                                  ? Symbols.expand_less_rounded
+                                  : Symbols.expand_more_rounded,
                               size: DesignTokens.sizeIconS,
                             ),
                             label: Text(

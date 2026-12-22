@@ -60,8 +60,8 @@ class MediaChipSection extends StatelessWidget {
           );
 
     return Wrap(
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
+      spacing: AppSpacing.m,
+      runSpacing: AppSpacing.m,
       children: [
         for (final value in visible)
           if (chipColor == null)

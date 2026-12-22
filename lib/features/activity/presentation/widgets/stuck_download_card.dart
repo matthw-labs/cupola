@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/failure_remedy.dart';
 import 'package:cupola/features/activity/data/acted_faults.dart';
@@ -117,7 +118,7 @@ class _StuckDownloadCardState extends ConsumerState<StuckDownloadCard>
     // proof already says it is a download. A row keeps its plate.
     final poster = item.posterUrl ?? '';
     final art = widget._row || poster.isNotEmpty
-        ? HomeRowArt.large(posterUrl: poster, icon: Icons.download_rounded)
+        ? HomeRowArt.large(posterUrl: poster, icon: Symbols.download_rounded)
         : null;
     final release = item.names.machineName;
     final words = (

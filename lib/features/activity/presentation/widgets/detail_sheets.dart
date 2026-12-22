@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -136,10 +137,10 @@ class DetailSheets {
         return ListView.separated(
           controller: scrollController,
           padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.lg,
-            AppSpacing.lg,
-            AppSpacing.xxxl,
+            AppSpacing.gutter,
+            AppSpacing.gutter,
+            AppSpacing.gutter,
+            AppSpacing.x4l,
           ),
           itemBuilder: (context, index) {
             if (hasActions && index == 0) return actions;
@@ -150,7 +151,7 @@ class DetailSheets {
             );
           },
           separatorBuilder: (context, index) =>
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.gutter),
           itemCount: itemCount,
         );
       },
@@ -351,10 +352,10 @@ class _SectionContent extends StatelessWidget {
         if (title != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.md,
+              AppSpacing.gutter,
+              AppSpacing.gutter,
+              AppSpacing.gutter,
+              AppSpacing.l,
             ),
             child: Text(
               title,
@@ -368,7 +369,7 @@ class _SectionContent extends StatelessWidget {
           (message) => _SectionMessageContent(message: message),
         ),
         ...section.rows,
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
       ],
     );
   }
@@ -411,14 +412,14 @@ class _HistoryFileRow extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 48),
             child: Padding(
               padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
-                vertical: AppSpacing.sm,
+                horizontal: AppSpacing.gutter,
+                vertical: AppSpacing.m,
               ),
               child: Row(
                 children: [
                   Expanded(child: MachineName.fileTitle(name)),
                   if (size != null) ...[
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     Text(
                       size,
                       style: AppType.meta.tabular.copyWith(
@@ -448,9 +449,9 @@ class _SectionFieldContent extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.md,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.l,
+        AppSpacing.gutter,
         0,
       ),
       child: Column(
@@ -487,9 +488,9 @@ class _SectionMessageContent extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.md,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.l,
+        AppSpacing.gutter,
         0,
       ),
       child: Row(
@@ -499,7 +500,7 @@ class _SectionMessageContent extends StatelessWidget {
           // record it read perfectly well: a fault, so amber, walked against
           // the sheet the transparent card sits on.
           Icon(
-            Icons.warning_amber_rounded,
+            Symbols.warning_amber_rounded,
             size: DesignTokens.sizeIcon,
             color: statusToneColor(
               colorScheme,
@@ -507,7 +508,7 @@ class _SectionMessageContent extends StatelessWidget {
               surface: colorScheme.surfaceContainer,
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Expanded(child: Text(message, style: theme.textTheme.bodyMedium)),
         ],
       ),

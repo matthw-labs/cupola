@@ -32,8 +32,8 @@ class BazarrSubtitleLanguageWrap extends StatelessWidget {
     );
 
     return Wrap(
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
+      spacing: AppSpacing.m,
+      runSpacing: AppSpacing.m,
       children: [
         for (final lang in languages)
           Semantics(
@@ -48,14 +48,16 @@ class BazarrSubtitleLanguageWrap extends StatelessWidget {
             ].join(', '),
             child: Container(
               padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.sm,
+                horizontal: AppSpacing.l,
+                vertical: AppSpacing.m,
               ),
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: ServiceKey.bazarr.accent.withValues(alpha: 0.12),
-                borderRadius: AppRadius.borderRadiusSm,
-                border: Border.all(
-                  color: ServiceKey.bazarr.accent.withValues(alpha: 0.3),
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: AppRadius.borderRadiusChip,
+                  side: BorderSide(
+                    color: ServiceKey.bazarr.accent.withValues(alpha: 0.3),
+                  ),
                 ),
               ),
               child: Column(
@@ -143,7 +145,7 @@ class BazarrAwaitingNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
       child: Text(
         message,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(

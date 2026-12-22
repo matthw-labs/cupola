@@ -195,7 +195,7 @@ class SnackBarHelper {
                 color: glyph,
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Expanded(child: Text(_compose(message, detail))),
           ],
         ),

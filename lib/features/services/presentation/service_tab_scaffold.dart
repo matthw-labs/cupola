@@ -76,13 +76,13 @@ class ServiceTabScaffold extends StatelessWidget {
           // falls above the edge instead of standing as a 56pt gap. Decided
           // here, per build, because only here is there a context to ask.
           //
-          // Lowered by `AppSpacing.md` so a tab's first line (an overview's
+          // Lowered by `AppSpacing.l` so a tab's first line (an overview's
           // identity line, a queue's first card) does not sit glued under the
           // opaque header band: the header is a lit surface, not glass, and
           // its edge needs air beneath it. Phones keep the glass bar above and
           // do not take this branch.
           Positioned(
-            top: -kToolbarHeight + AppSpacing.md,
+            top: -kToolbarHeight + AppSpacing.l,
             left: 0,
             right: 0,
             bottom: 0,

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -39,7 +40,7 @@ class ProwlarrTagsScreen extends ConsumerWidget {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.add_rounded),
+            icon: const Icon(Symbols.add_rounded),
             tooltip: 'Add tag',
             onPressed: () => _create(context, ref),
           ),
@@ -52,7 +53,7 @@ class ProwlarrTagsScreen extends ConsumerWidget {
               title: _title,
               child: Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  padding: const EdgeInsets.all(AppSpacing.x2l),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -61,11 +62,11 @@ class ProwlarrTagsScreen extends ConsumerWidget {
                         'indexers.',
                         textAlign: TextAlign.center,
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.l),
                       FilledButton.icon(
                         onPressed: () => _create(context, ref),
                         icon: const Icon(
-                          Icons.add_rounded,
+                          Symbols.add_rounded,
                           size: DesignTokens.sizeIcon,
                         ),
                         label: const Text('Add tag'),
@@ -88,7 +89,7 @@ class ProwlarrTagsScreen extends ConsumerWidget {
             },
             child: ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              padding: const EdgeInsets.only(bottom: AppSpacing.m),
               // The page's name, then a row a tag.
               itemCount: sorted.length + 1,
               itemBuilder: (context, index) => index == 0
@@ -198,7 +199,7 @@ class ProwlarrTagsScreen extends ConsumerWidget {
     return AppBottomSheet.show<String>(
       context: context,
       title: title,
-      icon: Icons.sell_outlined,
+      icon: Symbols.sell_rounded,
       accent: ServiceKey.prowlarr.accent,
       showClose: true,
       builder: (context) => Column(
@@ -217,7 +218,7 @@ class ProwlarrTagsScreen extends ConsumerWidget {
               if (label.isNotEmpty) Navigator.of(context).pop(label);
             },
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           FilledButton(
             onPressed: () {
               final label = controller.text.trim();
@@ -258,20 +259,26 @@ class _TagRow extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: AppSpacing.gutter,
         vertical: AppSpacing.xs,
       ),
       child: Material(
         color: colorScheme.surface,
-        borderRadius: AppRadius.borderRadiusMd,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
         child: InkWell(
           onTap: onRename,
-          borderRadius: AppRadius.borderRadiusMd,
+          customBorder: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+          ),
           child: Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(
-              border: Border.all(color: colorScheme.outlineVariant),
-              borderRadius: AppRadius.borderRadiusMd,
+            padding: const EdgeInsets.all(AppSpacing.l),
+            decoration: ShapeDecoration(
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+                side: BorderSide(color: colorScheme.outlineVariant),
+              ),
             ),
             child: Row(
               children: [
@@ -300,7 +307,7 @@ class _TagRow extends StatelessWidget {
                 ),
                 IconButton(
                   icon: const Icon(
-                    Icons.delete_outline_rounded,
+                    Symbols.delete_rounded,
                     size: DesignTokens.sizeIcon,
                   ),
                   tooltip: 'Delete tag',

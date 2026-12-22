@@ -3,6 +3,7 @@ import 'package:cupertino_ui/cupertino_ui.dart'
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_identity.dart';
 import 'package:cupola/core/app_breakpoints.dart';
@@ -67,7 +68,7 @@ class SettingsMasterDetail extends ConsumerWidget {
     // Overview, not "Settings": the rail already sits under a Settings eyebrow,
     // and a first row repeating it reads as the parent of the nine under it
     // rather than as the one row that is a readout instead of a form.
-    (label: 'Overview', location: '/settings', icon: Icons.tune_rounded),
+    (label: 'Overview', location: '/settings', icon: Symbols.tune_rounded),
     (
       label: 'Connections',
       // `/settings/services` is a legacy path that only ever redirects here, so
@@ -75,33 +76,33 @@ class SettingsMasterDetail extends ConsumerWidget {
       // match fell back to the root, and Connections could not be lit even
       // while you were standing on it.
       location: '/settings/connections',
-      icon: Icons.dns_rounded,
+      icon: Symbols.dns_rounded,
     ),
     (
       label: 'Trusted certificates',
       location: '/settings/certificates',
-      icon: Icons.verified_user_rounded,
+      icon: Symbols.verified_user_rounded,
     ),
     (
       label: 'Background search',
       location: '/settings/background-search',
-      icon: Icons.travel_explore_rounded,
+      icon: Symbols.travel_explore_rounded,
     ),
     (
       label: 'Appearance',
       location: '/settings/appearance',
-      icon: Icons.palette_rounded,
+      icon: Symbols.palette_rounded,
     ),
-    (label: 'Home', location: '/settings/home', icon: Icons.home_rounded),
+    (label: 'Home', location: '/settings/home', icon: Symbols.home_rounded),
     (
       label: 'Region',
       location: '/settings/region',
-      icon: Icons.language_rounded,
+      icon: Symbols.language_rounded,
     ),
     (
       label: 'Hints',
       location: '/settings/hints',
-      icon: Icons.tips_and_updates_rounded,
+      icon: Symbols.tips_and_updates_rounded,
     ),
   ];
 
@@ -109,22 +110,22 @@ class SettingsMasterDetail extends ConsumerWidget {
   /// herself. No connections, trust store or release search, which are the
   /// operator's; no Hints, which teach the Portal, which her app has not.
   static const List<SettingsSection> requesterSections = [
-    (label: 'Overview', location: '/settings', icon: Icons.tune_rounded),
+    (label: 'Overview', location: '/settings', icon: Symbols.tune_rounded),
     (
       label: 'Account',
       location: '/settings/account',
-      icon: Icons.person_rounded,
+      icon: Symbols.person_rounded,
     ),
     (
       label: 'Appearance',
       location: '/settings/appearance',
-      icon: Icons.palette_rounded,
+      icon: Symbols.palette_rounded,
     ),
-    (label: 'Home', location: '/settings/home', icon: Icons.home_rounded),
+    (label: 'Home', location: '/settings/home', icon: Symbols.home_rounded),
     (
       label: 'Region',
       location: '/settings/region',
-      icon: Icons.language_rounded,
+      icon: Symbols.language_rounded,
     ),
   ];
 
@@ -165,8 +166,8 @@ class SettingsMasterDetail extends ConsumerWidget {
                 Expanded(
                   child: ListView(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm,
-                      vertical: AppSpacing.md,
+                      horizontal: AppSpacing.m,
+                      vertical: AppSpacing.l,
                     ),
                     children: [
                       for (final section in sections)
@@ -187,10 +188,10 @@ class SettingsMasterDetail extends ConsumerWidget {
                 // number cannot drift the way Plex's hand-tracked copy did.
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.md,
-                    AppSpacing.sm,
-                    AppSpacing.md,
-                    AppSpacing.md,
+                    AppSpacing.l,
+                    AppSpacing.m,
+                    AppSpacing.l,
+                    AppSpacing.l,
                   ),
                   child: Text(
                     kAppIdentityLine,
@@ -262,9 +263,9 @@ class _SectionRowState extends State<_SectionRow> {
             onTap: () => GoRouter.of(context).go(widget.section.location),
             child: Container(
               height: 46,
-              margin: const EdgeInsets.only(bottom: 2),
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              decoration: BoxDecoration(
+              margin: const EdgeInsets.only(bottom: AppSpacing.x2s),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
+              decoration: ShapeDecoration(
                 // The room's strong fill, the selected pill of the tab bar and
                 // the rail: monochrome, so the selected row says "here" and
                 // nothing else. A hue here was once the colour of one of the
@@ -274,7 +275,9 @@ class _SectionRowState extends State<_SectionRow> {
                     : (_hovered
                           ? colorScheme.onSurface.withValues(alpha: 0.05)
                           : null),
-                borderRadius: BorderRadius.circular(AppRadius.md),
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.control),
+                ),
               ),
               child: Row(
                 children: [
@@ -285,7 +288,7 @@ class _SectionRowState extends State<_SectionRow> {
                         ? colorScheme.onSurface
                         : colorScheme.onSurfaceVariant,
                   ),
-                  const SizedBox(width: AppSpacing.md),
+                  const SizedBox(width: AppSpacing.l),
                   Expanded(
                     child: Text(
                       widget.section.label,

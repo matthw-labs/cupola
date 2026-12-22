@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -60,7 +61,9 @@ class DiscoverRegionChip extends ConsumerWidget {
       onTap: () => context.push(_regionSettingsLocation),
       child: InkWell(
         onTap: () => context.push(_regionSettingsLocation),
-        borderRadius: AppRadius.borderRadiusSm,
+        customBorder: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+        ),
         // The name and the tap action are published above; without this the ink
         // response adds a second, unnamed actionable node.
         excludeFromSemantics: true,
@@ -79,21 +82,23 @@ class DiscoverRegionChip extends ConsumerWidget {
             child: ExcludeSemantics(
               child: Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.sm,
+                  horizontal: AppSpacing.l,
+                  vertical: AppSpacing.m,
                 ),
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: colorScheme.surfaceContainerHigh,
-                  borderRadius: AppRadius.borderRadiusSm,
-                  border: Border.all(
-                    color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: AppRadius.borderRadiusChip,
+                    side: BorderSide(
+                      color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+                    ),
                   ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      Icons.public_rounded,
+                      Symbols.public_rounded,
                       size: DesignTokens.sizeIconXxs,
                       color: colorScheme.onSurfaceVariant,
                     ),
@@ -104,13 +109,13 @@ class DiscoverRegionChip extends ConsumerWidget {
                           .weight(FontWeight.w600)
                           .copyWith(color: colorScheme.onSurfaceVariant),
                     ),
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     // The gear is the door, drawn inside the one target rather
                     // than beside it as a second button: two tap targets in one
                     // chip, one of them the whole chip, is an ambiguity a screen
                     // reader user would have to resolve by guessing.
                     Icon(
-                      Icons.settings_rounded,
+                      Symbols.settings_rounded,
                       size: DesignTokens.sizeIconXxs,
                       color: colorScheme.onSurfaceVariant,
                     ),

@@ -28,6 +28,7 @@ import 'package:cupola/core/widgets/failure_remedy.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:cupola/core/widgets/glass_app_bar.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
+import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/transmission/presentation/transmission_provider.dart';
 import 'package:cupola/features/qbittorrent/data/qbittorrent_client_provider.dart';
 import 'package:cupola/features/release_search/presentation/widgets/search_headroom_card.dart';
@@ -43,6 +44,7 @@ import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/stream/presentation/widgets/jellyfin_viewer_picker.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:cupola/core/widgets/section_header.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/onboarding/data/known_candidates_provider.dart';
@@ -766,9 +768,14 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
     // again, even unchanged (the password was fixed on the daemon, not here).
     // Transmission's client stops asking after a refusal, so as not to spend
     // the daemon's allowed failures, and only a new client asks again.
+    // Deluge's does the same.
     if (service == ServiceKey.transmission) {
       ref.invalidate(transmissionClientProvider);
       ref.invalidate(transmissionClientForProvider);
+    }
+    if (service == ServiceKey.deluge) {
+      ref.invalidate(delugeClientProvider);
+      ref.invalidate(delugeClientForProvider);
     }
 
     // Offer to trust a self-signed certificate so the connection is
@@ -970,7 +977,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
         : 'both saved addresses, their access and the credentials';
     final result = await showAppConfirmDialog(
       context: context,
-      icon: Icons.link_off_rounded,
+      icon: Symbols.link_off_rounded,
       title: 'Remove ${service.title}?',
       message:
           'This deletes $what for ${service.title}. Nothing on the server '
@@ -1086,9 +1093,9 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
         // second Radarr's empty Name above the fold was skipped and saved.
         child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg,
+            AppSpacing.gutter,
             0,
-            AppSpacing.lg,
+            AppSpacing.gutter,
             FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           ),
           child: Column(
@@ -1103,21 +1110,21 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
               // Setup guidance is registry data, alongside the default port and
               // the credential breadcrumb this screen already reads from there.
               if (_found case final found?) ...[
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.l),
                 _buildInfoNote(context, _foundNote(found)),
               ],
               if (service.setupNote case final note?) ...[
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.l),
                 _buildInfoNote(context, note),
               ],
-              const SizedBox(height: AppSpacing.xl),
+              const SizedBox(height: AppSpacing.x2l),
               // Before the address on purpose: name the thing, then say where it
               // lives. By the time someone is here for a second connection they
               // are already thinking "these two are different"; that is the
               // moment the name costs nothing to give.
               if (_needsLabel(settings)) ...[
                 _buildLabelField(settings),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.gutter),
               ],
               _buildAddressField(away: false),
               _buildTrustedCertificateIndicator(settings, away: false),
@@ -1127,9 +1134,9 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
               // which signs in through that gateway and failed before the
               // token field was in view. One under each address: the gateway in
               // front of the address away is rarely the one at home.
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
               _buildAccessRow(away: false),
-              const SizedBox(height: AppSpacing.xl),
+              const SizedBox(height: AppSpacing.x2l),
               // Away from home, a connection held at home (one address that
               // can only be on the local network) is reached only there: said
               // here, above the field that changes it, and nowhere as a fault.
@@ -1138,20 +1145,20 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
                   context,
                   '${service.title} has no address away, so Cupola reaches it '
                   'only on your home Wi-Fi.',
-                  icon: Icons.home_rounded,
+                  icon: Symbols.home_rounded,
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.gutter),
               ],
               _buildAddressField(away: true),
               _buildTrustedCertificateIndicator(settings, away: true),
               if (_hasAway) ...[
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
                 _buildAccessRow(away: true),
               ],
-              const SizedBox(height: AppSpacing.xl),
+              const SizedBox(height: AppSpacing.x2l),
               if (service == ServiceKey.seerr) ...[
                 _buildSignInWithChoice(),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.l),
               ],
               if (_signsInWithAccount)
                 SeerrAccountFields(
@@ -1162,38 +1169,38 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
                   onCheckAddress: _urlFocus.requestFocus,
                   onUseHttps: _useHttps,
                 )
-              else if (usesCredentials)
-                _buildUsernameField()
-              else
-                _buildApiKeyField(),
-              if (usesCredentials) ...[
-                const SizedBox(height: AppSpacing.lg),
+              else if (service.takesPasswordOnly)
+                _buildPasswordField()
+              else if (usesCredentials) ...[
+                _buildUsernameField(),
+                const SizedBox(height: AppSpacing.gutter),
                 _buildPasswordField(),
-              ],
+              ] else
+                _buildApiKeyField(),
               // The owner's access is an addition to a Tracearr that already
               // works: its sign-in goes through the saved connection's route.
               if (service == ServiceKey.tracearr && isConfigured) ...[
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.x2l),
                 TracearrOwnerFields(connectionId: _target.id),
               ],
-              const SizedBox(height: AppSpacing.xl),
+              const SizedBox(height: AppSpacing.x2l),
               // An account not signed in yet has nothing to test: signing in
               // is its test.
               if (!_signsInWithAccount || (saved?.account?.isSignedIn ?? false))
                 _buildTestConnectionRow(context),
               if (_testResult != null) ...[
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.l),
                 _buildTestResults(context, settings),
               ],
               if (_shareCandidates.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
                 _buildShareOffer(context),
               ],
               // Directly under the connection test, because the ceiling is a
               // property of *this instance's path*: a stack can easily have Sonarr
               // behind a proxy and Radarr direct over Tailscale.
               if (SearchHeadroomCard.appliesTo(widget.service)) ...[
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.gutter),
                 SearchHeadroomCard(service: widget.service),
               ],
               // A capability check, the same shape as `appliesTo` two lines up:
@@ -1209,33 +1216,33 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
               // table, which is the exact failure `ServiceInstance.viewerId`
               // exists to prevent.
               if (service.needsViewerSelection && isConfigured) ...[
-                const SizedBox(height: AppSpacing.xxl),
+                const SizedBox(height: AppSpacing.x3l),
                 JellyfinViewerPicker(service: service, instanceId: _target.id),
               ],
               // Phones only: the app a Jellyfin or an Emby title plays in, or
               // asked each time.
               if (StreamPlayer.of(service).isNotEmpty && playsOnPhone()) ...[
-                const SizedBox(height: AppSpacing.xxl),
+                const SizedBox(height: AppSpacing.x3l),
                 _buildPlayWithRow(),
               ],
               // How the operator adds a title nobody holds: Seerr's connection
               // only, and the operator's own (the requester adds nothing).
               if (service == ServiceKey.seerr &&
                   ref.watch(audienceProvider) == Audience.operator) ...[
-                const SizedBox(height: AppSpacing.xxl),
+                const SizedBox(height: AppSpacing.x3l),
                 _buildAddingChoice(),
                 // An invite is for the one who runs the Seerr, made from a
                 // connection that signs in with the key: an account is a
                 // household member's, with nothing to hand on.
                 if (saved != null && isConfigured && saved.account == null) ...[
-                  const SizedBox(height: AppSpacing.lg),
+                  const SizedBox(height: AppSpacing.gutter),
                   _buildInviteRow(saved.id),
                 ],
               ],
-              const SizedBox(height: AppSpacing.xxl),
+              const SizedBox(height: AppSpacing.x3l),
               _buildConnectionsSection(context, settings),
               if (isConfigured || isSignedOut || unreadSecret != null) ...[
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.gutter),
                 _buildRemoveRow(context, twoAddresses: saved?.away != null),
               ],
             ],
@@ -1266,7 +1273,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
           padding: const EdgeInsets.only(top: AppSpacing.xs),
           child: ServiceMarkTile(icon: service.icon),
         ),
-        const SizedBox(width: AppSpacing.md),
+        const SizedBox(width: AppSpacing.l),
         Expanded(
           child: PageTitle.flush(
             service.title,
@@ -1280,10 +1287,10 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
                     color: colorScheme.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
                 if (_isDirty)
                   _HeaderStatus(
-                    icon: Icons.edit_note_rounded,
+                    icon: Symbols.edit_note_rounded,
                     label: 'Unsaved changes',
                     color: colorScheme.onSurfaceVariant,
                   )
@@ -1293,7 +1300,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
                   // What happened on this device, amber: the field below is
                   // where it is pasted again.
                   _HeaderStatus(
-                    icon: Icons.key_off_rounded,
+                    icon: Symbols.key_off_rounded,
                     label: unreadSecret == UnreadSecret.access
                         ? 'Saved access unreadable'
                         : failureLabel(
@@ -1308,7 +1315,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
                   )
                 else if (isSignedOut)
                   _HeaderStatus(
-                    icon: Icons.logout_rounded,
+                    icon: Symbols.logout_rounded,
                     label: StateWord.signedOut.label,
                     color: statusToneColor(
                       colorScheme,
@@ -1318,7 +1325,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
                   )
                 else
                   _HeaderStatus(
-                    icon: Icons.add_link_rounded,
+                    icon: Symbols.add_link_rounded,
                     label: 'Not set up yet',
                     color: colorScheme.onSurfaceVariant,
                   ),
@@ -1395,7 +1402,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
             style: theme.textTheme.bodyMedium,
           ),
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.m),
         TextButton(onPressed: _shareToken, child: const Text('Use it')),
       ],
     );
@@ -1440,7 +1447,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
               ),
             )
           : const Icon(
-              Icons.wifi_tethering_rounded,
+              Symbols.wifi_tethering_rounded,
               size: DesignTokens.sizeIcon,
             ),
       label: Text(_testing ? 'Testing…' : 'Test connection'),
@@ -1494,7 +1501,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         one(home, ConnectionRoute.home, homeSilent),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         one(away, ConnectionRoute.away, awaySilent),
       ],
     );
@@ -1535,7 +1542,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
         : 'Cupola tries it first, and uses it whenever it answers.';
     return _ResultPanel(
       tone: StatusTone.info,
-      icon: Icons.info_rounded,
+      icon: Symbols.info_rounded,
       title: 'Not checked from here',
       lines: [sentence],
       addresses: [_addressLine(route, inUse)],
@@ -1617,7 +1624,9 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
     final other = result.isConnected ? null : result.answered;
     final banner = _ResultPanel(
       tone: tone,
-      icon: result.isConnected ? Icons.check_circle_rounded : presentation.icon,
+      icon: result.isConnected
+          ? Symbols.check_circle_rounded
+          : presentation.icon,
       title: result.isConnected
           ? 'Answering'
           : other != null
@@ -1637,7 +1646,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           banner,
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: FilledButton(
@@ -1663,7 +1672,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           banner,
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: FilledButton(
@@ -1696,7 +1705,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
           child: TextButton.icon(
             onPressed: _openLocalNetworkSettings,
             icon: const Icon(
-              Icons.settings_rounded,
+              Symbols.settings_rounded,
               size: DesignTokens.sizeIconS,
             ),
             label: const Text('Open Settings'),
@@ -1850,7 +1859,10 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
             'Short. This is what tells it apart in search, in the queue, and '
             'before every add.',
         helperMaxLines: 2,
-        prefixIcon: const Icon(Icons.sell_rounded, size: DesignTokens.sizeIcon),
+        prefixIcon: const Icon(
+          Symbols.sell_rounded,
+          size: DesignTokens.sizeIcon,
+        ),
       ),
       validator: (value) {
         final name = (value ?? '').trim();
@@ -1884,7 +1896,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
               ? 'One ${service.title}. Add another if you run a second.'
               : null,
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         SettingsGroupCard(
           children: [
             for (final sibling in siblings)
@@ -1908,7 +1920,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
               ),
             SettingsCard.grouped(
               leading: const Icon(
-                Icons.add_rounded,
+                Symbols.add_rounded,
                 size: DesignTokens.sizeIcon,
               ),
               title: 'Add another ${service.title}',
@@ -1944,7 +1956,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
         // unreachable and nothing else, and the confirmation says what goes.
         SettingsCard.grouped(
           leading: const Icon(
-            Icons.link_off_rounded,
+            Symbols.link_off_rounded,
             size: DesignTokens.sizeIcon,
           ),
           title: 'Remove ${service.title}',
@@ -1963,7 +1975,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
       // unlabelled spinner drops the control out of the tree entirely, so the
       // action appears to have vanished mid-save.
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
         child: Semantics(
           label: 'Saving',
           excludeSemantics: true,
@@ -1985,7 +1997,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
               foregroundColor: CupolaThemeColors.of(context).dimText,
             )
           : null,
-      icon: const Icon(Icons.check_rounded, size: DesignTokens.sizeIcon),
+      icon: const Icon(Symbols.check_rounded, size: DesignTokens.sizeIcon),
       label: const Text('Save'),
     );
   }
@@ -2016,16 +2028,18 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
   Widget _buildInfoNote(
     BuildContext context,
     String message, {
-    IconData icon = Icons.info_rounded,
+    IconData icon = Symbols.info_rounded,
   }) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
+      padding: const EdgeInsets.all(AppSpacing.l),
+      decoration: ShapeDecoration(
         color: colorScheme.surfaceContainerHighest,
-        borderRadius: AppRadius.borderRadiusMd,
-        border: Border.all(color: colorScheme.outlineVariant),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+          side: BorderSide(color: colorScheme.outlineVariant),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2035,7 +2049,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
             size: DesignTokens.sizeIcon,
             color: colorScheme.onSurfaceVariant,
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Expanded(
             child: Text(
               message,
@@ -2143,7 +2157,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             field,
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             // The one remedy, in the one amber fill: the same address over
             // https, which the next test checks.
             FilledButton(
@@ -2237,14 +2251,14 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
             .toList();
 
         return Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.sm),
+          padding: const EdgeInsets.only(top: AppSpacing.m),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.only(top: 2),
+                padding: const EdgeInsets.only(top: AppSpacing.x2s),
                 child: Icon(
-                  Icons.verified_user_rounded,
+                  Symbols.verified_user_rounded,
                   size: DesignTokens.sizeIconXs,
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -2265,9 +2279,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
                 onPressed: () => _forgetCertificate(rawUrl),
                 style: TextButton.styleFrom(
                   minimumSize: Size.zero,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
                 ),
                 child: const Text('Forget'),
               ),
@@ -2289,7 +2301,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
 
     final result = await showAppConfirmDialog(
       context: context,
-      icon: Icons.gpp_bad_rounded,
+      icon: Symbols.gpp_bad_rounded,
       title: 'Forget this certificate?',
       message: sharedWith.isEmpty
           ? 'The next connection to this address will need to be trusted '
@@ -2321,7 +2333,8 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
     final chosen = ref.watch(streamPlayerChoiceOf(service));
     return SettingsCard.grouped(
       leading: const Icon(
-        Icons.play_circle_rounded,
+        Symbols.play_circle_rounded,
+        fill: 1,
         size: DesignTokens.sizeIcon,
       ),
       title: 'Play with',
@@ -2338,7 +2351,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
       children: [
         SettingsCard.grouped(
           leading: const Icon(
-            Icons.qr_code_2_rounded,
+            Symbols.qr_code_2_rounded,
             size: DesignTokens.sizeIcon,
           ),
           title: 'Invite someone',
@@ -2360,7 +2373,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SettingsSectionLabel('Adding a title'),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         SelectionPills<OperatorAddsVia>.wrap(
           values: OperatorAddsVia.values,
           selected: choice,
@@ -2368,7 +2381,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
           onSelected: (value) =>
               ref.read(operatorAddsViaProvider.notifier).set(value),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         Text(
           switch (choice) {
             OperatorAddsVia.seerr =>
@@ -2393,7 +2406,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SettingsSectionLabel('Sign in with'),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         SelectionPills<SeerrSignInWith>.wrap(
           values: SeerrSignInWith.values,
           selected: _signInWith,
@@ -2455,8 +2468,8 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
               IconButton(
                 icon: Icon(
                   _revealApiKey
-                      ? Icons.visibility_off_rounded
-                      : Icons.visibility_rounded,
+                      ? Symbols.visibility_off_rounded
+                      : Symbols.visibility_rounded,
                   size: DesignTokens.sizeIcon,
                 ),
                 onPressed: () => setState(() => _revealApiKey = !_revealApiKey),
@@ -2466,7 +2479,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
               ),
               IconButton(
                 icon: const Icon(
-                  Icons.copy_rounded,
+                  Symbols.content_copy_rounded,
                   size: DesignTokens.sizeIcon,
                 ),
                 onPressed: _copyApiKey,
@@ -2492,19 +2505,19 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
       label: service.usernameLabel,
       hint: service == ServiceKey.nginxProxyManager
           ? 'Enter the email you sign in with'
-          : 'Optional',
+          : service.usernameHint,
       child: TextFormField(
         key: _usernameFieldKey,
         focusNode: _usernameFocus,
         controller: _usernameController,
         decoration: InputDecoration(
           labelText: service.usernameLabel,
-          // Optional for the download clients, which commonly run without auth
-          // behind a reverse proxy. Nginx Proxy Manager is the exception: there
-          // is no anonymous mode, and its login needs an email address.
-          hintText: service == ServiceKey.nginxProxyManager
-              ? 'The email you sign in with'
-              : 'Optional',
+          hintText: service.usernameHint,
+          // A key comes from the service's own page, so the way there is said
+          // here as it is under an API key's field. A login needs none.
+          helperText: service.takesKeyPair && service.credentialPath != null
+              ? '${service.title} → ${service.credentialPath}'
+              : null,
         ),
         keyboardType: service == ServiceKey.nginxProxyManager
             ? TextInputType.emailAddress
@@ -2517,15 +2530,15 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
 
   Widget _buildPasswordField() {
     return Semantics(
-      label: 'Password',
-      hint: 'Optional',
+      label: service.secretLabel,
+      hint: service.secretHint,
       child: TextFormField(
         key: _passwordFieldKey,
         focusNode: _passwordFocus,
         controller: _passwordController,
-        decoration: const InputDecoration(
-          labelText: 'Password',
-          hintText: 'Optional',
+        decoration: InputDecoration(
+          labelText: service.secretLabel,
+          hintText: service.secretHint,
         ),
         keyboardType: TextInputType.visiblePassword,
         textInputAction: TextInputAction.done,
@@ -2688,17 +2701,19 @@ class _ResultPanel extends StatelessWidget {
         ...addresses,
       ].join(' '),
       child: Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
+        padding: const EdgeInsets.all(AppSpacing.l),
+        decoration: ShapeDecoration(
           color: fill.withValues(alpha: 0.10),
-          borderRadius: AppRadius.borderRadiusMd,
-          border: Border.all(color: fill.withValues(alpha: 0.4)),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+            side: BorderSide(color: fill.withValues(alpha: 0.4)),
+          ),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(icon, size: DesignTokens.sizeIcon, color: color),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -2709,11 +2724,11 @@ class _ResultPanel extends StatelessWidget {
                     style: theme.textTheme.labelLarge?.copyWith(color: color),
                   ),
                   for (final line in lines) ...[
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.x2s),
                     Text(line, style: quiet),
                   ],
                   if (note case final note?) ...[
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.x2s),
                     Text(
                       note,
                       style: noteIsWarning
@@ -2728,10 +2743,11 @@ class _ResultPanel extends StatelessWidget {
                           : quiet,
                     ),
                   ],
-                  if (addresses.isNotEmpty) const SizedBox(height: 2),
+                  if (addresses.isNotEmpty)
+                    const SizedBox(height: AppSpacing.x2s),
                   for (final address in addresses)
                     Padding(
-                      padding: const EdgeInsets.only(top: 2),
+                      padding: const EdgeInsets.only(top: AppSpacing.x2s),
                       child: Text(
                         address,
                         style: theme.textTheme.labelSmall?.copyWith(
@@ -2874,14 +2890,14 @@ class _JellyfinQueryKeyWarning extends StatelessWidget {
     final theme = Theme.of(context);
     final color = theme.colorScheme.onSurfaceVariant;
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      padding: const EdgeInsets.only(top: AppSpacing.m),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: 2),
+            padding: const EdgeInsets.only(top: AppSpacing.x2s),
             child: Icon(
-              Icons.info_rounded,
+              Symbols.info_rounded,
               size: DesignTokens.sizeIconXs,
               color: color,
             ),

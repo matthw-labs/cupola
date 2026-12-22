@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/unit_space.dart';
@@ -106,7 +107,7 @@ class _AttentionSection extends ConsumerWidget {
         isEmpty: (data) => data.rows.isEmpty,
         // A resting state wears no alarm chrome.
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.check_circle_outline_rounded,
+          icon: Symbols.check_circle_rounded,
           label: 'Every indexer is answering',
         ),
         data: (data) => Column(
@@ -150,7 +151,7 @@ class _IndexersSection extends ConsumerWidget {
         skeleton: const ServiceOverviewRowsSkeleton(rows: 3),
         isEmpty: (data) => data.rows.isEmpty,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.travel_explore_rounded,
+          icon: Symbols.travel_explore_rounded,
           label: 'No indexers yet',
         ),
         data: (data) => Column(
@@ -183,7 +184,7 @@ class _RecentSection extends ConsumerWidget {
         skeleton: const ServiceOverviewRowsSkeleton(rows: 2),
         isEmpty: (items) => items.isEmpty,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.history_rounded,
+          icon: Symbols.history_rounded,
           label: 'Nothing yet',
         ),
         data: (items) =>
@@ -220,7 +221,7 @@ class _AttentionRow extends ConsumerWidget {
     return ServiceOverviewRow(
       spoken: row.spoken,
       leading: Icon(
-        Icons.error_outline_rounded,
+        Symbols.error_rounded,
         size: DesignTokens.sizeIcon,
         color: tone,
       ),
@@ -277,7 +278,7 @@ class _ProwlarrRow extends StatelessWidget {
       leading: Container(
         width: 8,
         height: 8,
-        margin: const EdgeInsets.only(top: 5),
+        margin: const EdgeInsets.only(top: DesignTokens.sizeDotInset),
         decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
       ),
       title: row.headline,

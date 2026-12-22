@@ -79,6 +79,7 @@ List<SetUpSuggestion> setUpNextOf(
     if (!any(const [
       ServiceKey.qbittorrent,
       ServiceKey.transmission,
+      ServiceKey.deluge,
       ServiceKey.sabnzbd,
       ServiceKey.nzbget,
     ]))

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -157,7 +158,7 @@ class _DownloadPageState extends ConsumerState<DownloadPage> {
 
     List<Widget> body(double column) => switch ((queue.value, item)) {
       (null, _) => [
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         AppSkeleton.detailBody(),
       ],
       (final value?, null) => _gone(value, now),
@@ -174,9 +175,9 @@ class _DownloadPageState extends ConsumerState<DownloadPage> {
         builder: (context, box) => ListView(
           padding: const EdgeInsets.fromLTRB(
             _inspectorInset,
-            AppSpacing.sm,
+            AppSpacing.m,
             _inspectorInset,
-            AppSpacing.xl,
+            AppSpacing.x2l,
           ),
           children: body(box.maxWidth - 2 * _inspectorInset),
         ),
@@ -185,7 +186,7 @@ class _DownloadPageState extends ConsumerState<DownloadPage> {
 
     final page = LayoutBuilder(
       builder: (context, box) {
-        final column = (box.maxWidth - 2 * AppSpacing.lg).clamp(
+        final column = (box.maxWidth - 2 * AppSpacing.gutter).clamp(
           0.0,
           AppBreakpoints.readingWell,
         );
@@ -199,18 +200,18 @@ class _DownloadPageState extends ConsumerState<DownloadPage> {
             child: ListView(
               padding: EdgeInsets.fromLTRB(
                 gutter,
-                insets.top + AppSpacing.md,
+                insets.top + AppSpacing.l,
                 gutter,
                 // Clear of the floating bar; where there is none, a margin.
                 math.max(
-                  AppSpacing.xxl,
+                  AppSpacing.x3l,
                   FloatingNavBarMetrics.getScrollViewBottomPadding(context),
                 ),
               ),
               children: [
                 // The back plate floats here, pinned (`MediaPinnedPlates`).
                 const SizedBox(height: MediaPinnedPlates.reserve),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.l),
                 ...children,
               ],
             ),
@@ -259,7 +260,7 @@ class _DownloadPageState extends ConsumerState<DownloadPage> {
         icon: item.service.icon,
         wide: wide,
       ),
-      const SizedBox(height: AppSpacing.xl),
+      const SizedBox(height: AppSpacing.x2l),
       DownloadReadout(
         stand: stand,
         percent: downloadPercent(item),
@@ -270,9 +271,9 @@ class _DownloadPageState extends ConsumerState<DownloadPage> {
         trace: _trace,
         watched: _trace.isEmpty ? null : now.difference(_openedAt),
       ),
-      const SizedBox(height: AppSpacing.lg),
+      const SizedBox(height: AppSpacing.gutter),
       // A fault's remedy takes the lead's place, the one amber fill.
-      if (fault != null) ...[fault, const SizedBox(height: AppSpacing.lg)],
+      if (fault != null) ...[fault, const SizedBox(height: AppSpacing.gutter)],
       _Commands(
         item: item,
         quiet: fault != null,
@@ -291,7 +292,7 @@ class _DownloadPageState extends ConsumerState<DownloadPage> {
             ? () => _remove(item)
             : null,
       ),
-      const SizedBox(height: AppSpacing.lg),
+      const SizedBox(height: AppSpacing.gutter),
       DownloadFacts(
         facts: downloadFactsOf(item, profile: profile, clientAddress: address),
       ),
@@ -372,7 +373,7 @@ class _DownloadPageState extends ConsumerState<DownloadPage> {
         style: AppType.section.copyWith(color: room.ink),
       ),
       if (landed != null) ...[
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         ActivityHistoryRow(entry: landed),
       ],
     ];
@@ -525,7 +526,7 @@ class _Commands extends StatelessWidget {
           child: OutlinedButton.icon(
             onPressed: busy ? null : onStop,
             icon: Icon(
-              held ? Icons.play_arrow_rounded : Icons.stop_rounded,
+              held ? Symbols.play_arrow_rounded : Symbols.stop_rounded,
               size: DesignTokens.sizeIcon,
             ),
             label: Text(
@@ -539,10 +540,7 @@ class _Commands extends StatelessWidget {
       if (onRemove != null)
         OutlinedButton.icon(
           onPressed: busy ? null : onRemove,
-          icon: const Icon(
-            Icons.delete_outline_rounded,
-            size: DesignTokens.sizeIcon,
-          ),
+          icon: const Icon(Symbols.delete_rounded, size: DesignTokens.sizeIcon),
           label: const Text('Remove'),
         ),
     ];
@@ -554,7 +552,7 @@ class _Commands extends StatelessWidget {
           if (showsOpen) const SizedBox(height: AppSpacing.row),
           if (downloadStacked(context))
             for (final (index, button) in rest.indexed) ...[
-              if (index > 0) const SizedBox(height: AppSpacing.sm),
+              if (index > 0) const SizedBox(height: AppSpacing.m),
               button,
             ]
           else

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -134,10 +135,12 @@ class MediaEpisodesGraphPanel extends ConsumerWidget {
         excludeChildSemantics: true,
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.slabY),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: room.door,
-            borderRadius: BorderRadius.circular(AppRadius.slab),
-            border: Border.all(color: room.hair),
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(AppRadius.slab),
+              side: BorderSide(color: room.hair),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -155,13 +158,13 @@ class MediaEpisodesGraphPanel extends ConsumerWidget {
                     style: AppType.label.copyWith(color: room.inkSecondary),
                   ),
                   Icon(
-                    Icons.chevron_right_rounded,
+                    Symbols.chevron_right_rounded,
                     size: DesignTokens.sizeIconS,
                     color: room.inkSecondary,
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.l),
               for (final season in graph.seasons)
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.s),
@@ -215,7 +218,7 @@ class MediaEpisodesGraphPanel extends ConsumerWidget {
                     ],
                   ),
                 ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.m),
               Text.rich(
                 TextSpan(
                   children: [
@@ -300,7 +303,7 @@ class _MediaEpisodesGraphSheetState
     );
     if (graph == null) {
       return const Padding(
-        padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.gutter),
         child: ShimmerPlaceholder(height: 320),
       );
     }
@@ -404,7 +407,7 @@ class _MediaEpisodesGraphSheetState
             width: 36,
             child: Column(
               children: [
-                const SizedBox(height: 28),
+                const SizedBox(height: AppSpacing.section),
                 for (var index = 0; index < rows; index++)
                   SizedBox(
                     height: _cellHeight + AppSpacing.s,
@@ -471,11 +474,13 @@ class _MediaEpisodesGraphSheetState
             semanticHint: chosenState == null ? null : 'Opens the episode',
             excludeChildSemantics: true,
             child: Container(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(
+              padding: const EdgeInsets.all(AppSpacing.l),
+              decoration: ShapeDecoration(
                 color: room.door,
-                borderRadius: BorderRadius.circular(AppRadius.door),
-                border: Border.all(color: room.hair),
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.door),
+                  side: BorderSide(color: room.hair),
+                ),
               ),
               child: Row(
                 children: [
@@ -483,7 +488,7 @@ class _MediaEpisodesGraphSheetState
                     chosenVote?.toStringAsFixed(1) ?? '—',
                     style: AppType.figure.copyWith(color: room.ink),
                   ),
-                  const SizedBox(width: AppSpacing.md),
+                  const SizedBox(width: AppSpacing.l),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -510,7 +515,7 @@ class _MediaEpisodesGraphSheetState
                   ),
                   if (chosenState != null)
                     Icon(
-                      Icons.chevron_right_rounded,
+                      Symbols.chevron_right_rounded,
                       color: room.inkSecondary,
                       size: DesignTokens.sizeIcon,
                     ),
@@ -519,14 +524,14 @@ class _MediaEpisodesGraphSheetState
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         grid,
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         ExcludeSemantics(
           child: Row(
             children: [
               Text('under ${MediaEpisodesGraph.steps.first}', style: secondary),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               for (
                 var step = 0;
                 step <= MediaEpisodesGraph.steps.length;
@@ -536,25 +541,29 @@ class _MediaEpisodesGraphSheetState
                   // Between the swatches only, so both ends of the strip sit
                   // a whole step from their words.
                   padding: EdgeInsets.only(
-                    right: step < MediaEpisodesGraph.steps.length ? 3 : 0,
+                    right: step < MediaEpisodesGraph.steps.length
+                        ? AppSpacing.xs
+                        : 0,
                   ),
                   child: SizedBox(
                     width: 22,
                     height: 12,
                     child: DecoratedBox(
-                      decoration: BoxDecoration(
+                      decoration: ShapeDecoration(
                         color: _fillOf(room, light, step),
-                        borderRadius: BorderRadius.circular(4),
+                        shape: RoundedSuperellipseBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.xs),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Text('${MediaEpisodesGraph.steps.last}+', style: secondary),
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         ExcludeSemantics(
           child: Row(
             children: [
@@ -569,7 +578,7 @@ class _MediaEpisodesGraphSheetState
                   ),
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Text(
                 'fewer than ${MediaEpisodesGraph.fewVotes} votes',
                 style: secondary,
@@ -577,9 +586,9 @@ class _MediaEpisodesGraphSheetState
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         Divider(height: 1, color: room.hair),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         Text.rich(
           TextSpan(
             children: [
@@ -598,7 +607,7 @@ class _MediaEpisodesGraphSheetState
           ),
         ),
         if (stronger != null) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Text.rich(
             TextSpan(
               children: [
@@ -620,14 +629,14 @@ class _MediaEpisodesGraphSheetState
             ),
           ),
         ],
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         Text(
           'Votes from TMDB, per episode.',
           style: AppType.caption
               .weight(FontWeight.w400)
               .copyWith(color: room.inkTertiary),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
       ],
     );
   }
@@ -694,10 +703,12 @@ class _Cell extends StatelessWidget {
     // The chosen one, ringed in the room's ink, so the ring shows on the
     // lightest step too.
     return Container(
-      padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(radius + 3),
-        border: Border.all(color: room.ink, width: 2),
+      padding: const EdgeInsets.all(AppSpacing.x2s),
+      decoration: ShapeDecoration(
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(radius + 3),
+          side: BorderSide(color: room.ink, width: 2),
+        ),
       ),
       child: cell,
     );
@@ -716,9 +727,11 @@ class _Cell extends StatelessWidget {
           ? _DashedBorder(color: onFill, radius: radius, dash: 4)
           : null,
       child: Container(
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: fill,
-          borderRadius: BorderRadius.circular(radius),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(radius),
+          ),
         ),
         alignment: Alignment.center,
         child: labelled
@@ -758,11 +771,11 @@ class _DashedBorder extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2;
     final path = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          Offset.zero & size,
-          Radius.circular(radius),
-        ).deflate(0.6),
+      ..addRSuperellipse(
+        RSuperellipse.fromRectAndRadius(
+          (Offset.zero & size).deflate(0.6),
+          Radius.circular(radius - 0.6),
+        ),
       );
     for (final metric in path.computeMetrics()) {
       var distance = 0.0;

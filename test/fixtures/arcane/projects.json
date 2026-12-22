@@ -1,0 +1,80 @@
+{
+  "data": [
+    {
+      "id": "5eaeaf07-e087-46ea-b01d-d02164096fe1",
+      "name": "ar-media",
+      "dirName": "ar-media",
+      "status": "running",
+      "runningCount": 2,
+      "serviceCount": 2,
+      "isArchived": false,
+      "updateInfo": {
+        "status": "up_to_date",
+        "hasUpdate": false,
+        "imageCount": 2,
+        "imagesWithUpdates": 0
+      },
+      "runtimeServices": [
+        {
+          "name": "web",
+          "image": "nginx:alpine",
+          "status": "running",
+          "health": "healthy",
+          "containerName": "ar-media-web-1",
+          "ports": [
+            "80/tcp"
+          ],
+          "containerId": "cae2c8fe4af0"
+        },
+        {
+          "name": "worker",
+          "image": "busybox:latest",
+          "status": "running",
+          "containerName": "ar-media-worker-1",
+          "containerId": "18f70a148270"
+        }
+      ]
+    },
+    {
+      "id": "f1d2d01d-9782-40c9-a5bc-02279706d546",
+      "name": "ar-lab",
+      "dirName": "ar-lab",
+      "status": "partially running",
+      "runningCount": 1,
+      "serviceCount": 2,
+      "isArchived": false,
+      "updateInfo": {
+        "status": "up_to_date",
+        "hasUpdate": false,
+        "imageCount": 1,
+        "imagesWithUpdates": 0
+      },
+      "runtimeServices": [
+        {
+          "name": "sick",
+          "image": "busybox:latest",
+          "status": "running",
+          "health": "unhealthy",
+          "containerName": "ar-lab-sick-1",
+          "containerId": "fae9ff2db125"
+        },
+        {
+          "name": "crash",
+          "image": "busybox:latest",
+          "status": "exited",
+          "containerName": "ar-lab-crash-1",
+          "containerId": "5c6341e8abaf"
+        }
+      ]
+    }
+  ],
+  "pagination": {
+    "totalPages": 1,
+    "totalItems": 2,
+    "currentPage": 1,
+    "itemsPerPage": 100,
+    "grandTotalItems": 0,
+    "hasNextPage": false
+  },
+  "success": true
+}

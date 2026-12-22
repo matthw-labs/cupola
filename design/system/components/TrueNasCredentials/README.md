@@ -8,7 +8,7 @@ Rendered from `lib/features/truenas/presentation/system/truenas_credentials_scre
 
 - Chrome: `TrueNasSectionScaffold` draws the glass app bar in page mode, the page name (`PageTitle`, the `headlineSmall` role) above the tabs, then the version and capability banners above the body. The page is pushed inside the app shell; the floating bar overlays its bottom.
 - Tabs: Users and Groups, in the app bar's bottom slot. A user row is the `username` in the row title role and a second line with the full name, the uid and `built-in` when the server owns the account, in the data role and the dim text token. A group row is the same shape with the group name and its gid.
-- The FAB: 56pt, `AppSpacing.lg` (16) from the right edge, and `AppSpacing.lg + FloatingNavBarMetrics.getScrollViewBottomPadding(context)` from the bottom. The list ends on the same bar clearance, so the button's whole 56pt sits 16pt above the last row and 40pt above the glass on a phone; on a desktop window, where the shell shows a rail instead of the bar, the same expression leaves the console's standard 16pt inset.
+- The FAB: 56pt, `AppSpacing.gutter` (16) from the right edge, and `AppSpacing.gutter + FloatingNavBarMetrics.getScrollViewBottomPadding(context)` from the bottom. The list ends on the same bar clearance, so the button's whole 56pt sits 16pt above the last row and 40pt above the glass on a phone; on a desktop window, where the shell shows a rail instead of the bar, the same expression leaves the console's standard 16pt inset.
 - Built-in accounts: no delete control, and the row says `built-in` rather than leaving the absence unexplained.
 - Copy: sentence case, the tab name in the row's own words; the empty state is "No users configured." / "No groups configured."
 
@@ -16,7 +16,7 @@ Rendered from `lib/features/truenas/presentation/system/truenas_credentials_scre
 
 - `Users`: the user rows; `New` opens the "New user" form sheet (username, full name, password) and the create action is gated by the accounts area. A row's delete is a gated icon with a confirmation that says what goes.
 - `Groups`: the group rows with their members; `New` opens the "New group" sheet.
-- `_CrudList` owns the refresh indicator, the list padding (the bar's height plus `AppSpacing.lg`), the empty state and the FAB; the tabs only supply the rows and the create verb.
+- `_CrudList` owns the refresh indicator, the list padding (the bar's height plus `AppSpacing.gutter`), the empty state and the FAB; the tabs only supply the rows and the create verb.
 
 ## Semantics
 

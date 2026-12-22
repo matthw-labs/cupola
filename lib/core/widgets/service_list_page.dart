@@ -159,16 +159,16 @@ class ServiceListPage<T> extends StatelessWidget {
         child: ListView.separated(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg + well,
-            AppSpacing.md,
-            AppSpacing.lg + well,
-            // Not `AppSpacing.xxl`: the nav bar floats, so the last row
+            AppSpacing.gutter + well,
+            AppSpacing.l,
+            AppSpacing.gutter + well,
+            // Not `AppSpacing.x3l`: the nav bar floats, so the last row
             // needs its measured height cleared or it sits underneath.
             FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           ),
           itemCount: items.length + leading + trailing,
           separatorBuilder: (_, index) =>
-              SizedBox(height: index < leading ? AppSpacing.md : AppSpacing.sm),
+              SizedBox(height: index < leading ? AppSpacing.l : AppSpacing.m),
           itemBuilder: (context, index) {
             if (index == items.length + leading) return footer!;
             var offset = index;

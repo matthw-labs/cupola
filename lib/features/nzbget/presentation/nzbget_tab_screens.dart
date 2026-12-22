@@ -3,6 +3,7 @@ import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -103,7 +104,7 @@ class _NzbgetHistoryScreenState extends ConsumerState<NzbgetHistoryScreen> {
                   items.where((item) => item.id.toString() == id).toList(),
             ),
       serviceName: 'NZBGet history',
-      emptyIcon: Icons.history_rounded,
+      emptyIcon: Symbols.history_rounded,
       emptyTitle: id == null
           ? switch (_filter) {
               NzbgetHistoryFilter.all => 'No download history',
@@ -139,7 +140,7 @@ class NzbgetFeedsScreen extends ConsumerWidget {
       topPadding: topPadding,
       value: ref.watch(nzbgetFeedsProvider),
       serviceName: 'NZBGet feeds',
-      emptyIcon: Icons.rss_feed_rounded,
+      emptyIcon: Symbols.rss_feed_rounded,
       emptyTitle: 'No configured feeds',
       emptyMessage: 'Add an RSS feed in NZBGet to see it here.',
       onRetry: () => ref.invalidate(nzbgetFeedsProvider),
@@ -189,7 +190,7 @@ class NzbgetServersScreen extends ConsumerWidget {
               subtitle: 'Credentials stay on the NZBGet host',
               showChevron: false,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             _ServerConfigSection(
               value: ref.watch(nzbgetServersProvider),
               onRetry: () => ref.invalidate(nzbgetServersProvider),
@@ -210,7 +211,7 @@ class _ServerConfigSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => value.when(
     loading: () => const Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
       child: ServiceOverviewRowsSkeleton(rows: 3),
     ),
     error: (error, _) => InlineErrorRetry(
@@ -226,10 +227,10 @@ class _ServerConfigSection extends StatelessWidget {
     // A server is listed when the config gives it a host: NZBGet writes an
     // empty `ServerN.Host` for every slot its web UI has ever shown.
     data: (servers) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
       child: servers.isEmpty
           ? const AppEmptyState.inline(
-              icon: Icons.dns_outlined,
+              icon: Symbols.dns_rounded,
               title: 'No configured servers',
               message: 'Add a news server in NZBGet to see it here.',
             )
@@ -238,7 +239,7 @@ class _ServerConfigSection extends StatelessWidget {
                 for (var index = 0; index < servers.length; index++) ...[
                   _ServerConfigRow(server: servers[index]),
                   if (index != servers.length - 1)
-                    const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.m),
                 ],
               ],
             ),
@@ -285,15 +286,15 @@ class _ServerConfigRow extends StatelessWidget {
       label: spoken,
       child: ExcludeSemantics(
         child: AppCard.outlined(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.l),
           child: Row(
             children: [
               Icon(
-                Icons.dns_rounded,
+                Symbols.dns_rounded,
                 color: statusToneColor(theme.colorScheme, StatusTone.neutral),
                 size: DesignTokens.sizeIcon,
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -316,7 +317,7 @@ class _ServerConfigRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Text(
                 server.label,
                 style: theme.textTheme.labelSmall?.weight(FontWeight.w600),
@@ -342,7 +343,7 @@ class NzbgetMessagesScreen extends ConsumerWidget {
       topPadding: topPadding,
       value: ref.watch(nzbgetMessagesProvider),
       serviceName: 'NZBGet messages',
-      emptyIcon: Icons.notes_rounded,
+      emptyIcon: Symbols.notes_rounded,
       emptyTitle: 'No messages',
       emptyMessage: 'NZBGet returned an empty screen log.',
       onRetry: () => ref.invalidate(nzbgetMessagesProvider),
@@ -376,9 +377,7 @@ class _HistoryRow extends StatelessWidget {
         : item.category;
     final when = formatDateTimeStamp(item.time);
     return _NzbgetRow(
-      icon: item.failed
-          ? Icons.error_outline_rounded
-          : Icons.download_done_rounded,
+      icon: item.failed ? Symbols.error_rounded : Symbols.download_done_rounded,
       color: color,
       title: item.name,
       detail: '$category\u00A0· $when',
@@ -407,7 +406,7 @@ class _FeedRow extends StatelessWidget {
         ? 'Every ${withUnit(feed.intervalMinutes, 'min')}'
         : 'Manual refresh';
     return _NzbgetRow(
-      icon: Icons.rss_feed_rounded,
+      icon: Symbols.rss_feed_rounded,
       color: color,
       title: name,
       detail: '$interval\u00A0· $category',
@@ -432,7 +431,9 @@ class _MessageRow extends StatelessWidget {
     final kind = message.kind.trim().isEmpty ? 'Message' : message.kind.trim();
     final when = formatDateTimeStamp(message.time);
     return _NzbgetRow(
-      icon: message.isFault ? Icons.warning_amber_rounded : Icons.notes_rounded,
+      icon: message.isFault
+          ? Symbols.warning_amber_rounded
+          : Symbols.notes_rounded,
       color: color,
       title: message.text.trim().isEmpty ? '—' : message.text.trim(),
       detail: when,
@@ -468,11 +469,11 @@ class _NzbgetRow extends StatelessWidget {
       label: semanticLabel,
       child: ExcludeSemantics(
         child: AppCard.outlined(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.l),
           child: Row(
             children: [
               Icon(icon, color: color, size: DesignTokens.sizeIcon),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -493,7 +494,7 @@ class _NzbgetRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Flexible(
                 child: Text(
                   trailing,

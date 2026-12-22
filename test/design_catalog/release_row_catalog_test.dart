@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/app_bottom_sheet.dart';
 import 'package:cupola/core/widgets/interactive_search_sheet.dart';
@@ -313,7 +314,7 @@ void main() {
           children: [
             CustomFormatChip(name: 'HDR', score: 150),
             CustomFormatChip(name: 'LQ', score: -50),
-            InfoChip(icon: Icons.storage_outlined, text: '18.6 GB'),
+            InfoChip(icon: Symbols.storage_rounded, text: '18.6 GB'),
           ],
         ),
       ),
@@ -379,7 +380,7 @@ void main() {
               runSpacing: 12,
               children: [
                 CustomFormatChip(name: 'HDR', score: 150),
-                InfoChip(icon: Icons.storage_outlined, text: '18.6 GB'),
+                InfoChip(icon: Symbols.storage_rounded, text: '18.6 GB'),
               ],
             ),
           ],

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/features/stream/domain/stream_server_client.dart';
@@ -123,12 +124,12 @@ class StreamNowPlayingSection extends ConsumerWidget {
         const SectionHeader(title: 'Now playing', showChevron: false),
         if (ownerOnly)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
             child: PlexOwnerOnlyNote(server: _serverName(ref)),
           )
         else
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
             child: AsyncValueWidget<List<StreamSession>>(
               value: value,
               serviceName: service.title,
@@ -142,7 +143,7 @@ class StreamNowPlayingSection extends ConsumerWidget {
                   for (var i = 0; i < list.length; i++)
                     Padding(
                       padding: EdgeInsets.only(
-                        bottom: i == list.length - 1 ? 0 : AppSpacing.md,
+                        bottom: i == list.length - 1 ? 0 : AppSpacing.l,
                       ),
                       child: StaggeredEntrance(
                         index: i,
@@ -230,7 +231,7 @@ class StreamNowPlayingSection extends ConsumerWidget {
                           if (i > 0)
                             Padding(
                               padding: const EdgeInsets.symmetric(
-                                vertical: AppSpacing.md,
+                                vertical: AppSpacing.l,
                               ),
                               child: Divider(
                                 height: 1,
@@ -570,7 +571,7 @@ class StreamNowPlayingSection extends ConsumerWidget {
       message:
           '${streamStopSessionPrompt(userName: session.userName, title: session.title)} '
           'They can start it again straight away.',
-      icon: Icons.stop_circle_outlined,
+      icon: Symbols.stop_circle_rounded,
       confirmLabel: 'Stop playback',
       cancelLabel: 'Keep playing',
       field: canMessage
@@ -663,15 +664,15 @@ class _IdleRoom extends StatelessWidget {
     final color = theme.colorScheme.onSurfaceVariant;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
       child: Row(
         children: [
           Icon(
-            Icons.nights_stay_outlined,
+            Symbols.nights_stay_rounded,
             size: DesignTokens.sizeIconXs,
             color: color,
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           // The sentence takes the line before the dash does: at an even
           // split it broke in two beside half a line of scenery.
           Flexible(
@@ -681,7 +682,7 @@ class _IdleRoom extends StatelessWidget {
               style: theme.textTheme.bodyMedium?.copyWith(color: color),
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           // The dash carries no information, so it is hidden from the screen
           // reader: `streamIdleMessage` already says the room is quiet, and a
           // second node announcing a line would only lengthen the sentence.

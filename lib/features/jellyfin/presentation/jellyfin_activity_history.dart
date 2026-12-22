@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/lifecycle/pull_settle.dart';
 import 'package:cupola/core/widgets/widgets.dart';
@@ -73,7 +74,7 @@ class JellyfinActivityHistory extends ConsumerWidget {
       isEmpty: (page) => page.entries.isEmpty,
       emptyBuilder: AppEmptyStatePage(
         emptyState: AppEmptyState(
-          icon: Icons.history_rounded,
+          icon: Symbols.history_rounded,
           title: 'No activity yet',
           message: '${service.title} has recorded nothing on this server.',
         ),
@@ -113,16 +114,16 @@ StreamHistoryItem _itemOf(JellyfinActivityEntry entry) {
 /// including a playback, which is news and not a fault.
 (IconData, StatusTone) _presentation(JellyfinActivityEntry entry) {
   if (entry.isError) {
-    return (Icons.error_outline_rounded, StatusTone.warning);
+    return (Symbols.error_rounded, StatusTone.warning);
   }
   if (entry.isWarning) {
-    return (Icons.warning_amber_rounded, StatusTone.warning);
+    return (Symbols.warning_amber_rounded, StatusTone.warning);
   }
   // Only the two types the captured answer carries get a glyph of their own;
   // another one keeps the log's own mark rather than a guess at its meaning.
   return switch (entry.type) {
-    'VideoPlayback' => (Icons.play_circle_outline_rounded, StatusTone.neutral),
-    'ItemAdded' => (Icons.add_circle_outline_rounded, StatusTone.neutral),
-    _ => (Icons.article_outlined, StatusTone.neutral),
+    'VideoPlayback' => (Symbols.play_circle_rounded, StatusTone.neutral),
+    'ItemAdded' => (Symbols.add_circle_rounded, StatusTone.neutral),
+    _ => (Symbols.article_rounded, StatusTone.neutral),
   };
 }

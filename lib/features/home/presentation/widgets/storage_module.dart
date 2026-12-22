@@ -4,6 +4,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -141,10 +142,12 @@ class StoragePoolRow extends StatelessWidget {
       onTap: onTap,
       child: InkWell(
         onTap: onTap,
-        borderRadius: AppRadius.borderRadiusSm,
+        customBorder: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+        ),
         child: Padding(
           padding: EdgeInsets.only(
-            top: divided ? AppSpacing.md : AppSpacing.xs,
+            top: divided ? AppSpacing.l : AppSpacing.xs,
             bottom: AppSpacing.xs,
           ),
           child: Column(
@@ -170,7 +173,7 @@ class StoragePoolRow extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: AppSpacing.xs),
-              ClipRRect(
+              ClipRSuperellipse(
                 borderRadius: BorderRadius.circular(AppRadius.pill),
                 child: SizedBox(
                   height: 6,
@@ -184,8 +187,8 @@ class StoragePoolRow extends StatelessWidget {
               const SizedBox(height: AppSpacing.xs),
               Wrap(
                 alignment: WrapAlignment.spaceBetween,
-                runSpacing: 2,
-                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.x2s,
+                spacing: AppSpacing.m,
                 children: [
                   if (capacity != null)
                     Text(
@@ -221,7 +224,7 @@ class StoragePoolRow extends StatelessWidget {
                 ],
               ),
               for (final disk in pool.disks) ...[
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
                 _DiskChip(text: disk),
               ],
             ],
@@ -253,24 +256,26 @@ class _DiskChip extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(minHeight: 40),
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
+        horizontal: AppSpacing.l,
+        vertical: AppSpacing.m,
       ),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: statusToneFill(
           scheme,
           StatusTone.warning,
         ).withValues(alpha: _wash),
-        borderRadius: AppRadius.borderRadiusMd,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
       ),
       child: Row(
         children: [
           Icon(
-            Icons.warning_amber_rounded,
+            Symbols.warning_amber_rounded,
             size: DesignTokens.sizeIconXs,
             color: ink,
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Expanded(
             child: Text(
               text,
@@ -278,7 +283,7 @@ class _DiskChip extends StatelessWidget {
             ),
           ),
           Icon(
-            Icons.chevron_right_rounded,
+            Symbols.chevron_right_rounded,
             size: DesignTokens.sizeIconXs,
             color: ink,
           ),

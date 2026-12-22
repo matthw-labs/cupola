@@ -5,6 +5,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
@@ -53,7 +54,7 @@ Future<void> cancelMyRequest(
     context: context,
     title: '${Lexicon.cancelRequest}?',
     message: mine.title,
-    icon: Icons.undo_rounded,
+    icon: Symbols.undo_rounded,
     confirmLabel: Lexicon.cancelRequest,
     cancelLabel: 'Keep it',
   );

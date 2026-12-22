@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/capability/audience.dart';
 import 'package:cupola/core/capability/role_gate.dart';
@@ -38,7 +39,11 @@ import 'package:cupola/features/discover/domain/seerr_grant.dart';
 import 'package:cupola/features/discover/presentation/discover_provider.dart';
 import 'package:cupola/features/discover/presentation/library_calendar_provider.dart';
 import 'package:cupola/features/discover/presentation/seerr_admin_screens.dart';
+import 'package:cupola/features/containers/presentation/container_lists_screen.dart';
+import 'package:cupola/features/containers/presentation/containers_provider.dart';
 import 'package:cupola/features/dockge/domain/models/dockge_stack.dart';
+import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
+import 'package:cupola/features/deluge/presentation/deluge_tab_screens.dart';
 import 'package:cupola/features/dockge/presentation/dockge_provider.dart';
 import 'package:cupola/features/dockge/presentation/dockge_screen.dart';
 import 'package:cupola/features/dockge/presentation/dockge_terminal_screen.dart';
@@ -243,7 +248,7 @@ void main() {
       expect(find.text('Nothing in the queue'), findsOneWidget);
       expectClearsTheBar(tester, find.byType(AppEmptyState));
       // The picture the user reported: the icon, not just the well around it.
-      expectClearsTheBar(tester, find.byIcon(Icons.download_done_rounded));
+      expectClearsTheBar(tester, find.byIcon(Symbols.download_done_rounded));
     });
 
     testWidgets('an empty history starts below the tab bar', (tester) async {
@@ -422,11 +427,11 @@ void main() {
         );
 
         expect(find.text('Nothing in the queue'), findsOneWidget);
-        // Under the tab row with `AppSpacing.md` of air, since the desktop
+        // Under the tab row with `AppSpacing.l` of air, since the desktop
         // branch of the scaffold lowers the content by it.
         expect(
           tester.getTopLeft(find.byType(AppEmptyState)).dy,
-          ServiceTabBar.height + AppSpacing.md,
+          ServiceTabBar.height + AppSpacing.l,
         );
       } finally {
         debugDefaultTargetPlatformOverride = null;
@@ -846,6 +851,30 @@ void main() {
 
       expectClearsTheBar(tester, find.byType(ListRowsShimmer));
     });
+
+    testWidgets('Deluge Labels starts below the tab bar', (tester) async {
+      await pumpHosted(
+        tester,
+        service: ServiceKey.deluge,
+        tab: ServiceTab.labels,
+        overrides: [delugeSnapshotProvider.overrideWith((ref) => _pending())],
+        child: const DelugeLabelsScreen(topPadding: _hostedTopPadding),
+      );
+
+      expectClearsTheBar(tester, find.byType(ListRowsShimmer));
+    });
+
+    testWidgets('Deluge Session starts below the tab bar', (tester) async {
+      await pumpHosted(
+        tester,
+        service: ServiceKey.deluge,
+        tab: ServiceTab.session,
+        overrides: [delugeSessionProvider.overrideWith((ref) => _pending())],
+        child: const DelugeSessionScreen(topPadding: _hostedTopPadding),
+      );
+
+      expectClearsTheBar(tester, find.byType(ListRowsShimmer));
+    });
   });
 
   // These five pages wrapped their body in a `SafeArea` that took the top inset
@@ -992,7 +1021,7 @@ void main() {
           topPadding: _hostedTopPadding,
           value: const AsyncData(['A first row']),
           serviceName: 'Plex devices',
-          emptyIcon: Icons.devices_other_rounded,
+          emptyIcon: Symbols.devices_other_rounded,
           emptyTitle: 'No devices',
           emptyMessage: 'Nothing here.',
           onRetry: () {},
@@ -1017,7 +1046,7 @@ void main() {
           topPadding: _hostedTopPadding,
           value: const AsyncData(['A first row']),
           serviceName: 'Plex devices',
-          emptyIcon: Icons.devices_other_rounded,
+          emptyIcon: Symbols.devices_other_rounded,
           emptyTitle: 'No devices',
           emptyMessage: 'Nothing here.',
           onRetry: () {},
@@ -1162,6 +1191,46 @@ void main() {
         expectClearsTheBar(tester, find.byType(AppEmptyState));
       },
     );
+  });
+
+  group('The container managers\' tabs clear the glass bars', () {
+    // One set of screens for the four, so one of them speaks for all: a list
+    // whose first read has not come back, below the tab bar.
+    for (final (tab, screen) in const <(ServiceTab, Widget)>[
+      (
+        ServiceTab.stacks,
+        ContainerStacksScreen(
+          service: ServiceKey.portainer,
+          topPadding: _hostedTopPadding,
+        ),
+      ),
+      (
+        ServiceTab.containers,
+        ContainersScreen(
+          service: ServiceKey.portainer,
+          topPadding: _hostedTopPadding,
+        ),
+      ),
+    ]) {
+      testWidgets('${tab.name} starts below the tab bar', (tester) async {
+        await pumpHosted(
+          tester,
+          service: ServiceKey.portainer,
+          tab: tab,
+          overrides: [
+            containerHostsProvider(
+              ServiceKey.portainer,
+            ).overrideWith((ref) => _pending()),
+            containerReadingProvider(
+              ServiceKey.portainer,
+            ).overrideWith((ref) => _pending()),
+          ],
+          child: screen,
+        );
+
+        expectClearsTheBar(tester, find.byType(ListRowsShimmer));
+      });
+    }
   });
 
   group('Tracearr\'s tabs clear the glass bars', () {

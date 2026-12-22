@@ -127,8 +127,8 @@ class MediaChildTile extends StatelessWidget {
       // row dips instead.
       pressFeedback: AppCardPressFeedback.scale,
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
+        horizontal: AppSpacing.l,
+        vertical: AppSpacing.m,
       ),
       onTap: onTap,
       semanticLabel: spokenLabel,
@@ -155,7 +155,7 @@ class MediaChildTile extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
           ],
           Expanded(
             child: ExcludeSemantics(
@@ -179,7 +179,7 @@ class MediaChildTile extends StatelessWidget {
             ),
           ),
           if (resolvedStatus != null) ...[
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             StatusBadge(
               info: resolvedStatus,
               iconOnly: true,

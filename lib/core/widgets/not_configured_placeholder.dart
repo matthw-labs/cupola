@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/connection_failure.dart';
@@ -168,7 +169,7 @@ class NotConfiguredPlaceholder extends StatelessWidget {
 
   Widget _notSetUp(BuildContext context, ServiceKey? key) {
     return AppEmptyState(
-      icon: Icons.settings_outlined,
+      icon: Symbols.settings_rounded,
       // The same voice as the rest of the app's connection states, which say a
       // service "did not answer" rather than reporting a config condition.
       title: Lexicon.isNotSetUp(serviceName),
@@ -185,7 +186,7 @@ class NotConfiguredPlaceholder extends StatelessWidget {
         onPressed: () => context.push(
           key == null ? ServiceRoutes.settings : ServiceRoutes.setUp(key),
         ),
-        icon: const Icon(Icons.add_link_rounded, size: DesignTokens.sizeIcon),
+        icon: const Icon(Symbols.add_link_rounded, size: DesignTokens.sizeIcon),
         label: Text(key == null ? 'Open Settings' : Lexicon.setUp(key.title)),
       ),
     );
@@ -217,16 +218,17 @@ class UnreadSecretState extends StatelessWidget {
     final amber = statusToneColor(theme.colorScheme, StatusTone.warning);
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
+        padding: const EdgeInsets.all(AppSpacing.x2l),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.key_off_rounded,
+              Symbols.key_off_rounded,
+              opticalSize: DesignTokens.sizeIconXl,
               size: DesignTokens.sizeIconXl,
               color: amber,
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
             Text(
               words.headline,
               style: theme.textTheme.titleMedium!
@@ -242,7 +244,7 @@ class UnreadSecretState extends StatelessWidget {
               ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: AppSpacing.xl),
+            const SizedBox(height: AppSpacing.x2l),
             FilledButton(
               onPressed: () => context.go(words.route),
               style: remedyFillStyle(context),

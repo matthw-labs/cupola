@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -49,16 +50,16 @@ class ManualImportFacetBar extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.m,
       ),
       // Wrap rather than a horizontal scroller: a filter the user cannot see is
       // a filter they will not remember setting, and these four have to be
       // readable together for the row to read as a verdict.
       child: Wrap(
-        spacing: AppSpacing.sm,
+        spacing: AppSpacing.m,
         children: [
           for (final facet in facets)
             _FacetChip(
@@ -136,20 +137,22 @@ class _FacetChip extends StatelessWidget {
               alignment: Alignment.center,
               widthFactor: 1,
               child: DecoratedBox(
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: shown
                       ? tone.withValues(alpha: tintAlpha)
                       : Colors.transparent,
-                  borderRadius: AppRadius.borderRadiusPill,
-                  border: Border.all(
-                    color: shown
-                        ? tone.withValues(alpha: 0.27)
-                        : colorScheme.outlineVariant,
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: AppRadius.borderRadiusPill,
+                    side: BorderSide(
+                      color: shown
+                          ? tone.withValues(alpha: 0.27)
+                          : colorScheme.outlineVariant,
+                    ),
                   ),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
+                    horizontal: AppSpacing.l,
                     vertical: AppSpacing.s,
                   ),
                   child: Row(
@@ -160,7 +163,9 @@ class _FacetChip extends StatelessWidget {
                         // and colour, so it survives greyscale and colour
                         // blindness, and so a struck eye, not a missing chip,
                         // is what says "these are out of the list".
-                        shown ? _iconFor(facet) : Icons.visibility_off_rounded,
+                        shown
+                            ? _iconFor(facet)
+                            : Symbols.visibility_off_rounded,
                         size: DesignTokens.sizeIconXxs,
                         color: foreground,
                       ),
@@ -192,10 +197,10 @@ class _FacetChip extends StatelessWidget {
   /// to be told apart at a glance.
   IconData _iconFor(ManualImportFacet facet) {
     return switch (facet) {
-      ManualImportFacet.ready => Icons.check_circle_rounded,
-      ManualImportFacet.attention => Icons.warning_amber_rounded,
-      ManualImportFacet.imported => Icons.library_add_check_rounded,
-      ManualImportFacet.other => Icons.insert_drive_file_outlined,
+      ManualImportFacet.ready => Symbols.check_circle_rounded,
+      ManualImportFacet.attention => Symbols.warning_amber_rounded,
+      ManualImportFacet.imported => Symbols.library_add_check_rounded,
+      ManualImportFacet.other => Symbols.insert_drive_file_rounded,
     };
   }
 }

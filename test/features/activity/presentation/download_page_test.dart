@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/router.dart';
 import 'package:cupola/core/theme.dart';
@@ -386,7 +387,7 @@ void main() {
         .map((frame) => frame.label);
     expect(selected, ['Sprite Fright']);
 
-    await _tap(tester, _onPage(find.byIcon(Icons.close_rounded)));
+    await _tap(tester, _onPage(find.byIcon(Symbols.close_rounded)));
     expect(find.byType(DownloadPage), findsNothing);
     expect(router.state.uri.path, ServiceRoutes.activityDownloads);
 

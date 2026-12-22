@@ -64,6 +64,7 @@ import 'package:cupola/features/unraid/presentation/unraid_overview_screen.dart'
 
 import 'package:cupola/features/onboarding/data/onboarding_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/features/stream/presentation/stream_overview_screen.dart';
 
@@ -721,14 +722,14 @@ class _RowKinds extends StatelessWidget {
         children: [
           ServiceOverviewRow(
             spoken: 'Nickel Boys, only read',
-            leading: glyph(Icons.sync_problem_rounded),
+            leading: glyph(Symbols.sync_problem_rounded),
             title: 'Stuck\u00A0· Nickel Boys',
             titleColor: amber,
             detail: 'qBittorrent\u00A0· Nothing is arriving',
           ),
           ServiceOverviewRow(
             spoken: '3 indexers failing, a door',
-            leading: glyph(Icons.error_outline_rounded),
+            leading: glyph(Symbols.error_rounded),
             title: '3 indexers failing',
             titleColor: amber,
             detail: 'Nyaa, 1337x, Bitsearch',
@@ -737,7 +738,7 @@ class _RowKinds extends StatelessWidget {
           ),
           ServiceOverviewRow(
             spoken: 'Nyaa, a door with a figure',
-            leading: glyph(Icons.error_outline_rounded),
+            leading: glyph(Symbols.error_rounded),
             title: 'Nyaa',
             detail: 'failing\u00A0· disabled until 15:40',
             trailing: '298 queries',
@@ -746,7 +747,7 @@ class _RowKinds extends StatelessWidget {
           ),
           ServiceOverviewRow(
             spoken: 'Nyaa failing, a door with its remedy',
-            leading: glyph(Icons.error_outline_rounded),
+            leading: glyph(Symbols.error_rounded),
             title: 'Nyaa',
             titleColor: amber,
             detail: 'failing\u00A0· disabled until 15:40',
@@ -760,7 +761,7 @@ class _RowKinds extends StatelessWidget {
           ),
           ServiceOverviewRow(
             spoken: 'Stuck, Nickel Boys, a door with a long remedy',
-            leading: glyph(Icons.sync_problem_rounded),
+            leading: glyph(Symbols.sync_problem_rounded),
             title: 'Stuck\u00A0· Nickel.Boys.2024.2160p.WEB-DL',
             titleColor: amber,
             detail: '18%\u00A0· idle 42\u00A0min\u00A0· no seeds',
@@ -774,7 +775,7 @@ class _RowKinds extends StatelessWidget {
           ),
           ServiceOverviewRow(
             spoken: 'immich is stopped, a verb alone',
-            leading: glyph(Icons.stop_circle_outlined),
+            leading: glyph(Symbols.stop_circle_rounded),
             title: '1 stack is stopped',
             detail: 'immich\u00A0· Dockge does not say why',
             action: ServiceOverviewRowAction(
@@ -824,7 +825,7 @@ void main() {
         'the Library, with the album count under each; a rail of titles stays '
         'rectangular',
         (_) => Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.md),
+          padding: const EdgeInsets.only(top: AppSpacing.l),
           child: ServicePosterRail<LidarrArtist>(
             service: ServiceKey.lidarr,
             items: [
@@ -846,7 +847,7 @@ void main() {
             idOf: (artist) => artist.id,
             titleOf: (artist) => artist.artistName,
             imagesOf: (artist) => artist.images,
-            fallbackIcon: Icons.person_outline_rounded,
+            fallbackIcon: Symbols.person_rounded,
             captionOf: (_) => '3 albums',
             tileShape: MediaBrowseTileShape.circle,
             onTap: (_, _, _) {},
@@ -864,7 +865,7 @@ void main() {
         'the Library, and the caption is the book counts the author record '
         'holds',
         (_) => Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.md),
+          padding: const EdgeInsets.only(top: AppSpacing.l),
           child: ServicePosterRail<ReadarrAuthor>(
             service: ServiceKey.readarr,
             items: [
@@ -884,7 +885,7 @@ void main() {
             idOf: (author) => author.id,
             titleOf: (author) => author.authorName,
             imagesOf: (author) => author.images,
-            fallbackIcon: Icons.person_outline_rounded,
+            fallbackIcon: Symbols.person_rounded,
             captionOf: readarrAuthorCaption,
             tileShape: MediaBrowseTileShape.circle,
             onTap: (_, _, _) {},
@@ -1287,7 +1288,7 @@ void main() {
         'there, one row a folder; a folder that did not report free space '
         'reads an em dash, never 0 B',
         (_) => Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.gutter),
           child: ArrRootFoldersSection(service: ServiceKey.radarr),
         ),
         width: 390,
@@ -1309,7 +1310,7 @@ void main() {
         'say: each row a day column, the '
         'cover, the album and where it stands',
         (_) => Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.gutter),
           child: const ArrComingUpSection(kind: CalendarKind.album),
         ),
         width: 390,

@@ -3,6 +3,7 @@ import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -131,7 +132,7 @@ class _SabnzbdHistoryScreenState extends ConsumerState<SabnzbdHistoryScreen> {
       final filtered = _filter != _SabnzbdHistoryFilter.all;
       return AppEmptyStatePage(
         emptyState: AppEmptyState(
-          icon: Icons.history_toggle_off_rounded,
+          icon: Symbols.history_toggle_off_rounded,
           title: id != null
               ? 'Download not found'
               : filtered
@@ -155,18 +156,18 @@ class _SabnzbdHistoryScreenState extends ConsumerState<SabnzbdHistoryScreen> {
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg + well,
-          AppSpacing.sm,
-          AppSpacing.lg + well,
+          AppSpacing.gutter + well,
+          AppSpacing.m,
+          AppSpacing.gutter + well,
           FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
         // A full page is a window, not the history: the last line says so.
         itemCount: visible.length + (full ? 1 : 0),
-        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.m),
         itemBuilder: (context, index) => index < visible.length
             ? _SabnzbdHistoryRow(item: visible[index])
             : Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
                 child: Text(
                   'The latest $sabnzbdHistoryTabLimit jobs. SABnzbd keeps '
                   'the rest.',
@@ -231,17 +232,17 @@ class _SabnzbdHistoryRow extends StatelessWidget {
       label: spoken,
       child: ExcludeSemantics(
         child: AppCard.outlined(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.l),
           child: Row(
             children: [
               Icon(
                 item.failed
-                    ? Icons.error_outline_rounded
-                    : Icons.download_done_rounded,
+                    ? Symbols.error_rounded
+                    : Symbols.download_done_rounded,
                 color: toneColor,
                 size: DesignTokens.sizeIcon,
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -264,7 +265,7 @@ class _SabnzbdHistoryRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Flexible(
                 child: Text(
                   status.isEmpty ? '—' : status,
@@ -348,15 +349,15 @@ class SabnzbdServersScreen extends ConsumerWidget {
               subtitle: 'As reported by SABnzbd',
               showChevron: false,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             _StatsSection(value: stats, onRetry: () => _refreshStats(ref)),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
             const SectionHeader(
               title: 'Configured servers',
               subtitle: 'Credentials stay on the SABnzbd host',
               showChevron: false,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             _ServerConfigSection(
               value: configs,
               onRetry: () => _refreshConfigs(ref),
@@ -396,14 +397,17 @@ class SabnzbdFeedsScreen extends ConsumerWidget {
       topPadding: topPadding,
       value: ref.watch(sabnzbdFeedsProvider),
       serviceName: 'SABnzbd feeds',
-      emptyIcon: Icons.rss_feed_rounded,
+      emptyIcon: Symbols.rss_feed_rounded,
       emptyTitle: 'No configured feeds',
       emptyMessage: 'Add an RSS feed in SABnzbd to see it here.',
       onRetry: () => ref.invalidate(sabnzbdFeedsProvider),
       header: Align(
         alignment: AlignmentDirectional.centerStart,
         child: OutlinedButton.icon(
-          icon: const Icon(Icons.refresh_rounded, size: DesignTokens.sizeIcon),
+          icon: const Icon(
+            Symbols.refresh_rounded,
+            size: DesignTokens.sizeIcon,
+          ),
           label: const Text('Read now'),
           onPressed: () => runSabnzbdAction(
             context,
@@ -468,15 +472,15 @@ class _SabnzbdFeedRow extends ConsumerWidget {
       label: spoken,
       explicitChildNodes: true,
       child: AppCard.outlined(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.all(AppSpacing.l),
         child: Row(
           children: [
             Icon(
-              Icons.rss_feed_rounded,
+              Symbols.rss_feed_rounded,
               color: color,
               size: DesignTokens.sizeIcon,
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             Expanded(
               child: ExcludeSemantics(
                 child: Column(
@@ -501,7 +505,7 @@ class _SabnzbdFeedRow extends ConsumerWidget {
                 ),
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Semantics(
               label: 'Enable $name',
               toggled: feed.enabled,
@@ -535,7 +539,7 @@ class _StatsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => value.when(
     loading: () => const Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
       child: ServiceOverviewRowsSkeleton(rows: 3),
     ),
     error: (error, _) => InlineErrorRetry(
@@ -549,15 +553,15 @@ class _StatsSection extends StatelessWidget {
       onRetry: onRetry,
     ),
     data: (stats) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AppCard.filled(
             accentColor: ServiceKey.sabnzbd.accent,
             child: Wrap(
-              spacing: AppSpacing.xl,
-              runSpacing: AppSpacing.md,
+              spacing: AppSpacing.x2l,
+              runSpacing: AppSpacing.l,
               children: [
                 _VolumeFigure(label: 'Today', value: stats.dayLabel),
                 _VolumeFigure(label: 'This week', value: stats.weekLabel),
@@ -566,10 +570,10 @@ class _StatsSection extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           if (stats.servers.isEmpty)
             const AppEmptyState.inline(
-              icon: Icons.dns_outlined,
+              icon: Symbols.dns_rounded,
               title: 'No per-server usage reported',
               message: 'The aggregate volumes above are still valid.',
             )
@@ -577,7 +581,7 @@ class _StatsSection extends StatelessWidget {
             for (var index = 0; index < stats.servers.length; index++) ...[
               _ServerUsageRow(usage: stats.servers[index]),
               if (index != stats.servers.length - 1)
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
             ],
         ],
       ),
@@ -646,15 +650,15 @@ class _ServerUsageRow extends StatelessWidget {
       label: spoken,
       child: ExcludeSemantics(
         child: AppCard.outlined(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.l),
           child: Row(
             children: [
               Icon(
-                Icons.query_stats_rounded,
+                Symbols.query_stats_rounded,
                 color: color,
                 size: DesignTokens.sizeIcon,
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -675,7 +679,7 @@ class _ServerUsageRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Text(
                 usage.totalLabel,
                 style: AppTheme.data(theme.brightness).copyWith(color: color),
@@ -697,7 +701,7 @@ class _ServerConfigSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => value.when(
     loading: () => const Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
       child: ServiceOverviewRowsSkeleton(rows: 3),
     ),
     error: (error, _) => InlineErrorRetry(
@@ -711,10 +715,10 @@ class _ServerConfigSection extends StatelessWidget {
       onRetry: onRetry,
     ),
     data: (servers) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
       child: servers.isEmpty
           ? const AppEmptyState.inline(
-              icon: Icons.dns_outlined,
+              icon: Symbols.dns_rounded,
               title: 'No configured servers',
               message: 'Add a news server in SABnzbd to see it here.',
             )
@@ -723,7 +727,7 @@ class _ServerConfigSection extends StatelessWidget {
                 for (var index = 0; index < servers.length; index++) ...[
                   _ServerConfigRow(server: servers[index]),
                   if (index != servers.length - 1)
-                    const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.m),
                 ],
               ],
             ),
@@ -769,15 +773,15 @@ class _ServerConfigRow extends StatelessWidget {
       label: spoken,
       child: ExcludeSemantics(
         child: AppCard.outlined(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.l),
           child: Row(
             children: [
               Icon(
-                Icons.dns_rounded,
+                Symbols.dns_rounded,
                 color: color,
                 size: DesignTokens.sizeIcon,
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -800,7 +804,7 @@ class _ServerConfigRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Text(
                 state,
                 style: theme.textTheme.labelSmall

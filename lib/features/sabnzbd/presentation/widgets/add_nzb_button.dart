@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_actions.dart';
@@ -30,7 +31,7 @@ class SabnzbdAddButton extends ConsumerWidget {
     if (!configured) return const SizedBox.shrink();
     return IconButton(
       icon: Icon(
-        Icons.add_rounded,
+        Symbols.add_rounded,
         color: serviceBandInk(context, ServiceKey.sabnzbd),
       ),
       onPressed: () => showAddNzbSheet(context, ref),
@@ -47,7 +48,7 @@ Future<void> showAddNzbSheet(BuildContext context, WidgetRef ref) async {
   final result = await AppBottomSheet.show<AddNzbFormResult>(
     context: context,
     title: 'Add NZB',
-    icon: Icons.add_link_rounded,
+    icon: Symbols.add_link_rounded,
     accent: ServiceKey.sabnzbd.accent,
     builder: (_) => const SabnzbdAddNzbForm(),
   );

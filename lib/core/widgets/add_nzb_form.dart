@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -126,13 +127,13 @@ class _AddNzbFormState extends ConsumerState<AddNzbForm> {
               return (value?.trim().isEmpty ?? true) ? 'Required' : null;
             },
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           if (file == null)
             Align(
               alignment: Alignment.centerLeft,
               child: OutlinedButton.icon(
                 icon: const Icon(
-                  Icons.attach_file_rounded,
+                  Symbols.attach_file_rounded,
                   size: DesignTokens.sizeIcon,
                 ),
                 label: const Text('Pick an .nzb file'),
@@ -143,10 +144,10 @@ class _AddNzbFormState extends ConsumerState<AddNzbForm> {
             Row(
               children: [
                 const Icon(
-                  Icons.description_rounded,
+                  Symbols.description_rounded,
                   size: DesignTokens.sizeIcon,
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 Expanded(
                   child: Text(
                     file.name,
@@ -157,7 +158,7 @@ class _AddNzbFormState extends ConsumerState<AddNzbForm> {
                 ),
                 IconButton(
                   icon: const Icon(
-                    Icons.close_rounded,
+                    Symbols.close_rounded,
                     size: DesignTokens.sizeIcon,
                   ),
                   tooltip: 'Remove',
@@ -165,11 +166,12 @@ class _AddNzbFormState extends ConsumerState<AddNzbForm> {
                 ),
               ],
             ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           categoriesAsync.when(
             data: (categories) => categories.isEmpty
                 ? const SizedBox.shrink()
                 : DropdownButtonFormField<String>(
+                    icon: const Icon(Symbols.arrow_drop_down_rounded),
                     initialValue: _category,
                     decoration: const InputDecoration(labelText: 'Category'),
                     items: categories
@@ -188,7 +190,7 @@ class _AddNzbFormState extends ConsumerState<AddNzbForm> {
             // to list them is not a reason to block adding the NZB.
             error: (_, _) => const SizedBox.shrink(),
           ),
-          const SizedBox(height: AppSpacing.xl),
+          const SizedBox(height: AppSpacing.x2l),
           FilledButton(
             style: AppTheme.primaryButtonStyle(context).copyWith(
               textStyle: WidgetStatePropertyAll(
@@ -199,8 +201,8 @@ class _AddNzbFormState extends ConsumerState<AddNzbForm> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.add_rounded, size: DesignTokens.sizeIcon),
-                const SizedBox(width: AppSpacing.sm),
+                const Icon(Symbols.add_rounded, size: DesignTokens.sizeIcon),
+                const SizedBox(width: AppSpacing.m),
                 const Text('Add NZB'),
               ],
             ),

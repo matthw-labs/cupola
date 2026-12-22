@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 
@@ -195,13 +196,13 @@ class _AiringSection extends ConsumerWidget {
         // widget rather than a function of the value.
         isEmpty: (value) => value.entries.isEmpty && value.canReport,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.event_available_rounded,
+          icon: Symbols.event_available_rounded,
           label: 'Nothing airing this week',
         ),
         data: (value) {
           if (value.entries.isEmpty) {
             return const ServiceOverviewEmpty(
-              icon: Icons.help_outline_rounded,
+              icon: Symbols.help_rounded,
               label: 'Sonarr did not say when anything next airs',
             );
           }
@@ -242,7 +243,7 @@ class _AiringRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ServiceOverviewDay(day: entry.airsAt, now: now),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           ServiceOverviewArt(
             posterUrl: remotePosterOf(series.images),
             title: series.title,
@@ -287,9 +288,9 @@ class _RecentlyDownloadedSection extends ConsumerWidget {
         skeleton: AppSkeleton.posterRow(height: 138),
         isEmpty: (items) => items.isEmpty,
         emptyBuilder: const Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: ServiceOverviewEmpty(
-            icon: Icons.tv_outlined,
+            icon: Symbols.tv_rounded,
             label: 'Nothing downloaded recently',
           ),
         ),

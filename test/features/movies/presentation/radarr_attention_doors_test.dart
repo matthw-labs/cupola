@@ -142,7 +142,7 @@ void main() {
       ],
     );
 
-    expect(find.semantics.byLabel('Needs you, 3'), findsOneWidget);
+    expect(find.semantics.byLabel('Needs you, 3 faults'), findsOneWidget);
 
     await harness.unmount(tester);
   });

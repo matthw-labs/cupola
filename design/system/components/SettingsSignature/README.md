@@ -7,14 +7,14 @@ Rendered from `lib/features/settings/presentation/widgets/settings_signature.dar
 
 ## Anatomy
 
-- `AppSpacing.xxl` above it, after the last group (Danger zone for the operator, `Set up a service` for the
+- `AppSpacing.x3l` above it, after the last group (Danger zone for the operator, `Set up a service` for the
   requester), centred.
 - `CupolaMark.sized(40)`, drawn as it is on either ground.
-- `AppSpacing.md` below, the claim, `OnePunchline.claim` (*A Cupola over your server.*), in `textTheme.titleLarge` (the
+- `AppSpacing.l` below, the claim, `OnePunchline.claim` (*A Cupola over your server.*), in `textTheme.titleLarge` (the
   display face, at a section heading's size, as the Welcome sets it at a screen's) and `onSurface`, centred; it wraps
   rather than shrinks at a large reading size.
 - `AppSpacing.xs` below, `kAppIdentityLine` (*Cupola 1.4.0-beta · Apache-2.0*: `kAppRelease`, the beta suffix included) in `textTheme.labelSmall` and `dimText`.
-- `AppSpacing.md` under it, then the list's own clearance for the floating bar.
+- `AppSpacing.l` under it, then the list's own clearance for the floating bar.
 
 ## The consumer provides
 

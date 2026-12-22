@@ -8,6 +8,9 @@ import 'package:cupola/core/network/network_change.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/platform/local_network_access.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
+import 'package:cupola/features/containers/data/container_manager_client.dart';
+import 'package:cupola/features/containers/data/container_managers.dart';
+import 'package:cupola/features/deluge/data/deluge_client.dart';
 import 'package:cupola/features/dockge/data/dockge_client.dart';
 import 'package:cupola/features/emby/data/emby_client.dart';
 import 'package:cupola/features/jellyfin/data/jellyfin_client.dart';
@@ -317,6 +320,41 @@ Future<ServiceDiagnosis> diagnoseCredentials(
     }
   }
 
+  // Before the check for an empty key: Komodo's key is in [username], and the
+  // other three keep the rule that an empty one is not set up.
+  if (service.isContainerManager) {
+    final secret = service.usesApiKey ? apiKey.trim() : (pass ?? '').trim();
+    if (urlTrimmed.isEmpty || secret.isEmpty) {
+      return const ServiceDiagnosis.notConfigured();
+    }
+    if (service.takesKeyPair && user == null) {
+      return const ServiceDiagnosis.notConfigured();
+    }
+    final client = openContainerManager(
+      service,
+      url: urlTrimmed,
+      secret: secret,
+      username: user ?? '',
+      pin: pin,
+      accessHeaders: accessHeaders,
+    );
+    try {
+      // Who answers, then whether it takes the key: three of the four say
+      // their version to anybody, so a version alone would go green for any
+      // key at all.
+      final version = await client.checkCredentialAndVersion().timeout(
+        const Duration(seconds: 8),
+      );
+      return version == null || version.isEmpty
+          ? const ServiceDiagnosis.connected()
+          : ServiceDiagnosis.connectedAs(version);
+    } catch (e) {
+      return ServiceDiagnosis.failed(e);
+    } finally {
+      client.close();
+    }
+  }
+
   if (service == ServiceKey.nzbget) {
     if (urlTrimmed.isEmpty) return const ServiceDiagnosis.notConfigured();
     final client = NzbgetClient(
@@ -368,6 +406,23 @@ Future<ServiceDiagnosis> diagnoseCredentials(
     return _probe(
       client.testConnection,
       timeout: const Duration(seconds: 8),
+      close: client.close,
+    );
+  }
+
+  if (service == ServiceKey.deluge) {
+    if (urlTrimmed.isEmpty) return const ServiceDiagnosis.notConfigured();
+    final client = DelugeClient(
+      url: urlTrimmed,
+      password: pass,
+      certFingerprint: pin,
+      accessHeaders: accessHeaders,
+    );
+    // Signs in, then asks the daemon for its version: the Web UI is a server
+    // of its own, and it takes the password with no daemon behind it.
+    return _probe(
+      client.testConnection,
+      timeout: const Duration(seconds: 10),
       close: client.close,
     );
   }
@@ -1138,10 +1193,17 @@ String connectionFailureMessage(
     case ServiceFailureReason.unauthorized:
       // The why, not the what again: the title above it already says the key
       // was refused, so this says where the right one comes from.
+      if (service.takesPasswordOnly) {
+        return '${service.title} answered, and does not accept this password.';
+      }
       return service.usesApiKey
           ? '${service.title} answered, and does not accept this '
                 '${service.credentialLabel}. Copy it again from '
                 "${service.title}'s own settings."
+          : service.takesKeyPair
+          ? '${service.title} answered, and does not accept this '
+                '${service.usernameLabel} and ${service.secretLabel}. Copy '
+                "both again from ${service.title}'s own settings."
           : '${service.title} answered, and does not accept this username and '
                 'password.';
     case ServiceFailureReason.sessionEnded:

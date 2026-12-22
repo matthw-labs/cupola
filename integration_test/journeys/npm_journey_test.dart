@@ -41,6 +41,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/widgets/widgets.dart';
@@ -244,7 +245,7 @@ void main() {
         .first;
     final lock = find.descendant(
       of: tile,
-      matching: find.byIcon(Icons.lock_outline_rounded),
+      matching: find.byIcon(Symbols.lock_rounded),
     );
     expect(lock, findsOneWidget);
     final icon = tester.widget<Icon>(lock);

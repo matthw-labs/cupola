@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -207,18 +208,18 @@ class _LidarrAddAlbumSheetState extends ConsumerState<LidarrAddAlbumSheet>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _Header(hit: hit, closeEnabled: !adding),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           _ArtistNote(hit: hit, held: _artistIsHeld),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           body,
           if (ready && refusal != null) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             refusal!,
           ],
           // Nothing to press while the options failed or are missing: a
           // primary action that cannot work is not drawn.
           if ((options?.isLoading ?? false) || ready) ...[
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
             LidarrAddButton(
               onPressed: ready && !adding ? _add : null,
               adding: adding,
@@ -259,25 +260,27 @@ class _ArtistNote extends StatelessWidget {
     );
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.md,
+        horizontal: AppSpacing.l,
+        vertical: AppSpacing.l,
       ),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.fillQuiet,
-        borderRadius: BorderRadius.circular(AppRadius.button),
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.button),
+          side: BorderSide(color: room.hair),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ExcludeSemantics(
             child: Icon(
-              Icons.info_outline_rounded,
+              Symbols.info_rounded,
               size: DesignTokens.sizeIconXs,
               color: blue,
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Expanded(
             child: Text.rich(
               TextSpan(
@@ -340,7 +343,7 @@ class _Header extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: AppSpacing.md),
+        const SizedBox(width: AppSpacing.l),
         Expanded(
           child: Padding(
             padding: const EdgeInsets.only(top: AppSpacing.xs),

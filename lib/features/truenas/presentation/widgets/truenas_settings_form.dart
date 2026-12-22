@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -418,27 +419,27 @@ class _TrueNasSettingsFormState extends ConsumerState<TrueNasSettingsForm> {
                 ],
                 body: ListView(
                   padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    AppSpacing.sm,
-                    AppSpacing.lg,
-                    AppSpacing.lg,
+                    AppSpacing.gutter,
+                    AppSpacing.m,
+                    AppSpacing.gutter,
+                    AppSpacing.gutter,
                   ),
                   children: [
                     if (unmapped.isNotEmpty) ...[
                       _RefusalBanner(
                         messages: [for (final e in unmapped) e.message],
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.l),
                     ],
                     for (final section in widget.sections) ...[
                       // Flush to the card's edge, as the other TrueNAS pages set their
                       // headings (`SectionHeader.flush`), with the spacing they use.
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.l),
                       SectionHeader.flush(
                         title: section.title,
                         showChevron: false,
                       ),
-                      const SizedBox(height: AppSpacing.sm),
+                      const SizedBox(height: AppSpacing.m),
                       AppCard.surfaceOutlined(
                         // A Material ancestor for the switches and list tiles: the
                         // card's decoration would otherwise hide their ink.
@@ -474,10 +475,10 @@ class _TrueNasSettingsFormState extends ConsumerState<TrueNasSettingsForm> {
               top: false,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
-                  AppSpacing.sm,
-                  AppSpacing.lg,
-                  AppSpacing.lg,
+                  AppSpacing.gutter,
+                  AppSpacing.m,
+                  AppSpacing.gutter,
+                  AppSpacing.gutter,
                 ),
                 child: FilledButton(
                   onPressed: ready ? () => _review(changes) : null,
@@ -528,7 +529,7 @@ class _SavingLabel extends StatelessWidget {
           height: DesignTokens.sizeIconXs,
           child: CircularProgressIndicator(strokeWidth: 2, color: color),
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.m),
         const Text('Saving…'),
       ],
     );
@@ -546,10 +547,12 @@ class _RefusalBanner extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final amber = statusToneColor(scheme, StatusTone.warning);
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        border: Border.all(color: amber),
-        borderRadius: BorderRadius.circular(AppSpacing.sm),
+      padding: const EdgeInsets.all(AppSpacing.l),
+      decoration: ShapeDecoration(
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.m),
+          side: BorderSide(color: amber),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -613,7 +616,7 @@ class _FieldRow extends StatelessWidget {
         ? statusToneColor(scheme, StatusTone.info)
         : dim;
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: const EdgeInsets.only(bottom: AppSpacing.l),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -680,7 +683,7 @@ class _TextRow extends StatelessWidget {
           suffixIcon: optional && value.text.isNotEmpty
               ? IconButton(
                   tooltip: 'Clear',
-                  icon: const Icon(Icons.clear_rounded),
+                  icon: const Icon(Symbols.clear_rounded),
                   onPressed: form._busy
                       ? null
                       : () {
@@ -723,7 +726,7 @@ class _ChoiceRow extends StatelessWidget {
             child: CircularProgressIndicator(strokeWidth: 2),
           )
         : canPick
-        ? const Icon(Icons.unfold_more_rounded, size: DesignTokens.sizeIconS)
+        ? const Icon(Symbols.unfold_more_rounded, size: DesignTokens.sizeIconS)
         : null;
     // Past 130% text the value stacks under the label, whole, the chevron
     // beside it. Below, the value sits at the row's end and wraps to a second
@@ -739,7 +742,7 @@ class _ChoiceRow extends StatelessWidget {
                   Expanded(child: Text(shown)),
                   if (trailing != null)
                     Padding(
-                      padding: const EdgeInsets.only(left: AppSpacing.sm),
+                      padding: const EdgeInsets.only(left: AppSpacing.m),
                       child: trailing,
                     ),
                 ],
@@ -757,7 +760,7 @@ class _ChoiceRow extends StatelessWidget {
                     Flexible(child: Text(shown)),
                     if (trailing != null)
                       Padding(
-                        padding: const EdgeInsets.only(left: AppSpacing.sm),
+                        padding: const EdgeInsets.only(left: AppSpacing.m),
                         child: trailing,
                       ),
                   ],
@@ -773,7 +776,7 @@ class _ChoiceRow extends StatelessWidget {
               ? () => _pick(context, choices, current)
               : null,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
             child: row,
           ),
         ),
@@ -872,9 +875,9 @@ class _ChoiceLabel extends StatelessWidget {
       children: [
         Text(label),
         if (current) ...[
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Icon(
-            Icons.check_rounded,
+            Symbols.check_rounded,
             size: DesignTokens.sizeIcon,
             color: Theme.of(context).colorScheme.onSurface,
           ),
@@ -915,11 +918,11 @@ class _SearchableChoicesState extends State<_SearchableChoices> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.gutter),
           child: TextField(
             onChanged: (value) => setState(() => _query = value),
             decoration: const InputDecoration(
-              prefixIcon: Icon(Icons.search_rounded),
+              prefixIcon: Icon(Symbols.search_rounded),
             ),
           ),
         ),
@@ -936,7 +939,7 @@ class _SearchableChoicesState extends State<_SearchableChoices> {
                   title: Text(choice.label),
                   trailing: isCurrent
                       ? Icon(
-                          Icons.check_rounded,
+                          Symbols.check_rounded,
                           size: DesignTokens.sizeIcon,
                           color: Theme.of(context).colorScheme.onSurface,
                         )
@@ -971,7 +974,10 @@ class _ReadOnlyRow extends StatelessWidget {
         alignment: Alignment.centerLeft,
       ),
       onPressed: () => openTrueNasWebUi(context, form.ref, field.webPath),
-      icon: const Icon(Icons.open_in_new_rounded, size: DesignTokens.sizeIconS),
+      icon: const Icon(
+        Symbols.open_in_new_rounded,
+        size: DesignTokens.sizeIconS,
+      ),
       label: const Text('Change in TrueNAS'),
     );
     if (_largeText(context)) {
@@ -1033,7 +1039,7 @@ class TrueNasChangeReviewSheet extends StatelessWidget {
           Text(change.field.label, style: theme.textTheme.titleSmall),
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AppSpacing.sm,
+            spacing: AppSpacing.m,
             children: [
               Text(
                 settingDisplay(
@@ -1048,7 +1054,7 @@ class TrueNasChangeReviewSheet extends StatelessWidget {
                 ),
               ),
               Icon(
-                Icons.arrow_forward_rounded,
+                Symbols.arrow_forward_rounded,
                 size: DesignTokens.sizeIconXs,
                 color: dim,
               ),
@@ -1062,7 +1068,7 @@ class TrueNasChangeReviewSheet extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
         ],
         for (final sentence in consequences)
           Padding(
@@ -1078,9 +1084,9 @@ class TrueNasChangeReviewSheet extends StatelessWidget {
                 // The icon is a picture of the tone; the sentence is the text.
                 ExcludeSemantics(
                   child: Padding(
-                    padding: const EdgeInsets.only(top: 2),
+                    padding: const EdgeInsets.only(top: AppSpacing.x2s),
                     child: Icon(
-                      Icons.warning_amber_rounded,
+                      Symbols.warning_amber_rounded,
                       size: DesignTokens.sizeIconS,
                       color: statusToneColor(
                         Theme.of(context).colorScheme,
@@ -1089,19 +1095,19 @@ class TrueNasChangeReviewSheet extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 Expanded(
                   child: Text(sentence, style: theme.textTheme.bodySmall),
                 ),
               ],
             ),
           ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         SizedBox(
           width: double.infinity,
           child: FilledButton(onPressed: onApply, child: Text('Apply $count')),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         SizedBox(
           width: double.infinity,
           child: TextButton(

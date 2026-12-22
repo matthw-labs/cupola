@@ -391,13 +391,13 @@ void main() {
       // the plate's leading edge sits on the same column as the hero copy and
       // every body slot. Asserted through the derived inset, so a future change
       // to either size has to keep the alignment or fail here.
-      expect(plate.left, AppSpacing.lg);
+      expect(plate.left, AppSpacing.gutter);
       expect(
         MediaDetailBackButton.gutterAlignedLeftInset +
             (MediaDetailBackButton.targetSize -
                     MediaDetailBackButton.discSize) /
                 2,
-        AppSpacing.lg,
+        AppSpacing.gutter,
       );
     });
 

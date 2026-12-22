@@ -32,7 +32,7 @@ import 'package:cupola/core/widgets/pressable_scale.dart';
 /// the room's strong fill, the primary ink, rather than inventing a third
 /// "this one is active" language for the app. It is the same on every screen:
 /// the room is monochrome, so no service or section colours the pill. It is
-/// deliberately **not** [AppRadius.full]: full radius means metadata in this
+/// deliberately **not** [AppRadius.pill]: full radius means metadata in this
 /// system, so an interactive pill at full radius would read as a label.
 class SelectionPills<T> extends StatelessWidget {
   final List<T> values;
@@ -53,15 +53,15 @@ class SelectionPills<T> extends StatelessWidget {
 
   /// The screen-gutter inset, for a row that spans the screen.
   static const EdgeInsetsGeometry gutter = EdgeInsets.fromLTRB(
-    AppSpacing.lg,
+    AppSpacing.gutter,
     0,
-    AppSpacing.lg,
-    AppSpacing.sm,
+    AppSpacing.gutter,
+    AppSpacing.m,
   );
 
   /// No side inset: [SelectionPills.wrap] sits on its host's gutter.
   static const EdgeInsetsGeometry _wrapPadding = EdgeInsets.only(
-    bottom: AppSpacing.sm,
+    bottom: AppSpacing.m,
   );
 
   const SelectionPills({
@@ -99,8 +99,8 @@ class SelectionPills<T> extends StatelessWidget {
       return Padding(
         padding: padding,
         child: Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
+          spacing: AppSpacing.m,
+          runSpacing: AppSpacing.m,
           children: [
             for (final value in values)
               // Sized by its label. The pill centres its label by filling
@@ -126,7 +126,7 @@ class SelectionPills<T> extends StatelessWidget {
         children: [
           for (final value in values)
             Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.sm),
+              padding: const EdgeInsets.only(right: AppSpacing.m),
               child: _InView(
                 selected: value == selected,
                 child: SelectionPill(
@@ -295,13 +295,15 @@ class SelectionPill extends StatelessWidget {
     constraints: const BoxConstraints(minHeight: _pillHeight),
     alignment: Alignment.center,
     padding: const EdgeInsets.symmetric(
-      horizontal: AppSpacing.lg,
-      vertical: AppSpacing.sm,
+      horizontal: AppSpacing.gutter,
+      vertical: AppSpacing.m,
     ),
-    decoration: BoxDecoration(
+    decoration: ShapeDecoration(
       color: background,
-      borderRadius: AppRadius.borderRadiusPill,
-      border: Border.all(color: border),
+      shape: RoundedSuperellipseBorder(
+        borderRadius: AppRadius.borderRadiusPill,
+        side: BorderSide(color: border),
+      ),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -327,7 +329,7 @@ class SelectionPill extends StatelessWidget {
           ),
         ),
         if (trailing case final trailing?) ...[
-          const SizedBox(width: AppSpacing.xxs),
+          const SizedBox(width: AppSpacing.x2s),
           Icon(trailing, size: DesignTokens.sizeIconS, color: labelColor),
         ],
       ],

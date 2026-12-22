@@ -3,9 +3,9 @@
 /// the same thing and says the same note in both places.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/api/base_arr_service.dart' show ArrActivityMixin;
 import 'package:cupola/core/utils/service_routes.dart';
@@ -18,6 +18,7 @@ import 'package:cupola/features/activity/domain/service_type.dart';
 import 'package:cupola/features/activity/domain/stuck_download_fault.dart';
 import 'package:cupola/features/activity/presentation/activity_provider.dart'
     show connectionArrServiceProvider;
+import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/home/data/home_live.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_provider.dart';
 import 'package:cupola/features/services/domain/dashboard_decision.dart';
@@ -71,7 +72,7 @@ mixin StuckActionTaker<T extends ConsumerStatefulWidget> on ConsumerState<T> {
           title: ask.title,
           message: ask.message,
           confirmLabel: ask.confirm,
-          icon: Icons.delete_outline_rounded,
+          icon: Symbols.delete_rounded,
         );
         if (!answer.confirmed || !mounted) return;
         await _write(
@@ -111,6 +112,10 @@ mixin StuckActionTaker<T extends ConsumerStatefulWidget> on ConsumerState<T> {
               ref
                   .read(transmissionClientForProvider(torrent.instanceId))
                   .reannounce([torrent.id]),
+            ServiceKey.deluge =>
+              ref.read(delugeClientForProvider(torrent.instanceId)).reannounce([
+                torrent.id,
+              ]),
             _ =>
               ref
                   .read(qbittorrentServiceForProvider(torrent.instanceId))

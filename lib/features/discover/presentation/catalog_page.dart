@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -227,12 +228,12 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
         ? math.min(box.maxWidth, AppBreakpoints.contentWell)
         : box.maxWidth;
     final side = (box.maxWidth - well) / 2;
-    final gutter = side + AppSpacing.lg;
-    final inner = well - 2 * AppSpacing.lg;
+    final gutter = side + AppSpacing.gutter;
+    final inner = well - 2 * AppSpacing.gutter;
     final columns = MediaGrid.columnsFor(inner, 3);
     final tileWidth = (inner - (columns - 1) * AppSpacing.gridGap) / columns;
     final bottom = math.max(
-      AppSpacing.xxxl,
+      AppSpacing.x4l,
       FloatingNavBarMetrics.getScrollViewBottomPadding(context),
     );
     final count = catalogCountPhrase(_totalResults);
@@ -248,7 +249,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
             SliverPadding(
               padding: EdgeInsets.fromLTRB(
                 gutter,
-                top + AppSpacing.md,
+                top + AppSpacing.l,
                 gutter,
                 0,
               ),
@@ -263,7 +264,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
               ),
             ),
             SliverPadding(
-              padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, 0),
+              padding: EdgeInsets.fromLTRB(gutter, AppSpacing.l, gutter, 0),
               sliver: PagingListener<int, MediaPreview>(
                 controller: _paging,
                 builder: (context, state, fetchNextPage) =>
@@ -277,7 +278,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
                           tileWidth,
                         ),
                         crossAxisSpacing: AppSpacing.gridGap,
-                        mainAxisSpacing: AppSpacing.lg,
+                        mainAxisSpacing: AppSpacing.gutter,
                       ),
                       builderDelegate: PagedChildBuilderDelegate<MediaPreview>(
                         // A first page Seerr did not give is a failure in its
@@ -310,7 +311,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
             SliverPadding(
               padding: EdgeInsets.fromLTRB(
                 gutter,
-                AppSpacing.lg,
+                AppSpacing.gutter,
                 gutter,
                 bottom,
               ),
@@ -352,7 +353,7 @@ class _Head extends ConsumerWidget {
       children: [
         // The back plate floats here, pinned (`MediaPinnedPlates`).
         const SizedBox(height: MediaPinnedPlates.reserve),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         Semantics(
           header: true,
           child: Text(
@@ -394,7 +395,7 @@ class _Controls extends ConsumerWidget {
         SelectionPill(
           label: query.sort.label,
           selected: false,
-          trailing: Icons.expand_more_rounded,
+          trailing: Symbols.expand_more_rounded,
           onTap: () => _pickSort(context),
         ),
       if (query.base == CatalogBase.trending)
@@ -410,7 +411,7 @@ class _Controls extends ConsumerWidget {
               ? 'Decade'
               : decadeLabel(query.decadeFilter!),
           selected: query.decadeFilter != null,
-          trailing: Icons.expand_more_rounded,
+          trailing: Symbols.expand_more_rounded,
           onTap: () => _pickDecade(context),
         ),
       if (query.filters)
@@ -430,7 +431,7 @@ class _Controls extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         if (query.kinds.isNotEmpty)
           SelectionPills<CatalogKind>(
             values: query.kinds,
@@ -446,7 +447,7 @@ class _Controls extends ConsumerWidget {
               children: [
                 for (final pill in pills)
                   Padding(
-                    padding: const EdgeInsets.only(right: AppSpacing.sm),
+                    padding: const EdgeInsets.only(right: AppSpacing.m),
                     child: pill,
                   ),
               ],
@@ -505,7 +506,7 @@ class _Nothing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.x3l),
       child: Text(
         // With the switch on, an empty page can be one the server holds
         // whole, which is not a catalogue with nothing in it.

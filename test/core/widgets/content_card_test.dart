@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/content_card.dart';
 
@@ -11,7 +12,7 @@ void main() {
       );
 
       expect(find.byType(ContentCard), findsOneWidget);
-      expect(find.byIcon(Icons.movie_outlined), findsOneWidget);
+      expect(find.byIcon(Symbols.movie_rounded), findsOneWidget);
     });
 
     testWidgets('renders placeholder when imageUrl is empty', (tester) async {
@@ -22,7 +23,7 @@ void main() {
       );
 
       expect(find.byType(ContentCard), findsOneWidget);
-      expect(find.byIcon(Icons.movie_outlined), findsOneWidget);
+      expect(find.byIcon(Symbols.movie_rounded), findsOneWidget);
     });
 
     testWidgets('renders badge when provided', (tester) async {
@@ -67,9 +68,12 @@ void main() {
         ),
       );
 
-      final decoration = container.decoration as BoxDecoration?;
-      // AppRadius.borderRadiusMd: the control radius, 14, which is a poster's corner.
-      expect(decoration?.borderRadius, BorderRadius.circular(14));
+      final decoration = container.decoration as ShapeDecoration?;
+      // AppRadius.borderRadiusPoster: 14, a poster's corner, continuous.
+      expect(
+        (decoration?.shape as RoundedSuperellipseBorder?)?.borderRadius,
+        BorderRadius.circular(14),
+      );
     });
 
     Widget tile(Widget card) => MaterialApp(
@@ -91,13 +95,13 @@ void main() {
       final well = tester.widget<Container>(
         find
             .ancestor(
-              of: find.byIcon(Icons.movie_outlined),
+              of: find.byIcon(Symbols.movie_rounded),
               matching: find.byType(Container),
             )
             .first,
       );
       expect(well.color, AppColors.plateSurface);
-      final glyph = tester.widget<Icon>(find.byIcon(Icons.movie_outlined));
+      final glyph = tester.widget<Icon>(find.byIcon(Symbols.movie_rounded));
       expect(glyph.color, AppColors.plateDimInk);
     });
 

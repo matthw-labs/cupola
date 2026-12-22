@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -291,7 +292,7 @@ class _ConnectionAccessFieldsState extends State<ConnectionAccessFields> {
     return Row(
       children: [
         const SettingsSectionLabel('Access'),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.m),
         Expanded(
           child: Text(
             AccessKind.none.label,
@@ -302,7 +303,7 @@ class _ConnectionAccessFieldsState extends State<ConnectionAccessFields> {
         ),
         TextButton.icon(
           onPressed: () => setState(() => _opened = true),
-          icon: const Icon(Icons.expand_more_rounded),
+          icon: const Icon(Symbols.expand_more_rounded),
           iconAlignment: IconAlignment.end,
           label: Text('Change', semanticsLabel: widget.changeLabel),
         ),
@@ -314,7 +315,7 @@ class _ConnectionAccessFieldsState extends State<ConnectionAccessFields> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       const SettingsSectionLabel('Access'),
-      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(height: AppSpacing.m),
       // Wrapped, never scrolled: a choice cut off at the edge of a phone
       // is a choice the user cannot see.
       SelectionPills<AccessKind>.wrap(
@@ -353,7 +354,7 @@ class _ConnectionAccessFieldsState extends State<ConnectionAccessFields> {
         _access.cloudflareId.text.trim().isNotEmpty ||
         _access.cloudflareSecret.text.trim().isNotEmpty;
     return [
-      const SizedBox(height: AppSpacing.md),
+      const SizedBox(height: AppSpacing.l),
       _field(
         context,
         AccessField(
@@ -366,7 +367,7 @@ class _ConnectionAccessFieldsState extends State<ConnectionAccessFields> {
               : null,
         ),
       ),
-      const SizedBox(height: AppSpacing.lg),
+      const SizedBox(height: AppSpacing.gutter),
       _secretField(
         context,
         controller: _access.cloudflareSecret,
@@ -388,7 +389,7 @@ class _ConnectionAccessFieldsState extends State<ConnectionAccessFields> {
         _access.proxyUsername.text.trim().isNotEmpty ||
         _access.proxyPassword.text.isNotEmpty;
     return [
-      const SizedBox(height: AppSpacing.md),
+      const SizedBox(height: AppSpacing.l),
       // "Proxy" in both labels: a service that signs in with a username and
       // a password of its own shows that pair above these.
       _field(
@@ -400,7 +401,7 @@ class _ConnectionAccessFieldsState extends State<ConnectionAccessFields> {
               started() ? proxyUsernameProblem((value ?? '').trim()) : null,
         ),
       ),
-      const SizedBox(height: AppSpacing.lg),
+      const SizedBox(height: AppSpacing.gutter),
       _secretField(
         context,
         controller: _access.proxyPassword,
@@ -413,15 +414,15 @@ class _ConnectionAccessFieldsState extends State<ConnectionAccessFields> {
     final headers = _access.headers;
     return [
       for (final (index, header) in headers.indexed) ...[
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         _headerRow(context, index, header, headers),
       ],
-      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(height: AppSpacing.m),
       Align(
         alignment: AlignmentDirectional.centerStart,
         child: TextButton.icon(
           onPressed: _access.addHeader,
-          icon: const Icon(Icons.add_rounded),
+          icon: const Icon(Symbols.add_rounded),
           label: const Text('Add a header'),
         ),
       ),
@@ -475,7 +476,7 @@ class _ConnectionAccessFieldsState extends State<ConnectionAccessFields> {
             IconButton(
               onPressed: () => _access.removeHeader(index),
               icon: const Icon(
-                Icons.remove_circle_rounded,
+                Symbols.remove_circle_rounded,
                 size: DesignTokens.sizeIcon,
               ),
               tooltip: 'Remove header',
@@ -493,7 +494,7 @@ class _ConnectionAccessFieldsState extends State<ConnectionAccessFields> {
               ),
             ],
           ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         _secretField(
           context,
           controller: header.value,
@@ -545,7 +546,7 @@ class _ConnectionAccessFieldsState extends State<ConnectionAccessFields> {
           : IconButton(
               onPressed: field.onPaste,
               icon: const Icon(
-                Icons.content_paste_rounded,
+                Symbols.content_paste_rounded,
                 size: DesignTokens.sizeIcon,
               ),
               tooltip: 'Paste',

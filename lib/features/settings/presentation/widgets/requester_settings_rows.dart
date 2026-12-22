@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -20,7 +21,7 @@ import 'package:cupola/features/settings/presentation/widgets/settings_section_l
 /// asks, and the players she watches with when she set one up herself.
 ///
 /// It takes the place of the operator's connections card. She runs nothing,
-/// so a count of services set up out of nineteen is not a fact about her;
+/// so a count of services set up out of so many is not a fact about her;
 /// the one thing that can be wrong for her is the session, and it reads here
 /// as it does on the Home: `You were signed out`, blue.
 class RequesterAccountCard extends ConsumerWidget {
@@ -45,7 +46,7 @@ class RequesterAccountCard extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SettingsSectionLabel('Account'),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         SettingsGroupCard(
           children: [
             for (final connection in connections)
@@ -98,7 +99,7 @@ class _AccountRow extends ConsumerWidget {
               style: AppType.row.copyWith(color: colorScheme.onSurface),
             )
           : Icon(
-              signedIn ? Icons.person_rounded : Icons.logout_rounded,
+              signedIn ? Symbols.person_rounded : Symbols.logout_rounded,
               size: DesignTokens.sizeIcon,
             ),
       title: line,
@@ -147,7 +148,7 @@ class SetUpAServiceRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SettingsCard.grouped(
-      leading: const Icon(Icons.add_rounded, size: DesignTokens.sizeIcon),
+      leading: const Icon(Symbols.add_rounded, size: DesignTokens.sizeIcon),
       title: 'Set up a service',
       subtitle: 'For a server you run yourself',
       accentColor: Theme.of(context).colorScheme.onSurfaceVariant,

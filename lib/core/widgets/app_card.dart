@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:cupola/core/app_elevation.dart';
 import 'package:cupola/core/app_gradients.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -64,7 +65,7 @@ class AppCard extends StatelessWidget {
   /// How a press is acknowledged. Ignored when [onTap] is null.
   final AppCardPressFeedback pressFeedback;
 
-  /// Optional padding override (defaults to AppSpacing.lg)
+  /// Optional padding override (defaults to AppSpacing.gutter)
   final EdgeInsetsGeometry? padding;
 
   /// Optional border radius override
@@ -250,7 +251,7 @@ class AppCard extends StatelessWidget {
     // `line.hair` edge, lifted softly on paper and flat in the dark room
     // (`level1` is 0 there). It drew 14 with no edge.
     final effectiveBorderRadius = borderRadius ?? AppRadius.borderRadiusSlab;
-    final effectivePadding = padding ?? const EdgeInsets.all(AppSpacing.lg);
+    final effectivePadding = padding ?? const EdgeInsets.all(AppSpacing.gutter);
     final hair = CupolaRoom.of(context).hair;
 
     // Determine styling based on variant
@@ -316,7 +317,7 @@ class AppCard extends StatelessWidget {
       // costs no layout, where the untappable branch's `BoxDecoration.border`
       // insets its child 1px per side. Keeping the Material means a card does
       // not change interior height when it gains or loses an `onTap`.
-      final shape = RoundedRectangleBorder(
+      final shape = RoundedSuperellipseBorder(
         borderRadius: effectiveBorderRadius,
         side: edge,
       );
@@ -350,9 +351,11 @@ class AppCard extends StatelessWidget {
       final Widget body = shadows == null
           ? material
           : DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: effectiveBorderRadius,
-                boxShadow: shadows,
+              decoration: ShapeDecoration(
+                shadows: shadows,
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: effectiveBorderRadius,
+                ),
               ),
               child: material,
             );
@@ -379,14 +382,16 @@ class AppCard extends StatelessWidget {
     // tappable branch's shape, the stroke costs no layout.
     return _spoken(
       Container(
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: bgColor,
-          borderRadius: effectiveBorderRadius,
-          boxShadow: shadows,
+          shadows: shadows,
+          shape: RoundedSuperellipseBorder(borderRadius: effectiveBorderRadius),
         ),
-        foregroundDecoration: BoxDecoration(
-          borderRadius: effectiveBorderRadius,
-          border: Border.fromBorderSide(edge),
+        foregroundDecoration: ShapeDecoration(
+          shape: RoundedSuperellipseBorder(
+            borderRadius: effectiveBorderRadius,
+            side: edge,
+          ),
         ),
         clipBehavior: glow != null ? Clip.antiAlias : Clip.none,
         child: wrapWithGlow(Padding(padding: effectivePadding, child: child)),
@@ -530,9 +535,11 @@ class SettingsCard extends StatelessWidget {
             child: Container(
               width: 36,
               height: 36,
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: leadingTheme.softContainer,
-                borderRadius: AppRadius.borderRadiusSm,
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: AppRadius.borderRadiusChip,
+                ),
               ),
               child: IconTheme(
                 data: IconThemeData(
@@ -543,7 +550,7 @@ class SettingsCard extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: AppSpacing.lg),
+          const SizedBox(width: AppSpacing.gutter),
         ],
         Expanded(
           child: ExcludeSemantics(
@@ -556,7 +563,7 @@ class SettingsCard extends StatelessWidget {
                   style: theme.textTheme.bodyLarge!.weight(FontWeight.w600),
                 ),
                 if (subtitle != null) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpacing.x2s),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -585,12 +592,12 @@ class SettingsCard extends StatelessWidget {
         // `trailing` is the one slot that can hold a control: a delete button,
         // say; so it is the one slot this row does not silence.
         if (trailing != null) ...[
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           trailing!,
         ] else if (onTap != null) ...[
           ExcludeSemantics(
             child: Icon(
-              Icons.chevron_right_rounded,
+              Symbols.chevron_right_rounded,
               color: colorScheme.onSurfaceVariant,
               size: DesignTokens.sizeIcon,
             ),
@@ -601,8 +608,8 @@ class SettingsCard extends StatelessWidget {
 
     final paddedRow = Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.md,
+        horizontal: AppSpacing.gutter,
+        vertical: AppSpacing.l,
       ),
       child: row,
     );
@@ -645,12 +652,12 @@ class SettingsGroupCard extends StatelessWidget {
 
   /// Rows that lead with a glyph in its well (`SettingsCard`).
   const SettingsGroupCard({super.key, required this.children})
-    : _dividerIndent = AppSpacing.lg + 36 + AppSpacing.lg;
+    : _dividerIndent = AppSpacing.gutter + 36 + AppSpacing.gutter;
 
   /// Rows with no glyph (`SettingsChoiceRow`): the hairline starts where
   /// their words do, not under a well that is not there.
   const SettingsGroupCard.choices({super.key, required this.children})
-    : _dividerIndent = AppSpacing.lg;
+    : _dividerIndent = AppSpacing.gutter;
 
   @override
   Widget build(BuildContext context) {
@@ -660,9 +667,9 @@ class SettingsGroupCard extends StatelessWidget {
       padding: EdgeInsets.zero,
       backgroundColor: colorScheme.surfaceContainer,
       borderColor: colorScheme.outlineVariant,
-      borderRadius: AppRadius.borderRadiusLg,
-      child: ClipRRect(
-        borderRadius: AppRadius.borderRadiusLg,
+      borderRadius: AppRadius.borderRadiusButton,
+      child: ClipRSuperellipse(
+        borderRadius: AppRadius.borderRadiusButton,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

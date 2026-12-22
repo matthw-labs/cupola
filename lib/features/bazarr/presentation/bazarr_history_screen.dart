@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -254,7 +255,7 @@ class _BazarrHistoryScreenState extends ConsumerState<BazarrHistoryScreen> {
     if (items.isEmpty) {
       return AppEmptyStatePage(
         emptyState: AppEmptyState(
-          icon: Icons.subtitles_off_rounded,
+          icon: Symbols.subtitles_off_rounded,
           title: 'No subtitle history',
           message: 'Bazarr has no $_emptyLabel to show.',
         ),
@@ -266,13 +267,13 @@ class _BazarrHistoryScreenState extends ConsumerState<BazarrHistoryScreen> {
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg + ServiceTabWell.insetOf(context),
-          AppSpacing.sm,
-          AppSpacing.lg + ServiceTabWell.insetOf(context),
+          AppSpacing.gutter + ServiceTabWell.insetOf(context),
+          AppSpacing.m,
+          AppSpacing.gutter + ServiceTabWell.insetOf(context),
           FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
         itemCount: items.length + 1,
-        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.m),
         itemBuilder: (context, index) {
           if (index == items.length) {
             return _footer(failedSources.toList(), items.length);
@@ -290,7 +291,7 @@ class _BazarrHistoryScreenState extends ConsumerState<BazarrHistoryScreen> {
       return sum == null || sourceTotal == null ? null : sum + sourceTotal;
     });
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
       child: Column(
         children: [
           if (failedSources.isNotEmpty)
@@ -312,7 +313,7 @@ class _BazarrHistoryScreenState extends ConsumerState<BazarrHistoryScreen> {
             ),
           ),
           if (canLoadMore) ...[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             OutlinedButton.icon(
               onPressed: _loadingMore ? null : _loadMore,
               icon: _loadingMore
@@ -321,7 +322,7 @@ class _BazarrHistoryScreenState extends ConsumerState<BazarrHistoryScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(
-                      Icons.expand_more_rounded,
+                      Symbols.expand_more_rounded,
                       size: DesignTokens.sizeIcon,
                     ),
               label: const Text('Load more'),
@@ -365,17 +366,17 @@ class _BazarrHistoryRow extends StatelessWidget {
       label: spoken,
       child: ExcludeSemantics(
         child: AppCard.outlined(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.l),
           child: Row(
             children: [
               Icon(
                 item.kind == BazarrHistoryKind.episode
-                    ? Icons.tv_rounded
-                    : Icons.movie_rounded,
+                    ? Symbols.tv_rounded
+                    : Symbols.movie_rounded,
                 color: color,
                 size: DesignTokens.sizeIcon,
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -400,7 +401,7 @@ class _BazarrHistoryRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Text(
                 item.action.label,
                 style: theme.textTheme.labelSmall

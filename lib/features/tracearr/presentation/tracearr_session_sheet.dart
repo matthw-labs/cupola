@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -52,7 +53,7 @@ Future<void> showTracearrSession(
       tracearrPersonOf(session.person),
       session.device.name,
     ]),
-    icon: Icons.play_circle_outline_rounded,
+    icon: Symbols.play_circle_rounded,
     headerTrailing: ServiceOverviewArt(
       posterUrl: poster?.toString(),
       title: tracearrMediaTitleOf(session.media),
@@ -60,10 +61,10 @@ Future<void> showTracearrSession(
     ),
     initialSize: 0.7,
     bodyPadding: const EdgeInsets.fromLTRB(
-      AppSpacing.lg,
+      AppSpacing.gutter,
       0,
-      AppSpacing.lg,
-      AppSpacing.lg,
+      AppSpacing.gutter,
+      AppSpacing.gutter,
     ),
     builder: (sheet, scroll) => SingleChildScrollView(
       controller: scroll,
@@ -135,7 +136,7 @@ class TracearrSessionBody extends ConsumerWidget {
           if (group.heading case final heading?)
             MediaHeading(heading)
           else if (index > 0)
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
           MediaGroup(
             children: [
               for (final fact in group.rows)
@@ -152,13 +153,13 @@ class TracearrSessionBody extends ConsumerWidget {
               if (host.mounted) host.openMedia(key);
             },
             icon: const Icon(
-              Icons.open_in_new_rounded,
+              Symbols.open_in_new_rounded,
               size: DesignTokens.sizeIcon,
             ),
             label: const Text('Open title'),
           ),
         if (personId != null) ...[
-          if (key != null) const SizedBox(height: AppSpacing.sm),
+          if (key != null) const SizedBox(height: AppSpacing.m),
           OutlinedButton.icon(
             style: _outlined(context),
             onPressed: () {
@@ -166,14 +167,14 @@ class TracearrSessionBody extends ConsumerWidget {
               if (host.mounted) openTracearrPerson(host, personId);
             },
             icon: const Icon(
-              Icons.person_outline_rounded,
+              Symbols.person_rounded,
               size: DesignTokens.sizeIcon,
             ),
             label: Text('Go to $who'),
           ),
         ],
         if (canStop) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           OutlinedButton.icon(
             style: _outlined(context),
             onPressed: () {
@@ -183,7 +184,7 @@ class TracearrSessionBody extends ConsumerWidget {
               }
             },
             icon: const Icon(
-              Icons.stop_circle_outlined,
+              Symbols.stop_circle_rounded,
               size: DesignTokens.sizeIcon,
             ),
             label: const Text('Stop stream'),
@@ -235,7 +236,7 @@ class _Fact extends StatelessWidget {
               final fits =
                   !mediaStacked(context) &&
                   widthOf(label, labelStyle) +
-                          AppSpacing.lg +
+                          AppSpacing.gutter +
                           widthOf(value, valueStyle) <=
                       constraints.maxWidth;
               final name = Text(label, style: labelStyle);
@@ -244,7 +245,7 @@ class _Fact extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     name,
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.x2s),
                     Text(value, style: valueStyle),
                   ],
                 );
@@ -254,7 +255,7 @@ class _Fact extends StatelessWidget {
                 textBaseline: TextBaseline.alphabetic,
                 children: [
                   name,
-                  const SizedBox(width: AppSpacing.lg),
+                  const SizedBox(width: AppSpacing.gutter),
                   Expanded(
                     child: Text(
                       value,

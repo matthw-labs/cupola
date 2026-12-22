@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cupola/core/generated/design_tokens.g.dart';
+import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/connection_badge.dart';
 
@@ -26,10 +26,10 @@ void main() {
         matching: find.byType(Container),
       ),
     );
-    final decoration = box.decoration! as BoxDecoration;
+    final decoration = box.decoration! as ShapeDecoration;
     expect(
-      decoration.borderRadius,
-      BorderRadius.circular(DesignTokens.radiusXs2),
+      (decoration.shape as RoundedSuperellipseBorder).borderRadius,
+      BorderRadius.circular(AppRadius.thumb),
     );
   });
 }

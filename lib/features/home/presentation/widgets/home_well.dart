@@ -20,7 +20,7 @@ class HomeWell extends InheritedWidget {
 
   /// A shelf's inset: the page's gutter plus the column's margin.
   static double shelfInsetOf(BuildContext context) =>
-      AppSpacing.lg + insetOf(context);
+      AppSpacing.gutter + insetOf(context);
 
   /// [child] in the column.
   static Widget column(BuildContext context, Widget child) {

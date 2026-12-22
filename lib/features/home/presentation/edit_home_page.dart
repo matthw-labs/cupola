@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -59,14 +60,14 @@ class _EditHomePageState extends ConsumerState<EditHomePage> {
             child: ListView(
               padding: EdgeInsets.fromLTRB(
                 AppSpacing.gutter,
-                MediaQuery.paddingOf(context).top + AppSpacing.sm,
+                MediaQuery.paddingOf(context).top + AppSpacing.m,
                 AppSpacing.gutter,
                 FloatingNavBarMetrics.getScrollViewBottomPadding(context),
               ),
               children: [
                 // The back plate floats here, pinned (`MediaPinnedPlates`).
                 const SizedBox(height: MediaPinnedPlates.reserve),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.l),
                 Semantics(
                   header: true,
                   child: Text(
@@ -75,12 +76,12 @@ class _EditHomePageState extends ConsumerState<EditHomePage> {
                     style: AppType.room.copyWith(color: room.ink),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
                 Text(
                   _intro(layout.audience),
                   style: AppType.body.copyWith(color: room.inkSecondary),
                 ),
-                const SizedBox(height: AppSpacing.scaleXl),
+                const SizedBox(height: AppSpacing.xl),
                 _Group(
                   label: 'Modules, in order',
                   children: [
@@ -90,7 +91,9 @@ class _EditHomePageState extends ConsumerState<EditHomePage> {
                       buildDefaultDragHandles: false,
                       proxyDecorator: (child, index, animation) => Material(
                         color: room.raised,
-                        borderRadius: BorderRadius.circular(AppRadius.group),
+                        shape: RoundedSuperellipseBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.group),
+                        ),
                         elevation: 6,
                         child: child,
                       ),
@@ -116,14 +119,14 @@ class _EditHomePageState extends ConsumerState<EditHomePage> {
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
                 Text(
                   'Hold a handle and drag, or tap it and use the arrows. '
                   'With ${_screenReader()}: Move up, Move down.',
                   style: AppType.caption.copyWith(color: room.inkSecondary),
                 ),
                 if (last.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.md),
+                  const SizedBox(height: AppSpacing.l),
                   _Group(
                     label: 'At the foot of Home',
                     children: [
@@ -136,7 +139,7 @@ class _EditHomePageState extends ConsumerState<EditHomePage> {
                     ],
                   ),
                 ],
-                const SizedBox(height: AppSpacing.scaleXl),
+                const SizedBox(height: AppSpacing.xl),
                 _ResetButton(
                   onPressed: layout.isDefault
                       ? null
@@ -145,7 +148,7 @@ class _EditHomePageState extends ConsumerState<EditHomePage> {
                           notifier.reset();
                         },
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.gutter),
                 Text(
                   _otherPerson(layout.audience),
                   style: AppType.meta.copyWith(color: room.inkSecondary),
@@ -209,13 +212,15 @@ class _Group extends StatelessWidget {
     return Semantics(
       container: true,
       label: label,
-      child: ClipRRect(
+      child: ClipRSuperellipse(
         borderRadius: BorderRadius.circular(AppRadius.group),
         child: DecoratedBox(
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: room.slab,
-            borderRadius: BorderRadius.circular(AppRadius.group),
-            border: Border.all(color: room.hair),
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(AppRadius.group),
+              side: BorderSide(color: room.hair),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -262,7 +267,7 @@ class _Words extends ConsumerWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(module.label, style: AppType.row.copyWith(color: room.ink)),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpacing.x2s),
           Text(
             ref.watch(_lineProvider(module)),
             style: AppType.meta.copyWith(color: room.inkSecondary),
@@ -322,9 +327,9 @@ class _ModuleRow extends ConsumerWidget {
         constraints: const BoxConstraints(minHeight: 64),
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.xs,
-          AppSpacing.sm,
-          AppSpacing.sm,
-          AppSpacing.sm,
+          AppSpacing.m,
+          AppSpacing.m,
+          AppSpacing.m,
         ),
         child: Row(
           children: [
@@ -340,12 +345,14 @@ class _ModuleRow extends ConsumerWidget {
                 excludeSemantics: true,
                 child: InkWell(
                   onTap: onLift,
-                  borderRadius: BorderRadius.circular(AppRadius.control),
+                  customBorder: RoundedSuperellipseBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.control),
+                  ),
                   child: SizedBox(
                     width: 44,
                     height: 44,
                     child: Icon(
-                      Icons.drag_indicator_rounded,
+                      Symbols.drag_indicator_rounded,
                       size: DesignTokens.sizeIcon,
                       color: room.inkSecondary,
                     ),
@@ -361,13 +368,13 @@ class _ModuleRow extends ConsumerWidget {
             ),
             if (lifted) ...[
               _Arrow(
-                icon: Icons.arrow_upward_rounded,
+                icon: Symbols.arrow_upward_rounded,
                 label: 'Move ${module.label} up',
                 onTap: canUp ? () => onMove(-1) : null,
               ),
-              const SizedBox(width: 2),
+              const SizedBox(width: AppSpacing.x2s),
               _Arrow(
-                icon: Icons.arrow_downward_rounded,
+                icon: Symbols.arrow_downward_rounded,
                 label: 'Move ${module.label} down',
                 onTap: canDown ? () => onMove(1) : null,
               ),
@@ -404,10 +411,10 @@ class _FootRow extends ConsumerWidget {
       constraints: const BoxConstraints(minHeight: 64),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.md,
-          AppSpacing.sm,
-          AppSpacing.sm,
-          AppSpacing.sm,
+          AppSpacing.l,
+          AppSpacing.m,
+          AppSpacing.m,
+          AppSpacing.m,
         ),
         child: Row(
           children: [
@@ -415,12 +422,12 @@ class _FootRow extends ConsumerWidget {
               width: 44,
               height: 44,
               child: Icon(
-                Icons.vertical_align_bottom_rounded,
+                Symbols.vertical_align_bottom_rounded,
                 size: DesignTokens.sizeIcon,
                 color: room.inkTertiary,
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Expanded(
               child: ExcludeSemantics(
                 child: _Words(module: module, dimmed: !on),
@@ -456,13 +463,13 @@ class _Arrow extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         color: room.fillControl,
-        shape: RoundedRectangleBorder(
+        shape: RoundedSuperellipseBorder(
           borderRadius: BorderRadius.circular(AppRadius.control),
           side: BorderSide(color: room.edge),
         ),
         child: InkWell(
           onTap: onTap,
-          customBorder: RoundedRectangleBorder(
+          customBorder: RoundedSuperellipseBorder(
             borderRadius: BorderRadius.circular(AppRadius.control),
           ),
           child: SizedBox(
@@ -493,7 +500,7 @@ class _ResetButton extends StatelessWidget {
       child: OutlinedButton.icon(
         onPressed: onPressed,
         icon: const Icon(
-          Icons.restart_alt_rounded,
+          Symbols.restart_alt_rounded,
           size: DesignTokens.sizeIcon,
         ),
         label: const Text('Reset to default'),

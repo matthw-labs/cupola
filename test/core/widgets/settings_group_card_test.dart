@@ -22,7 +22,7 @@ void main() {
   testWidgets('rows with a glyph: past the glyph\'s well', (tester) async {
     expect(
       await indentOf(tester, const SettingsGroupCard(children: rows)),
-      AppSpacing.lg + 36 + AppSpacing.lg,
+      AppSpacing.gutter + 36 + AppSpacing.gutter,
     );
   });
 
@@ -31,7 +31,7 @@ void main() {
   ) async {
     expect(
       await indentOf(tester, const SettingsGroupCard.choices(children: rows)),
-      AppSpacing.lg,
+      AppSpacing.gutter,
     );
   });
 }

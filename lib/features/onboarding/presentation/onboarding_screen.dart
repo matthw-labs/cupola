@@ -1236,7 +1236,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                                 collapsed: compact,
                                 child: Padding(
                                   padding: const EdgeInsets.only(
-                                    bottom: AppSpacing.md,
+                                    bottom: AppSpacing.l,
                                   ),
                                   child: OnboardingWalkSubject(
                                     service: service,

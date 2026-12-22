@@ -55,7 +55,7 @@ export const faq = {
   },
   apiKey: {
     q: 'Where do I find the API key?',
-    a: 'In the service\'s own web interface, usually under Settings, General. <a href="/services/">Each service\'s page</a> says exactly where, and so does the connection form. qBittorrent, Transmission, NZBGet, Dockge and Nginx Proxy Manager use your normal login instead.',
+    a: 'In the service\'s own web interface, usually under Settings, General. <a href="/services/">Each service\'s page</a> says exactly where, and so does the connection form. qBittorrent, Transmission, NZBGet, Dockge and Nginx Proxy Manager use your normal login instead, and Deluge the password of its web interface.',
   },
   discoverSeerr: {
     q: 'Do I need Seerr for Discover?',

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -98,8 +99,8 @@ class _ProwlarrTagSelectorState extends ConsumerState<ProwlarrTagSelector> {
           )
         else
           Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
+            spacing: AppSpacing.m,
+            runSpacing: AppSpacing.m,
             children: [
               for (final tag in tags)
                 _TagToggle(
@@ -109,7 +110,7 @@ class _ProwlarrTagSelectorState extends ConsumerState<ProwlarrTagSelector> {
                 ),
             ],
           ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         TextField(
           controller: _controller,
           textInputAction: TextInputAction.done,
@@ -120,7 +121,7 @@ class _ProwlarrTagSelectorState extends ConsumerState<ProwlarrTagSelector> {
             hintText: 'e.g. italian',
             suffixIcon: _creating
                 ? const Padding(
-                    padding: EdgeInsets.all(AppSpacing.md),
+                    padding: EdgeInsets.all(AppSpacing.l),
                     child: SizedBox(
                       width: 16,
                       height: 16,
@@ -129,7 +130,7 @@ class _ProwlarrTagSelectorState extends ConsumerState<ProwlarrTagSelector> {
                   )
                 : IconButton(
                     icon: const Icon(
-                      Icons.add_rounded,
+                      Symbols.add_rounded,
                       size: DesignTokens.sizeIcon,
                     ),
                     tooltip: 'Create tag',
@@ -160,20 +161,27 @@ class _TagToggle extends StatelessWidget {
       color: selected
           ? ServiceKey.prowlarr.accent.withValues(alpha: 0.16)
           : colorScheme.surfaceContainerHighest,
-      borderRadius: AppRadius.borderRadiusFull,
+      shape: RoundedSuperellipseBorder(
+        borderRadius: AppRadius.borderRadiusPill,
+      ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: AppRadius.borderRadiusFull,
+        customBorder: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusPill,
+        ),
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
+            horizontal: AppSpacing.l,
+            vertical: AppSpacing.m,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                selected ? Icons.check_circle_rounded : Icons.circle_outlined,
+                selected
+                    ? Symbols.check_circle_rounded
+                    : Symbols.circle_rounded,
+                fill: selected ? 1 : 0,
                 size: DesignTokens.sizeIconXxs,
                 color: selected
                     ? colorScheme.onSurface

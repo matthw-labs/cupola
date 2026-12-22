@@ -23,7 +23,7 @@ Widget _row(String title, Widget name) => Builder(
   builder: (context) {
     final theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.l),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainer,
         borderRadius: BorderRadius.circular(12),
@@ -52,11 +52,11 @@ void main() {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _row('Severance · S2 E5', const MachineName.release(_release)),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             _row('Avengers: Endgame (2019)', const MachineName.file(_file)),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             _row('Spring (2019)', const MachineName.file(_shortFile)),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             _row('Which episode?', const MachineName.fileTitle(_file)),
           ],
         ),
@@ -69,7 +69,7 @@ void main() {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _row('Severance · S2 E5', const MachineName.release(_release)),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             _row('Avengers: Endgame (2019)', const MachineName.file(_file)),
           ],
         ),
@@ -110,9 +110,9 @@ void main() {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             MachineName.release(_release),
-            SizedBox(height: AppSpacing.sm),
+            SizedBox(height: AppSpacing.m),
             MachineName.file(_file),
-            SizedBox(height: AppSpacing.sm),
+            SizedBox(height: AppSpacing.m),
             MachineName.fileLead(_renamed),
             MachineName.releaseInFull(_scene, caption: 'Released as'),
           ],

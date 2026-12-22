@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/status/media_status.dart';
@@ -52,7 +53,7 @@ ServiceInstance _instance(ServiceKey service) => ServiceInstance(
 ServiceSignal _signal(
   String label,
   String value, {
-  IconData icon = Icons.circle,
+  IconData icon = Symbols.circle_rounded,
 }) => ServiceSignal(
   label: label,
   value: value,
@@ -72,34 +73,34 @@ final _mixed = _Household(
   ],
   figures: {
     ServiceKey.radarr: ServiceSignalPair(
-      primary: _signal('movies', '3,412', icon: Icons.movie_rounded),
+      primary: _signal('movies', '3,412', icon: Symbols.movie_rounded),
       secondary: _signal(
         'missing',
         '2,546',
-        icon: Icons.report_gmailerrorred_rounded,
+        icon: Symbols.report_gmailerrorred_rounded,
       ),
     ),
     ServiceKey.sonarr: ServiceSignalPair(
-      primary: _signal('series', '33', icon: Icons.tv_rounded),
+      primary: _signal('series', '33', icon: Symbols.tv_rounded),
       secondary: _signal(
         'missing episodes',
         '2,546',
-        icon: Icons.report_gmailerrorred_rounded,
+        icon: Symbols.report_gmailerrorred_rounded,
       ),
     ),
     ServiceKey.lidarr: ServiceSignalPair(
-      primary: _signal('artists', '48', icon: Icons.person_rounded),
+      primary: _signal('artists', '48', icon: Symbols.person_rounded),
       secondary: _signal(
         'missing track',
         '1',
-        icon: Icons.report_gmailerrorred_rounded,
+        icon: Symbols.report_gmailerrorred_rounded,
       ),
     ),
     ServiceKey.qbittorrent: ServiceSignalPair(
       primary: _signal(
         'incoming',
         formatSpeed(13002342),
-        icon: Icons.download_rounded,
+        icon: Symbols.download_rounded,
       ),
     ),
   },
@@ -123,7 +124,7 @@ final _everyService = _Household(
   figures: {
     for (final service in ServiceKey.values)
       service: ServiceSignalPair(
-        primary: _signal('items', '1,204', icon: Icons.circle),
+        primary: _signal('items', '1,204', icon: Symbols.circle_rounded),
       ),
   },
   silent: const {},
@@ -139,7 +140,7 @@ class _ReadoutPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const Scaffold(
     body: SingleChildScrollView(
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.m),
       child: ServiceMatrix(),
     ),
   );

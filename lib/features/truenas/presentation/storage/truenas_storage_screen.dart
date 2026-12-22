@@ -4,6 +4,7 @@ import 'package:cupola/core/utils/percent_format.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
@@ -18,6 +19,7 @@ import 'package:cupola/features/truenas/presentation/storage/truenas_storage_pro
 import 'package:cupola/features/truenas/presentation/widgets/truenas_async_body.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
 import 'package:cupola/features/services/presentation/service_tab_well.dart';
+import 'package:cupola/core/app_radius.dart';
 
 class TrueNasStorageScreen extends ConsumerWidget {
   const TrueNasStorageScreen({super.key});
@@ -33,22 +35,22 @@ class TrueNasStorageScreen extends ConsumerWidget {
         onRetry: () => ref.invalidate(truenasPoolsProvider),
         data: (data) => data.isEmpty
             ? const AppEmptyState(
-                icon: Icons.dns_rounded,
+                icon: Symbols.dns_rounded,
                 title: 'No pools',
                 message: 'This system has no storage pools.',
               )
             : ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: EdgeInsets.fromLTRB(
-                  AppSpacing.lg + ServiceTabWell.insetOf(context),
-                  AppSpacing.md,
-                  AppSpacing.lg + ServiceTabWell.insetOf(context),
+                  AppSpacing.gutter + ServiceTabWell.insetOf(context),
+                  AppSpacing.l,
+                  AppSpacing.gutter + ServiceTabWell.insetOf(context),
                   FloatingNavBarMetrics.getScrollViewBottomPadding(context),
                 ),
                 children: [
                   for (final pool in data)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                      padding: const EdgeInsets.only(bottom: AppSpacing.m),
                       child: _PoolCard(pool: pool),
                     ),
                 ],
@@ -87,13 +89,15 @@ class _PoolCard extends StatelessWidget {
             Row(
               children: [
                 Icon(
-                  pool.sound ? Icons.check_circle_rounded : Icons.error_rounded,
+                  pool.sound
+                      ? Symbols.check_circle_rounded
+                      : Symbols.error_rounded,
                   size: DesignTokens.sizeIcon,
                   color: pool.sound
                       ? statusToneColor(colorScheme, StatusTone.success)
                       : warning,
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 Expanded(
                   child: Text(
                     pool.name,
@@ -108,16 +112,16 @@ class _PoolCard extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 Icon(
-                  Icons.chevron_right_rounded,
+                  Symbols.chevron_right_rounded,
                   size: DesignTokens.sizeIcon,
                   color: colorScheme.onSurfaceVariant,
                 ),
               ],
             ),
             if (used != null) ...[
-              const SizedBox(height: AppSpacing.sm),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(3),
+              const SizedBox(height: AppSpacing.m),
+              ClipRSuperellipse(
+                borderRadius: BorderRadius.circular(AppRadius.hair),
                 child: LinearProgressIndicator(
                   value: used,
                   minHeight: 6,

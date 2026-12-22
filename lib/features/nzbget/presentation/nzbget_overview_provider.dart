@@ -35,6 +35,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/providers/provider_retry.dart';
 import 'package:cupola/core/models/service_kpi.dart';
@@ -72,24 +73,24 @@ const int nzbgetHistoryTodayLimit = 3;
 /// these amber would be the backlog mistake in its download-client form.
 enum NzbgetGroupState {
   /// Bytes are moving. Blue: activity, not alarm.
-  downloading(StatusTone.info, Icons.south_rounded),
+  downloading(StatusTone.info, Symbols.south_rounded),
 
   /// NZBGet is fetching the NZB file itself, before any article.
-  fetching(StatusTone.info, Icons.cloud_download_rounded),
+  fetching(StatusTone.info, Symbols.cloud_download_rounded),
 
   /// Par-check, repair, unpack, move, script. Still work in progress.
-  postProcessing(StatusTone.info, Icons.build_rounded),
+  postProcessing(StatusTone.info, Symbols.build_rounded),
 
   /// The user paused this job. Deliberate, therefore neutral: pausing is the
   /// client obeying, not a condition to fix.
-  paused(StatusTone.neutral, Icons.pause_circle_outline_rounded),
+  paused(StatusTone.neutral, Symbols.pause_circle_rounded),
 
   /// Waiting its turn.
-  queued(StatusTone.info, Icons.schedule_rounded),
+  queued(StatusTone.info, Symbols.schedule_rounded),
 
   /// A status this app has not met. Neutral rather than a guess, and
   /// [nzbgetGroupStageLabel] still prints NZBGet's own word for it.
-  unknown(StatusTone.neutral, Icons.inventory_2_outlined);
+  unknown(StatusTone.neutral, Symbols.inventory_2_rounded);
 
   const NzbgetGroupState(this.tone, this.icon);
 

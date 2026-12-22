@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -108,7 +109,7 @@ class _ManualImportLocateScreenState
                 'minutes.',
           ),
           Padding(
-            padding: const EdgeInsets.only(left: AppSpacing.lg),
+            padding: const EdgeInsets.only(left: AppSpacing.gutter),
             child: Row(
               children: [
                 ImportSecondaryButton(
@@ -118,7 +119,7 @@ class _ManualImportLocateScreenState
                 Expanded(
                   child: ImportPrimaryButton(
                     service: widget.service,
-                    icon: Icons.radar_rounded,
+                    icon: Symbols.radar_rounded,
                     label: selectedFolder == null
                         ? 'Choose a folder'
                         : 'Scan "${manualImportPathName(selectedFolder)}"',
@@ -170,14 +171,14 @@ class _LocateBody extends ConsumerWidget {
       // able to scroll.
       return AppEmptyStatePage(
         emptyState: AppEmptyState(
-          icon: Icons.cloud_off_rounded,
+          icon: Symbols.cloud_off_rounded,
           title: 'Manual import unavailable',
           message: state.error,
           accentColor: service.accent,
           action: FilledButton.tonalIcon(
             onPressed: onRetry,
             icon: const Icon(
-              Icons.refresh_rounded,
+              Symbols.refresh_rounded,
               size: DesignTokens.sizeIcon,
             ),
             label: const Text('Retry'),
@@ -211,7 +212,7 @@ class _LocateBody extends ConsumerWidget {
           const _DirectorySkeleton()
         else
           _DirectoryCard(service: service, state: state),
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.x2l),
       ],
     );
   }
@@ -233,17 +234,17 @@ class _RootFolderRail extends ConsumerWidget {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.md,
+        AppSpacing.gutter,
+        AppSpacing.l,
       ),
       child: Row(
         children: [
           for (final path in state.downloadFolders) ...[
             _FolderShortcutChip(
               service: service,
-              icon: Icons.download_rounded,
+              icon: Symbols.download_rounded,
               accessible: true,
               title: 'Downloads',
               subtitle: _lastSegment(path),
@@ -251,14 +252,14 @@ class _RootFolderRail extends ConsumerWidget {
               selected: _isWithin(state.currentPath, path),
               onTap: () => jumpTo(path),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
           ],
           for (final folder in state.rootFolders) ...[
             _FolderShortcutChip(
               service: service,
               icon: folder.accessible
-                  ? Icons.folder_rounded
-                  : Icons.folder_off_rounded,
+                  ? Symbols.folder_rounded
+                  : Symbols.folder_off_rounded,
               accessible: folder.accessible,
               title: folder.displayName,
               subtitle: _libraryLine(folder),
@@ -266,7 +267,7 @@ class _RootFolderRail extends ConsumerWidget {
               selected: _isWithin(state.currentPath, folder.path),
               onTap: () => jumpTo(folder.path),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
           ],
         ],
       ),
@@ -342,18 +343,20 @@ class _FolderShortcutChip extends StatelessWidget {
         curve: AppAnimation.emphasizedCurve,
         constraints: const BoxConstraints(minHeight: 48),
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
+          horizontal: AppSpacing.l,
+          vertical: AppSpacing.m,
         ),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: selected
               ? accent.withValues(alpha: 0.14)
               : colorScheme.surfaceContainer,
-          borderRadius: AppRadius.borderRadiusMd,
-          border: Border.all(
-            color: selected
-                ? accent.withValues(alpha: 0.28)
-                : colorScheme.outlineVariant,
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+            side: BorderSide(
+              color: selected
+                  ? accent.withValues(alpha: 0.28)
+                  : colorScheme.outlineVariant,
+            ),
           ),
         ),
         child: Row(
@@ -364,7 +367,7 @@ class _FolderShortcutChip extends StatelessWidget {
               size: DesignTokens.sizeIcon,
               color: accessible ? accent : colorScheme.onSurfaceVariant,
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -415,15 +418,15 @@ class _LastFolderShortcut extends ConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.md,
+        AppSpacing.gutter,
+        AppSpacing.l,
       ),
       child: AppCard.filled(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
+          horizontal: AppSpacing.l,
+          vertical: AppSpacing.m,
         ),
         onTap: () =>
             ref.read(manualImportFlowProvider.notifier).selectFolder(path),
@@ -436,7 +439,7 @@ class _LastFolderShortcut extends ConsumerWidget {
         child: Row(
           children: [
             Icon(
-              Icons.history_rounded,
+              Symbols.history_rounded,
               size: DesignTokens.sizeIcon,
               color: ServiceTheme.onTint(
                 service.accent,
@@ -444,7 +447,7 @@ class _LastFolderShortcut extends ConsumerWidget {
                 tintAlpha: 0,
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -465,9 +468,9 @@ class _LastFolderShortcut extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Icon(
-              Icons.chevron_right_rounded,
+              Symbols.chevron_right_rounded,
               size: DesignTokens.sizeIconXxs,
               color: colorScheme.onSurfaceVariant,
             ),
@@ -516,10 +519,10 @@ class _PathFieldState extends ConsumerState<_PathField> {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.md,
+        AppSpacing.gutter,
+        AppSpacing.l,
       ),
       child: Semantics(
         container: true,
@@ -539,7 +542,7 @@ class _PathFieldState extends ConsumerState<_PathField> {
             labelText: 'Folder path',
             hintText: 'Type a path…',
             prefixIcon: Icon(
-              Icons.folder_open_rounded,
+              Symbols.folder_open_rounded,
               size: DesignTokens.sizeIcon,
               color: colorScheme.onSurfaceVariant,
             ),
@@ -553,14 +556,16 @@ class _PathFieldState extends ConsumerState<_PathField> {
                   tooltip: 'Go to this folder',
                   onPressed: _submit,
                   icon: const Icon(
-                    Icons.arrow_forward_rounded,
+                    Symbols.arrow_forward_rounded,
                     size: DesignTokens.sizeIcon,
                   ),
                 ),
               ),
             ),
-            border: OutlineInputBorder(
-              borderRadius: AppRadius.borderRadiusMd,
+            border: ShapedInputBorder(
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+              ),
               borderSide: BorderSide(color: colorScheme.outlineVariant),
             ),
           ),
@@ -576,12 +581,12 @@ class _DirectorySkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
       child: Column(
         children: [
           for (var index = 0; index < 5; index++) ...[
             ShimmerPlaceholder.card(height: 56),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
           ],
         ],
       ),
@@ -602,7 +607,7 @@ class _DirectoryCard extends ConsumerWidget {
     if (directories.isEmpty) {
       final files = state.fileSystem?.fileCount ?? 0;
       return AppEmptyState.compact(
-        icon: Icons.folder_off_rounded,
+        icon: Symbols.folder_off_rounded,
         title: files == 0 ? 'This folder is empty' : 'No subfolders here',
         message: manualImportFolderFilesLine(files),
         accentColor: service.accent,
@@ -610,11 +615,11 @@ class _DirectoryCard extends ConsumerWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
       child: AppCard.surfaceOutlined(
         padding: EdgeInsets.zero,
-        child: ClipRRect(
-          borderRadius: AppRadius.borderRadiusMd,
+        child: ClipRSuperellipse(
+          borderRadius: AppRadius.borderRadiusControl,
           child: Column(
             children: [
               for (var index = 0; index < directories.length; index++) ...[
@@ -684,8 +689,8 @@ class _DirectoryRow extends StatelessWidget {
           child: Container(
             constraints: const BoxConstraints(minHeight: 48),
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
+              horizontal: AppSpacing.l,
+              vertical: AppSpacing.m,
             ),
             child: ExcludeSemantics(
               child: Row(
@@ -693,12 +698,14 @@ class _DirectoryRow extends StatelessWidget {
                   Container(
                     width: 36,
                     height: 36,
-                    decoration: BoxDecoration(
+                    decoration: ShapeDecoration(
                       color: serviceThemeFor(service).softContainer,
-                      borderRadius: AppRadius.borderRadiusSm,
+                      shape: RoundedSuperellipseBorder(
+                        borderRadius: AppRadius.borderRadiusChip,
+                      ),
                     ),
                     child: Icon(
-                      Icons.folder_rounded,
+                      Symbols.folder_rounded,
                       size: DesignTokens.sizeIcon,
                       color: ServiceTheme.onTint(
                         accent,
@@ -707,7 +714,7 @@ class _DirectoryRow extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.md),
+                  const SizedBox(width: AppSpacing.l),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -732,7 +739,7 @@ class _DirectoryRow extends StatelessWidget {
                     ),
                   ),
                   if (modified != null) ...[
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     // Its own column rather than a third fact appended to the
                     // path line: the path elides, and an elided line would eat
                     // exactly the figure that was added.
@@ -744,9 +751,9 @@ class _DirectoryRow extends StatelessWidget {
                     ),
                   ],
                   if (selected) ...[
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     Icon(
-                      Icons.check_rounded,
+                      Symbols.check_rounded,
                       size: DesignTokens.sizeIconS,
                       color: ServiceTheme.onTint(
                         accent,

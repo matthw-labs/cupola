@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -107,9 +108,9 @@ class _QbittorrentSessionBodyState
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg + well,
-          AppSpacing.sm,
-          AppSpacing.lg + well,
+          AppSpacing.gutter + well,
+          AppSpacing.m,
+          AppSpacing.gutter + well,
           FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
         children: [
@@ -122,25 +123,25 @@ class _QbittorrentSessionBodyState
             title: 'Limits',
             children: [
               _limitRow(
-                icon: Icons.south_rounded,
+                icon: Symbols.south_rounded,
                 title: 'Download limit',
                 value: info.dlRateLimit,
                 onTap: () => _editLimit(isDownload: true),
               ),
               _limitRow(
-                icon: Icons.north_rounded,
+                icon: Symbols.north_rounded,
                 title: 'Upload limit',
                 value: info.upRateLimit,
                 onTap: () => _editLimit(isDownload: false),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           _SettingsSection(
             title: 'Alternative speeds',
             children: [
               _toggleRow(
-                icon: Icons.shield_moon_outlined,
+                icon: Symbols.shield_moon_rounded,
                 title: 'Alternative speed limits',
                 value: info.altSpeedEnabled,
                 subtitle: info.altSpeedEnabled
@@ -150,7 +151,7 @@ class _QbittorrentSessionBodyState
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           // A section of the page, not the page: a failure here is one line in
           // the slot the rows would fill, under a header that is still standing,
           // and it names the connection it went to.
@@ -182,7 +183,7 @@ class _QbittorrentSessionBodyState
           title: 'Queueing',
           children: [
             _toggleRow(
-              icon: Icons.tune_rounded,
+              icon: Symbols.tune_rounded,
               title: 'Torrent queueing',
               value: prefs.queueingEnabled,
               subtitle: prefs.queueingEnabled
@@ -196,31 +197,31 @@ class _QbittorrentSessionBodyState
               ),
             ),
             _preferenceIntRow(
-              icon: Icons.download_outlined,
+              icon: Symbols.download_rounded,
               title: 'Active downloads',
               key: 'max_active_downloads',
               value: prefs.maxActiveDownloads,
             ),
             _preferenceIntRow(
-              icon: Icons.upload_outlined,
+              icon: Symbols.upload_rounded,
               title: 'Active uploads',
               key: 'max_active_uploads',
               value: prefs.maxActiveUploads,
             ),
             _preferenceIntRow(
-              icon: Icons.swap_vert_rounded,
+              icon: Symbols.swap_vert_rounded,
               title: 'Active torrents',
               key: 'max_active_torrents',
               value: prefs.maxActiveTorrents,
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         _SettingsSection(
           title: 'Seeding',
           children: [
             _toggleRow(
-              icon: Icons.percent_rounded,
+              icon: Symbols.percent_rounded,
               title: 'Stop at ratio',
               value: prefs.maxRatioEnabled,
               subtitle: prefs.maxRatioEnabled
@@ -234,14 +235,14 @@ class _QbittorrentSessionBodyState
               ),
             ),
             _SessionValueRow(
-              icon: Icons.balance_rounded,
+              icon: Symbols.balance_rounded,
               title: 'Ratio limit',
               value: _figure(prefs.maxRatio, decimals: 2),
               hint: 'edits the ratio limit',
               onTap: _saving ? null : () => _editRatio(prefs.maxRatio),
             ),
             _SessionValueRow(
-              icon: Icons.rule_rounded,
+              icon: Symbols.rule_rounded,
               title: 'When the ratio is reached',
               value: prefs.maxRatioAct?.label ?? '—',
               hint: 'chooses what happens when the ratio is reached',
@@ -249,30 +250,30 @@ class _QbittorrentSessionBodyState
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         _SettingsSection(
           title: 'Connections',
           children: [
             _preferenceIntRow(
-              icon: Icons.hub_outlined,
+              icon: Symbols.hub_rounded,
               title: 'Connections limit',
               key: 'max_connec',
               value: prefs.maxConnec,
             ),
             _preferenceIntRow(
-              icon: Icons.arrow_upward_rounded,
+              icon: Symbols.arrow_upward_rounded,
               title: 'Upload slots',
               key: 'max_uploads',
               value: prefs.maxUploads,
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         _SettingsSection(
           title: 'Privacy',
           children: [
             _SessionValueRow(
-              icon: Icons.lock_outline_rounded,
+              icon: Symbols.lock_rounded,
               title: 'Encryption',
               value: prefs.encryption?.label ?? '—',
               hint: 'chooses the encryption mode',
@@ -355,7 +356,7 @@ class _QbittorrentSessionBodyState
   Future<void> _pickRatioAction(QbittorrentRatioAction? current) async {
     final picked = await _pickEnum<QbittorrentRatioAction>(
       title: 'When the ratio is reached',
-      icon: Icons.rule_rounded,
+      icon: Symbols.rule_rounded,
       values: QbittorrentRatioAction.values,
       labelOf: (value) => value.label,
       current: current,
@@ -369,7 +370,7 @@ class _QbittorrentSessionBodyState
   Future<void> _pickEncryption(QbittorrentEncryption? current) async {
     final picked = await _pickEnum<QbittorrentEncryption>(
       title: 'Encryption',
-      icon: Icons.lock_outline_rounded,
+      icon: Symbols.lock_rounded,
       values: QbittorrentEncryption.values,
       labelOf: (value) => value.label,
       current: current,
@@ -404,7 +405,7 @@ class _QbittorrentSessionBodyState
               title: Text(labelOf(value)),
               trailing: value == current
                   ? Icon(
-                      Icons.check_rounded,
+                      Symbols.check_rounded,
                       color: Theme.of(ctx).colorScheme.onSurface,
                       size: DesignTokens.sizeIcon,
                     )
@@ -533,7 +534,7 @@ class _SettingsSection extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       SectionHeader.flush(title: title, showChevron: false),
-      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(height: AppSpacing.m),
       SettingsGroupCard(children: children),
     ],
   );

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -183,7 +184,7 @@ class _ProwlarrHistoryScreenState extends ConsumerState<ProwlarrHistoryScreen> {
     if (_items.isEmpty) {
       return AppEmptyStatePage(
         emptyState: AppEmptyState(
-          icon: Icons.history_toggle_off_rounded,
+          icon: Symbols.history_toggle_off_rounded,
           title: 'No history in this view',
           message: 'Prowlarr has no $_emptyLabel to show.',
         ),
@@ -195,13 +196,13 @@ class _ProwlarrHistoryScreenState extends ConsumerState<ProwlarrHistoryScreen> {
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg + well,
-          AppSpacing.sm,
-          AppSpacing.lg + well,
+          AppSpacing.gutter + well,
+          AppSpacing.m,
+          AppSpacing.gutter + well,
           FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
         itemCount: _items.length + 1,
-        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.m),
         itemBuilder: (context, index) {
           if (index == _items.length) return _footer();
           return _ProwlarrHistoryRow(item: _items[index]);
@@ -213,7 +214,7 @@ class _ProwlarrHistoryScreenState extends ConsumerState<ProwlarrHistoryScreen> {
   Widget _footer() {
     final total = _total;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
       child: Column(
         children: [
           Text(
@@ -236,7 +237,7 @@ class _ProwlarrHistoryScreenState extends ConsumerState<ProwlarrHistoryScreen> {
               onRetry: _loadMore,
             ),
           ] else if (_hasMore) ...[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             OutlinedButton.icon(
               onPressed: _loadingMore ? null : _loadMore,
               icon: _loadingMore
@@ -245,7 +246,7 @@ class _ProwlarrHistoryScreenState extends ConsumerState<ProwlarrHistoryScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(
-                      Icons.expand_more_rounded,
+                      Symbols.expand_more_rounded,
                       size: DesignTokens.sizeIcon,
                     ),
               label: const Text('Load more'),
@@ -282,11 +283,11 @@ class _ProwlarrHistoryRow extends StatelessWidget {
       label: spoken,
       child: ExcludeSemantics(
         child: AppCard.outlined(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.l),
           child: Row(
             children: [
               Icon(style.icon, color: style.color, size: DesignTokens.sizeIcon),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -311,7 +312,7 @@ class _ProwlarrHistoryRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Text(
                 style.label,
                 style: theme.textTheme.labelSmall

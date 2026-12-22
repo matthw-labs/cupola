@@ -33,7 +33,7 @@ Widget _allDomains(BuildContext context) {
       for (final domain in ServiceDomain.values) ...[
         DomainSectionHeader(label: domain.label),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: Text(
             domain.services.map((service) => service.title).join(' · '),
             style: theme.textTheme.bodyMedium,
@@ -47,7 +47,7 @@ Widget _allDomains(BuildContext context) {
 /// Settings › Connections: the header over its group card, with the page's
 /// own inset around both, and no header for a domain with nothing configured.
 Widget _connections(BuildContext context) => Padding(
-  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
   child: Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
@@ -57,9 +57,9 @@ Widget _connections(BuildContext context) => Padding(
             label: domain.label,
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.xs,
-              AppSpacing.lg,
+              AppSpacing.gutter,
               AppSpacing.xs,
-              AppSpacing.sm,
+              AppSpacing.m,
             ),
           ),
           SettingsGroupCard(

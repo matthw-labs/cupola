@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/lifecycle/page_activity.dart';
@@ -87,7 +88,7 @@ class JellyfinUsersScreen extends ConsumerWidget {
       topPadding: topPadding,
       value: ref.watch(providers.usersFor(connection)),
       serviceName: '${service.title} users',
-      emptyIcon: Icons.people_outline_rounded,
+      emptyIcon: Symbols.people_rounded,
       emptyTitle: 'No users',
       emptyMessage: '${service.title} returned no household users.',
       onRetry: () {
@@ -140,7 +141,7 @@ class JellyfinDevicesScreen extends ConsumerWidget {
       topPadding: topPadding,
       value: ref.watch(providers.devicesFor(connection)),
       serviceName: '${service.title} devices',
-      emptyIcon: Icons.devices_other_rounded,
+      emptyIcon: Symbols.devices_other_rounded,
       emptyTitle: 'No devices',
       emptyMessage:
           'Devices appear after a client signs in to ${service.title}.',
@@ -196,7 +197,7 @@ class JellyfinTasksScreen extends ConsumerWidget {
       topPadding: topPadding,
       value: ref.watch(providers.tasksFor(connection)),
       serviceName: '${service.title} tasks',
-      emptyIcon: Icons.task_alt_rounded,
+      emptyIcon: Symbols.task_alt_rounded,
       emptyTitle: 'No scheduled tasks',
       emptyMessage: '${service.title} returned no maintenance jobs.',
       onRetry: () {
@@ -260,7 +261,7 @@ class JellyfinPlaylistsScreen extends ConsumerWidget {
       ),
       value: ref.watch(providers.playlistsFor(connection)),
       serviceName: '${service.title} playlists',
-      emptyIcon: Icons.playlist_play_rounded,
+      emptyIcon: Symbols.playlist_play_rounded,
       emptyTitle: 'No playlists',
       emptyMessage: '${service.title} returned no playlists.',
       onRetry: () {
@@ -373,10 +374,10 @@ class _JellyfinActivityBodyState extends ConsumerState<_JellyfinActivityBody> {
             labelBuilder: (value) => value.label,
             onSelected: (value) => setState(() => _view = value),
             padding: EdgeInsets.fromLTRB(
-              AppSpacing.lg + well,
+              AppSpacing.gutter + well,
               0,
-              AppSpacing.lg + well,
-              AppSpacing.sm,
+              AppSpacing.gutter + well,
+              AppSpacing.m,
             ),
           ),
           Expanded(
@@ -442,7 +443,7 @@ class _Now extends ConsumerWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
           ServiceTabWell.insetOf(context),
-          AppSpacing.md,
+          AppSpacing.l,
           ServiceTabWell.insetOf(context),
           FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
@@ -463,7 +464,7 @@ class _Now extends ConsumerWidget {
               ),
             ),
           for (final shelf in shelves) ...[
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
             StreamWatchingSection(
               service: service,
               instanceId: instanceId,
@@ -530,8 +531,8 @@ class _UserRow extends ConsumerWidget {
     final person = _tracearrPerson(ref);
     return ServiceRecordRow(
       icon: user.isDisabled
-          ? Icons.person_off_outlined
-          : Icons.person_outline_rounded,
+          ? Symbols.person_off_rounded
+          : Symbols.person_rounded,
       tone: tone,
       title: name,
       detail: lastActivity,
@@ -581,7 +582,7 @@ class _DeviceRow extends StatelessWidget {
     // once, with its version.
     final detail = [owner, if (client.isNotEmpty) client].join(dotSeparator);
     return ServiceRecordRow(
-      icon: Icons.devices_other_rounded,
+      icon: Symbols.devices_other_rounded,
       tone: StatusTone.neutral,
       title: name,
       detail: detail,
@@ -647,25 +648,29 @@ String _tasksSummary(List<JellyfinScheduledTask> tasks) {
     return (
       label: 'Running$suffix',
       tone: StatusTone.info,
-      icon: Icons.sync_rounded,
+      icon: Symbols.sync_rounded,
     );
   }
   if (task.failed) {
     return (
       label: 'Failed',
       tone: StatusTone.warning,
-      icon: Icons.warning_amber_rounded,
+      icon: Symbols.warning_amber_rounded,
     );
   }
   if (task.lastStatus.toLowerCase() == 'completed') {
     return (
       label: 'Completed',
       tone: StatusTone.success,
-      icon: Icons.task_alt_rounded,
+      icon: Symbols.task_alt_rounded,
     );
   }
   final label = task.state.trim().isEmpty ? 'Idle' : task.state.trim();
-  return (label: label, tone: StatusTone.neutral, icon: Icons.schedule_rounded);
+  return (
+    label: label,
+    tone: StatusTone.neutral,
+    icon: Symbols.schedule_rounded,
+  );
 }
 
 String? _taskDuration(JellyfinScheduledTask task) {

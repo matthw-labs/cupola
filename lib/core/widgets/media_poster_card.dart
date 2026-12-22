@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_elevation.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -35,7 +36,7 @@ class MediaPosterCard extends StatelessWidget {
     required this.heroTag,
     this.imageUrl,
     this.imageHeaders,
-    this.fallbackIcon = Icons.movie_outlined,
+    this.fallbackIcon = Symbols.movie_rounded,
     this.borderRadius,
   }) : _circular = false;
 
@@ -48,7 +49,7 @@ class MediaPosterCard extends StatelessWidget {
     required this.heroTag,
     this.imageUrl,
     this.imageHeaders,
-    this.fallbackIcon = Icons.movie_outlined,
+    this.fallbackIcon = Symbols.movie_rounded,
   }) : borderRadius = null,
        _circular = true;
 
@@ -72,7 +73,7 @@ class MediaPosterCard extends StatelessWidget {
   Widget _poster(BuildContext context, Color? light, VoidCallback? drawn) {
     final colorScheme = Theme.of(context).colorScheme;
     final hasImage = imageUrl != null && imageUrl!.isNotEmpty;
-    final effectiveBorderRadius = borderRadius ?? AppRadius.borderRadiusMd;
+    final effectiveBorderRadius = borderRadius ?? AppRadius.borderRadiusControl;
     // The plate, not the theme. This rectangle stands in for artwork, and
     // artwork is not palette: a missing poster painted `surfaceContainer`
     // renders as a white hole in a light-theme grid, and then flips to a dark
@@ -119,18 +120,21 @@ class MediaPosterCard extends StatelessWidget {
         : fallback();
     Widget clippedImage({Size? decodeBox}) => _circular
         ? ClipOval(child: image(decodeBox: decodeBox))
-        : ClipRRect(
+        : ClipRSuperellipse(
             borderRadius: effectiveBorderRadius,
             child: image(decodeBox: decodeBox),
           );
 
     Widget content(List<BoxShadow> shadow, {Size? decodeBox}) {
       Widget child = DecoratedBox(
-        decoration: BoxDecoration(
-          shape: _circular ? BoxShape.circle : BoxShape.rectangle,
-          borderRadius: _circular ? null : effectiveBorderRadius,
-          boxShadow: shadow,
-        ),
+        decoration: _circular
+            ? BoxDecoration(shape: BoxShape.circle, boxShadow: shadow)
+            : ShapeDecoration(
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: effectiveBorderRadius,
+                ),
+                shadows: shadow,
+              ),
         child: clippedImage(decodeBox: decodeBox),
       );
       if (hasImage) {

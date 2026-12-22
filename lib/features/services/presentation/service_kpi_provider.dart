@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/api/base_arr_service.dart';
 import 'package:cupola/core/capability/capability_scope.dart';
@@ -16,9 +17,12 @@ import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/duration_format.dart';
 import 'package:cupola/core/utils/percent_format.dart';
 import 'package:cupola/core/utils/string_utils.dart';
+import 'package:cupola/features/deluge/domain/models/deluge_models.dart';
+import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/bazarr/presentation/bazarr_provider.dart';
 import 'package:cupola/features/bazarr/domain/models/bazarr_models.dart';
+import 'package:cupola/features/containers/presentation/containers_provider.dart';
 import 'package:cupola/features/dockge/domain/models/dockge_stack.dart';
 import 'package:cupola/features/dockge/presentation/dockge_provider.dart';
 import 'package:cupola/features/discover/domain/models/seerr_request.dart';
@@ -116,6 +120,11 @@ final serviceKpiProvider = FutureProvider.autoDispose
           return _truenasKpis(ref);
         case ServiceKey.dockge:
           return _dockgeKpis(ref);
+        case ServiceKey.portainer ||
+            ServiceKey.dockhand ||
+            ServiceKey.komodo ||
+            ServiceKey.arcane:
+          return _containerKpisFor(ref, service, '');
         case ServiceKey.prowlarr:
           return _prowlarrKpis(ref);
         case ServiceKey.readarr:
@@ -128,6 +137,8 @@ final serviceKpiProvider = FutureProvider.autoDispose
           return _unraidKpis(ref);
         case ServiceKey.transmission:
           return _transmissionKpis(ref);
+        case ServiceKey.deluge:
+          return _delugeKpis(ref);
         case ServiceKey.nginxProxyManager:
           return _npmKpis(ref);
         case ServiceKey.tracearr:
@@ -213,6 +224,10 @@ List<ProviderOrFamily> serviceKpiSources(ServiceKey service) =>
       ],
       ServiceKey.truenas => [truenasDashboardProvider],
       ServiceKey.dockge => [dockgeStackListProvider],
+      ServiceKey.portainer ||
+      ServiceKey.dockhand ||
+      ServiceKey.komodo ||
+      ServiceKey.arcane => containerSourcesOf(service),
       ServiceKey.prowlarr => [
         prowlarrIndexersProvider,
         prowlarrIndexerStatsProvider,
@@ -224,6 +239,7 @@ List<ProviderOrFamily> serviceKpiSources(ServiceKey service) =>
         transmissionStatsProvider,
         transmissionTorrentsProvider,
       ],
+      ServiceKey.deluge => [delugeSnapshotProvider],
       ServiceKey.nginxProxyManager => [
         npmProxyHostsProvider,
         npmCertificatesProvider,
@@ -324,6 +340,14 @@ final serviceKpiForProvider = FutureProvider.autoDispose
         ServiceKey.bazarr => await _bazarrKpisFor(ref, key.instanceId),
         ServiceKey.truenas => await _truenasKpisFor(ref, key.instanceId),
         ServiceKey.dockge => await _dockgeKpisFor(ref, key.instanceId),
+        ServiceKey.portainer ||
+        ServiceKey.dockhand ||
+        ServiceKey.komodo ||
+        ServiceKey.arcane => await _containerKpisFor(
+          ref,
+          key.service,
+          key.instanceId,
+        ),
         ServiceKey.prowlarr => await _prowlarrKpisFor(ref, key.instanceId),
         ServiceKey.readarr => await _readarrKpisFor(ref, key.instanceId),
         ServiceKey.sabnzbd => await _sabnzbdKpisFor(ref, key.instanceId),
@@ -333,6 +357,7 @@ final serviceKpiForProvider = FutureProvider.autoDispose
           ref,
           key.instanceId,
         ),
+        ServiceKey.deluge => await _delugeKpisFor(ref, key.instanceId),
         ServiceKey.nginxProxyManager => await _npmKpisFor(ref, key.instanceId),
         ServiceKey.jellyfin || ServiceKey.emby => await _mediaBrowserKpisFor(
           ref,
@@ -634,20 +659,20 @@ Future<List<ServiceKpi>> _streamKpis(
     sessions == null
         ? ServiceKpi.unavailable(
             label: 'Streams',
-            icon: Icons.play_circle_outline_rounded,
+            icon: Symbols.play_circle_rounded,
             note: sessionsNote,
           )
         : ServiceKpi(
             label: 'Streams',
             value: formatCount(sessions.length),
-            icon: Icons.play_circle_outline_rounded,
+            icon: Symbols.play_circle_rounded,
             tone: _activityIf(sessions.isNotEmpty && transcodes == 0),
             note: sessionsNote,
           ),
     _figure(
       label: 'Transcodes',
       value: transcodes == null ? null : formatCount(transcodes),
-      icon: Icons.memory_rounded,
+      icon: Symbols.memory_rounded,
       tone: transcodes == null ? null : _faultIf(transcodes > 0),
       // The reason rides on the first card of the two it empties, as every
       // unanswered rail carries it: two identical notes side by side would
@@ -656,7 +681,7 @@ Future<List<ServiceKpi>> _streamKpis(
     _figure(
       label: 'Libraries',
       value: libraries == null ? null : formatCount(libraries.length),
-      icon: Icons.video_library_outlined,
+      icon: Symbols.video_library_rounded,
       note: librariesNote,
     ),
   ];
@@ -891,20 +916,20 @@ List<ServiceKpi> _radarrKpisFrom(
     _figure(
       label: 'Movies',
       value: movies == null ? null : formatCount(movies.length),
-      icon: Icons.movie_rounded,
+      icon: Symbols.movie_rounded,
       note: note,
       members: films((_) => true),
     ),
     _figure(
       label: 'Monitored',
       value: monitored == null ? null : formatCount(monitored),
-      icon: Icons.visibility_rounded,
+      icon: Symbols.visibility_rounded,
       members: films((movie) => movie.monitored),
     ),
     _figure(
       label: 'Missing',
       value: missing == null ? null : formatCount(missing),
-      icon: Icons.report_gmailerrorred_rounded,
+      icon: Symbols.report_gmailerrorred_rounded,
       tone: _backlogIf(missing != null && missing > 0),
     ),
     _figure(
@@ -914,7 +939,7 @@ List<ServiceKpi> _radarrKpisFrom(
           : queue.cutShort
           ? '${formatCount(queued)}+'
           : formatCount(queued),
-      icon: Icons.download_rounded,
+      icon: Symbols.download_rounded,
       // The library's note already says why when the whole server is dark.
       note: queue.answered || movies == null
           ? null
@@ -998,19 +1023,19 @@ List<ServiceKpi> _sonarrKpisFrom(
     _figure(
       label: 'Series',
       value: answered ? formatCount(series.length) : null,
-      icon: Icons.tv_rounded,
+      icon: Symbols.tv_rounded,
       note: note,
       members: shows((_) => true),
     ),
     _figure(
       label: 'Episodes',
       value: answered ? '${formatCount(epHave)}/${formatCount(epTotal)}' : null,
-      icon: Icons.playlist_play_rounded,
+      icon: Symbols.playlist_play_rounded,
     ),
     _figure(
       label: 'Missing episodes',
       value: answered ? formatCount(missing) : null,
-      icon: Icons.report_gmailerrorred_rounded,
+      icon: Symbols.report_gmailerrorred_rounded,
       tone: _backlogIf(answered && missing > 0),
     ),
     _figure(
@@ -1020,7 +1045,7 @@ List<ServiceKpi> _sonarrKpisFrom(
           : queue.cutShort
           ? '${formatCount(queued)}+'
           : formatCount(queued),
-      icon: Icons.download_rounded,
+      icon: Symbols.download_rounded,
       // The library's note already says why when the whole server is dark.
       note: queue.answered || series == null
           ? null
@@ -1094,7 +1119,7 @@ List<ServiceKpi> _lidarrKpisFrom(
     _figure(
       label: 'Artists',
       value: answered ? formatCount(artists.length) : null,
-      icon: Icons.person_rounded,
+      icon: Symbols.person_rounded,
       note: note,
       // By MusicBrainz id, so two Lidarr holding one artist count them once.
       members: artists == null
@@ -1107,12 +1132,12 @@ List<ServiceKpi> _lidarrKpisFrom(
     _figure(
       label: 'Albums',
       value: answered ? formatCount(albums) : null,
-      icon: Icons.album_rounded,
+      icon: Symbols.album_rounded,
     ),
     _figure(
       label: 'Missing tracks',
       value: answered ? formatCount(missing) : null,
-      icon: Icons.report_gmailerrorred_rounded,
+      icon: Symbols.report_gmailerrorred_rounded,
       tone: _backlogIf(answered && missing > 0),
     ),
     _figure(
@@ -1122,7 +1147,7 @@ List<ServiceKpi> _lidarrKpisFrom(
           : queue.cutShort
           ? '${formatCount(queued)}+'
           : formatCount(queued),
-      icon: Icons.download_rounded,
+      icon: Symbols.download_rounded,
       // The library's note already says why when the whole server is dark.
       note: queue.answered || artists == null
           ? null
@@ -1179,7 +1204,7 @@ List<ServiceKpi> _qbittorrentKpisFrom(
     ServiceKpi(
       label: 'Active',
       value: formatCount(active),
-      icon: Icons.bolt_rounded,
+      icon: Symbols.bolt_rounded,
     ),
     // The brand book's pair, `↓ 22.4 MB/s ↑ 1.1 MB/s`: the arrow is the
     // card's glyph and the rate its figure, so the word under them names the
@@ -1188,28 +1213,28 @@ List<ServiceKpi> _qbittorrentKpisFrom(
     ServiceKpi(
       label: 'Download',
       value: formatSpeed(dl),
-      icon: Icons.south_rounded,
+      icon: Symbols.south_rounded,
       tone: _activityIf(dl > 0),
     ),
     ServiceKpi(
       label: 'Upload',
       value: formatSpeed(up),
-      icon: Icons.north_rounded,
+      icon: Symbols.north_rounded,
     ),
     ServiceKpi(
       label: 'Seeding',
       value: formatCount(seeding),
-      icon: Icons.upload_rounded,
+      icon: Symbols.upload_rounded,
     ),
     ServiceKpi(
       label: 'Downloading',
       value: formatCount(downloading),
-      icon: Icons.download_rounded,
+      icon: Symbols.download_rounded,
     ),
     ServiceKpi(
       label: StateWord.stuck.label,
       value: formatCount(stuck),
-      icon: Icons.report_gmailerrorred_rounded,
+      icon: Symbols.report_gmailerrorred_rounded,
       tone: _faultIf(stuck > 0),
     ),
   ];
@@ -1289,31 +1314,31 @@ List<ServiceKpi> _seerrKpisFrom(
     ServiceKpi(
       label: 'Requests',
       value: formatCount(requests.length),
-      icon: Icons.inbox_rounded,
+      icon: Symbols.inbox_rounded,
     ),
     ServiceKpi(
       label: StateWord.waitingForApproval.label,
       value: formatCount(pending),
-      icon: Icons.hourglass_top_rounded,
+      icon: Symbols.hourglass_top_rounded,
       tone: _backlogIf(pending > 0),
     ),
     ServiceKpi(
       label: 'Processing',
       value: formatCount(processing),
-      icon: Icons.sync_rounded,
+      icon: Symbols.sync_rounded,
     ),
     if (problems.shown)
       switch (problems.open) {
         // A count Seerr did not give is a dash, never nothing open.
         null => const ServiceKpi.unavailable(
           label: 'Open problems',
-          icon: Icons.flag_outlined,
+          icon: Symbols.flag_rounded,
           overviewOnly: true,
         ),
         final open => ServiceKpi(
           label: 'Open problems',
           value: formatCount(open),
-          icon: Icons.flag_outlined,
+          icon: Symbols.flag_rounded,
           // A reported problem is a fault: something somebody relies on is
           // not working.
           tone: _faultIf(open > 0),
@@ -1324,7 +1349,7 @@ List<ServiceKpi> _seerrKpisFrom(
     ServiceKpi(
       label: 'Available',
       value: formatCount(available),
-      icon: Icons.check_circle_rounded,
+      icon: Symbols.check_circle_rounded,
     ),
   ];
 }
@@ -1366,31 +1391,31 @@ List<ServiceKpi> _truenasKpisFrom(
     ServiceKpi(
       label: 'Pools',
       value: formatCount(pools.length),
-      icon: Icons.dns_rounded,
+      icon: Symbols.dns_rounded,
     ),
     if (maxUsed == null)
       const ServiceKpi.unavailable(
         label: 'Used',
-        icon: Icons.pie_chart_rounded,
+        icon: Symbols.pie_chart_rounded,
         note: 'pool capacity unavailable',
       )
     else
       ServiceKpi(
         label: 'Used',
         value: formatPercent(maxUsed * 100),
-        icon: Icons.pie_chart_rounded,
+        icon: Symbols.pie_chart_rounded,
         tone: _faultIf(maxUsed >= 0.8),
       ),
     ServiceKpi(
       label: 'Alerts',
       value: formatCount(activeAlerts),
-      icon: Icons.warning_amber_rounded,
+      icon: Symbols.warning_amber_rounded,
       tone: _faultIf(activeAlerts > 0),
     ),
     ServiceKpi(
       label: 'Services',
       value: formatCount(running),
-      icon: Icons.bolt_rounded,
+      icon: Symbols.bolt_rounded,
     ),
   ];
 }
@@ -1440,27 +1465,76 @@ List<ServiceKpi> dockgeKpisFromCounts({
     ServiceKpi(
       label: 'Stacks',
       value: formatCount(total),
-      icon: Icons.layers_rounded,
+      icon: Symbols.layers_rounded,
     ),
     ServiceKpi(
       label: 'Running',
       value: formatCount(running),
-      icon: Icons.play_circle_rounded,
+      icon: Symbols.play_circle_rounded,
     ),
     // Backlog, not a fault: Dockge does not say whether a stop was intended,
     // so a stopped count is a plain count with no tone.
     ServiceKpi(
       label: 'Stopped',
       value: formatCount(stopped),
-      icon: Icons.stop_circle_rounded,
+      icon: Symbols.stop_circle_rounded,
     ),
     ServiceKpi(
       label: 'Inactive',
       value: formatCount(inactive),
-      icon: Icons.pause_circle_rounded,
+      icon: Symbols.pause_circle_rounded,
     ),
   ];
 }
+
+Future<List<ServiceKpi>> _containerKpisFor(
+  Ref ref,
+  ServiceKey service,
+  String instanceId,
+) async => containerKpisOf(
+  await ref.watch(
+    containerCensusProvider((service: service, instanceId: instanceId)).future,
+  ),
+);
+
+/// A container manager's rail: over every host on the Stack's card, over the
+/// one in view in its own room.
+///
+/// Containers read `12 of 14`, up over all, because one that is down on
+/// purpose is not news and one that is down by itself is in the faults.
+List<ServiceKpi> containerKpisOf(ContainerCensus census) => [
+  ServiceKpi(
+    label: 'Stacks',
+    value: formatCount(census.stacks),
+    icon: Symbols.layers_rounded,
+  ),
+  ServiceKpi(
+    label: 'Running',
+    value: formatCount(census.runningStacks),
+    icon: Symbols.play_circle_rounded,
+  ),
+  ServiceKpi(
+    label: 'Containers',
+    value:
+        '${formatCount(census.upContainers)} of '
+        '${formatCount(census.containers)}',
+    icon: Symbols.deployed_code_rounded,
+  ),
+  ServiceKpi(
+    label: 'Faults',
+    value: formatCount(census.faults),
+    icon: Symbols.error_rounded,
+    tone: _faultIf(census.faults > 0),
+  ),
+  // One machine is the machine: a figure is worth its place from two on.
+  if (census.hosts > 1)
+    ServiceKpi(
+      label: 'Hosts',
+      value: '${formatCount(census.answered)} of ${formatCount(census.hosts)}',
+      icon: Symbols.dns_rounded,
+      tone: _faultIf(census.answered < census.hosts),
+    ),
+];
 
 Future<List<ServiceKpi>> _bazarrKpis(Ref ref) async {
   final results = await Future.wait([
@@ -1495,23 +1569,23 @@ List<ServiceKpi> _bazarrKpisFrom(
     ServiceKpi(
       label: 'Wanted',
       value: formatCount(b.totalWanted),
-      icon: Icons.subtitles_off_rounded,
+      icon: Symbols.subtitles_off_rounded,
       tone: _backlogIf(b.totalWanted > 0),
     ),
     ServiceKpi(
       label: 'Episodes',
       value: formatCount(b.episodes),
-      icon: Icons.tv_rounded,
+      icon: Symbols.tv_rounded,
     ),
     ServiceKpi(
       label: 'Movies',
       value: formatCount(b.movies),
-      icon: Icons.movie_rounded,
+      icon: Symbols.movie_rounded,
     ),
     ServiceKpi(
       label: 'Providers',
       value: formatCount(providers.length),
-      icon: Icons.cloud_rounded,
+      icon: Symbols.cloud_rounded,
       tone: providers.any((provider) => provider.throttled)
           ? StatusTone.warning
           : null,
@@ -1556,22 +1630,22 @@ List<ServiceKpi> _prowlarrKpisFrom(
     ServiceKpi(
       label: 'Indexers',
       value: formatCount(active),
-      icon: Icons.travel_explore_rounded,
+      icon: Symbols.travel_explore_rounded,
     ),
     ServiceKpi(
       label: 'Queries',
       value: formatCount(stats.totalQueries),
-      icon: Icons.search_rounded,
+      icon: Symbols.search_rounded,
     ),
     ServiceKpi(
       label: 'Grabs',
       value: formatCount(stats.totalGrabs),
-      icon: Icons.download_rounded,
+      icon: Symbols.download_rounded,
     ),
     ServiceKpi(
       label: 'Fails',
       value: formatCount(stats.totalFailures),
-      icon: Icons.error_outline_rounded,
+      icon: Symbols.error_rounded,
       tone: _faultIf(stats.totalFailures > 0),
     ),
   ];
@@ -1671,24 +1745,24 @@ List<ServiceKpi> _readarrKpisFrom(
     _figure(
       label: 'Authors',
       value: answered ? formatCount(authors.length) : null,
-      icon: Icons.person_rounded,
+      icon: Symbols.person_rounded,
       note: answered ? null : _notAnswering(ServiceKey.readarr, error),
     ),
     _figure(
       label: 'Books',
       value: answered ? formatCount(books) : null,
-      icon: Icons.menu_book_rounded,
+      icon: Symbols.menu_book_rounded,
     ),
     _figure(
       label: 'Missing',
       value: answered ? formatCount(missing) : null,
-      icon: Icons.report_gmailerrorred_rounded,
+      icon: Symbols.report_gmailerrorred_rounded,
       tone: _backlogIf(answered && missing > 0),
     ),
     _figure(
       label: 'Queue',
       value: queued == null ? null : queueFigure(queued),
-      icon: Icons.download_rounded,
+      icon: Symbols.download_rounded,
       // Its own reason, because it is its own fetch: a Readarr whose library
       // reads fine and whose queue endpoint is down used to print `Queue 0`:
       // an idle downloader rather than an unread one.
@@ -1748,7 +1822,7 @@ List<ServiceKpi> _sabnzbdKpisFrom(
     ServiceKpi(
       label: 'Download',
       value: queue.speedLabel,
-      icon: Icons.south_rounded,
+      icon: Symbols.south_rounded,
       tone: _activityIf(queue.kbPerSec > 0),
     ),
     ServiceKpi(
@@ -1759,12 +1833,12 @@ List<ServiceKpi> _sabnzbdKpisFrom(
       // the rows in hand when the payload carried no total.
       label: 'Queue',
       value: formatCount(queue.jobCount),
-      icon: Icons.list_rounded,
+      icon: Symbols.list_rounded,
     ),
     ServiceKpi(
       label: 'Remaining',
       value: queue.sizeLeftLabel,
-      icon: Icons.hourglass_bottom_rounded,
+      icon: Symbols.hourglass_bottom_rounded,
     ),
     _usenetStatusKpi(
       paused: queue.paused,
@@ -1778,7 +1852,7 @@ List<ServiceKpi> _sabnzbdKpisFrom(
       ServiceKpi(
         label: 'Total',
         value: stats.totalLabel,
-        icon: Icons.download_done_rounded,
+        icon: Symbols.download_done_rounded,
       ),
     );
   }
@@ -1813,18 +1887,18 @@ List<ServiceKpi> _nzbgetKpisFrom(
     ServiceKpi(
       label: 'Download',
       value: status.rateLabel,
-      icon: Icons.south_rounded,
+      icon: Symbols.south_rounded,
       tone: _activityIf(status.downloadRateBytes > 0),
     ),
     ServiceKpi(
       label: 'Queue',
       value: formatCount(groups.length),
-      icon: Icons.list_rounded,
+      icon: Symbols.list_rounded,
     ),
     ServiceKpi(
       label: 'Remaining',
       value: status.remainingLabel,
-      icon: Icons.hourglass_bottom_rounded,
+      icon: Symbols.hourglass_bottom_rounded,
     ),
     _usenetStatusKpi(
       paused: status.paused,
@@ -1860,14 +1934,14 @@ ServiceKpi _usenetStatusKpi({
       ? StateWord.stopped.label
       : 'Active',
   icon: stoppedByDisk
-      ? Icons.storage_rounded
+      ? Symbols.storage_rounded
       : paused || quotaReached
-      ? Icons.pause_circle_rounded
-      : Icons.play_circle_rounded,
+      ? Symbols.pause_circle_rounded
+      : Symbols.play_circle_rounded,
   tone: _faultIf(stoppedByDisk),
 );
 
-/// Transmission's rail, shaped like qBittorrent's so the two torrent clients
+/// Transmission's rail, shaped like qBittorrent's so the torrent clients
 /// read the same way in the matrix: `Download` first, flagged while bytes are
 /// actually moving, so the resting cell says "0 B/s" rather than a library
 /// total.
@@ -1908,18 +1982,18 @@ List<ServiceKpi> _transmissionKpisFrom(
     ServiceKpi(
       label: 'Download',
       value: stats.downloadSpeedLabel,
-      icon: Icons.south_rounded,
+      icon: Symbols.south_rounded,
       tone: _activityIf(stats.downloadSpeed > 0),
     ),
     ServiceKpi(
       label: 'Upload',
       value: stats.uploadSpeedLabel,
-      icon: Icons.north_rounded,
+      icon: Symbols.north_rounded,
     ),
     ServiceKpi(
       label: 'Active',
       value: formatCount(stats.activeTorrentCount),
-      icon: Icons.bolt_rounded,
+      icon: Symbols.bolt_rounded,
     ),
     // qBittorrent's rail carries the same figure in the same place: a seedbox
     // that is doing exactly what it was asked to looks idle on a rail that
@@ -1927,17 +2001,75 @@ List<ServiceKpi> _transmissionKpisFrom(
     ServiceKpi(
       label: 'Seeding',
       value: formatCount(seeding),
-      icon: Icons.upload_rounded,
+      icon: Symbols.upload_rounded,
     ),
     ServiceKpi(
       label: 'Downloading',
       value: formatCount(downloading),
-      icon: Icons.download_rounded,
+      icon: Symbols.download_rounded,
     ),
     ServiceKpi(
       label: StateWord.stuck.label,
       value: formatCount(stalled),
-      icon: Icons.report_gmailerrorred_rounded,
+      icon: Symbols.report_gmailerrorred_rounded,
+      tone: _faultIf(stalled > 0),
+    ),
+  ];
+}
+
+/// Deluge's rail, figure for figure Transmission's. One `web.update_ui` answer
+/// holds the speeds and the list, so the rail is one request.
+Future<List<ServiceKpi>> _delugeKpis(Ref ref) async =>
+    _delugeKpisFrom(await ref.watch(delugeSnapshotProvider.future));
+
+Future<List<ServiceKpi>> _delugeKpisFor(Ref ref, String instanceId) async =>
+    _delugeKpisFrom(
+      await ref.watch(delugeClientForProvider(instanceId)).snapshot(),
+    );
+
+List<ServiceKpi> _delugeKpisFrom(DelugeSnapshot snapshot) {
+  final torrents = snapshot.torrents;
+  final stats = snapshot.stats;
+  final downloading = torrents.where((t) => t.isIncoming).length;
+  final seeding = torrents.where((t) => t.state == DelugeState.seeding).length;
+  final stalled = torrents.where((t) => t.warning != null).length;
+  // Deluge counts no active torrents of its own, so this is the two rates of
+  // each: what is moving bytes either way.
+  final active = torrents
+      .where((t) => t.rateDownload > 0 || t.rateUpload > 0)
+      .length;
+
+  return [
+    ServiceKpi(
+      label: 'Download',
+      value: stats.downloadSpeedLabel,
+      icon: Symbols.south_rounded,
+      tone: _activityIf(stats.downloadSpeed > 0),
+    ),
+    ServiceKpi(
+      label: 'Upload',
+      value: stats.uploadSpeedLabel,
+      icon: Symbols.north_rounded,
+    ),
+    ServiceKpi(
+      label: 'Active',
+      value: formatCount(active),
+      icon: Symbols.bolt_rounded,
+    ),
+    ServiceKpi(
+      label: 'Seeding',
+      value: formatCount(seeding),
+      icon: Symbols.upload_rounded,
+    ),
+    ServiceKpi(
+      label: 'Downloading',
+      value: formatCount(downloading),
+      icon: Symbols.download_rounded,
+    ),
+    ServiceKpi(
+      label: StateWord.stuck.label,
+      value: formatCount(stalled),
+      icon: Symbols.report_gmailerrorred_rounded,
       tone: _faultIf(stalled > 0),
     ),
   ];
@@ -1988,29 +2120,29 @@ List<ServiceKpi> _npmKpisFrom(
     ServiceKpi(
       label: 'Config errors',
       value: formatCount(broken),
-      icon: Icons.error_outline_rounded,
+      icon: Symbols.error_rounded,
       tone: _faultIf(broken > 0),
     ),
     ServiceKpi(
       label: 'Hosts',
       value: formatCount(hosts.length),
-      icon: Icons.alt_route_rounded,
+      icon: Symbols.alt_route_rounded,
     ),
     ServiceKpi(
       label: 'Expiring',
       value: formatCount(expiring),
-      icon: Icons.lock_clock_rounded,
+      icon: Symbols.lock_clock_rounded,
       tone: _faultIf(expiring > 0),
     ),
     ServiceKpi(
       label: 'Certificates',
       value: formatCount(certificates.length),
-      icon: Icons.lock_outline_rounded,
+      icon: Symbols.lock_rounded,
     ),
     ServiceKpi(
       label: 'Disabled',
       value: formatCount(disabled),
-      icon: Icons.pause_circle_rounded,
+      icon: Symbols.pause_circle_rounded,
     ),
   ];
 }
@@ -2086,7 +2218,7 @@ Future<List<ServiceKpi>> _tracearrKpisFrom(
     _figure(
       label: 'Streams',
       value: playing == null ? null : formatCount(playing),
-      icon: Icons.play_circle_outline_rounded,
+      icon: Symbols.play_circle_rounded,
       tone: playing == null ? null : _activityIf(playing > 0),
     ),
     // Plays and the time they took, as the spec has it, for the device's own
@@ -2101,7 +2233,7 @@ Future<List<ServiceKpi>> _tracearrKpisFrom(
           ? _playsWords(day.todayPlays)
           : '${_playsWords(day.todayPlays)}$dotSeparator'
                 '${formatTimeSpan(day.watchTime)}',
-      icon: Icons.today_rounded,
+      icon: Symbols.today_rounded,
     ),
     _figure(
       label: 'Unseen',
@@ -2110,7 +2242,7 @@ Future<List<ServiceKpi>> _tracearrKpisFrom(
           : unseenCount.isFloor
           ? '${formatCount(unseenCount.count)}+'
           : formatCount(unseenCount.count),
-      icon: Icons.flag_outlined,
+      icon: Symbols.flag_rounded,
       // Information, never a fault: a rule was broken and nobody looked, which
       // is the person's to read and not something that stopped working.
       tone: unseenCount == null ? null : _activityIf(unseenCount.count > 0),
@@ -2120,7 +2252,7 @@ Future<List<ServiceKpi>> _tracearrKpisFrom(
       value: polled == null || reached == null
           ? null
           : '${formatCount(reached)} of ${formatCount(polled.length)}',
-      icon: Icons.dns_outlined,
+      icon: Symbols.dns_rounded,
       tone: polled == null ? null : _faultIf(reached! < polled.length),
     ),
   ];
@@ -2178,13 +2310,16 @@ List<ServiceKpi> _unraidKpisFrom(
   final running = containers?.where((c) => c.running).length;
   if (array == null) {
     return [
-      const ServiceKpi.unavailable(label: 'Array', icon: Icons.dns_rounded),
+      const ServiceKpi.unavailable(label: 'Array', icon: Symbols.dns_rounded),
       const ServiceKpi.unavailable(
         label: 'Used',
-        icon: Icons.pie_chart_rounded,
+        icon: Symbols.pie_chart_rounded,
       ),
       _containersKpi(running, containers),
-      const ServiceKpi.unavailable(label: 'Disks', icon: Icons.storage_rounded),
+      const ServiceKpi.unavailable(
+        label: 'Disks',
+        icon: Symbols.storage_rounded,
+      ),
     ];
   }
   // Null when the array answered with no capacity block, which is nullable in
@@ -2196,19 +2331,19 @@ List<ServiceKpi> _unraidKpisFrom(
     ServiceKpi(
       label: 'Array',
       value: unraidArrayStateWords(array.state) ?? Lexicon.noFigure,
-      icon: Icons.dns_rounded,
+      icon: Symbols.dns_rounded,
     ),
     if (usedPercent == null)
       const ServiceKpi.unavailable(
         label: 'Used',
-        icon: Icons.pie_chart_rounded,
+        icon: Symbols.pie_chart_rounded,
         note: 'no capacity reported',
       )
     else
       ServiceKpi(
         label: 'Used',
         value: formatPercent(usedPercent),
-        icon: Icons.pie_chart_rounded,
+        icon: Symbols.pie_chart_rounded,
         tone: _faultIf(usedPercent >= 80),
       ),
     _containersKpi(running, containers),
@@ -2219,12 +2354,12 @@ List<ServiceKpi> _unraidKpisFrom(
         label: 'Disks',
         // Parity and cache drives too; an empty slot holds none.
         value: formatCount(array.drives.length),
-        icon: Icons.storage_rounded,
+        icon: Symbols.storage_rounded,
       )
     else
       const ServiceKpi.unavailable(
         label: 'Disks',
-        icon: Icons.storage_rounded,
+        icon: Symbols.storage_rounded,
         note: 'no slots reported',
       ),
   ];
@@ -2238,5 +2373,5 @@ ServiceKpi _containersKpi(
   value: containers == null || running == null
       ? null
       : '${formatCount(running)}/${formatCount(containers.length)}',
-  icon: Icons.widgets_rounded,
+  icon: Symbols.widgets_rounded,
 );

@@ -172,7 +172,7 @@ class ActivityDownloadRow extends ConsumerWidget {
             children: [
               Expanded(child: routeText),
               if (value.isNotEmpty) ...[
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 valueText,
               ],
             ],
@@ -192,7 +192,7 @@ class ActivityDownloadRow extends ConsumerWidget {
           ),
         if (asked != null)
           Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.xxs),
+            padding: const EdgeInsets.only(top: AppSpacing.x2s),
             child: Text(
               asked,
               style: AppType.meta.copyWith(color: room.inkSecondary),
@@ -217,14 +217,14 @@ class _Dotted extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 6),
+          padding: const EdgeInsets.only(top: AppSpacing.s),
           child: Container(
             width: 7,
             height: 7,
             decoration: BoxDecoration(shape: BoxShape.circle, color: color),
           ),
         ),
-        const SizedBox(width: 7),
+        const SizedBox(width: AppSpacing.m),
         Expanded(child: Text(words, style: style)),
       ],
     );
@@ -323,18 +323,18 @@ class ActivityRowFrame extends StatelessWidget {
               // is taller than the line) still lies inside the Row, and a tap
               // on any part of it reaches it.
               child: Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                padding: const EdgeInsets.only(bottom: AppSpacing.l),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.md),
+                      padding: const EdgeInsets.only(top: AppSpacing.l),
                       child: art,
                     ),
-                    const SizedBox(width: AppSpacing.md),
+                    const SizedBox(width: AppSpacing.l),
                     Expanded(
                       child: Padding(
-                        padding: const EdgeInsets.only(top: AppSpacing.md),
+                        padding: const EdgeInsets.only(top: AppSpacing.l),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: children,
@@ -342,13 +342,13 @@ class ActivityRowFrame extends StatelessWidget {
                       ),
                     ),
                     if (trailing case final trailing?) ...[
-                      const SizedBox(width: AppSpacing.sm),
+                      const SizedBox(width: AppSpacing.m),
                       // Lifts the 44pt box so its centre falls on the centre of
                       // the title's first line (the title starts at the top
-                      // padding, `AppSpacing.md`). Never above the row's top.
+                      // padding, `AppSpacing.l`). Never above the row's top.
                       Padding(
                         padding: EdgeInsets.only(
-                          top: math.max(0, AppSpacing.md - _trailingLift()),
+                          top: math.max(0, AppSpacing.l - _trailingLift()),
                         ),
                         child: trailing,
                       ),
@@ -391,12 +391,12 @@ class ActivityEventLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.xxs),
+      padding: const EdgeInsets.only(top: AppSpacing.x2s),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: 6),
+            padding: const EdgeInsets.only(top: AppSpacing.s),
             child: Container(
               width: 7,
               height: 7,
@@ -406,7 +406,7 @@ class ActivityEventLine extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 7),
+          const SizedBox(width: AppSpacing.m),
           Expanded(
             child: Text(
               event,
@@ -429,13 +429,16 @@ class SelectedRowPainter extends CustomPainter {
 
   final Color color;
 
-  static const double _reach = AppSpacing.sm;
+  static const double _reach = AppSpacing.m;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Rect.fromLTRB(-_reach, 0, size.width + _reach, size.height);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(rect, const Radius.circular(AppRadius.md)),
+    canvas.drawRSuperellipse(
+      RSuperellipse.fromRectAndRadius(
+        rect,
+        const Radius.circular(AppRadius.control),
+      ),
       Paint()..color = color,
     );
   }

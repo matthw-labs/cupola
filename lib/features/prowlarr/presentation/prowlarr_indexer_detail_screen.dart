@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/cupola_back_button.dart';
@@ -74,7 +75,7 @@ class ProwlarrIndexerDetailScreen extends ConsumerWidget {
             data: (indexer) => indexer == null
                 ? const SizedBox.shrink()
                 : IconButton(
-                    icon: const Icon(Icons.edit_outlined),
+                    icon: const Icon(Symbols.edit_rounded),
                     tooltip: 'Edit indexer',
                     onPressed: () => _edit(context, ref, indexer),
                   ),
@@ -89,7 +90,7 @@ class ProwlarrIndexerDetailScreen extends ConsumerWidget {
               title: title,
               child: const Center(
                 child: Padding(
-                  padding: EdgeInsets.all(AppSpacing.xl),
+                  padding: EdgeInsets.all(AppSpacing.x2l),
                   child: Text('Indexer not found.'),
                 ),
               ),
@@ -105,22 +106,22 @@ class ProwlarrIndexerDetailScreen extends ConsumerWidget {
             },
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              padding: const EdgeInsets.only(bottom: AppSpacing.m),
               children: [
                 PageTitle(title),
                 _StatusBanner(indexerId: indexerId),
                 _ActionRow(indexer: indexer),
                 _InfoCard(indexer: indexer),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
                 // The window, said out loud. These four figures are scoped to
                 // `prowlarrStatsWindow`: an unlabelled "Queries 4812" reads as
                 // a lifetime total and tells a self-hoster nothing about today.
                 _SectionLabel(text: 'Last 24 hours'),
                 _StatsSection(indexerId: indexerId),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
                 _SectionLabel(text: 'Recent activity'),
                 _IndexerHistory(indexerId: indexerId),
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.x2l),
               ],
             ),
           );
@@ -168,10 +169,10 @@ class _ActionRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         0,
-        AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.m,
       ),
       child: Row(
         children: [
@@ -179,26 +180,26 @@ class _ActionRow extends ConsumerWidget {
             child: FilledButton.icon(
               onPressed: () => testIndexerFlow(context, ref, indexer),
               icon: const Icon(
-                Icons.network_check_rounded,
+                Symbols.network_check_rounded,
                 size: DesignTokens.sizeIcon,
               ),
               label: const Text('Test'),
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           Expanded(
             child: OutlinedButton.icon(
               onPressed: () => toggleIndexerFlow(context, ref, indexer),
               icon: Icon(
                 indexer.enable
-                    ? Icons.pause_circle_outline_rounded
-                    : Icons.play_circle_outline_rounded,
+                    ? Symbols.pause_circle_rounded
+                    : Symbols.play_circle_rounded,
                 size: DesignTokens.sizeIcon,
               ),
               label: Text(indexer.enable ? 'Disable' : 'Enable'),
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.m),
           IconButton.filled(
             onPressed: () async {
               final deleted = await deleteIndexerFlow(context, ref, indexer);
@@ -207,7 +208,8 @@ class _ActionRow extends ConsumerWidget {
               }
             },
             icon: const Icon(
-              Icons.delete_outline_rounded,
+              Symbols.delete_rounded,
+              opticalSize: DesignTokens.sizeIconL,
               size: DesignTokens.sizeIconL,
             ),
             tooltip: 'Delete indexer',
@@ -235,27 +237,29 @@ class _StatusBanner extends ConsumerWidget {
         final until = status.disabledTill;
         return Padding(
           padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
+            AppSpacing.gutter,
             0,
-            AppSpacing.lg,
-            AppSpacing.sm,
+            AppSpacing.gutter,
+            AppSpacing.m,
           ),
           child: Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: const EdgeInsets.all(AppSpacing.l),
             // A tonal card, not an alarm. The fill and border were the raw
             // `AppColors.warning` at 0.1 and 0.4: the chrome the app reserves
             // for a service that did not answer, around a fact Prowlarr
             // answered perfectly well: one of its indexers is failing. The
             // icon and the ink carry the tone; the container stays quiet.
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: colorScheme.surfaceContainerHighest,
-              borderRadius: AppRadius.borderRadiusMd,
-              border: Border.all(color: colorScheme.outlineVariant),
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+                side: BorderSide(color: colorScheme.outlineVariant),
+              ),
             ),
             child: Row(
               children: [
                 Icon(
-                  Icons.error_outline_rounded,
+                  Symbols.error_rounded,
                   size: DesignTokens.sizeIcon,
                   color: statusToneColor(
                     colorScheme,
@@ -265,7 +269,7 @@ class _StatusBanner extends ConsumerWidget {
                     surface: colorScheme.surfaceContainerHighest,
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSpacing.row),
                 Expanded(
                   child: Text(
                     until != null
@@ -320,13 +324,15 @@ class _InfoCard extends ConsumerWidget {
     ];
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
       child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
+        padding: const EdgeInsets.all(AppSpacing.slabY),
+        decoration: ShapeDecoration(
           color: colorScheme.surface,
-          borderRadius: AppRadius.borderRadiusMd,
-          border: Border.all(color: colorScheme.outlineVariant),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+            side: BorderSide(color: colorScheme.outlineVariant),
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -383,32 +389,32 @@ class _StatsSection extends ConsumerWidget {
           // a real reading of zero activity, not a figure the app is missing.
           return const Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
+              horizontal: AppSpacing.gutter,
               vertical: AppSpacing.xs,
             ),
             child: Text('No queries in the last 24 hours.'),
           );
         }
         return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: Row(
             children: [
               _StatTile(
                 label: 'Queries',
                 value: '${stat.numberOfQueries}',
-                icon: Icons.search_rounded,
+                icon: Symbols.search_rounded,
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               _StatTile(
                 label: 'Grabs',
                 value: '${stat.numberOfGrabs}',
-                icon: Icons.download_rounded,
+                icon: Symbols.download_rounded,
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               _StatTile(
                 label: 'Fails',
                 value: '${stat.numberOfFailures}',
-                icon: Icons.error_outline_rounded,
+                icon: Symbols.error_rounded,
                 accent: stat.numberOfFailures > 0
                     ? statusToneColor(
                         Theme.of(context).colorScheme,
@@ -416,11 +422,11 @@ class _StatsSection extends ConsumerWidget {
                       )
                     : null,
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               _StatTile(
                 label: 'Resp',
                 value: withUnit(stat.averageResponseTime, 'ms'),
-                icon: Icons.timer_outlined,
+                icon: Symbols.timer_rounded,
               ),
             ],
           ),
@@ -451,18 +457,20 @@ class _StatTile extends StatelessWidget {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(
-          vertical: AppSpacing.md,
-          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.l,
+          horizontal: AppSpacing.m,
         ),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: colorScheme.surface,
-          borderRadius: AppRadius.borderRadiusMd,
-          border: Border.all(color: colorScheme.outlineVariant),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+            side: BorderSide(color: colorScheme.outlineVariant),
+          ),
         ),
         child: Column(
           children: [
             Icon(icon, size: DesignTokens.sizeIconS, color: color),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.s),
             Text(
               value,
               // Query/grab/failure counts and the response time all refresh in
@@ -473,7 +481,7 @@ class _StatTile extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: AppSpacing.x2s),
             Text(
               label,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -496,9 +504,9 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.m,
+        AppSpacing.gutter,
         AppSpacing.xs,
       ),
       child: Text(
@@ -522,8 +530,8 @@ class _IndexerHistory extends ConsumerWidget {
         if (items.isEmpty) {
           return const Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.sm,
+              horizontal: AppSpacing.gutter,
+              vertical: AppSpacing.m,
             ),
             child: Text('No recent activity for this indexer.'),
           );
@@ -536,7 +544,7 @@ class _IndexerHistory extends ConsumerWidget {
         );
       },
       loading: () => const Padding(
-        padding: EdgeInsets.all(AppSpacing.lg),
+        padding: EdgeInsets.all(AppSpacing.gutter),
         child: Center(child: CircularProgressIndicator()),
       ),
       error: (error, _) => InlineErrorRetry(
@@ -567,15 +575,17 @@ class _HistoryRow extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: AppSpacing.gutter,
         vertical: AppSpacing.xs,
       ),
       child: Container(
-        padding: const EdgeInsets.all(11),
-        decoration: BoxDecoration(
+        padding: const EdgeInsets.all(AppSpacing.l),
+        decoration: ShapeDecoration(
           color: colorScheme.surface,
-          borderRadius: AppRadius.borderRadiusMd,
-          border: Border.all(color: colorScheme.outlineVariant),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+            side: BorderSide(color: colorScheme.outlineVariant),
+          ),
         ),
         child: Row(
           children: [
@@ -603,12 +613,17 @@ class _HistoryRow extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-              decoration: BoxDecoration(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.m,
+                vertical: AppSpacing.x2s,
+              ),
+              decoration: ShapeDecoration(
                 color: event.color.withValues(alpha: 0.12),
-                borderRadius: AppRadius.borderRadiusSm,
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: AppRadius.borderRadiusChip,
+                ),
               ),
               child: Text(
                 event.label,

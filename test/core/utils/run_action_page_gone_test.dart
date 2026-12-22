@@ -5,6 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override, ProviderOrFamily;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/features/deluge/data/deluge_client.dart';
+import 'package:cupola/features/deluge/presentation/deluge_actions.dart';
+import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/dockge/data/dockge_client.dart';
 import 'package:cupola/features/dockge/presentation/dockge_actions.dart';
 import 'package:cupola/features/dockge/presentation/dockge_provider.dart';
@@ -26,6 +29,8 @@ import 'package:cupola/features/settings/domain/settings_model.dart';
 import 'package:cupola/features/transmission/data/transmission_client.dart';
 import 'package:cupola/features/transmission/presentation/transmission_actions.dart';
 import 'package:cupola/features/transmission/presentation/transmission_provider.dart';
+
+class _FakeDeluge extends Fake implements DelugeClient {}
 
 class _FakeDockge extends Fake implements DockgeClient {}
 
@@ -128,6 +133,19 @@ final _wrappers = <String, _Wrapper>{
         await body();
         return null;
       },
+      successMessage: 'Finished',
+      failureMessage: 'Could not finish',
+      invalidate: [stale],
+    ),
+    says: true,
+    rereadsOnFailure: true,
+  ),
+  'Deluge': (
+    overrides: [delugeClientProvider.overrideWith((ref) => _FakeDeluge())],
+    run: (context, ref, body, stale) => runDelugeAction(
+      context,
+      ref,
+      action: (_) => body(),
       successMessage: 'Finished',
       failureMessage: 'Could not finish',
       invalidate: [stale],

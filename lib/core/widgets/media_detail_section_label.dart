@@ -90,7 +90,7 @@ class MediaDetailSectionLabel extends StatelessWidget {
             ),
           ),
           if (count != null && count!.trim().isNotEmpty) ...[
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Flexible(
               // **This count does not roll, and the reason is the note further
               // down this very file.** It moves when the library does: an
@@ -151,7 +151,7 @@ class MediaDetailSectionLabel extends StatelessWidget {
             children: [
               Expanded(child: headline),
               if (action != null) ...[
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 action!,
               ],
             ],

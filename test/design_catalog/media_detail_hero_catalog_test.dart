@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/ambient_background.dart';
 import 'package:cupola/core/widgets/media_detail_figure_plate.dart';
@@ -28,7 +29,7 @@ Widget _page({
   required Color accent,
   required Widget posterRow,
   required String title,
-  IconData fallbackIcon = Icons.movie_outlined,
+  IconData fallbackIcon = Symbols.movie_rounded,
   String? backdropUrl,
   String? posterUrl,
   double offset = 0,
@@ -230,7 +231,7 @@ void main() {
         'poster slot · the fallback stage draws the page glyph at 22%',
         (_) => _page(
           accent: ServiceKey.bazarr.accent,
-          fallbackIcon: Icons.subtitles_outlined,
+          fallbackIcon: Symbols.subtitles_rounded,
           title: 'Nosferatu',
           posterRow: MediaDetailPosterRow(
             statusBadge: StatusBadge.animated(
@@ -260,7 +261,7 @@ void main() {
         (_) => _page(
           accent: ServiceKey.lidarr.accent,
           backdropUrl: CatalogArt.backdrop,
-          fallbackIcon: Icons.person_outline,
+          fallbackIcon: Symbols.person_rounded,
           title: 'Max Schreck',
           posterRow: MediaDetailPosterRow.circular(
             statusBadge: StatusBadge.animated(
@@ -276,7 +277,7 @@ void main() {
             posterCard: const MediaPosterCard.circular(
               heroTag: 'g',
               imageUrl: CatalogArt.poster,
-              fallbackIcon: Icons.person_outline,
+              fallbackIcon: Symbols.person_rounded,
             ),
           ),
         ),

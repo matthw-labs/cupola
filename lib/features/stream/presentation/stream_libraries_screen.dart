@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -112,7 +113,7 @@ class StreamLibrariesScreen extends ConsumerWidget {
             // would strand the reader on the view that failed.
             if (configured)
               Padding(
-                padding: EdgeInsets.fromLTRB(well, 0, well, AppSpacing.sm),
+                padding: EdgeInsets.fromLTRB(well, 0, well, AppSpacing.m),
                 child: StreamTabViews(
                   service: service,
                   tab: ServiceTab.libraries,
@@ -206,7 +207,7 @@ class _LibrariesBody extends ConsumerWidget {
           FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
         children: [
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           _LibrariesSection(
             service: service,
             instanceId: instanceId,
@@ -260,7 +261,7 @@ class _LibrariesSection extends ConsumerWidget {
           showChevron: false,
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: AsyncValueWidget<List<StreamLibrary>>(
             value: libraries,
             serviceName: service.title,
@@ -268,7 +269,7 @@ class _LibrariesSection extends ConsumerWidget {
             onRetry: onRetry,
             isEmpty: (list) => list.isEmpty,
             emptyBuilder: const AppEmptyState.compact(
-              icon: Icons.video_library_outlined,
+              icon: Symbols.video_library_rounded,
               title: 'No libraries yet',
               message: 'This server has no libraries set up.',
             ),
@@ -277,7 +278,7 @@ class _LibrariesSection extends ConsumerWidget {
               children: [
                 for (final library in list)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    padding: const EdgeInsets.only(bottom: AppSpacing.m),
                     child: _LibraryRow(
                       service: service,
                       instanceId: instanceId,
@@ -356,7 +357,7 @@ class _LibraryRow extends StatelessWidget {
               tintAlpha: 0,
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -388,7 +389,7 @@ class _LibraryRow extends StatelessWidget {
             )
           else
             Icon(
-              Icons.chevron_right_rounded,
+              Symbols.chevron_right_rounded,
               size: DesignTokens.sizeIcon,
               color: theme.colorScheme.onSurfaceVariant,
             ),

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -336,22 +337,22 @@ class _MediaAddSheetState extends ConsumerState<MediaAddSheet> {
             'Instance',
             style: AppType.meta.copyWith(color: room.inkSecondary),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           SelectionPills<ServiceInstance>.wrap(
             values: widget.connections,
             selected: _to,
             labelBuilder: widget.name,
             onSelected: (connection) => setState(() => _to = connection),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
         ],
         body,
         // A post that failed: its sentence, and why, over the button.
         if (loaded && state.error != null) ...[
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           _Refusal(state: state),
         ],
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.gutter),
         FilledButton(
           onPressed: state.canSubmit && lookup.hasValue
               ? () => _add(form, switch (lookup.value!) {
@@ -375,14 +376,14 @@ class _MediaAddSheetState extends ConsumerState<MediaAddSheet> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               else
-                const Icon(Icons.add_rounded, size: DesignTokens.sizeIcon),
-              const SizedBox(width: AppSpacing.sm),
+                const Icon(Symbols.add_rounded, size: DesignTokens.sizeIcon),
+              const SizedBox(width: AppSpacing.m),
               Flexible(child: Text(search ? 'Add and search' : 'Add to $name')),
             ],
           ),
         ),
         if (widget.alternative case final alternative?) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           Center(
             child: TextButton(
               onPressed: () {

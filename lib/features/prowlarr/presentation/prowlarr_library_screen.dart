@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -205,13 +206,13 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
       subtitle: indexer.displayImplementation.isEmpty
           ? null
           : indexer.displayImplementation,
-      icon: Icons.travel_explore_rounded,
+      icon: Symbols.travel_explore_rounded,
       accent: ServiceKey.prowlarr.accent,
       builder: (sheetContext) => Column(
         children: [
           ListTile(
             leading: const Icon(
-              Icons.edit_outlined,
+              Symbols.edit_rounded,
               size: DesignTokens.sizeIcon,
             ),
             title: const Text('Edit'),
@@ -222,7 +223,7 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
           ),
           ListTile(
             leading: const Icon(
-              Icons.network_check_rounded,
+              Symbols.network_check_rounded,
               size: DesignTokens.sizeIcon,
             ),
             title: const Text('Test'),
@@ -234,8 +235,8 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
           ListTile(
             leading: Icon(
               indexer.enable
-                  ? Icons.pause_circle_outline_rounded
-                  : Icons.play_circle_outline_rounded,
+                  ? Symbols.pause_circle_rounded
+                  : Symbols.play_circle_rounded,
               size: DesignTokens.sizeIcon,
             ),
             title: Text(indexer.enable ? 'Disable' : 'Enable'),
@@ -248,7 +249,7 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
           // else, and the confirmation says what goes.
           ListTile(
             leading: const Icon(
-              Icons.delete_outline_rounded,
+              Symbols.delete_rounded,
               size: DesignTokens.sizeIcon,
             ),
             title: const Text('Delete indexer'),
@@ -331,7 +332,7 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
     // branch, so they would follow the user onto Overview, History and Stats.
     // They move into the body instead, on one row above the search field.
     final cancelSelection = IconButton(
-      icon: const Icon(Icons.close_rounded),
+      icon: const Icon(Symbols.close_rounded),
       tooltip: 'Cancel selection',
       onPressed: () => setState(() => _selection = null),
     );
@@ -342,7 +343,7 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
     final actions = _selecting
         ? <Widget>[
             IconButton(
-              icon: const Icon(Icons.select_all_rounded),
+              icon: const Icon(Symbols.select_all_rounded),
               tooltip: 'Select all',
               onPressed: () {
                 // Membership, not cardinality: comparing set *sizes* meant
@@ -362,11 +363,12 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
           ]
         : <Widget>[
             IconButton(
-              icon: const Icon(Icons.add_rounded),
+              icon: const Icon(Symbols.add_rounded),
               tooltip: 'Add indexer',
               onPressed: () => addIndexerFlow(context, ref),
             ),
             PopupMenuButton<_LibraryMenuAction>(
+              icon: const Icon(Symbols.more_vert_rounded),
               tooltip: 'More actions',
               onSelected: _handleMenu,
               itemBuilder: (context) => const [
@@ -434,9 +436,9 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
           ],
           Padding(
             padding: EdgeInsets.fromLTRB(
-              AppSpacing.lg + well,
-              AppSpacing.sm,
-              AppSpacing.lg + well,
+              AppSpacing.gutter + well,
+              AppSpacing.m,
+              AppSpacing.gutter + well,
               0,
             ),
             child: TextField(
@@ -447,14 +449,14 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
                 isDense: true,
                 hintText: 'Search indexers',
                 prefixIcon: const Icon(
-                  Icons.search_rounded,
+                  Symbols.search_rounded,
                   size: DesignTokens.sizeIcon,
                 ),
                 suffixIcon: _query.isEmpty
                     ? null
                     : IconButton(
                         icon: const Icon(
-                          Icons.close_rounded,
+                          Symbols.close_rounded,
                           size: DesignTokens.sizeIcon,
                         ),
                         tooltip: 'Clear',
@@ -504,7 +506,7 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
                         ),
                         child: Center(
                           child: Padding(
-                            padding: const EdgeInsets.all(AppSpacing.xl),
+                            padding: const EdgeInsets.all(AppSpacing.x2l),
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
@@ -515,12 +517,12 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
                                   textAlign: TextAlign.center,
                                 ),
                                 if (indexers.isEmpty) ...[
-                                  const SizedBox(height: AppSpacing.md),
+                                  const SizedBox(height: AppSpacing.l),
                                   FilledButton.icon(
                                     onPressed: () =>
                                         addIndexerFlow(context, ref),
                                     icon: const Icon(
-                                      Icons.add_rounded,
+                                      Symbols.add_rounded,
                                       size: DesignTokens.sizeIcon,
                                     ),
                                     label: const Text('Add indexer'),
@@ -548,7 +550,7 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
                     padding: EdgeInsets.only(
                       left: well,
                       right: well,
-                      top: AppSpacing.sm,
+                      top: AppSpacing.m,
                       bottom: FloatingNavBarMetrics.getScrollViewBottomPadding(
                         context,
                       ),
@@ -585,7 +587,7 @@ class _ProwlarrLibraryScreenState extends ConsumerState<ProwlarrLibraryScreen> {
               loading: () => const AppScrollablePage(
                 child: ProwlarrListShimmer(
                   count: 6,
-                  verticalPadding: AppSpacing.sm,
+                  verticalPadding: AppSpacing.m,
                 ),
               ),
               error: (error, _) => AppScrollablePage(
@@ -650,8 +652,8 @@ class _SelectionBar extends StatelessWidget {
       top: false,
       child: Container(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
+          horizontal: AppSpacing.gutter,
+          vertical: AppSpacing.l,
         ),
         decoration: BoxDecoration(
           color: colorScheme.surfaceContainerHigh,
@@ -663,28 +665,29 @@ class _SelectionBar extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: onEdit,
                 icon: const Icon(
-                  Icons.tune_rounded,
+                  Symbols.tune_rounded,
                   size: DesignTokens.sizeIcon,
                 ),
                 label: const Text('Edit'),
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: onTags,
                 icon: const Icon(
-                  Icons.sell_outlined,
+                  Symbols.sell_rounded,
                   size: DesignTokens.sizeIcon,
                 ),
                 label: const Text('Tags'),
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             IconButton.filled(
               onPressed: onDelete,
               icon: const Icon(
-                Icons.delete_outline_rounded,
+                Symbols.delete_rounded,
+                opticalSize: DesignTokens.sizeIconL,
                 size: DesignTokens.sizeIconL,
               ),
               tooltip: 'Delete $count selected',
@@ -726,8 +729,8 @@ class _FilterBar extends StatelessWidget {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
+        horizontal: AppSpacing.l,
+        vertical: AppSpacing.m,
       ),
       child: Row(
         children: [
@@ -786,8 +789,8 @@ class _FilterBar extends StatelessWidget {
                       if (key == sortKey)
                         Icon(
                           ascending
-                              ? Icons.arrow_upward_rounded
-                              : Icons.arrow_downward_rounded,
+                              ? Symbols.arrow_upward_rounded
+                              : Symbols.arrow_downward_rounded,
                           size: DesignTokens.sizeIcon,
                         ),
                     ],
@@ -795,13 +798,13 @@ class _FilterBar extends StatelessWidget {
                 ),
             ],
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
               child: Row(
                 children: [
                   Icon(
                     ascending
-                        ? Icons.arrow_upward_rounded
-                        : Icons.arrow_downward_rounded,
+                        ? Symbols.arrow_upward_rounded
+                        : Symbols.arrow_downward_rounded,
                     size: DesignTokens.sizeIcon,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -832,7 +835,7 @@ class _FilterDivider extends StatelessWidget {
     return Container(
       width: 1,
       height: 24,
-      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
       color: Theme.of(context).colorScheme.outlineVariant,
     );
   }
@@ -853,26 +856,32 @@ class _FilterChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(right: AppSpacing.sm),
+      padding: const EdgeInsets.only(right: AppSpacing.m),
       child: Material(
         color: selected
             ? ServiceKey.prowlarr.accent.withValues(alpha: 0.15)
             : colorScheme.surfaceContainerHighest,
-        borderRadius: AppRadius.borderRadiusSm,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+        ),
         child: InkWell(
           onTap: onTap,
-          borderRadius: AppRadius.borderRadiusSm,
+          customBorder: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusChip,
+          ),
           child: Container(
             padding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: AppSpacing.sm,
+              horizontal: AppSpacing.slabY,
+              vertical: AppSpacing.m,
             ),
-            decoration: BoxDecoration(
-              borderRadius: AppRadius.borderRadiusSm,
-              border: Border.all(
-                color: selected
-                    ? ServiceKey.prowlarr.accent.withValues(alpha: 0.5)
-                    : Colors.transparent,
+            decoration: ShapeDecoration(
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusChip,
+                side: BorderSide(
+                  color: selected
+                      ? ServiceKey.prowlarr.accent.withValues(alpha: 0.5)
+                      : Colors.transparent,
+                ),
               ),
             ),
             child: Text(

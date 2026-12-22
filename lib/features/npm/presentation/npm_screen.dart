@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -244,7 +245,7 @@ class _NpmSection extends ConsumerWidget {
               NpmSection.accessLists || NpmSection.auditLog => null,
             },
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           ...switch (section) {
             NpmSection.proxyHosts => _hostChildren(ref, banded: banded),
             NpmSection.certificates => _certificateChildren(
@@ -271,7 +272,7 @@ class _NpmSection extends ConsumerWidget {
         showChevron: false,
         subtitle: _proxyHostSubtitle(hostsAsync.asData?.value),
       ),
-      const SizedBox(height: AppSpacing.xxs),
+      const SizedBox(height: AppSpacing.x2s),
       _ProxyHostList(hostsAsync: hostsAsync),
       // The probe is partial by design: without this sentence a verdict column
       // that answered for eight rows and stayed blank for fifteen would read as
@@ -279,18 +280,18 @@ class _NpmSection extends ConsumerWidget {
       NpmUpstreamCoverageLine(
         report: report,
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
+          AppSpacing.gutter,
           AppSpacing.xs,
-          AppSpacing.lg,
+          AppSpacing.gutter,
           0,
         ),
       ),
-      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(height: AppSpacing.m),
       const SectionHeader(
         title: 'Redirections, 404s and streams',
         showChevron: false,
       ),
-      const SizedBox(height: AppSpacing.xxs),
+      const SizedBox(height: AppSpacing.x2s),
       _SimpleHostList(
         hostsAsync: lastReadUnderBand(
           ref.watch(npmOtherHostsProvider),
@@ -302,7 +303,7 @@ class _NpmSection extends ConsumerWidget {
 
   List<Widget> _certificateChildren(WidgetRef ref, {required bool banded}) => [
     const SectionHeader(title: 'Certificates', showChevron: false),
-    const SizedBox(height: AppSpacing.xxs),
+    const SizedBox(height: AppSpacing.x2s),
     _CertificateList(
       certsAsync: lastReadUnderBand(
         ref.watch(npmCertificatesProvider),
@@ -313,7 +314,7 @@ class _NpmSection extends ConsumerWidget {
 
   List<Widget> _accessListChildren(WidgetRef ref, {required bool banded}) => [
     const SectionHeader(title: 'Access lists', showChevron: false),
-    const SizedBox(height: AppSpacing.xxs),
+    const SizedBox(height: AppSpacing.x2s),
     _AccessListList(
       listsAsync: lastReadUnderBand(
         ref.watch(npmAccessListsProvider),
@@ -326,7 +327,7 @@ class _NpmSection extends ConsumerWidget {
     final account = ref.watch(npmAccountProvider).asData?.value;
     return [
       const SectionHeader(title: 'Audit log', showChevron: false),
-      const SizedBox(height: AppSpacing.xxs),
+      const SizedBox(height: AppSpacing.x2s),
       if (account != null && !account.isAdmin)
         const _NpmCapabilityNote(
           message:
@@ -349,7 +350,7 @@ class _NpmCapabilityNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(AppSpacing.lg),
+    padding: const EdgeInsets.all(AppSpacing.gutter),
     child: Text(
       message,
       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -378,7 +379,7 @@ class _AccessListList extends ConsumerWidget {
                     if (list.passAuth) 'basic auth',
                   ].join(dotSeparator);
                   return _NpmReadOnlyTile(
-                    icon: Icons.shield_outlined,
+                    icon: Symbols.shield_rounded,
                     title: list.name,
                     detail: detail,
                   );
@@ -428,7 +429,7 @@ class _AuditLogList extends ConsumerWidget {
                       ? null
                       : formatRelativeDateTime(entry.createdOn!);
                   return _NpmReadOnlyTile(
-                    icon: Icons.history_rounded,
+                    icon: Symbols.history_rounded,
                     title: '${_capitalised(entry.action)}\u00A0· $target',
                     detail: [_capitalised(type), ?time].join(dotSeparator),
                   );
@@ -466,12 +467,12 @@ class _NpmReadOnlyTile extends StatelessWidget {
     child: ExcludeSemantics(
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
+          horizontal: AppSpacing.gutter,
           vertical: AppSpacing.xs,
         ),
         child: ListTile(
-          shape: RoundedRectangleBorder(
-            borderRadius: AppRadius.borderRadiusMd,
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
             side: BorderSide(
               color: Theme.of(context).colorScheme.outlineVariant,
             ),
@@ -523,22 +524,24 @@ class NpmDefaultAdminWarning extends ConsumerWidget {
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
+        AppSpacing.gutter,
+        AppSpacing.m,
+        AppSpacing.gutter,
         0,
       ),
       child: Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
+        padding: const EdgeInsets.all(AppSpacing.l),
+        decoration: ShapeDecoration(
           color: tone.withValues(alpha: 0.12),
-          borderRadius: AppRadius.borderRadiusMd,
-          border: Border.all(color: tone.withValues(alpha: 0.45)),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+            side: BorderSide(color: tone.withValues(alpha: 0.45)),
+          ),
         ),
         child: Row(
           children: [
             Icon(
-              Icons.gpp_maybe_rounded,
+              Symbols.gpp_maybe_rounded,
               color: tone,
               size: DesignTokens.sizeIcon,
             ),
@@ -573,8 +576,8 @@ class _ProxyHostList extends ConsumerWidget {
         if (hosts.isEmpty) {
           return const Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
+              horizontal: AppSpacing.gutter,
+              vertical: AppSpacing.l,
             ),
             child: Text('No proxy hosts configured.'),
           );
@@ -643,26 +646,32 @@ class _ProxyHostTile extends ConsumerWidget {
       explicitChildNodes: true,
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
+          horizontal: AppSpacing.gutter,
           vertical: AppSpacing.xs,
         ),
         child: Material(
           color: colorScheme.surface,
-          borderRadius: AppRadius.borderRadiusMd,
+          shape: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+          ),
           child: Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(
-              border: Border.all(color: colorScheme.outlineVariant),
-              borderRadius: AppRadius.borderRadiusMd,
+            padding: const EdgeInsets.all(AppSpacing.l),
+            decoration: ShapeDecoration(
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+                side: BorderSide(color: colorScheme.outlineVariant),
+              ),
             ),
             child: Row(
               children: [
                 Container(
                   width: 34,
                   height: 34,
-                  decoration: BoxDecoration(
+                  decoration: ShapeDecoration(
                     color: tone.withValues(alpha: 0.12),
-                    borderRadius: AppRadius.borderRadiusSm,
+                    shape: RoundedSuperellipseBorder(
+                      borderRadius: AppRadius.borderRadiusChip,
+                    ),
                   ),
                   alignment: Alignment.center,
                   child: ExcludeSemantics(
@@ -749,7 +758,7 @@ class _ProxyHostMenu extends ConsumerWidget {
     );
 
     return PopupMenuButton<String>(
-      icon: const Icon(Icons.more_vert_rounded, size: DesignTokens.sizeIcon),
+      icon: const Icon(Symbols.more_vert_rounded, size: DesignTokens.sizeIcon),
       tooltip: 'Actions for ${host.primaryDomain}',
       onSelected: (value) {
         switch (value) {
@@ -835,8 +844,8 @@ class _CertificateList extends ConsumerWidget {
         if (certs.isEmpty) {
           return const Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
+              horizontal: AppSpacing.gutter,
+              vertical: AppSpacing.l,
             ),
             child: Text('No certificates.'),
           );
@@ -912,22 +921,26 @@ class _CertificateTile extends ConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: AppSpacing.gutter,
         vertical: AppSpacing.xs,
       ),
       child: Material(
         color: colorScheme.surface,
-        borderRadius: AppRadius.borderRadiusMd,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
         child: Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            border: Border.all(color: colorScheme.outlineVariant),
-            borderRadius: AppRadius.borderRadiusMd,
+          padding: const EdgeInsets.all(AppSpacing.l),
+          decoration: ShapeDecoration(
+            shape: RoundedSuperellipseBorder(
+              borderRadius: AppRadius.borderRadiusControl,
+              side: BorderSide(color: colorScheme.outlineVariant),
+            ),
           ),
           child: Row(
             children: [
               Icon(
-                Icons.lock_outline_rounded,
+                Symbols.lock_rounded,
                 size: DesignTokens.sizeIcon,
                 color: tone,
               ),
@@ -1019,8 +1032,8 @@ class _SimpleHostList extends ConsumerWidget {
         if (hosts.isEmpty) {
           return const Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
+              horizontal: AppSpacing.gutter,
+              vertical: AppSpacing.l,
             ),
             child: Text('Nothing else configured.'),
           );
@@ -1056,24 +1069,28 @@ class _SimpleHostTile extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: AppSpacing.gutter,
         vertical: AppSpacing.xs,
       ),
       child: Material(
         color: colorScheme.surface,
-        borderRadius: AppRadius.borderRadiusMd,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
         child: Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            border: Border.all(color: colorScheme.outlineVariant),
-            borderRadius: AppRadius.borderRadiusMd,
+          padding: const EdgeInsets.all(AppSpacing.l),
+          decoration: ShapeDecoration(
+            shape: RoundedSuperellipseBorder(
+              borderRadius: AppRadius.borderRadiusControl,
+              side: BorderSide(color: colorScheme.outlineVariant),
+            ),
           ),
           child: Row(
             children: [
               Icon(
                 host.hasConfigError
-                    ? Icons.error_outline_rounded
-                    : Icons.subdirectory_arrow_right_rounded,
+                    ? Symbols.error_rounded
+                    : Symbols.subdirectory_arrow_right_rounded,
                 size: DesignTokens.sizeIcon,
                 color: host.hasConfigError
                     ? statusToneColor(colorScheme, StatusTone.warning)
@@ -1090,7 +1107,7 @@ class _SimpleHostTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               Flexible(
                 child: Text(
                   host.detail,

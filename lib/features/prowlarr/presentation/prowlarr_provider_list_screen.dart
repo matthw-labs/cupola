@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/cupola_back_button.dart';
@@ -45,12 +46,12 @@ class ProwlarrProviderListScreen extends ConsumerWidget {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.add_rounded),
+            icon: const Icon(Symbols.add_rounded),
             tooltip: 'Add ${kind.singular}',
             onPressed: () => addProviderFlow(context, ref, kind),
           ),
           IconButton(
-            icon: const Icon(Icons.network_check_rounded),
+            icon: const Icon(Symbols.network_check_rounded),
             tooltip: 'Test all',
             onPressed: () => testAllProvidersFlow(context, ref, kind),
           ),
@@ -63,25 +64,26 @@ class ProwlarrProviderListScreen extends ConsumerWidget {
               title: kind.title,
               child: Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  padding: const EdgeInsets.all(AppSpacing.x2l),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
                         kind.icon,
+                        opticalSize: DesignTokens.sizeIconXl,
                         size: DesignTokens.sizeIconXl,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.l),
                       Text(
                         'No ${kind.title.toLowerCase()} configured.',
                         textAlign: TextAlign.center,
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.l),
                       FilledButton.icon(
                         onPressed: () => addProviderFlow(context, ref, kind),
                         icon: const Icon(
-                          Icons.add_rounded,
+                          Symbols.add_rounded,
                           size: DesignTokens.sizeIcon,
                         ),
                         label: Text('Add ${kind.singular}'),
@@ -99,7 +101,7 @@ class ProwlarrProviderListScreen extends ConsumerWidget {
             },
             child: ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              padding: const EdgeInsets.only(bottom: AppSpacing.m),
               // The page's name, then a row a provider.
               itemCount: providers.length + 1,
               itemBuilder: (context, index) {
@@ -124,7 +126,7 @@ class ProwlarrProviderListScreen extends ConsumerWidget {
           title: kind.title,
           child: const ProwlarrListShimmer(
             count: 4,
-            verticalPadding: AppSpacing.sm,
+            verticalPadding: AppSpacing.m,
           ),
         ),
         error: (error, _) => TitledBody(
@@ -158,7 +160,7 @@ class ProwlarrProviderListScreen extends ConsumerWidget {
         children: [
           ListTile(
             leading: const Icon(
-              Icons.edit_outlined,
+              Symbols.edit_rounded,
               size: DesignTokens.sizeIcon,
             ),
             title: const Text('Edit'),
@@ -169,7 +171,7 @@ class ProwlarrProviderListScreen extends ConsumerWidget {
           ),
           ListTile(
             leading: const Icon(
-              Icons.network_check_rounded,
+              Symbols.network_check_rounded,
               size: DesignTokens.sizeIcon,
             ),
             title: const Text('Test'),
@@ -182,7 +184,7 @@ class ProwlarrProviderListScreen extends ConsumerWidget {
           // else, and the confirmation says what goes.
           ListTile(
             leading: const Icon(
-              Icons.delete_outline_rounded,
+              Symbols.delete_rounded,
               size: DesignTokens.sizeIcon,
             ),
             title: Text('Delete ${kind.singular}'),
@@ -231,21 +233,27 @@ class _ProviderRow extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: AppSpacing.gutter,
         vertical: AppSpacing.xs,
       ),
       child: Material(
         color: colorScheme.surface,
-        borderRadius: AppRadius.borderRadiusMd,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusControl,
+        ),
         child: InkWell(
           onTap: onTap,
           onLongPress: onLongPress,
-          borderRadius: AppRadius.borderRadiusMd,
+          customBorder: RoundedSuperellipseBorder(
+            borderRadius: AppRadius.borderRadiusControl,
+          ),
           child: Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(
-              border: Border.all(color: colorScheme.outlineVariant),
-              borderRadius: AppRadius.borderRadiusMd,
+            padding: const EdgeInsets.all(AppSpacing.l),
+            decoration: ShapeDecoration(
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusControl,
+                side: BorderSide(color: colorScheme.outlineVariant),
+              ),
             ),
             child: Row(
               children: [
@@ -262,7 +270,7 @@ class _ProviderRow extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                 ),
-                const SizedBox(width: AppSpacing.md),
+                const SizedBox(width: AppSpacing.l),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -287,7 +295,7 @@ class _ProviderRow extends StatelessWidget {
                   ),
                 ),
                 Icon(
-                  Icons.chevron_right_rounded,
+                  Symbols.chevron_right_rounded,
                   size: DesignTokens.sizeIcon,
                   color: colorScheme.onSurfaceVariant,
                 ),

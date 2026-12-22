@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/audience.dart';
@@ -110,9 +111,9 @@ class _SettingsNotificationsScreenState
       body: SettingsMasterDetail(
         child: ListView(
           padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg,
+            AppSpacing.gutter,
             0,
-            AppSpacing.lg,
+            AppSpacing.gutter,
             FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           ),
           children: [
@@ -135,13 +136,13 @@ class _SettingsNotificationsScreenState
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.gutter),
             ],
             SettingsGroupCard(
               children: [
                 if (!requester)
                   SettingsSwitchRow(
-                    icon: Icons.priority_high_rounded,
+                    icon: Symbols.priority_high_rounded,
                     title: OutsideNoticeKind.needsYou.label,
                     description:
                         'When a download is stuck, an import waits, or a disk '
@@ -154,7 +155,7 @@ class _SettingsNotificationsScreenState
                 // this switch could ever say.
                 if (seerr)
                   SettingsSwitchRow(
-                    icon: Icons.play_circle_outline_rounded,
+                    icon: Symbols.play_circle_rounded,
                     title: OutsideNoticeKind.readyToWatch.label,
                     description: requester
                         ? 'When something you asked for arrives.'
@@ -168,7 +169,7 @@ class _SettingsNotificationsScreenState
                 // alone: a requester never sees the word.
                 if (flagged)
                   SettingsSwitchRow(
-                    icon: Icons.flag_outlined,
+                    icon: Symbols.flag_rounded,
                     title: 'Flagged by Tracearr',
                     description: 'When someone breaks a rule Tracearr watches.',
                     value: kinds.contains(OutsideNoticeKind.flagged),
@@ -179,9 +180,9 @@ class _SettingsNotificationsScreenState
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.md,
-                AppSpacing.lg,
+                AppSpacing.gutter,
+                AppSpacing.l,
+                AppSpacing.gutter,
                 0,
               ),
               child: Text(
@@ -222,7 +223,7 @@ class SettingsNotificationsRow extends ConsumerWidget {
     final kinds = ref.watch(outsideNoticeKindsProvider);
     return SettingsCard.grouped(
       leading: const Icon(
-        Icons.notifications_none_rounded,
+        Symbols.notifications_none_rounded,
         size: DesignTokens.sizeIcon,
       ),
       title: 'Notifications',

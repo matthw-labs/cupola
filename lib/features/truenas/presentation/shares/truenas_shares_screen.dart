@@ -3,6 +3,7 @@ import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
@@ -90,18 +91,18 @@ class _ServiceStateBanner extends ConsumerWidget {
     final running = item.running;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.only(bottom: AppSpacing.m),
       child: AppCard.surfaceOutlined(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
+          horizontal: AppSpacing.l,
           vertical: AppSpacing.xs,
         ),
         child: Row(
           children: [
             Icon(
               running
-                  ? Icons.check_circle_rounded
-                  : Icons.pause_circle_outline_rounded,
+                  ? Symbols.check_circle_rounded
+                  : Symbols.pause_circle_rounded,
               size: DesignTokens.sizeIconXs,
               // A protocol nobody turned on is neutral: not running is the
               // normal state for two of the three on most servers.
@@ -110,7 +111,7 @@ class _ServiceStateBanner extends ConsumerWidget {
                 running ? StatusTone.success : StatusTone.neutral,
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Expanded(
               child: Text(
                 '$label service ${running ? 'running' : 'stopped'}',
@@ -457,9 +458,9 @@ class _ShareTabScaffold extends ConsumerWidget {
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.fromLTRB(
-              AppSpacing.lg + ServiceTabWell.insetOf(context),
-              AppSpacing.md,
-              AppSpacing.lg + ServiceTabWell.insetOf(context),
+              AppSpacing.gutter + ServiceTabWell.insetOf(context),
+              AppSpacing.l,
+              AppSpacing.gutter + ServiceTabWell.insetOf(context),
               FloatingNavBarMetrics.getScrollViewBottomPadding(context),
             ),
             children: [serviceBanner, child],
@@ -467,14 +468,14 @@ class _ShareTabScaffold extends ConsumerWidget {
         ),
         if (onCreate != null)
           Positioned(
-            right: AppSpacing.lg,
+            right: AppSpacing.gutter,
             // The shell's floating bar overlays this page: the section
             // scaffold lifts its own FAB, and this body-owned one reserves
             // the bar's height through the same bottom padding the list ends
             // with, plus one more 16pt so the whole button sits above the
             // glass.
             bottom:
-                AppSpacing.lg +
+                AppSpacing.gutter +
                 FloatingNavBarMetrics.getScrollViewBottomPadding(context),
             // Gated at the tap that opens the form, never after it is filled.
             child: trueNasGatedButton(
@@ -486,7 +487,7 @@ class _ShareTabScaffold extends ConsumerWidget {
                 heroTag: null,
                 tooltip: 'New',
                 onPressed: onPressed,
-                child: annotate(const Icon(Icons.add_rounded)),
+                child: annotate(const Icon(Symbols.add_rounded)),
               ),
             ),
           ),
@@ -527,7 +528,7 @@ class _ShareRow extends ConsumerWidget {
       container: true,
       child: AppCard.surfaceOutlined(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
+          horizontal: AppSpacing.l,
           vertical: AppSpacing.xs,
         ),
         child: Row(
@@ -557,7 +558,7 @@ class _ShareRow extends ConsumerWidget {
                 area: area,
                 verbPhrase: 'edit $noun',
                 icon: const Icon(
-                  Icons.edit_outlined,
+                  Symbols.edit_rounded,
                   size: DesignTokens.sizeIcon,
                 ),
                 tooltip: 'Edit',
@@ -569,7 +570,7 @@ class _ShareRow extends ConsumerWidget {
               verbPhrase: 'delete $noun',
               // Neutral, like Edit beside it: the confirmation says what goes.
               icon: const Icon(
-                Icons.delete_outline_rounded,
+                Symbols.delete_rounded,
                 size: DesignTokens.sizeIcon,
               ),
               tooltip: 'Delete share',

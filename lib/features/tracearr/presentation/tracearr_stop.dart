@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/core/widgets/app_dialog.dart';
@@ -49,7 +50,7 @@ Future<void> stopTracearrStream(
     message:
         '$who is watching ${tracearrMediaTitleOf(session.media)}. They can '
         'start it again straight away.',
-    icon: Icons.stop_circle_outlined,
+    icon: Symbols.stop_circle_rounded,
     confirmLabel: 'Stop playback',
     cancelLabel: 'Keep playing',
     field: AppConfirmField(label: 'Message for $who\u00A0· optional'),

@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -12,6 +13,7 @@ import 'package:cupola/features/media/domain/media_facts.dart';
 import 'package:cupola/features/media/presentation/media_parts.dart';
 import 'package:cupola/features/settings/domain/regions.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
+import 'package:cupola/core/app_radius.dart';
 
 /// The country a region code names, `Italy` for `IT`: what a heading says,
 /// and what a screen reader would otherwise spell out letter by letter.
@@ -57,15 +59,15 @@ class _ProviderRow extends StatelessWidget {
       label: '$label: ${names.join(', ')}',
       excludeSemantics: true,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(label, style: AppType.row.copyWith(color: room.ink)),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             Wrap(
-              spacing: AppSpacing.md,
-              runSpacing: AppSpacing.sm,
+              spacing: AppSpacing.l,
+              runSpacing: AppSpacing.m,
               children: [
                 for (final entry in entries)
                   Row(
@@ -101,15 +103,16 @@ class _Logo extends StatelessWidget {
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
     final glyph = Icon(
-      Icons.play_circle_outline_rounded,
+      Symbols.play_circle_rounded,
+      fill: 1,
       size: DesignTokens.sizeIconXs,
       color: room.inkTertiary,
     );
     final path = this.path;
     return SizedBox.square(
       dimension: _size,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(5),
+      child: ClipRSuperellipse(
+        borderRadius: BorderRadius.circular(AppRadius.xs),
         child: path == null || path.isEmpty
             ? glyph
             : ArtworkDecodeBox(

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -58,7 +59,7 @@ class BazarrProvidersScreen extends ConsumerWidget {
             right: ServiceTabWell.insetOf(context),
             // Under the host's bands, the status bar the upper one consumes
             // included: nothing on this page takes the inset off first.
-            top: topPadding + MediaQuery.paddingOf(context).top + AppSpacing.md,
+            top: topPadding + MediaQuery.paddingOf(context).top + AppSpacing.l,
             bottom: FloatingNavBarMetrics.getScrollViewBottomPadding(context),
           ),
           children: [
@@ -67,9 +68,11 @@ class BazarrProvidersScreen extends ConsumerWidget {
               subtitle: _countLabel(providers),
               showChevron: false,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.m),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.gutter,
+              ),
               child: AsyncValueWidget<List<BazarrProviderStatus>>(
                 value: providers,
                 serviceName: 'Bazarr providers',
@@ -78,7 +81,7 @@ class BazarrProvidersScreen extends ConsumerWidget {
                 onRetry: () => ref.invalidate(bazarrProviderStatusesProvider),
                 isEmpty: (items) => items.isEmpty,
                 emptyBuilder: const AppEmptyState.inline(
-                  icon: Icons.subtitles_off_outlined,
+                  icon: Symbols.subtitles_off_rounded,
                   title: 'No providers enabled',
                   message:
                       'Bazarr finds no subtitles until one is enabled in '
@@ -127,7 +130,7 @@ class BazarrProvidersScreen extends ConsumerWidget {
         : '$count throttled providers';
     final result = await showAppConfirmDialog(
       context: context,
-      icon: Icons.refresh_rounded,
+      icon: Symbols.refresh_rounded,
       title: 'Reset provider throttles?',
       message:
           'Bazarr stops waiting out $providers and asks them again on its '
@@ -174,18 +177,18 @@ class _ProviderStatusList extends StatelessWidget {
       children: [
         for (var index = 0; index < items.length; index++) ...[
           _ProviderStatusCard(item: items[index]),
-          if (index != items.length - 1) const SizedBox(height: AppSpacing.sm),
+          if (index != items.length - 1) const SizedBox(height: AppSpacing.m),
         ],
         // Only while Bazarr waits one out: clearing nothing is no control.
         if (items.any((item) => item.throttled)) ...[
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           Align(
             alignment: Alignment.centerLeft,
             child: FilledButton.tonalIcon(
               key: const ValueKey('bazarr-reset-provider-throttles'),
               onPressed: onReset,
               icon: const Icon(
-                Icons.refresh_rounded,
+                Symbols.refresh_rounded,
                 size: DesignTokens.sizeIcon,
               ),
               label: const Text('Reset throttles'),
@@ -218,19 +221,19 @@ class _ProviderStatusCard extends StatelessWidget {
     ].join(', ');
 
     return AppCard.outlined(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.l),
       semanticLabel: sentence,
       excludeChildSemantics: true,
       child: Row(
         children: [
           ExcludeSemantics(
             child: Icon(
-              Icons.hub_outlined,
+              Symbols.hub_rounded,
               size: DesignTokens.sizeIcon,
               color: color,
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

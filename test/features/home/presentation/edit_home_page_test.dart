@@ -3,6 +3,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/capability/audience.dart';
 import 'package:cupola/core/theme.dart';
@@ -73,7 +74,7 @@ void main() {
     for (final module in HomeModule.of(Audience.operator)) {
       expect(find.text(module.label), findsOneWidget, reason: module.label);
     }
-    expect(find.byIcon(Icons.lock_outline_rounded), findsNothing);
+    expect(find.byIcon(Symbols.lock_rounded), findsNothing);
     // Needs you moves like the others, by its handle, and has no switch.
     final needsYouRow = find.ancestor(
       of: find.text('Needs you'),

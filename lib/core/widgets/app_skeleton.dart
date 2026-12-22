@@ -15,7 +15,7 @@ class AppSkeleton {
     double height = 168,
     double aspectRatio = 2 / 3,
     int count = 6,
-    double inset = AppSpacing.lg,
+    double inset = AppSpacing.gutter,
   }) {
     final width = height * aspectRatio;
     return SizedBox(
@@ -25,7 +25,7 @@ class AppSkeleton {
         physics: const NeverScrollableScrollPhysics(),
         padding: EdgeInsets.symmetric(horizontal: inset),
         itemCount: count,
-        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
+        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.l),
         itemBuilder: (_, _) =>
             ShimmerPlaceholder.card(width: width, height: height),
       ),
@@ -57,7 +57,7 @@ class AppSkeleton {
         children: [
           ShimmerPlaceholder(height: 220, borderRadius: BorderRadius.zero),
           Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(AppSpacing.gutter),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -67,28 +67,28 @@ class AppSkeleton {
                     ShimmerPlaceholder(
                       width: 96,
                       height: 144,
-                      borderRadius: AppRadius.borderRadiusMd,
+                      borderRadius: AppRadius.borderRadiusControl,
                     ),
-                    const SizedBox(width: AppSpacing.lg),
+                    const SizedBox(width: AppSpacing.gutter),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           ShimmerPlaceholder.text(width: 200, height: 22),
-                          const SizedBox(height: AppSpacing.md),
+                          const SizedBox(height: AppSpacing.l),
                           ShimmerPlaceholder.text(width: 120),
-                          const SizedBox(height: AppSpacing.sm),
+                          const SizedBox(height: AppSpacing.m),
                           ShimmerPlaceholder.text(width: 160),
                         ],
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.x2l),
                 ShimmerPlaceholder.text(width: double.infinity),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
                 ShimmerPlaceholder.text(width: double.infinity),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
                 ShimmerPlaceholder.text(width: 240),
               ],
             ),

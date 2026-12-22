@@ -5,10 +5,12 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
+import 'package:cupola/core/app_radius.dart';
 
 /// How many characters a player will draw before it starts cutting.
 ///
@@ -86,11 +88,11 @@ class _MessagePromptState extends State<_MessagePrompt> {
       title: Row(
         children: [
           Icon(
-            Icons.chat_bubble_outline_rounded,
+            Symbols.chat_bubble_rounded,
             color: theme.colorScheme.onSurface,
             size: DesignTokens.sizeIcon,
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.l),
           Expanded(
             child: Text(
               'Message ${widget.userName}',
@@ -115,7 +117,7 @@ class _MessagePromptState extends State<_MessagePrompt> {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           TextField(
             controller: _controller,
             autofocus: true,
@@ -127,7 +129,11 @@ class _MessagePromptState extends State<_MessagePrompt> {
             decoration: const InputDecoration(
               labelText: 'Message',
               hintText: 'Dinner in ten minutes',
-              border: OutlineInputBorder(),
+              border: ShapedInputBorder(
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: AppRadius.borderRadiusField,
+                ),
+              ),
             ),
           ),
         ],

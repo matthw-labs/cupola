@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/providers/async_value_kept.dart';
@@ -212,9 +213,10 @@ class _Dot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 5),
+    padding: const EdgeInsets.only(top: DesignTokens.sizeDotInset),
     child: Icon(
-      Icons.circle,
+      Symbols.circle_rounded,
+      fill: 1,
       size: _dotDiameter,
       color: statusToneColor(
         colorScheme,
@@ -250,7 +252,7 @@ class _PoolsSection extends ConsumerWidget {
         skeleton: const ServiceOverviewRowsSkeleton(rows: 3),
         isEmpty: (value) => value.isEmpty,
         emptyBuilder: const ServiceOverviewEmpty(
-          icon: Icons.storage_rounded,
+          icon: Symbols.storage_rounded,
           label: 'No pools',
         ),
         data: (value) => Column(
@@ -304,7 +306,7 @@ class _RunningSection extends ConsumerWidget {
           _RunningLine(
             value: apps,
             consequence: 'the apps are not shown',
-            icon: Icons.apps_rounded,
+            icon: Symbols.apps_rounded,
             location: TrueNasView.apps.location,
             hint: 'opens the Apps tab',
             onRetry: () => ref.invalidate(truenasAppsProvider),
@@ -312,7 +314,7 @@ class _RunningSection extends ConsumerWidget {
           _RunningLine(
             value: vms,
             consequence: 'the virtual machines are not shown',
-            icon: Icons.computer_rounded,
+            icon: Symbols.computer_rounded,
             location: TrueNasView.vms.location,
             hint: 'opens the virtual machines on Apps',
             onRetry: () => ref.invalidate(truenasVirtInstancesProvider('VM')),
@@ -320,7 +322,7 @@ class _RunningSection extends ConsumerWidget {
           _RunningLine(
             value: containers,
             consequence: 'the containers are not shown',
-            icon: Icons.view_in_ar_rounded,
+            icon: Symbols.view_in_ar_rounded,
             location: TrueNasView.containers.location,
             hint: 'opens the containers on Apps',
             onRetry: () =>
@@ -329,7 +331,7 @@ class _RunningSection extends ConsumerWidget {
           _RunningLine(
             value: services,
             consequence: 'the services are not shown',
-            icon: Icons.settings_input_component_rounded,
+            icon: Symbols.settings_input_component_rounded,
             door: AttentionDoor.page(
               location: ServiceRoutes.truenasSystemSection('services'),
               hint: 'opens the services on System',
@@ -468,7 +470,7 @@ class _MachineSection extends ConsumerWidget {
           ServiceOverviewRow(
             spoken: 'Graphs, charts of the machine',
             leading: Icon(
-              Icons.show_chart_rounded,
+              Symbols.show_chart_rounded,
               size: DesignTokens.sizeIcon,
               color: colorScheme.onSurfaceVariant,
             ),
@@ -512,9 +514,9 @@ class _MachineRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final icon = switch (label) {
-      'CPU' => Icons.speed_rounded,
-      'Memory' => Icons.memory_rounded,
-      _ => Icons.schedule_rounded,
+      'CPU' => Symbols.speed_rounded,
+      'Memory' => Symbols.memory_rounded,
+      _ => Symbols.schedule_rounded,
     };
     return ServiceOverviewRow(
       spoken: '$label, $value',

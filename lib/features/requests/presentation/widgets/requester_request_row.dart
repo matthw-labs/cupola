@@ -3,6 +3,7 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -92,7 +93,7 @@ class RequesterRequestRow extends StatelessWidget {
       children: [
         if (_page || large) ...[
           title,
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpacing.x2s),
           state,
         ] else
           // The state keeps its words whole at the row's end, up to half
@@ -102,7 +103,7 @@ class RequesterRequestRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(child: title),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 ConstrainedBox(
                   constraints: BoxConstraints(maxWidth: box.maxWidth * 0.55),
                   child: state,
@@ -110,7 +111,7 @@ class RequesterRequestRow extends StatelessWidget {
               ],
             ),
           ),
-        const SizedBox(height: AppSpacing.xxs),
+        const SizedBox(height: AppSpacing.x2s),
         if (bar != null && !_page) ...[
           const SizedBox(height: AppSpacing.xs),
           bar,
@@ -118,7 +119,7 @@ class RequesterRequestRow extends StatelessWidget {
         ],
         detail,
         if (bar != null && _page) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.m),
           bar,
         ],
       ],
@@ -162,10 +163,12 @@ class RequesterRequestRow extends StatelessWidget {
         // finger, so it stays out of the semantics tree.
         excludeFromSemantics: true,
         onTap: onTap,
-        borderRadius: AppRadius.borderRadiusSm,
+        customBorder: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+        ),
         child: Padding(
           padding: EdgeInsets.symmetric(
-            vertical: _page ? AppSpacing.md : AppSpacing.sm,
+            vertical: _page ? AppSpacing.l : AppSpacing.m,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -174,13 +177,13 @@ class RequesterRequestRow extends StatelessWidget {
                 children: [
                   Expanded(child: row),
                   if (watchButton != null && !large) ...[
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.m),
                     watchButton,
                   ],
                 ],
               ),
               if (watchButton != null && large) ...[
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.m),
                 Align(alignment: Alignment.centerLeft, child: watchButton),
               ],
             ],
@@ -222,12 +225,14 @@ class RequesterWaitingCard extends StatelessWidget {
       null => null,
     };
     return Container(
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: room.slab,
-        borderRadius: BorderRadius.circular(AppRadius.slab),
-        border: Border.all(color: room.hair),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.slab),
+          side: BorderSide(color: room.hair),
+        ),
       ),
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.gutter),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -241,7 +246,9 @@ class RequesterWaitingCard extends StatelessWidget {
             onTap: onTap,
             child: InkWell(
               onTap: onTap,
-              borderRadius: AppRadius.borderRadiusSm,
+              customBorder: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.borderRadiusChip,
+              ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -264,7 +271,7 @@ class RequesterWaitingCard extends StatelessWidget {
                           color: tone,
                           dot: true,
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: AppSpacing.x2s),
                         Text(
                           mine.detail(now),
                           style: AppType.meta.copyWith(
@@ -278,11 +285,11 @@ class RequesterWaitingCard extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           ExcludeSemantics(
             child: _Steps(tone: tone, asked: asked),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.l),
           Align(alignment: Alignment.centerRight, child: cancel),
         ],
       ),
@@ -322,12 +329,15 @@ class _Steps extends StatelessWidget {
     // columns would break their words.
     if (MediaQuery.textScalerOf(context).scale(1) > 1.3) {
       Widget step(Widget mark, Widget words) => Padding(
-        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+        padding: const EdgeInsets.only(bottom: AppSpacing.m),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(padding: const EdgeInsets.only(top: 4), child: mark),
-            const SizedBox(width: AppSpacing.md),
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xs),
+              child: mark,
+            ),
+            const SizedBox(width: AppSpacing.l),
             Expanded(child: words),
           ],
         ),
@@ -369,7 +379,7 @@ class _Steps extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -438,7 +448,7 @@ class _StepMark extends StatelessWidget {
       ),
       child: switch (_kind) {
         0 => Icon(
-          Icons.check_rounded,
+          Symbols.check_rounded,
           size: _diameter * 0.64,
           color: room.slab,
         ),
@@ -566,7 +576,7 @@ class _Poster extends StatelessWidget {
     final path = mine.request.media?.posterPath;
     final url = ImageUtils.buildTmdbPosterUrl(path, size: 'w185');
     if (!large) {
-      return HomeRowArt(posterUrl: url, icon: Icons.movie_outlined);
+      return HomeRowArt(posterUrl: url, icon: Symbols.movie_rounded);
     }
     final width = card ? 68.0 : 52.0;
     final room = CupolaRoom.of(context);
@@ -575,12 +585,14 @@ class _Poster extends StatelessWidget {
       height: width * 1.5,
       child: url.isEmpty
           ? DecoratedBox(
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: room.fillQuiet,
-                borderRadius: AppRadius.borderRadiusSm,
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: AppRadius.borderRadiusChip,
+                ),
               ),
               child: Icon(
-                Icons.movie_outlined,
+                Symbols.movie_rounded,
                 size: DesignTokens.sizeIcon,
                 color: room.inkSecondary,
               ),
@@ -609,7 +621,11 @@ class _WatchButton extends StatelessWidget {
         visualDensity: VisualDensity.standard,
         minimumSize: Size(88, height),
       ),
-      icon: const Icon(Icons.play_arrow_rounded, size: DesignTokens.sizeIcon),
+      icon: const Icon(
+        Symbols.play_arrow_rounded,
+        fill: 1,
+        size: DesignTokens.sizeIcon,
+      ),
       label: const Text('Watch'),
     );
   }

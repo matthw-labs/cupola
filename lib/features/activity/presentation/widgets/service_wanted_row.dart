@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -72,13 +73,13 @@ class ServiceWantedRow extends StatelessWidget {
         if (auto case final auto?)
           (
             label: 'Automatic search',
-            icon: Icons.search_rounded,
+            icon: Symbols.search_rounded,
             onSelected: auto,
           ),
         if (interactive case final interactive?)
           (
             label: 'Choose a release',
-            icon: Icons.manage_search_rounded,
+            icon: Symbols.manage_search_rounded,
             onSelected: interactive,
           ),
       ],
@@ -104,7 +105,7 @@ class ServiceWantedRow extends StatelessWidget {
         ),
         if (line.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.xxs),
+            padding: const EdgeInsets.only(top: AppSpacing.x2s),
             child: Text(
               line,
               maxLines: 2,

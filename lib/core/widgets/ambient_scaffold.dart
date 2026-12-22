@@ -170,7 +170,7 @@ class ScrollEdgeFade extends StatefulWidget {
 
   /// How far below the edge the fade reaches, and how far a list scrolls
   /// before the fade is whole.
-  static const double height = AppSpacing.xl;
+  static const double height = AppSpacing.x2l;
 
   @override
   State<ScrollEdgeFade> createState() => _ScrollEdgeFadeState();

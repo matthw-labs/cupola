@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/core/widgets/app_dialog.dart';
@@ -72,7 +73,7 @@ Future<bool> removeDownload(
     title: ask.title,
     message: ask.message,
     confirmLabel: ask.confirm,
-    icon: Icons.delete_outline_rounded,
+    icon: Symbols.delete_rounded,
   );
   if (!answer.confirmed || !context.mounted) return false;
   onConfirmed?.call();

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
+import 'package:cupola/core/app_radius.dart';
 
 /// A setting that is on or off: its glyph in a well, what it is, what it
 /// does, and the switch. The row of Hints, Background search and
@@ -53,17 +54,19 @@ class SettingsSwitchRow extends StatelessWidget {
     return MergeSemantics(
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.sm,
+          horizontal: AppSpacing.gutter,
+          vertical: AppSpacing.m,
         ),
         child: Row(
           children: [
             Container(
               width: 36,
               height: 36,
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: colors.primary.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(8),
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.thumb),
+                ),
               ),
               child: ExcludeSemantics(
                 child: Icon(
@@ -73,7 +76,7 @@ class SettingsSwitchRow extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: AppSpacing.lg),
+            const SizedBox(width: AppSpacing.gutter),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -82,7 +85,7 @@ class SettingsSwitchRow extends StatelessWidget {
                   Text(description, style: quiet),
                   if (note case (:final text, :final tone))
                     Padding(
-                      padding: const EdgeInsets.only(top: 2),
+                      padding: const EdgeInsets.only(top: AppSpacing.x2s),
                       child: Text(
                         text,
                         style: tone == null

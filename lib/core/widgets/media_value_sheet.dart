@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/service_theme.dart';
@@ -60,7 +61,7 @@ Future<MediaDetailValueOption<T>?> showMediaValueSheet<T>(
   required List<MediaDetailValueOption<T>> options,
   required String currentLabel,
   Color? accent,
-  IconData icon = Icons.tune_rounded,
+  IconData icon = Symbols.tune_rounded,
   String searchHint = 'Search',
 }) {
   if (options.isEmpty) return Future<MediaDetailValueOption<T>?>.value();
@@ -76,7 +77,7 @@ Future<MediaDetailValueOption<T>?> showMediaValueSheet<T>(
     accent: accent,
     // The search field keeps its own gutter, as it does on every screen.
     bodyPadding: searchable
-        ? const EdgeInsets.only(bottom: AppSpacing.lg)
+        ? const EdgeInsets.only(bottom: AppSpacing.gutter)
         : null,
     builder: (sheetContext) {
       Widget row(MediaDetailValueOption<T> option) => MediaValueOptionRow(
@@ -164,7 +165,7 @@ class _MediaValueSearchListState<T> extends State<MediaValueSearchList<T>> {
           onQueryChanged: (query) => setState(() => _query = query),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
@@ -271,11 +272,14 @@ class MediaValueOptionRow extends StatelessWidget {
         child: Row(
           children: [
             Icon(
-              isSelected ? Icons.check_circle_rounded : Icons.circle_outlined,
+              isSelected
+                  ? Symbols.check_circle_rounded
+                  : Symbols.circle_rounded,
+              fill: isSelected ? 1 : 0,
               size: HeaderActionRow.glyphSize,
               color: isSelected ? selectedInk : colorScheme.onSurfaceVariant,
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -300,7 +304,7 @@ class MediaValueOptionRow extends StatelessWidget {
               ),
             ),
             if (meta case final meta?) ...[
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Text(
                 meta,
                 // Tabular, so a column of counts lines up digit by digit.

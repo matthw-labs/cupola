@@ -12,30 +12,30 @@ On the code shown in person whenever an address asks for a token (`invitesInPers
 
 The same panel, title and code side as the link's. Below the title:
 
-- **Lede**, `AppSpacing.sm` below: `bodyMedium`, *On your Wi-Fi, they scan this with their phone's camera and sign in to Seerr with their own account.*
-- **The code**, `AppSpacing.xl` below: while it is made, `PairCodeSlot` (the code's square, `surfaceContainer`, `outlineVariant` border, `AppRadius.md`) with a 24pt spinner; then `QrCodeView` of the `cupola://pair?…&t=invite` link. Then, centred, `bodySmall` in `dimText`: the name and host (as the link's), `AppSpacing.xs` below *Closes in 1:52* ticking each second (`PairCountdown`), `AppSpacing.sm` below what it brings: *It brings the token the address away asks for. Seerr's key stays here.* (*the token the address at home asks for*, *the tokens both addresses ask for*). On macOS, *If your Mac asks, allow Cupola to accept incoming connections.* No Copy link: beside *Send a link instead* a second link would say two different things with the same word.
+- **Lede**, `AppSpacing.m` below: `bodyMedium`, *On your Wi-Fi, they scan this with their phone's camera and sign in to Seerr with their own account.*
+- **The code**, `AppSpacing.x2l` below: while it is made, `PairCodeSlot` (the code's square, `surfaceContainer`, `outlineVariant` border, `AppRadius.control`) with a 24pt spinner; then `QrCodeView` of the `cupola://pair?…&t=invite` link. Then, centred, `bodySmall` in `dimText`: the name and host (as the link's), `AppSpacing.xs` below *Closes in 1:52* ticking each second (`PairCountdown`), `AppSpacing.m` below what it brings: *It brings the token the address away asks for. Seerr's key stays here.* (*the token the address at home asks for*, *the tokens both addresses ask for*). On macOS, *If your Mac asks, allow Cupola to accept incoming connections.* No Copy link: beside *Send a link instead* a second link would say two different things with the same word.
 - **Taken by their phone**: the slot with a 72pt `check_rounded` in the green tone, then `PairCodeOutcome`: *They have the invite* (`titleMedium` at 600) · *They sign in to Seerr on their phone now. The code is closed.* · a filled **Done** that closes the sheet.
 - **Closed unused**: the slot with a 72pt `qr_code_2_rounded`, neutral · *The code closed* · why (*Its two minutes are up.*, *Something on your network asked for the wrong thing three times.*, *It can't be used any more.*) · a filled **Make a new code**.
 - **Off the Wi-Fi**: a blue `NoticeLine`, *Join your Wi-Fi to invite in person* · *Their phone fetches the invite over your home network.* · `Retry` in ink.
 - **The code would not open**: an amber `NoticeLine`, *Cupola could not open the code* · *Wait a moment, then make a new code.* · **Make a new code**, the amber fill.
-- **The way to the link**, `AppSpacing.xl` below, in every state but taken: **Send a link instead**, a text button in ink, then, centred in `dimText`, why it does less: *A link works only at home: it never carries a token.*, or with the address at home asking, *A link never carries a token: they would be asked for it.*
+- **The way to the link**, `AppSpacing.x2l` below, in every state but taken: **Send a link instead**, a text button in ink, then, centred in `dimText`, why it does less: *A link works only at home: it never carries a token.*, or with the address at home asking, *A link never carries a token: they would be asked for it.*
 
 ## Anatomy: the link
 
-The panel is `AppBottomSheet`'s (the room's raised step, handle, `AppSpacing.lg` at the sides, a body that scrolls inside the 92% cap), shown through `SheetUtils.showCupolaModalSheet`. Top to bottom:
+The panel is `AppBottomSheet`'s (the room's raised step, handle, `AppSpacing.gutter` at the sides, a body that scrolls inside the 92% cap), shown through `SheetUtils.showCupolaModalSheet`. Top to bottom:
 
 - **Title**, `Invite someone`: `titleLarge` at 600, a semantics header.
-- **Lede**, `AppSpacing.sm` below: `bodyMedium`, *They scan this with their phone's camera and sign in to Seerr with their own account.*
-- **The code**, `AppSpacing.xl` below, centred: `QrCodeView`, 232 on a side, there from the first frame: the invite is made at once from the saved connection and carries no name, so nothing holds it back.
-- **Name and host**, `AppSpacing.md` below, centred, `bodySmall` in `dimText`: `<name> · <host>` once the server has answered with the name it gave itself (then `invite.home`'s host, hyphens kept from breaking a line), or the host alone before that, when the server has no name, or when it never answers. Only this line waits for the server; the code and the link do not change when it arrives.
-- **Limits**, `AppSpacing.sm` below the name and `AppSpacing.xs` apart, the same ink, centred, one line each in the order the domain gives them (`inviteLimitsOf`). None is a fault, so none has a tone or an icon:
+- **Lede**, `AppSpacing.m` below: `bodyMedium`, *They scan this with their phone's camera and sign in to Seerr with their own account.*
+- **The code**, `AppSpacing.x2l` below, centred: `QrCodeView`, 232 on a side, there from the first frame: the invite is made at once from the saved connection and carries no name, so nothing holds it back.
+- **Name and host**, `AppSpacing.l` below, centred, `bodySmall` in `dimText`: `<name> · <host>` once the server has answered with the name it gave itself (then `invite.home`'s host, hyphens kept from breaking a line), or the host alone before that, when the server has no name, or when it never answers. Only this line waits for the server; the code and the link do not change when it arrives.
+- **Limits**, `AppSpacing.m` below the name and `AppSpacing.xs` apart, the same ink, centred, one line each in the order the domain gives them (`inviteLimitsOf`). None is a fault, so none has a tone or an icon:
   - *The address at home asks for a token, and a link never carries one.* (`homeBehindGateway`)
   - *It works at home: Seerr has no address away from home.* (`homeOnly`)
   - *It works at home: the address away asks for a token, and a link never carries one.* (`awayBehindGateway`)
   - A connection with both addresses, neither behind a gateway, has none.
-- **Copy link**, `AppSpacing.xl` below: the theme's `FilledButton` (the ink fill, 44pt, standard density), the full width, with a 20pt `link_rounded`. It copies exactly the invite's link, then for two seconds reads *Link copied* with `check_rounded`, and goes back. Enabled from the first frame.
-- **Where the link goes**, `AppSpacing.md` below, centred, `bodySmall` in `dimText`: *Sent as a message, they paste it where Cupola asks where their Seerr is.*
-- **The way back to the code**, `AppSpacing.lg` below, only when an address asks for a token: **Invite in person instead**, a text button in ink.
+- **Copy link**, `AppSpacing.x2l` below: the theme's `FilledButton` (the ink fill, 44pt, standard density), the full width, with a 20pt `link_rounded`. It copies exactly the invite's link, then for two seconds reads *Link copied* with `check_rounded`, and goes back. Enabled from the first frame.
+- **Where the link goes**, `AppSpacing.l` below, centred, `bodySmall` in `dimText`: *Sent as a message, they paste it where Cupola asks where their Seerr is.*
+- **The way back to the code**, `AppSpacing.gutter` below, only when an address asks for a token: **Invite in person instead**, a text button in ink.
 
 Where the invite comes from: the saved connection (`SeerrInvite.of`), never the form's unsaved edits. The name on the line under the code comes from `seerrServerFactsProvider` and is in no link: the receiving app reads the server on arrival and names it from the server itself. A connection removed while the sheet is open closes it.
 

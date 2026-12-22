@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -15,10 +16,10 @@ import 'package:cupola/features/import/presentation/manual_import_widgets.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 const _rowMargin = EdgeInsets.fromLTRB(
-  AppSpacing.lg,
+  AppSpacing.gutter,
   0,
-  AppSpacing.lg,
-  AppSpacing.sm,
+  AppSpacing.gutter,
+  AppSpacing.m,
 );
 
 /// A short positional code: `S2 E1`, a year, a track number.
@@ -34,12 +35,14 @@ class IdentityCodeChip extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: 1,
+        horizontal: AppSpacing.m,
+        vertical: AppSpacing.x2s,
       ),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: accent.withValues(alpha: 0.14),
-        borderRadius: AppRadius.borderRadiusSm,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+        ),
       ),
       child: Text(
         code,
@@ -113,10 +116,10 @@ class ReadyGroupHeader extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.gutter,
         AppSpacing.xs,
-        AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.gutter,
+        AppSpacing.m,
       ),
       child: Row(
         children: [
@@ -124,7 +127,7 @@ class ReadyGroupHeader extends StatelessWidget {
           // offer, and a permanently empty checkbox beside it would read as a
           // control that does nothing.
           if (sweepTotal == 0)
-            const SizedBox(width: AppSpacing.lg)
+            const SizedBox(width: AppSpacing.gutter)
           else
             Semantics(
               label: 'Select all $sweepTotal files of $title',
@@ -155,10 +158,12 @@ class ReadyGroupHeader extends StatelessWidget {
               child: InkWell(
                 onTap: onToggleExpanded,
                 excludeFromSemantics: true,
-                borderRadius: AppRadius.borderRadiusSm,
+                customBorder: RoundedSuperellipseBorder(
+                  borderRadius: AppRadius.borderRadiusChip,
+                ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    vertical: AppSpacing.sm,
+                    vertical: AppSpacing.m,
                     horizontal: AppSpacing.xs,
                   ),
                   child: Row(
@@ -199,7 +204,7 @@ class ReadyGroupHeader extends StatelessWidget {
                         duration: AppAnimation.durationSm,
                         curve: AppAnimation.emphasizedCurve,
                         child: Icon(
-                          Icons.expand_more_rounded,
+                          Symbols.expand_more_rounded,
                           size: DesignTokens.sizeIcon,
                           color: colorScheme.onSurfaceVariant,
                         ),
@@ -350,9 +355,9 @@ class MatchedFileRow extends StatelessWidget {
       child: AppCard.surfaceOutlined(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.xs,
-          AppSpacing.sm,
-          AppSpacing.sm,
-          AppSpacing.sm,
+          AppSpacing.m,
+          AppSpacing.m,
+          AppSpacing.m,
         ),
         // An imported row sits one step *down* the ladder, the same move
         // DESIGN.md uses for an unlit service cell, and the reason it reads as
@@ -422,7 +427,7 @@ class MatchedFileRow extends StatelessWidget {
                             code: identity.code!,
                             accent: service.accent,
                           ),
-                          const SizedBox(width: AppSpacing.sm),
+                          const SizedBox(width: AppSpacing.m),
                         ],
                         Expanded(
                           child: Text(
@@ -446,10 +451,10 @@ class MatchedFileRow extends StatelessWidget {
                     ),
                     // Line 2, unconditionally: the file on disk.
                     Padding(
-                      padding: const EdgeInsets.only(top: 2),
+                      padding: const EdgeInsets.only(top: AppSpacing.x2s),
                       child: MachineName.file(item.fileName),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.x2s),
                     Text(
                       [
                         // Lidarr only: the album under its track title.
@@ -463,14 +468,14 @@ class MatchedFileRow extends StatelessWidget {
                       style: dimStyle,
                     ),
                     if (warning != null) ...[
-                      const SizedBox(height: AppSpacing.sm),
+                      const SizedBox(height: AppSpacing.m),
                       RowNote.warning(text: warning),
                     ],
                     // Only once ticked: the consequence of a re-import is worth
                     // spelling out, and spelling it out on every imported row
                     // would be a paragraph of advice nobody asked for.
                     if (reimporting) ...[
-                      const SizedBox(height: AppSpacing.sm),
+                      const SizedBox(height: AppSpacing.m),
                       RowNote.info(
                         text:
                             'Re-importing replaces the copy '
@@ -481,7 +486,7 @@ class MatchedFileRow extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             StatusBadge(info: info, excludeFromSemantics: true),
           ],
         ),
@@ -503,11 +508,11 @@ class RowNote extends StatelessWidget {
 
   const RowNote.warning({super.key, required this.text})
     : tone = StatusTone.warning,
-      icon = Icons.warning_amber_rounded;
+      icon = Symbols.warning_amber_rounded;
 
   const RowNote.info({super.key, required this.text})
     : tone = StatusTone.info,
-      icon = Icons.swap_horiz_rounded;
+      icon = Symbols.swap_horiz_rounded;
 
   @override
   Widget build(BuildContext context) {
@@ -517,12 +522,14 @@ class RowNote extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
+        horizontal: AppSpacing.m,
         vertical: AppSpacing.xs,
       ),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: tone.withValues(alpha: 0.1),
-        borderRadius: AppRadius.borderRadiusSm,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: AppRadius.borderRadiusChip,
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -578,9 +585,9 @@ class AttentionFileRow extends StatelessWidget {
       child: AppCard.surfaceOutlined(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.xs,
-          AppSpacing.sm,
-          AppSpacing.md,
-          AppSpacing.sm,
+          AppSpacing.m,
+          AppSpacing.l,
+          AppSpacing.m,
         ),
         borderColor: picked ? service.accent.withValues(alpha: 0.45) : null,
         backgroundColor: picked ? service.accent.withValues(alpha: 0.06) : null,
@@ -612,7 +619,7 @@ class AttentionFileRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     MachineName.fileTitle(item.fileName),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.x2s),
                     Text(
                       item.firstRejectionReason,
                       maxLines: 2,
@@ -621,7 +628,7 @@ class AttentionFileRow extends StatelessWidget {
                         color: colorScheme.onSurfaceVariant,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.x2s),
                     Text(
                       '${item.extension}\u00A0· ${formatImportBytes(item.size)}',
                       style: theme.textTheme.labelSmall?.copyWith(
@@ -632,14 +639,14 @@ class AttentionFileRow extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             StatusBadge(info: info, excludeFromSemantics: true),
             // The affordance that says this row opens something. Neutral, not
             // the status tone: a red chevron reads as a second alarm rather
             // than as "tap here".
             ExcludeSemantics(
               child: Icon(
-                Icons.chevron_right_rounded,
+                Symbols.chevron_right_rounded,
                 size: DesignTokens.sizeIcon,
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -668,8 +675,8 @@ class OtherFileRow extends StatelessWidget {
       padding: _rowMargin,
       child: AppCard.filled(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
+          horizontal: AppSpacing.l,
+          vertical: AppSpacing.m,
         ),
         backgroundColor: colorScheme.surfaceContainerLow,
         semanticLabel: item.fileName,
@@ -695,7 +702,7 @@ class OtherFileRow extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             Text(
               'Not imported',
               style: theme.textTheme.labelSmall?.copyWith(
@@ -740,8 +747,8 @@ class InFlightFileRow extends StatelessWidget {
       padding: _rowMargin,
       child: AppCard.filled(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
+          horizontal: AppSpacing.l,
+          vertical: AppSpacing.m,
         ),
         backgroundColor: colorScheme.surfaceContainerLow,
         semanticLabel: [
@@ -762,13 +769,13 @@ class InFlightFileRow extends StatelessWidget {
                   ? CircularProgressIndicator(strokeWidth: 2, color: tone)
                   : Icon(
                       command.isFailure
-                          ? Icons.error_outline_rounded
-                          : Icons.check_rounded,
+                          ? Symbols.error_rounded
+                          : Symbols.check_rounded,
                       size: DesignTokens.sizeIconXs,
                       color: tone,
                     ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -786,7 +793,7 @@ class InFlightFileRow extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.m),
             StatusBadge(info: info, excludeFromSemantics: true),
           ],
         ),
@@ -833,8 +840,8 @@ class ImportChoiceRow extends StatelessWidget {
           child: Container(
             constraints: const BoxConstraints(minHeight: 48),
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.sm,
-              vertical: AppSpacing.md,
+              horizontal: AppSpacing.m,
+              vertical: AppSpacing.l,
             ),
             child: Row(
               children: [
@@ -850,13 +857,13 @@ class ImportChoiceRow extends StatelessWidget {
                         ),
                   ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.m),
                 SizedBox(
                   width: 24,
                   height: 24,
                   child: selected
                       ? Icon(
-                          Icons.check_circle_rounded,
+                          Symbols.check_circle_rounded,
                           size: DesignTokens.sizeIcon,
                           color: ServiceTheme.onTint(
                             accent,

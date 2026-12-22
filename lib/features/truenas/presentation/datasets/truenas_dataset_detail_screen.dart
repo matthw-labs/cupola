@@ -4,6 +4,7 @@ import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
@@ -66,6 +67,7 @@ class TrueNasDatasetDetailScreen extends ConsumerWidget {
           data: (d) => d == null
               ? const SizedBox.shrink()
               : PopupMenuButton<String>(
+                  icon: const Icon(Symbols.more_vert_rounded),
                   onSelected: (value) async {
                     switch (value) {
                       case 'edit':
@@ -144,14 +146,14 @@ class TrueNasDatasetDetailScreen extends ConsumerWidget {
           ref.invalidate(truenasSnapshotsProvider(datasetId));
         },
         skeleton: ListView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.gutter),
           children: [AppSkeleton.detailBody()],
         ),
         data: (d) => d == null
             ? ListView(
                 children: const [
                   Padding(
-                    padding: EdgeInsets.all(AppSpacing.xl),
+                    padding: EdgeInsets.all(AppSpacing.x2l),
                     child: Text('Dataset not found.'),
                   ),
                 ],
@@ -180,9 +182,9 @@ class _DetailBody extends ConsumerWidget {
           child: RepaintBoundary(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.md,
-                AppSpacing.lg,
+                AppSpacing.gutter,
+                AppSpacing.l,
+                AppSpacing.gutter,
                 0,
               ),
               child: Column(
@@ -191,7 +193,7 @@ class _DetailBody extends ConsumerWidget {
                   _UsedBySection(dataset: dataset),
                   _PermissionsSection(dataset: dataset),
                   SectionHeader.flush(title: 'Dataset'),
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.m),
                   AppCard.surfaceOutlined(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -238,7 +240,7 @@ class _DetailBody extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.md),
+                  const SizedBox(height: AppSpacing.l),
                   SectionHeader.flushAction(
                     title: 'Snapshots',
                     trailing: trueNasGatedButton(
@@ -253,7 +255,7 @@ class _DetailBody extends ConsumerWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                Icons.add_rounded,
+                                Symbols.add_rounded,
                                 size: DesignTokens.sizeIcon,
                               ),
                               SizedBox(width: AppSpacing.xs),
@@ -264,7 +266,7 @@ class _DetailBody extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.m),
                 ],
               ),
             ),
@@ -291,7 +293,7 @@ class _DetailBody extends ConsumerWidget {
     return snapshots.when(
       loading: () => [
         SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           sliver: SliverToBoxAdapter(child: AppSkeleton.listRows(count: 3)),
         ),
       ],
@@ -301,7 +303,7 @@ class _DetailBody extends ConsumerWidget {
       // change that makes this likely on TrueNAS 25.10.
       error: (error, _) => [
         SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           sliver: SliverToBoxAdapter(
             child: InlineErrorRetry(
               message: sectionFailureMessage(
@@ -320,7 +322,9 @@ class _DetailBody extends ConsumerWidget {
       data: (list) => list.isEmpty
           ? [
               SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.gutter,
+                ),
                 sliver: SliverToBoxAdapter(
                   child: AppCard.surfaceOutlined(
                     child: Text(
@@ -333,7 +337,9 @@ class _DetailBody extends ConsumerWidget {
             ]
           : [
               SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.gutter,
+                ),
                 sliver: SliverList.builder(
                   itemCount: list.length,
                   itemBuilder: (context, index) =>
@@ -355,7 +361,7 @@ class _SnapshotTile extends ConsumerWidget {
     final theme = Theme.of(context);
     return AppCard.surfaceOutlined(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
+        horizontal: AppSpacing.l,
         vertical: AppSpacing.xs,
       ),
       child: Row(
@@ -378,7 +384,7 @@ class _SnapshotTile extends ConsumerWidget {
             verbPhrase: 'delete snapshots',
             // Neutral: the confirmation says what goes, in words.
             icon: const Icon(
-              Icons.delete_outline_rounded,
+              Symbols.delete_rounded,
               size: DesignTokens.sizeIcon,
             ),
             tooltip: 'Delete snapshot',
@@ -507,7 +513,7 @@ class _UsedBySection extends ConsumerWidget {
                     if (row.route case final route?)
                       _ActionRow(
                         label: row.label,
-                        icon: Icons.chevron_right_rounded,
+                        icon: Symbols.chevron_right_rounded,
                         onTap: () => context.push(route),
                       )
                     else
@@ -554,7 +560,7 @@ class _PermissionsSection extends ConsumerWidget {
           _ActionRow(
             label: 'Edit permissions in TrueNAS',
             hint: 'Opens TrueNAS in the browser',
-            icon: Icons.open_in_new_rounded,
+            icon: Symbols.open_in_new_rounded,
             onTap: () => openTrueNasWebUi(
               context,
               ref,
@@ -583,14 +589,14 @@ class _DatasetSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionHeader.flush(title: title),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.m),
         AppCard.surfaceOutlined(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: children,
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
       ],
     );
   }

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -47,7 +48,7 @@ class SetUpNextModule extends ConsumerWidget {
             _SetUpRow(
               title: suggestion.title,
               line: suggestion.line,
-              icon: suggestion.service?.icon ?? Icons.download_rounded,
+              icon: suggestion.service?.icon ?? Symbols.download_rounded,
               keyed: suggestion.found != null,
               divided: index > 0,
               onTap: () => openSettings(
@@ -123,10 +124,12 @@ class _SetUpRow extends StatelessWidget {
                   Container(
                     width: 36,
                     height: 36,
-                    decoration: BoxDecoration(
+                    decoration: ShapeDecoration(
                       color: room.fillQuiet,
-                      borderRadius: AppRadius.borderRadiusSm,
-                      border: Border.all(color: room.hair),
+                      shape: RoundedSuperellipseBorder(
+                        borderRadius: AppRadius.borderRadiusChip,
+                        side: BorderSide(color: room.hair),
+                      ),
                     ),
                     child: Icon(
                       icon,
@@ -134,7 +137,7 @@ class _SetUpRow extends StatelessWidget {
                       color: room.ink,
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.md),
+                  const SizedBox(width: AppSpacing.l),
                 ],
                 Expanded(
                   child: Column(
@@ -154,7 +157,7 @@ class _SetUpRow extends StatelessWidget {
                                       right: AppSpacing.xs,
                                     ),
                                     child: Icon(
-                                      Icons.key_rounded,
+                                      Symbols.key_rounded,
                                       size: DesignTokens.sizeIconS,
                                       color: room.inkSecondary,
                                     ),
@@ -171,7 +174,7 @@ class _SetUpRow extends StatelessWidget {
                   ),
                 ),
                 Icon(
-                  Icons.chevron_right_rounded,
+                  Symbols.chevron_right_rounded,
                   size: DesignTokens.sizeIconXs,
                   color: room.inkSecondary,
                 ),
@@ -194,7 +197,7 @@ class EditHomeRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.gutter,
-        AppSpacing.scaleXl,
+        AppSpacing.xl,
         AppSpacing.gutter,
         0,
       ),
@@ -210,16 +213,16 @@ class EditHomeRow extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.gutter,
-                vertical: AppSpacing.sm,
+                vertical: AppSpacing.m,
               ),
               child: Row(
                 children: [
                   Icon(
-                    Icons.tune_rounded,
+                    Symbols.tune_rounded,
                     size: DesignTokens.sizeIcon,
                     color: room.inkSecondary,
                   ),
-                  const SizedBox(width: AppSpacing.md),
+                  const SizedBox(width: AppSpacing.l),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -239,7 +242,7 @@ class EditHomeRow extends StatelessWidget {
                     ),
                   ),
                   Icon(
-                    Icons.chevron_right_rounded,
+                    Symbols.chevron_right_rounded,
                     size: DesignTokens.sizeIconXs,
                     color: room.inkSecondary,
                   ),
@@ -267,8 +270,8 @@ class _DashedEdge extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1;
     final outline = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
+      ..addRSuperellipse(
+        RSuperellipse.fromRectAndRadius(
           (Offset.zero & size).deflate(0.5),
           const Radius.circular(AppRadius.button),
         ),

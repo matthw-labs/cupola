@@ -12,6 +12,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/features/truenas/domain/truenas_view.dart';
@@ -266,7 +267,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: cardOf('Jellyfin'),
-        matching: find.byIcon(Icons.more_vert_rounded),
+        matching: find.byIcon(Symbols.more_vert_rounded),
       ),
     );
     await settle(tester, const Duration(milliseconds: 500));
@@ -276,7 +277,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: cardOf('Immich'),
-        matching: find.byIcon(Icons.more_vert_rounded),
+        matching: find.byIcon(Symbols.more_vert_rounded),
       ),
     );
     await settle(tester, const Duration(milliseconds: 500));

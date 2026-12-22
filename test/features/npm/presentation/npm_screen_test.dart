@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/core/models/service_kpi.dart';
@@ -149,7 +150,7 @@ Future<void> _pump(
         // two apart would pass on a page that had lost the rail.
         serviceKpiProvider(ServiceKey.nginxProxyManager).overrideWith(
           (ref) async => const [
-            ServiceKpi(label: 'Hosts', value: '2', icon: Icons.dns_outlined),
+            ServiceKpi(label: 'Hosts', value: '2', icon: Symbols.dns_rounded),
           ],
         ),
         serviceSummaryProvider(ServiceKey.nginxProxyManager).overrideWith(
@@ -193,11 +194,16 @@ void main() {
   ) async {
     await _pump(tester, screen: const NpmScreen.proxyHosts());
 
-    // NpmProxyHostRow.icon is the outlined check for a serving host: the
+    // NpmProxyHostRow.icon is the unfilled check for a serving host: the
     // tile used to re-derive a filled one in a parallel ternary.
-    expect(find.byIcon(Icons.check_circle_outline_rounded), findsWidgets);
-    expect(find.byIcon(Icons.check_circle_rounded), findsNothing);
-    expect(find.byIcon(Icons.pause_circle_rounded), findsNothing);
+    expect(find.byIcon(Symbols.check_circle_rounded), findsWidgets);
+    expect(
+      tester
+          .widgetList<Icon>(find.byIcon(Symbols.check_circle_rounded))
+          .where((icon) => icon.fill == 1),
+      isEmpty,
+    );
+    expect(find.byIcon(Symbols.pause_circle_rounded), findsNothing);
   });
 
   testWidgets('the Certificates tab draws certificates and no hosts', (

@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/capability/audience.dart';
 import 'package:cupola/core/capability/role_gate_provider.dart';
@@ -292,8 +293,10 @@ double _top(WidgetTester tester, String text) =>
 Finder _row(String title) =>
     find.ancestor(of: find.text(title), matching: find.byType(SearchRow));
 
-Finder _plus(String title) =>
-    find.descendant(of: _row(title), matching: find.byIcon(Icons.add_rounded));
+Finder _plus(String title) => find.descendant(
+  of: _row(title),
+  matching: find.byIcon(Symbols.add_rounded),
+);
 
 void main() {
   group('who gets the section', () {
@@ -468,7 +471,7 @@ void main() {
       );
 
       expect(find.text('In your library'), findsOneWidget);
-      expect(find.byIcon(Icons.add_rounded), findsNothing);
+      expect(find.byIcon(Symbols.add_rounded), findsNothing);
       await tester.tap(_row('Jan Morgenstern'));
       await harness.settle(tester);
 

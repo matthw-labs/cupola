@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/core/widgets/async_value_widget.dart';
@@ -217,7 +218,7 @@ void main() {
               IconButton(
                 tooltip: 'Search options',
                 onPressed: () => menuPressed = true,
-                icon: const Icon(Icons.search),
+                icon: const Icon(Symbols.search_rounded),
               ),
             ],
           ),
@@ -259,10 +260,10 @@ void main() {
         const SettingsGroupCard(
           children: [
             SettingsCard.grouped(
-              leading: Icon(Icons.movie),
+              leading: Icon(Symbols.movie_rounded),
               title: 'Radarr',
               subtitle: 'radarr.local:7878',
-              subtitleLeading: Icon(Icons.cloud_done_rounded),
+              subtitleLeading: Icon(Symbols.cloud_done_rounded),
               subtitleLeadingLabel: 'Connected',
               semanticHint: 'opens Radarr settings',
             ),
@@ -293,7 +294,7 @@ void main() {
               trailing: IconButton(
                 tooltip: 'Remove credentials',
                 onPressed: () => deleted = true,
-                icon: const Icon(Icons.delete_outline_rounded),
+                icon: const Icon(Symbols.delete_rounded),
               ),
             ),
           ],

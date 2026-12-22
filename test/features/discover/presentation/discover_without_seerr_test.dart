@@ -114,8 +114,8 @@ void main() {
         )
         .first;
     expect(band, findsOneWidget);
-    expect(tester.getTopLeft(band).dx, AppSpacing.lg);
-    expect(tester.getTopLeft(slab).dx, AppSpacing.lg);
+    expect(tester.getTopLeft(band).dx, AppSpacing.gutter);
+    expect(tester.getTopLeft(slab).dx, AppSpacing.gutter);
   });
 
   testWidgets('P3, with Radarr, Sonarr and Seerr: at rest the tab browses '

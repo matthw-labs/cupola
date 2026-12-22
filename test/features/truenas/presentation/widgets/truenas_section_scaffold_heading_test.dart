@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/page_title.dart';
@@ -200,7 +201,7 @@ void main() {
                   actions: [
                     IconButton(
                       tooltip: 'Update all (2)',
-                      icon: const Icon(Icons.system_update_alt_rounded),
+                      icon: const Icon(Symbols.system_update_alt_rounded),
                       onPressed: () => tapped++,
                     ),
                   ],

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -86,7 +87,7 @@ class StreamItemScreen extends ConsumerWidget {
             onRetry: () => refreshStreamItem(ref, itemKey),
             isEmpty: (item) => item == null,
             emptyBuilder: const AppEmptyState(
-              icon: Icons.help_outline_rounded,
+              icon: Symbols.help_rounded,
               title: 'Not on the server',
               message:
                   'This item is no longer in the library, or the account this '
@@ -145,7 +146,7 @@ class _Body extends ConsumerWidget {
               ),
             ),
           ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.l),
         _StateRow(item: item, accent: service.accent),
       ],
     );
@@ -174,31 +175,31 @@ class _Body extends ConsumerWidget {
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.only(
-          top: AppSpacing.md,
+          top: AppSpacing.l,
           bottom: FloatingNavBarMetrics.getScrollViewBottomPadding(context),
         ),
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _Head(item: item, art: art, words: words),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.gutter),
                 _HandoffButton(
                   service: service,
                   instanceId: instanceId,
                   item: item,
                 ),
                 if (overview != null && overview.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.lg),
+                  const SizedBox(height: AppSpacing.gutter),
                   Text(overview, style: theme.textTheme.bodyMedium),
                 ],
               ],
             ),
           ),
           if (hasChildren) ...[
-            const SizedBox(height: AppSpacing.xl),
+            const SizedBox(height: AppSpacing.x2l),
             _Children(
               service: service,
               instanceId: instanceId,
@@ -244,7 +245,7 @@ class _Head extends StatelessWidget {
         children: [
           if (art != null) ...[
             plate(16 / 9),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.gutter),
           ],
           words,
         ],
@@ -262,7 +263,7 @@ class _Head extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           poster,
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.gutter),
           words,
         ],
       );
@@ -271,7 +272,7 @@ class _Head extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         poster,
-        const SizedBox(width: AppSpacing.lg),
+        const SizedBox(width: AppSpacing.gutter),
         Expanded(child: words),
       ],
     );
@@ -303,20 +304,20 @@ class _StateRow extends StatelessWidget {
     final runtime = _runtimeLabel(item.runtimeMs);
 
     return Wrap(
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
+      spacing: AppSpacing.m,
+      runSpacing: AppSpacing.m,
       children: [
         if (progress != null)
           TagChip(
             text: '${formatPercent(progress * 100)} watched',
             color: accent,
-            icon: Icons.play_circle_outline_rounded,
+            icon: Symbols.play_circle_rounded,
           )
         else if (item.isPlayed)
           TagChip(
             text: 'Watched',
             color: accent,
-            icon: Icons.check_circle_outline_rounded,
+            icon: Symbols.check_circle_rounded,
           ),
         if (unplayed != null && unplayed > 0)
           GenreChip(genre: '$unplayed not played'),
@@ -401,7 +402,7 @@ class _HandoffButton extends ConsumerWidget {
     return FilledButton.icon(
       onPressed: () => _open(context, ref, baseUrl, machineId),
       icon: Icon(
-        resuming ? Icons.play_arrow_rounded : Icons.open_in_new_rounded,
+        resuming ? Symbols.play_arrow_rounded : Symbols.open_in_new_rounded,
         size: DesignTokens.sizeIcon,
       ),
       label: Text(label),
@@ -477,7 +478,7 @@ class _Children extends ConsumerWidget {
       children: [
         const SectionHeader(title: 'Contents', showChevron: false),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
           child: AsyncValueWidget<List<StreamItem>>.section(
             value: childrenAsync,
             service: service,
@@ -485,7 +486,7 @@ class _Children extends ConsumerWidget {
             onRetry: () => refreshStreamChildren(ref, childrenKey),
             isEmpty: (list) => list.isEmpty,
             emptyBuilder: const AppEmptyState.compact(
-              icon: Icons.inbox_outlined,
+              icon: Symbols.inbox_rounded,
               title: 'Nothing inside',
             ),
             data: (list) => LayoutBuilder(

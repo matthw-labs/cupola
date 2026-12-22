@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/service_routes.dart';
@@ -138,7 +139,7 @@ void main() {
     final (:harness, :router) = await _open(tester);
     await _search(tester, harness, 'elbow');
     // The second `Elbow` is the album the catalog finds by them.
-    await tester.tap(find.byIcon(Icons.add_rounded).last);
+    await tester.tap(find.byIcon(Symbols.add_rounded).last);
     await harness.settle(tester);
     expect(find.byType(LidarrAddAlbumSheet), findsOneWidget);
 

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
@@ -51,7 +52,7 @@ class MediaReportRow extends StatelessWidget {
     required this.title,
     required this.onTap,
     this.detail,
-    this.glyph = Icons.flag_outlined,
+    this.glyph = Symbols.flag_rounded,
     this.verdict = const Live(),
   }) : tone = null,
        word = null,
@@ -71,7 +72,7 @@ class MediaReportRow extends StatelessWidget {
     this.maxTitleLines,
     this.loadingTitle = false,
   }) : detail = null,
-       glyph = Icons.flag_outlined,
+       glyph = Symbols.flag_rounded,
        verdict = const Live();
 
   final String title;
@@ -109,11 +110,11 @@ class MediaReportRow extends StatelessWidget {
         : statusToneColor(scheme, tone, surface: room.door);
     final under = switch ((tone, detail)) {
       (final StatusTone t, _) => Padding(
-        padding: const EdgeInsets.only(top: 2),
+        padding: const EdgeInsets.only(top: AppSpacing.x2s),
         child: Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: AppSpacing.sm,
-          runSpacing: 2,
+          spacing: AppSpacing.m,
+          runSpacing: AppSpacing.x2s,
           children: [
             MediaStateWord(word ?? '', tone: t, hollow: false),
             Text(
@@ -126,7 +127,7 @@ class MediaReportRow extends StatelessWidget {
         ),
       ),
       (_, final String d) => Padding(
-        padding: const EdgeInsets.only(top: 2),
+        padding: const EdgeInsets.only(top: AppSpacing.x2s),
         child: Text(
           d,
           style: AppType.meta
@@ -139,15 +140,17 @@ class MediaReportRow extends StatelessWidget {
     final content = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 56),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.l),
         child: Row(
           children: [
             Container(
               width: 32,
               height: 32,
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: room.fillQuiet,
-                borderRadius: BorderRadius.circular(AppRadius.sm),
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.chip),
+                ),
               ),
               child: Icon(
                 glyph,
@@ -155,7 +158,7 @@ class MediaReportRow extends StatelessWidget {
                 color: glyphColor,
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.l),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -182,7 +185,7 @@ class MediaReportRow extends StatelessWidget {
             if (onTap != null) ...[
               const SizedBox(width: AppSpacing.xs),
               Icon(
-                Icons.chevron_right_rounded,
+                Symbols.chevron_right_rounded,
                 size: DesignTokens.sizeIcon,
                 color: room.inkTertiary,
               ),
@@ -272,7 +275,7 @@ class MediaReportSection extends ConsumerWidget {
               accountName: reportAccountName(source),
             )
           : _requesterLine,
-      glyph: operator ? Icons.add_rounded : Icons.flag_outlined,
+      glyph: operator ? Symbols.add_rounded : Symbols.flag_rounded,
     );
 
     if (operator) {
@@ -297,7 +300,7 @@ class MediaReportSection extends ConsumerWidget {
 
     final own = source.ownCurrent(userId);
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.lg),
+      padding: const EdgeInsets.only(top: AppSpacing.gutter),
       child: MediaGroup(
         children: [
           if (own != null) ...[
@@ -309,7 +312,7 @@ class MediaReportSection extends ConsumerWidget {
                 source,
                 verdict: verdict,
                 title: 'Report another problem',
-                glyph: Icons.add_rounded,
+                glyph: Symbols.add_rounded,
               )
             else
               report,

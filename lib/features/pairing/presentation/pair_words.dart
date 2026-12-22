@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/status/media_status.dart';
@@ -94,7 +95,7 @@ List<PairMove> pairMovesOf(PairPackage package) {
   return [
     if (connections.isNotEmpty)
       PairMove(
-        Icons.key_rounded,
+        Symbols.key_rounded,
         pairServicesAndKeys(connections.length),
         pairNamedList([
           for (final c in connections)
@@ -103,25 +104,25 @@ List<PairMove> pairMovesOf(PairPackage package) {
       ),
     if (package.certificates.isNotEmpty)
       PairMove(
-        Icons.verified_user_outlined,
+        Symbols.verified_user_rounded,
         pairCertificates(package.certificates.length),
         'So the new phone trusts the same servers you already trusted',
       ),
     if (connections.any((c) => c.account != null))
       const PairMove(
-        Icons.person_outline_rounded,
+        Symbols.person_rounded,
         'Seerr signs in again on the new phone',
         'A sign-in stays on the device it was made on',
       ),
     for (final c in connections)
       if (c.unreadSecret case final secret?)
         PairMove(
-          Icons.key_off_rounded,
+          Symbols.key_off_rounded,
           "${pairSubject(c)}'s ${pairSecretNamed(c, secret)} stays behind",
           "This device could not read it. Paste it on the new phone.",
         ),
     const PairMove(
-      Icons.wifi_rounded,
+      Symbols.wifi_rounded,
       'Encrypted, over your home network only',
       'Both phones need to be on your Wi-Fi',
     ),

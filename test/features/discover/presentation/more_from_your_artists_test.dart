@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/capability/audience.dart';
 import 'package:cupola/core/capability/role_gate_provider.dart';
@@ -230,7 +231,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.byIcon(Icons.add_rounded), findsNothing);
+      expect(find.byIcon(Symbols.add_rounded), findsNothing);
       // One album on disk, one wanted: neither is on it.
       for (final left in ['Sintel', 'Wanted one']) {
         expect(

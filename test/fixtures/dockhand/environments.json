@@ -1,0 +1,13 @@
+[
+  {
+    "id": 1,
+    "name": "local",
+    "host": null,
+    "port": 2375,
+    "protocol": "http",
+    "connectionType": "socket",
+    "socketPath": "/var/run/docker.sock",
+    "timezone": "UTC",
+    "updateCheckEnabled": false
+  }
+]

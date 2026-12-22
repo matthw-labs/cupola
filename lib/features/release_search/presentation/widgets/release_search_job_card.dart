@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
@@ -9,6 +10,7 @@ import 'package:cupola/core/utils/duration_format.dart';
 import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/features/release_search/domain/release_search_job.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/core/app_radius.dart';
 
 /// One background release search, as an instrument.
 ///
@@ -80,7 +82,7 @@ class ReleaseSearchJobCard extends StatelessWidget {
                 size: DesignTokens.sizeIcon,
                 color: colors.onSurfaceVariant,
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.l),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -103,19 +105,19 @@ class ReleaseSearchJobCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.m),
               _trailing(context, tone, remaining, windowIsUrgent),
             ],
           ),
           if (job.status == ReleaseSearchJobStatus.failed &&
               job.failure != null) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             _Verdict(failure: job.failure!, expanded: expandVerdict),
           ],
           if (_actions(context).isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.l),
             Wrap(
-              spacing: AppSpacing.sm,
+              spacing: AppSpacing.m,
               runSpacing: AppSpacing.xs,
               children: _actions(context),
             ),
@@ -175,7 +177,7 @@ class ReleaseSearchJobCard extends StatelessWidget {
       return _Pill(
         label: formatWindowRemaining(remaining),
         tone: urgent ? StatusTone.warning : StatusTone.info,
-        icon: Icons.schedule_rounded,
+        icon: Symbols.schedule_rounded,
         tabular: true,
       );
     }
@@ -271,25 +273,30 @@ class _Pill extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
+        horizontal: AppSpacing.m,
         vertical: AppSpacing.xs,
       ),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: tone == StatusTone.neutral
-              ? colors.outlineVariant
-              : toneColor.withValues(alpha: 0.28),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(AppRadius.thumb),
+          side: BorderSide(
+            color: tone == StatusTone.neutral
+                ? colors.outlineVariant
+                : toneColor.withValues(alpha: 0.28),
+          ),
         ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (leading != null) ...[leading!, const SizedBox(width: 5)],
+          if (leading != null) ...[
+            leading!,
+            const SizedBox(width: AppSpacing.s),
+          ],
           if (icon != null) ...[
             Icon(icon, size: DesignTokens.sizeIconXxs, color: labelColor),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppSpacing.xs),
           ],
           Text(label, style: style.copyWith(color: labelColor)),
         ],
@@ -326,7 +333,7 @@ class _Verdict extends StatelessWidget {
     };
 
     return Container(
-      padding: const EdgeInsets.only(left: AppSpacing.md),
+      padding: const EdgeInsets.only(left: AppSpacing.l),
       decoration: BoxDecoration(
         border: Border(
           left: BorderSide(
