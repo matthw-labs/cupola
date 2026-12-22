@@ -147,7 +147,7 @@ class StackHealth {
   /// [needYou], when given, is how many services the Stack's bands say need
   /// the person (a refusal, a fault Needs you holds, an amber figure), and it
   /// takes the place of the `faults` count, which is only the refusals among
-  /// them: a header saying `19 of 19 answering` over bands naming five
+  /// them: a header saying `12 of 12 answering` over bands naming five
   /// services that need you was two answers to one question.
   String sentenceAt(DateTime now, {int? needYou}) {
     final age = ageLabel(now);

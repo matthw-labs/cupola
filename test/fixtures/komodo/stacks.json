@@ -1,0 +1,60 @@
+[
+  {
+    "type": "Stack",
+    "name": "ko-lab",
+    "template": false,
+    "tags": [],
+    "id": "000000000000000000000002",
+    "info": {
+      "server_name": "Local",
+      "file_contents": true,
+      "state": "unhealthy",
+      "status": "exited(1), running(1)",
+      "services": [
+        {
+          "service": "crash",
+          "image": "cupola-lab/base:1",
+          "latest_image": "busybox:latest",
+          "update_available": false
+        },
+        {
+          "service": "sick",
+          "image": "cupola-lab/base:1",
+          "latest_image": "busybox:latest",
+          "update_available": false
+        }
+      ],
+      "project_missing": false,
+      "server_id": "000000000000000000000001"
+    }
+  },
+  {
+    "type": "Stack",
+    "name": "ko-media",
+    "template": false,
+    "tags": [],
+    "id": "000000000000000000000003",
+    "info": {
+      "server_name": "Local",
+      "file_contents": true,
+      "state": "running",
+      "status": "running(2)",
+      "services": [
+        {
+          "service": "web",
+          "image": "nginx:alpine",
+          "latest_image": null,
+          "update_available": false
+        },
+        {
+          "service": "worker",
+          "image": "cupola-lab/base:1",
+          "latest_image": "busybox:latest",
+          "update_available": false
+        }
+      ],
+      "project_missing": false,
+      "server_id": "000000000000000000000001"
+    }
+  }
+]

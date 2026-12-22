@@ -22,6 +22,7 @@ import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/bazarr/presentation/bazarr_provider.dart';
 import 'package:cupola/features/bazarr/domain/models/bazarr_models.dart';
+import 'package:cupola/features/containers/presentation/containers_provider.dart';
 import 'package:cupola/features/dockge/domain/models/dockge_stack.dart';
 import 'package:cupola/features/dockge/presentation/dockge_provider.dart';
 import 'package:cupola/features/discover/domain/models/seerr_request.dart';
@@ -119,6 +120,11 @@ final serviceKpiProvider = FutureProvider.autoDispose
           return _truenasKpis(ref);
         case ServiceKey.dockge:
           return _dockgeKpis(ref);
+        case ServiceKey.portainer ||
+            ServiceKey.dockhand ||
+            ServiceKey.komodo ||
+            ServiceKey.arcane:
+          return _containerKpisFor(ref, service, '');
         case ServiceKey.prowlarr:
           return _prowlarrKpis(ref);
         case ServiceKey.readarr:
@@ -218,6 +224,10 @@ List<ProviderOrFamily> serviceKpiSources(ServiceKey service) =>
       ],
       ServiceKey.truenas => [truenasDashboardProvider],
       ServiceKey.dockge => [dockgeStackListProvider],
+      ServiceKey.portainer ||
+      ServiceKey.dockhand ||
+      ServiceKey.komodo ||
+      ServiceKey.arcane => containerSourcesOf(service),
       ServiceKey.prowlarr => [
         prowlarrIndexersProvider,
         prowlarrIndexerStatsProvider,
@@ -330,6 +340,14 @@ final serviceKpiForProvider = FutureProvider.autoDispose
         ServiceKey.bazarr => await _bazarrKpisFor(ref, key.instanceId),
         ServiceKey.truenas => await _truenasKpisFor(ref, key.instanceId),
         ServiceKey.dockge => await _dockgeKpisFor(ref, key.instanceId),
+        ServiceKey.portainer ||
+        ServiceKey.dockhand ||
+        ServiceKey.komodo ||
+        ServiceKey.arcane => await _containerKpisFor(
+          ref,
+          key.service,
+          key.instanceId,
+        ),
         ServiceKey.prowlarr => await _prowlarrKpisFor(ref, key.instanceId),
         ServiceKey.readarr => await _readarrKpisFor(ref, key.instanceId),
         ServiceKey.sabnzbd => await _sabnzbdKpisFor(ref, key.instanceId),
@@ -1468,6 +1486,55 @@ List<ServiceKpi> dockgeKpisFromCounts({
     ),
   ];
 }
+
+Future<List<ServiceKpi>> _containerKpisFor(
+  Ref ref,
+  ServiceKey service,
+  String instanceId,
+) async => containerKpisOf(
+  await ref.watch(
+    containerCensusProvider((service: service, instanceId: instanceId)).future,
+  ),
+);
+
+/// A container manager's rail: over every host on the Stack's card, over the
+/// one in view in its own room.
+///
+/// Containers read `12 of 14`, up over all, because one that is down on
+/// purpose is not news and one that is down by itself is in the faults.
+List<ServiceKpi> containerKpisOf(ContainerCensus census) => [
+  ServiceKpi(
+    label: 'Stacks',
+    value: formatCount(census.stacks),
+    icon: Symbols.layers_rounded,
+  ),
+  ServiceKpi(
+    label: 'Running',
+    value: formatCount(census.runningStacks),
+    icon: Symbols.play_circle_rounded,
+  ),
+  ServiceKpi(
+    label: 'Containers',
+    value:
+        '${formatCount(census.upContainers)} of '
+        '${formatCount(census.containers)}',
+    icon: Symbols.deployed_code_rounded,
+  ),
+  ServiceKpi(
+    label: 'Faults',
+    value: formatCount(census.faults),
+    icon: Symbols.error_rounded,
+    tone: _faultIf(census.faults > 0),
+  ),
+  // One machine is the machine: a figure is worth its place from two on.
+  if (census.hosts > 1)
+    ServiceKpi(
+      label: 'Hosts',
+      value: '${formatCount(census.answered)} of ${formatCount(census.hosts)}',
+      icon: Symbols.dns_rounded,
+      tone: _faultIf(census.answered < census.hosts),
+    ),
+];
 
 Future<List<ServiceKpi>> _bazarrKpis(Ref ref) async {
   final results = await Future.wait([

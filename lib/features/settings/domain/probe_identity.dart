@@ -79,6 +79,12 @@ final class ProbeNotThisService extends ProbeIdentity {
 ///    (JSON-RPC's `result` or `error`, Transmission's and Deluge's `result`,
 ///    GraphQL's `data` or `errors`); their clients already refuse any other
 ///    envelope as the API not being at the address.
+///  * Portainer: `/api/system/status` carries `Version` and `InstanceID`.
+///  * Dockhand: `/api/auth/session` says `authenticated` and `authEnabled`,
+///    whoever asks. Its version is only in its own list of changes.
+///  * Komodo: `GetVersion` answers `{"version": …}` and needs the pair, so
+///    whoever got that far is Komodo.
+///  * Arcane: its version route carries `currentVersion`, on both series.
 ///  * TrueNAS, Dockge: the WebSocket handshake and its framing are the proof,
 ///    so whatever their clients accepted is them.
 ProbeIdentity identifyProbeAnswer(ServiceKey service, Object? body) {
@@ -107,6 +113,13 @@ ProbeIdentity identifyProbeAnswer(ServiceKey service, Object? body) {
     ServiceKey.transmission ||
     ServiceKey.deluge => _hasAny(body, const ['result']),
     ServiceKey.unraid => _hasAny(body, const ['data', 'errors']),
+    ServiceKey.portainer => _hasAll(body, const ['Version', 'InstanceID']),
+    ServiceKey.dockhand => _hasAll(body, const [
+      'authenticated',
+      'authEnabled',
+    ]),
+    ServiceKey.komodo => _hasAny(body, const ['version']),
+    ServiceKey.arcane => _hasAny(body, const ['currentVersion']),
     ServiceKey.truenas || ServiceKey.dockge => ProbeIdentity.matches,
   };
 }
@@ -130,6 +143,8 @@ String? conventionalBasePath(ServiceKey service) => switch (service) {
   // every proxy guide it publishes.
   ServiceKey.deluge => 'deluge',
   ServiceKey.tracearr => 'tracearr',
+  // The one of the four with a setting for it (`--base-url`).
+  ServiceKey.portainer => 'portainer',
   // Emby's `/emby` is the API's own prefix, which its client adds, and not a
   // path to put in front of the address. Plex and Nginx Proxy Manager do not
   // run under a path; Transmission's
@@ -141,6 +156,9 @@ String? conventionalBasePath(ServiceKey service) => switch (service) {
   ServiceKey.transmission ||
   ServiceKey.truenas ||
   ServiceKey.dockge ||
+  ServiceKey.dockhand ||
+  ServiceKey.komodo ||
+  ServiceKey.arcane ||
   ServiceKey.unraid => null,
 };
 
@@ -371,6 +389,15 @@ ProbeIdentity _qbittorrent(Object? body) {
 ProbeIdentity _hasAny(Object? body, List<String> keys) {
   if (body is! Map) return ProbeIdentity.notThisService;
   return keys.any(body.containsKey)
+      ? ProbeIdentity.matches
+      : ProbeIdentity.notThisService;
+}
+
+/// All of [keys]: for an answer whose words are common ones, where a single
+/// one of them would be anybody's.
+ProbeIdentity _hasAll(Object? body, List<String> keys) {
+  if (body is! Map) return ProbeIdentity.notThisService;
+  return keys.every(body.containsKey)
       ? ProbeIdentity.matches
       : ProbeIdentity.notThisService;
 }

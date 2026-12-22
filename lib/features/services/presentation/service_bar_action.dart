@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'package:cupola/features/containers/presentation/container_host_lens_button.dart';
 import 'package:cupola/features/deluge/presentation/widgets/deluge_actions_bar.dart';
 import 'package:cupola/features/dockge/presentation/dockge_agent_lens_button.dart';
 import 'package:cupola/features/nzbget/presentation/widgets/add_nzb_button.dart';
@@ -28,5 +29,9 @@ Widget? serviceBarAction(ServiceKey service) => switch (service) {
   ServiceKey.sabnzbd => const SabnzbdAddButton(),
   ServiceKey.nzbget => const NzbgetAddButton(),
   ServiceKey.dockge => const DockgeAgentLensButton(),
+  ServiceKey.portainer ||
+  ServiceKey.dockhand ||
+  ServiceKey.komodo ||
+  ServiceKey.arcane => ContainerHostLensButton(service: service),
   _ => null,
 };

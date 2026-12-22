@@ -186,6 +186,13 @@ class AppColors {
   /// rest of the class; the interface never paints with it.
   static const Color tracearr = DesignTokens.colorServiceTracearr;
 
+  /// The container managers' own colours. Registry data like the rest of the
+  /// class; the interface never paints with them.
+  static const Color portainer = DesignTokens.colorServicePortainer;
+  static const Color dockhand = DesignTokens.colorServiceDockhand;
+  static const Color komodo = DesignTokens.colorServiceKomodo;
+  static const Color arcane = DesignTokens.colorServiceArcane;
+
   // === DARK THEME SURFACES ===
   //
   // The dark room's floor and its steps: ground, slab, raised, menu.

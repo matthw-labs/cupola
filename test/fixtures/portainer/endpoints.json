@@ -1,0 +1,22 @@
+[
+  {
+    "Id": 1,
+    "Name": "primary",
+    "Type": 1,
+    "URL": "unix:///var/run/docker.sock",
+    "GroupId": 1,
+    "Status": 1,
+    "EdgeCheckinInterval": 5,
+    "Heartbeat": false
+  },
+  {
+    "Id": 2,
+    "Name": "local",
+    "Type": 1,
+    "URL": "unix:///var/run/docker.sock",
+    "GroupId": 1,
+    "Status": 1,
+    "EdgeCheckinInterval": 5,
+    "Heartbeat": false
+  }
+]

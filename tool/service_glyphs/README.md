@@ -18,8 +18,9 @@ winding.
 
 | Source | Services |
 |---|---|
-| [Simple Icons](https://simpleicons.org) (CC0 1.0) | Radarr, Sonarr, qBittorrent, Transmission, Nginx Proxy Manager, Jellyfin, Emby |
-| Drawn from the project's own logo | Seerr, Lidarr, Readarr, Prowlarr, Bazarr, SABnzbd, NZBGet, Dockge, Tracearr, Deluge |
+| [Simple Icons](https://simpleicons.org) (CC0 1.0) | Radarr, Sonarr, qBittorrent, Transmission, Nginx Proxy Manager, Jellyfin, Emby, Portainer |
+| Drawn from the project's own logo | Seerr, Lidarr, Readarr, Prowlarr, Bazarr, SABnzbd, NZBGet, Dockge, Tracearr, Deluge, Komodo, Arcane |
+| Drawn for Cupola, the logo does not reduce to one shape | Dockhand |
 | Drawn for Cupola, deliberately not the logo | TrueNAS, Unraid, Plex |
 
 The last three follow their owners' trademark policies. TrueNAS limits fair use
@@ -37,6 +38,9 @@ Deluge's mark is the drop with a wave inside of the project's logo, redrawn for
 this set with its own geometry and one wave where the logo has two, which holds
 at 18pt. Simple Icons has a Deluge icon too, but marks it GPL-3.0-only because
 it is traced from the project's own file, so it is not the source here.
+
+Dockhand's logo is a ship in four colours over its name, which is a blot at 14
+points. Its mark is what the word means: a container on a crane's hook.
 
 `plex_official.svg` is the Plex chevron (Simple Icons), kept for when that
 permission exists. It is not built into the font. If it ever is, it must stay

@@ -2505,19 +2505,19 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
       label: service.usernameLabel,
       hint: service == ServiceKey.nginxProxyManager
           ? 'Enter the email you sign in with'
-          : 'Optional',
+          : service.usernameHint,
       child: TextFormField(
         key: _usernameFieldKey,
         focusNode: _usernameFocus,
         controller: _usernameController,
         decoration: InputDecoration(
           labelText: service.usernameLabel,
-          // Optional for the download clients, which commonly run without auth
-          // behind a reverse proxy. Nginx Proxy Manager is the exception: there
-          // is no anonymous mode, and its login needs an email address.
-          hintText: service == ServiceKey.nginxProxyManager
-              ? 'The email you sign in with'
-              : 'Optional',
+          hintText: service.usernameHint,
+          // A key comes from the service's own page, so the way there is said
+          // here as it is under an API key's field. A login needs none.
+          helperText: service.takesKeyPair && service.credentialPath != null
+              ? '${service.title} → ${service.credentialPath}'
+              : null,
         ),
         keyboardType: service == ServiceKey.nginxProxyManager
             ? TextInputType.emailAddress
@@ -2529,20 +2529,17 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
   }
 
   Widget _buildPasswordField() {
-    // Optional beside a username, for a client that runs without a sign-in
-    // behind a proxy. Where the password is the whole sign-in, there is no
-    // such setup, and the field says whose password it wants.
-    final hint = service.takesPasswordOnly
-        ? 'The one its web page asks for'
-        : 'Optional';
     return Semantics(
-      label: 'Password',
-      hint: hint,
+      label: service.secretLabel,
+      hint: service.secretHint,
       child: TextFormField(
         key: _passwordFieldKey,
         focusNode: _passwordFocus,
         controller: _passwordController,
-        decoration: InputDecoration(labelText: 'Password', hintText: hint),
+        decoration: InputDecoration(
+          labelText: service.secretLabel,
+          hintText: service.secretHint,
+        ),
         keyboardType: TextInputType.visiblePassword,
         textInputAction: TextInputAction.done,
         // Same as the API-key field: the return key tests, it does not save.

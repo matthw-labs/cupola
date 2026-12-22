@@ -328,6 +328,10 @@ final class RoleGate {
       ServiceKey.bazarr ||
       ServiceKey.truenas ||
       ServiceKey.dockge ||
+      ServiceKey.portainer ||
+      ServiceKey.dockhand ||
+      ServiceKey.komodo ||
+      ServiceKey.arcane ||
       ServiceKey.prowlarr ||
       ServiceKey.readarr ||
       ServiceKey.sabnzbd ||

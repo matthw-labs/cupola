@@ -1,5 +1,5 @@
 /// What the registry, the router, the settings and the probes say of Tracearr:
-/// the nineteenth service, in the Stream band and not a media server, whose
+/// a service of the Stream band that is not a media server, whose
 /// key is a bearer token and whose room has five tabs of its own.
 library;
 
@@ -46,23 +46,18 @@ void main() {
   group('the registry', () {
     const service = ServiceKey.tracearr;
 
-    test(
-      'is the last of the twenty, in the Stream band, and not a media server',
-      () {
-        expect(service.index, 19);
-        expect(ServiceKey.values.last, service);
-        expect(service.domain, ServiceDomain.stream);
-        expect(service.isMediaServer, isFalse);
-        expect(service.speaksMediaBrowser, isFalse);
-        expect(service.givesSessions, isTrue);
-        expect(service.title, 'Tracearr');
-        expect(service.role, 'Monitoring');
-        expect(service.routeParam, 'tracearr');
-        expect(service.defaultPort, 3000);
-        expect(service.itemLabel, 'servers');
-        expect(service.apiVersion, 'v2');
-      },
-    );
+    test('is in the Stream band, and not a media server', () {
+      expect(service.domain, ServiceDomain.stream);
+      expect(service.isMediaServer, isFalse);
+      expect(service.speaksMediaBrowser, isFalse);
+      expect(service.givesSessions, isTrue);
+      expect(service.title, 'Tracearr');
+      expect(service.role, 'Monitoring');
+      expect(service.routeParam, 'tracearr');
+      expect(service.defaultPort, 3000);
+      expect(service.itemLabel, 'servers');
+      expect(service.apiVersion, 'v2');
+    });
 
     test('signs in with a bearer key, so no proxy password can travel', () {
       expect(service.usesApiKey, isTrue);

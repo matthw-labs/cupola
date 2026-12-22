@@ -183,7 +183,7 @@ export const rivals: Rival[] = [
     heading: 'Comparing Ruddarr and Cupola.',
     description:
       `Ruddarr covers Radarr and Sonarr on iOS 26. Cupola covers ${serviceCount()} services, runs on Android and iOS 17, and is free with no subscription.`,
-    lede: 'Ruddarr is a polished, open-source app for Radarr and Sonarr on iPhone and iPad, from iOS 26. Cupola covers eighteen more services, runs on Android and older iPhones, and is free with nothing to subscribe to.',
+    lede: 'Ruddarr is a polished, open-source app for Radarr and Sonarr on iPhone and iPad, from iOS 26. Cupola covers twenty-two more services, runs on Android and older iPhones, and is free with nothing to subscribe to.',
     checked: '8 December 2026',
     facts: [
       {

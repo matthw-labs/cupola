@@ -7,6 +7,8 @@ import 'package:cupola/core/api/api_client.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/network/host_reach.dart';
 import 'package:cupola/core/status/silence_clock.dart';
+import 'package:cupola/features/containers/data/container_manager_client.dart';
+import 'package:cupola/features/containers/data/container_managers.dart';
 import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/dockge/data/dockge_client.dart';
 import 'package:cupola/features/emby/data/emby_client.dart';
@@ -618,6 +620,25 @@ Future<String?> _loadVersion(
     return _versionOrNull(
       () async => await client.checkCredentialAndVersion() ?? '',
       timeout: const Duration(seconds: 6),
+      close: client.close,
+    );
+  }
+
+  // The container managers, through the client their rooms use. A version is
+  // public on three of the four, so the check asks for the hosts as well,
+  // which none of them lists without a key.
+  if (service.isContainerManager) {
+    final client = openContainerManager(
+      service,
+      url: reach.url,
+      secret: instance.credential,
+      username: instance.username,
+      pin: reach.pin,
+      accessHeaders: reach.access.headers(),
+    );
+    return _versionOrNull(
+      () async => await client.checkCredentialAndVersion() ?? '',
+      timeout: const Duration(seconds: 8),
       close: client.close,
     );
   }

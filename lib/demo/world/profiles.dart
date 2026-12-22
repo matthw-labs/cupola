@@ -152,6 +152,31 @@ abstract final class WorldConnections {
     ServiceKey.tracearr,
     WorldHosts.tracearr,
   );
+
+  /// The four container managers, each on a machine of its own: no profile
+  /// holds one, the demo holds them all.
+  static final portainer = _api(
+    WorldIds.portainer,
+    ServiceKey.portainer,
+    WorldHosts.portainer,
+  );
+  static final dockhand = _api(
+    WorldIds.dockhand,
+    ServiceKey.dockhand,
+    WorldHosts.dockhand,
+  );
+
+  /// Komodo signs in with a pair: the key beside the secret.
+  static final komodo = _login(
+    WorldIds.komodo,
+    ServiceKey.komodo,
+    WorldHosts.komodo,
+  );
+  static final arcane = _api(
+    WorldIds.arcane,
+    ServiceKey.arcane,
+    WorldHosts.arcane,
+  );
   static final transmission = _login(
     WorldIds.transmission,
     ServiceKey.transmission,

@@ -241,12 +241,32 @@ const _monoUses = <({String file, int uses, String prints})>[
         "a folder's host or container path, exactly as TrueNAS returned them",
   ),
   (
-    file: 'lib/features/truenas/presentation/apps/truenas_app_logs_screen.dart',
+    file: 'lib/core/widgets/log_row_view.dart',
     uses: 1,
     prints:
         "a container's log lines, exactly as the container wrote them: a "
         "machine string the server sent, with only its clock (the time the "
         "line was written) set in the same face beside it",
+  ),
+  (
+    file: 'lib/features/containers/presentation/container_screen.dart',
+    uses: 2,
+    prints:
+        'the two sides of a published port number (`8080` and `80 · TCP`), '
+        'exactly as Docker holds them',
+  ),
+  (
+    file: 'lib/features/containers/presentation/container_stack_screen.dart',
+    uses: 1,
+    prints: "a stack's compose file, exactly as its manager holds it",
+  ),
+  (
+    file:
+        'lib/features/containers/presentation/widgets/container_page_parts.dart',
+    uses: 1,
+    prints:
+        "a machine value a container's row asks for (`machine: true`): the "
+        'image it runs, exactly as Docker names it',
   ),
   (
     file:

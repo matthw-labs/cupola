@@ -69,6 +69,10 @@ class ServiceRoutes {
   static const jellyfin = '$stack/jellyfin';
   static const plex = '$stack/plex';
   static const emby = '$stack/emby';
+  static const portainer = '$stack/portainer';
+  static const dockhand = '$stack/dockhand';
+  static const komodo = '$stack/komodo';
+  static const arcane = '$stack/arcane';
   static const tracearr = '$stack/tracearr';
 
   /// The two the file was missing. Both services shipped with their callers
@@ -712,6 +716,42 @@ class ServiceRoutes {
   /// Compose editor for a stack, e.g.
   /// `/dashboard/dockge/stacks/stack/immich/edit`.
   static String dockgeStackEdit(String name) => '$dockgeStackBase/$name/edit';
+
+  // ── The container managers ────────────────────────────────────────────────
+  //
+  // Portainer, Dockhand, Komodo and Arcane share their rooms, so they share
+  // their shapes too and take the service as a parameter. What names the thing
+  // travels in the query. For a stack that is its id: a number in one manager, a
+  // free name in another, `compose:name` for a Compose project a manager did not
+  // create. For a container it is its name, because an update recreates it
+  // under a new id and a page open on it has to follow.
+
+  /// A stack's page, over the Stacks tab.
+  static String containerStack(ServiceKey service, String stackId) =>
+      _withQuery('${forService(service)}/stacks/stack', {'id': stackId});
+
+  /// A container's page. It is mounted in both tabs that list containers and
+  /// opens in the one it was tapped in: a stack's page ([inStacks]) or the
+  /// Containers tab.
+  static String managedContainer(
+    ServiceKey service,
+    String containerName, {
+    bool inStacks = false,
+  }) => _withQuery(_managedContainerBase(service, inStacks), {
+    'name': containerName,
+  });
+
+  /// A container's log, over its page.
+  static String managedContainerLog(
+    ServiceKey service,
+    String containerName, {
+    bool inStacks = false,
+  }) => _withQuery('${_managedContainerBase(service, inStacks)}/log', {
+    'name': containerName,
+  });
+
+  static String _managedContainerBase(ServiceKey service, bool inStacks) =>
+      '${forService(service)}/${inStacks ? 'stacks' : 'containers'}/container';
 
   /// Unraid's six, and not one of them moved: the service shipped exactly one
   /// path (its bare root), so there is no pre-tab spelling to keep resolving

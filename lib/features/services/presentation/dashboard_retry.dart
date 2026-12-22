@@ -22,6 +22,7 @@ import 'package:cupola/features/discover/domain/library_calendar.dart'
     show CalendarKind;
 import 'package:cupola/features/discover/presentation/discover_provider.dart';
 import 'package:cupola/features/discover/presentation/library_calendar_provider.dart';
+import 'package:cupola/features/containers/presentation/containers_provider.dart';
 import 'package:cupola/features/dockge/presentation/dockge_provider.dart';
 import 'package:cupola/features/home/data/resume.dart';
 import 'package:cupola/features/home/data/storage.dart';
@@ -70,6 +71,10 @@ List<ProviderOrFamily> dashboardSourcesOf(ServiceKey service) =>
         prowlarrIndexersProvider,
       ],
       ServiceKey.dockge => [dockgeStackListProvider],
+      ServiceKey.portainer ||
+      ServiceKey.dockhand ||
+      ServiceKey.komodo ||
+      ServiceKey.arcane => containerSourcesOf(service),
       ServiceKey.nginxProxyManager => [npmCertificatesProvider],
       // The violations Needs you reads, one cached page per connection: left
       // out, a failed read was served again by every Retry and pull, and an

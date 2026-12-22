@@ -112,6 +112,26 @@
         "$type": "color",
         "$value": "#18d1e7",
         "$description": "Tracearr Cyan, the brand value unchanged. Registry data only: the interface paints every service with the lamp."
+      },
+      "portainer": {
+        "$type": "color",
+        "$value": "#13bef9",
+        "$description": "Portainer Blue, the brand value unchanged. Registry data only: the interface paints every service with the lamp."
+      },
+      "dockhand": {
+        "$type": "color",
+        "$value": "#ff6600",
+        "$description": "Dockhand Orange, the containers of its mark, the brand value unchanged. Registry data only: the interface paints every service with the lamp."
+      },
+      "komodo": {
+        "$type": "color",
+        "$value": "#4f9e6e",
+        "$description": "Komodo Green, lifted from a brand value too dark to see. Registry data only: the interface paints every service with the lamp."
+      },
+      "arcane": {
+        "$type": "color",
+        "$value": "#7c3aed",
+        "$description": "Arcane Violet, one step deeper than its brand value, which Sonarr already holds. Registry data only: the interface paints every service with the lamp."
       }
     },
     "status": {

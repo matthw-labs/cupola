@@ -1,0 +1,164 @@
+[
+  {
+    "name": "dh-lab",
+    "containers": [
+      "bfd2b24f19f5",
+      "47a6b809a164"
+    ],
+    "containerDetails": [
+      {
+        "name": "dh-lab-crash-1",
+        "service": "crash",
+        "state": "exited",
+        "status": "Exited (3) 7 minutes ago",
+        "image": "busybox:latest",
+        "restartCount": 0,
+        "updateAvailable": false,
+        "ownContainer": false,
+        "id": "47a6b809a164"
+      },
+      {
+        "name": "dh-lab-sick-1",
+        "service": "sick",
+        "state": "running",
+        "status": "Up 7 minutes (unhealthy)",
+        "health": "unhealthy",
+        "image": "busybox:latest",
+        "restartCount": 0,
+        "updateAvailable": false,
+        "ownContainer": false,
+        "id": "bfd2b24f19f5"
+      }
+    ],
+    "ownStack": false,
+    "updatesAvailable": false,
+    "updateCount": 0,
+    "status": "partial",
+    "health": "unhealthy",
+    "sourceType": "internal"
+  },
+  {
+    "name": "dh-media",
+    "containers": [
+      "9a08f491697b",
+      "0b1b8461ac0d"
+    ],
+    "containerDetails": [
+      {
+        "name": "dh-media-web-1",
+        "service": "web",
+        "state": "exited",
+        "status": "Exited (0) 5 minutes ago",
+        "image": "nginx:alpine",
+        "restartCount": 0,
+        "updateAvailable": false,
+        "ownContainer": false,
+        "id": "9a08f491697b"
+      },
+      {
+        "name": "dh-media-worker-1",
+        "service": "worker",
+        "state": "running",
+        "status": "Up 4 minutes",
+        "image": "busybox:latest",
+        "restartCount": 0,
+        "updateAvailable": false,
+        "ownContainer": false,
+        "id": "0b1b8461ac0d"
+      }
+    ],
+    "ownStack": false,
+    "updatesAvailable": false,
+    "updateCount": 0,
+    "status": "running",
+    "health": "none",
+    "sourceType": "internal"
+  },
+  {
+    "name": "lab",
+    "containers": [
+      "2493aa0c0b15",
+      "e15c0c93d961",
+      "f4c89b394f06",
+      "c1274f00f099",
+      "7e4fc569e540",
+      "aec99f740116"
+    ],
+    "containerDetails": [
+      {
+        "name": "lab-arcane-1",
+        "service": "arcane",
+        "state": "running",
+        "status": "Up 9 minutes",
+        "image": "getarcaneapp/manager:latest",
+        "restartCount": 0,
+        "updateAvailable": false,
+        "ownContainer": false,
+        "id": "f4c89b394f06"
+      },
+      {
+        "name": "lab-dockhand-1",
+        "service": "dockhand",
+        "state": "running",
+        "status": "Up 9 minutes (healthy)",
+        "health": "healthy",
+        "image": "fnsys/dockhand:latest",
+        "restartCount": 0,
+        "updateAvailable": false,
+        "ownContainer": true,
+        "id": "c1274f00f099"
+      },
+      {
+        "name": "lab-komodo-1",
+        "service": "komodo",
+        "state": "running",
+        "status": "Up 8 minutes (healthy)",
+        "health": "healthy",
+        "image": "moghtech/komodo-core:2",
+        "restartCount": 0,
+        "updateAvailable": false,
+        "ownContainer": false,
+        "id": "e15c0c93d961"
+      },
+      {
+        "name": "lab-mongo-1",
+        "service": "mongo",
+        "state": "running",
+        "status": "Up 9 minutes",
+        "image": "mongo:7",
+        "restartCount": 0,
+        "updateAvailable": false,
+        "ownContainer": false,
+        "id": "aec99f740116"
+      },
+      {
+        "name": "lab-periphery-1",
+        "service": "periphery",
+        "state": "running",
+        "status": "Up 8 minutes (healthy)",
+        "health": "healthy",
+        "image": "moghtech/komodo-periphery:2",
+        "restartCount": 0,
+        "updateAvailable": false,
+        "ownContainer": false,
+        "id": "2493aa0c0b15"
+      },
+      {
+        "name": "lab-portainer-1",
+        "service": "portainer",
+        "state": "running",
+        "status": "Up 9 minutes",
+        "image": "portainer/portainer-ce:latest",
+        "restartCount": 0,
+        "updateAvailable": false,
+        "ownContainer": false,
+        "id": "7e4fc569e540"
+      }
+    ],
+    "ownStack": true,
+    "updatesAvailable": false,
+    "updateCount": 0,
+    "status": "running",
+    "health": "healthy"
+  }
+]
