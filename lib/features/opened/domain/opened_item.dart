@@ -6,7 +6,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 
 /// What a download the system opened Cupola with is for, and who takes it.
 enum DownloadKind {
-  torrent([ServiceKey.qbittorrent, ServiceKey.transmission]),
+  torrent([ServiceKey.qbittorrent, ServiceKey.transmission, ServiceKey.deluge]),
   nzb([ServiceKey.sabnzbd, ServiceKey.nzbget]);
 
   const DownloadKind(this.clients);

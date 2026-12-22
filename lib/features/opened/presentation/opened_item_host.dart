@@ -9,6 +9,7 @@ import 'package:cupola/core/capability/audience.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/core/widgets/widgets.dart';
+import 'package:cupola/features/deluge/presentation/widgets/add_deluge_torrent.dart';
 import 'package:cupola/features/nzbget/presentation/widgets/add_nzb_button.dart'
     as nzbget;
 import 'package:cupola/features/opened/data/opened_items.dart';
@@ -168,6 +169,10 @@ Future<void> openAddForm(
     showTransmissionAddTorrent(context, ref, link: link, name: name),
   (ServiceKey.transmission, OpenedFile(:final name, :final bytes)) =>
     showTransmissionAddTorrent(context, ref, file: bytes, name: name),
+  (ServiceKey.deluge, OpenedMagnet(:final link, :final name)) =>
+    showDelugeAddTorrent(context, ref, link: link, name: name),
+  (ServiceKey.deluge, OpenedFile(:final name, :final bytes)) =>
+    showDelugeAddTorrent(context, ref, file: bytes, name: name),
   (ServiceKey.sabnzbd, OpenedFile(:final name, :final bytes)) =>
     sabnzbd.showAddNzbSheet(
       context,

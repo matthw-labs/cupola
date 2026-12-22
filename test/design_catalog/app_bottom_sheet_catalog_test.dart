@@ -486,7 +486,7 @@ void main() {
         'Add torrent · no torrent client set up · the clients that could take '
         'it, dimmed, each leading to its setup',
         () => _addTo(const []),
-        height: 340,
+        height: 400,
       ),
     ],
   );

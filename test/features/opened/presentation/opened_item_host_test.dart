@@ -286,6 +286,57 @@ void main() {
     );
   });
 
+  group('Deluge', () {
+    final home = Profiles.p4.withConnection(WorldConnections.deluge);
+    final row = find.descendant(
+      of: find.byType(AddToSheet),
+      matching: find.text(ServiceKey.deluge.title),
+    );
+
+    testWidgets('is a third torrent client to pick, and its form opens on the '
+        'magnet link', (tester) async {
+      await _onApp(tester, home, (app) async {
+        await app.open(_magnet);
+        await app.tap(row);
+
+        expect(
+          find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.text('Ubuntu 26.04 Desktop'),
+          ),
+          findsOneWidget,
+        );
+        expect(_field(tester, 'Magnet link or .torrent URL'), _magnet);
+      });
+    });
+
+    testWidgets('is sent the .torrent it was opened with', (tester) async {
+      await _onApp(
+        tester,
+        home,
+        file: OpenedFile(
+          kind: DownloadKind.torrent,
+          name: 'debian.torrent',
+          bytes: _torrent,
+        ),
+        (app) async {
+          await app.open('content://downloads/12');
+          await app.tap(row);
+          expect(find.text('debian.torrent'), findsOneWidget);
+          expect(find.text('Magnet link or .torrent URL'), findsNothing);
+
+          await app.tap(find.widgetWithText(FilledButton, 'Add'));
+          final sent = app.harness.network.requests
+              .map((r) => r.json)
+              .whereType<Map<String, dynamic>>()
+              .where((body) => body['method'] == 'core.add_torrent_file')
+              .single;
+          expect(sent['params'], contains(base64Encode(_torrent)));
+        },
+      );
+    });
+  });
+
   testWidgets('closing the picker adds nothing and opens nothing', (
     tester,
   ) async {
