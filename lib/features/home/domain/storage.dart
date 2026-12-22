@@ -88,19 +88,12 @@ StoragePool storagePoolOfTrueNas(
   required String instanceId,
   required DateTime now,
 }) {
-  // A disk with errors on a pool ZFS still calls healthy is not a healthy
-  // pool to the person reading it: the row would say `Healthy` in green over
-  // the line naming the disk. Unraid's array follows the same rule.
-  final diskErrors = pool.members.any((disk) => disk.troubled);
-  final healthy = pool.sound && !diskErrors;
   return StoragePool(
     service: ServiceKey.truenas,
     instanceId: instanceId,
     name: pool.name,
-    healthy: healthy,
-    state: pool.sound && diskErrors
-        ? zfsStateWord(pool.status, errors: true)
-        : pool.stateWord,
+    healthy: pool.clean,
+    state: pool.stateWord,
     usedFraction: pool.usedFraction,
     usedBytes: pool.allocatedBytes,
     totalBytes: pool.sizeBytes,

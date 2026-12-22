@@ -80,6 +80,16 @@ void main() {
         height: 844,
         overrides: trueNasSceneWorld(diskWorld()),
       ),
+      CatalogScene(
+        'Errors on one disk · ZFS still calls the pool healthy; the page says '
+        'Has errors, over the disk that has them',
+        (_) => trueNasPhone(
+          trueNasShell(const TrueNasPoolDetailScreen(poolName: 'tank')),
+        ),
+        width: 390,
+        height: 844,
+        overrides: trueNasSceneWorld(diskWorld(checksumErrorsOnSdb: 8)),
+      ),
     ],
   );
 }

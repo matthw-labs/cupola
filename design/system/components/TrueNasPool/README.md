@@ -27,6 +27,7 @@ The scrub controls are buttons of at least 44pt, each labelled with its action. 
 Drawn in the dark and the light room, on a phone:
 
 - Scrubbing 42%: the running card with its two controls.
+- Errors on one disk: `Has errors` over the disk that has them.
 - Scrub stopped at 42%: the same bar, the dim start-again line, Start again and Cancel scrub.
 - Disks with temperatures: a healthy pool with no scan; each member row names its size, type and state, with its temperature.
 - Finished scrub: a scan that ended Sun 7 Dec 2025 and that TrueNAS reports at 101%: the row reads `Finished Sun 7 Dec 2025`, with no percentage.

@@ -133,7 +133,7 @@ class _PoolDetailBody extends ConsumerWidget {
                 // reporting, and red belongs to a server that reported nothing.
                 valueColor: statusToneColor(
                   theme.colorScheme,
-                  pool.sound ? StatusTone.success : StatusTone.warning,
+                  pool.clean ? StatusTone.success : StatusTone.warning,
                 ),
               ),
               TrueNasInfoRow(
