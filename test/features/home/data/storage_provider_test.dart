@@ -7,6 +7,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/truenas/data/truenas_ws_client.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 
+import '../../../test_helpers/profiles/profiles.dart';
 import '../../../test_helpers/settings_scope.dart';
 
 class _FakeNas extends TrueNasWsClient {
@@ -106,5 +107,27 @@ void main() {
     final storage = await read(_FakeNas(const [], fails: true));
     expect(storage.pools, isEmpty);
     expect(storage.coverage.everySourceFailed, isTrue);
+  });
+
+  test('the disks of a Proxmox, each with its node, and none that another '
+      'machine lends it', () async {
+    final harness = await ProfileHarness.start(
+      Profiles.p1.withConnection(WorldConnections.proxmox),
+    );
+    final container = harness.container();
+    final subscription = container.listen(homeStorageProvider, (_, _) {});
+    addTearDown(subscription.close);
+    final storage = await container.read(homeStorageProvider.future);
+    final pools = storage.pools.where(
+      (pool) => pool.service == ServiceKey.proxmox,
+    );
+    expect(pools.map((pool) => pool.name), [
+      'local on pve',
+      'local on pve2',
+      'local-lvm on pve',
+      'local-lvm on pve2',
+    ]);
+    expect(pools.first.node, 'pve');
+    expect(pools.every((pool) => pool.healthy), isTrue);
   });
 }

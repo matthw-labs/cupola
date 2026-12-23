@@ -19,16 +19,18 @@ import 'package:cupola/features/home/domain/storage.dart';
 import 'package:cupola/features/home/presentation/widgets/home_module_frame.dart';
 import 'package:cupola/features/home/presentation/widgets/home_module_parts.dart';
 import 'package:cupola/features/services/domain/services_semantics.dart';
+import 'package:cupola/features/services/presentation/dashboard_sections.dart'
+    show bringUnderLens;
 import 'package:cupola/features/services/domain/source_coverage.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/shell/domain/settings_return.dart';
 
-/// Storage, off until the person switches it on: every TrueNAS pool and
-/// Unraid array, the share used in ink, its state, and each disk in trouble
+/// Storage, off until the person switches it on: every TrueNAS pool, Unraid
+/// array and disk of a Proxmox, the share used in ink, its state, and each disk in trouble
 /// in amber, its pool one tap away.
 ///
-/// Switched on without TrueNAS or Unraid, it asks for TrueNAS in their
+/// Switched on without any of the three, it asks for TrueNAS in their
 /// place. A server that did not answer keeps the module in its place.
 class HomeStorageModule extends ConsumerWidget {
   const HomeStorageModule({super.key});
@@ -87,21 +89,41 @@ class HomeStorageModule extends ConsumerWidget {
               key: ValueKey('${pool.instanceId}/${pool.name}'),
               pool: pool,
               divided: index > 0,
-              onTap: () => context.go(switch (pool.service) {
-                ServiceKey.unraid => ServiceRoutes.unraidStorage,
-                _ => ServiceRoutes.truenasPool(pool.name),
-              }),
+              onTap: () => _open(context, ref, pool),
             ),
           if (storage.pools.length > shown.length)
             HomeModuleLink(
               label: 'See all ${storage.pools.length}',
-              onTap: () => context.go(ServiceRoutes.truenasStorage),
+              // The first one drawn is off the server that leads the list.
+              onTap: () => context.go(switch (shown.first.service) {
+                ServiceKey.unraid => ServiceRoutes.unraidStorage,
+                ServiceKey.proxmox => ServiceRoutes.proxmoxStorage,
+                _ => ServiceRoutes.truenasStorage,
+              }),
             ),
           const SizedBox(height: AppSpacing.xs),
         ],
       ),
     );
   }
+}
+
+/// A pool's own page, on the server it was read from: the page reads the lens.
+Future<void> _open(
+  BuildContext context,
+  WidgetRef ref,
+  StoragePool pool,
+) async {
+  await bringUnderLens(ref, pool.service, pool.instanceId);
+  if (!context.mounted) return;
+  context.go(switch (pool.service) {
+    ServiceKey.unraid => ServiceRoutes.unraidStorage,
+    ServiceKey.proxmox => switch (pool.node) {
+      final node? => ServiceRoutes.proxmoxStore(pool.store, node: node),
+      null => ServiceRoutes.proxmoxStorage,
+    },
+    _ => ServiceRoutes.truenasPool(pool.name),
+  });
 }
 
 /// One pool: its name and share used, the bar in ink, the figures and its

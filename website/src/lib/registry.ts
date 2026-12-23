@@ -13,6 +13,7 @@ const SOURCE = 'lib/features/settings/domain/service_key.dart';
 const CONSTANTS = [
   'lib/features/truenas/domain/truenas_version.dart',
   'lib/features/tracearr/domain/models/tracearr_version.dart',
+  'lib/features/proxmox/domain/pve_version.dart',
 ];
 
 type Value = string | number | null;

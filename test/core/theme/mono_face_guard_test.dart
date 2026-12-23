@@ -461,6 +461,54 @@ const _monoUses = <({String file, int uses, String prints})>[
         'physical key, not a figure; the words after it are the text face',
   ),
   (
+    file: 'lib/features/proxmox/presentation/console/pve_terminal_page.dart',
+    uses: 1,
+    prints: 'what a console wrote, whole, to be selected and copied',
+  ),
+  (
+    file: 'lib/features/proxmox/presentation/console/terminal_view.dart',
+    uses: 1,
+    prints: 'a console: what the guest or the node writes, cell by cell',
+  ),
+  (
+    file: 'lib/features/proxmox/presentation/pve_allowance_page.dart',
+    uses: 2,
+    prints:
+        'the privileges a token holds, exactly as Proxmox names them, and the '
+        '`pveum` commands that make one',
+  ),
+  (
+    file: 'lib/features/proxmox/presentation/pve_form_page.dart',
+    uses: 1,
+    prints:
+        'a field that holds a machine value (`machine: true`): a path, a key, '
+        'a script, exactly as Proxmox keeps it',
+  ),
+  (
+    file: 'lib/features/proxmox/presentation/pve_report_page.dart',
+    uses: 1,
+    prints: 'a log or a file of the node, exactly as Proxmox returns it',
+  ),
+  (
+    file: 'lib/features/proxmox/presentation/pve_runner.dart',
+    uses: 1,
+    prints:
+        'what a command answered and will not say twice: the secret of a new '
+        'token, a key',
+  ),
+  (
+    file: 'lib/features/proxmox/presentation/pve_task_page.dart',
+    uses: 1,
+    prints: "a task's log, exactly as Proxmox writes it",
+  ),
+  (
+    file: 'lib/features/proxmox/presentation/widgets/pve_page_parts.dart',
+    uses: 3,
+    prints:
+        'a machine value a line or a fact asks for (`machine: true`): an '
+        'address, a volume, a key, and the command a refusal hands over',
+  ),
+  (
     file: 'lib/features/shell/presentation/desktop/desktop_nav_rail.dart',
     uses: 1,
     prints: 'the `⌘K` legend at the foot of the rail',

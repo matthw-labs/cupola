@@ -57,6 +57,8 @@ import 'package:cupola/features/qbittorrent/domain/models/torrent.dart';
 import 'package:cupola/features/qbittorrent/domain/torrent_list_order.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_provider.dart';
 import 'package:cupola/features/services/domain/download_client_faults.dart';
+import 'package:cupola/features/proxmox/domain/models/pve_models.dart';
+import 'package:cupola/features/proxmox/presentation/pve_provider.dart';
 import 'package:cupola/features/services/domain/kpi_aggregate.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
@@ -119,6 +121,8 @@ final serviceKpiProvider = FutureProvider.autoDispose
           return _bazarrKpis(ref);
         case ServiceKey.truenas:
           return _truenasKpis(ref);
+        case ServiceKey.proxmox:
+          return _pveKpisFor(ref, '');
         case ServiceKey.dockge:
           return _dockgeKpis(ref);
         case ServiceKey.portainer ||
@@ -224,6 +228,7 @@ List<ProviderOrFamily> serviceKpiSources(ServiceKey service) =>
         bazarrProviderStatusesProvider,
       ],
       ServiceKey.truenas => [truenasDashboardProvider],
+      ServiceKey.proxmox => pveSources,
       ServiceKey.dockge => [dockgeStackListProvider],
       ServiceKey.portainer ||
       ServiceKey.dockhand ||
@@ -340,6 +345,7 @@ final serviceKpiForProvider = FutureProvider.autoDispose
         ),
         ServiceKey.bazarr => await _bazarrKpisFor(ref, key.instanceId),
         ServiceKey.truenas => await _truenasKpisFor(ref, key.instanceId),
+        ServiceKey.proxmox => await _pveKpisFor(ref, key.instanceId),
         ServiceKey.dockge => await _dockgeKpisFor(ref, key.instanceId),
         ServiceKey.portainer ||
         ServiceKey.dockhand ||
@@ -1485,6 +1491,52 @@ List<ServiceKpi> dockgeKpisFromCounts({
       value: formatCount(inactive),
       icon: Symbols.pause_circle_rounded,
     ),
+  ];
+}
+
+Future<List<ServiceKpi>> _pveKpisFor(Ref ref, String instanceId) async =>
+    pveKpisOf(await ref.watch(pveReadingForProvider(instanceId).future));
+
+/// Proxmox's rail: what runs, and how much of the machines it takes.
+///
+/// Guests read `5 of 8`, running over all: one that is stopped is stopped on
+/// purpose, so the figure has no tone. Nodes are worth a place from two on, or
+/// when one is not heard.
+List<ServiceKpi> pveKpisOf(PveReading reading) {
+  final silent = reading.nodes.where((node) => node.online == false).length;
+  final cpu = reading.cpuShare;
+  final memory = reading.memoryUsed;
+  final total = reading.memoryTotal;
+  return [
+    ServiceKpi(
+      label: 'Running',
+      value:
+          '${formatCount(reading.runningCount)} of '
+          '${formatCount(reading.machineCount)}',
+      icon: Symbols.deployed_code_rounded,
+    ),
+    ServiceKpi(
+      label: 'CPU',
+      value: cpu == null ? '—' : formatPercent(cpu * 100),
+      icon: Symbols.memory_rounded,
+    ),
+    ServiceKpi(
+      label: 'Memory',
+      value: memory == null || total == null || total == 0
+          ? '—'
+          : formatPercent(memory / total * 100),
+      icon: Symbols.memory_alt_rounded,
+    ),
+    if (reading.nodes.length > 1 || silent > 0)
+      ServiceKpi(
+        label: 'Nodes',
+        value:
+            '${formatCount(reading.nodes.length - silent)} of '
+            '${formatCount(reading.nodes.length)}',
+        icon: Symbols.dns_rounded,
+        // A node the cluster does not hear did not answer.
+        tone: silent > 0 ? StatusTone.error : null,
+      ),
   ];
 }
 

@@ -4,6 +4,7 @@ import 'package:cupola/features/containers/presentation/container_host_lens_butt
 import 'package:cupola/features/deluge/presentation/widgets/deluge_actions_bar.dart';
 import 'package:cupola/features/dockge/presentation/dockge_agent_lens_button.dart';
 import 'package:cupola/features/nzbget/presentation/widgets/add_nzb_button.dart';
+import 'package:cupola/features/proxmox/presentation/rooms/pve_guests_screen.dart';
 import 'package:cupola/features/qbittorrent/presentation/widgets/qbittorrent_actions_bar.dart';
 import 'package:cupola/features/sabnzbd/presentation/widgets/add_nzb_button.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -33,5 +34,6 @@ Widget? serviceBarAction(ServiceKey service) => switch (service) {
   ServiceKey.dockhand ||
   ServiceKey.komodo ||
   ServiceKey.arcane => ContainerHostLensButton(service: service),
+  ServiceKey.proxmox => const PveAddButton(),
   _ => null,
 };

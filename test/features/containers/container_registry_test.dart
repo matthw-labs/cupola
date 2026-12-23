@@ -64,7 +64,7 @@ void main() {
     test('Komodo alone takes a pair', () {
       expect(
         [
-          for (final s in ServiceKey.values)
+          for (final s in containerManagers)
             if (s.takesKeyPair) s,
         ],
         [ServiceKey.komodo],

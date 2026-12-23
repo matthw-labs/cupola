@@ -9,6 +9,8 @@ import 'package:cupola/core/utils/url_utils.dart';
 import 'package:cupola/features/settings/data/service_connection_provider.dart';
 import 'package:cupola/features/settings/domain/connection_access.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/features/proxmox/data/pve_failures.dart';
+import 'package:cupola/features/proxmox/domain/pve_version.dart';
 import 'package:cupola/features/truenas/data/truenas_ws_client.dart';
 import 'package:cupola/features/truenas/domain/truenas_version.dart';
 
@@ -129,7 +131,10 @@ ConnectionPresentation describeConnection(
 /// `key`, `token` for the services that call it one, or `sign-in` for those
 /// that take a username and a password, or a password alone.
 String refusedCredentialOf(ServiceKey service) => switch (service) {
-  ServiceKey.plex || ServiceKey.portainer || ServiceKey.dockhand => 'token',
+  ServiceKey.plex ||
+  ServiceKey.portainer ||
+  ServiceKey.dockhand ||
+  ServiceKey.proxmox => 'token',
   _ when service.usesApiKey || service.takesKeyPair => kRefusedCredential,
   _ => kRefusedSignIn,
 };
@@ -278,12 +283,13 @@ String writeFailureReason(
 /// scheme itself is the problem; null when there is nothing specific to say
 /// (the general `UrlUtils.cleartextWarning` still applies).
 ///
-/// The form-side half of [ServiceFailureReason.insecureTransport]. Two
+/// The form-side half of [ServiceFailureReason.insecureTransport]. Three
 /// services have a reason of their own:
 ///
 ///  * **TrueNAS** refuses `http://` outright. 25.04 and later revoke a key
 ///    that arrives over cleartext, so the client never dials it; the field says
 ///    so while it is typed rather than after a test that sends nothing.
+///  * **Proxmox** serves https only, and its token can run every machine.
 ///  * **SABnzbd** carries its key inside the address (`?apikey=`), so over
 ///    `http://` off the local network the key is not only readable on the way
 ///    but written into every proxy's access log.
@@ -293,6 +299,9 @@ String? transportWarningFor(ServiceKey service, String rawUrl) {
   if (!cleartext) return null;
   if (service == ServiceKey.truenas) {
     return const TrueNasInsecureTransportException().failureDetail;
+  }
+  if (service == ServiceKey.proxmox) {
+    return const PveInsecureTransport().failureDetail;
   }
   if (service == ServiceKey.sabnzbd &&
       UrlUtils.cleartextWarning(rawUrl) != null) {
@@ -405,6 +414,16 @@ ServerVersionNote? describeServerVersion(ServiceKey service, String? version) {
       return ServerVersionNote(
         'Running $reported. Cupola supports SCALE $kTrueNasMinVersion or '
         'newer, some sections will be unavailable.',
+        isWarning: true,
+      );
+    }
+  }
+  if (service == ServiceKey.proxmox) {
+    final parsed = PveVersion.parse(reported);
+    if (parsed != null && !parsed.isSupported) {
+      return ServerVersionNote(
+        'Running $reported. Cupola supports Proxmox VE $kPveMinVersion or '
+        'newer, so some pages will not work.',
         isWarning: true,
       );
     }

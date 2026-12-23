@@ -118,6 +118,12 @@ import 'package:cupola/features/stream/presentation/stream_item_screen.dart';
 import 'package:cupola/features/stream/presentation/stream_overview_screen.dart';
 import 'package:cupola/features/transmission/presentation/transmission_overview_screen.dart';
 import 'package:cupola/features/transmission/presentation/transmission_torrent_detail_screen.dart';
+import 'package:cupola/features/proxmox/presentation/rooms/pve_backups_screen.dart';
+import 'package:cupola/features/proxmox/presentation/rooms/pve_guests_screen.dart';
+import 'package:cupola/features/proxmox/presentation/rooms/pve_overview_screen.dart';
+import 'package:cupola/features/proxmox/presentation/rooms/pve_storage_screen.dart';
+import 'package:cupola/features/proxmox/presentation/rooms/pve_system_screen.dart';
+import 'package:cupola/features/proxmox/presentation/rooms/pve_tasks_screen.dart';
 import 'package:cupola/features/unraid/domain/unraid_view.dart';
 import 'package:cupola/features/unraid/presentation/unraid_container_screen.dart';
 import 'package:cupola/features/unraid/presentation/unraid_disk_screen.dart';
@@ -1136,6 +1142,7 @@ void main() {
         ServiceRoutes.embyOverview: StreamOverviewScreen,
         ServiceRoutes.tracearrOverview: TracearrOverviewScreen,
         ServiceRoutes.truenasOverview: TrueNasOverviewScreen,
+        ServiceRoutes.proxmoxOverview: PveOverviewScreen,
       };
 
       for (final entry in overviews.entries) {
@@ -2703,6 +2710,14 @@ void main() {
         ServiceTab.devices: find.byType(PlexDevicesScreen),
         ServiceTab.users: find.byType(PlexUsersScreen),
         ServiceTab.tasks: find.byType(PlexTasksScreen),
+      },
+      ServiceKey.proxmox: {
+        ServiceTab.overview: find.byType(PveOverviewScreen),
+        ServiceTab.guests: find.byType(PveGuestsScreen),
+        ServiceTab.storage: find.byType(PveStorageScreen),
+        ServiceTab.backups: find.byType(PveBackupsScreen),
+        ServiceTab.tasks: find.byType(PveTasksScreen),
+        ServiceTab.system: find.byType(PveSystemScreen),
       },
     };
 

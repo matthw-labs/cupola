@@ -1448,6 +1448,7 @@ Future<_QueueRead> _loadServiceQueueItems(
     ServiceKey.deluge ||
     ServiceKey.bazarr ||
     ServiceKey.truenas ||
+    ServiceKey.proxmox ||
     ServiceKey.dockge ||
     ServiceKey.portainer ||
     ServiceKey.dockhand ||
@@ -1793,6 +1794,7 @@ String? _queueTypeLabel(ServiceKey service) {
     ServiceKey.deluge ||
     ServiceKey.bazarr ||
     ServiceKey.truenas ||
+    ServiceKey.proxmox ||
     ServiceKey.dockge ||
     ServiceKey.portainer ||
     ServiceKey.dockhand ||

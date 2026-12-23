@@ -7,7 +7,7 @@
 **A Cupola over your server.**
 
 One native app for your entire self-hosted media stack, and the box it runs on.<br/>
-**24 services. iOS, Android, macOS. No cloud, no account, no middleman.**<br/>
+**25 services. iOS, Android, macOS. No cloud, no account, no middleman.**<br/>
 [**Install**](#install) · [Supported services](#supported-services) · [Security & privacy](#security--privacy)
 
 [![CI](https://github.com/matthw-labs/cupola/actions/workflows/ci.yml/badge.svg)](https://github.com/matthw-labs/cupola/actions/workflows/ci.yml)
@@ -34,8 +34,8 @@ unusable, and none of them know about each other. Cupola is one app that knows
 about all of them.
 
 - **The whole stack.** Seerr, the *arr family, five download clients,
-  three media servers, and the infrastructure underneath: TrueNAS, Unraid, Nginx
-  Proxy Manager, and the container manager you already use, whether that is Dockge,
+  three media servers, and the infrastructure underneath: TrueNAS, Unraid, Proxmox
+  VE, Nginx Proxy Manager, and the container manager you already use, whether that is Dockge,
   Portainer, Dockhand, Komodo or Arcane. Each has its own screens.
 - **No Cupola server.** No relay, no sign-up, and no telemetry of ours. The app
   speaks directly to the hosts you own, and credentials live in the device keychain.
@@ -108,7 +108,7 @@ about all of them.
 > No toolchain needed. The App Store and Google Play come later.
 
 > **No server at hand?** On the first screen, **Explore a demo home** opens an invented
-> household with all twenty-four services. It runs entirely inside the app: nothing is
+> household with all twenty-five services. It runs entirely inside the app: nothing is
 > saved and nothing goes out to the network. **Settings → Leave demo** takes you back.
 
 | Platform | Status | Get it |
@@ -243,6 +243,7 @@ Two columns say how far each integration goes:
 | **TrueNAS** | Full console: dashboard, pools and disks, datasets and snapshots, SMB/NFS shares, apps with their containers and logs, virtual machines and containers, replication and periodic tasks, reporting, users and groups; edit General, Network, Advanced and Email settings in one form, try a network interface for 60 seconds, install an update; a disk with errors offers the scrub that repairs it | API key | Read + write | ◐ |
 | **Dockge** | Compose stacks with live terminal output: start, stop, restart, update, down, and edit or deploy the compose file itself | User + password | Read + write | ✅ |
 | **Unraid** | Array status and the parity check, disks, shares, Docker containers, CPU and memory, VMs, notifications and a System tab; start and stop containers and VMs, run the parity check, archive notifications | API key | Read + write | ○ ¹ |
+| **Proxmox VE** | The whole of its web interface, for one node or a cluster: virtual machines and containers from creation to deletion, their hardware, snapshots, clones, migration and backups, a VM's screen, a container's console and a node's shell; storages, backup jobs and restores, networks and SDN, the firewall, high availability, replication, Ceph, users, tokens and permissions, updates and certificates. It only looks until you let it do more, on each connection and each device. Needs Proxmox VE 8 or newer ³ | API token | Read + write | ◐ |
 | **Portainer** | Every environment's stacks and containers on one board, with what crashed, is unhealthy or keeps restarting on top; start, stop, restart and update a stack, start, stop and restart a container, read its log. A stack Portainer follows from git updates in Portainer | Access token | Read + write | ✅ |
 | **Dockhand** | The same board over every Docker host Dockhand knows, stacks it did not create included; start, stop, restart and update a stack, start, stop and restart a container, read its log | API token | Read + write | ✅ |
 | **Komodo** | The same board over every server Komodo reaches; start, stop, restart and update a stack, start, stop and restart a container, read its log. Tested with Komodo 2 | API key + secret | Read + write | ✅ |
@@ -251,6 +252,10 @@ Two columns say how far each integration goes:
 
 ¹ Unraid is a whole operating system and we do not run it, so its integration is
 tested only against recorded answers from its API.
+
+³ Proxmox VE is tested against a real 9.3 node, not yet against a cluster of several,
+nor with Ceph. A few settings are root's alone, whatever a token may do: Cupola shows
+them with the command to paste in the shell. The SPICE viewer is left out.
 
 ---
 
@@ -306,7 +311,7 @@ The Stack shows the whole lab in bands (media, downloads, streaming, the box its
 and says which services are clean and which need a look. Each service opens on its
 own Overview, with its own tabs: Radarr's library, calendar, queue and wanted list;
 qBittorrent's queue with filters, sorting, categories and tags;
-TrueNAS's full console.
+TrueNAS's full console; Proxmox's machines, from a snapshot to their screen.
 
 - Grab something automatically, or open the release list and choose it yourself
 - Flip monitoring, change quality profile, import files that landed in the wrong place
@@ -408,7 +413,7 @@ Good to know:
 
 - **A guided first run.** On first launch Cupola helps you set up one service, then
   offers the ones your Seerr or Prowlarr already knows about.
-- **Everything is optional.** Configure one service or all twenty-four. Unconfigured
+- **Everything is optional.** Configure one service or all twenty-five. Unconfigured
   services show a placeholder and never block a screen.
 - **More than one of each.** Two Radarrs (say, one for 4K) are two connections; the
   app shows them together and lets you look at one at a time.
@@ -450,6 +455,11 @@ Cupola has no server of its own, so it has nowhere to send your data.
 - **Secrets stay on the device.** API keys, tokens and passwords go into
   `flutter_secure_storage`: Keychain on Apple platforms, Keystore-backed on
   Android. Plaintext settings from older versions are migrated on first launch.
+- **Proxmox has two locks.** Its API token can run your machines, so a connection only
+  looks until you allow more, and Cupola holds itself to that whatever the token could
+  do. The permission stays on the device it was given on: no backup, invitation or
+  paired device carries it, and a new token starts over. The token never travels over
+  http://, and nothing said in a console is written down.
 - **Self-signed certificates, pinned.** Trust-on-first-use with SHA-256
   fingerprint pinning, scoped to the **TLS origin** (host and port), because
   a certificate belongs to the host, whichever service you reach through it. Two services behind the same reverse proxy are therefore trusted, and
@@ -543,7 +553,7 @@ lib/
 | State | Riverpod 3: `FutureProvider` for loads, `NotifierProvider` for persisted state |
 | Navigation | go_router; every detail route resolves from path params alone, so any screen is addressable by path, and the `cupola://` scheme lets a widget, a notification or an invite open one; a `magnet:` link, a `.torrent` or an `.nzb` opens the add form over the page in view (`lib/features/opened/`) |
 | HTTP | Dio, shared `ApiClient` with `X-Api-Key` for the *arr family |
-| Other transports | qBittorrent WebUI v2 form login, Socket.IO for Dockge, WebSocket JSON-RPC for TrueNAS, a WebSocket for Arcane's container log |
+| Other transports | qBittorrent WebUI v2 form login, Socket.IO for Dockge, WebSocket JSON-RPC for TrueNAS, a WebSocket for Arcane's container log and for Proxmox's terminals and VNC screens |
 | Storage | `flutter_secure_storage` for secrets, `shared_preferences` for settings |
 | Lists | `infinite_scroll_pagination`, `cached_network_image` behind a pinned cache |
 
@@ -572,7 +582,7 @@ page is in the app today. The badge at the top points at the
 latest published release, which trails `main` between tags. 1.0.0 is the first release
 of the Cupola line, and everything before it was published as Seekarr.
 
-- **24 services integrated.** **18 we have verified against real instances**, 5
+- **25 services integrated.** **18 we have verified against real instances**, 6
   partially, and Unraid against recorded answers only. The
   [tables above](#supported-services) say which is which, per service.
 - **Nearly 1,000 test files** covering models, services, providers and widgets, offline
@@ -612,7 +622,7 @@ sign in to Seerr with Plex: see [Security & privacy](#security--privacy).
 <summary><b>Can I try it without a server?</b></summary>
 <br/>
 Yes. With no connections set up, the first screen offers <b>Explore a demo home</b>: an
-invented household running all twenty-four services, answered from inside the app. It
+invented household running all twenty-five services, answered from inside the app. It
 keeps nothing and sends nothing over the network, and widgets, notifications and
 background work stay off while it runs. <b>Settings → Leave demo</b> brings you back to
 the start.
@@ -707,6 +717,7 @@ the makers of the services it connects to, whose names are used only to identify
 
 - Plex and Plex Media Server are trademarks of Plex and used under a license.
 - TrueNAS® is a registered trademark of iXsystems, dba TrueNAS.
+- Proxmox® is a registered trademark of Proxmox Server Solutions GmbH.
 - Unraid® is a registered trademark of Lime Technology, Inc. This application is not
   affiliated with, endorsed, or sponsored by Lime Technology, Inc.
 

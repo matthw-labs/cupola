@@ -50,6 +50,7 @@ Audience audienceOf(Iterable<AudienceConnection> connections) {
           ServiceKey.deluge ||
           ServiceKey.bazarr ||
           ServiceKey.truenas ||
+          ServiceKey.proxmox ||
           ServiceKey.dockge ||
           ServiceKey.portainer ||
           ServiceKey.dockhand ||

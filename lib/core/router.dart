@@ -99,6 +99,16 @@ import 'package:cupola/features/pairing/data/pair_session.dart';
 import 'package:cupola/features/pairing/domain/pair_link.dart';
 import 'package:cupola/features/pairing/presentation/pair_offer_screen.dart';
 import 'package:cupola/features/pairing/presentation/pair_receive_screen.dart';
+import 'package:cupola/features/proxmox/presentation/pages/pve_guest_page.dart';
+import 'package:cupola/features/proxmox/presentation/pages/pve_node_page.dart';
+import 'package:cupola/features/proxmox/presentation/pages/pve_storage_page.dart';
+import 'package:cupola/features/proxmox/presentation/pve_task_page.dart';
+import 'package:cupola/features/proxmox/presentation/rooms/pve_backups_screen.dart';
+import 'package:cupola/features/proxmox/presentation/rooms/pve_guests_screen.dart';
+import 'package:cupola/features/proxmox/presentation/rooms/pve_overview_screen.dart';
+import 'package:cupola/features/proxmox/presentation/rooms/pve_storage_screen.dart';
+import 'package:cupola/features/proxmox/presentation/rooms/pve_system_screen.dart';
+import 'package:cupola/features/proxmox/presentation/rooms/pve_tasks_screen.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_overview_screen.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_screen.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_session_screen.dart';
@@ -1276,6 +1286,66 @@ GoRoute _managedContainerRoute(ServiceKey service, ServiceTab tab) => _page(
   ],
 );
 
+/// Proxmox VE. A guest, a storage, a task and a node have an address, because
+/// Needs you, the Overview and a notification lead to them. The pages of its
+/// administration are pushed over the shell and have none.
+RouteBase _proxmoxRoutes() => _serviceRoutes(
+  ServiceKey.proxmox,
+  roots: {
+    ServiceTab.overview: (state) =>
+        const PveOverviewScreen(topPadding: _serviceTabTopPadding),
+    ServiceTab.guests: (state) =>
+        const PveGuestsScreen(topPadding: _serviceTabTopPadding),
+    ServiceTab.storage: (state) =>
+        const PveStorageScreen(topPadding: _serviceTabTopPadding),
+    ServiceTab.backups: (state) =>
+        const PveBackupsScreen(topPadding: _serviceTabTopPadding),
+    ServiceTab.tasks: (state) =>
+        const PveTasksScreen(topPadding: _serviceTabTopPadding),
+    ServiceTab.system: (state) =>
+        const PveSystemScreen(topPadding: _serviceTabTopPadding),
+  },
+  inside: {
+    ServiceTab.guests: [
+      _page('guest', (state) {
+        final vmid = int.tryParse(state.uri.queryParameters['id'] ?? '') ?? 0;
+        return PveGuestPage(key: ValueKey(vmid), vmid: vmid);
+      }, redirect: _toTabWithout('id', ServiceKey.proxmox, ServiceTab.guests)),
+    ],
+    ServiceTab.storage: [
+      _page(
+        'store',
+        (state) {
+          final name = state.uri.queryParameters['name']!;
+          final node = state.uri.queryParameters['node'] ?? '';
+          return PveStoragePage(
+            key: ValueKey('$node/$name'),
+            storage: name,
+            node: node,
+          );
+        },
+        redirect: _toTabWithout('name', ServiceKey.proxmox, ServiceTab.storage),
+      ),
+    ],
+    ServiceTab.tasks: [
+      _page('task', (state) {
+        final upid = state.uri.queryParameters['upid']!;
+        return PveTaskByIdPage(key: ValueKey(upid), upid: upid);
+      }, redirect: _toTabWithout('upid', ServiceKey.proxmox, ServiceTab.tasks)),
+    ],
+    ServiceTab.system: [
+      _page(
+        'node',
+        (state) {
+          final name = state.uri.queryParameters['name']!;
+          return PveNodePage(key: ValueKey(name), node: name);
+        },
+        redirect: _toTabWithout('name', ServiceKey.proxmox, ServiceTab.system),
+      ),
+    ],
+  },
+);
+
 GoRouterRedirect _toTabWithout(
   String parameter,
   ServiceKey service,
@@ -2269,6 +2339,7 @@ RouteBase _branchRootFor(NavTab tab) => switch (tab) {
       _qbittorrentRoutes(),
       _bazarrRoutes(),
       _truenasRoutes(),
+      _proxmoxRoutes(),
       _dockgeRoutes(),
       for (final service in containerManagers) _containerRoutes(service),
       _prowlarrRoutes(),

@@ -64,6 +64,11 @@ const _onDisk = <ServiceKey, ({String url, String secret, String? username})>{
     secret: 'secure_truenas_api_key',
     username: null,
   ),
+  ServiceKey.proxmox: (
+    url: 'proxmox_url',
+    secret: 'secure_proxmox_token',
+    username: 'proxmox_username',
+  ),
   ServiceKey.dockge: (
     url: 'dockge_url',
     secret: 'secure_dockge_password',
@@ -298,11 +303,12 @@ void main() {
       expect(ServiceKey.radarr.credentialStorageSuffix, 'api_key');
     });
 
-    test('every credential-authenticated service files a password', () {
+    test('every credential-authenticated service files a password, and '
+        'Proxmox the token it signs in with', () {
       for (final service in ServiceKey.values.where((s) => !s.usesApiKey)) {
         expect(
           service.credentialStorageSuffix,
-          'password',
+          service == ServiceKey.proxmox ? 'token' : 'password',
           reason: '${service.name} authenticates on a pair',
         );
       }

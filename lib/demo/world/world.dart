@@ -75,6 +75,9 @@ abstract final class WorldHosts {
   static const dockhand = 'http://pi.home.arpa:3000';
   static const komodo = 'http://vps.home.arpa:9120';
   static const arcane = 'http://mini.home.arpa:3552';
+
+  /// The virtualization cluster, by its first node (`proxmox_world.dart`).
+  static const proxmox = 'https://pve.home.arpa:8006';
 }
 
 /// The arrs as the containers beside them reach them on the household's
@@ -142,6 +145,7 @@ abstract final class WorldIds {
   static const dockhand = 'dockhand';
   static const komodo = 'komodo';
   static const arcane = 'arcane';
+  static const proxmox = 'proxmox';
 }
 
 /// The credential a world connection is configured with, and the one the

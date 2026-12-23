@@ -65,7 +65,10 @@ The docker harness covers nineteen of the registry's services, Emby (the free
 edition of Emby Server 4.10, with no Premiere) and Tracearr included. Deluge has
 the small tier above to itself. The four container managers (Portainer,
 Dockhand, Komodo and Arcane) are not in it yet: their clients are tested over
-answers recorded from live servers, in `test/fixtures/`. The harness
+answers recorded from live servers, in `test/fixtures/`. Neither is Proxmox VE,
+which wants a privileged container with an init of its own and was driven by
+hand against 9.3.1: `test/features/proxmox/` tests it over the same API's
+recorded schema and the demo world. The harness
 asserts a successful typed read, not merely that a container is running. Empty lists are valid
 data; a failed health, authentication or payload probe fails the test.
 It also probes wrong credentials against every transport: eighteen services

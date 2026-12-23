@@ -551,6 +551,20 @@ const _allowed = <({String file, String literal, String reason})>[
         'on the wire; never shown',
   ),
   (
+    file: 'lib/features/proxmox/domain/specs/pve_guest_specs.dart',
+    literal: 'online',
+    reason:
+        "the name of Proxmox's own parameter for moving guests while they "
+        'run, sent as `online=1` on the wire; never shown',
+  ),
+  (
+    file: 'lib/features/proxmox/domain/specs/pve_sdn_specs.dart',
+    literal: 'allow-pending',
+    reason:
+        "the name of Proxmox's own parameter for a lock taken with changes "
+        'waiting, sent on the wire; never shown',
+  ),
+  (
     file: 'lib/features/unraid/presentation/unraid_screen.dart',
     literal: 'paused',
     reason:
