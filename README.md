@@ -240,7 +240,7 @@ Two columns say how far each integration goes:
 
 | Service | What Cupola does | Auth | Control | Tested |
 | --- | --- | --- | --- | :-: |
-| **TrueNAS** | Full console: dashboard, pools and disks, datasets and snapshots, SMB/NFS shares, apps with their containers and logs, virtualization, replication and periodic tasks, reporting, users and groups; edit General, Network, Advanced and Email settings in one form, try a network interface for 60 seconds, install an update; a disk with errors offers the scrub that repairs it | API key | Read + write | ◐ |
+| **TrueNAS** | Full console: dashboard, pools and disks, datasets and snapshots, SMB/NFS shares, apps with their containers and logs, virtual machines and containers, replication and periodic tasks, reporting, users and groups; edit General, Network, Advanced and Email settings in one form, try a network interface for 60 seconds, install an update; a disk with errors offers the scrub that repairs it | API key | Read + write | ◐ |
 | **Dockge** | Compose stacks with live terminal output: start, stop, restart, update, down, and edit or deploy the compose file itself | User + password | Read + write | ✅ |
 | **Unraid** | Array status and the parity check, disks, shares, Docker containers, CPU and memory, VMs, notifications and a System tab; start and stop containers and VMs, run the parity check, archive notifications | API key | Read + write | ○ ¹ |
 | **Portainer** | Every environment's stacks and containers on one board, with what crashed, is unhealthy or keeps restarting on top; start, stop, restart and update a stack, start, stop and restart a container, read its log. A stack Portainer follows from git updates in Portainer | Access token | Read + write | ✅ |

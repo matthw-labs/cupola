@@ -121,7 +121,7 @@ Future<_RecordingClient> _pumpVirt(WidgetTester tester, Widget page) async {
         truenasVersionProvider.overrideWith((ref) async => null),
         truenasVirtApiProvider.overrideWithValue(TrueNasVirtApi(client)),
         truenasVirtInstancesProvider.overrideWith(
-          (ref, type) async => const [_vm],
+          (ref, type) async => const TrueNasVirtListing([_vm]),
         ),
         truenasVirtInstanceProvider.overrideWith((ref, id) async => _vm),
         truenasVirtDevicesProvider.overrideWith((ref, id) async => const []),

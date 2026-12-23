@@ -15,6 +15,7 @@ Future<bool> confirmInstanceStopOrRestart(
   BuildContext context, {
   required String name,
   required bool restart,
+  bool turnsOff = false,
 }) async {
   final result = restart
       ? await showAppConfirmDialog(
@@ -22,7 +23,9 @@ Future<bool> confirmInstanceStopOrRestart(
           title: 'Restart $name?',
           message:
               'It goes down and comes back up. Anything running inside it '
-              'stops for a moment.',
+              'stops for a moment.'
+              '${turnsOff ? ' If it does not shut down in time, it is turned '
+                        'off.' : ''}',
           confirmLabel: 'Restart instance',
         )
       : await showAppConfirmDialog(

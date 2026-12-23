@@ -188,30 +188,78 @@ void main() {
 
   group('trueNasInstancesLine', () {
     test('draws no line for a kind with no instances', () {
-      expect(trueNasInstancesLine(const [], vms: true), isNull);
+      expect(
+        trueNasInstancesLine(const TrueNasVirtListing([]), vms: true),
+        isNull,
+      );
     });
 
     test('names the one instance that is off', () {
-      final line = trueNasInstancesLine([
-        _instance('win11', running: false),
-        _instance('linux', running: true),
-      ], vms: true);
+      final line = trueNasInstancesLine(
+        TrueNasVirtListing([
+          _instance('win11', running: false),
+          _instance('linux', running: true),
+        ]),
+        vms: true,
+      );
       expect(line!.title, '1 of 2 virtual machines');
       expect(line.detail, 'win11 is off');
     });
 
     test('counts several off, and says all running', () {
-      final off = trueNasInstancesLine([
-        _instance('a', running: false),
-        _instance('b', running: false),
-        _instance('c', running: true),
-      ], vms: true);
+      final off = trueNasInstancesLine(
+        TrueNasVirtListing([
+          _instance('a', running: false),
+          _instance('b', running: false),
+          _instance('c', running: true),
+        ]),
+        vms: true,
+      );
       expect(off!.detail, '2 are off');
-      final all = trueNasInstancesLine([
-        _instance('d', running: true, type: 'CONTAINER'),
-      ], vms: false);
+      final all = trueNasInstancesLine(
+        TrueNasVirtListing([_instance('d', running: true, type: 'CONTAINER')]),
+        vms: false,
+      );
       expect(all!.title, '1 of 1 container');
       expect(all.detail, 'All running');
+    });
+
+    test('one subsystem unread makes the count a floor, and says so', () {
+      final line = trueNasInstancesLine(
+        TrueNasVirtListing(
+          [_instance('linux', running: true)],
+          sources: const {TrueNasVirtSource.vm, TrueNasVirtSource.incus},
+          missed: const {TrueNasVirtSource.vm: 'no'},
+        ),
+        vms: true,
+      );
+      expect(line!.title, '1+ virtual machines running');
+      expect(line.detail, 'Some could not be read');
+      expect(line.detailTone, StatusTone.warning);
+    });
+
+    test('nothing read from one subsystem still draws the line', () {
+      final line = trueNasInstancesLine(
+        const TrueNasVirtListing([], missed: {TrueNasVirtSource.vm: 'no'}),
+        vms: true,
+      );
+      expect(line!.title, '0+ virtual machines running');
+    });
+
+    test('a classic VM of unknown state is not said to be off', () {
+      final line = trueNasInstancesLine(
+        const TrueNasVirtListing([
+          TrueNasVirtInstance(
+            id: 'vm.1',
+            name: 'HAOS',
+            type: 'VM',
+            status: 'UNKNOWN',
+          ),
+        ]),
+        vms: true,
+      );
+      expect(line!.title, '0 of 1 virtual machine');
+      expect(line.detail, '1 has no known state');
     });
   });
 

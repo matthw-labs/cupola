@@ -148,7 +148,7 @@ Future<void> _pump(
         }),
         truenasVirtInstancesProvider.overrideWith((ref, type) async {
           counts.virt++;
-          return _vms.where((v) => v.type == type).toList();
+          return TrueNasVirtListing(_vms.where((v) => v.type == type).toList());
         }),
         truenasDashboardMetricsProvider.overrideWith((ref) async {
           counts.metrics++;

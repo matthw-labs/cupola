@@ -33,14 +33,14 @@ Future<void> _pump(WidgetTester tester, Widget page) async {
               const TrueNasVirtGlobalConfig(pool: 'tank', state: 'INITIALIZED'),
         ),
         truenasVirtInstancesProvider.overrideWith(
-          (ref, type) async => const [
+          (ref, type) async => const TrueNasVirtListing([
             TrueNasVirtInstance(
               id: 'win11',
               name: 'win11',
               type: 'VM',
               status: 'STOPPED',
             ),
-          ],
+          ]),
         ),
       ],
       child: MaterialApp(home: Scaffold(body: page)),

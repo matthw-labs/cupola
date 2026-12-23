@@ -367,8 +367,8 @@ void main() {
       );
 
       final global = await virt.getGlobalConfig();
-      expect(global.isReady, isTrue);
-      expect(await virt.getInstances('VM'), hasLength(1));
+      expect(global?.isReady, isTrue);
+      expect((await virt.getInstances('VM')).instances, hasLength(1));
       final devices = await virt.getDevices('cupola-vm');
       expect(devices, isNotEmpty);
       expect(devices.first.type, isNotEmpty);
@@ -391,7 +391,7 @@ void main() {
         'cpu': '2',
         'memory': 1073741824,
       });
-      final containers = await virt.getInstances('CONTAINER');
+      final containers = (await virt.getInstances('CONTAINER')).instances;
       final created = containers.firstWhere(
         (instance) => instance.name == 'cupola-ct',
       );
@@ -399,7 +399,9 @@ void main() {
       expect(created.status, 'STOPPED');
       await virt.delete('cupola-ct');
       expect(
-        (await virt.getInstances('CONTAINER')).map((instance) => instance.name),
+        (await virt.getInstances(
+          'CONTAINER',
+        )).instances.map((instance) => instance.name),
         isNot(contains('cupola-ct')),
       );
     },

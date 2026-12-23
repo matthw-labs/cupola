@@ -9,7 +9,7 @@ Rendered from `lib/features/truenas/presentation/overview/truenas_overview_scree
 - **Needs you** (only with an alert that needs somebody): a `StorageAlertCard` per alert, in TrueNAS's order, with `Dismiss` and no `Open alert`. A disk's pool shows its scrub as the fill; any other alert shows its headline and Why?, with no fill.
 - **Notices** (only with one): a dot in its tone, a line of words. Updates are blue and open the Apps tab; news alerts are neutral and have no door.
 - **Pools**: the headline `3 healthy` or `2 of 3 healthy`, then one row per pool, each opening its page.
-- **Running**: apps (`14 of 14 apps`, a crash first, then the updates), virtual machines and containers (only when the kind has any), and services (the running ones by their names, `SMB, NFS and 1 other`, with `2 on · 1 off`). Each line loads and fails on its own.
+- **Running**: apps (`14 of 14 apps`, a crash first, then the updates), virtual machines and containers (only when the kind has any; when one of the server's subsystems did not answer, the count is a floor, `1+ virtual machines running`, with `Some could not be read` in amber), and services (the running ones by their names, `SMB, NFS and 1 other`, with `2 on · 1 off`). Each line loads and fails on its own.
 - **Machine**: CPU, Memory and Uptime, each only when TrueNAS gave the figure, then the Graphs row.
 
 On a desktop window (from 960) the Overview takes the Home's two columns: Needs you, Pools and Running on the left, Notices and Machine on the right, the capability banner across the top. Below 960 it is one column in the reading well.

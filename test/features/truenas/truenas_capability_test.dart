@@ -6,6 +6,7 @@ import 'package:cupola/core/capability/connection_capability.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/truenas/data/truenas_ws_client.dart';
 import 'package:cupola/features/truenas/domain/models/data_protection.dart';
+import 'package:cupola/features/truenas/domain/models/virt_instance.dart';
 import 'package:cupola/features/truenas/domain/truenas_capability.dart';
 import 'package:cupola/features/truenas/domain/truenas_version.dart';
 import 'package:cupola/features/truenas/presentation/truenas_capability.dart';
@@ -270,5 +271,26 @@ void main() {
       expect(pull.runArea, TrueNasCapabilityArea.replicationPull);
       expect(push.runArea, TrueNasCapabilityArea.replication);
     });
+  });
+
+  test('each virtualization subsystem has a role of its own', () {
+    const version = TrueNasVersion(27, 0, 1);
+    final vms = trueNasGrantFor({'VM_WRITE'}, version: version);
+    expect(vms.scopeFor(TrueNasVirtSource.vm.area.key).isRestricted, isFalse);
+    for (final other in [
+      TrueNasVirtSource.incus,
+      TrueNasVirtSource.container,
+    ]) {
+      expect(vms.scopeFor(other.area.key).isRestricted, isTrue);
+    }
+    final containers = trueNasGrantFor({'CONTAINER_WRITE'}, version: version);
+    expect(
+      containers.scopeFor(TrueNasVirtSource.container.area.key).isRestricted,
+      isFalse,
+    );
+    expect(
+      containers.scopeFor(TrueNasVirtSource.vm.area.key).isRestricted,
+      isTrue,
+    );
   });
 }

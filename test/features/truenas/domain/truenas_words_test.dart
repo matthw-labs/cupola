@@ -1,3 +1,4 @@
+import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/status/media_status.dart';
@@ -40,6 +41,8 @@ void main() {
         label: 'Stopped',
         tone: StatusTone.neutral,
       ));
+      expect(instanceStatusWord('SUSPENDED'), instanceStatusWord('FROZEN'));
+      expect(instanceStatusWord('UNKNOWN'), (label: 'Unknown', tone: null));
       expect(instanceStatusWord('FROZEN'), (
         label: 'Frozen',
         tone: StatusTone.neutral,
@@ -256,5 +259,16 @@ void main() {
     test('a state the app does not know carries no tone', () {
       expect(jobStateWord('SNOOZING').tone, isNull);
     });
+  });
+
+  test('a CPU layout counts its sockets, cores and threads', () {
+    expect(
+      trueNasCpuLayout((sockets: 1, cores: 2, threads: 2)),
+      ['1\u00A0socket', '2\u00A0cores', '2\u00A0threads'].join(dotSeparator),
+    );
+    expect(
+      trueNasCpuLayout((sockets: 2, cores: 1, threads: 1)),
+      ['2\u00A0sockets', '1\u00A0core', '1\u00A0thread'].join(dotSeparator),
+    );
   });
 }
