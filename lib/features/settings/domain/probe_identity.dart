@@ -85,6 +85,8 @@ final class ProbeNotThisService extends ProbeIdentity {
 ///  * Komodo: `GetVersion` answers `{"version": …}` and needs the pair, so
 ///    whoever got that far is Komodo.
 ///  * Arcane: its version route carries `currentVersion`, on both series.
+///  * Proxmox: `/version` carries `version` and `repoid` in its envelope, and
+///    needs the token.
 ///  * TrueNAS, Dockge: the WebSocket handshake and its framing are the proof,
 ///    so whatever their clients accepted is them.
 ProbeIdentity identifyProbeAnswer(ServiceKey service, Object? body) {
@@ -120,6 +122,7 @@ ProbeIdentity identifyProbeAnswer(ServiceKey service, Object? body) {
     ]),
     ServiceKey.komodo => _hasAny(body, const ['version']),
     ServiceKey.arcane => _hasAny(body, const ['currentVersion']),
+    ServiceKey.proxmox => _hasAll(body, const ['version', 'repoid']),
     ServiceKey.truenas || ServiceKey.dockge => ProbeIdentity.matches,
   };
 }
@@ -155,6 +158,7 @@ String? conventionalBasePath(ServiceKey service) => switch (service) {
   ServiceKey.nginxProxyManager ||
   ServiceKey.transmission ||
   ServiceKey.truenas ||
+  ServiceKey.proxmox ||
   ServiceKey.dockge ||
   ServiceKey.dockhand ||
   ServiceKey.komodo ||

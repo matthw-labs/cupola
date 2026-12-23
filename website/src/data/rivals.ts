@@ -67,7 +67,7 @@ export const rivals: Rival[] = [
       {
         label: 'Server and streaming',
         them: 'Unraid, Docker containers, Tautulli, Tracearr',
-        cupola: 'Unraid, TrueNAS, Dockge, Nginx Proxy Manager, Jellyfin, Plex and Emby sessions, Tracearr',
+        cupola: 'Unraid, TrueNAS, Proxmox VE, Dockge, Nginx Proxy Manager, Jellyfin, Plex and Emby sessions, Tracearr',
       },
     ],
     ahead: [
@@ -126,7 +126,7 @@ export const rivals: Rival[] = [
       {
         label: 'Streaming and server',
         them: 'Plex, Emby, Tautulli, Jellystat, Tracearr, Tdarr, Unraid, SSH',
-        cupola: 'Jellyfin, Plex, Emby, Tracearr, Unraid, TrueNAS, Dockge, Nginx Proxy Manager',
+        cupola: 'Jellyfin, Plex, Emby, Tracearr, Unraid, TrueNAS, Proxmox VE, Dockge, Nginx Proxy Manager',
       },
     ],
     ahead: [
@@ -250,7 +250,7 @@ export const rivals: Rival[] = [
       {
         label: 'Streaming and server',
         them: 'Plex, Jellyfin and Emby libraries, Tautulli, Tracearr',
-        cupola: 'Jellyfin, Plex and Emby sessions, Tracearr, TrueNAS, Unraid, Dockge, Nginx Proxy Manager',
+        cupola: 'Jellyfin, Plex and Emby sessions, Tracearr, TrueNAS, Unraid, Proxmox VE, Dockge, Nginx Proxy Manager',
       },
     ],
     ahead: [
@@ -313,7 +313,7 @@ export const rivals: Rival[] = [
       {
         label: 'Server and network',
         them: 'Unraid, TrueNAS (read-only: system information and pool health), Glances, Beszel, Pi-hole, AdGuard Home',
-        cupola: 'TrueNAS (pools, snapshots, shares, apps, settings and updates), Unraid, Dockge, Nginx Proxy Manager',
+        cupola: 'TrueNAS (pools, snapshots, shares, apps, settings and updates), Unraid, Proxmox VE, Dockge, Nginx Proxy Manager',
       },
       {
         label: 'Notifications',
@@ -393,7 +393,7 @@ export const rivals: Rival[] = [
       {
         label: 'Server and network',
         them: 'Unraid, Glances, Beszel, dashdot, Gluetun, AdGuard Home, Technitium DNS, Speedtest Tracker, MySpeed, Gotify',
-        cupola: 'TrueNAS, Unraid, Dockge, Nginx Proxy Manager',
+        cupola: 'TrueNAS, Unraid, Proxmox VE, Dockge, Nginx Proxy Manager',
       },
     ],
     ahead: [

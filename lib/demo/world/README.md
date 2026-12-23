@@ -128,7 +128,7 @@ test's description. Seerr's own states are `SeerrBehaviour`s
 | `answersAsOtherService(service)` | The other service's fake answers every request at this address, upgrades included: a wrong port. `answersAsOtherService(ServiceKey.sonarr)` on Radarr's connection answers `/api/v3/system/status` with `appName: Sonarr`. |
 | `didNotAnswer` | `SocketException('Connection refused')` at dial time. The attempt is logged with `dialRefused`. |
 | `timesOut` | `SocketException('Connection timed out')`, which Dio reports as `connectionTimeout`. It is raised at once, and the app reads it as did not answer: the connection never completed. |
-| `refusesKey` | The arrs answer 401. Seerr answers 403 `{status: 403, error: 'You do not have permission to access this endpoint'}`, and a sign-in or a session still works. qBittorrent answers `200 Fails.` on login. SABnzbd answers `status: false`. TrueNAS answers `false` to the key login. Dockge answers `ok: false` to login. Portainer, Dockhand, Komodo and Arcane answer 401. Public probes keep answering: Jellyfin `/System/Info/Public`, Emby `/emby/System/Info/Public`, Plex `/identity`, NPM `/api/`, Seerr `/status`, Portainer `/api/system/status`, Dockhand `/api/auth/session` and SABnzbd `mode=version`. |
+| `refusesKey` | The arrs answer 401. Seerr answers 403 `{status: 403, error: 'You do not have permission to access this endpoint'}`, and a sign-in or a session still works. qBittorrent answers `200 Fails.` on login. SABnzbd answers `status: false`. TrueNAS answers `false` to the key login. Dockge answers `ok: false` to login. Portainer, Dockhand, Komodo, Arcane and Proxmox answer 401. Public probes keep answering: Jellyfin `/System/Info/Public`, Emby `/emby/System/Info/Public`, Plex `/identity`, NPM `/api/`, Seerr `/status`, Portainer `/api/system/status`, Dockhand `/api/auth/session` and SABnzbd `mode=version`. |
 | `readOnly` | Capability probes answer read-only: TrueNAS `auth.me`, NPM `users/me` and Unraid `me` all come from fixtures. Jellyfin and Emby behave as a non-admin token and Plex as a non-owner token, so admin reads are refused. For every other service, writes get 403. |
 | `homeOnly` (flag) | The connection answers at home. Away, it refuses the connection. The flag combines with the behaviour: P7's TrueNAS is read-only and home-only. |
 | `latency` | Every answer waits this long in fake time. The app's own timeouts fire as they would live. |
@@ -142,7 +142,7 @@ test's description. Seerr's own states are `SeerrBehaviour`s
 
 | Profile | Connections | Cases | Use it for |
 |---|---|---|---|
-| `p1` Full household | 12, including Radarr + Radarr 4K. Plex, Readarr, Transmission, Deluge, NZBGet, Unraid and NPM are not set up. | e, a, f (Jellyfin files Elephants Dream under another TMDB id) | Every surface, and the design default. |
+| `p1` Full household | 12, including Radarr + Radarr 4K. Plex, Readarr, Transmission, Deluge, NZBGet, Unraid, Proxmox and NPM are not set up. | e, a, f (Jellyfin files Elephants Dream under another TMDB id) | Every surface, and the design default. |
 | `p2` Requester (Anna) | Seerr only, signed in with Anna's local account (REQUEST, 32) | d, c | Requester surfaces. See *Seerr accounts* for what the app holds today. |
 | `p2ViaJellyfin` (P2-J) | P2 on Seerr 3.5.0 with Jellyfin; Anna is the Jellyfin user Seerr imported | d, c | The Jellyfin sign-in and Quick Connect. |
 | `p2ViaPlex` (P2-P) | P2 on a Seerr set up with Plex (`mediaServerType` 1); Anna is a Plex user. No Plex connection | d, c | The plex.tv PIN and the Plex sign-in. |
@@ -178,6 +178,15 @@ The four container managers (`portainer`, `dockhand`, `komodo`, `arcane`) list
 one set of stacks and containers, `docker_world.dart`. Each fake in
 `fakes/container_fakes.dart` answers it in its manager's own wire shape, and a
 stop, a start or an update sent through it changes what the next read says.
+
+Proxmox (`proxmox` on `pve.home.arpa:8006`, a token of its own) is a cluster of
+two nodes, `proxmox_world.dart`: the machines the house runs on, their
+storages, a nightly job, and one backup that failed last night
+(`WorldPveHouse`). `fakes/proxmox_fake.dart` answers its API and keeps what is
+written by path, so a rule added or a setting changed is there on the next
+read. `fakes/proxmox_consoles.dart` is the other end of a shell and of a VM's
+screen, over the same socket a real one uses. A demo connection starts with
+the everyday commands allowed (`demo_session.dart`), a test's with none.
 
 The arrs answer `/parse?title=` from the world: Radarr reads a release of a
 world film (`Tears.of.Steel.2012.2160p.WEB`) and names the film when it holds

@@ -67,6 +67,10 @@ abstract final class DesignTokens {
   /// Unraid Orange, the server accent.
   static const Color colorServiceUnraid = Color(0xFFFF8C2B);
 
+  /// Proxmox Orange, the hypervisor accent. Registry data only: the interface
+  /// paints every service with the lamp.
+  static const Color colorServiceProxmox = Color(0xFFE57000);
+
   /// Nginx Proxy Manager Vermilion, the brand value unchanged.
   static const Color colorServiceNginxProxyManager = Color(0xFFF15833);
 

@@ -190,6 +190,16 @@ KnockPlan? knockPlanOf(ServiceKey service, String url) => switch (service) {
     '/graphql',
     (answer) => answer.status < 300 || answer.status >= 400,
   ),
+  // Every route of its API but the sign-in page's own list of realms asks for
+  // a token, and its server names itself on all of them.
+  ServiceKey.proxmox => KnockPlan(
+    '/api2/json/access/domains',
+    (answer) =>
+        (_header(answer, 'server') ?? '').startsWith('pve-api-daemon') ||
+        (answer.status == 200 &&
+            answer.body.contains('"realm"') &&
+            answer.body.contains('"pam"')),
+  ),
   ServiceKey.truenas => null,
 };
 

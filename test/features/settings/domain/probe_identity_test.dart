@@ -49,6 +49,11 @@ final Map<ServiceKey, Object?> _genuine = {
     },
   },
   ServiceKey.truenas: {'version': 'TrueNAS-SCALE-25.04.2'},
+  ServiceKey.proxmox: {
+    'version': '9.3.1',
+    'release': '9.3',
+    'repoid': '4cbab754a7da645d',
+  },
   ServiceKey.dockge: '1.5.0',
   ServiceKey.portainer: _fixture('portainer/system_status.json'),
   ServiceKey.dockhand: _fixture('dockhand/auth_session.json'),

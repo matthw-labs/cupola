@@ -9,7 +9,7 @@ import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/core/widgets/app_skeleton.dart';
 import 'package:cupola/features/truenas/domain/models/reporting.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
-import 'package:cupola/features/truenas/presentation/widgets/charts/line_area_chart.dart';
+import 'package:cupola/core/widgets/line_area_chart.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_async_body.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_section_scaffold.dart';
 

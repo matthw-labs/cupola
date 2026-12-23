@@ -26,6 +26,7 @@ import 'package:cupola/features/discover/domain/seerr_sign_in.dart';
 import 'package:cupola/features/settings/data/connection_reach_provider.dart';
 import 'package:cupola/features/settings/data/service_connection_provider.dart';
 import 'package:cupola/features/settings/data/service_status_probe.dart';
+import 'package:cupola/features/proxmox/data/pve_client.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/connection_access.dart';
 import 'package:cupola/features/settings/domain/connection_address.dart';
@@ -317,6 +318,34 @@ Future<ServiceDiagnosis> diagnoseCredentials(
       return ServiceDiagnosis.failed(e);
     } finally {
       await client.close();
+    }
+  }
+
+  // Proxmox's token is a pair too. `/version` answers no caller without it, so
+  // the version is the whole verdict; the client refuses http:// by itself.
+  if (service == ServiceKey.proxmox) {
+    final secret = (pass ?? '').trim();
+    if (urlTrimmed.isEmpty || secret.isEmpty || user == null) {
+      return const ServiceDiagnosis.notConfigured();
+    }
+    final client = PveClient(
+      baseUrl: urlTrimmed,
+      tokenId: user,
+      secret: secret,
+      certFingerprint: pin,
+      accessHeaders: accessHeaders,
+    );
+    try {
+      final version = await client.getVersion().timeout(
+        const Duration(seconds: 6),
+      );
+      return version == null
+          ? const ServiceDiagnosis.connected()
+          : ServiceDiagnosis.connectedAs(version);
+    } catch (e) {
+      return ServiceDiagnosis.failed(e);
+    } finally {
+      client.close();
     }
   }
 

@@ -5,11 +5,11 @@ Cupola provides no content, no catalog and no media of its own. It connects only
 There is no Cupola server and no account. The app talks straight to the addresses of your own services, and their keys and passwords stay in the device's secure storage. The scanner that reads the code in "Copy from another device" is zxing-cpp, free software that runs on the phone and sends nothing.
 
 WHAT IT CONNECTS TO
-Twenty-four self-hosted services, each with its own screens:
+Twenty-five self-hosted services, each with its own screens:
 - Requests and library: Seerr (Overseerr, Jellyseerr), Radarr, Sonarr, Lidarr, Readarr, Bazarr
 - Downloads and indexers: qBittorrent, Transmission, Deluge, SABnzbd, NZBGet, Prowlarr
 - Streaming: Jellyfin, Plex, Emby, and Tracearr watching over them
-- The server underneath: TrueNAS, Unraid, Nginx Proxy Manager, and your containers through Dockge, Portainer, Dockhand, Komodo or Arcane
+- The server underneath: TrueNAS, Unraid, Proxmox VE, Nginx Proxy Manager, and your containers through Dockge, Portainer, Dockhand, Komodo or Arcane
 Set up only what you run.
 
 WHAT YOU CAN DO

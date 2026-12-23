@@ -228,6 +228,7 @@ String needsYouLine(
             ? '$count downloads failed'
             : '$count downloads are stuck',
       DecisionKind.storageAlert => '$count storage alerts',
+      DecisionKind.hostFault => '$count host faults',
       DecisionKind.connectionFault => '$count connections have a fault',
       DecisionKind.serviceHealth => '$count health checks are failing',
       DecisionKind.failingIndexer => '$count indexers are failing',
@@ -244,7 +245,9 @@ String needsYouLine(
       decision.transferFailed ? 'Could not download $title' : '$title is stuck',
     // Each of these titles is already a sentence: TrueNAS's alert in plain
     // words, the fault's headline, the \*arr's own check.
-    DecisionKind.storageAlert || DecisionKind.connectionFault => title,
+    DecisionKind.storageAlert ||
+    DecisionKind.hostFault ||
+    DecisionKind.connectionFault => title,
     // Every \*arr the check fails on, with its connection: `Radarr, Sonarr
     // and Lidarr: No indexer is watching for new releases`.
     DecisionKind.serviceHealth => '${decision.detail}: $title',

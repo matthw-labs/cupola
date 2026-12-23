@@ -21,11 +21,14 @@ winding.
 | [Simple Icons](https://simpleicons.org) (CC0 1.0) | Radarr, Sonarr, qBittorrent, Transmission, Nginx Proxy Manager, Jellyfin, Emby, Portainer |
 | Drawn from the project's own logo | Seerr, Lidarr, Readarr, Prowlarr, Bazarr, SABnzbd, NZBGet, Dockge, Tracearr, Deluge, Komodo, Arcane |
 | Drawn for Cupola, the logo does not reduce to one shape | Dockhand |
-| Drawn for Cupola, deliberately not the logo | TrueNAS, Unraid, Plex |
+| Drawn for Cupola, deliberately not the logo | TrueNAS, Unraid, Proxmox VE, Plex |
 
-The last three follow their owners' trademark policies. TrueNAS limits fair use
+The last four follow their owners' trademark policies. TrueNAS limits fair use
 of its marks to text, and Unraid does not allow its logo in a third-party
-interface without a licence, so both draw the kind of machine instead. Plex's
+interface without a licence, so both draw the kind of machine instead. Proxmox's
+media kit keeps its logo for writing about its products and asks for permission
+for anything else, so its mark is what the product does: two machines inside
+one. Plex's
 brand guide asks for written permission to use its logo in an app; until that
 exists Plex is a film strip, and never a play symbol, which its guidelines also
 rule out.

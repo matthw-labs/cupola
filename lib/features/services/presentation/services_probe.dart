@@ -23,6 +23,7 @@ import 'package:cupola/features/qbittorrent/data/qbittorrent_client_provider.dar
 import 'package:cupola/features/services/domain/service_summary.dart';
 import 'package:cupola/features/settings/data/connection_reach_provider.dart';
 import 'package:cupola/features/settings/data/service_status_probe.dart';
+import 'package:cupola/features/proxmox/data/pve_client.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/connection_access.dart';
 import 'package:cupola/features/settings/domain/connection_address.dart';
@@ -702,6 +703,22 @@ Future<String?> _loadVersion(
     return _versionOrNull(
       client.checkCredentialAndVersion,
       timeout: const Duration(seconds: 8),
+      close: client.close,
+    );
+  }
+
+  if (service == ServiceKey.proxmox) {
+    // Set to look: a check never needs more.
+    final client = PveClient(
+      baseUrl: reach.url,
+      tokenId: instance.username,
+      secret: instance.credential,
+      certFingerprint: reach.pin,
+      accessHeaders: reach.access.headers(),
+    );
+    return _versionOrNull(
+      () async => await client.getVersion() ?? '',
+      timeout: const Duration(seconds: 6),
       close: client.close,
     );
   }

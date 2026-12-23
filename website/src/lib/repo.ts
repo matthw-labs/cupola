@@ -25,6 +25,7 @@ export interface Service {
 
 const GLYPH: Record<string, string> = {
   'Nginx Proxy Manager': 'nginx_proxy_manager',
+  'Proxmox VE': 'proxmox',
 };
 
 export const idOf = (name: string) =>

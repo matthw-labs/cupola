@@ -308,6 +308,7 @@ const Map<String, String> _excused = {
   'NpmOverviewScreen': _overviewPage,
   'NzbgetOverviewScreen': _overviewPage,
   'ProwlarrOverviewScreen': _overviewPage,
+  'PveOverviewScreen': _overviewPage,
   'QbittorrentOverviewScreen': _overviewPage,
   'RadarrOverviewScreen': _overviewPage,
   'ReadarrOverviewScreen': _overviewPage,

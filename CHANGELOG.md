@@ -4,6 +4,16 @@
 
 ### Added
 
+- **Proxmox VE.** Everything its web interface does, for one node or a whole cluster:
+  create, start, back up, move and delete virtual machines and containers, change their
+  hardware, take a snapshot and go back to it, open a VM's screen, a container's console
+  or a node's shell. Behind them the storages, the backup jobs, the networks, the
+  firewall, high availability, Ceph, the users and what they may do. A backup that failed
+  is in *Needs you*, and its disks are in the Home's Storage.
+- **Proxmox starts by looking.** A new connection changes nothing until you say how far
+  Cupola may go, on that connection and that device: the everyday commands, or full
+  control. It signs in with an API token, never a password, only over https://, and gives
+  you the commands that make a token holding just what the level needs.
 - **Deluge, the twentieth service.** Add a Deluge 2 with the address of its Web UI and
   its password and it gets four tabs, as Transmission has: Overview, Queue, Labels and
   Session. A torrent opens with its Files and Trackers, a file takes its own priority,

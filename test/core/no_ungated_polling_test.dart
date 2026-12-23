@@ -44,8 +44,13 @@ void main() {
   /// only while it is on screen (`watchPageActivity`), so the ping stops with
   /// the page. It reads nothing and only keeps the socket from closing as idle
   /// under a live stream.
+  ///
+  /// The seventh is the keepalive of an open Proxmox console, the ping its own
+  /// web console sends every 25 s. It reads nothing, runs only while the
+  /// console's page is open, and is cancelled with the session.
   const uiClocks = {
     'lib/features/import/presentation/manual_import_widgets.dart',
+    'lib/features/proxmox/data/console/pve_console_session.dart',
     'lib/features/pairing/presentation/pair_code.dart',
     'lib/features/release_search/presentation/release_search_sheet.dart',
     'lib/features/services/presentation/stack_screen.dart',

@@ -192,6 +192,7 @@ class AppColors {
   static const Color dockhand = DesignTokens.colorServiceDockhand;
   static const Color komodo = DesignTokens.colorServiceKomodo;
   static const Color arcane = DesignTokens.colorServiceArcane;
+  static const Color proxmox = DesignTokens.colorServiceProxmox;
 
   // === DARK THEME SURFACES ===
   //

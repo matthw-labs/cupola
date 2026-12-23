@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:cupola/core/service_glyphs.dart';
 import 'package:cupola/core/theme.dart';
+import 'package:cupola/features/proxmox/domain/pve_version.dart';
 import 'package:cupola/features/tracearr/domain/models/tracearr_version.dart';
 import 'package:cupola/features/truenas/domain/truenas_version.dart';
 
@@ -15,6 +16,7 @@ enum ServiceKey {
   deluge,
   bazarr,
   truenas,
+  proxmox,
   dockge,
   portainer,
   dockhand,
@@ -87,6 +89,7 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.emby ||
     ServiceKey.tracearr => ServiceDomain.stream,
     ServiceKey.truenas ||
+    ServiceKey.proxmox ||
     ServiceKey.dockge ||
     ServiceKey.portainer ||
     ServiceKey.dockhand ||
@@ -105,6 +108,7 @@ extension ServiceKeyExtension on ServiceKey {
   /// like TrueNAS and Dockge are effectively sub-apps.
   bool get isFullConsole =>
       this == ServiceKey.truenas ||
+      this == ServiceKey.proxmox ||
       this == ServiceKey.dockge ||
       isContainerManager;
 
@@ -113,6 +117,7 @@ extension ServiceKeyExtension on ServiceKey {
   /// screen reader, which has no width to run out of.
   String get shortTitle => switch (this) {
     ServiceKey.nginxProxyManager => 'Proxy Manager',
+    ServiceKey.proxmox => 'Proxmox',
     _ => title,
   };
 
@@ -127,6 +132,7 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.nginxProxyManager => 'Nginx Proxy Manager',
     ServiceKey.bazarr => 'Bazarr',
     ServiceKey.truenas => 'TrueNAS',
+    ServiceKey.proxmox => 'Proxmox VE',
     ServiceKey.dockge => 'Dockge',
     ServiceKey.portainer => 'Portainer',
     ServiceKey.dockhand => 'Dockhand',
@@ -162,6 +168,7 @@ extension ServiceKeyExtension on ServiceKey {
     // one Tracearr uses of itself.
     ServiceKey.tracearr => 'Monitoring',
     ServiceKey.truenas || ServiceKey.unraid => 'Server',
+    ServiceKey.proxmox => 'Virtual machines',
     ServiceKey.dockge ||
     ServiceKey.portainer ||
     ServiceKey.dockhand ||
@@ -206,6 +213,7 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.nginxProxyManager => ServiceGlyphs.nginxProxyManager,
     ServiceKey.bazarr => ServiceGlyphs.bazarr,
     ServiceKey.truenas => ServiceGlyphs.truenas,
+    ServiceKey.proxmox => ServiceGlyphs.proxmox,
     ServiceKey.dockge => ServiceGlyphs.dockge,
     ServiceKey.portainer => ServiceGlyphs.portainer,
     ServiceKey.dockhand => ServiceGlyphs.dockhand,
@@ -257,6 +265,7 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.nginxProxyManager => AppColors.nginxProxyManager,
     ServiceKey.bazarr => AppColors.bazarr,
     ServiceKey.truenas => AppColors.truenas,
+    ServiceKey.proxmox => AppColors.proxmox,
     ServiceKey.dockge => AppColors.dockge,
     ServiceKey.portainer => AppColors.portainer,
     ServiceKey.dockhand => AppColors.dockhand,
@@ -293,6 +302,7 @@ extension ServiceKeyExtension on ServiceKey {
     // secret proves it. The username field holds the first and the password
     // field the second ([usernameLabel], [secretLabel]).
     ServiceKey.komodo ||
+    ServiceKey.proxmox ||
     // HTTP Basic, straight from `rpc-username`/`rpc-password`. Transmission
     // mints no key of any kind.
     ServiceKey.transmission ||
@@ -371,6 +381,7 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.deluge ||
     ServiceKey.bazarr ||
     ServiceKey.truenas ||
+    ServiceKey.proxmox ||
     ServiceKey.dockge ||
     ServiceKey.portainer ||
     ServiceKey.dockhand ||
@@ -408,6 +419,7 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.deluge ||
     ServiceKey.bazarr ||
     ServiceKey.truenas ||
+    ServiceKey.proxmox ||
     ServiceKey.dockge ||
     ServiceKey.portainer ||
     ServiceKey.dockhand ||
@@ -495,6 +507,8 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.dockge => 5001,
     // Its https port. 9000 is plain http, and off unless it is asked for.
     ServiceKey.portainer => 9443,
+    // Proxmox serves its API over TLS only, on this port.
+    ServiceKey.proxmox => 8006,
     ServiceKey.komodo => 9120,
     ServiceKey.arcane => 3552,
     // Both ship a TLS web UI on the standard port.
@@ -545,6 +559,7 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.jellyfin || ServiceKey.emby => 'X-Emby-Token',
     ServiceKey.sabnzbd ||
     ServiceKey.truenas ||
+    ServiceKey.proxmox ||
     ServiceKey.dockge ||
     ServiceKey.qbittorrent ||
     ServiceKey.transmission ||
@@ -553,6 +568,8 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.nginxProxyManager ||
     // A pair in two headers, which `ownHeaders` holds.
     ServiceKey.komodo ||
+    // A pair in one header, `Authorization: PVEAPIToken=…`.
+    ServiceKey.proxmox ||
     // Their key travels as `Authorization: Bearer`, which `ownHeaders` holds.
     ServiceKey.dockhand ||
     ServiceKey.tracearr => null,
@@ -563,9 +580,9 @@ extension ServiceKeyExtension on ServiceKey {
   /// access header by one of these names would never be sent, because the
   /// service's own header wins (`guardedDio`), so the Access row refuses it.
   ///
-  /// `Authorization` is here for the five services that sign in with it
+  /// `Authorization` is here for the six services that sign in with it
   /// (NZBGet and Transmission with Basic; Nginx Proxy Manager, Tracearr and
-  /// Dockhand with a bearer token) and not for Jellyfin, whose token moves to `X-Emby-Token` and
+  /// Dockhand with a bearer token; Proxmox with its API token) and not for Jellyfin, whose token moves to `X-Emby-Token` and
   /// leaves `Authorization` to the proxy.
   Set<String> get ownHeaders => switch (this) {
     ServiceKey.plex => const {
@@ -582,6 +599,7 @@ extension ServiceKeyExtension on ServiceKey {
     },
     ServiceKey.nzbget ||
     ServiceKey.nginxProxyManager ||
+    ServiceKey.proxmox ||
     ServiceKey.dockhand ||
     ServiceKey.tracearr => const {'authorization'},
     ServiceKey.komodo => const {'x-api-key', 'x-api-secret'},
@@ -612,9 +630,11 @@ extension ServiceKeyExtension on ServiceKey {
     // per-resource permission map. All three can read and not write. A Plex
     // token is a person's: a shared account's reads the libraries and is
     // refused who is watching, which only the owner's sees
-    // (`plex_capability.dart`).
+    // (`plex_capability.dart`). A Proxmox token carries privileges on paths,
+    // which it can read back whole (`pve_access.dart`).
     ServiceKey.unraid ||
     ServiceKey.truenas ||
+    ServiceKey.proxmox ||
     ServiceKey.nginxProxyManager ||
     ServiceKey.plex => true,
     // Jellyfin's slot can hold a non-admin user's token, but a non-admin is
@@ -659,17 +679,19 @@ extension ServiceKeyExtension on ServiceKey {
   /// One getter so no banner, hint or toast picks the noun for itself.
   String get capabilityCredentialNoun => switch (this) {
     ServiceKey.nginxProxyManager => 'account',
-    // What Plex and the connection form call it.
-    ServiceKey.plex => 'token',
+    // What Plex, Proxmox and the connection form call it.
+    ServiceKey.plex || ServiceKey.proxmox => 'token',
     _ => 'key',
   };
 
   /// The verb that fixes a credential too narrow for a write. NPM hands out a
   /// role on an account, not a key, and "Update the key" would send the user
   /// looking for a field that does not exist.
-  String get capabilityFixLabel => this == ServiceKey.nginxProxyManager
-      ? 'Change account'
-      : 'Update the key';
+  String get capabilityFixLabel => switch (this) {
+    ServiceKey.nginxProxyManager => 'Change account',
+    ServiceKey.proxmox => 'Update the token',
+    _ => 'Update the key',
+  };
 
   /// The word this service's secret is filed under in secure storage.
   ///
@@ -695,7 +717,7 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.dockge ||
     ServiceKey.komodo ||
     ServiceKey.nzbget => 'password',
-    ServiceKey.plex => 'token',
+    ServiceKey.plex || ServiceKey.proxmox => 'token',
     ServiceKey.seerr ||
     ServiceKey.radarr ||
     ServiceKey.sonarr ||
@@ -751,17 +773,24 @@ extension ServiceKeyExtension on ServiceKey {
   String get usernameLabel => switch (this) {
     ServiceKey.nginxProxyManager => 'Email',
     ServiceKey.komodo => 'API key',
+    ServiceKey.proxmox => 'Token ID',
     _ => 'Username',
   };
 
   /// What the *secret* half of a credential pair is called: a password, except
-  /// for Komodo, whose pair is a key and the secret shown once beside it.
-  String get secretLabel => takesKeyPair ? 'API secret' : 'Password';
+  /// for Komodo and Proxmox, whose pair is a key and the secret shown once
+  /// beside it.
+  String get secretLabel => switch (this) {
+    ServiceKey.proxmox => 'Token secret',
+    _ when takesKeyPair => 'API secret',
+    _ => 'Password',
+  };
 
   /// Whether the pair is a key with its secret and not somebody's login: both
   /// halves come from the service's own page of keys, neither may stay empty,
   /// and a refusal is of the key.
-  bool get takesKeyPair => this == ServiceKey.komodo;
+  bool get takesKeyPair =>
+      this == ServiceKey.komodo || this == ServiceKey.proxmox;
 
   /// What the empty [usernameLabel] field says. Optional for the download
   /// clients, which commonly run without a login behind a reverse proxy; Nginx
@@ -769,6 +798,7 @@ extension ServiceKeyExtension on ServiceKey {
   String get usernameHint => switch (this) {
     ServiceKey.nginxProxyManager => 'The email you sign in with',
     ServiceKey.komodo => 'It begins K_',
+    ServiceKey.proxmox => 'cupola@pve!app',
     _ => 'Optional',
   };
 
@@ -777,6 +807,7 @@ extension ServiceKeyExtension on ServiceKey {
   /// the password is the whole sign-in there is no such setup, and the field
   /// says whose password it wants.
   String get secretHint => switch (this) {
+    ServiceKey.proxmox => 'Shown once, when the token is made',
     _ when takesKeyPair => 'It begins S_',
     _ when takesPasswordOnly => 'The one its web page asks for',
     _ => 'Optional',
@@ -804,6 +835,7 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.portainer => 'My account → Access tokens',
     ServiceKey.dockhand => 'Profile → API tokens',
     ServiceKey.komodo => 'Profile → API Keys',
+    ServiceKey.proxmox => 'Datacenter → Permissions → API Tokens',
     ServiceKey.arcane => 'System → API Keys',
     ServiceKey.plex => 'any item → Get Info → View XML → copy X-Plex-Token',
     // Web-UI login: the user already has these.
@@ -830,6 +862,15 @@ extension ServiceKeyExtension on ServiceKey {
       'Requires TrueNAS SCALE $kTrueNasMinVersion or newer. Create an '
           'API key under Credentials → Local Users, and use the https:// '
           'address of the web UI.',
+    // The token is the whole of the safety here, so the note says how to make
+    // a small one before anything is typed. The commands themselves are on the
+    // service's own page (`PveTokenGuide`).
+    ServiceKey.proxmox =>
+      'Requires Proxmox VE $kPveMinVersion or newer, and its https:// address, '
+          'port 8006 as a rule. Make a user of its own for Cupola and an API '
+          'token for it under Datacenter → Permissions. With the PVEAuditor '
+          'role it can only look, and a new connection changes nothing until '
+          'you turn control on.',
     ServiceKey.unraid =>
       'Unraid 7.2 and later have the API built in; on an older release, '
           'install the Unraid Connect plugin first. Then create an API key '
@@ -949,6 +990,9 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.truenas =>
       'Cupola supports TrueNAS SCALE $kTrueNasMinVersion or newer. An older '
           'release may connect and still leave whole sections empty.',
+    ServiceKey.proxmox =>
+      'Use an API token of a user made for Cupola, never root. A new '
+          'connection only looks: control is turned on afterwards, in System.',
     ServiceKey.readarr =>
       'Readarr development has stopped upstream, but existing instances '
           'keep working. Bookshelf, the fork that carries it on, connects '
@@ -1032,6 +1076,7 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.arcane => 'API',
     ServiceKey.bazarr => 'v1',
     ServiceKey.truenas => 'v25',
+    ServiceKey.proxmox => 'API2',
     ServiceKey.dockge => 'Socket.IO',
     ServiceKey.prowlarr => 'v1',
     ServiceKey.sabnzbd => 'API',
@@ -1093,6 +1138,8 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.nginxProxyManager ||
     // Handled over WebSocket in _loadVersion; no REST endpoint.
     ServiceKey.truenas ||
+    // Through its own client: `/version` answers nobody without the token.
+    ServiceKey.proxmox ||
     // Handled over Socket.IO in _loadVersion; no REST endpoint.
     ServiceKey.dockge ||
     // Each through its own client, in _loadVersion: the route that says the
@@ -1122,6 +1169,8 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.nginxProxyManager => 'proxy hosts',
     ServiceKey.bazarr => 'subtitles',
     ServiceKey.truenas => 'pools',
+    // Proxmox's own word for its VMs and containers together.
+    ServiceKey.proxmox => 'guests',
     ServiceKey.dockge ||
     ServiceKey.portainer ||
     ServiceKey.dockhand ||
@@ -1155,6 +1204,7 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.deluge ||
     ServiceKey.bazarr ||
     ServiceKey.truenas ||
+    ServiceKey.proxmox ||
     ServiceKey.dockge ||
     ServiceKey.portainer ||
     ServiceKey.dockhand ||

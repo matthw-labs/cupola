@@ -1,5 +1,5 @@
-/// What Storage reads: the pools of every TrueNAS and the array of every
-/// Unraid, together.
+/// What Storage reads: the pools of every TrueNAS, the array of every Unraid
+/// and the disks of every Proxmox, together.
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +8,7 @@ import 'package:cupola/core/providers/provider_retry.dart';
 import 'package:cupola/features/discover/presentation/library_calendar_provider.dart'
     show calendarClockProvider;
 import 'package:cupola/features/home/domain/storage.dart';
+import 'package:cupola/features/proxmox/presentation/pve_provider.dart';
 import 'package:cupola/features/services/domain/source_coverage.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -21,7 +22,8 @@ const homeStorageInterval = Duration(seconds: 60);
 /// The pools, in connection order, and which connections answered.
 typedef HomeStorage = ({List<StoragePool> pools, SourceCoverage coverage});
 
-/// Every TrueNAS asked for its pools and every Unraid for its array, at once.
+/// Every TrueNAS asked for its pools, every Unraid for its array and every
+/// Proxmox for its storages, at once.
 ///
 /// A pool TrueNAS does not call healthy is read once more with its topology,
 /// the only answer that names the disk in trouble; a healthy one never is.
@@ -72,6 +74,22 @@ final homeStorageProvider = FutureProvider.autoDispose<HomeStorage>((
             ),
             onError: (Object error) =>
                 (const <StoragePool>[], failed(ServiceKey.unraid, id, error)),
+          ),
+    );
+  }
+
+  for (final instance in settings.configuredInstancesOf(ServiceKey.proxmox)) {
+    final id = instance.id;
+    reads.add(
+      ref
+          .watch(pveReadingForProvider(id).future)
+          .then(
+            (reading) => (
+              storagePoolsOfProxmox(reading, instanceId: id),
+              answered(ServiceKey.proxmox, id),
+            ),
+            onError: (Object error) =>
+                (const <StoragePool>[], failed(ServiceKey.proxmox, id, error)),
           ),
     );
   }

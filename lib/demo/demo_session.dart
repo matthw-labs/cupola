@@ -22,10 +22,13 @@ import 'package:cupola/demo/world/profiles.dart';
 import 'package:cupola/features/npm/presentation/npm_provider.dart';
 import 'package:cupola/features/outside/data/outside_background.dart';
 import 'package:cupola/features/outside/data/outside_keeper.dart';
+import 'package:cupola/features/proxmox/domain/pve_access.dart';
+import 'package:cupola/features/proxmox/presentation/pve_provider.dart';
 import 'package:cupola/features/release_search/data/release_search_notifications.dart';
 import 'package:cupola/features/release_search/domain/release_search_reach.dart';
 import 'package:cupola/features/release_search/presentation/release_search_entry.dart';
 import 'package:cupola/features/settings/data/settings_service.dart';
+import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
 
 /// The household the demo opens on: World A with every service Cupola knows,
@@ -43,7 +46,8 @@ final demoProfile = Profiles.p1
     .withConnection(WorldConnections.portainer)
     .withConnection(WorldConnections.dockhand)
     .withConnection(WorldConnections.komodo)
-    .withConnection(WorldConnections.arcane);
+    .withConnection(WorldConnections.arcane)
+    .withConnection(WorldConnections.proxmox);
 
 /// The demo home, live: the world's servers answering inside the process,
 /// and every store the app writes to held in memory.
@@ -105,6 +109,16 @@ class DemoSession {
     });
 
     final profile = demoProfile;
+    // A Proxmox connection only looks until somebody lets it do more. Here the
+    // everyday commands are allowed already, and the rest shows how it asks.
+    for (final connection in profile.settings.instances) {
+      if (connection.service != ServiceKey.proxmox) continue;
+      final (key, value) = PveControlSetting.entryOf(
+        connection,
+        PveControl.operate,
+      );
+      await prefs.setString(key, value);
+    }
     final network = ProfileNetwork(profile, now: now);
     // The world lives: what the visitor does stays done, and the downloads
     // move with the wall clock.

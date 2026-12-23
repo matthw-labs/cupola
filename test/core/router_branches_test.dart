@@ -76,6 +76,7 @@ const List<ServiceKey> _tabbedServices = [
   ServiceKey.unraid,
   ServiceKey.nginxProxyManager,
   ServiceKey.truenas,
+  ServiceKey.proxmox,
 ];
 
 /// Every page pushed from inside a tab's branch, by the branch that owns it, in
@@ -115,6 +116,10 @@ _tabDetailPaths = [
   (service: ServiceKey.truenas, tab: ServiceTab.system, path: 'update'),
   (service: ServiceKey.truenas, tab: ServiceTab.system, path: 'ntp'),
   (service: ServiceKey.truenas, tab: ServiceTab.system, path: 'alert-settings'),
+  (service: ServiceKey.proxmox, tab: ServiceTab.guests, path: 'guest'),
+  (service: ServiceKey.proxmox, tab: ServiceTab.storage, path: 'store'),
+  (service: ServiceKey.proxmox, tab: ServiceTab.tasks, path: 'task'),
+  (service: ServiceKey.proxmox, tab: ServiceTab.system, path: 'node'),
   (service: ServiceKey.radarr, tab: ServiceTab.library, path: 'movie/:id'),
   (service: ServiceKey.sonarr, tab: ServiceTab.library, path: 'series/:id'),
   (service: ServiceKey.lidarr, tab: ServiceTab.library, path: 'artist/:id'),

@@ -75,7 +75,12 @@ enum ServiceTab {
   apps('apps', 'Apps'),
   storage('storage', 'Storage'),
   protection('protection', 'Protection'),
-  system('system', 'System');
+  system('system', 'System'),
+
+  // ── Proxmox ──────────────────────────────────────────────────────────────
+  // `Guests` is its own word for virtual machines and containers together.
+  guests('guests', 'Guests'),
+  backups('backups', 'Backups');
 
   const ServiceTab(this.segment, this.label);
 
@@ -136,7 +141,9 @@ enum ServiceTab {
     auditLog ||
     apps ||
     storage ||
-    protection => true,
+    protection ||
+    guests ||
+    backups => true,
   };
 }
 
@@ -305,6 +312,16 @@ const Map<ServiceKey, List<ServiceTab>> serviceTabs = {
     ServiceTab.apps,
     ServiceTab.storage,
     ServiceTab.protection,
+    ServiceTab.system,
+  ],
+  // The daily three first. System is the rest of Proxmox: the nodes and the
+  // whole administration of the datacenter, a page for each thing.
+  ServiceKey.proxmox: [
+    ServiceTab.overview,
+    ServiceTab.guests,
+    ServiceTab.storage,
+    ServiceTab.backups,
+    ServiceTab.tasks,
     ServiceTab.system,
   ],
 };

@@ -37,6 +37,7 @@ import 'package:cupola/features/services/presentation/service_kpi_provider.dart'
 import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/settings/data/connection_reach_provider.dart';
 import 'package:cupola/features/settings/data/route_probe.dart';
+import 'package:cupola/features/proxmox/presentation/pve_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/tracearr/presentation/tracearr_provider.dart';
 import 'package:cupola/features/transmission/presentation/transmission_provider.dart';
@@ -75,6 +76,7 @@ List<ProviderOrFamily> dashboardSourcesOf(ServiceKey service) =>
       ServiceKey.dockhand ||
       ServiceKey.komodo ||
       ServiceKey.arcane => containerSourcesOf(service),
+      ServiceKey.proxmox => pveSources,
       ServiceKey.nginxProxyManager => [npmCertificatesProvider],
       // The violations Needs you reads, one cached page per connection: left
       // out, a failed read was served again by every Retry and pull, and an

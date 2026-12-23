@@ -50,7 +50,7 @@ FaultWords faultWordsOf(DashboardDecision decision) {
       why: null,
     ),
     // The server's own sentence behind Why?, when the headline is the app's.
-    DecisionKind.storageAlert => (
+    DecisionKind.storageAlert || DecisionKind.hostFault => (
       headline: _withoutStop(decision.title),
       explanation: null,
       source: source,

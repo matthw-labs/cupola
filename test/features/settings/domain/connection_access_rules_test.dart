@@ -12,6 +12,7 @@ void main() {
       ServiceKey.transmission,
       ServiceKey.tracearr,
       ServiceKey.dockhand,
+      ServiceKey.proxmox,
     };
 
     for (final service in ServiceKey.values) {

@@ -7,12 +7,12 @@ import 'package:crypto/crypto.dart';
 
 /// The server half of one upgraded WebSocket on the fake network.
 ///
-/// TrueNAS speaks JSON-RPC over `wss://…/api/current` and Dockge speaks
-/// Socket.IO, and both dial through `WebSocket.connect` over the pinned
-/// `HttpClient`. Answering the upgrade here (a real `101`, a real
+/// TrueNAS speaks JSON-RPC over `wss://…/api/current`, Dockge speaks Socket.IO
+/// and a Proxmox console its own bytes, and all dial through
+/// `WebSocket.connect` over the pinned `HttpClient`. Answering the upgrade here (a real `101`, a real
 /// `Sec-WebSocket-Accept`, real frames on a detached socket) is what lets the
 /// app's own clients, and the Dashboard probe that builds them directly, run
-/// unmodified. A peer only ever sees whole text messages.
+/// unmodified. A peer only ever sees whole messages.
 abstract class WebSocketPeer {
   late WebSocketLink _link;
 
@@ -22,8 +22,14 @@ abstract class WebSocketPeer {
   /// One text message from the client.
   void onText(String text);
 
+  /// One binary message from the client. Only a console sends any.
+  void onBytes(Uint8List bytes) {}
+
   /// Sends one text message to the client.
   void send(String text) => _link.sendText(text);
+
+  /// Sends one binary message to the client.
+  void sendBytes(Uint8List bytes) => _link.sendBytes(bytes);
 
   /// Closes the socket from the server side.
   void close([int code = 1000]) => _link.closeFromServer(code);
@@ -57,6 +63,8 @@ class WebSocketLink extends Stream<Uint8List> implements Socket {
   void sendText(String text) =>
       _write(_encodeFrame(0x1, Uint8List.fromList(utf8.encode(text))));
 
+  void sendBytes(Uint8List bytes) => _write(_encodeFrame(0x2, bytes));
+
   void closeFromServer(int code) {
     _write(_encodeFrame(0x8, Uint8List.fromList([code >> 8, code & 0xff])));
     _shut();
@@ -76,6 +84,8 @@ class WebSocketLink extends Stream<Uint8List> implements Socket {
       switch (frame.opcode) {
         case 0x1:
           _peer.onText(utf8.decode(frame.payload));
+        case 0x2:
+          _peer.onBytes(frame.payload);
         case 0x8:
           // Echo the close, as a server does, and end the stream.
           _write(_encodeFrame(0x8, frame.payload));

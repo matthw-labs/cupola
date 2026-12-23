@@ -76,6 +76,11 @@ enum DecisionSource {
   /// Unraid's flagged slots and unread notifications at warning or alert.
   storage([ServiceKey.truenas, ServiceKey.unraid]),
 
+  /// What a Proxmox says is wrong with itself: a node the cluster lost, a
+  /// storage that is full or out of reach, a guest left half way, a backup
+  /// that failed and was not made up for.
+  hosts([ServiceKey.proxmox]),
+
   /// The \*arrs' own health checks that report an error, and Bazarr's health
   /// issues (every one of which stops it working).
   health([
@@ -158,6 +163,11 @@ enum DecisionKind {
   /// server's own page ([DashboardDecision.route]).
   storageAlert,
 
+  /// Something a virtualization host runs or keeps is wrong: a node out of
+  /// reach, a storage almost full, a failed backup. Action: its own page
+  /// ([DashboardDecision.route]).
+  hostFault,
+
   /// A connection that answered, with a refusal or a fault: a refused key, a
   /// gateway in the way, a server error. Action: the remedy its cause names
   /// (`Paste the key again`, `Check the password`), or Retry where asking
@@ -202,6 +212,7 @@ extension DecisionKindRank on DecisionKind {
     DecisionKind.stalledDownload ||
     DecisionKind.importBlocked ||
     DecisionKind.storageAlert ||
+    DecisionKind.hostFault ||
     DecisionKind.connectionFault ||
     DecisionKind.serviceHealth ||
     DecisionKind.failingIndexer ||
@@ -216,6 +227,7 @@ extension DecisionKindRank on DecisionKind {
     DecisionKind.failingIndexer ||
     DecisionKind.expiringCertificate ||
     DecisionKind.reportedProblems ||
+    DecisionKind.hostFault ||
     DecisionKind.storageAlert => true,
     DecisionKind.stalledDownload ||
     DecisionKind.importBlocked ||
@@ -395,6 +407,7 @@ bool _groups(DecisionKind kind) => switch (kind) {
   DecisionKind.stalledDownload || DecisionKind.importBlocked => true,
   DecisionKind.reportedProblems ||
   DecisionKind.storageAlert ||
+  DecisionKind.hostFault ||
   DecisionKind.connectionFault ||
   DecisionKind.serviceHealth ||
   DecisionKind.failingIndexer ||
@@ -505,6 +518,7 @@ String _groupTitle(DecisionKind kind, int count) => switch (kind) {
   DecisionKind.stalledDownload => '$count stuck downloads',
   // Never grouped: see [_groups]. Named anyway so the switch stays total.
   DecisionKind.storageAlert => '$count storage alerts',
+  DecisionKind.hostFault => '$count host faults',
   DecisionKind.connectionFault => '$count connections with a fault',
   DecisionKind.serviceHealth => '$count failing health checks',
   DecisionKind.failingIndexer => '$count failing indexers',
@@ -600,6 +614,7 @@ String decisionActionLabel(
         ? 'Manual import'
         : 'Open in ${target.title}',
   DecisionKind.storageAlert => 'Open alert',
+  DecisionKind.hostFault => 'Open in ${target?.title ?? 'the host'}',
   // The remedy the cause names, or Retry where the same request can still
   // succeed: the classification's words, never the row's own.
   DecisionKind.connectionFault => remedy ?? 'Retry',
@@ -632,6 +647,7 @@ String decisionUnavailableToast(DecisionKind kind, ServiceKey required) {
     DecisionKind.stalledDownload => 'open this transfer',
     DecisionKind.importBlocked => 'import these files',
     DecisionKind.storageAlert => 'open this alert',
+    DecisionKind.hostFault => 'open this fault',
     DecisionKind.connectionFault => 'fix this connection',
     DecisionKind.serviceHealth => 'open this check',
     DecisionKind.failingIndexer => 'test this indexer',
