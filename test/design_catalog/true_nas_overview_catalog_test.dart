@@ -230,8 +230,9 @@ List<Override> _overridesOf(_Nas nas) {
     ),
     truenasVirtInstancesProvider.overrideWith(
       nas.answers
-          ? (ref, type) async => type == 'VM' ? _vms : const []
-          : (ref, type) => Future<List<TrueNasVirtInstance>>.error(failure),
+          ? (ref, type) async =>
+                TrueNasVirtListing(type == 'VM' ? _vms : const [])
+          : (ref, type) => Future<TrueNasVirtListing>.error(failure),
     ),
     truenasDashboardMetricsProvider.overrideWith(
       nas.answers

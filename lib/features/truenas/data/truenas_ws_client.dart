@@ -181,6 +181,12 @@ List<TrueNasFieldError> _fieldErrorsIn(Object? extra) {
   return out;
 }
 
+/// A job TrueNAS ran and reported as failed or aborted, with the reason it
+/// gave: the server's own answer about the work, never a dropped connection.
+class TrueNasJobException extends TrueNasException {
+  const TrueNasJobException(super.message);
+}
+
 /// A call that was still waiting when the client was closed under it: its
 /// connection's settings changed and the provider let it go. Not TrueNAS
 /// failing ([isClosedClientFailure]).
@@ -674,7 +680,7 @@ class TrueNasWsClient {
         }
         if (state == 'FAILED' || state == 'ABORTED') {
           final error = job['error']?.toString();
-          throw TrueNasException(
+          throw TrueNasJobException(
             error?.isNotEmpty == true ? error! : 'Job $method $state',
           );
         }

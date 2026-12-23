@@ -120,10 +120,22 @@ TrueNasLine trueNasAppsLine(List<TrueNasApp> apps) {
 
 /// The virtual machines or the containers line, or null when there are none
 /// of that type: the Overview does not draw a line for a kind it does not run.
+///
+/// With one of the server's subsystems unread, the count is a floor and the
+/// line says so, rather than vouching for instances nobody saw.
 TrueNasLine? trueNasInstancesLine(
-  List<TrueNasVirtInstance> instances, {
+  TrueNasVirtListing listing, {
   required bool vms,
 }) {
+  final instances = listing.instances;
+  if (listing.isPartial) {
+    final running = instances.where((i) => i.isRunning).length;
+    return (
+      title: '$running+ ${vms ? 'virtual machines' : 'containers'} running',
+      detail: 'Some could not be read',
+      detailTone: StatusTone.warning,
+    );
+  }
   if (instances.isEmpty) return null;
   final total = instances.length;
   final running = instances.where((i) => i.isRunning).length;
@@ -134,6 +146,17 @@ TrueNasLine? trueNasInstancesLine(
   final title = '$running of $total $noun';
   if (off.isEmpty) {
     return (title: title, detail: 'All running', detailTone: null);
+  }
+  // A classic VM whose state TrueNAS could not read is not known to be off.
+  final unread = off.where((i) => i.isUnread && !i.isIncus).length;
+  if (unread > 0) {
+    return (
+      title: title,
+      detail: unread == 1
+          ? '1 has no known state'
+          : '$unread have no known state',
+      detailTone: null,
+    );
   }
   if (off.length == 1) {
     return (

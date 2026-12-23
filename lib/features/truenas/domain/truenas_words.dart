@@ -1,5 +1,6 @@
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/status/media_status.dart';
+import 'package:cupola/core/utils/dot_separator.dart';
 
 /// TrueNAS's own values, as the app says them.
 ///
@@ -48,12 +49,15 @@ TrueNasWord containerStateWord(String raw) => switch (_key(raw)) {
   _ => _state(trueNasSentenceCase(raw), null),
 };
 
-/// An Incus instance's `status` (`virt.instance.query`). A container or a VM
-/// that failed reads `Failed`, the fault the lexicon already carries.
+/// An instance's `status`: Incus's own (`virt.instance.query`), or the
+/// `status.state` of a classic VM or a container (`vm.query`,
+/// `container.query`), which say `SUSPENDED` where Incus says `FROZEN`. A
+/// container or a VM that failed reads `Failed`, the fault the lexicon already
+/// carries.
 TrueNasWord instanceStatusWord(String raw) => switch (_key(raw)) {
   'RUNNING' => _state('Running', StatusTone.success),
   'STOPPED' => _state(StateWord.stopped.label, StateWord.stopped.tone),
-  'FROZEN' => _state('Frozen', StateWord.stopped.tone),
+  'FROZEN' || 'SUSPENDED' => _state('Frozen', StateWord.stopped.tone),
   'STARTING' => _state('Starting', StatusTone.info),
   'STOPPING' || 'ABORTING' => _state('Stopping', StatusTone.info),
   'PENDING' => _state('Waiting', StatusTone.info),
@@ -67,6 +71,19 @@ String instanceTypeWord(String raw) => switch (_key(raw)) {
   'CONTAINER' => 'Container',
   _ => trueNasSentenceCase(raw),
 };
+
+/// How a classic VM's CPUs are laid out: `1 socket · 2 cores · 2 threads`,
+/// the cores of each socket and the threads of each core.
+String trueNasCpuLayout(({int sockets, int cores, int threads}) layout) {
+  // Unbroken, so a narrow row wraps between two counts and never inside one.
+  String count(int n, String one, String many) =>
+      '$n\u00A0${n == 1 ? one : many}';
+  return [
+    count(layout.sockets, 'socket', 'sockets'),
+    count(layout.cores, 'core', 'cores'),
+    count(layout.threads, 'thread', 'threads'),
+  ].join(dotSeparator);
+}
 
 /// A system service's `state` (`service.query`).
 TrueNasWord serviceStateWord(String raw) => switch (_key(raw)) {

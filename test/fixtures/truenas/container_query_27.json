@@ -1,0 +1,62 @@
+[
+  {
+    "id": 1,
+    "uuid": "5f0c6f0e-7f0b-4a53-9a8e-0c5a2f6f7b11",
+    "name": "web",
+    "description": "",
+    "cpuset": null,
+    "memory": 2048,
+    "autostart": true,
+    "time": "LOCAL",
+    "shutdown_timeout": 90,
+    "dataset": "tank/.truenas_containers/containers/web",
+    "init": "/sbin/init",
+    "devices": [
+      {
+        "id": 1,
+        "container": 1,
+        "attributes": {
+          "dtype": "NIC",
+          "type": "VIRTIO",
+          "nic_attach": "truenasbr0",
+          "mac": null,
+          "trust_guest_rx_filters": false
+        }
+      },
+      {
+        "id": 2,
+        "container": 1,
+        "attributes": {
+          "dtype": "FILESYSTEM",
+          "source": "/mnt/tank/media",
+          "target": "/media"
+        }
+      },
+      {
+        "id": 3,
+        "container": 1,
+        "attributes": {
+          "dtype": "GPU",
+          "gpu_type": "INTEL",
+          "pci_address": "0000:00:02.0"
+        }
+      }
+    ],
+    "status": { "state": "RUNNING", "pid": 5151, "domain_state": "RUNNING" }
+  },
+  {
+    "id": 2,
+    "uuid": "0d2b0f5a-2d1c-4a86-8c55-7f1f0b9d5e22",
+    "name": "dns",
+    "description": "",
+    "cpuset": null,
+    "memory": null,
+    "autostart": false,
+    "time": "LOCAL",
+    "shutdown_timeout": 90,
+    "dataset": "tank/.truenas_containers/containers/dns",
+    "init": "/sbin/init",
+    "devices": [],
+    "status": { "state": "STOPPED", "pid": null, "domain_state": "SHUTOFF" }
+  }
+]

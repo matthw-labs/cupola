@@ -363,7 +363,7 @@ void main() {
             (ref) => Completer<List<TrueNasApp>>().future,
           ),
           truenasVirtInstancesProvider.overrideWith(
-            (ref, type) => Completer<List<TrueNasVirtInstance>>().future,
+            (ref, type) => Completer<TrueNasVirtListing>().future,
           ),
           truenasDashboardMetricsProvider.overrideWith(
             (ref) => Completer<TrueNasDashboardMetrics>().future,

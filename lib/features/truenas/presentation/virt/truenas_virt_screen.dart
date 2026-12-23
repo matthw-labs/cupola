@@ -9,18 +9,22 @@ import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/capability/connection_capability.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/core/widgets/app_empty_state.dart';
+import 'package:cupola/core/widgets/inline_error_retry.dart';
 import 'package:cupola/core/widgets/pressable_scale.dart';
 import 'package:cupola/core/widgets/selection_pills.dart';
 import 'package:cupola/features/qbittorrent/domain/models/parse_utils.dart';
+import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/truenas/domain/models/virt_instance.dart';
 import 'package:cupola/features/truenas/domain/truenas_version.dart';
+import 'package:cupola/features/truenas/domain/truenas_words.dart';
 import 'package:cupola/features/truenas/presentation/truenas_actions.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 import 'package:cupola/features/truenas/presentation/virt/truenas_virt_actions.dart';
@@ -31,22 +35,23 @@ import 'package:cupola/features/truenas/presentation/truenas_capability.dart';
 import 'package:cupola/features/truenas/domain/truenas_capability.dart';
 import 'package:cupola/features/services/presentation/service_tab_well.dart';
 
-/// The two things Incus runs, and the only axis this section has.
+/// The two things TrueNAS runs, and the only axis this section has.
 enum TrueNasVirtKind {
-  container('CONTAINER', 'Containers', 'container'),
-  vm('VM', 'VMs', 'VM');
+  container('CONTAINER', 'Containers', 'container', 'containers'),
+  vm('VM', 'VMs', 'VM', 'VMs');
 
-  const TrueNasVirtKind(this.wire, this.label, this.singular);
+  const TrueNasVirtKind(this.wire, this.label, this.singular, this.plural);
 
-  /// The value `virt.instance.query` filters on, and the string the instance
-  /// providers and the create flow are keyed by.
+  /// The type Incus gives its instances, and the string the instance providers
+  /// and the create flow are keyed by.
   final String wire;
 
   /// The pill's label.
   final String label;
 
-  /// For sentences: "No containers yet", "Delete this VM".
+  /// For sentences: "New container", "No VMs yet".
   final String singular;
+  final String plural;
 
   static TrueNasVirtKind fromWire(String? raw) => raw?.toUpperCase() == 'VM'
       ? TrueNasVirtKind.vm
@@ -61,14 +66,11 @@ enum TrueNasVirtKind {
 /// ten rows where the design draws nine (decision 36). They are one section with
 /// a `Containers | VMs` selector now.
 ///
-/// The other half of decision 36: **Incus instances only**. This screen used to
-/// also list legacy KVM VMs out of `vm.query` and route their lifecycle calls to
-/// the `vm.*` RPCs. And, because those VMs do not need an Incus storage pool,
-/// the VM door deliberately *bypassed* the readiness gate, so it was the one
-/// place in the console that could show instances the rest of the section could
-/// not act on. TrueNAS 25.04 is this client's minimum anyway (the JSON-RPC
-/// transport it speaks arrived with it), so below that the section says so and
-/// offers nothing rather than half-working.
+/// Decision 36 also kept the section to Incus, on the premise that Incus was
+/// what 25.04 had. It was, until 25.04.2 brought the classic VMs back and made
+/// them the only ones TrueNAS creates; 27 drops Incus altogether. So a page
+/// shows what each subsystem the server has answers (`TrueNasVirtSource`), and
+/// the Incus storage pool gates only what needs it: Incus's own instances.
 class TrueNasVirtScreen extends ConsumerStatefulWidget {
   const TrueNasVirtScreen({super.key, required this.type});
 
@@ -86,29 +88,32 @@ class _TrueNasVirtScreenState extends ConsumerState<TrueNasVirtScreen> {
   @override
   Widget build(BuildContext context) {
     final version = ref.watch(truenasVersionProvider);
-    final global = ref.watch(truenasVirtGlobalProvider);
     // Under a tab root the views bar chooses the kind, and the router rebuilds
     // this screen with the new `type` on the same State: a hosted screen reads
     // `type` on every build, and draws no pills of its own. Unhosted, the pills
     // choose the kind as they always did.
     final hosted = TrueNasTabHost.maybeOf(context) != null;
     final kind = hosted ? TrueNasVirtKind.fromWire(widget.type) : _kind;
+    final creates = _creates(kind, version.asData?.value);
+    final areas = _areas(kind, creates: creates);
 
     return TrueNasSectionScaffold(
       title: 'Virtualization',
-      capabilityAreas: {TrueNasCapabilityArea.virt.key},
+      capabilityAreas: areas.isEmpty ? null : areas,
       // Gated at the tap that opens the form, never after it is filled.
-      floatingActionButton: trueNasGatedButton(
-        ref: ref,
-        area: TrueNasCapabilityArea.virt.key,
-        verbPhrase: 'create instances',
-        onTap: () => createInstanceFlow(context, ref, type: kind.wire),
-        builder: (context, onPressed, annotate) => FloatingActionButton(
-          onPressed: onPressed,
-          tooltip: 'New ${kind.singular}',
-          child: annotate(const Icon(Symbols.add_rounded)),
-        ),
-      ),
+      floatingActionButton: !creates
+          ? null
+          : trueNasGatedButton(
+              ref: ref,
+              area: TrueNasCapabilityArea.virt.key,
+              verbPhrase: 'create instances',
+              onTap: () => createInstanceFlow(context, ref, type: kind.wire),
+              builder: (context, onPressed, annotate) => FloatingActionButton(
+                onPressed: onPressed,
+                tooltip: 'New ${kind.singular}',
+                child: annotate(const Icon(Symbols.add_rounded)),
+              ),
+            ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -123,33 +128,60 @@ class _TrueNasVirtScreenState extends ConsumerState<TrueNasVirtScreen> {
               ),
             ),
           Expanded(
-            child: TrueNasAsyncBody(
-              value: global,
-              onRetry: () {
-                ref.invalidate(truenasVirtGlobalProvider);
-                ref.invalidate(truenasVirtInstancesProvider(kind.wire));
-              },
-              data: (cfg) =>
-                  _VirtPane(kind: kind, config: cfg, version: version),
-            ),
+            child: _VirtPane(kind: kind, creates: creates, version: version),
           ),
         ],
       ),
     );
   }
+
+  /// Whether this server makes the [kind] from Cupola's form, which is an
+  /// Incus one. Incus makes VMs only before 25.04.2, so the button is there
+  /// for a server known to be older and for no other: from there on it could
+  /// only be refused. It makes containers for as long as there is an Incus.
+  bool _creates(TrueNasVirtKind kind, TrueNasVersion? version) =>
+      switch (kind) {
+        TrueNasVirtKind.container => !_incusIsGone(ref),
+        TrueNasVirtKind.vm =>
+          version != null && version < const TrueNasVersion(25, 4, 2),
+      };
+
+  /// What this page writes, for its banner: the areas of the instances it
+  /// draws, and Incus's while it can make one.
+  Set<String> _areas(TrueNasVirtKind kind, {required bool creates}) {
+    if (kind == TrueNasVirtKind.container) {
+      return {
+        creates
+            ? TrueNasCapabilityArea.virt.key
+            : TrueNasCapabilityArea.container.key,
+      };
+    }
+    final listing = ref.watch(truenasVirtInstancesProvider(kind.wire)).value;
+    return {
+      if (creates) TrueNasCapabilityArea.virt.key,
+      for (final instance in listing?.instances ?? const <Never>[])
+        instance.source.area.key,
+    };
+  }
 }
 
-/// What the section can show once `virt.global.config` has answered: the
-/// version floor first, then the storage-pool gate, then the instances.
+/// Whether the server answered that it has no Incus (27 and later).
+bool _incusIsGone(WidgetRef ref) {
+  final global = ref.watch(truenasVirtGlobalProvider);
+  return global.hasValue && global.value == null;
+}
+
+/// What the section can show: the version floor first, then the instances, with
+/// Incus's storage pool asked about only where Incus is what would hold them.
 class _VirtPane extends ConsumerWidget {
   const _VirtPane({
     required this.kind,
-    required this.config,
+    required this.creates,
     required this.version,
   });
 
   final TrueNasVirtKind kind;
-  final TrueNasVirtGlobalConfig config;
+  final bool creates;
   final AsyncValue<TrueNasVersion?> version;
 
   @override
@@ -177,68 +209,157 @@ class _VirtPane extends ConsumerWidget {
       );
     }
 
-    if (!config.isReady) {
-      return ListView(
-        children: const [
-          Padding(
-            padding: EdgeInsets.only(top: AppSpacing.x3l),
-            child: AppEmptyState(
-              icon: Symbols.settings_suggest_rounded,
-              title: 'Virtualization is not set up on this TrueNAS',
-              message:
-                  'Choose a storage pool for instances in the '
-                  'TrueNAS web UI (Virtualization) to get started.',
-            ),
-          ),
-        ],
-      );
+    if (kind == TrueNasVirtKind.container) {
+      return _incusIsGone(ref)
+          ? _InstancePage(kind: kind, creates: creates)
+          : _IncusGate(
+              kind: kind,
+              child: _InstancePage(kind: kind, creates: creates),
+            );
     }
+    return _InstancePage(kind: kind, creates: creates);
+  }
+}
 
-    return _InstanceList(kind: kind);
+/// Holds [child] back until Incus has a storage pool, and says so while it has
+/// none.
+class _IncusGate extends ConsumerWidget {
+  const _IncusGate({required this.kind, required this.child});
+
+  final TrueNasVirtKind kind;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return TrueNasAsyncBody(
+      value: ref.watch(truenasVirtGlobalProvider),
+      onRetry: () {
+        ref.invalidate(truenasVirtGlobalProvider);
+        ref.invalidate(truenasVirtInstancesProvider(kind.wire));
+      },
+      data: (config) => config == null || config.isReady
+          ? child
+          : ListView(
+              children: const [
+                Padding(
+                  padding: EdgeInsets.only(top: AppSpacing.x3l),
+                  child: AppEmptyState(
+                    icon: Symbols.settings_suggest_rounded,
+                    title: 'Virtualization is not set up on this TrueNAS',
+                    message:
+                        'Choose a storage pool for instances in the '
+                        'TrueNAS web UI (Virtualization) to get started.',
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+/// The instances of a kind, once read.
+class _InstancePage extends ConsumerWidget {
+  const _InstancePage({required this.kind, required this.creates});
+
+  final TrueNasVirtKind kind;
+  final bool creates;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return TrueNasAsyncBody(
+      value: ref.watch(truenasVirtInstancesProvider(kind.wire)),
+      onRetry: () => ref.invalidate(truenasVirtInstancesProvider(kind.wire)),
+      data: (listing) {
+        final list = _InstanceList(
+          kind: kind,
+          listing: listing,
+          creates: creates,
+        );
+        // No VM, on a server where only Incus could hold one: whether it has
+        // a pool to hold it in is then the first thing to say.
+        final onlyIncus =
+            kind == TrueNasVirtKind.vm &&
+            listing.instances.isEmpty &&
+            !listing.sources.contains(TrueNasVirtSource.vm);
+        return onlyIncus ? _IncusGate(kind: kind, child: list) : list;
+      },
+    );
   }
 }
 
 class _InstanceList extends ConsumerWidget {
-  const _InstanceList({required this.kind});
+  const _InstanceList({
+    required this.kind,
+    required this.listing,
+    required this.creates,
+  });
 
   final TrueNasVirtKind kind;
+  final TrueNasVirtListing listing;
+  final bool creates;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final instances = ref.watch(truenasVirtInstancesProvider(kind.wire));
+    final list = listing.instances;
+    final noun = kind.plural;
+    // Two subsystems on one page: the Incus ones say so, since TrueNAS keeps
+    // them on another page of its own and no longer starts them at boot.
+    final mixed = {for (final instance in list) instance.source}.length > 1;
 
-    return TrueNasAsyncBody(
-      value: instances,
-      onRetry: () => ref.invalidate(truenasVirtInstancesProvider(kind.wire)),
-      data: (list) => ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.gutter + ServiceTabWell.insetOf(context),
-          AppSpacing.l,
-          AppSpacing.gutter + ServiceTabWell.insetOf(context),
-          FloatingNavBarMetrics.getScrollViewBottomPadding(context),
-        ),
-        children: [
-          if (kind == TrueNasVirtKind.container)
-            const Padding(
-              padding: EdgeInsets.only(bottom: AppSpacing.m),
-              child: _ExperimentalNote(),
-            ),
-          if (list.isEmpty)
-            AppCard.surfaceOutlined(
-              child: Text(
-                'No ${kind.label.toLowerCase()} yet.',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            )
-          else
-            for (final instance in list)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.m),
-                child: _InstanceCard(instance: instance, kind: kind),
-              ),
-        ],
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.gutter + ServiceTabWell.insetOf(context),
+        AppSpacing.l,
+        AppSpacing.gutter + ServiceTabWell.insetOf(context),
+        FloatingNavBarMetrics.getScrollViewBottomPadding(context),
       ),
+      children: [
+        // TrueNAS's own word for Incus containers. From 27 they are another
+        // subsystem, and fully supported.
+        if (kind == TrueNasVirtKind.container &&
+            listing.sources.contains(TrueNasVirtSource.incus))
+          const Padding(
+            padding: EdgeInsets.only(bottom: AppSpacing.m),
+            child: _ExperimentalNote(),
+          ),
+        for (final error in listing.missed.values)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.m),
+            child: InlineErrorRetry.flush(
+              message: sectionFailureMessage(
+                ServiceKey.truenas,
+                error,
+                consequence: 'some $noun are not shown',
+              ),
+              error: error,
+              service: ServiceKey.truenas,
+              instanceId: capabilityConnectionId(ref, ServiceKey.truenas),
+              onRetry: () =>
+                  ref.invalidate(truenasVirtInstancesProvider(kind.wire)),
+            ),
+          ),
+        if (list.isEmpty && !listing.isPartial)
+          AppCard.surfaceOutlined(
+            child: Text(
+              creates
+                  ? 'No $noun yet.'
+                  : 'No $noun yet. New ones are made in the TrueNAS web UI.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          )
+        else
+          for (final instance in list)
+            Padding(
+              key: ValueKey(instance.id),
+              padding: const EdgeInsets.only(bottom: AppSpacing.m),
+              child: _InstanceCard(
+                instance: instance,
+                kind: kind,
+                namesIncus: mixed,
+              ),
+            ),
+      ],
     );
   }
 }
@@ -289,10 +410,17 @@ class _ExperimentalNote extends StatelessWidget {
 }
 
 class _InstanceCard extends ConsumerWidget {
-  const _InstanceCard({required this.instance, required this.kind});
+  const _InstanceCard({
+    required this.instance,
+    required this.kind,
+    this.namesIncus = false,
+  });
 
   final TrueNasVirtInstance instance;
   final TrueNasVirtKind kind;
+
+  /// Whether an Incus instance says it is one.
+  final bool namesIncus;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -300,10 +428,18 @@ class _InstanceCard extends ConsumerWidget {
     final route = kind == TrueNasVirtKind.vm
         ? ServiceRoutes.truenasVm(instance.id)
         : ServiceRoutes.truenasContainer(instance.id);
+    final incus = instance.isIncus;
+    final doing = trueNasVirtDoingOf(ref, instance);
     final specs = <String>[
+      // The dot says running or not. Anything else needs its word.
+      if (doing != null)
+        doing.label
+      else if (!incus && (instance.isSuspended || instance.isUnread))
+        instanceStatusWord(instance.status).label,
       if (instance.cpuCount != null) '${instance.cpuCount} vCPU',
       if (instance.memoryBytes != null) formatSize(instance.memoryBytes!),
       if (instance.image != null) instance.image!,
+      if (incus && namesIncus) 'Incus',
     ];
 
     return PressableScale(
@@ -311,7 +447,7 @@ class _InstanceCard extends ConsumerWidget {
       child: AppCard.surfaceOutlined(
         child: Row(
           children: [
-            _StatusDot(running: instance.isRunning),
+            _StatusDot(running: instance.isRunning, waiting: doing != null),
             const SizedBox(width: AppSpacing.l),
             Expanded(
               child: Column(
@@ -404,7 +540,10 @@ class _AutostartBadge extends StatelessWidget {
 
 class _StatusDot extends StatelessWidget {
   final bool running;
-  const _StatusDot({required this.running});
+
+  /// On its way to another state.
+  final bool waiting;
+  const _StatusDot({required this.running, this.waiting = false});
 
   @override
   Widget build(BuildContext context) {
@@ -418,11 +557,24 @@ class _StatusDot extends StatelessWidget {
         // stopped it (decision 15). Neutral, and only running is green.
         color: statusToneColor(
           colorScheme,
-          running ? StatusTone.success : StatusTone.neutral,
+          waiting
+              ? StatusTone.info
+              : running
+              ? StatusTone.success
+              : StatusTone.neutral,
         ),
       ),
     );
   }
+}
+
+/// The command under way on [instance], if any.
+TrueNasVirtDoing? trueNasVirtDoingOf(
+  WidgetRef ref,
+  TrueNasVirtInstance instance,
+) {
+  final key = (capabilityConnectionId(ref, ServiceKey.truenas), instance.id);
+  return ref.watch(truenasVirtDoingProvider.select((doing) => doing[key]));
 }
 
 /// Start/stop/restart control shared by list cards and the detail screen.
@@ -437,10 +589,26 @@ class VirtLifecycleButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final api = ref.read(truenasVirtApiProvider);
-    void invalidate() {
-      ref.invalidate(truenasVirtInstancesProvider(type));
-      ref.invalidate(truenasVirtInstanceProvider(instance.id));
+    final area = instance.source.area.key;
+    final noun = switch (instance.source) {
+      TrueNasVirtSource.incus => 'instances',
+      TrueNasVirtSource.vm => 'VMs',
+      TrueNasVirtSource.container => 'containers',
+    };
+
+    if (trueNasVirtDoingOf(ref, instance) case final doing?) {
+      return SizedBox.square(
+        dimension: kMinInteractiveDimension,
+        child: Center(
+          child: SizedBox.square(
+            dimension: DesignTokens.sizeIconS,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              semanticsLabel: '${doing.label} ${instance.name}',
+            ),
+          ),
+        ),
+      );
     }
 
     if (instance.isRunning) {
@@ -454,8 +622,8 @@ class VirtLifecycleButton extends ConsumerWidget {
           if (!trueNasWriteAllowed(
             context,
             ref,
-            area: TrueNasCapabilityArea.virt.key,
-            verbPhrase: 'stop or restart instances',
+            area: area,
+            verbPhrase: 'stop or restart $noun',
           )) {
             return;
           }
@@ -464,60 +632,106 @@ class VirtLifecycleButton extends ConsumerWidget {
             context,
             name: instance.name,
             restart: restart,
+            turnsOff: instance.source != TrueNasVirtSource.incus,
           );
           if (!confirmed || !context.mounted) return;
-          await runTrueNasAction(
+          final api = ref.read(truenasVirtApiProvider);
+          await _command(
             context,
             ref,
-            action: () => value == 'restart'
-                ? api.restart(instance.id)
-                : api.stop(instance.id),
-            successMessage: value == 'restart' ? 'Restarting' : 'Stopping',
-            failureMessage: value == 'restart'
+            restart ? TrueNasVirtDoing.restarting : TrueNasVirtDoing.stopping,
+            action: () =>
+                restart ? api.restart(instance.id) : api.stop(instance.id),
+            asked: restart ? 'Restarting' : 'Stopping',
+            done: restart ? 'Restarted' : 'Stopped',
+            failure: restart
                 ? 'Could not restart ${instance.name}'
                 : 'Could not stop ${instance.name}',
-          ).then((_) => invalidate());
+          );
         },
         // Never `enabled: false`: a disabled item drops off the screen
         // reader's path, taking the explanation with it.
         itemBuilder: (context) => [
           PopupMenuItem(
             value: 'stop',
-            child: trueNasGatedMenuLabel(
-              ref: ref,
-              area: TrueNasCapabilityArea.virt.key,
-              text: 'Stop',
-            ),
+            child: trueNasGatedMenuLabel(ref: ref, area: area, text: 'Stop'),
           ),
           PopupMenuItem(
             value: 'restart',
-            child: trueNasGatedMenuLabel(
-              ref: ref,
-              area: TrueNasCapabilityArea.virt.key,
-              text: 'Restart',
-            ),
+            child: trueNasGatedMenuLabel(ref: ref, area: area, text: 'Restart'),
           ),
         ],
       );
     }
+
+    // A suspended container has no method that wakes it, and one that would
+    // only be refused is not offered. A suspended VM has one, not `start`.
+    final wakes = instance.isSuspended && !instance.isIncus;
+    if (wakes && instance.source == TrueNasVirtSource.container) {
+      return const SizedBox.shrink();
+    }
+    final verb = wakes ? 'Resume' : 'Start';
     return trueNasGatedIcon(
       ref: ref,
-      area: TrueNasCapabilityArea.virt.key,
-      verbPhrase: 'start instances',
+      area: area,
+      verbPhrase: 'start $noun',
       icon: const Icon(
         Symbols.play_arrow_rounded,
         fill: 1,
         size: DesignTokens.sizeIcon,
       ),
       color: statusToneColor(Theme.of(context).colorScheme, StatusTone.success),
-      tooltip: 'Start ${instance.name}',
-      onTap: () => runTrueNasAction(
+      tooltip: '$verb ${instance.name}',
+      onTap: () {
+        final api = ref.read(truenasVirtApiProvider);
+        _command(
+          context,
+          ref,
+          TrueNasVirtDoing.starting,
+          action: () =>
+              wakes ? api.resume(instance.id) : api.start(instance.id),
+          asked: 'Starting ${instance.name}',
+          done: 'Started',
+          failure: instance.isIncus
+              ? 'Could not start'
+              : 'Could not ${verb.toLowerCase()} ${instance.name}',
+        );
+      },
+    );
+  }
+
+  /// Runs one command and reads the instance again, whatever came of it.
+  ///
+  /// Outside Incus the answer comes when the guest has done it, so the wait is
+  /// drawn ([truenasVirtDoingProvider]) and the outcome is said as [done].
+  /// Incus keeps the words it always had, in the present tense ([asked]).
+  Future<void> _command(
+    BuildContext context,
+    WidgetRef ref,
+    TrueNasVirtDoing doing, {
+    required Future<void> Function() action,
+    required String asked,
+    required String done,
+    required String failure,
+  }) async {
+    // Taken now: the wait can outlive the page, and `ref` does not.
+    final container = ProviderScope.containerOf(context, listen: false);
+    final connectionId = readTrueNasConnectionId(ref);
+    final underWay = container.read(truenasVirtDoingProvider.notifier);
+    if (!instance.isIncus) underWay.begin(connectionId, instance.id, doing);
+    try {
+      await runTrueNasAction(
         context,
         ref,
-        action: () => api.start(instance.id),
-        successMessage: 'Starting ${instance.name}',
-        failureMessage: 'Could not start',
-      ).then((_) => invalidate()),
-    );
+        action: action,
+        successMessage: instance.isIncus ? asked : '$done ${instance.name}',
+        failureMessage: failure,
+        connectionId: connectionId,
+      );
+    } finally {
+      if (!instance.isIncus) underWay.end(connectionId, instance.id);
+      container.invalidate(truenasVirtInstancesProvider(type));
+      container.invalidate(truenasVirtInstanceProvider(instance.id));
+    }
   }
 }

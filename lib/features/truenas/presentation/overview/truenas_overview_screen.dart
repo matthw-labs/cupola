@@ -290,10 +290,10 @@ class _RunningSection extends ConsumerWidget {
     final apps = ref.watch(truenasAppsProvider).whenDataKept(trueNasAppsLine);
     final vms = ref
         .watch(truenasVirtInstancesProvider('VM'))
-        .whenDataKept((list) => trueNasInstancesLine(list, vms: true));
+        .whenDataKept((listing) => trueNasInstancesLine(listing, vms: true));
     final containers = ref
         .watch(truenasVirtInstancesProvider('CONTAINER'))
-        .whenDataKept((list) => trueNasInstancesLine(list, vms: false));
+        .whenDataKept((listing) => trueNasInstancesLine(listing, vms: false));
     final services = ref
         .watch(truenasDashboardProvider)
         .whenDataKept((dashboard) => trueNasServicesLine(dashboard.services));

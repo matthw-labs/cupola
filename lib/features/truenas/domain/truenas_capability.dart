@@ -9,7 +9,8 @@
 /// "any of these names is present" is a sound check.
 ///
 /// Role names come from each method's `@api_method(roles=…)` and its service's
-/// `role_prefix`, read at TS-25.04.0 and TS-25.10.0.
+/// `role_prefix`, read at TS-25.04.0 and TS-25.10.0; the virtualization ones
+/// also at TS-25.04.2.6, TS-25.10.10 and TS-27.0.1.
 library;
 
 import 'package:cupola/features/truenas/domain/models/data_protection.dart';
@@ -90,6 +91,13 @@ enum TrueNasCapabilityArea {
   /// `virt.instance.create` / `delete` / `restart` / `start` / `stop`. Absent
   /// in STIG mode.
   virt({'VIRT_INSTANCE_WRITE'}),
+
+  /// `vm.start` / `stop` / `restart` / `resume`: the classic virtual machines,
+  /// whose role is not the Incus one. Absent in STIG mode.
+  vm({'VM_WRITE'}),
+
+  /// `container.start` / `stop` / `delete`, from 27. Absent in STIG mode.
+  container({'CONTAINER_WRITE'}),
 
   /// `system.general.update`.
   systemGeneral({'SYSTEM_GENERAL_WRITE'}),

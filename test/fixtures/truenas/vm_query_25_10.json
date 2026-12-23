@@ -1,0 +1,106 @@
+[
+  {
+    "id": 1,
+    "name": "HAOS",
+    "description": "Home automation",
+    "vcpus": 1,
+    "cores": 2,
+    "threads": 2,
+    "memory": 4096,
+    "min_memory": null,
+    "autostart": true,
+    "shutdown_timeout": 90,
+    "bootloader": "UEFI",
+    "display_available": true,
+    "devices": [
+      {
+        "id": 1,
+        "vm": 1,
+        "order": 1000,
+        "attributes": {
+          "dtype": "DISK",
+          "path": "/dev/zvol/tank/vms/haos",
+          "type": "VIRTIO",
+          "iotype": "THREADS",
+          "serial": "Vt3QxN1c"
+        }
+      },
+      {
+        "id": 2,
+        "vm": 1,
+        "order": 1002,
+        "attributes": {
+          "dtype": "NIC",
+          "type": "VIRTIO",
+          "nic_attach": "br0",
+          "mac": "00:a0:98:12:34:56",
+          "trust_guest_rx_filters": false
+        }
+      },
+      {
+        "id": 3,
+        "vm": 1,
+        "order": 1003,
+        "attributes": {
+          "dtype": "USB",
+          "controller_type": "nec-xhci",
+          "device": null,
+          "usb": { "vendor_id": "0x10c4", "product_id": "0xea60" }
+        }
+      },
+      {
+        "id": 4,
+        "vm": 1,
+        "order": 1004,
+        "attributes": {
+          "dtype": "DISPLAY",
+          "type": "SPICE",
+          "resolution": "1024x768",
+          "port": 5900,
+          "web_port": 5901,
+          "bind": "0.0.0.0",
+          "web": true,
+          "wait": false,
+          "password": "********"
+        }
+      }
+    ],
+    "status": { "state": "RUNNING", "pid": 4242, "domain_state": "RUNNING" }
+  },
+  {
+    "id": 2,
+    "name": "win11",
+    "description": "",
+    "vcpus": 1,
+    "cores": 1,
+    "threads": 1,
+    "memory": 8192,
+    "min_memory": null,
+    "autostart": false,
+    "shutdown_timeout": 90,
+    "bootloader": "UEFI",
+    "display_available": false,
+    "devices": [
+      {
+        "id": 5,
+        "vm": 2,
+        "order": 1000,
+        "attributes": {
+          "dtype": "RAW",
+          "path": "/mnt/tank/vms/win11.img",
+          "type": "AHCI",
+          "size": 68719476736,
+          "boot": true,
+          "exists": true
+        }
+      },
+      {
+        "id": 6,
+        "vm": 2,
+        "order": 1001,
+        "attributes": { "dtype": "CDROM", "path": "/mnt/tank/iso/win11.iso" }
+      }
+    ],
+    "status": { "state": "STOPPED", "pid": null, "domain_state": "SHUTOFF" }
+  }
+]

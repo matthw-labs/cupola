@@ -30,6 +30,12 @@
   browser, or open a file, and the add form of your download client comes up filled in,
   over the page you were on. With more than one client we ask which. Nothing is added
   until you say so. On Android, iPhone, iPad and Mac.
+- **Your TrueNAS virtual machines, all of them.** The VMs you make in TrueNAS 25.04.2 and
+  later were missing from Cupola, which only read the older Incus ones. Both are in one
+  list now: start, stop and restart them, and open one for its CPUs, memory, disks and
+  autostart. If a VM ignores a stop, we say it is still running.
+- **TrueNAS 27.** Its containers are listed, started, stopped, restarted and deleted from
+  Cupola, and your key's permissions are read by that release's rules.
 - **Bookshelf connects through the Readarr entry.** Use its address and API key there, and
   author pages no longer call it retired.
 
