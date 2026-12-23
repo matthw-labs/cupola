@@ -17,6 +17,15 @@ void main() {
       expect(v.toString(), '25.10');
     });
 
+    test('parses the plain minor releases take from 26 on', () {
+      final v = TrueNasVersion.parse('TrueNAS-27.0.1')!;
+      expect((v.year, v.month, v.patch), (27, 0, 1));
+      expect(v.toString(), '27.0.1');
+      expect(TrueNasVersion.parse('27.0.0').toString(), '27.0');
+      expect(v >= const TrueNasVersion(25, 10), isTrue);
+      expect(v.isSupported, isTrue);
+    });
+
     test('returns null when no version is present', () {
       expect(TrueNasVersion.parse('unknown'), isNull);
       expect(TrueNasVersion.parse(null), isNull);
