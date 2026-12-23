@@ -327,6 +327,7 @@ final class RoleGate {
       ServiceKey.deluge ||
       ServiceKey.bazarr ||
       ServiceKey.truenas ||
+      ServiceKey.proxmox ||
       ServiceKey.dockge ||
       ServiceKey.portainer ||
       ServiceKey.dockhand ||

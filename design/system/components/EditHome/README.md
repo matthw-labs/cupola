@@ -20,7 +20,7 @@ the page it was opened from (`MediaBackPlate`).
   reorder and hide, nothing else is added.
 - **Modules, in order**: one row per module, Needs you first by default, its handle (`drag_indicator`, 44pt), its name in
   the row role and its line in `meta`, its switch. Needs you has no switch: it can be moved, never hidden. A switched-off module's words dim to half. While none of the services that feed a module
-  is set up, its line says what it needs instead (`Needs Tracearr`, `Needs TrueNAS or Unraid`, `Needs Seerr`). Tracearr
+  is set up, its line says what it needs instead (`Needs Tracearr`, `Needs TrueNAS, Unraid or Proxmox VE`, `Needs Seerr`). Tracearr
   Live, Stack health, Storage and Discover shelf start off. Held, the handle drags the row; tapped, it
   lifts the row (`fillQuiet`) and its switch gives way to two 44pt arrows, the one at the end of the order dimmed.
   Dragging, arrows and screen-reader moves preserve the same saved order in either direction.

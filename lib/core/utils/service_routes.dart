@@ -60,6 +60,7 @@ class ServiceRoutes {
   static const qbittorrent = '$stack/qbittorrent';
   static const bazarr = '$stack/bazarr';
   static const truenas = '$stack/truenas';
+  static const proxmox = '$stack/proxmox';
   static const dockge = '$stack/dockge';
   static const prowlarr = '$stack/prowlarr';
   static const readarr = '$stack/readarr';
@@ -415,6 +416,33 @@ class ServiceRoutes {
   /// (`?container=<id>`): the id is a query value, never a path segment.
   static String truenasAppLogs(String name, String containerId) =>
       _withQuery('$_truenasAppBase/$name/logs', {'container': containerId});
+
+  // ── Proxmox VE ────────────────────────────────────────────────────────────
+  //
+  // Its four things travel in the query, as a TrueNAS disk does: a storage's
+  // name can hold what a path cannot, and a task's id is full of colons.
+
+  static const proxmoxOverview = '$proxmox/overview';
+  static const proxmoxGuests = '$proxmox/guests';
+  static const proxmoxStorage = '$proxmox/storage';
+  static const proxmoxBackups = '$proxmox/backups';
+  static const proxmoxTasks = '$proxmox/tasks';
+  static const proxmoxSystem = '$proxmox/system';
+
+  /// A VM's or a container's page. By its number alone, which is one across the
+  /// cluster: the node it is on changes when it migrates.
+  static String proxmoxGuest(int vmid) =>
+      _withQuery('$proxmoxGuests/guest', {'id': '$vmid'});
+
+  /// A storage as one node sees it.
+  static String proxmoxStore(String name, {required String node}) =>
+      _withQuery('$proxmoxStorage/store', {'name': name, 'node': node});
+
+  static String proxmoxTask(String upid) =>
+      _withQuery('$proxmoxTasks/task', {'upid': upid});
+
+  static String proxmoxNode(String name) =>
+      _withQuery('$proxmoxSystem/node', {'name': name});
 
   /// A System sub-section, e.g. `/stack/truenas/system/network`.
   static String truenasSystemSection(String section) =>

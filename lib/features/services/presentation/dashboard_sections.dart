@@ -413,6 +413,12 @@ Future<void> runDecision(
       await bringUnderLens(ref, decision.service, decision.instanceId);
       if (!context.mounted) return;
       context.go(decision.route ?? ServiceRoutes.truenasOverview);
+    case DecisionKind.hostFault:
+      // The guest, the node, the storage or the task it is about, on the
+      // Proxmox that has it: those pages read the lens.
+      await bringUnderLens(ref, decision.service, decision.instanceId);
+      if (!context.mounted) return;
+      context.go(decision.route ?? ServiceRoutes.forService(decision.service));
     case DecisionKind.serviceHealth:
       // The \*arr's own status page, in the browser: a health check is
       // fixed in the \*arr's settings, which this app does not carry.

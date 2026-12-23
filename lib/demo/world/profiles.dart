@@ -177,6 +177,18 @@ abstract final class WorldConnections {
     ServiceKey.arcane,
     WorldHosts.arcane,
   );
+
+  /// The Proxmox cluster, with the token its setup page tells to make: in no
+  /// profile, the demo holds it.
+  static final proxmox = ProfileConnection(
+    ServiceInstance(
+      id: WorldIds.proxmox,
+      service: ServiceKey.proxmox,
+      url: WorldHosts.proxmox,
+      username: 'cupola@pve!phone',
+      credential: worldKey(WorldIds.proxmox),
+    ),
+  );
   static final transmission = _login(
     WorldIds.transmission,
     ServiceKey.transmission,

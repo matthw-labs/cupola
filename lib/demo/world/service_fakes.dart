@@ -7,6 +7,7 @@ import 'package:cupola/demo/world/fakes/client_fakes.dart';
 import 'package:cupola/demo/world/fakes/container_fakes.dart';
 import 'package:cupola/demo/world/fakes/infra_fakes.dart';
 import 'package:cupola/demo/world/fakes/media_fakes.dart';
+import 'package:cupola/demo/world/fakes/proxmox_fake.dart';
 import 'package:cupola/demo/world/profile_network.dart';
 import 'package:cupola/demo/world/world.dart';
 import 'package:cupola/demo/world/world_life.dart';
@@ -176,6 +177,7 @@ ServiceFake serviceFakeFor(ServiceKey service) => switch (service) {
   ServiceKey.sabnzbd => const SabnzbdFake(),
   ServiceKey.nzbget => const NzbgetFake(),
   ServiceKey.truenas => const TrueNasFake(),
+  ServiceKey.proxmox => const ProxmoxFake(),
   ServiceKey.dockge => const DockgeFake(),
   ServiceKey.portainer => const PortainerFake(),
   ServiceKey.dockhand => const DockhandFake(),

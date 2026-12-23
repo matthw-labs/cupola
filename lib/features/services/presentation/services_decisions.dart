@@ -39,6 +39,8 @@ import 'package:cupola/features/settings/domain/service_instance.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
 import 'package:cupola/features/settings/domain/unread_secret.dart';
+import 'package:cupola/features/proxmox/domain/pve_attention.dart';
+import 'package:cupola/features/proxmox/presentation/pve_provider.dart';
 import 'package:cupola/features/truenas/data/truenas_service.dart';
 import 'package:cupola/features/unraid/domain/unraid_alerts.dart';
 import 'package:cupola/features/unraid/presentation/unraid_provider.dart';
@@ -132,6 +134,12 @@ final dashboardDecisionSourceProvider =
             coverage: SourceCoverage.merge([
               for (final read in reads) read.coverage,
             ]),
+          );
+        case DecisionSource.hosts:
+          return _decisionsOnEveryConnection(
+            ref,
+            ServiceKey.proxmox,
+            (source) => _proxmoxDecisions(ref, source),
           );
         case DecisionSource.health:
           final reads = await Future.wait([
@@ -684,6 +692,40 @@ Future<List<DashboardDecision>> _unraidAlertDecisions(
         route: alert.isDisk
             ? ServiceRoutes.unraidStorage
             : ServiceRoutes.unraidNotifications,
+        instanceId: source.instanceId,
+        connectionName: source.name,
+        actionInstanceId: source.instanceId,
+      ),
+  ];
+}
+
+/// What a Proxmox has wrong ([pveConcerns]): the same list its Overview opens
+/// with, each fault leading to the page that shows it.
+Future<List<DashboardDecision>> _proxmoxDecisions(
+  Ref ref,
+  MergeConnection source,
+) async {
+  final reading = await ref.watch(
+    pveReadingForProvider(source.instanceId).future,
+  );
+  return [
+    for (final concern in pveConcerns(reading))
+      DashboardDecision(
+        kind: DecisionKind.hostFault,
+        id:
+            'proxmox-${source.instanceId}-${concern.kind.name}-'
+            '${concern.task?.upid ?? concern.title}',
+        service: ServiceKey.proxmox,
+        title: concern.headline,
+        detail: serviceWithConnection(
+          ServiceKey.proxmox,
+          source.name,
+          joiner: ' ',
+        ),
+        // Proxmox's own sentence, where it gave one: why the backup failed.
+        reason: concern.reason,
+        occurredAt: concern.task?.endedAt,
+        route: concern.route,
         instanceId: source.instanceId,
         connectionName: source.name,
         actionInstanceId: source.instanceId,

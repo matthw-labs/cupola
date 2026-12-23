@@ -1,0 +1,258 @@
+/// The Proxmox rooms in the app itself, over a demo world that lives: from a
+/// failed backup to its log, a guest stopped and started, a setting changed
+/// and read back, and the two locks that hold a control back.
+library;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:cupola/core/router.dart';
+import 'package:cupola/core/theme.dart';
+import 'package:cupola/core/utils/service_routes.dart';
+import 'package:cupola/features/proxmox/domain/pve_access.dart';
+import 'package:cupola/features/proxmox/presentation/pve_allowance_page.dart';
+import 'package:cupola/features/proxmox/presentation/pve_provider.dart';
+
+import '../../test_helpers/profiles/profiles.dart';
+import '../../test_helpers/tooltip_finders.dart';
+
+class _Room {
+  _Room(this.tester, this.harness, this.container, this.router);
+
+  final WidgetTester tester;
+  final ProfileHarness harness;
+  final ProviderContainer container;
+  final GoRouter router;
+
+  static Future<_Room> open(
+    WidgetTester tester,
+    String location, {
+    PveControl control = PveControl.full,
+    Size size = const Size(390, 1600),
+    ConnectionBehaviour? behaviour,
+    void Function(ProfileNetwork network)? before,
+  }) async {
+    final house = Profiles.p1.withConnection(WorldConnections.proxmox);
+    final harness = await ProfileHarness.start(
+      behaviour == null
+          ? house
+          : house.withBehaviour(WorldIds.proxmox, behaviour),
+    );
+    harness.network
+      ..live()
+      ..followFakeTime(tester.binding);
+    before?.call(harness.network);
+    await tester.binding.setSurfaceSize(size);
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final container = harness.container(retry: (_, _) => null);
+    await container
+        .read(pveControlProvider(WorldIds.proxmox).notifier)
+        .allow(control);
+    final router = container.read(routerProvider)..go(location);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp.router(
+          theme: AppTheme.darkTheme(),
+          routerConfig: router,
+        ),
+      ),
+    );
+    final room = _Room(tester, harness, container, router);
+    await room.settle();
+    return room;
+  }
+
+  /// Turns fake time in steps, letting real isolates answer. Not until idle:
+  /// an open room polls, and the shell animates.
+  Future<void> settle([int steps = 20]) async {
+    for (var i = 0; i < steps; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 2)),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> tap(Finder finder) async {
+    await tester.ensureVisible(finder.first);
+    await tester.pump();
+    await tester.tap(finder.first);
+    await settle();
+  }
+
+  /// What was sent to the server that was not a read, `POST /nodes/…`.
+  List<String> get writes => [
+    for (final request in harness.network.requestsTo(WorldIds.proxmox))
+      if (request.method != 'GET')
+        '${request.method} ${request.path.replaceFirst('/api2/json', '')}',
+  ];
+
+  Future<void> close() async {
+    expect(tester.takeException(), isNull);
+    await harness.unmount(tester);
+    await tester.pump(const Duration(seconds: 10));
+  }
+}
+
+void main() {
+  testWidgets('a backup that failed leads from the Overview to the line of '
+      'the log that explains it', (tester) async {
+    final room = await _Room.open(tester, ServiceRoutes.proxmoxOverview);
+    expect(find.text('Needs you'), findsOneWidget);
+    await room.tap(find.text('vaultwarden'));
+    expect(find.text('Failed'), findsWidgets);
+    expect(find.textContaining("command 'mount -o"), findsOneWidget);
+    await room.close();
+  });
+
+  testWidgets('a guest is shut down after it is asked, and the row says so', (
+    tester,
+  ) async {
+    final room = await _Room.open(tester, ServiceRoutes.proxmoxGuest(100));
+    await room.tap(find.text('Shut down'));
+    expect(find.text('Shut down VM?'), findsOneWidget);
+    expect(room.writes, isEmpty);
+    await room.tap(find.text('Shut down VM'));
+    await room.settle(40);
+    expect(room.writes, ['POST /nodes/pve/qemu/100/status/shutdown']);
+    expect(find.text('Stopped'), findsWidgets);
+    expect(find.text('Start'), findsOneWidget);
+    await room.close();
+  });
+
+  testWidgets('a connection that only looks sends nothing, and says where '
+      'that changes', (tester) async {
+    final room = await _Room.open(
+      tester,
+      ServiceRoutes.proxmoxGuest(100),
+      control: PveControl.look,
+    );
+    await room.tap(find.text('Shut down'));
+    expect(find.text('Cupola only looks at this Proxmox'), findsOneWidget);
+    await room.tap(find.text('Choose how far it goes'));
+    expect(find.byType(PveAllowancePage), findsOneWidget);
+    expect(room.writes, isEmpty);
+    await room.close();
+  });
+
+  testWidgets('everyday commands stop short of a console', (tester) async {
+    final room = await _Room.open(
+      tester,
+      ServiceRoutes.proxmoxGuest(100),
+      control: PveControl.operate,
+    );
+    await room.tap(find.text('Console'));
+    expect(find.text('Cupola stops at everyday commands here'), findsOneWidget);
+    expect(room.writes, isEmpty);
+    await room.close();
+  });
+
+  testWidgets('a token without the privilege is told apart from Cupola\'s own '
+      'lock, with the command that gives it', (tester) async {
+    final room = await _Room.open(
+      tester,
+      ServiceRoutes.proxmoxGuest(100),
+      before: (network) => network.on(
+        WorldIds.proxmox,
+        'GET',
+        '/api2/json/access/permissions',
+        (_) => NetworkReply.json({
+          'data': {
+            '/': {'VM.Audit': 1, 'Sys.Audit': 1},
+          },
+        }),
+      ),
+    );
+    await room.tap(find.text('Shut down'));
+    expect(find.text('The token may not do this'), findsOneWidget);
+    await room.tap(find.text('See what it may do'));
+    expect(
+      find.textContaining('pveum acl modify /vms/100 --tokens'),
+      findsOneWidget,
+    );
+    expect(room.writes, isEmpty);
+    await room.close();
+  });
+
+  testWidgets('a setting is reviewed before it goes, sent alone, and read '
+      'back', (tester) async {
+    final room = await _Room.open(tester, ServiceRoutes.proxmoxGuest(100));
+    await room.tap(find.text('Options'));
+    await room.tap(find.text('Edit'));
+    await tester.enterText(
+      find.widgetWithText(TextField, 'home-assistant'),
+      'hassio',
+    );
+    await room.settle(3);
+    await room.tap(find.widgetWithText(FilledButton, 'Review 1 change'));
+    expect(room.writes, isEmpty);
+    expect(find.textContaining('home-assistant'), findsWidgets);
+    await room.tap(find.widgetWithText(FilledButton, 'Apply 1 change'));
+    await room.settle(40);
+    expect(room.writes, ['PUT /nodes/pve/qemu/100/config']);
+    final sent = room.harness.network
+        .requestsTo(WorldIds.proxmox)
+        .where((request) => request.method == 'PUT')
+        .single;
+    expect(sent.body, contains('name=hassio'));
+    expect(sent.body, isNot(contains('cores=')));
+    expect(find.text('hassio'), findsWidgets);
+    await room.close();
+  });
+
+  testWidgets('a VM is deleted only once its name is typed', (tester) async {
+    final room = await _Room.open(tester, ServiceRoutes.proxmoxGuest(105));
+    await room.tap(find.byUiTooltip('More for windows-11'));
+    await room.tap(find.text('Delete VM'));
+    expect(find.text('Delete VM?'), findsOneWidget);
+    await room.tap(find.text('Go on'));
+    expect(room.writes, isEmpty);
+    final confirm = find.widgetWithText(FilledButton, 'Delete VM');
+    await tester.tap(confirm, warnIfMissed: false);
+    await room.settle(3);
+    expect(room.writes, isEmpty);
+    await tester.enterText(find.byType(TextField).last, 'windows-11');
+    await room.settle(3);
+    await room.tap(confirm);
+    await room.settle(40);
+    expect(room.writes, ['DELETE /nodes/pve/qemu/105']);
+    await room.close();
+  });
+
+  for (final (name, page) in [
+    ('Overview', ServiceRoutes.proxmoxOverview),
+    ('Guests', ServiceRoutes.proxmoxGuests),
+    ('Storage', ServiceRoutes.proxmoxStorage),
+    ('Backups', ServiceRoutes.proxmoxBackups),
+    ('Tasks', ServiceRoutes.proxmoxTasks),
+    ('System', ServiceRoutes.proxmoxSystem),
+    ('a guest', ServiceRoutes.proxmoxGuest(100)),
+    ('a node', ServiceRoutes.proxmoxNode('pve')),
+  ]) {
+    // Without semantics: Flutter 3.50.2 can trip over itself on one frame of a
+    // nested route opening (`_updateSemanticsNodeGeometry`, a geometry it has
+    // cleared and not set again), and at this size the Tasks tab hits it.
+    testWidgets('$name: twice the text on a small phone breaks nothing', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final room = await _Room.open(tester, page, size: const Size(320, 640));
+      await room.close();
+    }, semanticsEnabled: false);
+
+    testWidgets('$name: a server that does not answer says so', (tester) async {
+      final room = await _Room.open(
+        tester,
+        page,
+        behaviour: ConnectionBehaviour.didNotAnswer,
+      );
+      expect(find.textContaining('Proxmox'), findsWidgets);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      await room.close();
+    });
+  }
+}

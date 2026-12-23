@@ -88,6 +88,11 @@
         "$value": "#ff8c2b",
         "$description": "Unraid Orange, the server accent."
       },
+      "proxmox": {
+        "$type": "color",
+        "$value": "#e57000",
+        "$description": "Proxmox Orange, the hypervisor accent. Registry data only: the interface paints every service with the lamp."
+      },
       "nginx-proxy-manager": {
         "$type": "color",
         "$value": "#f15833",

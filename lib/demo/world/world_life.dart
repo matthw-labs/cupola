@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cupola/demo/world/arr_life.dart';
 import 'package:cupola/demo/world/profile_network.dart';
+import 'package:cupola/demo/world/proxmox_world.dart';
 import 'package:cupola/demo/world/world.dart';
 
 /// The world once it lives: what the demo's visitor does changes what the
@@ -229,6 +230,13 @@ class WorldLife {
       _containers.putIfAbsent(serverId, () => {});
 
   final Map<String, Map<String, String>> _containers = {};
+
+  /// The cluster behind Proxmox [serverId], from [seed] the first time it is
+  /// asked for: a guest started, a job added, a task run stay there.
+  WorldPveHouse proxmox(String serverId, WorldPveHouse Function() seed) =>
+      _proxmox.putIfAbsent(serverId, seed);
+
+  final Map<String, WorldPveHouse> _proxmox = {};
 
   /// Pauses or resumes the whole queue of usenet client [connectionId].
   void setQueuePaused(String connectionId, {required bool paused}) =>

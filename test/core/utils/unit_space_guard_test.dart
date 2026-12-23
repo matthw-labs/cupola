@@ -6,6 +6,7 @@ import 'package:cupola/core/utils/byte_format.dart';
 import 'package:cupola/core/utils/sample_age.dart';
 import 'package:cupola/core/utils/unit_space.dart';
 
+import '../../test_helpers/app_sources.dart';
 import '../../test_helpers/copy_scan.dart';
 
 /// Between a figure and its unit goes a no-break space: `4.4 GB`, `4.2 MB/s`,
@@ -71,8 +72,9 @@ void main() {
     // The brand book's vocabulary is `12 min`, `2 h 30 min`, `48 s`, `3 d`:
     // `formatTimeSpan` in duration_format.dart writes it. A compact `12m` is a
     // second spelling, and one cell could read `4.4 GB · 12m left`.
+    // The demo's servers answer in their own spelling (`efitype=4m`, a hash).
     final offenders = [
-      for (final file in files)
+      for (final file in files.where((file) => !isServerStandIn(file.path)))
         for (final literal in copyOf(file.path, file.readAsStringSync()))
           if (_gluedUnit.hasMatch(literal.prose) && !_isGluedAllowed(literal))
             '${literal.path}:${literal.line}  "${literal.prose}"',
@@ -272,6 +274,31 @@ const _gluedAllowed = <({String file, String literal, String reason})>[
     reason:
         "the name of a field of Tracearr's today read, off the wire; never "
         'shown',
+  ),
+  (
+    file: 'lib/features/proxmox/domain/specs/pve_guest_specs.dart',
+    literal: '4m',
+    reason: "Proxmox's name for an EFI disk of 4 MB, sent as it is",
+  ),
+  (
+    file: 'lib/features/proxmox/domain/specs/pve_guest_specs.dart',
+    literal: '2m',
+    reason: "Proxmox's name for an EFI disk of 2 MB, sent as it is",
+  ),
+  (
+    file: 'lib/features/proxmox/domain/specs/pve_guest_specs.dart',
+    literal: '$copyHole:1,efitype=4m,pre-enrolled-keys=1',
+    reason: 'the same name inside the setting Cupola sends; never shown',
+  ),
+  (
+    file: 'lib/features/proxmox/domain/specs/pve_ceph_specs.dart',
+    literal: '1h',
+    reason: 'an example of what Ceph takes in that field, spelled its way',
+  ),
+  (
+    file: 'lib/features/proxmox/domain/pve_collection.dart',
+    literal: '${copyHole}s',
+    reason: 'the plural s of a noun, not seconds',
   ),
 ];
 

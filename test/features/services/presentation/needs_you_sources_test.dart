@@ -225,4 +225,32 @@ void main() {
       'Paste the key again',
     );
   });
+
+  test('a Proxmox backup that failed is a fault, and opens its task', () async {
+    final harness = await ProfileHarness.start(
+      Profiles.p1.withConnection(WorldConnections.proxmox),
+    );
+    final fault = (await source(harness, DecisionSource.hosts)).single;
+    expect(fault.kind, DecisionKind.hostFault);
+    expect(fault.title, 'The last backup of vaultwarden failed');
+    // `job errors` is all Proxmox says of it, and the title said that much.
+    expect(fault.reason, isNull);
+    expect(fault.instanceId, WorldIds.proxmox);
+    expect(fault.route, startsWith('${ServiceRoutes.proxmox}/'));
+  });
+
+  test('a Proxmox that does not answer is a source that is missing, not a '
+      'fault of its guests', () async {
+    final harness = await ProfileHarness.start(
+      Profiles.p1
+          .withConnection(WorldConnections.proxmox)
+          .withBehaviour(WorldIds.proxmox, ConnectionBehaviour.didNotAnswer),
+    );
+    final container = harness.container(retry: (_, _) => null);
+    final answer = await container.read(
+      dashboardDecisionSourceProvider(DecisionSource.hosts).future,
+    );
+    expect(answer.decisions, isEmpty);
+    expect(answer.coverage.everySourceFailed, isTrue);
+  });
 }

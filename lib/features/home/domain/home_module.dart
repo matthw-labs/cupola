@@ -162,8 +162,8 @@ enum HomeModule {
   storage(
     audience: Audience.operator,
     label: 'Storage',
-    line: 'Pools and disks, from TrueNAS or Unraid',
-    services: [ServiceKey.truenas, ServiceKey.unraid],
+    line: 'Pools and disks, from TrueNAS, Unraid or Proxmox',
+    services: [ServiceKey.truenas, ServiceKey.unraid, ServiceKey.proxmox],
     defaultOn: false,
   ),
 
@@ -257,7 +257,8 @@ enum HomeModule {
   final String? needs;
 
   /// What Edit Home says of it while none of its services is set up:
-  /// `Needs TrueNAS or Unraid`. Null for a module that reads the whole stack.
+  /// `Needs TrueNAS, Unraid or Proxmox VE`. Null for a module that reads the
+  /// whole stack.
   String? get needsLine {
     if (services.isEmpty) return null;
     if (needs case final phrase?) return phrase;

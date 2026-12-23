@@ -195,7 +195,7 @@ void main() {
   testWidgets('a module none of whose services is set up says what it '
       'needs', (tester) async {
     await pump(tester, configured: const [ServiceKey.radarr]);
-    expect(find.text('Needs TrueNAS or Unraid'), findsOneWidget);
+    expect(find.text('Needs TrueNAS, Unraid or Proxmox VE'), findsOneWidget);
     expect(find.text('Needs Seerr'), findsNWidgets(2));
     // Continue watching needs a media server; Now playing may be given its
     // rows by Tracearr alone.

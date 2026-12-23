@@ -4,11 +4,12 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 
 void main() {
   group('hasScopedCredential', () {
-    test('is true for exactly Unraid, TrueNAS, Nginx Proxy Manager and '
-        'Plex', () {
+    test('is true for exactly Unraid, TrueNAS, Proxmox, Nginx Proxy Manager '
+        'and Plex', () {
       expect(ServiceKey.values.where((s) => s.hasScopedCredential).toSet(), {
         ServiceKey.unraid,
         ServiceKey.truenas,
+        ServiceKey.proxmox,
         ServiceKey.nginxProxyManager,
         // A shared account's token is refused who is watching.
         ServiceKey.plex,
@@ -32,8 +33,11 @@ void main() {
       }
     });
 
-    test('a Plex credential is a token, as Plex and its form call it', () {
+    test('a Plex and a Proxmox credential are tokens, as they and their forms '
+        'call them', () {
       expect(ServiceKey.plex.capabilityCredentialNoun, 'token');
+      expect(ServiceKey.proxmox.capabilityCredentialNoun, 'token');
+      expect(ServiceKey.proxmox.capabilityFixLabel, 'Update the token');
     });
   });
 }

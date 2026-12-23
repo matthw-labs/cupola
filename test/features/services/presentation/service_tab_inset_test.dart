@@ -63,6 +63,12 @@ import 'package:cupola/features/prowlarr/presentation/prowlarr_history_screen.da
 import 'package:cupola/features/prowlarr/presentation/prowlarr_library_screen.dart';
 import 'package:cupola/features/prowlarr/presentation/prowlarr_provider.dart';
 import 'package:cupola/features/prowlarr/presentation/prowlarr_stats_screen.dart';
+import 'package:cupola/features/proxmox/presentation/pve_provider.dart';
+import 'package:cupola/features/proxmox/presentation/rooms/pve_backups_screen.dart';
+import 'package:cupola/features/proxmox/presentation/rooms/pve_guests_screen.dart';
+import 'package:cupola/features/proxmox/presentation/rooms/pve_storage_screen.dart';
+import 'package:cupola/features/proxmox/presentation/rooms/pve_system_screen.dart';
+import 'package:cupola/features/proxmox/presentation/rooms/pve_tasks_screen.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_provider.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_rss_provider.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_rss_screen.dart';
@@ -1225,6 +1231,29 @@ void main() {
               ServiceKey.portainer,
             ).overrideWith((ref) => _pending()),
           ],
+          child: screen,
+        );
+
+        expectClearsTheBar(tester, find.byType(ListRowsShimmer));
+      });
+    }
+  });
+
+  group('Proxmox\'s tabs clear the glass bars', () {
+    // Five tabs drawn from one read of the cluster, which has not come back.
+    for (final (tab, screen) in const <(ServiceTab, Widget)>[
+      (ServiceTab.guests, PveGuestsScreen(topPadding: _hostedTopPadding)),
+      (ServiceTab.storage, PveStorageScreen(topPadding: _hostedTopPadding)),
+      (ServiceTab.backups, PveBackupsScreen(topPadding: _hostedTopPadding)),
+      (ServiceTab.tasks, PveTasksScreen(topPadding: _hostedTopPadding)),
+      (ServiceTab.system, PveSystemScreen(topPadding: _hostedTopPadding)),
+    ]) {
+      testWidgets('${tab.name} starts below the tab bar', (tester) async {
+        await pumpHosted(
+          tester,
+          service: ServiceKey.proxmox,
+          tab: tab,
+          overrides: [pveReadingProvider.overrideWith((ref) => _pending())],
           child: screen,
         );
 

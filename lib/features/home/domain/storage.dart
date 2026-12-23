@@ -1,8 +1,8 @@
 /// Storage on the Home: how full each pool is, and whether a disk needs the
 /// person.
 ///
-/// A TrueNAS pool and an Unraid array read the same way: a name, a share used
-/// in ink, `31.2 of 43.6 TB`, its state, and under it, in amber, each disk in
+/// A TrueNAS pool, an Unraid array and a Proxmox storage read the same way: a
+/// name, a share used in ink, `31.2 of 43.6 TB`, its state, and under it, in amber, each disk in
 /// trouble with its way in. Only state takes colour: a pool at 90% is full,
 /// not faulty, and the bar says so in ink.
 library;
@@ -13,6 +13,7 @@ import 'package:cupola/core/utils/byte_format.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/percent_format.dart';
 import 'package:cupola/core/utils/unit_space.dart';
+import 'package:cupola/features/proxmox/domain/models/pve_models.dart';
 import 'package:cupola/features/services/presentation/dashboard_sections.dart'
     show askedAgo;
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -36,9 +37,10 @@ class StoragePool {
     this.totalBytes,
     this.scan,
     this.disks = const [],
+    this.node,
   });
 
-  /// TrueNAS or Unraid.
+  /// TrueNAS, Unraid or Proxmox.
   final ServiceKey service;
 
   /// The connection it was read from.
@@ -62,6 +64,18 @@ class StoragePool {
 
   /// Each disk in trouble, in one sentence: `Disk sdd reports 8 errors`.
   final List<String> disks;
+
+  /// The node a Proxmox storage was read on, which its page is found by.
+  final String? node;
+
+  /// [name] without the node said beside it.
+  String get store => switch (node) {
+    final node? when name.endsWith(' on $node') => name.substring(
+      0,
+      name.length - ' on $node'.length,
+    ),
+    _ => name,
+  };
 
   /// `72%`, or null when the pool reported no capacity.
   String? get percent {
@@ -131,6 +145,37 @@ StoragePool storagePoolOfUnraid(
     totalBytes: array.totalBytes,
     disks: [for (final disk in troubled) _unraidDisk(disk)],
   );
+}
+
+/// The storages of a Proxmox that are disks of its own. One that another
+/// server lends it over the network is that server's to show: a share of the
+/// TrueNAS above would read as twice the space.
+List<StoragePool> storagePoolsOfProxmox(
+  PveReading reading, {
+  required String instanceId,
+}) {
+  final severalNodes = reading.nodes.length > 1;
+  return [
+    for (final storage in reading.distinctStorages)
+      if (!storage.isLent)
+        StoragePool(
+          service: ServiceKey.proxmox,
+          instanceId: instanceId,
+          node: storage.node,
+          name: severalNodes && !storage.shared
+              ? '${storage.name} on ${storage.node}'
+              : storage.name,
+          healthy: storage.available && !storage.isNearFull,
+          state: !storage.available
+              ? 'Not available'
+              : storage.isNearFull
+              ? 'Almost full'
+              : 'Available',
+          usedFraction: storage.usedShare,
+          usedBytes: storage.used,
+          totalBytes: storage.total,
+        ),
+  ];
 }
 
 String _zfsDisk(TrueNasVdevMember disk) {

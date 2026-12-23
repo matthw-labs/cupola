@@ -240,6 +240,14 @@ class SettingsService {
       legacyApiKey: '',
       secureApiKey: 'secure_truenas_api_key',
     ),
+    // A pair: the token's name sits where a user name would, and its secret is
+    // the half that is a secret.
+    ServiceKey.proxmox: _ServiceStorageKeys(
+      url: 'proxmox_url',
+      legacyApiKey: '',
+      secureApiKey: 'secure_proxmox_token',
+      username: 'proxmox_username',
+    ),
     ServiceKey.dockge: _ServiceStorageKeys(
       url: 'dockge_url',
       legacyApiKey: '',
