@@ -357,7 +357,13 @@ void main() {
         'button',
         (_) => _room(
           const ContainerStacksScreen(service: _service),
-          commands: const {'1/1': 'Stopping'},
+          commands: {
+            containerCommandKey(
+              ServiceInstance.primaryIdFor(_service),
+              '1',
+              '1',
+            ): 'Stopping',
+          },
         ),
         width: 390,
         height: 640,

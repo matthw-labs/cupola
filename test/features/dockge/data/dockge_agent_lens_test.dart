@@ -51,4 +51,31 @@ void main() {
       expect(_client().latestAgents, [DockgeAgent.local]);
     });
   });
+
+  test('the list of another instance never stands in for the one in view', () {
+    final client = _client();
+    void push(String endpoint, String name) => client.receiveAgentEvent([
+      'stackList',
+      {
+        'ok': true,
+        'endpoint': endpoint,
+        'stackList': {
+          name: {'name': name, 'status': 3, 'endpoint': endpoint},
+        },
+      },
+    ]);
+    List<String> names() => [
+      for (final stack in client.latestStacks) stack.name,
+    ];
+
+    push('', 'media');
+    push('nas:5001', 'backup');
+    expect(names(), ['media']);
+
+    client.selectAgent('nas:5001');
+    push('', 'media');
+    expect(names(), isEmpty);
+    push('nas:5001', 'backup');
+    expect(names(), ['backup']);
+  });
 }

@@ -166,11 +166,25 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Add NZB'));
       await tester.pumpAndSettle();
 
-      // `append` documents inline content: the second positional argument is
-      // the NZB itself, which NZBGet parses exactly as it parses a fetch.
+      // NZBGet decodes base64 out of whatever is not a URL.
       expect(client.appended, [
-        (name: 'Local.Release.nzb', content: xml, category: ''),
+        (
+          name: 'Local.Release.nzb',
+          content: base64Encode(utf8.encode(xml)),
+          category: '',
+        ),
       ]);
+    });
+
+    testWidgets('an indexer link that names no file leaves the name out', (
+      tester,
+    ) async {
+      final client = await _openAdd(tester);
+      const link = 'https://indexer.example.com/api?t=get&id=abc';
+      await tester.enterText(find.byType(TextFormField), link);
+      await tester.tap(find.widgetWithText(FilledButton, 'Add NZB'));
+      await tester.pumpAndSettle();
+      expect(client.appended, [(name: '', content: link, category: '')]);
     });
 
     testWidgets('a URL is required while no file is picked', (tester) async {
