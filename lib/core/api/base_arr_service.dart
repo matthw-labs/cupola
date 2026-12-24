@@ -1013,9 +1013,9 @@ mixin ArrActivityMixin {
   }
 }
 
-/// A bare `YYYY-MM-DD` in the caller's **local** date, which is what the *arr
-/// calendars expect: the server parses it in its own timezone, and a user
-/// asking about today means their today.
+/// A bare `YYYY-MM-DD` in the caller's **local** date. The server reads it as
+/// that date's midnight and compares it with UTC, so a caller that means whole
+/// local days asks for a wider range and drops the rest itself.
 String _calendarDate(DateTime value) {
   final local = value.toLocal();
   return '${local.year.toString().padLeft(4, '0')}-'

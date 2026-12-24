@@ -19,6 +19,47 @@ void main() {
         '${'${d.day}'.padLeft(2, '0')}T00:00:00Z';
   }
 
+  test('an arr is asked for enough to hold every hour of the first and last '
+      'day, whatever the time zone', () {
+    // A bare date is its midnight, compared with UTC.
+    DateTime asked(DateTime d) => DateTime.utc(d.year, d.month, d.day);
+    for (final offset in const [Duration(hours: -12), Duration(hours: 14)]) {
+      final from = asked(window.start).subtract(offset);
+      final to = asked(
+        window.end,
+      ).add(const Duration(days: 1)).subtract(offset);
+      expect(asked(window.askFrom).isAfter(from), isFalse);
+      expect(asked(window.askTo).isBefore(to), isFalse);
+    }
+  });
+
+  test('what the margin brings in is not a row', () {
+    Map<String, dynamic> airing(DateTime at) => {
+      'id': at.day,
+      'seasonNumber': 1,
+      'episodeNumber': at.day,
+      'airDateUtc': at.toUtc().toIso8601String(),
+      'series': {'title': 'A Show', 'tvdbId': 5},
+    };
+    final events = libraryCalendarEvents(
+      [
+        CalendarReading(
+          service: ServiceKey.sonarr,
+          connectionId: 'sonarr',
+          label: 'Sonarr',
+          records: [
+            airing(DateTime(2026, 9, 28, 23)),
+            airing(DateTime(2026, 10, 29, 22)),
+            airing(DateTime(2026, 10, 30, 1)),
+          ],
+        ),
+      ],
+      window,
+      now,
+    );
+    expect([for (final event in events) event.day], [DateTime(2026, 10, 29)]);
+  });
+
   Map<String, dynamic> spriteFright({bool hasFile = false}) => {
     'id': 7,
     'tmdbId': 508947,
