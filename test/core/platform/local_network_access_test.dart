@@ -71,7 +71,7 @@ void main() {
       expect(received?.method, 'resolve');
       // The host owns the deadline so it can tear its own probe down rather than
       // leaving a listener and a browser running behind an abandoned call.
-      expect(received?.arguments, {'timeoutMs': 3000});
+      expect(received?.arguments, {'timeoutMs': 3000, 'askAgain': true});
     });
 
     test('holds no state between callers', () async {
@@ -147,6 +147,63 @@ void main() {
     });
   });
 
+  group('LocalNetworkPermission.check', () {
+    test('reads what Android holds, asking nobody', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      final called = <String>[];
+      answerWith((call) async {
+        called.add(call.method);
+        return 'denied';
+      });
+
+      expect(await LocalNetworkPermission.check(), LocalNetworkAccess.denied);
+      expect(called, ['check']);
+    });
+
+    test('claims nothing where only asking can tell', () async {
+      var calls = 0;
+      answerWith((call) async {
+        calls++;
+        return 'granted';
+      });
+
+      expect(await LocalNetworkPermission.check(), LocalNetworkAccess.unknown);
+      expect(calls, 0);
+    });
+  });
+
+  group('LocalNetworkPermission.repair', () {
+    test('is the host\'s to choose on Android', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      final called = <String>[];
+      answerWith((call) async {
+        called.add(call.method);
+        return true;
+      });
+
+      expect(await LocalNetworkPermission.repair(), isTrue);
+      expect(called, ['repair']);
+    });
+
+    test('is the page with the toggle everywhere else', () async {
+      final called = <String>[];
+      answerWith((call) async {
+        called.add(call.method);
+        return true;
+      });
+
+      expect(await LocalNetworkPermission.repair(), isTrue);
+      expect(called, ['openSettings']);
+    });
+
+    test('a host that offers nothing says so', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      answerWith((call) async => throw PlatformException(code: 'nope'));
+
+      expect(await LocalNetworkPermission.repair(), isFalse);
+    });
+  });
+
   group('probeLocalNetworkAccess', () {
     test('never asks the OS about an address off the local network', () async {
       answerWith((call) async {
@@ -206,7 +263,9 @@ void main() {
       expect(LocalNetworkPermission.remedy, contains('System Settings'));
 
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
-      expect(LocalNetworkPermission.remedy, contains('local network'));
+      // The group's name in Android's settings: `local network` is nowhere
+      // in them.
+      expect(LocalNetworkPermission.remedy, contains('Nearby devices'));
     });
   });
 }

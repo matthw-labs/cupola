@@ -6,13 +6,15 @@
         never called, which is what keeps this clear of the Play-restricted
          exact-alarm permissions and their declaration form. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-    <!-- Every service Cupola manages lives on the user's own network. Android's
-         Local Network Protections gate that traffic behind this runtime
-         permission: opt-in on Android 16, mandatory from Android 17 for apps
-         that target it. Declared now so the day `targetSdk` reaches 37 the
-        connection tests ask for it instead of silently timing out; the gate in
-         `MainActivity.localNetworkIsGated` keeps it inert until then, and on
-         every older release the name is simply ignored. -->
+    <!-- Every service Cupola manages lives on the user's own network, and from
+         Android 17 that traffic is behind this runtime permission.
+         Declaring it is not inert: an app that targets less than 37 is given
+         it with INTERNET only while it does NOT declare it. Declared, it
+         starts denied, so `MainActivity.resolveLocalNetwork` asks for it
+         whatever we target. Declaring it without asking is what left Cupola
+         unable to reach anything on Android 17
+         (`test/tool/android_local_network_guard_test.dart`). Older releases
+         ignore the name. -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK"/>
     <!-- `workmanager` declares these for its long-running workers. Cupola's one
          task (the widgets' and notifications' read, `outside_background.dart`)

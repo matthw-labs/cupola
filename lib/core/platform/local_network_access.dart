@@ -8,7 +8,7 @@ import 'package:cupola/core/network/local_network_target.dart';
 /// Whether the host OS is standing between Cupola and the user's own network.
 ///
 /// Three platforms gate that traffic behind a permission the user grants once:
-/// iOS 14+, macOS 15+ and, for apps targeting API 37, Android 17+. Every one
+/// iOS 14+, macOS 15+ and Android 17+. Every one
 /// of them blocks the connection *silently*, so a blocked LAN address is
 /// indistinguishable from a wrong one at the socket: iOS reports "no route to
 /// host", Android times out. That is the bug this enum exists to close. A first
@@ -79,14 +79,16 @@ Future<LocalNetworkAccess> probeLocalNetworkAccess(
 
 /// The host side of the local-network permission.
 ///
-/// There is no API on any of these platforms that reads the permission without
-/// possibly asking for it: Apple's own answer is to start a Bonjour browser and
-/// watch for `PolicyDenied`; so this exposes exactly one operation, [resolve],
-/// and is honest about the fact that it may put an alert on screen. What makes
-/// that safe is *when* Cupola calls it: only after a connection to the LAN has
-/// already failed, which on iOS is the very thing that raised the alert. By then
-/// resolving does not add a prompt, it waits for the answer to the one already
-/// there.
+/// Apple has no API that reads the permission without possibly asking for it:
+/// its own answer is to start a Bonjour browser and watch for `PolicyDenied`. So
+/// [resolve] may put an alert on screen, and what makes that safe there is
+/// *when* Cupola calls it: only after a connection to the LAN has already
+/// failed, which is the very thing that raised the alert. By then resolving does
+/// not add a prompt, it waits for the answer to the one already there.
+///
+/// Android is the other way round ([readsWithoutDialling]). It holds a plain
+/// answer ([check]), a blocked connection raises nothing by itself, and a
+/// dialled one only times out, so there the question goes first.
 abstract final class LocalNetworkPermission {
   /// The host channel. Public so a test can stand in for the native side.
   static const MethodChannel channel = MethodChannel(
@@ -103,7 +105,24 @@ abstract final class LocalNetworkPermission {
     _ => false,
   };
 
+  /// Whether the host knows the answer before anything is dialled, so a
+  /// connection is asked about first and never sent into a wall.
+  static bool get readsWithoutDialling =>
+      defaultTargetPlatform == TargetPlatform.android;
+
+  /// What the host holds now, asking nobody. [LocalNetworkAccess.unknown] where
+  /// only [resolve] can tell. A permission nobody was asked for yet reads
+  /// [LocalNetworkAccess.denied]: it is just as closed.
+  static Future<LocalNetworkAccess> check() async {
+    if (!readsWithoutDialling) return LocalNetworkAccess.unknown;
+    return _verdict('check', null, const Duration(seconds: 2));
+  }
+
   /// Asks the host for a verdict, waiting up to [timeout].
+  ///
+  /// [askAgain] is whether a person who already refused may be asked again:
+  /// under a button of theirs, not when the app opens. Only Android reads it;
+  /// Apple's alert is shown once whatever we want.
   ///
   /// Holds no state whatsoever, and that is a decision rather than an omission.
   /// Two obvious pieces of state were tried here and both were wrong: caching a
@@ -121,19 +140,27 @@ abstract final class LocalNetworkPermission {
   /// permission check at all.
   static Future<LocalNetworkAccess> resolve({
     Duration timeout = const Duration(seconds: 20),
-  }) async {
+    bool askAgain = true,
+  }) => _verdict('resolve', {
+    'timeoutMs': timeout.inMilliseconds,
+    'askAgain': askAgain,
+  }, timeout + const Duration(seconds: 2));
+
+  static Future<LocalNetworkAccess> _verdict(
+    String method,
+    Map<String, Object>? arguments,
+    Duration limit,
+  ) async {
     try {
-      // [timeout] crosses the channel so the host can tear its own probe down,
-      // and is *also* enforced here. The duplication is deliberate: a channel
+      // The timeout crosses the channel so the host can tear its own probe
+      // down, and is *also* enforced here. The duplication is deliberate: a channel
       // with nothing listening does not fail, it simply never answers; that is
       // what a test binding with no mock handler does, and a permission check
       // that can hang is a connection test that never finishes. Whatever this
       // returns, it returns.
       final verdict = await channel
-          .invokeMethod<String>('resolve', {
-            'timeoutMs': timeout.inMilliseconds,
-          })
-          .timeout(timeout + const Duration(seconds: 2));
+          .invokeMethod<String>(method, arguments)
+          .timeout(limit);
       return switch (verdict) {
         'granted' => LocalNetworkAccess.granted,
         'just_granted' => LocalNetworkAccess.justGranted,
@@ -160,22 +187,38 @@ abstract final class LocalNetworkPermission {
     }
   }
 
+  /// The way out of a refusal, under one button: Android's own dialog while it
+  /// still shows it, the OS page with the toggle everywhere else. Returns false
+  /// when the host could offer neither, so the caller can say [route].
+  static Future<bool> repair() async {
+    if (!readsWithoutDialling) return openSettings();
+    try {
+      return await channel.invokeMethod<bool>('repair') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// [route], for somebody in the middle of a connection test.
+  static String get remedy => '$route, then test again.';
+
   /// Where the user has to go, named the way their own OS names it.
   ///
   /// Worth being platform-specific rather than generic: "allow local network
   /// access" is advice, while "Settings › Privacy & Security › Local Network" is
   /// a route. The button beside this sentence goes there directly, and the words
   /// are what makes the button's destination predictable.
-  static String get remedy => switch (defaultTargetPlatform) {
+  static String get route => switch (defaultTargetPlatform) {
     TargetPlatform.iOS =>
       'Turn on Local Network for Cupola in Settings › Privacy & Security › '
-          'Local Network, then test again.',
+          'Local Network',
     TargetPlatform.macOS =>
       'Turn on Cupola under System Settings › Privacy & Security › Local '
-          'Network, then test again.',
+          'Network',
+    // Android files it under the group its settings name, which says nothing
+    // about a network.
     TargetPlatform.android =>
-      "Allow Cupola to reach your local network in Android's app permissions, "
-          'then test again.',
-    _ => 'Allow Cupola to reach your local network, then test again.',
+      "Allow Nearby devices for Cupola in Android's app permissions",
+    _ => 'Allow Cupola to reach your local network',
   };
 }

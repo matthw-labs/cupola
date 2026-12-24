@@ -10,7 +10,8 @@ so no module invents its own way of loading, failing or asking for a service.
 
 Rendered from `lib/features/home/presentation/widgets/home_module_frame.dart` (`HomeModuleFrame`),
 `lib/features/home/presentation/widgets/needs_you_banner.dart` (`NeedsYouLine`, its words from
-`lib/features/home/domain/needs_you.dart`) and `lib/features/home/presentation/widgets/set_up_next_module.dart`
+`lib/features/home/domain/needs_you.dart`), `local_network_notice.dart` (`LocalNetworkNotice`, the same line,
+`HomeNoticeLine`) and `lib/features/home/presentation/widgets/set_up_next_module.dart`
 (`SetUpNextModule`, `EditHomeRow`, its suggestions from `lib/features/home/domain/set_up_next.dart`),
 `downloads_module.dart` (`HomeDownloadsModule`, `DownloadRow`, words in `lib/features/home/domain/downloads.dart`),
 `requests_module.dart` (`HomeRequestsModule`, its rows `DecisionRow` in
@@ -115,6 +116,20 @@ queue answered whole, and `Nothing is downloading` is drawn only for such a read
 known to have finished after it.
 
 The slab is `slab`, `AppRadius.slab`, a `hair` edge, padding `gutter` × `slabY`, `md` between modules. A module about titles may hand the frame its first title's light (`HomeModuleFrame(light:)`, the `TitleLight.art` of a public picture): the slab then glows with it (`SlabLight`: the picture laid over the slab from 40 past its sides and 80 above its top, 360 tall, at 0.5, clipped to its corners, coming up over `motion.light`). Coming up and Downloads do.
+
+## The local network refused
+
+The OS keeps Cupola off the local network and a connection at home is silent for it. One line in Needs you's own
+drawing, under the header and over every module, for the operator and the requester alike: `This device is keeping
+Cupola off the local network`, the locked Wi-Fi glyph in amber, since it is a fault of this device and not a server
+that did not answer.
+
+- Not a module: Edit Home cannot hide it. Absent while the permission is open, not known, or keeps nothing silent (a
+  connection answering at its address away needs nothing).
+- The services it explains leave Needs you's red line, and the requester's failure line gives way to it: a cause is
+  said once, and Retry could not help.
+- The way in is `Allow` on Android, which shows the system's dialog and, once Android stops showing it, Cupola's page
+  in Settings; `Open Settings` on Apple's systems. Let on, everything at home is asked again at once.
 
 ## Needs you
 
@@ -318,7 +333,7 @@ need you. Review`), announced when it appears. Each Set up next row is one butto
 
 ## States in the catalog
 
-Needs you leading with the problems people reported (the flag), and again at 200% beside the blocked imports; and with
+The local network refused, with both platforms' words and at 200%. Needs you leading with the problems people reported (the flag), and again at 200% beside the blocked imports; and with
 one blocked pack of a complete series, whole and with a season missing, and one stuck pack, a season and a series.
 
 Each sheet is drawn in the dark and the light room: the frame ready, loading, silent and needing a service; Needs

@@ -42,6 +42,11 @@
 
 ### Fixed
 
+- **Android 17 reaches your servers.** Android 17 keeps apps off the local network until
+  you allow it, and Cupola never asked: every service read *Nothing answered at this
+  address*. It now asks before the first connection, or as it opens if you were already set
+  up (Android calls it *Nearby devices*). If the answer is no, on any system that has this
+  permission, the Home says so and takes you to where you can change it.
 - **NZBGet takes your .nzb files.** A file added from the phone reached it unreadable, and
   an indexer's API link was queued under a name NZBGet ignores. Both are added now.
 - **Dockge with agents** lists only the stacks of the instance you are looking at. The

@@ -166,7 +166,12 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, LOCAL_NETWORK_CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
-                    "resolve" -> resolveLocalNetwork(result)
+                    "resolve" -> resolveLocalNetwork(
+                        askAgain = call.argument<Boolean>("askAgain") ?: true,
+                        result = result,
+                    )
+                    "check" -> result.success(localNetworkStanding())
+                    "repair" -> repairLocalNetwork(result)
                     "openSettings" -> result.success(openAppSettings())
                     else -> result.notImplemented()
                 }
@@ -334,33 +339,68 @@ class MainActivity : FlutterActivity() {
     }
 
     /**
-     * Answers whether Android is letting Cupola onto the local network.
+     * Answers whether Android is letting Cupola onto the local network, asking
+     * the person when nobody has.
      *
      * Local Network Protections put LAN traffic behind [ACCESS_LOCAL_NETWORK],
      * and a denial does not look like one at the socket: TCP connections simply
-     * time out, so a connection test blames the address the user typed. Dart asks
-    * only after such a failure, which is why requesting here is not an ambush:
-     * the user has just tapped "Test connection" and is watching.
+     * time out, so a connection test blames the address the user typed. That is
+     * why Dart asks before it dials, and never about an address that is not on
+     * the local network.
      *
-     * `just_granted` is exact rather than inferred on this platform: reaching the
-     * request at all proves the permission was missing when the connection was
-     * attempted, so a grant means that attempt deserves a retry.
+     * [askAgain] is whether a person who already said no may be asked again:
+     * true under a button they pressed, false when the app opens. Android shows
+     * the dialog twice at most, so the second time is theirs to spend.
      */
-    private fun resolveLocalNetwork(result: MethodChannel.Result) {
-        if (!localNetworkIsGated()) {
-            result.success(UNRESTRICTED)
+    private fun resolveLocalNetwork(askAgain: Boolean, result: MethodChannel.Result) {
+        val standing = localNetworkStanding()
+        if (standing != DENIED) {
+            result.success(standing)
             return
         }
-        if (checkSelfPermission(ACCESS_LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED) {
-            result.success(GRANTED)
+        if (!askAgain && shouldShowRequestPermissionRationale(ACCESS_LOCAL_NETWORK)) {
+            result.success(DENIED)
             return
         }
         // One dialog answers every caller. Onboarding tests each configured
         // service in parallel, and Android delivers a single result per request
-       // code: a second request would strand the first caller for good.
+        // code: a second request would strand the first caller for good.
         pendingLocalNetwork.add(result)
         if (pendingLocalNetwork.size == 1) {
             requestPermissions(arrayOf(ACCESS_LOCAL_NETWORK), LOCAL_NETWORK_REQUEST)
+        }
+    }
+
+    /**
+     * What Android holds now, without asking anyone: [DENIED] is also the
+     * permission nobody was asked for yet.
+     *
+     * Read off the permission itself and never off `targetSdkVersion`. An app
+     * that targets less than 37 is given the permission with `INTERNET`, but
+     * only when its manifest does not declare it. Ours does, so on Android 17
+     * it starts denied whatever we target, and a check on the target called
+     * that "unrestricted": the app could reach nothing at home and never said
+     * why.
+     */
+    private fun localNetworkStanding(): String = when {
+        Build.VERSION.SDK_INT < LOCAL_NETWORK_ENFORCED_SDK -> UNRESTRICTED
+        checkSelfPermission(ACCESS_LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED -> GRANTED
+        else -> DENIED
+    }
+
+    /**
+     * The way out of a denial, from a button: the dialog while Android still
+     * shows it, Cupola's page in Settings after that. Answers whether the
+     * person was given something to act on.
+     */
+    private fun repairLocalNetwork(result: MethodChannel.Result) {
+        if (localNetworkStanding() != DENIED) {
+            result.success(true)
+        } else if (shouldShowRequestPermissionRationale(ACCESS_LOCAL_NETWORK)) {
+            requestPermissions(arrayOf(ACCESS_LOCAL_NETWORK), LOCAL_NETWORK_REPAIR)
+            result.success(true)
+        } else {
+            result.success(openAppSettings())
         }
     }
 
@@ -381,21 +421,6 @@ class MainActivity : FlutterActivity() {
         val waiting = pendingLocalNetwork.toList()
         pendingLocalNetwork.clear()
         waiting.forEach { it.success(verdict) }
-    }
-
-    /**
-     * Whether this device and this build are actually subject to the gate.
-     *
-     * Both halves matter. Below Android 17 nothing enforces it, and an app that
-     * targets less than 37 keeps the implicit local-network access that
-    * `INTERNET` has always carried, so on every shipping build today this
-     * returns false and the whole path stays dormant. It lights up on its own the
-     * day `targetSdk` reaches 37, which is exactly when a silent timeout would
-     * otherwise start looking like a broken server.
-     */
-    private fun localNetworkIsGated(): Boolean {
-        if (Build.VERSION.SDK_INT < LOCAL_NETWORK_ENFORCED_SDK) return false
-        return applicationInfo.targetSdkVersion >= LOCAL_NETWORK_ENFORCED_SDK
     }
 
     /** Cupola's own page in Settings, where the permission toggle lives. */
@@ -477,6 +502,9 @@ class MainActivity : FlutterActivity() {
         const val LOCAL_NETWORK_ENFORCED_SDK = 37
 
         const val LOCAL_NETWORK_REQUEST = 0x10CA
+
+        /** Asked from a button, whose answer is read when the app resumes. */
+        const val LOCAL_NETWORK_REPAIR = 0x10CB
 
         const val UNRESTRICTED = "unrestricted"
         const val GRANTED = "granted"

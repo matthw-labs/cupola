@@ -45,6 +45,7 @@ import 'package:cupola/features/home/presentation/widgets/featured_module.dart';
 import 'package:cupola/features/home/presentation/widgets/home_as_of_line.dart';
 import 'package:cupola/features/home/presentation/widgets/home_header.dart';
 import 'package:cupola/features/home/presentation/widgets/home_well.dart';
+import 'package:cupola/features/home/presentation/widgets/local_network_notice.dart';
 import 'package:cupola/features/home/presentation/widgets/needs_you_banner.dart';
 import 'package:cupola/features/home/presentation/widgets/now_playing_module.dart';
 import 'package:cupola/features/home/presentation/widgets/ready_to_watch_module.dart';
@@ -60,6 +61,7 @@ import 'package:cupola/features/services/presentation/dashboard_retry.dart';
 import 'package:cupola/features/services/presentation/nothing_set_up.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/settings/data/connection_reach_provider.dart';
+import 'package:cupola/features/settings/data/local_network_standing.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/home/domain/home_arrangement.dart';
@@ -165,6 +167,10 @@ class HomeScreen extends ConsumerWidget {
                                       ),
                                     ),
                                     column(const HomeAsOfLine()),
+                                    // Not a module: it cannot be hidden in
+                                    // Edit Home, since nothing on the page
+                                    // works without what it asks for.
+                                    column(const LocalNetworkNotice()),
                                     if (requester)
                                       column(const _RequesterFailureLine()),
                                     for (final row in homeRowsOf(
@@ -264,6 +270,10 @@ class _RequesterFailureLine extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final error = ref.watch(requesterHomeFailureProvider);
     if (error == null) return const SizedBox.shrink();
+    // Said by the notice above it, with the button that fixes it.
+    if (ref.watch(localNetworkExplainsProvider(ServiceKey.seerr))) {
+      return const SizedBox.shrink();
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.gutter,

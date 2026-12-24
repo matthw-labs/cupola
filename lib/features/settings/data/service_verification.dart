@@ -24,6 +24,7 @@ import 'package:cupola/features/discover/data/seerr_service.dart';
 import 'package:cupola/features/discover/data/seerr_session.dart';
 import 'package:cupola/features/discover/domain/seerr_sign_in.dart';
 import 'package:cupola/features/settings/data/connection_reach_provider.dart';
+import 'package:cupola/features/settings/data/local_network_standing.dart';
 import 'package:cupola/features/settings/data/service_connection_provider.dart';
 import 'package:cupola/features/settings/data/service_status_probe.dart';
 import 'package:cupola/features/proxmox/data/pve_client.dart';
@@ -1047,8 +1048,8 @@ bool localNetworkCouldExplain(ServiceFailureReason? reason) => switch (reason) {
 /// Runs [diagnose] and, when it fails the way a blocked local network fails,
 /// asks the OS whether that is what happened.
 ///
-/// The order is the whole design. Cupola never asks first: on iOS the *failing
-/// connection is what raises the system alert*, so by the time this asks, the
+/// The order is the whole design. On Apple's systems Cupola never asks first:
+/// the *failing connection is what raises the alert*, so by the time this asks, the
 /// alert the user must answer is already on screen, and asking only after a
 /// failure means a public server timing out can never raise a Local Network
 /// prompt out of nowhere. Three outcomes, three different truths:
@@ -1062,6 +1063,11 @@ bool localNetworkCouldExplain(ServiceFailureReason? reason) => switch (reason) {
 /// * anything else: keep the original failure untouched. Claiming a permission
 ///   problem on a hunch would be the same bug in the other direction.
 ///
+/// Android is asked first ([LocalNetworkPermission.readsWithoutDialling]). It
+/// raises nothing on its own and lets a blocked connection time out, so dialling
+/// before asking only made the person wait to be told the wrong cause. The
+/// address still decides: [probe] never asks about one off the local network.
+///
 /// [timeout] is how long the OS gets to answer. Pass something generous where a
 /// human is watching (they are reading an alert), and something short on a
 /// background refresh, where the only answer worth having is one the OS already
@@ -1072,6 +1078,13 @@ Future<ServiceDiagnosis> diagnoseThroughLocalNetworkGate(
   Duration timeout = const Duration(seconds: 20),
   LocalNetworkProbe probe = probeLocalNetworkAccess,
 }) async {
+  if (LocalNetworkPermission.readsWithoutDialling) {
+    // The wait is the person reading a dialog, not a server.
+    final access = await probe(url, timeout: const Duration(minutes: 2));
+    return access == LocalNetworkAccess.denied
+        ? const ServiceDiagnosis.localNetworkBlocked()
+        : await diagnose();
+  }
   final first = await diagnose();
   if (!first.isDisconnected || !localNetworkCouldExplain(first.reason)) {
     return first;
@@ -1344,8 +1357,8 @@ _DiagnosisInputs _diagnosisInputs(SettingsModel settings, String instanceId) {
 /// exactly one server: it would report "Answering" over the second Radarr's
 /// address because the first one is up.
 ///
-/// Carries the same "no local-network gate" caveat as the per-service provider
-/// below, and for the same reason.
+/// It never asks the OS about the local network: see the per-service provider
+/// below.
 final instanceDiagnosisProvider =
     FutureProvider.family<ServiceDiagnosis, String>((ref, instanceId) async {
       // Asked again when the phone's network changes: what answered on Wi-Fi
@@ -1358,7 +1371,17 @@ final instanceDiagnosisProvider =
       final settings = ref.read(currentSettingsProvider);
       final instance = settings.instanceById(instanceId);
       if (instance == null) return const ServiceDiagnosis.notConfigured();
-      return diagnoseSavedInstance(ref, instance, settings);
+      // Asked again when the permission changes, and named where it explains
+      // the silence.
+      final blocked = ref.watch(
+        localNetworkBlockedProvider.select((ids) => ids.contains(instanceId)),
+      );
+      final diagnosis = await diagnoseSavedInstance(ref, instance, settings);
+      return blocked &&
+              diagnosis.isDisconnected &&
+              localNetworkCouldExplain(diagnosis.reason)
+          ? const ServiceDiagnosis.localNetworkBlocked()
+          : diagnosis;
     });
 
 /// The connection state of a single service, folded across every connection it
@@ -1387,10 +1410,9 @@ final serviceDiagnosisProvider =
       // alert on screen, and it costs a Bonjour round trip per service. Neither
       // belongs in a background refresh nobody asked for.
       //
-      // The cost is that a service blocked by the permission reads `Unreachable`
-      // in the list rather than naming the permission. It is named the moment the
-      // user does the obvious thing (open the service and test it), which is
-      // where the fix lives anyway.
+      // What the app already knows is free, though: once the permission is
+      // known to be refused ([localNetworkBlockedProvider]), a connection it
+      // keeps silent names it.
       //
       // One probe per connection, shared with the form that edits it: this
       // folds the answers [instanceDiagnosisProvider] already holds instead of

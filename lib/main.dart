@@ -37,6 +37,7 @@ import 'package:cupola/features/opened/data/opened_items.dart';
 import 'package:cupola/features/outside/data/outside_background.dart';
 import 'package:cupola/features/outside/data/outside_keeper.dart';
 import 'package:cupola/features/release_search/data/release_search_bootstrap.dart';
+import 'package:cupola/features/settings/data/local_network_standing.dart';
 import 'package:cupola/features/settings/data/route_probe.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/data/settings_service.dart';
@@ -260,6 +261,9 @@ class CupolaApp extends ConsumerWidget {
     // Says when the phone's network changes with the app open, so the route
     // and the connections' readouts are asked again.
     ref.watch(networkChangeWatchProvider);
+    // Asks for the local network where the OS wants a permission for it and a
+    // connection lives there: at start, and read again on resume.
+    ref.watch(localNetworkKeeperProvider);
 
     // The static registries the network code reads (pins, access headers,
     // the addresses that did not answer): see `networkRegistriesProvider`.

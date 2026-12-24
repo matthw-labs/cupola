@@ -13,9 +13,11 @@ import 'package:cupola/core/widgets/pressable_scale.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/features/discover/presentation/library_calendar_provider.dart';
 import 'package:cupola/features/home/domain/needs_you.dart';
+import 'package:cupola/features/home/presentation/widgets/local_network_notice.dart';
 import 'package:cupola/features/services/domain/dashboard_decision.dart';
 import 'package:cupola/features/services/presentation/dashboard_retry.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart';
+import 'package:cupola/features/settings/data/local_network_standing.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
@@ -39,7 +41,12 @@ class NeedsYouBanner extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final silent = ref.watch(unreachableServicesProvider);
+    // What the permission keeps silent is said once, by the notice above
+    // ([LocalNetworkNotice]): Retry could not help it.
+    final silent = [
+      for (final service in ref.watch(unreachableServicesProvider))
+        if (!ref.watch(localNetworkExplainsProvider(service))) service,
+    ];
     final checkedAt = ref.watch(stackHealthProvider.select((h) => h.checkedAt));
     final read = ref.watch(dashboardDecisionsProvider);
     final now = ref.watch(calendarClockProvider)();
@@ -113,29 +120,71 @@ class NeedsYouLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final room = CupolaRoom.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final glyph = statusToneColor(
-      scheme,
-      needs.leadsWithSilence ? StatusTone.error : StatusTone.warning,
-      surface: room.slab,
-    );
-    final glyphIcon = Icon(
-      needs.leadsWithSilence
+    return HomeNoticeLine(
+      icon: needs.leadsWithSilence
           ? Symbols.cloud_off_rounded
           // What people reported is a flag, not a warning: the problem is
           // in what they watch, not in a service.
           : needs.lead?.kind == DecisionKind.reportedProblems
           ? Symbols.flag_rounded
           : Symbols.warning_amber_rounded,
+      tone: needs.leadsWithSilence ? StatusTone.error : StatusTone.warning,
+      line: needs.line,
+      more: needs.more <= 0 ? null : needs.moreLabel,
+      action: needs.action,
+      spoken: needs.spoken,
+      onTap: onTap,
+    );
+  }
+}
+
+/// A line at the top of the Home that something is wrong, and the way in: the
+/// drawing Needs you and [LocalNetworkNotice] share.
+class HomeNoticeLine extends StatelessWidget {
+  const HomeNoticeLine({
+    super.key,
+    required this.icon,
+    required this.tone,
+    required this.line,
+    required this.action,
+    required this.spoken,
+    required this.onTap,
+    this.more,
+  });
+
+  final IconData icon;
+  final StatusTone tone;
+  final String line;
+
+  /// The chip after the sentence, `+2`, or null for none.
+  final String? more;
+
+  /// The control's word. The whole line is its target.
+  final String action;
+
+  /// The one sentence a screen reader hears.
+  final String spoken;
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final room = CupolaRoom.of(context);
+    final glyphIcon = Icon(
+      icon,
       size: DesignTokens.sizeIcon,
-      color: glyph,
+      color: statusToneColor(
+        Theme.of(context).colorScheme,
+        tone,
+        surface: room.slab,
+      ),
     );
     const gap = SizedBox(width: AppSpacing.l);
     final sentence = Expanded(
-      child: Text(needs.line, style: AppType.body.copyWith(color: room.ink)),
+      child: Text(line, style: AppType.body.copyWith(color: room.ink)),
     );
-    final chip = needs.more <= 0
+    final more = this.more;
+    final chip = more == null
         ? null
         : [
             Container(
@@ -150,15 +199,15 @@ class NeedsYouLine extends StatelessWidget {
                 ),
               ),
               child: Text(
-                needs.moreLabel,
+                more,
                 style: AppType.caption
                     .weight(FontWeight.w600)
                     .copyWith(color: room.inkSecondary),
               ),
             ),
           ];
-    final action = Text(
-      needs.action,
+    final wayIn = Text(
+      action,
       style: AppType.body.weight(FontWeight.w600).copyWith(color: room.ink),
     );
     // At a large reading size the sentence takes the line and the count and
@@ -177,7 +226,7 @@ class NeedsYouLine extends StatelessWidget {
         liveRegion: true,
         child: PressableScale(
           onTap: onTap,
-          semanticLabel: needs.spoken,
+          semanticLabel: spoken,
           excludeChildSemantics: true,
           child: Container(
             constraints: const BoxConstraints(minHeight: 52),
@@ -203,7 +252,7 @@ class NeedsYouLine extends StatelessWidget {
                       const SizedBox(height: AppSpacing.xs),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.end,
-                        children: [...?chip, gap, action],
+                        children: [...?chip, gap, wayIn],
                       ),
                     ],
                   )
@@ -217,7 +266,7 @@ class NeedsYouLine extends StatelessWidget {
                         ...chip,
                       ],
                       gap,
-                      action,
+                      wayIn,
                     ],
                   ),
           ),
