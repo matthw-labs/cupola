@@ -35,6 +35,10 @@ APP_HOST = os.environ.get("CUPOLA_TESTLAB_HOST", "").strip() or LOOPBACK
 #: The address the app reaches the lab at away from home.
 AWAY_HOST = os.environ.get("CUPOLA_TESTLAB_AWAY_HOST", "").strip() or APP_HOST
 
+#: The address the app reaches a small house at (see `houses.py`), when the lab's
+#: machine has one for it.
+HOUSE_HOST = os.environ.get("CUPOLA_TESTLAB_HOUSE_HOST", "").strip()
+
 #: The Docker context the lab may use. The check exists so that a lab never
 #: starts on a Docker that belongs to something else; a machine that is only
 #: the lab names its own.

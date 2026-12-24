@@ -1,0 +1,19 @@
+title = "Anna, who asks"
+house = "big"
+profile = "NEW"
+lives = """
+Lives with whoever runs the server and watches on the sofa. Was told to install
+Cupola and given an address and an account."""
+wants = "To ask for a movie and to understand when it will be there."
+does_not_know = [
+  "what Radarr is, or that anything but Seerr exists",
+  "what `monitored`, `root folder` or `quality profile` mean",
+]
+holds = [
+  "the address she was sent: {host}:25055",
+  "her email: {CUPOLA_TESTLAB_SEERR_REQUESTER_EMAIL}",
+  "her password: {CUPOLA_TESTLAB_SEERR_REQUESTER_PASSWORD}",
+]
+verified_by = """
+Seerr holds exactly one new request, in her name and pending. No page she saw
+named a service other than the media servers she watches with."""

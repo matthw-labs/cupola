@@ -1,0 +1,103 @@
+# The house nobody updates: the services as they were one or more major versions
+# ago, still used every day. Each speaks an API the app has to understand beside
+# today's, and each is the last release of its line, which is where somebody who
+# stopped updating stands.
+#
+# Like every small house it is one machine: see compose/first-day.yml and
+# test/e2e/testlab/houses.py. The images are pinned here and not in the big
+# house's file, because an old version is the whole point of this one.
+services:
+  house:
+    image: caddy:2-alpine@sha256:24ec7b05bc532c7bb57f727030c5056e257ff7138b4b50460306819ff79362bd
+    entrypoint: [sleep, infinity]
+    init: true
+    networks:
+      home:
+        ipv4_address: 10.87.1.10
+
+  radarr:
+    # Radarr 4.7.5.7809, October 2023: the last version 4.
+    extends:
+      file: ../../../../docker-compose.testlab.yml
+      service: radarr
+    image: linuxserver/radarr@sha256:a7e8acff3f429351d2dfa1c887d751d13b8e974cd423841ed52be4203a4b1941
+    profiles: !reset []
+    ports: !reset []
+    network_mode: service:house
+    healthcheck:
+      test: [CMD-SHELL, "curl -fsS http://127.0.0.1:7878/ >/dev/null || exit 1"]
+
+  sonarr:
+    # Sonarr 3.0.10.1567, December 2023: the last version 3, on Mono.
+    extends:
+      file: ../../../../docker-compose.testlab.yml
+      service: sonarr
+    image: linuxserver/sonarr@sha256:4f69472a0cdea29e23967db6a3395487539b759def3920327d1f49ae00b9dfd4
+    profiles: !reset []
+    ports: !reset []
+    network_mode: service:house
+    healthcheck:
+      test: [CMD-SHELL, "curl -fsS http://127.0.0.1:8989/ >/dev/null || exit 1"]
+
+  qbittorrent:
+    # qBittorrent 4.6.7, September 2024: before pause became stop.
+    extends:
+      file: ../../../../docker-compose.testlab.yml
+      service: qbittorrent
+    image: linuxserver/qbittorrent@sha256:55f15d44396315551f87294a176efae733b16e283f38980308e46073950257c6
+    profiles: !reset []
+    ports: !reset []
+    depends_on: !reset {}
+    network_mode: service:house
+
+  jellyfin:
+    # Jellyfin 10.10.7, October 2025: before the database of 10.11.
+    extends:
+      file: ../../../../docker-compose.testlab.yml
+      service: jellyfin
+    image: linuxserver/jellyfin@sha256:68e012f4bf5aeb114632e9045f5b2f2f6713536693093f70fcb338179f84f86c
+    profiles: !reset []
+    ports: !reset []
+    network_mode: service:house
+
+  seerr:
+    # Overseerr 1.35.0, the last before it became Seerr. Its image runs as
+    # root, which would leave a state the lab's own user cannot put back.
+    image: sctx/overseerr@sha256:6197516c9d7b58ccf113455e32aafb94df5d91995fe50e8c2cae6ba6c7c7b7de
+    ports: !reset []
+    user: "1000:1000"
+    network_mode: service:house
+    environment:
+      TZ: ${TZ:-Europe/Rome}
+      HOME: /tmp
+    volumes:
+      - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/seerr:/app/config"
+    healthcheck:
+      test: [CMD-SHELL, "wget -q -O /dev/null http://127.0.0.1:5055/api/v1/status || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  unraid:
+    # An Unraid whose Connect plugin was never updated: the API of 4.10, before
+    # `metrics` and before the array said how its parity check is going.
+    extends:
+      file: ../../../../docker-compose.testlab.yml
+      service: unraid-mock
+    profiles: !reset []
+    ports: !reset []
+    network_mode: service:house
+    environment:
+      MOCK_API_VERSION: "4.10.0"
+      MOCK_PORT: "80"
+    healthcheck:
+      test: [CMD-SHELL, "python3 -c 'import urllib.request; urllib.request.urlopen(\"http://127.0.0.1/graphql\", timeout=1)' "]
+
+networks:
+  home:
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: nat-unprotected
+    ipam:
+      config:
+        - subnet: 10.87.1.0/24

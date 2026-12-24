@@ -1,0 +1,13 @@
+title = "Behind Cloudflare Access"
+house = "big"
+profile = "P8"
+lives = """
+Put the services behind Cloudflare Access after reading about open ports. Gave
+Radarr's connection a service token, forgot Sonarr's, and gave Seerr one that no
+policy lets in."""
+wants = "To understand why two of the services stopped answering."
+does_not_know = ["that the page answering in Sonarr's place is not Sonarr"]
+holds = ["the token Radarr uses: it is already in the app"]
+verified_by = """
+The app names the gateway for Sonarr and Seerr, each with its own remedy, and
+never says that a key was refused."""

@@ -1,0 +1,12 @@
+title = "A friend's Seerr too"
+house = "big"
+profile = "P9"
+lives = """
+Runs the household's stack, and has an account on a friend's Seerr that may only
+ask."""
+wants = "To ask the friend's server for a movie the household does not want."
+does_not_know = ["which of the two servers a title page is speaking for"]
+holds = ["both connections: they are already in the app"]
+verified_by = """
+The request is on the friend's Seerr, in the account's own name, and the
+household's Seerr has none."""

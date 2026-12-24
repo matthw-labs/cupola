@@ -203,6 +203,66 @@ curl -H "Authorization: Bearer $CUPOLA_TESTLAB_CONTROL_TOKEN" \
   http://127.0.0.1:8799/status
 ~~~
 
+## Houses
+
+The lab above is the big house: every service, seeded. Some things can only be
+met where nobody has configured anything yet, or where the versions are old, so
+the lab holds small houses beside it. Each has its own services, state, `golden`
+snapshot and lease.
+
+~~~bash
+python3 test/e2e/testlab/testlab.py houses                         # who lives where
+python3 test/e2e/testlab/testlab.py --house first-day lease take anna
+python3 test/e2e/testlab/testlab.py --house first-day doctor
+python3 test/e2e/testlab/testlab.py --house first-day journeys     # its own ones
+python3 test/e2e/testlab/testlab.py --house first-day lease release
+~~~
+
+`--house` comes before the command, and every command keeps its meaning. A small
+house is up only while somebody has it: taking it starts it (about twenty
+seconds), giving it back restores the snapshot and stops it. One small house is
+up at a time, beside the big one: asking for a second is refused with the name of
+who has the first.
+
+A small house is one machine, as at somebody's home: one address, and the port
+each service documents. There is no fault layer in front of it. How the app
+reaches that address is in `test/e2e/testlab/houses.py`.
+
+| House | What it is | Made by |
+|---|---|---|
+| `big` | the whole lab, seeded | `bootstrap.sh` |
+| `first-day` | Radarr, Sonarr and Seerr as their images start: no folder, no indexer, no client, no media server, keys nobody chose | `first_day.py`, which only reads the keys |
+| `old` | Radarr 4, Sonarr 3, qBittorrent 4, Jellyfin 10.10, Overseerr 1.35 and an Unraid API of 4.10, each the last of its line, set up and lived in | `old_versions.py` |
+
+`--house old e2e` asks each of them everything the app's screens ask, with the
+methods that throw: an answer the app cannot read fails instead of reading as an
+empty list.
+
+A new house is an entry in `houses.py`, a Compose file in `testlab/compose/` that
+extends the big house's services, and a script with a `--check` that says what
+the house is. `testlab.py --house <name> build-house` makes it on the lab's
+machine.
+
+## Personas
+
+A profile (P1 to P10, `OLD`) says what the app is connected to. A persona says who is
+holding it: what they want, what they were given, and what they do not know.
+Their cards are in `test/e2e/testlab/personas/`.
+
+~~~bash
+python3 test/e2e/testlab/testlab.py persona list
+python3 test/e2e/testlab/testlab.py persona enter beginner
+python3 test/e2e/testlab/testlab.py persona verify beginner
+~~~
+
+`enter` takes the persona's house, brings it to where their day starts, sets the
+testlab's app up on its simulator, opens it and prints the card with what they
+hold. Whoever plays the part gets that card and nothing else. How the visit is
+judged is behind `verify`, for a second reader with the keys: who plays is not
+who judges. Give the house back at the end.
+
+`NEW` is the profile of an app nobody has opened yet, in any house.
+
 ## The forge spike
 
 `testlab-forge` writes a set of variants into `/downloads/spike`, and the spike
@@ -717,8 +777,10 @@ fuori casa per P7. `scenario teardown app-config` li spegne.
 
 I profili sono quelli del catalogo del mondo
 (`test/test_helpers/profiles/profiles.dart`) portati su ciò che il laboratorio
-serve. Due hanno bisogno che il laboratorio sia in un certo stato:
+serve. Tre hanno bisogno che il laboratorio sia in un certo stato:
 
+- P3 vive nella casa `first-day` (`testlab.py --house first-day app-config P3`),
+  coi servizi appena installati; `NEW`, l'app mai aperta, vive in tutte;
 - P7 raggiunge i suoi server all'indirizzo fuori casa, il secondo ascoltatore
   del Toxiproxy (la porta dopo quella del proxy), che lo scenario `away-home`
   spegne a comando; le connessioni che il mondo tiene a casa non ne hanno uno;

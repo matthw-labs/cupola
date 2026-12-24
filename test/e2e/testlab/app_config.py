@@ -25,6 +25,10 @@ The profiles are the ones of the world's catalogue
   friend's Seerr, P10 the household's two media servers, Jellyfin and Emby,
   and the Tracearr that watches them.
 
+A profile lives in a house (see `houses.py`): P3 in the first day's, the others
+in the big one. One more, NEW, lives in all of them: an app nobody has opened
+yet, for whatever starts from the first run.
+
 Two of them need something the lab has to be told about:
 
 * P7 reaches its servers at the address away from home: the second listener
@@ -64,6 +68,7 @@ from typing import Any
 
 import edge_lab
 import gateway_lab
+import houses
 import lab_place
 import testlab
 
@@ -193,6 +198,8 @@ HOME_ONLY = ("lidarr", "prowlarr", "sabnzbd", "truenas", "dockge")
 
 def instances_for(profile: str) -> list[Instance]:
     """The connections of [profile], as the lab can serve them."""
+    if profile == NEW:
+        return []
     if profile == "P1":
         return list(P1_INSTANCES)
     if profile == "P2":
@@ -204,6 +211,8 @@ def instances_for(profile: str) -> list[Instance]:
             Instance("sonarr", "sonarr"),
             Instance("seerr", "seerr"),
         ]
+    if profile == "OLD":
+        return [Instance(name, name) for name in houses.HOUSES["old"].services]
     if profile == "P4":
         return [
             Instance("radarr", "radarr"),
@@ -293,8 +302,11 @@ def instances_for(profile: str) -> list[Instance]:
     )
 
 
-#: The profiles the lab can configure, and what they are.
-PROFILES: dict[str, str] = {
+#: The app nobody has opened yet.
+NEW = "NEW"
+
+_TITLES = {
+    NEW: "An app nobody has opened yet",
     "P1": "Full household",
     "P2": "Requester",
     "P3": "First day",
@@ -305,7 +317,29 @@ PROFILES: dict[str, str] = {
     "P8": "Behind the gateway",
     "P9": "Full household and a friend's Seerr",
     "P10": "Jellyfin and Emby side by side, watched by Tracearr",
+    "OLD": "Services nobody updated for years",
 }
+
+#: The profiles this house can configure, and what they are.
+PROFILES: dict[str, str] = {
+    name: _TITLES[name] for name in (NEW, *houses.CURRENT.app_profiles)
+}
+
+
+def require_profile(name: str) -> str:
+    """The profile [name], or a refusal that says where it lives."""
+    chosen = name.strip().upper()
+    if chosen in PROFILES:
+        return chosen
+    for house in houses.HOUSES.values():
+        if chosen in house.app_profiles:
+            raise testlab.LabError(
+                f"{chosen} lives in the {house.name} house: "
+                f"testlab.py --house {house.name} app-config {chosen}"
+            )
+    raise testlab.LabError(
+        f"unknown profile {name!r}; choose one of " + ", ".join(sorted(PROFILES))
+    )
 
 
 def proxy_port(service: str) -> int:
@@ -328,12 +362,17 @@ def away_port(service: str) -> int:
 
 def address_of(instance: Instance) -> str:
     """The address [instance] is reached at, at home."""
+    if houses.CURRENT.small:
+        port = houses.CURRENT.services[instance.service]
+        return f"http://{houses.CURRENT.app_host}:{port}"
     if instance.address == "edge":
         return f"https://{lab_place.APP_HOST}:{EDGE_PORT}"
     if instance.address == "sara":
         return f"http://{lab_place.APP_HOST}:{SARA_PORT}"
     if instance.address == "gateway":
-        return f"http://{lab_place.APP_HOST}:{GATEWAY_PORT}/cf"
+        return (
+            f"http://{lab_place.APP_HOST}:{GATEWAY_PORT}/access/{instance.service}"
+        )
     if instance.address == "gateway-refused":
         return f"http://{lab_place.APP_HOST}:{GATEWAY_PORT}/cf-refused"
     if instance.service == "truenas":
@@ -362,6 +401,8 @@ def credential_of(service: Service) -> tuple[str, str]:
     with a new one on every run.
     """
     values = testlab.credentials()
+    if houses.CURRENT.small and not service.pair and not service.viewer:
+        return values.get(f"CUPOLA_TESTLAB_{service.key.upper()}_API_KEY", ""), ""
     if service.key == "seerr":
         return values.get("CUPOLA_TESTLAB_SEERR_API_KEY", ""), ""
     if service.key == "jellyfin":
@@ -595,13 +636,19 @@ def build(profile: str) -> dict[str, Any]:
             }
         )
 
-    prefs["service_instances"] = json.dumps(roster)
+    if roster:
+        prefs["service_instances"] = json.dumps(roster)
     if away:
         prefs["connection_routes"] = json.dumps(sorted(away))
-    prefs["region"] = "IT"
-    prefs["theme_mode"] = "dark"
-    prefs["onboarding_complete"] = True
-    prefs["plex_client_id"] = "cupola-testlab-plex-client"
+    if profile != NEW:
+        # What a person has chosen by then. A new app has chosen nothing.
+        prefs["region"] = "IT"
+        prefs["theme_mode"] = "dark"
+        prefs["onboarding_complete"] = True
+        # Every build's news, read: whoever has used the app for a while is not
+        # met by them on each visit.
+        prefs["whats_new_seen_build"] = 1_000_000
+        prefs["plex_client_id"] = "cupola-testlab-plex-client"
 
     pins = trusted_certificates(instances)
     if pins:
@@ -891,6 +938,42 @@ def _run_seed(
     return output
 
 
+def open_app(udid: str | None = None) -> str:
+    """Build the testlab's app, put it on its simulator and open it there.
+
+    What applying a profile leaves installed is the program that wrote the
+    stores. This is the app itself, over the same data, for whoever is going to
+    use it by hand.
+    """
+    device = testlab_simulator(udid)
+    with keeping_generated_files():
+        result = subprocess.run(
+            [
+                TESTLAB_FLUTTER,
+                "run",
+                "--no-resident",
+                "-d",
+                device,
+                f"--dart-define=CUPOLA_TESTLAB_KEYCHAIN_SERVICE={TESTLAB_KEYCHAIN_SERVICE}",
+                f"--dart-define=CUPOLA_TESTLAB_KEYCHAIN_GROUP={TESTLAB_KEYCHAIN_GROUP}",
+            ],
+            cwd=testlab.REPO_ROOT,
+            env={
+                **os.environ,
+                **identity_environment("Runner/RunnerTestlab.entitlements"),
+            },
+            text=True,
+            capture_output=True,
+            timeout=1800,
+        )
+    if result.returncode != 0:
+        raise testlab.LabError(
+            "the testlab's app did not open: "
+            + (result.stdout + result.stderr).strip()[-2000:]
+        )
+    return device
+
+
 def apply_to_target(
     target: str,
     profile: str,
@@ -912,8 +995,7 @@ def apply_to_target(
     A lab on another machine wrote the configuration there: [document] is what
     it answered, and [state_dir] is where its credentials were brought.
     """
-    if profile not in PROFILES:
-        raise testlab.LabError(f"unknown profile {profile!r}")
+    profile = require_profile(profile)
     document = document or read(profile)
     if document.get("bundleId") != BUNDLE_ID:
         raise testlab.LabError(

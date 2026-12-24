@@ -6,6 +6,10 @@ password, required custom headers, a sign-in page Cupola cannot complete, and a
 service that answers in someone else's place. The part is on the path, so the
 same server can be all of them at once.
 
+`/access/<service>` is the one part with something behind it: Cloudflare Access
+in front of the lab's real service, for whoever is going to use the app and not
+only read one answer. The others end at the gateway.
+
 The server is a process of the host: the app, the lab and the test all reach it
 on the lab's own address, and the scenario starts and stops it.
 """
@@ -13,6 +17,7 @@ on the lab's own address, and the scenario starts and stops it.
 from __future__ import annotations
 
 import base64
+import http.client
 import json
 import os
 import socket
@@ -40,6 +45,19 @@ BASIC_PASSWORD = "cupola-gateway-pass"
 CUSTOM_HEADER = "X-Cupola-Lab"
 CUSTOM_VALUE = "cupola-lab-value"
 
+#: What `/access/<service>` lets a request through to, on its own port.
+BEHIND = {"radarr": 7878, "sonarr": 8989, "seerr": 5055}
+#: The headers that belong to one connection, or to the gateway itself.
+NOT_PASSED_ON = {
+    "connection",
+    "keep-alive",
+    "transfer-encoding",
+    "content-length",
+    "host",
+    "cf-access-client-id",
+    "cf-access-client-secret",
+}
+
 WEB_PAGE = (
     b"<!doctype html><html><body><form><input type=password name=password>"
     b"<button>Sign in</button></form></body></html>"
@@ -64,35 +82,26 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:  # noqa: N802
         self._answer()
 
+    def do_PUT(self) -> None:  # noqa: N802
+        self._answer()
+
+    def do_DELETE(self) -> None:  # noqa: N802
+        self._answer()
+
     def _mode(self) -> str:
         return self.path.strip("/").split("/")[0] or "service"
 
     def _answer(self) -> None:
         mode = self._mode()
+        if mode == "access":
+            self._behind_access()
+            return
         if mode == "cf-refused":
-            # The token was sent and Access refused it anyway: the challenge
-            # names the Access team domain, which is how the app tells this
-            # refusal from the service's own.
-            body = b'{"error":"access denied: invalid service token"}'
-            self.send_response(403)
-            self.send_header(
-                "WWW-Authenticate",
-                'Bearer realm="myteam.cloudflareaccess.com"',
-            )
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
+            self._refuse_token()
             return
         if mode == "cf":
             if not self.headers.get("CF-Access-Client-Id"):
-                self.send_response(302)
-                self.send_header(
-                    "Location",
-                    f"https://myteam.cloudflareaccess.com/cdn-cgi/access/login/{lab_place.APP_HOST}:{PORT}",
-                )
-                self.send_header("Content-Length", "0")
-                self.end_headers()
+                self._ask_to_sign_in()
                 return
             self._json({"ok": True, "mode": mode})
             return
@@ -120,6 +129,74 @@ class Handler(BaseHTTPRequestHandler):
             self._bytes(OTHER_APP, "text/html; charset=utf-8")
             return
         self._json({"ok": True, "mode": mode})
+
+    def _ask_to_sign_in(self) -> None:
+        self.send_response(302)
+        self.send_header(
+            "Location",
+            f"https://myteam.cloudflareaccess.com/cdn-cgi/access/login/{lab_place.APP_HOST}:{PORT}",
+        )
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def _refuse_token(self) -> None:
+        # The token was sent and Access refused it anyway: the challenge names
+        # the Access team domain, which is how the app tells this refusal from
+        # the service's own.
+        body = b'{"error":"access denied: invalid service token"}'
+        self.send_response(403)
+        self.send_header(
+            "WWW-Authenticate", 'Bearer realm="myteam.cloudflareaccess.com"'
+        )
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _behind_access(self) -> None:
+        """Let a request with the right token through to the real service."""
+        _, _, service, *rest = f"{self.path}/".split("/", 3)
+        body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        token = self.headers.get("CF-Access-Client-Id")
+        if not token:
+            self._ask_to_sign_in()
+            return
+        if (token, self.headers.get("CF-Access-Client-Secret")) != (
+            TOKEN_ID,
+            TOKEN_SECRET,
+        ):
+            self._refuse_token()
+            return
+        if service not in BEHIND:
+            self.send_error(404)
+            return
+        prefix = f"/access/{service}"
+        onward = http.client.HTTPConnection("127.0.0.1", BEHIND[service], timeout=120)
+        try:
+            onward.request(
+                self.command,
+                self.path.removeprefix(prefix) or "/",
+                body or None,
+                {
+                    name: value
+                    for name, value in self.headers.items()
+                    if name.lower() not in NOT_PASSED_ON
+                },
+            )
+            answer = onward.getresponse()
+            payload = answer.read()
+        except OSError:
+            self.send_error(502)
+            return
+        finally:
+            onward.close()
+        self.send_response(answer.status)
+        for name, value in answer.getheaders():
+            if name.lower() not in NOT_PASSED_ON:
+                self.send_header(name, value)
+        self.send_header("Content-Length", str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
 
     def _json(self, payload: dict[str, object]) -> None:
         self._bytes(json.dumps(payload).encode(), "application/json")

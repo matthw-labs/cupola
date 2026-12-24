@@ -23,8 +23,14 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-LEASE_FILE = REPO_ROOT / ".ai" / "testlab-lease.json"
+import houses
+
+REPO_ROOT = houses.REPO_ROOT
+HOUSE = houses.CURRENT
+#: One lease per house: holding one says nothing about another.
+LEASE_FILE = REPO_ROOT / ".ai" / (
+    f"testlab-lease.{HOUSE.name}.json" if HOUSE.small else "testlab-lease.json"
+)
 LEASE_HEADER = "X-Testlab-Lease"
 
 #: What a run on another machine reads from the lab's state. A closed list: the
@@ -116,11 +122,21 @@ class Remote:
 
     @property
     def host(self) -> str:
+        """The address the app reaches the house at."""
+        if HOUSE.small:
+            return str(json.loads(self.call("/status"))["host"])
         return urllib.parse.urlparse(self.url).hostname or ""
 
     @property
+    def base(self) -> str:
+        """The house's own place in the control API."""
+        return f"{self.url}/houses/{HOUSE.name}" if HOUSE.small else self.url
+
+    @property
     def state_dir(self) -> Path:
-        return folder() / "state"
+        return folder() / (
+            f"houses/{HOUSE.name}/state" if HOUSE.small else "state"
+        )
 
     # -- the connection
 
@@ -150,7 +166,9 @@ class Remote:
             return False
         connection.unlink()
         shutil.rmtree(folder() / "state", ignore_errors=True)
-        LEASE_FILE.unlink(missing_ok=True)
+        shutil.rmtree(folder() / "houses", ignore_errors=True)
+        for lease in LEASE_FILE.parent.glob("testlab-lease*.json"):
+            lease.unlink()
         return True
 
     # -- the calls
@@ -171,7 +189,7 @@ class Remote:
             data = json.dumps(payload).encode()
             headers["Content-Type"] = "application/json"
         request = urllib.request.Request(
-            f"{self.url}{path}", data=data, headers=headers
+            f"{self.base}{path}", data=data, headers=headers
         )
         try:
             with urllib.request.urlopen(request, timeout=timeout) as answer:
@@ -208,6 +226,13 @@ class Remote:
     def sync(self) -> list[str]:
         """Bring the state a run here reads, whole or not at all."""
         found = self._fetch(STATE_FILES)
+        if HOUSE.small:
+            # The control plane is the big house's; a run here finds both in
+            # one file, as it does there.
+            found["credentials.env"] = found.get("credentials.env", b"") + (
+                f"CUPOLA_TESTLAB_CONTROL_URL={self.base}\n"
+                f"CUPOLA_TESTLAB_CONTROL_TOKEN={self._token}\n"
+            ).encode()
         target = self.state_dir
         staging = target.with_name(".state-incoming")
         shutil.rmtree(staging, ignore_errors=True)
@@ -259,6 +284,9 @@ class Remote:
         write_private(
             LEASE_FILE, json.dumps({"lease": answer.pop("lease")}) + "\n"
         )
+        if HOUSE.small:
+            # Up only while somebody has it: from now, that is this checkout.
+            self.command("up", [])
         return answer
 
     def release(self) -> dict[str, Any]:

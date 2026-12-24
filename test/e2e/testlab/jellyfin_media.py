@@ -362,7 +362,8 @@ def one(rows: list[dict[str, Any]], name: str, what: str) -> dict[str, Any]:
 
 def settled(read: Callable[[], dict[str, Any]], *, timeout: float = 60) -> dict[str, Any]:
     """[read], again until it stops failing: a scan lists an item before it has
-    read it, and an episode has no number until then."""
+    read it. Until then an episode has no number, and a track is called by its
+    file."""
     deadline = time.monotonic() + timeout
     while True:
         try:
@@ -403,10 +404,13 @@ def episode_of_season(series_id: str, season: int, number: int) -> dict[str, Any
 
 def samples(auth: str | None = None) -> dict[str, dict[str, Any]]:
     """One movie, one episode and one track, with the ids the e2e quotes."""
-    auth = auth or token()
+    return settled(lambda: _samples(auth or token()))
+
+
+def _samples(auth: str) -> dict[str, dict[str, Any]]:
     film = one(items("Movie", search=FILM_NAME, auth=auth), FILM_NAME, "movie")
     series = one(items("Series", search=SERIES_NAME, auth=auth), SERIES_NAME, "series")
-    episode = settled(lambda: episode_of_season(str(series.get("Id") or ""), 1, 2))
+    episode = episode_of_season(str(series.get("Id") or ""), 1, 2)
     tracks = items("Audio", search="One More Time", auth=auth)
     track = one(tracks, "One More Time", "track")
     return {

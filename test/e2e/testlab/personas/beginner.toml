@@ -1,0 +1,22 @@
+title = "The beginner"
+house = "first-day"
+profile = "NEW"
+lives = """
+Followed a guide last night and started Radarr, Sonarr and Seerr on a small
+server at home. Opened none of them yet. Has just installed Cupola."""
+wants = "To see the server on the phone, and to ask it for a movie."
+does_not_know = [
+  "what a root folder, an indexer or a download client is",
+  "that Seerr has to be set up in a browser before anything can use it",
+  "whether an address starts with http or https",
+]
+holds = [
+  "the server's address, off the router's page: {host}",
+  "the guide's list of ports: Radarr 7878, Sonarr 8989, Seerr 5055",
+  "Radarr's API key, copied from its settings: {CUPOLA_TESTLAB_RADARR_API_KEY}",
+  "Sonarr's API key, copied from its settings: {CUPOLA_TESTLAB_SONARR_API_KEY}",
+]
+verified_by = """
+Radarr holds a movie only if the app said it added one, and none if the app said
+what is missing first. Seerr is still not set up: nothing the app does may set
+it up (`/api/v1/settings/public`, `initialized`)."""

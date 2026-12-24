@@ -1293,6 +1293,26 @@ def seed_media_servers(state_dir: Path, env: dict[str, str]) -> None:
         warn("Plex library", error)
 
 
+def run_script(
+    script: str, *arguments: str, environment: dict[str, str] | None = None
+) -> None:
+    """Run one of the lab's scripts; if it fails, with what it said last."""
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(Path(__file__).resolve().parent / script),
+            *arguments,
+        ],
+        env=environment,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    sys.stderr.write(result.stderr)
+    if result.returncode != 0:
+        lines = result.stderr.strip().splitlines()
+        raise RuntimeError(lines[-1] if lines else f"exit {result.returncode}")
+
+
 def seed_media_libraries(state_dir: Path) -> None:
     """Jellyfin, Emby and Plex get Series and Music beside the seeded Films (L8).
 
@@ -1311,15 +1331,7 @@ def seed_media_libraries(state_dir: Path) -> None:
     environment = {**os.environ, "CUPOLA_TESTLAB_STATE_DIR": str(state_dir)}
     for script, arguments in scripts:
         try:
-            subprocess.run(
-                [
-                    sys.executable,
-                    str(Path(__file__).resolve().parent / script),
-                    *arguments,
-                ],
-                check=True,
-                env=environment,
-            )
+            run_script(script, *arguments, environment=environment)
         except Exception as error:
             warn(script, error)
 
@@ -1327,14 +1339,10 @@ def seed_media_libraries(state_dir: Path) -> None:
 def seed_library_files(state_dir: Path, step: str) -> None:
     """One step of `library_files.py`: movies, album, history or Bazarr."""
     try:
-        subprocess.run(
-            [
-                sys.executable,
-                str(Path(__file__).resolve().parent / "library_files.py"),
-                step,
-            ],
-            check=True,
-            env={**os.environ, "CUPOLA_TESTLAB_STATE_DIR": str(state_dir)},
+        run_script(
+            "library_files.py",
+            step,
+            environment={**os.environ, "CUPOLA_TESTLAB_STATE_DIR": str(state_dir)},
         )
     except Exception as error:
         warn(f"library_files.py {step}", error)
@@ -1351,14 +1359,7 @@ def seed_tracearr(state_dir: Path) -> None:
 
     environment = {**os.environ, "CUPOLA_TESTLAB_STATE_DIR": str(state_dir)}
     try:
-        subprocess.run(
-            [
-                sys.executable,
-                str(Path(__file__).resolve().parent / "tracearr_lab.py"),
-            ],
-            check=True,
-            env=environment,
-        )
+        run_script("tracearr_lab.py", environment=environment)
     except Exception as error:
         warn("tracearr_lab.py", error)
 

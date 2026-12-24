@@ -1,0 +1,25 @@
+title = "The traveller"
+house = "big"
+profile = "P7"
+lives = """
+The operator, on a train. Six services have an address away from home, the rest
+answer only in the house."""
+wants = "To check that tonight's episode arrived, and to leave the rest alone."
+does_not_know = ["which services were given an address away, months ago"]
+holds = ["every key and password: they are already in the app"]
+before = [
+  ["fault", "seerr", "timeout"],
+  ["fault", "jellyfin", "timeout"],
+  ["fault", "radarr", "timeout"],
+  ["fault", "sonarr", "timeout"],
+  ["fault", "bazarr", "timeout"],
+  ["fault", "qbittorrent", "timeout"],
+  ["fault", "lidarr", "timeout"],
+  ["fault", "prowlarr", "timeout"],
+  ["fault", "sabnzbd", "timeout"],
+  ["fault", "truenas", "timeout"],
+  ["fault", "dockge", "timeout"],
+]
+verified_by = """
+A service with no address away reads as only at home, never as broken, and no
+request for it left the phone."""

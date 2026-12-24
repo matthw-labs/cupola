@@ -90,6 +90,8 @@ Future<SettingsModel> replaceAppConfiguration({
     final value = entry.value;
     if (value is bool) {
       await prefs.setBool(entry.key, value);
+    } else if (value is int) {
+      await prefs.setInt(entry.key, value);
     } else if (value is List) {
       await prefs.setStringList(entry.key, value.cast<String>());
     } else {
@@ -258,6 +260,8 @@ void _verify(
     final value = entry.value;
     final actual = value is bool
         ? prefs.getBool(entry.key)
+        : value is int
+        ? prefs.getInt(entry.key)
         : value is List
         ? prefs.getStringList(entry.key)
         : prefs.getString(entry.key);

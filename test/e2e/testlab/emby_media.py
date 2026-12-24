@@ -292,12 +292,15 @@ def episode_of_season(season: int, number: int) -> dict[str, Any]:
 
 def samples(auth: str | None = None) -> dict[str, dict[str, Any]]:
     """One movie, one episode and one track, with the ids the e2e quotes."""
-    auth = auth or key()
+    return shared.settled(lambda: _samples(auth or key()))
+
+
+def _samples(auth: str) -> dict[str, dict[str, Any]]:
     film = shared.one(items("Movie", search=FILM_NAME, auth=auth), FILM_NAME, "movie")
     series = shared.one(
         items("Series", search=SERIES_NAME, auth=auth), SERIES_NAME, "series"
     )
-    episode = shared.settled(lambda: episode_of_season(1, 2))
+    episode = episode_of_season(1, 2)
     track = shared.one(
         items("Audio", search="One More Time", auth=auth), "One More Time", "track"
     )

@@ -29,6 +29,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import app_config
+import houses
 import lab_place
 import remote
 import testlab
@@ -51,13 +52,37 @@ class Place:
 
 def place(lab: remote.Remote | None) -> Place:
     if lab is None:
-        return Place(lab_place.APP_HOST, testlab.STATE_ROOT)
+        return Place(houses.CURRENT.app_host, testlab.STATE_ROOT)
     return Place(lab.host, lab.state_dir)
 
 
 def names() -> list[str]:
+    """The journeys of this house: the big one has those no other claims."""
+    if houses.CURRENT.small:
+        return list(houses.CURRENT.journeys)
+    elsewhere = {name for house in houses.HOUSES.values() for name in house.journeys}
     return sorted(
-        path.name.removesuffix(SUFFIX) for path in FOLDER.glob(f"*{SUFFIX}")
+        {path.name.removesuffix(SUFFIX) for path in FOLDER.glob(f"*{SUFFIX}")}
+        - elsewhere
+    )
+
+
+def e2e_names() -> list[str]:
+    """The e2e tests of this house, shared out as the journeys are."""
+    if houses.CURRENT.small:
+        if not houses.CURRENT.e2e:
+            raise testlab.LabError(
+                f"the {houses.CURRENT.name} house has no e2e test of its own"
+            )
+        return list(houses.CURRENT.e2e)
+    elsewhere = {name for house in houses.HOUSES.values() for name in house.e2e}
+    folder = testlab.REPO_ROOT / "test" / "e2e"
+    return sorted(
+        {
+            path.name.removeprefix("testlab_").removesuffix("_e2e_test.dart")
+            for path in folder.glob("testlab_*_e2e_test.dart")
+        }
+        - elsewhere
     )
 
 
@@ -115,7 +140,7 @@ def _holder() -> str:
     return branch or getpass.getuser()
 
 
-def _still_held(lab: remote.Remote) -> bool:
+def still_held(lab: remote.Remote) -> bool:
     """Whether this checkout's lease still stands, kept long enough for a run.
 
     The file can outlive the lease it names: one that ran out, or a run that
@@ -137,7 +162,7 @@ def _holding(lab: remote.Remote | None, why: str):
         yield
         return
     lab.sync()
-    taken = not _still_held(lab)
+    taken = not still_held(lab)
     if taken:
         lab.take(_holder(), LEASE_MINUTES, why, wait=300)
     try:
@@ -151,19 +176,15 @@ def _chosen(wanted: list[str], known: list[str], what: str) -> list[str]:
     unknown = sorted(set(wanted) - set(known))
     if unknown:
         raise testlab.LabError(
-            f"no {what} named {', '.join(unknown)}; there are: "
-            + ", ".join(known)
+            f"no {what} named {', '.join(unknown)} in the {houses.CURRENT.name} "
+            f"house; there are: {', '.join(known)}"
         )
     return wanted or known
 
 
 def run_e2e(arguments: argparse.Namespace, lab: remote.Remote | None) -> int:
     folder = testlab.REPO_ROOT / "test" / "e2e"
-    known = sorted(
-        path.name.removeprefix("testlab_").removesuffix("_e2e_test.dart")
-        for path in folder.glob("testlab_*_e2e_test.dart")
-    )
-    chosen = _chosen(arguments.names, known, "e2e test")
+    chosen = _chosen(arguments.names, e2e_names(), "e2e test")
     where = place(lab)
     with _holding(lab, "e2e"):
         # These run on this machine, so they read the environment.
