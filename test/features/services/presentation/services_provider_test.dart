@@ -1201,10 +1201,8 @@ void main() {
         'Last 7 days\u00A0· 1 new',
       );
       expect(client.lastGetPath, '/api/v3/history/since');
-      expect(
-        client.lastGetQueryParameters?['eventType'],
-        'downloadFolderImported',
-      );
+      // `downloadFolderImported`, by the number every Sonarr reads.
+      expect(client.lastGetQueryParameters?['eventType'], 3);
       expect(client.lastGetQueryParameters?['includeSeries'], isTrue);
       expect(client.lastGetQueryParameters?['includeEpisode'], isTrue);
     });

@@ -205,7 +205,48 @@ class UnraidClient {
     );
   }
 
+  /// Whether this server's API turned out older than the floor: it refused a
+  /// document over one of [_laterFields]. It will not learn them while the
+  /// client lives, so nothing asks for them again.
+  var _olderApi = false;
+
+  /// The fields a page can do without, which the schema gained after 4.10. An
+  /// older API (a Connect plugin nobody updated) refuses a whole document over
+  /// one of them, and took the array, every container and a disk's page down
+  /// for a line each.
+  static const _laterFields = [
+    'parityCheckStatus { $_parityFields } ',
+    'isUpdateAvailable ',
+    ' isSpinning',
+  ];
+
+  /// [document] as an API older than the floor can answer it.
+  @visibleForTesting
+  static String forOlderApi(String document) => _laterFields.fold(
+    document,
+    (asked, field) => asked.replaceAll(field, ''),
+  );
+
+  /// Asks [document], and asks again without [_laterFields] when the server's
+  /// schema has not got them. Asking twice is safe for a mutation too: a
+  /// document that fails validation is refused before anything runs.
   Future<Map<String, dynamic>> _query(
+    String document, {
+    Map<String, dynamic>? variables,
+  }) async {
+    final older = forOlderApi(document);
+    if (_olderApi) return _ask(older, variables: variables);
+    try {
+      return await _ask(document, variables: variables);
+    } on UnraidException catch (error) {
+      if (!error.unknownField || older == document) rethrow;
+      final answer = await _ask(older, variables: variables);
+      _olderApi = true;
+      return answer;
+    }
+  }
+
+  Future<Map<String, dynamic>> _ask(
     String document, {
     Map<String, dynamic>? variables,
   }) async {

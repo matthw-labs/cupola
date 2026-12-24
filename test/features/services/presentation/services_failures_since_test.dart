@@ -83,7 +83,7 @@ void main() {
         .query;
 
     test('it asks every Radarr, Sonarr and Lidarr connection for the week\'s '
-        'downloadFailed, by name, with the media embedded', () async {
+        'downloadFailed, with the media embedded', () async {
       final harness = await ProfileHarness.start(Profiles.p1);
       await _failures(_container(harness));
 
@@ -105,7 +105,12 @@ void main() {
         ),
       ]) {
         final query = asked(harness, server, path);
-        expect(query['eventType'], 'downloadFailed', reason: server);
+        // By name, but for Sonarr: its version 3 reads the number alone.
+        expect(
+          query['eventType'],
+          server == WorldIds.sonarr ? '4' : 'downloadFailed',
+          reason: server,
+        );
         expect(query['date'], since, reason: server);
         for (final embed in embeds) {
           expect(query[embed], 'true', reason: '$server $embed');

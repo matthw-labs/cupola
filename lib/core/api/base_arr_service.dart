@@ -2,6 +2,7 @@ import 'dart:isolate';
 import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show protected;
 
 import 'package:cupola/core/api/api_client.dart';
 import 'package:cupola/core/network/list_mapping.dart';
@@ -560,14 +561,35 @@ mixin ArrActivityMixin {
     int pageSize = 20,
     Map<String, dynamic>? queryParameters,
   }) async {
+    return readWanted(
+      'missing',
+      page: page,
+      pageSize: pageSize,
+      parameters: {..._wantedParams(), ...?queryParameters},
+    );
+  }
+
+  /// [list] of the wanted endpoints (`missing`, `cutoff`): one [page] of it,
+  /// or every page when it is null. The one request behind the four reads
+  /// around it, so a service whose older releases have no such endpoint
+  /// answers for all four in one place.
+  @protected
+  Future<ArrRecordPage> readWanted(
+    String list, {
+    int? page,
+    int pageSize = 250,
+    Map<String, dynamic> parameters = const {},
+  }) async {
+    if (page == null) {
+      return _fetchAllPages(
+        'wanted/$list',
+        pageSize: pageSize,
+        extraParams: parameters,
+      );
+    }
     final response = await client.get(
-      '/api/${config.apiVersion}/wanted/missing',
-      queryParameters: {
-        'page': page,
-        'pageSize': pageSize,
-        ..._wantedParams(),
-        ...?queryParameters,
-      },
+      '/api/${config.apiVersion}/wanted/$list',
+      queryParameters: {'page': page, 'pageSize': pageSize, ...parameters},
     );
     return ArrRecordPage.fromEnvelope(response.data);
   }
@@ -595,9 +617,9 @@ mixin ArrActivityMixin {
   Future<ArrRecordPage> getAllMissingPage({
     Map<String, dynamic>? queryParameters,
   }) {
-    return _fetchAllPages(
-      'wanted/missing',
-      extraParams: {..._wantedParams(), ...?queryParameters},
+    return readWanted(
+      'missing',
+      parameters: {..._wantedParams(), ...?queryParameters},
     );
   }
 
@@ -614,16 +636,15 @@ mixin ArrActivityMixin {
     Map<String, dynamic>? queryParameters,
   }) async {
     try {
-      final response = await client.get(
-        '/api/${config.apiVersion}/wanted/cutoff',
-        queryParameters: {
-          'page': page,
-          'pageSize': pageSize,
+      return await readWanted(
+        'cutoff',
+        page: page,
+        pageSize: pageSize,
+        parameters: {
           ..._wantedParams(includeCutoffParams: true),
           ...?queryParameters,
         },
       );
-      return ArrRecordPage.fromEnvelope(response.data);
     } catch (_) {
       // Cutoff endpoint may not be available on all *arr variants.
       return const ArrRecordPage(records: [], total: null);
@@ -637,9 +658,9 @@ mixin ArrActivityMixin {
     Map<String, dynamic>? queryParameters,
   }) async {
     try {
-      final result = await _fetchAllPages(
-        'wanted/cutoff',
-        extraParams: {
+      final result = await readWanted(
+        'cutoff',
+        parameters: {
           ..._wantedParams(includeCutoffParams: true),
           ...?queryParameters,
         },

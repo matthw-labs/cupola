@@ -6,6 +6,7 @@ import 'package:cupola/core/api/api_client.dart';
 import 'package:cupola/core/api/arr_bulk.dart';
 import 'package:cupola/core/api/base_arr_service.dart';
 import 'package:cupola/core/network/list_mapping.dart';
+import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/features/series/domain/models/sonarr_episode.dart';
 import 'package:cupola/features/series/domain/models/sonarr_episode_file.dart';
 import 'package:cupola/features/series/domain/models/sonarr_series.dart';
@@ -129,6 +130,31 @@ class SonarrService with ArrActivityMixin {
         'includeSeries': true,
         'includeEpisode': true,
         ...?queryParameters,
+      },
+    );
+  }
+
+  /// The history events the app asks for by name, by the number Sonarr keeps
+  /// them under (`EpisodeHistoryEventType`).
+  static const _historyEvents = {
+    'grabbed': 1,
+    'downloadFolderImported': 3,
+    'downloadFailed': 4,
+  };
+
+  /// With the event by its number, which every Sonarr reads: a Sonarr 3 answers
+  /// 500 to the name, and Home's Arrived said it had failed.
+  @override
+  Future<List<dynamic>> getHistorySince(
+    DateTime date, {
+    Map<String, dynamic>? queryParameters,
+  }) {
+    final event = queryParameters?['eventType'];
+    return super.getHistorySince(
+      date,
+      queryParameters: {
+        ...?queryParameters,
+        'eventType': ?_historyEvents[event] ?? event,
       },
     );
   }
@@ -312,7 +338,7 @@ class SonarrService with ArrActivityMixin {
     SonarrMonitor monitor = SonarrMonitor.all,
     String? seriesType,
   }) async {
-    final response = await client.post(
+    Future<Response<dynamic>> post([int? languageProfileId]) => client.post(
       '/api/v3/series',
       data: {
         'title': series.title,
@@ -324,6 +350,7 @@ class SonarrService with ArrActivityMixin {
         'seasons': series.seasons,
         'seriesType': seriesType ?? series.seriesType ?? 'standard',
         'qualityProfileId': qualityProfileId,
+        'languageProfileId': ?languageProfileId,
         'rootFolderPath': rootFolderPath,
         'monitored': monitored,
         'seasonFolder': true,
@@ -334,7 +361,38 @@ class SonarrService with ArrActivityMixin {
         },
       },
     );
+    Response<dynamic> response;
+    try {
+      response = await post();
+    } on DioException catch (error) {
+      // Sonarr 3 files a series under a language profile as well, and refuses
+      // one that names none. Asked for only then: Sonarr 4 has no such thing.
+      final profile = _wantsLanguageProfile(error)
+          ? await _firstLanguageProfile()
+          : null;
+      if (profile == null) rethrow;
+      response = await post(profile);
+    }
     return SonarrSeries.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  /// Whether [error] is Sonarr 3 refusing a series with no language profile. A
+  /// validation error, so nothing was added.
+  static bool _wantsLanguageProfile(DioException error) =>
+      error.response?.statusCode == 400 &&
+      switch (error.response?.data) {
+        final List<dynamic> problems => problems.whereType<Map>().any(
+          (problem) => problem['propertyName'] == 'LanguageProfileId',
+        ),
+        _ => false,
+      };
+
+  /// The first language profile of a Sonarr 3, the one its own form starts on.
+  Future<int?> _firstLanguageProfile() async {
+    final response = await client.get('/api/v3/languageprofile');
+    final profiles = response.data;
+    if (profiles is! List) return null;
+    return intOrNull(mapOrNull(profiles.firstOrNull)?['id']);
   }
 
   /// Fetches the root folders configured on this Sonarr.

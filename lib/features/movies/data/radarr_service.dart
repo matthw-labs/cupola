@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:cupola/core/api/api_client.dart';
 import 'package:cupola/core/api/arr_bulk.dart';
 import 'package:cupola/core/api/base_arr_service.dart';
+import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/features/movies/domain/models/radarr_collection.dart';
 import 'package:cupola/features/movies/domain/models/radarr_movie.dart';
 import 'package:cupola/features/settings/data/connection_providers.dart';
@@ -36,6 +37,53 @@ class RadarrService with ArrActivityMixin {
   Future<ArrRecordPage> getQueuePage({Map<String, dynamic>? queryParameters}) {
     return super.getQueuePage(
       queryParameters: {'includeMovie': true, ...?queryParameters},
+    );
+  }
+
+  /// The wanted lists came back with Radarr 5. An older one answers 404 for
+  /// both, and says the same of each movie in its library: missing is a
+  /// monitored movie that is out and has no file, below the cutoff one whose
+  /// file says so. Read from there, Wanted is a list and not "the API is not
+  /// at this address" over an address that works.
+  ///
+  /// An address that really is wrong answers 404 for the library too, and that
+  /// failure travels.
+  @override
+  Future<ArrRecordPage> readWanted(
+    String list, {
+    int? page,
+    int pageSize = 250,
+    Map<String, dynamic> parameters = const {},
+  }) async {
+    try {
+      return await super.readWanted(
+        list,
+        page: page,
+        pageSize: pageSize,
+        parameters: parameters,
+      );
+    } on DioException catch (error) {
+      if (error.response?.statusCode != 404) rethrow;
+    }
+    final response = await client.get('/api/${config.apiVersion}/movie');
+    final library = response.data;
+    if (library is! List) {
+      throw const FormatException('Radarr answered without its movies');
+    }
+    final wanted = [
+      for (final movie in library.whereType<Map<String, dynamic>>())
+        if (movie['monitored'] == true &&
+            (list == 'missing'
+                ? movie['hasFile'] != true && movie['isAvailable'] == true
+                : mapOrNull(movie['movieFile'])?['qualityCutoffNotMet'] ==
+                      true))
+          movie,
+    ];
+    return ArrRecordPage(
+      records: page == null
+          ? wanted
+          : wanted.skip((page - 1) * pageSize).take(pageSize).toList(),
+      total: wanted.length,
     );
   }
 
