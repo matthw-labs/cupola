@@ -41,6 +41,30 @@
 
 ### Fixed
 
+- **NZBGet takes your .nzb files.** A file added from the phone reached it unreadable, and
+  an indexer's API link was queued under a name NZBGet ignores. Both are added now.
+- **Dockge with agents** lists only the stacks of the instance you are looking at. The
+  lists of the others came in over it, and a stop could reach the stack of the same name
+  on another host.
+- Pulling Activity to refresh no longer cancels the release searches running in the
+  background, nor drops the results waiting for you.
+- The number on Activity counts new requests, reported problems, failing indexers and
+  rule violations as they come, not only after a pull.
+- **TrueNAS.** An update installed on one server can no longer offer its restart on
+  another. Editing a dataset sends only what you changed, so its compression keeps
+  following the parent's, and a comment can be emptied. Deleting an app says that the
+  data on your pools stays.
+- A 4K request for a series offers the seasons missing in 4K, not the ones missing in HD.
+- **Importing by hand.** A match you corrected stays after you look at the progress, a new
+  scan no longer offers files already on their way, a new quality keeps the Lidarr edition
+  you chose, and a library that does not answer says so instead of loading for ever.
+- With *Hide what I have* on, a long list reads on until it finds something you do not
+  have.
+- A link can no longer put an address of its own beside the saved key of a connection, and
+  an invite asks before it adds an address to the Seerr you have.
+- A small speed limit on a Transmission torrent is kept, not taken off.
+- Libraries and the Home scroll with less work, and posters stay on the device for
+  libraries of more than a few hundred titles.
 - A complete series waiting for a manual import no longer fills half the Home with every
   run of episodes: *Needs you* says how many episodes and in which seasons.
 - A season pack that is stuck reads as a sentence in *Needs you* and its notification,
