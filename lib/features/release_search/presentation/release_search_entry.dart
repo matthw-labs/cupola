@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -10,7 +12,7 @@ import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/features/movies/data/radarr_service.dart';
 import 'package:cupola/features/music/data/lidarr_service.dart';
 import 'package:cupola/features/outside/data/outside_speaker.dart'
-    show outsideNoticeRouteOf;
+    show outsideNoticeConnectionOf, outsideNoticeRouteOf;
 import 'package:cupola/features/release_search/data/release_search_notifications.dart';
 import 'package:cupola/features/release_search/data/release_search_transport.dart';
 import 'package:cupola/features/release_search/domain/release_search_job.dart';
@@ -238,7 +240,7 @@ ConnectionReach? _connectionReachOf(Ref ref, ReleaseSearchTarget target) {
 final releaseSearchNotificationsProvider = Provider(
   (ref) => ReleaseSearchNotifications(null, (payload) {
     if (outsideNoticeRouteOf(payload) case final route?) {
-      ref.read(routerProvider).go(route);
+      unawaited(_openNotice(ref, route, outsideNoticeConnectionOf(payload)));
       return;
     }
     if (payload != null &&
@@ -251,6 +253,22 @@ final releaseSearchNotificationsProvider = Provider(
     ref.read(routerProvider).go(ServiceRoutes.activityDownloads);
   }),
 );
+
+/// Opens [route], on [connectionId] when the page reads whichever connection is
+/// in view: the row of the same fault in the app brings it there too.
+Future<void> _openNotice(Ref ref, String route, String? connectionId) async {
+  final connection = connectionId == null
+      ? null
+      : ref.read(currentSettingsProvider).instanceById(connectionId);
+  if (connection != null &&
+      connection.id !=
+          ref.read(activeInstanceProvider(connection.service))?.id) {
+    await ref
+        .read(activeInstancesProvider.notifier)
+        .select(connection.service, connection.id);
+  }
+  ref.read(routerProvider).go(route);
+}
 
 /// Whether the OS is currently letting Cupola post notifications.
 ///
