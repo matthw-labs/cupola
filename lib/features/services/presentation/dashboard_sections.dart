@@ -36,11 +36,11 @@ import 'package:cupola/features/home/presentation/widgets/home_module_parts.dart
 import 'package:cupola/features/services/domain/dashboard_decision.dart';
 import 'package:cupola/features/services/domain/services_semantics.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart';
-import 'package:cupola/features/settings/data/connection_reach_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/media/presentation/open_media.dart';
-import 'package:cupola/core/platform/browser_opener.dart';
+import 'package:cupola/features/services/domain/arr_health.dart';
+import 'package:cupola/features/services/presentation/open_service_page.dart';
 
 /// One thing waiting on a human.
 ///
@@ -422,18 +422,11 @@ Future<void> runDecision(
     case DecisionKind.serviceHealth:
       // The \*arr's own status page, in the browser: a health check is
       // fixed in the \*arr's settings, which this app does not carry.
-      // At the address the connection is reached at now: away from home,
-      // the one at home would not open.
-      final base = ref.read(connectionReachProvider(decision.instanceId))?.url;
-      final page = base == null ? null : Uri.tryParse(base);
-      if (page == null) return;
-      await ref
-          .read(browserOpenerProvider)
-          .open(
-            page.replace(
-              path: '${page.path.replaceAll(RegExp(r'/+$'), '')}/system/status',
-            ),
-          );
+      await openServicePage(
+        context,
+        instanceId: decision.instanceId,
+        path: arrStatusPath,
+      );
     case DecisionKind.connectionFault:
       // The remedy its cause names is in the connection's form; where asking
       // again is the remedy, the probe is asked again.

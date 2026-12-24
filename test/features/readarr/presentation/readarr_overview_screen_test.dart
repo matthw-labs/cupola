@@ -440,6 +440,9 @@ class _ScriptedReadarr extends ReadarrService {
   final List<dynamic> calendar;
 
   @override
+  Future<List<ArrHealthCheck>> getHealth() async => const [];
+
+  @override
   Future<List<ReadarrAuthor>> getAuthors() async => authors;
 
   // The author list reads this one: a failed fetch has to reach the page.

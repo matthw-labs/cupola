@@ -25,6 +25,18 @@ Future<(A, B, C)> readTogether3<A, B, C>(
   return (await first, await second, await third);
 }
 
+/// [readTogether] for four reads, awaited in order.
+Future<(A, B, C, D)> readTogether4<A, B, C, D>(
+  Future<A> first,
+  Future<B> second,
+  Future<C> third,
+  Future<D> fourth,
+) async {
+  unawaited(fourth.then<void>((_) {}, onError: (_) {}));
+  final (a, b, c) = await readTogether3(first, second, third);
+  return (a, b, c, await fourth);
+}
+
 /// [count] tasks, at most [lanes] of them running at once, answered in task
 /// order whichever finished first.
 ///

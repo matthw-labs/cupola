@@ -1061,4 +1061,9 @@ class ArrHealthCheck {
   /// An error stops the \*arr's work (a root folder gone, no download client
   /// it can reach); a warning or a notice is news it shows on its own page.
   bool get isError => level == 'error';
+
+  /// Whether it is something somebody has to look at: an error, said in the
+  /// \*arr's own words. The one rule behind Home's Needs you and the
+  /// Overview's, so the two cannot disagree about the same \*arr.
+  bool get needsYou => isError && message.isNotEmpty;
 }

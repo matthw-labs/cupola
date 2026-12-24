@@ -38,12 +38,14 @@ import 'package:cupola/core/utils/episode_code.dart';
 import 'package:cupola/features/series/data/sonarr_service.dart';
 import 'package:cupola/features/series/domain/models/sonarr_series.dart';
 import 'package:cupola/features/series/presentation/series_provider.dart';
+import 'package:cupola/features/services/domain/arr_health.dart';
 import 'package:cupola/features/services/domain/attention_door.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/services/domain/services_semantics.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/services/domain/wanted_view.dart';
+import 'package:cupola/features/services/presentation/arr_health_provider.dart';
 
 /// How far ahead the week window looks.
 const int sonarrAiringDays = 7;
@@ -227,6 +229,11 @@ final sonarrAiringWeekProvider = FutureProvider.autoDispose<SonarrAiringWeek>((
 /// is broken: a library with twelve episodes still to find is not a library
 /// that is broken.
 enum SonarrAttentionKind implements ArrAttentionKind {
+  /// One of Sonarr's own health checks, at the error level: something stops it
+  /// working (no indexer, a folder gone). A fault, and first: what it stops is
+  /// everything below.
+  health(StatusTone.warning, Symbols.monitor_heart_rounded),
+
   /// Sonarr grabbed the release and could not move it into the library.
   importFailed(StatusTone.warning, Symbols.file_download_off_rounded),
 
@@ -513,18 +520,26 @@ final sonarrBacklogProvider =
 /// outstanding.
 final sonarrNeedsAttentionProvider =
     FutureProvider.autoDispose<List<SonarrAttentionItem>>((ref) async {
-      final (page, backlog) = await readTogether(
+      final (page, backlog, health) = await readTogether3(
         ref.watch(sonarrQueueRecordsProvider.future),
         ref.watch(sonarrBacklogProvider.future),
+        ref.watch(arrHealthFaultsProvider(ServiceKey.sonarr).future),
       );
+      final instanceId =
+          ref.watch(activeInstanceProvider(ServiceKey.sonarr))?.id ?? '';
       return [
+        ...arrHealthAttention(
+          health,
+          kind: SonarrAttentionKind.health,
+          service: ServiceKey.sonarr,
+          instanceId: instanceId,
+        ),
         ...sonarrQueueFaults(
           page.recordMaps,
           now: DateTime.now(),
           // The connection the queue was read from: a download's page is
           // addressed by it.
-          instanceId:
-              ref.watch(activeInstanceProvider(ServiceKey.sonarr))?.id ?? '',
+          instanceId: instanceId,
           cutShort: page.cutShort,
         ),
         ...backlog,

@@ -39,6 +39,10 @@ ApiClient _client(String baseUrl) => ApiClient(baseUrl: baseUrl, apiKey: 'key');
 class FakeRadarrService extends RadarrService {
   FakeRadarrService() : super(_client('https://radarr.example.com'));
 
+  /// The health checks an Overview's Needs you reads: none failing.
+  @override
+  Future<List<ArrHealthCheck>> getHealth() async => const [];
+
   /// The calendar an Overview's Coming up reads: none, offline.
   @override
   Future<List<dynamic>> getCalendar({
@@ -205,6 +209,10 @@ class FakeRadarrService extends RadarrService {
 class FakeSonarrService extends SonarrService {
   FakeSonarrService() : super(_client('https://sonarr.example.com'));
 
+  /// The health checks an Overview's Needs you reads: none failing.
+  @override
+  Future<List<ArrHealthCheck>> getHealth() async => const [];
+
   /// The calendar an Overview's Coming up reads: none, offline.
   @override
   Future<List<dynamic>> getCalendar({
@@ -349,6 +357,10 @@ class FakeSonarrService extends SonarrService {
 
 class FakeLidarrService extends LidarrService {
   FakeLidarrService() : super(_client('https://lidarr.example.com'));
+
+  /// The health checks an Overview's Needs you reads: none failing.
+  @override
+  Future<List<ArrHealthCheck>> getHealth() async => const [];
 
   /// The calendar an Overview's Coming up reads: none, offline.
   @override

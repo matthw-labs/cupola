@@ -28,11 +28,13 @@ import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/features/movies/data/radarr_service.dart';
 import 'package:cupola/features/movies/domain/models/radarr_movie.dart';
 import 'package:cupola/features/movies/presentation/movies_provider.dart';
+import 'package:cupola/features/services/domain/arr_health.dart';
 import 'package:cupola/features/services/domain/attention_door.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/services/domain/wanted_view.dart';
+import 'package:cupola/features/services/presentation/arr_health_provider.dart';
 
 /// How far ahead "Coming up" looks.
 const int radarrComingUpDays = 7;
@@ -194,6 +196,11 @@ final radarrRecentlyAddedProvider =
 /// paints neutral. Collapsing them into one "attention" colour is how a pile of
 /// upgrades ends up wearing the same amber as a broken import.
 enum RadarrAttentionKind implements ArrAttentionKind {
+  /// One of Radarr's own health checks, at the error level: something stops it
+  /// working (no indexer, a folder gone). A fault, and first: what it stops is
+  /// everything below.
+  health(StatusTone.warning, Symbols.monitor_heart_rounded),
+
   /// Radarr grabbed the release and could not move it into the library.
   importFailed(StatusTone.warning, Symbols.file_download_off_rounded),
 
@@ -370,21 +377,30 @@ final radarrCutoffUnmetCountProvider = FutureProvider.autoDispose<int?>((
 /// `radarrQueueRecordsProvider`'s `cutShort` beside this.
 final radarrNeedsAttentionProvider =
     FutureProvider.autoDispose<List<RadarrAttentionItem>>((ref) async {
-      // Both reads start together: the cutoff count does not wait for the
-      // queue. `.wait` surfaces a failure through `unwrapFailure`.
-      final (page, cutoff) = await readTogether(
+      // The reads start together: none waits for another. The first that
+      // fails is the section's failure, the health checks' included: what
+      // could not be asked is not "nothing".
+      final (page, cutoff, health) = await readTogether3(
         ref.watch(radarrQueueRecordsProvider.future),
         ref.watch(radarrCutoffUnmetCountProvider.future),
+        ref.watch(arrHealthFaultsProvider(ServiceKey.radarr).future),
       );
       final backlog = radarrBelowCutoffItem(cutoff);
+      final instanceId =
+          ref.watch(activeInstanceProvider(ServiceKey.radarr))?.id ?? '';
       return [
+        ...arrHealthAttention(
+          health,
+          kind: RadarrAttentionKind.health,
+          service: ServiceKey.radarr,
+          instanceId: instanceId,
+        ),
         ...radarrQueueFaults(
           page.recordMaps,
           now: DateTime.now(),
           // The connection the queue was read from: a download's page is
           // addressed by it.
-          instanceId:
-              ref.watch(activeInstanceProvider(ServiceKey.radarr))?.id ?? '',
+          instanceId: instanceId,
           cutShort: page.cutShort,
         ),
         ?backlog,

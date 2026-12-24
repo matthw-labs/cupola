@@ -6,7 +6,11 @@
 /// its message is not. The \*arr's own message stays behind Why?.
 library;
 
+import 'package:cupola/core/api/base_arr_service.dart';
+import 'package:cupola/core/utils/arr_overview.dart';
+import 'package:cupola/features/services/domain/attention_door.dart';
 import 'package:cupola/features/services/domain/dashboard_decision.dart';
+import 'package:cupola/features/settings/domain/service_key.dart';
 
 /// What a failing check means: the headline Needs you sets large, and what
 /// it stops the \*arrs doing.
@@ -76,6 +80,37 @@ ArrHealthWords? arrHealthWords(String check) => switch (check) {
   ),
   _ => null,
 };
+
+/// [checks] as rows of an Overview's Needs you, in its [kind]: the app's words
+/// over the \*arr's own, or the \*arr's alone for a check the app has no words
+/// for. The door is the \*arr's status page, where a check is fixed: this app
+/// does not carry the \*arr's settings.
+List<ArrAttentionItem<K>> arrHealthAttention<K extends ArrAttentionKind>(
+  List<ArrHealthCheck> checks, {
+  required K kind,
+  required ServiceKey service,
+  required String instanceId,
+}) => [
+  for (final check in checks)
+    () {
+      final words = arrHealthWords(check.source);
+      return ArrAttentionItem<K>(
+        kind: kind,
+        headline: words?.headline ?? check.message,
+        detail: words == null ? '' : check.message,
+        door: instanceId.isEmpty
+            ? null
+            : AttentionDoor.browser(
+                instanceId: instanceId,
+                path: arrStatusPath,
+                hint: 'opens ${service.title} in the browser',
+              ),
+      );
+    }(),
+];
+
+/// An \*arr's own page of its health checks.
+const arrStatusPath = '/system/status';
 
 /// What folds two failing checks into one fault: the check, for one the app
 /// has words for (each \*arr says it in its own name); the check and its
