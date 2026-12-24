@@ -11,6 +11,7 @@ import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/proxmox/domain/pve_access.dart';
 import 'package:cupola/features/proxmox/domain/pve_collection.dart';
 import 'package:cupola/features/proxmox/domain/pve_form.dart';
+import 'package:cupola/features/proxmox/presentation/pve_entries.dart';
 import 'package:cupola/features/proxmox/presentation/pve_form_page.dart';
 import 'package:cupola/features/proxmox/presentation/pve_gate.dart';
 import 'package:cupola/features/proxmox/presentation/pve_provider.dart';
@@ -372,6 +373,12 @@ class _PveRowPageState extends ConsumerState<PveRowPage> {
                 ),
             ],
           ),
+          if (list.log case final log?) ...[
+            const SizedBox(height: AppSpacing.l),
+            PveCard(
+              children: [PveEntryLine(entry: log, scope: scope, name: name)],
+            ),
+          ],
           for (final child in list.children) ...[
             PveHeading(child.title, note: child.about),
             PveCollectionRows(list: child, scope: scope),

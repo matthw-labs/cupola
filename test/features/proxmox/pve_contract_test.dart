@@ -275,6 +275,9 @@ void main() {
     for (final command in [...list.commands, ...list.pageCommands]) {
       checkCommand(command, '$where: ${command.label}');
     }
+    if (list.log case final log?) {
+      need(api.containsKey(route('GET', log.path)), '$where: ${log.title}');
+    }
     for (final child in list.children) {
       checkCollection(child);
     }
