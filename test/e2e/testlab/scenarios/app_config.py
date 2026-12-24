@@ -36,6 +36,9 @@ import faults_lab
 import gateway_lab
 from scenarios.base import Scenario, ScenarioError
 
+#: Who holds the processes a profile starts.
+OWNER = "app-config"
+
 #: The plain HTTP services, and the path that answers with their credential.
 PROBES: dict[str, tuple[str, str]] = {
     "seerr": ("/api/v1/status", "key"),
@@ -109,6 +112,23 @@ def listening(url: str, timeout: float = 5.0) -> bool:
         return False
 
 
+def bring_up(chosen: str) -> None:
+    """Start what [chosen] talks to and the plain lab does not run.
+
+    What is already up is left as it is, whoever started it.
+    """
+    instances = app_config.instances_for(chosen)
+    for instance in instances:
+        if instance.away:
+            faults_lab.ensure_away(instance.service)
+    if chosen == "P8" and not gateway_lab.listening():
+        gateway_lab.start(owner=OWNER)
+    if any(instance.address == "edge" for instance in instances) and (
+        not edge_lab.listening(app_config.EDGE_PORT)
+    ):
+        edge_lab.up(app_config.EDGE_PORT, owner=OWNER)
+
+
 class AppConfig(Scenario):
     """The app's configuration for one profile, and the lab behind it."""
 
@@ -117,13 +137,7 @@ class AppConfig(Scenario):
 
     def apply(self) -> None:
         chosen = profile()
-        for instance in app_config.instances_for(chosen):
-            if instance.away:
-                faults_lab.ensure_away(instance.service)
-        if chosen == "P8" and not gateway_lab.listening():
-            gateway_lab.start(owner="app-config")
-        if not edge_lab.listening(app_config.EDGE_PORT):
-            edge_lab.up(app_config.EDGE_PORT, owner="app-config")
+        bring_up(chosen)
         app_config.write(chosen)
 
     def teardown(self) -> None:
@@ -132,8 +146,8 @@ class AppConfig(Scenario):
             target.unlink()
         # Ownership is persisted, so a teardown in another CLI invocation
         # stops exactly what this scenario started and nothing else.
-        gateway_lab.stop(owner="app-config")
-        edge_lab.stop(app_config.EDGE_PORT, owner="app-config")
+        gateway_lab.stop(owner=OWNER)
+        edge_lab.stop(app_config.EDGE_PORT, owner=OWNER)
 
     def verify(self) -> None:
         chosen = profile()

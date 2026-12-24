@@ -29,8 +29,10 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -38,6 +40,11 @@ import urllib.request
 import uuid
 from pathlib import Path
 from typing import Any, Iterable
+
+import lab_place
+import lease as leases
+import process_ownership
+import remote
 
 TESTLAB_DIR = Path(__file__).resolve().parent
 REPO_ROOT = TESTLAB_DIR.parents[2]
@@ -96,11 +103,13 @@ class LabError(RuntimeError):
     pass
 
 
-def credentials() -> dict[str, str]:
+def credentials(path: Path | None = None) -> dict[str, str]:
+    """The lab's disposable secrets: this machine's, or the file at [path]."""
+    path = path or CREDENTIALS
     values: dict[str, str] = {}
-    if not CREDENTIALS.exists():
+    if not path.exists():
         return values
-    for line in CREDENTIALS.read_text(encoding="utf-8").splitlines():
+    for line in path.read_text(encoding="utf-8").splitlines():
         if not line or line.startswith("#") or "=" not in line:
             continue
         key, value = line.split("=", 1)
@@ -149,10 +158,11 @@ def run(
 
 def ensure_docker() -> None:
     context = run(["docker", "context", "show"], capture=True).stdout.strip()
-    if context != "orbstack":
+    if context != lab_place.DOCKER_CONTEXT:
         raise LabError(
-            "the testlab requires the OrbStack Docker context "
-            f"(current: {context})"
+            f"the testlab requires the Docker context {lab_place.DOCKER_CONTEXT!r} "
+            f"(current: {context!r}). A machine that is only the lab names its "
+            "own with CUPOLA_TESTLAB_DOCKER_CONTEXT"
         )
 
 
@@ -162,9 +172,31 @@ def ensure_state() -> None:
     LAB_ROOT.mkdir(parents=True, exist_ok=True)
 
 
+def prepare_bind_mounts() -> None:
+    """Make the folders the containers mount, before Docker does.
+
+    A bind mount whose folder is missing is made by the Docker daemon, which on
+    Linux means by root: Seerr, which runs as another user, then exits, and the
+    arrs cannot write in the media folder. OrbStack hides the ownership, so the
+    Mac never saw it.
+    """
+    result = run(
+        compose_command("config", "--format", "json", profiles=("*",)),
+        capture=True,
+    )
+    for service in json.loads(result.stdout)["services"].values():
+        for volume in service.get("volumes", []):
+            if volume.get("type") != "bind":
+                continue
+            source = Path(volume["source"])
+            if _is_within(source, STATE_ROOT):
+                source.mkdir(parents=True, exist_ok=True)
+
+
 def compose_up(extra_profiles: Iterable[str] = ()) -> None:
     ensure_docker()
     ensure_state()
+    prepare_bind_mounts()
     profiles = tuple(dict.fromkeys((*PROFILES, *extra_profiles)))
     command = compose_command("up", "-d", "--wait", profiles=profiles)
     print("[testlab] starting the containers", file=sys.stderr)
@@ -844,6 +876,12 @@ def scenario_list() -> dict[str, Any]:
 
 def export_world() -> dict[str, Any]:
     ensure_state()
+    if lab_place.WORLD_FILE:
+        source = Path(lab_place.WORLD_FILE)
+        if not source.is_file():
+            raise LabError(f"CUPOLA_TESTLAB_WORLD names no file: {source}")
+        shutil.copyfile(source, STATE_ROOT / "world.json")
+        return {"world": str(STATE_ROOT / "world.json")}
     result = run(
         [
             "dart",
@@ -912,9 +950,15 @@ def doctor() -> dict[str, Any]:
 
     try:
         context = run(["docker", "context", "show"], capture=True).stdout.strip()
-        check("docker context is orbstack", context == "orbstack", context)
+        check(
+            f"docker context is {lab_place.DOCKER_CONTEXT}",
+            context == lab_place.DOCKER_CONTEXT,
+            context,
+        )
     except LabError as error:
-        check("docker context is orbstack", False, str(error))
+        check(
+            f"docker context is {lab_place.DOCKER_CONTEXT}", False, str(error)
+        )
     check("compose file exists", COMPOSE_FILE.is_file(), str(COMPOSE_FILE))
     check("state root exists", STATE_ROOT.is_dir(), str(STATE_ROOT))
     if CREDENTIALS.exists():
@@ -993,7 +1037,50 @@ def doctor() -> dict[str, Any]:
             check("the world is exported", False, str(error))
     else:
         check("the world is exported", False, str(world))
+    report = STATE_ROOT / "seed-report.json"
+    if report.is_file():
+        try:
+            left = json.loads(report.read_text(encoding="utf-8"))["warnings"]
+            check(
+                "the seed left nothing undone",
+                not left,
+                f"{len(left)} parts: {left[0][:160]}" if left else "",
+            )
+        except (OSError, ValueError, KeyError) as error:
+            check("the seed left nothing undone", False, str(error))
+    else:
+        check("the seed left nothing undone", False, "no seed-report.json")
+    for name, script in WORLDS.items():
+        check(name, *_read_back(script))
     return {"ok": all(item["ok"] for item in checks), "checks": checks}
+
+
+#: The worlds the seed builds, each with the script that can read it back.
+#: Containers that answer prove a lab that is up, not one that is seeded: the
+#: seed carries on past a part it could not make, so the doctor looks.
+WORLDS = {
+    "the libraries hold their files": ["library_files.py", "--check"],
+    "the Seerr world is whole": ["seerr_world.py", "--check"],
+    "Jellyfin holds its libraries": ["jellyfin_media.py", "--verify"],
+    "Emby holds its libraries": ["emby_media.py", "--verify"],
+    "Tracearr watches both": ["tracearr_lab.py", "--verify"],
+}
+
+
+def _read_back(script: list[str]) -> tuple[bool, str]:
+    try:
+        result = run(
+            [sys.executable, str(TESTLAB_DIR / script[0]), *script[1:]],
+            check=False,
+            capture=True,
+            timeout=120,
+        )
+    except subprocess.TimeoutExpired:
+        return False, "no answer in 120s"
+    if result.returncode == 0:
+        return True, ""
+    lines = [line for line in (result.stderr or result.stdout).splitlines() if line]
+    return False, lines[-1][:200] if lines else f"exit {result.returncode}"
 
 
 def app_config(
@@ -1012,6 +1099,7 @@ def app_config(
     run on that target, which reads the file itself.
     """
     import app_config as writer
+    from scenarios.app_config import bring_up
 
     if profile.upper() not in writer.PROFILES:
         raise LabError(
@@ -1019,6 +1107,9 @@ def app_config(
             + ", ".join(sorted(writer.PROFILES))
         )
     chosen = profile.upper()
+    # First what the profile talks to: the edge's certificate is one of the
+    # things written down.
+    bring_up(chosen)
     target = writer.write(chosen)
     report = writer.summary(chosen)
     report["file"] = str(target)
@@ -1026,6 +1117,31 @@ def app_config(
     if apply_to:
         report["applied"] = writer.apply_to_target(apply_to, chosen, udid)
     return report
+
+
+def restart(service: str) -> dict[str, Any]:
+    """Restart one container, for a setting its service reads only at start."""
+    if not re.fullmatch(r"[a-z0-9-]+", service):
+        raise LabError(f"no container is called {service!r}")
+    run(compose_command("restart", service), capture=True, timeout=300)
+    run(
+        compose_command("up", "-d", "--no-deps", "--wait", service),
+        capture=True,
+        timeout=300,
+    )
+    return {"restarted": service}
+
+
+def rotate(origin: str) -> dict[str, Any]:
+    """New certificates on an origin of the lab, and their fingerprints."""
+    import caddy_lab
+    import edge_lab
+
+    origins = {"edge": edge_lab, "caddy": caddy_lab}
+    if origin not in origins:
+        raise LabError("usage: rotate " + "|".join(origins))
+    answer = origins[origin].rotate()
+    return answer if isinstance(answer, dict) else {"fingerprint": answer}
 
 
 def app_config_document(profile: str) -> dict[str, Any]:
@@ -1096,6 +1212,10 @@ def dispatch(command: str, arguments: list[str]) -> dict[str, Any]:
         if not arguments:
             raise LabError("usage: app-config <profile>")
         return app_config(arguments[0])
+    if command in ("restart", "rotate"):
+        if len(arguments) != 1:
+            raise LabError(f"usage: {command} <name>")
+        return restart(arguments[0]) if command == "restart" else rotate(arguments[0])
     if command == "spike":
         return spike()
     if command == "proxies":
@@ -1104,8 +1224,73 @@ def dispatch(command: str, arguments: list[str]) -> dict[str, Any]:
     raise LabError(f"command {command!r} is not available over the control API")
 
 
+#: What changes the lab, and so asks a shared one for its lease. `scenario
+#: list` is the one reading among them (see `_changes_the_lab`).
+CHANGES = frozenset(
+    {
+        "up",
+        "down",
+        "seed",
+        "snapshot",
+        "reset",
+        "scenario",
+        "fault",
+        "app-config",
+        "restart",
+        "rotate",
+        "spike",
+        "proxies",
+    }
+)
+
+
+#: The snapshot a shared lab returns to between two leases.
+SHARED_SNAPSHOT = "golden"
+
+
+def _changes_the_lab(command: str, arguments: list[str]) -> bool:
+    return command in CHANGES and [command, *arguments[:1]] != [
+        "scenario",
+        "list",
+    ]
+
+
+def lease_command(
+    book: leases.LeaseBook, arguments: list[str], presented: str
+) -> dict[str, Any]:
+    """`lease status|take <who> [minutes] [why]|extend <minutes>|release`."""
+    action = arguments[0] if arguments else "status"
+    try:
+        if action == "status":
+            return book.status()
+        if action == "take" and len(arguments) > 1:
+            minutes = (
+                int(arguments[2])
+                if len(arguments) > 2
+                else leases.DEFAULT_MINUTES
+            )
+            return book.take(arguments[1], minutes, " ".join(arguments[3:]))
+        if action == "extend" and len(arguments) == 2:
+            return book.extend(presented, int(arguments[1]))
+        if action == "release":
+            return book.release(presented)
+    except ValueError as error:
+        raise LabError("a lease is measured in whole minutes") from error
+    raise LabError(
+        "usage: lease status|take <who> [minutes] [why]|extend <minutes>|release"
+    )
+
+
 class ControlHandler(http.server.BaseHTTPRequestHandler):
     server_version = "CupolaTestlab/1.0"
+
+    #: The lease of a shared lab. A lab on somebody's own Mac has none: there
+    #: is nobody to take it from.
+    book: leases.LeaseBook | None = None
+
+    #: One change at a time: two resets at once would each wipe the other's
+    #: work halfway through.
+    changing = threading.Lock()
 
     def log_message(self, format: str, *args: Any) -> None:
         # The request path is safe; query strings never carry the token.
@@ -1124,9 +1309,13 @@ class ControlHandler(http.server.BaseHTTPRequestHandler):
         return True
 
     def _answer(self, status: int, payload: dict[str, Any]) -> None:
-        body = json.dumps(payload).encode("utf-8")
+        self._send(
+            status, json.dumps(payload).encode("utf-8"), "application/json"
+        )
+
+    def _send(self, status: int, body: bytes, content_type: str) -> None:
         self.send_response(status)
-        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -1158,6 +1347,21 @@ class ControlHandler(http.server.BaseHTTPRequestHandler):
             except LabError as error:
                 self._answer(404, {"error": str(error)})
             return
+        if self.path.startswith("/state?"):
+            # The few files a run on another machine reads. The names are a
+            # closed list, so no path ever comes from the caller.
+            if not self._authorised():
+                return
+            query = urllib.parse.parse_qs(
+                urllib.parse.urlparse(self.path).query
+            )
+            name = (query.get("name") or [""])[0]
+            source = STATE_ROOT / name
+            if name not in remote.STATE_FILES or not source.is_file():
+                self._answer(404, {"error": "no such file"})
+                return
+            self._send(200, source.read_bytes(), "application/octet-stream")
+            return
         self._answer(404, {"error": "not found"})
 
     def do_POST(self) -> None:  # noqa: N802 - the HTTP verb is the name
@@ -1174,11 +1378,38 @@ class ControlHandler(http.server.BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(length))
             command = str(body["command"])
             arguments = [str(item) for item in body.get("arguments", [])]
+            # No secret is ever an argument, and "POST /command" names nothing.
+            self.log_message("%s", " ".join([command, *arguments])[:200])
         except (KeyError, TypeError, ValueError, json.JSONDecodeError):
             self._answer(400, {"error": "expected {command, arguments}"})
             return
+        presented = self.headers.get(remote.LEASE_HEADER, "").strip()
         try:
-            self._answer(200, dispatch(command, arguments))
+            if command == "lease":
+                if self.book is None:
+                    raise LabError("this lab is not shared: it has no lease")
+                self._answer(200, lease_command(self.book, arguments, presented))
+                return
+            if not _changes_the_lab(command, arguments):
+                self._answer(200, dispatch(command, arguments))
+                return
+            if self.book is not None:
+                self.book.require(presented)
+                if command == "snapshot" and arguments[:1] == [SHARED_SNAPSHOT]:
+                    raise LabError(
+                        f"{SHARED_SNAPSHOT!r} is what every lease goes back to: "
+                        "it is made on the lab's own machine. Pick another name"
+                    )
+            if not self.changing.acquire(blocking=False):
+                raise leases.LeaseError(
+                    "the lab is still on the last command: try again shortly"
+                )
+            try:
+                self._answer(200, dispatch(command, arguments))
+            finally:
+                self.changing.release()
+        except leases.LeaseError as error:
+            self._answer(409, {"error": str(error)})
         except LabError as error:
             self._answer(400, {"error": str(error)})
         except Exception as error:  # noqa: BLE001 - answer, never drop the socket
@@ -1189,20 +1420,57 @@ class ControlHandler(http.server.BaseHTTPRequestHandler):
             self._answer(500, {"error": f"{type(error).__name__}: {error}"})
 
 
-def serve(port: int) -> None:
+def _put_back() -> None:
+    """What happens between two leases: every change undone, then the snapshot."""
+    with ControlHandler.changing:
+        process_ownership.stop_all()
+        reset(SHARED_SNAPSHOT)
+
+
+def serve(port: int, shared: bool = False) -> None:
     token = control_token()
     if not token:
         raise LabError(
             "the control token is missing; run test/e2e/testlab/bootstrap.sh"
         )
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", port), ControlHandler)
-    print(f"[testlab] control API on http://127.0.0.1:{port}")
+    if lab_place.BIND != lab_place.LOOPBACK and not shared:
+        raise LabError(
+            "a control plane that listens beyond this machine is a shared lab: "
+            "pass --shared, or leave CUPOLA_TESTLAB_BIND alone"
+        )
+    server = http.server.ThreadingHTTPServer(
+        (lab_place.BIND, port), ControlHandler
+    )
+    server.daemon_threads = True
+    if shared:
+        reset_source(SHARED_SNAPSHOT)
+        book = leases.LeaseBook(LAB_ROOT / "lease.json", _put_back)
+        ControlHandler.book = book
+
+        def keep_the_book() -> None:
+            while True:
+                book.tick()
+                time.sleep(5)
+
+        threading.Thread(target=keep_the_book, daemon=True).start()
+    print(
+        f"[testlab] control API on http://{lab_place.APP_HOST}:{port}"
+        f"{', shared by lease' if shared else ''}",
+        flush=True,
+    )
+    # Asked to stop, it answers nobody new and finishes the change it is on: a
+    # reset cut in half leaves containers half restored.
+    signal.signal(
+        signal.SIGTERM,
+        lambda *_: threading.Thread(target=server.shutdown).start(),
+    )
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
         server.server_close()
+        ControlHandler.changing.acquire()
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
@@ -1215,11 +1483,21 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     up.add_argument("--profile", action="append", default=[])
 
     commands.add_parser("down", help="stop the lab, keeping its state")
+    commands.add_parser(
+        "prepare", help="make the folders the containers mount, and nothing else"
+    )
     commands.add_parser("status", help="print containers and proxies")
     commands.add_parser("seed", help="run the deterministic seed")
     commands.add_parser("doctor", help="check the lab end to end")
     commands.add_parser("proxies", help="create or repair the toxiproxy proxies")
     commands.add_parser("spike", help="parse the forge's files through the arrs")
+
+    restart_parser = commands.add_parser("restart", help="restart one container")
+    restart_parser.add_argument("name")
+    rotate_parser = commands.add_parser(
+        "rotate", help="make new certificates on an origin of the lab"
+    )
+    rotate_parser.add_argument("name", choices=("edge", "caddy"))
 
     snapshot_parser = commands.add_parser("snapshot", help="archive the state")
     snapshot_parser.add_argument("name")
@@ -1239,6 +1517,44 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
 
     serve_parser = commands.add_parser("serve", help="run the local control API")
     serve_parser.add_argument("--port", type=int, default=8799)
+    serve_parser.add_argument(
+        "--shared",
+        action="store_true",
+        help="ask for a lease before any change, and put the lab back after it",
+    )
+
+    connect_parser = commands.add_parser(
+        "connect", help="use a lab on another machine from this one"
+    )
+    connect_parser.add_argument("url", help="its control API, http://<host>:8799")
+    connect_parser.add_argument(
+        "--token-file",
+        default="-",
+        help="a file with the control token; standard input by default",
+    )
+    commands.add_parser("disconnect", help="forget the lab on another machine")
+    commands.add_parser(
+        "sync", help="bring the lab's credentials and worlds to this machine"
+    )
+
+    lease_parser = commands.add_parser(
+        "lease", help="take, keep or give back a shared lab"
+    )
+    lease_parser.add_argument(
+        "action", choices=("status", "take", "extend", "release")
+    )
+    lease_parser.add_argument("who", nargs="?", default="")
+    lease_parser.add_argument(
+        "--minutes", type=int, default=leases.DEFAULT_MINUTES
+    )
+    lease_parser.add_argument("--why", default="")
+    lease_parser.add_argument(
+        "--wait",
+        type=int,
+        default=0,
+        metavar="SECONDS",
+        help="how long to wait for the lab to be free",
+    )
 
     app_config_parser = commands.add_parser(
         "app-config", help="write the app's configuration for a profile"
@@ -1268,15 +1584,163 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     play_parser.add_argument("--device")
     play_parser.add_argument("--pause", action="store_true")
     play_parser.add_argument("--stop", action="store_true")
-    commands.add_parser(
-        "journeys", help="run the UI journeys (arrives in L12)"
+    journeys_parser = commands.add_parser(
+        "journeys", help="run the UI journeys on the testlab simulator"
+    )
+    journeys_parser.add_argument(
+        "names",
+        nargs="*",
+        help="which ones, by file: seerr_requests, unraid... All by default",
+    )
+    journeys_parser.add_argument(
+        "--plain-name", default="", help="only the tests with this in the name"
+    )
+    journeys_parser.add_argument("--udid", default=None)
+    e2e_parser = commands.add_parser(
+        "e2e", help="run the e2e tests that need no screen, against the lab"
+    )
+    e2e_parser.add_argument(
+        "names",
+        nargs="*",
+        help="which ones, by file: transport, faults... All by default",
+    )
+    parser.add_argument(
+        "--local",
+        action="store_true",
+        help="this machine's own lab, even when connected to another",
     )
     return parser.parse_args(argv)
+
+
+def print_checks(report: dict[str, Any]) -> int:
+    for item in report["checks"]:
+        mark = "ok" if item["ok"] else "FAIL"
+        print(f"[{mark}] {item['check']} {item['detail']}".rstrip())
+    return 0 if report["ok"] else 1
+
+
+def connect(url: str, token_file: str) -> dict[str, Any]:
+    text = (
+        sys.stdin.read()
+        if token_file == "-"
+        else Path(token_file).read_text(encoding="utf-8")
+    ).strip()
+    if not text:
+        raise LabError("the control token is empty")
+    lab = remote.Remote(url, text)
+    status = lab.command("lease", ["status"], timeout=15)
+    lab.save()
+    return {"connected": lab.url, "files": lab.sync(), "lease": status}
+
+
+def lease_from_here(lab: remote.Remote, arguments: argparse.Namespace) -> Any:
+    if arguments.action == "take":
+        if not arguments.who:
+            raise LabError("say who takes it: testlab.py lease take <who>")
+        return lab.take(
+            arguments.who, arguments.minutes, arguments.why, wait=arguments.wait
+        )
+    if arguments.action == "release":
+        return lab.release()
+    if arguments.action == "extend":
+        return lab.command("lease", ["extend", str(arguments.minutes)])
+    return lab.command("lease", ["status"])
+
+
+def forwarded(arguments: argparse.Namespace) -> list[str]:
+    """The arguments of a command, as the control API spells them."""
+    command = arguments.command
+    if command == "up":
+        return list(arguments.profile)
+    if command == "snapshot":
+        return [arguments.name, *(["--force"] if arguments.force else [])]
+    if command in ("reset", "restart", "rotate"):
+        return [arguments.name]
+    if command == "scenario":
+        return [arguments.action, *([arguments.name] if arguments.name else [])]
+    if command == "fault":
+        milliseconds = arguments.milliseconds
+        return [
+            arguments.service,
+            arguments.mode,
+            *([str(milliseconds)] if milliseconds is not None else []),
+        ]
+    return []
+
+
+def main_elsewhere(lab: remote.Remote, arguments: argparse.Namespace) -> int:
+    """The same commands, for a lab that runs on another machine."""
+    command = arguments.command
+    if command in remote.FORWARDED:
+        answer = lab.command(command, forwarded(arguments))
+        if command == "doctor":
+            return print_checks(answer)
+        if command == "scenario" and arguments.action != "list":
+            lab.refresh(remote.SCENARIO_FILES)
+    elif command == "lease":
+        answer = lease_from_here(lab, arguments)
+    elif command == "sync":
+        answer = {"files": lab.sync(), "folder": str(lab.state_dir)}
+    elif command == "app-config":
+        answer = app_config_elsewhere(lab, arguments)
+    elif command == "journeys":
+        import journeys
+
+        return journeys.run(arguments, lab)
+    elif command == "e2e":
+        import journeys
+
+        return journeys.run_e2e(arguments, lab)
+    else:
+        raise LabError(
+            f"{command} runs on the lab's own machine ({lab.url}); --local "
+            "means this machine's lab"
+        )
+    print(json.dumps(answer, indent=2))
+    return 0
+
+
+def app_config_elsewhere(
+    lab: remote.Remote, arguments: argparse.Namespace
+) -> dict[str, Any]:
+    import app_config as writer
+
+    profile = arguments.profile.strip().upper()
+    document = lab.app_config(profile)
+    remote.write_private(
+        lab.state_dir / "app" / f"{profile}.json", json.dumps(document, indent=2)
+    )
+    report: dict[str, Any] = {"profile": profile, "lab": lab.url}
+    if arguments.apply:
+        lab.sync()
+        report["applied"] = writer.apply_to_target(
+            arguments.apply,
+            profile,
+            arguments.udid,
+            document=document,
+            state_dir=lab.state_dir,
+        )
+    return report
 
 
 def main(argv: list[str] | None = None) -> int:
     arguments = parse_args(list(argv or sys.argv[1:]))
     try:
+        if arguments.command == "connect":
+            print(
+                json.dumps(
+                    connect(arguments.url, arguments.token_file), indent=2
+                )
+            )
+            return 0
+        if arguments.command == "disconnect":
+            print(json.dumps({"forgotten": remote.Remote.forget()}))
+            return 0
+        lab = None if arguments.local else remote.Remote.load()
+        if lab is not None and arguments.command != "serve":
+            return main_elsewhere(lab, arguments)
+        if arguments.command in ("lease", "sync"):
+            raise LabError("no lab to talk to: testlab.py connect <url> first")
         require_safe_state_root()
         if arguments.command == "up":
             compose_up(arguments.profile)
@@ -1285,16 +1749,16 @@ def main(argv: list[str] | None = None) -> int:
         elif arguments.command == "down":
             compose_down()
             print(json.dumps({"down": True}))
+        elif arguments.command == "prepare":
+            ensure_docker()
+            ensure_state()
+            prepare_bind_mounts()
         elif arguments.command == "status":
             print(json.dumps(lab_status(), indent=2))
         elif arguments.command == "seed":
             print(json.dumps(seed(), indent=2))
         elif arguments.command == "doctor":
-            report = doctor()
-            for item in report["checks"]:
-                mark = "ok" if item["ok"] else "FAIL"
-                print(f"[{mark}] {item['check']} {item['detail']}".rstrip())
-            return 0 if report["ok"] else 1
+            return print_checks(doctor())
         elif arguments.command == "proxies":
             ensure_proxies()
             print(json.dumps({"proxies": list(PROXIES)}, indent=2))
@@ -1309,6 +1773,10 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(snapshot(arguments.name, arguments.force), indent=2))
         elif arguments.command == "reset":
             print(json.dumps(reset(arguments.name), indent=2))
+        elif arguments.command == "restart":
+            print(json.dumps(restart(arguments.name), indent=2))
+        elif arguments.command == "rotate":
+            print(json.dumps(rotate(arguments.name), indent=2))
         elif arguments.command == "scenario":
             if arguments.action == "list":
                 print(json.dumps(scenario_list(), indent=2))
@@ -1330,7 +1798,7 @@ def main(argv: list[str] | None = None) -> int:
                 )
             )
         elif arguments.command == "serve":
-            serve(arguments.port)
+            serve(arguments.port, arguments.shared)
         elif arguments.command == "app-config":
             print(
                 json.dumps(
@@ -1343,8 +1811,14 @@ def main(argv: list[str] | None = None) -> int:
         elif arguments.command == "play":
             print(json.dumps(play(arguments), indent=2))
         elif arguments.command == "journeys":
-            raise LabError("journeys arrives in L12")
-    except LabError as error:
+            import journeys
+
+            return journeys.run(arguments, None)
+        elif arguments.command == "e2e":
+            import journeys
+
+            return journeys.run_e2e(arguments, None)
+    except (LabError, remote.RemoteError, leases.LeaseError) as error:
         print(f"testlab: {error}", file=sys.stderr)
         return 2
     return 0

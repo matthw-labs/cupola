@@ -163,3 +163,12 @@ def stop(
     finally:
         legacy_pid_file.unlink(missing_ok=True)
     return False
+
+
+def stop_all() -> list[str]:
+    """Stop every process the lab started, whoever asked for it."""
+    return [
+        name
+        for name, held in _load().items()
+        if stop(name, marker=str(held["marker"]), port=int(held["port"]))
+    ]

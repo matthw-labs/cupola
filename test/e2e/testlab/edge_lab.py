@@ -18,6 +18,7 @@ import socket
 import socketserver
 import ssl
 import subprocess
+import lab_place
 import process_ownership
 import threading
 import time
@@ -124,7 +125,7 @@ class Handler(BaseHTTPRequestHandler):
 def serve(port: int = PORT) -> None:
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.load_cert_chain(CERT, KEY)
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    server = ThreadingHTTPServer((lab_place.BIND, port), Handler)
     server.socket = context.wrap_socket(server.socket, server_side=True)
     server.serve_forever()
 

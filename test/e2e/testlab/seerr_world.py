@@ -765,6 +765,25 @@ class World:
         )
         self.ok(status, body, f"moving request {request_id} to {action}")
 
+    def show_the_file(self, tmdb_id: int, *, seconds: float = 180) -> None:
+        """Wait for Radarr to hold [tmdb_id]'s file, then let Seerr see it.
+
+        Approving the request is what fetches the movie: Radarr takes the
+        lab's own release and imports it, a few seconds later or a few minutes
+        on a slow machine. Seerr learns that a file arrived only when it scans
+        Radarr, which it does once a day, so the scan is asked for here.
+        """
+        deadline = time.monotonic() + seconds
+        while not (self.arr_movie(tmdb_id) or {}).get("hasFile"):
+            if time.monotonic() >= deadline:
+                raise SeerrError(
+                    f"Radarr never imported movie {tmdb_id} in {seconds:g}s, so "
+                    "no request for it can read as available"
+                )
+            time.sleep(2)
+        status, body = self.call("/settings/jobs/radarr-scan/run", method="POST")
+        self.ok(status, body, "asking Seerr to scan Radarr")
+
     def media_info(self, media_type: str, tmdb_id: int) -> dict[str, Any]:
         path = "movie" if media_type == "movie" else "tv"
         body = self.get(f"/{path}/{tmdb_id}", f"reading {media_type} {tmdb_id}")
@@ -879,6 +898,8 @@ class World:
                 current = int(row.get("status") or 0)
             else:
                 self.set_request_status(request_id, spec["wanted"])
+                if spec["wanted"] == COMPLETED:
+                    self.show_the_file(spec["tmdbId"])
                 row = self.wait_request(request_id, spec["wanted"])
                 current = int(row.get("status") or 0)
         if current != spec["wanted"]:
@@ -1159,8 +1180,8 @@ class World:
         if movie_server(SINTEL) is None:
             # Seerr's write to Radarr is asynchronous, and a retry asks again.
             self.set_request_status(int(processing["id"]), APPROVED)
-        # 3. Available: the movie is already in Radarr with a file, so the
-        # approval completes on its own.
+        # 3. Available: the approval fetches the movie from the lab's own
+        # indexer, and completes once Seerr has seen the file in Radarr.
         available = self.ensure_request(
             {
                 "key": "available",

@@ -7,9 +7,11 @@ speaks the reader commands the two clients actually send, and it serves yEnc
 articles for a small NZB that the scenario builds from a deterministic test
 file. Nothing here posts, so every connection is a reader.
 
-It runs on the host, on 127.0.0.1, because the lab owns the host and not the
-other way round: the containers reach it at ``host.docker.internal`` (verified
-on OrbStack for both clients). It is started by the scenarios, detached, and
+It runs beside the containers, on the machine of the lab, because the lab owns
+that machine and not the other way round: the containers reach it at
+``host.docker.internal``. OrbStack forwards that name to the Mac's loopback. On
+Linux it is the Docker bridge, which reaches only a server that listens beyond
+the loopback, so there the lab needs ``CUPOLA_TESTLAB_BIND``. It is started by the scenarios, detached, and
 stopped by their teardown; the pid and the manifest live in the testlab state
 directory, never in the repository.
 
@@ -45,7 +47,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-HOST = "127.0.0.1"
+import lab_place
+
+HOST = lab_place.LOOPBACK
 NNTP_PORT = 1119
 HTTP_PORT = 1120
 GROUP = "alt.binaries.test"
@@ -604,9 +608,9 @@ def stop(state_dir: str | os.PathLike[str]) -> bool:
 def serve(state_dir: str | os.PathLike[str]) -> None:
     manifest = read_manifest(state_dir)
     library = library_from_manifest(manifest)
-    nntp = NntpServer((HOST, int(manifest["port"])), NntpHandler)
+    nntp = NntpServer((lab_place.BIND, int(manifest["port"])), NntpHandler)
     nntp.library = library  # type: ignore[attr-defined]
-    http = ThreadingHTTPServer((HOST, int(manifest["httpPort"])), HttpHandler)
+    http = ThreadingHTTPServer((lab_place.BIND, int(manifest["httpPort"])), HttpHandler)
     http.library = library  # type: ignore[attr-defined]
     threading.Thread(target=http.serve_forever, daemon=True).start()
     print(

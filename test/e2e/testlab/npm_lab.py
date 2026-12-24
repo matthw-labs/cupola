@@ -52,6 +52,7 @@ import shutil
 import socket
 import ssl
 import subprocess
+import sys
 import time
 import urllib.parse
 import urllib.request
@@ -93,8 +94,14 @@ CERT_DAYS = 14
 CERT_MIN_DAYS = 5
 CERT_MAX_DAYS = 21
 
+#: Who NPM sees behind a published port: its own bridge when Docker runs on
+#: Linux, an address of the Mac's private network under OrbStack.
+PUBLISHED_PORT_CALLERS = (
+    "172.16.0.0/12" if sys.platform.startswith("linux") else "192.168.0.0/16"
+)
+
 PROXY_CLIENTS = [
-    {"address": "192.168.0.0/16", "directive": "allow"},
+    {"address": PUBLISHED_PORT_CALLERS, "directive": "allow"},
     {"address": "all", "directive": "deny"},
 ]
 

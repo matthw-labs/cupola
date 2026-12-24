@@ -1,7 +1,8 @@
-# Full macOS/OrbStack laboratory for Cupola.
+# The laboratory for Cupola: on a Mac under OrbStack, or on a Linux machine that
+# is only the lab (test/e2e/testlab/server/README.md).
 #
-# The host application talks to 127.0.0.1. Every bind mount and port in this
-# file is disposable and local to the current run. Keep the state directory
+# Ports listen on the loopback unless CUPOLA_TESTLAB_BIND says otherwise. Every
+# bind mount and port in this file is disposable and local to the current run. Keep the state directory
 # under .ai/testlab (or pass CUPOLA_TESTLAB_STATE_DIR explicitly).
 #
 # Start the complete lab with:
@@ -13,6 +14,17 @@
 # The TrueNAS mock serves TLS and needs its self-signed certificate in the state
 # directory first: test/e2e/testlab/bootstrap.sh makes it, or run
 # test/e2e/testlab/truenas_cert.sh on its own.
+# How often a container is asked whether it is well. Closely while it starts,
+# because everything waits for it, and once a minute after that: a check is a
+# process, and twenty-three of them every five seconds kept most of a core busy
+# in a lab nobody was using.
+x-healthcheck-pace: &healthcheck-pace
+  interval: 60s
+  timeout: 5s
+  retries: 3
+  start_period: 240s
+  start_interval: 5s
+
 services:
   seerr:
     # Seerr v3.4.1, linux/arm64 manifest pinned for a reproducible lab.
@@ -21,15 +33,12 @@ services:
     environment:
       TZ: ${TZ:-Europe/Rome}
     ports:
-      - "127.0.0.1:5055:5055"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:5055:5055"
     volumes:
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/seerr:/app/config"
     healthcheck:
       test: [CMD-SHELL, "wget -q -O /dev/null http://127.0.0.1:5055/api/v1/status || exit 1"]
-      interval: 5s
-      timeout: 5s
-      retries: 30
-      start_period: 20s
+      <<: *healthcheck-pace
 
   seerr-sara:
     # The friend's Seerr, for P9: the same build as the household's above, on
@@ -41,15 +50,12 @@ services:
     environment:
       TZ: ${TZ:-Europe/Rome}
     ports:
-      - "127.0.0.1:5056:5055"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:5056:5055"
     volumes:
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/seerr-sara:/app/config"
     healthcheck:
       test: [CMD-SHELL, "wget -q -O /dev/null http://127.0.0.1:5055/api/v1/status || exit 1"]
-      interval: 5s
-      timeout: 5s
-      retries: 30
-      start_period: 20s
+      <<: *healthcheck-pace
 
   radarr:
     # Radarr 5.27.5.10198-ls285.
@@ -60,17 +66,14 @@ services:
       PGID: 1000
       TZ: ${TZ:-Europe/Rome}
     ports:
-      - "127.0.0.1:7878:7878"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:7878:7878"
     volumes:
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/radarr:/config"
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/media:/media"
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/downloads:/downloads"
     healthcheck:
       test: [CMD-SHELL, "curl -fsS -H 'X-Api-Key: test-key' http://127.0.0.1:7878/api/v3/system/status >/dev/null || exit 1"]
-      interval: 5s
-      timeout: 5s
-      retries: 30
-      start_period: 20s
+      <<: *healthcheck-pace
 
   sonarr:
     # Sonarr 4.0.15.2941-ls296.
@@ -78,17 +81,14 @@ services:
     profiles: [core, media]
     environment: *linuxserver-env
     ports:
-      - "127.0.0.1:8989:8989"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:8989:8989"
     volumes:
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/sonarr:/config"
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/media:/media"
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/downloads:/downloads"
     healthcheck:
       test: [CMD-SHELL, "curl -fsS -H 'X-Api-Key: test-key' http://127.0.0.1:8989/api/v3/system/status >/dev/null || exit 1"]
-      interval: 5s
-      timeout: 5s
-      retries: 30
-      start_period: 20s
+      <<: *healthcheck-pace
 
   lidarr:
     # Lidarr 3.1.0.4875-ls41.
@@ -96,17 +96,14 @@ services:
     profiles: [core, media]
     environment: *linuxserver-env
     ports:
-      - "127.0.0.1:8686:8686"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:8686:8686"
     volumes:
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/lidarr:/config"
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/media:/media"
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/downloads:/downloads"
     healthcheck:
       test: [CMD-SHELL, "curl -fsS -H 'X-Api-Key: test-key' http://127.0.0.1:8686/api/v1/system/status >/dev/null || exit 1"]
-      interval: 5s
-      timeout: 5s
-      retries: 30
-      start_period: 20s
+      <<: *healthcheck-pace
 
   readarr:
     # Readarr develop 0.4.18.2805-ls157.
@@ -114,17 +111,14 @@ services:
     profiles: [core, media]
     environment: *linuxserver-env
     ports:
-      - "127.0.0.1:8787:8787"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:8787:8787"
     volumes:
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/readarr:/config"
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/media:/media"
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/downloads:/downloads"
     healthcheck:
       test: [CMD-SHELL, "curl -fsS -H 'X-Api-Key: test-key' http://127.0.0.1:8787/api/v1/system/status >/dev/null || exit 1"]
-      interval: 5s
-      timeout: 5s
-      retries: 30
-      start_period: 20s
+      <<: *healthcheck-pace
 
   prowlarr:
     # Prowlarr 2.3.0.5236-ls140.
@@ -132,15 +126,12 @@ services:
     profiles: [core, downloads]
     environment: *linuxserver-env
     ports:
-      - "127.0.0.1:9696:9696"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:9696:9696"
     volumes:
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/prowlarr:/config"
     healthcheck:
       test: [CMD-SHELL, "curl -fsS -H 'X-Api-Key: test-key' http://127.0.0.1:9696/api/v1/system/status >/dev/null || exit 1"]
-      interval: 5s
-      timeout: 5s
-      retries: 30
-      start_period: 20s
+      <<: *healthcheck-pace
 
   bazarr:
     # Bazarr 1.5.2-ls318.
@@ -148,17 +139,14 @@ services:
     profiles: [core, media]
     environment: *linuxserver-env
     ports:
-      - "127.0.0.1:6767:6767"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:6767:6767"
     volumes:
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/bazarr:/config"
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/media:/media"
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/downloads:/downloads"
     healthcheck:
       test: [CMD-SHELL, "curl -fsS -H 'X-API-KEY: test-key' http://127.0.0.1:6767/api/badges >/dev/null || exit 1"]
-      interval: 5s
-      timeout: 5s
-      retries: 30
-      start_period: 20s
+      <<: *healthcheck-pace
 
   qbittorrent:
     # qBittorrent 5.1.2-r4-ls426.
@@ -174,16 +162,13 @@ services:
       # 8080 (see toxiproxy below), so its requests carry the port qBittorrent
       # expects. The lab's own readings go straight to this container on 18080
       # and send that Host explicitly (seed_lab, queue_probe).
-      - "127.0.0.1:18080:8080"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:18080:8080"
     volumes:
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/qbittorrent:/config"
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/downloads:/downloads"
     healthcheck:
       test: [CMD-SHELL, "curl -fsS http://127.0.0.1:8080 >/dev/null || exit 1"]
-      interval: 5s
-      timeout: 5s
-      retries: 30
-      start_period: 20s
+      <<: *healthcheck-pace
 
   qbittorrent-seed:
     # The local seeder. Its data lives outside the app client's downloads, so
@@ -197,7 +182,7 @@ services:
       testlab-indexer:
         condition: service_healthy
     ports:
-      - "127.0.0.1:8081:8081"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:8081:8081"
       - "6881:6881"
       - "6881:6881/udp"
     volumes:
@@ -205,10 +190,7 @@ services:
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/seed-data:/downloads"
     healthcheck:
       test: [CMD-SHELL, "curl -fsS http://127.0.0.1:8081 >/dev/null || exit 1"]
-      interval: 5s
-      timeout: 5s
-      retries: 30
-      start_period: 20s
+      <<: *healthcheck-pace
 
   transmission:
     # Transmission 4.1.3-r0-ls362.
@@ -221,33 +203,31 @@ services:
       PASS: transmission
       WHITELIST: ""
     ports:
-      - "127.0.0.1:9091:9091"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:9091:9091"
     volumes:
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/transmission:/config"
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/downloads:/downloads"
     healthcheck:
       test: [CMD-SHELL, "auth=$$(printf '%s:%s' \"$$USER\" \"$$PASS\" | base64); code=$$(curl -sS -o /dev/null -w '%{http_code}' -H \"Authorization: Basic $$auth\" -X POST http://127.0.0.1:9091/transmission/rpc); test \"$$code\" = 200 || test \"$$code\" = 409"]
-      interval: 5s
-      timeout: 5s
-      retries: 30
-      start_period: 20s
+      <<: *healthcheck-pace
 
   sabnzbd:
     # SABnzbd 5.1.3-ls273.
     image: lscr.io/linuxserver/sabnzbd@sha256:948ea3dc45d68943ec14b33ba37ffa1488da3e9837bf3ca0f75621e971614d85
     profiles: [core, downloads]
     environment: *linuxserver-env
+    # The lab's Usenet server is a process beside the containers, not one of
+    # them. OrbStack answers this name by itself; Docker on Linux does not.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
-      - "127.0.0.1:8082:8080"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:8082:8080"
     volumes:
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/sabnzbd:/config"
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/downloads:/downloads"
     healthcheck:
       test: [CMD-SHELL, "curl -fsS 'http://127.0.0.1:8080/api?mode=version&output=json&apikey=test-key' >/dev/null || exit 1"]
-      interval: 5s
-      timeout: 5s
-      retries: 30
-      start_period: 20s
+      <<: *healthcheck-pace
 
   nzbget:
     # NZBGet v26.3-ls263.
@@ -257,17 +237,18 @@ services:
       <<: *linuxserver-env
       NZBGET_USER: nzbget
       NZBGET_PASS: tegbzn6789
+    # The lab's Usenet server is a process beside the containers, not one of
+    # them. OrbStack answers this name by itself; Docker on Linux does not.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
-      - "127.0.0.1:6789:6789"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:6789:6789"
     volumes:
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/nzbget:/config"
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/downloads:/downloads"
     healthcheck:
       test: [CMD-SHELL, "auth=$$(printf '%s:%s' \"$$NZBGET_USER\" \"$$NZBGET_PASS\" | base64); curl -fsS -H \"Authorization: Basic $$auth\" http://127.0.0.1:6789/jsonrpc >/dev/null || exit 1"]
-      interval: 5s
-      timeout: 5s
-      retries: 30
-      start_period: 20s
+      <<: *healthcheck-pace
 
   jellyfin:
     # Jellyfin 12.1ubu2604-ls50 (server 12.1.0).
@@ -275,16 +256,13 @@ services:
     profiles: [core, media]
     environment: *linuxserver-env
     ports:
-      - "127.0.0.1:8096:8096"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:8096:8096"
     volumes:
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/jellyfin:/config"
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/media:/media:ro"
     healthcheck:
       test: [CMD-SHELL, "curl -fsS http://127.0.0.1:8096/System/Info/Public >/dev/null || exit 1"]
-      interval: 5s
-      timeout: 5s
-      retries: 30
-      start_period: 30s
+      <<: *healthcheck-pace
 
   emby:
     # Emby Server 4.10.2.0, the free edition: nothing the app calls asks for
@@ -299,7 +277,7 @@ services:
       GID: 1000
       GIDLIST: 1000
     ports:
-      - "127.0.0.1:8097:8096"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:8097:8096"
     volumes:
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/emby:/config"
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/media:/media:ro"
@@ -307,10 +285,7 @@ services:
       # Unauthenticated, and the one route that answers before the first-run
       # wizard has been walked. The image ships wget and no curl.
       test: [CMD-SHELL, "wget -q -O /dev/null http://127.0.0.1:8096/emby/System/Info/Public || exit 1"]
-      interval: 5s
-      timeout: 5s
-      retries: 30
-      start_period: 30s
+      <<: *healthcheck-pace
 
   tracearr:
     # Tracearr 3.1.4, the `supervised` image: TimescaleDB, Redis and the server in
@@ -334,7 +309,7 @@ services:
     environment:
       TZ: ${TZ:-Europe/Rome}
     ports:
-      - "127.0.0.1:3010:3000"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:3010:3000"
     volumes:
       # Named volumes, not binds under the state directory: the image's own
       # compose says a bind mount upsets PostgreSQL's and Redis's ownership.
@@ -349,10 +324,7 @@ services:
       # /health answers 200 with `"mode":"maintenance"` while the migrations
       # run, so the status alone says nothing: the mode has to be `ready`.
       test: [CMD-SHELL, "curl -fsS http://127.0.0.1:3000/health | grep -q '\"mode\":\"ready\"' || exit 1"]
-      interval: 5s
-      timeout: 5s
-      retries: 60
-      start_period: 60s
+      <<: *healthcheck-pace
 
   plex:
     # Plex 1.43.4.10903-e5521bd8c-ls324.
@@ -362,16 +334,13 @@ services:
       <<: *linuxserver-env
       VERSION: docker
     ports:
-      - "127.0.0.1:32400:32400"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:32400:32400"
     volumes:
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/plex:/config"
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/media:/media:ro"
     healthcheck:
       test: [CMD-SHELL, "curl -fsS http://127.0.0.1:32400/identity >/dev/null || exit 1"]
-      interval: 5s
-      timeout: 5s
-      retries: 30
-      start_period: 30s
+      <<: *healthcheck-pace
 
   docker-dind:
     # Docker in Docker, isolated: Dockge gets a daemon of its own and never
@@ -396,10 +365,7 @@ services:
       - cupola-dind:/var/lib/docker
     healthcheck:
       test: [CMD-SHELL, "docker info >/dev/null 2>&1"]
-      interval: 5s
-      timeout: 5s
-      retries: 30
-      start_period: 10s
+      <<: *healthcheck-pace
 
   dockge:
     # Dockge 1.5.0.
@@ -413,16 +379,13 @@ services:
       docker-dind:
         condition: service_healthy
     ports:
-      - "127.0.0.1:5001:5001"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:5001:5001"
     volumes:
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/dockge:/app/data"
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/stacks:/opt/stacks"
     healthcheck:
       test: [CMD-SHELL, "node -e \"fetch('http://127.0.0.1:5001').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""]
-      interval: 5s
-      timeout: 5s
-      retries: 30
-      start_period: 20s
+      <<: *healthcheck-pace
 
   nginx-proxy-manager:
     # Nginx Proxy Manager 2.12.3.
@@ -432,18 +395,15 @@ services:
       TZ: ${TZ:-Europe/Rome}
       DISABLE_IPV6: "true"
     ports:
-      - "127.0.0.1:8181:81"
-      - "127.0.0.1:8088:80"
-      - "127.0.0.1:8443:443"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:8181:81"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:8088:80"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:8443:443"
     volumes:
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/npm/data:/data"
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/npm/letsencrypt:/etc/letsencrypt"
     healthcheck:
       test: [CMD-SHELL, "curl -fsS http://127.0.0.1:81/api/ >/dev/null || exit 1"]
-      interval: 5s
-      timeout: 5s
-      retries: 30
-      start_period: 30s
+      <<: *healthcheck-pace
 
   truenas-mock:
     build:
@@ -460,12 +420,10 @@ services:
       # so a certificate made again replaces what the mock reads.
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/truenas:/certs:ro"
     ports:
-      - "127.0.0.1:8460:8460"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:8460:8460"
     healthcheck:
       test: [CMD, python3, /app/server.py, --healthcheck]
-      interval: 5s
-      timeout: 5s
-      retries: 20
+      <<: *healthcheck-pace
 
   unraid-mock:
     # Its own build context, not the shared protocol mocks: Unraid is the one
@@ -478,12 +436,10 @@ services:
       MOCK_MODE: unraid
       MOCK_API_KEY: test-key
     ports:
-      - "127.0.0.1:8480:8480"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:8480:8480"
     healthcheck:
       test: [CMD-SHELL, "python3 -c 'import urllib.request; urllib.request.urlopen(\"http://127.0.0.1:8480/graphql\", timeout=1)' "]
-      interval: 5s
-      timeout: 5s
-      retries: 20
+      <<: *healthcheck-pace
 
   testlab-forge:
     # One synthetic release: a real MKV and a private torrent. It runs once,
@@ -508,14 +464,12 @@ services:
       MOCK_MODE: indexer
       MOCK_FORGE_DIR: /forge
     ports:
-      - "127.0.0.1:8188:8088"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:8188:8088"
     volumes:
       - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/forge:/forge:ro"
     healthcheck:
       test: [CMD-SHELL, "python3 -c 'import urllib.request; urllib.request.urlopen(\"http://127.0.0.1:8088/healthz\", timeout=1)'"]
-      interval: 5s
-      timeout: 5s
-      retries: 20
+      <<: *healthcheck-pace
 
   toxiproxy:
     # Toxiproxy 2.12.0. The app reaches services through these ports; the
@@ -524,38 +478,38 @@ services:
     image: ghcr.io/shopify/toxiproxy:2.12.0@sha256:9378ed52a28bc50edc1350f936f518f31fa95f0d15917d6eb40b8e376d1a214e
     profiles: [core, infra, faults]
     ports:
-      - "127.0.0.1:8474:8474"
-      - "127.0.0.1:25001:25001"
-      - "127.0.0.1:25055:25055"
-      - "127.0.0.1:23240:23240"
-      - "127.0.0.1:26767:26767"
-      - "127.0.0.1:26789:26789"
-      - "127.0.0.1:27878:27878"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:8474:8474"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:25001:25001"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:25055:25055"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:23240:23240"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:26767:26767"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:26789:26789"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:27878:27878"
       # The away addresses: a second listener on the same upstream, switched
       # off on its own. Every service P7 reaches away from home is published,
       # not only the one the `away-home` scenario happens to name, or the
       # profile would carry addresses the host cannot reach.
-      - "127.0.0.1:25056:25056"  # Seerr
-      - "127.0.0.1:27879:27879"  # Radarr
-      - "127.0.0.1:28081:28081"  # qBittorrent
-      - "127.0.0.1:28097:28097"  # Jellyfin
-      - "127.0.0.1:28099:28099"  # Emby
-      - "127.0.0.1:26768:26768"  # Bazarr
-      - "127.0.0.1:28990:28990"  # Sonarr
-      - "127.0.0.1:8080:8080"  # qBittorrent, on its WebUI port (see the client)
-      - "127.0.0.1:28082:28082"
-      - "127.0.0.1:28096:28096"
-      - "127.0.0.1:28098:28098"
-      - "127.0.0.1:23000:23000"  # Tracearr
-      - "127.0.0.1:23001:23001"  # Tracearr, away
-      - "127.0.0.1:28181:28181"
-      - "127.0.0.1:28460:28460"
-      - "127.0.0.1:28480:28480"
-      - "127.0.0.1:28686:28686"
-      - "127.0.0.1:28787:28787"
-      - "127.0.0.1:28989:28989"
-      - "127.0.0.1:29091:29091"
-      - "127.0.0.1:29696:29696"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:25056:25056"  # Seerr
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:27879:27879"  # Radarr
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:28081:28081"  # qBittorrent
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:28097:28097"  # Jellyfin
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:28099:28099"  # Emby
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:26768:26768"  # Bazarr
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:28990:28990"  # Sonarr
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:8080:8080"  # qBittorrent, on its WebUI port (see the client)
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:28082:28082"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:28096:28096"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:28098:28098"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:23000:23000"  # Tracearr
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:23001:23001"  # Tracearr, away
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:28181:28181"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:28460:28460"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:28480:28480"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:28686:28686"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:28787:28787"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:28989:28989"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:29091:29091"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:29696:29696"
 
   caddy:
     # The lab's edge: three origins, each with a certificate of its own, issued
@@ -578,9 +532,9 @@ services:
       # One port per origin: the app pins a host, a port and a fingerprint, so
       # three origins need three addresses of their own. 8444 belongs to the
       # L10c edge (a process of the host), hence the block starts one above it.
-      - "127.0.0.1:8445:8445"
-      - "127.0.0.1:8446:8446"
-      - "127.0.0.1:8447:8447"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:8445:8445"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:8446:8446"
+      - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:8447:8447"
     volumes:
       # The configuration the lab writes, and the CA that issues: both in the
       # lab's state, and the CA's files are Caddy's own 0600.
@@ -591,10 +545,7 @@ services:
       # The name is what the client sends as SNI, and the certificate belongs
       # to it: the edge answers on that name only.
       test: ["CMD-SHELL", "curl -skf --resolve radarr.localhost:8445:127.0.0.1 -o /dev/null https://radarr.localhost:8445/ping || exit 1"]
-      interval: 5s
-      timeout: 5s
-      retries: 20
-      start_period: 5s
+      <<: *healthcheck-pace
 
 volumes:
   # The dind's own disk. Named so overlayfs can write; not part of the lab's
