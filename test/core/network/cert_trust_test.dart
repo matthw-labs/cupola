@@ -97,6 +97,35 @@ void main() {
       expect(await answersPlainHttp('127.0.0.1', port), isFalse);
     });
 
+    test('a port that resets the connection is not, and nothing is left '
+        'to go unhandled', () async {
+      // What a TLS server does with a request it cannot read: closed with the
+      // bytes still unread, the connection is reset rather than ended.
+      final server = await RawServerSocket.bind(
+        InternetAddress.loopbackIPv4,
+        0,
+      );
+      addTearDown(server.close);
+      server.listen((client) {
+        client.setRawOption(
+          // SO_LINGER with no time to linger: on, 0 seconds.
+          RawSocketOption(
+            RawSocketOption.levelSocket,
+            Platform.isMacOS ? 0x80 : 13,
+            Uint8List.fromList([1, 0, 0, 0, 0, 0, 0, 0]),
+          ),
+        );
+        client.listen((event) {
+          if (event == RawSocketEvent.read) client.close();
+        });
+      });
+      for (var i = 0; i < 5; i++) {
+        expect(await answersPlainHttp('127.0.0.1', server.port), isFalse);
+      }
+      // An error nobody listens to arrives after the answer.
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+
     test('a 400 that names https or SSL is an https port saying so', () {
       expect(
         isPlainHttpAnswer(
