@@ -9,6 +9,7 @@ import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/title_light.dart';
 import 'package:cupola/core/utils/byte_format.dart';
 import 'package:cupola/core/widgets/widgets.dart';
+import 'package:cupola/features/media/presentation/arr_add_missing.dart';
 import 'package:cupola/features/media/presentation/media_parts.dart';
 import 'package:cupola/features/media/presentation/media_sources_provider.dart';
 import 'package:cupola/features/movies/domain/models/radarr_movie.dart';
@@ -241,6 +242,13 @@ class _MediaAddSheetState extends ConsumerState<MediaAddSheet> {
       ),
       _ when state.isLoading || lookup.isLoading => const ShimmerPlaceholder(
         height: 4 * 60,
+      ),
+      // Nothing to file it under yet: the way to the \*arr that can fix it.
+      _ when state.missing != null => ArrAddMissing(
+        missing: state.missing!,
+        name: name,
+        connectionId: _to.id,
+        onReturn: form.reload,
       ),
       // The options did not load: the sentence the form wrote, and why.
       _ when !loaded => _Refusal(state: state),

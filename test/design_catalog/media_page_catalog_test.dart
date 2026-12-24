@@ -36,6 +36,7 @@ import 'package:cupola/features/tracearr/presentation/tracearr_provider.dart';
 import 'package:cupola/features/media/presentation/media_split.dart';
 import 'package:cupola/features/search/presentation/arr_add_form_provider.dart';
 import 'package:cupola/features/media/presentation/media_sources_provider.dart';
+import 'package:cupola/features/movies/data/radarr_service.dart';
 import 'package:cupola/features/movies/domain/models/radarr_movie.dart';
 import 'package:cupola/features/series/domain/models/sonarr_episode.dart';
 import 'package:cupola/features/series/domain/models/sonarr_series.dart';
@@ -48,6 +49,7 @@ import 'package:cupola/features/settings/domain/service_instance.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/stream/domain/models/stream_item.dart';
 
+import '../test_helpers/fake_services.dart';
 import '../test_helpers/settings_scope.dart';
 import 'catalog.dart';
 
@@ -567,6 +569,56 @@ CatalogScene _addScene() => CatalogScene(
     audienceProvider.overrideWithValue(Audience.operator),
     titleLightProvider.overrideWith((ref, url) async => null),
     arrAddFormProvider.overrideWith2(_CatalogAddForm.new),
+    mediaAddLookupProvider.overrideWith(
+      (ref, target) async => _movie(images: _art),
+    ),
+  ],
+);
+
+/// A Radarr nobody gave a folder yet, as its own images start.
+class _NoFolderRadarr extends FakeRadarrService {
+  @override
+  Future<List<Map<String, dynamic>>> getQualityProfiles() async => const [
+    {'id': 1, 'name': 'Any'},
+  ];
+
+  @override
+  Future<List<Map<String, dynamic>>> getRootFolders() async => const [];
+}
+
+/// The same sheet over a Radarr with no root folder: nothing can be added yet.
+CatalogScene _addWithNoFolderScene() => CatalogScene(
+  'Add · a Radarr with no root folder yet: what is missing, and the way to '
+  'Radarr\'s own page that adds it; back in the app, the sheet asks again',
+  (context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      const MediaPage(mediaKey: _key),
+      const ColoredBox(color: Colors.black54),
+      Align(
+        alignment: Alignment.bottomCenter,
+        child: AppBottomSheet(
+          title: 'Add to Radarr',
+          subtitle: 'Nosferatu · 1922',
+          showClose: true,
+          child: MediaAddSheet(
+            tmdbId: 653,
+            connections: [_radarr],
+            name: (_) => 'Radarr',
+            light: _lights[CatalogArt.backdrop],
+          ),
+        ),
+      ),
+    ],
+  ),
+  width: 390,
+  height: 844,
+  id: 'add-with-no-folder',
+  overrides: [
+    mediaRowsProvider.overrideWith((ref, key) => _notHeld()),
+    audienceProvider.overrideWithValue(Audience.operator),
+    titleLightProvider.overrideWith((ref, url) async => null),
+    radarrServiceForProvider.overrideWith((ref, id) => _NoFolderRadarr()),
     mediaAddLookupProvider.overrideWith(
       (ref, target) async => _movie(images: _art),
     ),
@@ -1321,6 +1373,7 @@ void main() {
         ],
       ),
       _addScene(),
+      _addWithNoFolderScene(),
       _episodeScene(),
       _episodeScene(report: true),
       _reportScene(

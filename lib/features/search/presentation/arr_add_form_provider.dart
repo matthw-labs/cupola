@@ -60,6 +60,11 @@ class ArrAddFormState {
   /// profile) or a post this sheet refused to send: amber, never red.
   final ServiceFailureReason? errorReason;
 
+  /// What the connection has none of, so nothing can be added to it yet:
+  /// `root folder` or `quality profile`. Not an [error]: the read worked, and
+  /// the sheet offers the \*arr's own settings for it.
+  final String? missing;
+
   const ArrAddFormState({
     this.profiles = const [],
     this.rootFolders = const [],
@@ -76,6 +81,7 @@ class ArrAddFormState {
     this.error,
     this.errorDetail,
     this.errorReason,
+    this.missing,
   });
 
   /// Whether the form can be posted.
@@ -101,6 +107,7 @@ class ArrAddFormState {
     String? error,
     String? errorDetail,
     ServiceFailureReason? errorReason,
+    String? missing,
     bool clearError = false,
   }) {
     return ArrAddFormState(
@@ -119,6 +126,9 @@ class ArrAddFormState {
       error: clearError ? null : (error ?? this.error),
       errorDetail: clearError ? null : (errorDetail ?? this.errorDetail),
       errorReason: clearError ? null : (errorReason ?? this.errorReason),
+      // Said by the last load alone: the next one, whatever it says, starts
+      // without it.
+      missing: missing,
     );
   }
 }
@@ -170,6 +180,11 @@ class ArrAddFormNotifier extends Notifier<ArrAddFormState> {
     if (_alive) state = next;
   }
 
+  /// Asks the connection for its folders and profiles again, over what the
+  /// sheet shows until it answers: somebody has just added the folder it had
+  /// none of.
+  Future<void> reload() => _load();
+
   Future<void> _load() async {
     if (!_alive) return;
     try {
@@ -185,10 +200,7 @@ class ArrAddFormNotifier extends Notifier<ArrAddFormState> {
       };
       if (missing != null) {
         _emit(
-          state.copyWith(
-            isLoading: false,
-            error: '$connectionName has no $missing configured.',
-          ),
+          state.copyWith(isLoading: false, missing: missing, clearError: true),
         );
         return;
       }
