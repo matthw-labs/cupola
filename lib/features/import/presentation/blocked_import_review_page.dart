@@ -25,6 +25,7 @@ import 'package:cupola/features/import/presentation/manual_import_provider.dart'
 import 'package:cupola/features/import/presentation/manual_import_widgets.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart'
     show servicesInFlightProvider;
+import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 /// The Review of the downloads one arr's connection finished and would not
@@ -150,11 +151,16 @@ class _BlockedImportReviewPageState
   Future<void> _remove(BlockedDownload download) async {
     final faults = ref.read(servicesInFlightProvider).value?.faults ?? [];
     final wanted = download.downloadId.toLowerCase();
+    // Two connections on one download client both list the torrent: only this
+    // one's record is this page's to remove.
+    final lens = ref.read(activeInstanceProvider(widget.service))?.id ?? '';
+    String resolved(String? id) => id == null || id.isEmpty ? lens : id;
     final item = faults
         .where(
           (item) =>
               item.service == widget.service &&
-              item.downloadId?.toLowerCase() == wanted,
+              item.downloadId?.toLowerCase() == wanted &&
+              resolved(item.instanceId) == resolved(widget.instanceId),
         )
         .firstOrNull;
     if (item == null) return;

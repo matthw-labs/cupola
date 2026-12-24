@@ -121,9 +121,19 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
   // === Reading ==============================================================
 
   Future<void> _loadLibrary() async {
-    final results = await ref
-        .read(manualImportFlowProvider.notifier)
-        .getLibraryMatches();
+    final List<ManualImportLookupResult> results;
+    try {
+      results = await ref
+          .read(manualImportFlowProvider.notifier)
+          .getLibraryMatches();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _searching = false;
+        _refusal = mapImportError(error, _service);
+      });
+      return;
+    }
     if (!mounted) return;
     setState(() {
       _library = results;
@@ -151,12 +161,33 @@ class _MatchSheetState extends ConsumerState<_MatchSheet> {
     setState(() {
       _query = query;
       _shown = _filtered(_library, query);
+      _refusal = null;
+      _searching = false;
     });
-    if (query.trim().isEmpty || _shown.isNotEmpty) return;
+    if (query.trim().isEmpty) {
+      // A library that did not arrive is asked again: emptying the field is
+      // the one way back to its whole list.
+      if (_library.isEmpty) {
+        setState(() => _searching = true);
+        await _loadLibrary();
+      }
+      return;
+    }
+    if (_shown.isNotEmpty) return;
     setState(() => _searching = true);
-    final found = await ref
-        .read(manualImportFlowProvider.notifier)
-        .lookup(query.trim());
+    final List<ManualImportLookupResult> found;
+    try {
+      found = await ref
+          .read(manualImportFlowProvider.notifier)
+          .lookup(query.trim());
+    } catch (error) {
+      if (!mounted || _query != query) return;
+      setState(() {
+        _searching = false;
+        _refusal = mapImportError(error, _service);
+      });
+      return;
+    }
     if (!mounted || _query != query) return;
     final merged = {
       for (final result in [..._library, ...found]) result.id: result,

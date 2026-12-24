@@ -393,7 +393,9 @@ class ManualImportItem {
         // release lives in the album's `releases`, and `/track?albumId=` lists
         // the tracks of the monitored one. The scan's id only holds while the
         // album is still the one the scan matched.
-        resolvedAlbumReleaseId = chosenAlbum == null
+        resolvedAlbumReleaseId =
+            chosenAlbum == null ||
+                assignment.keepsRelease && albumReleaseId != null
             ? albumReleaseId
             : _monitoredReleaseIdOf(chosenAlbum) ??
                   (intOrNull(chosenAlbum['id']) == intOrNull(this.album?['id'])
@@ -876,6 +878,10 @@ class ManualImportFixAssignment {
   final List<ManualImportEpisode> episodes;
   final List<ManualImportTrack> tracks;
 
+  /// Whether this is the file's own match said again, so the release it was
+  /// matched to stands: the tracks are that release's.
+  final bool keepsRelease;
+
   const ManualImportFixAssignment({
     required this.match,
     this.episode,
@@ -884,6 +890,7 @@ class ManualImportFixAssignment {
     this.book,
     this.episodes = const [],
     this.tracks = const [],
+    this.keepsRelease = false,
   });
 }
 

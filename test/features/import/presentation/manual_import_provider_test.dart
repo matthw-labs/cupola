@@ -860,6 +860,96 @@ void main() {
     });
   });
 
+  group('a scan and what was done by hand', () {
+    Map<String, Object?> row(int movieId) => {
+      'path': '/downloads/a.mkv',
+      'name': 'a',
+      'movie': {'id': movieId, 'title': 'Movie $movieId'},
+    };
+
+    ProviderContainer on(FakeApiClient client) {
+      final container = _container(client: client);
+      addTearDown(container.dispose);
+      container.read(manualImportFlowProvider.notifier).state = container
+          .read(manualImportFlowProvider)
+          .copyWith(service: ServiceKey.radarr, selectedFolder: '/downloads');
+      return container;
+    }
+
+    test('a match made by hand stays after coming back from Track', () async {
+      final client = FakeApiClient()
+        ..getResponseQueue.addAll([
+          [row(1)],
+          [row(1)],
+        ]);
+      final container = on(client);
+      final notifier = container.read(manualImportFlowProvider.notifier);
+      await notifier.loadSelectedFolderItems();
+      await notifier.applyFixAssignment(
+        container.read(manualImportFlowProvider).items.single,
+        _radarrAssignment(movieId: 9),
+      );
+      notifier.state = container
+          .read(manualImportFlowProvider)
+          .copyWith(
+            command: const ManualImportCommandStatus(
+              id: 77,
+              name: 'ManualImport',
+              status: 'started',
+            ),
+          );
+
+      await notifier.refreshAfterImport();
+
+      final item = container.read(manualImportFlowProvider).items.single;
+      expect(item.movie?['id'], 9);
+    });
+
+    test('a new scan while the import runs does not offer its files', () async {
+      final client = FakeApiClient()
+        ..getResponseQueue.addAll([
+          [row(1)],
+          {'id': 77, 'status': 'started'},
+        ]);
+      final container = on(client);
+      final notifier = container.read(manualImportFlowProvider.notifier);
+      notifier.state = container
+          .read(manualImportFlowProvider)
+          .copyWith(
+            command: const ManualImportCommandStatus(
+              id: 77,
+              name: 'ManualImport',
+              status: 'started',
+            ),
+            submittedPaths: {'/downloads/a.mkv'},
+          );
+
+      await notifier.loadSelectedFolderItems();
+
+      final state = container.read(manualImportFlowProvider);
+      expect(state.command?.id, 77);
+      expect(state.selectedPaths, isEmpty);
+      expect(state.readyItems, isEmpty);
+    });
+
+    test('taking only what is shown leaves the sample out', () {
+      ManualImportItem file(String name) => ManualImportItem.fromJson({
+        'path': '/downloads/$name',
+        'name': name,
+        'movie': {'id': 1, 'title': 'Some Movie'},
+        'rejections': [
+          if (name.contains('sample'))
+            {'reason': 'Sample', 'type': 'permanent'},
+        ],
+      });
+      final whole = file('a.mkv');
+      final sample = file('a-sample.mkv');
+      expect(sample.isSample, isTrue);
+      expect(importableOf([whole, sample]), [whole]);
+      expect(importableOf([sample]), [sample]);
+    });
+  });
+
   group('ManualImportFlowNotifier.confirmImport', () {
     test('sets state.error to the mapped message on DioException 500', () async {
       final client = FakeApiClient();
