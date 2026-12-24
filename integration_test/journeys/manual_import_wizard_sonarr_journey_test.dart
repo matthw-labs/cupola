@@ -8,8 +8,7 @@
 /// the cases run in any order and any number of times.
 ///
 /// ~~~bash
-/// flutter test integration_test/journeys/manual_import_wizard_sonarr_journey_test.dart \
-///   -d 403B5E0A-6A4E-4CB4-A151-87A6DA34E55F --tags e2e --run-skipped
+/// python3 test/e2e/testlab/testlab.py journeys manual_import_wizard_sonarr
 /// ~~~
 @Tags(['e2e'])
 library;
@@ -18,10 +17,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
+import 'package:cupola/core/utils/episode_code.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 import 'manual_import_driver.dart';
 import 'testlab_journey_harness.dart';
+import '../../test/test_helpers/testlab_host.dart';
 
 const _root = '/downloads/manual-import';
 
@@ -64,7 +65,7 @@ void main() {
       app: app,
       wizard: ManualImportDriver(tester, app),
       sonarr: ArrApi(
-        'http://127.0.0.1:8989/api/v3',
+        'http://$labHost:8989/api/v3',
         app.lab.arrKeys[ServiceKey.sonarr] ?? '',
       ),
     );
@@ -162,7 +163,7 @@ void main() {
 
       await wizard.openWizard(ServiceKey.sonarr);
       await wizard.reviewFolder('$_root/l13-series-fix');
-      await app.surface.see('Needs attention');
+      await app.surface.see('Needs you');
       // Each file is opened from the attention list's first row, which leaves
       // the list once matched: series, then episode, then `Match to`.
       for (final number in [3, 4]) {
@@ -174,7 +175,7 @@ void main() {
         final row = _episodeRow(number);
         await wizard.need(row, 'the episode picker has no E$number');
         await app.tapIn(tester, row);
-        await _matchEpisode(tester, app, wizard, 'S1 E$number');
+        await _matchEpisode(tester, app, wizard, formatEpisodeCode(1, number));
       }
       await app.surface.seePart('2 of 2 selected');
 

@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cupola/core/api/api_client.dart';
 import 'package:cupola/features/bazarr/data/bazarr_service.dart';
 import 'package:cupola/features/bazarr/domain/models/bazarr_models.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// Bazarr's three rows of the flow catalogue, A-18 to A-20, read through the
 /// app's own client against the real container on 127.0.0.1:6767.
@@ -34,7 +35,7 @@ void main() {
 
   setUpAll(() async {
     await _scenario('apply', 'bazarr-catalog');
-    client = ApiClient(baseUrl: 'http://127.0.0.1:6767', apiKey: 'test-key');
+    client = ApiClient(baseUrl: 'http://$labHost:6767', apiKey: 'test-key');
     service = BazarrService(client!);
     final status = await client!.get('/api/system/status');
     expect(status.statusCode, 200, reason: 'Bazarr is not answering');

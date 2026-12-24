@@ -16,6 +16,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/domain/service_not_configured.dart';
 
 import '../test_helpers/settings_scope.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// P5 against the macOS lab: Cupola holds Seerr and the media server, and the
 /// Radarr and Sonarr it reads about are only Seerr's.
@@ -168,8 +169,8 @@ class _Lab {
     return value;
   }
 
-  static const seerrUrl = 'http://127.0.0.1:5055';
-  static const jellyfinUrl = 'http://127.0.0.1:8096';
+  static const seerrUrl = 'http://$labHost:5055';
+  static const jellyfinUrl = 'http://$labHost:8096';
 
   /// Cupola's Seerr connection: the key, on the primary id, the lens.
   ServiceInstance seerrConnection() => ServiceInstance(

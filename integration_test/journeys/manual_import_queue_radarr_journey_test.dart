@@ -3,7 +3,7 @@
 /// A real release reaches Radarr's queue through the lab (scenarios
 /// `import-not-upgrade` and `import-sample-only`, L13 phase 0), Radarr's own
 /// download handling refuses to take it by itself, and the person finishes the
-/// job from Activity's Needs you. Each case starts from the `l13-golden`
+/// job from Activity's Needs you. Each case starts from the `golden`
 /// snapshot: a grab stays in Radarr's history, and `Add it anyway` replaces a
 /// movie's file, neither of which an API call can undo.
 ///
@@ -13,8 +13,7 @@
 /// card.
 ///
 /// ~~~bash
-/// flutter test integration_test/journeys/manual_import_queue_radarr_journey_test.dart \
-///   -d 403B5E0A-6A4E-4CB4-A151-87A6DA34E55F --tags e2e --run-skipped
+/// python3 test/e2e/testlab/testlab.py journeys manual_import_queue_radarr
 /// ~~~
 @Tags(['e2e'])
 library;
@@ -32,14 +31,14 @@ import 'testlab_journey_harness.dart';
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  /// The lab back at `l13-golden`, the case applied, the app on Activity.
+  /// The lab back at `golden`, the case applied, the app on Activity.
   Future<({LabApp app, ManualImportDriver wizard, ImportReadings radarr})> open(
     WidgetTester tester,
     String scenario,
   ) async {
     binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
     final lab = Lab.load();
-    await lab.command(['reset', 'l13-golden']);
+    await lab.command(['reset', 'golden']);
     await lab.command(['scenario', 'apply', scenario]);
     final app = await LabApp.asOperator(
       tester,

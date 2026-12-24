@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// Readarr through the testlab's API, for the arr rows of the flow catalogue.
 ///
@@ -28,7 +29,7 @@ import 'package:flutter_test/flutter_test.dart';
 ///   it proves the library and the counts the status and the caption read, not
 ///   the chips themselves.
 void main() {
-  const readarr = 'http://127.0.0.1:8787/api/v1';
+  const readarr = 'http://$labHost:8787/api/v1';
 
   setUpAll(() async {
     await _scenario('apply', 'arr-actions-readarr');

@@ -8,8 +8,7 @@
 /// library again, so the cases run in any order and any number of times.
 ///
 /// ~~~bash
-/// flutter test integration_test/journeys/manual_import_wizard_radarr_journey_test.dart \
-///   -d 403B5E0A-6A4E-4CB4-A151-87A6DA34E55F --tags e2e --run-skipped
+/// python3 test/e2e/testlab/testlab.py journeys manual_import_wizard_radarr
 /// ~~~
 @Tags(['e2e'])
 library;
@@ -59,7 +58,7 @@ void main() {
       // the primary waits for a folder rather than offering `Scan "/"`.
       await app.surface.see('Choose a folder');
       expect(find.text('Scan "/"'), findsNothing);
-      await app.surface.seePart('Scanning parses and probes every file');
+      await app.surface.seePart('Scanning reads every file on the server');
       await wizard.goTo(_root);
       await wizard.openFolder(folder);
       await app.surface.see('No subfolders here');
@@ -130,7 +129,7 @@ void main() {
       await wizard.reviewFolder(
         '$_root/The.Fright.Sprite.2024.1080p.WEB-DL.DDP5.1.H.264-CUPOLA',
       );
-      await app.surface.see('Needs attention');
+      await app.surface.see('Needs you');
       await app.surface.see('1 needs a match');
       // Radarr's `Unknown Movie` is a permanent rejection: `No match`, not
       // `Needs match`.
@@ -263,7 +262,7 @@ void main() {
 
       await wizard.openWizard(ServiceKey.radarr);
       await wizard.reviewFolder('$_root/l13-fix-match');
-      await app.surface.see('Needs attention');
+      await app.surface.see('Needs you');
       await wizard.openFix(0);
       await wizard.search('Zzqx');
       await app.surface.see('Nothing called "Zzqx"');

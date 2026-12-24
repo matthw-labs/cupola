@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cupola/core/api/api_client.dart';
 import 'package:cupola/features/prowlarr/data/prowlarr_service.dart';
 import 'package:cupola/features/prowlarr/domain/models/prowlarr_models.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// Prowlarr's five rows of the flow catalogue, A-13 to A-17, read through the
 /// app's own client against the real container on 127.0.0.1:9696.
@@ -45,7 +46,7 @@ void main() {
     await _scenario('apply', 'prowlarr-indexers');
     await _scenario('apply', 'prowlarr-apps');
     await _scenario('apply', 'prowlarr-history');
-    client = ApiClient(baseUrl: 'http://127.0.0.1:9696', apiKey: 'test-key');
+    client = ApiClient(baseUrl: 'http://$labHost:9696', apiKey: 'test-key');
     service = ProwlarrService(client!);
     final status = await client!.get('/api/v1/system/status');
     expect(status.statusCode, 200, reason: 'Prowlarr is not answering');
@@ -206,7 +207,7 @@ void main() {
       expect(command.isFinished, isTrue, reason: 'the sync never finished');
       expect(command.isFailed, isFalse, reason: command.message);
 
-      final radarr = await _arrIndexerNames('http://127.0.0.1:7878/api/v3');
+      final radarr = await _arrIndexerNames('http://$labHost:7878/api/v3');
       expect(radarr, contains('$syncProbe$suffix'));
       expect(
         radarr,
@@ -217,9 +218,9 @@ void main() {
       // The fake indexer advertises Movies only, so the three apps whose sync
       // categories do not intersect it receive nothing.
       for (final root in const [
-        'http://127.0.0.1:8989/api/v3',
-        'http://127.0.0.1:8686/api/v1',
-        'http://127.0.0.1:8787/api/v1',
+        'http://$labHost:8989/api/v3',
+        'http://$labHost:8686/api/v1',
+        'http://$labHost:8787/api/v1',
       ]) {
         expect(
           await _arrIndexerNames(root),

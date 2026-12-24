@@ -8,8 +8,7 @@
 /// again, so the cases run in any order and any number of times.
 ///
 /// ~~~bash
-/// flutter test integration_test/journeys/manual_import_wizard_lidarr_journey_test.dart \
-///   -d 403B5E0A-6A4E-4CB4-A151-87A6DA34E55F --tags e2e --run-skipped
+/// python3 test/e2e/testlab/testlab.py journeys manual_import_wizard_lidarr
 /// ~~~
 @Tags(['e2e'])
 library;
@@ -21,6 +20,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 
 import 'manual_import_driver.dart';
 import 'testlab_journey_harness.dart';
+import '../../test/test_helpers/testlab_host.dart';
 
 const _root = '/downloads/manual-import';
 
@@ -43,7 +43,7 @@ void main() {
       app: app,
       wizard: ManualImportDriver(tester, app),
       lidarr: ArrApi(
-        'http://127.0.0.1:8686/api/v1',
+        'http://$labHost:8686/api/v1',
         app.lab.arrKeys[ServiceKey.lidarr] ?? '',
       ),
     );
@@ -91,7 +91,7 @@ void main() {
 
       await wizard.openWizard(ServiceKey.lidarr);
       await wizard.reviewFolder('$_root/l13-track-fix');
-      await app.surface.see('Needs attention');
+      await app.surface.see('Needs you');
       await wizard.openFix(0);
       await wizard.search('Air', hint: 'Search your artists');
       await app.tapIn(tester, find.text('Air').last);

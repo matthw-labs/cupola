@@ -30,6 +30,8 @@ import 'package:cupola/features/settings/domain/service_instance.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 import '../test_helpers/settings_scope.dart';
+import '../test_helpers/testlab_control.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// A household member's own Seerr account against the real Seerr of the
 /// macOS lab (Seerr 3.4.1 set up on Jellyfin 12.1), through the app's own
@@ -579,11 +581,8 @@ class _Lab {
     return value;
   }
 
-  final seerrUrl = 'http://127.0.0.1:5055';
-  final jellyfinUrl = 'http://127.0.0.1:8096';
-
-  String get project =>
-      Platform.environment['CUPOLA_TESTLAB_PROJECT'] ?? 'cupola-testlab';
+  final seerrUrl = 'http://$labHost:5055';
+  final jellyfinUrl = 'http://$labHost:8096';
 
   String get apiKey => _value('CUPOLA_TESTLAB_SEERR_API_KEY');
   String get email => _value('CUPOLA_TESTLAB_SEERR_REQUESTER_EMAIL');
@@ -741,11 +740,7 @@ class _Lab {
       '/api/v1/settings/network',
       data: {...network, 'csrfProtection': on},
     );
-    final restarted = await Process.run('docker', [
-      'restart',
-      '$project-seerr-1',
-    ]);
-    expect(restarted.exitCode, 0, reason: '${restarted.stderr}');
+    await labCommand(const ['restart', 'seerr']);
     await waitForSeerr();
   }
 

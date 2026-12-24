@@ -18,6 +18,7 @@ import 'package:cupola/features/stream/domain/models/stream_library.dart';
 import 'package:cupola/features/stream/domain/models/stream_session.dart';
 
 import '../test_helpers/settings_scope.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// Jellyfin in the macOS lab, through Cupola's own client: the flow catalogue's
 /// S-01 to S-05, plus the two-session state S-09 reads.
@@ -643,7 +644,7 @@ class _Lab {
   final Map<String, String> _values;
   final String credentialsPath;
 
-  static const jellyfinUrl = 'http://127.0.0.1:8096';
+  static const jellyfinUrl = 'http://$labHost:8096';
 
   String _value(String name) {
     final value = _values[name];

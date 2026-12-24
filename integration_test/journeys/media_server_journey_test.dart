@@ -153,6 +153,13 @@ enum _Server {
   };
 }
 
+/// Whether `journey_sessions.py` started this run, with its players beside it.
+/// In any other run S-03 and S-09 have nothing to read, and say so.
+const _playedBeside = bool.fromEnvironment('CUPOLA_TESTLAB_PLAYED');
+const _playedElsewhere =
+    'nothing is playing: test/e2e/testlab/journey_sessions.py S-03 (or S-09, '
+    'and --server emby) opens the playback and runs this';
+
 /// The title the lab's library holds first, by the kind the server names.
 Future<String> _movieTitle(LabApp app, _Server server) async {
   final items = await _media(
@@ -222,7 +229,8 @@ void main() {
     await app.go(tester, ServiceRoutes.plexActivity);
     await app.surface.see('On deck');
     if (deck.isNotEmpty) {
-      await app.surface.see((deck.first as Map)['title'] as String);
+      // An episode's row says its place before its title.
+      await app.surface.seePart((deck.first as Map)['title'] as String);
     }
 
     await app.go(tester, ServiceRoutes.plexDevices);
@@ -236,10 +244,11 @@ void main() {
   ) async {
     binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
     final lab = Lab.load();
-    await lab.command(['scenario', 'apply', 'tracearr-streams']);
+    // Before the apply: one that fails halfway leaves a player running.
     addTearDown(
       () => lab.command(['scenario', 'teardown', 'tracearr-streams']),
     );
+    await lab.command(['scenario', 'apply', 'tracearr-streams']);
     final app = await LabApp.asOperator(
       tester,
       lab: lab,
@@ -399,6 +408,7 @@ void _mediaBrowserJourneys(
   }, timeout: const Timeout(Duration(minutes: 10)));
 
   testWidgets(server.s03, (tester) async {
+    if (!_playedBeside) return markTestSkipped(_playedElsewhere);
     binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
     final app = await LabApp.asOperator(tester, services: {server.service});
     final device = 'cupola-s03';
@@ -451,6 +461,7 @@ void _mediaBrowserJourneys(
   }, timeout: const Timeout(Duration(minutes: 10)));
 
   testWidgets(server.s09, (tester) async {
+    if (!_playedBeside) return markTestSkipped(_playedElsewhere);
     binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
     final app = await LabApp.asOperator(tester, services: {server.service});
     final first = 'cupola-s09a';

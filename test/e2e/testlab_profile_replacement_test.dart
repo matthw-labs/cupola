@@ -7,6 +7,7 @@ import 'package:cupola/features/settings/data/settings_service.dart';
 
 import '../../integration_test/testlab/seed_writer.dart';
 import '../test_helpers/fake_secure_settings_store.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// A profile is a replacement, not a merge.
 ///
@@ -27,8 +28,8 @@ void main() {
     await _apply(_p1(bundle), prefs, secure);
 
     // P1 read back.
-    expect(prefs.getString('radarr_url'), 'http://127.0.0.1:27878');
-    expect(prefs.getString('radarr_away_url'), 'http://127.0.0.1:27879');
+    expect(prefs.getString('radarr_url'), 'http://$labHost:27878');
+    expect(prefs.getString('radarr_away_url'), 'http://$labHost:27879');
     expect(prefs.getString('radarr_access'), isNotNull);
     expect(prefs.getString('connection_routes'), jsonEncode(['radarr']));
     expect(secure.entries, contains('secure_radarr_api_key'));
@@ -62,8 +63,8 @@ void main() {
     final radarr = back.instances.firstWhere(
       (instance) => instance.id == 'radarr',
     );
-    expect(radarr.url, 'http://127.0.0.1:27878');
-    expect(radarr.away?.url, 'http://127.0.0.1:27879');
+    expect(radarr.url, 'http://$labHost:27878');
+    expect(radarr.away?.url, 'http://$labHost:27879');
     expect(radarr.access.kind.name, 'cloudflare');
     expect(radarr.credential, 'radarr-key');
     expect(
@@ -72,10 +73,7 @@ void main() {
           .credential,
       'seerr-key',
     );
-    expect(
-      back.trustedCertificates['https://127.0.0.1:8444'],
-      'fingerprint-p1',
-    );
+    expect(back.trustedCertificates['https://$labHost:8444'], 'fingerprint-p1');
     expect(prefs.getString('connection_routes'), jsonEncode(['radarr']));
     expect(secure.entries.keys.toSet(), {
       'secure_seerr_api_key',
@@ -112,9 +110,9 @@ Map<String, dynamic> _p1(String bundle) => {
       {'id': 'radarr', 'service': 'radarr', 'label': ''},
     ]),
     'connection_routes': jsonEncode(['radarr']),
-    'seerr_url': 'http://127.0.0.1:25055',
-    'radarr_url': 'http://127.0.0.1:27878',
-    'radarr_away_url': 'http://127.0.0.1:27879',
+    'seerr_url': 'http://$labHost:25055',
+    'radarr_url': 'http://$labHost:27878',
+    'radarr_away_url': 'http://$labHost:27879',
     'radarr_access': jsonEncode({
       'kind': 'cloudflare',
       'clientId': 'client-id',
@@ -125,7 +123,7 @@ Map<String, dynamic> _p1(String bundle) => {
     'secure_radarr_api_key': 'radarr-key',
     'secure_radarr_access_secret': 'client-secret',
     'secure_trusted_certificates': jsonEncode({
-      'https://127.0.0.1:8444': 'fingerprint-p1',
+      'https://$labHost:8444': 'fingerprint-p1',
     }),
   },
   'connections': [
@@ -133,7 +131,7 @@ Map<String, dynamic> _p1(String bundle) => {
       'id': 'seerr',
       'service': 'seerr',
       'label': '',
-      'url': 'http://127.0.0.1:25055',
+      'url': 'http://$labHost:25055',
       'away': '',
       'access': 'none',
       'credential': 'yes',
@@ -142,8 +140,8 @@ Map<String, dynamic> _p1(String bundle) => {
       'id': 'radarr',
       'service': 'radarr',
       'label': '',
-      'url': 'http://127.0.0.1:27878',
-      'away': 'http://127.0.0.1:27879',
+      'url': 'http://$labHost:27878',
+      'away': 'http://$labHost:27879',
       'access': 'cloudflare',
       'credential': 'yes',
     },
@@ -160,7 +158,7 @@ Map<String, dynamic> _p2(String bundle) => {
     'service_instances': jsonEncode([
       {'id': 'seerr', 'service': 'seerr', 'label': ''},
     ]),
-    'seerr_url': 'http://127.0.0.1:25055',
+    'seerr_url': 'http://$labHost:25055',
     'seerr_account': jsonEncode({
       'kind': 'local',
       'login': 'requester@example.com',
@@ -176,7 +174,7 @@ Map<String, dynamic> _p2(String bundle) => {
       'id': 'seerr',
       'service': 'seerr',
       'label': '',
-      'url': 'http://127.0.0.1:25055',
+      'url': 'http://$labHost:25055',
       'away': '',
       'access': 'none',
       'credential': 'account',

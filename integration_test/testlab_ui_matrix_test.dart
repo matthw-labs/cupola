@@ -21,7 +21,9 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
 import 'package:cupola/main.dart' as cupola;
 
-import '../test/test_helpers/settings_scope.dart';
+import '../test/test_helpers/settings_scope.dart' show settingsWith;
+import 'journeys/testlab_journey_harness.dart' show labAppOverrides;
+import '../test/test_helpers/testlab_host.dart';
 
 /// Native route/state/visual matrix for the disposable OrbStack lab.
 ///
@@ -106,9 +108,7 @@ void main() {
     for (final theme in themes) {
       final settings = _labSettings(credentials, theme.mode, scenario);
       final container = ProviderContainer(
-        overrides: [
-          ...await settingsScopeOverrides(customize: (_) => settings),
-        ],
+        overrides: [...await labAppOverrides((_) => settings)],
       );
       final router = container.read(routerProvider);
       final screenshotKey = GlobalKey();
@@ -339,7 +339,7 @@ SettingsModel _labSettings(
   // the unreachable scenario nothing is dialled, so there is no pin to carry.
   final truenasUrl = unreachable
       ? 'https://127.0.0.1:1'
-      : 'https://127.0.0.1:8460';
+      : 'https://$labHost:8460';
   final truenasPin = unreachable
       ? ''
       : _required(credentials, 'CUPOLA_TESTLAB_TRUENAS_CERT_FINGERPRINT');
@@ -353,56 +353,56 @@ SettingsModel _labSettings(
   final settings = settingsWith(
     themeMode: theme,
     plexClientId: 'cupola-testlab-ui-matrix',
-    seerrUrl: endpoint('http://127.0.0.1:5055'),
+    seerrUrl: endpoint('http://$labHost:5055'),
     seerrApiKey: invalidAuth
         ? 'wrong-key'
         : _required(credentials, 'CUPOLA_TESTLAB_SEERR_API_KEY'),
-    radarrUrl: endpoint('http://127.0.0.1:7878', broken: true),
+    radarrUrl: endpoint('http://$labHost:7878', broken: true),
     radarrApiKey: apiKey,
-    sonarrUrl: endpoint('http://127.0.0.1:8989', broken: true),
+    sonarrUrl: endpoint('http://$labHost:8989', broken: true),
     sonarrApiKey: apiKey,
-    lidarrUrl: endpoint('http://127.0.0.1:8686'),
+    lidarrUrl: endpoint('http://$labHost:8686'),
     lidarrApiKey: apiKey,
-    readarrUrl: endpoint('http://127.0.0.1:8787'),
+    readarrUrl: endpoint('http://$labHost:8787'),
     readarrApiKey: apiKey,
-    prowlarrUrl: endpoint('http://127.0.0.1:9696'),
+    prowlarrUrl: endpoint('http://$labHost:9696'),
     prowlarrApiKey: apiKey,
-    bazarrUrl: endpoint('http://127.0.0.1:6767'),
+    bazarrUrl: endpoint('http://$labHost:6767'),
     bazarrApiKey: apiKey,
-    qbittorrentUrl: endpoint('http://127.0.0.1:8080'),
+    qbittorrentUrl: endpoint('http://$labHost:8080'),
     qbittorrentUsername: username('CUPOLA_TESTLAB_QBITTORRENT_USERNAME'),
     qbittorrentPassword: password('CUPOLA_TESTLAB_QBITTORRENT_PASSWORD'),
-    transmissionUrl: endpoint('http://127.0.0.1:9091'),
+    transmissionUrl: endpoint('http://$labHost:9091'),
     transmissionUsername: username('CUPOLA_TESTLAB_TRANSMISSION_USERNAME'),
     transmissionPassword: password('CUPOLA_TESTLAB_TRANSMISSION_PASSWORD'),
-    sabnzbdUrl: endpoint('http://127.0.0.1:8082'),
+    sabnzbdUrl: endpoint('http://$labHost:8082'),
     sabnzbdApiKey: apiKey,
-    nzbgetUrl: endpoint('http://127.0.0.1:6789'),
+    nzbgetUrl: endpoint('http://$labHost:6789'),
     nzbgetUsername: username('CUPOLA_TESTLAB_NZBGET_USERNAME'),
     nzbgetPassword: password('CUPOLA_TESTLAB_NZBGET_PASSWORD'),
-    jellyfinUrl: endpoint('http://127.0.0.1:8096'),
+    jellyfinUrl: endpoint('http://$labHost:8096'),
     jellyfinApiKey: invalidAuth
         ? 'wrong-token'
         : _required(credentials, 'CUPOLA_TESTLAB_JELLYFIN_TOKEN'),
     jellyfinUserId: _required(credentials, 'CUPOLA_TESTLAB_JELLYFIN_USER_ID'),
-    embyUrl: endpoint('http://127.0.0.1:8097'),
+    embyUrl: endpoint('http://$labHost:8097'),
     embyApiKey: invalidAuth
         ? 'wrong-token'
         : _required(credentials, 'CUPOLA_TESTLAB_EMBY_TOKEN'),
     embyUserId: _required(credentials, 'CUPOLA_TESTLAB_EMBY_USER_ID'),
-    plexUrl: endpoint('http://127.0.0.1:32400'),
+    plexUrl: endpoint('http://$labHost:32400'),
     plexToken: invalidAuth
         ? 'wrong-token'
         : _required(credentials, 'CUPOLA_TESTLAB_PLEX_TOKEN'),
-    dockgeUrl: endpoint('http://127.0.0.1:5001'),
+    dockgeUrl: endpoint('http://$labHost:5001'),
     dockgeUsername: username('CUPOLA_TESTLAB_DOCKGE_USERNAME'),
     dockgePassword: password('CUPOLA_TESTLAB_DOCKGE_PASSWORD'),
-    npmUrl: endpoint('http://127.0.0.1:8181'),
+    npmUrl: endpoint('http://$labHost:8181'),
     npmUsername: username('CUPOLA_TESTLAB_NPM_USERNAME'),
     npmPassword: password('CUPOLA_TESTLAB_NPM_PASSWORD'),
     truenasUrl: truenasUrl,
     truenasApiKey: apiKey,
-    unraidUrl: endpoint('http://127.0.0.1:8480'),
+    unraidUrl: endpoint('http://$labHost:8480'),
     unraidApiKey: apiKey,
   );
   return settings.copyWithTrustedCertificate(

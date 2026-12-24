@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cupola/core/api/api_client.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// The lab's fault classes, read by the app's own code.
 ///
@@ -19,8 +20,8 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 /// only works at home.
 void main() {
   // The proxy in front of Radarr, and the away address on the same upstream.
-  const proxy = 'http://127.0.0.1:27878';
-  const away = 'http://127.0.0.1:27879';
+  const proxy = 'http://$labHost:27878';
+  const away = 'http://$labHost:27879';
 
   Future<void> fault(String mode, [String? milliseconds]) async {
     final result = await Process.run('python3', [

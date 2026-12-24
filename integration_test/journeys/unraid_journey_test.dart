@@ -36,10 +36,21 @@ void main() {
     );
   }
 
+  /// Opens the menu of the guest named [vm] and takes [action] from it.
+  Future<void> chooseVmAction(
+    WidgetTester tester,
+    String vm,
+    String action,
+  ) async {
+    await tester.tap(find.byUiTooltip('Actions for $vm'));
+    await settle(tester, const Duration(milliseconds: 700));
+    await tester.tap(find.text(action));
+    await settle(tester, const Duration(milliseconds: 700));
+  }
+
   testWidgets('I-16 · a VM starts, stops and resumes', (tester) async {
     final app = await openUnraid(tester);
     await app.go(tester, ServiceRoutes.unraidVms);
-    await app.surface.see('Virtual machines');
     await app.surface.see('Windows 11 lab');
     // The only guest in this state, and the tooltip whose verb names the
     // action the state offers: together they say which row changed.
@@ -49,12 +60,11 @@ void main() {
     await tester.tap(find.byUiTooltip('start Windows 11 lab'));
     await settle(tester, const Duration(seconds: 1));
     await app.surface.unsee('stopped');
-    expect(find.byUiTooltip('stop Windows 11 lab'), findsOneWidget);
 
-    await tester.tap(find.byUiTooltip('stop Windows 11 lab'));
-    await settle(tester, const Duration(milliseconds: 700));
+    // A guest that runs offers several verbs, so they are in its menu.
+    await chooseVmAction(tester, 'Windows 11 lab', 'Stop');
     await app.surface.see('Stop Windows 11 lab?');
-    await tester.tap(find.text('Stop VM'));
+    await tester.tap(find.text('Stop instance'));
     await settle(tester, const Duration(seconds: 1));
     await app.surface.see('stopped');
     expect(find.byUiTooltip('start Windows 11 lab'), findsOneWidget);
@@ -62,10 +72,9 @@ void main() {
     // The paused guest is the one state whose control is Resume; pausing has
     // no control of its own, so the write the screen offers is the one proven.
     await app.surface.see('paused');
-    await tester.tap(find.byUiTooltip('resume NAS backup'));
+    await chooseVmAction(tester, 'NAS backup', 'Resume');
     await settle(tester, const Duration(seconds: 1));
     await app.surface.unsee('paused');
-    expect(find.byUiTooltip('stop NAS backup'), findsOneWidget);
   });
 
   testWidgets('I-16/I-17 · a read-only key can read and is told what it '
@@ -76,7 +85,6 @@ void main() {
     );
 
     await app.go(tester, ServiceRoutes.unraidVms);
-    await app.surface.see('Virtual machines');
     await app.surface.seePart(
       'This Unraid key can read. Starting and stopping VMs needs a key with '
       'write access to VMs.',
@@ -90,7 +98,6 @@ void main() {
     await app.surface.see('stopped');
 
     await app.go(tester, ServiceRoutes.unraidNotifications);
-    await app.surface.see('Unread notifications');
     await app.surface.seePart(
       'This Unraid key can read. Archiving notifications needs a key with '
       'write access to notifications.',
@@ -103,7 +110,6 @@ void main() {
   ) async {
     final app = await openUnraid(tester);
     await app.go(tester, ServiceRoutes.unraidNotifications);
-    await app.surface.see('Unread notifications');
     await app.surface.seePart('Cache drive temperature is 47 C');
     await app.surface.seePart('Disk 2 in error state');
     await app.surface.seePart('Parity check finished');
@@ -115,7 +121,7 @@ void main() {
       await settle(tester, const Duration(seconds: 1));
     }
 
-    await app.surface.see('No unread notifications.');
+    await app.surface.see('No unread notifications');
   });
 
   testWidgets('I-18 · the array, the containers and the shares', (
@@ -134,13 +140,10 @@ void main() {
     await app.surface.seePart('14 containers');
 
     await app.go(tester, ServiceRoutes.unraidArray);
-    await app.surface.see('Array disks');
     await app.surface.see('Disk 2');
     await app.surface.see('Disabled');
 
     await app.go(tester, ServiceRoutes.unraidDocker);
-    await app.surface.see('Containers');
-    await app.surface.seePart('14 containers');
     await app.surface.see('plex');
     await app.surface.see('readarr');
     await app.surface.see('nzbget');

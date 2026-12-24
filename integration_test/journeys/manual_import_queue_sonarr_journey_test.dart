@@ -4,12 +4,11 @@
 /// A real release reaches Sonarr's queue through the lab (scenarios
 /// `import-sonarr-episode` and `import-sonarr-sample-only`, L13 phase C). Sonarr's
 /// own download handling refuses to take it by itself, and the person finishes
-/// the job from Activity's Needs you. Each case starts from the `l13-golden`
+/// the job from Activity's Needs you. Each case starts from the `golden`
 /// snapshot: a grab stays in Sonarr's history, which an API call cannot undo.
 ///
 /// ~~~bash
-/// flutter test integration_test/journeys/manual_import_queue_sonarr_journey_test.dart \
-///   -d 403B5E0A-6A4E-4CB4-A151-87A6DA34E55F --tags e2e --run-skipped
+/// python3 test/e2e/testlab/testlab.py journeys manual_import_queue_sonarr
 /// ~~~
 @Tags(['e2e'])
 library;
@@ -23,18 +22,19 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 
 import 'manual_import_driver.dart';
 import 'testlab_journey_harness.dart';
+import '../../test/test_helpers/testlab_host.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  /// The lab back at `l13-golden`, the case applied, the app on Activity.
+  /// The lab back at `golden`, the case applied, the app on Activity.
   Future<({LabApp app, ManualImportDriver wizard, ArrApi sonarr})> open(
     WidgetTester tester,
     String scenario,
   ) async {
     binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
     final lab = Lab.load();
-    await lab.command(['reset', 'l13-golden']);
+    await lab.command(['reset', 'golden']);
     await lab.command(['scenario', 'apply', scenario]);
     final app = await LabApp.asOperator(
       tester,
@@ -47,7 +47,7 @@ void main() {
       app: app,
       wizard: ManualImportDriver(tester, app),
       sonarr: ArrApi(
-        'http://127.0.0.1:8989/api/v3',
+        'http://$labHost:8989/api/v3',
         lab.arrKeys[ServiceKey.sonarr] ?? '',
       ),
     );

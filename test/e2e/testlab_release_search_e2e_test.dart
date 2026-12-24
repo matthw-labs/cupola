@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// The release search through Prowlarr, and a grab that really downloads.
 ///
@@ -14,10 +15,10 @@ import 'package:flutter_test/flutter_test.dart';
 /// app's qBittorrent fetches it from the local seeder, and Radarr's history
 /// carries the result.
 ///
-/// It starts from `golden-l5` by itself: its setup resets the lab to that
+/// It starts from `golden` by itself: its setup resets the lab to that
 /// snapshot through the lab's control API, as the queue journeys reset to
-/// `l13-golden`. A grab that an earlier run left in Radarr's history cannot
-/// change the result this way, and the suite leaves the lab on `golden-l5`.
+/// `golden`. A grab that an earlier run left in Radarr's history cannot
+/// change the result this way, and the suite leaves the lab on `golden`.
 /// Run it on its own, not beside the journeys.
 ///
 /// Secrets come from the lab's credentials file and Radarr's own configuration,
@@ -30,7 +31,7 @@ void main() {
   setUpAll(() async {
     // The snapshot brings the containers back as they were taken, so the
     // indexer and the client start from a known state.
-    await _labCommand(credentials, 'reset', 'golden-l5');
+    await _labCommand(credentials, 'reset', 'golden');
     // The snapshot itself holds two things this test must not start with: the
     // torrent of an earlier grab in qBittorrent (Radarr would read its second
     // add as a failure) and a file for the movie that meets the cutoff (Radarr
@@ -132,12 +133,12 @@ void main() {
 
 /// The app's qBittorrent, read directly: the WebUI's own port is 8080, the
 /// lab publishes the container on 18080, and the Host must say 8080.
-const _qbitDirect = 'http://127.0.0.1:18080';
-const _qbitHost = '127.0.0.1:8080';
+const _qbitDirect = 'http://$labHost:18080';
+const _qbitHost = '$labHost:8080';
 
 /// The seeder's WebUI, on its published port.
-const _seederDirect = 'http://127.0.0.1:8081';
-const _seederHost = '127.0.0.1:8081';
+const _seederDirect = 'http://$labHost:8081';
+const _seederHost = '$labHost:8081';
 
 /// The lab's credentials file, named by `CUPOLA_TESTLAB_CREDENTIALS_FILE`.
 Map<String, String> _credentials() {
@@ -183,7 +184,7 @@ Future<List<dynamic>> _radarr(
   try {
     final request = await client.openUrl(
       method,
-      Uri.parse('http://127.0.0.1:7878/api/v3$path'),
+      Uri.parse('http://$labHost:7878/api/v3$path'),
     );
     request.headers.set('X-Api-Key', _radarrKey(credentials));
     request.headers.contentType = ContentType.json;
@@ -314,6 +315,9 @@ Future<void> _labCommand(
   try {
     final request = await client.postUrl(Uri.parse('$url/command'));
     request.headers.set('Authorization', 'Bearer $token');
+    // A shared lab asks who is changing it.
+    final lease = Platform.environment['CUPOLA_TESTLAB_LEASE'] ?? '';
+    if (lease.isNotEmpty) request.headers.set('X-Testlab-Lease', lease);
     request.headers.contentType = ContentType.json;
     final payload = utf8.encode(
       jsonEncode({
@@ -347,7 +351,7 @@ Future<void> _removeMovieFile(Map<String, String> credentials) async {
   final client = HttpClient();
   try {
     final request = await client.deleteUrl(
-      Uri.parse('http://127.0.0.1:7878/api/v3/moviefile/${file['id']}'),
+      Uri.parse('http://$labHost:7878/api/v3/moviefile/${file['id']}'),
     );
     request.headers.set('X-Api-Key', _radarrKey(credentials));
     final response = await request.close();

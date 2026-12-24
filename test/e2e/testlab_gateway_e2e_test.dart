@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/api/api_client.dart';
 import 'package:cupola/core/network/connection_failure.dart';
+import '../test_helpers/testlab_control.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// A gateway in front of a service, read by the app's own code.
 ///
@@ -19,7 +21,9 @@ import 'package:cupola/core/network/connection_failure.dart';
 /// a certificate it does not trust, plain http where https belongs, and a
 /// gateway that refuses the token that was sent.
 void main() {
-  const gateway = 'http://127.0.0.1:8466';
+  const gateway = 'http://$labHost:8466';
+
+  withLabScenarios(const ['gateway-lab']);
 
   Future<Object?> probe(
     String base,
@@ -140,7 +144,7 @@ void main() {
 
     // Refused key: the real service, the wrong key.
     final refused = await probe(
-      'http://127.0.0.1:7878',
+      'http://$labHost:7878',
       '/api/v3/movie',
       apiKey: 'wrong-key',
     );
@@ -151,12 +155,12 @@ void main() {
     );
 
     // A certificate the app does not trust: the TrueNAS fixture's own TLS.
-    final certificate = await probe('https://127.0.0.1:8460', '/api/v1/ping');
+    final certificate = await probe('https://$labHost:8460', '/api/v1/ping');
     expect(certificate, isNotNull);
     expect(classifyConnectionFailure(certificate), ServiceFailureReason.tls);
 
     // Plain http where https belongs.
-    final plain = await probe('https://127.0.0.1:8466', '/service');
+    final plain = await probe('https://$labHost:8466', '/service');
     expect(plain, isNotNull);
     expect(classifyConnectionFailure(plain), ServiceFailureReason.plainHttp);
 

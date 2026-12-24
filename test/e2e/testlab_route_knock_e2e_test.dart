@@ -7,6 +7,7 @@ import 'package:cupola/core/network/host_reach.dart';
 import 'package:cupola/features/settings/data/route_knock.dart';
 import 'package:cupola/features/settings/domain/connection_access.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// The route probe's knock table against the macOS laboratory: every service
 /// answers its knock with no key, and no service answers another's.
@@ -15,25 +16,25 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 /// is the point.
 void main() {
   const lab = <ServiceKey, String>{
-    ServiceKey.seerr: 'http://127.0.0.1:5055',
-    ServiceKey.radarr: 'http://127.0.0.1:7878',
-    ServiceKey.sonarr: 'http://127.0.0.1:8989',
-    ServiceKey.lidarr: 'http://127.0.0.1:8686',
-    ServiceKey.readarr: 'http://127.0.0.1:8787',
-    ServiceKey.prowlarr: 'http://127.0.0.1:9696',
-    ServiceKey.bazarr: 'http://127.0.0.1:6767',
-    ServiceKey.qbittorrent: 'http://127.0.0.1:8080',
-    ServiceKey.transmission: 'http://127.0.0.1:9091',
-    ServiceKey.sabnzbd: 'http://127.0.0.1:8082',
-    ServiceKey.nzbget: 'http://127.0.0.1:6789',
-    ServiceKey.jellyfin: 'http://127.0.0.1:8096',
-    ServiceKey.emby: 'http://127.0.0.1:8097',
-    ServiceKey.tracearr: 'http://127.0.0.1:3010',
-    ServiceKey.plex: 'http://127.0.0.1:32400',
-    ServiceKey.nginxProxyManager: 'http://127.0.0.1:8181',
-    ServiceKey.dockge: 'http://127.0.0.1:5001',
-    ServiceKey.unraid: 'http://127.0.0.1:8480',
-    ServiceKey.truenas: 'https://127.0.0.1:8460',
+    ServiceKey.seerr: 'http://$labHost:5055',
+    ServiceKey.radarr: 'http://$labHost:7878',
+    ServiceKey.sonarr: 'http://$labHost:8989',
+    ServiceKey.lidarr: 'http://$labHost:8686',
+    ServiceKey.readarr: 'http://$labHost:8787',
+    ServiceKey.prowlarr: 'http://$labHost:9696',
+    ServiceKey.bazarr: 'http://$labHost:6767',
+    ServiceKey.qbittorrent: 'http://$labHost:8080',
+    ServiceKey.transmission: 'http://$labHost:9091',
+    ServiceKey.sabnzbd: 'http://$labHost:8082',
+    ServiceKey.nzbget: 'http://$labHost:6789',
+    ServiceKey.jellyfin: 'http://$labHost:8096',
+    ServiceKey.emby: 'http://$labHost:8097',
+    ServiceKey.tracearr: 'http://$labHost:3010',
+    ServiceKey.plex: 'http://$labHost:32400',
+    ServiceKey.nginxProxyManager: 'http://$labHost:8181',
+    ServiceKey.dockge: 'http://$labHost:5001',
+    ServiceKey.unraid: 'http://$labHost:8480',
+    ServiceKey.truenas: 'https://$labHost:8460',
   };
 
   Future<bool> knock(ServiceKey service, String url) => knockAt(
@@ -43,8 +44,19 @@ void main() {
     hostReach: tcpHostReach,
   );
 
+  // The services Cupola reads and the lab does not run yet. A new service is
+  // written here or in the table above, never forgotten.
+  const absent = {
+    ServiceKey.deluge,
+    ServiceKey.proxmox,
+    ServiceKey.portainer,
+    ServiceKey.dockhand,
+    ServiceKey.komodo,
+    ServiceKey.arcane,
+  };
+
   test('every service answers its own knock, with no key', () async {
-    expect(lab.keys.toSet(), ServiceKey.values.toSet());
+    expect({...lab.keys, ...absent}, ServiceKey.values.toSet());
     for (final MapEntry(key: service, value: url) in lab.entries) {
       expect(await knock(service, url), isTrue, reason: '$service at $url');
     }

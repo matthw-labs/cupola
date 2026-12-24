@@ -19,6 +19,7 @@ import 'package:cupola/features/stream/domain/models/stream_library.dart';
 import 'package:cupola/features/stream/domain/models/stream_session.dart';
 
 import '../test_helpers/settings_scope.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// Emby in the macOS lab, through Cupola's own client: the same flow
 /// catalogue rows as the Jellyfin file (S-01 to S-05 and the two-session
@@ -725,7 +726,7 @@ class _Lab {
   /// another (a disposable container).
   String get url {
     final named = Platform.environment['CUPOLA_TESTLAB_EMBY_URL'];
-    return named == null || named.isEmpty ? 'http://127.0.0.1:8097' : named;
+    return named == null || named.isEmpty ? 'http://$labHost:8097' : named;
   }
 
   String _value(String name) {

@@ -14,8 +14,8 @@ import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/main.dart' as cupola;
 
-import '../../test/test_helpers/settings_scope.dart';
 import 'testlab_journey_harness.dart';
+import '../../test/test_helpers/testlab_host.dart';
 
 /// The app's interactive release search, with the real Prowlarr-synced
 /// indexer: the sheet shows the catalogue and the reason a row is rejected.
@@ -29,26 +29,24 @@ void main() {
       final id = await _movieId();
       final lab = Lab.load();
       final container = ProviderContainer(
-        overrides: [
-          ...await settingsScopeOverrides(
-            customize: (settings) => settings
-                .copyWithService(
-                  ServiceKey.radarr,
-                  url: LabEndpoints.appUrlOf(ServiceKey.radarr),
-                  apiKey: lab.arrKeys[ServiceKey.radarr] ?? '',
-                )
-                .copyWithCredentials(
-                  ServiceKey.qbittorrent,
-                  url: LabEndpoints.appUrlOf(ServiceKey.qbittorrent),
-                  username: lab.credentials.require(
-                    'CUPOLA_TESTLAB_QBITTORRENT_USERNAME',
-                  ),
-                  password: lab.credentials.require(
-                    'CUPOLA_TESTLAB_QBITTORRENT_PASSWORD',
-                  ),
+        overrides: await labAppOverrides(
+          (settings) => settings
+              .copyWithService(
+                ServiceKey.radarr,
+                url: LabEndpoints.appUrlOf(ServiceKey.radarr),
+                apiKey: lab.arrKeys[ServiceKey.radarr] ?? '',
+              )
+              .copyWithCredentials(
+                ServiceKey.qbittorrent,
+                url: LabEndpoints.appUrlOf(ServiceKey.qbittorrent),
+                username: lab.credentials.require(
+                  'CUPOLA_TESTLAB_QBITTORRENT_USERNAME',
                 ),
-          ),
-        ],
+                password: lab.credentials.require(
+                  'CUPOLA_TESTLAB_QBITTORRENT_PASSWORD',
+                ),
+              ),
+        ),
       );
 
       await tester.pumpWidget(
@@ -66,7 +64,7 @@ void main() {
         find.textContaining('Big Buck Bunny'),
         timeout: const Duration(seconds: 90),
       );
-      final search = find.text('Search releases');
+      final search = find.text('Choose a release');
       await tester.scrollUntilVisible(
         search,
         320,
@@ -74,10 +72,12 @@ void main() {
         maxScrolls: 30,
       );
       await _waitFor(tester, search);
-      await tester.ensureVisible(search);
+      // In the middle of the page: at its edge the row sits under the app's
+      // bottom bar, which would take the tap.
+      await Scrollable.ensureVisible(tester.element(search), alignment: 0.5);
+      await _pumpFor(tester, const Duration(milliseconds: 500));
       await tester.tap(search);
-      await _pumpFor(tester, const Duration(seconds: 1));
-      expect(find.text('Releases'), findsWidgets);
+      await _waitFor(tester, find.text('Releases'));
 
       await _waitFor(
         tester,
@@ -85,11 +85,13 @@ void main() {
         timeout: const Duration(minutes: 2),
       );
 
-      // The rows are virtualised and a rejected row is below the fold; the
-      // badge is what the sheet draws for it, and the host test proves the
-      // reason text Radarr computes. Expanding the row here would test the
-      // scroll more than the search.
-      expect(find.text('Rejected'), findsWidgets);
+      // A refused row draws Radarr's reason itself. The sentence the row
+      // speaks holds both the verdict and the reason, so it is what proves
+      // that the two arrived together.
+      final semantics = tester.ensureSemantics();
+      await _pumpFor(tester, const Duration(milliseconds: 500));
+      expect(find.bySemanticsLabel(RegExp(r'Rejected: \S')), findsWidgets);
+      semantics.dispose();
     },
     timeout: const Timeout(Duration(minutes: 10)),
   );
@@ -99,7 +101,7 @@ Future<int> _movieId() async {
   final client = HttpClient();
   try {
     final request = await client.getUrl(
-      Uri.parse('http://127.0.0.1:7878/api/v3/movie?tmdbId=10378'),
+      Uri.parse('http://$labHost:7878/api/v3/movie?tmdbId=10378'),
     );
     request.headers.set(
       'X-Api-Key',

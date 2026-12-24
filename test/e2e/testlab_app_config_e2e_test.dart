@@ -19,6 +19,8 @@ import 'package:cupola/features/settings/domain/service_not_configured.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
 
 import '../test_helpers/fake_secure_settings_store.dart';
+import '../test_helpers/testlab_control.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// The app's configuration for a profile, read by the app's own code.
 ///
@@ -47,6 +49,10 @@ void main() {
     credentials = _loadCredentials();
   });
 
+  // Writing a profile starts what it talks to, the edge and the gateway: this
+  // is what stops them.
+  tearDownAll(() => labCommand(const ['scenario', 'teardown', 'app-config']));
+
   test('the command writes the configuration of a profile', () async {
     final document = await _writeConfiguration('P1');
 
@@ -67,7 +73,7 @@ void main() {
 
     final prefs = document['prefs'] as Map;
     final secure = document['secure'] as Map;
-    expect(prefs['radarr_url'], 'http://127.0.0.1:27878');
+    expect(prefs['radarr_url'], 'http://$labHost:27878');
     expect(prefs['onboarding_complete'], isTrue);
     expect(secure.containsKey('secure_radarr_api_key'), isTrue);
     expect(secure.containsKey('secure_trusted_certificates'), isTrue);
@@ -110,13 +116,13 @@ void main() {
       'dockge',
     ]);
 
-    expect(settings.instanceById('radarr')!.url, 'http://127.0.0.1:27878');
-    expect(settings.instanceById('sonarr')!.url, 'http://127.0.0.1:28989');
-    expect(settings.instanceById('jellyfin')!.url, 'http://127.0.0.1:28096');
-    expect(settings.instanceById('truenas')!.url, 'https://127.0.0.1:28460');
+    expect(settings.instanceById('radarr')!.url, 'http://$labHost:27878');
+    expect(settings.instanceById('sonarr')!.url, 'http://$labHost:28989');
+    expect(settings.instanceById('jellyfin')!.url, 'http://$labHost:28096');
+    expect(settings.instanceById('truenas')!.url, 'https://$labHost:28460');
     expect(
       settings.instanceById('radarr-4k00001')!.url,
-      'https://127.0.0.1:8444',
+      'https://$labHost:8444',
       reason: 'the second Radarr is the edge, the origin with its certificate',
     );
     expect(settings.instanceById('radarr-4k00001')!.label, '4K');
@@ -144,11 +150,11 @@ void main() {
     // The certificate the TrueNAS fixture speaks TLS with, pinned by its
     // origin, and the one of the edge.
     expect(
-      settings.trustedCertificates['https://127.0.0.1:28460'],
+      settings.trustedCertificates['https://$labHost:28460'],
       credentials['CUPOLA_TESTLAB_TRUENAS_CERT_FINGERPRINT'],
     );
     expect(
-      settings.trustedCertificates['https://127.0.0.1:8444'],
+      settings.trustedCertificates['https://$labHost:8444'],
       isNotEmpty,
       reason: 'the edge presents a certificate of its own',
     );
@@ -167,7 +173,7 @@ void main() {
     ]);
     final emby = settings.instanceById('emby')!;
     expect(emby.service, ServiceKey.emby);
-    expect(emby.url, 'http://127.0.0.1:28098');
+    expect(emby.url, 'http://$labHost:28098');
     // The API key, which no user owns, and the administrator the app reads
     // the server as: the same two facts the connection form saves.
     expect(emby.credential, credentials['CUPOLA_TESTLAB_EMBY_TOKEN']);
@@ -183,7 +189,7 @@ void main() {
     // no viewer (the owner's session is something the person signs in to).
     final tracearr = settings.instanceById('tracearr')!;
     expect(tracearr.service, ServiceKey.tracearr);
-    expect(tracearr.url, 'http://127.0.0.1:23000');
+    expect(tracearr.url, 'http://$labHost:23000');
     expect(tracearr.credential, credentials['CUPOLA_TESTLAB_TRACEARR_KEY']);
     expect(tracearr.credential, startsWith('trr_pub_'));
     expect(tracearr.owner, isNull);
@@ -258,19 +264,19 @@ void main() {
     final settings = app.settings;
 
     final radarr = settings.instanceById('radarr')!;
-    expect(radarr.url, 'http://127.0.0.1:27878');
+    expect(radarr.url, 'http://$labHost:27878');
     expect(
       radarr.away?.url,
-      'http://127.0.0.1:27879',
+      'http://$labHost:27879',
       reason: 'the away address is the second listener of the proxy',
     );
     expect(
       reachOf(settings, radarr, ConnectionRoute.away).url,
-      'http://127.0.0.1:27879',
+      'http://$labHost:27879',
     );
     expect(
       reachOf(settings, radarr, ConnectionRoute.home).url,
-      'http://127.0.0.1:27878',
+      'http://$labHost:27878',
     );
     expect(
       app.service.loadConnectionRoutes()['radarr'],
@@ -294,7 +300,7 @@ void main() {
     final settings = app.settings;
 
     final radarr = settings.instanceById('radarr')!;
-    expect(radarr.url, 'http://127.0.0.1:8466/cf');
+    expect(radarr.url, 'http://$labHost:8466/cf');
     expect(radarr.access, isA<CloudflareServiceToken>());
     final token = radarr.access as CloudflareServiceToken;
     expect(token.clientId, 'cupola-testlab-client-id');
@@ -305,7 +311,7 @@ void main() {
     });
 
     final sonarr = settings.instanceById('sonarr')!;
-    expect(sonarr.url, 'http://127.0.0.1:8466/cf');
+    expect(sonarr.url, 'http://$labHost:8466/cf');
     expect(
       sonarr.access,
       isA<NoAccess>(),
@@ -313,7 +319,7 @@ void main() {
     );
 
     final seerr = settings.instanceById('seerr')!;
-    expect(seerr.url, 'http://127.0.0.1:8466/cf-refused');
+    expect(seerr.url, 'http://$labHost:8466/cf-refused');
     expect(seerr.access, isA<CloudflareServiceToken>());
   });
 
