@@ -666,9 +666,6 @@ class WorldSeerrUser {
   WorldSeerrUser withPermissions(int permissions) =>
       _copy(permissions: permissions);
 
-  /// A copy whose account is [kind].
-  WorldSeerrUser asKind(WorldSeerrUserType kind) => _copy(kind: kind);
-
   WorldSeerrUser _copy({int? permissions, WorldSeerrUserType? kind}) =>
       WorldSeerrUser(
         id: id,

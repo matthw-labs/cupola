@@ -38,10 +38,6 @@ sealed class ConnectionAccess {
 
   /// Whether there is anything to send.
   bool get isEmpty => headers().isEmpty;
-
-  /// The names [headers] sends, as a gateway's answer reads them to tell
-  /// whether it was sent anything.
-  List<String> get headerNames => headers().keys.toList(growable: false);
 }
 
 /// The four choices of a connection's Access row, in the order the form

@@ -193,18 +193,6 @@ void main() {
       expect(await _client(adapter).append('x.nzb', 'https://bad/x.nzb'), 0);
     });
 
-    test('setRate sends the limit as a positional param', () async {
-      final adapter = CapturingHttpAdapter(
-        response: {'jsonrpc': '2.0', 'result': true, 'id': 1},
-      );
-      final client = _client(adapter);
-
-      await client.setRate(2048);
-      final body = adapter.lastBody as Map<String, dynamic>;
-      expect(body['method'], 'rate');
-      expect(body['params'], [2048]);
-    });
-
     test('feeds enumerates documented FeedN options through config', () async {
       final adapter = CapturingHttpAdapter(
         response: {

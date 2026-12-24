@@ -4,11 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
-import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/api/quality_profile_mixin.dart';
-import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/core/utils/string_utils.dart';
 import 'package:cupola/core/widgets/widgets.dart';
@@ -30,34 +28,8 @@ mixin ArrDetailActionsMixin<T extends ConsumerStatefulWidget>
   /// True while the promoted auto-search is in flight.
   bool isAutoSearching = false;
 
-  /// True for [AppAnimation.confirmationHold] after a search was accepted, so
-  /// the promoted action can show that the server took it.
-  bool isAutoSearchConfirmed = false;
-
-  /// True while the delete write is in flight.
-  bool isDeleting = false;
-
   /// True while the monitored-flag write is in flight.
   bool isUpdatingMonitoredState = false;
-
-  Timer? _searchConfirmTimer;
-
-  @override
-  void dispose() {
-    _searchConfirmTimer?.cancel();
-    super.dispose();
-  }
-
-  /// Holds the "search accepted" state for [AppAnimation.confirmationHold],
-  /// then releases it.
-  void showSearchConfirmation() {
-    if (!mounted) return;
-    setState(() => isAutoSearchConfirmed = true);
-    _searchConfirmTimer?.cancel();
-    _searchConfirmTimer = Timer(AppAnimation.confirmationHold, () {
-      if (mounted) setState(() => isAutoSearchConfirmed = false);
-    });
-  }
 
   /// Flips the monitored flag, invalidating [invalidate] on success.
   ///
@@ -157,60 +129,6 @@ mixin ArrDetailActionsMixin<T extends ConsumerStatefulWidget>
     }
   }
 
-  /// Confirms and performs a delete, popping the detail route on success.
-  ///
-  /// [write] receives the two choices the dialog offers, in that order.
-  Future<void> confirmDelete({
-    required BuildContext context,
-    required String serviceName,
-    required String subject,
-    required String title,
-    required DeleteMediaType mediaType,
-    required Future<void> Function(bool deleteFiles, bool addExclusion) write,
-  }) async {
-    // The destructive button announces itself in the hand before the dialog
-    // arrives. Tactility is a property of the action, not of which service
-    // happens to own the screen.
-    HapticFeedback.mediumImpact();
-
-    final result = await showDeleteMediaDialog(
-      context: context,
-      // The dialog builds "Delete <title>?" as its heading, which sits above
-      // the scrollable content in an AlertDialog, so a 200-character release
-      // name pushes the two checkboxes and both buttons off the screen. Capped
-      // here, where the untrusted string enters.
-      title: truncateTitle(title),
-      mediaType: mediaType,
-    );
-
-    if (!result.confirmed || !context.mounted) return;
-
-    setState(() => isDeleting = true);
-    try {
-      await write(result.deleteFiles, result.addExclusion);
-      if (!context.mounted) return;
-      // "Movie deleted" left the one thing the user just decided unstated. The
-      // dialog offered two different destructions; the confirmation says which
-      // one happened.
-      SnackBarHelper.success(
-        context,
-        result.deleteFiles
-            ? 'Removed from $serviceName and deleted from disk'
-            : 'Removed from $serviceName',
-      );
-      context.pop();
-    } catch (e) {
-      if (!context.mounted) return;
-      SnackBarHelper.error(
-        context,
-        "Could not delete this $subject from $serviceName.",
-        detail: e,
-      );
-    } finally {
-      if (mounted) setState(() => isDeleting = false);
-    }
-  }
-
   /// Launches the title-wide automatic search.
   ///
   /// [successMessage] is the whole sentence: the three services search
@@ -229,7 +147,6 @@ mixin ArrDetailActionsMixin<T extends ConsumerStatefulWidget>
       await search();
       if (!context.mounted) return;
       SnackBarHelper.success(context, successMessage);
-      showSearchConfirmation();
     } catch (e) {
       if (!context.mounted) return;
       SnackBarHelper.error(

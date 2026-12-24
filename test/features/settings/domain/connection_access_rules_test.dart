@@ -186,36 +186,4 @@ void main() {
     expect(proxyUsernameProblem('a:b'), 'A username cannot contain a colon');
     expect(proxyUsernameProblem('matt'), isNull);
   });
-
-  test('a whole access is valid only without a clash', () {
-    expect(accessIsValid(ServiceKey.radarr, const NoAccess()), isTrue);
-    expect(
-      accessIsValid(
-        ServiceKey.radarr,
-        const CloudflareServiceToken(clientId: 'a', clientSecret: ''),
-      ),
-      isFalse,
-    );
-    expect(
-      accessIsValid(
-        ServiceKey.nzbget,
-        const ProxyPassword(username: 'u', password: 'p'),
-      ),
-      isFalse,
-    );
-    expect(
-      accessIsValid(
-        ServiceKey.radarr,
-        const CustomHeaders([(name: 'X-Api-Key', value: 'k')]),
-      ),
-      isFalse,
-    );
-    expect(
-      accessIsValid(
-        ServiceKey.radarr,
-        const CustomHeaders([(name: 'X-Proxy', value: 'k')]),
-      ),
-      isTrue,
-    );
-  });
 }

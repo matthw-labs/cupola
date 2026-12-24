@@ -271,13 +271,6 @@ class PlexPage<T> {
     if (total == null) return size > 0;
     return nextOffset < total;
   }
-
-  PlexPage<T> copyWithItems(List<T> next) => PlexPage<T>(
-    items: next,
-    offset: offset,
-    size: size,
-    totalSize: totalSize,
-  );
 }
 
 @immutable

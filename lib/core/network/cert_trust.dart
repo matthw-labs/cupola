@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:dio/io.dart';
 
 /// Details of a TLS certificate presented by a server, surfaced to the user
 /// when it is not trusted by the platform (e.g. self-signed home installs).
@@ -162,37 +161,6 @@ Future<ServerCertificate?> probeServerCertificate(
     issuer: cert.issuer,
     validFrom: cert.startValidity,
     validTo: cert.endValidity,
-  );
-}
-
-/// Builds a Dio [IOHttpClientAdapter] pinned to [pinnedFingerprint] for
-/// [baseUrl]'s own origin, or null when [pinnedFingerprint] is null/empty.
-///
-/// The one place every Dio-based client threads a stored fingerprint (ADR-6)
-/// through to [buildPinnedHttpClient]: `ApiClient` and the four per-service
-/// clients that build their own `Dio` (qBittorrent, SABnzbd, NZBGet, Unraid)
-/// all call this rather than deriving the origin's host/port themselves, so
-/// there is exactly one place that rule can drift. A null return means "leave
-/// this Dio's adapter at its default", which is what keeps every unpinned
-/// connection: the overwhelming majority, including every service reached
-/// over a certificate the OS already trusts; byte-identical to how it
-/// behaved before ADR-6.
-IOHttpClientAdapter? pinnedHttpClientAdapterFor(
-  String baseUrl, {
-  String? pinnedFingerprint,
-}) {
-  final pin = pinnedFingerprint?.trim() ?? '';
-  if (pin.isEmpty) return null;
-
-  final origin = Uri.parse(baseUrl);
-  return IOHttpClientAdapter(
-    createHttpClient: () => buildPinnedHttpClient(
-      pinnedFingerprint: pin,
-      pinnedHost: origin.host,
-      pinnedPort: origin.hasPort
-          ? origin.port
-          : (origin.scheme == 'https' ? 443 : 80),
-    ),
   );
 }
 

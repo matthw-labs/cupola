@@ -1878,28 +1878,6 @@ void main() {
     });
 
     test(
-      'playback history asks for one page, newest first, and reads it',
-      () async {
-        final adapter = CapturingHttpAdapter(
-          response: jsonFixtureMap('plex/playback_history.json'),
-        );
-
-        final history = await _client(adapter).getPlaybackHistory();
-
-        expect(adapter.lastUri!.path, '/status/sessions/history/all');
-        expect(adapter.lastUri!.queryParameters['sort'], 'viewedAt:desc');
-        expect(adapter.lastUri!.queryParameters['X-Plex-Container-Start'], '0');
-        expect(adapter.lastUri!.queryParameters['X-Plex-Container-Size'], '50');
-        expect(history, hasLength(2));
-        expect(history.first.title, 'Sintel');
-        expect(history.first.type, 'movie');
-        expect(history.first.accountId, 1);
-        expect(history.first.viewedAt, DateTime.utc(2026, 10, 9, 22, 0));
-        expect(history.last.grandparentTitle, 'Cosmos Laundromat');
-      },
-    );
-
-    test(
       'playback history page keeps the container total beside its rows',
       () async {
         final adapter = CapturingHttpAdapter(

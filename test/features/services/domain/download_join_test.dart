@@ -1,8 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cupola/core/status/media_status.dart';
 import 'package:cupola/features/services/domain/download_join.dart';
-import 'package:cupola/features/services/domain/in_flight.dart';
 
 typedef _Arr = ({String name, String? downloadId});
 typedef _Client = ({String name, String? id});
@@ -70,114 +68,6 @@ void main() {
         ('A', 'a in qBittorrent'),
       ]);
       expect(join.unclaimed.map((row) => row.name), ['a in Transmission']);
-    });
-  });
-
-  group('queueStatusWithClient', () {
-    const downloading = MediaStatusInfo(
-      pipeline: MediaPipeline.downloading,
-      progress: 0.4,
-    );
-
-    test('a client stall the arr has not noticed makes the record a stall, '
-        'in amber', () {
-      final status = queueStatusWithClient(
-        downloading,
-        arrFault: null,
-        clientFault: InFlightFault.stalled,
-        clientProgress: 0.47,
-      );
-      expect(status.pipeline, MediaPipeline.stalled);
-      expect(status.tone, StatusTone.warning);
-      expect(status.progress, 0.47);
-    });
-
-    test('a client failure is a failure, in the client\'s words', () {
-      final status = queueStatusWithClient(
-        downloading,
-        arrFault: null,
-        clientFault: InFlightFault.failed,
-        clientReason: 'Disk full',
-      );
-      expect(status.pipeline, MediaPipeline.failed);
-      expect(status.tone, StatusTone.warning);
-      expect(status.detail, 'Disk full');
-    });
-
-    test('the arr\'s own fault stands over the client\'s', () {
-      const blocked = MediaStatusInfo(
-        pipeline: MediaPipeline.importBlocked,
-        hasWarning: true,
-        detail: 'Found matching series via grab history',
-      );
-      expect(
-        queueStatusWithClient(
-          blocked,
-          arrFault: InFlightFault.needsImport,
-          clientFault: InFlightFault.failed,
-          clientReason: 'Files missing',
-        ),
-        same(blocked),
-      );
-    });
-
-    test('the arr\'s stall waits on a client that dates its last byte: '
-        'moving for 30 minutes, then stuck by the client\'s clock', () {
-      const stalled = MediaStatusInfo(
-        pipeline: MediaPipeline.stalled,
-        progress: 0.4,
-        hasWarning: true,
-      );
-      final moving = queueStatusWithClient(
-        stalled,
-        arrFault: InFlightFault.stalled,
-        clientFault: null,
-        clientProgress: 0.41,
-        clientMeasuresIdle: true,
-      );
-      expect(moving.pipeline, MediaPipeline.downloading);
-      expect(moving.tone, isNot(StatusTone.warning));
-      expect(moving.progress, 0.41);
-
-      final stuck = queueStatusWithClient(
-        stalled,
-        arrFault: InFlightFault.stalled,
-        clientFault: InFlightFault.stalled,
-        clientMeasuresIdle: true,
-      );
-      expect(stuck.pipeline, MediaPipeline.stalled);
-      expect(stuck.tone, StatusTone.warning);
-    });
-
-    test('a client that cannot date its last byte leaves the arr\'s stall '
-        'standing', () {
-      const stalled = MediaStatusInfo(
-        pipeline: MediaPipeline.stalled,
-        hasWarning: true,
-      );
-      expect(
-        queueStatusWithClient(
-          stalled,
-          arrFault: InFlightFault.stalled,
-          clientFault: null,
-        ),
-        same(stalled),
-      );
-    });
-
-    test('a healthy client lends its progress and nothing else', () {
-      final status = queueStatusWithClient(
-        downloading,
-        arrFault: null,
-        clientFault: null,
-        clientProgress: 0.62,
-      );
-      expect(status.pipeline, MediaPipeline.downloading);
-      expect(status.progress, 0.62);
-      expect(
-        queueStatusWithClient(downloading, arrFault: null, clientFault: null),
-        same(downloading),
-      );
     });
   });
 }

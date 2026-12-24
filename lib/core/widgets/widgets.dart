@@ -106,7 +106,6 @@ export 'not_configured_placeholder.dart';
 export 'app_bottom_sheet.dart';
 export 'app_dialog.dart';
 export 'instance_questions.dart';
-export 'delete_media_dialog.dart';
 export 'interactive_search_sheet.dart';
 export 'media_value_sheet.dart';
 export 'media_search_popup_menu.dart';

@@ -26,9 +26,6 @@ abstract final class AppModifier {
   /// The alternate modifier: Option on a Mac, Alt elsewhere.
   static String get altLabel => isApple ? '⌥' : 'Alt';
 
-  /// Shift, which is a glyph on a Mac and a word elsewhere.
-  static String get shiftLabel => isApple ? '⇧' : 'Shift';
-
   /// `⌘K` on a Mac, `Ctrl+K` elsewhere.
   ///
   /// The separator differs because the platforms differ: Apple's glyphs abut,
@@ -38,11 +35,6 @@ abstract final class AppModifier {
 
   /// `⌥I` / `Alt+I`.
   static String alt(String key) => isApple ? '$altLabel$key' : '$altLabel+$key';
-
-  /// `⌘⇧C` / `Ctrl+Shift+C`.
-  static String commandShift(String key) => isApple
-      ? '$commandLabel$shiftLabel$key'
-      : '$commandLabel+$shiftLabel+$key';
 
   /// A command-modifier activator, bound to whichever key this platform uses.
   static SingleActivator cmd(

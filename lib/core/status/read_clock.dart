@@ -17,9 +17,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 /// A request leaving says nothing: a poll that fires every few seconds into a
 /// dead socket would report itself perfectly fresh forever. Only the code that
 /// holds the answer knows it arrived, so the provider that awaits the read
-/// notes it **after** the await, and a failed read notes nothing. This is the
-/// same argument `GatedPollTimer.lastSuccessAt` makes for a page that owns its
-/// own timer (`lib/core/lifecycle/gated_poll.dart`).
+/// notes it **after** the await, and a failed read notes nothing.
 ///
 /// ## Why it is keyed by connection
 ///

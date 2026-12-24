@@ -7,9 +7,6 @@
 /// surfaces cannot disagree about which download is which.
 library;
 
-import 'package:cupola/core/status/media_status.dart';
-import 'package:cupola/features/services/domain/in_flight.dart';
-
 /// The key a download goes by on both sides, case-folded.
 ///
 /// An \*arr queue record names the client's own id for the transfer it tracks
@@ -71,66 +68,5 @@ DownloadJoin<A, C> joinDownloads<A, C>({
       for (var index = 0; index < clientRows.length; index++)
         if (!claimed.contains(index)) clientRows[index],
     ],
-  );
-}
-
-/// An arr queue record's status once the client moving its bytes has been
-/// read: the rule Home's joined row follows, for a surface that draws the
-/// record's own status.
-///
-/// The arr's fault first ([arrFault]): an import it refuses is the more
-/// specific truth. The client's second: the arr polls its client on a
-/// minute's delay and can still be calling a stalled or broken transfer
-/// "downloading". Either way a fault is amber. Otherwise the record keeps its
-/// own status, with the client's [clientProgress], which is fresher.
-///
-/// Except a stall, where the client dates its last byte ([clientMeasuresIdle]):
-/// the arr's "stalled" is the client's instant flag read a minute late, and
-/// `Stuck` waits for 30 minutes with nothing arriving, which only the client's
-/// clock can tell. Home's join follows the same rule.
-MediaStatusInfo queueStatusWithClient(
-  MediaStatusInfo arr, {
-  required InFlightFault? arrFault,
-  required InFlightFault? clientFault,
-  String? clientReason,
-  double? clientProgress,
-  bool clientMeasuresIdle = false,
-}) {
-  if (arrFault == InFlightFault.stalled && clientMeasuresIdle) {
-    if (clientFault == null) {
-      // Moving by the client's clock: the record's progress, not a fault.
-      return MediaStatusInfo(
-        availability: arr.availability,
-        pipeline: MediaPipeline.downloading,
-        progress: clientProgress ?? arr.progress,
-        unmonitored: arr.unmonitored,
-      );
-    }
-    arrFault = null;
-  }
-  if (arrFault == null && clientFault != null) {
-    return MediaStatusInfo(
-      availability: arr.availability,
-      pipeline: clientFault == InFlightFault.failed
-          ? MediaPipeline.failed
-          : MediaPipeline.stalled,
-      progress: clientProgress ?? arr.progress,
-      unmonitored: arr.unmonitored,
-      hasWarning: true,
-      detail: clientReason ?? arr.detail,
-      toneOverride: StatusTone.warning,
-    );
-  }
-  if (clientProgress == null || clientProgress == arr.progress) return arr;
-  return MediaStatusInfo(
-    availability: arr.availability,
-    pipeline: arr.pipeline,
-    progress: clientProgress,
-    unmonitored: arr.unmonitored,
-    hasWarning: arr.hasWarning,
-    detail: arr.detail,
-    labelOverride: arr.labelOverride,
-    toneOverride: arr.toneOverride,
-    glyph: arr.glyph,
   );
 }

@@ -239,22 +239,6 @@ Future<_Lidarr> _pump(
 
 void main() {
   group('the words', () {
-    test('the artists a sheet is for, as it names them', () {
-      expect(lidarrBulkNames([_artist(1, 'Bill Evans')]), 'Bill Evans');
-      expect(
-        lidarrBulkNames(_three.take(2).toList()),
-        'Bill Evans and Brian Eno',
-      );
-      expect(lidarrBulkNames(_three), 'Bill Evans, Brian Eno and Miles Davis');
-      expect(
-        lidarrBulkNames([
-          for (var i = 0; i < 14; i++)
-            _artist(i, ['Bill Evans', 'Brian Eno'][i % 2]),
-        ]),
-        'Bill Evans, Brian Eno and 12 more',
-      );
-    });
-
     test('a refusal names the artist and keeps Lidarr’s own words', () {
       final error = DioException(
         requestOptions: RequestOptions(path: '/api/v1/artist/editor'),

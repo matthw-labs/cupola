@@ -19,8 +19,6 @@ import 'package:cupola/features/music/data/lidarr_service.dart';
 import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
 import 'package:cupola/features/series/data/sonarr_service.dart';
 import 'package:cupola/features/services/domain/download_join.dart';
-import 'package:cupola/features/services/domain/in_flight.dart'
-    show arrQueueFault;
 import 'package:cupola/features/services/domain/source_coverage.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart'
     show ServiceQueueItem;
@@ -119,21 +117,6 @@ class ActivityServiceResult {
       incomplete = false,
       cutShort = false;
 
-  /// This result with [items] in place of its own: the same connection, the
-  /// same answer.
-  ActivityServiceResult withItems(List<GlobalActivityItem> items) =>
-      ActivityServiceResult(
-        service: service,
-        items: items,
-        configured: configured,
-        instanceId: instanceId,
-        label: label,
-        total: total,
-        error: error,
-        incomplete: incomplete,
-        cutShort: cutShort,
-      );
-
   /// How this result names itself: the service alone when it is the only
   /// connection, `Sonarr · Anime` or `Sonarr 2` when it is not.
   String get title => serviceWithConnection(service, label);
@@ -194,29 +177,7 @@ class ActivityFeed {
   Iterable<ActivityServiceResult> get unconfigured =>
       results.where((r) => !r.configured);
 
-  /// Every connection of [service] that took part in this load.
-  ///
-  /// The filter strip and the group headers still speak in services, so they
-  /// need the per-connection results folded back up, but only where a *number*
-  /// is wanted. Anything that names a failure keeps the connection.
-  Iterable<ActivityServiceResult> resultsFor(ServiceKey service) =>
-      results.where((r) => r.service == service);
-
   bool get hasConfiguredService => configured.isNotEmpty;
-
-  /// The configured \*arr connections: the ones a queue, a history or a
-  /// wanted list comes from.
-  ///
-  /// Seerr is left out because its rows are requests. A Seerr that did not
-  /// answer makes the request list short, and leaves every queue figure
-  /// exactly as true as it was.
-  Iterable<ActivityServiceResult> get arrConnections =>
-      configured.where((r) => r.service != ServiceKey.seerr);
-
-  /// Every configured \*arr connection was asked and none of them answered,
-  /// so nothing on this load can say how much is in the queue.
-  bool get noArrAnswered =>
-      arrConnections.isNotEmpty && arrConnections.every((r) => r.failed);
 
   /// Nothing was actually reached: every configured service errored.
   ///
@@ -227,9 +188,6 @@ class ActivityFeed {
 
   /// Some services answered and some did not, so the list is incomplete.
   bool get isPartial => failures.isNotEmpty && !allConfiguredFailed;
-
-  /// The first error, for the whole-feed error state.
-  Object? get firstError => failures.isEmpty ? null : failures.first.error;
 }
 
 class GlobalActivityItem {
@@ -313,35 +271,6 @@ class GlobalActivityItem {
     this.download,
     this.names,
   });
-
-  /// This record, joined to [client]: the client's row on it, and its status
-  /// read through the client as Home reads it ([queueStatusWithClient]).
-  GlobalActivityItem withDownload(ServiceQueueItem client) {
-    final record = raw;
-    return GlobalActivityItem(
-      kind: kind,
-      service: service,
-      serviceType: serviceType,
-      title: title,
-      subtitle: subtitle,
-      status: queueStatusWithClient(
-        status,
-        arrFault: record == null ? null : arrQueueFault(record),
-        clientFault: client.fault,
-        clientReason: client.warning,
-        clientProgress: client.progress,
-        clientMeasuresIdle: client.measuresIdle,
-      ),
-      figures: figures,
-      instanceId: instanceId,
-      instanceLabel: instanceLabel,
-      sortDate: sortDate,
-      raw: raw,
-      request: request,
-      download: client,
-      names: names?.withMachineName(client.title, MachineNameKind.release),
-    );
-  }
 
   double? get progress => status.progress;
 

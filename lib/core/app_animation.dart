@@ -39,24 +39,8 @@ class AppAnimation {
   /// are kept so the call sites stand.
   static const Curve emphasizedCurve = DesignTokens.motionCurveStandard;
 
-  /// `motion.curve.sheet-in`: sheets and dialogs arriving.
-  static const Curve sheetInCurve = DesignTokens.motionCurveSheetIn;
-
-  /// `motion.curve.sheet-out`: sheets and dialogs leaving.
-  static const Curve sheetOutCurve = DesignTokens.motionCurveSheetOut;
-
-  /// `motion.curve.roll`: a figure rolling into place.
-  static const Curve rollCurve = DesignTokens.motionCurveRoll;
-
-  /// `motion.curve.ease`: CSS `ease`, for cross-fades of artwork and of the
-  /// room light.
-  static const Curve easeCurve = DesignTokens.motionCurveEase;
-
   /// `motion.curve.linear`: loops, a dwell, a scroll step.
   static const Curve linearCurve = DesignTokens.motionCurveLinear;
-
-  /// `motion.curve.ease-in-out`: the ambient loops (breathe, Ken Burns).
-  static const Curve easeInOutCurve = DesignTokens.motionCurveEaseInOut;
 
   /// `motion.shimmer`: a skeleton sweep, linear.
   static const Curve shimmerCurve = DesignTokens.motionShimmerCurve;
