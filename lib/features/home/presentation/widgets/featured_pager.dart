@@ -406,6 +406,11 @@ class _FeaturedPagerState extends State<FeaturedPager>
     final scheme = Theme.of(context).colorScheme;
     final page = widget.pages[_index];
     final still = _reduceMotion || !_several;
+    // Built once for all the frames of the dwell: only their drift moves.
+    final arts = [
+      for (final slide in widget.pages)
+        _FeaturedArt(slide.art, onDrawn: widget.onArtDrawn),
+    ];
     return Semantics(
       button: true,
       label: page.label,
@@ -430,18 +435,12 @@ class _FeaturedPagerState extends State<FeaturedPager>
             builder: (context, _) => Stack(
               fit: StackFit.expand,
               children: [
-                for (final (index, slide) in widget.pages.indexed)
+                for (final (index, art) in arts.indexed)
                   AnimatedOpacity(
                     opacity: index == _index ? 1 : 0,
                     duration: _artFade,
                     curve: DesignTokens.motionImageXfadeCurve,
-                    child: still
-                        ? _FeaturedArt(slide.art, onDrawn: widget.onArtDrawn)
-                        : _drifting(
-                            index,
-                            size,
-                            _FeaturedArt(slide.art, onDrawn: widget.onArtDrawn),
-                          ),
+                    child: still ? art : _drifting(index, size, art),
                   ),
               ],
             ),
