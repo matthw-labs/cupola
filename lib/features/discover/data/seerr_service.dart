@@ -2,6 +2,7 @@ import 'dart:collection';
 import 'dart:isolate';
 import 'package:dio/dio.dart';
 import 'package:cupola/core/api/api_client.dart';
+import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/core/utils/parallel_reads.dart';
 import 'package:cupola/features/discover/data/seerr_session.dart';
@@ -275,8 +276,33 @@ class SeerrService {
   ///
   /// This deliberately does not call [getRequests], which hydrates every row
   /// and is far too expensive for a connection test or a health poll.
+  ///
+  /// Throws [SeerrNotSetUp] for a server still in its first setup. It refuses
+  /// the right key with the same 403 as a wrong one, so a refusal asks the
+  /// public settings which of the two it is; whatever keeps them from
+  /// answering leaves the refusal as it was.
   Future<void> testConnection() async {
-    await _client.get('/api/v1/request', queryParameters: authProbeQuery);
+    try {
+      await _client.get('/api/v1/request', queryParameters: authProbeQuery);
+    } catch (error) {
+      if (classifyConnectionFailure(error) ==
+              ServiceFailureReason.unauthorized &&
+          await _isInFirstSetup()) {
+        throw const SeerrNotSetUp();
+      }
+      rethrow;
+    }
+  }
+
+  Future<bool> _isInFirstSetup() async {
+    try {
+      final response = await _client.get('/api/v1/settings/public');
+      final json = mapOrNull(response.data);
+      // Only a server that says so: a missing field is not an answer.
+      return json != null && json['initialized'] == false;
+    } catch (_) {
+      return false;
+    }
   }
 
   /// How much of its request quota user [userId] has left: an account asks

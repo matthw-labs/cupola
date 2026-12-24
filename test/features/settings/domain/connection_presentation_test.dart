@@ -380,4 +380,28 @@ void main() {
       expect(jellyfinKeyTravelsInQuery(ServiceKey.radarr, proxy), isFalse);
     });
   });
+
+  group('plainHttpAddress', () {
+    test('at home and on a tailnet: the same address over http', () {
+      for (final (typed, over) in const [
+        ('192.168.1.10:7878', 'http://192.168.1.10:7878'),
+        (' https://nas:7878/radarr ', 'http://nas:7878/radarr'),
+        ('HTTPS://nas.home.arpa', 'http://nas.home.arpa'),
+        ('100.101.102.103:7878', 'http://100.101.102.103:7878'),
+      ]) {
+        expect(plainHttpAddress(ServiceKey.radarr, typed), over, reason: typed);
+      }
+    });
+
+    test('never across the internet, nor for a service that refuses http', () {
+      expect(
+        plainHttpAddress(ServiceKey.radarr, 'radarr.example.com:7878'),
+        isNull,
+      );
+      expect(plainHttpAddress(ServiceKey.radarr, '  '), isNull);
+      expect(plainHttpAddress(ServiceKey.radarr, 'http://nas:7878'), isNull);
+      expect(plainHttpAddress(ServiceKey.truenas, '192.168.1.10'), isNull);
+      expect(plainHttpAddress(ServiceKey.proxmox, '192.168.1.10'), isNull);
+    });
+  });
 }

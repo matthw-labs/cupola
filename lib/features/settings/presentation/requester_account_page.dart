@@ -116,6 +116,7 @@ class RequesterAccountPage extends ConsumerWidget {
                         onUseApiKey: () => _openForm(context, connection),
                         onCheckAddress: () => _openForm(context, connection),
                         onUseHttps: () => _openForm(context, connection),
+                        onUseHttp: () => _openForm(context, connection),
                       ),
                     ),
                   ],

@@ -347,6 +347,34 @@ String? cleartextRefusal(
       'internet. ${optional ? 'Use its https address, or leave this empty.' : 'Use its https address.'}';
 }
 
+/// What `Use http` puts in the address field: [rawUrl] over `http://`, once
+/// its port was found to answer in plain http ([ServiceFailureReason.plainHttp])
+/// and http is fine there. Null where it is not: a host off the local network
+/// and off a tailnet, or a service that takes no credential over http
+/// ([transportWarningFor]).
+///
+/// Offered, never done on its own: an address typed without a scheme is asked
+/// over https first, so a key is only ever sent in the clear by a tap.
+String? plainHttpAddress(ServiceKey service, String rawUrl) {
+  final typed = rawUrl.trim();
+  // An address already over http has nowhere to go.
+  if (typed.isEmpty || typed.toLowerCase().startsWith('http://')) return null;
+  final address =
+      'http://${typed.replaceFirst(RegExp('^https?://', caseSensitive: false), '')}';
+  return UrlUtils.cleartextWarning(address) != null ||
+          transportWarningFor(service, address) != null
+      ? null
+      : address;
+}
+
+/// The sentence over `Use http`, in place of the one that sends the person to
+/// find a port ([plainHttpAddress]).
+const kPlainHttpAtHome =
+    'This port serves plain http, not https. On your own network that works.';
+
+/// The remedy [plainHttpAddress] is offered as.
+const kUseHttp = 'Use http';
+
 /// The glyph beside a failure's words. Its colour is the failure's tone.
 IconData failureIcon(ServiceFailureReason reason) => switch (reason) {
   ServiceFailureReason.unreachable ||
@@ -359,6 +387,8 @@ IconData failureIcon(ServiceFailureReason reason) => switch (reason) {
   ServiceFailureReason.sessionEnded => Symbols.logout_rounded,
   // Where it lives, not what broke: nothing did.
   ServiceFailureReason.onlyAtHome => Symbols.home_rounded,
+  // Building work, not a broken key.
+  ServiceFailureReason.setupUnfinished => Symbols.construction_rounded,
   ServiceFailureReason.csrfRefused => Symbols.remove_moderator_rounded,
   ServiceFailureReason.notFound => Symbols.wrong_location_rounded,
   // Kept apart from `notFound` because the thing to go and fix is the proxy in

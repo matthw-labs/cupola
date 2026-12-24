@@ -21,6 +21,7 @@ import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/connection_address.dart';
 import 'package:cupola/features/settings/domain/connection_reach.dart';
 import 'package:cupola/features/settings/domain/service_instance.dart';
+import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
 
@@ -301,8 +302,18 @@ class SeerrSignInFlow extends ChangeNotifier {
       final trust = await _trustedCertificateFor(error);
       if (_disposed) return;
       if (trust == _Trust.trusted) return readServer(again: again);
+      final typed = _connection.url;
+      // Only for the address in the field, the one `Use http` rewrites, and
+      // only where http is fine.
+      final httpIsTheWay =
+          (trust == _Trust.plainHttp ||
+              classifyConnectionFailure(error) ==
+                  ServiceFailureReason.plainHttp) &&
+          readAt == typed &&
+          plainHttpAddress(ServiceKey.seerr, typed) != null;
       return _stop(switch (trust) {
         _Trust.declined => SeerrSignInNotice.certificateDeclined,
+        _ when httpIsTheWay => SeerrSignInNotice.answersPlainHttp,
         // The port serves http: what a handshake it never spoke says.
         _Trust.plainHttp => SeerrSignInNotice.noSecureConnection,
         _ => SeerrSignInNotice.ofServerRead(error, url: _connection.url),

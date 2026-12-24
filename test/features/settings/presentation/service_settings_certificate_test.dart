@@ -114,6 +114,44 @@ void main() {
     await harness.unmount(tester);
   });
 
+  testWidgets('at home, plain http is one tap away: the address goes over '
+      'http and is tested again', (tester) async {
+    final (harness, _) = await _pumpForm(
+      tester,
+      behaviour: ConnectionBehaviour.plainHttpPort,
+      prober: (_, {pinnedFingerprint = ''}) async => null,
+    );
+    await tester.enterText(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is TextField &&
+            widget.decoration?.labelText == 'Address at home',
+      ),
+      'nas.home.arpa:7879',
+    );
+    await tester.pump();
+    await _tap(tester, find.text('Test connection'), harness);
+    expect(
+      find.text(
+        'This port serves plain http, not https. On your own network that '
+        'works.',
+      ),
+      findsOneWidget,
+    );
+    final asked = harness.network.requestsTo(WorldIds.radarr4k).length;
+
+    await _tap(tester, find.text('Use http'), harness);
+
+    expect(find.text('http://nas.home.arpa:7879'), findsOneWidget);
+    expect(
+      harness.network.requestsTo(WorldIds.radarr4k).length,
+      greaterThan(asked),
+      reason: 'the tap tests the new address, without a second one',
+    );
+
+    await harness.unmount(tester);
+  });
+
   testWidgets('a certificate not trusted stays on the panel, and trusting it '
       'there tests again', (tester) async {
     final (harness, container) = await _pumpForm(

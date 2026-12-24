@@ -7,6 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:cupola/core/network/connection_failure.dart';
+import 'package:cupola/features/onboarding/presentation/requester_sign_in_screen.dart';
+import 'package:cupola/features/onboarding/presentation/widgets/onboarding_walk.dart';
+import 'package:cupola/features/settings/data/service_connection_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/data/service_verification.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -14,6 +18,7 @@ import 'package:cupola/features/settings/domain/settings_model.dart';
 import 'package:cupola/features/settings/presentation/service_settings_screen.dart';
 import 'package:cupola/features/settings/presentation/settings_appearance_screen.dart';
 import 'package:cupola/features/settings/presentation/trusted_certificates_screen.dart';
+import 'package:cupola/features/settings/presentation/widgets/connection_access_fields.dart';
 import 'package:cupola/features/settings/presentation/widgets/settings_master_detail.dart';
 
 import '../test_helpers/fake_secure_settings_store.dart';
@@ -74,15 +79,121 @@ class _TabletState extends State<_Tablet> {
   );
 }
 
-/// The household's Jellyfin form, whose address answers as an Emby: what its
-/// test finds there.
-final _jellyfinAnswersAsEmby = Profiles.p1.withBehaviour(
-  WorldIds.jellyfin,
-  const ConnectionBehaviour.answersAsOtherService(ServiceKey.emby),
-);
+/// The household, with what a connection test finds at three of its
+/// addresses: an Emby where Jellyfin should be, a Radarr whose port answers in
+/// plain http, and a Seerr nobody finished setting up.
+final _household = Profiles.p1
+    .withBehaviour(
+      WorldIds.jellyfin,
+      const ConnectionBehaviour.answersAsOtherService(ServiceKey.emby),
+    )
+    .withBehaviour(WorldIds.radarr4k, ConnectionBehaviour.plainHttpPort)
+    .withBehaviour(WorldIds.seerr, ConnectionBehaviour.notInitialized);
+
+/// Types [address] in [scene]'s address field, presses [button] and gives the
+/// fake server, which answers on the real event loop, the time to.
+Future<void> _ask(
+  WidgetTester tester,
+  Finder scene,
+  String button, {
+  String? address,
+}) async {
+  if (address != null) {
+    // The form names it; the sign-in has no other field.
+    final fields = find.descendant(of: scene, matching: find.byType(TextField));
+    final named = find.descendant(
+      of: scene,
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is TextField &&
+            widget.decoration?.labelText == 'Address at home',
+      ),
+    );
+    await tester.enterText(
+      named.evaluate().isEmpty ? fields.first : named,
+      address,
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  final target = find.descendant(of: scene, matching: find.text(button));
+  await tester.ensureVisible(target);
+  await tester.pump(const Duration(milliseconds: 400));
+  await tester.tap(target);
+  for (var i = 0; i < 10; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+/// A step of the first run on [service], its test failed for [reason] at
+/// [address].
+class _WalkStep extends StatefulWidget {
+  const _WalkStep(this.service, this.address, this.reason);
+
+  final ServiceKey service;
+  final String address;
+  final ServiceFailureReason reason;
+
+  @override
+  State<_WalkStep> createState() => _WalkStepState();
+}
+
+class _WalkStepState extends State<_WalkStep> {
+  late final _url = TextEditingController(text: widget.address);
+  final _key = TextEditingController(text: '0123456789abcdef');
+  final _empty = TextEditingController();
+  late final _access = ConnectionAccessController(widget.service);
+  final _forms = [GlobalKey<FormState>(), GlobalKey<FormState>()];
+
+  @override
+  void dispose() {
+    for (final field in [_url, _key, _empty]) {
+      field.dispose();
+    }
+    _access.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: OnboardingWalk(
+      service: widget.service,
+      urlController: _url,
+      apiKeyController: _key,
+      usernameController: _empty,
+      passwordController: _empty,
+      accessController: _access,
+      accessFormKey: _forms.first,
+      onShowAccess: (_) {},
+      status: ServiceConnectionStatus.disconnected,
+      reason: widget.reason,
+      failureDetail: null,
+      serverVersion: null,
+      verifying: false,
+      certificateProbe: null,
+      trustedFingerprint: null,
+      onTest: () async {},
+      onTrustCertificate: () {},
+      onSuggestPort: () {},
+      onAdvance: () {},
+      onBack: () {},
+      away: OnboardingAway(
+        controller: _empty,
+        shown: false,
+        onShow: () {},
+        accessController: _access,
+        accessFormKey: _forms.last,
+        onShowAccess: (_) {},
+        onTrustCertificate: () {},
+      ),
+    ),
+  );
+}
 
 Future<List<Override>> _overrides() async {
-  await startEmbyWorld(_jellyfinAnswersAsEmby);
+  await startEmbyWorld(_household);
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
   return [
@@ -128,22 +239,70 @@ void main() {
         ),
         width: 390,
         height: 1340,
-        act: (tester, scene) async {
-          final test = find.descendant(
-            of: scene,
-            matching: find.text('Test connection'),
-          );
-          await tester.ensureVisible(test);
-          await tester.pump(const Duration(milliseconds: 400));
-          await tester.tap(test);
-          // The fake server answers on the real event loop: give it the time.
-          for (var i = 0; i < 10; i++) {
-            await tester.runAsync(
-              () => Future<void>.delayed(const Duration(milliseconds: 50)),
-            );
-            await tester.pump(const Duration(milliseconds: 100));
-          }
-        },
+        act: (tester, scene) => _ask(tester, scene, 'Test connection'),
+      ),
+      CatalogScene(
+        'ServiceSettingsScreen · an address at home with no scheme, whose port '
+        'answers in plain http · Use http, the amber remedy, puts the address '
+        'over http and tests it again',
+        (_) => const EmbyWorldScope(
+          child: ServiceSettingsScreen(
+            service: ServiceKey.radarr,
+            instanceId: WorldIds.radarr4k,
+          ),
+        ),
+        width: 390,
+        height: 1240,
+        id: 'form-plain-http',
+        act: (tester, scene) => _ask(
+          tester,
+          scene,
+          'Test connection',
+          address: 'nas.home.arpa:7879',
+        ),
+      ),
+      CatalogScene(
+        'ServiceSettingsScreen · a Seerr whose first setup nobody finished · '
+        'said as that, never as a wrong key; Open Seerr, the amber remedy, '
+        'opens its own pages',
+        (_) => const EmbyWorldScope(
+          child: ServiceSettingsScreen(
+            service: ServiceKey.seerr,
+            instanceId: WorldIds.seerr,
+          ),
+        ),
+        width: 390,
+        height: 1700,
+        id: 'form-seerr-first-setup',
+        act: (tester, scene) => _ask(tester, scene, 'Test connection'),
+      ),
+      CatalogScene(
+        'OnboardingWalk · the first run at the same Radarr: the outcome card '
+        'says http works at home, with Use http in it',
+        (_) => const _WalkStep(
+          ServiceKey.radarr,
+          '192.168.1.20:7878',
+          ServiceFailureReason.plainHttp,
+        ),
+        width: 390,
+        height: 844,
+        id: 'walk-plain-http',
+      ),
+      CatalogScene(
+        'RequesterSignInScreen · an address at home whose port answers in '
+        'plain http · Use http, and nothing about a secure connection that '
+        'did not open',
+        (_) => EmbyWorldScope(
+          child: RequesterSignInScreen(
+            certificateProber: (_, {pinnedFingerprint = ''}) async =>
+                const PlainHttpPort(),
+          ),
+        ),
+        width: 390,
+        height: 560,
+        id: 'requester-plain-http',
+        act: (tester, scene) =>
+            _ask(tester, scene, 'Continue', address: 'nas.home.arpa:5056'),
       ),
       CatalogScene(
         'ServiceSettingsScreen · a Tailscale address at home and no address '

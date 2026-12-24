@@ -153,6 +153,7 @@ class DelugeAddReport {
       ServiceFailureReason.addressRefused ||
       ServiceFailureReason.secretUnread ||
       ServiceFailureReason.sessionEnded ||
+      ServiceFailureReason.setupUnfinished ||
       ServiceFailureReason.csrfRefused ||
       ServiceFailureReason.onlyAtHome ||
       ServiceFailureReason.notFound ||

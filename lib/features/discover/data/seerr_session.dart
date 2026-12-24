@@ -590,6 +590,24 @@ class SeerrSessionEnded
   String toString() => 'SeerrSessionEnded';
 }
 
+/// A Seerr whose first setup nobody finished: it refuses every key, the right
+/// one included, because the user a key acts as does not exist yet.
+/// [ServiceFailureReason.setupUnfinished].
+class SeerrNotSetUp
+    implements Exception, HasFailureReason, HasPermissionRefusal {
+  const SeerrNotSetUp();
+
+  @override
+  ServiceFailureReason get reason => ServiceFailureReason.setupUnfinished;
+
+  /// Nobody's permission: there is no user to hold one.
+  @override
+  bool get isPermissionRefusal => false;
+
+  @override
+  String toString() => 'SeerrNotSetUp';
+}
+
 /// A write Seerr's CSRF protection refused twice, the second time with the
 /// token it had just handed out. [ServiceFailureReason.csrfRefused].
 class SeerrCsrfRefused

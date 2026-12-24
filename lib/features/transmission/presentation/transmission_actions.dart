@@ -144,6 +144,7 @@ class TransmissionAddReport {
         // Seerr's own two: never Transmission's, refused before anything
         // reached the daemon if they ever were.
         ServiceFailureReason.sessionEnded ||
+        ServiceFailureReason.setupUnfinished ||
         ServiceFailureReason.csrfRefused ||
         // Away from the only network that reaches the daemon: never sent.
         ServiceFailureReason.onlyAtHome ||

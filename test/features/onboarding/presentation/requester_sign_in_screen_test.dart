@@ -588,6 +588,28 @@ void main() {
       await harness.unmount(tester);
     });
 
+    testWidgets('at home, a Seerr that answers in plain http is one tap away', (
+      tester,
+    ) async {
+      final (harness, _, _) = await _atSignIn(tester, Profiles.p2);
+      harness.network.behave(WorldIds.seerr, ConnectionBehaviour.plainHttpPort);
+      final typed = WorldHosts.seerr.replaceFirst(RegExp('^https?://'), '');
+
+      await tester.enterText(_address(), typed);
+      await _tap(tester, harness, find.text('Continue'));
+
+      expect(find.text('Seerr answers at http:// here'), findsOneWidget);
+      expect(find.text('Check the address'), findsNothing);
+
+      harness.network.behave(WorldIds.seerr, ConnectionBehaviour.answers);
+      await _tap(tester, harness, find.text('Use http'));
+
+      expect(find.text('Seerr answers at http:// here'), findsNothing);
+      expect(find.textContaining('Sign in with'), findsWidgets);
+
+      await harness.unmount(tester);
+    });
+
     testWidgets('with none to show, the secure connection did not open: '
         'amber, and the address to check', (tester) async {
       final (harness, _, _) = await _atSignIn(tester, Profiles.p2);
