@@ -137,6 +137,10 @@ class NpmClient {
       accessHeaders: accessHeaders,
       onlyAtHome: onlyAtHome,
     );
+    // Every change to a host makes NPM reload the nginx its own interface is
+    // served by, which closes the connections it holds. The next request sent
+    // down one of them ends with no answer, and reads as a server that is off.
+    _dio.options.persistentConnection = false;
   }
 
   final String baseUrl;
