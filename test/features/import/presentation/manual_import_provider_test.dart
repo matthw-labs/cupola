@@ -989,6 +989,104 @@ void main() {
     });
   });
 
+  group('a send whose answer never came', () {
+    const path = '/downloads/Inception.mkv';
+    Map<String, dynamic> held(int id, {String file = path}) => {
+      'id': id,
+      'name': 'ManualImport',
+      'status': 'started',
+      'body': {
+        'files': [
+          {'path': file},
+        ],
+      },
+    };
+
+    FakeApiClient silent() => FakeApiClient()
+      ..postException = DioException(
+        requestOptions: RequestOptions(path: '/api/v3/command'),
+        type: DioExceptionType.receiveTimeout,
+      );
+
+    ProviderContainer ready(FakeApiClient client) {
+      final container = _container(client: client);
+      container.read(manualImportFlowProvider.notifier).state = container
+          .read(manualImportFlowProvider)
+          .copyWith(
+            service: ServiceKey.radarr,
+            items: [_radarrItem(movieId: 1, path: path)],
+            selectedPaths: {path},
+          );
+      addTearDown(container.dispose);
+      return container;
+    }
+
+    test('is the import the service holds for the same files', () async {
+      final client = silent()
+        ..getResponseData = [
+          {'id': 90, 'name': 'RssSync', 'status': 'started', 'body': {}},
+          held(91, file: '/downloads/other.mkv'),
+          held(92),
+        ];
+      final container = ready(client);
+
+      final command = await container
+          .read(manualImportFlowProvider.notifier)
+          .confirmImport();
+
+      expect(client.lastGetPath, '/api/v3/command');
+      expect(command?.id, 92);
+      final state = container.read(manualImportFlowProvider);
+      expect(state.error, isNull);
+      expect(state.blockedPaths, {path});
+    });
+
+    test('is an error when the service holds none', () async {
+      final client = silent()..getResponseData = <dynamic>[];
+      final container = ready(client);
+
+      expect(
+        await container.read(manualImportFlowProvider.notifier).confirmImport(),
+        isNull,
+      );
+      expect(container.read(manualImportFlowProvider).error, isNotNull);
+    });
+
+    test('is looked for before it is sent again, when the read failed '
+        'too', () async {
+      final client = silent()..getException = Exception('offline');
+      final container = ready(client);
+      final notifier = container.read(manualImportFlowProvider.notifier);
+      await notifier.confirmImport();
+      expect(client.postCallCount, 1);
+
+      // Still away: nothing is sent blind.
+      await notifier.confirmImport();
+      expect(client.postCallCount, 1);
+
+      client
+        ..getException = null
+        ..getResponseData = [held(92)];
+      expect((await notifier.confirmImport())?.id, 92);
+      expect(client.postCallCount, 1);
+    });
+
+    test('a refusal is not looked for', () async {
+      final client = FakeApiClient()
+        ..postException = DioException(
+          requestOptions: RequestOptions(path: '/api/v3/command'),
+          response: Response<dynamic>(
+            requestOptions: RequestOptions(path: '/api/v3/command'),
+            statusCode: 401,
+          ),
+          type: DioExceptionType.badResponse,
+        );
+      final container = ready(client);
+      await container.read(manualImportFlowProvider.notifier).confirmImport();
+      expect(client.getCallCount, 0);
+    });
+  });
+
   group('the sample file', () {
     test('is listed and matched, and is never preselected', () async {
       final client = FakeApiClient();
@@ -1289,6 +1387,35 @@ void main() {
         container.read(manualImportFlowProvider).command?.status,
         'started',
       );
+    });
+
+    test('a retry nobody answered is never the command that failed', () async {
+      final client = FakeApiClient()
+        ..postException = DioException(
+          requestOptions: RequestOptions(path: '/api/v3/command'),
+          type: DioExceptionType.receiveTimeout,
+        )
+        ..getResponseData = [
+          {
+            'id': 77,
+            'name': 'ManualImport',
+            'status': 'failed',
+            'body': {
+              'files': [
+                {'path': '/downloads/a.mkv'},
+                {'path': '/downloads/b.mkv'},
+              ],
+            },
+          },
+        ];
+      final container = failed(client);
+      addTearDown(container.dispose);
+
+      expect(
+        await container.read(manualImportFlowProvider.notifier).retryImport(),
+        isNull,
+      );
+      expect(container.read(manualImportFlowProvider).error, isNotNull);
     });
 
     test('is refused while the command is still alive', () async {

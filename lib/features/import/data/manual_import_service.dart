@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart'
     show CancelToken, DioException, DioExceptionType, ListFormat, ListParam;
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/api/api_client.dart';
@@ -565,6 +566,41 @@ class ManualImportService {
       receiveTimeout: kSlowScanReceiveTimeout,
     );
     return jsonObjects(response.data, ManualImportItem.fromJson);
+  }
+
+  /// The newest manual import of exactly [paths] the service holds, queued,
+  /// running or just ended, or null when it holds none. [after] is the id of a
+  /// command already known, which is never the answer.
+  ///
+  /// For a [startManualImport] whose reply never arrived. The service hands
+  /// back the import it is still running when the same files are sent again,
+  /// but once that has ended a second send runs a second time. It lists an
+  /// ended command for about five minutes.
+  Future<ManualImportCommandStatus?> findManualImport(
+    Set<String> paths, {
+    int after = 0,
+  }) async {
+    final response = await client.get('$_prefix/command');
+    final data = response.data;
+    if (data is! List) {
+      throw const FormatException('The command answer is not a list');
+    }
+    ManualImportCommandStatus? newest;
+    for (final raw in data) {
+      final row = mapOrNull(raw);
+      if (row == null || stringOrNull(row['name']) != 'ManualImport') continue;
+      final files = mapOrNull(row['body'])?['files'];
+      if (files is! List) continue;
+      final sent = {
+        for (final file in files) ?stringOrNull(mapOrNull(file)?['path']),
+      };
+      if (!setEquals(sent, paths)) continue;
+      final command = ManualImportCommandStatus.fromJson(row);
+      if (command.id > after && command.id > (newest?.id ?? 0)) {
+        newest = command;
+      }
+    }
+    return newest;
   }
 
   Future<ManualImportCommandStatus> getCommand(int commandId) async {
