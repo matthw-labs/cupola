@@ -510,6 +510,7 @@ final pveSdnAddresses = PveCollection(
   plural: 'addresses',
   path: '/cluster/sdn/ipams/{ipam}/status',
   idKey: 'ip',
+  alsoBy: const ['zone', 'vnet'],
   item: '/cluster/sdn/vnets/{vnet}/ips',
   create: '/cluster/sdn/vnets/{vnet}/ips',
   readsItem: false,
@@ -847,7 +848,9 @@ final pveSdnPrefixLists = PveCollection(
       plural: 'entries',
       path: '/cluster/sdn/prefix-lists/{id}/entries',
       idKey: 'seq',
-      item: '/cluster/sdn/prefix-lists/{id}/entries/{seq}',
+      // Its position can be changed, and the path says the one it had.
+      item: '/cluster/sdn/prefix-lists/{id}/entries/{url_seq}',
+      scopeOf: (row) => {'url_seq': '${row['seq']}'},
       name: (row) => '${row['prefix']}',
       detail: (row) => [
         row['action'] == 'permit' ? 'Permit' : 'Deny',
@@ -893,6 +896,7 @@ final pveSdnRouteMaps = PveCollection(
   about: 'Which routes a controller takes and gives, and how it changes them.',
   path: '/cluster/sdn/route-maps/entries',
   idKey: 'order',
+  alsoBy: const ['route-map-id'],
   item: '/cluster/sdn/route-maps/entries/{route-map-id}/entry/{order}',
   query: pveSdnPending,
   adapt: _withPending,

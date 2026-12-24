@@ -173,8 +173,12 @@ class PveFormPageState extends ConsumerState<PveFormPage> {
             (_values[field.id] ?? '').isNotEmpty) {
           continue;
         }
+        if (source.waitsFor.any((name) => (names[name] ?? '').isEmpty)) {
+          continue;
+        }
         final path = pvePath(source.path, names);
-        if (path == null || !_asked.add('${field.id} $path')) continue;
+        final asked = source.filledFrom(names).parameters;
+        if (!_asked.add('${field.id} $path $asked')) continue;
         final List<PveOption> options;
         try {
           options = await loadPveSource(client, source, names);
@@ -364,13 +368,19 @@ class PveFormPageState extends ConsumerState<PveFormPage> {
     final body = _creating
         ? pveCreateBody(form: form, values: _values, type: _type)
         : pveSaveBody(form: form, row: _row, values: _values, type: _type);
-    final said = {...names, for (final e in body.entries) e.key: '${e.value}'};
+    final said = {
+      ...names,
+      for (final e in body.entries) e.key: '${e.value}',
+      // What is edited stays where it is, whatever the form calls it now.
+      if (!_creating) ...widget.scope,
+    };
     final path = pvePath(widget.path, said);
     if (path == null) {
       throw StateError('${widget.title} is missing a name of ${widget.path}');
     }
     final whole = pveBodyFor(widget.path, {
-      ...pveFilled(widget.fixed, said),
+      // The thing's own names first: a rename says the old one here.
+      ...pveFilled(widget.fixed, {...said, ...widget.scope}),
       ...body,
     });
 
@@ -897,7 +907,10 @@ class _TextControlState extends State<_TextControl> {
         maxLines: multiline ? 10 : 1,
         style: machine ? Theme.of(context).textTheme.bodyMedium!.mono : null,
         keyboardType: number != null
-            ? TextInputType.numberWithOptions(decimal: number.decimal)
+            ? TextInputType.numberWithOptions(
+                decimal: number.decimal,
+                signed: number.isSigned,
+              )
             : multiline
             ? TextInputType.multiline
             : switch (kind) {
@@ -908,8 +921,17 @@ class _TextControlState extends State<_TextControl> {
         inputFormatters: number == null
             ? null
             : [
+                // A phone set to a language that writes 1,5 has no point key.
+                if (number.decimal)
+                  TextInputFormatter.withFunction(
+                    (_, typed) =>
+                        typed.copyWith(text: typed.text.replaceAll(',', '.')),
+                  ),
                 FilteringTextInputFormatter.allow(
-                  RegExp(number.decimal ? r'[\d.]' : r'\d'),
+                  RegExp(
+                    '[\\d${number.decimal ? '.' : ''}'
+                    '${number.isSigned ? r'\-' : ''}]',
+                  ),
                 ),
               ],
         textCapitalization: prose
@@ -1148,6 +1170,7 @@ Future<List<PveOption>> loadPveSource(
 ) async {
   final path = pvePath(source.path, names);
   if (path == null) return const [];
+  final asked = source.filledFrom(names);
   final rows = <PveRow>[];
   if (source.volumes case final content?) {
     for (final storage in await client.rows(
@@ -1166,7 +1189,7 @@ Future<List<PveOption>> loadPveSource(
       }
     }
   } else {
-    rows.addAll(pveRows(await client.read(path, query: source.parameters)));
+    rows.addAll(pveRows(await client.read(path, query: asked.parameters)));
   }
-  return pveOptionsOf(source, rows);
+  return pveOptionsOf(asked, rows);
 }

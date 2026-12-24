@@ -13,16 +13,6 @@ PveSource pveStoragesFor(String content, {String node = '{node}'}) => PveSource(
   parameters: {'content': content, 'enabled': '1'},
 );
 
-/// Every storage of the datacenter that keeps one kind of content.
-PveSource pveAnyStorageFor(String content) => PveSource(
-  '/storage',
-  value: 'storage',
-  detail: 'type',
-  where: {
-    'content': [content],
-  },
-);
-
 const pveBridges = PveSource(
   '/nodes/{node}/network',
   value: 'iface',

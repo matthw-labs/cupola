@@ -65,6 +65,7 @@ List<PveOption> pveOptionsOf(
 }
 
 bool _wanted(PveSource source, Map<String, dynamic> row) =>
+    !source.except.contains('${row[source.value]}') &&
     source.where.entries.every((entry) {
       final held = '${row[entry.key] ?? ''}'.split(',');
       return entry.value.any(held.contains);

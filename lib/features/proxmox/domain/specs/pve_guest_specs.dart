@@ -2268,6 +2268,8 @@ PveCommand pveCloneCommand(PveGuestKind kind, {bool template = false}) =>
                 '/nodes/{node}/{kind}/{vmid}/snapshot',
                 value: 'name',
                 detail: 'description',
+                // The guest as it is, which Proxmox lists among them.
+                except: ['current'],
               ),
             ),
           ]),
@@ -2768,7 +2770,7 @@ PveCommand pveRestoreCommand(PveGuestKind kind, {required bool over}) =>
           'ostemplate': '{volid}',
           'restore': true,
         },
-        if (over) 'force': true,
+        if (over) ...{'vmid': '{vmid}', 'force': true},
       },
       care: over ? PveCare.typed : PveCare.none,
       warning: over
@@ -2795,6 +2797,9 @@ PveCommand pveRestoreCommand(PveGuestKind kind, {required bool over}) =>
               source: pveStoragesFor(
                 kind == PveGuestKind.vm ? 'images' : 'rootdir',
               ),
+              // For a container left without one Proxmox takes `local`, which
+              // seldom takes disks, and never the ones it had.
+              required: kind == PveGuestKind.container,
               unset: 'The ones in the backup',
             ),
             PveFlag(

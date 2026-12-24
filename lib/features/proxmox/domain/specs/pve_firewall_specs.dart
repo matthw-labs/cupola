@@ -100,7 +100,8 @@ class PveFirewall {
           empty: 'No aliases.',
           form: const PveForm(
             clear: PveClear.empty,
-            always: ['cidr'],
+            // Proxmox writes the alias again whole: a comment left out goes.
+            always: ['cidr', 'comment'],
             sections: [
               PveSection('Alias', [
                 PveText('name', 'Name', required: true, on: PveOn.create),
@@ -191,7 +192,9 @@ class PveFirewall {
         label: 'Rename $noun',
         verb: from == null ? 'PUT' : 'POST',
         path: path,
-        body: from == null ? const {'cidr': '{cidr}'} : {'rename': '{$from}'},
+        body: from == null
+            ? const {'cidr': '{cidr}', 'comment': '{comment}'}
+            : {'rename': '{$from}'},
         need: need,
         done: 'Renamed',
         form: PveForm(

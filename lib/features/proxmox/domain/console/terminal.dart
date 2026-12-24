@@ -230,7 +230,13 @@ class Terminal {
   void resize(int columns, int rows) {
     if (columns == this.columns && rows == this.rows) return;
     if (columns < 1 || rows < 1) return;
-    for (final screen in [_main, ?_second]) {
+    // Under a program that took the whole screen, the shell's cursor is the
+    // one it left.
+    final screens = [
+      (_main, _second == null ? _pen.row : _savedMain?.row ?? this.rows - 1),
+      if (_second case final second?) (second, _pen.row),
+    ];
+    for (final (screen, cursor) in screens) {
       final taller = rows - this.rows;
       if (taller > 0) {
         // Lines that scrolled away do not come back: the program is told the
@@ -238,7 +244,7 @@ class Terminal {
         screen.addAll([for (var i = 0; i < taller; i++) TerminalLine(columns)]);
       } else {
         // The empty lines under the cursor go first.
-        var spare = math.min(-taller, this.rows - 1 - _pen.row);
+        var spare = math.min(-taller, this.rows - 1 - cursor);
         while (spare-- > 0) {
           screen.removeLast();
         }
@@ -253,13 +259,15 @@ class Terminal {
     _top = 0;
     _bottom = rows - 1;
     _tabs = _everyEighth();
-    if (rows < wasFrom) {
-      final lost = wasFrom - rows - (wasFrom - 1 - _pen.row);
-      if (lost > 0) _pen.row -= lost;
+    for (final pen in [_pen, ?_savedMain]) {
+      if (rows < wasFrom) {
+        final lost = wasFrom - rows - (wasFrom - 1 - pen.row);
+        if (lost > 0) pen.row -= lost;
+      }
+      pen
+        ..row = pen.row.clamp(0, rows - 1)
+        ..column = math.min(pen.column, columns - 1);
     }
-    _pen
-      ..row = _pen.row.clamp(0, rows - 1)
-      ..column = math.min(_pen.column, columns - 1);
     _saved
       ..row = math.min(_saved.row, rows - 1)
       ..column = math.min(_saved.column, columns - 1);

@@ -1331,6 +1331,7 @@ final pveNotificationTargets = PveCollection(
           'secret',
           'Secrets',
           list: true,
+          readsBack: false,
           types: ['webhook'],
           hint: 'token=…',
           help:
@@ -1463,12 +1464,6 @@ final pveNotificationMatchers = PveCollection(
 );
 
 // ─── CPU models ─────────────────────────────────────────────────────────────
-
-const pveCpuModels = PveSource(
-  '/nodes/{node}/capabilities/qemu/cpu',
-  value: 'name',
-  detail: 'vendor',
-);
 
 final pveCustomCpuModels = PveCollection(
   title: 'CPU models',

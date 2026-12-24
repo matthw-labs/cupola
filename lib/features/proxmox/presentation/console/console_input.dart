@@ -152,6 +152,16 @@ class ConsoleInput extends ChangeNotifier {
       onKey(special, held);
       return KeyEventResult.handled;
     }
+    // Windows says AltGr as Control and the right Alt together. What it writes
+    // (the @ of an Italian keyboard) comes as text, and is not a shortcut.
+    if (defaultTargetPlatform == TargetPlatform.windows &&
+        keyboard.physicalKeysPressed.containsAll(const [
+          PhysicalKeyboardKey.controlLeft,
+          PhysicalKeyboardKey.altRight,
+        ]) &&
+        (event.character?.codeUnitAt(0) ?? 0) > 0x20) {
+      return KeyEventResult.ignored;
+    }
     final letter = event.logicalKey.keyLabel;
     final isMac =
         defaultTargetPlatform == TargetPlatform.macOS ||

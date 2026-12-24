@@ -1086,9 +1086,13 @@ class _Call {
   };
 
   NetworkReply _createGuest(String node, {required bool isVm}) {
-    final vmid = int.tryParse(sent['vmid'] ?? '') ?? house.nextId;
-    if (house.guest(vmid) != null) {
-      return refuse(500, 'unable to create VM $vmid - it already exists');
+    final vmid = int.tryParse(sent['vmid'] ?? '');
+    if (vmid == null) return refuse(400, 'Parameter verification failed.');
+    if (house.guest(vmid) case final held?) {
+      if (sent['force'] != '1') {
+        return refuse(500, 'unable to create VM $vmid - it already exists');
+      }
+      house.guests.remove(held);
     }
     final config = <String, Object?>{
       for (final entry in sent.entries)

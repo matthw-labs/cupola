@@ -36,6 +36,9 @@ class _PveTaskHistoryPageState extends ConsumerState<PveTaskHistoryPage> {
   var _limit = _step;
   var _onlyFailed = false;
 
+  /// What is on the page while an older stretch is read.
+  List<PveTask>? _last;
+
   @override
   Widget build(BuildContext context) {
     final query = PveQuery('/nodes/${widget.node}/tasks', {
@@ -46,8 +49,10 @@ class _PveTaskHistoryPageState extends ConsumerState<PveTaskHistoryPage> {
     });
     final read = ref.watch(pveReadProvider(query));
     final tasks = read.hasValue
-        ? [for (final row in mapRows(read.value)) ?PveTask.fromJson(row)]
-        : null;
+        ? _last = [
+            for (final row in mapRows(read.value)) ?PveTask.fromJson(row),
+          ]
+        : _last;
     final reading = ref.watch(pveReadingProvider).value;
     return PvePushedPage(
       title: 'Tasks',
@@ -62,6 +67,7 @@ class _PveTaskHistoryPageState extends ConsumerState<PveTaskHistoryPage> {
           onSelected: (failed) => setState(() {
             _onlyFailed = failed;
             _limit = _step;
+            _last = null;
           }),
         ),
         const SizedBox(height: AppSpacing.l),

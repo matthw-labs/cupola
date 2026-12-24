@@ -143,6 +143,7 @@ final class PveText extends PveField {
     this.pattern,
     this.patternWords,
     this.unsetWords,
+    this.readsBack = true,
   });
 
   final PveTextKind kind;
@@ -159,6 +160,10 @@ final class PveText extends PveField {
 
   /// What stands when nothing is set, such as `Anywhere`.
   final String? unsetWords;
+
+  /// Whether Proxmox gives back what was written: of some it says the name
+  /// alone.
+  final bool readsBack;
 
   bool get multiline =>
       list || kind == PveTextKind.notes || kind == PveTextKind.block;
@@ -214,6 +219,9 @@ final class PveNumber extends PveField {
 
   /// A read whose answer a new thing starts from: the next free ID.
   final String? suggest;
+
+  /// Whether it goes below zero.
+  bool get isSigned => (min ?? 0) < 0;
 
   @override
   String? problem(String? value) {
@@ -337,6 +345,7 @@ class PveSource {
     this.label,
     this.detail,
     this.where = const {},
+    this.except = const [],
     this.parameters = const {},
     this.volumes,
   });
@@ -349,6 +358,7 @@ class PveSource {
       label = null,
       detail = 'size',
       where = const {},
+      except = const [],
       parameters = const {},
       volumes = content;
 
@@ -361,15 +371,39 @@ class PveSource {
   final String? label;
   final String? detail;
 
-  /// The rows to offer: the ones whose key says one of these.
+  /// The rows to offer: the ones whose key says one of these. As in
+  /// [parameters], a name in braces is one of the form's own values.
   final Map<String, List<String>> where;
+
+  /// The values that are listed and cannot be chosen.
+  final List<String> except;
   final Map<String, String> parameters;
 
   /// The content to list across storages, when that is what this is.
   final String? volumes;
 
-  /// The ids the path waits for.
-  Iterable<String> get waitsFor => pvePathNames(path);
+  /// The ids it waits for before it can be asked.
+  Iterable<String> get waitsFor =>
+      [path, ...parameters.values].expand(pvePathNames);
+
+  /// This source with the names in braces of what it asks and of the rows it
+  /// keeps taken from [names].
+  PveSource filledFrom(Map<String, String?> names) => PveSource(
+    path,
+    value: value,
+    label: label,
+    detail: detail,
+    where: {
+      for (final MapEntry(:key, value: said) in where.entries)
+        key: [for (final one in said) _filled(one, names)],
+    },
+    except: except,
+    parameters: {
+      for (final MapEntry(:key, value: said) in parameters.entries)
+        key: _filled(said, names),
+    },
+    volumes: volumes,
+  );
 }
 
 final class PveChoice extends PveField {
@@ -619,7 +653,12 @@ Map<String, Object?> pveCreateBody({
     }
   }
   for (final MapEntry(:key, :value) in properties.entries) {
-    if (_stands(key, value)) body[key] = pvePropertyText(key, value);
+    // A disk that is not there yet has no volume to start with: the form's
+    // own last word puts it there.
+    if (_stands(key, value) ||
+        form.compose != null && _made.contains(pveSettingFamily(key))) {
+      body[key] = pvePropertyText(key, value);
+    }
   }
   return form.compose?.call(body, {...values, ':type': type}, creating: true) ??
       body;
@@ -725,6 +764,18 @@ const _needsLead = {
   'wakeonlan',
 };
 
+/// The disks a form can ask for, whose volume Proxmox makes.
+const _made = {
+  'efidisk',
+  'ide',
+  'mp',
+  'rootfs',
+  'sata',
+  'scsi',
+  'tpmstate',
+  'virtio',
+};
+
 Object _wire(PveField field, String value) => field is PveText && field.list
     ? [
         for (final line in value.split('\n'))
@@ -746,13 +797,26 @@ Map<String, String?> pveKept({
   for (final change in sent)
     if (!_unreadable(change.field) &&
         change.field.settled(readBack[change.field.id]) !=
-            change.field.settled(change.after))
+            change.field.settled(_asSent(change.field, change.after)))
       change.field.id: readBack[change.field.id],
 };
 
-/// What is never read back, so its silence says nothing.
+/// [value] as it was sent, which is what comes back: without the spaces around
+/// it, without the empty lines of a list.
+String? _asSent(PveField field, String? value) => value == null
+    ? null
+    : field.part != null
+    ? _part(value)
+    : switch (_wire(field, value)) {
+        final List<String> lines => lines.join('\n'),
+        final other => '$other',
+      };
+
+/// What is never read back as it was written, so what it says then is no
+/// answer.
 bool _unreadable(PveField field) =>
-    field.isLocal || field is PveText && field.kind == PveTextKind.secret;
+    field.isLocal ||
+    field is PveText && (field.kind == PveTextKind.secret || !field.readsBack);
 
 /// What the review says under the changes, each sentence once.
 List<String> pveConsequences(List<PveChange> changes) => [
@@ -789,19 +853,30 @@ Map<String, Object?> pveBodyFor(String template, Map<String, Object?> body) {
   };
 }
 
-/// [body] with the values in braces of its keys and texts filled in.
+/// [body] with the values in braces of its keys and texts filled in. A
+/// parameter that is only a name nobody gave is left out: a comment that is
+/// not there, never the braces.
 Map<String, Object?> pveFilled(
   Map<String, Object?> body,
   Map<String, String?> values,
-) {
-  String fill(String text) => text.replaceAllMapped(
-    _pathName,
-    (match) => values[match.group(1)!] ?? match.group(0)!,
-  );
-  return {
-    for (final MapEntry(:key, :value) in body.entries)
-      fill(key): value is String ? fill(value) : value,
-  };
+) => {
+  for (final MapEntry(:key, :value) in body.entries)
+    if (value is! String || !_isMissing(value, values))
+      _filled(key, values): value is String ? _filled(value, values) : value,
+};
+
+String _filled(String text, Map<String, String?> values) =>
+    text.replaceAllMapped(
+      _pathName,
+      (match) => values[match.group(1)!] ?? match.group(0)!,
+    );
+
+/// Whether [text] is one name in braces and [values] has nothing for it.
+bool _isMissing(String text, Map<String, String?> values) {
+  final match = _pathName.matchAsPrefix(text);
+  return match != null &&
+      match.end == text.length &&
+      values[match.group(1)!] == null;
 }
 
 /// The rows of a read, whatever shape it came in: a list of maps, a list of

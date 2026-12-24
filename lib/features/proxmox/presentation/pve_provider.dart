@@ -30,7 +30,10 @@ class PveControlSetting extends Notifier<PveControl> {
 
   final String connectionId;
 
-  static String _key(String connectionId) => 'proxmox_control_$connectionId';
+  static String _key(String connectionId) => ServiceInstance(
+    id: connectionId,
+    service: ServiceKey.proxmox,
+  ).controlStorageKey;
 
   /// What the preferences hold when [connection] may go as far as [control]:
   /// for the demo, whose connections nobody was there to allow.

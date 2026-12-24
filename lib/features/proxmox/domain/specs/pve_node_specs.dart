@@ -776,6 +776,7 @@ final pveThinPools = PveCollection(
   noun: 'thin pool',
   path: '/nodes/{node}/disks/lvmthin',
   idKey: 'lv',
+  alsoBy: const ['vg'],
   item: '/nodes/{node}/disks/lvmthin/{lv}',
   deleteBody: const {'volume-group': '{vg}'},
   name: (row) => '${row['lv']}',

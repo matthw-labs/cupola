@@ -138,6 +138,7 @@ final class PveCollection extends PveEntry {
     required this.path,
     required this.idKey,
     required this.name,
+    this.alsoBy = const [],
     this.plural,
     this.about,
     this.item,
@@ -190,6 +191,10 @@ final class PveCollection extends PveEntry {
 
   /// The key of a row that names it in a path.
   final String idKey;
+
+  /// The other keys that tell one row from another, where [idKey] does not do
+  /// it alone: a path has as many permissions as it was given.
+  final List<String> alsoBy;
 
   /// The path of one row. `$path/{idKey}` unless said otherwise.
   final String? item;
@@ -266,6 +271,10 @@ final class PveCollection extends PveEntry {
     for (final row in parse?.call(body) ?? pveRows(body))
       adapt?.call(row) ?? row,
   ];
+
+  /// Whether the two are the same thing, read at two moments.
+  bool isSame(PveRow a, PveRow b) =>
+      [idKey, ...alsoBy].every((key) => '${a[key]}' == '${b[key]}');
 
   String get many => plural ?? '${noun}s';
   String get itemPath => item ?? '$path/{$idKey}';
