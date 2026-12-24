@@ -369,4 +369,54 @@ void main() {
       });
     });
   });
+
+  test('two season switches in a row both stay', () async {
+    final client = _SlowSeries();
+    final service = SonarrService(client);
+    await Future.wait([
+      service.setSeasonMonitored(7, 1, monitored: false),
+      service.setSeasonMonitored(7, 2, monitored: false),
+    ]);
+    expect(client.monitored, {1: false, 2: false});
+  });
+}
+
+/// A Sonarr that takes a moment to answer, and holds what it was last sent.
+class _SlowSeries extends FakeApiClient {
+  Map<int, bool> monitored = {1: true, 2: true};
+
+  @override
+  Future<Response<dynamic>> get(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+    CancelToken? cancelToken,
+    Duration? receiveTimeout,
+  }) async {
+    await Future<void>.delayed(Duration.zero);
+    return Response(
+      requestOptions: RequestOptions(path: path),
+      data: <String, dynamic>{
+        'id': 7,
+        'seasons': [
+          for (final MapEntry(:key, :value) in monitored.entries)
+            {'seasonNumber': key, 'monitored': value},
+        ],
+      },
+    );
+  }
+
+  @override
+  Future<Response<dynamic>> put(
+    String path, {
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+    Duration? receiveTimeout,
+  }) async {
+    await Future<void>.delayed(Duration.zero);
+    monitored = {
+      for (final season in (data as Map)['seasons'] as List)
+        (season as Map)['seasonNumber'] as int: season['monitored'] as bool,
+    };
+    return Response(requestOptions: RequestOptions(path: path));
+  }
 }

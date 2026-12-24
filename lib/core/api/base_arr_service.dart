@@ -704,25 +704,6 @@ mixin ArrActivityMixin {
     return _recordsOf(response.data, fromJson);
   }
 
-  /// Fetches a single item by id, or null if it cannot be read.
-  ///
-  /// Deliberately not routed through `Isolate.run`: one object costs less to
-  /// map here than to ship across a port.
-  Future<T?> fetchItem<T>(
-    String endpoint,
-    int id,
-    T Function(Map<String, dynamic>) fromJson,
-  ) async {
-    try {
-      final response = await client.get(
-        '/api/${config.apiVersion}/$endpoint/$id',
-      );
-      return fromJson(response.data as Map<String, dynamic>);
-    } catch (_) {
-      return null;
-    }
-  }
-
   /// Fetches a single item by id, letting a failure reach the caller: a page
   /// built on the record says why it could not be read, and a record that is
   /// gone (404) is a failure like any other rather than an empty page.
@@ -936,51 +917,58 @@ mixin ArrActivityMixin {
     String resourcePath,
     int itemId,
     int qualityProfileId,
-  ) async {
-    final response = await client.get(
-      '/api/${config.apiVersion}/$resourcePath/$itemId',
-    );
-    final item = response.data as Map<String, dynamic>;
-    item['qualityProfileId'] = qualityProfileId;
-    await client.put(
-      '/api/${config.apiVersion}/$resourcePath/$itemId',
-      data: item,
-    );
-  }
-
-  /// Sets [fields] on an item, read whole first and put back whole: the
-  /// \*arr replace the record they are sent.
-  Future<void> updateItemFields(
-    String resourcePath,
-    int itemId,
-    Map<String, Object?> fields,
-  ) async {
-    final response = await client.get(
-      '/api/${config.apiVersion}/$resourcePath/$itemId',
-    );
-    final item = response.data as Map<String, dynamic>;
-    item.addAll(fields);
-    await client.put(
-      '/api/${config.apiVersion}/$resourcePath/$itemId',
-      data: item,
-    );
-  }
+  ) => updateItemFields(resourcePath, itemId, {
+    'qualityProfileId': qualityProfileId,
+  });
 
   /// Updates an item's monitored state.
   Future<void> updateItemMonitored(
     String resourcePath,
     int itemId,
     bool monitored,
-  ) async {
-    final response = await client.get(
-      '/api/${config.apiVersion}/$resourcePath/$itemId',
-    );
-    final item = response.data as Map<String, dynamic>;
-    item['monitored'] = monitored;
-    await client.put(
-      '/api/${config.apiVersion}/$resourcePath/$itemId',
-      data: item,
-    );
+  ) => updateItemFields(resourcePath, itemId, {'monitored': monitored});
+
+  /// Sets [fields] on an item: see [rewriteItem].
+  Future<void> updateItemFields(
+    String resourcePath,
+    int itemId,
+    Map<String, Object?> fields,
+  ) => rewriteItem(resourcePath, itemId, (item) {
+    for (final MapEntry(:key, :value) in fields.entries) {
+      item[key] = value;
+    }
+  });
+
+  /// The rewrite under way of each item, by its path.
+  final Map<String, Future<void>> _rewrites = {};
+
+  /// Reads an item whole, lets [change] change it and puts it back whole: the
+  /// \*arr replace the record they are sent.
+  ///
+  /// One at a time for each item: a second change read before the first was
+  /// written would put back what the first one changed.
+  Future<void> rewriteItem(
+    String resourcePath,
+    int itemId,
+    void Function(Map<String, dynamic> item) change,
+  ) {
+    final path = '/api/${config.apiVersion}/$resourcePath/$itemId';
+    Future<void> rewrite() async {
+      final response = await client.get(path);
+      final item = response.data as Map<String, dynamic>;
+      change(item);
+      await client.put(path, data: item);
+    }
+
+    final before = _rewrites[path];
+    final write = before == null ? rewrite() : before.then((_) => rewrite());
+    // A write that failed is its caller's to say, and holds nobody back.
+    late final Future<void> settled;
+    settled = write.then((_) {}, onError: (_) {}).whenComplete(() {
+      if (identical(_rewrites[path], settled)) _rewrites.remove(path);
+    });
+    _rewrites[path] = settled;
+    return write;
   }
 
   /// Grabs a specific release for download.

@@ -62,7 +62,7 @@ class RadarrService with ArrActivityMixin {
   /// Fetches a single movie by its Radarr ID, with a failed fetch allowed to
   /// reach the caller.
   ///
-  /// It used to answer `null` for every failure (`fetchItem`), so the detail
+  /// It used to answer `null` for every failure, so the detail
   /// page could not tell a Radarr that did not answer from a film it does not
   /// have: opened with a preloaded film, it drew that film as if Radarr had
   /// just confirmed it; opened cold, it reported the request as not completed

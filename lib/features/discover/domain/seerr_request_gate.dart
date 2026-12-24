@@ -132,6 +132,21 @@ SeerrRequestGate seerrRequestGate(
   return _withCopies(standard, SeerrRequestCopies.none);
 }
 
+/// The seasons of one copy that may still be asked for, the 4K one with
+/// [is4k]: a series whole in HD can be missing every season in 4K.
+List<int> seerrMissingSeasons(
+  Map<String, dynamic>? mediaInfo, {
+  required List<TvSeason> seasons,
+  required SeerrNumbering? numbering,
+  required bool is4k,
+}) => _copyGate(
+  mediaInfo,
+  isMovie: false,
+  seasons: seasons,
+  numbering: numbering,
+  is4k: is4k,
+).missingSeasons;
+
 SeerrRequestGate _withCopies(
   ({SeerrRequestState state, List<int> missingSeasons}) gate,
   SeerrRequestCopies copies,

@@ -117,10 +117,11 @@ class RequestBottomSheet extends ConsumerWidget {
           context,
           failure.message,
           actionLabel: Lexicon.retry,
-          onAction: () => notifier.submitRequest(
-            partialRequests: partialRequests,
-            title: title,
-          ),
+          // Through the sheet again, so what comes of it is said and a request
+          // that was made closes it.
+          onAction: () {
+            if (context.mounted) submit();
+          },
         );
         return;
       }

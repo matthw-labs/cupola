@@ -55,6 +55,10 @@ class _ProwlarrHistoryScreenState extends ConsumerState<ProwlarrHistoryScreen> {
   bool _loadingMore = false;
   Object? _error;
 
+  /// Goes up with every new list, so an answer to the one before it (another
+  /// filter, another connection) is dropped.
+  int _generation = 0;
+
   bool get _hasMore => _total != null && _items.length < _total!;
 
   String get _emptyLabel => switch (_filter) {
@@ -76,15 +80,17 @@ class _ProwlarrHistoryScreenState extends ConsumerState<ProwlarrHistoryScreen> {
   }
 
   Future<void> _reload() async {
+    final generation = ++_generation;
     setState(() {
       _loading = true;
+      _loadingMore = false;
       _error = null;
       _page = 1;
       _total = null;
     });
     try {
       final result = await _readPage(1);
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       setState(() {
         _items
           ..clear()
@@ -93,7 +99,7 @@ class _ProwlarrHistoryScreenState extends ConsumerState<ProwlarrHistoryScreen> {
         _loading = false;
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       setState(() {
         _error = error;
         _loading = false;
@@ -103,6 +109,7 @@ class _ProwlarrHistoryScreenState extends ConsumerState<ProwlarrHistoryScreen> {
 
   Future<void> _loadMore() async {
     if (_loadingMore || !_hasMore) return;
+    final generation = _generation;
     final nextPage = _page + 1;
     setState(() {
       _loadingMore = true;
@@ -110,7 +117,7 @@ class _ProwlarrHistoryScreenState extends ConsumerState<ProwlarrHistoryScreen> {
     });
     try {
       final result = await _readPage(nextPage);
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       setState(() {
         _items.addAll(result.records);
         _page = nextPage;
@@ -118,7 +125,7 @@ class _ProwlarrHistoryScreenState extends ConsumerState<ProwlarrHistoryScreen> {
         _loadingMore = false;
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       setState(() {
         _error = error;
         _loadingMore = false;
@@ -140,6 +147,19 @@ class _ProwlarrHistoryScreenState extends ConsumerState<ProwlarrHistoryScreen> {
     if (!configured) {
       return NotConfiguredPlaceholder.forService(ServiceKey.prowlarr);
     }
+
+    // The rows are of the connection they were read from: nothing of one
+    // stays on the page of another.
+    ref.listen(
+      activeInstanceProvider(
+        ServiceKey.prowlarr,
+      ).select((instance) => instance?.id),
+      (previous, next) {
+        if (previous == null || next == null) return;
+        _items.clear();
+        _reload();
+      },
+    );
 
     if (!_scheduled) {
       _scheduled = true;

@@ -189,11 +189,6 @@ class LidarrService with ArrActivityMixin {
     return fetchAllItemsOrThrow('artist', LidarrArtist.fromJson);
   }
 
-  /// Fetches a single artist by ID, returning a typed model.
-  Future<LidarrArtist?> getArtistById(int artistId) async {
-    return fetchItem('artist', artistId, LidarrArtist.fromJson);
-  }
-
   /// One artist, letting a failure reach the caller: the artist's page says
   /// why it could not read the record rather than that there is none.
   Future<LidarrArtist> getArtistOrThrow(int artistId) =>

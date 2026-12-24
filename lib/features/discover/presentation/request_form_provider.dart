@@ -384,7 +384,7 @@ class RequestFormNotifier extends Notifier<RequestFormState> {
       );
       // The operator names seasons too: read beside the profiles, and the
       // load ends with both.
-      await _loadProfiles(chosen.id, seasons: _readSeasons());
+      await _loadProfiles(chosen.id, seasons: _readSeasons(is4k: chosen.is4k));
     } catch (error) {
       if (!ref.mounted) return;
       // Classified, and never the exception: the sheet used to print
@@ -411,7 +411,9 @@ class RequestFormNotifier extends Notifier<RequestFormState> {
       final known = seasons == null ? null : await seasons;
       if (!ref.mounted) return;
       if (state.selectedServerId != serverId) {
-        if (known != null) {
+        final asked = state.servers.where((server) => server.id == serverId);
+        if (known != null &&
+            asked.firstOrNull?.is4k == state.selectedServer?.is4k) {
           state = state.copyWith(
             seasons: known,
             selectedSeasons: known.toSet(),
@@ -477,8 +479,10 @@ class RequestFormNotifier extends Notifier<RequestFormState> {
 
   /// Without the pickers, the seasons and the load's end.
   Future<void> _loadSeasons() async {
-    final seasons = await _readSeasons();
-    if (!ref.mounted) return;
+    final is4k = state.is4k;
+    final seasons = await _readSeasons(is4k: is4k);
+    // Another copy was chosen meanwhile: its own read writes the form.
+    if (!ref.mounted || state.is4k != is4k) return;
     state = state.copyWith(
       isLoading: false,
       seasons: seasons,
@@ -487,11 +491,12 @@ class RequestFormNotifier extends Notifier<RequestFormState> {
     );
   }
 
-  /// The seasons a request for a series may ask for: every season with
-  /// episodes, less those the server holds or has been asked for already, as
+  /// The seasons a request for one copy of a series may ask for: every season
+  /// with episodes, less those the server holds or has been asked for in that
+  /// copy, as
   /// the detail page reads them. None for a movie, and for a page that did
   /// not load: the request then asks for every season, the most it can.
-  Future<List<int>> _readSeasons() async {
+  Future<List<int>> _readSeasons({required bool is4k}) async {
     var seasons = const <int>[];
     if (arg.mediaType == 'tv') {
       try {
@@ -508,12 +513,12 @@ class RequestFormNotifier extends Notifier<RequestFormState> {
             if (season.seasonNumber > 0 && season.episodeCount > 0)
               season.seasonNumber,
         ];
-        final missing = seerrRequestGate(
+        final missing = seerrMissingSeasons(
           details['mediaInfo'] as Map<String, dynamic>?,
-          isMovie: false,
           seasons: all,
           numbering: numbering,
-        ).missingSeasons;
+          is4k: is4k,
+        );
         seasons = missing.isEmpty ? requestable : missing;
       } catch (_) {
         // Seerr drops the seasons it holds from a request for all of them.
@@ -524,7 +529,14 @@ class RequestFormNotifier extends Notifier<RequestFormState> {
 
   /// Without the pickers: the request is for the 4K copy, or the standard.
   void selectQuality({required bool is4k}) {
-    state = state.copyWith(is4k: is4k);
+    if (is4k == state.is4k) return;
+    if (arg.mediaType != 'tv') {
+      state = state.copyWith(is4k: is4k);
+      return;
+    }
+    // Nothing to submit until the seasons are this copy's.
+    state = state.copyWith(is4k: is4k, isLoading: true);
+    unawaited(_loadSeasons());
   }
 
   /// Without the pickers: [season] ticked or not.
@@ -542,8 +554,13 @@ class RequestFormNotifier extends Notifier<RequestFormState> {
   }
 
   void selectServer(int serverId) {
+    final was = state.selectedServer?.is4k;
     state = state.copyWith(selectedServerId: serverId, clearError: true);
-    _loadProfiles(serverId);
+    final is4k = state.selectedServer?.is4k ?? false;
+    _loadProfiles(
+      serverId,
+      seasons: is4k == was ? null : _readSeasons(is4k: is4k),
+    );
   }
 
   void selectProfile(int profileId) {

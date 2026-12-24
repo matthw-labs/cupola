@@ -232,6 +232,20 @@ void main() {
       );
     });
   });
+
+  testWidgets('hiding what is held reads on until something is left', (
+    tester,
+  ) async {
+    final seerr = _DeepSeerr();
+    await _pumpPage(
+      tester,
+      seerr,
+      const CatalogQuery.all(CatalogKind.movie),
+      serverHides: true,
+    );
+    expect(find.text('Cosmos Laundromat'), findsOneWidget);
+    expect(find.textContaining('every title here'), findsNothing);
+  });
 }
 
 /// Seerr answering every catalogue page with the same three titles, one of
@@ -314,4 +328,33 @@ Future<void> _pumpPage(
     ),
   );
   if (settle) await tester.pumpAndSettle();
+}
+
+/// A Seerr whose first five pages hold nothing but what the server has.
+class _DeepSeerr extends _CatalogSeerr {
+  @override
+  Future<CatalogPageResult> getCatalogPage(
+    CatalogQuery query, {
+    int page = 1,
+    DateTime? today,
+  }) async => CatalogPageResult(
+    items: [
+      if (page < 6)
+        MediaPreview(
+          id: page,
+          title: 'Held $page',
+          mediaType: 'movie',
+          mediaInfo: const {'status': 5},
+        )
+      else
+        const MediaPreview(
+          id: 60,
+          title: 'Cosmos Laundromat',
+          mediaType: 'movie',
+        ),
+    ],
+    page: page,
+    totalPages: 6,
+    totalResults: 6,
+  );
 }
