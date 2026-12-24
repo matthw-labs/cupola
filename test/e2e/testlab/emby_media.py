@@ -215,7 +215,11 @@ def counts(auth: str | None = None) -> dict[str, int]:
 
 
 def _has_every_kind(total: dict[str, int]) -> bool:
-    return all(total.get(kind, 0) >= 1 for kind in KINDS)
+    # Two episodes: the watch states are kept on the second, and a scan that
+    # has met only the first is not a finished scan.
+    return all(
+        total.get(kind, 0) >= (2 if kind == "Episode" else 1) for kind in KINDS
+    )
 
 
 def wait_for_media(*, timeout: float = 180, interval: float = 3) -> dict[str, int]:
@@ -293,7 +297,7 @@ def samples(auth: str | None = None) -> dict[str, dict[str, Any]]:
     series = shared.one(
         items("Series", search=SERIES_NAME, auth=auth), SERIES_NAME, "series"
     )
-    episode = episode_of_season(1, 2)
+    episode = shared.settled(lambda: episode_of_season(1, 2))
     track = shared.one(
         items("Audio", search="One More Time", auth=auth), "One More Time", "track"
     )

@@ -335,6 +335,23 @@ def make_spike(spike_dir: Path) -> list[str]:
             subtitles=subtitles,
         )
         print(f"[forge] spike {name}: {file_name}")
+    make_spike_music(spike_dir)
+    for name in ("archive.rar", "archive.password.rar"):
+        source = spike_dir / files["1080p"][0]
+        target = spike_dir / name
+        if not target.exists():
+            target.write_bytes(source.read_bytes())
+        print(f"[forge] spike archive: {name}")
+    return sorted(path.name for path in spike_dir.iterdir())
+
+
+def make_spike_music(spike_dir: Path) -> int:
+    """The album, track by track, and how many tracks Lidarr named.
+
+    The forge runs before the seed, when Lidarr's library is still empty: that
+    run makes one track, and the seed asks for the rest (``--music-only``) once
+    Lidarr knows the album.
+    """
     tracks = lidarr_tracks()
     for track in tracks:
         number = int(track.get("trackNumber") or 0)
@@ -359,13 +376,19 @@ def make_spike(spike_dir: Path) -> list[str]:
             album="Discovery",
             duration=320,
         )
-    for name in ("archive.rar", "archive.password.rar"):
-        source = spike_dir / files["1080p"][0]
-        target = spike_dir / name
-        if not target.exists():
-            target.write_bytes(source.read_bytes())
-        print(f"[forge] spike archive: {name}")
-    return sorted(path.name for path in spike_dir.iterdir())
+    return len(tracks)
+
+
+def give_away(folder: Path) -> None:
+    """Hand [folder] to whoever owns the mount it is in.
+
+    The forge runs as root. Under OrbStack that is nobody's business; on Linux
+    the files stay root's, and an arr that may read a download but not move it
+    fails its import with ``Access to the path is denied``.
+    """
+    owner = folder.parent.stat()
+    for path in (folder, *folder.rglob("*")):
+        os.chown(path, owner.st_uid, owner.st_gid)
 
 
 def _release_catalogue(size: int, infohash_value: str) -> list[dict[str, Any]]:
@@ -472,13 +495,26 @@ def main() -> int:
         "--tracker-url", default="http://testlab-indexer:8088/announce"
     )
     parser.add_argument("--spike-dir", default="/downloads/spike")
+    parser.add_argument(
+        "--music-only",
+        action="store_true",
+        help="only the album's tracks, once Lidarr knows them",
+    )
     arguments = parser.parse_args()
+    if arguments.music_only:
+        spike_dir = Path(arguments.spike_dir)
+        if not make_spike_music(spike_dir):
+            raise SystemExit("Lidarr does not name the album's tracks yet")
+        give_away(spike_dir)
+        return 0
     record = forge(
         Path(arguments.output_dir),
         Path(arguments.seed_dir),
         arguments.tracker_url,
     )
     record["spike"] = make_spike(Path(arguments.spike_dir))
+    give_away(Path(arguments.spike_dir))
+    give_away(Path(arguments.seed_dir) / FOLDER)
     (Path(arguments.output_dir) / "release.json").write_text(
         json.dumps(record, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",

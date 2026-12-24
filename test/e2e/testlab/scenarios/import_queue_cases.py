@@ -13,7 +13,7 @@ decided and stopped changing its mind. What it decides is the case:
 
 These cases change what a teardown cannot put back by itself (a grab in
 Radarr's history blocks the next one; ``Add it anyway`` replaces the movie's
-file), so their journeys start from the ``l13-golden`` snapshot. The teardown
+file), so their journeys start from the ``golden`` snapshot. The teardown
 still removes what the case added, so the lab is usable after it.
 """
 
@@ -91,7 +91,9 @@ class QueueCase(Scenario):
 
 class ImportNotUpgrade(QueueCase):
     name = "import-not-upgrade"
-    release = "Big.Buck.Bunny.2008.2160p.WEB-DL.DDP5.1.H.265-CUPOLA"
+    # A name of its own, not one the indexer lists: the seed grabs whichever of
+    # those Radarr likes best, and Radarr never takes the same name twice.
+    release = "Big.Buck.Bunny.2008.2160p.WEB-DL.AAC2.0.H.265-CUPOLA"
     files = (Media("Big.Buck.Bunny.2008.480p.WEB-DL.DDP5.1.H.264-CUPOLA.mkv", "854x480", 120),)
     movie = ("Big Buck Bunny", 2008)
     says = "Not an upgrade for existing movie file"

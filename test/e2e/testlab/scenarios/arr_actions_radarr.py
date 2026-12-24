@@ -262,6 +262,9 @@ class ArrActionsRadarr(Scenario):
             and item.get("qualityProfileId") == profile_id,
             what="Radarr taking the movie in again",
         )
+        # Radarr makes a folder with the first file. The removal the e2e asks
+        # for has to have one to take away.
+        probe.host_dir(_host_path(movie["path"]))
         values["moviePath"] = movie["path"]
         probe.save_state(NAME, values)
 

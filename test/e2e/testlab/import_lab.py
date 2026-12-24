@@ -90,6 +90,8 @@ def forge(folders: dict[str, list[Media]], *, under: str) -> None:
     }
     base = "/downloads/" + WIZARD_ROOT if under == "downloads" else "/seed-data"
     torrents = under == "seed-data"
+    # The wizard's folder is the forge's too: it is the first to need it.
+    given_away = [f"{base}/{folder}" for folder in folders] if torrents else [base]
     code = f"""
 import sys
 sys.path.insert(0, '/app')
@@ -104,10 +106,13 @@ for folder, files in {plan!r}.items():
         if not torrent.exists():
             forge.run(['mktorrent', '-a', 'http://testlab-indexer:8088/announce',
                        '-o', str(torrent), '-l', '16', '-p', str(target)])
+for path in {given_away!r}:
+    forge.give_away(Path(path))
 """
     testlab.run(
         testlab.compose_command(
             "run",
+            "--build",
             "--rm",
             "--entrypoint",
             "python3",
