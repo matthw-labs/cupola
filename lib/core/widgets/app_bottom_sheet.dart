@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
+import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_elevation.dart';
 import 'package:cupola/core/app_gradients.dart';
@@ -406,11 +407,10 @@ class AppBottomSheet extends StatelessWidget {
       isDismissible: isDismissible,
       enableDrag: enableDrag,
       backgroundColor: Colors.transparent,
-      builder: (context) => DraggableScrollableSheet(
-        initialChildSize: initialSize,
-        minChildSize: minSize,
-        maxChildSize: maxSize,
-        expand: false,
+      builder: (context) => DraggableSheetFrame(
+        initialSize: initialSize,
+        minSize: minSize,
+        maxSize: maxSize,
         builder: (context, scrollController) => AppBottomSheet(
           title: title,
           subtitle: subtitle,
@@ -425,6 +425,89 @@ class AppBottomSheet extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The drag-to-resize frame of [AppBottomSheet.showScrollable].
+///
+/// It stands in the room the keyboard leaves, so its sizes are fractions of
+/// what can be seen. When it kept its fraction of the whole screen and lost
+/// the keyboard's height from inside, it could be dragged down to less than
+/// its own header, and left there with the form out of sight.
+///
+/// The keyboard rising opens it all the way: half the screen is gone, and the
+/// field being typed in needs the rest. It stays open when the keyboard goes,
+/// so moving from a field to the next never makes it bounce.
+class DraggableSheetFrame extends StatefulWidget {
+  const DraggableSheetFrame({
+    super.key,
+    required this.builder,
+    this.initialSize = 0.6,
+    this.minSize = 0.4,
+    this.maxSize = 0.95,
+  });
+
+  final ScrollableWidgetBuilder builder;
+  final double initialSize;
+  final double minSize;
+  final double maxSize;
+
+  @override
+  State<DraggableSheetFrame> createState() => _DraggableSheetFrameState();
+}
+
+class _DraggableSheetFrameState extends State<DraggableSheetFrame> {
+  final _size = DraggableScrollableController();
+
+  /// Null until the first build: a keyboard already up belongs to the page
+  /// under the sheet, and is on its way out.
+  bool? _keyboardUp;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final up = MediaQuery.viewInsetsOf(context).bottom > 0;
+    if (up && _keyboardUp == false) {
+      // The sheet takes its new room in this frame, and its size after it.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _openAllTheWay());
+    }
+    _keyboardUp = up;
+  }
+
+  void _openAllTheWay() {
+    if (!mounted || !_size.isAttached || _size.size >= widget.maxSize) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _size.jumpTo(widget.maxSize);
+    } else {
+      _size.animateTo(
+        widget.maxSize,
+        duration: AppAnimation.durationMd,
+        curve: AppAnimation.standardCurve,
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _size.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+    child: MediaQuery.removeViewInsets(
+      context: context,
+      removeBottom: true,
+      child: DraggableScrollableSheet(
+        controller: _size,
+        initialChildSize: widget.initialSize,
+        minChildSize: widget.minSize,
+        maxChildSize: widget.maxSize,
+        expand: false,
+        builder: widget.builder,
+      ),
+    ),
+  );
 }
 
 /// Owns the scroll a dialog gives a sheet's list in place of the drag.

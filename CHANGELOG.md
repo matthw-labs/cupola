@@ -65,6 +65,8 @@
   scan no longer offers files already on their way, a new quality keeps the Lidarr edition
   you chose, and a library that does not answer says so instead of loading for ever. When
   the service does not answer your import, we look for it there before offering it again.
+- A long form opens all the way when the keyboard comes up. Pulled down while you typed, it
+  could shrink until nothing of it was left on screen.
 - With *Hide what I have* on, a long list reads on until it finds something you do not
   have.
 - A link can no longer put an address of its own beside the saved key of a connection, and
