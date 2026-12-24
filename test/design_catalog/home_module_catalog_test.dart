@@ -7,7 +7,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Consumer;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
+import 'package:cupola/core/widgets/status_badge.dart';
+import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/audience.dart';
 import 'package:cupola/core/last_known/last_known_store.dart';
 import 'package:cupola/core/network/connection_failure.dart';
@@ -92,6 +95,22 @@ NeedsYou _needs({
   now: _now,
   silentAt: _now,
 )!;
+
+/// The line `LocalNetworkNotice` draws, with either platform's word.
+Widget _refused(String action) {
+  final line = failureHeadline(
+    ServiceFailureReason.localNetworkBlocked,
+    subject: '',
+  );
+  return HomeNoticeLine(
+    icon: Symbols.wifi_lock_rounded,
+    tone: StatusTone.warning,
+    line: line,
+    action: action,
+    spoken: '$line. $action',
+    onTap: () {},
+  );
+}
 
 ServiceQueueItem _download(
   String title,
@@ -780,6 +799,29 @@ void main() {
           headline: 'Set up TrueNAS to see your storage',
           setUpLine: 'Pools, space and disk health',
           onSetUp: () {},
+        ),
+        width: 390,
+      ),
+      CatalogScene(
+        'The local network refused · over every module, in place of the red '
+        'line of servers that did not answer: Android, whose button asks, and '
+        "under it Apple's systems, whose button opens the settings",
+        (_) => Column(
+          children: [
+            _refused('Allow'),
+            const SizedBox(height: AppSpacing.m),
+            _refused('Open Settings'),
+          ],
+        ),
+        width: 390,
+      ),
+      CatalogScene(
+        'The local network refused · at 200%, the way in under the sentence',
+        (context) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: const TextScaler.linear(2)),
+          child: _refused('Open Settings'),
         ),
         width: 390,
       ),
