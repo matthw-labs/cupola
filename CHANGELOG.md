@@ -9,7 +9,8 @@
   hardware, take a snapshot and go back to it, open a VM's screen, a container's console
   or a node's shell. Behind them the storages, the backup jobs, the networks, the
   firewall, high availability, Ceph, the users and what they may do. A backup that failed
-  is in *Needs you*, and its disks are in the Home's Storage.
+  is in *Needs you*, a replication opens its log, and its disks are in the Home's
+  Storage.
 - **Proxmox starts by looking.** A new connection changes nothing until you say how far
   Cupola may go, on that connection and that device: the everyday commands, or full
   control. It signs in with an API token, never a password, only over https://, and gives
@@ -52,12 +53,18 @@
   rule violations as they come, not only after a pull.
 - **TrueNAS.** An update installed on one server can no longer offer its restart on
   another. Editing a dataset sends only what you changed, so its compression keeps
-  following the parent's, and a comment can be emptied. Deleting an app says that the
-  data on your pools stays.
+  following the parent's, and a comment can be emptied. Deleting an app says what goes
+  with it, its Docker volumes, and what stays, the folders on your pools.
+- **Deleting a TrueNAS dataset that has snapshots works.** It used to fail after the
+  server had already removed the shares and tasks on it. Now one question names what goes,
+  the snapshots, the datasets under it, the shares and tasks, and which apps and VMs stop.
+  A pool's own dataset no longer offers it.
+- The calendar shows the episodes of its last day, and those of the first hours of today.
 - A 4K request for a series offers the seasons missing in 4K, not the ones missing in HD.
 - **Importing by hand.** A match you corrected stays after you look at the progress, a new
   scan no longer offers files already on their way, a new quality keeps the Lidarr edition
-  you chose, and a library that does not answer says so instead of loading for ever.
+  you chose, and a library that does not answer says so instead of loading for ever. When
+  the service does not answer your import, we look for it there before offering it again.
 - With *Hide what I have* on, a long list reads on until it finds something you do not
   have.
 - A link can no longer put an address of its own beside the saved key of a connection, and
