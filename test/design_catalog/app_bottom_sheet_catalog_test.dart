@@ -166,6 +166,84 @@ Widget _addTorrent({String? link, String? name}) => AppBottomSheet(
   ),
 );
 
+/// A long form on the draggable frame, and the keyboard rising once it
+/// stands: its first field is typed in.
+class _Typing extends StatefulWidget {
+  const _Typing();
+
+  @override
+  State<_Typing> createState() => _TypingState();
+}
+
+class _TypingState extends State<_Typing> {
+  var _keyboard = 0.0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _keyboard = 328);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => MediaQuery(
+    data: MediaQuery.of(
+      context,
+    ).copyWith(viewInsets: EdgeInsets.only(bottom: _keyboard)),
+    child: Stack(
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 62),
+          child: _open(
+            DraggableSheetFrame(
+              initialSize: 0.7,
+              builder: (context, controller) => AppBottomSheet(
+                title: 'New SMB share',
+                accent: ServiceKey.truenas.accent,
+                showClose: true,
+                scrollController: controller,
+                bodyPadding: EdgeInsets.zero,
+                child: ListView(
+                  controller: controller,
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.gutter,
+                    AppSpacing.m,
+                    AppSpacing.gutter,
+                    AppSpacing.gutter,
+                  ),
+                  children: [
+                    TextFormField(
+                      initialValue: '/mnt/tank/media',
+                      decoration: const InputDecoration(labelText: 'Path'),
+                    ),
+                    const SizedBox(height: AppSpacing.l),
+                    for (final label in ['Share name', 'Comment']) ...[
+                      TextField(decoration: InputDecoration(labelText: label)),
+                      const SizedBox(height: AppSpacing.l),
+                    ],
+                    FilledButton(onPressed: () {}, child: const Text('Create')),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        // The room the system's keyboard takes: it draws its own.
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: Container(
+            height: _keyboard,
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            alignment: Alignment.center,
+            child: const Text('Keyboard'),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 const _releases = [
   'Nosferatu.1922.1080p.BluRay.x264',
   'Nosferatu.1922.720p.BluRay.x264',
@@ -318,6 +396,14 @@ void main() {
     'AppBottomSheet',
     width: 880,
     scenes: [
+      CatalogScene(
+        'A long form while it is typed in · the keyboard opens the sheet all the '
+        'way, in the room it leaves',
+        (_) => const _Typing(),
+        width: 402,
+        height: 874,
+        id: 'typing-in-a-long-form',
+      ),
       CatalogScene(
         'AppBottomSheet.show · a row of Material ink held down: its highlight '
         'drawn over the sheet\'s fill',
