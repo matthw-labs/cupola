@@ -665,41 +665,9 @@ class _ActionsTab extends ConsumerWidget {
     );
   }
 
-  /// Removing asks about the files as a separate, off-by-default choice: the
-  /// same dialog the queue's row menu opens.
+  /// The same dialog the queue's row menu opens; the page goes with its torrent.
   Future<void> _confirmRemove(BuildContext context, WidgetRef ref) async {
-    final result = await showAppConfirmDialog(
-      context: context,
-      icon: Symbols.delete_rounded,
-      title: 'Remove ${torrent.name}?',
-      message:
-          'It stops downloading and leaves the list. The files it has already '
-          'written stay on disk unless you also tick the box below.',
-      confirmLabel: 'Remove torrent',
-      confirmLabelFor: (checked) =>
-          checked('deleteData') ? 'Remove and delete files' : 'Remove torrent',
-      options: const [
-        AppConfirmOption(
-          key: 'deleteData',
-          label: 'Also delete the downloaded files',
-          subtitle:
-              'Removes the data from the Deluge host. This cannot be '
-              'undone.',
-        ),
-      ],
-    );
-    if (!result.confirmed || !context.mounted) return;
-
-    final deleteData = result.option('deleteData');
-    final ok = await runDelugeAction(
-      context,
-      ref,
-      action: (c) =>
-          c.removeTorrents([torrent.hash], deleteLocalData: deleteData),
-      successMessage: deleteData ? 'Removed and files deleted' : 'Removed',
-      failureMessage: 'Could not remove the torrent',
-      invalidate: delugeReadAfterWrite,
-    );
-    if (ok && context.mounted) context.pop();
+    final removed = await confirmRemoveDelugeTorrent(context, ref, torrent);
+    if (removed && context.mounted) context.pop();
   }
 }

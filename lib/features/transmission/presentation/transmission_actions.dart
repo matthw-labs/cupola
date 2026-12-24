@@ -1,9 +1,11 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:cupola/core/utils/service_action.dart';
 
 import 'package:cupola/core/network/connection_failure.dart';
@@ -277,7 +279,8 @@ Future<void> setTransmissionTorrentLimit(
   if (result == null || !context.mounted) return;
   final bytes = result.bytesPerSecond;
   if (bytes == null) return;
-  final kb = (bytes / 1024).round();
+  // Never rounded down to nothing: zero is how "no limit" is written.
+  final kb = bytes == 0 ? 0 : math.max(1, (bytes / 1024).round());
   final label = kb == 0 ? 'cleared' : withUnit(kb, 'KB/s');
   await runTransmissionAction(
     context,
@@ -291,6 +294,58 @@ Future<void> setTransmissionTorrentLimit(
     failureMessage: isDownload
         ? 'Could not set the download limit'
         : 'Could not set the upload limit',
+    invalidate: transmissionReadAfterWrite,
+  );
+}
+
+/// Confirms a removal, with deleting the downloaded files as a separate,
+/// off-by-default choice.
+///
+/// Two decisions, not one. Removing a torrent from the daemon is recoverable:
+/// re-add it and it re-checks. Deleting its data is not: Transmission unlinks
+/// the files and nothing goes to a trash. Folding them into a single "Delete"
+/// button is how people lose a library, so the destructive half is a checkbox
+/// the user has to reach for, and once they do, the button's own words change
+/// to *Remove and delete files*. Nothing turns red: red means unreachable and
+/// nothing else.
+///
+/// Gives whether it was removed.
+Future<bool> confirmRemoveTransmissionTorrent(
+  BuildContext context,
+  WidgetRef ref,
+  TransmissionTorrent torrent,
+) async {
+  final result = await showAppConfirmDialog(
+    context: context,
+    icon: Symbols.delete_rounded,
+    title: 'Remove ${torrent.name}?',
+    message:
+        'It stops downloading and leaves the list. The files it has already '
+        'written stay on disk unless you also tick the box below.',
+    confirmLabel: 'Remove torrent',
+    confirmLabelFor: (checked) =>
+        checked('deleteData') ? 'Remove and delete files' : 'Remove torrent',
+    options: const [
+      AppConfirmOption(
+        key: 'deleteData',
+        label: 'Also delete the downloaded files',
+        subtitle:
+            'Removes the data from the Transmission host. This cannot be '
+            'undone.',
+      ),
+    ],
+  );
+
+  if (!result.confirmed || !context.mounted) return false;
+
+  final deleteData = result.option('deleteData');
+  return runTransmissionAction(
+    context,
+    ref,
+    action: (c) =>
+        c.removeTorrents([torrent.rpcId], deleteLocalData: deleteData),
+    successMessage: deleteData ? 'Removed and files deleted' : 'Removed',
+    failureMessage: 'Could not remove the torrent',
     invalidate: transmissionReadAfterWrite,
   );
 }
