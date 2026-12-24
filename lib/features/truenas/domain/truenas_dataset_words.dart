@@ -50,6 +50,66 @@ List<TrueNasUsedBy> datasetUsedBy(
   return rows;
 }
 
+/// The question a delete of [dataset] asks before it runs: what is destroyed,
+/// and what the server does to whatever uses it. It deletes the shares and
+/// tasks on the dataset, and only stops the apps and VMs.
+///
+/// [attachments] null means that read failed: the question then says what
+/// happens without the names, never that nothing uses the dataset.
+({String title, String message, String confirmLabel}) datasetDeleteQuestion(
+  TrueNasDataset dataset, {
+  required bool hasChildren,
+  required List<TrueNasDatasetAttachment>? attachments,
+  Map<String, String> appTitles = const {},
+}) {
+  final id = dataset.id;
+  final destroyed = hasChildren
+      ? 'This permanently destroys "$id", every dataset under it, their '
+            'snapshots and all their data. This cannot be undone.'
+      : 'This permanently destroys "$id", its snapshots and all its data. '
+            'This cannot be undone.';
+  final uses = attachments == null
+      ? const [
+          'Could not read what uses it. Its shares and tasks are deleted too, '
+              'and its apps and VMs stop.',
+        ]
+      : _whatADeleteTouches(attachments, appTitles: appTitles);
+  return (
+    title: 'Delete ${dataset.shortName}?',
+    message: [destroyed, ...uses].join('\n\n'),
+    confirmLabel: hasChildren
+        ? 'Delete dataset and children'
+        : 'Delete dataset',
+  );
+}
+
+/// What a delete does to [attachments], a sentence for each kind of end.
+List<String> _whatADeleteTouches(
+  List<TrueNasDatasetAttachment> attachments, {
+  required Map<String, String> appTitles,
+}) {
+  final deleted = <String>[];
+  final stopped = <String>[];
+  var holdsMachines = false;
+  for (final attachment in attachments) {
+    final type = attachment.type.trim();
+    if (type == 'Virtualization') {
+      holdsMachines |= attachment.names.any((name) => name.trim().isNotEmpty);
+      continue;
+    }
+    final stops = _isApp(type) || type == 'VM' || type == 'Docker';
+    for (final name in attachment.names) {
+      final label = _usedByLabel(type, name, appTitles: appTitles);
+      if (label != null) (stops ? stopped : deleted).add(label);
+    }
+  }
+  return [
+    if (deleted.isNotEmpty) 'Also deleted: ${deleted.join(', ')}.',
+    if (stopped.isNotEmpty) 'Stopped: ${stopped.join(', ')}.',
+    if (holdsMachines) '$_containersAndVms.',
+  ];
+}
+
 bool _isApp(String type) => type.trim() == 'Apps';
 
 /// The sentence for one attachment, or null when there is nothing to say.

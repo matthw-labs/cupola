@@ -4,7 +4,6 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:cupola/core/widgets/app_dialog.dart';
 import 'package:cupola/core/widgets/service_overview.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/truenas/domain/truenas_view.dart';
@@ -31,41 +30,6 @@ Widget _tabRoot(ServiceTab tab, TrueNasView view, Widget screen) => Scaffold(
     child: screen,
   ),
 );
-
-/// Opens an app action's question in the scene, the way the list does when
-/// its Stop is tapped: the same copy from [appActionQuestion], on the scene's
-/// own navigator so the dialog is drawn in the sheet.
-class _OpenedAppQuestion extends StatefulWidget {
-  const _OpenedAppQuestion(this.action, this.title);
-
-  final AppAction action;
-  final String title;
-
-  @override
-  State<_OpenedAppQuestion> createState() => _OpenedAppQuestionState();
-}
-
-class _OpenedAppQuestionState extends State<_OpenedAppQuestion> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final question = appActionQuestion(widget.action, widget.title)!;
-      showAppConfirmDialog(
-        context: context,
-        useRootNavigator: false,
-        title: question.title,
-        message: question.message,
-        confirmLabel: question.confirmLabel,
-      );
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) =>
-      ColoredBox(color: Theme.of(context).colorScheme.surface);
-}
 
 void main() {
   catalogCard(
@@ -155,16 +119,17 @@ void main() {
       CatalogScene(
         'Apps, stopping Plex · the question names it, and Cancel is the safe '
         'default: nothing stops until Stop app is pressed',
-        (_) => ClipRect(
-          child: Navigator(
-            onGenerateRoute: (_) => PageRouteBuilder<void>(
-              pageBuilder: (_, _, _) =>
-                  const _OpenedAppQuestion(AppAction.stop, 'Plex'),
-            ),
-          ),
-        ),
+        (_) => trueNasQuestion(appActionQuestion(AppAction.stop, 'Plex')!),
         width: 390,
         height: 360,
+      ),
+      CatalogScene(
+        'Apps, deleting Plex · what goes with the app and what stays: its '
+        'Docker volumes go, the folders it uses on the pools stay',
+        (_) => trueNasQuestion(appActionQuestion(AppAction.delete, 'Plex')!),
+        width: 390,
+        height: 380,
+        id: 'app-delete-question',
       ),
       // The rows read in the 720 reading well on a wide window, and stand at
       // the gutter on a tablet's (`ServiceTabWell`), not across the page.

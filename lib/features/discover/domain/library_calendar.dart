@@ -503,7 +503,7 @@ String joinWithAnd(List<String> words) => switch (words.length) {
 };
 
 /// The thirty days the calendar looks at, from today's local midnight to
-/// the thirtieth day after it, both inclusive: what each arr is asked for.
+/// the thirtieth day after it, both inclusive.
 @immutable
 class CalendarWindow {
   CalendarWindow.from(DateTime now)
@@ -514,6 +514,14 @@ class CalendarWindow {
 
   final DateTime start;
   final DateTime end;
+
+  /// The first and last date an arr is asked for, wider than the window by
+  /// what a time zone can move. The arrs read a bare date as its midnight and
+  /// compare it with UTC, `end` included: asked for the window's own dates,
+  /// Sonarr left out the last day's episodes, and east of UTC the first hours
+  /// of today. [contains] drops what the margin brings in.
+  DateTime get askFrom => DateTime(start.year, start.month, start.day - 1);
+  DateTime get askTo => DateTime(end.year, end.month, end.day + 2);
 
   bool contains(DateTime day) => !day.isBefore(start) && !day.isAfter(end);
 

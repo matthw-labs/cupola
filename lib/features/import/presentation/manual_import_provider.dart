@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart' show CancelToken;
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cupola/core/network/write_outcome.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/core/utils/episode_code.dart';
 import 'package:cupola/features/import/data/manual_import_service.dart';
@@ -466,6 +468,10 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
   /// [getLibraryMatches].
   Future<List<ManualImportLookupResult>>? _libraryMatches;
   (ServiceKey, String)? _libraryMatchesOf;
+
+  /// The batch whose send had no answer and whose read back failed too: it is
+  /// looked for on the service before it is sent again.
+  ({ServiceKey service, String instanceId, Set<String> paths})? _unread;
 
   /// The client for the connection this flow is bound to.
   ///
@@ -1551,18 +1557,52 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
     }
   }
 
+  /// Hands [files] to the service, once. A send whose outcome is unknown may
+  /// have started the import, so the service's own commands are read before
+  /// anything says it failed; when that read fails too, the next attempt reads
+  /// them before it sends.
   Future<ManualImportCommandStatus> _startCommand(
     ServiceKey service,
     List<ManualImportItem> files,
-  ) {
-    return _api(service).startManualImport(
-      files,
-      importMode: state.importMode,
-      // Only when the batch genuinely contains a file the service already
-      // holds: this flag lets Lidarr overwrite what is in the library, and it
-      // has no business being on for an ordinary import.
-      replaceExistingFiles: files.any((item) => item.isAlreadyImported),
+  ) async {
+    final api = _api(service);
+    final batch = (
+      service: service,
+      instanceId: state.instanceId,
+      paths: {for (final file in files) file.path},
     );
+    final known = state.command?.id ?? 0;
+
+    if (_unread case final unread?
+        when unread.service == batch.service &&
+            unread.instanceId == batch.instanceId &&
+            setEquals(unread.paths, batch.paths)) {
+      final landed = await api.findManualImport(batch.paths, after: known);
+      _unread = null;
+      if (landed != null) return landed;
+    }
+
+    try {
+      return await api.startManualImport(
+        files,
+        importMode: state.importMode,
+        // Only when the batch genuinely contains a file the service already
+        // holds: this flag lets Lidarr overwrite what is in the library, and it
+        // has no business being on for an ordinary import.
+        replaceExistingFiles: files.any((item) => item.isAlreadyImported),
+      );
+    } catch (error) {
+      if (!writeMayHaveLanded(error)) rethrow;
+      ManualImportCommandStatus? landed;
+      try {
+        landed = await api.findManualImport(batch.paths, after: known);
+      } on Object {
+        // What went wrong is the send: this read is only why it stays unknown.
+        _unread = batch;
+      }
+      if (landed == null) rethrow;
+      return landed;
+    }
   }
 
   /// Re-posts the batch a failed command left behind.

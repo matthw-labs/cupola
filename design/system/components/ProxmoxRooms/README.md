@@ -30,6 +30,7 @@ Each sheet is drawn in the dark and the light room, on a phone.
 - A VM with every command, and the same while Cupola only looks.
 - Hardware, and the sheet of what is about to change.
 - What Cupola may do, at `Everyday commands`.
+- A replication that failed, with its log one line away.
 - A node; a container's console; a VM's screen.
 - Text at 200%: a guest's line wraps and its command keeps its place.
 

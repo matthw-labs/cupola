@@ -167,6 +167,7 @@ final class PveCollection extends PveEntry {
     this.commands = const [],
     this.pageCommands = const [],
     this.children = const [],
+    this.log,
     this.scopeOf,
     this.empty,
     this.ordered = false,
@@ -248,6 +249,9 @@ final class PveCollection extends PveEntry {
 
   /// The lists inside a row: the rules of a group.
   final List<PveCollection> children;
+
+  /// What Proxmox wrote while it worked on a row, opened from the row's page.
+  final PveReport? log;
 
   /// What a row's children find in the braces of their paths, beside the row's
   /// id.

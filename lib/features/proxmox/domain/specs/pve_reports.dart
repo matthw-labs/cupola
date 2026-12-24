@@ -36,6 +36,8 @@ PveCollection _look({
   Map<String, String> query = const {},
   String? empty,
   List<PveCommand> commands = const [],
+  PveReport? log,
+  List<(String, String?)> Function(PveRow row)? facts,
 }) => PveCollection(
   title: title,
   noun: noun,
@@ -56,6 +58,8 @@ PveCollection _look({
   canDelete: false,
   readsItem: false,
   commands: commands,
+  log: log,
+  facts: facts,
 );
 
 // ─── The cluster ────────────────────────────────────────────────────────────
@@ -376,6 +380,16 @@ final pveReplicationStatus = _look(
       : StatusTone.success,
   stateWord: (row) => (intOrNull(row['fail_count']) ?? 0) > 0 ? 'Failed' : 'OK',
   empty: 'Nothing is replicated from here.',
+  log: pveReplicationLog,
+  facts: (row) => [
+    ('Job', stringOrNull(row['id'])),
+    ('Schedule', stringOrNull(row['schedule'])),
+    ('Last sync', pveMoment(row['last_sync'])),
+    ('Next sync', pveMoment(row['next_sync'])),
+    if ((intOrNull(row['fail_count']) ?? 0) > 0)
+      ('Failed in a row', '${intOrNull(row['fail_count'])}'),
+    if (stringOrNull(row['error']) case final error?) ('Error', error),
+  ],
   commands: const [
     PveCommand(
       label: 'Replicate now',

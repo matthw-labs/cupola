@@ -2,18 +2,21 @@
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:cupola/features/proxmox/domain/models/pve_models.dart';
 import 'package:cupola/features/proxmox/domain/pve_access.dart';
 import 'package:cupola/features/proxmox/domain/pve_form.dart';
+import 'package:cupola/features/proxmox/domain/specs/pve_reports.dart';
 import 'package:cupola/features/proxmox/presentation/console/pve_screen_page.dart';
 import 'package:cupola/features/proxmox/presentation/console/pve_terminal_page.dart';
 import 'package:cupola/features/proxmox/presentation/pages/pve_guest_page.dart';
 import 'package:cupola/features/proxmox/presentation/pages/pve_hardware_page.dart';
 import 'package:cupola/features/proxmox/presentation/pages/pve_node_page.dart';
 import 'package:cupola/features/proxmox/presentation/pve_allowance_page.dart';
+import 'package:cupola/features/proxmox/presentation/pve_collection_page.dart';
 import 'package:cupola/features/proxmox/presentation/pve_form_page.dart';
 import 'package:cupola/features/proxmox/presentation/pve_provider.dart';
 import 'package:cupola/features/proxmox/presentation/rooms/pve_backups_screen.dart';
@@ -41,10 +44,17 @@ class _Allowed extends PveControlSetting {
 
 /// A page as the app mounts it, over a container of its own.
 class _Room extends StatefulWidget {
-  const _Room(this.page, {this.control = PveControl.full});
+  const _Room(
+    this.page, {
+    this.control = PveControl.full,
+    this.overrides = const [],
+  });
 
   final Widget page;
   final PveControl control;
+
+  /// What the demo world does not hold, for one scene.
+  final List<Override> overrides;
 
   @override
   State<_Room> createState() => _RoomState();
@@ -57,6 +67,7 @@ class _RoomState extends State<_Room> {
       pveControlProvider(
         WorldIds.proxmox,
       ).overrideWith(() => _Allowed(widget.control)),
+      ...widget.overrides,
     ],
     retry: (_, _) => null,
   );
@@ -77,6 +88,18 @@ class _RoomState extends State<_Room> {
     ),
   );
 }
+
+/// A replication that failed: the demo world replicates nothing.
+const _replication = <String, Object?>{
+  'id': '100-0',
+  'guest': 100,
+  'target': 'pve2',
+  'schedule': '*/15',
+  'last_sync': 1798095600,
+  'next_sync': 1798099200,
+  'fail_count': 2,
+  'error': 'No route to host',
+};
 
 const _dockerRef = PveGuestRef(kind: PveGuestKind.vm, node: 'pve', vmid: 102);
 
@@ -205,6 +228,25 @@ void main() {
         (_) => const _Room(PveNodePage(node: 'pve')),
         width: 390,
         height: 1240,
+      ),
+      CatalogScene(
+        'A replication that failed · what it said last, what can be done, and '
+        'its log',
+        (_) => _Room(
+          PveRowPage(
+            list: pveReplicationStatus,
+            scope: const {'node': 'pve'},
+            row: _replication,
+          ),
+          overrides: [
+            pveReadProvider(
+              const PveQuery('/nodes/pve/replication'),
+            ).overrideWith((_) => const [_replication]),
+          ],
+        ),
+        width: 390,
+        height: 640,
+        id: 'replication-failed',
       ),
       CatalogScene(
         'A container\'s console',

@@ -120,6 +120,31 @@ double _top(WidgetTester tester, String text) =>
     tester.getTopLeft(find.text(text).first).dy;
 
 void main() {
+  testWidgets(
+    "a pool's own dataset offers no delete: it would empty the pool",
+    (tester) async {
+      Future<Finder> menuOf(TrueNasDataset dataset) async {
+        await tester.pumpWidget(const SizedBox());
+        await _pump(tester, dataset: dataset);
+        await tester.tap(find.byType(PopupMenuButton<String>));
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text('Edit'), findsOneWidget);
+        return find.text('Delete dataset');
+      }
+
+      TrueNasDataset named(String id) => TrueNasDataset(
+        id: id,
+        name: id,
+        pool: 'tank',
+        type: 'FILESYSTEM',
+        mountpoint: '/mnt/$id',
+      );
+
+      expect(await menuOf(named('tank')), findsNothing);
+      expect(await menuOf(named('tank/media')), findsOneWidget);
+    },
+  );
+
   testWidgets('sections read: Used by, Permissions, the dataset, Snapshots', (
     tester,
   ) async {

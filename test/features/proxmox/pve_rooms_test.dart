@@ -108,6 +108,58 @@ void main() {
     await room.close();
   });
 
+  testWidgets('a replication that failed leads to its log', (tester) async {
+    Object lines(List<String> said) => {
+      'data': [
+        for (final (index, line) in said.indexed) {'n': index + 1, 't': line},
+      ],
+      'total': said.length,
+    };
+    final room = await _Room.open(
+      tester,
+      ServiceRoutes.proxmoxNode('pve'),
+      before: (network) => network
+        ..on(
+          WorldIds.proxmox,
+          'GET',
+          '/api2/json/nodes/pve/replication',
+          (_) => NetworkReply.json({
+            'data': [
+              {
+                'id': '100-0',
+                'guest': 100,
+                'target': 'pve2',
+                'fail_count': 2,
+                'error': 'No route to host',
+              },
+            ],
+          }),
+        )
+        ..on(
+          WorldIds.proxmox,
+          'GET',
+          '/api2/json/nodes/pve/replication/100-0/log',
+          (_) => NetworkReply.json(
+            lines(const [
+              '100-0: start replication job',
+              '100-0: end replication job with error: No route to host',
+            ]),
+          ),
+        ),
+    );
+    // The area, not the heading over the node's guests.
+    await room.tap(
+      find.text('Templates, replication, and commands for all of them'),
+    );
+    await room.tap(find.text('Replication'));
+    await room.tap(find.text('Guest 100 to pve2'));
+    await room.tap(find.text('Log'));
+    expect(find.text('100-0: start replication job'), findsOneWidget);
+    expect(room.writes, isEmpty);
+    await room.close();
+    // Without semantics for the reason the loop below gives.
+  }, semanticsEnabled: false);
+
   testWidgets('a guest is shut down after it is asked, and the row says so', (
     tester,
   ) async {

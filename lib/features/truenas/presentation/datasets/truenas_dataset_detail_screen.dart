@@ -126,14 +126,18 @@ class TrueNasDatasetDetailScreen extends ConsumerWidget {
                         text: 'Create child dataset',
                       ),
                     ),
-                    PopupMenuItem(
-                      value: 'delete',
-                      child: trueNasGatedMenuLabel(
-                        ref: ref,
-                        area: TrueNasCapabilityArea.datasetDelete.key,
-                        text: 'Delete dataset',
+                    // A pool's own dataset goes with the pool: ZFS keeps it
+                    // and destroys everything in it, so it is not offered here,
+                    // as TrueNAS does not.
+                    if (d.id.contains('/'))
+                      PopupMenuItem(
+                        value: 'delete',
+                        child: trueNasGatedMenuLabel(
+                          ref: ref,
+                          area: TrueNasCapabilityArea.datasetDelete.key,
+                          text: 'Delete dataset',
+                        ),
                       ),
-                    ),
                   ],
                 ),
           orElse: () => const SizedBox.shrink(),

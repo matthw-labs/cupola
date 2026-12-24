@@ -215,6 +215,49 @@ void main() {
     });
   });
 
+  group('datasetDeleteQuestion', () {
+    const media = TrueNasDataset(
+      id: 'tank/media',
+      name: 'tank/media',
+      pool: 'tank',
+      type: 'FILESYSTEM',
+    );
+
+    test('shares and tasks are deleted, apps and VMs only stopped', () {
+      final question = datasetDeleteQuestion(
+        media,
+        hasChildren: false,
+        attachments: const [
+          TrueNasDatasetAttachment(type: 'SMB Share', names: ['media']),
+          TrueNasDatasetAttachment(type: 'Snapshot Task', names: ['tank']),
+          TrueNasDatasetAttachment(type: 'Apps', names: ['plex']),
+          TrueNasDatasetAttachment(type: 'VM', names: ['win11']),
+          TrueNasDatasetAttachment(type: 'Virtualization', names: ['tank']),
+        ],
+        appTitles: const {'plex': 'Plex'},
+      );
+      expect(question.title, 'Delete media?');
+      expect(question.message.split('\n\n').skip(1), [
+        'Also deleted: SMB share media, Snapshot task tank.',
+        'Stopped: App Plex, VM win11.',
+        'Containers and VMs keep their disks here.',
+      ]);
+    });
+
+    test('nothing uses it: only what is destroyed is said', () {
+      final question = datasetDeleteQuestion(
+        media,
+        hasChildren: false,
+        attachments: const [],
+      );
+      expect(
+        question.message,
+        'This permanently destroys "tank/media", its snapshots and all its '
+        'data. This cannot be undone.',
+      );
+    });
+  });
+
   group('datasetUsedBy with what the server calls it', () {
     test(
       'Virtualization is the pool holding containers and VMs: one plain row',

@@ -125,32 +125,23 @@ void main() {
       ]);
     });
 
-    test(
-      'a delete keeps the children unless it is asked to take them',
-      () async {
-        final api = TrueNasDatasetApi(client);
+    // Without `recursive` ZFS refuses a dataset that has a snapshot, after the
+    // server has already deleted the shares and tasks on it.
+    test('a delete always takes what is in the dataset', () async {
+      final api = TrueNasDatasetApi(client);
 
-        await api.deleteDataset('tank/media');
-        await api.deleteDataset('tank/old', recursive: true);
+      await api.deleteDataset('tank/media');
 
-        expect(client.calls.map(_described), [
-          _described((
-            'pool.dataset.delete',
-            [
-              'tank/media',
-              {'recursive': false},
-            ],
-          )),
-          _described((
-            'pool.dataset.delete',
-            [
-              'tank/old',
-              {'recursive': true},
-            ],
-          )),
-        ]);
-      },
-    );
+      expect(client.calls.map(_described), [
+        _described((
+          'pool.dataset.delete',
+          [
+            'tank/media',
+            {'recursive': true},
+          ],
+        )),
+      ]);
+    });
 
     test('a snapshot is taken of one dataset and deleted by its id', () async {
       final api = TrueNasDatasetApi(client);
