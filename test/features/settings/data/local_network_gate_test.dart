@@ -35,7 +35,62 @@ void main() {
   ServiceDiagnosis failure(ServiceFailureReason reason) =>
       ServiceDiagnosis(ServiceConnectionStatus.disconnected, reason);
 
+  group('on Android the question goes first', () {
+    setUp(() => debugDefaultTargetPlatformOverride = TargetPlatform.android);
+    tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    test('a refusal is said without dialling', () async {
+      // A blocked connection only times out there, so dialling first made the
+      // person wait to be told the wrong cause.
+      var dialled = 0;
+      final result = await diagnoseThroughLocalNetworkGate(
+        () async {
+          dialled++;
+          return failure(ServiceFailureReason.unreachable);
+        },
+        url: 'http://192.168.1.10:5055',
+        probe: probing(LocalNetworkAccess.denied).probe,
+      );
+
+      expect(result.reason, ServiceFailureReason.localNetworkBlocked);
+      expect(dialled, 0);
+    });
+
+    test('allowed, the connection is dialled once', () async {
+      for (final open in [
+        LocalNetworkAccess.justGranted,
+        LocalNetworkAccess.granted,
+        LocalNetworkAccess.unrestricted,
+        LocalNetworkAccess.unknown,
+      ]) {
+        final asked = probing(open);
+        var dialled = 0;
+        final result = await diagnoseThroughLocalNetworkGate(
+          () async {
+            dialled++;
+            return failure(ServiceFailureReason.unreachable);
+          },
+          url: 'http://192.168.1.10:5055',
+          probe: asked.probe,
+        );
+
+        // The permission is open, so what failed is the address or the server.
+        expect(
+          result.reason,
+          ServiceFailureReason.unreachable,
+          reason: '$open',
+        );
+        expect(dialled, 1, reason: '$open');
+        expect(asked.calls(), 1, reason: '$open');
+      }
+    });
+  });
+
   group('diagnoseThroughLocalNetworkGate', () {
+    // Apple's order: the failing connection is what raises the alert.
+    setUp(() => debugDefaultTargetPlatformOverride = TargetPlatform.iOS);
+    tearDown(() => debugDefaultTargetPlatformOverride = null);
+
     test('a denial supersedes the address the socket blamed', () async {
       final asked = probing(LocalNetworkAccess.denied);
 
