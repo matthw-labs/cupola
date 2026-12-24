@@ -425,4 +425,23 @@ void main() {
       expect(gate.missingSeasons, [2, 3]);
     });
   });
+
+  test('each copy of a series is missing its own seasons', () {
+    List<int> missing({required bool is4k}) => seerrMissingSeasons(
+      {
+        'id': 1,
+        'status': 4,
+        'status4k': 4,
+        'seasons': [
+          {'seasonNumber': 1, 'status': 5, 'status4k': 1},
+          {'seasonNumber': 2, 'status': 5, 'status4k': 5},
+        ],
+      },
+      seasons: [_season(1), _season(2), _season(3)],
+      numbering: SeerrNumbering.seerr,
+      is4k: is4k,
+    );
+    expect(missing(is4k: false), [3]);
+    expect(missing(is4k: true), [1, 3]);
+  });
 }

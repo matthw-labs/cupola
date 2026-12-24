@@ -5,7 +5,6 @@ import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/duration_format.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart'
     show intOrNull, stringOrNull;
-import 'package:cupola/core/utils/episode_code.dart';
 import 'package:cupola/core/utils/release_utils.dart';
 import 'package:cupola/core/utils/string_utils.dart';
 import 'package:cupola/features/activity/domain/global_activity_status.dart';
@@ -209,27 +208,6 @@ List<String> extractStatusMessages(dynamic rawMessages) {
   return extractArrStatusMessages(rawMessages);
 }
 
-String historyTitle(Map<String, dynamic> item, ServiceType serviceType) {
-  return arrPrimaryMediaTitle(item, includeMovieYear: true) ??
-      stringOrNull(item['sourceTitle']) ??
-      'Unknown release';
-}
-
-String? historyEpisodeCode(Map<String, dynamic> item) {
-  final episode = asActivityMap(item['episode']);
-  return formatArrEpisodeCode(
-    intOrNull(episode?['seasonNumber'] ?? item['seasonNumber']),
-    intOrNull(episode?['episodeNumber'] ?? item['episodeNumber']),
-  );
-}
-
-String? historySizeLabel(Map<String, dynamic> item) {
-  final size = formatActivitySize(
-    asActivityMap(item['data'])?['size'] ?? item['size'],
-  );
-  return size == '—' ? null : size;
-}
-
 String queueTitle(Map<String, dynamic> item, ServiceType serviceType) {
   return switch (serviceType) {
     ServiceType.movies =>
@@ -248,15 +226,6 @@ String? queueSubtitle(Map<String, dynamic> item, ServiceType serviceType) {
     item,
     title: queueTitle(item, serviceType),
     release: arrReleaseTitle(item),
-  );
-}
-
-String? historySubtitle(Map<String, dynamic> item, ServiceType serviceType) {
-  return activitySecondaryLine(
-    serviceType,
-    item,
-    title: historyTitle(item, serviceType),
-    release: stringOrNull(item['sourceTitle']),
   );
 }
 

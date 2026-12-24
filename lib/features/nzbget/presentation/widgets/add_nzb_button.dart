@@ -63,21 +63,21 @@ Future<void> showAddNzbSheet(
   );
   if (result == null || !context.mounted) return;
 
-  // An NZB picked from disk travels as its own content: `append` documents
-  // inline content, and NZBGet parses it server-side exactly as it parses the
-  // fetch of a URL.
+  // An NZB picked from disk travels as its own content, in base64: NZBGet
+  // decodes whatever is not a URL, so the XML as it is arrived as noise.
   final file = result.file;
   final String name;
   final String content;
   if (file != null) {
     name = file.name;
-    content = utf8.decode(file.bytes, allowMalformed: true);
+    content = base64Encode(file.bytes);
   } else {
     final url = result.url ?? '';
-    // NZBGet fetches the URL server-side; the name is only a display label,
-    // and an URL whose path has no last segment still needs one.
+    // NZBGet fetches the URL server-side and queues only a file that ends in
+    // .nzb. An indexer's API link (`…/api?t=get&id=…`) names none: left empty,
+    // NZBGet takes the name the indexer answers with.
     final segment = url.split('/').last.split('?').first;
-    name = segment.isEmpty ? 'cupola.nzb' : segment;
+    name = segment.toLowerCase().endsWith('.nzb') ? segment : '';
     content = url;
   }
   await runNzbgetAction(

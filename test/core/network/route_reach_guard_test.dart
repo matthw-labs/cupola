@@ -440,12 +440,14 @@ const _exceptions = <String, ({int count, String reason})>{
     reason: 'The certificate trusted for the form\'s address, for its probe.',
   ),
   'lib/features/settings/presentation/service_settings_screen.dart  .url': (
-    count: 7,
+    count: 8,
     reason:
         'The form: its field, the address it tests and asks to trust, the '
-        'labels it derives for siblings and the hosts it lists them by, and '
-        'the saved address a Tracearr owner\'s session is compared with, so '
-        'a connection moved to another host does not carry the bearer there.',
+        'labels it derives for siblings and the hosts it lists them by, the '
+        'saved address a Tracearr owner\'s session is compared with, so '
+        'a connection moved to another host does not carry the bearer there, '
+        'and whether there is one at all, which keeps a link\'s address out '
+        'of a saved connection.',
   ),
   'lib/features/release_search/presentation/release_search_entry.dart  .access': (
     count: 1,
@@ -455,10 +457,11 @@ const _exceptions = <String, ({int count, String reason})>{
         'route.',
   ),
   'lib/features/settings/presentation/service_settings_screen.dart  .access': (
-    count: 3,
+    count: 4,
     reason:
-        'The form\'s Access row, filled from the access saved at home, and '
-        'the access its test just sent there.',
+        'The form\'s Access row, filled from the access saved at home, the '
+        'access its test just sent there, and the one kept on a save when '
+        'nobody touched the row.',
   ),
   'lib/features/settings/presentation/service_settings_screen.dart  pinForUrl(':
       (

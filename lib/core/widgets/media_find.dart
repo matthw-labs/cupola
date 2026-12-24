@@ -43,9 +43,6 @@ class MediaFind {
       serviceBody = null,
       serviceLabel = null;
 
-  /// Whether there is a second scope: a service to ask.
-  bool get hasService => scopeProvider != null;
-
   /// The chosen scope. A provider rather than the scaffold's own state, so a
   /// link into the wall (Discover's `Show all music for …`) can arrive on the
   /// service scope. The scaffold sets it back to [MediaFindScope.library]

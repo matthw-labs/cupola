@@ -249,15 +249,9 @@ class NzbgetClient {
     await _call('resumedownload');
   }
 
-  /// Sets the global download speed limit in kilobytes per second (0 = no
-  /// limit). Positional param, per the JSON-RPC contract.
-  Future<void> setRate(int kilobytesPerSec) async {
-    await _call('rate', [kilobytesPerSec]);
-  }
-
-  /// Queues an NZB from a URL or inline content. NZBGet's `append` takes
-  /// positional params; when [content] is a URL, NZBGet fetches it
-  /// server-side. The duplicate-handling tail is part of the live API
+  /// Queues an NZB from a URL, or from the file itself in base64. NZBGet's
+  /// `append` takes positional params; when [content] is a URL, NZBGet fetches
+  /// it server-side, and an empty [name] leaves the naming to the answer. The duplicate-handling tail is part of the live API
   /// contract, including on current NZBGet v26 servers.
   Future<int> append(
     String name,

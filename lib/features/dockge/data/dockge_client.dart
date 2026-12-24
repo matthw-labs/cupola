@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io' as io;
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:socket_io_client/socket_io_client.dart' as socket_io;
 import 'package:web_socket/io_web_socket.dart';
 import 'package:web_socket/web_socket.dart' as ws;
@@ -470,6 +471,10 @@ class DockgeClient {
     }
   }
 
+  /// Hears [data] as if the socket had brought it.
+  @visibleForTesting
+  void receiveAgentEvent(List<dynamic> data) => _onAgentEvent(data);
+
   void _onAgentEvent(dynamic data) {
     if (data is! List || data.isEmpty) return;
     final eventName = data.first?.toString();
@@ -506,6 +511,14 @@ class DockgeClient {
       final map = mapOrNull(value);
       if (map != null) stacks.add(DockgeStack.fromJson(map));
     });
+    // The hub and every agent push their own list down this one socket. Only
+    // the instance commands go to is listed: a row of another would stop or
+    // delete the stack of the same name here.
+    final said = payload['endpoint'];
+    final from = said is String
+        ? said
+        : stacks.firstOrNull?.endpoint ?? _endpoint;
+    if (from != _endpoint) return;
     stacks.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     _latestStacks = stacks;
     if (!_stackListController.isClosed) _stackListController.add(stacks);

@@ -2,6 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/lifecycle/poll_clock.dart';
+import 'package:cupola/features/discover/domain/models/seerr_issue.dart';
+import 'package:cupola/features/discover/presentation/discover_provider.dart';
+import 'package:cupola/features/prowlarr/presentation/prowlarr_provider.dart';
 import 'package:cupola/features/services/presentation/services_decisions.dart';
 import 'package:cupola/features/shell/presentation/activity_badge.dart';
 
@@ -129,5 +132,56 @@ void main() {
     fakeNow = fakeNow.add(const Duration(minutes: 5));
     await tester.pump(const Duration(minutes: 5));
     expect(reads, 1);
+  });
+
+  testWidgets('what the decisions fold is read again with them', (
+    tester,
+  ) async {
+    final asked = <String, int>{};
+    Future<T> count<T>(String source, T answer) async {
+      asked.update(source, (n) => n + 1, ifAbsent: () => 1);
+      return answer;
+    }
+
+    final container = ProviderContainer(
+      overrides: [
+        pollClockProvider.overrideWithValue(clock),
+        pendingRequestCountProvider.overrideWith((ref) async => null),
+        pendingRequestsForProvider.overrideWith(
+          (ref, id) => count('requests', const []),
+        ),
+        issueCountProvider.overrideWith(
+          (ref, id) => count('issues', const SeerrIssueCount()),
+        ),
+        prowlarrIndexerStatusForProvider.overrideWith(
+          (ref, id) => count('indexers', const []),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    for (final source in [
+      pendingRequestsForProvider('a'),
+      issueCountProvider('a'),
+      prowlarrIndexerStatusForProvider('a'),
+    ]) {
+      addTearDown(container.listen(source, (_, _) {}).close);
+    }
+    addTearDown(container.listen(activityBadgePollProvider, (_, _) {}).close);
+    await tester.pump();
+    expect(asked, {'requests': 1, 'issues': 1, 'indexers': 1});
+
+    fakeNow = fakeNow.add(const Duration(seconds: 60));
+    await tester.pump(const Duration(seconds: 60));
+    await tester.pump();
+    expect(asked, {'requests': 2, 'issues': 2, 'indexers': 2});
+
+    // The requests poll has just read Seerr: only the others are read.
+    fakeNow = fakeNow.add(const Duration(seconds: 50));
+    await tester.pump(const Duration(seconds: 50));
+    clock.note('activity.requests');
+    fakeNow = fakeNow.add(const Duration(seconds: 10));
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pump();
+    expect(asked, {'requests': 2, 'issues': 2, 'indexers': 3});
   });
 }

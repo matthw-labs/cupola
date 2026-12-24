@@ -169,9 +169,9 @@ void main() {
     );
     addTearDown(client.close);
     const marker = 'cupola-mutation-nzbget.nzb';
-    final content = File(
-      'test/e2e/testlab/seed/downloads/cupola-test.nzb',
-    ).readAsStringSync();
+    final content = base64Encode(
+      File('test/e2e/testlab/seed/downloads/cupola-test.nzb').readAsBytesSync(),
+    );
     var id = 0;
     addTearDown(() async {
       if (id <= 0) return;

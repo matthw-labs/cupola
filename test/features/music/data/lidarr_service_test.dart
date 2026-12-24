@@ -83,24 +83,6 @@ void main() {
       expect(artists, isEmpty);
     });
 
-    test('getArtistById returns a typed artist on success', () async {
-      client.getResponseData = _artistJson(id: 5, artistName: 'Band');
-
-      final artist = await service.getArtistById(5);
-
-      expect(client.lastGetPath, '/api/v1/artist/5');
-      expect(artist?.id, 5);
-      expect(artist?.artistName, 'Band');
-    });
-
-    test('getArtistById returns null on error', () async {
-      client.getException = Exception('boom');
-
-      final artist = await service.getArtistById(5);
-
-      expect(artist, isNull);
-    });
-
     test('getAlbums fetches albums for the artist', () async {
       client.getResponseData = [
         _albumJson(id: 10, title: 'Album 1', monitored: true),

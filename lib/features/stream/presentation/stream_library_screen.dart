@@ -304,14 +304,17 @@ class _StreamLibraryScreenState extends ConsumerState<StreamLibraryScreen> {
     // choose a viewer they had just chosen. A Plex token is its own viewer, so
     // only a service that needs one to be chosen listens.
     final connection = streamInstanceOf(ref, widget.service, widget.instanceId);
+    // Which connection an empty one reads: the lens, seldom the first.
+    final lens = ref.watch(
+      activeInstanceProvider(
+        widget.service,
+      ).select((instance) => instance?.id ?? ''),
+    );
+    final viewed = connection.isEmpty ? lens : connection;
     if (widget.service.needsViewerSelection) {
       // The viewer of the connection being browsed, not the first one's.
       ref.listen<String?>(
-        currentSettingsProvider.select(
-          (s) => connection.isEmpty
-              ? s.primaryOf(widget.service)?.viewerId ?? ''
-              : s.instanceById(connection)?.viewerId,
-        ),
+        currentSettingsProvider.select((s) => s.instanceById(viewed)?.viewerId),
         (_, _) => _restart(),
       );
     }
@@ -342,11 +345,11 @@ class _StreamLibraryScreenState extends ConsumerState<StreamLibraryScreen> {
                   fetchNextPage: fetchNextPage,
                   onShowAll: () => _select(unplayedOnly: false),
                   onChooseViewer: () => context.push(
-                    connection.isEmpty
+                    viewed.isEmpty
                         ? ServiceRoutes.settingsFor(widget.service)
                         : ServiceRoutes.settingsForConnection(
                             widget.service,
-                            connection,
+                            viewed,
                           ),
                   ),
                 ),

@@ -60,7 +60,8 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
   static const _lastPage = 500;
 
   /// With "Hide what I have" on, a fetch reads up to this many pages to find
-  /// enough titles the server does not hold.
+  /// enough titles the server does not hold. One that found none reads on: an
+  /// empty answer says "You have every title here", and that has to be true.
   static const _hiddenReads = 3;
 
   /// The titles a fetch with the switch on tries to bring back.
@@ -98,9 +99,21 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
         ? await ref.read(seerrNumberingProvider.future).catchError((_) => null)
         : null;
     final kept = <MediaPreview>[];
-    for (var read = 0; read < (hide ? _hiddenReads : 1); read++) {
-      final page = await service.getCatalogPage(query, page: _nextPage);
-      if (generation != _generation) return const [];
+    for (
+      var read = 0;
+      read < (hide ? _hiddenReads : 1) || hide && kept.isEmpty;
+      read++
+    ) {
+      final CatalogPageResult page;
+      try {
+        page = await service.getCatalogPage(query, page: _nextPage);
+      } catch (_) {
+        // What was found before it is not lost with it: the next fetch starts
+        // from the page that failed.
+        if (kept.isNotEmpty && generation == _generation) break;
+        rethrow;
+      }
+      if (!mounted || generation != _generation) return const [];
       _nextPage++;
       _totalPages = page.totalPages;
       _totalResults = page.totalResults;

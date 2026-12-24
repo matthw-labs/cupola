@@ -166,7 +166,9 @@ void retryDashboardServices(WidgetRef ref, Iterable<ServiceKey> services) {
     ref.invalidate(calendarSourceProvider);
     ref.invalidate(libraryCalendarProvider);
   }
-  if (asked.contains(ServiceKey.truenas) || asked.contains(ServiceKey.unraid)) {
+  if (asked.contains(ServiceKey.truenas) ||
+      asked.contains(ServiceKey.unraid) ||
+      asked.contains(ServiceKey.proxmox)) {
     ref.invalidate(homeStorageProvider);
   }
   if (asked.any((service) => service.isMediaServer)) {

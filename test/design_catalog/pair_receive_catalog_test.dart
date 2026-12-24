@@ -10,6 +10,7 @@ import 'package:cupola/features/pairing/presentation/pair_receive_screen.dart';
 import 'package:cupola/features/settings/domain/service_instance.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
+import 'package:cupola/features/settings/domain/connection_address.dart';
 
 import '../test_helpers/pair_fixtures.dart';
 import 'catalog.dart';
@@ -29,6 +30,14 @@ CatalogScene _scene(
   platform: platform,
   overrides: [fixedReceiveOf(state)],
   textScale: textScale,
+);
+
+/// The Seerr an invite finds already here, with no address away.
+const _seerrHere = ServiceInstance(
+  id: 'seerr',
+  service: ServiceKey.seerr,
+  url: 'http://192.168.1.10:5055',
+  credential: 'k',
 );
 
 /// What the sending device hands over, and a Sonarr the new one has already.
@@ -132,6 +141,21 @@ void main() {
         'nothing of copying a device',
         const PairReceiveFetching(invite: true),
         height: 280,
+      ),
+      _scene(
+        'PairReceive · an invite that would add an address to the Seerr '
+        'already here: blue, the address in full, Add it and Not now',
+        const PairReceiveInviteAsks(
+          here: _seerrHere,
+          filled: ServiceInstance(
+            id: 'seerr',
+            service: ServiceKey.seerr,
+            url: 'http://192.168.1.10:5055',
+            credential: 'k',
+            away: ConnectionAddress(url: 'https://seerr.example.net'),
+          ),
+        ),
+        height: 380,
       ),
       _scene(
         'PairReceive · an invite that did not arrive: red with Retry when the '

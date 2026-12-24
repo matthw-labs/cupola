@@ -1555,6 +1555,13 @@ class _MediaBrowseScaffoldState<T>
     // The scroll view is the Stack's first child whether or not the strip
     // shows, so a chip that takes the wall across the strip's threshold keeps
     // its scroll position.
+    //
+    // The wall is kept between two layouts of the same width: a
+    // `SliverLayoutBuilder` runs again on every scrolled frame, and a new list
+    // each time would rebuild every tile on screen with it. Locals of this
+    // build, so whatever draws the page again draws the wall again too.
+    Widget? wall;
+    double? wallWidth;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -1593,10 +1600,14 @@ class _MediaBrowseScaffoldState<T>
                   // What a jump to a letter measures its offsets against: the
                   // very extent this layout was given.
                   _wallExtent = width;
+                  if (wall case final kept? when wallWidth == width) {
+                    return kept;
+                  }
+                  wallWidth = width;
                   final (:columns, :tileWidth) = _gridFor(width);
                   final entries = _browseEntries(sections, columns);
 
-                  return SliverList.builder(
+                  return wall = SliverList.builder(
                     itemCount: entries.length,
                     // Indexed per tile inside each row instead; see
                     // `semanticChildCount` above.

@@ -177,4 +177,16 @@ void main() {
     expect(terminalControl('['), '\x1b');
     expect(terminalControl('1'), '1');
   });
+
+  test('a screen made smaller under a full-screen program keeps the last lines '
+      'of the shell', () {
+    final terminal = Terminal(columns: 20, rows: 6);
+    terminal.writeText('1\r\n2\r\n3\r\n4\r\n5\r\n\$ vim');
+    terminal
+      ..writeText('\x1b[?1049h\x1b[H')
+      ..resize(20, 3)
+      ..writeText('\x1b[?1049l');
+    expect(terminal.text, endsWith('4\n5\n\$ vim'));
+    expect(terminal.cursorRow, 2);
+  });
 }

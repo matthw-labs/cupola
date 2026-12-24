@@ -60,12 +60,6 @@ class StreamExternalQuery {
     this.year,
   });
 
-  /// Whether there is any id to ask with.
-  bool get hasIds =>
-      _normaliseId(tmdbId) != null ||
-      _normaliseId(tvdbId) != null ||
-      _normaliseId(imdbId) != null;
-
   /// How many ids the query carries: the score a candidate needs to be
   /// confirmed by every one of them.
   int get idCount =>

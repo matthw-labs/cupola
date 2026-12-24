@@ -10,6 +10,7 @@ import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/services/presentation/service_tab_well.dart';
+import 'package:cupola/features/services/presentation/widgets/session_settings.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/deluge/data/deluge_client.dart';
@@ -415,7 +416,7 @@ class _DelugeSessionBodyState extends ConsumerState<_DelugeSessionBody> {
             ),
           ],
           const SizedBox(height: AppSpacing.gutter),
-          _SettingsSection(
+          SessionSection(
             title: 'Speed',
             children: [
               _valueRow(
@@ -435,7 +436,7 @@ class _DelugeSessionBodyState extends ConsumerState<_DelugeSessionBody> {
             ],
           ),
           const SizedBox(height: AppSpacing.gutter),
-          _SettingsSection(
+          SessionSection(
             title: 'Connection',
             children: [
               _valueRow(
@@ -500,7 +501,7 @@ class _DelugeSessionBodyState extends ConsumerState<_DelugeSessionBody> {
             ],
           ),
           const SizedBox(height: AppSpacing.gutter),
-          _SettingsSection(
+          SessionSection(
             title: 'Peers',
             children: [
               _valueRow(
@@ -550,7 +551,7 @@ class _DelugeSessionBodyState extends ConsumerState<_DelugeSessionBody> {
             ],
           ),
           const SizedBox(height: AppSpacing.gutter),
-          _SettingsSection(
+          SessionSection(
             title: 'Queues',
             children: [
               _valueRow(
@@ -614,7 +615,7 @@ class _DelugeSessionBodyState extends ConsumerState<_DelugeSessionBody> {
           // Deluge copies these onto a torrent as it is added and never looks at
           // them again, so changing one leaves the torrents already there as they
           // are. The heading says so.
-          _SettingsSection(
+          SessionSection(
             title: 'For new torrents',
             children: [
               _toggleRow(
@@ -720,7 +721,8 @@ class _DelugeSessionBodyState extends ConsumerState<_DelugeSessionBody> {
     required ValueChanged<bool> onChanged,
     String? subtitle,
   }) {
-    return _SessionToggleRow(
+    return SessionToggleRow(
+      accent: ServiceKey.deluge.accent,
       icon: icon,
       title: title,
       value: value,
@@ -737,7 +739,8 @@ class _DelugeSessionBodyState extends ConsumerState<_DelugeSessionBody> {
     String? hint,
     VoidCallback? onTap,
   }) {
-    return _SessionValueRow(
+    return SessionValueRow(
+      accent: ServiceKey.deluge.accent,
       icon: icon,
       title: title,
       value: value,
@@ -773,8 +776,9 @@ class _DelugeSessionBodyState extends ConsumerState<_DelugeSessionBody> {
     // before the request had answered.
     required Future<void> Function(int value) onSave,
   }) async {
-    final value = await _showNumberDialog<int>(
+    final value = await showSessionNumberDialog<int>(
       context,
+      fieldKey: const ValueKey('deluge-session-number-field'),
       title: title,
       current: current?.toString() ?? '',
       parse: int.tryParse,
@@ -792,8 +796,9 @@ class _DelugeSessionBodyState extends ConsumerState<_DelugeSessionBody> {
     int min = 0,
     required Future<void> Function(int value) onSave,
   }) async {
-    final value = await _showNumberDialog<int>(
+    final value = await showSessionNumberDialog<int>(
       context,
+      fieldKey: const ValueKey('deluge-session-number-field'),
       title: title,
       current: current == null || current < 0 ? '' : '$current',
       parse: (text) => text.isEmpty ? -1 : int.tryParse(text),
@@ -809,8 +814,9 @@ class _DelugeSessionBodyState extends ConsumerState<_DelugeSessionBody> {
     required double min,
     required Future<void> Function(double value) onSave,
   }) async {
-    final value = await _showNumberDialog<double>(
+    final value = await showSessionNumberDialog<double>(
       context,
+      fieldKey: const ValueKey('deluge-session-number-field'),
       title: title,
       current: current?.toString() ?? '',
       parse: double.tryParse,
@@ -888,206 +894,6 @@ class _DaemonCard extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _SettingsSection extends StatelessWidget {
-  const _SettingsSection({required this.title, required this.children});
-
-  final String title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      SectionHeader.flush(title: title, showChevron: false),
-      const SizedBox(height: AppSpacing.m),
-      SettingsGroupCard(children: children),
-    ],
-  );
-}
-
-class _SessionValueRow extends StatelessWidget {
-  const _SessionValueRow({
-    required this.icon,
-    required this.title,
-    required this.value,
-    this.hint,
-    this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final String value;
-  final String? hint;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      container: true,
-      button: onTap != null,
-      label: '$title, $value',
-      hint: onTap == null ? null : hint,
-      onTap: onTap,
-      child: ExcludeSemantics(
-        child: SettingsCard.grouped(
-          leading: Icon(icon, size: DesignTokens.sizeIcon),
-          title: title,
-          trailing: Text(
-            value,
-            textAlign: TextAlign.end,
-            style: Theme.of(
-              context,
-            ).textTheme.labelLarge?.weight(FontWeight.w600),
-          ),
-          onTap: onTap,
-          accentColor: ServiceKey.deluge.accent,
-        ),
-      ),
-    );
-  }
-}
-
-class _SessionToggleRow extends StatelessWidget {
-  const _SessionToggleRow({
-    required this.icon,
-    required this.title,
-    required this.value,
-    required this.enabled,
-    required this.onChanged,
-    this.subtitle,
-  });
-
-  final IconData icon;
-  final String title;
-  final bool value;
-  final bool enabled;
-  final ValueChanged<bool> onChanged;
-  final String? subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    final state = value ? 'On' : 'Off';
-    final spoken = [title, state, ?subtitle].join(', ');
-    final activate = enabled ? () => onChanged(!value) : null;
-    return Semantics(
-      container: true,
-      enabled: enabled,
-      toggled: value,
-      label: spoken,
-      hint: enabled ? 'toggles $title' : 'saving another setting',
-      onTap: activate,
-      child: ExcludeSemantics(
-        child: SettingsCard.grouped(
-          leading: Icon(icon, size: DesignTokens.sizeIcon),
-          title: title,
-          subtitle: subtitle,
-          trailing: IgnorePointer(
-            child: Switch(value: value, onChanged: enabled ? onChanged : null),
-          ),
-          onTap: activate,
-          accentColor: ServiceKey.deluge.accent,
-        ),
-      ),
-    );
-  }
-}
-
-Future<T?> _showNumberDialog<T extends num>(
-  BuildContext context, {
-  required String title,
-  required String current,
-  required T? Function(String value) parse,
-  required bool Function(T value) valid,
-  required String range,
-  bool decimal = false,
-}) {
-  return showDialog<T>(
-    context: context,
-    builder: (_) => _NumberDialog<T>(
-      title: title,
-      current: current,
-      parse: parse,
-      valid: valid,
-      range: range,
-      decimal: decimal,
-    ),
-  );
-}
-
-/// A number field with Cancel and Save, for one session preference.
-///
-/// The controller lives in this [State]: a `showDialog` future completes as the
-/// route pops, well before the exit transition ends, so a controller disposed
-/// after that `await` was gone while the field was still on screen fading out.
-class _NumberDialog<T extends num> extends StatefulWidget {
-  const _NumberDialog({
-    required this.title,
-    required this.current,
-    required this.parse,
-    required this.valid,
-    required this.range,
-    required this.decimal,
-  });
-
-  final String title;
-  final String current;
-  final T? Function(String value) parse;
-  final bool Function(T value) valid;
-  final String range;
-  final bool decimal;
-
-  @override
-  State<_NumberDialog<T>> createState() => _NumberDialogState<T>();
-}
-
-class _NumberDialogState<T extends num> extends State<_NumberDialog<T>> {
-  late final TextEditingController _controller = TextEditingController(
-    text: widget.current,
-  );
-  String? _error;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    final value = widget.parse(_controller.text.trim());
-    if (value == null || !widget.valid(value)) {
-      setState(() => _error = 'Enter a value in range');
-      return;
-    }
-    Navigator.of(context).pop(value);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.title),
-      content: TextField(
-        key: const ValueKey('deluge-session-number-field'),
-        controller: _controller,
-        autofocus: true,
-        keyboardType: TextInputType.numberWithOptions(decimal: widget.decimal),
-        decoration: InputDecoration(
-          labelText: widget.title,
-          helperText: 'Accepted range: ${widget.range}',
-          errorText: _error,
-        ),
-        onSubmitted: (_) => _submit(),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(onPressed: _submit, child: const Text('Save')),
-      ],
     );
   }
 }

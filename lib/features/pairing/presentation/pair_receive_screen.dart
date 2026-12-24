@@ -8,6 +8,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/status/lexicon.dart';
+import 'package:cupola/core/status/media_status.dart' show StatusTone;
 import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/service_routes.dart';
@@ -159,7 +160,7 @@ class _PairReceiveScreenState extends ConsumerState<PairReceiveScreen> {
   static bool _invite(PairReceiveState state) => switch (state) {
     PairReceiveFetching(:final invite) => invite,
     PairReceiveFailed(:final invite) => invite,
-    PairReceiveInvited() => true,
+    PairReceiveInvited() || PairReceiveInviteAsks() => true,
     _ => false,
   };
 
@@ -240,6 +241,7 @@ class _PairReceiveScreenState extends ConsumerState<PairReceiveScreen> {
         ],
         // The listener goes on: this frame draws the wait it ends.
         PairReceiveInvited() => const [SeerrSignInBusy('Opening the invite')],
+        PairReceiveInviteAsks() => _asks(context, state),
         PairReceiveFailed() => _failed(context, state),
         PairReceivePreview(:final plan) => _preview(context, plan),
         PairReceiveAdding(:final plan) => _preview(context, plan, adding: true),
@@ -290,6 +292,32 @@ class _PairReceiveScreenState extends ConsumerState<PairReceiveScreen> {
         focusNode: _linkFocus,
         label: 'Link from the other device',
         action: TextInputAction.done,
+      ),
+    ];
+  }
+
+  /// What the invite would add to the Seerr here, and the yes it waits for.
+  List<Widget> _asks(BuildContext context, PairReceiveInviteAsks state) {
+    final notifier = ref.read(pairReceiveProvider.notifier);
+    final address = state.addedAddress;
+    return [
+      NoticeLine(
+        tone: StatusTone.info,
+        title: 'It adds to the Seerr you have',
+        sentence: address == null
+            ? 'It brings what ${state.filled.url} asks for before it lets '
+                  'you in.'
+            : 'Away from home, Cupola would reach it at $address and sign in '
+                  'there. Add it only if you know that address.',
+        actions: [
+          noticeAction(
+            context,
+            'Add it',
+            notifier.acceptInvite,
+            fill: StatusTone.info,
+          ),
+          noticeAction(context, 'Not now', notifier.declineInvite),
+        ],
       ),
     ];
   }

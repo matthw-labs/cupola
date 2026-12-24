@@ -494,10 +494,11 @@ class SeerrSignInFlow extends ChangeNotifier {
     try {
       pin = await plexTv.createPin();
     } catch (error) {
-      if (_disposed) return;
+      if (_disposed || !identical(_plexTv, plexTv)) return;
       return _plexStopped(error);
     }
-    if (_disposed) return;
+    // Cancelled, or started again, while plex.tv was answering.
+    if (_disposed || !identical(_plexTv, plexTv)) return;
     _set(() {
       _pin = pin;
       _plexWaited = Duration.zero;

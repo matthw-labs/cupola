@@ -81,8 +81,11 @@ final homeStorageProvider = FutureProvider.autoDispose<HomeStorage>((
   for (final instance in settings.configuredInstancesOf(ServiceKey.proxmox)) {
     final id = instance.id;
     reads.add(
+      // Read here and not through the room's reading, which keeps its answer:
+      // the poll of this module would draw the same figures again for good.
       ref
-          .watch(pveReadingForProvider(id).future)
+          .watch(pveClientForProvider(id))
+          .getReading()
           .then(
             (reading) => (
               storagePoolsOfProxmox(reading, instanceId: id),

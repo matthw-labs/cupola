@@ -310,6 +310,21 @@ final class PairReceiveAdding extends PairReceiveState {
   final PairPlan plan;
 }
 
+/// An invite that would add something to the Seerr this device already has,
+/// waiting for a yes.
+final class PairReceiveInviteAsks extends PairReceiveState {
+  const PairReceiveInviteAsks({required this.here, required this.filled});
+
+  /// The Seerr this device has, as it is and as the invite would leave it.
+  final ServiceInstance here;
+  final ServiceInstance filled;
+
+  /// The address away the invite brings, null when it only brings what an
+  /// address this device already has asks for.
+  String? get addedAddress =>
+      filled.away?.url == here.away?.url ? null : filled.away?.url;
+}
+
 /// An invite shown in person arrived. With no Seerr here at its addresses
 /// ([here] null) it waits in [pendingInviteProvider] for the sign-in; with
 /// one, [here] is that connection with what it lacked filled in ([updated]
@@ -336,6 +351,9 @@ final class PairReceiveAdded extends PairReceiveState {
 class PairReceiveNotifier extends Notifier<PairReceiveState> {
   PairLink? _link;
   PairPackage? _package;
+
+  /// The invite waiting for a yes.
+  SeerrInvite? _invite;
   var _generation = 0;
 
   @override
@@ -404,10 +422,14 @@ class PairReceiveNotifier extends Notifier<PairReceiveState> {
   }
 
   /// An invite shown in person: held for the sign-in when no Seerr here is
-  /// at its addresses, else written into the one that is, only where it
-  /// lacks something ([SeerrInvite.fill]), with the pins of its addresses
+  /// at its addresses, else written into the one that is once the person said
+  /// yes to it, only where it lacks something ([SeerrInvite.fill]), with the pins of its addresses
   /// this device does not keep yet.
-  Future<void> _invited(SeerrInvite invite, int generation) async {
+  Future<void> _invited(
+    SeerrInvite invite,
+    int generation, {
+    bool confirmed = false,
+  }) async {
     final settings = ref.read(currentSettingsProvider);
     final here = invite.connectedIn(settings);
     if (here == null) {
@@ -416,6 +438,13 @@ class PairReceiveNotifier extends Notifier<PairReceiveState> {
       return;
     }
     final filled = invite.fill(here);
+    if (!identical(filled, here) && !confirmed) {
+      // Anybody can write a link that says invite, and what it adds is where
+      // this device sends its session: the person says yes to it first.
+      _invite = invite;
+      state = PairReceiveInviteAsks(here: here, filled: filled);
+      return;
+    }
     var next = identical(filled, here)
         ? settings
         : settings.copyWithInstance(filled);
@@ -440,6 +469,22 @@ class PairReceiveNotifier extends Notifier<PairReceiveState> {
       if (!ref.mounted || generation != _generation) return;
     }
     state = PairReceiveInvited(here: filled, updated: updated);
+  }
+
+  /// The person said yes to what [PairReceiveInviteAsks] shows.
+  Future<void> acceptInvite() async {
+    final invite = _invite;
+    if (invite == null || state is! PairReceiveInviteAsks) return;
+    _invite = null;
+    await _invited(invite, _generation, confirmed: true);
+  }
+
+  /// The person said no: on to the Seerr already here, as it was.
+  void declineInvite() {
+    final asks = state;
+    if (asks is! PairReceiveInviteAsks) return;
+    _invite = null;
+    state = PairReceiveInvited(here: asks.here);
   }
 
   /// A pasted link that did not read.
@@ -471,6 +516,7 @@ class PairReceiveNotifier extends Notifier<PairReceiveState> {
     _generation++;
     _link = null;
     _package = null;
+    _invite = null;
     state = const PairReceiveWaiting();
   }
 

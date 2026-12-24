@@ -20,6 +20,7 @@ import 'package:cupola/features/jellyfin/data/media_browser_client.dart';
 import 'package:cupola/features/media/presentation/open_media.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/services/domain/services_semantics.dart';
+import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/stream/domain/models/stream_item.dart';
@@ -46,10 +47,6 @@ enum StreamWatchingShelf {
     nextUp => 'Next up',
     recentlyAdded => 'Recently added',
   };
-
-  /// Whether the shelf is a watch state, which on Jellyfin and Emby needs the
-  /// household member it is read for.
-  bool get isPerViewer => this != recentlyAdded;
 }
 
 /// The shelves [service] draws, in the order a person asks them.
@@ -208,14 +205,14 @@ class StreamWatchingSection extends ConsumerWidget {
 
 /// A watch state with nobody to read it for: the question, and the way to
 /// answer it. Not a fault and not an empty shelf.
-class _ViewerQuestion extends StatelessWidget {
+class _ViewerQuestion extends ConsumerWidget {
   const _ViewerQuestion({required this.service, required this.instanceId});
 
   final ServiceKey service;
   final String instanceId;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final room = CupolaRoom.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
@@ -238,11 +235,17 @@ class _ViewerQuestion extends StatelessWidget {
               minimumSize: const Size(44, 44),
               visualDensity: VisualDensity.standard,
             ),
-            onPressed: () => context.push(
-              instanceId.isEmpty
-                  ? ServiceRoutes.settingsFor(service)
-                  : ServiceRoutes.settingsForConnection(service, instanceId),
-            ),
+            onPressed: () {
+              // An empty id reads the lens, seldom the first connection.
+              final id = instanceId.isEmpty
+                  ? ref.read(activeInstanceProvider(service))?.id ?? ''
+                  : instanceId;
+              context.push(
+                id.isEmpty
+                    ? ServiceRoutes.settingsFor(service)
+                    : ServiceRoutes.settingsForConnection(service, id),
+              );
+            },
             child: const Text('Pick a viewer'),
           ),
         ],

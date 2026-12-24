@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/features/outside/data/outside_speaker.dart';
 import 'package:cupola/features/discover/domain/models/seerr_request.dart';
 import 'package:cupola/features/outside/domain/outside_notices.dart';
 import 'package:cupola/features/requests/domain/my_requests.dart';
@@ -333,5 +334,26 @@ void main() {
       expect(notices.single.body, 'Spring');
       expect(notices.single.key, 'readyToWatch:seerr-4');
     });
+  });
+
+  test('a fault on a page that reads the lens says which connection', () {
+    DashboardDecision on(DecisionKind kind) => DashboardDecision(
+      kind: kind,
+      id: kind.name,
+      service: ServiceKey.proxmox,
+      title: 'db',
+      detail: 'detail',
+      occurredAt: null,
+      route: '/stack/proxmox/guests/guest?id=100',
+      instanceId: 'proxmox_2',
+    );
+    final [host, stall] = needsYouNotices([
+      on(DecisionKind.hostFault),
+      on(DecisionKind.stalledDownload),
+    ], now: now);
+    final payload = outsideNoticePayloadOf(host);
+    expect(outsideNoticeRouteOf(payload), '/stack/proxmox/guests/guest?id=100');
+    expect(outsideNoticeConnectionOf(payload), 'proxmox_2');
+    expect(outsideNoticeConnectionOf(outsideNoticePayloadOf(stall)), isNull);
   });
 }

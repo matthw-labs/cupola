@@ -210,9 +210,7 @@ class SonarrService with ArrActivityMixin {
     int seriesId,
     int seasonNumber, {
     required bool monitored,
-  }) async {
-    final response = await client.get('/api/v3/series/$seriesId');
-    final series = response.data as Map<String, dynamic>;
+  }) => rewriteItem('series', seriesId, (series) {
     final seasons = series['seasons'];
     if (seasons is! List) {
       throw const FormatException('Sonarr answered without its seasons');
@@ -222,8 +220,7 @@ class SonarrService with ArrActivityMixin {
         season['monitored'] = monitored;
       }
     }
-    await client.put('/api/v3/series/$seriesId', data: series);
-  }
+  });
 
   /// One series' history, newest first (`GET /api/v3/history/series`,
   /// unpaged), each record with its episode. A failure travels.
@@ -396,12 +393,8 @@ class SonarrService with ArrActivityMixin {
   /// field's whole point is that it changes what imports, so a silent
   /// degrade would leave the row showing the old value as if it were the new
   /// one.
-  Future<void> updateSeriesType(int seriesId, String seriesType) async {
-    final response = await client.get('/api/v3/series/$seriesId');
-    final series = response.data as Map<String, dynamic>;
-    series['seriesType'] = seriesType;
-    await client.put('/api/v3/series/$seriesId', data: series);
-  }
+  Future<void> updateSeriesType(int seriesId, String seriesType) =>
+      updateItemFields('series', seriesId, {'seriesType': seriesType});
 
   /// The quality profiles, a failed read reaching the caller.
   Future<List<Map<String, dynamic>>> getQualityProfilesOrThrow() =>

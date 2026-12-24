@@ -330,10 +330,14 @@ void main() {
       },
     );
 
-    test('is told apart by its host', () {
+    test('is told apart by its host and its connection', () {
       expect(
-        containerCommandKey('1', 'media'),
-        isNot(containerCommandKey('2', 'media')),
+        containerCommandKey('a', '1', 'media'),
+        isNot(containerCommandKey('a', '2', 'media')),
+      );
+      expect(
+        containerCommandKey('a', '1', 'media'),
+        isNot(containerCommandKey('b', '1', 'media')),
       );
     });
   });

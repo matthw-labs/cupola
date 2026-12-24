@@ -120,33 +120,4 @@ void main() {
     await container.read(servicesQueueProvider.future);
     expect(parses(), 2 * downloadNameParseCap);
   });
-
-  test('P1, qBittorrent\'s own list: a download an arr claims is its item, '
-      'one it does not is asked about, one nobody reads is raw', () async {
-    final harness = await ProfileHarness.start(Profiles.p1);
-    final container = harness.container(retry: (_, _) => null);
-
-    final names = await container.read(
-      downloadClientNamesProvider((
-        service: ServiceKey.qbittorrent,
-        instanceId: WorldIds.qbittorrent,
-      )).future,
-    );
-
-    // In Radarr's queue: its title, beside qBittorrent's own name for it.
-    final sprite = names[WorldDownloads.spriteFright.id]!;
-    expect(sprite.title, 'Sprite Fright');
-    expect(sprite.machineName, WorldDownloads.spriteFright.release);
-
-    // Seeding, long imported: Radarr reads the name and holds the film.
-    final sintel = names[WorldDownloads.sintelSeeding.id]!;
-    expect(sintel.title, 'Sintel');
-    expect(sintel.source, MediaTitleSource.library);
-    expect(sintel.machineName, WorldDownloads.sintelSeeding.release);
-
-    expect(
-      names[WorldDownloads.ubuntu.id],
-      MediaNames.raw(WorldDownloads.ubuntu.release),
-    );
-  });
 }

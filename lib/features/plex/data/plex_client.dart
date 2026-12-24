@@ -1467,17 +1467,6 @@ class PlexClient implements StreamServerClient {
     );
   }
 
-  /// The same page's rows alone, for callers that draw no count.
-  Future<List<PlexHistoryEntry>> getPlaybackHistory({
-    int start = 0,
-    int size = 50,
-    CancelToken? cancelToken,
-  }) async => (await getPlaybackHistoryPage(
-    start: start,
-    size: size,
-    cancelToken: cancelToken,
-  )).entries;
-
   /// `GET /hubs/search`: the library search, in the server's own bands.
   ///
   /// **The hubs are the answer and are handed back whole.** Plex has already

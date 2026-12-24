@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
 import 'package:cupola/core/capability/audience.dart';
 import 'package:cupola/core/capability/role_gate_provider.dart';
@@ -7,11 +8,15 @@ import 'package:cupola/core/lifecycle/poll_clock.dart';
 import 'package:cupola/core/status/media_status.dart';
 import 'package:cupola/features/release_search/presentation/release_search_jobs_provider.dart';
 import 'package:cupola/features/activity/data/activity_live.dart';
+import 'package:cupola/features/discover/presentation/discover_provider.dart';
 import 'package:cupola/features/home/data/home_live.dart';
+import 'package:cupola/features/prowlarr/presentation/prowlarr_provider.dart';
+import 'package:cupola/features/proxmox/presentation/pve_provider.dart';
 import 'package:cupola/features/services/presentation/services_decisions.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/shell/presentation/desktop/desktop_rail_services.dart'
     show faultCountsByService;
+import 'package:cupola/features/tracearr/presentation/tracearr_provider.dart';
 
 /// The number on Activity, in the phone's bar, the tablet's rail and the
 /// desktop's sidebar alike.
@@ -115,13 +120,38 @@ final Duration _standAside =
         ? homeLiveInterval
         : activityLiveInterval);
 
+/// What the faults are counted from and keeps its answer, a group per service:
+/// one still being read holds back its own group and nobody else's.
+///
+/// Not Nginx Proxy Manager's certificates, which expire over days: a pull or
+/// a Retry reads them.
+final List<List<ProviderOrFamily>> _faultSources = [
+  [prowlarrIndexerStatusProvider, prowlarrIndexerStatusForProvider],
+  [tracearrFlaggedProvider],
+  [pveReadingProvider, pveReadingForProvider],
+];
+
+/// What Seerr's part of the badge is counted from: the requests waiting and
+/// the problems reported.
+final List<ProviderOrFamily> _seerrSources = [
+  pendingRequestCountProvider,
+  pendingRequestsForProvider,
+  issueCountProvider,
+  latestOpenIssuesProvider,
+];
+
 /// The badge's clock: the decisions and the requests waiting, read again every
 /// [activityBadgeInterval] while the app is on screen, so a number left on
 /// Discover or Settings does not freeze. The shell watches it with
 /// `watchWhileLive`; a glance away costs nothing.
 ///
-/// It stands aside only when the Activity requests poll has read within
-/// [_standAside], since that poll re-reads the pending requests count. The
+/// The decisions only fold what their sources hold, and several of those keep
+/// their answer until somebody drops them: read again without them, the badge
+/// counted the same requests, reports, indexers, violations and nodes until
+/// the app was restarted ([_faultSources], [_seerrSources]).
+///
+/// Seerr's stand aside when the Activity requests poll has read within
+/// [_standAside], since that poll re-reads them all. The
 /// Home and Activity live polls do not stand it aside: Home reads only
 /// downloads, sessions and Tracearr, and Activity live reads only the queue
 /// decision (plus sessions on the All view), so neither refreshes the other
@@ -135,14 +165,14 @@ final activityBadgePollProvider = Provider.autoDispose<void>((ref) {
     id: 'shell.badge',
     interval: activityBadgeInterval,
     onTick: () {
-      final clock = ref.read(pollClockProvider);
-      if (clock.ranWithin('activity.requests', _standAside)) {
-        return;
+      for (final sources in _faultSources) {
+        ref.readAgainUnlessInFlight(sources);
       }
-      ref.readAgainUnlessInFlight([
-        dashboardDecisionSourceProvider,
-        pendingRequestCountProvider,
-      ]);
+      final clock = ref.read(pollClockProvider);
+      if (!clock.ranWithin('activity.requests', _standAside)) {
+        ref.readAgainUnlessInFlight(_seerrSources);
+      }
+      ref.readAgainUnlessInFlight([dashboardDecisionSourceProvider]);
     },
   );
 });

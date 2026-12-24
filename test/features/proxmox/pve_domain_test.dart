@@ -392,4 +392,58 @@ void main() {
       );
     });
   });
+
+  test('a task whose node is not a name is no task', () {
+    expect(
+      PveTask.fromUpid('UPID:pve-1:0:0:69000000:vzdump:100:root@pam:')?.node,
+      'pve-1',
+    );
+    expect(
+      PveTask.fromUpid('UPID:x/../y:0:0:69000000:vzdump:100:root@pam:'),
+      isNull,
+    );
+  });
+
+  test('a shared storage is said by a node that reaches it', () {
+    final reading = PveReading.fromJson(
+      resources: [
+        {'type': 'node', 'node': 'a', 'status': 'offline'},
+        {'type': 'node', 'node': 'b', 'status': 'online'},
+        for (final (node, status) in [('a', 'unknown'), ('b', 'available')])
+          {
+            'type': 'storage',
+            'storage': 'nas',
+            'node': node,
+            'status': status,
+            'shared': 1,
+          },
+      ],
+      status: null,
+      tasks: null,
+    );
+    expect(reading.distinctStorages.single.node, 'b');
+  });
+
+  test('two nodes with a storage of one name have two faults', () {
+    final reading = PveReading.fromJson(
+      resources: [
+        for (final node in ['a', 'b']) ...[
+          {'type': 'node', 'node': node, 'status': 'online'},
+          {
+            'type': 'storage',
+            'storage': 'local',
+            'node': node,
+            'status': 'unknown',
+            'shared': 0,
+          },
+        ],
+      ],
+      status: null,
+      tasks: null,
+    );
+    expect(pveConcerns(reading).map((concern) => concern.identity), [
+      'a/local',
+      'b/local',
+    ]);
+  });
 }

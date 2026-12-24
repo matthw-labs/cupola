@@ -19,14 +19,37 @@ import 'package:cupola/features/outside/domain/outside_notices.dart';
 /// the app. A release search's payload is its job id, which never does.
 const outsideNoticePayloadPrefix = 'route:';
 
+/// What a tap on [notice] says: its route and, after a `#`, the connection it
+/// opens on. Null for one that opens nowhere.
+String? outsideNoticePayloadOf(OutsideNotice notice) {
+  final route = notice.route;
+  if (route == null) return null;
+  final id = notice.connectionId;
+  return '$outsideNoticePayloadPrefix$route'
+      '${id == null ? '' : '#${Uri.encodeComponent(id)}'}';
+}
+
 /// The route a tapped notification's [payload] names, or null when it names
 /// none (a release search's, or one with no route).
 String? outsideNoticeRouteOf(String? payload) {
   if (payload == null || !payload.startsWith(outsideNoticePayloadPrefix)) {
     return null;
   }
-  final route = payload.substring(outsideNoticePayloadPrefix.length);
+  final route = payload
+      .substring(outsideNoticePayloadPrefix.length)
+      .split('#')
+      .first;
   return route.startsWith('/') ? route : null;
+}
+
+/// The connection a tapped notification's [payload] opens on, or null when the
+/// route says it, or there is none to say.
+String? outsideNoticeConnectionOf(String? payload) {
+  if (outsideNoticeRouteOf(payload) == null) return null;
+  final parts = payload!.split('#');
+  return parts.length < 2 || parts[1].isEmpty
+      ? null
+      : Uri.decodeComponent(parts[1]);
 }
 
 /// Each kind's Android channel: its own, so a person can quiet one in the
@@ -124,9 +147,7 @@ class LocalOutsideSpeaker implements OutsideSpeaker {
                 : null,
           ),
         ),
-        payload: notice.route == null
-            ? null
-            : '$outsideNoticePayloadPrefix${notice.route}',
+        payload: outsideNoticePayloadOf(notice),
       );
     } catch (_) {
       // A notification that cannot post is a notification lost, nothing more.

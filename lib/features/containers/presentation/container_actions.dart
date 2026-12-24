@@ -9,6 +9,7 @@ import 'package:cupola/features/containers/domain/models/managed_container.dart'
 import 'package:cupola/features/containers/domain/models/managed_stack.dart';
 import 'package:cupola/features/containers/presentation/containers_provider.dart';
 import 'package:cupola/features/services/presentation/service_kpi_provider.dart';
+import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 /// Runs [verb] on a stack, asking first when it interrupts something.
@@ -25,6 +26,7 @@ Future<void> runStackCommand(
 }) async {
   // Before the question: the answer is for the manager the row came from.
   final client = ref.read(containerClientProvider(service));
+  final connectionId = ref.read(activeInstanceProvider(service))?.id ?? '';
   if (!await _confirmed(
     context,
     stackConfirmation(
@@ -41,7 +43,7 @@ Future<void> runStackCommand(
     context,
     ref,
     service: service,
-    key: containerCommandKey(hostId, stack.id),
+    key: containerCommandKey(connectionId, hostId, stack.id),
     name: stack.name,
     words: verb.words,
     success: verb == StackVerb.update && updatesAfterAnswering(service)
@@ -61,6 +63,7 @@ Future<void> runContainerCommand(
   required ContainerVerb verb,
 }) async {
   final client = ref.read(containerClientProvider(service));
+  final connectionId = ref.read(activeInstanceProvider(service))?.id ?? '';
   if (!await _confirmed(
     context,
     containerConfirmation(
@@ -77,7 +80,7 @@ Future<void> runContainerCommand(
     context,
     ref,
     service: service,
-    key: containerCommandKey(hostId, container.id),
+    key: containerCommandKey(connectionId, hostId, container.id),
     name: container.name,
     words: verb.words,
     action: () => client.followingUpdates(

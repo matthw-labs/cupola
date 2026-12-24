@@ -86,7 +86,14 @@ PinnedImageCache defaultPinnedImageCacheBuilder({
   );
   return (
     manager: CacheManager(
-      Config(cacheKey, fileService: HttpFileService(httpClient: transport)),
+      Config(
+        cacheKey,
+        // A library of a few hundred titles outgrows the package default of
+        // 200 cached posters, and every scroll past them then fetches them
+        // again.
+        maxNrOfCacheObjects: 1500,
+        fileService: HttpFileService(httpClient: transport),
+      ),
     ),
     transport: transport,
   );

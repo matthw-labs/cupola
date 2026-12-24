@@ -353,50 +353,6 @@ class NpmClient {
     return _reloadProxyHost(id);
   }
 
-  /// Repoints a proxy host at a different backend.
-  ///
-  /// Sends **only** the three fields being changed, and that is a contract
-  /// rather than an economy: NPM's `PUT` body schema is
-  /// `additionalProperties: false` over an allow-list, so handing back an
-  /// object read from `GET`, with its `id`, `created_on`, `owner`,
-  /// `certificate`, is rejected outright as a validation error. The patch is
-  /// built from scratch.
-  ///
-  /// `certificate_id` is deliberately not writable through this method. A
-  /// falsy value cascades: NPM clears `ssl_forced` and `http2_support`, which
-  /// clears `hsts_enabled`, which clears `hsts_subdomains`: four settings
-  /// wiped by one field. And the string `"new"` is a legal value that makes NPM
-  /// go and request a real Let's Encrypt certificate. Neither belongs behind a
-  /// port-number field on a phone.
-  Future<NpmProxyHost?> updateProxyForward(
-    int id, {
-    required String scheme,
-    required String host,
-    required int port,
-  }) async {
-    final normalizedScheme = scheme.trim().toLowerCase();
-    if (normalizedScheme != 'http' && normalizedScheme != 'https') {
-      throw const NpmException('The forward scheme must be http or https.');
-    }
-    if (host.trim().isEmpty) {
-      throw const NpmException('The forward host cannot be empty.');
-    }
-    if (port < 1 || port > 65535) {
-      throw const NpmException('The forward port must be between 1 and 65535.');
-    }
-
-    await _request<dynamic>(
-      'PUT',
-      '/api/nginx/proxy-hosts/$id',
-      body: {
-        'forward_scheme': normalizedScheme,
-        'forward_host': host.trim(),
-        'forward_port': port,
-      },
-    );
-    return _reloadProxyHost(id);
-  }
-
   /// Replaces this host's custom Nginx block (decision 33).
   ///
   /// **This is the most dangerous write in the app**, and it is dangerous in a
@@ -414,9 +370,9 @@ class NpmClient {
   /// means the write went through but the re-read did not. The caller must not
   /// report that as a failed save, because the block is on disk either way.
   ///
-  /// Only the one field, for the reason [updateProxyForward] spells out: NPM's
-  /// PUT schema is `additionalProperties: false`, so handing back an object
-  /// read from `GET` is rejected outright.
+  /// Only the one field, never the object read from `GET`: NPM's
+  /// PUT schema is `additionalProperties: false`, so handing the whole
+  /// object back is rejected outright.
   Future<NpmProxyHost?> updateProxyHostAdvancedConfig(
     int id,
     String block,

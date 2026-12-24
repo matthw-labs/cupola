@@ -370,9 +370,6 @@ class FakeLidarrService extends LidarrService {
   Future<List<LidarrArtist>> getArtistsOrThrow() async => getArtists();
 
   @override
-  Future<LidarrArtist?> getArtistById(int artistId) async => null;
-
-  @override
   Future<List<LidarrAlbum>> getAlbums(int artistId) async => const [];
 
   @override

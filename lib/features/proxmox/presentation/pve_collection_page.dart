@@ -7,7 +7,6 @@ import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
-import 'package:cupola/core/utils/string_utils.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/proxmox/domain/pve_access.dart';
 import 'package:cupola/features/proxmox/domain/pve_collection.dart';
@@ -258,13 +257,17 @@ class _PveRowPageState extends ConsumerState<PveRowPage> {
                   .where(
                     (row) => list.ordered
                         ? '${row[list.idKey]}' == '$position'
-                        : '${row[list.idKey]}' == '${widget.row[list.idKey]}',
+                        : list.isSame(row, widget.row),
                   )
                   .firstOrNull
             : widget.row,
       ),
     );
-    final row = {...widget.row, ...?listed, ...?fresh};
+    // A setting that was cleared is one Proxmox no longer says: the row the
+    // page was opened with would bring it back.
+    final row = listed == null && fresh == null
+        ? widget.row
+        : {...?listed, ...?fresh};
     final gone = listed == null;
     final name = list.name(row);
     final access = ref.watch(pveAccessProvider);
@@ -567,8 +570,3 @@ class PveActionButton extends ConsumerWidget {
           );
   }
 }
-
-/// `3 users`, for the line under a title.
-String pveCountOf(PveCollection list, int count) => list.plural == null
-    ? countLabel(count, list.noun)
-    : '$count ${count == 1 ? list.noun : list.plural}';

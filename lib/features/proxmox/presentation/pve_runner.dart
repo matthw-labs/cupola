@@ -86,7 +86,10 @@ Future<bool> runPveCommand(
   PveRow row = const {},
   String? key,
 }) async {
-  final names = {...scope, 'name': name};
+  // The sentences say what the person sees; what is sent says what Proxmox
+  // calls it, and an address in a set is not the name of the set.
+  final said = {...scope, 'name': name};
+  final names = {'name': name, ...scope};
   final hold = pveHoldForCommand(ref.read(pveAccessProvider), command, names);
   if (hold != null) {
     await showPveHold(context, ref, hold);
@@ -107,20 +110,20 @@ Future<bool> runPveCommand(
         doing: command.doing,
         warning: command.warning == null
             ? null
-            : pveWords(command.warning!, names),
+            : pveWords(command.warning!, said),
         care: command.care,
         careName: name,
         path: command.path,
         verb: command.verb,
         fixed: command.body,
         follow: command.follow,
-        done: command.done == null ? null : pveWords(command.done!, names),
+        done: command.done == null ? null : pveWords(command.done!, said),
       ),
     );
     return done ?? false;
   }
 
-  final picked = await _ask(context, command, name: name, names: names);
+  final picked = await _ask(context, command, name: name, names: said);
   if (picked == null || !context.mounted) return false;
 
   final path = pvePath(command.path, names);
@@ -157,7 +160,7 @@ Future<bool> runPveCommand(
         command.follow == PveFollow.page ||
             pveGivesSecret(command.verb, command.path)
         ? null
-        : pveWords(command.done ?? 'Done', names),
+        : pveWords(command.done ?? 'Done', said),
     failureMessage: 'Could not ${_lowerFirst(command.label)}',
     invalidate: pveStale,
     refreshOnFailure: true,

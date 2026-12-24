@@ -17,6 +17,7 @@ import 'package:cupola/features/qbittorrent/presentation/qbittorrent_actions.dar
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_overview_provider.dart';
 import 'package:cupola/features/qbittorrent/presentation/qbittorrent_provider.dart';
 import 'package:cupola/features/services/presentation/service_tab_well.dart';
+import 'package:cupola/features/services/presentation/widgets/session_settings.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
@@ -119,7 +120,7 @@ class _QbittorrentSessionBodyState
               label: 'Saving qBittorrent session settings',
               child: const LinearProgressIndicator(),
             ),
-          _SettingsSection(
+          SessionSection(
             title: 'Limits',
             children: [
               _limitRow(
@@ -137,7 +138,7 @@ class _QbittorrentSessionBodyState
             ],
           ),
           const SizedBox(height: AppSpacing.gutter),
-          _SettingsSection(
+          SessionSection(
             title: 'Alternative speeds',
             children: [
               _toggleRow(
@@ -179,7 +180,7 @@ class _QbittorrentSessionBodyState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _SettingsSection(
+        SessionSection(
           title: 'Queueing',
           children: [
             _toggleRow(
@@ -217,7 +218,7 @@ class _QbittorrentSessionBodyState
           ],
         ),
         const SizedBox(height: AppSpacing.gutter),
-        _SettingsSection(
+        SessionSection(
           title: 'Seeding',
           children: [
             _toggleRow(
@@ -251,7 +252,7 @@ class _QbittorrentSessionBodyState
           ],
         ),
         const SizedBox(height: AppSpacing.gutter),
-        _SettingsSection(
+        SessionSection(
           title: 'Connections',
           children: [
             _preferenceIntRow(
@@ -269,7 +270,7 @@ class _QbittorrentSessionBodyState
           ],
         ),
         const SizedBox(height: AppSpacing.gutter),
-        _SettingsSection(
+        SessionSection(
           title: 'Privacy',
           children: [
             _SessionValueRow(
@@ -455,7 +456,8 @@ class _QbittorrentSessionBodyState
     required ValueChanged<bool> onChanged,
     String? subtitle,
   }) {
-    return _SessionToggleRow(
+    return SessionToggleRow(
+      accent: ServiceKey.qbittorrent.accent,
       icon: icon,
       title: title,
       value: value,
@@ -523,23 +525,6 @@ class _QbittorrentSessionBodyState
 String _figure(num? value, {int decimals = 0}) =>
     value == null ? '—' : value.toStringAsFixed(decimals);
 
-class _SettingsSection extends StatelessWidget {
-  const _SettingsSection({required this.title, required this.children});
-
-  final String title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      SectionHeader.flush(title: title, showChevron: false),
-      const SizedBox(height: AppSpacing.m),
-      SettingsGroupCard(children: children),
-    ],
-  );
-}
-
 class _SessionValueRow extends StatelessWidget {
   const _SessionValueRow({
     required this.icon,
@@ -571,51 +556,6 @@ class _SessionValueRow extends StatelessWidget {
       onTap: onTap,
       accentColor: ServiceKey.qbittorrent.accent,
       semanticHint: onTap == null ? null : hint,
-    );
-  }
-}
-
-class _SessionToggleRow extends StatelessWidget {
-  const _SessionToggleRow({
-    required this.icon,
-    required this.title,
-    required this.value,
-    required this.enabled,
-    required this.onChanged,
-    this.subtitle,
-  });
-
-  final IconData icon;
-  final String title;
-  final bool value;
-  final bool enabled;
-  final ValueChanged<bool> onChanged;
-  final String? subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    final state = value ? 'On' : 'Off';
-    final spoken = [title, state, ?subtitle].join(', ');
-    final activate = enabled ? () => onChanged(!value) : null;
-    return Semantics(
-      container: true,
-      enabled: enabled,
-      toggled: value,
-      label: spoken,
-      hint: enabled ? 'toggles $title' : 'saving another setting',
-      onTap: activate,
-      child: ExcludeSemantics(
-        child: SettingsCard.grouped(
-          leading: Icon(icon, size: DesignTokens.sizeIcon),
-          title: title,
-          subtitle: subtitle,
-          trailing: IgnorePointer(
-            child: Switch(value: value, onChanged: enabled ? onChanged : null),
-          ),
-          onTap: activate,
-          accentColor: ServiceKey.qbittorrent.accent,
-        ),
-      ),
     );
   }
 }

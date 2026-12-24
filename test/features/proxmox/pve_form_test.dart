@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/features/proxmox/domain/specs/pve_guest_specs.dart';
+import 'package:cupola/features/proxmox/domain/specs/pve_access_specs.dart';
+import 'package:cupola/features/proxmox/domain/models/pve_models.dart';
 import 'package:cupola/features/proxmox/domain/pve_form.dart';
 
 /// The engine behind every Proxmox form: what a save sends, and what it leaves
@@ -162,5 +165,110 @@ void main() {
       expires.day(expires.textFor(DateTime(2027, 3, 1))),
       DateTime(2027, 3, 1, 23, 59, 59),
     );
+  });
+
+  group('a disk that is not there yet', () {
+    test('a mount point keeps where it goes', () {
+      expect(
+        pveCreateBody(
+          form: pveAddMountForm('mp0'),
+          values: {
+            ':mp0.storage': 'local-lvm',
+            ':mp0.size': '8',
+            'mp0.mp': '/d',
+          },
+        ),
+        {'mp0': 'local-lvm:8,mp=/d'},
+      );
+    });
+
+    test('one attached again keeps it too', () {
+      expect(
+        pveCreateBody(
+          form: pveAttachForm(PveGuestKind.container, 'local-lvm:vm-1-disk-1', [
+            'unused0',
+          ]),
+          values: {'mp0.mp': '/d'},
+        ),
+        {'mp0': 'local-lvm:vm-1-disk-1,mp=/d'},
+      );
+    });
+
+    test('a TPM says its version', () {
+      final tpm = pveVmDevices.firstWhere((d) => d.family == 'tpmstate');
+      expect(
+        pveCreateBody(
+          form: pveAddDeviceForm(tpm, 'tpmstate0'),
+          values: {
+            ':tpmstate0.storage': 'local-lvm',
+            'tpmstate0.version': 'v2.0',
+          },
+        ),
+        {'tpmstate0': 'local-lvm:1,version=v2.0'},
+      );
+    });
+  });
+
+  test('restoring over a guest says which', () {
+    for (final kind in PveGuestKind.values) {
+      final body = pveFilled(pveRestoreCommand(kind, over: true).body, {
+        'volid': 'nas:backup/x',
+        'vmid': '100',
+      });
+      expect(body['vmid'], '100');
+      expect(body['force'], true);
+    }
+    expect(
+      pveRestoreCommand(PveGuestKind.vm, over: false).body.keys,
+      isNot(contains('vmid')),
+    );
+  });
+
+  test('a name nobody gave leaves its parameter out', () {
+    expect(
+      pveFilled({'cidr': '{cidr}', 'comment': '{comment}'}, {'cidr': '::1'}),
+      {'cidr': '::1'},
+    );
+  });
+
+  test('a source fills what it asks and what it keeps, and waits for it', () {
+    const source = PveSource(
+      '/nodes/{node}/scan/nfs',
+      value: 'path',
+      where: {
+        'node': ['{node}'],
+      },
+      parameters: {'server': '{server}'},
+    );
+    expect(source.waitsFor, ['node', 'server']);
+    final filled = source.filledFrom({'node': 'pve', 'server': '10.0.0.2'});
+    expect(filled.parameters, {'server': '10.0.0.2'});
+    expect(filled.where, {
+      'node': ['pve'],
+    });
+  });
+
+  test('a text that was tidied on its way is not one that was refused', () {
+    const comment = PveText('comment', 'Comment');
+    const hosts = PveText('hosts', 'Hosts', list: true);
+    const secrets = PveText('secret', 'S', list: true, readsBack: false);
+    expect(
+      pveKept(
+        sent: const [
+          PveChange(comment, before: null, after: 'mine '),
+          PveChange(hosts, before: null, after: 'a\nb\n'),
+          PveChange(secrets, before: null, after: 'token=abc'),
+        ],
+        readBack: {'comment': 'mine', 'hosts': 'a\nb', 'secret': 'token'},
+      ),
+      isEmpty,
+    );
+  });
+
+  test('two permissions on one path are two rows', () {
+    const a = {'path': '/', 'type': 'user', 'ugid': 'a@pve', 'roleid': 'Admin'};
+    const b = {'path': '/', 'type': 'user', 'ugid': 'b@pve', 'roleid': 'Admin'};
+    expect(pvePermissionRows.isSame(a, {...a, 'propagate': 1}), isTrue);
+    expect(pvePermissionRows.isSame(a, b), isFalse);
   });
 }

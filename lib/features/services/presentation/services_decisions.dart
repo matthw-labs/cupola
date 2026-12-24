@@ -714,7 +714,7 @@ Future<List<DashboardDecision>> _proxmoxDecisions(
         kind: DecisionKind.hostFault,
         id:
             'proxmox-${source.instanceId}-${concern.kind.name}-'
-            '${concern.task?.upid ?? concern.title}',
+            '${concern.identity}',
         service: ServiceKey.proxmox,
         title: concern.headline,
         detail: serviceWithConnection(

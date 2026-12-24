@@ -35,6 +35,18 @@ class PveConcern {
   final PveStorage? storage;
   final PveTask? task;
 
+  /// What tells it from the others of its kind. Not its name: two guests can
+  /// share one, and every node has a storage called `local`.
+  String get identity => switch (kind) {
+    PveConcernKind.quorum || PveConcernKind.node => title,
+    PveConcernKind.guest => '${guest?.vmid ?? title}',
+    PveConcernKind.storage => switch (storage) {
+      final storage? when !storage.shared => '${storage.node}/${storage.name}',
+      _ => title,
+    },
+    PveConcernKind.backup => task?.upid ?? title,
+  };
+
   /// The whole of it in one sentence, for where it stands alone.
   String get headline => switch (kind) {
     PveConcernKind.quorum => '$title has too few nodes in agreement',
@@ -86,11 +98,12 @@ class PveConcern {
   bool operator ==(Object other) =>
       other is PveConcern &&
       other.kind == kind &&
+      other.identity == identity &&
       other.title == title &&
       other.detail == detail;
 
   @override
-  int get hashCode => Object.hash(kind, title, detail);
+  int get hashCode => Object.hash(kind, identity, title, detail);
 }
 
 /// The faults in [reading], the ones that reach furthest first.

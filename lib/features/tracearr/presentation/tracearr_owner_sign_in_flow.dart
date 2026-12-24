@@ -211,18 +211,24 @@ class TracearrOwnerSignInFlow extends ChangeNotifier {
       _notice = null;
       _retry = null;
     });
+    final client = _newClient();
     final TracearrPlexPin pin;
+    // Cancelled, or started again, while Tracearr was answering.
+    bool left() =>
+        _disposed ||
+        !identical(_client, client) ||
+        _stage != TracearrOwnerSignInStage.plex;
     try {
-      pin = await _newClient().startPlex();
+      pin = await client.startPlex();
     } catch (error) {
-      if (_disposed) return;
+      if (left()) return;
       return _stop(
         TracearrOwnerNotice.of(error),
         back: _backStage,
         retry: startPlex,
       );
     }
-    if (_disposed) return;
+    if (left()) return;
     _set(() {
       _pin = pin;
       _plexWaited = Duration.zero;

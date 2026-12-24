@@ -67,6 +67,7 @@ class OutsideNotice {
     required this.id,
     required this.body,
     this.route,
+    this.connectionId,
     this.picture,
   });
 
@@ -84,6 +85,9 @@ class OutsideNotice {
 
   final String? route;
 
+  /// The connection [route] has to be opened on, for a page that says none.
+  final String? connectionId;
+
   /// A file name beside the snapshot: an arrival's poster.
   final String? picture;
 
@@ -94,10 +98,11 @@ class OutsideNotice {
       other.id == id &&
       other.body == body &&
       other.route == route &&
+      other.connectionId == connectionId &&
       other.picture == picture;
 
   @override
-  int get hashCode => Object.hash(kind, id, body, route, picture);
+  int get hashCode => Object.hash(kind, id, body, route, connectionId, picture);
 
   @override
   String toString() => 'OutsideNotice(${kind.name}, $id, $body)';
@@ -267,6 +272,10 @@ List<OutsideNotice> needsYouNotices(
         id: decision.id,
         body: needsYouLine(decision, now: now),
         route: decision.route,
+        connectionId:
+            decision.kind.opensUnderLens && decision.instanceId.isNotEmpty
+            ? decision.instanceId
+            : null,
       ),
 ];
 

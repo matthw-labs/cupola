@@ -72,10 +72,6 @@ MediaBulk<LidarrArtist> lidarrBulk({
   );
 }
 
-/// The artists a sheet is for, as it names them under its title.
-String lidarrBulkNames(List<LidarrArtist> artists) =>
-    arrBulkNames([for (final artist in artists) artist.artistName]);
-
 /// One refusal as a sentence, in Lidarr's own words when it gave any.
 String lidarrRefusalLine(String artist, Object error, String name) =>
     arrRefusalLine(artist, error, ServiceKey.lidarr, name);

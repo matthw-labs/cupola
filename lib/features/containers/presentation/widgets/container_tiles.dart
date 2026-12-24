@@ -10,6 +10,7 @@ import 'package:cupola/features/containers/presentation/container_actions.dart';
 import 'package:cupola/features/containers/presentation/containers_provider.dart';
 import 'package:cupola/features/containers/presentation/widgets/container_glyphs.dart';
 import 'package:cupola/features/containers/presentation/widgets/container_record_tile.dart';
+import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 /// The word of the command under way on [id], or null. Watched by the row it
@@ -19,11 +20,18 @@ String? watchCommandUnderWay(
   ServiceKey service,
   String hostId,
   String id,
-) => ref.watch(
-  containerCommandsProvider(
-    service,
-  ).select((commands) => commands[containerCommandKey(hostId, id)]),
-);
+) {
+  final key = containerCommandKey(
+    ref.watch(
+      activeInstanceProvider(service).select((instance) => instance?.id ?? ''),
+    ),
+    hostId,
+    id,
+  );
+  return ref.watch(
+    containerCommandsProvider(service).select((commands) => commands[key]),
+  );
+}
 
 /// A stack in the Stacks list. Its button is the one command most asked for:
 /// start what is down, stop what is up. The rest are on its page.

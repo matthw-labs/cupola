@@ -9,6 +9,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/features/release_search/presentation/release_search_jobs_provider.dart';
+import 'package:cupola/features/release_search/domain/release_search_target.dart';
+import 'package:cupola/features/release_search/domain/release_search_job.dart';
 import 'package:cupola/core/lifecycle/poll_clock.dart';
 import 'package:cupola/features/activity/data/activity_live.dart';
 import 'package:cupola/features/activity/domain/activity_tab.dart';
@@ -477,5 +480,30 @@ void main() {
       expect(done, isTrue);
       expect(rig['queue'], greaterThan(1));
     });
+  });
+
+  testWidgets('a pull keeps the release searches: they live nowhere else', (
+    tester,
+  ) async {
+    final rig = await _start(tester);
+    final job = ReleaseSearchJob(
+      id: 'rs-1',
+      target: const ReleaseSearchTarget(
+        service: ServiceKey.radarr,
+        scope: ReleaseSearchScope.movie,
+        id: 1,
+        label: 'Sintel',
+      ),
+      status: ReleaseSearchJobStatus.running,
+      startedAt: DateTime.now(),
+    );
+    final jobs = rig.container.read(releaseSearchJobsProvider.notifier);
+    jobs.state = [job];
+
+    for (final tab in [ActivityTab.all, ActivityTab.downloads]) {
+      invalidateActivity(rig.ref, tab);
+      await _flush(tester);
+      expect(rig.container.read(releaseSearchJobsProvider), [job]);
+    }
   });
 }

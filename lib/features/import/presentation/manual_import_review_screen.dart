@@ -527,6 +527,7 @@ class _ManualImportReviewScreenState
         state.otherItems.length +
         state.importedItems.length;
 
+    final takes = importableOf(ready);
     if (visibleCount > 0 && visibleCount < totalCount) {
       rows.add(
         _FilterStatus(
@@ -535,16 +536,16 @@ class _ManualImportReviewScreenState
           // Offered only when it would actually change the selection, so it
           // never reads as a no-op button.
           onSelectOnly:
-              ready.isEmpty ||
-                  (state.selectedPaths.length == ready.length &&
-                      ready.every(
+              takes.isEmpty ||
+                  (state.selectedPaths.length == takes.length &&
+                      takes.every(
                         (item) => state.selectedPaths.contains(item.path),
                       ))
               ? null
               : () => ref
                     .read(manualImportFlowProvider.notifier)
-                    .selectOnly(ready),
-          readyCount: ready.length,
+                    .selectOnly(takes),
+          readyCount: takes.length,
         ),
       );
     }

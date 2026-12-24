@@ -208,41 +208,6 @@ void main() {
     });
   });
 
-  group('pinnedHttpClientAdapterFor', () {
-    test('returns null when there is nothing pinned', () {
-      expect(pinnedHttpClientAdapterFor('https://nas.local:9091'), isNull);
-      expect(
-        pinnedHttpClientAdapterFor(
-          'https://nas.local:9091',
-          pinnedFingerprint: '  ',
-        ),
-        isNull,
-      );
-    });
-
-    test('a scheme-less base URL must be normalised first', () {
-      // The silent failure this guards: `Uri.parse('nas.local:9091')` yields
-      // `scheme: 'nas.local'` and an EMPTY host, so `pinnedHost` becomes `''`
-      // and the callback refuses every certificate, a pin the user explicitly
-      // granted, dead on arrival. Every client must pass the *normalised* URL,
-      // which is why they all build it before touching this.
-      final raw = Uri.parse('nas.local:9091');
-      expect(raw.host, isEmpty, reason: 'the trap this test exists for');
-
-      final normalised = Uri.parse(UrlUtils.normalizeBaseUrl('nas.local:9091'));
-      expect(normalised.host, 'nas.local');
-      expect(normalised.port, 9091);
-
-      expect(
-        pinnedHttpClientAdapterFor(
-          UrlUtils.normalizeBaseUrl('nas.local:9091'),
-          pinnedFingerprint: 'ab12cd34',
-        ),
-        isNotNull,
-      );
-    });
-  });
-
   group('certificateFingerprint', () {
     test('is the SHA-256 of the DER encoding, as lowercase hex', () {
       final fingerprint = certificateFingerprint(_FakeCert(const [1, 2, 3]));

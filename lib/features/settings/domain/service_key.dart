@@ -103,15 +103,6 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.nginxProxyManager => ServiceDomain.infrastructure,
   };
 
-  /// Whether tapping this service opens a full multi-screen console (with its
-  /// own inner navigation) rather than a single detail screen. Heavy services
-  /// like TrueNAS and Dockge are effectively sub-apps.
-  bool get isFullConsole =>
-      this == ServiceKey.truenas ||
-      this == ServiceKey.proxmox ||
-      this == ServiceKey.dockge ||
-      isContainerManager;
-
   /// The name where a half-width tile has room for about a dozen letters:
   /// the Stack's cells. The full [title] everywhere else, and always for a
   /// screen reader, which has no width to run out of.

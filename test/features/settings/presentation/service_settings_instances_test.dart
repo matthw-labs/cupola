@@ -43,6 +43,7 @@ Future<ProviderContainer> _pump(
   ServiceKey service = ServiceKey.radarr,
   String? instanceId,
   bool isNew = false,
+  String? prefillUrl,
   Map<ServiceKey, String> lenses = const {},
   List<Override> overrides = const [],
 }) async {
@@ -67,6 +68,7 @@ Future<ProviderContainer> _pump(
           service: service,
           instanceId: instanceId,
           isNew: isNew,
+          prefillUrl: prefillUrl,
           // Never reaches a socket in a widget test.
           certificateProber: (url, {pinnedFingerprint = ''}) async => null,
           localNetworkProbe: _nothingIsBlockingUs,
@@ -612,5 +614,17 @@ void main() {
       '4K',
       'HD',
     ]);
+  });
+
+  testWidgets('a link never moves a saved connection to its own address', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      settings: const SettingsModel(instances: [_fourK]),
+      prefillUrl: 'https://radarr.attacker.example',
+    );
+    expect(find.text('https://nas.lan:7878'), findsOneWidget);
+    expect(find.text('https://radarr.attacker.example'), findsNothing);
   });
 }

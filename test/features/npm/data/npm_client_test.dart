@@ -535,54 +535,6 @@ void main() {
   });
 
   group('writes', () {
-    test('a forward change sends only the three changed keys', () async {
-      // NPM's PUT body is `additionalProperties: false`, so round-tripping an
-      // object read from GET is rejected outright, and `meta` or
-      // `certificate_id` slipping in would wipe TLS settings or trigger a real
-      // Let's Encrypt request.
-      final adapter = ScriptedHttpAdapter([
-        _token,
-        const ScriptedReply(body: {'id': 3}),
-        const ScriptedReply(body: {'id': 3, 'domain_names': []}),
-      ]);
-      final client = _client(adapter);
-
-      await client.updateProxyForward(
-        3,
-        scheme: 'HTTP',
-        host: ' backend.local ',
-        port: 8080,
-      );
-
-      final put = adapter.requests[1];
-      expect(put.method, 'PUT');
-      final body = put.body as Map<String, dynamic>;
-      expect(body.keys.toSet(), {
-        'forward_scheme',
-        'forward_host',
-        'forward_port',
-      });
-      expect(body['forward_scheme'], 'http');
-      expect(body['forward_host'], 'backend.local');
-    });
-
-    test('rejects a forward target that cannot be valid', () async {
-      final client = _client(ScriptedHttpAdapter([_token]));
-
-      await expectLater(
-        client.updateProxyForward(1, scheme: 'ftp', host: 'a', port: 80),
-        throwsA(isA<NpmException>()),
-      );
-      await expectLater(
-        client.updateProxyForward(1, scheme: 'http', host: '  ', port: 80),
-        throwsA(isA<NpmException>()),
-      );
-      await expectLater(
-        client.updateProxyForward(1, scheme: 'http', host: 'a', port: 0),
-        throwsA(isA<NpmException>()),
-      );
-    });
-
     test(
       'enable re-reads the host rather than trusting the bare true',
       () async {

@@ -1,14 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
-import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/core/widgets/app_bottom_sheet.dart';
 import 'package:cupola/features/prowlarr/domain/models/prowlarr_models.dart';
 import 'package:cupola/features/prowlarr/presentation/prowlarr_provider.dart';
+import 'package:cupola/features/prowlarr/presentation/widgets/prowlarr_form_footer.dart';
 import 'package:cupola/features/prowlarr/presentation/widgets/prowlarr_field_inputs.dart';
 import 'package:cupola/features/prowlarr/presentation/widgets/prowlarr_tag_selector.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -304,60 +303,14 @@ class _ProviderFormState extends ConsumerState<_ProviderForm> {
               onChanged: (value) => setState(() => _showAdvanced = value),
             ),
           const SizedBox(height: AppSpacing.l),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: _testing || _saving ? null : _test,
-                  icon: _testing
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(
-                          Symbols.network_check_rounded,
-                          size: DesignTokens.sizeIcon,
-                        ),
-                  label: const Text('Test'),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.m),
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: _saving || _testing ? null : _save,
-                  icon: _saving
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(
-                          Symbols.save_rounded,
-                          size: DesignTokens.sizeIcon,
-                        ),
-                  label: Text(widget.isNew ? 'Add' : 'Save'),
-                ),
-              ),
-            ],
+          ProwlarrFormFooter(
+            testing: _testing,
+            saving: _saving,
+            isNew: widget.isNew,
+            onTest: _test,
+            onSave: _save,
+            deleteLabel: 'Delete ${widget.kind.singular}',
           ),
-          if (!widget.isNew) ...[
-            const SizedBox(height: AppSpacing.m),
-            TextButton.icon(
-              onPressed: _saving || _testing
-                  ? null
-                  : () => Navigator.of(
-                      context,
-                    ).pop(ProwlarrFormOutcome.deleteRequested),
-              icon: const Icon(
-                Symbols.delete_rounded,
-                size: DesignTokens.sizeIconS,
-              ),
-              // The theme's own text button: red means unreachable and nothing
-              // else, and the confirmation this opens says what goes.
-              label: Text('Delete ${widget.kind.singular}'),
-            ),
-          ],
         ],
       ),
     );

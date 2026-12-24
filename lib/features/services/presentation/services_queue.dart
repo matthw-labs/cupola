@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:cupola/core/providers/provider_retry.dart';
 import 'package:cupola/core/api/base_arr_service.dart';
 import 'package:cupola/core/status/arr_queue_snapshot.dart';
 import 'package:cupola/core/status/media_names.dart';
@@ -668,112 +667,6 @@ Future<List<ServiceQueueItem>> _nameClientRows(
       else
         row,
   ];
-}
-
-/// Every download in one client connection's own list, named: the arr's item
-/// for a download an arr's queue claims ([joinDownloads], the join In flight
-/// and Activity read), the arrs' reading for the rest ([_nameDownloads]),
-/// keyed on the client's id for it. Its machine name is the client's own
-/// name for it, as the client reported it.
-///
-/// What the clients' own pages read their rows' names off; the rows keep
-/// their look until those pages are redrawn. An arr whose queue does not
-/// answer claims nothing, and its downloads are asked about by name instead.
-final downloadClientNamesProvider = FutureProvider.autoDispose
-    .family<Map<String, MediaNames>, InstanceRef>((ref, client) async {
-      // Every read and every watch started before the first await: see
-      // [_DownloadNamer].
-      final list = _clientList(ref, client);
-      final queues = Future.wait([
-        for (final service in const [
-          ServiceKey.radarr,
-          ServiceKey.sonarr,
-          ServiceKey.lidarr,
-          ServiceKey.readarr,
-        ])
-          for (final source in watchMergeConnections(ref, service))
-            _readQueueSource(source, () => _loadServiceQueueItems(ref, source)),
-      ]);
-      final namer = _watchDownloadNamer(ref);
-      final rows = await list;
-      final arrQueues = await queues;
-      final join = joinDownloads<ServiceQueueItem, UnnamedDownload>(
-        arr: [for (final queue in arrQueues) ...queue.items],
-        clients: rows,
-        arrDownloadId: (row) => row.downloadId,
-        clientDownloadId: (row) => row.id,
-      );
-      final claimed = <String, MediaNames>{};
-      for (final (:arr, :client) in join.joined) {
-        if (client == null || claimed.containsKey(client.id)) continue;
-        final title = arr.names.title;
-        claimed[client.id] = arr.names.isRaw || title == client.name
-            ? MediaNames.raw(client.name)
-            : MediaNames(
-                title: title,
-                machineName: client.name,
-                machineKind: MachineNameKind.release,
-                source: arr.names.source,
-              );
-      }
-      return {...claimed, ...await namer.name(join.unclaimed)};
-    }, retry: noProviderRetry);
-
-/// One client connection's whole list, every download in it: the torrent
-/// library, the usenet queue.
-Future<List<UnnamedDownload>> _clientList(Ref ref, InstanceRef client) async {
-  final id = client.instanceId;
-  return switch (client.service) {
-    ServiceKey.qbittorrent => [
-      for (final torrent
-          in (await ref.watch(qbittorrentServiceForProvider(id)).mainData())
-              .torrents)
-        (id: torrent.hash, name: torrent.name, category: torrent.category),
-    ],
-    ServiceKey.transmission => [
-      for (final torrent
-          in await ref.watch(transmissionClientForProvider(id)).torrents())
-        (
-          id: torrent.hashString,
-          name: torrent.name,
-          category: torrent.labels.firstOrNull,
-        ),
-    ],
-    ServiceKey.deluge => [
-      for (final torrent
-          in (await ref.watch(delugeClientForProvider(id)).snapshot()).torrents)
-        (id: torrent.hash, name: torrent.name, category: torrent.label),
-    ],
-    ServiceKey.sabnzbd => [
-      for (final slot
-          in (await ref
-                  .watch(sabnzbdClientForProvider(id))
-                  .getQueue(limit: SabnzbdClient.wholeQueue))
-              .slots)
-        (id: slot.nzoId, name: slot.filename, category: slot.category),
-    ],
-    ServiceKey.nzbget => [
-      for (final group
-          in await ref.watch(nzbgetClientForProvider(id)).listGroups())
-        (id: group.downloadId, name: group.name, category: group.category),
-    ],
-    _ => throw ArgumentError.value(client.service, 'service', 'not a client'),
-  };
-}
-
-/// Every configured download client's own queue, as transfer rows, and which
-/// of the clients answered.
-///
-/// What a surface outside Home joins its \*arr records against
-/// ([joinDownloads]): Activity reads the same five clients, by the same rules
-/// (`download_client_faults.dart`), as In flight does. Read fresh, every
-/// connection through its own client: see [_readDownloadClients].
-Future<ServicesQueue> downloadClientQueues(Ref ref) async {
-  final reads = await Future.wait(_readDownloadClients(ref, fresh: true));
-  return (
-    items: [for (final read in reads) ...read.items],
-    coverage: SourceCoverage.merge(reads.map((read) => read.coverage)),
-  );
 }
 
 /// Every transfer the configured sources reported, and which of them answered.

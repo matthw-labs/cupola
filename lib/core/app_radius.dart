@@ -75,11 +75,6 @@ class AppRadius {
     Radius.circular(chip),
   );
 
-  /// BorderRadius for a poster.
-  static const BorderRadius borderRadiusPoster = BorderRadius.all(
-    Radius.circular(poster),
-  );
-
   /// BorderRadius for a control, a card, a list tile.
   static const BorderRadius borderRadiusControl = BorderRadius.all(
     Radius.circular(control),

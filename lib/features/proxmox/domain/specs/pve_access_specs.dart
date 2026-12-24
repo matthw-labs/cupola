@@ -322,6 +322,7 @@ final pvePermissionRows = PveCollection(
   about: 'Who has which role, and where. What is under a path gets it too.',
   path: '/access/acl',
   idKey: 'path',
+  alsoBy: const ['type', 'ugid', 'roleid'],
   name: (row) => '${row['ugid']}',
   detail: (row) => [
     '${row['roleid']} on ${row['path']}',

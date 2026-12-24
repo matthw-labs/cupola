@@ -297,7 +297,7 @@ class _TorrentMenu extends ConsumerWidget {
               isDownload: false,
             );
           case 'remove':
-            _confirmRemove(context, ref, torrent);
+            confirmRemoveTransmissionTorrent(context, ref, torrent);
         }
       },
       itemBuilder: (context) => [
@@ -323,54 +323,4 @@ class _TorrentMenu extends ConsumerWidget {
       ],
     );
   }
-}
-
-/// Confirms a removal, with deleting the downloaded files as a separate,
-/// off-by-default choice.
-///
-/// Two decisions, not one. Removing a torrent from the daemon is recoverable:
-/// re-add it and it re-checks. Deleting its data is not: Transmission unlinks
-/// the files and nothing goes to a trash. Folding them into a single "Delete"
-/// button is how people lose a library, so the destructive half is a checkbox
-/// the user has to reach for, and once they do, the button's own words change
-/// to *Remove and delete files*. Nothing turns red: red means unreachable and
-/// nothing else.
-Future<void> _confirmRemove(
-  BuildContext context,
-  WidgetRef ref,
-  TransmissionTorrent torrent,
-) async {
-  final result = await showAppConfirmDialog(
-    context: context,
-    icon: Symbols.delete_rounded,
-    title: 'Remove ${torrent.name}?',
-    message:
-        'It stops downloading and leaves the list. The files it has already '
-        'written stay on disk unless you also tick the box below.',
-    confirmLabel: 'Remove torrent',
-    confirmLabelFor: (checked) =>
-        checked('deleteData') ? 'Remove and delete files' : 'Remove torrent',
-    options: const [
-      AppConfirmOption(
-        key: 'deleteData',
-        label: 'Also delete the downloaded files',
-        subtitle:
-            'Removes the data from the Transmission host. This cannot be '
-            'undone.',
-      ),
-    ],
-  );
-
-  if (!result.confirmed || !context.mounted) return;
-
-  final deleteData = result.option('deleteData');
-  await runTransmissionAction(
-    context,
-    ref,
-    action: (c) =>
-        c.removeTorrents([torrent.rpcId], deleteLocalData: deleteData),
-    successMessage: deleteData ? 'Removed and files deleted' : 'Removed',
-    failureMessage: 'Could not remove the torrent',
-    invalidate: transmissionReadAfterWrite,
-  );
 }

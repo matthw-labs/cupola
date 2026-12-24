@@ -337,8 +337,13 @@ class PveUploadLine extends ConsumerStatefulWidget {
   ConsumerState<PveUploadLine> createState() => _PveUploadLineState();
 }
 
-class _PveUploadLineState extends ConsumerState<PveUploadLine> {
+class _PveUploadLineState extends ConsumerState<PveUploadLine>
+    with AutomaticKeepAliveClientMixin {
   CancelToken? _cancel;
+
+  /// A list lets go of what scrolls away, and this would take the upload along.
+  @override
+  bool get wantKeepAlive => _cancel != null;
   double? _share;
   String? _name;
 
@@ -365,6 +370,7 @@ class _PveUploadLineState extends ConsumerState<PveUploadLine> {
       _share = 0;
       _name = file.name;
     });
+    updateKeepAlive();
     final client = ref.read(pveClientProvider);
     PveTask? task;
     final sent = await runServiceAction(
@@ -392,6 +398,7 @@ class _PveUploadLineState extends ConsumerState<PveUploadLine> {
       _cancel = null;
       _share = null;
     });
+    updateKeepAlive();
     if (sent && task != null) {
       // Proxmox still has to move it into place.
       await pushPvePage<void>(context, (_) => PveTaskPage(task: task!));
@@ -401,6 +408,7 @@ class _PveUploadLineState extends ConsumerState<PveUploadLine> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final hold = pveHoldFor(
       ref.watch(pveAccessProvider),
       verb: 'POST',

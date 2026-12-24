@@ -433,5 +433,7 @@ final containerCommandsProvider =
 
 /// Names a stack or a container among the commands under way. The host is part
 /// of it: Dockhand calls a stack by its name, and two hosts can each have a
-/// `media`.
-String containerCommandKey(String hostId, String id) => '$hostId/$id';
+/// `media`. So is the connection: two Dockhands both number their hosts from
+/// one.
+String containerCommandKey(String connectionId, String hostId, String id) =>
+    '$connectionId/$hostId/$id';

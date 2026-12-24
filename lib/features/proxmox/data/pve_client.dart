@@ -266,10 +266,6 @@ class PveClient {
       '${row['t'] ?? ''}',
   ];
 
-  /// Stops a running task.
-  Future<void> stopTask(PveTask task) =>
-      delete('/nodes/${task.node}/tasks/${pveSegment(task.upid)}');
-
   /// Runs a command and follows its task to the end, for the ones that take
   /// seconds. Throws [PveTaskFailed] when the task does not end well: Proxmox
   /// answers 200 as soon as it has taken the task on, whatever comes of it.

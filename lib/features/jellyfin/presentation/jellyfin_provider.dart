@@ -201,9 +201,3 @@ final jellyfinTasksForProvider = jellyfinProviders.tasksFor;
 /// [jellyfinActivityLogProvider] for one named connection; empty is the lens.
 /// See [jellyfinUsersForProvider].
 final jellyfinActivityLogForProvider = jellyfinProviders.activityLogFor;
-
-/// [jellyfinServerFactsProvider] for one named connection; empty is the lens.
-final jellyfinServerFactsForProvider = jellyfinProviders.serverFactsFor;
-
-/// [jellyfinPlaylistsProvider] for one named connection; empty is the lens.
-final jellyfinPlaylistsForProvider = jellyfinProviders.playlistsFor;

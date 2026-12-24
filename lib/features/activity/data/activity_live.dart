@@ -117,7 +117,10 @@ void invalidateActivity(WidgetRef ref, ActivityTab tab) {
       }
       ref.invalidate(servicesArrivalsProvider);
       ref.invalidate(servicesArrHistoryProvider);
-      ref.invalidate(releaseSearchJobsProvider);
+      // The jobs live in that notifier and nowhere else: dropped with the rest,
+      // a pull would cancel the searches under way and throw away the results
+      // nobody has opened yet.
+      ref.read(releaseSearchJobsProvider.notifier).refreshWindows();
       if (tab == ActivityTab.all) {
         // The rows answered here give way to Seerr's list, and the notes of
         // the downloads acted on to the queue's.

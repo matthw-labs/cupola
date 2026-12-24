@@ -19,6 +19,8 @@ import 'package:cupola/core/widgets/app_skeleton.dart';
 import 'package:cupola/core/widgets/failure_remedy.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
+import 'package:cupola/features/settings/data/settings_provider.dart';
+import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/truenas/domain/truenas_capability.dart';
 import 'package:cupola/features/truenas/domain/truenas_update.dart';
 import 'package:cupola/features/truenas/presentation/truenas_capability.dart';
@@ -55,6 +57,14 @@ class _TrueNasUpdateScreenState extends ConsumerState<TrueNasUpdateScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Another NAS came into view: the flow is idle again, and this one may be
+    // installing something of its own.
+    ref.listen(
+      activeInstanceProvider(
+        ServiceKey.truenas,
+      ).select((instance) => instance?.id),
+      (_, _) => unawaited(Future.microtask(_flow.attach)),
+    );
     final status = ref.watch(truenasUpdateStatusProvider);
     // Null while nothing is in flight: the poller then stays off.
     final every = ref.watch(

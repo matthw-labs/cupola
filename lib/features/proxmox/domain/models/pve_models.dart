@@ -347,24 +347,6 @@ class PveStorage {
     );
   }
 
-  /// A row of `/nodes/{node}/storage`, which says `active` where the cluster's
-  /// list says `available`.
-  static PveStorage? fromNodeJson(String node, Map<String, dynamic> row) {
-    final name = stringOrNull(row['storage']);
-    if (name == null) return null;
-    final active = intOrNull(row['active']) == 1;
-    return PveStorage(
-      name: name,
-      node: node,
-      type: stringOrNull(row['type']),
-      content: pveContentList(row['content']),
-      shared: intOrNull(row['shared']) == 1,
-      available: active,
-      used: active ? intOrNull(row['used']) : null,
-      total: active ? _positive(row['total']) : null,
-    );
-  }
-
   final String name;
   final String node;
 
@@ -444,6 +426,9 @@ const List<String> kPveContentKinds = [
   'import',
 ];
 
+/// How a node can be called: a host name, with nothing a path reads.
+final RegExp _nodeName = RegExp(r'^[A-Za-z0-9][A-Za-z0-9-]*$');
+
 /// One task: Proxmox does everything that takes time as one.
 @immutable
 class PveTask {
@@ -481,6 +466,9 @@ class PveTask {
   static PveTask? fromUpid(String upid) {
     final parts = upid.split(':');
     if (parts.length < 8 || parts.first != 'UPID') return null;
+    // A link can carry one, and the node goes into the path that is asked:
+    // nothing that is not a node's name may.
+    if (!_nodeName.hasMatch(parts[1])) return null;
     final started = int.tryParse(parts[4], radix: 16);
     return PveTask(
       upid: upid,
@@ -583,10 +571,14 @@ class PveReading {
       ]..sort((a, b) => a.name.compareTo(b.name)),
       guests: [for (final row in rows) ?PveGuest.fromJson(row)]
         ..sort((a, b) => a.vmid.compareTo(b.vmid)),
-      storages: [
-        for (final row in rows)
-          if (row['type'] == 'storage') ?PveStorage.fromJson(row),
-      ]..sort((a, b) => a.name.compareTo(b.name)),
+      storages:
+          [
+            for (final row in rows)
+              if (row['type'] == 'storage') ?PveStorage.fromJson(row),
+          ]..sort((a, b) {
+            final byName = a.name.compareTo(b.name);
+            return byName != 0 ? byName : a.node.compareTo(b.node);
+          }),
       tasks: [for (final row in mapRows(tasks)) ?PveTask.fromJson(row)]
         ..sort(
           (a, b) => (b.startedAt ?? DateTime(0)).compareTo(
@@ -630,14 +622,29 @@ class PveReading {
   int get machineCount => guests.where((guest) => !guest.isTemplate).length;
 
   /// The storages once each: a shared one is listed by every node, and is one
-  /// disk to fill.
+  /// disk to fill. A node that reaches it speaks for it, before one that is
+  /// up and does not, before one that is off.
   List<PveStorage> get distinctStorages {
-    final seen = <String>{};
+    final spokesman = <String, PveStorage>{};
+    for (final storage in storages) {
+      if (!storage.shared) continue;
+      final held = spokesman[storage.name];
+      if (held == null || _reach(storage) > _reach(held)) {
+        spokesman[storage.name] = storage;
+      }
+    }
     return [
       for (final storage in storages)
-        if (!storage.shared || seen.add(storage.name)) storage,
+        if (!storage.shared || identical(spokesman[storage.name], storage))
+          storage,
     ];
   }
+
+  int _reach(PveStorage storage) => storage.available
+      ? 2
+      : node(storage.node)?.online ?? true
+      ? 1
+      : 0;
 
   /// The cluster's processor use, weighed by each node's cores. Null when no
   /// node said.

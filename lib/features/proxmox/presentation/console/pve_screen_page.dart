@@ -334,6 +334,8 @@ class _ScreenState extends State<_Screen> {
         transformationController: widget.view,
         maxScale: 8,
         panEnabled: !widget.drags && !_mouse,
+        // A mouse's wheel is the machine's.
+        scaleEnabled: !_mouse,
         child: Center(
           child: SizedBox.fromSize(
             size: _size,

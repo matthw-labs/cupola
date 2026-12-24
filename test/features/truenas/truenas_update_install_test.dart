@@ -1,10 +1,16 @@
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/features/settings/data/settings_provider.dart';
+import 'package:cupola/features/settings/domain/service_instance.dart';
+import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/truenas/data/system_api.dart';
 import 'package:cupola/features/truenas/data/truenas_ws_client.dart';
 import 'package:cupola/features/truenas/domain/truenas_update.dart';
 import 'package:cupola/features/truenas/domain/truenas_version.dart';
 import 'package:cupola/features/truenas/presentation/system/truenas_install_flow.dart';
+import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 
 /// Answers each method from [answers] and records every call, so a test can
 /// say which install method ran and with which attributes. Nothing leaves the
@@ -392,5 +398,42 @@ void main() {
       final nas = _Nas({'system.version': (_) => 'TrueNAS-SCALE-25.10.6'});
       expect(await TrueNasSystemApi(nas).getRunningVersion(), '25.10.6');
     });
+  });
+
+  test('what one NAS installed is never offered on another', () async {
+    ServiceInstance nas(String id) => ServiceInstance(
+      id: id,
+      service: ServiceKey.truenas,
+      url: 'https://$id.test',
+      credential: 'k',
+    );
+    List<Override> inView(String id, _Nas wire) => [
+      activeInstanceProvider(ServiceKey.truenas).overrideWithValue(nas(id)),
+      truenasSystemApiProvider.overrideWithValue(TrueNasSystemApi(wire)),
+    ];
+    final first = _Nas({
+      'core.get_jobs': (_) => [
+        _job(id: 4, state: 'RUNNING', percent: 10, version: '25.10.7'),
+      ],
+    });
+    final second = _Nas({'core.get_jobs': (_) => <Object?>[]});
+    final container = ProviderContainer(overrides: inView('a', first));
+    addTearDown(container.dispose);
+    addTearDown(container.listen(truenasInstallFlowProvider, (_, _) {}).close);
+
+    final flow = container.read(truenasInstallFlowProvider.notifier);
+    await flow.attach();
+    await pumpEventQueue();
+    expect(
+      container.read(truenasInstallFlowProvider),
+      isA<TrueNasFlowInstalling>(),
+    );
+
+    // A read of the first NAS is still out when the second comes into view.
+    final late = flow.poll();
+    container.updateOverrides(inView('b', second));
+    await late;
+    await pumpEventQueue();
+    expect(container.read(truenasInstallFlowProvider), isA<TrueNasFlowIdle>());
   });
 }

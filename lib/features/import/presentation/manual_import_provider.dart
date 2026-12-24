@@ -329,17 +329,6 @@ class ManualImportFlowState {
   /// one taken again can tick it; see [ManualImportItem.isReimportableFor].
   List<ManualImportItem> get importedItems => _split.imported;
 
-  /// Everything in the scan this service could actually take: matched files,
-  /// files still waiting for an identity, and files it already holds.
-  ///
-  /// The denominator the footer summary prints against. [otherItems] is
-  /// deliberately outside it: a real downloads folder carries dozens of
-  /// playlists, NFOs and artwork, and counting them would turn "3 of 5
-  /// selected" into "3 of 61 selected", a fraction about a problem the user
-  /// does not have.
-  int get importableCount =>
-      readyItems.length + attentionItems.length + importedItems.length;
-
   /// Bytes the current selection would move.
   int get selectedBytes => selectedItems.fold(
     0,
@@ -509,11 +498,20 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
       return;
     }
 
+    // An import still running on this connection stays known: its files are on
+    // disk until they are moved, and a scan would offer them again.
+    final running =
+        state.service == service &&
+        state.instanceId == connection &&
+        (state.command?.isActive ?? false);
     state = ManualImportFlowState(
       service: service,
       instanceId: connection,
       targetId: targetId,
       isLoadingBrowse: true,
+      command: running ? state.command : null,
+      submittedItems: running ? state.submittedItems : const [],
+      submittedPaths: running ? state.submittedPaths : const {},
     );
     _libraryMatches = null;
     final read = ++_browses;
@@ -947,6 +945,7 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
         track: parsed.track,
         tracks: parsed.tracks,
         book: parsed.book,
+        keepsRelease: parsed.keepsRelease,
       );
       if (libraryGuardError(service, candidate) == null) {
         assignments[item] = candidate;
@@ -961,6 +960,10 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
   /// The token of the folder scan in flight: cancelled by [cancelScan], or by
   /// the next scan that replaces it.
   CancelToken? _scanCancel;
+
+  /// The files as the last scan gave them, by path: one that differs now was
+  /// changed here since, by hand or by the app's own match.
+  Map<String, ManualImportItem> _asScanned = const {};
 
   /// Null when a later read took over before this one answered: nothing was
   /// written, and the caller has nothing more to do for it.
@@ -977,8 +980,9 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
     // A fresh scan of a folder starts a new session and drops any command; a
     // refresh *of the same* scan must keep it, or the files it is importing
     // would come back selectable mid-flight.
-    final Object? commandArg = preserveCommand ? _noValue : null;
-    final blocked = preserveCommand ? state.blockedPaths : const <String>{};
+    // So must a new scan while the import still runs, for the same reason.
+    final keepsCommand = preserveCommand || (state.command?.isActive ?? false);
+    final Object? commandArg = keepsCommand ? _noValue : null;
     // An edition chosen on the last scan does not carry into a new one, and a
     // re-check still running answers for files that are no longer there.
     if (!preserveCommand) {
@@ -995,7 +999,7 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
       selectedPaths: preserveSelection ? null : const {},
       fixSelectionPaths: const {},
       command: commandArg,
-      submittedPaths: preserveCommand ? null : const {},
+      submittedPaths: keepsCommand ? null : const {},
       error: null,
     );
     final read = ++_scans;
@@ -1004,7 +1008,7 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
 
     try {
       final api = _api(service);
-      final items = await api.getManualImportItems(
+      final scanned = await api.getManualImportItems(
         folder: folder,
         // Always: the files the service already holds are part of the review,
         // not noise. Left filtered, an already-imported file simply vanishes
@@ -1015,6 +1019,24 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
         cancelToken: cancel,
       );
       if (read != _scans) return null;
+      if (keepsCommand && !preserveCommand) {
+        // Nobody watches the import from here: whether it ended decides which
+        // of these files can go again.
+        await _readCommand(api);
+        if (read != _scans) return null;
+      }
+      final blocked = keepsCommand ? state.blockedPaths : const <String>{};
+      // Coming back from Track, a match made by hand stays: the scan only says
+      // which files are still there.
+      final edited = {
+        if (preserveCommand)
+          for (final item in state.items)
+            if (!identical(item, _asScanned[item.path])) item.path: item,
+      };
+      _asScanned = {for (final item in scanned) item.path: item};
+      final items = edited.isEmpty
+          ? scanned
+          : [for (final item in scanned) edited[item.path] ?? item];
       // Only files that are actually importable are preselected. Selecting the
       // unmatched ones too is how the old flow ended up with a confirm button
       // that one bad file could hold hostage, and an already-imported file is
@@ -1225,11 +1247,13 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
   /// The payoff of the filter: narrow to one series, take those and nothing
   /// else. Without it a filtered view still imports whatever was selected off
   /// screen, which is the one thing a user who filtered did not ask for.
+  ///
+  /// Samples stay out, as in every default, unless they are all there is.
   void selectOnly(List<ManualImportItem> items) {
     final service = state.service;
     if (service == null) return;
     state = state.copyWith(
-      selectedPaths: items
+      selectedPaths: importableOf(items)
           .where((item) => item.isReadyForImportFor(service))
           .map((item) => item.path)
           .toSet(),
@@ -1592,6 +1616,23 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
     );
   }
 
+  /// Reads the running command once, with nobody waiting on it: a read that
+  /// fails leaves it as it was.
+  Future<void> _readCommand(ManualImportService api) async {
+    final command = state.command;
+    if (command == null || !command.isActive) return;
+    try {
+      final next = await api.getCommand(command.id);
+      if (!ref.mounted || state.command?.id != command.id) return;
+      state = state.copyWith(
+        command: next,
+        commandEndedAt: next.isActive ? null : _clock(),
+      );
+    } catch (_) {
+      // Still running, as far as anyone knows.
+    }
+  }
+
   Future<void> pollCommand() async {
     final service = state.service;
     final command = state.command;
@@ -1649,10 +1690,20 @@ ManualImportFixAssignment _assignmentForItem(
         : null,
     track: track,
     tracks: tracks,
+    keepsRelease: true,
     book: service == ServiceKey.readarr && item.book != null
         ? ManualImportBook.fromJson(item.book!)
         : null,
   );
+}
+
+/// [items] without their samples, or as they are when there is nothing else.
+List<ManualImportItem> importableOf(List<ManualImportItem> items) {
+  final whole = [
+    for (final item in items)
+      if (!item.isSample) item,
+  ];
+  return whole.isEmpty ? items : whole;
 }
 
 /// The downloads [service]'s connection finished and would not import, from

@@ -96,12 +96,6 @@ class DiscoverDetailViewModel {
       .where((video) => video.url.isNotEmpty)
       .toList(growable: false);
 
-  bool get hasRelatedVideos => playableVideos.isNotEmpty;
-
-  bool get hasCollection => collection != null;
-
-  bool get hasSeasons => seasons.isNotEmpty;
-
   String? get episodeSummary {
     final parts = <String>[];
 
@@ -138,17 +132,6 @@ class DiscoverDetailViewModel {
       final certification = release.certification ?? '';
       if (certification.isNotEmpty) {
         return certification;
-      }
-    }
-
-    return null;
-  }
-
-  String? tvContentRatingForRegion(String region) {
-    final normalizedRegion = _normalizeRegion(region);
-    for (final rating in contentRatings) {
-      if (rating.iso3166 == normalizedRegion && rating.rating.isNotEmpty) {
-        return rating.rating;
       }
     }
 
