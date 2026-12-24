@@ -29,6 +29,7 @@ import 'package:cupola/features/pairing/domain/pair_package.dart';
 import 'package:cupola/features/pairing/domain/pair_plan.dart';
 import 'package:cupola/features/pairing/presentation/pair_receive_screen.dart';
 import 'package:cupola/features/pairing/presentation/pair_scan_screen.dart';
+import 'package:cupola/features/settings/domain/connection_address.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_instance.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -900,6 +901,35 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Account mine'), findsOneWidget);
       expect(find.text('Updated from the invite'), findsOneWidget);
+    });
+
+    testWidgets('an address it would add is shown in full, and waits for a '
+        'yes', (tester) async {
+      const here = ServiceInstance(
+        id: 'seerr',
+        service: ServiceKey.seerr,
+        url: 'http://192.168.1.10:5055',
+        credential: 'k',
+      );
+      final fixed = fixedReceive(const PairReceiveFetching(invite: true));
+      await _pump(tester, overrides: [fixed.override]);
+
+      fixed.notifier.show(
+        PairReceiveInviteAsks(
+          here: here,
+          filled: here.copyWith(
+            away: const ConnectionAddress(url: 'https://seerr.example.net'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('https://seerr.example.net'), findsOneWidget);
+      expect(find.text('Add it'), findsOneWidget);
+
+      await tester.tap(find.text('Not now'));
+      await tester.pumpAndSettle();
+      expect(find.text('Seerr form seerr'), findsOneWidget);
+      expect(find.text('Updated from the invite'), findsNothing);
     });
 
     testWidgets('arrived, with a Seerr on the key here: its form, and '

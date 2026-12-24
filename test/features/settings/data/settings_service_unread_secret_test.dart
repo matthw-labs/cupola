@@ -154,4 +154,21 @@ void main() {
       );
     },
   );
+
+  test(
+    'a session the store would not hand over survives the next save',
+    () async {
+      await prefs.setString('seerr_url', 'https://nas.lan:5055');
+      await prefs.setString(
+        'seerr_account',
+        '{"kind":"local","login":"anna@example.com","userId":4}',
+      );
+      await secureStore.write(key: 'secure_seerr_session', value: 'cookie');
+      secureStore.unreadable.add('secure_seerr_session');
+
+      await service.saveSettings(await service.loadSettings());
+
+      expect(secureStore.entries['secure_seerr_session'], 'cookie');
+    },
+  );
 }

@@ -252,6 +252,18 @@ void main() {
       expect(await service.loadOnboardingComplete(), isFalse);
     });
 
+    test('what a Proxmox was allowed goes with its connection', () async {
+      const key = 'proxmox_control_proxmox';
+      for (final leave in [
+        () => service.saveSettings(const SettingsModel()),
+        service.clearAll,
+      ]) {
+        await prefs.setString(key, 'full:mark');
+        await leave();
+        expect(prefs.getString(key), isNull);
+      }
+    });
+
     test('clearAll removes legacy keys too', () async {
       await prefs.setString('jellyseerr_url', 'https://legacy.example.com');
       await prefs.setString('jellyseerr_api_key', 'legacy-key');

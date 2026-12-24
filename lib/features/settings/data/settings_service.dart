@@ -514,6 +514,7 @@ class SettingsService {
       await _prefs.remove(primary.awayAccessStorageKey);
       await _prefs.remove(primary.accountStorageKey);
       await _prefs.remove(primary.ownerStorageKey);
+      await _prefs.remove(primary.controlStorageKey);
     }
 
     for (final storageKeys in _serviceStorageKeys.values) {
@@ -1251,6 +1252,9 @@ class SettingsService {
     if (instance.service == ServiceKey.qbittorrent) {
       await _secureStore.delete(key: qbittorrentRefusalKey(instance.id));
     }
+    // What it was allowed to change is not what a connection added later with
+    // the same token is.
+    await _prefs.remove(instance.controlStorageKey);
     // A removed Seerr connection must not leave a live session in the
     // keychain.
     await _saveAccount(instance.copyWith(clearAccount: true));
@@ -1288,14 +1292,7 @@ class SettingsService {
           'checkedAt': checkedAt.toUtc().toIso8601String(),
       }),
     );
-    if (account.session.isEmpty) {
-      await _secureStore.delete(key: instance.sessionStorageKey);
-    } else {
-      await _secureStore.write(
-        key: instance.sessionStorageKey,
-        value: account.session,
-      );
-    }
+    await _keepSecret(instance.sessionStorageKey, account.session);
   }
 
   /// [instance] with its stored Seerr account, when it has one. An account
@@ -1362,14 +1359,7 @@ class SettingsService {
           'checkedAt': checkedAt.toUtc().toIso8601String(),
       }),
     );
-    if (owner.token.isEmpty) {
-      await _secureStore.delete(key: instance.ownerSessionStorageKey);
-    } else {
-      await _secureStore.write(
-        key: instance.ownerSessionStorageKey,
-        value: owner.token,
-      );
-    }
+    await _keepSecret(instance.ownerSessionStorageKey, owner.token);
   }
 
   /// [instance] with its stored Tracearr owner, when it has one. An owner
@@ -1451,18 +1441,13 @@ class SettingsService {
     // many header values there are to find again, so an interrupted write that
     // had already rewritten it would leave the values it no longer names behind
     // for good; this way a save started again still sees them and finishes.
-    if (secret == null || secret.isEmpty) {
+    if (secret == null) {
       await _secureStore.delete(key: keys.secret);
     } else {
-      await _secureStore.write(key: keys.secret, value: secret);
+      await _keepSecret(keys.secret, secret);
     }
     for (final (index, value) in headerValues.indexed) {
-      final key = keys.header(index);
-      if (value.isEmpty) {
-        await _secureStore.delete(key: key);
-      } else {
-        await _secureStore.write(key: key, value: value);
-      }
+      await _keepSecret(keys.header(index), value);
     }
     for (var index = headerValues.length; index < previousHeaders; index++) {
       await _secureStore.delete(key: keys.header(index));
@@ -1609,6 +1594,18 @@ class SettingsService {
       _secretFailures++;
       _firstReadError ??= error;
       return '';
+    }
+  }
+
+  /// Writes [value] under [key], or deletes what is there when it is empty,
+  /// unless this run could not read it: empty is then what the read gave, not
+  /// what anybody chose, and the next start may read it well.
+  Future<void> _keepSecret(String key, String value) async {
+    if (value.isNotEmpty) {
+      await _secureStore.write(key: key, value: value);
+      _unreadKeys.remove(key);
+    } else if (!_unreadKeys.contains(key)) {
+      await _secureStore.delete(key: key);
     }
   }
 

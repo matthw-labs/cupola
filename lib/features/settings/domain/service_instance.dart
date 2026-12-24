@@ -255,6 +255,10 @@ class ServiceInstance {
   /// what every install before accounts reads: nothing to migrate.
   String get accountStorageKey => '${id}_account';
 
+  /// Where how far Cupola may go on a Proxmox lives in `SharedPreferences`.
+  /// Absent for one it only looks at, and for every other service.
+  String get controlStorageKey => 'proxmox_control_$id';
+
   /// Where [account]'s session lives in secure storage.
   String get sessionStorageKey => 'secure_${id}_session';
 

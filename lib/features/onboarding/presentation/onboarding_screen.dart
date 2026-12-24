@@ -436,16 +436,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
 
   // ── Address help ──────────────────────────────────────────────────────────
 
-  /// Puts this service's default port on whatever host is already typed.
+  /// Puts this service's default port on whatever address is already typed.
   void _suggestPort(ServiceKey service) {
     final controller = _urlCtrl[service]!;
     final normalized = UrlUtils.normalizeBaseUrl(controller.text);
     final uri = Uri.tryParse(normalized);
-    final host = uri?.host ?? '';
-    if (host.isEmpty) return;
-    final scheme = uri?.scheme.toLowerCase() == 'http' ? 'http' : 'https';
+    if (uri == null || uri.host.isEmpty) return;
     setState(() {
-      controller.text = '$scheme://$host:${service.defaultPort}';
+      controller.text = uri.replace(port: service.defaultPort).toString();
     });
   }
 
@@ -533,6 +531,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
     // gate means the alert is *waited on* rather than raced: allow it and the
     // test simply runs again, deny it and the step says so instead of blaming
     // the address the user just typed.
+    // The fields stay open while it runs: the verdict is about what was asked.
+    final asking = _fingerprintOf(service);
+    final homeUrl = _urlCtrl[service]!.text;
     final access = _accessCtrl[service]!.access;
     final awayUrl = _awayUrlOf(service);
     final awayAccess = _awayAccessCtrl[service]!.access;
@@ -558,9 +559,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
     // the address away is not on it.
     final asked = await Future.wait([
       diagnoseThroughLocalNetworkGate(
-        () =>
-            ask(_urlCtrl[service]!.text, access: access, pin: _pinFor(service)),
-        url: _urlCtrl[service]!.text,
+        () => ask(homeUrl, access: access, pin: _pinFor(service)),
+        url: homeUrl,
         probe: widget.localNetworkProbe,
       ),
       if (awayUrl.isNotEmpty)
@@ -578,7 +578,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
         certProbeWorthwhile(result.reason)) {
       result = result.withFinding(
         await widget.certificateProber(
-          _urlCtrl[service]!.text,
+          homeUrl,
           pinnedFingerprint: _pinFor(service) ?? '',
         ),
       );
@@ -624,7 +624,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
         _awayResult[service] = away;
         _testedAwayAccess[service] = awayAccess;
       }
-      _verifiedAgainst[service] = _fingerprintOf(service);
+      _verifiedAgainst[service] = asking;
       if (certProbe != null) _pendingCert[service] = certProbe;
       if (awayCertProbe != null) _pendingAwayCert[service] = awayCertProbe;
     });

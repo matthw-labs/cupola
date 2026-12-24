@@ -300,8 +300,12 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
       for (final entry in _controllers.entries) entry.key: entry.value.text,
     };
     // After the loaded values are taken, so a form opened on a proposed
-    // address is unsaved, as one filled in by hand is.
-    if (widget.prefillUrl case final url? when url.isNotEmpty) {
+    // address is unsaved, as one filled in by hand is. Only for a connection
+    // that has no address yet: any page can open this form by a link, and
+    // beside the key of a saved one an address of its choosing is one tap on
+    // Test away from being sent it.
+    if (widget.prefillUrl case final url?
+        when url.isNotEmpty && _target.url.isEmpty) {
       _urlController.text = url;
     }
     for (final controller in _controllers.values) {
@@ -895,7 +899,18 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
     // chosen viewer, say, may have moved while this form was open and the
     // captured copy would put it back.
     final live = current.instanceById(_target.id) ?? _target;
-    final away = _formAway;
+    // The same for what its addresses ask for, which another connection's form
+    // can have written (`Use it`): a row nobody touched here is not a choice.
+    final access = _access.access == _initialAccess
+        ? live.access
+        : _access.access;
+    final formAway = _formAway;
+    final away =
+        formAway != null &&
+            live.away != null &&
+            formAway.access == _initialAwayAccess
+        ? ConnectionAddress(url: formAway.url, access: live.away!.access)
+        : formAway;
     if (service == ServiceKey.seerr) {
       // A Seerr connection is the key or an account, never both. Choosing the
       // key forgets the account; choosing an account keeps whatever is saved
@@ -905,7 +920,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
             ? live.copyWith(
                 url: url,
                 label: label,
-                access: _access.access,
+                access: access,
                 away: away,
                 clearAway: away == null,
               )
@@ -913,7 +928,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
                 url: url,
                 credential: apiKey,
                 label: label,
-                access: _access.access,
+                access: access,
                 away: away,
                 clearAway: away == null,
                 clearAccount: true,
@@ -930,7 +945,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
           credential: usesCredentials ? password : apiKey,
           username: usesCredentials ? username : '',
           label: label,
-          access: _access.access,
+          access: access,
           away: away,
           clearAway: away == null,
         );

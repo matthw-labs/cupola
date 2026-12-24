@@ -365,7 +365,9 @@ void main() {
       );
       _SettingsOnADisk.failing = true;
       receiver.listen(pairReceiveProvider, (_, _) {});
-      await receiver.read(pairReceiveProvider.notifier).receive(link);
+      final pairing = receiver.read(pairReceiveProvider.notifier);
+      await pairing.receive(link);
+      await pairing.acceptInvite();
 
       expect(
         receiver.read(pairReceiveProvider),
@@ -397,6 +399,18 @@ void main() {
         );
         receiver.read(pendingPairProvider.notifier).hold(PairArrival(link));
         receiver.listen(pairReceiveProvider, (_, _) {});
+
+        // Nothing is written before a yes, whoever wrote the link.
+        final asks = await _until<PairReceiveInviteAsks>(
+          receiver,
+          pairReceiveProvider,
+        );
+        expect(asks.addedAddress, 'https://seerr.example.net');
+        expect(
+          receiver.read(currentSettingsProvider).instanceById('mine')!.away,
+          isNull,
+        );
+        await receiver.read(pairReceiveProvider.notifier).acceptInvite();
 
         final invited = await _until<PairReceiveInvited>(
           receiver,
