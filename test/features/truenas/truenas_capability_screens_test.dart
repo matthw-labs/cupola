@@ -99,15 +99,15 @@ const Map<String, Object?> _nas = {
   ],
   'pool.dataset.query': [
     {
-      'id': 'tank',
-      'name': 'tank',
+      'id': 'tank/media',
+      'name': 'tank/media',
       'pool': 'tank',
       'type': 'FILESYSTEM',
       'children': <Object>[],
     },
   ],
   'zfs.snapshot.query': [
-    {'id': 'tank@auto-1', 'name': 'auto-1', 'dataset': 'tank'},
+    {'id': 'tank/media@auto-1', 'name': 'auto-1', 'dataset': 'tank/media'},
   ],
   'sharing.smb.query': [
     {'id': 1, 'name': 'media', 'path': '/mnt/tank/media', 'enabled': true},
@@ -206,7 +206,7 @@ final _pages = <(String, Widget Function(), List<_Control> Function())>[
   ),
   (
     '3 Dataset detail',
-    () => const TrueNasDatasetDetailScreen(datasetId: 'tank'),
+    () => const TrueNasDatasetDetailScreen(datasetId: 'tank/media'),
     () => [
       _c(find.widgetWithText(TextButton, 'New'), 'create snapshots'),
       _c(find.byUiTooltip('Delete snapshot'), 'delete snapshots'),

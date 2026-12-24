@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/features/truenas/domain/models/app.dart';
 import 'package:cupola/features/truenas/domain/models/dataset.dart';
+import 'package:cupola/features/truenas/domain/truenas_dataset_words.dart';
 import 'package:cupola/features/truenas/presentation/apps/truenas_apps_providers.dart';
 import 'package:cupola/features/truenas/presentation/datasets/truenas_dataset_detail_screen.dart';
 import 'package:cupola/features/truenas/presentation/datasets/truenas_dataset_providers.dart';
@@ -74,6 +75,13 @@ TrueNasSnapshotCatalogBackend _snapshotsBackend() {
     },
   );
 }
+
+const _media = TrueNasDataset(
+  id: 'tank/media',
+  name: 'tank/media',
+  pool: 'tank',
+  type: 'FILESYSTEM',
+);
 
 void main() {
   catalogCard(
@@ -153,6 +161,41 @@ void main() {
           await tester.pump();
           await tester.pump();
         },
+      ),
+      CatalogScene(
+        'Deleting tank/media · one question, no option: its snapshots go with '
+        'it, the shares and tasks on it are deleted, the apps are stopped',
+        (_) => trueNasQuestion(
+          datasetDeleteQuestion(
+            _media,
+            hasChildren: false,
+            attachments: const [
+              TrueNasDatasetAttachment(type: 'SMB Share', names: ['media']),
+              TrueNasDatasetAttachment(
+                type: 'Snapshot Task',
+                names: ['tank/media'],
+              ),
+              TrueNasDatasetAttachment(
+                type: 'Apps',
+                names: ['jellyfin', 'plex'],
+              ),
+            ],
+            appTitles: const {'jellyfin': 'Jellyfin', 'plex': 'Plex'},
+          ),
+        ),
+        width: 390,
+        height: 520,
+        id: 'dataset-delete-question',
+      ),
+      CatalogScene(
+        'Deleting tank/media with datasets under it, while the server did not '
+        'say what uses it',
+        (_) => trueNasQuestion(
+          datasetDeleteQuestion(_media, hasChildren: true, attachments: null),
+        ),
+        width: 390,
+        height: 520,
+        id: 'dataset-delete-children',
       ),
       CatalogScene(
         'Text at 200% · Dataset: the used-by sentences, the owner and the '

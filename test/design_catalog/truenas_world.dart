@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 
 import 'package:cupola/core/capability/audience.dart';
 import 'package:cupola/core/capability/capability_scope.dart';
+import 'package:cupola/core/widgets/app_dialog.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:cupola/core/widgets/service_overview.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
@@ -315,3 +316,46 @@ Future<List<Override>> trueNasSceneBase() async => [
 List<Override> trueNasSceneWorld(Map<String, Object?> world) => [
   truenasClientProvider.overrideWithValue(TrueNasSceneCatalogBackend(world)),
 ];
+
+/// A question opened in the scene, the way the page does when its control is
+/// tapped: over a navigator of the scene's own, so the dialog is drawn in the
+/// sheet.
+Widget trueNasQuestion(
+  ({String title, String message, String confirmLabel}) question,
+) => ClipRect(
+  child: Navigator(
+    onGenerateRoute: (_) => PageRouteBuilder<void>(
+      pageBuilder: (_, _, _) => _OpenedQuestion(question),
+    ),
+  ),
+);
+
+class _OpenedQuestion extends StatefulWidget {
+  const _OpenedQuestion(this.question);
+
+  final ({String title, String message, String confirmLabel}) question;
+
+  @override
+  State<_OpenedQuestion> createState() => _OpenedQuestionState();
+}
+
+class _OpenedQuestionState extends State<_OpenedQuestion> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showAppConfirmDialog(
+        context: context,
+        useRootNavigator: false,
+        title: widget.question.title,
+        message: widget.question.message,
+        confirmLabel: widget.question.confirmLabel,
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      ColoredBox(color: Theme.of(context).colorScheme.surface);
+}

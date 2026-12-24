@@ -323,6 +323,11 @@ const Duration truenasHeavyReadTimeout = Duration(seconds: 45);
 /// default call timeout would report a save that landed as failed.
 const Duration truenasConfigWriteTimeout = Duration(seconds: 60);
 
+/// How long the delete of a dataset may go unanswered. The server stops the
+/// apps and VMs that use it before it destroys it, one after another, all
+/// inside the one call.
+const Duration truenasDatasetDeleteTimeout = Duration(minutes: 3);
+
 class TrueNasWsClient {
   final String baseUrl;
   final String apiKey;

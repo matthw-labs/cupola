@@ -32,8 +32,8 @@ enum AppAction { start, stop, upgrade, delete }
   AppAction.delete => (
     title: 'Delete $title?',
     message:
-        'This removes the app and cannot be undone. The data it keeps on your '
-        'pools stays there.',
+        'This removes the app and its Docker volumes, and cannot be undone. '
+        'Folders it uses on your pools stay there.',
     confirmLabel: 'Delete app',
   ),
 };

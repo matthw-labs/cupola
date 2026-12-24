@@ -96,12 +96,15 @@ class TrueNasDatasetApi extends TrueNasApiBase {
   Future<void> updateDataset(String id, Map<String, dynamic> patch) =>
       client.call('pool.dataset.update', [id, patch]);
 
-  /// Deletes a dataset. [recursive] also removes child datasets/snapshots.
-  Future<dynamic> deleteDataset(String id, {bool recursive = false}) =>
+  /// Deletes a dataset with its snapshots and the datasets under it, always
+  /// `recursive` as TrueNAS's own page sends it. Without it ZFS refuses a
+  /// dataset that has a snapshot, and on 25.04 and 25.10 that refusal comes
+  /// after the server has already deleted the shares and tasks on it.
+  Future<dynamic> deleteDataset(String id) =>
       client.call('pool.dataset.delete', [
         id,
-        {'recursive': recursive},
-      ]);
+        {'recursive': true},
+      ], truenasDatasetDeleteTimeout);
 
   /// What uses [dataset]: its shares, apps, VMs and tasks, one entry per
   /// service with the names under it (`pool.dataset.attachments`, the same

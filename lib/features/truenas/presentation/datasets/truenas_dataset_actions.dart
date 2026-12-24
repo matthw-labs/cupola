@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/core/widgets/app_dialog.dart';
+import 'package:cupola/features/truenas/domain/models/app.dart';
 import 'package:cupola/features/truenas/domain/models/dataset.dart';
+import 'package:cupola/features/truenas/domain/truenas_dataset_words.dart';
+import 'package:cupola/features/truenas/presentation/apps/truenas_apps_providers.dart';
 import 'package:cupola/features/truenas/presentation/datasets/truenas_dataset_providers.dart';
 import 'package:cupola/features/truenas/presentation/truenas_actions.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
@@ -123,7 +126,34 @@ Future<bool?> _hasChildDatasets(WidgetRef ref, String id) async {
   }
 }
 
+/// How long the delete's question waits to name what uses the dataset. Past it
+/// the question opens anyway and says that it could not read the names.
+const _usedByWait = Duration(seconds: 10);
+
+/// What uses [id], or null when it could not be read. The page that offers the
+/// delete has usually read it already.
+Future<List<TrueNasDatasetAttachment>?> _usedBy(
+  WidgetRef ref,
+  String id,
+) async {
+  final provider = truenasDatasetAttachmentsProvider(id);
+  if (ref.exists(provider)) {
+    if (ref.read(provider).asData case final read?) return read.value;
+  }
+  try {
+    return await ref
+        .read(truenasDatasetApiProvider)
+        .getAttachments(id)
+        .timeout(_usedByWait);
+  } on Object {
+    return null;
+  }
+}
+
 /// Deletes a dataset after confirmation. Returns true if deleted.
+///
+/// One question and no option: the server takes a dataset with everything in
+/// it or refuses, so the question says all that goes.
 Future<bool> deleteDatasetFlow(
   BuildContext context,
   WidgetRef ref,
@@ -131,43 +161,38 @@ Future<bool> deleteDatasetFlow(
 ) async {
   // The page's dataset is read without its children, so one that reaches
   // here from the page asks the server with a single cheap read.
-  final checked = dataset.children.isNotEmpty
-      ? true
-      : await _hasChildDatasets(ref, dataset.id);
-  if (checked == null) {
-    if (!context.mounted) return false;
+  final (hasChildren, usedBy) = await (
+    dataset.children.isNotEmpty
+        ? Future<bool?>.value(true)
+        : _hasChildDatasets(ref, dataset.id),
+    _usedBy(ref, dataset.id),
+  ).wait;
+  if (!context.mounted) return false;
+  if (hasChildren == null) {
     SnackBarHelper.error(context, 'Could not check for child datasets');
     return false;
   }
-  final hasChildren = checked;
-  if (!context.mounted) return false;
+  final apps = ref.exists(truenasAppsProvider)
+      ? ref.read(truenasAppsProvider).asData?.value ?? const <TrueNasApp>[]
+      : const <TrueNasApp>[];
+  final question = datasetDeleteQuestion(
+    dataset,
+    hasChildren: hasChildren,
+    attachments: usedBy,
+    appTitles: {for (final app in apps) app.name: app.title},
+  );
   final result = await showAppConfirmDialog(
     context: context,
-    title: 'Delete ${dataset.shortName}?',
-    message:
-        'This permanently destroys "${dataset.id}" and all its data. '
-        'This cannot be undone.',
-    confirmLabel: 'Delete dataset',
-    confirmLabelFor: (checked) =>
-        checked('recursive') ? 'Delete dataset and children' : 'Delete dataset',
-    options: hasChildren
-        ? const [
-            AppConfirmOption(
-              key: 'recursive',
-              label: 'Delete child datasets recursively',
-              subtitle: 'Every dataset under this one is destroyed too.',
-            ),
-          ]
-        : const [],
+    title: question.title,
+    message: question.message,
+    confirmLabel: question.confirmLabel,
   );
   if (!result.confirmed || !context.mounted) return false;
 
   return runTrueNasAction(
     context,
     ref,
-    action: () => ref
-        .read(truenasDatasetApiProvider)
-        .deleteDataset(dataset.id, recursive: result.option('recursive')),
+    action: () => ref.read(truenasDatasetApiProvider).deleteDataset(dataset.id),
     successMessage: 'Deleted ${dataset.shortName}',
     failureMessage: 'Could not delete dataset',
     invalidate: [truenasDatasetTreeProvider],
