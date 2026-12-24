@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cupola/features/settings/data/settings_provider.dart';
+import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/truenas/data/system_api.dart';
 import 'package:cupola/features/truenas/data/truenas_ws_client.dart';
 import 'package:cupola/features/truenas/domain/truenas_update.dart';
@@ -125,15 +127,34 @@ class TrueNasInstallFlowNotifier extends Notifier<TrueNasInstallFlow> {
 
   DateTime _now() => ref.read(truenasInstallClockProvider)();
 
+  /// Goes up with every connection: what one TrueNAS answers after the lens
+  /// moved to another is not about the other.
+  int _run = 0;
+
+  /// Idle again whenever the connection in view changes. An install found or
+  /// started on one NAS must never offer its restart, its Retry or its job on
+  /// another; the page finds a running one again when it comes back.
   @override
-  TrueNasInstallFlow build() => const TrueNasFlowIdle();
+  TrueNasInstallFlow build() {
+    ref.watch(
+      activeInstanceProvider(
+        ServiceKey.truenas,
+      ).select((instance) => instance?.id),
+    );
+    _run++;
+    _busy = false;
+    _restartProbes = 0;
+    _forget();
+    return const TrueNasFlowIdle();
+  }
 
   /// The page opened. Looks for an install already running, when nothing is
   /// in flight here.
   Future<void> attach() async {
     if (state is! TrueNasFlowIdle) return;
+    final run = _run;
     final job = await _quiet(_api.findRunningInstall);
-    if (job == null || !ref.mounted || state is! TrueNasFlowIdle) return;
+    if (job == null || _isOver(run) || state is! TrueNasFlowIdle) return;
     _watch(job.id, version: job.version, offer: null);
   }
 
@@ -155,11 +176,14 @@ class TrueNasInstallFlowNotifier extends Notifier<TrueNasInstallFlow> {
   Future<void> install(TrueNasUpdateAvailable offer) async {
     _forget();
     _set(TrueNasFlowInstalling(version: offer.version));
+    final run = _run;
     final int id;
     try {
       id = await _api.startUpdateInstall(offer);
     } catch (error) {
+      if (_isOver(run)) return;
       final running = await _quiet(_api.findRunningInstall);
+      if (_isOver(run)) return;
       if (running != null) {
         _watch(
           running.id,
@@ -179,6 +203,7 @@ class TrueNasInstallFlowNotifier extends Notifier<TrueNasInstallFlow> {
       );
       return;
     }
+    if (_isOver(run)) return;
     _watch(id, version: offer.version, offer: offer);
   }
 
@@ -192,11 +217,12 @@ class TrueNasInstallFlowNotifier extends Notifier<TrueNasInstallFlow> {
     _forget();
     _restartProbes = 0;
     _set(TrueNasFlowRestarting(version: version));
+    final run = _run;
     unawaited(
       _api.reboot().then(
         (_) {},
         onError: (Object error) {
-          if (error is! TrueNasRpcException || !ref.mounted) return;
+          if (error is! TrueNasRpcException || _isOver(run)) return;
           if (state is! TrueNasFlowRestarting) return;
           _forget();
           _set(TrueNasFlowInstalled(version: version, refusal: error.message));
@@ -240,6 +266,7 @@ class TrueNasInstallFlowNotifier extends Notifier<TrueNasInstallFlow> {
   Future<void> _tick(int id) async {
     if (_busy) return;
     _busy = true;
+    final run = _run;
     try {
       final TrueNasInstallJob? job;
       try {
@@ -248,7 +275,7 @@ class TrueNasInstallFlowNotifier extends Notifier<TrueNasInstallFlow> {
         // A read that fails says nothing about the job; keep polling.
         return;
       }
-      if (!ref.mounted) return;
+      if (_isOver(run)) return;
       final version = _jobVersion;
       if (job != null && job.isDone) {
         _forget();
@@ -281,13 +308,14 @@ class TrueNasInstallFlowNotifier extends Notifier<TrueNasInstallFlow> {
       }
       _set(TrueNasFlowInstalling(version: job?.version ?? version, job: job));
     } finally {
-      _busy = false;
+      if (run == _run) _busy = false;
     }
   }
 
   Future<void> _probeRestart() async {
     if (_busy) return;
     _busy = true;
+    final run = _run;
     try {
       final current = state;
       if (current is! TrueNasFlowRestarting) return;
@@ -300,7 +328,7 @@ class TrueNasInstallFlowNotifier extends Notifier<TrueNasInstallFlow> {
       try {
         running = await _api.getRunningVersion();
       } catch (_) {
-        if (ref.mounted) {
+        if (!_isOver(run)) {
           _set(
             TrueNasFlowRestarting(
               version: current.version,
@@ -311,9 +339,10 @@ class TrueNasInstallFlowNotifier extends Notifier<TrueNasInstallFlow> {
         }
         return;
       }
+      if (_isOver(run)) return;
       // An answer before any failed read is the old system still up.
-      if (running == null || !current.sawDown || !ref.mounted) {
-        if (ref.mounted && late != current.late) {
+      if (running == null || !current.sawDown) {
+        if (late != current.late) {
           _set(
             TrueNasFlowRestarting(
               version: current.version,
@@ -328,9 +357,11 @@ class TrueNasInstallFlowNotifier extends Notifier<TrueNasInstallFlow> {
       _set(TrueNasFlowBack(version: running));
       ref.invalidate(truenasUpdateStatusProvider);
     } finally {
-      _busy = false;
+      if (run == _run) _busy = false;
     }
   }
+
+  bool _isOver(int run) => !ref.mounted || run != _run;
 
   void _set(TrueNasInstallFlow next) {
     if (ref.mounted) state = next;

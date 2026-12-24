@@ -93,4 +93,39 @@ void main() {
       expect(find.text('Could not check for child datasets'), findsOneWidget);
     },
   );
+
+  group('an edit sends only what changed', () {
+    const docs = TrueNasDataset(
+      id: 'tank/docs',
+      name: 'tank/docs',
+      pool: 'tank',
+      type: 'FILESYSTEM',
+      comments: 'papers',
+      compression: 'lz4',
+    );
+
+    test('an inherited compression is not sent back with a new comment', () {
+      expect(
+        truenasDatasetPatch(docs, comments: 'letters', compression: 'LZ4'),
+        {'comments': 'letters'},
+      );
+    });
+
+    test('an emptied comment is taken off', () {
+      expect(truenasDatasetPatch(docs, comments: null, compression: 'lz4'), {
+        'comments': '',
+      });
+    });
+
+    test('nothing changed, nothing sent', () {
+      expect(
+        truenasDatasetPatch(docs, comments: 'papers', compression: 'lz4'),
+        isEmpty,
+      );
+      expect(
+        truenasDatasetPatch(_media, comments: null, compression: null),
+        isEmpty,
+      );
+    });
+  });
 }

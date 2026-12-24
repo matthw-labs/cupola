@@ -76,10 +76,11 @@ Future<void> editDatasetFlow(
   );
   if (values == null || !context.mounted) return;
 
-  final patch = <String, dynamic>{};
-  if (values['comments'] != null) patch['comments'] = values['comments'];
-  final compression = values['compression'] as String?;
-  if (compression != null) patch['compression'] = compression.toUpperCase();
+  final patch = truenasDatasetPatch(
+    dataset,
+    comments: values['comments'] as String?,
+    compression: values['compression'] as String?,
+  );
   if (patch.isEmpty) return;
 
   await runTrueNasAction(
@@ -95,6 +96,21 @@ Future<void> editDatasetFlow(
     ],
   );
 }
+
+/// What an edit of [dataset] sends: only what changed. A setting sent back as
+/// it was stops being inherited, and no longer follows its parent. The form
+/// gives null for a field left empty, which for the comment is taking it off.
+@visibleForTesting
+Map<String, dynamic> truenasDatasetPatch(
+  TrueNasDataset dataset, {
+  required String? comments,
+  required String? compression,
+}) => {
+  if ((comments ?? '') != (dataset.comments ?? '')) 'comments': comments ?? '',
+  if (compression != null &&
+      compression.toUpperCase() != dataset.compression?.toUpperCase())
+    'compression': compression.toUpperCase(),
+};
 
 /// Whether [id] has children, or null when the check itself failed. A
 /// failed check is not "no children": the caller says so and stops, rather
