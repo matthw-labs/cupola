@@ -64,6 +64,7 @@ from typing import Any
 
 import edge_lab
 import gateway_lab
+import lab_place
 import testlab
 
 STATE_ROOT = testlab.STATE_ROOT
@@ -76,16 +77,13 @@ APP_DIR = STATE_ROOT / "app"
 #: own keychain, so the app of the house is never touched.
 BUNDLE_ID = "com.matthwlabs.cupola.testlab"
 
-#: Matt's configured simulator holds the house's real connections. The seed
-#: must never be launched on it, whatever the caller passes.
-CONFIGURED_SIMULATOR_UDID = "3275916D-565E-4B49-89A3-D87227209A7F"
+#: The simulators, by name. A simulator is made again now and then, and with it
+#: goes its udid; its name is what the people and the scripts call it by.
+TESTLAB_SIMULATOR = "Cupola Testlab"
 
-#: The only simulator the seed may use unless the environment names another
-#: one explicitly. The name is the authorization: a UDID copied by mistake is
-#: not enough.
-TESTLAB_SIMULATOR_UDID = os.environ.get(
-    "CUPOLA_TESTLAB_SIMULATOR_UDID", "403B5E0A-6A4E-4CB4-A151-87A6DA34E55F"
-)
+#: The house's simulator holds real connections. The seed must never be
+#: launched on it, whatever the caller passes.
+HOUSE_SIMULATOR = "Cupola Dev"
 
 #: The testlab's own identity on Apple platforms.
 TESTLAB_APP_GROUP = "group.com.matthwlabs.cupola.testlab"
@@ -331,18 +329,18 @@ def away_port(service: str) -> int:
 def address_of(instance: Instance) -> str:
     """The address [instance] is reached at, at home."""
     if instance.address == "edge":
-        return f"https://127.0.0.1:{EDGE_PORT}"
+        return f"https://{lab_place.APP_HOST}:{EDGE_PORT}"
     if instance.address == "sara":
-        return f"http://127.0.0.1:{SARA_PORT}"
+        return f"http://{lab_place.APP_HOST}:{SARA_PORT}"
     if instance.address == "gateway":
-        return f"http://127.0.0.1:{GATEWAY_PORT}/cf"
+        return f"http://{lab_place.APP_HOST}:{GATEWAY_PORT}/cf"
     if instance.address == "gateway-refused":
-        return f"http://127.0.0.1:{GATEWAY_PORT}/cf-refused"
+        return f"http://{lab_place.APP_HOST}:{GATEWAY_PORT}/cf-refused"
     if instance.service == "truenas":
         # TrueNAS speaks TLS even through the proxy, which only forwards the
         # bytes: the app's pin for that origin is the https one.
-        return f"https://127.0.0.1:{proxy_port('truenas')}"
-    return f"http://127.0.0.1:{proxy_port(instance.service)}"
+        return f"https://{lab_place.APP_HOST}:{proxy_port('truenas')}"
+    return f"http://{lab_place.APP_HOST}:{proxy_port(instance.service)}"
 
 
 def away_address_of(instance: Instance) -> str:
@@ -352,7 +350,7 @@ def away_address_of(instance: Instance) -> str:
     if instance.address != "proxy":
         # The edge and Sara's Seerr answer on one address only.
         return ""
-    return f"http://127.0.0.1:{away_port(instance.service)}"
+    return f"http://{lab_place.AWAY_HOST}:{away_port(instance.service)}"
 
 
 def credential_of(service: Service) -> tuple[str, str]:
@@ -512,14 +510,14 @@ def trusted_certificates(instances: list[Instance]) -> dict[str, str]:
     if fingerprint and any(
         instance.service == "truenas" for instance in instances
     ):
-        pins[f"https://127.0.0.1:{proxy_port('truenas')}"] = fingerprint
+        pins[f"https://{lab_place.APP_HOST}:{proxy_port('truenas')}"] = fingerprint
     if any(instance.address == "edge" for instance in instances):
         try:
             edge = edge_lab.fingerprint(EDGE_PORT)
         except (OSError, ValueError):
             edge = ""
         if edge:
-            pins[f"https://127.0.0.1:{EDGE_PORT}"] = edge
+            pins[f"https://{lab_place.APP_HOST}:{EDGE_PORT}"] = edge
     return pins
 
 
@@ -668,31 +666,16 @@ def summary(profile: str) -> dict[str, Any]:
 SEED_ENTRY_POINT = "integration_test/testlab/seed_app.dart"
 
 
-def authorised_simulator(udid: str | None) -> str:
-    """The simulator the seed may use, or a refusal before anything runs.
+def testlab_simulator(udid: str | None = None) -> str:
+    """The udid of the simulator the testlab may use, or a refusal.
 
-    The house's simulator is refused by UDID even if someone names it. Any
-    other device must be the one the environment authorises, must exist in
-    ``simctl``'s list, and must be a simulator. A booted personal device or an
-    unknown UDID never receives the seed.
+    Without [udid], the one named `Cupola Testlab`. With it, that simulator,
+    as long as it carries that name: a udid copied by mistake is not enough,
+    and the house's simulator is refused whatever the caller says. Nothing but
+    a simulator is ever listed here, so a real phone cannot be named.
     """
-    if not udid:
-        raise testlab.LabError(
-            "the simulator needs its udid: --udid <the testlab simulator>"
-        )
-    if udid == CONFIGURED_SIMULATOR_UDID:
-        raise testlab.LabError(
-            "refusing the configured Cupola simulator: it holds the house's "
-            "connections. Use the dedicated Cupola Testlab simulator."
-        )
-    if udid != TESTLAB_SIMULATOR_UDID:
-        raise testlab.LabError(
-            f"refusing unauthorised simulator {udid}; the testlab simulator is "
-            f"{TESTLAB_SIMULATOR_UDID} (override with "
-            "CUPOLA_TESTLAB_SIMULATOR_UDID)"
-        )
     result = subprocess.run(
-        ["xcrun", "simctl", "list", "devices", "-j"],
+        ["xcrun", "simctl", "list", "devices", "available", "-j"],
         cwd=testlab.REPO_ROOT,
         text=True,
         capture_output=True,
@@ -707,17 +690,37 @@ def authorised_simulator(udid: str | None) -> str:
         payload = json.loads(result.stdout)
     except ValueError as error:
         raise testlab.LabError("simctl did not answer JSON") from error
-    found = {
-        device.get("udid"): (runtime, device)
-        for runtime, devices in payload.get("devices", {}).items()
+    names = {
+        device["udid"]: device["name"]
+        for devices in payload.get("devices", {}).values()
         for device in devices
     }
-    if udid not in found:
-        raise testlab.LabError(f"simulator {udid} does not exist")
-    runtime, device = found[udid]
-    if device.get("isAvailable") is False:
-        raise testlab.LabError(f"simulator {udid} is not available ({runtime})")
-    return str(device.get("name") or udid)
+    if udid:
+        name = names.get(udid)
+        if name is None:
+            raise testlab.LabError(f"simulator {udid} does not exist")
+        if name == HOUSE_SIMULATOR:
+            raise testlab.LabError(
+                f"refusing {HOUSE_SIMULATOR!r}: it holds the house's connections"
+            )
+        if name != TESTLAB_SIMULATOR:
+            raise testlab.LabError(
+                f"refusing {name!r}: the testlab's simulator is named "
+                f"{TESTLAB_SIMULATOR!r}"
+            )
+        return udid
+    found = [key for key, name in names.items() if name == TESTLAB_SIMULATOR]
+    if len(found) == 1:
+        return found[0]
+    if found:
+        raise testlab.LabError(
+            f"{len(found)} simulators are named {TESTLAB_SIMULATOR!r}: say which "
+            "one with --udid"
+        )
+    raise testlab.LabError(
+        f"no simulator is named {TESTLAB_SIMULATOR!r}. Make one: xcrun simctl "
+        f'create "{TESTLAB_SIMULATOR}" "iPhone 17 Pro"'
+    )
 
 
 #: The Flutter the seed runs with. It must know ``--no-uninstall``: without it
@@ -774,7 +777,7 @@ def _dirty(paths: tuple[str, ...]) -> set[str]:
 
 
 @contextlib.contextmanager
-def _keeping_generated_files():
+def keeping_generated_files():
     """Undo what the seed's build generated, and only that.
 
     A file already changed before the seed is someone's work and is left
@@ -799,13 +802,27 @@ def _keeping_generated_files():
             shutil.rmtree(testlab.REPO_ROOT / path, ignore_errors=True)
 
 
+def identity_environment(entitlements: str) -> dict[str, str]:
+    """The build settings that make the .app the testlab's.
+
+    Flutter reads them and passes them to xcodebuild: a different identity, not
+    a renamed preference domain, so nothing built here can open the house's
+    preferences or keychain.
+    """
+    return {
+        "FLUTTER_XCODE_CUPOLA_BUNDLE_SUFFIX": ".testlab",
+        "FLUTTER_XCODE_CUPOLA_APP_GROUP": TESTLAB_APP_GROUP,
+        "FLUTTER_XCODE_CUPOLA_ENTITLEMENTS": entitlements,
+    }
+
+
 def _run_seed(
     device: str,
     profile: str,
     entitlements: str,
     environment: dict[str, str],
+    values: dict[str, str],
 ) -> str:
-    values = testlab.credentials()
     control_url = values.get("CUPOLA_TESTLAB_CONTROL_URL", "")
     control_token = values.get("CUPOLA_TESTLAB_CONTROL_TOKEN", "")
     if not control_url or not control_token:
@@ -813,15 +830,7 @@ def _run_seed(
             "the control API is not configured: run bootstrap.sh so that "
             "credentials.env carries its URL and token"
         )
-    # The build settings are read by Flutter and passed to xcodebuild. They
-    # make the .app a different identity, not a renamed preference domain.
-    environment.update(
-        {
-            "FLUTTER_XCODE_CUPOLA_BUNDLE_SUFFIX": ".testlab",
-            "FLUTTER_XCODE_CUPOLA_APP_GROUP": TESTLAB_APP_GROUP,
-            "FLUTTER_XCODE_CUPOLA_ENTITLEMENTS": entitlements,
-        }
-    )
+    environment.update(identity_environment(entitlements))
     if device == "macos":
         # No provisioning profile exists for a bundle id Apple has never seen,
         # and a sandboxed build cannot be signed without one. The testlab Mac
@@ -858,7 +867,7 @@ def _run_seed(
         else f"--dart-define=CUPOLA_TESTLAB_KEYCHAIN_GROUP={TESTLAB_KEYCHAIN_GROUP}",
         f"--dart-define=CUPOLA_TESTLAB_APP_GROUP={TESTLAB_APP_GROUP}",
     ]
-    with _keeping_generated_files():
+    with keeping_generated_files():
         result = subprocess.run(
             command,
             cwd=testlab.REPO_ROOT,
@@ -883,7 +892,12 @@ def _run_seed(
 
 
 def apply_to_target(
-    target: str, profile: str, udid: str | None = None
+    target: str,
+    profile: str,
+    udid: str | None = None,
+    *,
+    document: dict[str, Any] | None = None,
+    state_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Configure the app on [target] with the configuration of [profile].
 
@@ -894,10 +908,13 @@ def apply_to_target(
     replaces the stores and reads them back. The command fails if the app
     failed, and a profile is never reported as applied without the app's own
     readback marker.
+
+    A lab on another machine wrote the configuration there: [document] is what
+    it answered, and [state_dir] is where its credentials were brought.
     """
     if profile not in PROFILES:
         raise testlab.LabError(f"unknown profile {profile!r}")
-    document = read(profile)
+    document = document or read(profile)
     if document.get("bundleId") != BUNDLE_ID:
         raise testlab.LabError(
             f"{profile} was written for {document.get('bundleId')!r}, not "
@@ -910,15 +927,22 @@ def apply_to_target(
         container = None
         preferences = Path.home() / "Library/Preferences" / f"{BUNDLE_ID}.plist"
     elif target == "ios-simulator":
-        authorised_simulator(udid)
-        device = str(udid)
+        device = testlab_simulator(udid)
         entitlements = "Runner/RunnerTestlab.entitlements"
         container = None
         preferences = None
     else:
         raise testlab.LabError(f"unknown target {target!r}")
 
-    output = _run_seed(device, profile, entitlements, os.environ.copy())
+    output = _run_seed(
+        device,
+        profile,
+        entitlements,
+        os.environ.copy(),
+        testlab.credentials(
+            state_dir / "credentials.env" if state_dir else None
+        ),
+    )
     if target == "macos":
         # The testlab Mac build is not sandboxed (it cannot get a provisioning
         # profile for a bundle id Apple has never seen), so the destination it

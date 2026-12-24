@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/features/dockge/data/dockge_client.dart';
 import 'package:cupola/features/dockge/domain/models/dockge_stack.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// Dockge for real: the three stacks the lab's own `docker:dind` holds, read
 /// and driven through the app's client.
@@ -35,8 +36,8 @@ void main() {
   late Map<String, String> credentials;
   late Map<String, dynamic> marker;
 
-  setUpAll(() {
-    _scenario('apply', 'dockge-lab');
+  setUpAll(() async {
+    await _scenario('apply', 'dockge-lab');
     credentials = _credentials();
     marker = _marker();
   });
@@ -387,7 +388,7 @@ String _composeFile(String name) {
 }
 
 DockgeClient _dockge(Map<String, String> credentials) => DockgeClient(
-  baseUrl: 'http://127.0.0.1:5001',
+  baseUrl: 'http://$labHost:5001',
   username: credentials['CUPOLA_TESTLAB_DOCKGE_USERNAME'],
   password: credentials['CUPOLA_TESTLAB_DOCKGE_PASSWORD'],
   idleTimeout: const Duration(minutes: 5),

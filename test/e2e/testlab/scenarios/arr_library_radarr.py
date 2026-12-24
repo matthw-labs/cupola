@@ -34,8 +34,8 @@ PROFILE_SOURCE = 4  # HD-1080p: its cutoff is Bluray-1080p, so an SDTV file is b
 BELOW_CUTOFF_TMDB = 550  # Fight Club, whose seeded file is an SDTV one
 AVAILABLE_TMDB = 550
 UNMONITORED_TMDB = 348  # Alien, seeded unmonitored
-MISSING_TMDB = 1153576  # Street Fighter, released and monitored with no file
-CALENDAR_TMDB = 1400940  # Clayface, in cinemas today
+MISSING_TMDB = 105  # Back to the Future, released and monitored with no file
+CALENDAR_TMDB = 105
 WANTED_PAGE = (
     "?page=1&pageSize=200&sortKey=airDateUtc&sortDirection=descending"
     "&includeSeries=true"
@@ -158,10 +158,14 @@ class ArrLibraryRadarr(Scenario):
         if missing.get("hasFile") or not missing.get("monitored"):
             raise ScenarioError("the seeded missing movie is not missing")
 
-        # A-09: the calendar over a window that holds the two seeded releases.
-        today = date.today()
-        start = today - timedelta(days=7)
-        end = today + timedelta(days=45)
+        # A-09: the calendar around a movie's own opening. Not around today:
+        # what opens this week changes, and no seed can hold it.
+        opens = str(_movie(CALENDAR_TMDB).get("inCinemas") or "")[:10]
+        if not opens:
+            raise ScenarioError("the calendar's movie has no opening day")
+        values["calendarOpens"] = opens
+        start = date.fromisoformat(opens) - timedelta(days=7)
+        end = date.fromisoformat(opens) + timedelta(days=45)
         rows = probe.get(
             probe.RADARR,
             f"/calendar?start={start.isoformat()}&end={end.isoformat()}",
@@ -179,7 +183,7 @@ class ArrLibraryRadarr(Scenario):
             for row in rows
             if isinstance(row, dict)
         ]
-        clayface = next(
+        anchor = next(
             (
                 row
                 for row in values["calendar"]
@@ -187,9 +191,9 @@ class ArrLibraryRadarr(Scenario):
             ),
             None,
         )
-        if clayface is None:
+        if anchor is None:
             raise ScenarioError(
-                "the calendar does not hold the movie opening today: "
+                "the calendar does not hold the movie on its opening day: "
                 f"{values['calendar']}"
             )
         for row in values["calendar"]:
@@ -316,15 +320,14 @@ class ArrLibraryRadarr(Scenario):
             f"&end={values['calendarWindow'][1]}",
             "reading the calendar",
         )
-        today = date.today().isoformat()
         if not any(
             isinstance(row, dict)
             and row.get("tmdbId") == CALENDAR_TMDB
-            and str(row.get("inCinemas") or "")[:10] == today
+            and str(row.get("inCinemas") or "")[:10] == values["calendarOpens"]
             for row in rows
         ):
             raise ScenarioError(
-                "the calendar does not hold the movie opening today"
+                "the calendar does not hold the movie on its opening day"
             )
 
         missing_page = probe.page(

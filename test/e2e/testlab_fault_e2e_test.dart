@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cupola/core/api/api_client.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/features/movies/data/radarr_service.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// The fault layer, read through the app's own client and words.
 ///
@@ -20,7 +21,7 @@ import 'package:cupola/features/movies/data/radarr_service.dart';
 void main() {
   final credentials = _credentials();
   final controlUrl =
-      credentials['CUPOLA_TESTLAB_CONTROL_URL'] ?? 'http://127.0.0.1:8799';
+      credentials['CUPOLA_TESTLAB_CONTROL_URL'] ?? 'http://$labHost:8799';
   final token = credentials['CUPOLA_TESTLAB_CONTROL_TOKEN'];
   final proxyPort = credentials['CUPOLA_TESTLAB_RADARR_PROXY_PORT'] ?? '27878';
   Process? server;
@@ -48,6 +49,9 @@ void main() {
     final client = HttpClient();
     try {
       final request = await client.postUrl(Uri.parse('$controlUrl/command'));
+      // A shared lab asks who is changing it.
+      final lease = Platform.environment['CUPOLA_TESTLAB_LEASE'] ?? '';
+      if (lease.isNotEmpty) request.headers.set('X-Testlab-Lease', lease);
       request.headers.contentType = ContentType.json;
       request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
       final payload = utf8.encode(
@@ -71,7 +75,7 @@ void main() {
       'brings it back', () async {
     expect(token, isNotNull, reason: 'the control token is missing');
     final client = ApiClient(
-      baseUrl: 'http://127.0.0.1:$proxyPort',
+      baseUrl: 'http://$labHost:$proxyPort',
       apiKey: 'test-key',
     );
     addTearDown(client.close);

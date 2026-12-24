@@ -32,6 +32,7 @@ import 'package:cupola/features/truenas/data/truenas_service.dart';
 import 'package:cupola/features/truenas/data/truenas_ws_client.dart';
 import 'package:cupola/features/unraid/data/unraid_client.dart';
 import 'package:cupola/features/music/data/lidarr_service.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// Disposable transport smoke for the full macOS/OrbStack laboratory.
 ///
@@ -47,7 +48,7 @@ void main() {
 
   test('Seerr REST + session', () async {
     final client = ApiClient(
-      baseUrl: 'http://127.0.0.1:5055',
+      baseUrl: 'http://$labHost:5055',
       apiKey: credentials['CUPOLA_TESTLAB_SEERR_API_KEY']!,
     );
     addTearDown(client.close);
@@ -60,7 +61,7 @@ void main() {
   });
 
   test('Radarr REST + movie parser', () async {
-    final client = _arr('http://127.0.0.1:7878');
+    final client = _arr('http://$labHost:7878');
     addTearDown(client.close);
     final service = RadarrService(client);
     final status = await client.get('/api/v3/system/status');
@@ -70,7 +71,7 @@ void main() {
   });
 
   test('Sonarr REST + series parser', () async {
-    final client = _arr('http://127.0.0.1:8989');
+    final client = _arr('http://$labHost:8989');
     addTearDown(client.close);
     final service = SonarrService(client);
     final status = await client.get('/api/v3/system/status');
@@ -80,7 +81,7 @@ void main() {
   });
 
   test('Lidarr REST + artist parser', () async {
-    final client = _arr('http://127.0.0.1:8686');
+    final client = _arr('http://$labHost:8686');
     addTearDown(client.close);
     final service = LidarrService(client);
     final status = await client.get('/api/v1/system/status');
@@ -90,7 +91,7 @@ void main() {
   });
 
   test('Readarr REST + author parser', () async {
-    final client = _arr('http://127.0.0.1:8787');
+    final client = _arr('http://$labHost:8787');
     addTearDown(client.close);
     final service = ReadarrService(client);
     final status = await client.get('/api/v1/system/status');
@@ -100,7 +101,7 @@ void main() {
   });
 
   test('Prowlarr REST + indexer parser', () async {
-    final client = _arr('http://127.0.0.1:9696');
+    final client = _arr('http://$labHost:9696');
     addTearDown(client.close);
     final service = ProwlarrService(client);
     final status = await client.get('/api/v1/system/status');
@@ -110,7 +111,7 @@ void main() {
   });
 
   test('Bazarr REST + badges parser', () async {
-    final client = _arr('http://127.0.0.1:6767');
+    final client = _arr('http://$labHost:6767');
     addTearDown(client.close);
     final service = BazarrService(client);
     final badges = await service.getBadges();
@@ -121,7 +122,7 @@ void main() {
 
   test('qBittorrent form auth + torrent parser', () async {
     final client = QbittorrentClient(
-      url: 'http://127.0.0.1:8080',
+      url: 'http://$labHost:8080',
       username: credentials['CUPOLA_TESTLAB_QBITTORRENT_USERNAME'],
       password: credentials['CUPOLA_TESTLAB_QBITTORRENT_PASSWORD'],
     );
@@ -142,7 +143,7 @@ void main() {
 
   test('Transmission RPC auth + CSRF handshake', () async {
     final client = TransmissionClient(
-      url: 'http://127.0.0.1:9091',
+      url: 'http://$labHost:9091',
       username: credentials['CUPOLA_TESTLAB_TRANSMISSION_USERNAME'],
       password: credentials['CUPOLA_TESTLAB_TRANSMISSION_PASSWORD'],
     );
@@ -154,7 +155,7 @@ void main() {
 
   test('SABnzbd query auth + queue parser', () async {
     final client = SabnzbdClient(
-      url: 'http://127.0.0.1:8082',
+      url: 'http://$labHost:8082',
       apiKey: 'test-key',
     );
     addTearDown(client.close);
@@ -174,7 +175,7 @@ void main() {
 
   test('NZBGet Basic auth + positional JSON-RPC', () async {
     final client = NzbgetClient(
-      url: 'http://127.0.0.1:6789',
+      url: 'http://$labHost:6789',
       username: credentials['CUPOLA_TESTLAB_NZBGET_USERNAME'],
       password: credentials['CUPOLA_TESTLAB_NZBGET_PASSWORD'],
     );
@@ -196,7 +197,7 @@ void main() {
 
   test('Jellyfin token auth + library parser', () async {
     final client = JellyfinClient(
-      baseUrl: 'http://127.0.0.1:8096',
+      baseUrl: 'http://$labHost:8096',
       apiKey: credentials['CUPOLA_TESTLAB_JELLYFIN_TOKEN']!,
       userId: credentials['CUPOLA_TESTLAB_JELLYFIN_USER_ID']!,
       deviceName: 'Cupola TestLab E2E',
@@ -211,7 +212,7 @@ void main() {
 
   test('Emby API key auth + library parser', () async {
     final client = EmbyClient(
-      baseUrl: 'http://127.0.0.1:8097',
+      baseUrl: 'http://$labHost:8097',
       apiKey: credentials['CUPOLA_TESTLAB_EMBY_TOKEN']!,
       userId: credentials['CUPOLA_TESTLAB_EMBY_USER_ID']!,
     );
@@ -224,7 +225,7 @@ void main() {
 
   test('Tracearr public key auth + version + servers parser', () async {
     final client = TracearrClient(
-      baseUrl: 'http://127.0.0.1:3010',
+      baseUrl: 'http://$labHost:3010',
       apiKey: credentials['CUPOLA_TESTLAB_TRACEARR_KEY']!,
     );
     addTearDown(client.close);
@@ -237,7 +238,7 @@ void main() {
 
   test('Plex token auth + identity parser', () async {
     final client = PlexClient(
-      url: 'http://127.0.0.1:32400',
+      url: 'http://$labHost:32400',
       token: credentials['CUPOLA_TESTLAB_PLEX_TOKEN']!,
       clientIdentifier: 'cupola-testlab-e2e',
     );
@@ -259,7 +260,7 @@ void main() {
 
   test('Dockge Socket.IO login + stack list', () async {
     final client = DockgeClient(
-      baseUrl: 'http://127.0.0.1:5001',
+      baseUrl: 'http://$labHost:5001',
       username: credentials['CUPOLA_TESTLAB_DOCKGE_USERNAME'],
       password: credentials['CUPOLA_TESTLAB_DOCKGE_PASSWORD'],
     );
@@ -273,7 +274,7 @@ void main() {
 
   test('Nginx Proxy Manager login + proxy host parser', () async {
     final client = NpmClient(
-      url: 'http://127.0.0.1:8181',
+      url: 'http://$labHost:8181',
       identity: credentials['CUPOLA_TESTLAB_NPM_USERNAME'],
       secret: credentials['CUPOLA_TESTLAB_NPM_PASSWORD'],
     );
@@ -306,10 +307,7 @@ void main() {
     () async {
       // The trust prompt on "Test connection" shows what this probe reads, and a
       // person's saved pin is that same text: the bootstrap's must be too.
-      final certificate = await probeServerCertificate(
-        '127.0.0.1',
-        _truenasPort,
-      );
+      final certificate = await probeServerCertificate(labHost, _truenasPort);
       expect(certificate, isNotNull);
       expect(certificate!.fingerprint, _truenasPin(credentials));
     },
@@ -365,7 +363,7 @@ void main() {
 
   test('Unraid GraphQL + dashboard parsers', () async {
     final client = UnraidClient(
-      url: 'http://127.0.0.1:8480',
+      url: 'http://$labHost:8480',
       apiKey: 'test-key',
     );
     addTearDown(client.close);
@@ -379,35 +377,35 @@ void main() {
     final apiKeyCases = <Map<String, String>>[
       {
         'name': 'Seerr',
-        'url': 'http://127.0.0.1:5055',
+        'url': 'http://$labHost:5055',
         'path': '/api/v1/auth/me',
       },
       {
         'name': 'Radarr',
-        'url': 'http://127.0.0.1:7878',
+        'url': 'http://$labHost:7878',
         'path': '/api/v3/system/status',
       },
       {
         'name': 'Sonarr',
-        'url': 'http://127.0.0.1:8989',
+        'url': 'http://$labHost:8989',
         'path': '/api/v3/system/status',
       },
       {
         'name': 'Lidarr',
-        'url': 'http://127.0.0.1:8686',
+        'url': 'http://$labHost:8686',
         'path': '/api/v1/system/status',
       },
       {
         'name': 'Readarr',
-        'url': 'http://127.0.0.1:8787',
+        'url': 'http://$labHost:8787',
         'path': '/api/v1/system/status',
       },
       {
         'name': 'Prowlarr',
-        'url': 'http://127.0.0.1:9696',
+        'url': 'http://$labHost:9696',
         'path': '/api/v1/system/status',
       },
-      {'name': 'Bazarr', 'url': 'http://127.0.0.1:6767', 'path': '/api/badges'},
+      {'name': 'Bazarr', 'url': 'http://$labHost:6767', 'path': '/api/badges'},
     ];
     for (final item in apiKeyCases) {
       final client = ApiClient(baseUrl: item['url']!, apiKey: 'wrong-key');
@@ -420,7 +418,7 @@ void main() {
     }
 
     final qbit = QbittorrentClient(
-      url: 'http://127.0.0.1:8080',
+      url: 'http://$labHost:8080',
       username: credentials['CUPOLA_TESTLAB_QBITTORRENT_USERNAME'],
       password: 'wrong-password',
     );
@@ -428,7 +426,7 @@ void main() {
     expect(await qbit.authenticate(), isFalse, reason: 'qBittorrent');
 
     final transmission = TransmissionClient(
-      url: 'http://127.0.0.1:9091',
+      url: 'http://$labHost:9091',
       username: credentials['CUPOLA_TESTLAB_TRANSMISSION_USERNAME'],
       password: 'wrong-password',
     );
@@ -440,7 +438,7 @@ void main() {
     );
 
     final sabnzbd = SabnzbdClient(
-      url: 'http://127.0.0.1:8082',
+      url: 'http://$labHost:8082',
       apiKey: 'wrong-key',
     );
     addTearDown(sabnzbd.close);
@@ -451,7 +449,7 @@ void main() {
     );
 
     final nzbget = NzbgetClient(
-      url: 'http://127.0.0.1:6789',
+      url: 'http://$labHost:6789',
       username: credentials['CUPOLA_TESTLAB_NZBGET_USERNAME'],
       password: 'wrong-password',
     );
@@ -463,7 +461,7 @@ void main() {
     );
 
     final jellyfin = JellyfinClient(
-      baseUrl: 'http://127.0.0.1:8096',
+      baseUrl: 'http://$labHost:8096',
       apiKey: 'wrong-token',
       userId: credentials['CUPOLA_TESTLAB_JELLYFIN_USER_ID']!,
       deviceName: 'Cupola TestLab invalid-auth probe',
@@ -473,7 +471,7 @@ void main() {
     expect(await jellyfin.verifyCredential(), isFalse, reason: 'Jellyfin');
 
     final emby = EmbyClient(
-      baseUrl: 'http://127.0.0.1:8097',
+      baseUrl: 'http://$labHost:8097',
       apiKey: 'wrong-token',
       userId: credentials['CUPOLA_TESTLAB_EMBY_USER_ID']!,
     );
@@ -481,7 +479,7 @@ void main() {
     expect(await emby.verifyCredential(), isFalse, reason: 'Emby');
 
     final tracearr = TracearrClient(
-      baseUrl: 'http://127.0.0.1:3010',
+      baseUrl: 'http://$labHost:3010',
       apiKey: 'trr_pub_wrong-token',
     );
     addTearDown(tracearr.close);
@@ -492,7 +490,7 @@ void main() {
     );
 
     final dockge = DockgeClient(
-      baseUrl: 'http://127.0.0.1:5001',
+      baseUrl: 'http://$labHost:5001',
       username: credentials['CUPOLA_TESTLAB_DOCKGE_USERNAME'],
       password: 'wrong-password',
     );
@@ -500,7 +498,7 @@ void main() {
     await expectLater(dockge.ping(), throwsA(anything), reason: 'Dockge');
 
     final npm = NpmClient(
-      url: 'http://127.0.0.1:8181',
+      url: 'http://$labHost:8181',
       identity: credentials['CUPOLA_TESTLAB_NPM_USERNAME'],
       secret: 'wrong-password',
     );
@@ -531,7 +529,7 @@ void main() {
     );
 
     final unraid = UnraidClient(
-      url: 'http://127.0.0.1:8480',
+      url: 'http://$labHost:8480',
       apiKey: 'wrong-key',
     );
     addTearDown(unraid.close);
@@ -544,7 +542,7 @@ void main() {
 
   test('Plex wrong-token probe is explicit when auth is disabled', () async {
     final client = PlexClient(
-      url: 'http://127.0.0.1:32400',
+      url: 'http://$labHost:32400',
       token: 'wrong-token',
       clientIdentifier: 'cupola-testlab-invalid-auth',
     );
@@ -568,7 +566,7 @@ ApiClient _arr(String baseUrl) =>
 const _truenasPort = 8460;
 
 /// TrueNAS as a person saves it. The client derives `wss://` from it.
-const _truenasUrl = 'https://127.0.0.1:$_truenasPort';
+const _truenasUrl = 'https://$labHost:$_truenasPort';
 
 /// The fingerprint the bootstrap recorded for the TrueNAS mock's certificate:
 /// 64 lowercase hex digits, the form `certFingerprint` compares.

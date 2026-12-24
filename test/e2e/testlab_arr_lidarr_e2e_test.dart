@@ -5,6 +5,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import '../test_helpers/testlab_control.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// Lidarr through the testlab's API, for the arr rows of the flow catalogue.
 ///
@@ -21,7 +23,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// is below a cutoff (so Cutoff unmet has none). The docstrings of the two
 /// scenarios say why.
 void main() {
-  const lidarr = 'http://127.0.0.1:8686/api/v1';
+  const lidarr = 'http://$labHost:8686/api/v1';
 
   setUpAll(() async {
     await _scenario('apply', 'arr-actions-lidarr');
@@ -102,10 +104,8 @@ void main() {
       isNotEmpty,
       reason: 'the removal did not leave the import list exclusion',
     );
-    final state =
-        Platform.environment['CUPOLA_TESTLAB_STATE_DIR'] ?? '.ai/testlab/state';
     expect(
-      Directory('$state/media/music/James Cupola').existsSync(),
+      await labHasFolder(lidarr, '/media/music/James Cupola'),
       isFalse,
       reason: 'deleteFiles left the artist folder on disk',
     );

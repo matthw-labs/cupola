@@ -13,6 +13,7 @@ import 'package:cupola/features/tracearr/data/tracearr_client.dart';
 import 'package:cupola/features/tracearr/data/tracearr_owner_client.dart';
 import 'package:cupola/features/tracearr/domain/models/tracearr_enums.dart';
 import 'package:cupola/features/tracearr/domain/models/tracearr_version.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// Tracearr in the macOS lab, through Cupola's own client: its identity and
 /// its public key, the two servers it watches, and what it makes of two
@@ -403,7 +404,7 @@ class _Lab {
   /// another (a disposable container).
   String get url {
     final named = Platform.environment['CUPOLA_TESTLAB_TRACEARR_URL'];
-    return named == null || named.isEmpty ? 'http://127.0.0.1:3010' : named;
+    return named == null || named.isEmpty ? 'http://$labHost:3010' : named;
   }
 
   String _value(String name) {

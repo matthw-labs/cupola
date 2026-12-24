@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
-# Bootstrap the complete disposable macOS/OrbStack laboratory.
+# Bootstrap the complete disposable laboratory: on a Mac under OrbStack, or on a
+# Linux machine that is only the lab (test/e2e/testlab/server/README.md).
 #
 # The script deliberately keeps generated state and credentials outside Git.
 # It copies tracked seeds into .ai/testlab before starting containers; vendor
@@ -47,10 +48,15 @@ command -v curl >/dev/null || { printf 'curl is required\n' >&2; exit 1; }
 command -v python3 >/dev/null || { printf 'python3 is required\n' >&2; exit 1; }
 
 cd "$repo_root"
-if [[ "$(docker context show)" != "orbstack" ]]; then
-  printf 'The macOS lab requires the OrbStack Docker context (current: %s).\n' "$(docker context show)" >&2
+docker_context="${CUPOLA_TESTLAB_DOCKER_CONTEXT:-orbstack}"
+if [[ "$(docker context show)" != "$docker_context" ]]; then
+  printf 'The lab requires the Docker context %s (current: %s).\n' "$docker_context" "$(docker context show)" >&2
   exit 1
 fi
+
+# The address the app reaches the lab at. The script itself always reads the
+# services on this machine's loopback (test/e2e/testlab/lab_place.py says why).
+app_host="${CUPOLA_TESTLAB_HOST:-127.0.0.1}"
 
 compose=(docker compose -p "$project" -f "$compose_file")
 profiles=(
@@ -107,6 +113,10 @@ install_seed \
 # directory, so the container finds it at start; the app trusts it by the
 # fingerprint written to the credentials below.
 truenas_cert_fingerprint="$("$script_dir/truenas_cert.sh" --state-dir "$state_dir" fingerprint)"
+
+# Before the first `up`: a mounted folder that is missing would be made by the
+# Docker daemon, as root on Linux, and Seerr and the arrs could not write in it.
+CUPOLA_TESTLAB_STATE_DIR="$state_dir" python3 "$script_dir/testlab.py" prepare
 
 printf 'Starting Compose project %s...\n' "$project"
 "${compose[@]}" "${profiles[@]}" up -d --wait
@@ -225,7 +235,7 @@ if [[ "$(json_get "$seerr_public" initialized 2>/dev/null || true)" != true ]]; 
     '{"username":"cupola-admin","password":"cupola-pass","hostname":"jellyfin","port":8096,"useSsl":false,"urlBase":"","email":"cupola@example.test","serverType":2}' \
     -c "$seerr_cookie" -b "$seerr_cookie" >/dev/null
   post_json "$seerr_url/api/v1/settings/jellyfin" \
-    "{\"ip\":\"jellyfin\",\"port\":8096,\"useSsl\":false,\"urlBase\":\"\",\"externalHostname\":\"$jellyfin_url\",\"jellyfinForgotPasswordUrl\":\"\",\"apiKey\":\"$jellyfin_token\"}" \
+    "{\"ip\":\"jellyfin\",\"port\":8096,\"useSsl\":false,\"urlBase\":\"\",\"externalHostname\":\"http://$app_host:8096\",\"jellyfinForgotPasswordUrl\":\"\",\"apiKey\":\"$jellyfin_token\"}" \
     -c "$seerr_cookie" -b "$seerr_cookie" >/dev/null
   post_json "$seerr_url/api/v1/settings/initialize" \
     '{}' -c "$seerr_cookie" -b "$seerr_cookie" >/dev/null
@@ -308,8 +318,8 @@ umask 077
   printf 'CUPOLA_TESTLAB_PLEX_TOKEN=%s\n' "$plex_token"
   printf 'CUPOLA_TESTLAB_TRUENAS_CERT_FINGERPRINT=%s\n' "$truenas_cert_fingerprint"
   printf 'CUPOLA_TESTLAB_CONTROL_TOKEN=%s\n' "$control_token"
-  printf 'CUPOLA_TESTLAB_CONTROL_URL=http://127.0.0.1:8799\n'
-  printf 'CUPOLA_TESTLAB_TOXIPROXY_URL=http://127.0.0.1:8474\n'
+  printf 'CUPOLA_TESTLAB_CONTROL_URL=http://%s:8799\n' "$app_host"
+  printf 'CUPOLA_TESTLAB_TOXIPROXY_URL=http://%s:8474\n' "$app_host"
 } >"$credentials"
 chmod 600 "$credentials"
 
@@ -321,10 +331,15 @@ DOCKGE_SETUP_PASSWORD=cupola-pass \
   "${compose[@]}" exec -T dockge node - <"$script_dir/dockge_setup.js"
 
 printf '\nExporting World A...\n'
-dart run tool/testlab/export_world.dart --output "$state_dir/world.json"
+if [[ -n "${CUPOLA_TESTLAB_WORLD:-}" ]]; then
+  # A machine with no Dart brings the world it was given.
+  cp "$CUPOLA_TESTLAB_WORLD" "$state_dir/world.json"
+else
+  dart run tool/testlab/export_world.dart --output "$state_dir/world.json"
+fi
 
 printf '\nForging the synthetic release...\n'
-"${compose[@]}" --profile forge run --rm testlab-forge
+"${compose[@]}" --profile forge run --build --rm testlab-forge
 
 printf '\nSeeding deterministic media and queue specimens...\n'
 python3 "$script_dir/seed_lab.py" --state-dir "$state_dir"
@@ -339,33 +354,33 @@ python3 "$script_dir/seerr_sara.py" --state-dir "$state_dir"
 
 rm -f "$emby_first_run" "$tracearr_first_run" "$jellyfin_info" "$jellyfin_auth" "$seerr_public" "$seerr_cookie" "$seerr_response"
 
-printf '\nCupola macOS lab is ready.\n'
+printf '\nCupola lab is ready.\n'
 printf 'Credentials: %s (chmod 600; never commit or paste its contents)\n' "$credentials"
 printf 'For a shell client probe: source %q\n' "$credentials"
 printf '\nPublished endpoints:\n'
-printf '  Seerr              http://127.0.0.1:5055\n'
-printf '  Seerr (Sara)       http://127.0.0.1:5056\n'
-printf '  Radarr             http://127.0.0.1:7878\n'
-printf '  Sonarr             http://127.0.0.1:8989\n'
-printf '  Lidarr             http://127.0.0.1:8686\n'
-printf '  Readarr            http://127.0.0.1:8787\n'
-printf '  Prowlarr           http://127.0.0.1:9696\n'
-printf '  Bazarr             http://127.0.0.1:6767\n'
-printf '  qBittorrent        http://127.0.0.1:8080\n'
-printf '  Transmission        http://127.0.0.1:9091\n'
-printf '  SABnzbd            http://127.0.0.1:8082\n'
-printf '  NZBGet             http://127.0.0.1:6789\n'
-printf '  Jellyfin           http://127.0.0.1:8096\n'
-printf '  Emby               http://127.0.0.1:8097\n'
-printf '  Tracearr           http://127.0.0.1:3010\n'
-printf '  Plex               http://127.0.0.1:32400\n'
-printf '  Dockge             http://127.0.0.1:5001\n'
-printf '  Nginx Proxy Manager http://127.0.0.1:8181\n'
-printf '  TrueNAS mock       wss://127.0.0.1:8460 (self-signed; pin CUPOLA_TESTLAB_TRUENAS_CERT_FINGERPRINT)\n'
-printf '  Unraid mock        http://127.0.0.1:8480/graphql\n'
+printf '  Seerr              http://%s:5055\n' "$app_host"
+printf '  Seerr (Sara)       http://%s:5056\n' "$app_host"
+printf '  Radarr             http://%s:7878\n' "$app_host"
+printf '  Sonarr             http://%s:8989\n' "$app_host"
+printf '  Lidarr             http://%s:8686\n' "$app_host"
+printf '  Readarr            http://%s:8787\n' "$app_host"
+printf '  Prowlarr           http://%s:9696\n' "$app_host"
+printf '  Bazarr             http://%s:6767\n' "$app_host"
+printf '  qBittorrent        http://%s:8080\n' "$app_host"
+printf '  Transmission        http://%s:9091\n' "$app_host"
+printf '  SABnzbd            http://%s:8082\n' "$app_host"
+printf '  NZBGet             http://%s:6789\n' "$app_host"
+printf '  Jellyfin           http://%s:8096\n' "$app_host"
+printf '  Emby               http://%s:8097\n' "$app_host"
+printf '  Tracearr           http://%s:3010\n' "$app_host"
+printf '  Plex               http://%s:32400\n' "$app_host"
+printf '  Dockge             http://%s:5001\n' "$app_host"
+printf '  Nginx Proxy Manager http://%s:8181\n' "$app_host"
+printf '  TrueNAS mock       wss://%s:8460 (self-signed; pin CUPOLA_TESTLAB_TRUENAS_CERT_FINGERPRINT)\n' "$app_host"
+printf '  Unraid mock        http://%s:8480/graphql\n' "$app_host"
 
 if [[ ! -f "$state_dir/dockge/dockge.db" ]]; then
-  printf '\nDockge first-run setup is still manual: open http://127.0.0.1:5001 once and create the disposable account.\n'
+  printf '\nDockge first-run setup is still manual: open http://%s:5001 once and create the disposable account.\n' "$app_host"
 fi
 
 "${compose[@]}" ps

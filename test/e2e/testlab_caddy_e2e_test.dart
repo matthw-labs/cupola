@@ -13,6 +13,8 @@ import 'package:cupola/features/dockge/data/dockge_client.dart';
 import 'package:cupola/features/dockge/data/dockge_service.dart';
 import 'package:cupola/features/truenas/data/truenas_ws_client.dart';
 
+import '../test_helpers/testlab_control.dart';
+
 /// The lab's edge, read by the app's own code.
 ///
 /// Caddy stands in front of three services, each origin with a certificate of
@@ -56,13 +58,9 @@ const _origins = <_Origin>[
 final Map<String, String> credentials = _loadCredentials();
 
 void main() {
-  setUpAll(() async {
-    await _scenario('apply', 'caddy-edge');
-  });
+  withLabScenarios(const ['caddy-edge']);
 
-  tearDownAll(() async {
-    await _scenario('teardown', 'caddy-edge');
-  });
+  setUp(() => leadLoopbackToLab([for (final origin in _origins) origin.port]));
 
   test(
     'the edge answers on three origins with a certificate of its own',
@@ -243,33 +241,10 @@ Future<String> _leaf(_Origin origin) async {
 /// Throws the internal CA away and starts the Caddy again. Answers the
 /// fingerprints the origins present after the rotation.
 Future<Map<String, String>> _rotate() async {
-  final result = await Process.run('python3', [
-    'test/e2e/testlab/caddy_lab.py',
-    '--rotate',
-  ], workingDirectory: Directory.current.path);
-  expect(
-    result.exitCode,
-    0,
-    reason: 'the lab could not rotate the certificates: ${result.stderr}',
-  );
-  final payload = jsonDecode(result.stdout as String) as Map<String, dynamic>;
+  final payload =
+      jsonDecode(await labCommand(const ['rotate', 'caddy']))
+          as Map<String, dynamic>;
   return payload.map((key, value) => MapEntry(key, value as String));
-}
-
-/// Applies or tears down a scenario through the lab's own control plane.
-Future<void> _scenario(String action, String name) async {
-  final result = await Process.run('python3', [
-    'test/e2e/testlab/testlab.py',
-    'scenario',
-    action,
-    name,
-  ], workingDirectory: Directory.current.path);
-  if (result.exitCode != 0) {
-    fail(
-      'testlab.py scenario $action $name answered ${result.exitCode}: '
-      '${result.stdout}${result.stderr}',
-    );
-  }
 }
 
 Map<String, String> _loadCredentials() {

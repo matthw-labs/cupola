@@ -13,6 +13,8 @@ import 'package:cupola/features/settings/domain/connection_access.dart';
 import 'package:cupola/features/settings/domain/connection_access_rules.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import '../test_helpers/testlab_control.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// The six outcomes of "connect a service", read through the app's first run.
 ///
@@ -37,14 +39,16 @@ void main() {
   const service = ServiceKey.seerr;
   // The gateway: a process of the host, and the only role that answers 403
   // with the challenge that names the Access team.
-  const gateway = 'http://127.0.0.1:8466';
+  const gateway = 'http://$labHost:8466';
   // The same gateway over https: the port speaks plain http.
-  const gatewayOverHttps = 'https://127.0.0.1:8466';
+  const gatewayOverHttps = 'https://$labHost:8466';
   // The TrueNAS fixture's own TLS: an origin with a certificate of its own,
   // which the lab never rotates.
-  const selfSigned = 'https://127.0.0.1:8460';
+  const selfSigned = 'https://$labHost:8460';
   // A port where nothing listens.
   const silent = 'http://127.0.0.1:9';
+
+  withLabScenarios(const ['gateway-lab']);
 
   test('the service answered', () async {
     final diagnosis = await firstRunStep(
@@ -134,11 +138,10 @@ void main() {
     final probe = diagnosis.certificateProbe;
     expect(probe, isNotNull, reason: 'the app found no certificate to offer');
     expect(probe!.rotated, isFalse, reason: 'the lab serves one certificate');
-    expect(probe.certificate.fingerprint, await _selfSignedFingerprint());
+    expect(probe.certificate.fingerprint, _selfSignedFingerprint());
   });
 
   test('the service answered in plain http', () async {
-    await _requireGateway();
     // The gateway speaks plain http, and the address says https.
     final diagnosis = await firstRunStep(
       service,
@@ -159,7 +162,6 @@ void main() {
   });
 
   test('the gateway did not accept the service token that was sent', () async {
-    await _requireGateway();
     // The lab's token, the one the gateway answers with its refusal.
     const access = CloudflareServiceToken(
       clientId: 'cupola-testlab-client-id',
@@ -192,7 +194,7 @@ void main() {
     expect(
       _walkSentence(diagnosis, access: access),
       'Access did not accept the token: add a Service Auth policy for it on '
-      '127.0.0.1:8466.',
+      '$labHost:8466.',
     );
   });
 }
@@ -268,39 +270,15 @@ Future<int> _statusOf(
   }
 }
 
-/// The fingerprint of the certificate the lab's self-signed origin serves,
-/// read by the lab itself: the SHA-256 of the DER, as the app compares it.
-Future<String> _selfSignedFingerprint() async {
-  final result = await Process.run('bash', [
-    'test/e2e/testlab/truenas_cert.sh',
-    '--state-dir',
-    _stateDir(),
-    'fingerprint',
-  ], workingDirectory: Directory.current.path);
-  expect(
-    result.exitCode,
-    0,
-    reason: 'the lab could not read its certificate: ${result.stderr}',
-  );
-  return (result.stdout as String).trim();
-}
-
-/// The gateway has to be up: the lab's `gateway-lab` scenario starts it, and
-/// the two cases that need it say so rather than reporting a silence.
-Future<void> _requireGateway() async {
-  try {
-    final socket = await Socket.connect(
-      '127.0.0.1',
-      8466,
-      timeout: const Duration(seconds: 2),
-    );
-    socket.destroy();
-  } catch (_) {
-    fail(
-      'The lab gateway is not listening on 8466. Apply the scenario:\n'
-      'python3 test/e2e/testlab/testlab.py scenario apply gateway-lab',
-    );
-  }
+/// The fingerprint of the certificate the lab's self-signed origin serves, as
+/// the bootstrap wrote it: the SHA-256 of the DER, as the app compares it.
+String _selfSignedFingerprint() {
+  const name = 'CUPOLA_TESTLAB_TRUENAS_CERT_FINGERPRINT=';
+  final lines = File('${_stateDir()}/credentials.env').readAsLinesSync();
+  return lines
+      .firstWhere((line) => line.startsWith(name))
+      .substring(name.length)
+      .trim();
 }
 
 /// Where the lab keeps its state.
@@ -324,8 +302,7 @@ Map<String, dynamic> _seerrWorld() {
 }
 
 /// The address of the lab's Seerr.
-String _seerrUrl() =>
-    (_seerrWorld()['url'] as String?) ?? 'http://127.0.0.1:5055';
+String _seerrUrl() => 'http://$labHost:5055';
 
 /// The operator's key of the lab's Seerr.
 String _operatorKey() => (_seerrWorld()['apiKey'] as String?) ?? '';

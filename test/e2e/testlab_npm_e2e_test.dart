@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/features/npm/data/npm_client.dart';
 import 'package:cupola/features/npm/domain/models/npm_models.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// The NPM rows of the flow catalogue, I-04 to I-08, read and written through
 /// the app's own client against the real container on 127.0.0.1:8181.
@@ -239,7 +240,7 @@ void main() {
     expect(list.passAuth, isFalse);
     expect(
       list.clients.map((client) => '${client.directive} ${client.address}'),
-      <String>['allow 192.168.0.0/16', 'deny all'],
+      lab.accessListClients,
     );
     expect(list.proxyHostCount, isNotNull);
     expect(list.proxyHostCount!, greaterThanOrEqualTo(1));
@@ -357,7 +358,7 @@ Future<String> _served(String domain, String path, {String? expected}) async {
     final client = HttpClient();
     try {
       final request = await client.getUrl(
-        Uri.parse('http://127.0.0.1:8088$path'),
+        Uri.parse('http://$labHost:8088$path'),
       );
       request.headers.set('Host', domain);
       final response = await request.close();
@@ -468,13 +469,19 @@ class _Lab {
   Map<String, dynamic> get _accessList =>
       (_state['accessList'] as Map).cast<String, dynamic>();
 
+  /// Who the list lets in, which is the network the lab's Docker calls from.
+  List<String> get accessListClients => [
+    for (final client in (_accessList['clients'] as List).cast<Map>())
+      '${client['directive']} ${client['address']}',
+  ];
+
   Map<String, dynamic> get _viewer =>
       (_state['viewer'] as Map).cast<String, dynamic>();
 
   Map<String, dynamic> get _advancedBlocks =>
       (_state['advanced'] as Map).cast<String, dynamic>();
 
-  String get serverUrl => '${(_state['server'] as Map)['url']}';
+  String get serverUrl => 'http://$labHost:8181';
   String get serverVersion => '${(_state['server'] as Map)['version']}';
 
   String get toggleDomain => '${_toggle['domain']}';

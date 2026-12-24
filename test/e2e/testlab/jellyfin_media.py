@@ -45,7 +45,7 @@ import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import jellyfin_play as play
 
@@ -287,11 +287,14 @@ def counts(auth: str | None = None) -> dict[str, int]:
     return result
 
 
+#: How many of each kind the media plan puts on the disk. Two episodes: the
+#: watch states are kept on the second, and a scan that has met only the first
+#: is not a finished scan.
+EXPECTED = {"Movie": 1, "Series": 1, "Episode": 2, "MusicAlbum": 1, "Audio": 1}
+
+
 def _has_every_kind(total: dict[str, int]) -> bool:
-    return all(
-        total.get(kind, 0) >= 1
-        for kind in ("Movie", "Series", "Episode", "MusicAlbum", "Audio")
-    )
+    return all(total.get(kind, 0) >= wanted for kind, wanted in EXPECTED.items())
 
 
 def wait_for_media(*, timeout: float = 180, interval: float = 3) -> dict[str, int]:
@@ -357,6 +360,19 @@ def one(rows: list[dict[str, Any]], name: str, what: str) -> dict[str, Any]:
     )
 
 
+def settled(read: Callable[[], dict[str, Any]], *, timeout: float = 60) -> dict[str, Any]:
+    """[read], again until it stops failing: a scan lists an item before it has
+    read it, and an episode has no number until then."""
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            return read()
+        except MediaError:
+            if time.monotonic() >= deadline:
+                raise
+        time.sleep(2)
+
+
 def episode_of_season(series_id: str, season: int, number: int) -> dict[str, Any]:
     """One episode, addressed by its place in the show and not by its title.
 
@@ -390,7 +406,7 @@ def samples(auth: str | None = None) -> dict[str, dict[str, Any]]:
     auth = auth or token()
     film = one(items("Movie", search=FILM_NAME, auth=auth), FILM_NAME, "movie")
     series = one(items("Series", search=SERIES_NAME, auth=auth), SERIES_NAME, "series")
-    episode = episode_of_season(str(series.get("Id") or ""), 1, 2)
+    episode = settled(lambda: episode_of_season(str(series.get("Id") or ""), 1, 2))
     tracks = items("Audio", search="One More Time", auth=auth)
     track = one(tracks, "One More Time", "track")
     return {

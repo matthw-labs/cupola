@@ -1,0 +1,211 @@
+"""Runs the lab's tests against the lab in use: the UI journeys on the testlab's
+simulator, and the e2e tests that need no screen.
+
+~~~bash
+python3 test/e2e/testlab/testlab.py journeys                 # all of them
+python3 test/e2e/testlab/testlab.py journeys seerr_requests unraid
+python3 test/e2e/testlab/testlab.py journeys unraid --plain-name I-18
+python3 test/e2e/testlab/testlab.py e2e transport faults     # testlab_*_e2e_test
+~~~
+
+One way to start them, because there are four things to get right each time and
+none of them fails loudly when it is wrong: the app must be built as the testlab
+(never as the house's app), on the testlab's simulator, with the lab's address
+and with the lab's own credentials.
+
+A shared lab is taken for the run when this checkout does not already hold it,
+and given back after. The two journeys that need a playback opened beside the
+app, S-03 and S-09, are `journey_sessions.py`'s.
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import getpass
+import os
+import subprocess
+from dataclasses import dataclass
+from pathlib import Path
+
+import app_config
+import lab_place
+import remote
+import testlab
+
+FOLDER = testlab.REPO_ROOT / "integration_test" / "journeys"
+SUFFIX = "_journey_test.dart"
+LEASE_MINUTES = 90
+
+#: The servers a test plays on, by their direct port.
+PLAYED = {"JELLYFIN": 8096, "EMBY": 8097, "PLEX": 32400, "TRACEARR": 3010}
+
+
+@dataclass(frozen=True)
+class Place:
+    """The lab a run talks to: where it answers, and where its secrets are."""
+
+    host: str
+    state_dir: Path
+
+
+def place(lab: remote.Remote | None) -> Place:
+    if lab is None:
+        return Place(lab_place.APP_HOST, testlab.STATE_ROOT)
+    return Place(lab.host, lab.state_dir)
+
+
+def names() -> list[str]:
+    return sorted(
+        path.name.removesuffix(SUFFIX) for path in FOLDER.glob(f"*{SUFFIX}")
+    )
+
+
+def flutter_test(
+    files: list[Path],
+    device: str,
+    where: Place,
+    plain_name: str = "",
+    *,
+    played: bool = False,
+) -> int:
+    """`flutter test` on [files], built as the testlab's app.
+
+    [played] says that the caller holds the playbacks S-03 and S-09 read.
+    """
+    environment = {
+        **os.environ,
+        **app_config.identity_environment("Runner/RunnerTestlab.entitlements"),
+    }
+    service, group = (
+        app_config.TESTLAB_KEYCHAIN_SERVICE,
+        app_config.TESTLAB_KEYCHAIN_GROUP,
+    )
+    command = [
+        app_config.TESTLAB_FLUTTER,
+        "test",
+        *map(str, files),
+        "-d",
+        device,
+        "--tags",
+        "e2e",
+        "--run-skipped",
+        f"--dart-define=CUPOLA_TESTLAB_HOST={where.host}",
+        f"--dart-define=CUPOLA_TESTLAB_STATE_DIR={where.state_dir}",
+        f"--dart-define=CUPOLA_TESTLAB_LEASE={remote.held_lease()}",
+        f"--dart-define=CUPOLA_TESTLAB_KEYCHAIN_SERVICE={service}",
+        f"--dart-define=CUPOLA_TESTLAB_KEYCHAIN_GROUP={group}",
+        *(["--dart-define=CUPOLA_TESTLAB_PLAYED=true"] if played else []),
+        *(["--plain-name", plain_name] if plain_name else []),
+    ]
+    with app_config.keeping_generated_files():
+        return subprocess.run(
+            command, cwd=testlab.REPO_ROOT, env=environment
+        ).returncode
+
+
+def _holder() -> str:
+    branch = subprocess.run(
+        ["git", "branch", "--show-current"],
+        cwd=testlab.REPO_ROOT,
+        text=True,
+        capture_output=True,
+        timeout=30,
+    ).stdout.strip()
+    return branch or getpass.getuser()
+
+
+def _still_held(lab: remote.Remote) -> bool:
+    """Whether this checkout's lease still stands, kept long enough for a run.
+
+    The file can outlive the lease it names: one that ran out, or a run that
+    was stopped before it could give it back.
+    """
+    if not remote.held_lease():
+        return False
+    try:
+        lab.command("lease", ["extend", str(LEASE_MINUTES)], timeout=30)
+    except remote.RemoteError:
+        return False
+    return True
+
+
+@contextlib.contextmanager
+def _holding(lab: remote.Remote | None, why: str):
+    """The lab for the length of a run, given back only when taken here."""
+    if lab is None:
+        yield
+        return
+    lab.sync()
+    taken = not _still_held(lab)
+    if taken:
+        lab.take(_holder(), LEASE_MINUTES, why, wait=300)
+    try:
+        yield
+    finally:
+        if taken:
+            lab.release()
+
+
+def _chosen(wanted: list[str], known: list[str], what: str) -> list[str]:
+    unknown = sorted(set(wanted) - set(known))
+    if unknown:
+        raise testlab.LabError(
+            f"no {what} named {', '.join(unknown)}; there are: "
+            + ", ".join(known)
+        )
+    return wanted or known
+
+
+def run_e2e(arguments: argparse.Namespace, lab: remote.Remote | None) -> int:
+    folder = testlab.REPO_ROOT / "test" / "e2e"
+    known = sorted(
+        path.name.removeprefix("testlab_").removesuffix("_e2e_test.dart")
+        for path in folder.glob("testlab_*_e2e_test.dart")
+    )
+    chosen = _chosen(arguments.names, known, "e2e test")
+    where = place(lab)
+    with _holding(lab, "e2e"):
+        # These run on this machine, so they read the environment.
+        environment = {
+            **os.environ,
+            "CUPOLA_TESTLAB_STATE_DIR": str(where.state_dir),
+            "CUPOLA_TESTLAB_CREDENTIALS_FILE": str(
+                where.state_dir / "credentials.env"
+            ),
+            "CUPOLA_TESTLAB_SEERR_SARA_FILE": str(
+                where.state_dir / "seerr-sara.json"
+            ),
+            "CUPOLA_TESTLAB_LEASE": remote.held_lease(),
+            # The players the tests start run here and talk to the lab.
+            **{
+                f"CUPOLA_TESTLAB_{name}_URL": f"http://{where.host}:{port}"
+                for name, port in PLAYED.items()
+            },
+        }
+        command = [
+            app_config.TESTLAB_FLUTTER,
+            "test",
+            *(str(folder / f"testlab_{name}_e2e_test.dart") for name in chosen),
+            "--tags",
+            "e2e",
+            "--run-skipped",
+            # One file at a time: they share one lab.
+            "--concurrency=1",
+            f"--dart-define=CUPOLA_TESTLAB_HOST={where.host}",
+        ]
+        return subprocess.run(
+            command, cwd=testlab.REPO_ROOT, env=environment
+        ).returncode
+
+
+def run(arguments: argparse.Namespace, lab: remote.Remote | None) -> int:
+    chosen = _chosen(arguments.names, names(), "journey")
+    device = app_config.testlab_simulator(arguments.udid)
+    with _holding(lab, "journeys"):
+        return flutter_test(
+            [FOLDER / f"{name}{SUFFIX}" for name in chosen],
+            device,
+            place(lab),
+            arguments.plain_name,
+        )

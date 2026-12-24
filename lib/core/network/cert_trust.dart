@@ -250,6 +250,10 @@ Future<bool> answersPlainHttp(
     // The connect's own deadline cancels the attempt, so nothing lands late:
     // no TLS handshake to wait out here, unlike [probeServerCertificate].
     socket = await Socket.connect(host, port, timeout: timeout);
+    // A port that resets the connection (a TLS server refusing the request)
+    // fails the reading below, which says so, and the writing side too: that
+    // error has no other listener.
+    socket.done.ignore();
     final hostHeader = host.contains(':') ? '[$host]' : host;
     socket.add(
       ascii.encode(

@@ -111,8 +111,14 @@ def json_request(
     return json.loads(body) if body else None
 
 
+#: What this run left undone, in order: written beside the state, so the doctor
+#: can tell a lab that is up from a lab that is whole.
+WARNINGS: list[str] = []
+
+
 def warn(label: str, error: Exception) -> None:
-    print(f"[testlab-seed] warning {label}: {type(error).__name__}: {error}")
+    WARNINGS.append(f"{label}: {type(error).__name__}: {error}")
+    print(f"[testlab-seed] warning {WARNINGS[-1]}")
 
 
 def api_headers(version: str) -> dict[str, str]:
@@ -1133,6 +1139,32 @@ def seed_emby_films(env: dict[str, str]) -> None:
         warn("Emby library", error)
 
 
+#: The private networks, as Plex spells them. A Plex nobody claimed answers
+#: its own machine only; the app reaches the lab from another one.
+PLEX_HOUSE = ",".join(
+    (
+        "127.0.0.1/255.255.255.255",
+        "10.0.0.0/255.0.0.0",
+        "172.16.0.0/255.240.0.0",
+        "192.168.0.0/255.255.0.0",
+        "100.64.0.0/255.192.0.0",
+    )
+)
+
+
+def open_plex_to_the_house(headers: dict[str, str]) -> None:
+    """An unclaimed Plex answers the private networks, with no account.
+
+    A claimed one has an owner whose token opens it, and is left alone.
+    """
+    _, body = request(f"{ROOT}:32400/identity", headers=headers)
+    if ET.fromstring(body).attrib.get("claimed") == "1":
+        return
+    query = urllib.parse.urlencode({"allowedNetworks": PLEX_HOUSE})
+    request(f"{ROOT}:32400/:/prefs?{query}", method="PUT", headers=headers)
+    print("[testlab-seed] Plex: open to the private networks")
+
+
 def seed_media_servers(state_dir: Path, env: dict[str, str]) -> None:
     media_dir = state_dir / "media" / "movies" / "Cupola Test Feature (1999)"
     media_dir.mkdir(parents=True, exist_ok=True)
@@ -1216,6 +1248,7 @@ def seed_media_servers(state_dir: Path, env: dict[str, str]) -> None:
             "X-Plex-Token": env.get("CUPOLA_TESTLAB_PLEX_TOKEN", "test-token"),
             "X-Plex-Client-Identifier": "cupola-testlab-seed",
         }
+        open_plex_to_the_house(headers)
         _, body = request(
             f"{ROOT}:32400/library/sections",
             headers=headers,
@@ -1289,6 +1322,22 @@ def seed_media_libraries(state_dir: Path) -> None:
             )
         except Exception as error:
             warn(script, error)
+
+
+def seed_library_files(state_dir: Path, step: str) -> None:
+    """One step of `library_files.py`: movies, album, history or Bazarr."""
+    try:
+        subprocess.run(
+            [
+                sys.executable,
+                str(Path(__file__).resolve().parent / "library_files.py"),
+                step,
+            ],
+            check=True,
+            env={**os.environ, "CUPOLA_TESTLAB_STATE_DIR": str(state_dir)},
+        )
+    except Exception as error:
+        warn(f"library_files.py {step}", error)
 
 
 def seed_tracearr(state_dir: Path) -> None:
@@ -1591,6 +1640,10 @@ def main() -> None:
     seed_radarr_library(world)
     seed_sonarr_library(world)
     seed_lidarr_library(world)
+    seed_library_files(args.state_dir, "movies")
+    # Before the media step, which files the tracks the forge made.
+    seed_library_files(args.state_dir, "album")
+    seed_library_files(args.state_dir, "history")
     subprocess.run(
         [
             sys.executable,
@@ -1607,13 +1660,22 @@ def main() -> None:
     seed_seerr_world(args.state_dir)
     seed_media_servers(args.state_dir, env)
     seed_media_libraries(args.state_dir)
+    # After it, and after the Seerr world, whose approval fetches Big Buck
+    # Bunny: Bazarr is given libraries that have their files.
+    seed_library_files(args.state_dir, "bazarr")
     seed_tracearr(args.state_dir)
     seed_qbittorrent(env)
     seed_transmission(env)
     seed_sabnzbd(args.state_dir)
     seed_nzbget(args.state_dir, env)
     seed_npm(env)
-    print("[testlab-seed] done")
+    (args.state_dir / "seed-report.json").write_text(
+        json.dumps({"warnings": WARNINGS}, indent=2) + "\n", encoding="utf-8"
+    )
+    if WARNINGS:
+        print(f"[testlab-seed] done, with {len(WARNINGS)} parts left undone")
+    else:
+        print("[testlab-seed] done")
 
 
 if __name__ == "__main__":

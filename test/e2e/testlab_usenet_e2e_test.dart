@@ -9,6 +9,7 @@ import 'package:cupola/features/nzbget/data/nzbget_client.dart';
 import 'package:cupola/features/nzbget/domain/models/nzbget_models.dart';
 import 'package:cupola/features/sabnzbd/data/sabnzbd_client.dart';
 import 'package:cupola/features/sabnzbd/domain/models/sabnzbd_models.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// The Usenet chain of the testlab, read through the app's own clients.
 ///
@@ -287,10 +288,10 @@ const _throwaway = 'Cupola.Testlab.Usenet.Throwaway';
 String _nzbUrl(String key) => 'http://host.docker.internal:1120/nzb/$key.nzb';
 
 SabnzbdClient _sab() =>
-    SabnzbdClient(url: 'http://127.0.0.1:8082', apiKey: 'test-key');
+    SabnzbdClient(url: 'http://$labHost:8082', apiKey: 'test-key');
 
 NzbgetClient _nzbget(Map<String, String> credentials) => NzbgetClient(
-  url: 'http://127.0.0.1:6789',
+  url: 'http://$labHost:6789',
   username: credentials['CUPOLA_TESTLAB_NZBGET_USERNAME'],
   password: credentials['CUPOLA_TESTLAB_NZBGET_PASSWORD'],
 );

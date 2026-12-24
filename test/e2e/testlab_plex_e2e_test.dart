@@ -16,6 +16,7 @@ import 'package:cupola/features/stream/domain/models/stream_item.dart';
 import 'package:cupola/features/stream/domain/models/stream_library.dart';
 
 import '../test_helpers/settings_scope.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// Plex's three rows of the flow catalogue, S-06 to S-08, read through the
 /// app's own `PlexClient` against the claimed server on 127.0.0.1:32400.
@@ -439,7 +440,7 @@ class _Lab {
   final Map<String, String> _values;
   final Directory _directory;
 
-  static const plexUrl = 'http://127.0.0.1:32400';
+  static const plexUrl = 'http://$labHost:32400';
 
   String _value(String name) {
     final value = _values[name];

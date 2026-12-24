@@ -11,6 +11,7 @@ import 'package:cupola/features/unraid/data/unraid_client.dart';
 import 'package:cupola/features/unraid/domain/models/unraid_models.dart';
 import 'package:cupola/features/unraid/domain/unraid_alerts.dart';
 import 'package:cupola/features/unraid/presentation/unraid_overview_provider.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// Unraid in the macOS lab, through Cupola's own client: the flow catalogue's
 /// I-16 to I-18, and I-19 held as what it is, an absence.
@@ -413,8 +414,7 @@ void main() {
 
 /// The simulator's address and the two keys its Compose service fixes.
 String get _url =>
-    Platform.environment['CUPOLA_TESTLAB_UNRAID_URL'] ??
-    'http://127.0.0.1:8480';
+    Platform.environment['CUPOLA_TESTLAB_UNRAID_URL'] ?? 'http://$labHost:8480';
 
 String get _adminKey =>
     Platform.environment['CUPOLA_TESTLAB_UNRAID_KEY'] ?? 'test-key';

@@ -30,10 +30,12 @@
 /// ## How a journey is run
 ///
 /// ~~~bash
-/// xcrun simctl boot 403B5E0A-6A4E-4CB4-A151-87A6DA34E55F   # Cupola Testlab
-/// flutter test `integration_test/journeys/<journey>.dart` \
-///   -d 403B5E0A-6A4E-4CB4-A151-87A6DA34E55F --tags e2e --run-skipped
+/// xcrun simctl boot "Cupola Testlab"
+/// python3 test/e2e/testlab/testlab.py journeys seerr_requests
 /// ~~~
+///
+/// The command builds the app as the testlab, finds the simulator by its name
+/// and passes the lab's address and credentials, wherever the lab runs.
 ///
 /// The `e2e` tag is the tier that drives the real services, and the repo
 /// skips it by default: without `--tags e2e --run-skipped` the journey is
@@ -46,6 +48,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/router.dart';
@@ -56,10 +59,12 @@ import 'package:cupola/features/discover/data/seerr_service.dart';
 import 'package:cupola/features/discover/presentation/widgets/search_row.dart';
 import 'package:cupola/features/settings/domain/service_instance.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/features/settings/data/whats_new_provider.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
 import 'package:cupola/main.dart' as cupola;
 
 import '../../test/test_helpers/settings_scope.dart';
+import '../../test/test_helpers/testlab_host.dart';
 
 /// The lab's addresses: what the app talks to, and what the readings read.
 ///
@@ -68,22 +73,22 @@ import '../../test/test_helpers/settings_scope.dart';
 /// so the fact they report is the service's and not the fault layer's.
 class LabEndpoints {
   /// The household Seerr, through the fault layer.
-  static const seerr = 'http://127.0.0.1:25055';
+  static const seerr = 'http://$labHost:25055';
 
   /// Radarr, through the fault layer.
-  static const radarr = 'http://127.0.0.1:27878';
+  static const radarr = 'http://$labHost:27878';
 
   /// Sonarr, through the fault layer.
-  static const sonarr = 'http://127.0.0.1:28989';
+  static const sonarr = 'http://$labHost:28989';
 
   /// The household Seerr, straight to the service.
-  static const seerrDirect = 'http://127.0.0.1:5055';
+  static const seerrDirect = 'http://$labHost:5055';
 
   /// Radarr, straight to the service.
-  static const radarrDirect = 'http://127.0.0.1:7878';
+  static const radarrDirect = 'http://$labHost:7878';
 
   /// Sonarr, straight to the service.
-  static const sonarrDirect = 'http://127.0.0.1:8989';
+  static const sonarrDirect = 'http://$labHost:8989';
 
   /// Every service the lab runs, with the port the **app** reaches it at
   /// (the proxy) and the port a **reading** reaches it at (the service).
@@ -122,13 +127,13 @@ class LabEndpoints {
   /// scheme and the pin are the upstream's.
   static String appUrlOf(ServiceKey service) {
     final scheme = service == ServiceKey.truenas ? 'https' : 'http';
-    return '$scheme://127.0.0.1:${ports[service]!.proxy}';
+    return '$scheme://$labHost:${ports[service]!.proxy}';
   }
 
   /// The address a reading reaches [service] at, straight to the service.
   static String directUrlOf(ServiceKey service) {
     final scheme = service == ServiceKey.truenas ? 'https' : 'http';
-    return '$scheme://127.0.0.1:${ports[service]!.direct}';
+    return '$scheme://$labHost:${ports[service]!.direct}';
   }
 }
 
@@ -541,6 +546,9 @@ class Lab {
     try {
       final request = await client.postUrl(Uri.parse('$url/command'));
       request.headers.set('Authorization', 'Bearer $token');
+      // A shared lab asks who is changing it.
+      const lease = String.fromEnvironment('CUPOLA_TESTLAB_LEASE');
+      if (lease.isNotEmpty) request.headers.set('X-Testlab-Lease', lease);
       request.headers.contentType = ContentType.json;
       // The control API reads an exact `Content-Length` and refuses a chunked
       // body, which is what `write` alone sends.
@@ -567,6 +575,16 @@ class Lab {
     }
   }
 }
+
+/// What every journey starts the app with: the connections [customize] sets
+/// up, on an install that has been here before. The release notes would
+/// otherwise open their sheet over whatever the journey is reading.
+Future<List<Override>> labAppOverrides(
+  SettingsModel Function(SettingsModel settings) customize,
+) async => [
+  ...await settingsScopeOverrides(customize: customize),
+  whatsNewNotesProvider.overrideWith((ref) async => const <String>[]),
+];
 
 /// Who the app is for.
 enum LabProfile { operator, requester }
@@ -666,7 +684,7 @@ class LabApp {
     SettingsModel settings,
   ) async {
     final container = ProviderContainer(
-      overrides: [...await settingsScopeOverrides(customize: (_) => settings)],
+      overrides: await labAppOverrides((_) => settings),
     );
     await tester.pumpWidget(
       UncontrolledProviderScope(
@@ -713,9 +731,9 @@ class LabApp {
   ///
   /// The path a person takes, not a route: the field is the app's own, the
   /// result is the app's own row, and the page that opens is the one the
-  /// row opens. The row is picked by its kind and the year the server dates
-  /// the title with, because a catalogue holds several titles with the same
-  /// name and the wrong one would be a different movie. The catalogue is a
+  /// row opens. The row is picked by its title, its kind and the year the
+  /// server dates it with: a catalogue holds several titles with the same
+  /// name, and several of the same year. The catalogue is a
   /// long list, so the results are walked until the row is there.
   Future<void> openTitleFromSearch(
     WidgetTester tester, {
@@ -730,12 +748,18 @@ class LabApp {
     await tester.enterText(field, title);
     final year = await yearOf(type, tmdbId);
     final kind = type == 'tv' ? 'Series' : 'Movie';
-    final meta = find.textContaining('$kind$dotSeparator$year');
+    final row = find.byWidgetPredicate(
+      (widget) =>
+          widget is SearchRow &&
+          widget.title == title &&
+          widget.meta.startsWith('$kind$dotSeparator$year'),
+      description: 'the row of "$title" ($kind $year)',
+    );
     await surface.waitFor(
       find.byType(SearchRow),
       reason: 'the catalogue draws no row for "$title"',
     );
-    if (meta.evaluate().isEmpty) {
+    if (row.evaluate().isEmpty) {
       // The catalogue is a long list and the row of the title may be below
       // the fold: the results are walked until it is there.
       final list = find
@@ -745,7 +769,7 @@ class LabApp {
           )
           .first;
       await tester.scrollUntilVisible(
-        meta,
+        row,
         200,
         scrollable: list,
         maxScrolls: 15,
@@ -756,7 +780,6 @@ class LabApp {
       await tester.drag(list, const Offset(0, -140));
       await settle(tester, const Duration(milliseconds: 400));
     }
-    final row = find.ancestor(of: meta, matching: find.byType(SearchRow));
     expect(
       row,
       findsWidgets,

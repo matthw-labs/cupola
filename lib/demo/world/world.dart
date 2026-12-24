@@ -542,7 +542,7 @@ abstract final class WorldTitles {
       title: 'Brooklyn Nine-Nine',
       year: 2013,
       tmdbId: 48891,
-      tvdbId: 261661,
+      tvdbId: 269586,
       isSeries: true,
     ),
     WorldTitle(
@@ -574,7 +574,7 @@ abstract final class WorldTitles {
       title: 'Bluey',
       year: 2018,
       tmdbId: 82728,
-      tvdbId: 348545,
+      tvdbId: 353546,
       isSeries: true,
     ),
     WorldTitle(
@@ -582,7 +582,7 @@ abstract final class WorldTitles {
       title: 'Avatar: The Last Airbender',
       year: 2005,
       tmdbId: 246,
-      tvdbId: 74880,
+      tvdbId: 74852,
       isSeries: true,
     ),
   ];

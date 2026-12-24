@@ -21,6 +21,8 @@ import 'package:cupola/features/discover/domain/seerr_request_update.dart';
 import 'package:cupola/features/discover/domain/seerr_sign_in.dart';
 import 'package:cupola/features/settings/domain/service_instance.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import '../test_helpers/testlab_control.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// The Seerr flows of the catalogue against the lab's main Seerr, with the
 /// people the world seeds: Anna and Luca are household accounts, the operator
@@ -659,7 +661,7 @@ void _expectQuota(SeerrQuotaStatus status, _Quota? quota, String kind) {
 
 /// The lab Radarr's key: the seed sets it, and the arr tests use the same one.
 const String _radarrKey = 'test-key';
-const String _radarrUrl = 'http://127.0.0.1:7878/api/v3';
+const String _radarrUrl = 'http://$labHost:7878/api/v3';
 
 Future<Map<String, dynamic>?> _radarrMovie(int tmdbId) async {
   final (:status, :body) = await _rawJson(
@@ -855,21 +857,7 @@ class _World {
   static Future<_World> load() async {
     final stateDir =
         Platform.environment['CUPOLA_TESTLAB_STATE_DIR'] ?? '.ai/testlab/state';
-    final seed = File('test/e2e/testlab/seerr_world.py');
-    if (seed.existsSync()) {
-      final applied = await Process.run('python3', [
-        seed.path,
-        '--state-dir',
-        stateDir,
-      ]);
-      expect(
-        applied.exitCode,
-        0,
-        reason:
-            'seeding the Seerr world failed: '
-            '${applied.stdout}\n${applied.stderr}',
-      );
-    }
+    await labCommand(const ['scenario', 'apply', 'seerr-world']);
     final state = File('$stateDir/seerr-world.json');
     if (!state.existsSync()) {
       fail(
@@ -889,7 +877,7 @@ class _World {
       fail('The Seerr world holds no operator key: seed it again.');
     }
     return _World._(
-      seerrUrl: (seerr['url'] as String?) ?? 'http://127.0.0.1:5055',
+      seerrUrl: 'http://$labHost:5055',
       apiKey: key,
       anna: _member(people['anna'], 'anna'),
       luca: _member(people['luca'], 'luca'),

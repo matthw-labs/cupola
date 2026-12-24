@@ -6,6 +6,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import '../test_helpers/testlab_control.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// The Sonarr rows of the flow catalogue, through the service's own API.
 ///
@@ -185,7 +187,7 @@ void main() {
   test('A-08 the library chips read the fields the server answers', () async {
     final library = (await _getList(_sonarr, '/series')).cast<Map>();
     // The actions scenario leaves its disposable Firefly (TVDB 78874) in the
-    // library while this test runs; the chips are about the seeded ten.
+    // library while this test runs; the chips are about the seeded nine.
     final seeded = library
         .where((series) => series['tvdbId'] != 78874)
         .toList(growable: false);
@@ -203,7 +205,7 @@ void main() {
     );
     final queue = await _get(_sonarr, '/queue?pageSize=200');
 
-    expect(seeded.length, 10);
+    expect(seeded.length, 9);
     expect(
       withFiles,
       isEmpty,
@@ -220,14 +222,16 @@ void main() {
   });
 
   test('A-09 the calendar carries the episodes and their dates', () async {
-    final today = DateTime.now();
-    final end = today.add(const Duration(days: 30));
+    // The month Breaking Bad began, as the scenario reads it: no series of the
+    // library is sure to have an episode in the next thirty days.
+    final start = DateTime(2008, 1, 20);
+    final end = start.add(const Duration(days: 30));
     final rows = (await _getList(
       _sonarr,
-      '/calendar?start=${_isoDate(today)}&end=${_isoDate(end)}'
+      '/calendar?start=${_isoDate(start)}&end=${_isoDate(end)}'
       '&includeSeries=true&includeEpisodeFile=true',
     )).cast<Map>();
-    expect(rows, isNotEmpty, reason: 'the next thirty days hold episodes');
+    expect(rows, isNotEmpty, reason: 'that month holds episodes');
 
     for (final row in rows) {
       final series = row['series'];
@@ -235,7 +239,7 @@ void main() {
       expect((series as Map)['title'], isNotEmpty);
       final airDate = '${row['airDate']}';
       expect(
-        airDate.substring(0, 10).compareTo(_isoDate(today)),
+        airDate.substring(0, 10).compareTo(_isoDate(start)),
         greaterThanOrEqualTo(0),
       );
       expect(
@@ -322,9 +326,12 @@ void main() {
     'A-07 the removal takes the folder and an import list exclusion',
     () async {
       final series = await _disposableSeries();
-      final relative = '${series['path']}'.replaceFirst('/media/', '');
-      final folder = Directory('${_stateDir()}/media/$relative');
-      expect(folder.existsSync(), isTrue, reason: 'the series folder is there');
+      final folder = '${series['path']}';
+      expect(
+        await labHasFolder(_sonarr, folder),
+        isTrue,
+        reason: 'the series folder is there',
+      );
 
       final (status, body) = await _call(
         _sonarr,
@@ -336,7 +343,7 @@ void main() {
       final (afterStatus, _) = await _call(_sonarr, '/series/${series['id']}');
       expect(afterStatus, 404, reason: 'the removed series must answer 404');
       await _waitFor(
-        () async => folder.existsSync(),
+        () => labHasFolder(_sonarr, folder),
         (exists) => exists == false,
         'the removed series folder leaving the disk',
         timeout: const Duration(seconds: 90),
@@ -360,7 +367,7 @@ void main() {
   );
 }
 
-const String _sonarr = 'http://127.0.0.1:8989/api/v3';
+const String _sonarr = 'http://$labHost:8989/api/v3';
 
 Future<void> _scenario(String action, String name) async {
   final result = await Process.run('python3', [
@@ -484,6 +491,3 @@ String _isoDate(DateTime value) =>
     '${value.year.toString().padLeft(4, '0')}-'
     '${value.month.toString().padLeft(2, '0')}-'
     '${value.day.toString().padLeft(2, '0')}';
-
-String _stateDir() =>
-    Platform.environment['CUPOLA_TESTLAB_STATE_DIR'] ?? '.ai/testlab/state';

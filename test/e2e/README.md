@@ -18,12 +18,20 @@ docker compose -f docker-compose.e2e.yml down -v --remove-orphans
 The small compose keeps its historical port layout, including SABnzbd on host
 port 8080. Its seed files must not be mounted as writable long-lived state.
 
-## Full macOS laboratory
+## The full laboratory
 
 docker-compose.testlab.yml and test/e2e/testlab/bootstrap.sh implement the
-disposable lab for a native Flutter process on macOS. Containers run in
-OrbStack; Cupola connects to their loopback-published ports like ordinary
-self-hosted instances.
+disposable lab: nineteen services with a seeded world. It runs in two places.
+
+- **On this Mac**, in OrbStack, published on the loopback: the rest of this
+  section.
+- **On a machine that is only the lab**, shared by whoever needs it and reached
+  at a real address: `test/e2e/testlab/server/README.md`. Prefer it when it
+  exists: the Mac stops paying for it, and the app behaves on a real address as
+  it does in a house.
+
+The commands are the same. `testlab.py connect` points them at the other
+machine, and `--local` brings them back to this one.
 
 Preflight:
 
@@ -52,14 +60,17 @@ Emby (its first-run wizard, then an API key named Cupola), Tracearr (its owner a
 its public key), Seerr and the first Dockge account, and writes generated credentials to a
 chmod-600 file. `--reset` includes every Compose profile, so it really stops
 and recreates this disposable project rather than silently leaving profiled
-containers running. Run the full Dart transport harness without putting
-credentials in the command line:
+containers running. Run the tests against it, all of them or by name, with the
+command that finds the lab and its credentials by itself:
 
 ~~~bash
-export CUPOLA_TESTLAB_CREDENTIALS_FILE="$PWD/.ai/testlab/state/credentials.env"
-flutter test test/e2e/testlab_transport_e2e_test.dart \
-  --tags e2e --run-skipped
+python3 test/e2e/testlab/testlab.py e2e              # the ones with no screen
+python3 test/e2e/testlab/testlab.py e2e transport
+python3 test/e2e/testlab/testlab.py journeys         # the app, on the simulator
 ~~~
+
+The `flutter test` lines of the sections below are the same tests started by
+hand, on this Mac's own lab. Each file applies the scenarios it needs.
 
 The docker harness covers nineteen of the registry's services, Emby (the free
 edition of Emby Server 4.10, with no Premiere) and Tracearr included. Deluge has
@@ -99,6 +110,21 @@ python3 test/e2e/testlab/testlab.py status
 python3 test/e2e/testlab/testlab.py seed
 python3 test/e2e/testlab/testlab.py doctor
 ~~~
+
+The doctor asks two questions. Is the lab up: containers, proxies, the away
+addresses. Is it whole: it reads back what the seed left undone
+(`seed-report.json`) and the worlds of Seerr, Jellyfin, Emby and Tracearr. The
+seed carries on past a part it could not make, so containers that answer prove
+nothing about it. A scenario that changes one of those worlds shows up here
+until it is torn down.
+
+A container is asked about its health every five seconds while it starts and
+once a minute afterwards (`x-healthcheck-pace` in the compose file): a lab
+nobody uses costs a sixth of a core instead of most of one.
+
+A shared lab is taken before it is changed, with `testlab.py lease take <who>`,
+and goes back to `golden` when the lease ends. `lease.py` holds the rules and
+`python3 -m unittest discover -s test/e2e/testlab` proves them.
 
 A snapshot stops the containers, archives every bind-mounted state directory
 under `.ai/testlab/state`, starts them again, and leaves out only
@@ -193,7 +219,8 @@ sample from its duration alone, that a `Breaking.Bad.S01E02...` file matches the
 series and the episode, that a FLAC track parses as FLAC, and that an unreadable
 name needs a match. The music files are generated from the Discovery album
 Lidarr knows, one file per track, with MusicBrainz's durations, so a partial
-album is not what the spike is measuring.
+album is not what the spike is measuring. The forge runs before the seed, when
+Lidarr knows nothing: the seed calls it again (`--music-only`) for the tracks.
 
 ## The release catalogue
 
@@ -252,8 +279,19 @@ Radarr for the file and the scan for no importable item left. Run it after the
 scenario has been applied:
 
 ~~~bash
-flutter test integration_test/journeys/manual_import_radarr_journey_test.dart \
-  -d <dedicated-simulator-udid> --tags e2e --run-skipped
+python3 test/e2e/testlab/testlab.py journeys manual_import_radarr
+~~~
+
+`testlab.py journeys` is how every UI journey starts, alone or all together. It
+builds the app as the testlab, never as the house's app, finds the simulator
+named `Cupola Testlab`, passes the lab's address and credentials, and takes the
+lease of a shared lab for the length of the run.
+`testlab.py e2e` does the same for the tests that need no screen
+(`test/e2e/testlab_*_e2e_test.dart`), one file at a time because they share one
+lab:
+
+~~~bash
+python3 test/e2e/testlab/testlab.py e2e transport faults
 ~~~
 
 Two sentences from the original plan do not match the app and Radarr as they
@@ -267,14 +305,19 @@ The journey asserts those real states.
 ## The arr libraries
 
 The seed materialises the world as a library rather than a handful of rows:
-41 films, 10 series (the eight real ones the lookup resolves plus two lab
-specimens), 8 artists and 6 authors. Radarr creates the films from the ids in
-`world.json` and asks `RefreshMovie` for the artwork in the background; Sonarr
-looks up the real TVDB series and refreshes their episodes, with Brooklyn
-Nine-Nine the one the lookup does not resolve; Lidarr adds each artist and its
-first album; Readarr's authors and books are written
+41 movies, 9 series, 8 artists and 6 authors. Radarr creates the movies from the
+ids in `world.json` and asks `RefreshMovie` for the artwork in the background;
+Sonarr looks up the real TVDB series and refreshes their episodes; Lidarr adds
+each artist and its first album; Readarr's authors and books are written
 straight into its database with the container stopped (`readarr_seed.py`),
 because its metadata host is gone.
+
+`library_files.py` makes what the titles alone do not bring: a file for Fight
+Club and The Matrix (Big Buck Bunny's arrives by a real grab), every track of
+Discovery, two rows in Sonarr's history (an import by hand and its deletion),
+and Bazarr's two sources with its one English profile. The doctor reads them all
+back. Nothing in the lab may be made by hand: a lab built from
+nothing would not have it, and only its snapshots would hide that.
 
 Bazarr runs with `general.use_embedded_subs: false`, so the embedded provider
 actually extracts instead of treating the track as already present. The
@@ -328,7 +371,7 @@ create a second root folder and a tag, and put everything back in the teardown.
 
 The limits are real and declared. The arr queue's `trackedDownloadState` needs
 a grab the arr still tracks; the lab's catalogue has one torrent, so every
-release shares its infohash, and `golden-l6` already carries that infohash's
+release shares its infohash, and `golden` already carries that infohash's
 import. The queue states that can be reached are the qBittorrent ones in
 `queue-*`. Sonarr has no episode files, so Available, Cutoff unmet and In queue
 are empty; the fields that decide the chips are verified. Readarr cannot make a
@@ -667,6 +710,10 @@ consegna il file alle memorie dell'app e le rilegge. Il simulatore legge il
 file dove il laboratorio l'ha scritto; l'app macOS è in sandbox e non vede lo
 stato del laboratorio, quindi chiede lo stesso file all'API di controllo
 (`GET /app-config?profile=P1`, con il token).
+
+Scrivere un profilo accende anche ciò con cui parla e che il laboratorio non
+tiene acceso da sé: il bordo per P1, P6 e P9, il gateway per P8, gli indirizzi
+fuori casa per P7. `scenario teardown app-config` li spegne.
 
 I profili sono quelli del catalogo del mondo
 (`test/test_helpers/profiles/profiles.dart`) portati su ciò che il laboratorio

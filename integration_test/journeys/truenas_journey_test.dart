@@ -45,11 +45,14 @@ void main() {
       find.ancestor(of: find.text(text), matching: find.byType(Row)).first;
 
   Future<void> submit(WidgetTester tester, String label) async {
-    await tester.ensureVisible(find.text(label));
-    await tester.tap(find.text(label));
-    // A form sheet closes, but the software keyboard outlives it and covers
-    // the next page's FAB. Drop focus the way a tap outside would.
+    // The software keyboard goes first, the way a tap outside would send it:
+    // while it comes up it moves the sheet under the tap, and it outlives the
+    // sheet to cover the next page's FAB.
     FocusManager.instance.primaryFocus?.unfocus();
+    await settle(tester, const Duration(milliseconds: 700));
+    await tester.ensureVisible(find.text(label));
+    await settle(tester, const Duration(milliseconds: 300));
+    await tester.tap(find.text(label));
     await settle(tester, const Duration(seconds: 1));
   }
 
@@ -231,12 +234,12 @@ void main() {
     await app.go(tester, ServiceRoutes.truenasSystemSection('services'));
     await app.surface.see('Services');
     await tester.tap(
-      find.descendant(of: rowOf('nfs'), matching: find.byType(Switch)),
+      find.descendant(of: rowOf('NFS'), matching: find.byType(Switch)),
     );
-    await app.surface.see('Started nfs');
+    await app.surface.see('Started NFS');
     await tester.tap(
       find.descendant(
-        of: rowOf('ssh'),
+        of: rowOf('SSH'),
         matching: find.byUiTooltip('Enable autostart'),
       ),
     );
@@ -262,6 +265,9 @@ void main() {
     await tester.tap(
       find.descendant(of: cardOf('Immich'), matching: find.byUiTooltip('Stop')),
     );
+    // Stop and upgrade interrupt the app, so each asks before it acts.
+    await app.surface.see('Stop Immich?');
+    await submit(tester, 'Stop app');
     await app.surface.see('Stopping Immich');
 
     await tester.tap(
@@ -272,6 +278,8 @@ void main() {
     );
     await settle(tester, const Duration(milliseconds: 500));
     await tester.tap(find.text('Upgrade'));
+    await app.surface.see('Upgrade Jellyfin?');
+    await submit(tester, 'Upgrade app');
     await app.surface.see('Upgrading Jellyfin');
 
     await tester.tap(
@@ -287,27 +295,35 @@ void main() {
     await app.surface.see('Deleting Immich');
 
     await app.go(tester, TrueNasView.vms.location);
-    await app.surface.see('Virtualization');
+    // A tab root draws no page title: the VM's own row says the view is VMs.
     await app.surface.see('cupola-vm');
     await tester.tap(find.byUiTooltip('Start cupola-vm'));
     await app.surface.see('Starting cupola-vm');
     await tester.tap(find.byUiTooltip('Actions for cupola-vm'));
     await settle(tester, const Duration(milliseconds: 500));
     await tester.tap(find.text('Restart'));
+    await app.surface.see('Restart cupola-vm?');
+    await submit(tester, 'Restart instance');
     await app.surface.see('Restarting');
   });
 
-  testWidgets('I-14 · alerts, the update status and a typed reboot', (
+  testWidgets('I-14 · alerts, the update status and a typed restart', (
     tester,
   ) async {
     final app = await openTrueNas(tester);
     await app.go(tester, ServiceRoutes.truenasOverview);
-    await app.surface.see('Dashboard');
+    await app.surface.see('Needs you');
     // The header alone does not build the alert cards under it: scroll to the
     // first alert's own line, which also brings its Dismiss into the tree.
     await tester.scrollUntilVisible(
       find.textContaining('8 uncorrectable errors'),
       200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ServiceOverviewPage),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
 
     for (var i = 0; i < 3; i++) {
@@ -318,34 +334,33 @@ void main() {
       await app.surface.see('Alert dismissed');
       await settle(tester, const Duration(seconds: 1));
     }
-    await app.surface.see('No active alerts. 🎉');
+    // The section exists only while something needs somebody.
+    await app.surface.unsee('Needs you');
+    expect(find.text('Dismiss'), findsNothing);
     await app.surface.unsee('Alert dismissed');
 
     await app.go(tester, ServiceRoutes.truenasSystemSection('update'));
     await app.surface.see('Update');
-    await app.surface.see('Status');
-    await app.surface.see('Update available');
+    // An offered update names its version and what to do with it.
+    await app.surface.seePart(' is available');
+    await app.surface.see('Download and install');
 
     await app.go(tester, ServiceRoutes.truenasSystem);
     await app.surface.see('System');
-    final reboot = find.widgetWithText(OutlinedButton, 'Reboot…');
+    final restart = find.widgetWithText(OutlinedButton, 'Restart…');
     // The page has a ListView inside a shell that also owns scrollables: name
     // the list, or the controller refuses to choose one.
     await tester.dragUntilVisible(
-      reboot,
+      restart,
       find.byType(ListView).first,
       const Offset(0, -200),
     );
-    // ensureVisible stops at the viewport edge, which sits under the floating
-    // bar: one more drag puts the button where a finger can reach it.
-    await tester.drag(
-      find.ancestor(of: reboot, matching: find.byType(ListView)).first,
-      const Offset(0, -240),
-    );
-    await settle(tester, const Duration(milliseconds: 500));
-    await tester.tap(reboot);
+    // tapIn lifts the button above the floating bar before it touches it.
+    await app.tapIn(tester, restart);
     await settle(tester, const Duration(milliseconds: 700));
-    await app.surface.seePart('Reboot ');
+    await app.surface.seePart(
+      'Everything on this host stops while it restarts',
+    );
     final phrase = tester
         .widget<SelectableText>(
           find.descendant(
@@ -358,8 +373,8 @@ void main() {
     // The confirm stays disabled until the field's listener rebuilds it: let
     // that frame land before reaching for the button.
     await settle(tester, const Duration(milliseconds: 500));
-    await submit(tester, 'Reboot server');
-    await app.surface.see('Rebooting $phrase…');
+    await submit(tester, 'Restart server');
+    await app.surface.see('Restarting $phrase…');
   });
 
   testWidgets('I-15 · a read-only key can read and is told what it cannot', (

@@ -26,6 +26,7 @@ import 'package:cupola/features/truenas/domain/models/service_item.dart';
 import 'package:cupola/features/truenas/domain/truenas_capability.dart';
 import 'package:cupola/features/truenas/domain/truenas_version.dart';
 import 'package:cupola/features/truenas/presentation/truenas_capability.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// The stateful TrueNAS simulator, through the app's own client.
 ///
@@ -634,7 +635,7 @@ TrueNasServiceItem _service(List<TrueNasServiceItem> services, String name) =>
     services.firstWhere((service) => service.name == name);
 
 /// The scenario-driven simulator's address, as a person saves it.
-const _url = 'https://127.0.0.1:8460';
+const _url = 'https://$labHost:8460';
 const _pinVariable = 'CUPOLA_TESTLAB_TRUENAS_CERT_FINGERPRINT';
 
 /// [read] settles on [predicate], or the case fails with what it saw last.
@@ -671,7 +672,7 @@ Future<Map<String, dynamic>> _control(
 ]) async {
   final client = buildPinnedHttpClient(
     pinnedFingerprint: _lab[_pinVariable],
-    pinnedHost: '127.0.0.1',
+    pinnedHost: labHost,
     pinnedPort: 8460,
   );
   try {

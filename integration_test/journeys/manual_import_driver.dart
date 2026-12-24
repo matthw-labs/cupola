@@ -2,17 +2,16 @@
 /// readers, and the runbook for the people and agents who run them.
 ///
 /// Running the family. The journeys share one simulator, so run one
-/// `flutter test` at a time and wait for its last line before the next:
+/// run at a time and wait for its last line before the next:
 ///
 /// ```bash
-/// flutter test integration_test/journeys/manual_import_wizard_radarr_journey_test.dart \
-///   -d 403B5E0A-6A4E-4CB4-A151-87A6DA34E55F --tags e2e --run-skipped
+/// python3 test/e2e/testlab/testlab.py journeys manual_import_wizard_radarr
 /// ```
 ///
 /// The same command runs the Sonarr and Lidarr wizard files, and the two queue
 /// files (`manual_import_queue_*_journey_test.dart`). Name one case with
 /// `--plain-name 'M-14'`. The lab must be up (`testlab.py up`, then `doctor`).
-/// The queue files reset the lab to `l13-golden` before each case; the wizard
+/// The queue files reset the lab to `golden` before each case; the wizard
 /// files only apply their scenario, and M-04 puts Psycho (1998) back when it is
 /// missing. Never run `flutter test` on the lab's simulator while another run
 /// is still going: a second run on the same device ends the first one with
@@ -45,6 +44,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 
 import 'testlab_journey_harness.dart';
 import '../../test/test_helpers/tooltip_finders.dart';
+import '../../test/test_helpers/testlab_host.dart';
 
 /// The manual import, the way a person drives it, for the journeys of
 /// catalogue M-01..M-15.
@@ -119,7 +119,7 @@ class ManualImportDriver {
             widget is Text &&
             const [
               'Matched files',
-              'Needs attention',
+              'Needs you',
               'Other files',
             ].contains(widget.data),
       ),
@@ -219,7 +219,7 @@ class ImportReadings {
 
   final String apiKey;
 
-  static const _radarr = 'http://127.0.0.1:7878/api/v3';
+  static const _radarr = 'http://$labHost:7878/api/v3';
 
   Future<Object?> _get(String path) async {
     final client = HttpClient();

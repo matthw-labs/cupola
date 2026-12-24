@@ -14,9 +14,9 @@ import 'package:cupola/features/import/presentation/manual_import_review_rows.da
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/main.dart' as cupola;
 
-import '../../test/test_helpers/settings_scope.dart';
 import 'testlab_journey_harness.dart';
 import '../../test/test_helpers/tooltip_finders.dart';
+import '../../test/test_helpers/testlab_host.dart';
 
 /// The Radarr manual import, driven through the app's own wizard.
 ///
@@ -35,26 +35,24 @@ void main() {
       binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
       final lab = Lab.load();
       final container = ProviderContainer(
-        overrides: [
-          ...await settingsScopeOverrides(
-            customize: (settings) => settings
-                .copyWithService(
-                  ServiceKey.radarr,
-                  url: LabEndpoints.appUrlOf(ServiceKey.radarr),
-                  apiKey: lab.arrKeys[ServiceKey.radarr] ?? '',
-                )
-                .copyWithCredentials(
-                  ServiceKey.qbittorrent,
-                  url: LabEndpoints.appUrlOf(ServiceKey.qbittorrent),
-                  username: lab.credentials.require(
-                    'CUPOLA_TESTLAB_QBITTORRENT_USERNAME',
-                  ),
-                  password: lab.credentials.require(
-                    'CUPOLA_TESTLAB_QBITTORRENT_PASSWORD',
-                  ),
+        overrides: await labAppOverrides(
+          (settings) => settings
+              .copyWithService(
+                ServiceKey.radarr,
+                url: LabEndpoints.appUrlOf(ServiceKey.radarr),
+                apiKey: lab.arrKeys[ServiceKey.radarr] ?? '',
+              )
+              .copyWithCredentials(
+                ServiceKey.qbittorrent,
+                url: LabEndpoints.appUrlOf(ServiceKey.qbittorrent),
+                username: lab.credentials.require(
+                  'CUPOLA_TESTLAB_QBITTORRENT_USERNAME',
                 ),
-          ),
-        ],
+                password: lab.credentials.require(
+                  'CUPOLA_TESTLAB_QBITTORRENT_PASSWORD',
+                ),
+              ),
+        ),
       );
 
       await tester.pumpWidget(
@@ -90,7 +88,7 @@ void main() {
       final scan = find.textContaining('Scan "');
       expect(scan, findsOneWidget);
       await tester.tap(scan);
-      await _waitFor(tester, find.text('Needs attention'));
+      await _waitFor(tester, find.text('Needs you'));
 
       final fileRow = find.byType(AttentionFileRow).first;
       expect(fileRow, findsOneWidget);
@@ -204,7 +202,7 @@ Future<Object?> _radarr(String path) async {
   final client = HttpClient();
   try {
     final request = await client.getUrl(
-      Uri.parse('http://127.0.0.1:7878/api/v3$path'),
+      Uri.parse('http://$labHost:7878/api/v3$path'),
     );
     request.headers.set(
       'X-Api-Key',

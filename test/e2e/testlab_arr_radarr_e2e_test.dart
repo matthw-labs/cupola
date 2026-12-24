@@ -6,6 +6,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import '../test_helpers/testlab_control.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// The Radarr rows of the flow catalogue, through the service's own API.
 ///
@@ -155,8 +157,8 @@ void main() {
     );
     expect(
       missing.map((movie) => movie['tmdbId']),
-      contains(1153576),
-      reason: 'Street Fighter is missing',
+      contains(105),
+      reason: 'Back to the Future is missing',
     );
     expect(
       unmonitored.map((movie) => movie['tmdbId']),
@@ -173,17 +175,21 @@ void main() {
   });
 
   test('A-09 the calendar carries the dates the movies declare', () async {
-    final today = DateTime.now();
-    final start = today.subtract(const Duration(days: 7));
-    final end = today.add(const Duration(days: 45));
+    // A movie's own days, not today's: what opens this week changes, and a lab
+    // that waits for it is red the week after.
+    final library = (await _getList(_radarr, '/movie')).cast<Map>();
+    final anchor = library.firstWhere((movie) => movie['tmdbId'] == 105);
+    final opens = DateTime.parse('${anchor['inCinemas']}');
+    final start = opens.subtract(const Duration(days: 7));
+    final end = opens.add(const Duration(days: 45));
     final rows = (await _getList(
       _radarr,
       '/calendar?start=${_isoDate(start)}&end=${_isoDate(end)}',
     )).cast<Map>();
 
-    final clayface = rows.where((row) => row['tmdbId'] == 1400940);
-    expect(clayface, isNotEmpty, reason: 'Clayface opens today');
-    expect('${clayface.first['inCinemas']}'.substring(0, 10), _isoDate(today));
+    final listed = rows.where((row) => row['tmdbId'] == 105);
+    expect(listed, isNotEmpty, reason: 'the movie is not on its opening day');
+    expect(listed.first['inCinemas'], anchor['inCinemas']);
     for (final row in rows) {
       final dates = [
         row['inCinemas'],
@@ -219,10 +225,7 @@ void main() {
       final missingRecords = (missing['records'] as List).cast<Map>();
 
       expect(missing['totalRecords'], greaterThanOrEqualTo(20));
-      expect(
-        missingRecords.map((record) => record['tmdbId']),
-        contains(1153576),
-      );
+      expect(missingRecords.map((record) => record['tmdbId']), contains(105));
       expect(
         (cutoff['records'] as List).cast<Map>().map(
           (record) => record['tmdbId'],
@@ -302,9 +305,12 @@ void main() {
     'A-07 the removal takes the files, the folder and an exclusion',
     () async {
       final movie = await _disposableMovie();
-      final relative = '${movie['path']}'.replaceFirst('/media/', '');
-      final folder = Directory('${_stateDir()}/media/$relative');
-      folder.createSync(recursive: true);
+      final folder = '${movie['path']}';
+      expect(
+        await labHasFolder(_radarr, folder),
+        isTrue,
+        reason: 'the scenario leaves the movie a folder',
+      );
 
       final (status, body) = await _call(
         _radarr,
@@ -316,7 +322,7 @@ void main() {
       final (afterStatus, _) = await _call(_radarr, '/movie/${movie['id']}');
       expect(afterStatus, 404, reason: 'the removed movie must answer 404');
       await _waitFor(
-        () async => folder.existsSync(),
+        () => labHasFolder(_radarr, folder),
         (exists) => exists == false,
         'the removed movie folder leaving the disk',
         timeout: const Duration(seconds: 90),
@@ -340,7 +346,7 @@ void main() {
   );
 }
 
-const String _radarr = 'http://127.0.0.1:7878/api/v3';
+const String _radarr = 'http://$labHost:7878/api/v3';
 
 Future<void> _scenario(String action, String name) async {
   final result = await Process.run('python3', [
@@ -471,6 +477,3 @@ String _isoDate(DateTime value) =>
     '${value.year.toString().padLeft(4, '0')}-'
     '${value.month.toString().padLeft(2, '0')}-'
     '${value.day.toString().padLeft(2, '0')}';
-
-String _stateDir() =>
-    Platform.environment['CUPOLA_TESTLAB_STATE_DIR'] ?? '.ai/testlab/state';

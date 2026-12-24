@@ -2,13 +2,14 @@
 library;
 
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/api/api_client.dart';
 import 'package:cupola/core/network/cert_trust.dart';
 import 'package:cupola/core/network/connection_failure.dart';
+import '../test_helpers/testlab_control.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// The lab's edge, read by the app's own code.
 ///
@@ -18,24 +19,18 @@ import 'package:cupola/core/network/connection_failure.dart';
 /// old pin must stop working and the new one must work, which is the rotation
 /// the flow catalogue asks for.
 void main() {
-  const edge = 'https://127.0.0.1:8444';
+  const edge = 'https://$labHost:8444';
+
+  withLabScenarios(const ['edge-lab']);
 
   Future<String> rotate() async {
-    final result = await Process.run('python3', [
-      'test/e2e/testlab/edge_lab.py',
-      '--rotate',
-    ], workingDirectory: Directory.current.path);
-    expect(
-      result.exitCode,
-      0,
-      reason: 'the lab could not rotate the certificate: ${result.stderr}',
-    );
-    final payload = jsonDecode(result.stdout as String) as Map<String, dynamic>;
-    return payload['fingerprint'] as String;
+    final answer = await labCommand(const ['rotate', 'edge']);
+    return (jsonDecode(answer) as Map<String, dynamic>)['fingerprint']
+        as String;
   }
 
   test('the edge answers with a certificate the app can pin', () async {
-    final certificate = await probeServerCertificate('127.0.0.1', 8444);
+    final certificate = await probeServerCertificate(labHost, 8444);
     expect(certificate, isNotNull, reason: 'the edge has no certificate');
     expect(
       certificate!.fingerprint,
@@ -56,7 +51,7 @@ void main() {
   test(
     'after the rotation the old pin is refused and the new one works',
     () async {
-      final before = await probeServerCertificate('127.0.0.1', 8444);
+      final before = await probeServerCertificate(labHost, 8444);
       expect(before, isNotNull);
 
       final after = await rotate();

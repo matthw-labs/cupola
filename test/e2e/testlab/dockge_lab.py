@@ -65,9 +65,8 @@ MARKER = STATE_ROOT / "backup" / "dockge_lab" / "state.json"
 URL = os.environ.get("CUPOLA_TESTLAB_DOCKGE_URL", "http://127.0.0.1:5001")
 
 # The offline crate. `cupola-lab/base:1` is `alpine/socat:1.8.0.3` retagged: an
-# Alpine with /bin/sh and nothing else to download. It is the smallest image the
-# Mac already has that carries a shell, and copying it into the dind needs no
-# network at all.
+# Alpine with /bin/sh and nothing else to download. It is the smallest image that
+# carries a shell, and copying it into the dind needs no network at all.
 BASE_IMAGE = "cupola-lab/base:1"
 SOURCE_IMAGE = "alpine/socat:1.8.0.3"
 DIND_SERVICE = "docker-dind"
@@ -217,9 +216,13 @@ def ensure_image() -> dict[str, Any]:
         return {"image": BASE_IMAGE, "loaded": False, "id": dind_image_id()}
 
     if _run(["docker", "image", "inspect", SOURCE_IMAGE]).returncode != 0:
-        raise DockgeLabError(
-            f"the Mac has no {SOURCE_IMAGE} image to copy into the dind"
-        )
+        # Once per machine: from then on the dind gets its copy offline.
+        pulled = _run(["docker", "pull", "-q", SOURCE_IMAGE], timeout=300)
+        if pulled.returncode != 0:
+            raise DockgeLabError(
+                f"{SOURCE_IMAGE} is not on this machine and could not be "
+                f"pulled: {(pulled.stderr or pulled.stdout).strip()[-200:]}"
+            )
 
     # `docker load` writes the source's own tag too, so remember whether that
     # tag was already the dind's: the teardown takes out only what it added.

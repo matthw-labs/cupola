@@ -161,16 +161,18 @@ class ArrLibrarySonarr(Scenario):
                 "Sonarr has a download client, so its queue should be read as a state"
             )
 
-        # A-09: the calendar over the next thirty days, as the app asks for it.
-        today = date.today()
-        end = today + timedelta(days=30)
+        # A-09: the calendar over thirty days, as the app asks for it, from the
+        # night Breaking Bad began: no series of the library is sure to have an
+        # episode in the thirty days from now.
+        start = date(2008, 1, 20)
+        end = start + timedelta(days=30)
         rows = probe.get(
             probe.SONARR,
-            f"/calendar?start={today.isoformat()}&end={end.isoformat()}"
+            f"/calendar?start={start.isoformat()}&end={end.isoformat()}"
             "&includeSeries=true&includeEpisodeFile=true",
             "reading the calendar",
         )
-        values["calendarWindow"] = [today.isoformat(), end.isoformat()]
+        values["calendarWindow"] = [start.isoformat(), end.isoformat()]
         values["calendar"] = [
             {
                 "id": row.get("id"),
@@ -183,11 +185,11 @@ class ArrLibrarySonarr(Scenario):
             if isinstance(row, dict)
         ]
         if not values["calendar"]:
-            raise ScenarioError("the next thirty days are empty on Sonarr")
+            raise ScenarioError("the calendar is empty in the month Breaking Bad began")
         for row in values["calendar"]:
             if not row["series"] or not row["airDate"]:
                 raise ScenarioError(f"the calendar row {row!r} names no episode")
-            if not today.isoformat() <= str(row["airDate"])[:10] <= end.isoformat():
+            if not start.isoformat() <= str(row["airDate"])[:10] <= end.isoformat():
                 raise ScenarioError(
                     f"the calendar row {row['series']!r} falls outside the window"
                 )

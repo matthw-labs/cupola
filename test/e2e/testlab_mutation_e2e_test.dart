@@ -15,6 +15,7 @@ import 'package:cupola/features/qbittorrent/domain/models/torrent.dart';
 import 'package:cupola/features/sabnzbd/data/sabnzbd_client.dart';
 import 'package:cupola/features/transmission/data/transmission_client.dart';
 import 'package:cupola/features/transmission/domain/models/transmission_models.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// Safe write probes for the disposable macOS/OrbStack laboratory.
 ///
@@ -26,7 +27,7 @@ void main() {
 
   test('qBittorrent add, pause and delete a zero-data magnet', () async {
     final client = QbittorrentClient(
-      url: 'http://127.0.0.1:8080',
+      url: 'http://$labHost:8080',
       username: credentials['CUPOLA_TESTLAB_QBITTORRENT_USERNAME'],
       password: credentials['CUPOLA_TESTLAB_QBITTORRENT_PASSWORD'],
     );
@@ -78,7 +79,7 @@ void main() {
 
   test('Transmission add, stop and remove a zero-data magnet', () async {
     final client = TransmissionClient(
-      url: 'http://127.0.0.1:9091',
+      url: 'http://$labHost:9091',
       username: credentials['CUPOLA_TESTLAB_TRANSMISSION_USERNAME'],
       password: credentials['CUPOLA_TESTLAB_TRANSMISSION_PASSWORD'],
     );
@@ -133,7 +134,7 @@ void main() {
 
   test('SABnzbd pause and resume the seeded disposable job', () async {
     final client = SabnzbdClient(
-      url: 'http://127.0.0.1:8082',
+      url: 'http://$labHost:8082',
       apiKey: 'test-key',
     );
     addTearDown(client.close);
@@ -162,7 +163,7 @@ void main() {
 
   test('NZBGet append and delete a disposable job', () async {
     final client = NzbgetClient(
-      url: 'http://127.0.0.1:6789',
+      url: 'http://$labHost:6789',
       username: credentials['CUPOLA_TESTLAB_NZBGET_USERNAME'],
       password: credentials['CUPOLA_TESTLAB_NZBGET_PASSWORD'],
     );
@@ -219,7 +220,7 @@ void main() {
     'Nginx Proxy Manager toggles and restores the seeded proxy host',
     () async {
       final client = NpmClient(
-        url: 'http://127.0.0.1:8181',
+        url: 'http://$labHost:8181',
         identity: credentials['CUPOLA_TESTLAB_NPM_USERNAME'],
         secret: credentials['CUPOLA_TESTLAB_NPM_PASSWORD'],
       );
@@ -246,7 +247,7 @@ void main() {
       // the probe is checked against what NPM itself says rather than against
       // a fixture of what it might say.
       final admin = _NpmAdmin(
-        url: 'http://127.0.0.1:8181',
+        url: 'http://$labHost:8181',
         identity: credentials['CUPOLA_TESTLAB_NPM_USERNAME']!,
         secret: credentials['CUPOLA_TESTLAB_NPM_PASSWORD']!,
       );
@@ -272,7 +273,7 @@ void main() {
       addTearDown(() => admin.deleteUser(userId));
 
       final scoped = NpmClient(
-        url: 'http://127.0.0.1:8181',
+        url: 'http://$labHost:8181',
         identity: email,
         secret: password,
       );

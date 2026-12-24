@@ -15,7 +15,7 @@ sockets close, and the server drops the playback).
 
 ~~~bash
 python3 test/e2e/testlab/journey_sessions.py S-03
-python3 test/e2e/testlab/journey_sessions.py S-09 --simulator 403B5E0A-6A4E-4CB4-A151-87A6DA34E55F
+python3 test/e2e/testlab/journey_sessions.py S-09 --simulator <udid>
 python3 test/e2e/testlab/journey_sessions.py S-03 --server emby
 ~~~
 
@@ -36,10 +36,19 @@ import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
+import app_config
+import journeys
+import remote
+import testlab
+
 ROOT = Path(__file__).resolve().parents[3]
 TESTLAB = ROOT / "test" / "e2e" / "testlab"
 JOURNEY_FILE = ROOT / "integration_test" / "journeys" / "media_server_journey_test.dart"
-SIMULATOR = "27D29C98-D2F3-4024-B372-7B1215EDD221"
+
+
+#: The lab in use: another machine's when `testlab.py connect` was run.
+LAB = remote.Remote.load()
+PLACE = journeys.place(LAB)
 
 
 @dataclass(frozen=True)
@@ -63,7 +72,7 @@ class Server:
 SERVERS = {
     "jellyfin": Server(
         name="Jellyfin",
-        url="http://127.0.0.1:8096",
+        url=f"http://{PLACE.host}:8096",
         base="",
         credential="CUPOLA_TESTLAB_JELLYFIN_TOKEN",
         player="jellyfin_play.py",
@@ -74,7 +83,7 @@ SERVERS = {
     ),
     "emby": Server(
         name="Emby",
-        url="http://127.0.0.1:8097",
+        url=f"http://{PLACE.host}:8097",
         base="/emby",
         credential="CUPOLA_TESTLAB_EMBY_TOKEN",
         player="emby_play.py",
@@ -95,8 +104,7 @@ class JourneyError(RuntimeError):
 
 
 def state_root() -> Path:
-    override = os.environ.get("CUPOLA_TESTLAB_STATE_DIR")
-    return Path(override) if override else ROOT / ".ai" / "testlab" / "state"
+    return PLACE.state_dir
 
 
 def credentials() -> Path:
@@ -177,6 +185,7 @@ def player(server: Server, device: str, title: str) -> subprocess.Popen:
     environment = dict(os.environ)
     environment["CUPOLA_TESTLAB_STATE_DIR"] = str(state_root())
     environment["CUPOLA_TESTLAB_CREDENTIALS_FILE"] = str(credentials())
+    environment[f"CUPOLA_TESTLAB_{server.name.upper()}_URL"] = server.url
     return subprocess.Popen(
         [
             sys.executable,
@@ -211,20 +220,9 @@ def run(mode: str, simulator: str, server: Server) -> int:
         raise JourneyError(f"unknown journey {mode}; use S-03 or S-09")
     try:
         wait_for(server, devices, token_value)
-        command = [
-            "flutter",
-            "test",
-            "--no-pub",
-            str(JOURNEY_FILE),
-            "-d",
-            simulator,
-            "--tags",
-            "e2e",
-            "--run-skipped",
-            "--plain-name",
-            server.journey[mode],
-        ]
-        return subprocess.run(command, cwd=ROOT).returncode
+        return journeys.flutter_test(
+            [JOURNEY_FILE], simulator, PLACE, server.journey[mode], played=True
+        )
     finally:
         for process in players:
             process.terminate()
@@ -238,12 +236,15 @@ def run(mode: str, simulator: str, server: Server) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("S-03", "S-09"))
-    parser.add_argument("--simulator", default=SIMULATOR)
+    parser.add_argument("--simulator", default=None)
     parser.add_argument("--server", choices=tuple(SERVERS), default="jellyfin")
     arguments = parser.parse_args()
     try:
-        return run(arguments.mode, arguments.simulator, SERVERS[arguments.server])
-    except JourneyError as error:
+        if LAB is not None:
+            LAB.sync()
+        simulator = app_config.testlab_simulator(arguments.simulator)
+        return run(arguments.mode, simulator, SERVERS[arguments.server])
+    except (JourneyError, testlab.LabError, remote.RemoteError) as error:
         print(f"journey_sessions: {error}", file=sys.stderr)
         return 2
 

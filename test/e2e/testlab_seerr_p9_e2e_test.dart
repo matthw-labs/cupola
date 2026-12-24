@@ -26,6 +26,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 
 import 'package:cupola/demo/world/world.dart';
 import '../test_helpers/settings_scope.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// P9 against the macOS lab: the household's Seerr, which the operator holds
 /// the key of, and a friend's Seerr, where he holds an account of his own
@@ -268,9 +269,9 @@ class _Lab {
   final Map<String, dynamic> _sara;
 
   /// The lab's main Seerr, which the operator holds the key of.
-  static const householdUrl = 'http://127.0.0.1:5055';
+  static const householdUrl = 'http://$labHost:5055';
 
-  String get friendUrl => (_sara['url'] as String?) ?? 'http://127.0.0.1:5056';
+  String get friendUrl => 'http://$labHost:5056';
 
   String get apiKey {
     final key = _credentials['CUPOLA_TESTLAB_SEERR_API_KEY'];

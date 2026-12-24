@@ -7,7 +7,7 @@ service that answers in someone else's place. The part is on the path, so the
 same server can be all of them at once.
 
 The server is a process of the host: the app, the lab and the test all reach it
-on 127.0.0.1, and the scenario starts and stops it.
+on the lab's own address, and the scenario starts and stops it.
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import lab_place
 import process_ownership
 
 STATE_ROOT = Path(
@@ -88,7 +89,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_response(302)
                 self.send_header(
                     "Location",
-                    f"https://myteam.cloudflareaccess.com/cdn-cgi/access/login/127.0.0.1:{PORT}",
+                    f"https://myteam.cloudflareaccess.com/cdn-cgi/access/login/{lab_place.APP_HOST}:{PORT}",
                 )
                 self.send_header("Content-Length", "0")
                 self.end_headers()
@@ -132,7 +133,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def serve(port: int = PORT) -> None:
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    server = ThreadingHTTPServer((lab_place.BIND, port), Handler)
     server.serve_forever()
 
 

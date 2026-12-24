@@ -26,6 +26,7 @@ import 'package:cupola/features/stream/presentation/stream_activity_provider.dar
 import 'package:cupola/features/stream/presentation/stream_connection_provider.dart';
 
 import '../test_helpers/settings_scope.dart';
+import '../test_helpers/testlab_host.dart';
 
 /// S-09 against the macOS lab: *Now playing* in the Home, in a media server's
 /// Overview and in the Stack, with one playback and with two, a pause and a
@@ -589,7 +590,7 @@ enum _Server {
   jellyfin(
     service: ServiceKey.jellyfin,
     title: 'Jellyfin',
-    publishedUrl: 'http://127.0.0.1:8096',
+    publishedUrl: 'http://$labHost:8096',
     urlEnvironment: 'CUPOLA_TESTLAB_JELLYFIN_URL',
     script: 'test/e2e/testlab/jellyfin_play.py',
     tokenName: 'CUPOLA_TESTLAB_JELLYFIN_TOKEN',
@@ -598,7 +599,7 @@ enum _Server {
   emby(
     service: ServiceKey.emby,
     title: 'Emby',
-    publishedUrl: 'http://127.0.0.1:8097',
+    publishedUrl: 'http://$labHost:8097',
     urlEnvironment: 'CUPOLA_TESTLAB_EMBY_URL',
     script: 'test/e2e/testlab/emby_play.py',
     tokenName: 'CUPOLA_TESTLAB_EMBY_TOKEN',

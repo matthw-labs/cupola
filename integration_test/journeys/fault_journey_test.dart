@@ -23,9 +23,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
 import 'package:cupola/core/utils/service_routes.dart';
+import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 import 'testlab_journey_harness.dart';
+
+/// Taps [target] from the middle of the screen. `ensureVisible` alone leaves
+/// it at an edge, under the top bar or the floating one, and the tap lands on
+/// the bar and leaves the page.
+Future<void> tapMidPage(WidgetTester tester, Finder target) async {
+  await Scrollable.ensureVisible(tester.element(target), alignment: 0.5);
+  await settle(tester, const Duration(milliseconds: 500));
+  await tester.tap(target);
+}
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -53,10 +63,14 @@ void main() {
         reason: 'a socket that resets is silence, not a refusal',
       );
 
-      // The network answers again: the band's own Retry is all it takes.
+      // The network answers again. Each panel reads a source of its own and
+      // offers its own Retry, so they are taken until none is left.
       await app.command(['fault', 'radarr', 'clear']);
-      await tester.tap(find.text('Retry').first);
-      await settle(tester, const Duration(seconds: 8));
+      final retry = find.text('Retry');
+      for (var i = 0; i < 6 && retry.evaluate().isNotEmpty; i++) {
+        await tapMidPage(tester, retry.first);
+        await settle(tester, const Duration(seconds: 4));
+      }
       expect(app.surface.drawsPart('did not answer'), isFalse);
       await app.surface.see('Recently added');
 
@@ -68,17 +82,23 @@ void main() {
       // sentence stays a unit-level promise of `failureHeadline`.)
       await app.command(['fault', 'radarr', 'slow', '25000']);
       await app.go(tester, ServiceRoutes.radarrOverview);
-      await tester.fling(
-        find.byType(SingleChildScrollView).first,
-        const Offset(0, 500),
-        1000,
-      );
+      // Pull to refresh pulls only from the top, and the taps above left the
+      // page scrolled.
+      final page = find
+          .descendant(
+            of: find.byType(ServiceOverviewPage),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      tester.state<ScrollableState>(page).position.jumpTo(0);
+      await settle(tester, const Duration(milliseconds: 500));
+      await tester.fling(page, const Offset(0, 500), 1000);
       await settle(tester, const Duration(seconds: 2));
       await app.surface.seePart('Radarr did not answer');
 
       // The stall lifts, and the page reads its library again.
       await app.command(['fault', 'radarr', 'clear']);
-      await tester.tap(find.text('Retry').first);
+      await tapMidPage(tester, find.text('Retry').first);
       await settle(tester, const Duration(seconds: 8));
       expect(app.surface.drawsPart('did not answer'), isFalse);
       await app.surface.see('Recently added');
