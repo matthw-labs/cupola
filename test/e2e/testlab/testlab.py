@@ -22,7 +22,6 @@ from __future__ import annotations
 
 import argparse
 import contextlib
-import hashlib
 import hmac
 import http.server
 import importlib
@@ -48,6 +47,7 @@ import lease as leases
 import personas
 import process_ownership
 import remote
+import sparse_files
 
 TESTLAB_DIR = Path(__file__).resolve().parent
 REPO_ROOT = TESTLAB_DIR.parents[2]
@@ -545,11 +545,7 @@ def hash_tree(root: Path, *, ignore: Iterable[str] = ("dind",)) -> dict[str, str
             continue
         if not path.is_file():
             continue
-        digest = hashlib.sha256()
-        with path.open("rb") as handle:
-            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-                digest.update(chunk)
-        digests[str(relative)] = digest.hexdigest()
+        digests[str(relative)] = sparse_files.digest(path)
     return digests
 
 
@@ -661,6 +657,7 @@ def copy_tree(
         destination,
         ignore=None if keep_dind else shutil.ignore_patterns("dind"),
         symlinks=True,
+        copy_function=sparse_files.copy,
         dirs_exist_ok=merge,
     )
 
