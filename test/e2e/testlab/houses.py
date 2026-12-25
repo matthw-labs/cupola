@@ -168,6 +168,28 @@ HOUSES = {
             journeys=("hoard",),
             e2e=("hoard",),
         ),
+        House(
+            name="double",
+            title="Two Radarr and two Sonarr, one SABnzbd and one Plex",
+            compose="test/e2e/testlab/compose/double.yml",
+            address="10.87.1.10",
+            services={
+                "radarr": 7878,
+                "radarr-4k": 7879,
+                "sonarr": 8989,
+                "sonarr-anime": 8990,
+                "sabnzbd": 8080,
+                "plex": 32400,
+            },
+            beneath=("feed",),
+            seed="double.py",
+            finds={
+                "sabnzbd/sabnzbd.ini": "test/e2e/seed/sabnzbd/sabnzbd.ini",
+            },
+            app_profiles=("DOUBLE",),
+            journeys=("double",),
+            e2e=("double",),
+        ),
     )
 }
 

@@ -2242,6 +2242,130 @@ void main() {
       expect(lookup.outcome, StreamLookupOutcome.notVerified);
     });
 
+    // Since 1.43 a library can be on any metadata provider: the series on
+    // Plex's own agent and the anime on another is one server, two agents.
+    test(
+      'a library on another agent is asked in that agent\'s words',
+      () async {
+        const own = 'tv.plex.agents.custom.anime://show/bebop';
+        final adapter = _MatcherAdapter(
+          moreSections: [
+            {
+              'key': '3',
+              'type': 'movie',
+              'agent': 'tv.plex.agents.custom.anime',
+              'anchor': '30',
+            },
+          ],
+          matches: {
+            'tmdb-603': 'plex://movie/5d776827880197001ec90904',
+            '30 tmdb-603': own,
+          },
+          byPlexGuid: {own: _matrixRow()},
+        );
+
+        final lookup = await _client(
+          adapter,
+        ).lookupByExternalId(tmdbId: '603', kind: StreamItemKind.movie);
+
+        expect(lookup.outcome, StreamLookupOutcome.found);
+        expect(
+          [
+            for (final asked in adapter.pathed('/matches'))
+              asked.uri.queryParameters['agent'],
+          ],
+          ['tv.plex.agents.movie', 'tv.plex.agents.custom.anime'],
+        );
+      },
+    );
+
+    test(
+      'a film in an HD and a 4K library is both, the 4K one first',
+      () async {
+        const guid = 'plex://movie/5d776827880197001ec90904';
+        Map<String, dynamic> picture(String key, int width, int height) => {
+          ..._matrixRow()..remove('Guid'),
+          'ratingKey': key,
+          'Media': [
+            {'width': width, 'height': height},
+          ],
+        };
+        final adapter = _MatcherAdapter(
+          matches: {'tmdb-603': guid},
+          byPlexGuid: {
+            guid: [
+              _matrixRow(),
+              {..._matrixRow(), 'ratingKey': '7'},
+            ],
+          },
+          metadata: {
+            '2': picture('2', 1920, 800),
+            '7': picture('7', 3840, 1600),
+          },
+        );
+
+        final lookup = await _client(
+          adapter,
+        ).lookupByExternalId(tmdbId: '603', kind: StreamItemKind.movie);
+
+        expect(lookup.item?.id, '7');
+        expect(
+          [for (final copy in lookup.copies) copy.video?.resolution],
+          ['2160p', '1080p'],
+        );
+      },
+    );
+
+    test('a title in libraries on two agents is found in both', () async {
+      const plex = 'plex://movie/5d776827880197001ec90904';
+      const own = 'tv.plex.agents.custom.anime://show/bebop';
+      final adapter = _MatcherAdapter(
+        moreSections: [
+          {
+            'key': '3',
+            'type': 'movie',
+            'agent': 'tv.plex.agents.custom.anime',
+            'anchor': '30',
+          },
+        ],
+        matches: {'tmdb-603': plex, '30 tmdb-603': own},
+        byPlexGuid: {
+          plex: _matrixRow(),
+          own: {..._matrixRow(), 'ratingKey': '31', 'guid': own},
+        },
+      );
+
+      final lookup = await _client(
+        adapter,
+      ).lookupByExternalId(tmdbId: '603', kind: StreamItemKind.movie);
+
+      expect([for (final copy in lookup.copies) copy.id], ['2', '31']);
+    });
+
+    test('a library that cannot be asked keeps the others from saying the '
+        'title is not there', () async {
+      for (final (agent, outcome) in [
+        // An old agent, and one whose provider does not know the id.
+        ('com.plexapp.agents.imdb', StreamLookupOutcome.notVerified),
+        ('tv.plex.agents.custom.anime', StreamLookupOutcome.notVerified),
+        // Home videos are nowhere to look for a title.
+        ('tv.plex.agents.none', StreamLookupOutcome.notInLibrary),
+      ]) {
+        final adapter = _MatcherAdapter(
+          moreSections: [
+            {'key': '3', 'type': 'movie', 'agent': agent, 'anchor': '30'},
+          ],
+          matches: {'tmdb-603': 'plex://movie/5d776827880197001ec90904'},
+        );
+
+        final lookup = await _client(
+          adapter,
+        ).lookupByExternalId(tmdbId: '603', kind: StreamItemKind.movie);
+
+        expect(lookup.outcome, outcome, reason: agent);
+      }
+    });
+
     test('the sections, the anchor and the guid are asked once', () async {
       final adapter = _MatcherAdapter(
         matches: {'tmdb-603': 'plex://movie/5d776827880197001ec90904'},
@@ -2402,13 +2526,21 @@ class _MatcherAdapter implements HttpClientAdapter {
     this.byPlexGuid = const {},
     this.matchesStatus = 200,
     this.showSection = true,
+    this.moreSections = const [],
     this.metadata = const {},
   });
+
+  /// Sections beside those, each with the rating key of its first item under
+  /// `anchor`. What the matcher answers through that item is in [matches]
+  /// under `<anchor> <title>`.
+  final List<Map<String, String>> moreSections;
 
   /// `/library/metadata/{ratingKey}` answers, by rating key.
   final Map<String, Map<String, dynamic>> metadata;
   final Map<String, String> matches;
-  final Map<String, Map<String, dynamic>> byPlexGuid;
+
+  /// A row, or the rows of several libraries, by the guid they are listed under.
+  final Map<String, Object> byPlexGuid;
   final int matchesStatus;
   final bool showSection;
 
@@ -2440,6 +2572,22 @@ class _MatcherAdapter implements HttpClientAdapter {
             {'key': '1', 'type': 'movie', 'agent': 'tv.plex.agents.movie'},
             if (showSection)
               {'key': '2', 'type': 'show', 'agent': 'tv.plex.agents.series'},
+            ...moreSections,
+          ],
+        },
+      };
+    } else if (moreSections
+            .where(
+              (section) =>
+                  path.endsWith('/library/sections/${section['key']}/all'),
+            )
+            .firstOrNull
+        case final section?) {
+      body = {
+        'MediaContainer': {
+          'size': 1,
+          'Metadata': [
+            {'ratingKey': section['anchor'], 'type': section['type']},
           ],
         },
       };
@@ -2454,7 +2602,11 @@ class _MatcherAdapter implements HttpClientAdapter {
       };
     } else if (path.endsWith('/matches')) {
       status = matchesStatus;
-      final guid = matches[query['title']];
+      final anchor = path.split('/').reversed.skip(1).first;
+      final guid =
+          matches[anchor == '10'
+              ? query['title']
+              : '$anchor ${query['title']}'];
       body = {
         'MediaContainer': {
           'SearchResult': [
@@ -2473,12 +2625,10 @@ class _MatcherAdapter implements HttpClientAdapter {
         },
       };
     } else {
-      final row = byPlexGuid[query['guid']];
+      final held = byPlexGuid[query['guid']];
+      final rows = held is List ? held : [?held];
       body = {
-        'MediaContainer': {
-          'size': row == null ? 0 : 1,
-          'Metadata': [?row],
-        },
+        'MediaContainer': {'size': rows.length, 'Metadata': rows},
       };
     }
     return ResponseBody.fromString(

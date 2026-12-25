@@ -793,7 +793,7 @@ class MediaBrowserClient implements StreamServerClient {
       },
       // Several rows, not one: the filter is an OR, so a film sharing the
       // series' TMDB number is a hit too, and the first row is simply
-      // whichever sorted first. The matcher picks among them.
+      // whichever sorted first. The matcher tells them apart.
       'limit': _kExternalMatchCandidates,
       // `ProviderIds`, in the browse fields, is what the answer is checked
       // against. Without it the
@@ -820,6 +820,7 @@ class MediaBrowserClient implements StreamServerClient {
   Future<List<StreamItem>> getEpisodes(
     String seriesId, {
     String? viewerId,
+    bool pictures = false,
     CancelToken? cancelToken,
   }) {
     // Unpaged, like a season's: `/Shows/{id}/Episodes` answers the whole
@@ -830,7 +831,7 @@ class MediaBrowserClient implements StreamServerClient {
     return _fetchItems('/Shows/$seriesId/Episodes', {
       'userId': userId,
       'enableUserData': userId != null,
-      'fields': _browseFields,
+      'fields': pictures ? '$_browseFields,MediaStreams' : _browseFields,
       'sortBy': _dialect.episodeSortBy,
     }, cancelToken: cancelToken);
   }

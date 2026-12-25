@@ -111,16 +111,30 @@ class StreamVideo {
   /// The resolution class, `2160p`, `1080p`, `720p`, `576p`, `480p`, from
   /// whichever side reaches it: a scope film at 1920 × 800 is 1080p. Null
   /// when the server reported no frame.
-  String? get resolution {
+  String? get resolution => switch (_lines) {
+    0 => null,
+    final lines => '${lines}p',
+  };
+
+  /// The lines of [resolution], 0 without a frame.
+  int get _lines {
     final width = this.width ?? 0;
     final height = this.height ?? 0;
-    if (width <= 0 && height <= 0) return null;
-    if (width >= 3200 || height >= 1800) return '2160p';
-    if (width >= 1700 || height >= 1000) return '1080p';
-    if (width >= 1200 || height >= 700) return '720p';
-    if (height >= 560) return '576p';
-    if (height >= 470) return '480p';
-    return height > 0 ? '${height}p' : null;
+    if (width >= 3200 || height >= 1800) return 2160;
+    if (width >= 1700 || height >= 1000) return 1080;
+    if (width >= 1200 || height >= 700) return 720;
+    if (height >= 560) return 576;
+    if (height >= 470) return 480;
+    return height > 0 ? height : 0;
+  }
+
+  /// Orders two pictures of one title, the better one greater: by the class
+  /// the app names them by, then a dynamic range over none. A picture nobody
+  /// reported is below any other.
+  static int compare(StreamVideo? a, StreamVideo? b) {
+    final lines = (a?._lines ?? 0).compareTo(b?._lines ?? 0);
+    if (lines != 0) return lines;
+    return (a?.range == null ? 0 : 1).compareTo(b?.range == null ? 0 : 1);
   }
 
   /// `2160p · HDR10`: what the row says of the picture, or empty.
@@ -237,9 +251,10 @@ class StreamItem {
     this.lastPlayedAt,
   });
 
-  /// This item with [video] as its picture, everything else kept: for a
-  /// read that found the item without its picture and asked the item itself.
-  StreamItem withVideo(StreamVideo? video) => StreamItem(
+  /// This item with what another read said of it, everything else kept: its
+  /// picture, for a list that came without, or that the viewer has watched it,
+  /// in another library.
+  StreamItem copyWith({StreamVideo? video, bool? isPlayed}) => StreamItem(
     id: id,
     title: title,
     subtitle: subtitle,
@@ -247,11 +262,11 @@ class StreamItem {
     posterPath: posterPath,
     year: year,
     runtimeMs: runtimeMs,
-    isPlayed: isPlayed,
+    isPlayed: isPlayed ?? this.isPlayed,
     resumeOffsetMs: resumeOffsetMs,
     unplayedChildCount: unplayedChildCount,
     externalIds: externalIds,
-    video: video,
+    video: video ?? this.video,
     overview: overview,
     seasonNumber: seasonNumber,
     episodeNumber: episodeNumber,

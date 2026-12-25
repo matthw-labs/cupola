@@ -323,7 +323,7 @@ def make_arcane(service: str) -> dict[str, str]:
     if service == "arcane":
         away.update({"id": "", "status": "offline"})
     api.post(f"/api/{hosts}", away)
-    return {variable(service.replace("-", "_")): ARCANE_KEY}
+    return {variable(service): ARCANE_KEY}
 
 
 def settle() -> None:

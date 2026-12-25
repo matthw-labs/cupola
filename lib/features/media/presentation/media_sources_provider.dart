@@ -29,6 +29,7 @@ import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_instance.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/stream/domain/models/stream_item.dart';
+import 'package:cupola/features/stream/domain/stream_copies.dart';
 import 'package:cupola/features/stream/domain/stream_external_match.dart';
 import 'package:cupola/features/stream/domain/stream_server_client.dart';
 import 'package:cupola/features/stream/presentation/stream_backend.dart';
@@ -200,25 +201,13 @@ final mediaStreamCopyProvider = FutureProvider.autoDispose
         kind: query.kind,
         cancelToken: cancelToken,
       );
-      final item = lookup.item;
+      final copies = verifiedStreamCopies(lookup.copies, query);
       final copy = switch (lookup.outcome) {
-        StreamLookupOutcome.found
-            when item != null &&
-                streamExternalMatchScore(item, query) != null =>
-          MediaStreamCopy.found(
-            item,
-            // At the hero poster's largest box, on a dense screen.
-            poster: switch (item.posterPath) {
-              final path? when path.isNotEmpty => client.imageFor(
-                path,
-                width: 400,
-              ),
-              _ => null,
-            },
-            episodes: key.isMovie
-                ? null
-                : await _streamEpisodes(client, item.id, cancelToken),
-          ),
+        StreamLookupOutcome.found when copies.isNotEmpty => await _held(
+          client,
+          copies,
+          cancelToken,
+        ),
         StreamLookupOutcome.notInLibrary =>
           const MediaStreamCopy.notInLibrary(),
         _ => const MediaStreamCopy.notVerified(),
@@ -226,19 +215,63 @@ final mediaStreamCopyProvider = FutureProvider.autoDispose
       return MediaAnswer(copy, DateTime.now());
     }, retry: noProviderRetry);
 
-/// A series' episodes on a media server, or null when the read of them did
-/// not answer: the copy itself is still a fact, and its episodes are then
-/// unknown, never absent.
+/// What [client]'s server holds of a title its libraries hold as [copies], the
+/// one Play opens first.
+Future<MediaStreamCopy> _held(
+  StreamServerClient client,
+  List<StreamItem> copies,
+  CancelToken cancelToken,
+) async {
+  final series = copies.first.kind == StreamItemKind.series;
+  final episodes = series
+      ? await _streamEpisodes(client, copies, cancelToken)
+      : null;
+  final item = series ? _seriesOf(copies, episodes) : copies.first;
+  return MediaStreamCopy.found(
+    item,
+    others: [
+      for (final copy in copies)
+        if (copy.id != item.id) copy,
+    ],
+    // At the hero poster's largest box, on a dense screen.
+    poster: switch (item.posterPath) {
+      final path? when path.isNotEmpty => client.imageFor(path, width: 400),
+      _ => null,
+    },
+    episodes: episodes,
+  );
+}
+
+/// A series' episodes on a media server, across the libraries that hold it, or
+/// null when the read of any did not answer: the copy itself is still a fact,
+/// and its episodes are then unknown, never absent.
 Future<List<StreamItem>?> _streamEpisodes(
   StreamServerClient client,
-  String seriesId,
+  List<StreamItem> copies,
   CancelToken cancelToken,
 ) async {
   try {
-    return await client.getEpisodes(seriesId, cancelToken: cancelToken);
+    return mergeStreamEpisodes(
+      await Future.wait([
+        for (final copy in copies)
+          client.getEpisodes(
+            copy.id,
+            pictures: copies.length > 1,
+            cancelToken: cancelToken,
+          ),
+      ]),
+    );
   } catch (_) {
     return null;
   }
+}
+
+/// The series Play opens when no episode is next: the copy most of [episodes]
+/// are played from, the first of [copies] when they do not say.
+StreamItem _seriesOf(List<StreamItem> copies, List<StreamItem>? episodes) {
+  int played(StreamItem copy) =>
+      episodes?.where((episode) => episode.seriesId == copy.id).length ?? 0;
+  return copies.reduce((a, b) => played(b) > played(a) ? b : a);
 }
 
 /// What the Seerr [MediaSource.connectionId] knows of the title: its record

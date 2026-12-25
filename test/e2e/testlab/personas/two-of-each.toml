@@ -1,0 +1,20 @@
+title = "The one with two of each"
+house = "double"
+profile = "DOUBLE"
+lives = """
+Keeps the 4K movies for the projector apart from the ones the family watches, and
+the anime apart from the series: two Radarr, two Sonarr, one download client and
+one Plex for all of it. Some titles are in both on purpose."""
+wants = """
+To add a movie to the projector's collection without touching the family's, to
+know which of the two is missing it, and to never delete the wrong copy."""
+does_not_know = [
+  "that the two servers give the same numbers to different titles",
+  "which of the two copies Plex will play",
+  "why a title says Available and Downloading at once",
+]
+holds = ["every key and password: they are already in the app"]
+verified_by = """
+What was asked of one server is on that server, and the other one is as it was:
+its titles, its queue, its blocklist and its files. SABnzbd files the download
+under the category of the server that asked for it."""

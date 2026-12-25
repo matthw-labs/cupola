@@ -87,6 +87,9 @@ class FileSpec:
     # "Downloading" while a second job waits "Queued" behind it. Nothing is
     # simulated: the bytes are the real ones, they simply arrive slowly.
     slow: bool = False
+    # A real file instead of the made-up bytes, by its path under the server's
+    # own folder: what an arr has to be able to import.
+    source: str = ""
 
     @property
     def parts(self) -> int:
@@ -172,6 +175,7 @@ class Article:
 class Library:
     files: list[FileSpec]
     group: str = GROUP
+    root: Path | None = None
     _cache: dict[str, Article] = field(default_factory=dict, repr=False)
 
     def spec(self, key: str) -> FileSpec | None:
@@ -184,6 +188,8 @@ class Library:
         spec = self.spec(key)
         if spec is None:
             raise NntpError(f"no file called {key}")
+        if spec.source and self.root:
+            return (self.root / spec.source).read_bytes()
         return payload_for(key, spec.size)
 
     def article(self, message_id: str) -> Article | None:
@@ -486,6 +492,7 @@ def write_manifest(
                 "partSize": spec.part_size,
                 "missingParts": list(spec.missing_parts),
                 "slow": spec.slow,
+                "source": spec.source,
             }
             for spec in files
         ],
@@ -501,8 +508,11 @@ def read_manifest(state_dir: str | os.PathLike[str]) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def library_from_manifest(manifest: dict[str, Any]) -> Library:
+def library_from_manifest(
+    manifest: dict[str, Any], root: Path | None = None
+) -> Library:
     return Library(
+        root=root,
         group=manifest.get("group", GROUP),
         files=[
             FileSpec(
@@ -512,6 +522,7 @@ def library_from_manifest(manifest: dict[str, Any]) -> Library:
                 part_size=int(item.get("partSize", PART_SIZE)),
                 missing_parts=tuple(int(n) for n in item.get("missingParts", [])),
                 slow=bool(item.get("slow", False)),
+                source=str(item.get("source", "")),
             )
             for item in manifest.get("files", [])
         ],
@@ -605,12 +616,14 @@ def stop(state_dir: str | os.PathLike[str]) -> bool:
     return True
 
 
-def serve(state_dir: str | os.PathLike[str]) -> None:
+def serve(
+    state_dir: str | os.PathLike[str], handler: type[HttpHandler] = HttpHandler
+) -> None:
     manifest = read_manifest(state_dir)
-    library = library_from_manifest(manifest)
+    library = library_from_manifest(manifest, state_paths(state_dir)["root"])
     nntp = NntpServer((lab_place.BIND, int(manifest["port"])), NntpHandler)
     nntp.library = library  # type: ignore[attr-defined]
-    http = ThreadingHTTPServer((lab_place.BIND, int(manifest["httpPort"])), HttpHandler)
+    http = ThreadingHTTPServer((lab_place.BIND, int(manifest["httpPort"])), handler)
     http.library = library  # type: ignore[attr-defined]
     threading.Thread(target=http.serve_forever, daemon=True).start()
     print(

@@ -61,6 +61,13 @@
   the number of their own Wanted now.
 - **Finding a title in Japanese, Chinese or Thai** works from any part of it. Those
   scripts put no space between words, and only the start of the title was found.
+- **Plex libraries on different metadata agents** are all asked. With the series on Plex's
+  own and the anime on another, a title's page read *Not on Plex* for what was in the
+  second.
+- **A title in two libraries of one media server** counts both. With the movies in HD and
+  in 4K on Plex, Jellyfin or Emby, its row read whichever the server listed first: it says
+  `1080p and 2160p` now, and *Play* opens the better copy, or the one you are partway in. A
+  series split between two libraries lists the episodes of both.
 - **Adding a title where nothing can be searched** says so. On a Radarr or a Sonarr with no
   indexer to search, Cupola promised to ask "your 0 indexers". *Search when added* is off
   there now, and the title is only added.

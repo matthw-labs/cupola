@@ -297,9 +297,11 @@ List<String> mediaFormatMarks(List<MediaRow> rows) {
         case MediaRadarrCopy(:final movie?)
             when isUhdQuality(movie.movieFile?.qualityName):
           uhd = true;
-        case MediaStreamCopy(:final item?):
-          if (item.video?.resolution == '2160p') uhd = true;
-          range ??= item.video?.range;
+        case MediaStreamCopy(:final pictures):
+          for (final picture in pictures) {
+            if (picture.resolution == '2160p') uhd = true;
+            range ??= picture.range;
+          }
       }
     }
   }

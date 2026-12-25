@@ -322,6 +322,21 @@ List<MediaRow> _onEmby() => [
   ..._household().whereType<MediaConnectionRow<MediaRadarrCopy>>().take(1),
 ];
 
+/// A library per folder: the household's Plex holds the title in 4K and in HD,
+/// each brought by its own Radarr.
+List<MediaRow> _inTwoLibraries() => [
+  MediaConnectionRow<MediaStreamCopy>(
+    _plex,
+    _answered(
+      MediaStreamCopy.found(
+        _item(video: const StreamVideo(width: 3840, height: 2160)),
+        others: [_item(video: const StreamVideo(width: 1920, height: 1080))],
+      ),
+    ),
+  ),
+  ..._household().whereType<MediaConnectionRow<MediaRadarrCopy>>(),
+];
+
 /// The household with the 4K Radarr holding nothing yet, and Seerr on an
 /// account whose session ended.
 List<MediaRow> _copyToAdd() => [
@@ -1329,6 +1344,12 @@ void main() {
         'On Emby · the household\'s Emby holds the title: `Play on Emby` '
         'leads, and its row is a fact beside Radarr\'s',
         _onEmby(),
+        height: 1100,
+      ),
+      _scene(
+        'In two libraries · Plex holds the title in HD and in 4K: its row '
+        'names both, and `Play on Plex` opens the 4K one',
+        _inTwoLibraries(),
         height: 1100,
       ),
       _scene(

@@ -30,6 +30,7 @@ import os
 import re
 import shutil
 import signal
+import stat
 import subprocess
 import sys
 import threading
@@ -649,6 +650,26 @@ def reset_source(name: str) -> Path:
     return resolved
 
 
+def _not_copied(*names: str) -> Callable[[str, list[str]], set[str]]:
+    """What a copy of the state leaves out: these names, sockets and pipes.
+
+    A service killed before it could tidy up leaves its socket behind
+    (qBittorrent's `ipc-socket`). It holds nothing, nothing can copy it, and one
+    of them was enough to refuse a whole reset. The service makes its own again.
+    """
+    named = shutil.ignore_patterns(*names)
+
+    def leave_out(directory: str, entries: list[str]) -> set[str]:
+        left = set(named(directory, entries))
+        for entry in entries:
+            mode = os.lstat(os.path.join(directory, entry)).st_mode
+            if stat.S_ISSOCK(mode) or stat.S_ISFIFO(mode):
+                left.add(entry)
+        return left
+
+    return leave_out
+
+
 def copy_tree(
     source: Path, destination: Path, *, keep_dind: bool = False, merge: bool = False
 ) -> None:
@@ -658,7 +679,7 @@ def copy_tree(
     shutil.copytree(
         source,
         destination,
-        ignore=None if keep_dind else shutil.ignore_patterns("dind"),
+        ignore=_not_copied() if keep_dind else _not_copied("dind"),
         symlinks=True,
         copy_function=sparse_files.copy,
         dirs_exist_ok=merge,

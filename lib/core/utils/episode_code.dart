@@ -14,6 +14,7 @@
 library;
 
 import 'package:cupola/core/utils/count_format.dart';
+import 'package:cupola/core/utils/string_utils.dart';
 import 'package:cupola/core/utils/unit_space.dart';
 
 /// The space between a code's halves: U+00A0, so `S2 E4` never splits.
@@ -94,7 +95,7 @@ String? episodeRunsLine(
       ].join(', '),
     );
   }
-  return seasons.isEmpty ? null : _listed(seasons);
+  return seasons.isEmpty ? null : listedWords(seasons);
 }
 
 /// What a pack holds, after its series' name in a sentence: the runs of
@@ -125,7 +126,7 @@ String? episodePackLine(Map<int, List<int>> bySeason) {
       if (season != 0) season,
   ];
   final spans = _runsOf(numbered);
-  final places = _listed([
+  final places = listedWords([
     if (spans.length > 2)
       '${numbered.length} seasons'
     else
@@ -150,8 +151,3 @@ List<List<int>> _runsOf(Iterable<int> sorted) {
   }
   return runs;
 }
-
-/// `S1`, `S1 and S2`, `S1, S2 and S3`.
-String _listed(List<String> parts) => parts.length == 1
-    ? parts.single
-    : '${parts.sublist(0, parts.length - 1).join(', ')} and ${parts.last}';
