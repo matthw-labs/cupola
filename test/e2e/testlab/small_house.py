@@ -75,6 +75,8 @@ def bencode(value: Any) -> bytes:
         value = value.encode()
     if isinstance(value, bytes):
         return b"%d:%s" % (len(value), value)
+    if isinstance(value, list):
+        return b"l%se" % b"".join(bencode(item) for item in value)
     return b"d%se" % b"".join(
         bencode(key) + bencode(value[key]) for key in sorted(value)
     )

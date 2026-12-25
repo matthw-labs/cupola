@@ -25,9 +25,10 @@ The profiles are the ones of the world's catalogue
   friend's Seerr, P10 the household's two media servers, Jellyfin and Emby,
   and the Tracearr that watches them.
 
-A profile lives in a house (see `houses.py`): P3 in the first day's, OLD and LAB
-in the ones named after them, the others in the big one. One more, NEW, lives in all of them: an app nobody has opened
-yet, for whatever starts from the first run.
+A profile lives in a house (see `houses.py`): P3 in the first day's, OLD, LAB and
+HOARD in the ones named after them, the others in the big one. One more, NEW,
+lives in all of them: an app nobody has opened yet, for whatever starts from the
+first run.
 
 Two of them need something the lab has to be told about:
 
@@ -220,6 +221,8 @@ def instances_for(profile: str) -> list[Instance]:
         ]
     if profile == "OLD":
         return [Instance(name, name) for name in houses.HOUSES["old"].services]
+    if profile == "HOARD":
+        return [Instance(name, name) for name in houses.HOUSES["hoard"].services]
     if profile == "LAB":
         # The second Arcane is the older series: for the tests, which speak to
         # it by themselves. Nobody keeps two on one host.
@@ -334,6 +337,7 @@ _TITLES = {
     "P10": "Jellyfin and Emby side by side, watched by Tracearr",
     "OLD": "Services nobody updated for years",
     "LAB": "Proxmox, four container managers and Deluge",
+    "HOARD": "Thousands of titles and a queue without end",
 }
 
 #: The profiles this house can configure, and what they are.

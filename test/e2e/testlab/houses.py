@@ -152,6 +152,22 @@ HOUSES = {
             journeys=("homelab",),
             e2e=("containers", "proxmox", "deluge"),
         ),
+        House(
+            name="hoard",
+            title="Five thousand movies, 48,000 episodes, and a queue without end",
+            compose="test/e2e/testlab/compose/hoard.yml",
+            address="10.87.1.10",
+            services={"radarr": 7878, "sonarr": 8989, "qbittorrent": 8080},
+            seed="hoard.py",
+            finds={
+                "qbittorrent/qBittorrent/qBittorrent.conf": (
+                    "test/e2e/testlab/seed/qbittorrent/qBittorrent/qBittorrent.conf"
+                ),
+            },
+            app_profiles=("HOARD",),
+            journeys=("hoard",),
+            e2e=("hoard",),
+        ),
     )
 }
 
