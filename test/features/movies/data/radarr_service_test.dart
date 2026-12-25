@@ -29,6 +29,7 @@ void main() {
         'page': 1,
         'pageSize': 200,
         'includeMovie': true,
+        'includeUnknownMovieItems': true,
       });
     });
 

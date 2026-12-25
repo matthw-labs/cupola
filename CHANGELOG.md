@@ -49,6 +49,10 @@
   permission, the Home says so and takes you to where you can change it.
 - **NZBGet takes your .nzb files.** A file added from the phone reached it unreadable, and
   an indexer's API link was queued under a name NZBGet ignores. Both are added now.
+- **Downloads no title claims** are in Radarr's, Lidarr's and Readarr's queue, as they
+  were in Sonarr's. When the service cannot tell which of your titles a finished download
+  is for, two movies of the same name for instance, it waits for you, and Cupola did not
+  show it. The service's Overview now counts the same ones as the Home.
 - **qBittorrent 5.2 and later** say a wrong password the way they refuse an address, and
   Cupola blamed the address. It now tells the two apart and names the password.
 - **Dockge with agents** lists only the stacks of the instance you are looking at. The

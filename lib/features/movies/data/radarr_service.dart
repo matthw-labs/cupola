@@ -33,10 +33,18 @@ class RadarrService with ArrActivityMixin {
 
   /// On the queue's **page** primitive, which `getQueue` delegates to, so the
   /// figure and the rows come off one request that carries the movie.
+  ///
+  /// A download Radarr ties to no movie is left out unless it is asked for,
+  /// and it is one that waits for a person: two movies of the same name and
+  /// year, say, between which Radarr will not choose.
   @override
   Future<ArrRecordPage> getQueuePage({Map<String, dynamic>? queryParameters}) {
     return super.getQueuePage(
-      queryParameters: {'includeMovie': true, ...?queryParameters},
+      queryParameters: {
+        'includeMovie': true,
+        'includeUnknownMovieItems': true,
+        ...?queryParameters,
+      },
     );
   }
 

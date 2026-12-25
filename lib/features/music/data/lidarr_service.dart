@@ -52,6 +52,9 @@ class LidarrService with ArrActivityMixin {
       queryParameters: {
         'includeArtist': true,
         'includeAlbum': true,
+        // A download tied to no artist waits for a person, and is left out
+        // unless it is asked for.
+        'includeUnknownArtistItems': true,
         ...?queryParameters,
       },
     );
