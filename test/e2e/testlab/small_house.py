@@ -65,7 +65,7 @@ class SmallHouse:
 
 
 def variable(service: str) -> str:
-    return f"CUPOLA_TESTLAB_{service.upper()}_API_KEY"
+    return f"CUPOLA_TESTLAB_{service.replace('-', '_').upper()}_API_KEY"
 
 
 def bencode(value: Any) -> bytes:

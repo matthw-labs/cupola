@@ -25,8 +25,8 @@ The profiles are the ones of the world's catalogue
   friend's Seerr, P10 the household's two media servers, Jellyfin and Emby,
   and the Tracearr that watches them.
 
-A profile lives in a house (see `houses.py`): P3 in the first day's, OLD, LAB and
-HOARD in the ones named after them, the others in the big one. One more, NEW,
+A profile lives in a house (see `houses.py`): P3 in the first day's, OLD, LAB,
+HOARD and DOUBLE in the ones named after them, the others in the big one. One more, NEW,
 lives in all of them: an app nobody has opened yet, for whatever starts from the
 first run.
 
@@ -72,6 +72,7 @@ import gateway_lab
 import houses
 import lab_place
 import testlab
+from small_house import variable
 
 STATE_ROOT = testlab.STATE_ROOT
 
@@ -174,6 +175,8 @@ class Instance:
     is derived from. [address] says which of the lab's addresses the
     connection is reached at. [away] says whether it has an address away
     from home. [access] says what it presents to a gateway in front of it.
+    [named] is which of a small house's services it is, where there are two of
+    a kind; left out, the one named like its service.
     """
 
     id: str
@@ -182,6 +185,11 @@ class Instance:
     address: str = "proxy"
     away: bool = False
     access: str = ""
+    named: str = ""
+
+    @property
+    def place(self) -> str:
+        return self.named or self.service
 
 
 #: P1: the full household, twelve connections, all answering.
@@ -223,6 +231,17 @@ def instances_for(profile: str) -> list[Instance]:
         return [Instance(name, name) for name in houses.HOUSES["old"].services]
     if profile == "HOARD":
         return [Instance(name, name) for name in houses.HOUSES["hoard"].services]
+    if profile == "DOUBLE":
+        return [
+            Instance("radarr", "radarr"),
+            Instance("radarr-4k00001", "radarr", label="4K", named="radarr-4k"),
+            Instance("sonarr", "sonarr"),
+            Instance(
+                "sonarr-anime01", "sonarr", label="Anime", named="sonarr-anime"
+            ),
+            Instance("sabnzbd", "sabnzbd"),
+            Instance("plex", "plex"),
+        ]
     if profile == "LAB":
         # The second Arcane is the older series: for the tests, which speak to
         # it by themselves. Nobody keeps two on one host.
@@ -338,6 +357,7 @@ _TITLES = {
     "OLD": "Services nobody updated for years",
     "LAB": "Proxmox, four container managers and Deluge",
     "HOARD": "Thousands of titles and a queue without end",
+    "DOUBLE": "Two Radarr, two Sonarr, and Plex",
 }
 
 #: The profiles this house can configure, and what they are.
@@ -385,7 +405,7 @@ def address_of(instance: Instance) -> str:
     if houses.CURRENT.small:
         house = houses.CURRENT
         scheme = "https" if instance.service in house.secure else "http"
-        return f"{scheme}://{house.app_host}:{house.services[instance.service]}"
+        return f"{scheme}://{house.app_host}:{house.services[instance.place]}"
     if instance.address == "edge":
         return f"https://{lab_place.APP_HOST}:{EDGE_PORT}"
     if instance.address == "sara":
@@ -413,8 +433,10 @@ def away_address_of(instance: Instance) -> str:
     return f"http://{lab_place.AWAY_HOST}:{away_port(instance.service)}"
 
 
-def credential_of(service: Service) -> tuple[str, str]:
+def credential_of(service: Service, place: str = "") -> tuple[str, str]:
     """The credential of [service] in the lab: (secret, username).
+
+    [place] is which of a small house's services it is ([Instance.place]).
 
     The secret half goes to the secure storage, the username beside the
     address. The arrs and the fixtures take the key the seed configured; the
@@ -423,7 +445,7 @@ def credential_of(service: Service) -> tuple[str, str]:
     """
     values = testlab.credentials()
     if houses.CURRENT.small and not service.pair and not service.viewer:
-        return values.get(f"CUPOLA_TESTLAB_{service.key.upper()}_API_KEY", ""), ""
+        return values.get(variable(place or service.key), ""), ""
     if service.key == "seerr":
         return values.get("CUPOLA_TESTLAB_SEERR_API_KEY", ""), ""
     if service.key == "jellyfin":
@@ -618,7 +640,7 @@ def build(profile: str) -> dict[str, Any]:
             {"id": instance.id, "service": service.key, "label": instance.label}
         )
 
-        secret, username = credential_of(service)
+        secret, username = credential_of(service, instance.place)
         if service.pair and username:
             prefs[f"{instance.id}_username"] = username
         viewer = viewer_of(service)

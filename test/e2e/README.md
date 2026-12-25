@@ -237,6 +237,7 @@ reaches that address is in `test/e2e/testlab/houses.py`.
 | `old` | Radarr 4, Sonarr 3, qBittorrent 4, Jellyfin 10.10, Overseerr 1.35 and an Unraid API of 4.10, each the last of its line, set up and lived in | `old_versions.py` |
 | `homelab` | Proxmox VE 9.3 with six guests, a Docker host under Portainer, Dockhand, Komodo and Arcane (3 and 2.17), and Deluge with a torrent in each state | `homelab.py` |
 | `hoard` | 5,000 movies, 800 series and 48,000 episodes, 454 torrents, names in fourteen languages, on today's releases | `hoard.py`, which writes the library into the two databases |
+| `double` | Two Radarr, two Sonarr, one SABnzbd for the four and one Plex, with titles that are on both sides in another state | `double.py`, with an indexer, a news server and two Plex catalogues of the house's own in `double_feed.py` |
 
 `--house old e2e` asks each of them everything the app's screens ask, with the
 methods that throw: an answer the app cannot read fails instead of reading as an
@@ -261,6 +262,14 @@ a long list is read to its end, a name comes back as it was written, and of
 hundreds of downloads only those that need a hand are a fault. It prints how long
 each read took.
 
+`double` is about two of the same service. Each pair numbers its rows from 1, so
+the same number is another title on the other server, and so are its profile, its
+folder and its tag: whatever takes one for the other reads the wrong title or
+writes to the wrong server. `--house double e2e` reads every write back on both.
+Its Plex belongs to nobody, and Plex gives no metadata to such a server: two
+metadata providers in the house say which title is which, one of them for the
+anime alone, as whoever keeps it apart has it.
+
 A new house is an entry in `houses.py`, a Compose file in `testlab/compose/` that
 extends the big house's services, and a script with a `--check` that says what
 the house is. `testlab.py --house <name> build-house` makes it on the lab's
@@ -268,9 +277,9 @@ machine.
 
 ## Personas
 
-A profile (P1 to P10, `OLD`, `LAB`, `HOARD`) says what the app is connected to. A
-persona says who is holding it: what they want, what they were given, and what
-they do not know.
+A profile (P1 to P10, `OLD`, `LAB`, `HOARD`, `DOUBLE`) says what the app is
+connected to. A persona says who is holding it: what they want, what they were
+given, and what they do not know.
 Their cards are in `test/e2e/testlab/personas/`.
 
 ~~~bash

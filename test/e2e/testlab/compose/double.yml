@@ -1,0 +1,114 @@
+# The house with two of each: one Radarr for the family's television and one for
+# the projector, one Sonarr for the series and one for the anime, a SABnzbd that
+# downloads for all four, and a Plex with a library for each folder.
+#
+# Like every small house it is one machine: see compose/first-day.yml and
+# test/e2e/testlab/houses.py. The versions are the big house's own.
+services:
+  house:
+    image: caddy:2-alpine@sha256:24ec7b05bc532c7bb57f727030c5056e257ff7138b4b50460306819ff79362bd
+    entrypoint: [sleep, infinity]
+    init: true
+    networks:
+      home:
+        ipv4_address: 10.87.1.10
+
+  radarr:
+    extends:
+      file: ../../../../docker-compose.testlab.yml
+      service: radarr
+    profiles: !reset []
+    ports: !reset []
+    network_mode: service:house
+    healthcheck:
+      test: [CMD-SHELL, "curl -fsS http://127.0.0.1:7878/ping >/dev/null || exit 1"]
+
+  radarr-4k:
+    extends:
+      file: ../../../../docker-compose.testlab.yml
+      service: radarr
+    profiles: !reset []
+    ports: !reset []
+    network_mode: service:house
+    environment:
+      RADARR__SERVER__PORT: 7879
+    volumes: !override
+      - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/radarr-4k:/config"
+      - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/media:/media"
+      - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/downloads:/downloads"
+    healthcheck:
+      test: [CMD-SHELL, "curl -fsS http://127.0.0.1:7879/ping >/dev/null || exit 1"]
+
+  sonarr:
+    extends:
+      file: ../../../../docker-compose.testlab.yml
+      service: sonarr
+    profiles: !reset []
+    ports: !reset []
+    network_mode: service:house
+    healthcheck:
+      test: [CMD-SHELL, "curl -fsS http://127.0.0.1:8989/ping >/dev/null || exit 1"]
+
+  sonarr-anime:
+    extends:
+      file: ../../../../docker-compose.testlab.yml
+      service: sonarr
+    profiles: !reset []
+    ports: !reset []
+    network_mode: service:house
+    environment:
+      SONARR__SERVER__PORT: 8990
+    volumes: !override
+      - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/sonarr-anime:/config"
+      - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/media:/media"
+      - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/downloads:/downloads"
+    healthcheck:
+      test: [CMD-SHELL, "curl -fsS http://127.0.0.1:8990/ping >/dev/null || exit 1"]
+
+  sabnzbd:
+    extends:
+      file: ../../../../docker-compose.testlab.yml
+      service: sabnzbd
+    profiles: !reset []
+    ports: !reset []
+    extra_hosts: !reset []
+    network_mode: service:house
+
+  plex:
+    extends:
+      file: ../../../../docker-compose.testlab.yml
+      service: plex
+    profiles: !reset []
+    ports: !reset []
+    network_mode: service:house
+
+  feed:
+    # What the house has outside: the news server SABnzbd downloads from, the
+    # indexer the arrs search, and the catalogue Plex reads (double_feed.py).
+    # SABnzbd's image, for the Python it carries.
+    image: lscr.io/linuxserver/sabnzbd@sha256:361b58afad0cd626c467b70ee96380e8d06b7770146d5013271245fa3cc9590a
+    network_mode: service:house
+    init: true
+    entrypoint: [python3, -B, /lab/double_feed.py, --state-dir, /state]
+    environment:
+      # The seed asks from outside whether it is up.
+      CUPOLA_TESTLAB_BIND: 0.0.0.0
+    volumes:
+      - ../:/lab:ro
+      - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/feed:/state"
+    healthcheck:
+      # Until the seed has written what it serves, it only waits.
+      test:
+        - CMD-SHELL
+        - "test ! -f /state/usenet/manifest.json || curl -fsS http://127.0.0.1:1120/health >/dev/null"
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+networks:
+  home:
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: nat-unprotected
+    ipam:
+      config:
+        - subnet: 10.87.1.0/24
