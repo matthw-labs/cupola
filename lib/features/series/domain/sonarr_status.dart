@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cupola/core/status/arr_queue_snapshot.dart';
 import 'package:cupola/features/series/domain/models/sonarr_episode.dart';
 import 'package:cupola/features/series/domain/models/sonarr_series.dart';
@@ -84,3 +86,15 @@ MediaAvailability sonarrEpisodeAvailability(
 
   return MediaAvailability.missing;
 }
+
+/// How many episodes of [series] are missing as Sonarr's own Wanted counts them:
+/// aired, monitored, and of a series that is monitored too. The episodes of one
+/// that is not keep their own mark, and Sonarr looks for none of them.
+int sonarrMissingEpisodes(Iterable<SonarrSeries> series) => series
+    .where((show) => show.monitored)
+    .fold(
+      0,
+      (missing, show) =>
+          missing +
+          math.max(0, (show.episodeCount ?? 0) - (show.episodeFileCount ?? 0)),
+    );

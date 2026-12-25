@@ -56,6 +56,9 @@
 - **Sonarr's Wanted opens a long backlog.** Twenty thousand missing episodes took twenty
   seconds and stopped at 12,500; now they are all there in a few. Two series of the same
   name are two rows.
+- **Missing is the number Radarr and Sonarr give.** The figure over the library also
+  counted movies with no year yet and the episodes of series you do not monitor. It is
+  the number of their own Wanted now.
 - **qBittorrent 5.2 and later** say a wrong password the way they refuse an address, and
   Cupola blamed the address. It now tells the two apart and names the password.
 - **Dockge with agents** lists only the stacks of the instance you are looking at. The

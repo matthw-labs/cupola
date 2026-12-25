@@ -30,9 +30,11 @@ import 'package:cupola/features/discover/domain/models/seerr_request.dart';
 import 'package:cupola/features/discover/presentation/discover_provider.dart';
 import 'package:cupola/core/capability/role_gate_provider.dart';
 import 'package:cupola/features/movies/domain/models/radarr_movie.dart';
+import 'package:cupola/features/movies/domain/radarr_status.dart';
 import 'package:cupola/features/music/data/lidarr_service.dart';
 import 'package:cupola/features/music/domain/models/lidarr_artist.dart';
 import 'package:cupola/features/series/domain/models/sonarr_series.dart';
+import 'package:cupola/features/series/domain/sonarr_status.dart';
 import 'package:cupola/features/jellyfin/domain/models/jellyfin_models.dart';
 import 'package:cupola/features/emby/presentation/emby_provider.dart';
 import 'package:cupola/features/jellyfin/presentation/jellyfin_provider.dart';
@@ -910,7 +912,7 @@ List<ServiceKpi> _radarrKpisFrom(
 }) {
   final queued = queue.entriesById.length;
   final monitored = movies?.where((m) => m.monitored).length;
-  final missing = movies?.where((m) => m.monitored && !m.hasFile).length;
+  final missing = movies == null ? null : radarrMissingCount(movies);
   // Films by TMDB id, so a fold across an HD and a 4K Radarr counts a film
   // both hold once. Missing stays a count of files to fetch, which sums.
   Set<Object>? films(bool Function(RadarrMovie movie) where) => movies == null
@@ -1015,7 +1017,7 @@ List<ServiceKpi> _sonarrKpisFrom(
     epHave += _statInt(s.statistics, 'episodeFileCount');
     epTotal += _statInt(s.statistics, 'episodeCount');
   }
-  final missing = (epTotal - epHave).clamp(0, epTotal);
+  final missing = sonarrMissingEpisodes(series ?? const []);
   final answered = series != null;
   final queued = queue.entriesById.length;
   // Series by TVDB id, so two Sonarr holding one series count it once. The
