@@ -314,11 +314,21 @@ class PveClient {
     final answer = await _send(
       'POST',
       '/nodes/$node/storage/${pveSegment(storage)}/upload',
-      // Proxmox reads the fields as they come and wants the file last.
-      form: FormData.fromMap({
-        'content': content,
-        'filename': MultipartFile.fromStream(open, length, filename: fileName),
-      }),
+      // Proxmox reads the fields as they come and wants the file last. It
+      // looks for `Content-Disposition` with its capitals, and to anything
+      // else it answers `upload failed`.
+      form: FormData.fromMap(
+        {
+          'content': content,
+          'filename': MultipartFile.fromStream(
+            open,
+            length,
+            filename: fileName,
+          ),
+        },
+        ListFormat.multi,
+        true,
+      ),
       receiveTimeout: const Duration(minutes: 10),
       cancelToken: cancelToken,
       onSendProgress: onProgress,

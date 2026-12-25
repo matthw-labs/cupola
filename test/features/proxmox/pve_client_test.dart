@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -65,6 +67,31 @@ void main() {
       expect(
         wire.lastRequest.uri.toString(),
         'https://pve:8006/api2/json/version',
+      );
+    });
+
+    test('a file, with the headers Proxmox looks for', () async {
+      // It matches the header's name letter by letter, and to Dio's own
+      // `content-disposition` it answered 500, `upload failed`.
+      final sent = <int>[];
+      final pve = client([data(null)]);
+      pve.dio.httpClientAdapter = _Body(wire, sent);
+      await pve.upload(
+        node: 'pve',
+        storage: 'local',
+        content: 'iso',
+        fileName: 'a.iso',
+        length: 4,
+        open: () => Stream.value(utf8.encode('disc')),
+      );
+      final body = utf8.decode(sent);
+      const disposition = 'Content-Disposition: form-data; name=';
+      expect(body, contains('$disposition"content"\r\n'));
+      expect(body, contains('$disposition"filename"; filename="a.iso"\r\n'));
+      expect(
+        body.indexOf('"content"'),
+        lessThan(body.indexOf('"filename"')),
+        reason: 'the file goes last',
       );
     });
 
@@ -350,4 +377,27 @@ class _Unanswered extends PveClient {
   @override
   Future<WebSocket> dial(Uri address, HttpClient client) =>
       throw failure(address);
+}
+
+/// Keeps the bytes of a request, and lets [_next] answer it.
+class _Body implements HttpClientAdapter {
+  _Body(this._next, this._sent);
+
+  final HttpClientAdapter _next;
+  final List<int> _sent;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    await for (final part in requestStream ?? const Stream<Uint8List>.empty()) {
+      _sent.addAll(part);
+    }
+    return _next.fetch(options, null, cancelFuture);
+  }
+
+  @override
+  void close({bool force = false}) => _next.close(force: force);
 }
