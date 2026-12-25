@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tracearr in the testlab: its two servers, its rule, and what it sees.
 
-The lab's Tracearr (3.1.4, one container with TimescaleDB and Redis inside)
+The lab's Tracearr (one container with TimescaleDB and Redis inside)
 comes out of `tracearr_first_run.py` with an owner and a public key. This
 module brings the rest of the monitor the flow catalogue reads, idempotently:
 

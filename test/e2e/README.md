@@ -232,7 +232,7 @@ reaches that address is in `test/e2e/testlab/houses.py`.
 
 | House | What it is | Made by |
 |---|---|---|
-| `big` | the whole lab, seeded | `bootstrap.sh` |
+| `big` | the whole lab, seeded, on the releases people run today: when its images fall behind, they move forward together | `bootstrap.sh` |
 | `first-day` | Radarr, Sonarr and Seerr as their images start: no folder, no indexer, no client, no media server, keys nobody chose | `first_day.py`, which only reads the keys |
 | `old` | Radarr 4, Sonarr 3, qBittorrent 4, Jellyfin 10.10, Overseerr 1.35 and an Unraid API of 4.10, each the last of its line, set up and lived in | `old_versions.py` |
 | `homelab` | Proxmox VE 9.3 with six guests, a Docker host under Portainer, Dockhand, Komodo and Arcane (3 and 2.17), and Deluge with a torrent in each state | `homelab.py` |
@@ -602,7 +602,7 @@ wrapper picks a server's own by the words its test names carry.
 
 ## Tracearr
 
-Tracearr is the real image, `ghcr.io/connorgallopo/tracearr:supervised-3.1.4`
+Tracearr is the real image, `ghcr.io/connorgallopo/tracearr` (`supervised`),
 pinned by digest: one container that holds TimescaleDB, Redis and the server, so
 it asks for 512 MB of shared memory, 65536 open files and a 3 GB ceiling (below
 it the kernel kills it). It starts slowly, about a minute: `/health` answers 200
@@ -935,8 +935,8 @@ surprise in the lab.
 
 ## A household member's own Seerr account
 
-test/e2e/testlab_requester_e2e_test.dart signs in to the lab's Seerr (3.4.1,
-set up on the lab's Jellyfin 12.1) the way a household member does, through
+test/e2e/testlab_requester_e2e_test.dart signs in to the lab's Seerr (set
+up on the lab's Jellyfin) the way a household member does, through
 Cupola's own code: `SeerrAuthService` for the sign-in, `seerrClientFor` for
 the session cookie and the CSRF token, `SeerrAccounts` and the providers for
 the account the connection keeps. The offline suite proves the same paths

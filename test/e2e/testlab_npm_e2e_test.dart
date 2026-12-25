@@ -67,10 +67,9 @@ void main() {
     final info = await admin!.serverInfo();
     expect(info.isHealthy, isTrue, reason: 'NPM is not answering');
     expect(info.version, lab.serverVersion);
-    // 2.12.3 still ships the seeded default administrator, which is the
-    // credential the lab's bootstrap sets. Naming it keeps a future image bump
-    // from silently changing what this file reads.
-    expect(info.hasDefaultAdminRisk, isTrue);
+    // Nobody ships the default administrator since 2.13, so the app has nothing
+    // to warn about, although the lab gives its own the same address.
+    expect(info.hasDefaultAdminRisk, isFalse);
   });
 
   tearDownAll(() async {

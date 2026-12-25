@@ -27,8 +27,8 @@ x-healthcheck-pace: &healthcheck-pace
 
 services:
   seerr:
-    # Seerr v3.4.1, linux/arm64 manifest pinned for a reproducible lab.
-    image: ghcr.io/seerr-team/seerr@sha256:f4768de5f616248d723e05891f3345a1402123775d03bf0890dbfedc0831bda1
+    # Seerr 3.5.2.
+    image: ghcr.io/seerr-team/seerr@sha256:aadee014b40e28cf9aa4928bc9d1183a6eb08f8c44d543cddc9efdcb16549be2
     profiles: [core, media]
     environment:
       TZ: ${TZ:-Europe/Rome}
@@ -45,7 +45,7 @@ services:
     # its own port and its own disposable state. Its admin is a Jellyfin user
     # of this lab, and the operator holds a local account on it that may only
     # request. test/e2e/testlab/seerr_sara.py sets it up and seeds it.
-    image: ghcr.io/seerr-team/seerr@sha256:f4768de5f616248d723e05891f3345a1402123775d03bf0890dbfedc0831bda1
+    image: ghcr.io/seerr-team/seerr@sha256:aadee014b40e28cf9aa4928bc9d1183a6eb08f8c44d543cddc9efdcb16549be2
     profiles: [core]
     environment:
       TZ: ${TZ:-Europe/Rome}
@@ -58,8 +58,8 @@ services:
       <<: *healthcheck-pace
 
   radarr:
-    # Radarr 5.27.5.10198-ls285.
-    image: lscr.io/linuxserver/radarr@sha256:af03fa6a993ee7efb65f6121ebd8c89de4a47aa1181cec03832e292a1446111f
+    # Radarr 7.1.2.11103-ls332.
+    image: lscr.io/linuxserver/radarr@sha256:70ac2568d013c5dbdd19c4d44096aa21bf6bd4f72df1c0acbb5a032074b3ca3d
     profiles: [core, media]
     environment: &linuxserver-env
       PUID: 1000
@@ -76,8 +76,8 @@ services:
       <<: *healthcheck-pace
 
   sonarr:
-    # Sonarr 4.0.15.2941-ls296.
-    image: lscr.io/linuxserver/sonarr@sha256:fbe67c25693dc5f3de220c5691f374576ae265df782c16918cc071b630490bd7
+    # Sonarr 4.0.20.3014-ls10.
+    image: lscr.io/linuxserver/sonarr@sha256:cc6192b35a9e29b784f7ea5f5d0aed048efbecc31289283c502814c51cb56ec7
     profiles: [core, media]
     environment: *linuxserver-env
     ports:
@@ -91,8 +91,8 @@ services:
       <<: *healthcheck-pace
 
   lidarr:
-    # Lidarr 3.1.0.4875-ls41.
-    image: lscr.io/linuxserver/lidarr@sha256:8ab0fd370b604ae034d9a9c261a9d8d873bece33d9736852e7ce4f3566e4a35d
+    # Lidarr 3.1.6.5079-ls54.
+    image: lscr.io/linuxserver/lidarr@sha256:a41dc107e2ef71a8f6dd4dffb0e3d996dbdf1861203198f59b8a522953d1e77d
     profiles: [core, media]
     environment: *linuxserver-env
     ports:
@@ -121,8 +121,8 @@ services:
       <<: *healthcheck-pace
 
   prowlarr:
-    # Prowlarr 2.3.0.5236-ls140.
-    image: lscr.io/linuxserver/prowlarr@sha256:e50f3b188a7d1771b61f395c4203e35476bd3047683508740305e830e15bacf7
+    # Prowlarr 3.2.1.5871-ls174.
+    image: lscr.io/linuxserver/prowlarr@sha256:e89b1e7cabe90c1764742170febaaf01bb8feb2e59c1bbcdb76a3db20fd33c3f
     profiles: [core, downloads]
     environment: *linuxserver-env
     ports:
@@ -134,8 +134,8 @@ services:
       <<: *healthcheck-pace
 
   bazarr:
-    # Bazarr 1.5.2-ls318.
-    image: lscr.io/linuxserver/bazarr@sha256:e1f05f60dada5f7bc83c52037e222a34c26ad04339c22ea685de680ddcd58487
+    # Bazarr 1.6.3-ls378.
+    image: lscr.io/linuxserver/bazarr@sha256:80949d78aac6b9b1fb7a242b480e74b0370a80be966fc14bdd2133ecd93098fa
     profiles: [core, media]
     environment: *linuxserver-env
     ports:
@@ -149,8 +149,8 @@ services:
       <<: *healthcheck-pace
 
   qbittorrent:
-    # qBittorrent 5.1.2-r4-ls426.
-    image: lscr.io/linuxserver/qbittorrent@sha256:7034f73a3c6fa4ea40fd67df462939d1665d765231b572523921c98c2db5362e
+    # qBittorrent 5.3.1_v2.1.3-ls495.
+    image: lscr.io/linuxserver/qbittorrent@sha256:af8cc154ff9011302b023e3e9b62366e6c5abaadacb9cbb18b8c346a2802835e
     profiles: [core, downloads]
     depends_on:
       testlab-indexer:
@@ -173,7 +173,7 @@ services:
   qbittorrent-seed:
     # The local seeder. Its data lives outside the app client's downloads, so
     # the app's qBittorrent really fetches the release over BitTorrent.
-    image: lscr.io/linuxserver/qbittorrent@sha256:7034f73a3c6fa4ea40fd67df462939d1665d765231b572523921c98c2db5362e
+    image: lscr.io/linuxserver/qbittorrent@sha256:af8cc154ff9011302b023e3e9b62366e6c5abaadacb9cbb18b8c346a2802835e
     profiles: [core, downloads]
     environment:
       <<: *linuxserver-env
@@ -193,8 +193,8 @@ services:
       <<: *healthcheck-pace
 
   transmission:
-    # Transmission 4.1.3-r0-ls362.
-    image: lscr.io/linuxserver/transmission@sha256:1a12fef3c89eca48b7be9e7d36b17b4eb4e1bcf5e1ee7fbf372e3a38b562939d
+    # Transmission 4.1.5-r0-ls377.
+    image: lscr.io/linuxserver/transmission@sha256:4b6f09cc5c6664182f957b8fa2096e80e56f53cc9fde2da6ea2ea10a848fd582
     profiles: [core, downloads]
     environment:
       <<: *linuxserver-env
@@ -212,8 +212,8 @@ services:
       <<: *healthcheck-pace
 
   sabnzbd:
-    # SABnzbd 5.1.3-ls273.
-    image: lscr.io/linuxserver/sabnzbd@sha256:948ea3dc45d68943ec14b33ba37ffa1488da3e9837bf3ca0f75621e971614d85
+    # SABnzbd 5.2.0-ls289.
+    image: lscr.io/linuxserver/sabnzbd@sha256:361b58afad0cd626c467b70ee96380e8d06b7770146d5013271245fa3cc9590a
     profiles: [core, downloads]
     environment: *linuxserver-env
     # The lab's Usenet server is a process beside the containers, not one of
@@ -230,8 +230,8 @@ services:
       <<: *healthcheck-pace
 
   nzbget:
-    # NZBGet v26.3-ls263.
-    image: lscr.io/linuxserver/nzbget@sha256:24951ff9689ddbc0843e309ed16db74409a077541a8aeaecca606ae3565768f2
+    # NZBGet v26.3-ls277.
+    image: lscr.io/linuxserver/nzbget@sha256:e9e77ee1f651ed67d1b05dac6dbbac0e07ef59d0fde0a18b82f11ca5475bcd47
     profiles: [core, downloads]
     environment:
       <<: *linuxserver-env
@@ -251,8 +251,8 @@ services:
       <<: *healthcheck-pace
 
   jellyfin:
-    # Jellyfin 12.1ubu2604-ls50 (server 12.1.0).
-    image: lscr.io/linuxserver/jellyfin@sha256:51252e7a416e703cdc3cd91e8a54673a2430cc80409be8a38abe511411577b95
+    # Jellyfin 12.4ubu2604-ls65.
+    image: lscr.io/linuxserver/jellyfin@sha256:fde80fd0b765cc26d60ae1d61ad33c486c04c76a2f1bce0eb9abacd1febf4448
     profiles: [core, media]
     environment: *linuxserver-env
     ports:
@@ -265,12 +265,12 @@ services:
       <<: *healthcheck-pace
 
   emby:
-    # Emby Server 4.10.2.0, the free edition: nothing the app calls asks for
+    # Emby Server 4.10.3.0, the free edition: nothing the app calls asks for
     # Premiere. The tag and the index digest are what `emby/embyserver:latest`
-    # was on 2026-11-06, linux/arm64 included. Emby's own image reads UID, GID
+    # was on 2026-12-24, linux/arm64 included. Emby's own image reads UID, GID
     # and GIDLIST (the linuxserver PUID/PGID of the others means nothing to it).
     # It listens on 8096 like Jellyfin, so the host publishes it on 8097.
-    image: emby/embyserver:4.10.2.0@sha256:7082c63b10a2fcb3805a7eaebba407d5723bc57c085c9f0b29b7d0a702765cc1
+    image: emby/embyserver:4.10.3.0@sha256:b5c1a00316672f54d91fbc96b8e5376d6a06590ddf728fcb7dd59976bbf8bab5
     profiles: [core, media]
     environment:
       UID: 1000
@@ -288,14 +288,14 @@ services:
       <<: *healthcheck-pace
 
   tracearr:
-    # Tracearr 3.1.4, the `supervised` image: TimescaleDB, Redis and the server in
+    # Tracearr 3.4.0, the `supervised` image: TimescaleDB, Redis and the server in
     # one container, which is what makes it one service of the lab and not three.
-    # The tag and the index digest are what `supervised-3.1.4` was on 2026-11-07,
+    # The tag and the index digest are what `supervised-3.4.0` was on 2026-12-24,
     # linux/arm64 included (the `supervised` tag moves with every release).
     # It watches the lab's Jellyfin and Emby by their service names, on this
     # network (see test/e2e/testlab/tracearr_lab.py), and publishes 3010 on the
     # host because 3000 is the port every dev server reaches for first.
-    image: ghcr.io/connorgallopo/tracearr:supervised-3.1.4@sha256:2ff287bba0adea6d09cfc83aa7dbb8e258c9417dd99c813e595f401875a86640
+    image: ghcr.io/connorgallopo/tracearr:supervised-3.4.0@sha256:e9dd7b0c336fb4c3a159b7e89304aba23690d2d8906fb0c591513fe03ebc0743
     profiles: [core, media]
     # What the image asks for: shared memory for PostgreSQL, the file
     # descriptors TimescaleDB's chunks need, and a 3 GB ceiling under which
@@ -327,8 +327,8 @@ services:
       <<: *healthcheck-pace
 
   plex:
-    # Plex 1.43.4.10903-e5521bd8c-ls324.
-    image: lscr.io/linuxserver/plex@sha256:1f6f97d76e7bdb013789e94c838f2d9133b01ee4b2d4194148e492c4e4f12d90
+    # Plex 1.43.6.11212-fa660d0cd-ls339.
+    image: lscr.io/linuxserver/plex@sha256:67a0607a3f48c68bc88d6be7973b23cda4ee83abea72b62e9a234c9e14d6b0df
     profiles: [core, media]
     environment:
       <<: *linuxserver-env
@@ -388,12 +388,17 @@ services:
       <<: *healthcheck-pace
 
   nginx-proxy-manager:
-    # Nginx Proxy Manager 2.12.3.
-    image: jc21/nginx-proxy-manager@sha256:e5eecad9bf040f1e7ddc9db6bbc812d690503aa119005e3aa0c24803746b49ea
+    # Nginx Proxy Manager 2.17.1.
+    image: jc21/nginx-proxy-manager@sha256:d2af7b6fd844a03d20a4db93d0ec78391d66a87d71682ea84865bbb2493ad7de
     profiles: [core, infra]
     environment:
       TZ: ${TZ:-Europe/Rome}
       DISABLE_IPV6: "true"
+      # Since 2.13 NPM starts with nobody in it and waits for its first setup.
+      # These make the administrator the image used to come with, the one
+      # bootstrap.sh writes in credentials.env.
+      INITIAL_ADMIN_EMAIL: admin@example.com
+      INITIAL_ADMIN_PASSWORD: changeme
     ports:
       - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:8181:81"
       - "${CUPOLA_TESTLAB_BIND:-127.0.0.1}:8088:80"

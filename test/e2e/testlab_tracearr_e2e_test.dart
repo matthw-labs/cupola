@@ -19,7 +19,7 @@ import '../test_helpers/testlab_host.dart';
 /// its public key, the two servers it watches, and what it makes of two
 /// playbacks at once on the lab's Emby.
 ///
-/// The lab's Tracearr (3.1.4, TimescaleDB and Redis in the one container) comes
+/// The lab's Tracearr (TimescaleDB and Redis in the one container) comes
 /// out of the bootstrap with an owner, the `trr_pub_` key the app holds, the
 /// lab's Jellyfin and Emby connected, and the rule `Too many streams at once`
 /// with one stream allowed (`tracearr_first_run.py`, `tracearr_lab.py`). The

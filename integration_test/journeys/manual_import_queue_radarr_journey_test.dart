@@ -117,7 +117,8 @@ void main() {
         );
       }
       expect(after.quality, 'WEBDL-480p', reason: 'Radarr kept the 1080p');
-      expect(after.path, contains('480p'));
+      // Radarr 7 files it under the release's name, an older one under its own.
+      expect(after.path, isNot(before.path));
     },
     timeout: const Timeout(Duration(minutes: 15)),
   );

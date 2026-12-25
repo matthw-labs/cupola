@@ -756,9 +756,10 @@ class World:
         self.ok(status, body, f"deleting request {request_id}")
 
     def set_request_status(self, request_id: int, status_code: int) -> None:
-        # Seerr's route takes `approve` and `decline` only: a request cannot be
-        # put back to waiting, and a completed one is not a status at all (it
-        # is what an approval becomes once the title is already on the server).
+        # Seerr's route takes `approve` and `decline` only, and only of a request
+        # that waits: none can be put back to waiting, and a completed one is not
+        # a status at all (it is what an approval becomes once the title is
+        # already on the server).
         action = "decline" if status_code == DECLINED else "approve"
         status, body = self.call(
             f"/request/{request_id}/{action}", method="POST"
@@ -888,16 +889,23 @@ class World:
             row = self.request_by_id(request_id)
         current = int(row.get("status") or 0)
         if current != spec["wanted"]:
-            if spec["wanted"] == PENDING:
-                # Seerr takes no `pending` transition back: a request that was
-                # approved or failed is withdrawn, and a new one is made, which
-                # is the only way a request waits again.
+            # An approved request is on its way: to being completed, or to
+            # failing when Radarr answers no. Any other that has been answered
+            # stays answered: Seerr approves and declines only what waits, and
+            # takes nothing back to waiting. It is withdrawn, and a new one is
+            # made.
+            on_its_way = current == APPROVED and spec["wanted"] in (
+                COMPLETED,
+                FAILED,
+            )
+            if current != PENDING and not on_its_way:
                 self.delete_request(request_id)
                 row = self.create_request(spec)
                 request_id = int(row["id"])
                 current = int(row.get("status") or 0)
-            else:
-                self.set_request_status(request_id, spec["wanted"])
+            if current != spec["wanted"]:
+                if current == PENDING:
+                    self.set_request_status(request_id, spec["wanted"])
                 if spec["wanted"] == COMPLETED:
                     self.show_the_file(spec["tmdbId"])
                 row = self.wait_request(request_id, spec["wanted"])
