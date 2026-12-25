@@ -668,6 +668,27 @@ void main() {
       expect(log.first.text, 'dh line 3');
       expect(log.every((line) => line.timestamp != null), isTrue);
     });
+
+    test('puts what went wrong back where it happened in the log', () async {
+      // As the testlab's Dockhand 1.0.62 sent it: the output, then the errors.
+      final server = _Server({
+        'GET /api/containers/c0ffee/logs': {
+          'logs':
+              '2026-12-24T23:48:01.365784000Z request 1\n'
+              '2026-12-24T23:48:11.369019000Z request 2\n'
+              '2026-12-24T23:48:06.365968000Z WARN slow answer\n',
+        },
+      });
+
+      final log = await _dockhand(
+        server,
+      ).getLog('1', (id: 'c0ffee', name: 'media-web-1'));
+
+      expect(
+        [for (final line in log) line.text],
+        ['request 1', 'WARN slow answer', 'request 2'],
+      );
+    });
   });
 
   group('Komodo', () {
@@ -1266,6 +1287,37 @@ void main() {
           accessHeaders: const {'CF-Access-Client-Id': 'gate'},
         ),
       );
+
+      test('reads the time of an error, which Arcane marks', () async {
+        // As the testlab's Arcane 2.17.3 sent it: the output, then the errors.
+        final (server, _) = await logServer((request) async {
+          final socket = await WebSocketTransformer.upgrade(request);
+          socket
+            ..add('2026-12-24T23:53:01.267566687Z request 6')
+            ..add('2026-12-24T23:53:11.270934770Z request 8')
+            ..add('[STDERR] 2026-12-24T23:53:06.269631705Z WARN slow answer')
+            ..add('[STDERR] of the application');
+          await socket.close();
+        });
+
+        final log = await clientOf(
+          server,
+        ).getLog('0', (id: 'c0ffee', name: 'media-web-1'));
+
+        expect(
+          [for (final line in log) line.text],
+          [
+            'request 6',
+            'WARN slow answer',
+            '[STDERR] of the application',
+            'request 8',
+          ],
+        );
+        expect(
+          log[1].timestamp,
+          DateTime.utc(2026, 12, 24, 23, 53, 6, 269, 631),
+        );
+      });
 
       test(
         'arrives over a socket that carries the key and the access',

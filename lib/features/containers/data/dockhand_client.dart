@@ -191,7 +191,11 @@ class DockhandClient implements ContainerManagerClient {
       '/api/containers/${container.id}/logs',
       queryParameters: {'env': hostId, 'tail': lines},
     );
-    return logLinesOf(mapOrNull(response.data)?['logs']?.toString() ?? '');
+    // It writes the two streams one after the other: without their order, what
+    // went wrong would read as the last thing that happened.
+    return inWrittenOrder(
+      logLinesOf(mapOrNull(response.data)?['logs']?.toString() ?? ''),
+    );
   }
 
   static bool _isManager(String image) => runsImage(image, _ownImages);

@@ -64,6 +64,26 @@ List<LogLine> logLinesOf(String text) {
   return [for (final line in lines) LogLine.stamped(line)];
 }
 
+/// A log whose two streams came one after the other, back in the order they
+/// were written, which their times say. Lines of the same instant keep the
+/// order they came in, and one with no time stays after the line above it.
+List<LogLine> inWrittenOrder(List<LogLine> lines) {
+  DateTime? last;
+  final timed = [
+    for (final (index, line) in lines.indexed)
+      (index: index, at: last = line.timestamp ?? last, line: line),
+  ];
+  timed.sort((a, b) {
+    final (first, second) = (a.at, b.at);
+    if (first == null || second == null) {
+      return first == second ? a.index - b.index : (first == null ? -1 : 1);
+    }
+    final order = first.compareTo(second);
+    return order != 0 ? order : a.index - b.index;
+  });
+  return [for (final entry in timed) entry.line];
+}
+
 /// Reads a log as Docker's API sends it: frames of an eight-byte header (the
 /// stream, three zeros, the length of what follows) and then the text, with
 /// stdout and stderr interleaved in the order they were written.

@@ -334,12 +334,16 @@ class ArcaneClient implements ContainerManagerClient {
           _logQuietAfter,
           onTimeout: (sink) => sink.close(),
         )) {
-          if (frame is String) text.addAll(logLinesOf(frame));
+          if (frame is String) {
+            text.addAll(logLinesOf(frame.replaceAll(_errorMark, '')));
+          }
         }
       } finally {
         unawaited(socket.close().catchError((Object _) => null));
       }
-      return text.length <= lines ? text : text.sublist(text.length - lines);
+      // 2.x sends one stream and then the other.
+      final log = inWrittenOrder(text);
+      return log.length <= lines ? log : log.sublist(log.length - lines);
     } on WebSocketException catch (error) {
       final status = error.httpStatusCode;
       throw ArcaneLogUnavailable(
@@ -366,6 +370,13 @@ const Duration _logConnectTimeout = Duration(seconds: 10);
 /// How long the log may say nothing before it is taken as ended. Lines arrive
 /// together, so a pause this long is a container with nothing more to say.
 const Duration _logQuietAfter = Duration(seconds: 3);
+
+/// What Arcane puts before the time of a line from the error stream. Left
+/// there, the time could not be read and the page would show both.
+final RegExp _errorMark = RegExp(
+  r'^\[STDERR\] (?=\d{4}-\d\d-\d\dT)',
+  multiLine: true,
+);
 
 /// Its own images, under both organisations it has shipped from, and the agent
 /// of a remote host.
