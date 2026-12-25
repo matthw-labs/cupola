@@ -1,10 +1,12 @@
-"""What a reset does with the disk no snapshot holds: Dockge's own Docker.
+"""What a reset does with what no snapshot holds: Dockge's own Docker, and sockets.
 
 Run with the others by `test/tool/testlab_address_guard_test.dart`.
 """
 
 from __future__ import annotations
 
+import os
+import socket
 import subprocess
 import tempfile
 import unittest
@@ -70,6 +72,20 @@ class Reset(unittest.TestCase):
     def test_a_house_left_down_is_emptied_all_the_same(self) -> None:
         testlab.reset(leave_down=True)
         self.assertEqual(self.seen, ["down", "rm lab_cupola-dind"])
+
+    def test_a_socket_or_a_pipe_left_behind_refuses_nothing(self) -> None:
+        service = self.state / "qbittorrent"
+        service.mkdir()
+        # A socket's whole path is short by rule, so it is made from its folder.
+        before = os.getcwd()
+        self.addCleanup(os.chdir, before)
+        os.chdir(service)
+        with socket.socket(socket.AF_UNIX) as left:
+            left.bind("ipc-socket")
+        os.mkfifo("pipe")
+        os.chdir(before)
+        testlab.reset()
+        self.assertEqual([path.name for path in self.state.iterdir()], ["seeded"])
 
     def test_a_disk_that_stays_is_said_and_the_lab_comes_back(self) -> None:
         self.refused = True
