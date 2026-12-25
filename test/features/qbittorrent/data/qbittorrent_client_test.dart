@@ -84,7 +84,7 @@ class _ScriptableAdapter implements HttpClientAdapter {
         ? (status == 200
               ? 'Ok.'
               : status == 204
-              ? '' // qBittorrent 5.1+ answers 204 with an empty body.
+              ? '' // qBittorrent 5.2+ answers 204 with an empty body.
               : 'Fails.')
         : 'v4.6.5';
     final bytes = utf8.encode(body);
@@ -127,11 +127,15 @@ class _LoginFailsAdapter implements HttpClientAdapter {
 /// A WebUI whose login answers [loginStatus] with [loginBody], and whose
 /// data endpoint answers [dataStatus]. Counts requests by path.
 class _LoginAdapter implements HttpClientAdapter {
-  _LoginAdapter({required this.loginStatus, this.loginBody = ''});
+  _LoginAdapter({
+    required this.loginStatus,
+    this.loginBody = '',
+    this.dataStatus = 200,
+  });
 
   int loginStatus;
   String loginBody;
-  int dataStatus = 200;
+  int dataStatus;
 
   /// When set, every request fails at the transport: the WebUI never saw it.
   bool unreachable = false;
@@ -299,7 +303,7 @@ void main() {
       c.close();
     });
 
-    test('returns true on 204 with empty body (qBittorrent 5.1+)', () async {
+    test('returns true on 204 with empty body (qBittorrent 5.2+)', () async {
       // Observed against qBittorrent v5.2.3: a successful login answers
       // 204 No Content and sets the SID cookie; there is no "Ok." body.
       final adapter = _ScriptableAdapter(script: [204]);
@@ -476,7 +480,7 @@ void main() {
       });
 
       test('401 stops before the data call', () async {
-        final adapter = _ScriptableAdapter(script: [401, 200, 200]);
+        final adapter = _ScriptableAdapter(script: [401, 401, 200]);
         final c = _client(adapter, user: 'admin', pw: 'wrong');
 
         await expectLater(
@@ -489,11 +493,13 @@ void main() {
             ),
           ),
         );
-        final dataCalls = adapter.requests
-            .where((r) => r.path == '/api/v2/app/version')
-            .toList();
-        expect(dataCalls, isEmpty, reason: 'no point asking after a 401');
-        expect(adapter.callIndex, 1, reason: 'one login attempt, then stop');
+        expect(
+          adapter.requests.map((r) => r.path),
+          ['/api/v2/auth/login', '/api/v2/app/version'],
+          reason:
+              'one login, one read to tell the address from the password, '
+              'then stop',
+        );
         c.close();
       });
     });
@@ -527,7 +533,7 @@ void main() {
   // behind a reverse proxy the banned address was everyone's.
   group('a refused sign-in is held', () {
     for (final (label, status, body) in const [
-      ('200 Fails. (qBittorrent 5.1+ and 5.0 and older)', 200, 'Fails.'),
+      ('200 Fails. (qBittorrent 5.1 and older)', 200, 'Fails.'),
     ]) {
       test('$label: the password is sent once, however often asked', () async {
         final adapter = _LoginAdapter(loginStatus: status, loginBody: body);
@@ -553,7 +559,7 @@ void main() {
     test(
       'a 401 is the address refused: held, named, and not the password',
       () async {
-        final adapter = _LoginAdapter(loginStatus: 401);
+        final adapter = _LoginAdapter(loginStatus: 401, dataStatus: 401);
         final c = _client(adapter, user: 'admin', pw: 'right');
         addTearDown(c.close);
 
@@ -576,9 +582,28 @@ void main() {
           );
         }
         expect(adapter.logins, 1, reason: 'the address is not asked again');
-        expect(adapter.dataCalls, 0);
+        expect(adapter.dataCalls, 1, reason: 'the read that named it, once');
       },
     );
+
+    // Measured on 5.3.1: a wrong password is a bare 401 there, and a read with
+    // no session is a 403 where the address is fine.
+    test('since 5.2 a 401 is the wrong password too, where the address '
+        'answers', () async {
+      final adapter = _LoginAdapter(
+        loginStatus: 401,
+        loginBody: 'Unauthorized',
+        dataStatus: 403,
+      );
+      final c = _client(adapter, user: 'admin', pw: 'wrong');
+      addTearDown(c.close);
+
+      for (var i = 0; i < 5; i++) {
+        await expectLater(c.getVersion(), _refusal('username or password'));
+      }
+      expect(adapter.logins, 1, reason: 'one failed attempt, not five');
+      expect(adapter.dataCalls, 1, reason: 'the read that named it, once');
+    });
 
     test('a ban is named, and not tried again', () async {
       final adapter = _LoginAdapter(

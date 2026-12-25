@@ -37,15 +37,15 @@ class QbittorrentException
 /// Why the WebUI refused to sign this client in, once it has said so in a way
 /// no retry can change. See [QbittorrentClient]'s `_refusal`.
 enum _LoginRefusal {
-  /// `200 Fails.`: wrong username or password. Measured on qBittorrent 5.1.2
-  /// (lab) with a wrong password; 5.0 and older answer `200 Fails.` too, per
-  /// qBittorrent's own history, not re-measured here.
+  /// Wrong username or password: `200 Fails.` until 5.1 (measured on 5.1.2),
+  /// and a bare `401` since 5.2 (measured on 5.3.1).
   credentials,
 
   /// `401` at the login route: the WebUI refused the address Cupola connects
   /// through (its host header check, or a reverse proxy's), before the password
   /// was looked at. Measured on qBittorrent 5.1.2 (lab) with the host header
-  /// check on, the password right, and a different port in the Host header.
+  /// check on, the password right, and a different port in the Host header;
+  /// on 5.3.1 the same, where every other request answers `401` as well.
   address,
 
   /// `403` on the login route, with qBittorrent's "banned" body: the WebUI has
@@ -296,6 +296,9 @@ class QbittorrentClient {
       // here too. A transport failure (no response at all) is not a refusal:
       // the WebUI never saw the attempt, so it counted nothing.
       _refusal = _refusalFrom(e.response?.statusCode, e.response?.data);
+      if (_refusal == _LoginRefusal.address && await _addressAccepted()) {
+        _refusal = _LoginRefusal.credentials;
+      }
     } catch (_) {
       _authenticated = false;
     }
@@ -320,10 +323,9 @@ class QbittorrentClient {
     }
   }
 
-  /// qBittorrent <= 5.0 answers `200 Ok.` on success and `200 Fails.` on bad
-  /// credentials; 5.1+ answers `204` with an empty body on success. A refused
-  /// address (host check) is a `401`, not a bad password. Accept any 2xx that
-  /// is not an explicit failure.
+  /// qBittorrent answers `200 Ok.` on success and `200 Fails.` on bad
+  /// credentials until 5.1, then `204` with an empty body and `401`. Accept any
+  /// 2xx that is not an explicit failure.
   static bool _isLoginSuccess(Response response) {
     final status = response.statusCode ?? 0;
     if (status < 200 || status >= 300) return false;
@@ -331,11 +333,34 @@ class QbittorrentClient {
     return body != 'fails.';
   }
 
-  /// Which refusal, if any, a login answer states unambiguously.
+  /// Whether the address behind a login's `401` is one qBittorrent answers at,
+  /// which leaves the password as what it refused.
   ///
-  /// * `200 Fails.`: wrong credentials (qB 5.1+ and ≤ 5.0).
+  /// Since 5.2 a wrong password is the same bare `401 Unauthorized` as an
+  /// address it does not serve. A read with no session tells them apart, on
+  /// every release: `401` again where the address is refused (the host and
+  /// origin checks run before anything else), `403` where only the session is
+  /// missing. It carries no credentials, so it counts towards no ban.
+  Future<bool> _addressAccepted() async {
+    try {
+      await _dio.get(
+        '/api/v2/app/version',
+        options: Options(extra: {'skipAuthRetry': true}),
+      );
+      return true;
+    } on DioException catch (e) {
+      return e.response?.statusCode == 403 && e.error is! AccessGatewayAnswer;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Which refusal, if any, a login answer states.
+  ///
+  /// * `200 Fails.`: wrong credentials, until 5.1.
   /// * `401`: the address was refused before the password was checked (the
-  ///   host header check, or a proxy); see [_LoginRefusal.address].
+  ///   host header check, or a proxy); see [_LoginRefusal.address]. Since 5.2
+  ///   wrong credentials too: [_addressAccepted] tells which.
   /// * `403`: qBittorrent's login route answers 403 for one reason only: the
   ///   address is banned (`isBanned()` runs before the credentials are even
   ///   read). The body is its translated "Your IP address has been banned…"
