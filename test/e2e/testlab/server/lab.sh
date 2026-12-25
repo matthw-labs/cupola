@@ -127,6 +127,19 @@ RULES
   printf 'The small houses answer at %s\n' "$address"
 }
 
+# A machine that is mostly off updates itself as soon as it is on, which is when
+# somebody is using the lab, and then restarts whatever ran on the old libraries:
+# a run lost the control plane halfway. The updates stay, and these two wait for
+# the next start of the machine, as Ubuntu already does with Docker.
+wait_to_restart() {
+  [[ -d /etc/needrestart/conf.d ]] || return 0
+  cat >/etc/needrestart/conf.d/cupola-testlab.conf <<'NEEDRESTART'
+# Written by the testlab (lab.sh install).
+$nrconf{override_rc}->{qr(^cupola-testlab)} = 0;
+$nrconf{override_rc}->{qr(^containerd)} = 0;
+NEEDRESTART
+}
+
 install_lab() {
   mkdir -p "$REPO" "$BASE/home"
   # A new package replaces the code and never the lab's state, which is under
@@ -165,6 +178,7 @@ TimeoutStopSec=400
 WantedBy=multi-user.target
 UNIT
   systemctl daemon-reload
+  wait_to_restart
   load_settings
   build_images
 }

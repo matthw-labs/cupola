@@ -129,7 +129,8 @@ and goes back to `golden` when the lease ends. `lease.py` holds the rules and
 A snapshot stops the containers, archives every bind-mounted state directory
 under `.ai/testlab/state`, starts them again, and leaves out only
 Dockge's disposable `docker:dind` store. A reset restores the archive, checks
-it byte for byte before starting anything, and brings the lab back. A full
+it byte for byte before starting anything, empties that store, so that no
+container outlives the stack it belongs to, and brings the lab back. A full
 round trip is under a minute on this Mac.
 
 ~~~bash

@@ -77,6 +77,11 @@ when this checkout holds none. Reading (`status`, `doctor`, `lease status`) asks
 nothing. The services cannot check a lease, so point an app at the lab only
 while you hold it.
 
+Ubuntu installs its security updates by itself, soon after the machine is on.
+`install` leaves that alone and only keeps it from restarting the lab and
+Docker's runtime under a run: they take the new libraries at the machine's next
+start. A lab that stays on for weeks wants a restart now and then.
+
 ## The small houses
 
 `build` also makes the small houses (`testlab.py houses` lists them; what they
