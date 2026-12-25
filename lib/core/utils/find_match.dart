@@ -5,6 +5,10 @@
 /// middle of one: `el` finds `Elephants Dream` and `Ella Fitzgerald`, `fitz`
 /// finds `Ella Fitzgerald`, and `phants` finds neither. Several words must each
 /// start some word of the name, in any order (`fitz ella`).
+///
+/// Japanese, Chinese and Thai put no space between their words, so a whole
+/// title reads as one: there a part is found wherever it is, and `図書館` finds
+/// `最後の図書館`.
 library;
 
 import 'dart:ui' show TextRange;
@@ -113,11 +117,29 @@ bool matchesFindQuery(String query, String text) {
 /// [matchesFindQuery] over words already split, for a list searched on every
 /// keystroke: the query is folded once and each name once.
 bool matchesFindWords(List<String> wanted, List<String> words) {
-  for (final prefix in wanted) {
-    if (!words.any((word) => word.startsWith(prefix))) return false;
+  for (final part in wanted) {
+    final anywhere = _unspaced.hasMatch(part);
+    if (!words.any(
+      (word) => anywhere ? word.contains(part) : word.startsWith(part),
+    )) {
+      return false;
+    }
   }
   return true;
 }
+
+/// A script that is written without spaces between its words.
+final RegExp _unspaced = RegExp(
+  r'[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}'
+  r'\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]',
+  unicode: true,
+);
+
+/// Where [part] opens a [folded] word, or -1: at its start, or anywhere in a
+/// script that is [_unspaced].
+int _openingOf(String part, String folded) => _unspaced.hasMatch(part)
+    ? folded.indexOf(part)
+    : (folded.startsWith(part) ? 0 : -1);
 
 /// The stretches of [text] that [query] matched, for a row that marks them:
 /// each word typed marks the start of the first word of [text] it opens
@@ -136,21 +158,25 @@ List<TextRange> findMarks(String query, String text) {
   final marks = <TextRange>[];
   for (final prefix in wanted) {
     final at = words.indexWhere(
-      (word) => !used.contains(word.start) && word.folded.startsWith(prefix),
+      (word) =>
+          !used.contains(word.start) && _openingOf(prefix, word.folded) >= 0,
     );
     // Two typed words that open the same single word mark it once.
     if (at < 0) continue;
     final word = words[at];
     used.add(word.start);
+    final from = _openingOf(prefix, word.folded);
     var consumed = 0;
+    var start = word.start;
     var end = word.start;
     final runes = text.substring(word.start, word.end).runes.iterator;
-    while (consumed < prefix.length && runes.moveNext()) {
+    while (consumed < from + prefix.length && runes.moveNext()) {
       final char = String.fromCharCode(runes.current);
       consumed += foldForFind(char).length;
       end += char.length;
+      if (consumed <= from) start = end;
     }
-    marks.add(TextRange(start: word.start, end: end));
+    marks.add(TextRange(start: start, end: end));
   }
   marks.sort((a, b) => a.start.compareTo(b.start));
   // Words typed one after the other read as one line: only a space or a

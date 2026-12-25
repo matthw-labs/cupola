@@ -59,6 +59,8 @@
 - **Missing is the number Radarr and Sonarr give.** The figure over the library also
   counted movies with no year yet and the episodes of series you do not monitor. It is
   the number of their own Wanted now.
+- **Finding a title in Japanese, Chinese or Thai** works from any part of it. Those
+  scripts put no space between words, and only the start of the title was found.
 - **qBittorrent 5.2 and later** say a wrong password the way they refuse an address, and
   Cupola blamed the address. It now tells the two apart and names the password.
 - **Dockge with agents** lists only the stacks of the instance you are looking at. The

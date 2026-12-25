@@ -61,6 +61,19 @@ void main() {
       expect(matchesFindQuery('(ann', 'Sintel (Anniversary Edition)'), isTrue);
     });
 
+    test('a part is found anywhere in a script with no spaces', () {
+      expect(matchesFindQuery('図書館', '最後の図書館'), isTrue);
+      expect(matchesFindQuery('最後', '最後の図書館'), isTrue);
+      expect(matchesFindQuery('河流', '消失的河流'), isTrue);
+      expect(matchesFindQuery('ความเงียบ', 'สวนแห่งความเงียบ'), isTrue);
+      expect(matchesFindQuery('図書館 夏', '夏の図書館'), isTrue);
+      expect(matchesFindQuery('図書館', '静かな列車'), isFalse);
+      // These have spaces, and keep the rule of a word's start.
+      expect(matchesFindQuery('정원', '조용한 정원'), isTrue);
+      expect(matchesFindQuery('сад', 'Тихий сад'), isTrue);
+      expect(matchesFindQuery('ад', 'Тихий сад'), isFalse);
+    });
+
     test('digits are words too', () {
       expect(matchesFindQuery('19', '1989 (Taylor’s Version)'), isTrue);
       expect(matchesFindQuery('tay', '1989 (Taylor’s Version)'), isTrue);
@@ -98,6 +111,13 @@ void main() {
       expect(marked('cafe', 'Café au lait'), 'Café');
       expect(marked('bjo', 'Björk'), 'Bjö');
       expect(marked('strasse', 'Straße'), 'Straße');
+    });
+
+    test('marks a part in the middle, in a script with no spaces', () {
+      const title = '最後の図書館 (2004)';
+      final marks = findMarks('図書館 20', title);
+      expect([for (final mark in marks) mark.textInside(title)], ['図書館 (20']);
+      expect(findMarks('図書館', title).single.textInside(title), '図書館');
     });
 
     test('marks nothing for a query that opens no word', () {
