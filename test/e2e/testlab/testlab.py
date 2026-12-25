@@ -71,6 +71,9 @@ SNAPSHOT_ROOT = (LAB_ROOT / "snapshots").resolve()
 CREDENTIALS = STATE_ROOT / "credentials.env"
 PORTS_FILE = LAB_ROOT / "ports.json"
 PROJECT = HOUSE.project
+# The volume `docker-dind` keeps its images and containers in, by its name in
+# the Compose file.
+DOCKGE_DISK = "cupola-dind"
 PROFILES = HOUSE.profiles
 TOXIPROXY_URL = os.environ.get(
     "CUPOLA_TESTLAB_TOXIPROXY_URL", "http://127.0.0.1:8474"
@@ -715,6 +718,31 @@ def snapshot(name: str, force: bool = False) -> dict[str, Any]:
     }
 
 
+def empty_dockge_disk() -> None:
+    """Throw away the disk of Dockge's own Docker, once the containers are down.
+
+    No snapshot holds it, so a restored state and an old disk disagree: a run cut
+    off halfway left containers whose stack file was gone, Dockge went on listing
+    their stack, and the `dockge-lab` scenario refused a name it did not make.
+    The snapshot has no container there, so an empty disk is what goes with it.
+    """
+    volumes = run(
+        [
+            "docker",
+            "volume",
+            "ls",
+            "--quiet",
+            "--filter",
+            f"label=com.docker.compose.project={PROJECT}",
+            "--filter",
+            f"label=com.docker.compose.volume={DOCKGE_DISK}",
+        ],
+        capture=True,
+    ).stdout.split()
+    if volumes:
+        run(["docker", "volume", "rm", *volumes], capture=True, timeout=120)
+
+
 def reset(name: str = "golden", *, leave_down: bool = False) -> dict[str, Any]:
     """Replace the state with a snapshot, or leave the old state intact.
 
@@ -787,10 +815,13 @@ def reset(name: str = "golden", *, leave_down: bool = False) -> dict[str, Any]:
         shutil.rmtree(staging, ignore_errors=True)
 
     shutil.rmtree(backup, ignore_errors=True)
-    if not leave_down:
-        # Toxiproxy comes back with its own original config, which predates the
-        # proxies this checkout names; starting the lab puts them back.
-        compose_up()
+    try:
+        empty_dockge_disk()
+    finally:
+        if not leave_down:
+            # Toxiproxy comes back with its own original config, which predates
+            # the proxies this checkout names; starting the lab puts them back.
+            compose_up()
     return {
         "snapshot": name,
         "files": len(hash_tree(source)),

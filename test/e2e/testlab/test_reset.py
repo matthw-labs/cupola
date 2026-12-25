@@ -1,0 +1,82 @@
+"""What a reset does with the disk no snapshot holds: Dockge's own Docker.
+
+Run with the others by `test/tool/testlab_address_guard_test.dart`.
+"""
+
+from __future__ import annotations
+
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import testlab
+
+
+class Reset(unittest.TestCase):
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root = Path(folder.name).resolve()
+        self.state = root / "state"
+        snapshots = root / "snapshots"
+        (snapshots / "golden").mkdir(parents=True)
+        (snapshots / "golden" / "seeded").write_text("golden")
+        self.state.mkdir()
+        (self.state / "left-behind").write_text("a run")
+
+        #: What happened, in order.
+        self.seen: list[str] = []
+        self.volumes = "lab_cupola-dind\n"
+        self.refused = False
+        for name, value in {
+            "LAB_ROOT": root,
+            "STATE_ROOT": self.state,
+            "SNAPSHOT_ROOT": snapshots,
+            "require_safe_state_root": lambda: None,
+            "reset_source": lambda name: snapshots / name,
+            "export_world": lambda: None,
+            "compose_down": lambda: self.seen.append("down"),
+            "compose_up": lambda: self.seen.append("up"),
+            "run": self.docker,
+        }.items():
+            patch = mock.patch.object(testlab, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def docker(self, command: list[str], **_: object) -> object:
+        self.assertEqual(command[:2], ["docker", "volume"])
+        if command[2] == "ls":
+            self.assertIn(
+                f"label=com.docker.compose.project={testlab.PROJECT}", command
+            )
+            return subprocess.CompletedProcess(command, 0, self.volumes, "")
+        if self.refused:
+            raise testlab.LabError("the volume is in use")
+        self.seen.append(" ".join(command[2:]))
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    def test_dockges_disk_goes_while_the_containers_are_down(self) -> None:
+        testlab.reset()
+        self.assertEqual(self.seen, ["down", "rm lab_cupola-dind", "up"])
+        self.assertEqual([path.name for path in self.state.iterdir()], ["seeded"])
+
+    def test_a_house_without_dockge_has_nothing_to_empty(self) -> None:
+        self.volumes = ""
+        testlab.reset()
+        self.assertEqual(self.seen, ["down", "up"])
+
+    def test_a_house_left_down_is_emptied_all_the_same(self) -> None:
+        testlab.reset(leave_down=True)
+        self.assertEqual(self.seen, ["down", "rm lab_cupola-dind"])
+
+    def test_a_disk_that_stays_is_said_and_the_lab_comes_back(self) -> None:
+        self.refused = True
+        with self.assertRaises(testlab.LabError):
+            testlab.reset()
+        self.assertEqual(self.seen, ["down", "up"])
+
+
+if __name__ == "__main__":
+    unittest.main()
