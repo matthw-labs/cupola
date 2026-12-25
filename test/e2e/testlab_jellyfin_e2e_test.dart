@@ -404,7 +404,10 @@ void main() {
       expect(film.item.kind, StreamItemKind.movie);
       expect(film.item.isPlayed, isTrue);
       expect(
-        film.playedAt.isAfter(DateTime.now().subtract(const Duration(days: 1))),
+        film.playedAt.isAfter(
+          // The lab is built now and then, and its snapshot keeps the date.
+          DateTime.now().subtract(const Duration(days: 180)),
+        ),
         isTrue,
         reason: 'the fixture was watched in this lab, not years ago',
       );
