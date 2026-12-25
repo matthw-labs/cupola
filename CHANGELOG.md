@@ -77,6 +77,17 @@
 - A link can no longer put an address of its own beside the saved key of a connection, and
   an invite asks before it adds an address to the Seerr you have.
 - A small speed limit on a Transmission torrent is kept, not taken off.
+- **Older servers are read in full.** Wanted works on Radarr 4, which has no list of it, a
+  series can be added to Sonarr 3, and its imports reach the Home. An Unraid whose API is
+  from before 4.16 shows its array, its containers and its disks again.
+- **A connection test offers the way out.** When the address you typed answers in plain
+  http and is on your own network, *Use http* corrects it and tests again. A Seerr that
+  nobody finished setting up says so and opens, instead of blaming your key.
+- Adding a movie or a series to a Radarr or a Sonarr with no folder yet says what is missing
+  and opens the page that adds it.
+- The Overviews of Radarr, Sonarr, Lidarr and Readarr put a failing health check in
+  *Needs you*, as the Home does, and open the page where it is fixed.
+- Nginx Proxy Manager no longer reads as off right after a change to one of its hosts.
 - Libraries and the Home scroll with less work, and posters stay on the device for
   libraries of more than a few hundred titles.
 - A complete series waiting for a manual import no longer fills half the Home with every
