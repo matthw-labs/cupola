@@ -67,12 +67,7 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 def profile() -> str:
     """The profile this scenario configures the app for."""
     value = os.environ.get("CUPOLA_TESTLAB_PROFILE", "P1").strip().upper()
-    if value not in app_config.PROFILES:
-        raise ScenarioError(
-            f"unknown profile {value!r}; choose one of "
-            + ", ".join(sorted(app_config.PROFILES))
-        )
-    return value
+    return app_config.require_profile(value)
 
 
 def probe(

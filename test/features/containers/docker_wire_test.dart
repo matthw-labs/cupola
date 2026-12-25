@@ -33,6 +33,30 @@ void main() {
     expect(_texts(lines), ['già fatto']);
   });
 
+  test('two streams sent one after the other go back in their order', () {
+    final lines = inWrittenOrder(
+      logLinesOf(
+        'a line from before the times\n'
+        '2026-12-24T23:48:01.365784000Z two\n'
+        '2026-12-24T23:48:11.369019000Z four\n'
+        '  and what follows it\n'
+        '2026-12-24T23:47:56.360610000Z one\n'
+        '2026-12-24T23:48:06.365968000Z three\n'
+        '2026-12-24T23:48:11.369019000Z five, in the same instant\n',
+      ),
+    );
+
+    expect(_texts(lines), [
+      'a line from before the times',
+      'one',
+      'two',
+      'three',
+      'four',
+      '  and what follows it',
+      'five, in the same instant',
+    ]);
+  });
+
   test('reads both streams in the order they were written', () {
     final lines = logLinesOfFrames([
       ..._frame(utf8.encode('one\n')),

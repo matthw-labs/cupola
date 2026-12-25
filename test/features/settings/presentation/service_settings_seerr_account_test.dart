@@ -572,6 +572,40 @@ void main() {
     await harness.unmount(tester);
   });
 
+  testWidgets('its key, on a server in its first setup: said as what it is, '
+      'with the way to finish it, never as a wrong key', (tester) async {
+    final (harness, _, browser) = await _pumpForm(
+      tester,
+      Profiles.p1.withBehaviour(
+        WorldIds.seerr,
+        ConnectionBehaviour.notInitialized,
+      ),
+    );
+
+    await _tap(tester, harness, find.text('Test connection'));
+
+    expect(find.text('Setup not finished'), findsWidgets);
+    expect(
+      find.text(
+        "Seerr answered, and its first setup isn't finished: until it is, it "
+        'takes no key. Finish it in Seerr, then test again.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('does not accept'), findsNothing);
+
+    await _tap(tester, harness, find.text('Open Seerr'));
+    expect(browser.opened, hasLength(1));
+    expect(
+      browser.opened.single.toString(),
+      UrlUtils.normalizeBaseUrl(
+        Profiles.p1.connection(WorldIds.seerr).instance.url,
+      ),
+    );
+
+    await harness.unmount(tester);
+  });
+
   testWidgets('every way in off: the key is offered instead', (tester) async {
     final seerr = Profiles.p1.connection(WorldIds.seerr);
     final profile = Profiles.p1.withConnection(

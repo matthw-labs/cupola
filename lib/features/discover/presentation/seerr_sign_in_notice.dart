@@ -32,6 +32,10 @@ enum SeerrSignInNoticeKind {
   /// answers at `http://`. Amber, with the address to check.
   noSecureConnection,
 
+  /// The port answered in plain http, at an address where http is fine
+  /// (`plainHttpAddress`): the same address over http is the way in.
+  answersPlainHttp,
+
   /// The server is still in its first setup: never signed in to.
   notSetUp,
 
@@ -240,6 +244,13 @@ class SeerrSignInNotice {
     tone: StatusTone.warning,
     title: "Seerr didn't open a secure connection",
     sentence: 'Check the address: Seerr may answer at http:// instead.',
+  );
+
+  static const answersPlainHttp = SeerrSignInNotice._(
+    SeerrSignInNoticeKind.answersPlainHttp,
+    tone: StatusTone.warning,
+    title: 'Seerr answers at http:// here',
+    sentence: 'On your own network that works.',
   );
 
   static const notEncrypted = SeerrSignInNotice._(

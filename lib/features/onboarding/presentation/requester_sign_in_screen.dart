@@ -15,6 +15,7 @@ import 'package:cupola/features/pairing/data/pair_session.dart';
 import 'package:cupola/features/settings/data/service_connection_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_instance.dart';
+import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/presentation/widgets/cert_trust_dialog.dart';
 import 'package:cupola/features/settings/presentation/widgets/seerr_sign_in_flow.dart';
@@ -246,6 +247,15 @@ class _RequesterSignInScreenState extends ConsumerState<RequesterSignInScreen> {
     _flow.readServer();
   }
 
+  void _useHttp() {
+    final over = plainHttpAddress(ServiceKey.seerr, _address.text);
+    if (over == null) return;
+    _address.text = over;
+    _flow
+      ..restart()
+      ..readServer();
+  }
+
   /// Every way in is off: the server's key is what is left, and that is the
   /// operator's way, Connect with Seerr proposed.
   void _useApiKey() => context.go(ServiceRoutes.welcomeConnect);
@@ -312,6 +322,7 @@ class _RequesterSignInScreenState extends ConsumerState<RequesterSignInScreen> {
                       onUseApiKey: _useApiKey,
                       onCheckAddress: _checkAddress,
                       onUseHttps: _useHttps,
+                      onUseHttp: _useHttp,
                       heading: theme.textTheme.headlineSmall!.copyWith(
                         color: theme.colorScheme.onSurface,
                       ),

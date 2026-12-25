@@ -756,7 +756,7 @@ Future<List<DashboardDecision>> _healthDecisions(
   final name = serviceWithConnection(source.service, source.name, joiner: ' ');
   return [
     for (final check in checks)
-      if (check.isError && check.message.isNotEmpty)
+      if (check.needsYou)
         DashboardDecision(
           kind: DecisionKind.serviceHealth,
           id:

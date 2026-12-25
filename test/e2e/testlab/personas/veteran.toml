@@ -1,0 +1,19 @@
+title = "The one who never updates"
+house = "old"
+profile = "OLD"
+lives = """
+Set a server up years ago, and it has worked ever since, so nothing on it was
+updated: Radarr 4, Sonarr 3, qBittorrent 4, Jellyfin 10.10, Overseerr, and an
+Unraid whose Connect plugin is from the summer of 2025."""
+wants = "To see the whole house in one app, without touching the server."
+does_not_know = [
+  "that Overseerr became Seerr",
+  "which version of anything is running, or that it matters",
+  "why an app would refuse a server that works",
+]
+holds = ["every key and password: they are already in the app"]
+verified_by = """
+Every service reads as answering and shows what it holds: five movies, one
+series, three torrents, two movies in Jellyfin, one request that waits. A
+torrent the app stops is `pausedDL` or `pausedUP` in qBittorrent, version 4's
+own words. What an old version cannot answer is said, never drawn as empty."""

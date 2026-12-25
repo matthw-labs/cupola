@@ -1,0 +1,141 @@
+# The house of somebody who runs their own machines: Proxmox VE, a Docker host
+# with its containers under Portainer, Dockhand, Komodo and Arcane, and Deluge.
+#
+# Like every small house it is one machine: see compose/first-day.yml and
+# test/e2e/testlab/houses.py. The four managers are not services of this file:
+# they run where they run at somebody's home, in the Docker they manage, so each
+# finds itself and the other three among the containers it lists. That Docker is
+# the `docker` service, and homelab/docker/start.sh is what it starts with.
+services:
+  house:
+    image: caddy:2-alpine@sha256:24ec7b05bc532c7bb57f727030c5056e257ff7138b4b50460306819ff79362bd
+    entrypoint: [sleep, infinity]
+    init: true
+    # Proxmox names its node after the machine.
+    hostname: pve
+    # The Docker host's own registry, by the name its images carry.
+    extra_hosts: ["registry.home.test:127.0.0.1"]
+    networks:
+      home:
+        ipv4_address: 10.87.1.10
+
+  proxmox:
+    # Proxmox VE 9.3.1. Its cluster's file system, its services and its guests
+    # each want a part of the machine a container is not given.
+    build:
+      context: ../homelab/pve
+    image: cupola-lab/pve:9.3.1
+    privileged: true
+    cgroup: private
+    network_mode: service:house
+    stop_grace_period: 90s
+    tmpfs: [/run, /run/lock, /tmp]
+    volumes:
+      - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/pve/cluster:/var/lib/pve-cluster"
+      - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/pve/tasks:/var/log/pve"
+      - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/pve/vz:/var/lib/vz"
+      - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/pve/tank:/srv/tank"
+      # The figures the graphs are drawn from.
+      - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/pve/rrd:/var/lib/rrdcached/db"
+    healthcheck:
+      test: [CMD, homelab-ready]
+      interval: 60s
+      timeout: 20s
+      retries: 3
+      start_period: 240s
+      start_interval: 5s
+
+  docker:
+    # Docker 29.10.2, and on it what somebody has at home.
+    image: docker:dind@sha256:2e5afaf0dca61bfd7da2939d4d446772b9fdcd2f9da0d18a4613d4a454dfb30c
+    privileged: true
+    network_mode: service:house
+    stop_grace_period: 60s
+    entrypoint: [sh, /homelab/docker/start.sh]
+    environment:
+      TZ: ${TZ:-Europe/Rome}
+    volumes:
+      - ../homelab:/homelab:ro
+      - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/docker:/srv"
+      # Komodo's agent wants its folder under the same name inside and outside.
+      - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/docker/komodo/periphery:/etc/komodo"
+      # Not in the state: overlayfs needs a disk of Docker's own, and a snapshot
+      # could not copy it. start.sh puts the containers back as they should be.
+      - docker:/var/lib/docker
+    healthcheck:
+      test: [CMD, test, -e, /run/settled]
+      interval: 5s
+      timeout: 5s
+      retries: 120
+
+  deluge:
+    # Deluge 2.2.0-ls391, the daemon and its Web UI.
+    image: ghcr.io/linuxserver/deluge@sha256:3556f1100d9ea06c26db0daf3cf395eb615355fde0526cdbf5520114be457752
+    network_mode: service:house
+    # A torrent asks its tracker as it starts, and again only much later.
+    depends_on: &after-the-tracker
+      tracker:
+        condition: service_healthy
+    environment:
+      PUID: 1000
+      PGID: 1000
+      TZ: ${TZ:-Europe/Rome}
+    volumes:
+      - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/deluge:/config"
+      - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/downloads:/downloads"
+    healthcheck:
+      # Signs in as the app does: the Web UI answers a while before it takes a
+      # password.
+      test:
+        - CMD-SHELL
+        - >-
+          curl --fail --silent --compressed
+          --header 'Content-Type: application/json'
+          --data '{"method":"auth.login","params":["deluge"],"id":1}'
+          http://127.0.0.1:8112/json | grep -q '"result": true'
+      interval: 5s
+      timeout: 5s
+      retries: 36
+
+  peer:
+    # The only other peer of Deluge's torrents: the big house's Transmission,
+    # which gives slowly, so that something is always coming down.
+    extends:
+      file: ../../../../docker-compose.testlab.yml
+      service: transmission
+    profiles: !reset []
+    ports: !reset []
+    network_mode: service:house
+    depends_on: *after-the-tracker
+    environment:
+      USER: ""
+      PASS: ""
+    volumes: !override
+      - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/peer/config:/config"
+      - "${CUPOLA_TESTLAB_STATE_DIR:-.ai/testlab/state}/peer/downloads:/downloads"
+    healthcheck:
+      test: [CMD-SHELL, "curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:9091/transmission/rpc | grep -q 409"]
+      interval: 5s
+      timeout: 5s
+      retries: 36
+
+  tracker:
+    # The big house's indexer: here only for the tracker it also is.
+    extends:
+      file: ../../../../docker-compose.testlab.yml
+      service: testlab-indexer
+    profiles: !reset []
+    ports: !reset []
+    network_mode: service:house
+    volumes: !reset []
+
+volumes:
+  docker:
+
+networks:
+  home:
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: nat-unprotected
+    ipam:
+      config:
+        - subnet: 10.87.1.0/24

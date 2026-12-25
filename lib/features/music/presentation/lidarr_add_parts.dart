@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
@@ -8,15 +7,12 @@ import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/byte_format.dart';
-import 'package:cupola/core/utils/snack_bar_helper.dart';
-import 'package:cupola/core/utils/url_utils.dart';
 import 'package:cupola/core/widgets/widgets.dart';
+import 'package:cupola/features/media/presentation/arr_add_missing.dart';
 import 'package:cupola/features/media/presentation/media_parts.dart';
-import 'package:cupola/features/media/presentation/shelf_page.dart';
 import 'package:cupola/features/music/domain/lidarr_add_options.dart';
 import 'package:cupola/features/music/domain/models/lidarr_metadata_profile.dart';
 import 'package:cupola/features/music/presentation/lidarr_add_options_provider.dart';
-import 'package:cupola/features/settings/data/connection_reach_provider.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/domain/service_instance.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -242,32 +238,15 @@ mixin LidarrAddChoices<W extends ConsumerStatefulWidget> on ConsumerState<W> {
         instanceId: target.id,
         onRetry: () => ref.invalidate(lidarrAddOptionsProvider(target.id)),
       ),
-      AsyncData(:final value) when value.missing != null => LidarrAddMissing(
-        sentence: '$connectionName has no ${value.missing} yet.',
-        remedy: 'Add one in $connectionName, then come back.',
+      AsyncData(:final value) when value.missing != null => ArrAddMissing(
+        missing: value.missing!,
         name: connectionName,
-        onOpen: () => openInLidarr(value.missing!),
+        connectionId: target.id,
+        onReturn: () => ref.invalidate(lidarrAddOptionsProvider(target.id)),
       ),
       AsyncData(:final value) => rows(value),
       _ => const LidarrAddOptionsLoading(),
     };
-  }
-
-  /// Lidarr's own settings page for what is missing, at the address the
-  /// connection is reached at now: away from home, the one at home would not
-  /// open.
-  Future<void> openInLidarr(String missing) async {
-    final base = ref.read(connectionReachProvider(target.id))?.url ?? '';
-    final path = missing == 'root folder'
-        ? '/settings/mediamanagement'
-        : '/settings/profiles';
-    final uri = Uri.tryParse(UrlUtils.buildUrl(base, path));
-    final opened =
-        uri != null &&
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!opened && mounted) {
-      SnackBarHelper.error(context, 'Could not open $connectionName');
-    }
   }
 
   /// What a failed post says: [sentence], and Lidarr's own words under it
@@ -425,42 +404,6 @@ class LidarrAddRefusal extends StatelessWidget {
                 .weight(FontWeight.w400)
                 .copyWith(color: room.inkSecondary),
           ),
-      ],
-    );
-  }
-}
-
-/// A Lidarr with nothing to file under or no profile to give: what is true,
-/// and the way out, which is Lidarr's own settings.
-class LidarrAddMissing extends StatelessWidget {
-  const LidarrAddMissing({
-    super.key,
-    required this.sentence,
-    required this.remedy,
-    required this.name,
-    required this.onOpen,
-  });
-
-  final String sentence;
-  final String remedy;
-  final String name;
-  final VoidCallback onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final room = CupolaRoom.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        LidarrAddRefusal(sentence: sentence),
-        Text(
-          remedy,
-          style: AppType.meta
-              .weight(FontWeight.w400)
-              .copyWith(color: room.inkSecondary),
-        ),
-        const SizedBox(height: AppSpacing.m),
-        ShelfOpenIn(name: name, onTap: onOpen),
       ],
     );
   }

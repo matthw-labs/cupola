@@ -46,12 +46,14 @@ import 'package:cupola/features/activity/domain/global_activity_status.dart';
 import 'package:cupola/features/music/data/lidarr_service.dart';
 import 'package:cupola/features/music/domain/models/lidarr_artist.dart';
 import 'package:cupola/features/music/presentation/music_provider.dart';
+import 'package:cupola/features/services/domain/arr_health.dart';
 import 'package:cupola/features/services/domain/attention_door.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/services/domain/services_semantics.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/services/domain/wanted_view.dart';
+import 'package:cupola/features/services/presentation/arr_health_provider.dart';
 
 /// Artists on the Recently added rail.
 const int lidarrRecentlyAddedLimit = 6;
@@ -168,6 +170,11 @@ final lidarrRecentlyAddedProvider =
 /// library with a normal wishlist ends up wearing the same amber as a broken
 /// import.
 enum LidarrAttentionKind implements ArrAttentionKind {
+  /// One of Lidarr's own health checks, at the error level: something stops it
+  /// working (no indexer, a folder gone). A fault, and first: what it stops is
+  /// everything below.
+  health(StatusTone.warning, Symbols.monitor_heart_rounded),
+
   /// Lidarr grabbed the release and could not move it into the library.
   importFailed(StatusTone.warning, Symbols.file_download_off_rounded),
 
@@ -360,20 +367,28 @@ final lidarrMissingPageProvider = FutureProvider.autoDispose<ArrRecordPage>((
 /// outstanding.
 final lidarrNeedsAttentionProvider =
     FutureProvider.autoDispose<List<LidarrAttentionItem>>((ref) async {
-      // Both reads start together (see radarrNeedsAttentionProvider).
-      final (page, missing) = await readTogether(
+      // The reads start together (see radarrNeedsAttentionProvider).
+      final (page, missing, health) = await readTogether3(
         ref.watch(lidarrQueueRecordsProvider.future),
         ref.watch(lidarrMissingPageProvider.future),
+        ref.watch(arrHealthFaultsProvider(ServiceKey.lidarr).future),
       );
       final backlog = lidarrMissingAlbumsItem(missing);
+      final instanceId =
+          ref.watch(activeInstanceProvider(ServiceKey.lidarr))?.id ?? '';
       return [
+        ...arrHealthAttention(
+          health,
+          kind: LidarrAttentionKind.health,
+          service: ServiceKey.lidarr,
+          instanceId: instanceId,
+        ),
         ...lidarrQueueFaults(
           page.recordMaps,
           now: DateTime.now(),
           // The connection the queue was read from: a download's page is
           // addressed by it.
-          instanceId:
-              ref.watch(activeInstanceProvider(ServiceKey.lidarr))?.id ?? '',
+          instanceId: instanceId,
           cutShort: page.cutShort,
         ),
         ?backlog,

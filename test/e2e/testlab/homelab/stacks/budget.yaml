@@ -1,0 +1,7 @@
+# The second Arcane's own, running.
+services:
+  envelopes:
+    image: registry.home.test:5000/home/app:1
+    restart: unless-stopped
+    environment:
+      NAME: "envelopes"

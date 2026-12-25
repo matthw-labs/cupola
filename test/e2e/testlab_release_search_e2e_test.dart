@@ -58,6 +58,10 @@ void main() {
     await Future<void>.delayed(const Duration(seconds: 2));
   });
 
+  // The media servers forgot the movie while its file was away, and with it
+  // who watched it: the tests after this one get the snapshot back.
+  tearDownAll(() => _labCommand(credentials, 'reset', 'golden'));
+
   test('the indexer returns the catalogue, and a grab completes', () async {
     final movie = await _radarr(credentials, '/movie?tmdbId=10378');
     final id = movie.first['id'] as int;
@@ -114,6 +118,9 @@ void main() {
       reason: 'qBittorrent never finished the download',
     );
 
+    // This grab's own record: the snapshot holds one of the same torrent, for
+    // another release. What Radarr does with the file is not asked, because the
+    // torrent's name is not the movie's and Radarr already knows its hash.
     final historyPage = await _radarr(
       credentials,
       '/history?page=1&pageSize=20',
@@ -122,11 +129,11 @@ void main() {
     expect(
       history.any(
         (item) =>
-            item['eventType'] == 'downloadFolderImported' ||
-            item['eventType'] == 'downloadFailed',
+            item['eventType'] == 'grabbed' &&
+            item['sourceTitle'] == accepted['title'],
       ),
       isTrue,
-      reason: 'Radarr recorded no outcome for the download',
+      reason: 'Radarr recorded no grab of ${accepted['title']}',
     );
   }, timeout: const Timeout(Duration(minutes: 6)));
 }

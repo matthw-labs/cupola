@@ -1,0 +1,20 @@
+# Portainer's own: three services that run, one of them with a health check.
+services:
+  webserver:
+    image: registry.home.test:5000/home/app:1
+    restart: unless-stopped
+    healthcheck: {test: [CMD, "true"], interval: 30s}
+    environment:
+      NAME: "webserver"
+
+  broker:
+    image: registry.home.test:5000/home/app:1
+    restart: unless-stopped
+    environment:
+      NAME: "broker"
+
+  gotenberg:
+    image: registry.home.test:5000/home/app:1
+    restart: unless-stopped
+    environment:
+      NAME: "gotenberg"

@@ -33,6 +33,7 @@ import 'package:cupola/features/transmission/presentation/transmission_provider.
 import 'package:cupola/features/qbittorrent/data/qbittorrent_client_provider.dart';
 import 'package:cupola/features/release_search/presentation/widgets/search_headroom_card.dart';
 import 'package:cupola/features/media/domain/operator_adds_via.dart';
+import 'package:cupola/features/services/presentation/open_service_page.dart';
 import 'package:cupola/features/settings/data/operator_adds_via_provider.dart';
 import 'package:cupola/features/settings/data/stream_player_provider.dart';
 import 'package:cupola/features/stream/domain/stream_players.dart';
@@ -1183,6 +1184,10 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
                       setState(() => _signInWith = SeerrSignInWith.apiKey),
                   onCheckAddress: _urlFocus.requestFocus,
                   onUseHttps: _useHttps,
+                  onUseHttp: () {
+                    final over = plainHttpAddress(service, _urlController.text);
+                    if (over != null) _urlController.text = over;
+                  },
                 )
               else if (service.takesPasswordOnly)
                 _buildPasswordField()
@@ -1627,7 +1632,16 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
             gateway: result.gateway,
           )
         : null;
-    final said = tokenOutcome ?? message;
+    // A port that answered in plain http, where http is fine: the same
+    // address over http is one tap away, so the sentence says that instead
+    // of sending the person to find another port.
+    final typed = route == ConnectionRoute.away
+        ? _awayController
+        : _urlController;
+    final overHttp = result.reason == ServiceFailureReason.plainHttp
+        ? plainHttpAddress(service, typed.text)
+        : null;
+    final said = overHttp != null ? kPlainHttpAtHome : tokenOutcome ?? message;
 
     // The version the server named, when it named one. A separate line rather
     // than more of [message] because it can carry its own tone: an answering
@@ -1654,23 +1668,39 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
       addresses: [?address],
     );
 
-    if (result.certificateProbe != null) {
-      // Outside the banner for the reason the local network's button is:
-      // the banner is one live region, and a button inside it is unreachable.
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          banner,
-          const SizedBox(height: AppSpacing.m),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: FilledButton(
-              onPressed: _testing ? null : () => _reviewCertificate(route),
-              style: remedyFillStyle(context),
-              child: Text(failureRemedy(ServiceFailureReason.tls)!),
-            ),
+    // Outside the banner for the reason the local network's button is: the
+    // banner is one live region, and a button inside it is unreachable.
+    Widget withRemedy(String label, VoidCallback onPressed) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        banner,
+        const SizedBox(height: AppSpacing.m),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: FilledButton(
+            onPressed: _testing ? null : onPressed,
+            style: remedyFillStyle(context),
+            child: Text(label),
           ),
-        ],
+        ),
+      ],
+    );
+    if (overHttp != null) {
+      return withRemedy(kUseHttp, () {
+        typed.text = overHttp;
+        _testConnection();
+      });
+    }
+    if (result.reason == ServiceFailureReason.setupUnfinished) {
+      return withRemedy(
+        'Open ${service.title}',
+        () => openServiceAddress(context, typed.text),
+      );
+    }
+    if (result.certificateProbe != null) {
+      return withRemedy(
+        failureRemedy(ServiceFailureReason.tls)!,
+        () => _reviewCertificate(route),
       );
     }
     if (other != null) {

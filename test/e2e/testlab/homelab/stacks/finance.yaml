@@ -1,0 +1,13 @@
+# Arcane's own, running.
+services:
+  ledger:
+    image: registry.home.test:5000/home/app:1
+    restart: unless-stopped
+    environment:
+      NAME: "ledger"
+
+  importer:
+    image: registry.home.test:5000/home/app:1
+    restart: unless-stopped
+    environment:
+      NAME: "importer"

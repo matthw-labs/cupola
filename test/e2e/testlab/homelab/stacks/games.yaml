@@ -1,0 +1,7 @@
+# Arcane's own, taken down.
+services:
+  lobby:
+    image: registry.home.test:5000/home/app:1
+    restart: unless-stopped
+    environment:
+      NAME: "lobby"

@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart'
@@ -54,6 +56,7 @@ import 'package:cupola/features/services/domain/service_summary.dart';
 import 'package:cupola/features/services/domain/services_semantics.dart';
 import 'package:cupola/features/services/presentation/arr_root_folders_provider.dart';
 import 'package:cupola/features/services/presentation/dashboard_retry.dart';
+import 'package:cupola/features/services/presentation/open_service_page.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/settings/data/connection_reach_provider.dart';
 import 'package:cupola/features/settings/data/service_connection_provider.dart';
@@ -117,7 +120,7 @@ String attentionDoorHint(ServiceKey service, AttentionDoor door) =>
     switch (door) {
       AttentionTab(:final tab) => 'opens the ${service.title} ${tab.label} tab',
       AttentionDownload() => 'opens this download',
-      AttentionPage(:final hint) => hint,
+      AttentionPage(:final hint) || AttentionBrowser(:final hint) => hint,
     };
 
 /// Goes through [door] from a row of [service]'s Overview.
@@ -148,6 +151,8 @@ void openAttentionDoor(
       context.openDownloadAt(instanceId: instanceId, key: key);
     case AttentionPage(:final location):
       GoRouter.maybeOf(context)?.push(location);
+    case AttentionBrowser(:final instanceId, :final path):
+      unawaited(openServicePage(context, instanceId: instanceId, path: path));
   }
 }
 

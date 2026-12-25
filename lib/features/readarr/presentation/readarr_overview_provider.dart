@@ -37,9 +37,11 @@ import 'package:cupola/core/utils/date_format.dart' show formatRelativeDateTime;
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/features/readarr/domain/models/readarr_models.dart';
 import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
+import 'package:cupola/features/services/domain/arr_health.dart';
 import 'package:cupola/features/services/domain/attention_door.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/services/domain/wanted_view.dart';
+import 'package:cupola/features/services/presentation/arr_health_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
@@ -129,6 +131,11 @@ final readarrRecentlyAddedProvider =
 /// into a single "attention" colour is how a pile of missing books ends up
 /// wearing the same amber as a broken import.
 enum ReadarrAttentionKind implements ArrAttentionKind {
+  /// One of Readarr's own health checks, at the error level: something stops it
+  /// working (no indexer, a folder gone). A fault, and first: what it stops is
+  /// everything below.
+  health(StatusTone.warning, Symbols.monitor_heart_rounded),
+
   /// Readarr grabbed the release and could not move it into the library.
   importFailed(StatusTone.warning, Symbols.file_download_off_rounded),
 
@@ -368,21 +375,29 @@ final readarrBelowCutoffProvider =
 /// backoff that its source had declined.
 final readarrNeedsAttentionProvider =
     FutureProvider.autoDispose<List<ReadarrAttentionItem>>((ref) async {
-      // The three reads start together (see radarrNeedsAttentionProvider).
-      final (page, authors, cutoff) = await readTogether3(
+      // The reads start together (see radarrNeedsAttentionProvider).
+      final (page, authors, cutoff, health) = await readTogether4(
         ref.watch(readarrQueueRecordsProvider.future),
         ref.watch(readarrAuthorsProvider.future),
         ref.watch(readarrBelowCutoffProvider.future),
+        ref.watch(arrHealthFaultsProvider(ServiceKey.readarr).future),
       );
       final backlog = readarrMissingBooksItem(authors);
+      final instanceId =
+          ref.watch(activeInstanceProvider(ServiceKey.readarr))?.id ?? '';
       return [
+        ...arrHealthAttention(
+          health,
+          kind: ReadarrAttentionKind.health,
+          service: ServiceKey.readarr,
+          instanceId: instanceId,
+        ),
         ...readarrQueueFaults(
           page.recordMaps,
           now: DateTime.now(),
           // The connection the queue was read from: a download's page is
           // addressed by it.
-          instanceId:
-              ref.watch(activeInstanceProvider(ServiceKey.readarr))?.id ?? '',
+          instanceId: instanceId,
           cutShort: page.cutShort,
         ),
         ?backlog,

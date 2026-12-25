@@ -90,7 +90,11 @@ void main() {
       'connections=${settings.instances.length}: '
       '${settings.instances.map((instance) => instance.id).join(', ')}',
     );
-    expect(settings.instances, isNotEmpty);
+    // Nothing for the app nobody has opened yet, and never fewer than said.
+    expect(
+      settings.instances,
+      hasLength((document['connections'] as List).length),
+    );
     expect(document['profile'], _profile);
     expect(document['bundleId'], _bundleId);
   });

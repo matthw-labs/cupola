@@ -45,6 +45,40 @@ sealed class AttentionDoor {
     required String location,
     required String hint,
   }) = AttentionPage;
+
+  /// A page of the service's own, in the browser, at the address connection
+  /// [instanceId] is reached at now: for what only the service's settings fix
+  /// (an \*arr's failing health check). Spoken as [hint].
+  const factory AttentionDoor.browser({
+    required String instanceId,
+    required String path,
+    required String hint,
+  }) = AttentionBrowser;
+}
+
+/// [AttentionDoor.browser].
+final class AttentionBrowser extends AttentionDoor {
+  const AttentionBrowser({
+    required this.instanceId,
+    required this.path,
+    required this.hint,
+  });
+
+  final String instanceId;
+  final String path;
+  final String hint;
+
+  @override
+  bool operator ==(Object other) =>
+      other is AttentionBrowser &&
+      other.instanceId == instanceId &&
+      other.path == path;
+
+  @override
+  int get hashCode => Object.hash(AttentionBrowser, instanceId, path);
+
+  @override
+  String toString() => 'AttentionDoor.browser($instanceId, $path)';
 }
 
 /// [AttentionDoor.tab].

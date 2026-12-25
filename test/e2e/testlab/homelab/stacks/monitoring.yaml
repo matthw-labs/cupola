@@ -1,0 +1,13 @@
+# Komodo's own, running.
+services:
+  prometheus:
+    image: registry.home.test:5000/home/app:1
+    restart: unless-stopped
+    environment:
+      NAME: "prometheus"
+
+  grafana:
+    image: registry.home.test:5000/home/app:1
+    restart: unless-stopped
+    environment:
+      NAME: "grafana"

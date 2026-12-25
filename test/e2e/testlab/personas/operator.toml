@@ -1,0 +1,12 @@
+title = "The operator"
+house = "big"
+profile = "P1"
+lives = """
+Runs twelve services for the household and has for years. Knows every one of
+them by its own page, and opens Cupola to avoid those pages."""
+wants = "To know in ten seconds whether anything needs a hand, and to give it."
+does_not_know = ["anything Cupola calls by a name the services do not use"]
+holds = ["every key and password: they are already in the app"]
+verified_by = """
+What the app says was done is read back from the service that did it, by its own
+API and never through the fault layer."""

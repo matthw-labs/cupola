@@ -477,10 +477,11 @@ const _exceptions = <String, ({int count, String reason})>{
         'beside it.',
   ),
   'lib/features/settings/presentation/widgets/seerr_sign_in_flow.dart  .url': (
-    count: 4,
+    count: 5,
     reason:
-        'The sign-in form: the host it names, and whether its address is '
-        'still the saved one (then it signs in where the route is).',
+        'The sign-in form: the host it names, whether its address is still '
+        'the saved one (then it signs in where the route is), and the address '
+        'typed, which `Use http` is offered for.',
   ),
   'lib/features/settings/presentation/widgets/seerr_sign_in_flow.dart  pinForUrl(':
       (

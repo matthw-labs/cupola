@@ -26,6 +26,7 @@ import 'package:cupola/features/services/domain/service_tab.dart';
 
 import 'package:cupola/features/services/domain/services_semantics.dart';
 
+import 'package:cupola/features/services/presentation/arr_health_provider.dart';
 import 'package:cupola/features/services/presentation/arr_root_folders_provider.dart';
 
 import 'package:cupola/features/services/presentation/services_provider.dart';
@@ -77,6 +78,7 @@ class RadarrOverviewScreen extends StatelessWidget {
           retry: [
             radarrNeedsAttentionProvider,
             radarrQueueRecordsProvider,
+            arrHealthFaultsProvider(ServiceKey.radarr),
             radarrCutoffUnmetCountProvider,
           ],
         ),
@@ -131,6 +133,7 @@ void _refresh(WidgetRef ref) {
   ref.invalidate(radarrComingUpProvider);
   ref.invalidate(radarrNeedsAttentionProvider);
   ref.invalidate(radarrQueueRecordsProvider);
+  ref.invalidate(arrHealthFaultsProvider(ServiceKey.radarr));
   ref.invalidate(radarrCutoffUnmetCountProvider);
   ref.invalidate(radarrRecentlyAddedProvider);
   ref.invalidate(radarrHistoryTodayProvider);

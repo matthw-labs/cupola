@@ -293,10 +293,11 @@ class KomodoClient implements ContainerManagerClient {
       throw ContainerCommandFailed(json?['stderr']?.toString());
     }
     // The two streams come apart, each in order; their times put them back
-    // together. A line with no time stays after the one above it.
-    final out = logLinesOf(json?['stdout']?.toString() ?? '');
-    final err = logLinesOf(json?['stderr']?.toString() ?? '');
-    return _merge(out, err);
+    // together.
+    return inWrittenOrder([
+      ...logLinesOf(json?['stdout']?.toString() ?? ''),
+      ...logLinesOf(json?['stderr']?.toString() ?? ''),
+    ]);
   }
 
   static bool _isManager(String image) => runsImage(image, _ownImages);
@@ -342,21 +343,6 @@ class KomodoLockedOut
 
   @override
   String toString() => 'KomodoLockedOut';
-}
-
-List<LogLine> _merge(List<LogLine> a, List<LogLine> b) {
-  if (a.isEmpty) return b;
-  if (b.isEmpty) return a;
-  final merged = <LogLine>[];
-  var i = 0;
-  var j = 0;
-  while (i < a.length && j < b.length) {
-    final left = a[i].timestamp;
-    final right = b[j].timestamp;
-    final takeLeft = left == null || (right != null && !right.isBefore(left));
-    merged.add(takeLeft ? a[i++] : b[j++]);
-  }
-  return [...merged, ...a.skip(i), ...b.skip(j)];
 }
 
 String? _reasonOf(Object? body) => stringOrNull(mapOrNull(body)?['error']);

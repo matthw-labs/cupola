@@ -22,6 +22,7 @@ import 'package:cupola/features/music/presentation/music_provider.dart';
 
 import 'package:cupola/features/services/domain/service_tab.dart';
 
+import 'package:cupola/features/services/presentation/arr_health_provider.dart';
 import 'package:cupola/features/services/presentation/arr_root_folders_provider.dart';
 import 'package:cupola/features/services/presentation/services_queue_snapshots.dart';
 
@@ -78,6 +79,7 @@ class LidarrOverviewScreen extends StatelessWidget {
           retry: [
             lidarrNeedsAttentionProvider,
             lidarrQueueRecordsProvider,
+            arrHealthFaultsProvider(ServiceKey.lidarr),
             lidarrMissingPageProvider,
           ],
         ),
@@ -116,6 +118,7 @@ void _refresh(WidgetRef ref) {
   ref.invalidate(musicProvider);
   ref.invalidate(lidarrRecentlyAddedProvider);
   ref.invalidate(lidarrQueueRecordsProvider);
+  ref.invalidate(arrHealthFaultsProvider(ServiceKey.lidarr));
   ref.invalidate(lidarrMissingPageProvider);
   ref.invalidate(lidarrNeedsAttentionProvider);
   ref.invalidate(lidarrHistoryTodayProvider);

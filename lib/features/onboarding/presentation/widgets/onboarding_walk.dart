@@ -25,6 +25,7 @@ import 'package:cupola/features/settings/data/service_connection_provider.dart';
 import 'package:cupola/features/settings/data/service_verification.dart';
 import 'package:cupola/features/settings/domain/connection_access.dart';
 import 'package:cupola/features/settings/domain/connection_access_rules.dart';
+import 'package:cupola/features/services/presentation/open_service_page.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/presentation/widgets/cert_trust_content.dart';
@@ -617,6 +618,16 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
     );
   }
 
+  /// `Use http`, under a port that answered in plain http at home: the same
+  /// address over http, tested again at once. Everything the test needs is
+  /// already in the form, so a second press would ask for nothing new.
+  Future<void> _useHttpIn(TextEditingController address) async {
+    final over = plainHttpAddress(widget.service, address.text);
+    if (over == null) return;
+    address.text = over;
+    await _test();
+  }
+
   /// Hands the keyboard to [next], keeping it up. Requesting focus rather than
   /// unfocusing first is what stops the keyboard closing and reopening between
   /// two fields, which on iOS costs two animations and a relayout of the beat.
@@ -743,6 +754,26 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
       (r == ServiceFailureReason.unreachable ||
           r == ServiceFailureReason.timeout);
 
+  /// `Use http` for an address whose port answered in plain http, or null
+  /// where http is not fine ([plainHttpAddress]) or something else failed.
+  VoidCallback? _httpRemedy(
+    ServiceFailureReason? reason,
+    TextEditingController address,
+  ) =>
+      reason == ServiceFailureReason.plainHttp &&
+          plainHttpAddress(widget.service, address.text) != null
+      ? () => _useHttpIn(address)
+      : null;
+
+  /// `Open Seerr`, for one whose first setup nobody finished: it is finished
+  /// in its own pages. Null for every other failure.
+  VoidCallback? _setupRemedy(
+    ServiceFailureReason? reason,
+    TextEditingController address,
+  ) => reason == ServiceFailureReason.setupUnfinished
+      ? () => openServiceAddress(context, address.text)
+      : null;
+
   /// The test's answer: one card for one address, as always; one for each
   /// when the address away was asked too, said together in red when
   /// neither answered.
@@ -758,6 +789,8 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
       testedAccess: widget.testedAccess,
       // Until the row is on screen, the remedy is the way to it.
       onAddAccess: widget.showAccess ? null : _addAccess,
+      onUseHttp: _httpRemedy(widget.reason, widget.urlController),
+      onOpenService: _setupRemedy(widget.reason, widget.urlController),
       sharedTokenFrom: widget.sharedTokenFrom,
       onUseSharedToken: widget.onUseSharedToken,
       address: widget.away.result == null ? null : _addressLine(away: false),
@@ -806,6 +839,11 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
                 serverVersion: away.serverVersion,
                 testedAccess: widget.away.testedAccess,
                 onAddAccess: widget.away.showAccess ? null : _addAwayAccess,
+                onUseHttp: _httpRemedy(away.reason, widget.away.controller),
+                onOpenService: _setupRemedy(
+                  away.reason,
+                  widget.away.controller,
+                ),
                 address: _addressLine(away: true),
               ),
       ],
@@ -1129,6 +1167,8 @@ class _Outcome extends StatelessWidget {
     required this.serverVersion,
     this.testedAccess,
     this.onAddAccess,
+    this.onUseHttp,
+    this.onOpenService,
     this.sharedTokenFrom,
     this.onUseSharedToken,
     this.address,
@@ -1148,6 +1188,14 @@ class _Outcome extends StatelessWidget {
   /// Takes a gateway's remedy in the step, or null when there is none to
   /// offer (no gateway, or its Access row already on screen).
   final ValueChanged<AccessKind>? onAddAccess;
+
+  /// Puts the same address over http and tests it again, for a port that
+  /// answered in plain http where that is fine; null everywhere else.
+  final VoidCallback? onUseHttp;
+
+  /// Opens the service's own pages, where what failed is finished; null for
+  /// a failure whose fix is in the form.
+  final VoidCallback? onOpenService;
 
   /// A token another step passed this Access team with, offered as the
   /// remedy in place of an empty row: `Use Radarr's token`.
@@ -1175,6 +1223,7 @@ class _Outcome extends StatelessWidget {
       // press with the sentence the user is already looking at. What the press
       // actually found is that there is nothing to send.
       ServiceConnectionStatus.notConfigured => 'Nothing to send yet.',
+      _ when onUseHttp != null => kPlainHttpAtHome,
       // The detail when the failure carried one, the reason-derived sentence
       // otherwise: the same rule `ServiceDiagnosis.messageFor` applies on the
       // settings screen, so the two surfaces cannot describe one test
@@ -1196,7 +1245,11 @@ class _Outcome extends StatelessWidget {
     final sharedFrom = reason == ServiceFailureReason.accessGateway
         ? sharedTokenFrom
         : null;
-    final remedy = sharedFrom != null && onUseSharedToken != null
+    final remedy = onUseHttp != null
+        ? kUseHttp
+        : onOpenService != null
+        ? 'Open ${service.title}'
+        : sharedFrom != null && onUseSharedToken != null
         ? "Use ${sharedFrom.title}'s token"
         : reason == ServiceFailureReason.accessGateway && onAddAccess != null
         ? failureRemedy(
@@ -1244,11 +1297,14 @@ class _Outcome extends StatelessWidget {
                     child: FilledButton(
                       // An amber fault's remedy is its one amber fill.
                       style: remedyFillStyle(context, compact: true),
-                      onPressed: sharedFrom != null && onUseSharedToken != null
-                          ? onUseSharedToken
-                          : () => onAddAccess!(
-                              accessKindForGateway(service, gateway),
-                            ),
+                      onPressed:
+                          onUseHttp ??
+                          onOpenService ??
+                          (sharedFrom != null && onUseSharedToken != null
+                              ? onUseSharedToken
+                              : () => onAddAccess!(
+                                  accessKindForGateway(service, gateway),
+                                )),
                       child: Text(remedy),
                     ),
                   ),

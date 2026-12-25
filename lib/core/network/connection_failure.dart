@@ -118,6 +118,15 @@ enum ServiceFailureReason {
   /// to do, and it is the refused key's: paste it again.
   secretUnread,
 
+  /// Seerr answered from its first setup, which nobody has finished: it has no
+  /// owner yet, so it refuses every key, the right one included
+  /// (`SeerrNotSetUp`).
+  ///
+  /// Amber, one concrete thing to go and do, and it is in Seerr's own pages.
+  /// Never [unauthorized]: copying the key again gets the same key and the
+  /// same refusal.
+  setupUnfinished,
+
   /// Seerr's CSRF protection refused a write twice: once without a token,
   /// and again with the token the server had just handed out. A fault of the
   /// server's, amber, and the same write may still pass.
@@ -798,6 +807,7 @@ String failureLabel(
   ServiceFailureReason.onlyAtHome => StateWord.onlyAtHome.label,
   ServiceFailureReason.secretUnread =>
     'Saved ${_secretNoun(credential)} unreadable',
+  ServiceFailureReason.setupUnfinished => 'Setup not finished',
   ServiceFailureReason.csrfRefused => 'Security token refused',
   ServiceFailureReason.timeout => 'Timed out',
   ServiceFailureReason.tls => 'Certificate not trusted',
@@ -850,6 +860,7 @@ String failureHeadline(
   ServiceFailureReason.onlyAtHome => '$subject only works at home',
   ServiceFailureReason.secretUnread =>
     "Cupola could not read $subject's saved ${_secretNoun(credential)}",
+  ServiceFailureReason.setupUnfinished => '$subject is not set up yet',
   ServiceFailureReason.csrfRefused =>
     "$subject refused the request's security token",
   ServiceFailureReason.timeout =>
@@ -928,6 +939,7 @@ String? failureGroupHeadline(
   ServiceFailureReason.localNetworkBlocked =>
     'This device is keeping Cupola off the local network',
   ServiceFailureReason.unknown => 'The requests to $subjects did not complete',
+  ServiceFailureReason.setupUnfinished => '$subjects are not set up yet',
   ServiceFailureReason.secretUnread ||
   ServiceFailureReason.csrfRefused ||
   ServiceFailureReason.accessGateway => null,
@@ -977,6 +989,8 @@ String? failureRemedy(
   ServiceFailureReason.serverError ||
   ServiceFailureReason.invalidResponse ||
   ServiceFailureReason.localNetworkBlocked ||
+  // Finished in Seerr's own pages, then asked again: Retry.
+  ServiceFailureReason.setupUnfinished ||
   // The fix lives in the service's own settings, not in the connection's form
   // a remedy opens: its sentence names the setting, and Retry follows it.
   ServiceFailureReason.addressRefused ||
@@ -1013,6 +1027,8 @@ bool failureRetryHelps(
   // page is open: the address has to change.
   ServiceFailureReason.plainHttp => false,
   ServiceFailureReason.csrfRefused ||
+  // Once somebody finishes the setup, the same key works.
+  ServiceFailureReason.setupUnfinished ||
   ServiceFailureReason.unreachable ||
   // Retry knocks at both addresses again (`retryDashboardServices`).
   ServiceFailureReason.unreachableAtBoth ||
@@ -1173,6 +1189,8 @@ String connectionFailureSentence(
           'your home Wi-Fi.',
     ServiceFailureReason.secretUnread =>
       "${secureStoreName()} didn't hand it over.",
+    ServiceFailureReason.setupUnfinished =>
+      'It takes no key until its first setup is finished, in its own pages.',
     ServiceFailureReason.csrfRefused => 'Nothing changed. Retry in a moment.',
     ServiceFailureReason.notFound =>
       'Something answered, but the API is not at this address.',

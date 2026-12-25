@@ -50,6 +50,7 @@ before 4.9.0) is answered the way Apollo answers it: HTTP `400`, a body of
 unknown notification) stay `200`, as they do on the real server. The schema is
 the floor's, Unraid API 4.25.3 (7.2.0): `docker { containers }` and
 `metrics { cpu memory }`, and no `metrics.network`, which that release lacks.
+`MOCK_API_VERSION` makes it an older one, which lacks more (`NOT_YET`).
 
 Not simulated, on purpose: the intermediate libvirt states (`SHUTDOWN` while a
 guest halts), because there is no clock here and a state that changes by itself
@@ -69,6 +70,17 @@ from typing import Any
 API_KEY = os.environ.get("MOCK_API_KEY", "test-key")
 READONLY_KEY = os.environ.get("MOCK_READONLY_KEY", "cupola-readonly")
 PORT = int(os.environ.get("MOCK_PORT", "8480"))
+#: The release of the API whose schema this answers with. Older ones only lack
+#: fields: what they lack is [NOT_YET].
+API_VERSION = os.environ.get("MOCK_API_VERSION", "4.25.3")
+#: What the app asks for and an older API does not have, by the release that
+#: brought it: (first release checked with it, type, field). Read off the
+#: schemas of 4.10.0, 4.14.0 and 4.25.3 (`api/generated-schema.graphql`).
+NOT_YET = (
+    ((4, 15), "Query", "metrics"),
+    ((4, 16), "UnraidArray", "parityCheckStatus"),
+    ((4, 22), "DockerContainer", "isUpdateAvailable"),
+)
 
 ADMIN = "admin"
 READ_ONLY = "read_only"
@@ -595,6 +607,24 @@ def me_payload(role: str) -> dict[str, Any]:
     }
 
 
+def refuse_unknown(name: str, selection: str | None) -> None:
+    """Refuse what this API's release does not have, as Apollo does."""
+    release = tuple(int(part) for part in API_VERSION.split(".")[:2])
+    asked = [("Query", name)]
+    if name == "array":
+        asked += [("UnraidArray", field) for field, _ in fields(selection or "")]
+    if name == "docker":
+        for field, inner in fields(selection or ""):
+            if field == "containers":
+                asked += [("DockerContainer", each) for each, _ in fields(inner or "")]
+    for since, owner, field in NOT_YET:
+        if release < since and (owner, field) in asked:
+            raise GraphQlError(
+                f'Cannot query field "{field}" on type "{owner}".',
+                VALIDATION_FAILED,
+            )
+
+
 class UnraidState:
     """The world, and the lock that makes a transition atomic."""
 
@@ -647,6 +677,7 @@ class UnraidState:
         role: str,
     ) -> Any:
         world = self._world
+        refuse_unknown(name, selection)
         if name == "info":
             return world["info"]
         if name == "array":

@@ -300,7 +300,7 @@ void main() {
     final settings = app.settings;
 
     final radarr = settings.instanceById('radarr')!;
-    expect(radarr.url, 'http://$labHost:8466/cf');
+    expect(radarr.url, 'http://$labHost:8466/access/radarr');
     expect(radarr.access, isA<CloudflareServiceToken>());
     final token = radarr.access as CloudflareServiceToken;
     expect(token.clientId, 'cupola-testlab-client-id');
@@ -311,7 +311,7 @@ void main() {
     });
 
     final sonarr = settings.instanceById('sonarr')!;
-    expect(sonarr.url, 'http://$labHost:8466/cf');
+    expect(sonarr.url, 'http://$labHost:8466/access/sonarr');
     expect(
       sonarr.access,
       isA<NoAccess>(),
@@ -341,6 +341,43 @@ void main() {
     final seerrStatus = await seerrClient.get('/api/v1/status');
     expect(seerrStatus.statusCode, 200);
   });
+
+  test(
+    'behind the gateway P8 finds the real Radarr, and a stranger does not',
+    () async {
+      final document = await _writeConfiguration('P8');
+      final app = await _readWithTheApp(document);
+      final radarr = app.settings.instanceById('radarr')!;
+
+      final client = ApiClient(
+        baseUrl: radarr.url,
+        apiKey: radarr.credential,
+        accessHeaders: radarr.access.headers(),
+      );
+      addTearDown(client.close);
+      final movies = await client.get('/api/v3/movie');
+      expect(movies.data, isA<List>());
+      expect(movies.data as List, isNotEmpty);
+
+      final stranger = ApiClient(
+        baseUrl: radarr.url,
+        apiKey: radarr.credential,
+        accessHeaders: const {
+          'CF-Access-Client-Id': 'cupola-testlab-client-id',
+          'CF-Access-Client-Secret': 'not-the-secret',
+        },
+      );
+      addTearDown(stranger.close);
+      Object? failure;
+      try {
+        await stranger.get('/api/v3/movie');
+      } catch (error) {
+        failure = error;
+      }
+      expect(failure, isNotNull);
+      expect(accessGatewayOf(failure!), isNotNull);
+    },
+  );
 
   test('the gateway refuses the token of P8, and the app says so', () async {
     final document = await _writeConfiguration('P8');

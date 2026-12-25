@@ -192,6 +192,36 @@ void main() {
     },
   );
 
+  test('no root folder is what is missing, not an error, and asking again '
+      'after one was added fills the form', () async {
+    final away = _NoFolderSonarr();
+    final container = ProviderContainer(
+      overrides: [
+        currentSettingsProvider.overrideWith(
+          (ref) => const SettingsModel(instances: [_sonarrLens, _sonarrAway]),
+        ),
+        sonarrServiceForProvider(_sonarrAway.id).overrideWithValue(away),
+      ],
+    );
+    addTearDown(container.dispose);
+    const args = (instanceId: 'sonarr-away111', service: ServiceKey.sonarr);
+    final sub = container.listen(arrAddFormProvider(args), (_, _) {});
+    addTearDown(sub.close);
+    await _settle();
+
+    var state = container.read(arrAddFormProvider(args));
+    expect(state.missing, 'root folder');
+    expect(state.error, isNull);
+    expect(state.canSubmit, isFalse);
+
+    away.folderAdded = true;
+    await container.read(arrAddFormProvider(args).notifier).reload();
+    state = container.read(arrAddFormProvider(args));
+    expect(state.missing, isNull);
+    expect(state.rootFolder, '/away/tv');
+    expect(state.canSubmit, isTrue);
+  });
+
   test('a submit with nothing chosen refuses out loud', () async {
     // null is this method's word for "it is on the server now": a caller that
     // gets it back closes the sheet and marks the row added. Refusing to post
@@ -233,6 +263,17 @@ void main() {
     expect(away.added, isEmpty);
     expect(lens.added, isEmpty);
   });
+}
+
+/// A Sonarr nobody gave a folder yet, until somebody does.
+class _NoFolderSonarr extends _FakeSonarr {
+  _NoFolderSonarr() : super(profileId: 9, rootFolder: '/away/tv');
+
+  bool folderAdded = false;
+
+  @override
+  Future<List<Map<String, dynamic>>> getRootFolders() async =>
+      folderAdded ? await super.getRootFolders() : const [];
 }
 
 /// Lets the notifier's deferred load run to completion.

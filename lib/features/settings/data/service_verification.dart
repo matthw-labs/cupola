@@ -1027,6 +1027,7 @@ bool localNetworkCouldExplain(ServiceFailureReason? reason) => switch (reason) {
   // Nothing was sent: the secret never left the device's storage.
   ServiceFailureReason.secretUnread ||
   ServiceFailureReason.sessionEnded ||
+  ServiceFailureReason.setupUnfinished ||
   ServiceFailureReason.csrfRefused ||
   ServiceFailureReason.notFound ||
   ServiceFailureReason.redirected ||
@@ -1116,6 +1117,7 @@ bool certProbeWorthwhile(ServiceFailureReason? reason) => switch (reason) {
   // Nothing was sent: the secret never left the device's storage.
   ServiceFailureReason.secretUnread ||
   ServiceFailureReason.sessionEnded ||
+  ServiceFailureReason.setupUnfinished ||
   ServiceFailureReason.csrfRefused ||
   ServiceFailureReason.notFound ||
   ServiceFailureReason.redirected ||
@@ -1257,6 +1259,10 @@ String connectionFailureMessage(
     case ServiceFailureReason.secretUnread:
       return "${secureStoreName()} didn't hand over the saved "
           '${service.credentialInline}. Paste it again.';
+    case ServiceFailureReason.setupUnfinished:
+      return "${service.title} answered, and its first setup isn't finished: "
+          'until it is, it takes no key. Finish it in ${service.title}, then '
+          'test again.';
     case ServiceFailureReason.csrfRefused:
       return '${service.title} refused the security token it had just handed '
           'out. Nothing changed. Retry in a moment.';

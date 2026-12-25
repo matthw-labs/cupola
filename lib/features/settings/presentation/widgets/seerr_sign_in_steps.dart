@@ -14,6 +14,7 @@ import 'package:cupola/core/widgets/notice_line.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/features/discover/domain/seerr_server_facts.dart';
 import 'package:cupola/features/discover/presentation/seerr_sign_in_notice.dart';
+import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/presentation/widgets/seerr_sign_in_flow.dart';
 
 /// The steps of a [SeerrSignInFlow] as they are drawn: the notice the last
@@ -36,6 +37,7 @@ class SeerrSignInSteps extends ConsumerWidget {
     required this.onUseApiKey,
     required this.onCheckAddress,
     required this.onUseHttps,
+    required this.onUseHttp,
     this.heading,
   });
 
@@ -57,6 +59,10 @@ class SeerrSignInSteps extends ConsumerWidget {
 
   /// The address is `http://` off the local network.
   final VoidCallback onUseHttps;
+
+  /// `Use http`: the same address over http, for a Seerr at home that answers
+  /// only there.
+  final VoidCallback onUseHttp;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -135,6 +141,8 @@ class SeerrSignInSteps extends ConsumerWidget {
               ? null
               : notice.tone,
         ),
+      if (notice.kind == SeerrSignInNoticeKind.answersPlainHttp)
+        seerrSignInAction(context, kUseHttp, onUseHttp, fill: notice.tone),
       // Declined is a choice: the certificate again, to look at and trust.
       if (notice.kind == SeerrSignInNoticeKind.certificateDeclined &&
           flow.retry != null)

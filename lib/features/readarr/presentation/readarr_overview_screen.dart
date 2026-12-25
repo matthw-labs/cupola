@@ -14,6 +14,7 @@ import 'package:cupola/features/readarr/domain/readarr_author_caption.dart';
 import 'package:cupola/features/readarr/presentation/readarr_overview_provider.dart';
 import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
+import 'package:cupola/features/services/presentation/arr_health_provider.dart';
 import 'package:cupola/features/services/presentation/arr_root_folders_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
@@ -73,6 +74,7 @@ class ReadarrOverviewScreen extends StatelessWidget {
           retry: [
             readarrNeedsAttentionProvider,
             readarrQueueRecordsProvider,
+            arrHealthFaultsProvider(ServiceKey.readarr),
             // The library is plain, not autoDispose: a Retry that re-ran the
             // fold alone read its cached failure straight back.
             readarrAuthorsProvider,
@@ -113,6 +115,7 @@ void _refresh(WidgetRef ref) {
   // scope: `Queue` frozen while Authors, Books and Missing moved.
   ref.invalidate(readarrQueueProvider);
   ref.invalidate(readarrQueueRecordsProvider);
+  ref.invalidate(arrHealthFaultsProvider(ServiceKey.readarr));
   ref.invalidate(readarrBelowCutoffProvider);
   ref.invalidate(readarrNeedsAttentionProvider);
   ref.invalidate(arrRootFoldersProvider(ServiceKey.readarr));

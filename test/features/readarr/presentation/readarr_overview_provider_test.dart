@@ -36,6 +36,10 @@ class _ScriptedReadarr extends ReadarrService {
   /// fork that does not serve the endpoint at all.
   final int? cutoffTotal;
 
+  /// None failing: what failing checks do is `arr_health_overview_test.dart`'s.
+  @override
+  Future<List<ArrHealthCheck>> getHealth() async => const [];
+
   @override
   Future<List<ReadarrAuthor>> getAuthors() async => authors;
 

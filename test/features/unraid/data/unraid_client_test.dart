@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -8,10 +11,7 @@ import 'package:cupola/features/unraid/domain/models/unraid_models.dart';
 import '../../../test_helpers/capturing_http_adapter.dart';
 import '../../../test_helpers/fixtures.dart';
 
-UnraidClient _client(
-  CapturingHttpAdapter adapter, {
-  String key = 'UNRAID-KEY',
-}) {
+UnraidClient _client(HttpClientAdapter adapter, {String key = 'UNRAID-KEY'}) {
   final dio = Dio(BaseOptions(baseUrl: 'https://unraid.local'))
     ..httpClientAdapter = adapter;
   return UnraidClient(url: 'https://unraid.local', apiKey: key, dio: dio);
@@ -73,6 +73,21 @@ void main() {
       expect(array.disks[1].sizeKilobytes, 17179869184);
       expect(array.disks[1].numErrors, 3);
       expect(array.disks[1].hasErrors, isTrue);
+    });
+
+    test('an API older than the floor is asked again without the fields it '
+        'has not got, and never for them a third time', () async {
+      final adapter = _BeforeTheParityCheck();
+      final client = _client(adapter);
+
+      final array = await client.getArray();
+      expect(array.state, 'STARTED');
+      expect(array.parityCheck, isNull);
+      expect(adapter.asked, hasLength(2));
+
+      await client.getArray();
+      expect(adapter.asked, hasLength(3));
+      expect(adapter.asked.last, isNot(contains('parityCheckStatus')));
     });
 
     test('getArray asks for each slot\'s id and filesystem use', () async {
@@ -709,4 +724,48 @@ void main() {
       expect(m.memoryTotal, isNull);
     });
   });
+}
+
+/// An Unraid API before 4.16: a document that names `parityCheckStatus` is
+/// refused whole, as Apollo refuses any field a schema has not got.
+class _BeforeTheParityCheck implements HttpClientAdapter {
+  final asked = <String>[];
+
+  @override
+  void close({bool force = false}) {}
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    final document = (options.data as Map)['query'] as String;
+    asked.add(document);
+    final refused = document.contains('parityCheckStatus');
+    return ResponseBody.fromString(
+      jsonEncode(
+        refused
+            ? {
+                'errors': [
+                  {
+                    'message':
+                        'Cannot query field "parityCheckStatus" on type '
+                        '"UnraidArray".',
+                    'extensions': {'code': 'GRAPHQL_VALIDATION_FAILED'},
+                  },
+                ],
+              }
+            : {
+                'data': {
+                  'array': {'state': 'STARTED', 'disks': <Object?>[]},
+                },
+              },
+      ),
+      refused ? 400 : 200,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
+  }
 }

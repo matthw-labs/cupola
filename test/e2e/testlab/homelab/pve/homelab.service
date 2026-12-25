@@ -1,0 +1,22 @@
+# What Proxmox's machine would have done before its services start.
+[Unit]
+Description=The guests' bridge, the disk they start from and what LXC needs
+Before=pve-guests.service pvedaemon.service
+After=dbus.service pve-cluster.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'ip link show vmbr0 >/dev/null 2>&1 || { ip link add vmbr0 type bridge; ip addr add 10.88.0.1/24 dev vmbr0; ip link set vmbr0 up; }'
+ExecStart=/bin/sh -c 'mkdir -p /srv/tank/import && cp -n /usr/share/homelab/homelab-guest.qcow2 /srv/tank/import/'
+
+# LXC writes a profile for each container, and gives each a /sys of its own. The
+# kernel allows that only to whoever has one that can be written: this machine's
+# was made read-only by the plain container whose network it shares.
+ExecStart=/bin/sh -c 'mountpoint -q /sys/kernel/security || mount -t securityfs securityfs /sys/kernel/security'
+ExecStart=/bin/mount -o remount,rw /sys
+# The installer makes this one, and the first mapping needs it.
+ExecStart=/bin/mkdir -p /etc/pve/mapping
+
+[Install]
+WantedBy=multi-user.target

@@ -21,7 +21,7 @@ credentials file and is never printed.
 from __future__ import annotations
 
 import argparse
-import hashlib
+import contextlib
 import hmac
 import http.server
 import importlib
@@ -39,12 +39,15 @@ import urllib.parse
 import urllib.request
 import uuid
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Callable, Iterable
 
+import houses
 import lab_place
 import lease as leases
+import personas
 import process_ownership
 import remote
+import sparse_files
 
 TESTLAB_DIR = Path(__file__).resolve().parent
 REPO_ROOT = TESTLAB_DIR.parents[2]
@@ -55,8 +58,9 @@ REPO_ROOT = TESTLAB_DIR.parents[2]
 if __name__ == "__main__":
     sys.modules.setdefault("testlab", sys.modules[__name__])
 
-COMPOSE_FILE = REPO_ROOT / "docker-compose.testlab.yml"
-LAB_ROOT = (REPO_ROOT / ".ai" / "testlab").resolve()
+HOUSE = houses.CURRENT
+COMPOSE_FILE = REPO_ROOT / HOUSE.compose
+LAB_ROOT = HOUSE.root
 _state_setting = Path(
     os.environ.get("CUPOLA_TESTLAB_STATE_DIR", LAB_ROOT / "state")
 )
@@ -66,8 +70,8 @@ STATE_ROOT = _state_setting.resolve()
 SNAPSHOT_ROOT = (LAB_ROOT / "snapshots").resolve()
 CREDENTIALS = STATE_ROOT / "credentials.env"
 PORTS_FILE = LAB_ROOT / "ports.json"
-PROJECT = os.environ.get("CUPOLA_TESTLAB_PROJECT", "cupola-testlab")
-PROFILES = ("core", "downloads", "media", "infra", "protocol-mocks")
+PROJECT = HOUSE.project
+PROFILES = HOUSE.profiles
 TOXIPROXY_URL = os.environ.get(
     "CUPOLA_TESTLAB_TOXIPROXY_URL", "http://127.0.0.1:8474"
 )
@@ -95,6 +99,9 @@ PROXIES: dict[str, tuple[str, int, int]] = {
     "truenas": ("truenas-mock", 8460, 28460),
     "unraid": ("unraid-mock", 8480, 28480),
 }
+if HOUSE.small:
+    # The fault layer is the big house's: a small one is reached directly.
+    PROXIES = {}
 
 FAULT_MODES = ("down", "timeout", "slow", "flap", "clear")
 
@@ -114,6 +121,15 @@ def credentials(path: Path | None = None) -> dict[str, str]:
             continue
         key, value = line.split("=", 1)
         values[key] = value
+    if HOUSE.small and path == CREDENTIALS:
+        # One control plane, the big house's, serves this one in a folder.
+        big = credentials(houses.HOUSES[houses.BIG].root / "state" / path.name)
+        control = "CUPOLA_TESTLAB_CONTROL"
+        if token := big.get(f"{control}_TOKEN"):
+            values[f"{control}_TOKEN"] = token
+            values[f"{control}_URL"] = (
+                f"{big[f'{control}_URL']}/houses/{HOUSE.name}"
+            )
     return values
 
 
@@ -201,8 +217,9 @@ def compose_up(extra_profiles: Iterable[str] = ()) -> None:
     command = compose_command("up", "-d", "--wait", profiles=profiles)
     print("[testlab] starting the containers", file=sys.stderr)
     run(command, capture=True, timeout=600)
-    ensure_proxies()
-    seeder_warm()
+    if PROXIES:
+        ensure_proxies()
+        seeder_warm()
 
 
 def compose_down() -> None:
@@ -242,11 +259,12 @@ def lab_status() -> dict[str, Any]:
             }
         )
     proxies = []
-    try:
-        proxies = proxy_records()
-    except LabError:
-        proxies = []
+    if PROXIES:
+        with contextlib.suppress(LabError):
+            proxies = proxy_records()
     return {
+        "house": HOUSE.name,
+        "host": HOUSE.app_host,
         "project": PROJECT,
         "stateRoot": str(STATE_ROOT),
         "containers": sorted(
@@ -436,6 +454,8 @@ def seeder_warm() -> None:
 
 
 def fault(service: str, mode: str, milliseconds: int | None = None) -> dict[str, Any]:
+    if not PROXIES:
+        raise LabError(f"the {HOUSE.name} house has no fault layer")
     if service not in PROXIES:
         raise LabError(
             f"unknown service {service!r}; choose one of "
@@ -525,11 +545,7 @@ def hash_tree(root: Path, *, ignore: Iterable[str] = ("dind",)) -> dict[str, str
             continue
         if not path.is_file():
             continue
-        digest = hashlib.sha256()
-        with path.open("rb") as handle:
-            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-                digest.update(chunk)
-        digests[str(relative)] = digest.hexdigest()
+        digests[str(relative)] = sparse_files.digest(path)
     return digests
 
 
@@ -641,6 +657,7 @@ def copy_tree(
         destination,
         ignore=None if keep_dind else shutil.ignore_patterns("dind"),
         symlinks=True,
+        copy_function=sparse_files.copy,
         dirs_exist_ok=merge,
     )
 
@@ -698,7 +715,7 @@ def snapshot(name: str, force: bool = False) -> dict[str, Any]:
     }
 
 
-def reset(name: str = "golden") -> dict[str, Any]:
+def reset(name: str = "golden", *, leave_down: bool = False) -> dict[str, Any]:
     """Replace the state with a snapshot, or leave the old state intact.
 
     The snapshot is staged and verified before services stop. The current
@@ -743,7 +760,8 @@ def reset(name: str = "golden") -> dict[str, Any]:
             # code's (world.dart), so the copy is re-exported from this
             # checkout: a stale one would seed the wrong library.
             try:
-                export_world()
+                if not HOUSE.small:
+                    export_world()
             except LabError as error:
                 raise LabError(
                     f"snapshot {name!r} restored, but its world could not be "
@@ -769,11 +787,10 @@ def reset(name: str = "golden") -> dict[str, Any]:
         shutil.rmtree(staging, ignore_errors=True)
 
     shutil.rmtree(backup, ignore_errors=True)
-    compose_up()
-    # Toxiproxy comes back with its own original config, which predates the
-    # proxies this checkout names: put them back, or the app's connections land
-    # on ports nothing listens on. Toxiproxy is up now, so this can answer.
-    ensure_proxies()
+    if not leave_down:
+        # Toxiproxy comes back with its own original config, which predates the
+        # proxies this checkout names; starting the lab puts them back.
+        compose_up()
     return {
         "snapshot": name,
         "files": len(hash_tree(source)),
@@ -915,7 +932,50 @@ def forge() -> dict[str, Any]:
     return {"forged": True}
 
 
+def build_house() -> dict[str, Any]:
+    """A small house from nothing to its snapshot, left down like any other.
+
+    Always from nothing: what makes a small house is the first start of its
+    services, and that happens once.
+    """
+    if not HOUSE.small:
+        raise LabError("the big house is built by bootstrap.sh")
+    require_safe_state_root()
+    compose_down()
+    if STATE_ROOT.exists():
+        shutil.rmtree(STATE_ROOT)
+    for name, tracked in HOUSE.finds.items():
+        copy = STATE_ROOT / name
+        copy.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(REPO_ROOT / tracked, copy)
+    # A simulator among its services is built from this code: `up` alone keeps
+    # the image it finds.
+    run(compose_command("build", "-q"), capture=True, timeout=600)
+    compose_up()
+    run([sys.executable, str(TESTLAB_DIR / HOUSE.seed)], timeout=600)
+    report = doctor()
+    if not report["ok"]:
+        return report
+    snapshot(SHARED_SNAPSHOT, force=True)
+    compose_down()
+    return report
+
+
+def put_back() -> dict[str, Any]:
+    """What happens between two leases: every change undone, then the snapshot.
+
+    A small house is left down: it is up only while somebody has it.
+    """
+    process_ownership.stop_all()
+    return reset(SHARED_SNAPSHOT, leave_down=HOUSE.small)
+
+
 def seed() -> dict[str, Any]:
+    if HOUSE.small:
+        raise LabError(
+            f"the {HOUSE.name} house is built, not seeded: it is what its "
+            "services make at their first start"
+        )
     ensure_state()
     export_world()
     forge()
@@ -980,6 +1040,15 @@ def doctor() -> dict[str, Any]:
         bool(records) and not unhealthy,
         f"{len(records)} containers, {len(unhealthy)} not healthy",
     )
+    if HOUSE.small:
+        check(f"the house is what it says: {HOUSE.title}", *_read_back([HOUSE.seed, "--check"]))
+    else:
+        _check_the_big_house(check)
+    return {"ok": all(item["ok"] for item in checks), "checks": checks}
+
+
+def _check_the_big_house(check: Callable[..., None]) -> None:
+    """The fault layer, the addresses away and the seeded worlds."""
     try:
         proxies = proxy_records()
         missing = sorted(set(PROXIES) - {proxy["name"] for proxy in proxies})
@@ -1052,7 +1121,6 @@ def doctor() -> dict[str, Any]:
         check("the seed left nothing undone", False, "no seed-report.json")
     for name, script in WORLDS.items():
         check(name, *_read_back(script))
-    return {"ok": all(item["ok"] for item in checks), "checks": checks}
 
 
 #: The worlds the seed builds, each with the script that can read it back.
@@ -1101,12 +1169,7 @@ def app_config(
     import app_config as writer
     from scenarios.app_config import bring_up
 
-    if profile.upper() not in writer.PROFILES:
-        raise LabError(
-            f"unknown profile {profile!r}; choose one of "
-            + ", ".join(sorted(writer.PROFILES))
-        )
-    chosen = profile.upper()
+    chosen = writer.require_profile(profile)
     # First what the profile talks to: the edge's certificate is one of the
     # things written down.
     bring_up(chosen)
@@ -1144,36 +1207,63 @@ def rotate(origin: str) -> dict[str, Any]:
     return answer if isinstance(answer, dict) else {"fingerprint": answer}
 
 
-def app_config_document(profile: str) -> dict[str, Any]:
-    """The configuration of [profile], as it was written.
+def app_config_document(house: houses.House, profile: str) -> dict[str, Any]:
+    """The configuration of [profile] in [house], as it was written.
 
     What the app reads: the addresses and the names in `SharedPreferences`,
     the keys and the sessions in the secure storage, with the keys
     `SettingsService` writes. Served over the control API for an app the
     sandbox keeps out of the lab's state directory.
     """
-    import app_config as writer
-
     chosen = profile.strip().upper()
-    if chosen not in writer.PROFILES:
-        raise LabError(
-            f"unknown profile {profile!r}; choose one of "
-            + ", ".join(sorted(writer.PROFILES))
-        )
-    target = writer.path_for(chosen)
+    if not re.fullmatch(r"[A-Z0-9]+", chosen):
+        raise LabError(f"unknown profile {profile!r}")
+    target = house.root / "state" / "app" / f"{chosen}.json"
+    if house.name == HOUSE.name:
+        target = STATE_ROOT / "app" / f"{chosen}.json"
     if not target.is_file():
         raise LabError(f"{chosen} has no configuration yet: {target}")
     return json.loads(target.read_text(encoding="utf-8"))
 
 
+def dispatch_in(
+    house: str, command: str, arguments: list[str]
+) -> dict[str, Any]:
+    """`dispatch`, in the house [house].
+
+    A process works on one house, so another one's command is a process of its
+    own: `testlab.py dispatch`, which answers on its last line.
+    """
+    if house == HOUSE.name:
+        return dispatch(command, arguments)
+    result = subprocess.run(
+        [sys.executable, str(Path(__file__)), "dispatch", command, *arguments],
+        cwd=REPO_ROOT,
+        env=houses.environment(house),
+        text=True,
+        capture_output=True,
+    )
+    sys.stderr.write(result.stderr)
+    if result.returncode != 0:
+        lines = [line for line in result.stderr.splitlines() if line.strip()]
+        reason = lines[-1] if lines else f"exit {result.returncode}"
+        raise LabError(reason.removeprefix("testlab: "))
+    return json.loads(result.stdout.splitlines()[-1])
+
+
+#: What only the control plane asks for, never a caller of its API.
+INTERNAL = frozenset({"put-back"})
+
+
 def dispatch(command: str, arguments: list[str]) -> dict[str, Any]:
     """Run one whitelisted command for the local control API."""
+    if command == "put-back":
+        return put_back()
     if command == "status":
         return lab_status()
     if command == "up":
         compose_up(arguments)
-        ensure_proxies()
-        return {"up": True, "profiles": list(arguments)}
+        return {"up": True, "host": HOUSE.app_host, "profiles": list(arguments)}
     if command == "down":
         compose_down()
         return {"down": True}
@@ -1255,8 +1345,35 @@ def _changes_the_lab(command: str, arguments: list[str]) -> bool:
     ]
 
 
+def _refuse_a_second_small_house(house: houses.House) -> None:
+    """The small houses share one address, so one is lent at a time.
+
+    A lease is the promise that the house can be opened: without this, the
+    second holder learnt it from Docker, as a network that overlaps another.
+    """
+    if not house.small:
+        return
+    for name, book in ControlHandler.books.items():
+        if name == house.name or not houses.HOUSES[name].small:
+            continue
+        held = book.status()
+        if held["state"] == "taken":
+            raise leases.LeaseError(
+                f"{held['holder']} has the {name} house for {held['minutesLeft']} "
+                "more minutes, and one small house is up at a time"
+            )
+        if held["state"] == "cleaning":
+            raise leases.LeaseError(
+                f"the {name} house is being put back, and one small house is up "
+                "at a time: try again shortly"
+            )
+
+
 def lease_command(
-    book: leases.LeaseBook, arguments: list[str], presented: str
+    house: houses.House,
+    book: leases.LeaseBook,
+    arguments: list[str],
+    presented: str,
 ) -> dict[str, Any]:
     """`lease status|take <who> [minutes] [why]|extend <minutes>|release`."""
     action = arguments[0] if arguments else "status"
@@ -1264,6 +1381,7 @@ def lease_command(
         if action == "status":
             return book.status()
         if action == "take" and len(arguments) > 1:
+            _refuse_a_second_small_house(house)
             minutes = (
                 int(arguments[2])
                 if len(arguments) > 2
@@ -1284,17 +1402,33 @@ def lease_command(
 class ControlHandler(http.server.BaseHTTPRequestHandler):
     server_version = "CupolaTestlab/1.0"
 
-    #: The lease of a shared lab. A lab on somebody's own Mac has none: there
-    #: is nobody to take it from.
-    book: leases.LeaseBook | None = None
+    #: The leases of a shared lab, by house. A lab on somebody's own Mac has
+    #: none: there is nobody to take it from.
+    books: dict[str, leases.LeaseBook] = {}
 
-    #: One change at a time: two resets at once would each wipe the other's
-    #: work halfway through.
-    changing = threading.Lock()
+    #: One change at a time in each house: two resets at once would each wipe
+    #: the other's work halfway through.
+    changing = {name: threading.Lock() for name in houses.HOUSES}
+
+    #: One lease command at a time: two small houses asked for together would
+    #: each see the other free.
+    lending = threading.Lock()
 
     def log_message(self, format: str, *args: Any) -> None:
         # The request path is safe; query strings never carry the token.
         sys.stderr.write("[testlab] %s\n" % (format % args))
+
+    def _route(self) -> tuple[houses.House | None, str]:
+        """The house the path names, and what it asks of it.
+
+        A small house is a folder of the API: `/houses/first-day/command` is to
+        it what `/command` is to the big one, so a caller given that base
+        address needs to know nothing else.
+        """
+        match = re.fullmatch(r"/houses/([a-z0-9-]+)(/.*)", self.path)
+        if match is None:
+            return HOUSE, self.path
+        return houses.HOUSES.get(match[1]), match[2]
 
     def _authorised(self) -> bool:
         expected = control_token()
@@ -1324,39 +1458,43 @@ class ControlHandler(http.server.BaseHTTPRequestHandler):
         if self.path == "/health":
             self._answer(200, {"ok": True})
             return
-        if self.path == "/status":
-            if self._authorised():
-                self._answer(200, dispatch("status", []))
+        house, path = self._route()
+        if house is None:
+            self._answer(404, {"error": "no such house"})
             return
-        if self.path.startswith("/app-config"):
+        if path == "/status":
+            if self._authorised():
+                try:
+                    self._answer(200, dispatch_in(house.name, "status", []))
+                except LabError as error:
+                    self._answer(400, {"error": str(error)})
+            return
+        if path.startswith("/app-config"):
             # The configuration of a profile, for the app that has to read it:
             # a sandboxed app cannot reach the lab's state directory, and the
             # keys are in there. The token is the same one every other command
             # asks for, and the file never leaves the state directory.
             if not self._authorised():
                 return
-            query = urllib.parse.parse_qs(
-                urllib.parse.urlparse(self.path).query
-            )
+            query = urllib.parse.parse_qs(urllib.parse.urlparse(path).query)
             profile = (query.get("profile") or [""])[0].strip().upper()
             if not profile:
                 self._answer(400, {"error": "the profile is missing"})
                 return
             try:
-                self._answer(200, app_config_document(profile))
+                self._answer(200, app_config_document(house, profile))
             except LabError as error:
                 self._answer(404, {"error": str(error)})
             return
-        if self.path.startswith("/state?"):
+        if path.startswith("/state?"):
             # The few files a run on another machine reads. The names are a
             # closed list, so no path ever comes from the caller.
             if not self._authorised():
                 return
-            query = urllib.parse.parse_qs(
-                urllib.parse.urlparse(self.path).query
-            )
+            query = urllib.parse.parse_qs(urllib.parse.urlparse(path).query)
             name = (query.get("name") or [""])[0]
-            source = STATE_ROOT / name
+            state = STATE_ROOT if house is HOUSE else house.root / "state"
+            source = state / name
             if name not in remote.STATE_FILES or not source.is_file():
                 self._answer(404, {"error": "no such file"})
                 return
@@ -1365,7 +1503,8 @@ class ControlHandler(http.server.BaseHTTPRequestHandler):
         self._answer(404, {"error": "not found"})
 
     def do_POST(self) -> None:  # noqa: N802 - the HTTP verb is the name
-        if self.path != "/command":
+        house, path = self._route()
+        if house is None or path != "/command":
             self._answer(404, {"error": "not found"})
             return
         if not self._authorised():
@@ -1379,35 +1518,47 @@ class ControlHandler(http.server.BaseHTTPRequestHandler):
             command = str(body["command"])
             arguments = [str(item) for item in body.get("arguments", [])]
             # No secret is ever an argument, and "POST /command" names nothing.
-            self.log_message("%s", " ".join([command, *arguments])[:200])
+            where = f"[{house.name}] " if house.small else ""
+            self.log_message("%s%s", where, " ".join([command, *arguments])[:200])
         except (KeyError, TypeError, ValueError, json.JSONDecodeError):
             self._answer(400, {"error": "expected {command, arguments}"})
             return
         presented = self.headers.get(remote.LEASE_HEADER, "").strip()
+        book = self.books.get(house.name)
+        changing = self.changing[house.name]
         try:
+            if command in INTERNAL:
+                raise LabError(f"command {command!r} is the lab's own")
+            if self.books and book is None:
+                raise LabError(
+                    f"the {house.name} house was never built on this lab: "
+                    f"lab.sh build --house {house.name}"
+                )
             if command == "lease":
-                if self.book is None:
+                if book is None:
                     raise LabError("this lab is not shared: it has no lease")
-                self._answer(200, lease_command(self.book, arguments, presented))
+                with self.lending:
+                    answer = lease_command(house, book, arguments, presented)
+                self._answer(200, answer)
                 return
             if not _changes_the_lab(command, arguments):
-                self._answer(200, dispatch(command, arguments))
+                self._answer(200, dispatch_in(house.name, command, arguments))
                 return
-            if self.book is not None:
-                self.book.require(presented)
+            if book is not None:
+                book.require(presented)
                 if command == "snapshot" and arguments[:1] == [SHARED_SNAPSHOT]:
                     raise LabError(
                         f"{SHARED_SNAPSHOT!r} is what every lease goes back to: "
                         "it is made on the lab's own machine. Pick another name"
                     )
-            if not self.changing.acquire(blocking=False):
+            if not changing.acquire(blocking=False):
                 raise leases.LeaseError(
                     "the lab is still on the last command: try again shortly"
                 )
             try:
-                self._answer(200, dispatch(command, arguments))
+                self._answer(200, dispatch_in(house.name, command, arguments))
             finally:
-                self.changing.release()
+                changing.release()
         except leases.LeaseError as error:
             self._answer(409, {"error": str(error)})
         except LabError as error:
@@ -1420,14 +1571,17 @@ class ControlHandler(http.server.BaseHTTPRequestHandler):
             self._answer(500, {"error": f"{type(error).__name__}: {error}"})
 
 
-def _put_back() -> None:
-    """What happens between two leases: every change undone, then the snapshot."""
-    with ControlHandler.changing:
-        process_ownership.stop_all()
-        reset(SHARED_SNAPSHOT)
+def _putting_back(house: houses.House) -> Callable[[], None]:
+    def clean() -> None:
+        with ControlHandler.changing[house.name]:
+            dispatch_in(house.name, "put-back", [])
+
+    return clean
 
 
 def serve(port: int, shared: bool = False) -> None:
+    if HOUSE.small:
+        raise LabError("one control plane serves every house: start the big one's")
     token = control_token()
     if not token:
         raise LabError(
@@ -1444,15 +1598,19 @@ def serve(port: int, shared: bool = False) -> None:
     server.daemon_threads = True
     if shared:
         reset_source(SHARED_SNAPSHOT)
-        book = leases.LeaseBook(LAB_ROOT / "lease.json", _put_back)
-        ControlHandler.book = book
 
-        def keep_the_book() -> None:
+        def keep(book: leases.LeaseBook) -> None:
             while True:
                 book.tick()
                 time.sleep(5)
 
-        threading.Thread(target=keep_the_book, daemon=True).start()
+        for house in houses.HOUSES.values():
+            if not (house.root / "snapshots" / SHARED_SNAPSHOT).is_dir():
+                continue
+            book = leases.LeaseBook(house.root / "lease.json", _putting_back(house))
+            ControlHandler.books[house.name] = book
+            # A thread each: one house put back never keeps another waiting.
+            threading.Thread(target=keep, args=(book,), daemon=True).start()
     print(
         f"[testlab] control API on http://{lab_place.APP_HOST}:{port}"
         f"{', shared by lease' if shared else ''}",
@@ -1470,7 +1628,8 @@ def serve(port: int, shared: bool = False) -> None:
         pass
     finally:
         server.server_close()
-        ControlHandler.changing.acquire()
+        for changing in ControlHandler.changing.values():
+            changing.acquire()
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
@@ -1487,6 +1646,18 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         "prepare", help="make the folders the containers mount, and nothing else"
     )
     commands.add_parser("status", help="print containers and proxies")
+    commands.add_parser("houses", help="the houses of the lab, and who lives there")
+    persona_parser = commands.add_parser(
+        "persona", help="who the lab is for: their card, and the way into their house"
+    )
+    persona_parser.add_argument("action", choices=("list", "enter", "verify"))
+    persona_parser.add_argument("name", nargs="?", default="")
+    persona_parser.add_argument("--udid", default=None)
+    commands.add_parser(
+        "build-house", help="make a small house from nothing, and its snapshot"
+    )
+    inner = commands.add_parser("dispatch", help=argparse.SUPPRESS)
+    inner.add_argument("rest", nargs=argparse.REMAINDER)
     commands.add_parser("seed", help="run the deterministic seed")
     commands.add_parser("doctor", help="check the lab end to end")
     commands.add_parser("proxies", help="create or repair the toxiproxy proxies")
@@ -1560,7 +1731,9 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         "app-config", help="write the app's configuration for a profile"
     )
     app_config_parser.add_argument(
-        "profile", help="the profile to configure the app for: P1 to P10"
+        "profile",
+        help="the profile to configure the app for: P1 to P10, or NEW for an app "
+        "nobody has opened yet"
     )
     app_config_parser.add_argument(
         "--apply",
@@ -1603,6 +1776,12 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         "names",
         nargs="*",
         help="which ones, by file: transport, faults... All by default",
+    )
+    parser.add_argument(
+        "--house",
+        choices=tuple(houses.HOUSES),
+        default=houses.CURRENT.name,
+        help="which house of the lab, before the command: the big one by default",
     )
     parser.add_argument(
         "--local",
@@ -1683,6 +1862,8 @@ def main_elsewhere(lab: remote.Remote, arguments: argparse.Namespace) -> int:
         answer = {"files": lab.sync(), "folder": str(lab.state_dir)}
     elif command == "app-config":
         answer = app_config_elsewhere(lab, arguments)
+    elif command == "persona":
+        return enter_as(personas.load(arguments.name), lab, arguments.udid)
     elif command == "journeys":
         import journeys
 
@@ -1700,12 +1881,61 @@ def main_elsewhere(lab: remote.Remote, arguments: argparse.Namespace) -> int:
     return 0
 
 
+def show_persona(arguments: argparse.Namespace) -> int:
+    if arguments.action == "list" or not arguments.name:
+        for name in personas.names():
+            persona = personas.load(name)
+            print(f"{name:<15} {persona.title} ({persona.house}, {persona.profile})")
+        return 0
+    print(personas.load(arguments.name).verified_by)
+    return 0
+
+
+def enter_as(
+    persona: personas.Persona, lab: remote.Remote | None, udid: str | None
+) -> int:
+    """Take the persona's house, start their day, and set their app up."""
+    import journeys
+
+    if lab is None:
+        compose_up()
+        send = dispatch
+    else:
+        lab.sync()
+        if not journeys.still_held(lab):
+            lab.take(persona.name, leases.DEFAULT_MINUTES, persona.wants, wait=300)
+        send = lab.command
+    for command in persona.before:
+        send(command[0], list(command[1:]))
+    if lab is None:
+        app_config(persona.profile, "ios-simulator", udid)
+    else:
+        app_config_elsewhere(
+            lab,
+            argparse.Namespace(
+                profile=persona.profile, apply="ios-simulator", udid=udid
+            ),
+        )
+    import app_config as writer
+
+    writer.open_app(udid)
+    place = journeys.place(lab)
+    print(persona.card(place.host, credentials(place.state_dir / "credentials.env")))
+    if lab is not None:
+        left = lab.command("lease", ["status"])["minutesLeft"]
+        print(
+            f"\nThe house is yours for {left} minutes. On the way out: "
+            f"testlab.py --house {persona.house} lease release"
+        )
+    return 0
+
+
 def app_config_elsewhere(
     lab: remote.Remote, arguments: argparse.Namespace
 ) -> dict[str, Any]:
     import app_config as writer
 
-    profile = arguments.profile.strip().upper()
+    profile = writer.require_profile(arguments.profile)
     document = lab.app_config(profile)
     remote.write_private(
         lab.state_dir / "app" / f"{profile}.json", json.dumps(document, indent=2)
@@ -1724,8 +1954,32 @@ def app_config_elsewhere(
 
 
 def main(argv: list[str] | None = None) -> int:
-    arguments = parse_args(list(argv or sys.argv[1:]))
+    words = list(argv or sys.argv[1:])
+    arguments = parse_args(words)
+    if arguments.command == "persona" and arguments.name:
+        arguments.house = personas.load(arguments.name).house
+    if arguments.house != HOUSE.name:
+        # Every module reads which house it works on as it loads: start again.
+        os.execve(
+            sys.executable,
+            [sys.executable, str(Path(__file__)), *words],
+            houses.environment(arguments.house),
+        )
     try:
+        if arguments.command == "houses":
+            for house in houses.HOUSES.values():
+                lives = ", ".join(house.app_profiles)
+                print(f"{house.name:<10} {house.title} ({lives})")
+            return 0
+        if arguments.command == "persona" and arguments.action != "enter":
+            return show_persona(arguments)
+        if arguments.command == "dispatch":
+            # What a module prints on the way goes to the log: the answer is
+            # the one line on standard output.
+            with contextlib.redirect_stdout(sys.stderr):
+                answer = dispatch(arguments.rest[0], arguments.rest[1:])
+            print(json.dumps(answer))
+            return 0
         if arguments.command == "connect":
             print(
                 json.dumps(
@@ -1744,7 +1998,6 @@ def main(argv: list[str] | None = None) -> int:
         require_safe_state_root()
         if arguments.command == "up":
             compose_up(arguments.profile)
-            ensure_proxies()
             print(json.dumps(lab_status(), indent=2))
         elif arguments.command == "down":
             compose_down()
@@ -1755,6 +2008,8 @@ def main(argv: list[str] | None = None) -> int:
             prepare_bind_mounts()
         elif arguments.command == "status":
             print(json.dumps(lab_status(), indent=2))
+        elif arguments.command == "build-house":
+            return print_checks(build_house())
         elif arguments.command == "seed":
             print(json.dumps(seed(), indent=2))
         elif arguments.command == "doctor":
@@ -1808,6 +2063,8 @@ def main(argv: list[str] | None = None) -> int:
                     indent=2,
                 )
             )
+        elif arguments.command == "persona":
+            return enter_as(personas.load(arguments.name), None, arguments.udid)
         elif arguments.command == "play":
             print(json.dumps(play(arguments), indent=2))
         elif arguments.command == "journeys":

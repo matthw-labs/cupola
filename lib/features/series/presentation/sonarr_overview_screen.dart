@@ -31,6 +31,7 @@ import 'package:cupola/features/services/domain/service_tab.dart';
 
 import 'package:cupola/features/services/domain/services_semantics.dart';
 
+import 'package:cupola/features/services/presentation/arr_health_provider.dart';
 import 'package:cupola/features/services/presentation/arr_root_folders_provider.dart';
 import 'package:cupola/features/services/presentation/services_queue_snapshots.dart';
 
@@ -93,6 +94,7 @@ class SonarrOverviewScreen extends StatelessWidget {
           retry: [
             sonarrNeedsAttentionProvider,
             sonarrQueueRecordsProvider,
+            arrHealthFaultsProvider(ServiceKey.sonarr),
             sonarrBacklogProvider,
           ],
         ),
@@ -133,6 +135,7 @@ void _refresh(WidgetRef ref) {
   ref.invalidate(sonarrAiringWeekProvider);
   ref.invalidate(sonarrNeedsAttentionProvider);
   ref.invalidate(sonarrQueueRecordsProvider);
+  ref.invalidate(arrHealthFaultsProvider(ServiceKey.sonarr));
   ref.invalidate(sonarrBacklogProvider);
   // The page, not the two readings of it: invalidating only the derived
   // pair would re-read a cached page and call a pull-to-refresh a

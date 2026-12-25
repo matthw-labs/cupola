@@ -1,0 +1,12 @@
+auto lo
+iface lo inet loopback
+
+# The guests' own network. The machine's address is not Proxmox's to touch here:
+# the Docker host and Deluge stand on it too.
+auto vmbr0
+iface vmbr0 inet static
+	address 10.88.0.1/24
+	bridge-ports none
+	bridge-stp off
+	bridge-fd 0
+#Guests

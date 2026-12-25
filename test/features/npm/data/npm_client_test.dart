@@ -72,6 +72,14 @@ void main() {
       expect(plain.dio.options.followRedirects, isFalse);
       expect(pinned.dio.httpClientAdapter, isNot(plain.dio.httpClientAdapter));
     });
+
+    // A change makes NPM reload the nginx its own interface is served by. A
+    // connection kept from before it is closed, and the request sent down it
+    // reads as a server that is off.
+    test('no request leaves a connection behind for the next one', () {
+      final client = NpmClient(url: 'https://npm.local:81');
+      expect(client.dio.options.persistentConnection, isFalse);
+    });
   });
 
   group('health probe', () {

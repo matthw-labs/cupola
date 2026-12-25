@@ -30,7 +30,25 @@ const _schemaFiles = {
   'Unraid 7.3.5 (API 4.37.11)': 'test/fixtures/unraid/schema_v4.37.11.graphql',
 };
 
+/// An API older than the floor, from a Connect plugin nobody updated
+/// (`schema_v4.10.0.graphql`): not supported in full, and still read. The
+/// client asks again without the fields it has not got
+/// ([UnraidClient.forOlderApi]), and only `metrics`, which it lacks whole, is
+/// refused: the Overview then draws no CPU and Memory rows.
+const _beforeTheFloor = 'test/fixtures/unraid/schema_v4.10.0.graphql';
+
 void main() {
+  test('an API before the floor answers everything but the metrics', () {
+    final schema = _Schema.parse(File(_beforeTheFloor).readAsStringSync());
+    final refused = {
+      for (final MapEntry(key: call, value: document)
+          in UnraidClient.graphQlDocuments.entries)
+        if (schema.validate(UnraidClient.forOlderApi(document)).isNotEmpty)
+          call,
+    };
+    expect(refused, {'getMetrics'});
+  });
+
   for (final MapEntry(key: label, value: path) in _schemaFiles.entries) {
     group('Unraid GraphQL schema contract, $label', () {
       final source = File(path).readAsStringSync();

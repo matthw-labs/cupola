@@ -1,0 +1,7 @@
+# Nobody's, and stopped on the host: its container is still there.
+services:
+  archive:
+    image: registry.home.test:5000/home/app:1
+    restart: unless-stopped
+    environment:
+      NAME: "archive"

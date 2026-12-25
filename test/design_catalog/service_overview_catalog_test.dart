@@ -378,6 +378,20 @@ class _QuietRadarr extends _ScriptedRadarr {
   }) async => const ArrRecordPage(records: [], total: 0);
 }
 
+/// A quiet Radarr with nothing to search with: its own health check fails.
+class _UnhealthyRadarr extends _QuietRadarr {
+  @override
+  Future<List<ArrHealthCheck>> getHealth() async => const [
+    ArrHealthCheck(
+      source: 'IndexerRssCheck',
+      level: 'error',
+      message:
+          'No indexers available with RSS sync enabled, Radarr will not grab '
+          'new releases automatically',
+    ),
+  ];
+}
+
 /// A Radarr that has not answered yet.
 class _PendingRadarr extends FakeRadarrService {
   final _never = Completer<Never>();
@@ -1130,6 +1144,18 @@ void main() {
         ),
         width: 390,
         height: 900,
+      ),
+      CatalogScene(
+        'RadarrOverviewScreen · a health check of its own is failing · the '
+        'first row of Needs you, as Home counts it, with Radarr\'s own words '
+        'under it; it opens Radarr in the browser',
+        (_) => _radarr(
+          _UnhealthyRadarr(),
+          const RadarrOverviewScreen(topPadding: 0),
+        ),
+        width: 390,
+        height: 640,
+        id: 'radarr-overview-health',
       ),
       CatalogScene(
         'RadarrOverviewScreen · the library timed out · the server answers, '

@@ -46,6 +46,7 @@ class SeerrAccountFields extends ConsumerStatefulWidget {
     required this.onUseApiKey,
     required this.onCheckAddress,
     required this.onUseHttps,
+    required this.onUseHttp,
     this.certificateProber = probeUntrustedCertificate,
   });
 
@@ -59,6 +60,9 @@ class SeerrAccountFields extends ConsumerStatefulWidget {
 
   /// The address is `http://` off the local network.
   final VoidCallback onUseHttps;
+
+  /// The same address over http, for a Seerr at home that answers only there.
+  final VoidCallback onUseHttp;
 
   final CertificateProber certificateProber;
 
@@ -128,6 +132,15 @@ class _SeerrAccountFieldsState extends ConsumerState<SeerrAccountFields> {
       onUseApiKey: widget.onUseApiKey,
       onCheckAddress: widget.onCheckAddress,
       onUseHttps: widget.onUseHttps,
+      onUseHttp: () {
+        final before = widget.connection().url;
+        widget.onUseHttp();
+        // The requester's page opens the form instead: nothing to read yet.
+        if (widget.connection().url == before) return;
+        _flow
+          ..restart()
+          ..readServer();
+      },
       start: (context) => _start(context, account),
     );
   }
