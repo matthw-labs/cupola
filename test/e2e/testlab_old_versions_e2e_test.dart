@@ -65,10 +65,11 @@ void main() {
   });
 
   group('Radarr 4', () {
+    late ApiClient client;
     late RadarrService radarr;
 
     setUp(() {
-      final client = ApiClient(
+      client = ApiClient(
         baseUrl: 'http://$labHost:7878',
         apiKey: lab['RADARR_API_KEY']!,
       );
@@ -121,16 +122,18 @@ void main() {
         searchForMovie: false,
       );
       addTearDown(() => radarr.deleteMovie(added.id));
+      await _refreshed(client, 'RefreshMovie');
       await radarr.updateMovieMonitored(added.id, false);
       expect((await radarr.getMovieOrThrow(added.id))!.monitored, isFalse);
     });
   });
 
   group('Sonarr 3', () {
+    late ApiClient client;
     late SonarrService sonarr;
 
     setUp(() {
-      final client = ApiClient(
+      client = ApiClient(
         baseUrl: 'http://$labHost:8989',
         apiKey: lab['SONARR_API_KEY']!,
       );
@@ -181,6 +184,7 @@ void main() {
         searchForMissingEpisodes: false,
       );
       addTearDown(() => sonarr.deleteSeries(added.id));
+      await _refreshed(client, 'RefreshSeries');
       await sonarr.updateSeriesMonitored(added.id, false);
       expect((await sonarr.getSeriesByIdOrThrow(added.id))!.monitored, isFalse);
     });
@@ -352,6 +356,23 @@ Future<void> _until(Future<bool> Function() done) async {
 }
 
 /// The house's secrets, by their name without the lab's prefix.
+/// Waits until the refresh that follows an add is over.
+///
+/// It reads the title, asks for its metadata and writes the whole record back,
+/// so a change made meanwhile is lost: the server's own doing, not the app's.
+Future<void> _refreshed(ApiClient client, String command) async {
+  final deadline = DateTime.now().add(const Duration(minutes: 1));
+  while (DateTime.now().isBefore(deadline)) {
+    final commands = (await client.get('/api/v3/command')).data as List;
+    final runs = commands.cast<Map>().where((run) => run['name'] == command);
+    if (runs.isNotEmpty && runs.every((run) => run['status'] == 'completed')) {
+      return;
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+  }
+  fail('$command did not end within a minute');
+}
+
 Map<String, String> _credentials() {
   final path = Platform.environment['CUPOLA_TESTLAB_CREDENTIALS_FILE'] ?? '';
   final file = File(path);
