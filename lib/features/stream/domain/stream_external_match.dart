@@ -24,6 +24,7 @@ library;
 import 'package:flutter/foundation.dart';
 
 import 'package:cupola/features/stream/domain/models/stream_item.dart';
+import 'package:cupola/features/stream/domain/stream_copies.dart';
 
 /// What an arr is asking a media server about: one film or one show.
 @immutable
@@ -130,56 +131,69 @@ enum StreamLookupOutcome { found, notInLibrary, notVerified }
 
 @immutable
 class StreamExternalLookup {
-  const StreamExternalLookup.found(StreamItem this.item)
-    : outcome = StreamLookupOutcome.found;
+  /// [copies] are the title as the server's libraries hold it, one at least.
+  StreamExternalLookup.found(Iterable<StreamItem> copies)
+    : outcome = StreamLookupOutcome.found,
+      copies = streamCopiesInPlayOrder(copies);
 
   const StreamExternalLookup.notInLibrary()
     : outcome = StreamLookupOutcome.notInLibrary,
-      item = null;
+      copies = const [];
 
   const StreamExternalLookup.notVerified()
     : outcome = StreamLookupOutcome.notVerified,
-      item = null;
+      copies = const [];
 
-  /// The verdict over the rows a server returned for [query]: the
-  /// best-supported one when any clears the bar, "not verified" when rows came
-  /// back and none did, and "not in the library" when none came back at all.
+  /// The verdict over the rows a server returned for [query]: the ones that
+  /// clear the bar when any does, "not verified" when rows came back and none
+  /// did, and "not in the library" when none came back at all.
   factory StreamExternalLookup.of(
     Iterable<StreamItem> candidates,
     StreamExternalQuery query,
   ) {
     final rows = candidates.toList(growable: false);
     if (rows.isEmpty) return const StreamExternalLookup.notInLibrary();
-    final best = bestStreamExternalMatch(rows, query);
-    return best == null
+    final copies = verifiedStreamCopies(rows, query);
+    return copies.isEmpty
         ? const StreamExternalLookup.notVerified()
-        : StreamExternalLookup.found(best);
+        : StreamExternalLookup.found(copies);
   }
 
   final StreamLookupOutcome outcome;
 
-  /// The verified item, on [StreamLookupOutcome.found] only.
-  final StreamItem? item;
+  /// The verified items, the one Play opens first, on
+  /// [StreamLookupOutcome.found] only. More than one is the same title in
+  /// several libraries: the film in 4K beside the HD one.
+  final List<StreamItem> copies;
+
+  /// The one Play opens.
+  StreamItem? get item => copies.firstOrNull;
 }
 
-/// The best-supported candidate for [query], or null when none is supported.
+/// The candidates that are the title [query] asks about, in the server's
+/// order, or none.
 ///
-/// Ties keep the server's order: the same film in a 4K and an HD library is two
-/// equally right answers, and either opens the same title.
-StreamItem? bestStreamExternalMatch(
+/// The best-supported one is; so is any other of its kind that an id confirms,
+/// since a second library may be on an agent that knows fewer ids. One that
+/// only its title and year support stands alone: nothing says two such are one
+/// title.
+List<StreamItem> verifiedStreamCopies(
   Iterable<StreamItem> candidates,
   StreamExternalQuery query,
 ) {
-  StreamItem? best;
-  var bestScore = -1;
-  for (final candidate in candidates) {
-    final score = streamExternalMatchScore(candidate, query);
-    if (score != null && score > bestScore) {
-      best = candidate;
-      bestScore = score;
-    }
-  }
-  return best;
+  final verified = [
+    for (final candidate in candidates)
+      if (streamExternalMatchScore(candidate, query) case final score?)
+        (item: candidate, score: score),
+  ];
+  if (verified.isEmpty) return const [];
+  final best = verified.reduce((a, b) => b.score > a.score ? b : a);
+  return [
+    for (final (:item, :score) in verified)
+      if (identical(item, best.item) ||
+          (score > 0 && item.kind == best.item.kind))
+        item,
+  ];
 }
 
 /// A title reduced to what two catalogues reliably agree on: lower case, every

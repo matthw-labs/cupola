@@ -882,92 +882,59 @@ class PlexClient implements StreamServerClient {
     // rows from a library that holds The Matrix. So an external id is first
     // turned into Plex's own guid by the server's matcher, the one its Fix
     // Match dialog asks, and the library is filtered on that. Only this answer
-    // can say a title is not in the library.
-    switch (await _resolvePlexGuid(guids, kind, cancelToken)) {
-      case _PlexGuidResolved(:final guid):
-        final container = await _container(
-          '/library/all',
-          queryParameters: {
-            'guid': guid,
-            'includeGuids': 1,
-            'X-Plex-Container-Start': 0,
-            'X-Plex-Container-Size': _kExternalMatchCandidates,
-          },
-          cancelToken: cancelToken,
-        );
-        final items = await _itemsFromAsync(container['Metadata']);
-        final match = bestStreamExternalMatch(items, query);
-        if (match != null) {
-          return StreamExternalLookup.found(
-            await _withPicture(match, cancelToken),
-          );
+    // can say a title is not in the library, and only when every library of
+    // the kind has given it.
+    final known = await _resolvePlexGuids(guids, kind, cancelToken);
+    // No library of this kind at all: nothing to find it in.
+    if (!known.hasLibrary) return const StreamExternalLookup.notInLibrary();
+    // Every row by its rating key: one guid answers for all the libraries on
+    // its agent, the HD one and the 4K one alike, and each agent for its own.
+    final rows = <String, StreamItem>{};
+    Object? failure;
+    for (final guid in known.guids) {
+      try {
+        for (final row in await _rowsOfGuid(guid, cancelToken)) {
+          rows[row.id] = row;
         }
-        return items.isEmpty
-            ? const StreamExternalLookup.notInLibrary()
-            : const StreamExternalLookup.notVerified();
-      case _PlexGuidNoLibrary():
-        // No library of this kind at all: nothing to find it in.
-        return const StreamExternalLookup.notInLibrary();
-      case _PlexGuidUnresolved():
-        // The matcher could not be asked (every library of the kind on an old
-        // agent, or the server unable to reach Plex's metadata): the direct
-        // probe below, whose empty answer proves nothing.
-        break;
+      } catch (error) {
+        // One agent's silence takes nothing from what another's library holds.
+        failure = error;
+      }
     }
+    final copies = verifiedStreamCopies(rows.values, query);
+    if (copies.isNotEmpty) return _found(copies, cancelToken);
+    if (failure != null) throw failure;
+    if (rows.isNotEmpty) return const StreamExternalLookup.notVerified();
+    if (known.whole) return const StreamExternalLookup.notInLibrary();
+    // Some library could not be asked by its agent (one on an old agent, or a
+    // server unable to reach its metadata): the direct probe below, whose empty
+    // answer proves nothing.
 
-    StreamItem? best;
-    var bestScore = -1;
     // Whether any round answered at all: when none did, the failure is the
     // answer.
     var answered = false;
-    Object? lastFailure;
     for (final guid in guids) {
       try {
-        final container = await _container(
-          '/library/all',
-          queryParameters: {
-            'guid': guid,
-            // Without this the response omits Guid entries and a row could
-            // only be checked by its title.
-            'includeGuids': 1,
-            // Bounded, because a server that ignores `?guid=` answers with the
-            // whole library, and none of it would be verified anyway. A real
-            // answer is one to three rows.
-            'X-Plex-Container-Start': 0,
-            'X-Plex-Container-Size': _kExternalMatchCandidates,
-          },
-          cancelToken: cancelToken,
-        );
-        final items = await _itemsFromAsync(container['Metadata']);
+        for (final row in await _rowsOfGuid(guid, cancelToken)) {
+          rows[row.id] = row;
+        }
         answered = true;
-        final match = bestStreamExternalMatch(items, query);
-        if (match == null) continue;
-        final score = streamExternalMatchScore(match, query) ?? -1;
-        // Confirmed by every id the arr offered: nothing a further round trip
-        // could find would be better supported.
-        if (score >= query.idCount) {
-          return StreamExternalLookup.found(
-            await _withPicture(match, cancelToken),
-          );
-        }
-        if (score > bestScore) {
-          best = match;
-          bestScore = score;
-        }
       } catch (error) {
         // An unanswered id is not evidence against the title; try the next.
-        lastFailure = error;
+        failure = error;
         continue;
       }
+      // Confirmed by every id the arr offered: nothing a further round trip
+      // could find would be better supported.
+      if (rows.values.any(
+        (row) => (streamExternalMatchScore(row, query) ?? 0) >= query.idCount,
+      )) {
+        break;
+      }
     }
-    final verified = best;
-    if (verified != null) {
-      return StreamExternalLookup.found(
-        await _withPicture(verified, cancelToken),
-      );
-    }
+    final probed = verifiedStreamCopies(rows.values, query);
+    if (probed.isNotEmpty) return _found(probed, cancelToken);
     // No round answered: that is the answer, and it is not "not there".
-    final failure = lastFailure;
     if (!answered && failure != null) throw failure;
     // Answered, and found nothing it could verify: a current server answers
     // an external id with no rows whether or not it holds the title, so this
@@ -975,39 +942,78 @@ class PlexClient implements StreamServerClient {
     return const StreamExternalLookup.notVerified();
   }
 
+  /// What the server's libraries list under [guid].
+  Future<List<StreamItem>> _rowsOfGuid(
+    String guid,
+    CancelToken? cancelToken,
+  ) async {
+    final container = await _container(
+      '/library/all',
+      queryParameters: {
+        'guid': guid,
+        // Without this the response omits Guid entries and a row could only be
+        // checked by its title.
+        'includeGuids': 1,
+        // Bounded, because a server that ignores `?guid=` answers with the
+        // whole library, and none of it would be verified anyway. A real
+        // answer is one to three rows.
+        'X-Plex-Container-Start': 0,
+        'X-Plex-Container-Size': _kExternalMatchCandidates,
+      },
+      cancelToken: cancelToken,
+    );
+    return _itemsFromAsync(container['Metadata']);
+  }
+
+  Future<StreamExternalLookup> _found(
+    List<StreamItem> copies,
+    CancelToken? cancelToken,
+  ) async => StreamExternalLookup.found(
+    await Future.wait([
+      for (final copy in copies) _withPicture(copy, cancelToken),
+    ]),
+  );
+
   /// [item] with its picture: `/library/all?guid=` answers a title without
   /// its `Media`, so a found title's frame (`2160p`) is read from the item
   /// itself. The item as found when that read did not answer or carried no
-  /// frame either: the row then says nothing of the picture, as before.
+  /// frame either: the row then says nothing of the picture, as before. A
+  /// series has none of its own: its episodes do.
   Future<StreamItem> _withPicture(
     StreamItem item,
     CancelToken? cancelToken,
   ) async {
+    if (item.kind == StreamItemKind.series) return item;
     if (item.video?.resolution != null) return item;
     final full = await getItem(item.id, cancelToken: cancelToken);
     final video = full?.video;
-    return video?.resolution == null ? item : item.withVideo(video);
+    return video?.resolution == null ? item : item.copyWith(video: video);
   }
 
   /// How many rows one `?guid=` probe reads: see [lookupByExternalId].
   static const int _kExternalMatchCandidates = 10;
 
-  /// The item each section type's matcher asks through, by type (`movie`,
-  /// `show`); see [_matchAnchor].
-  final Map<String, Future<_PlexMatchAnchor>> _matchAnchors = {};
+  /// The items each section type's matchers ask through, by type (`movie`,
+  /// `show`); see [_matchAnchorsOf].
+  final Map<String, Future<_PlexMatchAnchors>> _matchAnchors = {};
 
-  /// An external guid on a section type (`movie|tmdb://603`) → Plex's own
-  /// (`plex://movie/…`), as the matcher answered: a title keeps its guid.
+  /// An external guid on an agent of a section type
+  /// (`movie|tv.plex.agents.movie|tmdb://603`) → Plex's own (`plex://movie/…`),
+  /// as the matcher answered: a title keeps its guid.
   final Map<String, String> _plexGuids = {};
 
-  /// Plex's own guid for the first of [guids] its matcher knows, on the
+  /// Plex's own guids for the first of [guids] each matcher knows, on the
   /// section types [kind] can be in.
   ///
   /// The matcher (`/library/metadata/{id}/matches`, `title=tmdb-603`) answers
-  /// only through an item of a section the same kind of agent manages: asked
-  /// through a film, the series agent finds no show. It asks Plex's metadata
+  /// only through an item of a section the same agent manages: asked through a
+  /// film, the series agent finds no show. It asks the agent's metadata
   /// service, which the server reaches and this device never does.
-  Future<_PlexGuidResolution> _resolvePlexGuid(
+  ///
+  /// One guid per agent, because each names a title its own way: beside Plex's
+  /// two a server takes any metadata provider (since 1.43), and the household
+  /// that keeps its anime on one has two agents for its shows.
+  Future<_PlexGuids> _resolvePlexGuids(
     List<String> guids,
     StreamItemKind? kind,
     CancelToken? cancelToken,
@@ -1017,64 +1023,101 @@ class PlexClient implements StreamServerClient {
       StreamItemKind.series => const ['show'],
       _ => const ['movie', 'show'],
     };
-    var anySection = false;
+    final found = <String>[];
+    var hasLibrary = false;
+    var whole = true;
     for (final type in types) {
-      final _PlexMatchAnchor anchor;
+      final _PlexMatchAnchors of;
       try {
-        anchor = await _matchAnchor(type, cancelToken);
+        of = await _matchAnchorsOf(type, cancelToken);
       } catch (_) {
-        return const _PlexGuidUnresolved();
+        return (guids: found, hasLibrary: true, whole: false);
       }
-      anySection = anySection || anchor.hasSection;
-      final ratingKey = anchor.ratingKey;
-      final agent = anchor.agent;
-      if (ratingKey == null || agent == null) continue;
-      for (final external in guids) {
-        final key = '$type|$external';
-        final known = _plexGuids[key];
-        if (known != null) return _PlexGuidResolved(known);
-        try {
-          final container = await _container(
-            '/library/metadata/${_pathSegment(ratingKey)}/matches',
-            queryParameters: {
-              'manual': 1,
-              'title': external.replaceFirst('://', '-'),
-              'agent': agent,
-            },
-            cancelToken: cancelToken,
-          );
-          final results = container['SearchResult'];
-          final guid = results is List
-              ? results
-                    .whereType<Map>()
-                    .map((result) => result['guid'])
-                    .whereType<String>()
-                    .where((guid) => guid.startsWith('plex://'))
-                    .firstOrNull
-              : null;
-          if (guid == null) continue;
-          _plexGuids[key] = guid;
-          return _PlexGuidResolved(guid);
-        } catch (_) {
-          // The server could not ask Plex's metadata service: try the next id,
-          // then the direct probe.
-          continue;
+      hasLibrary = hasLibrary || of.hasSection;
+      whole = whole && of.whole;
+      for (final (:ratingKey, :agent) in of.anchors) {
+        final guid = await _matchedGuid(
+          guids,
+          type: type,
+          ratingKey: ratingKey,
+          agent: agent,
+          cancelToken: cancelToken,
+        );
+        if (guid == null) {
+          whole = false;
+        } else {
+          found.add(guid);
         }
       }
     }
-    return anySection
-        ? const _PlexGuidUnresolved()
-        : const _PlexGuidNoLibrary();
+    return (guids: found, hasLibrary: hasLibrary, whole: whole);
   }
+
+  /// The guid [agent] gives the first of [guids] it knows, asked through its
+  /// item [ratingKey], or null when it knows none or could not be asked.
+  Future<String?> _matchedGuid(
+    List<String> guids, {
+    required String type,
+    required String ratingKey,
+    required String agent,
+    required CancelToken? cancelToken,
+  }) async {
+    for (final external in guids) {
+      final key = '$type|$agent|$external';
+      if (_plexGuids[key] case final known?) return known;
+      try {
+        final container = await _container(
+          '/library/metadata/${_pathSegment(ratingKey)}/matches',
+          queryParameters: {
+            'manual': 1,
+            'title': external.replaceFirst('://', '-'),
+            'agent': agent,
+          },
+          cancelToken: cancelToken,
+        );
+        final results = container['SearchResult'];
+        final guid = results is List
+            ? results
+                  .whereType<Map>()
+                  .map((result) => result['guid'])
+                  .whereType<String>()
+                  .where(
+                    (guid) =>
+                        guid.startsWith('plex://') ||
+                        guid.startsWith(_kPlexAgents),
+                  )
+                  .firstOrNull
+            : null;
+        if (guid != null) return _plexGuids[key] = guid;
+      } catch (_) {
+        // The server could not ask the agent's metadata service: the next id.
+      }
+    }
+    return null;
+  }
+
+  /// What the identifier of a current agent starts with, and the guids of any
+  /// but Plex's own two.
+  static const String _kPlexAgents = 'tv.plex.agents.';
+
+  /// The agents of a library with no catalogue behind it: home videos.
+  static const Set<String> _kNoAgent = {
+    'tv.plex.agents.none',
+    'com.plexapp.agents.none',
+  };
 
   /// The server's sections, read once for the matcher; a failed read is not
   /// kept.
   Future<List<Map<dynamic, dynamic>>>? _matchSections;
 
-  /// Whether a section of [type] exists, and the first item of the first one a
-  /// current Plex agent (`tv.plex.agents.*`) manages, with that agent. Kept
-  /// for the client's life; a failed read is not kept.
-  Future<_PlexMatchAnchor> _matchAnchor(String type, CancelToken? cancelToken) {
+  /// The first item of the first section of [type] that each current agent
+  /// manages, whether a section of [type] exists, and whether these agents
+  /// speak for all of them. Kept for the client's life; a failed read is not
+  /// kept.
+  Future<_PlexMatchAnchors> _matchAnchorsOf(
+    String type,
+    CancelToken? cancelToken,
+  ) {
     final pending = _matchAnchors[type] ??= () async {
       final all = await (_matchSections ??= () async {
         final container = await _container(
@@ -1088,11 +1131,21 @@ class PlexClient implements StreamServerClient {
         for (final section in all)
           if (section['type'] == type) section,
       ];
+      final anchors = <_PlexMatchAnchor>[];
+      var whole = true;
       for (final section in sections) {
         final agent = section['agent'];
         final key = section['key'];
-        if (agent is! String || !agent.startsWith('tv.plex.agents.')) continue;
-        if (key == null) continue;
+        // Home videos are not a place to look for a title, and their agent
+        // knows none.
+        if (_kNoAgent.contains(agent)) continue;
+        if (agent is! String || !agent.startsWith(_kPlexAgents)) {
+          whole = false;
+          continue;
+        }
+        if (key == null || anchors.any((anchor) => anchor.agent == agent)) {
+          continue;
+        }
         final page = await _container(
           '/library/sections/${_pathSegment('$key')}/all',
           queryParameters: {
@@ -1103,15 +1156,25 @@ class PlexClient implements StreamServerClient {
         );
         final first = (page['Metadata'] as List?)?.whereType<Map>().firstOrNull;
         final ratingKey = first?['ratingKey'];
+        // An empty library holds nothing, whatever its agent.
         if (ratingKey == null) continue;
-        return (hasSection: true, ratingKey: '$ratingKey', agent: agent);
+        anchors.add((ratingKey: '$ratingKey', agent: agent));
       }
-      return (hasSection: sections.isNotEmpty, ratingKey: null, agent: null);
+      return (
+        hasSection: sections.isNotEmpty,
+        anchors: anchors,
+        // With nobody to ask, nothing is known of what is there.
+        whole: whole && anchors.isNotEmpty,
+      );
     }();
     pending.catchError((Object _) {
       _matchAnchors.remove(type);
       _matchSections = null;
-      return (hasSection: false, ratingKey: null, agent: null);
+      return (
+        hasSection: false,
+        anchors: const <_PlexMatchAnchor>[],
+        whole: false,
+      );
     });
     return pending;
   }
@@ -1143,6 +1206,8 @@ class PlexClient implements StreamServerClient {
   Future<List<StreamItem>> getEpisodes(
     String seriesId, {
     String? viewerId,
+    // Every row of this read carries its frame anyway.
+    bool pictures = false,
     CancelToken? cancelToken,
   }) async {
     // Not caught: see [getChildren].
@@ -1728,32 +1793,18 @@ class PlexClient implements StreamServerClient {
   }
 }
 
-/// A lens resolved to a request: where to ask, what to ask for, and what to keep.
-/// See [PlexClient._matchAnchor].
-typedef _PlexMatchAnchor = ({
+/// An agent, and an item it can be asked through. See
+/// [PlexClient._matchAnchorsOf].
+typedef _PlexMatchAnchor = ({String ratingKey, String agent});
+
+/// See [PlexClient._matchAnchorsOf].
+typedef _PlexMatchAnchors = ({
   bool hasSection,
-  String? ratingKey,
-  String? agent,
+  List<_PlexMatchAnchor> anchors,
+  bool whole,
 });
 
-/// What [PlexClient._resolvePlexGuid] found.
-sealed class _PlexGuidResolution {
-  const _PlexGuidResolution();
-}
-
-/// Plex's own guid for the title.
-final class _PlexGuidResolved extends _PlexGuidResolution {
-  const _PlexGuidResolved(this.guid);
-
-  final String guid;
-}
-
-/// No library of the kind on the server.
-final class _PlexGuidNoLibrary extends _PlexGuidResolution {
-  const _PlexGuidNoLibrary();
-}
-
-/// The matcher could not say.
-final class _PlexGuidUnresolved extends _PlexGuidResolution {
-  const _PlexGuidUnresolved();
-}
+/// What [PlexClient._resolvePlexGuids] found: the title's guids, whether the
+/// server has a library of the kind, and whether every such library has said
+/// how it would name the title.
+typedef _PlexGuids = ({List<String> guids, bool hasLibrary, bool whole});

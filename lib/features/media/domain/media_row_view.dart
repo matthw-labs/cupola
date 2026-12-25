@@ -9,6 +9,7 @@ import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/core/utils/episode_code.dart';
 import 'package:cupola/core/utils/string_utils.dart';
+import 'package:cupola/core/utils/unit_space.dart';
 import 'package:cupola/features/bazarr/domain/models/bazarr_models.dart';
 import 'package:cupola/features/discover/domain/models/seerr_request.dart';
 import 'package:cupola/features/discover/domain/seerr_status.dart';
@@ -626,7 +627,7 @@ MediaRowView? _answeredView(
   );
 
   switch (value) {
-    case MediaStreamCopy(:final outcome, :final item):
+    case MediaStreamCopy(:final outcome, :final item, :final pictures):
       if (outcome != StreamLookupOutcome.found || item == null) {
         return view(
           detail: 'Not in any library',
@@ -638,7 +639,7 @@ MediaRowView? _answeredView(
       final left = item.isInProgress && item.runtimeMs != null
           ? '${formatRuntimeMinutes(((item.runtimeMs! - (item.resumeOffsetMs ?? 0)) / 60000).ceil()).replaceAll(' ', '\u00A0')}\u00A0left'
           : null;
-      final picture = item.video?.words ?? '';
+      final picture = _pictureWords(pictures);
       return view(
         detail: [
           if (picture.isNotEmpty) picture,
@@ -736,6 +737,25 @@ MediaRowView? _answeredView(
       );
   }
   return null;
+}
+
+/// What a media server's row says of the picture: `2160p · HDR10`, and every
+/// one it holds the title in when its libraries differ, `1080p and 2160p
+/// HDR10`, from the smaller up. Each holds together when the detail wraps.
+String _pictureWords(Iterable<StreamVideo> pictures) {
+  final ordered = pictures.toList();
+  mergeSort(ordered, compare: StreamVideo.compare);
+  final words = {
+    for (final picture in ordered)
+      if (picture.words.isNotEmpty)
+        [
+          ?picture.resolution,
+          ?picture.range,
+        ].join(' ').replaceAll(' ', unitSpace),
+  };
+  return words.length < 2
+      ? ordered.lastOrNull?.words ?? ''
+      : listedWords(words.toList());
 }
 
 /// A copy a viewer can play: the badge's own word and tone.

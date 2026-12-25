@@ -85,6 +85,7 @@ class MediaSonarrCopy {
 class MediaStreamCopy {
   const MediaStreamCopy.found(
     StreamItem this.item, {
+    this.others = const [],
     this.poster,
     this.episodes,
   }) : outcome = StreamLookupOutcome.found;
@@ -92,25 +93,37 @@ class MediaStreamCopy {
   const MediaStreamCopy.notInLibrary()
     : outcome = StreamLookupOutcome.notInLibrary,
       item = null,
+      others = const [],
       poster = null,
       episodes = null;
 
   const MediaStreamCopy.notVerified()
     : outcome = StreamLookupOutcome.notVerified,
       item = null,
+      others = const [],
       poster = null,
       episodes = null;
 
   final StreamLookupOutcome outcome;
 
-  /// The verified item, only for [StreamLookupOutcome.found].
+  /// The verified item, only for [StreamLookupOutcome.found]: the one Play
+  /// opens, when the server holds the title in more than one library.
   final StreamItem? item;
+
+  /// The same title in the server's other libraries: the HD copy beside the
+  /// 4K one.
+  final List<StreamItem> others;
+
+  /// The pictures the server holds the title in, the one Play opens first.
+  Iterable<StreamVideo> get pictures =>
+      [?item, ...others].map((copy) => copy.video).nonNulls;
 
   /// The item's poster as the server serves it, with the credential it asks
   /// for: the page's artwork when no one else says who the title is.
   final StreamImageSource? poster;
 
-  /// A series' episodes on the server, with the viewer's watch state. Null
+  /// A series' episodes on the server, whichever library each is in, with the
+  /// viewer's watch state. Null
   /// for a movie, and when the read of them did not answer: then nothing is
   /// said of any episode, never that the server lacks it.
   final List<StreamItem>? episodes;

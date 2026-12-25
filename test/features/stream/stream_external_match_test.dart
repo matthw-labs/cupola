@@ -163,7 +163,7 @@ void main() {
     });
   });
 
-  group('bestStreamExternalMatch', () {
+  group('verifiedStreamCopies', () {
     test('skips a wrong first row and takes the verified one', () {
       final wrong = _item(
         id: 'wrong',
@@ -176,17 +176,17 @@ void main() {
       );
 
       expect(
-        bestStreamExternalMatch([
-          wrong,
-          right,
-        ], const StreamExternalQuery(tmdbId: '603'))?.id,
-        'right',
+        _ids(
+          verifiedStreamCopies([
+            wrong,
+            right,
+          ], const StreamExternalQuery(tmdbId: '603')),
+        ),
+        ['right'],
       );
       expect(
-        bestStreamExternalMatch([
-          wrong,
-        ], const StreamExternalQuery(tmdbId: '603')),
-        isNull,
+        verifiedStreamCopies([wrong], const StreamExternalQuery(tmdbId: '603')),
+        isEmpty,
       );
     });
 
@@ -206,12 +206,52 @@ void main() {
       );
 
       expect(
-        bestStreamExternalMatch([
-          film,
-          show,
-        ], const StreamExternalQuery(tmdbId: '1396', tvdbId: '81189'))?.id,
-        'show',
+        _ids(
+          verifiedStreamCopies([
+            film,
+            show,
+          ], const StreamExternalQuery(tmdbId: '1396', tvdbId: '81189')),
+        ),
+        ['show'],
       );
+    });
+
+    test('the same film in two libraries is two copies, even where one agent '
+        'knows fewer ids', () {
+      final hd = _item(
+        id: 'hd',
+        ids: const StreamExternalIds(tmdb: '603'),
+      );
+      final uhd = _item(
+        id: 'uhd',
+        ids: const StreamExternalIds(tmdb: '603', imdb: 'tt0133093'),
+      );
+
+      expect(
+        _ids(
+          verifiedStreamCopies([
+            hd,
+            uhd,
+          ], const StreamExternalQuery(tmdbId: '603', imdbId: 'tt0133093')),
+        ),
+        ['hd', 'uhd'],
+      );
+    });
+
+    test('a namesake no id confirms is not a copy of the one an id does', () {
+      const query = StreamExternalQuery(
+        tmdbId: '603',
+        title: 'The Matrix',
+        year: 1999,
+      );
+      final known = _item(
+        id: 'known',
+        ids: const StreamExternalIds(tmdb: '603'),
+      );
+      final named = _item(id: 'named');
+
+      expect(_ids(verifiedStreamCopies([named, known], query)), ['known']);
+      expect(_ids(verifiedStreamCopies([named], query)), ['named']);
     });
   });
 
@@ -222,3 +262,7 @@ void main() {
     expect(normaliseStreamTitle(null), isNull);
   });
 }
+
+List<String> _ids(List<StreamItem> items) => [
+  for (final item in items) item.id,
+];

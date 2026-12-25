@@ -88,3 +88,9 @@ String humanizeCamelCase(String value) {
 /// It was written twice verbatim, in the Plex and Jellyfin tab screens.
 String countLabel(int count, String noun) =>
     '$count ${count == 1 ? noun : '${noun}s'}';
+
+/// Two or more things as a sentence lists them: `S1`, `S1 and S2`, `S1, S2 and
+/// S3`.
+String listedWords(List<String> parts) => parts.length < 2
+    ? parts.join()
+    : '${parts.sublist(0, parts.length - 1).join(', ')} and ${parts.last}';

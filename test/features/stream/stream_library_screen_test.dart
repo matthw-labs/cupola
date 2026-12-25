@@ -102,6 +102,7 @@ class _ScriptedServer implements StreamServerClient {
   Future<List<StreamItem>> getEpisodes(
     String seriesId, {
     String? viewerId,
+    bool pictures = false,
     CancelToken? cancelToken,
   }) async => const [];
 

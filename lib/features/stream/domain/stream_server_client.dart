@@ -240,15 +240,20 @@ abstract interface class StreamServerClient {
   /// viewer's watch state where there is a viewer: one read, for a title's
   /// page, numbered by season and episode.
   ///
+  /// [pictures] asks for each one's frame too, which only a series in several
+  /// libraries needs: it is how the better copy of an episode is told.
+  ///
   /// Throws on a remote failure: an empty list is a series with no episode
   /// on the server.
   Future<List<StreamItem>> getEpisodes(
     String seriesId, {
     String? viewerId,
+    bool pictures = false,
     CancelToken? cancelToken,
   });
 
-  /// The verified item, "not in the library" (the server answered with no
+  /// The verified item, in every library that holds it, "not in the library"
+  /// (the server answered with no
   /// rows), or "not verified" (rows came back and none is this title). **Throws
   /// when the server did not answer or answered with a failure**, that is
   /// neither of the other two, and the availability slot says it in its own
