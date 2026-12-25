@@ -24,6 +24,7 @@ import 'package:cupola/features/media/domain/media_key.dart';
 import 'package:cupola/features/media/domain/operator_adds_via.dart';
 import 'package:cupola/features/media/domain/media_series.dart';
 import 'package:cupola/features/media/presentation/media_identity.dart';
+import 'package:cupola/features/media/presentation/media_add_sheet.dart';
 import 'package:cupola/features/media/presentation/media_page.dart';
 import 'package:cupola/features/media/presentation/media_parts.dart';
 import 'package:cupola/features/media/presentation/media_series_sections.dart';
@@ -534,6 +535,55 @@ void main() {
           .where((r) => r.method == 'GET' && r.uri.path == '/api/v3/movie'),
       hasLength(2),
     );
+
+    await harness.unmount(tester);
+  });
+
+  testWidgets('Add on a Radarr with no indexer to search promises no search', (
+    tester,
+  ) async {
+    final harness = await _pump(
+      tester,
+      Profiles.p1,
+      WorldTitles.metropolis,
+      overrides: [
+        _unrequested(WorldTitles.metropolis),
+        _addingVia(OperatorAddsVia.arr),
+      ],
+    );
+    // One indexer, which an automatic search leaves alone.
+    harness.network.on(
+      WorldIds.radarr,
+      'GET',
+      '/api/v3/indexer',
+      (_) => NetworkReply.json(const [
+        {'id': 1, 'name': 'Archive', 'enableAutomaticSearch': false},
+      ]),
+    );
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Add to Radarr'));
+    await _answer(tester);
+    expect(find.text('No indexer can be searched'), findsOneWidget);
+    expect(find.textContaining('right away'), findsNothing);
+    expect(find.text('Add and search'), findsNothing);
+    // The switch that is off does not answer either.
+    await tester.tap(find.text('Search when added'));
+    await tester.pump();
+    expect(find.text('Add and search'), findsNothing);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(MediaAddSheet),
+        matching: find.byType(FilledButton),
+      ),
+    );
+    await _answer(tester);
+    final add = harness.network
+        .requestsTo(WorldIds.radarr)
+        .where((r) => r.method == 'POST' && r.uri.path == '/api/v3/movie')
+        .single;
+    expect(add.json, containsPair('monitored', true));
+    expect(add.json, containsPair('addOptions', {'searchForMovie': false}));
 
     await harness.unmount(tester);
   });

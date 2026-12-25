@@ -222,6 +222,36 @@ void main() {
     expect(state.canSubmit, isTrue);
   });
 
+  test('a search is asked for unless the server says it has no indexer '
+      'to search', () async {
+    for (final (indexers, searches) in [(null, true), (3, true), (0, false)]) {
+      final away = _FakeSonarr(
+        profileId: 9,
+        rootFolder: '/away/tv',
+        indexers: indexers,
+      );
+      final container = ProviderContainer(
+        overrides: [
+          currentSettingsProvider.overrideWith(
+            (ref) => const SettingsModel(instances: [_sonarrLens, _sonarrAway]),
+          ),
+          sonarrServiceForProvider(_sonarrAway.id).overrideWithValue(away),
+        ],
+      );
+      addTearDown(container.dispose);
+      const args = (instanceId: 'sonarr-away111', service: ServiceKey.sonarr);
+      final sub = container.listen(arrAddFormProvider(args), (_, _) {});
+      addTearDown(sub.close);
+      await _settle();
+
+      expect(container.read(arrAddFormProvider(args)).canSearch, searches);
+      await container
+          .read(arrAddFormProvider(args).notifier)
+          .submit(_severance);
+      expect(away.added.single.searched, searches, reason: '$indexers');
+    }
+  });
+
   test('a submit with nothing chosen refuses out loud', () async {
     // null is this method's word for "it is on the server now": a caller that
     // gets it back closes the sheet and marks the row added. Refusing to post
@@ -289,8 +319,9 @@ Future<void> _settle() async {
 class _SonarrAdd {
   final int qualityProfileId;
   final String rootFolderPath;
+  final bool searched;
 
-  _SonarrAdd(this.qualityProfileId, this.rootFolderPath);
+  _SonarrAdd(this.qualityProfileId, this.rootFolderPath, this.searched);
 }
 
 class _FakeSonarr extends FakeSonarrService {
@@ -306,7 +337,14 @@ class _FakeSonarr extends FakeSonarrService {
     required this.profileId,
     required this.rootFolder,
     this.qualityProfiles,
+    this.indexers,
   });
+
+  /// How many indexers an automatic search asks; null when it does not say.
+  final int? indexers;
+
+  @override
+  Future<int?> countSearchingIndexers() async => indexers;
 
   @override
   Future<List<Map<String, dynamic>>> getQualityProfiles() async =>
@@ -330,7 +368,9 @@ class _FakeSonarr extends FakeSonarrService {
     SonarrMonitor monitor = SonarrMonitor.all,
     String? seriesType,
   }) async {
-    added.add(_SonarrAdd(qualityProfileId, rootFolderPath));
+    added.add(
+      _SonarrAdd(qualityProfileId, rootFolderPath, searchForMissingEpisodes),
+    );
     return series;
   }
 }
