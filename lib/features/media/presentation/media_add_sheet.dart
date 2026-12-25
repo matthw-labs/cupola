@@ -224,7 +224,7 @@ class _MediaAddSheetState extends ConsumerState<MediaAddSheet> {
         .firstOrNull
         ?.name;
     final monitor = state.monitored;
-    final search = monitor && state.searchOnAdd;
+    final search = monitor && state.canSearch && state.searchOnAdd;
     final indexers = switch (state.searchingIndexers) {
       null => 'your indexers',
       1 => 'your indexer',
@@ -318,7 +318,7 @@ class _MediaAddSheetState extends ConsumerState<MediaAddSheet> {
               value: monitor,
               onChanged: (value) {
                 form.setMonitored(value);
-                // Radarr does not search for a film it does not monitor.
+                // Radarr does not search for a movie it does not monitor.
                 form.setSearchOnAdd(value);
               },
             ),
@@ -326,11 +326,14 @@ class _MediaAddSheetState extends ConsumerState<MediaAddSheet> {
             label: 'Search when added',
             detail: !monitor
                 ? (_series ? 'Needs episodes to monitor' : 'Needs Monitor on')
+                // The words of the health check that says the same.
+                : !state.canSearch
+                ? 'No indexer can be searched'
                 : search
                 ? 'Asks $indexers right away'
                 : 'Search later from its page',
             value: search,
-            onChanged: monitor ? form.setSearchOnAdd : null,
+            onChanged: monitor && state.canSearch ? form.setSearchOnAdd : null,
           ),
         ],
       ),

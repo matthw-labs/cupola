@@ -34,6 +34,10 @@ class ArrAddFormState {
   /// null when the server did not say.
   final int? searchingIndexers;
 
+  /// Whether a search has somebody to ask. Only a server that says it has no
+  /// indexer to search closes it: one that did not say is left its search.
+  bool get canSearch => searchingIndexers != 0;
+
   final int? profileId;
   final String? rootFolder;
   final bool monitored;
@@ -350,7 +354,7 @@ class ArrAddFormNotifier extends Notifier<ArrAddFormState> {
                 qualityProfileId: profileId,
                 rootFolderPath: rootFolder,
                 monitored: state.monitored,
-                searchForMovie: state.searchOnAdd,
+                searchForMovie: state.searchOnAdd && state.canSearch,
               );
         case SonarrAddRequest(:final series):
           await ref
@@ -360,7 +364,7 @@ class ArrAddFormNotifier extends Notifier<ArrAddFormState> {
                 qualityProfileId: profileId,
                 rootFolderPath: rootFolder,
                 monitored: state.monitored,
-                searchForMissingEpisodes: state.searchOnAdd,
+                searchForMissingEpisodes: state.searchOnAdd && state.canSearch,
                 monitor: state.sonarrMonitor,
                 seriesType: state.seriesType?.wireValue,
               );

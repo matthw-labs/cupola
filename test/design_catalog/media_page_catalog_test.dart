@@ -522,25 +522,44 @@ class _AddsViaSeerr extends OperatorAddsViaNotifier {
 /// The add form as a Radarr answers it: two profiles, one folder, fourteen
 /// indexers.
 class _CatalogAddForm extends ArrAddFormNotifier {
-  _CatalogAddForm(super.arg);
+  _CatalogAddForm(super.arg, {this.indexers = 14});
+
+  final int indexers;
 
   @override
-  ArrAddFormState build() => const ArrAddFormState(
-    profiles: [(id: 1, name: 'HD-1080p'), (id: 2, name: 'Any')],
-    rootFolders: ['/mnt/tank/media/movies'],
-    freeSpace: {'/mnt/tank/media/movies': 13600000000000},
-    searchingIndexers: 14,
+  ArrAddFormState build() => ArrAddFormState(
+    profiles: const [(id: 1, name: 'HD-1080p'), (id: 2, name: 'Any')],
+    rootFolders: const ['/mnt/tank/media/movies'],
+    freeSpace: const {'/mnt/tank/media/movies': 13600000000000},
+    searchingIndexers: indexers,
     profileId: 1,
     rootFolder: '/mnt/tank/media/movies',
     isLoading: false,
   );
 }
 
-/// The add sheet, open over a page that holds nothing of the film: the
+/// The add sheet, open over a page that holds nothing of the movie: the
 /// panel drawn in place, as `AppBottomSheet`'s card draws its panels.
-CatalogScene _addScene() => CatalogScene(
-  'Add · over a film nobody holds: which Radarr, its profile and '
+CatalogScene _addScene() => _addSheet(
+  'Add · over a movie nobody holds: which Radarr, its profile and '
   'folder, Monitor and Search when added',
+  id: 'add',
+);
+
+/// The same sheet over a Radarr with nothing to search with.
+CatalogScene _addWithNoIndexerScene() => _addSheet(
+  'Add · a Radarr with no indexer to search: Search when added is off and '
+  'says why, and the button promises no search',
+  id: 'add-with-no-indexer',
+  indexers: 0,
+);
+
+CatalogScene _addSheet(
+  String caption, {
+  required String id,
+  int indexers = 14,
+}) => CatalogScene(
+  caption,
   (context) => Stack(
     fit: StackFit.expand,
     children: [
@@ -564,11 +583,14 @@ CatalogScene _addScene() => CatalogScene(
   ),
   width: 390,
   height: 844,
+  id: id,
   overrides: [
     mediaRowsProvider.overrideWith((ref, key) => _notHeld()),
     audienceProvider.overrideWithValue(Audience.operator),
     titleLightProvider.overrideWith((ref, url) async => null),
-    arrAddFormProvider.overrideWith2(_CatalogAddForm.new),
+    arrAddFormProvider.overrideWith2(
+      (arg) => _CatalogAddForm(arg, indexers: indexers),
+    ),
     mediaAddLookupProvider.overrideWith(
       (ref, target) async => _movie(images: _art),
     ),
@@ -1373,6 +1395,7 @@ void main() {
         ],
       ),
       _addScene(),
+      _addWithNoIndexerScene(),
       _addWithNoFolderScene(),
       _episodeScene(),
       _episodeScene(report: true),
