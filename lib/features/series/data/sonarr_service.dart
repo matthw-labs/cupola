@@ -50,6 +50,64 @@ class SonarrService with ArrActivityMixin {
     );
   }
 
+  /// The most episodes the first page of a wanted list is asked for, each with
+  /// its series in it, and the pages of a list that does not fit there.
+  static const _wantedFirstPage = 1000;
+  static const _wantedPage = 5000;
+
+  /// The whole of a long list, with each series read once and joined.
+  ///
+  /// Sonarr goes through the whole list again for every page it is asked for,
+  /// however short the page, and writes a whole series into each of its
+  /// episodes: twenty thousand of them in pages of 250 took twenty seconds. A
+  /// list that fits the first page is that one request.
+  @override
+  Future<ArrRecordPage> readWanted(
+    String list, {
+    int? page,
+    int pageSize = 250,
+    Map<String, dynamic> parameters = const {},
+  }) async {
+    if (page != null) {
+      return super.readWanted(
+        list,
+        page: page,
+        pageSize: pageSize,
+        parameters: parameters,
+      );
+    }
+    final first = await super.readWanted(
+      list,
+      page: 1,
+      pageSize: _wantedFirstPage,
+      parameters: parameters,
+    );
+    final total = first.total;
+    if (total != null && first.records.length >= total) return first;
+
+    final joined = parameters['includeSeries'] == true;
+    final library = joined ? client.get('/api/v3/series') : null;
+    // Its failure is read below, after the list's own.
+    library?.ignore();
+    final whole = await super.readWanted(
+      list,
+      pageSize: _wantedPage,
+      parameters: {...parameters, 'includeSeries': false},
+    );
+    if (library == null) return whole;
+    final shows = (await library).data;
+    if (shows is! List) {
+      throw const FormatException('Sonarr answered without its series');
+    }
+    final series = {
+      for (final show in shows.whereType<Map>()) show['id']: show,
+    };
+    for (final episode in whole.records.whereType<Map>()) {
+      episode['series'] = series[episode['seriesId']];
+    }
+    return whole;
+  }
+
   /// Fetches all series from Sonarr, answering `[]` when it cannot be read.
   ///
   /// The degrading read: `fetchAllItems` swallows everything, which is the

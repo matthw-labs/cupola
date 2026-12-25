@@ -20,6 +20,7 @@ import 'package:cupola/features/discover/presentation/discover_provider.dart';
 import 'package:cupola/features/jellyfin/data/jellyfin_client.dart';
 import 'package:cupola/features/jellyfin/presentation/jellyfin_provider.dart';
 import 'package:cupola/features/movies/data/radarr_service.dart';
+import 'package:cupola/features/movies/domain/models/radarr_movie.dart';
 import 'package:cupola/features/music/data/lidarr_service.dart';
 import 'package:cupola/features/music/domain/lidarr_queue_snapshots.dart';
 import 'package:cupola/features/nzbget/domain/models/nzbget_models.dart';
@@ -31,6 +32,7 @@ import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
 import 'package:cupola/features/sabnzbd/domain/models/sabnzbd_models.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_provider.dart';
 import 'package:cupola/features/series/data/sonarr_service.dart';
+import 'package:cupola/features/series/domain/models/sonarr_series.dart';
 import 'package:cupola/features/series/presentation/series_provider.dart';
 import 'package:cupola/features/services/presentation/service_kpi_provider.dart';
 import 'package:cupola/features/services/presentation/services_queue_snapshots.dart';
@@ -177,6 +179,59 @@ void main() {
         expect(kpis['Series']!.value, '1');
       },
     );
+
+    // The number is the arr's own: measured on a library of five thousand, the
+    // figure read 112 movies and 2,742 episodes more than their Wanted.
+    test('Missing is what the arr itself looks for', () async {
+      RadarrMovie movie(
+        int id, {
+        bool followed = true,
+        bool out = true,
+        int year = 2024,
+      }) => buildMovie(
+        id: id,
+        tmdbId: id,
+        year: year,
+        hasFile: false,
+        monitored: followed,
+        isAvailable: out,
+      );
+      final radarr = await _kpisFor(ServiceKey.radarr, [
+        radarrKpiLibraryProvider.overrideWith(
+          (ref) async => [
+            movie(1),
+            // Announced: Radarr counts it. With no year yet: it does not.
+            movie(2, out: false),
+            movie(3, out: false, year: 0),
+            movie(4, followed: false),
+            buildMovie(id: 5, tmdbId: 5),
+          ],
+        ),
+        radarrQueueSnapshotProvider.overrideWith(
+          (ref) async => ArrQueueSnapshot.empty,
+        ),
+      ]);
+      expect(radarr['Movies']!.value, '5');
+      expect(radarr['Monitored']!.value, '4');
+      expect(radarr['Missing']!.value, '2');
+
+      SonarrSeries show(int id, {bool followed = true}) => buildSeries(
+        id: id,
+        tvdbId: id,
+        monitored: followed,
+        statistics: const {'episodeFileCount': 4, 'episodeCount': 10},
+      );
+      final sonarr = await _kpisFor(ServiceKey.sonarr, [
+        sonarrKpiLibraryProvider.overrideWith(
+          (ref) async => [show(1), show(2, followed: false)],
+        ),
+        sonarrQueueByEpisodeProvider.overrideWith(
+          (ref) async => ArrQueueSnapshot.empty,
+        ),
+      ]);
+      expect(sonarr['Episodes']!.value, '8/20');
+      expect(sonarr['Missing episodes']!.value, '6');
+    });
   });
   group('Seerr KPIs', () {
     test('counts pending approvals off the request, not the media', () async {

@@ -424,6 +424,18 @@ void main() {
     );
     addTearDown(qbit.close);
     expect(await qbit.authenticate(), isFalse, reason: 'qBittorrent');
+    // And as the password: a newer qBittorrent answers the 401 it also gives
+    // an address it does not serve. The refusal is held, so this asks nothing.
+    await expectLater(
+      qbit.getVersion(),
+      throwsA(
+        isA<QbittorrentException>().having(
+          (failure) => failure.reason,
+          'reason',
+          ServiceFailureReason.unauthorized,
+        ),
+      ),
+    );
 
     final transmission = TransmissionClient(
       url: 'http://$labHost:9091',

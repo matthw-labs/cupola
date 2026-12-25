@@ -79,7 +79,9 @@ bool isStalledRecord(Map<String, dynamic> record) {
 ///
 /// The canonical "Unable to Import Automatically" arrives as a pending import
 /// carrying a status message, which is how the service says a human has to
-/// look at it: see `arrQueueSeverity`.
+/// look at it: see `arrQueueSeverity`. One it can tie to no single title of the
+/// library is complete at its client and never became a pending import: it
+/// carries the message, and the state of a download under way.
 bool isImportFaultRecord(Map<String, dynamic> record) {
   final state = stringOrNull(record['trackedDownloadState'])?.toLowerCase();
   if (state == 'failed' ||
@@ -88,7 +90,10 @@ bool isImportFaultRecord(Map<String, dynamic> record) {
       state == 'importblocked') {
     return true;
   }
-  return state == 'importpending' &&
+  final complete =
+      state == 'downloading' &&
+      stringOrNull(record['status'])?.toLowerCase() == 'completed';
+  return (state == 'importpending' || complete) &&
       arrQueueSeverity(record) != ArrQueueSeverity.ok;
 }
 

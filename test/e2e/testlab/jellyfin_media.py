@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Jellyfin's libraries, media and household in the testlab.
 
-The lab's Jellyfin (12.1) starts with one `Films` library over `/media/movies`,
+The lab's Jellyfin starts with one `Films` library over `/media/movies`,
 the two users the bootstrap made (`cupola-admin`, an administrator, and
 `cupola-viewer`, a household member) and nothing playing. This module brings the
 rest of the media server the flow catalogue asks for, idempotently:
@@ -113,6 +113,32 @@ def _folder_locations(folder: dict[str, Any]) -> list[str]:
     return []
 
 
+def library_options(collection_type: str) -> dict[str, Any]:
+    """What a library is created with: Jellyfin's defaults, and for music no
+    catalogue on the Internet.
+
+    The forge's tracks carry their own tags. A MusicBrainz that does not answer
+    holds the scan for its whole timeout, and Jellyfin 12.4 then leaves the
+    album half read: tracks called by their file, and no album.
+    """
+    if collection_type != "music":
+        return {}
+    return {
+        "LibraryOptions": {
+            "TypeOptions": [
+                {
+                    "Type": kind,
+                    "MetadataFetchers": [],
+                    "MetadataFetcherOrder": [],
+                    "ImageFetchers": [],
+                    "ImageFetcherOrder": [],
+                }
+                for kind in ("MusicAlbum", "MusicArtist", "Audio")
+            ]
+        }
+    }
+
+
 def ensure_libraries(token_value: str | None = None) -> list[dict[str, Any]]:
     """Create `Series` and `Music` if they are absent; verify all three.
 
@@ -138,7 +164,7 @@ def ensure_libraries(token_value: str | None = None) -> list[dict[str, Any]]:
                 f"/Library/VirtualFolders?{query}",
                 f"creating the {name} library",
                 method="POST",
-                payload={},
+                payload=library_options(collection_type),
                 token=auth,
             )
             continue

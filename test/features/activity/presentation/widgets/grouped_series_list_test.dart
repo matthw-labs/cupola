@@ -55,6 +55,34 @@ void main() {
       expect(find.text('2 episodes'), findsOneWidget);
     });
 
+    testWidgets('two series of one name are two', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme(),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: SonarrWantedHierarchy(
+                items: [
+                  for (final id in [1, 2, 2])
+                    {
+                      'seriesId': id,
+                      'series': {'id': id, 'title': 'The Paper Orchard'},
+                      'seasonNumber': 1,
+                      'episodeNumber': 1,
+                      'title': 'Pilot',
+                    },
+                ],
+                service: service,
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.text('The Paper Orchard'), findsNWidgets(2));
+      expect(find.textContaining('1 episode'), findsOneWidget);
+      expect(find.textContaining('2 episodes'), findsOneWidget);
+    });
+
     testWidgets('renders season groups', (tester) async {
       final items = [
         {

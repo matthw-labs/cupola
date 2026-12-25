@@ -49,6 +49,9 @@ class ReadarrService with ArrActivityMixin {
       queryParameters: {
         'includeBook': true,
         'includeAuthor': true,
+        // A download tied to no author waits for a person, and is left out
+        // unless it is asked for.
+        'includeUnknownAuthorItems': true,
         ...?queryParameters,
       },
     );

@@ -34,7 +34,7 @@ import '../test_helpers/testlab_control.dart';
 import '../test_helpers/testlab_host.dart';
 
 /// A household member's own Seerr account against the real Seerr of the
-/// macOS lab (Seerr 3.4.1 set up on Jellyfin 12.1), through the app's own
+/// lab, set up on its Jellyfin, through the app's own
 /// code: [SeerrAuthService] signs in, [seerrClientFor] carries the session
 /// and the CSRF token, [SeerrAccounts] and the providers keep the account.
 ///

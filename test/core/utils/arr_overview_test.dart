@@ -27,6 +27,34 @@ void main() {
       );
       expect(isImportFaultRecord({}), isFalse);
     });
+
+    // Measured on Radarr 7 and Sonarr 4: two titles of one name in the library,
+    // and the arr will not choose. The Home already counted it.
+    test('one the arr ties to no single title is one, once complete', () {
+      Map<String, dynamic> record(String status) => {
+        'status': status,
+        'trackedDownloadState': 'downloading',
+        'trackedDownloadStatus': 'warning',
+        'statusMessages': [
+          {
+            'title': 'The.Crimson.Kingdom.1988.mkv',
+            'messages': [
+              'Unable to import automatically, found multiple movies',
+            ],
+          },
+        ],
+      };
+      expect(isImportFaultRecord(record('completed')), isTrue);
+      expect(isImportFaultRecord(record('queued')), isFalse);
+      expect(
+        isImportFaultRecord({
+          'status': 'completed',
+          'trackedDownloadState': 'downloading',
+          'trackedDownloadStatus': 'ok',
+        }),
+        isFalse,
+      );
+    });
   });
 
   group('historyRecordBytes', () {

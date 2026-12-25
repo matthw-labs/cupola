@@ -706,9 +706,23 @@ def seed_lidarr_library(world: dict[str, Any]) -> None:
             album["artistId"] = created["id"]
             album["monitored"] = True
             album["addOptions"] = {"searchForNewAlbum": False}
-            json_request(
-                f"{base}/album", method="POST", payload=album, headers=headers
-            )
+            try:
+                json_request(
+                    f"{base}/album", method="POST", payload=album, headers=headers
+                )
+            except urllib.error.HTTPError:
+                # Lidarr reads a new artist's albums by itself, and may have
+                # this one before it is asked for it.
+                held = list_value(
+                    json_request(
+                        f"{base}/album?artistId={created['id']}", headers=headers
+                    )
+                )
+                if not any(
+                    item.get("foreignAlbumId") == album.get("foreignAlbumId")
+                    for item in held
+                ):
+                    raise
         except Exception as error:
             warn(f"Lidarr {name}", error)
     print(f"[testlab-seed] Lidarr library: {added} artists added")

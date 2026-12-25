@@ -232,10 +232,11 @@ reaches that address is in `test/e2e/testlab/houses.py`.
 
 | House | What it is | Made by |
 |---|---|---|
-| `big` | the whole lab, seeded | `bootstrap.sh` |
+| `big` | the whole lab, seeded, on the releases people run today: when its images fall behind, they move forward together | `bootstrap.sh` |
 | `first-day` | Radarr, Sonarr and Seerr as their images start: no folder, no indexer, no client, no media server, keys nobody chose | `first_day.py`, which only reads the keys |
 | `old` | Radarr 4, Sonarr 3, qBittorrent 4, Jellyfin 10.10, Overseerr 1.35 and an Unraid API of 4.10, each the last of its line, set up and lived in | `old_versions.py` |
 | `homelab` | Proxmox VE 9.3 with six guests, a Docker host under Portainer, Dockhand, Komodo and Arcane (3 and 2.17), and Deluge with a torrent in each state | `homelab.py` |
+| `hoard` | 5,000 movies, 800 series and 48,000 episodes, 454 torrents, names in fourteen languages, on today's releases | `hoard.py`, which writes the library into the two databases |
 
 `--house old e2e` asks each of them everything the app's screens ask, with the
 methods that throw: an answer the app cannot read fails instead of reading as an
@@ -252,6 +253,14 @@ snapshot cannot hold them. It needs an x86-64 machine that lends `/dev/kvm`. Wha
 single node in a container cannot be is said at the top of `homelab_pve.py`: no
 migration, no high availability, no ZFS and no Ceph.
 
+`hoard` is about how much there is. Its titles exist nowhere else, so nothing asks
+a catalogue for them: the names are in `hoard_names.py`, the ones known to be
+trouble first, and every movie or episode that has a file has an empty one of
+that size on the disk. `--house hoard e2e` holds what a small library cannot show:
+a long list is read to its end, a name comes back as it was written, and of
+hundreds of downloads only those that need a hand are a fault. It prints how long
+each read took.
+
 A new house is an entry in `houses.py`, a Compose file in `testlab/compose/` that
 extends the big house's services, and a script with a `--check` that says what
 the house is. `testlab.py --house <name> build-house` makes it on the lab's
@@ -259,8 +268,9 @@ machine.
 
 ## Personas
 
-A profile (P1 to P10, `OLD`, `LAB`) says what the app is connected to. A persona says who is
-holding it: what they want, what they were given, and what they do not know.
+A profile (P1 to P10, `OLD`, `LAB`, `HOARD`) says what the app is connected to. A
+persona says who is holding it: what they want, what they were given, and what
+they do not know.
 Their cards are in `test/e2e/testlab/personas/`.
 
 ~~~bash
@@ -602,7 +612,7 @@ wrapper picks a server's own by the words its test names carry.
 
 ## Tracearr
 
-Tracearr is the real image, `ghcr.io/connorgallopo/tracearr:supervised-3.1.4`
+Tracearr is the real image, `ghcr.io/connorgallopo/tracearr` (`supervised`),
 pinned by digest: one container that holds TimescaleDB, Redis and the server, so
 it asks for 512 MB of shared memory, 65536 open files and a 3 GB ceiling (below
 it the kernel kills it). It starts slowly, about a minute: `/health` answers 200
@@ -935,8 +945,8 @@ surprise in the lab.
 
 ## A household member's own Seerr account
 
-test/e2e/testlab_requester_e2e_test.dart signs in to the lab's Seerr (3.4.1,
-set up on the lab's Jellyfin 12.1) the way a household member does, through
+test/e2e/testlab_requester_e2e_test.dart signs in to the lab's Seerr (set
+up on the lab's Jellyfin) the way a household member does, through
 Cupola's own code: `SeerrAuthService` for the sign-in, `seerrClientFor` for
 the session cookie and the CSRF token, `SeerrAccounts` and the providers for
 the account the connection keeps. The offline suite proves the same paths

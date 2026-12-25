@@ -74,9 +74,10 @@ void main() {
       (release) => release['title'].toString().contains('.ITA.'),
     );
     expect(italian, isNotEmpty);
+    // Radarr's own words, which change between its releases.
     expect(
       italian.first['rejections'],
-      contains('English is wanted, but found Italian'),
+      contains(contains('is wanted, but found Italian')),
     );
 
     final accepted = releases.firstWhere(
@@ -241,7 +242,11 @@ Future<String> _signIn(
   login.add(bytes);
   final response = await login.close();
   final answer = await response.transform(utf8.decoder).join();
-  if (response.statusCode != 200 || answer.trim() != 'Ok.') {
+  // `200 Ok.` until 5.1, and a 204 with no words after it.
+  final signedIn =
+      response.statusCode == HttpStatus.noContent ||
+      (response.statusCode == HttpStatus.ok && answer.trim() == 'Ok.');
+  if (!signedIn) {
     fail('qBittorrent at $base refused the sign-in: ${response.statusCode}');
   }
   return response.cookies

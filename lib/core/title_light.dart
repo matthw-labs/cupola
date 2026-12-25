@@ -168,19 +168,29 @@ Future<ArtworkPixels?> decodeArtworkPixels(Ref ref, String url) async {
   final decoded = Completer<ui.Image>();
   final stream = provider.resolve(ImageConfiguration.empty);
   late final ImageStreamListener listener;
+  var listening = true;
+  // Once, and never again: a stream with nobody left on it is disposed as soon
+  // as the image cache lets go of the picture, and it throws at whoever leaves
+  // it a second time. A wall of hundreds of posters is enough for that.
+  void leave() {
+    if (!listening) return;
+    listening = false;
+    stream.removeListener(listener);
+  }
+
   listener = ImageStreamListener(
     (info, _) {
       if (!decoded.isCompleted) decoded.complete(info.image.clone());
       info.dispose();
-      stream.removeListener(listener);
+      leave();
     },
     onError: (error, stack) {
       if (!decoded.isCompleted) decoded.completeError(error, stack);
-      stream.removeListener(listener);
+      leave();
     },
   );
   stream.addListener(listener);
-  ref.onDispose(() => stream.removeListener(listener));
+  ref.onDispose(leave);
   final image = await decoded.future;
   final (width, height) = (image.width, image.height);
   final rgba = await image.toByteData();

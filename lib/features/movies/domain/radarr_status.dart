@@ -33,3 +33,13 @@ MediaAvailability radarrMovieAvailability(RadarrMovie movie) {
       ? MediaAvailability.missing
       : MediaAvailability.unavailable;
 }
+
+/// How many of [movies] are missing as Radarr's own Wanted counts them:
+/// monitored, with no file, and of a known year.
+///
+/// The year is Radarr's whole test (measured on 7.1): a movie that is announced
+/// and not out is in its Wanted, one nothing is known of yet is not. So this is
+/// not how many of them read `Missing` one by one, where one that is not out
+/// says so ([radarrMovieAvailability]).
+int radarrMissingCount(Iterable<RadarrMovie> movies) =>
+    movies.where((m) => m.monitored && !m.hasFile && m.year > 0).length;

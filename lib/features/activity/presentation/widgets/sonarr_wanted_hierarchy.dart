@@ -39,7 +39,11 @@ class SonarrWantedHierarchy extends StatelessWidget {
   Widget build(BuildContext context) {
     final grouped = _groupEpisodesBySeriesAndSeason(items);
 
-    final sortedSeries = grouped.keys.toList()..sort();
+    final sortedSeries = grouped.keys.toList()
+      ..sort((a, b) {
+        final byTitle = a.title.compareTo(b.title);
+        return byTitle != 0 ? byTitle : (a.id ?? 0).compareTo(b.id ?? 0);
+      });
 
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.m, bottom: AppSpacing.x2l),
@@ -47,11 +51,11 @@ class SonarrWantedHierarchy extends StatelessWidget {
         padding: activitySlabGutter,
         child: ActivitySlab(
           children: [
-            for (final (index, seriesTitle) in sortedSeries.indexed)
+            for (final (index, series) in sortedSeries.indexed)
               _SeriesBlock(
-                seriesTitle: seriesTitle,
-                seasons: grouped[seriesTitle]!,
-                posterUrl: _posterOf(grouped[seriesTitle]!),
+                seriesTitle: series.title,
+                seasons: grouped[series]!,
+                posterUrl: _posterOf(grouped[series]!),
                 service: service,
                 isCutoff: isCutoff,
                 initiallyExpanded: sortedSeries.length == 1,
@@ -72,9 +76,12 @@ class SonarrWantedHierarchy extends StatelessWidget {
   }
 }
 
-Map<String, Map<int, List<Map<String, dynamic>>>>
+/// A series of the list: two can share their title, and then they are two.
+typedef _Series = ({int? id, String title});
+
+Map<_Series, Map<int, List<Map<String, dynamic>>>>
 _groupEpisodesBySeriesAndSeason(List<dynamic> items) {
-  final grouped = <String, Map<int, List<Map<String, dynamic>>>>{};
+  final grouped = <_Series, Map<int, List<Map<String, dynamic>>>>{};
 
   for (final item in items.whereType<Map<String, dynamic>>()) {
     final seriesTitle =
@@ -85,7 +92,10 @@ _groupEpisodesBySeriesAndSeason(List<dynamic> items) {
     final seasonNumber = intOrNull(item['seasonNumber']) ?? 0;
 
     grouped
-        .putIfAbsent(seriesTitle, () => <int, List<Map<String, dynamic>>>{})
+        .putIfAbsent((
+          id: intOrNull(item['seriesId']),
+          title: seriesTitle,
+        ), () => <int, List<Map<String, dynamic>>>{})
         .putIfAbsent(seasonNumber, () => <Map<String, dynamic>>[])
         .add(item);
   }

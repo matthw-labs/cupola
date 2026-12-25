@@ -49,6 +49,20 @@
   permission, the Home says so and takes you to where you can change it.
 - **NZBGet takes your .nzb files.** A file added from the phone reached it unreadable, and
   an indexer's API link was queued under a name NZBGet ignores. Both are added now.
+- **Downloads no title claims** are in Radarr's, Lidarr's and Readarr's queue, as they
+  were in Sonarr's. When the service cannot tell which of your titles a finished download
+  is for, two movies of the same name for instance, it waits for you, and Cupola did not
+  show it. The service's Overview now counts the same ones as the Home.
+- **Sonarr's Wanted opens a long backlog.** Twenty thousand missing episodes took twenty
+  seconds and stopped at 12,500; now they are all there in a few. Two series of the same
+  name are two rows.
+- **Missing is the number Radarr and Sonarr give.** The figure over the library also
+  counted movies with no year yet and the episodes of series you do not monitor. It is
+  the number of their own Wanted now.
+- **Finding a title in Japanese, Chinese or Thai** works from any part of it. Those
+  scripts put no space between words, and only the start of the title was found.
+- **qBittorrent 5.2 and later** say a wrong password the way they refuse an address, and
+  Cupola blamed the address. It now tells the two apart and names the password.
 - **Dockge with agents** lists only the stacks of the instance you are looking at. The
   lists of the others came in over it, and a stop could reach the stack of the same name
   on another host.

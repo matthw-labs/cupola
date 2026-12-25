@@ -1,0 +1,23 @@
+title = "The one who keeps everything"
+house = "hoard"
+profile = "HOARD"
+lives = """
+Has collected for fifteen years and has never deleted a thing: eight folders of
+movies, eight hundred series, soap operas and anime included, in every language
+they could be found in. Downloads run day and night, and a new release waits a
+week before it is taken, in case a better one comes."""
+wants = """
+To find one title among thousands without scrolling, to know which of the
+hundreds of downloads really needs a hand, and to be left alone about the rest."""
+does_not_know = [
+  "how many titles there are, or which ones are there twice",
+  "that an episode without a date is not a missing one",
+  "why a download that waits on purpose would be called a problem",
+]
+holds = ["every key and password: they are already in the app"]
+verified_by = """
+Radarr holds 5,000 movies and Sonarr 800 series, the same after the visit as
+before. What needs a hand is the 24 downloads that cannot be imported, and never
+the 50 releases the delay profile holds back, nor the episodes that have no date.
+A list the app did not read to the end says so: its count is a floor. Any title
+is found by typing a part of it, in its own script."""
