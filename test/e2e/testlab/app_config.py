@@ -25,8 +25,8 @@ The profiles are the ones of the world's catalogue
   friend's Seerr, P10 the household's two media servers, Jellyfin and Emby,
   and the Tracearr that watches them.
 
-A profile lives in a house (see `houses.py`): P3 in the first day's, the others
-in the big one. One more, NEW, lives in all of them: an app nobody has opened
+A profile lives in a house (see `houses.py`): P3 in the first day's, OLD and LAB
+in the ones named after them, the others in the big one. One more, NEW, lives in all of them: an app nobody has opened
 yet, for whatever starts from the first run.
 
 Two of them need something the lab has to be told about:
@@ -151,6 +151,13 @@ SERVICES: dict[str, Service] = {
     "emby": Service("emby", "emby", "api_key", viewer=True),
     "plex": Service("plex", "plex", "token"),
     "tracearr": Service("tracearr", "tracearr", "api_key"),
+    # A password and no name, filed as a pair with an empty first half.
+    "deluge": Service("deluge", "deluge", "password", pair=True),
+    "proxmox": Service("proxmox", "proxmox", "token", pair=True),
+    "portainer": Service("portainer", "portainer", "api_key"),
+    "dockhand": Service("dockhand", "dockhand", "api_key"),
+    "komodo": Service("komodo", "komodo", "password", pair=True),
+    "arcane": Service("arcane", "arcane", "api_key"),
 }
 
 #: The proxy in front of each service. The app talks to the proxy's port, so
@@ -213,6 +220,14 @@ def instances_for(profile: str) -> list[Instance]:
         ]
     if profile == "OLD":
         return [Instance(name, name) for name in houses.HOUSES["old"].services]
+    if profile == "LAB":
+        # The second Arcane is the older series: for the tests, which speak to
+        # it by themselves. Nobody keeps two on one host.
+        return [
+            Instance(name, name)
+            for name in houses.HOUSES["homelab"].services
+            if name in SERVICES
+        ]
     if profile == "P4":
         return [
             Instance("radarr", "radarr"),
@@ -318,6 +333,7 @@ _TITLES = {
     "P9": "Full household and a friend's Seerr",
     "P10": "Jellyfin and Emby side by side, watched by Tracearr",
     "OLD": "Services nobody updated for years",
+    "LAB": "Proxmox, four container managers and Deluge",
 }
 
 #: The profiles this house can configure, and what they are.
@@ -363,8 +379,9 @@ def away_port(service: str) -> int:
 def address_of(instance: Instance) -> str:
     """The address [instance] is reached at, at home."""
     if houses.CURRENT.small:
-        port = houses.CURRENT.services[instance.service]
-        return f"http://{houses.CURRENT.app_host}:{port}"
+        house = houses.CURRENT
+        scheme = "https" if instance.service in house.secure else "http"
+        return f"{scheme}://{house.app_host}:{house.services[instance.service]}"
     if instance.address == "edge":
         return f"https://{lab_place.APP_HOST}:{EDGE_PORT}"
     if instance.address == "sara":
@@ -424,6 +441,9 @@ def credential_of(service: Service) -> tuple[str, str]:
             "nzbget": "CUPOLA_TESTLAB_NZBGET",
             "dockge": "CUPOLA_TESTLAB_DOCKGE",
             "nginxProxyManager": "CUPOLA_TESTLAB_NPM",
+            "deluge": "CUPOLA_TESTLAB_DELUGE",
+            "proxmox": "CUPOLA_TESTLAB_PROXMOX",
+            "komodo": "CUPOLA_TESTLAB_KOMODO",
         }[service.key]
         return (
             values.get(f"{prefix}_PASSWORD", ""),
@@ -545,6 +565,15 @@ def trusted_certificates(instances: list[Instance]) -> dict[str, str]:
     the same one the direct port serves.
     """
     pins: dict[str, str] = {}
+    if houses.CURRENT.small:
+        known = testlab.credentials()
+        return {
+            address_of(instance): known[
+                f"CUPOLA_TESTLAB_{instance.service.upper()}_CERT_FINGERPRINT"
+            ]
+            for instance in instances
+            if instance.service in houses.CURRENT.secure
+        }
     fingerprint = testlab.credentials().get(
         "CUPOLA_TESTLAB_TRUENAS_CERT_FINGERPRINT", ""
     )

@@ -1,0 +1,22 @@
+title = "The one with a server in the closet"
+house = "homelab"
+profile = "LAB"
+lives = """
+Runs Proxmox on an old workstation, with a Docker host beside it, and has tried
+every container manager there is without taking the earlier ones away: Portainer,
+Dockhand, Komodo and Arcane all look at the same containers. Deluge does the
+downloads. A second machine, the garage, is off to save electricity."""
+wants = """
+To see from the sofa what is up and what fell, to restart it, and to never stop
+by mistake the thing that runs all the others."""
+does_not_know = [
+  "which manager made which stack, any more",
+  "that Cupola may only look at Proxmox until it is allowed to do more",
+]
+holds = ["every key and password: they are already in the app"]
+verified_by = """
+The four managers agree on the containers, each marks its own as itself, and
+`photos` is the only stack with a fault. The garage reads as not answering, never
+as a host with no containers. Proxmox shows six guests, two of them running, and
+the start of `old-nas` as the one task that failed. Whatever was stopped is
+started again when the visit ends."""

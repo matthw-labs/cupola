@@ -1,0 +1,14 @@
+# Nobody's: started by hand on the host, so every manager only finds it. The second
+# service did its job and left.
+services:
+  gateway:
+    image: registry.home.test:5000/home/app:1
+    restart: unless-stopped
+    environment:
+      NAME: "gateway"
+
+  certificates:
+    image: registry.home.test:5000/home/app:1
+    environment:
+      NAME: "certificates"
+      MODE: "done"

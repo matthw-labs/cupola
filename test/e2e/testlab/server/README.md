@@ -81,7 +81,9 @@ while you hold it.
 
 `build` also makes the small houses (`testlab.py houses` lists them; what they
 are for is in `test/e2e/README.md`), and `build --house <name>` makes one of them
-again, always from nothing, in under a minute.
+again, always from nothing, in under a minute. `homelab` takes five, and the first
+time as long as its images take to come: Proxmox is installed from its own
+repository.
 
 They answer at a second address. At every start the service asks the router for
 it, through a second network link with a hardware address of its own, and leads
@@ -92,8 +94,9 @@ the big house's is at port 7878 too. The address is in
 Without either the big house works as before, and only the small ones are out of
 the app's reach.
 
-A small house wants from 400 MB (`first-day`) to about 1 GB (`old`) while it is
-up, and nothing while it is not.
+A small house wants from 400 MB (`first-day`) to about 2 GB (`homelab`) while it
+is up, and nothing while it is not. `homelab` runs virtual machines: in a virtual
+machine of its own, the lab needs nested virtualization (`/dev/kvm`).
 
 ## New code on the lab
 

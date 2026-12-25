@@ -1,0 +1,7 @@
+# Portainer's own, stopped from Portainer, which takes the container away.
+services:
+  wiki:
+    image: registry.home.test:5000/home/app:1
+    restart: unless-stopped
+    environment:
+      NAME: "wiki"

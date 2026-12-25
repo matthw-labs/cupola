@@ -207,7 +207,8 @@ curl -H "Authorization: Bearer $CUPOLA_TESTLAB_CONTROL_TOKEN" \
 
 The lab above is the big house: every service, seeded. Some things can only be
 met where nobody has configured anything yet, or where the versions are old, so
-the lab holds small houses beside it. Each has its own services, state, `golden`
+the lab holds small houses beside it. One more holds what somebody runs next to
+their media: the machines and the containers. Each has its own services, state, `golden`
 snapshot and lease.
 
 ~~~bash
@@ -233,10 +234,22 @@ reaches that address is in `test/e2e/testlab/houses.py`.
 | `big` | the whole lab, seeded | `bootstrap.sh` |
 | `first-day` | Radarr, Sonarr and Seerr as their images start: no folder, no indexer, no client, no media server, keys nobody chose | `first_day.py`, which only reads the keys |
 | `old` | Radarr 4, Sonarr 3, qBittorrent 4, Jellyfin 10.10, Overseerr 1.35 and an Unraid API of 4.10, each the last of its line, set up and lived in | `old_versions.py` |
+| `homelab` | Proxmox VE 9.3 with six guests, a Docker host under Portainer, Dockhand, Komodo and Arcane (3 and 2.17), and Deluge with a torrent in each state | `homelab.py` |
 
 `--house old e2e` asks each of them everything the app's screens ask, with the
 methods that throw: an answer the app cannot read fails instead of reading as an
 empty list.
+
+Everything in `homelab` is the real thing. Proxmox is installed from its own
+repository into an image of the lab's (`testlab/homelab/pve`), and starts real
+virtual machines and containers: `--house homelab e2e proxmox` opens every page of
+the administration the app has and reads every list its forms choose from. The
+four managers run on the Docker they manage, so each finds itself among the
+containers it lists; their stacks are in `testlab/homelab/stacks`, and
+`homelab/docker/settle.sh` puts the containers back at every start, because a
+snapshot cannot hold them. It needs an x86-64 machine that lends `/dev/kvm`. What a
+single node in a container cannot be is said at the top of `homelab_pve.py`: no
+migration, no high availability, no ZFS and no Ceph.
 
 A new house is an entry in `houses.py`, a Compose file in `testlab/compose/` that
 extends the big house's services, and a script with a `--check` that says what
@@ -245,7 +258,7 @@ machine.
 
 ## Personas
 
-A profile (P1 to P10, `OLD`) says what the app is connected to. A persona says who is
+A profile (P1 to P10, `OLD`, `LAB`) says what the app is connected to. A persona says who is
 holding it: what they want, what they were given, and what they do not know.
 Their cards are in `test/e2e/testlab/personas/`.
 

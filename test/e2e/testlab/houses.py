@@ -47,6 +47,13 @@ class House:
     address: str = lab_place.LOOPBACK
     #: The port of each service of a small house, by the app's service key.
     services: dict[str, int] = field(default_factory=dict)
+    #: The ones that answer on https, with a certificate of their own.
+    secure: tuple[str, ...] = ()
+    #: The ones that are no service of its Compose file: they run in a Docker of
+    #: the house's own, on the machine they manage.
+    on_its_docker: tuple[str, ...] = ()
+    #: The services of its Compose file the app is never told of.
+    beneath: tuple[str, ...] = ()
     #: The script that fills a small house, and reads it back with `--check`.
     seed: str = ""
     #: What a service has to find at its first start: a file of the state, and
@@ -122,6 +129,28 @@ HOUSES = {
             },
             app_profiles=("OLD",),
             e2e=("old_versions",),
+        ),
+        House(
+            name="homelab",
+            title="Proxmox, a Docker host under four managers, and Deluge",
+            compose="test/e2e/testlab/compose/homelab.yml",
+            address="10.87.1.10",
+            services={
+                "proxmox": 8006,
+                "portainer": 9443,
+                "dockhand": 3000,
+                "komodo": 9120,
+                "arcane": 3552,
+                "arcane-2": 3562,
+                "deluge": 8112,
+            },
+            secure=("proxmox", "portainer"),
+            on_its_docker=("portainer", "dockhand", "komodo", "arcane", "arcane-2"),
+            beneath=("docker", "peer", "tracker"),
+            seed="homelab.py",
+            app_profiles=("LAB",),
+            journeys=("homelab",),
+            e2e=("containers", "proxmox", "deluge"),
         ),
     )
 }

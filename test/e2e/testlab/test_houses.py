@@ -54,17 +54,22 @@ class Houses(unittest.TestCase):
         for house in SMALL:
             text = (houses.REPO_ROOT / house.compose).read_text(encoding="utf-8")
             self.assertIn(f"ipv4_address: {house.address}", text)
-            services = re.split(r"(?m)^  (?=[a-z])", text.split("\nnetworks:")[0])[1:]
+            services = re.split(
+                r"(?m)^  (?=[a-z])", re.split(r"\n(?:networks|volumes):", text)[0]
+            )[1:]
+            told_of = set(house.services) - set(house.on_its_docker)
             self.assertEqual(
                 {block.split(":")[0] for block in services},
-                {"house", *house.services},
+                {"house", *told_of, *house.beneath},
             )
             for block in services:
                 name = block.split(":")[0]
                 if name == "house":
                     self.assertNotIn("ports:", block)
                     continue
-                self.assertIn("ports: !reset []", block, name)
+                if "extends:" in block:
+                    self.assertIn("ports: !reset []", block, name)
+                self.assertNotIn("ports:", block.replace("ports: !reset []", ""), name)
                 self.assertIn("network_mode: service:house", block, name)
 
     def test_the_second_address_leads_to_the_small_houses(self) -> None:

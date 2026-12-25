@@ -1,0 +1,13 @@
+# Dockhand's own, half up: the second service cannot sign in to its database.
+services:
+  server:
+    image: registry.home.test:5000/home/app:1
+    restart: unless-stopped
+    environment:
+      NAME: "server"
+
+  machine-learning:
+    image: registry.home.test:5000/home/app:1
+    environment:
+      NAME: "machine-learning"
+      MODE: "crash"

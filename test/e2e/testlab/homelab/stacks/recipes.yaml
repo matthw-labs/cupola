@@ -1,0 +1,7 @@
+# Dockhand's own, behind its registry: there is an update to install.
+services:
+  recipes:
+    image: registry.home.test:5000/home/recipes:latest
+    restart: unless-stopped
+    environment:
+      NAME: "recipes"

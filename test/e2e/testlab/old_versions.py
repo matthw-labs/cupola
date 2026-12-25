@@ -23,7 +23,6 @@ first day's is: it holds what a screen needs to show those differences.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import http.cookiejar
 import json
 import secrets
@@ -37,7 +36,7 @@ from typing import Any
 
 import library_files
 from scenarios.base import ScenarioError, request, require_ok
-from small_house import SmallHouse, variable
+from small_house import SmallHouse, torrent_of, variable
 
 HOUSE = SmallHouse("old")
 ARRS = ("radarr", "sonarr")
@@ -185,30 +184,6 @@ def episodes() -> int:
 
 
 # ---------------------------------------------------------------- qBittorrent
-
-
-def bencode(value: Any) -> bytes:
-    if isinstance(value, int):
-        return b"i%de" % value
-    if isinstance(value, str):
-        value = value.encode()
-    if isinstance(value, bytes):
-        return b"%d:%s" % (len(value), value)
-    return b"d%se" % b"".join(
-        bencode(key) + bencode(value[key]) for key in sorted(value)
-    )
-
-
-def torrent_of(name: str, content: bytes) -> bytes:
-    """A torrent of one small file, with no tracker to ask."""
-    piece = 16_384
-    pieces = b"".join(
-        hashlib.sha1(content[at : at + piece]).digest()
-        for at in range(0, len(content), piece)
-    )
-    info = {"length": len(content), "name": name, "piece length": piece,
-            "pieces": pieces, "private": 1}
-    return bencode({"info": info})
 
 
 class Torrents:

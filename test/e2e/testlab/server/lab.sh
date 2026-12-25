@@ -188,10 +188,19 @@ build_images() {
   as_lab docker compose -f docker-compose.testlab.yml --profile '*' build -q
 }
 
+# A build reads and writes gigabytes, and the machine makes room by putting aside
+# the memory of a big house nobody is using: whoever comes next would wait half a
+# minute for the first answer of each service. Taken back while nobody waits.
+take_memory_back() {
+  swapoff -a 2>/dev/null || true
+  swapon -a 2>/dev/null || true
+}
+
 build() {
   systemctl stop cupola-testlab 2>/dev/null || true
   if [[ "${1:-}" == --house ]]; then
     testlab --house "${2:?which house}" build-house
+    take_memory_back
     return
   fi
   pull_images
@@ -204,6 +213,7 @@ build() {
   for house in $(testlab houses | awk '$1 != "big" { print $1 }'); do
     testlab --house "$house" build-house
   done
+  take_memory_back
 }
 
 case "${1:-}" in

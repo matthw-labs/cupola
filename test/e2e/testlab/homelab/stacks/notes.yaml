@@ -1,0 +1,7 @@
+# Komodo's own, written there and never deployed.
+services:
+  notes:
+    image: registry.home.test:5000/home/app:1
+    restart: unless-stopped
+    environment:
+      NAME: "notes"
