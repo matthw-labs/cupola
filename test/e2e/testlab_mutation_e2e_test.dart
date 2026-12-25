@@ -187,33 +187,31 @@ void main() {
 
     id = await client.append(marker, content, addPaused: true);
     expect(id, greaterThan(0));
-    final placement = await _eventually(
+    await _eventually(
+      client.listGroups,
+      (groups) => groups.any((item) => item.nzbId == id),
+      label: 'NZBGet append',
+    );
+
+    // A job removed from the queue is not gone: NZBGet keeps it in its
+    // history, as the app says before it removes one.
+    expect(await client.deleteGroup(id), isTrue);
+    await _eventually(
       () async =>
           (groups: await client.listGroups(), history: await client.history()),
       (state) =>
-          state.groups.any((item) => item.nzbId == id) ||
+          state.groups.every((item) => item.nzbId != id) &&
           state.history.any((item) => item.id == id),
-      label: 'NZBGet append',
+      label: 'NZBGet delete',
     );
-    final deleted = placement.groups.any((item) => item.nzbId == id)
-        ? await client.deleteGroup(id)
-        : await client.deleteHistory(id);
-    expect(deleted, isTrue);
-    final deletedId = id;
+
+    expect(await client.deleteHistory(id), isTrue);
+    await _eventually(
+      client.history,
+      (history) => history.every((item) => item.id != id),
+      label: 'NZBGet history delete',
+    );
     id = 0;
-    expect(
-      await _eventually(
-        () async => (
-          groups: await client.listGroups(),
-          history: await client.history(),
-        ),
-        (state) =>
-            state.groups.every((item) => item.nzbId != deletedId) &&
-            state.history.every((item) => item.id != deletedId),
-        label: 'NZBGet delete',
-      ),
-      isNotNull,
-    );
   });
 
   test(
