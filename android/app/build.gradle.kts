@@ -201,6 +201,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            // The testlab's app beside the real one, never in its place: its
+            // own package, so its own preferences and keys
+            // (`ORG_GRADLE_PROJECT_cupolaBundleSuffix`, set by
+            // test/e2e/testlab/app_config.py). A release has no such setting.
+            applicationIdSuffix = findProperty("cupolaBundleSuffix") as String?
+        }
         release {
             if (hasCompleteReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")

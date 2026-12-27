@@ -67,6 +67,7 @@ command that finds the lab and its credentials by itself:
 python3 test/e2e/testlab/testlab.py e2e              # the ones with no screen
 python3 test/e2e/testlab/testlab.py e2e transport
 python3 test/e2e/testlab/testlab.py journeys         # the app, on the simulator
+python3 test/e2e/testlab/testlab.py journeys --on android
 ~~~
 
 The `flutter test` lines of the sections below are the same tests started by
@@ -294,7 +295,32 @@ hold. Whoever plays the part gets that card and nothing else. How the visit is
 judged is behind `verify`, for a second reader with the keys: who plays is not
 who judges. Give the house back at the end.
 
-`NEW` is the profile of an app nobody has opened yet, in any house.
+`NEW` is the profile of an app nobody has opened yet, in any house. A card with
+`phone = "android"` is played on the emulator below.
+
+## The Android phone
+
+The journeys and the personas run on iOS unless told otherwise, on the simulator
+named `Cupola Testlab`. The lab has an Android phone too, the emulator
+`Cupola_Testlab`:
+
+~~~bash
+python3 test/e2e/testlab/android_emulator.py --make   # the first time
+python3 test/e2e/testlab/android_emulator.py          # on, with no window
+python3 test/e2e/testlab/testlab.py journeys seerr_requests --on android
+python3 test/e2e/testlab/testlab.py persona enter android
+python3 test/e2e/testlab/android_emulator.py --stop
+~~~
+
+It is 360 points wide, as many Android phones are and the simulator is not: a
+line that fits the one may not fit the other. The app it runs is the testlab's own
+package, `com.matthwlabs.cupola.testlab`, which only a debug build can be
+(`android/app/build.gradle.kts`).
+
+The simulator reads this machine's disk and the emulator does not. A run copies
+the lab's credentials and worlds onto it, and takes them away with the app when
+it ends. An emulator's loopback is its own too, so it needs the lab on the
+server: with `--local` the command refuses.
 
 ## The forge spike
 

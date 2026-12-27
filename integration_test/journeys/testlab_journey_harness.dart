@@ -35,7 +35,9 @@
 /// ~~~
 ///
 /// The command builds the app as the testlab, finds the simulator by its name
-/// and passes the lab's address and credentials, wherever the lab runs.
+/// and passes the lab's address and credentials, wherever the lab runs. With
+/// `--on android` it is the emulator, which is given a copy of the lab's files
+/// because it cannot see this machine's.
 ///
 /// The `e2e` tag is the tier that drives the real services, and the repo
 /// skips it by default: without `--tags e2e --run-skipped` the journey is

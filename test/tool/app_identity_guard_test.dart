@@ -51,6 +51,20 @@ void main() {
       },
     );
 
+    test('the Android package takes a suffix in a debug build alone', () {
+      final gradle = File('android/app/build.gradle.kts').readAsStringSync();
+      expect(
+        gradle.contains('applicationId = "com.matthwlabs.cupola"\n'),
+        isTrue,
+      );
+      final debug = RegExp(
+        r'^        debug \{$([\s\S]*?)^        \}$',
+        multiLine: true,
+      ).firstMatch(gradle)!.group(1)!;
+      expect(debug.contains('applicationIdSuffix'), isTrue);
+      expect('applicationIdSuffix'.allMatches(gradle), hasLength(1));
+    });
+
     test('no production entitlement or export option names an isolated id', () {
       for (final path in [
         'ios/Runner/Runner.entitlements',

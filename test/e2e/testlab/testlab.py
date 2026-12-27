@@ -1813,7 +1813,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     )
     app_config_parser.add_argument(
         "--apply",
-        choices=("macos", "ios-simulator"),
+        choices=("macos", "ios-simulator", "android-emulator"),
         default=None,
         help="configure the app on that target, which reads the file itself",
     )
@@ -1834,7 +1834,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     play_parser.add_argument("--pause", action="store_true")
     play_parser.add_argument("--stop", action="store_true")
     journeys_parser = commands.add_parser(
-        "journeys", help="run the UI journeys on the testlab simulator"
+        "journeys", help="run the UI journeys on one of the testlab's phones"
     )
     journeys_parser.add_argument(
         "names",
@@ -1845,6 +1845,13 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         "--plain-name", default="", help="only the tests with this in the name"
     )
     journeys_parser.add_argument("--udid", default=None)
+    journeys_parser.add_argument(
+        "--on",
+        dest="phone",
+        choices=("iphone", "android"),
+        default="iphone",
+        help="which of the testlab's phones: its simulator, or its emulator",
+    )
     e2e_parser = commands.add_parser(
         "e2e", help="run the e2e tests that need no screen, against the lab"
     )
@@ -1983,18 +1990,19 @@ def enter_as(
         send = lab.command
     for command in persona.before:
         send(command[0], list(command[1:]))
+    target = "android-emulator" if persona.phone == "android" else "ios-simulator"
     if lab is None:
-        app_config(persona.profile, "ios-simulator", udid)
+        app_config(persona.profile, target, udid)
     else:
         app_config_elsewhere(
             lab,
             argparse.Namespace(
-                profile=persona.profile, apply="ios-simulator", udid=udid
+                profile=persona.profile, apply=target, udid=udid
             ),
         )
     import app_config as writer
 
-    writer.open_app(udid)
+    writer.open_app(persona.phone, udid)
     place = journeys.place(lab)
     print(persona.card(place.host, credentials(place.state_dir / "credentials.env")))
     if lab is not None:

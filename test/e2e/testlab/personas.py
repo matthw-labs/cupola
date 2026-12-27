@@ -39,6 +39,8 @@ class Persona:
     does_not_know: tuple[str, ...]
     holds: tuple[str, ...]
     verified_by: str
+    #: What they hold it on: the testlab's simulator, or its emulator.
+    phone: str = "iphone"
     #: Commands of the lab that bring the house to where the day starts.
     before: tuple[tuple[str, ...], ...] = ()
 
