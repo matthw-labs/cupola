@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/connection_capability.dart';
+import 'package:cupola/core/field_border.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/core/widgets/page_title.dart';
@@ -236,13 +237,13 @@ class _AdvancedEditorState extends ConsumerState<_AdvancedEditor> {
             filled: true,
             fillColor: colorScheme.surface,
             contentPadding: const EdgeInsets.all(AppSpacing.slabY),
-            border: ShapedInputBorder(
+            border: FieldBorder(
               shape: RoundedSuperellipseBorder(
                 borderRadius: AppRadius.borderRadiusControl,
               ),
               borderSide: BorderSide(color: colorScheme.outlineVariant),
             ),
-            enabledBorder: ShapedInputBorder(
+            enabledBorder: FieldBorder(
               shape: RoundedSuperellipseBorder(
                 borderRadius: AppRadius.borderRadiusControl,
               ),

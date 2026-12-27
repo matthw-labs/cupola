@@ -6,6 +6,7 @@ import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/field_border.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/grab_error_utils.dart';
@@ -467,19 +468,19 @@ class _ReleaseToolbar extends StatelessWidget {
               contentPadding: const EdgeInsets.symmetric(
                 vertical: AppSpacing.l,
               ),
-              border: ShapedInputBorder(
+              border: FieldBorder(
                 shape: RoundedSuperellipseBorder(
                   borderRadius: AppRadius.borderRadiusControl,
                 ),
                 borderSide: BorderSide.none,
               ),
-              enabledBorder: ShapedInputBorder(
+              enabledBorder: FieldBorder(
                 shape: RoundedSuperellipseBorder(
                   borderRadius: AppRadius.borderRadiusControl,
                 ),
                 borderSide: BorderSide.none,
               ),
-              focusedBorder: ShapedInputBorder(
+              focusedBorder: FieldBorder(
                 shape: RoundedSuperellipseBorder(
                   borderRadius: AppRadius.borderRadiusControl,
                 ),
