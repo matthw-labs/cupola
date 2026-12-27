@@ -7,6 +7,7 @@ import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/lifecycle/page_activity.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/theme.dart';
+import 'package:cupola/core/widgets/label_and_value.dart';
 import 'package:cupola/core/widgets/page_title.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/containers/data/container_manager_client.dart';
@@ -303,31 +304,16 @@ class ContainerInfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final value = this.value;
     final style = theme.textTheme.bodyMedium!.weight(FontWeight.w600);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 96,
-            child: Text(
-              label,
-              style: theme.textTheme.bodySmall!.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.l),
-          Expanded(
-            child: Text(
-              value == null || value.isEmpty ? '—' : value,
-              style: machine ? style.mono : style,
-            ),
-          ),
-        ],
+    return LabelAndValue(
+      label: label,
+      value: value,
+      labelWidth: 96,
+      gap: AppSpacing.l,
+      labelStyle: theme.textTheme.bodySmall!.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
       ),
+      valueStyle: machine ? style.mono : style,
     );
   }
 }

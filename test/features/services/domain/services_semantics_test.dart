@@ -2,6 +2,41 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cupola/features/services/domain/services_semantics.dart';
 
 void main() {
+  group('a line made for the eye, spoken', () {
+    test('a figure nobody answered is unavailable, never a dash', () {
+      expect(joinSpokenParts(['Session ratio', '—']), startsWith('Session'));
+      expect(joinSpokenParts(['Session ratio', '—']), endsWith('unavailable'));
+      expect(joinSpokenParts(['Stopped', 'Ratio —']), endsWith('unavailable'));
+    });
+
+    test('a dash inside a title is the title’s', () {
+      const title = 'Alien \u2014 The Cut';
+      expect(joinSpokenParts([title, 'tv']), '$title, tv');
+    });
+
+    test('a dash among dotted facts names nothing, and is left out', () {
+      expect(
+        spokenFromDotted('torrent\u00A0· private\u00A0· —'),
+        'torrent, private',
+      );
+      expect(spokenFromDotted('next 7 days\u00A0· —'), 'next 7 days');
+    });
+
+    test('sentences and fragments each end once', () {
+      expect(
+        joinSpokenSentences([
+          'Dune is stuck at 47%',
+          'Nothing has arrived for 2 days.',
+          null,
+          'qBittorrent',
+          'Last scrub: —',
+        ]),
+        'Dune is stuck at 47 percent. Nothing has arrived for 2 days. '
+        'qBittorrent. Last scrub: unavailable',
+      );
+    });
+  });
+
   group('serviceMatrixCellValue', () {
     test('leads with reachability, then the signal, then the host', () {
       expect(

@@ -94,7 +94,7 @@ class ProwlarrOverviewRow {
   String get spoken => joinSpokenParts([
     spokenFromDotted(headline),
     spokenFromDotted(detail),
-    trailing,
+    trailing == prowlarrNoSample ? null : trailing,
   ]);
 }
 

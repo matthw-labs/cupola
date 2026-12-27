@@ -726,7 +726,7 @@ void main() {
 
       final ratio = facts.firstWhere((f) => f.label == 'Session ratio');
       expect(ratio.value, '—');
-      expect(ratio.spoken, 'Session ratio, —');
+      expect(ratio.spoken, 'Session ratio, unavailable');
       // A bool that arrived is a bool, never an em dash.
       expect(
         facts.firstWhere((f) => f.label == 'Alternative limits').value,

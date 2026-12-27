@@ -83,7 +83,7 @@ void main() {
       await _pump(tester, online: false);
 
       expect(
-        find.semantics.byLabel('qBittorrent, qbit.lan:8080, —, Did not answer'),
+        find.semantics.byLabel('qBittorrent, qbit.lan:8080, Did not answer'),
         findsOneWidget,
       );
     },
@@ -252,7 +252,10 @@ void main() {
       ),
     );
 
-    expect(find.semantics.byLabel('Session ratio, —'), findsOneWidget);
+    expect(
+      find.semantics.byLabel('Session ratio, unavailable'),
+      findsOneWidget,
+    );
     // And the global 0 sentinel is "no limit", never a bare 0 that reads as a
     // link throttled to nothing.
     expect(find.semantics.byLabel('Download limit, no limit'), findsOneWidget);

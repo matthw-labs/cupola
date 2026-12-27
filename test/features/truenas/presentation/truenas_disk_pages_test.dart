@@ -436,7 +436,7 @@ void main() {
 
       final label = "${withUnit(72, '°C')}, at or above the disk's limit";
       expect(
-        find.byWidgetPredicate((w) => w is Text && w.semanticsLabel == label),
+        find.bySemanticsLabel(RegExp('Now: ${RegExp.escape(label)}')),
         findsOneWidget,
       );
     });

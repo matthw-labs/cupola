@@ -38,7 +38,7 @@ void main() {
       expect(
         find.bySemanticsLabel(
           'Dune.Part.Two.2024.2160p.WEB-DL-GROUP, 63 percent, '
-          'Downloading\u00A0· movies\u00A0· 2.1\u00A0GB left',
+          'Downloading, movies, 2.1\u00A0GB left',
         ),
         findsOneWidget,
       );

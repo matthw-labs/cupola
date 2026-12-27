@@ -17,16 +17,31 @@ import 'package:cupola/core/utils/percent_format.dart';
 /// Delegates to [joinDisplayParts]: the same trimming and empty-dropping the
 /// visible strings already get, with a separator meant for the ear rather than
 /// the eye. A part that arrives as a visible figure (`62%`) is spelled out
-/// (`62 percent`) on the way: units are words in anything a screen reader says.
+/// (`62 percent`) on the way, and the dash of a figure nobody answered with
+/// `unavailable`: see [spokenLine].
 String joinSpokenParts(Iterable<String?> parts) => joinDisplayParts([
-  for (final part in parts) part == null ? null : spokenPercents(part),
+  for (final part in parts) part == null ? null : spokenLine(part),
 ], separator: ', ');
+
+/// Joins lines that may be whole sentences or not, so each ends once:
+/// `Stuck at 47 percent. Nothing has arrived for 2 days. qBittorrent`.
+String joinSpokenSentences(Iterable<String?> lines) => [
+  for (final line in lines)
+    if (line != null && line.trim().isNotEmpty)
+      spokenLine(line.trim()).replaceFirst(RegExp(r'\.$'), ''),
+].join('. ');
 
 /// Re-separates a visually dot-joined string for speech.
 ///
 /// `·` is decoration: iOS reads it as "middle dot" or drops it depending on the
-/// user's punctuation verbosity, and neither is what the layout meant.
-String spokenFromDotted(String visual) => joinSpokenParts(visual.split('·'));
+/// user's punctuation verbosity, and neither is what the layout meant. A fact
+/// that is only a dash is left out: each of the others names itself, and
+/// `unavailable` alone would not say what is.
+String spokenFromDotted(String visual) {
+  final facts = visual.split('·').where((fact) => fact.trim() != '—');
+  // Nothing but dashes is the line's own answer.
+  return facts.isEmpty ? 'unavailable' : joinSpokenParts(facts);
+}
 
 /// What one cell in the stack matrix announces after its service name.
 ///

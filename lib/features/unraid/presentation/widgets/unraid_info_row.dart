@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/theme.dart';
+import 'package:cupola/core/widgets/label_and_value.dart';
 
 /// A compact label/value row for Unraid's pushed pages, the shape TrueNAS's
 /// disk, pool and instance pages draw.
@@ -35,32 +36,16 @@ class UnraidInfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 120,
-            child: Text(
-              label,
-              style: theme.textTheme.bodySmall!.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.l),
-          Expanded(
-            child: Text(
-              value?.isNotEmpty == true ? value! : '—',
-              style: machine
-                  ? _machineValue(theme, valueColor)
-                  : _figureValue(theme, valueColor),
-            ),
-          ),
-        ],
+    return LabelAndValue(
+      label: label,
+      value: value,
+      gap: AppSpacing.l,
+      labelStyle: theme.textTheme.bodySmall?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
       ),
+      valueStyle: machine
+          ? _machineValue(theme, valueColor)
+          : _figureValue(theme, valueColor),
     );
   }
 }

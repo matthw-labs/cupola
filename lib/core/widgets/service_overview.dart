@@ -17,6 +17,7 @@ import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/utils/arr_overview.dart';
 import 'package:cupola/core/utils/image_utils.dart';
+import 'package:cupola/core/utils/percent_format.dart';
 import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/widgets/async_value_widget.dart';
 import 'package:cupola/core/widgets/balanced_columns.dart';
@@ -627,7 +628,7 @@ class ServiceOverviewRow extends StatelessWidget {
     if (door == null) {
       final plain = Semantics(
         container: true,
-        label: spoken,
+        label: spokenLine(spoken),
         excludeSemantics: true,
         child: Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.l),
@@ -643,7 +644,7 @@ class ServiceOverviewRow extends StatelessWidget {
     final opens = Semantics(
       container: true,
       button: true,
-      label: spoken,
+      label: spokenLine(spoken),
       hint: doorHint,
       onTap: door,
       child: InkWell(
@@ -1104,7 +1105,9 @@ class ServiceOverviewIdentity extends ConsumerWidget {
         // own, does not say what it is the host of.
         label: joinSpokenParts([
           service.title,
-          ...facts,
+          // An address or a version nobody has yet is left out: the state after
+          // it is why.
+          ...facts.where((fact) => fact != '—'),
           presentation.label,
           if (lens != null && lens.isNotEmpty) lens,
         ]),

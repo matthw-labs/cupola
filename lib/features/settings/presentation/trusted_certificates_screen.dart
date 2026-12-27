@@ -187,7 +187,11 @@ class _TrustedOriginCard extends ConsumerWidget {
               ),
               TextButton(
                 onPressed: () => _forget(context, ref),
-                child: const Text('Forget'),
+                child: Text(
+                  'Forget',
+                  semanticsLabel:
+                      'Forget the certificate of ${displayOrigin(origin)}',
+                ),
               ),
             ],
           ),

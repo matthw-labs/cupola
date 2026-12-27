@@ -11,6 +11,7 @@ import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/widgets/beside_or_below.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
+import 'package:cupola/features/services/domain/services_semantics.dart';
 
 /// One row of a download client's queue: name, percentage, progress bar and a
 /// counting-down secondary line.
@@ -423,14 +424,14 @@ class DownloadQueueTile extends StatelessWidget {
   /// metrics are appended because they are the only figures not already in the
   /// subtitle, and dropping them would make the spoken row poorer than the drawn
   /// one: the failure mode the whole plate exists to stop repeating per client.
-  String get _spokenLabel => [
+  String get _spokenLabel => joinSpokenParts([
     title,
-    ?statusLabel,
+    statusLabel,
     percentage == null ? 'progress unavailable' : spokenPercent(percentage!),
-    _subtitleLine,
+    spokenFromDotted(_subtitleLine),
     if (sampleAge == null)
       for (final metric in metrics) metric.spoken ?? metric.label,
-  ].join(', ');
+  ]);
 }
 
 /// The selection plate of a row that sits in a group.

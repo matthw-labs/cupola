@@ -548,10 +548,14 @@ class _SessionValueRow extends StatelessWidget {
       // The value is the row's subject, not decoration: the card composes its
       // spoken name from title and subtitle, so it is handed the pair.
       semanticLabel: '$title, $value',
-      trailing: Text(
-        value,
-        textAlign: TextAlign.end,
-        style: Theme.of(context).textTheme.labelLarge!.weight(FontWeight.w600),
+      trailing: ExcludeSemantics(
+        child: Text(
+          value,
+          textAlign: TextAlign.end,
+          style: Theme.of(
+            context,
+          ).textTheme.labelLarge!.weight(FontWeight.w600),
+        ),
       ),
       onTap: onTap,
       accentColor: ServiceKey.qbittorrent.accent,

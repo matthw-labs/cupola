@@ -3,6 +3,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
+import 'package:cupola/features/services/domain/services_semantics.dart';
 
 /// A reusable section header with title and optional "See all" action.
 ///
@@ -148,7 +149,9 @@ class SectionHeader extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    final spokenLabel = semanticLabel ?? [title, ?subtitle].join(', ');
+    final spokenLabel =
+        semanticLabel ??
+        joinSpokenParts([title, spokenFromDotted(subtitle ?? '')]);
 
     // Title and optional subtitle, as one label rather than two stops: a
     // subtitle read on its own has no context.

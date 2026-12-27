@@ -10,6 +10,7 @@ import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/string_utils.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/features/prowlarr/domain/models/prowlarr_models.dart';
+import 'package:cupola/features/services/domain/services_semantics.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 /// A single indexer row shared by the dashboard preview and the library list.
@@ -204,13 +205,32 @@ class ProwlarrIndexerTile extends StatelessWidget {
         ),
         child: onTap == null
             ? content
-            : InkWell(
+            : Semantics(
+                container: true,
+                button: true,
+                selected: selected,
+                label: joinSpokenParts([
+                  indexer.name ?? 'Unknown indexer',
+                  // The dot's word: its colour is all the eye gets.
+                  failing
+                      ? 'failing'
+                      : indexer.enable
+                      ? 'enabled'
+                      : 'disabled',
+                  ...subtitleParts,
+                  ...tagLabels,
+                ]),
                 onTap: onTap,
                 onLongPress: onLongPress,
-                customBorder: RoundedSuperellipseBorder(
-                  borderRadius: AppRadius.borderRadiusControl,
+                excludeSemantics: true,
+                child: InkWell(
+                  onTap: onTap,
+                  onLongPress: onLongPress,
+                  customBorder: RoundedSuperellipseBorder(
+                    borderRadius: AppRadius.borderRadiusControl,
+                  ),
+                  child: content,
                 ),
-                child: content,
               ),
       ),
     );

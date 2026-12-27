@@ -93,6 +93,16 @@ String spokenPercent(num percent, {int decimals = 0}) {
 String spokenPercents(String text) =>
     text.replaceAllMapped(_gluedPercent, (match) => '${match[1]} percent');
 
+/// [text], a line made for the eye, as a screen reader should say it: units are
+/// words ([spokenPercents]), and the dash of a figure whose source did not
+/// answer is `unavailable` (`Ratio —`). Read as it is, the dash is "dash" or
+/// nothing at all. Only at the end, where a figure stands: one inside a title
+/// is the title's.
+String spokenLine(String text) =>
+    spokenPercents(text).replaceFirst(_figureDash, 'unavailable');
+
+final RegExp _figureDash = RegExp(r'(?<=^|\s)—\s*$');
+
 final RegExp _gluedPercent = RegExp(r'(\d+(?:\.\d+)?)%');
 
 /// The figure under the rule, without its sign.

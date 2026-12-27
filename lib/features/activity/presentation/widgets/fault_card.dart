@@ -7,6 +7,7 @@ import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
 import 'package:cupola/features/activity/domain/fault_fact.dart';
+import 'package:cupola/features/services/domain/services_semantics.dart';
 
 export 'package:cupola/features/activity/domain/fault_fact.dart';
 
@@ -221,14 +222,14 @@ class _FaultCardState extends State<FaultCard> {
 
     final words = Semantics(
       container: true,
-      label: [
-        ?source,
+      label: joinSpokenSentences([
+        source == null ? null : spokenFromDotted(source),
         card.headline,
-        ?card.explanation,
-        ?card.release,
-        ?card.proof,
+        card.explanation,
+        card.release,
+        card.proof == null ? null : spokenFromDotted(card.proof!),
         for (final fact in card.facts) '${fact.label}: ${fact.value}',
-      ].join('. '),
+      ]),
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -435,7 +436,10 @@ class _FaultRow extends StatelessWidget {
 
     final words = Semantics(
       container: true,
-      label: [card.headline, ?line].join('. '),
+      label: joinSpokenSentences([
+        card.headline,
+        line == null ? null : spokenFromDotted(line),
+      ]),
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -336,7 +336,9 @@ void main() {
     // the server was asked; "Not on this server" would be a claim it never
     // made, and it is the claim that decides whether a stop control appears.
     expect(
-      find.semantics.byLabel('Plex Pass, stopping a stream needs it, —'),
+      find.semantics.byLabel(
+        'Plex Pass, stopping a stream needs it, unavailable',
+      ),
       findsOneWidget,
     );
   });

@@ -641,12 +641,12 @@ void main() {
       expect(row.detail, "Let's Encrypt\u00A0· expired today");
     });
 
-    test('an undated certificate speaks the em dash rather than a number', () {
+    test('an undated certificate says no date rather than a number', () {
       final row = npmCertificateRows([
         _cert(name: 'wildcard', expiresOn: null),
       ], now).single;
       expect(row.detail, "Let's Encrypt\u00A0· —");
-      expect(row.spoken, "wildcard, Let's Encrypt, —");
+      expect(row.spoken, "wildcard, Let's Encrypt");
     });
   });
 

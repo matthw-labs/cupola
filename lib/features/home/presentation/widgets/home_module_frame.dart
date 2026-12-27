@@ -243,35 +243,40 @@ class HomeModuleFrame extends StatelessWidget {
   Widget _heading(BuildContext context) {
     final room = CupolaRoom.of(context);
     final action = this.action;
-    return Semantics(
-      header: true,
-      label: semanticLabel ?? joinSpokenParts([title, ?subtitle]),
-      excludeSemantics: true,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(
+    // The name is on the title and not around the row: around it, it took the
+    // link's place, and a screen reader never found the way to the calendar.
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Semantics(
+                  container: true,
+                  header: true,
+                  label: semanticLabel ?? joinSpokenParts([title, ?subtitle]),
+                  excludeSemantics: true,
                   child: Text(
                     title,
                     style: AppType.section.copyWith(color: room.ink),
                   ),
                 ),
-                if (action != null) _ActionLink(action: action),
-                ?rail,
-              ],
-            ),
-            if (subtitle case final line?)
-              Text(
+              ),
+              if (action != null) _ActionLink(action: action),
+              if (rail case final arrows?) ExcludeSemantics(child: arrows),
+            ],
+          ),
+          if (subtitle case final line?)
+            ExcludeSemantics(
+              child: Text(
                 line,
                 style: AppType.meta.copyWith(color: room.inkSecondary),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }
@@ -469,8 +474,10 @@ class _ActionLink extends StatelessWidget {
   Widget build(BuildContext context) {
     final room = CupolaRoom.of(context);
     return Semantics(
+      container: true,
       button: true,
       label: action.label,
+      onTap: action.onTap,
       excludeSemantics: true,
       child: InkWell(
         onTap: action.onTap,
