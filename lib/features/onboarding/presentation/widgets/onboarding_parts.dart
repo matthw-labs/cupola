@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
@@ -578,6 +580,34 @@ class OnboardingWelcome extends StatelessWidget {
   /// more still has the room the rule counted.
   static const _spare = 24.0;
 
+  static const _sentence =
+      'Cupola talks straight to the services you run at home. No Cupola '
+      'account, no cloud in between.';
+
+  /// How much taller the sentence is in a column [width] wide than on the
+  /// 390pt phone the ring's own reservation was measured on.
+  ///
+  /// A line, on the 360pt phones much of Android is, and nothing from 390 up.
+  /// The ring gives it: a sentence that ends under the doors reads as broken,
+  /// and nothing on the screen says it goes on.
+  static double narrowerBy(BuildContext context, double width) {
+    double tall(double width) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: _sentence,
+          style: Theme.of(context).textTheme.bodyLarge,
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout(maxWidth: width - onboardingPadding.horizontal);
+      final height = painter.height;
+      painter.dispose();
+      return height;
+    }
+
+    return width >= 390 ? 0 : math.max(0, tall(width) - tall(390));
+  }
+
   /// Whether a Welcome [height] tall has the room, at rest, for the claim's
   /// whole sentence **and** the doors' lines under them.
   ///
@@ -646,8 +676,7 @@ class OnboardingWelcome extends StatelessWidget {
           const OnePunchline(),
           const SizedBox(height: AppSpacing.gutter),
           Text(
-            'Cupola talks straight to the services you run at home. No Cupola '
-            'account, no cloud in between.',
+            _sentence,
             style: theme.textTheme.bodyLarge!.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),

@@ -35,7 +35,9 @@
 /// ~~~
 ///
 /// The command builds the app as the testlab, finds the simulator by its name
-/// and passes the lab's address and credentials, wherever the lab runs.
+/// and passes the lab's address and credentials, wherever the lab runs. With
+/// `--on android` it is the emulator, which is given a copy of the lab's files
+/// because it cannot see this machine's.
 ///
 /// The `e2e` tag is the tier that drives the real services, and the repo
 /// skips it by default: without `--tags e2e --run-skipped` the journey is
@@ -950,6 +952,24 @@ class LabSurface {
   }) async {
     if (await _until(finder, timeout)) return;
     fail(reason ?? 'The surface never drew what the journey waited for.');
+  }
+
+  /// Waits for a line that holds [fragment], and goes down the page for it.
+  ///
+  /// The finger goes to the middle of the page: the last scrollable of the
+  /// tree, or the first, can be a strip that only moves sideways.
+  Future<void> reach(String fragment) async {
+    for (var i = 0; i < 14; i++) {
+      if (drawsPart(fragment)) return;
+      if (i > 2) {
+        await _tester.dragFrom(
+          _tester.getCenter(find.byType(cupola.CupolaApp)),
+          const Offset(0, -350),
+        );
+      }
+      await settle(_tester, const Duration(milliseconds: 700));
+    }
+    fail('no "$fragment". The surface drew: ${texts().join(' | ')}');
   }
 
   Future<bool> _until(

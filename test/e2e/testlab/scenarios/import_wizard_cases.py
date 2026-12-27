@@ -433,10 +433,24 @@ def _album(artist_name: str, title: str) -> dict:
     raise ScenarioError(f"Lidarr holds no album {title}")
 
 
-def _drop_track_files(album: dict, codes: tuple[str, ...]) -> None:
-    for track in lab.arr("lidarr", f"/track?albumId={album['id']}") or []:
-        if str(track.get("trackNumber")) in codes and track.get("trackFileId"):
-            lab.arr("lidarr", f"/trackfile/{track['trackFileId']}", "DELETE")
+def _filed(album: dict, places: tuple[int, ...]) -> list[dict]:
+    """The tracks at [places] of the first disc that hold a file.
+
+    By place and not by number: Lidarr moves an album to the edition a file fits
+    best, and one edition's `2` is another's `a2`.
+    """
+    return [
+        track
+        for track in lab.arr("lidarr", f"/track?albumId={album['id']}") or []
+        if track.get("mediumNumber") == 1
+        and track.get("absoluteTrackNumber") in places
+        and track.get("trackFileId")
+    ]
+
+
+def _drop_track_files(album: dict, places: tuple[int, ...]) -> None:
+    for track in _filed(album, places):
+        lab.arr("lidarr", f"/trackfile/{track['trackFileId']}", "DELETE")
 
 
 def _write_tracks(folder: str, files: tuple[Media, ...], artist: str, album: str) -> None:
@@ -476,16 +490,12 @@ class LidarrCase(Scenario):
     files: tuple[Media, ...] = ()
     artist = "Air"
     album = "Moon Safari"
-    #: Lidarr's track numbers (`a1`, `b2`…) the journey may import; their files come out.
-    tracks: tuple[str, ...] = ()
+    #: The places on the first disc the journey may fill; their files come out.
+    tracks: tuple[int, ...] = ()
 
     def apply(self) -> None:
         album = _album(self.artist, self.album)
-        if any(
-            t.get("trackFileId")
-            for t in lab.arr("lidarr", f"/track?albumId={album['id']}") or []
-            if str(t.get("trackNumber")) in self.tracks
-        ):
+        if _filed(album, self.tracks):
             raise ScenarioError("a track already has a file: tear the case down first")
         _write_tracks(self.folder, self.files, self.artist, self.album)
 
@@ -506,9 +516,8 @@ class LidarrCase(Scenario):
         if lab.wizard_files(self.folder):
             raise ScenarioError(f"{self.folder} is still in the downloads")
         album = _album(self.artist, self.album)
-        for track in lab.arr("lidarr", f"/track?albumId={album['id']}") or []:
-            if str(track.get("trackNumber")) in self.tracks and track.get("trackFileId"):
-                raise ScenarioError(f"track {track['trackNumber']} kept a file after teardown")
+        for track in _filed(album, self.tracks):
+            raise ScenarioError(f"track {track['trackNumber']} kept a file after teardown")
 
 
 def _tracks_files(number_list: tuple[int, ...]) -> tuple[Media, ...]:
@@ -531,7 +540,7 @@ class LidarrAlbumReady(LidarrCase):
     name = "import-album-ready"
     folder = "l13-album-ready"
     files = _tracks_files((1, 2, 3))
-    tracks = ("a1", "a2", "a3")
+    tracks = (1, 2, 3)
 
 
 class LidarrTrackFix(LidarrCase):
@@ -541,4 +550,4 @@ class LidarrTrackFix(LidarrCase):
     name = "import-track-fix"
     folder = "l13-track-fix"
     files = (Media("track.one.flac", seconds=180),)
-    tracks = ("a2",)
+    tracks = (2,)

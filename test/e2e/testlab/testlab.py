@@ -30,6 +30,7 @@ import os
 import re
 import shutil
 import signal
+import sqlite3
 import stat
 import subprocess
 import sys
@@ -739,6 +740,28 @@ def snapshot(name: str, force: bool = False) -> dict[str, Any]:
     }
 
 
+#: The services that keep their library in step with a catalogue on the internet.
+CATALOGUED = ("radarr", "sonarr", "lidarr", "readarr")
+
+
+def still_catalogues() -> None:
+    """Keep the arrs from asking their catalogues the moment they start.
+
+    Each of them refreshes its whole library once a day, so a snapshot older than
+    that sent all four to the internet at every reset, in the first minute of
+    every run, for answers the snapshot does not hold. As far as they know they
+    have just done it, for good. A refresh that is asked for by name still runs.
+    """
+    for service in CATALOGUED:
+        for path in STATE_ROOT.glob(f"*/{service}.db"):
+            with contextlib.closing(sqlite3.connect(path)) as library, library:
+                library.execute(
+                    "UPDATE ScheduledTasks SET LastExecution = "
+                    "'2099-01-01 00:00:00Z' WHERE TypeName LIKE '%.Refresh%' "
+                    "AND TypeName NOT LIKE '%.RefreshMonitoredDownloads%'"
+                )
+
+
 def empty_dockge_disk() -> None:
     """Throw away the disk of Dockge's own Docker, once the containers are down.
 
@@ -837,6 +860,7 @@ def reset(name: str = "golden", *, leave_down: bool = False) -> dict[str, Any]:
 
     shutil.rmtree(backup, ignore_errors=True)
     try:
+        still_catalogues()
         empty_dockge_disk()
     finally:
         if not leave_down:
@@ -1789,7 +1813,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     )
     app_config_parser.add_argument(
         "--apply",
-        choices=("macos", "ios-simulator"),
+        choices=("macos", "ios-simulator", "android-emulator"),
         default=None,
         help="configure the app on that target, which reads the file itself",
     )
@@ -1810,7 +1834,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     play_parser.add_argument("--pause", action="store_true")
     play_parser.add_argument("--stop", action="store_true")
     journeys_parser = commands.add_parser(
-        "journeys", help="run the UI journeys on the testlab simulator"
+        "journeys", help="run the UI journeys on one of the testlab's phones"
     )
     journeys_parser.add_argument(
         "names",
@@ -1821,6 +1845,13 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         "--plain-name", default="", help="only the tests with this in the name"
     )
     journeys_parser.add_argument("--udid", default=None)
+    journeys_parser.add_argument(
+        "--on",
+        dest="phone",
+        choices=("iphone", "android"),
+        default="iphone",
+        help="which of the testlab's phones: its simulator, or its emulator",
+    )
     e2e_parser = commands.add_parser(
         "e2e", help="run the e2e tests that need no screen, against the lab"
     )
@@ -1959,18 +1990,19 @@ def enter_as(
         send = lab.command
     for command in persona.before:
         send(command[0], list(command[1:]))
+    target = "android-emulator" if persona.phone == "android" else "ios-simulator"
     if lab is None:
-        app_config(persona.profile, "ios-simulator", udid)
+        app_config(persona.profile, target, udid)
     else:
         app_config_elsewhere(
             lab,
             argparse.Namespace(
-                profile=persona.profile, apply="ios-simulator", udid=udid
+                profile=persona.profile, apply=target, udid=udid
             ),
         )
     import app_config as writer
 
-    writer.open_app(udid)
+    writer.open_app(persona.phone, udid)
     place = journeys.place(lab)
     print(persona.card(place.host, credentials(place.state_dir / "credentials.env")))
     if lab is not None:

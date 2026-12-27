@@ -204,7 +204,7 @@ def player(server: Server, device: str, title: str) -> subprocess.Popen:
     )
 
 
-def run(mode: str, simulator: str, server: Server) -> int:
+def run(mode: str, phone: str, server: Server) -> int:
     token_value = token(server)
     film, episode = titles(server, token_value)
     if mode == "S-03":
@@ -221,7 +221,7 @@ def run(mode: str, simulator: str, server: Server) -> int:
     try:
         wait_for(server, devices, token_value)
         return journeys.flutter_test(
-            [JOURNEY_FILE], simulator, PLACE, server.journey[mode], played=True
+            [JOURNEY_FILE], phone, PLACE, server.journey[mode], played=True
         )
     finally:
         for process in players:
@@ -237,13 +237,19 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("S-03", "S-09"))
     parser.add_argument("--simulator", default=None)
+    parser.add_argument(
+        "--on",
+        dest="phone",
+        choices=app_config.PHONES,
+        default=app_config.IPHONE,
+    )
     parser.add_argument("--server", choices=tuple(SERVERS), default="jellyfin")
     arguments = parser.parse_args()
     try:
         if LAB is not None:
             LAB.sync()
-        simulator = app_config.testlab_simulator(arguments.simulator)
-        return run(arguments.mode, simulator, SERVERS[arguments.server])
+        phone = app_config.testlab_phone(arguments.phone, arguments.simulator)
+        return run(arguments.mode, phone, SERVERS[arguments.server])
     except (JourneyError, testlab.LabError, remote.RemoteError) as error:
         print(f"journey_sessions: {error}", file=sys.stderr)
         return 2

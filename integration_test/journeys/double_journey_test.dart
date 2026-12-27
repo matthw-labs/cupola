@@ -49,14 +49,15 @@ void main() {
     await app.go('/activity');
     await app.surface.seePart('Pulp Fiction needs a manual import');
     await app.surface.see('Radarr 1');
-    await app.reach('Sonarr Anime');
+    await app.surface.reach('Sonarr Anime');
     // One SABnzbd and four arrs: a download is one row.
     await app.go('/activity/downloads');
     for (final title in ['Dune', 'Firefly', 'Samurai Champloo']) {
-      await app.reach(title);
+      await app.surface.reach(title);
     }
     expect(find.textContaining('Dune'), findsAtLeast(1));
-    expect(app.surface.draws('SABnzbd'), isFalse);
+    // The client's own rows stand in until the arrs, just started, have read it.
+    await app.surface.unsee('SABnzbd', timeout: const Duration(minutes: 2));
   });
 
   testWidgets('the pill moves the library to the other server', (tester) async {
@@ -80,7 +81,7 @@ void main() {
     final app = await _Double.open(tester);
     await app.go('/media/movie/329865');
     await app.surface.seePart('In Radarr 1');
-    await app.reach('Add to Radarr');
+    await app.surface.reach('Add to Radarr');
     await app.tap(find.textContaining('Add to Radarr'), last: true);
     await app.surface.see('2160p for the projector');
     await app.surface.see('/media/movies-4k');
@@ -107,7 +108,7 @@ void main() {
     // Plex has it in both of its libraries.
     await app.surface.seePart('1080p and 2160p');
     await app.tap(find.text('Manage'));
-    await app.reach('Remove');
+    await app.surface.reach('Remove');
     await app.tap(find.textContaining('Remove'), last: true);
     await app.tap(find.textContaining('4K'), last: true);
     await app.surface.seePart('Radarr 1 keeps its copy');
@@ -191,20 +192,6 @@ class _Double {
     await settle(tester, const Duration(milliseconds: 400));
     await tester.tap(what, warnIfMissed: false);
     await settle(tester, const Duration(milliseconds: 900));
-  }
-
-  /// Goes down the page until it draws a line that holds [line].
-  Future<void> reach(String line) async {
-    for (var i = 0; i < 12; i++) {
-      if (surface.drawsPart(line)) return;
-      await tester.drag(
-        find.byType(Scrollable).last,
-        const Offset(0, -300),
-        warnIfMissed: false,
-      );
-      await settle(tester, const Duration(milliseconds: 600));
-    }
-    fail('no "$line"; the surface drew: ${surface.texts().join(' | ')}');
   }
 
   Future<T> until<T>(

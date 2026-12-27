@@ -22,6 +22,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:cupola/core/theme.dart';
+import 'package:cupola/core/widgets/service_ring.dart';
 import 'package:cupola/core/widgets/setup_doors.dart';
 import 'package:cupola/demo/demo_door.dart';
 import 'package:cupola/features/onboarding/data/onboarding_provider.dart';
@@ -32,14 +33,59 @@ import '../../../test_helpers/app_fonts.dart';
 import '../../../test_helpers/fake_secure_settings_store.dart';
 import '../../../test_helpers/onboarding_router.dart';
 
-/// A phone: its size, and the safe area the system takes off it.
-typedef _Phone = ({String name, Size size, double top, double bottom});
+/// A phone: its size, the safe area the system takes off it, and the system,
+/// whose controls are not all as tall.
+typedef _Phone = ({
+  String name,
+  Size size,
+  double top,
+  double bottom,
+  TargetPlatform platform,
+});
 
 const _phones = <_Phone>[
-  (name: 'iPhone 17 Pro', size: Size(402, 874), top: 62, bottom: 34),
-  (name: 'iPhone 15', size: Size(390, 844), top: 47, bottom: 34),
-  (name: 'iPhone 17 Pro Max', size: Size(440, 956), top: 62, bottom: 34),
-  (name: 'a 667pt phone', size: Size(390, 667), top: 20, bottom: 0),
+  (
+    name: 'iPhone 17 Pro',
+    size: Size(402, 874),
+    top: 62,
+    bottom: 34,
+    platform: TargetPlatform.iOS,
+  ),
+  (
+    name: 'iPhone 15',
+    size: Size(390, 844),
+    top: 47,
+    bottom: 34,
+    platform: TargetPlatform.iOS,
+  ),
+  (
+    name: 'iPhone 17 Pro Max',
+    size: Size(440, 956),
+    top: 62,
+    bottom: 34,
+    platform: TargetPlatform.iOS,
+  ),
+  (
+    name: 'a 667pt phone',
+    size: Size(390, 667),
+    top: 20,
+    bottom: 0,
+    platform: TargetPlatform.iOS,
+  ),
+  (
+    name: 'a small Android',
+    size: Size(360, 780),
+    top: 24,
+    bottom: 24,
+    platform: TargetPlatform.android,
+  ),
+  (
+    name: 'an older Android',
+    size: Size(360, 640),
+    top: 24,
+    bottom: 0,
+    platform: TargetPlatform.android,
+  ),
 ];
 
 /// The Welcome of a first run, on [phone], at [scale] times the reading size,
@@ -89,7 +135,15 @@ Future<void> _pump(
             // The ring's sweep never stops: settle on a still one.
             disableAnimations: true,
           ),
-          child: child!,
+          // As the app wraps every page (`main.dart`): the claim's two lines
+          // are 8pt taller under it than in a bare `MaterialApp`.
+          child: DefaultTextHeightBehavior(
+            textHeightBehavior: const TextHeightBehavior(
+              applyHeightToFirstAscent: false,
+              applyHeightToLastDescent: false,
+            ),
+            child: child!,
+          ),
         ),
       ),
     ),
@@ -100,6 +154,22 @@ Future<void> _pump(
 Finder _body() => find.textContaining('Cupola talks straight');
 
 Finder _lines() => find.text(SetupDoors.copyHint);
+
+/// Where the claim scrolls is where it is cut, a gap above the doors: a
+/// sentence measured against the doors themselves can lose its last line there.
+void _theSentenceIsWhole(WidgetTester tester) {
+  final body = tester.getRect(_body());
+  final claim = tester.getRect(
+    find
+        .ancestor(of: _body(), matching: find.byType(SingleChildScrollView))
+        .first,
+  );
+  expect(
+    body.bottom,
+    lessThanOrEqualTo(claim.bottom),
+    reason: 'the sentence ends at ${body.bottom}, cut at ${claim.bottom}',
+  );
+}
 
 void _doorsAreOnTheScreen(
   WidgetTester tester,
@@ -147,20 +217,12 @@ void _cases({required bool demo}) {
             '${safeArea ? 'inside its safe area' : 'with no safe area'}', (
           tester,
         ) async {
-          debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+          debugDefaultTargetPlatformOverride = phone.platform;
           try {
             await _pump(tester, phone, safeArea: safeArea, demo: demo);
 
             expect(tester.takeException(), isNull);
-            final body = tester.getRect(_body());
-            final doors = tester.getRect(find.byType(SetupDoors));
-            expect(
-              body.bottom,
-              lessThanOrEqualTo(doors.top),
-              reason:
-                  'the sentence ends at ${body.bottom}, the doors begin at '
-                  '${doors.top}',
-            );
+            _theSentenceIsWhole(tester);
             _doorsAreOnTheScreen(tester, phone, safeArea, doorLabels);
           } finally {
             debugDefaultTargetPlatformOverride = null;
@@ -171,15 +233,16 @@ void _cases({required bool demo}) {
       for (final scale in [1.2, 1.4]) {
         testWidgets('at ${scale}x the sentence is still above the doors, '
             'whether or not their lines are drawn', (tester) async {
-          debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+          debugDefaultTargetPlatformOverride = phone.platform;
           try {
             await _pump(tester, phone, scale: scale, demo: demo);
 
             expect(tester.takeException(), isNull);
-            expect(
-              tester.getRect(_body()).bottom,
-              lessThanOrEqualTo(tester.getRect(find.byType(SetupDoors)).top),
-            );
+            // With the ring gone there is nothing left to give: on the
+            // shortest phones the claim scrolls, as at twice the size.
+            if (find.byType(ServiceRing).evaluate().isNotEmpty) {
+              _theSentenceIsWhole(tester);
+            }
             _doorsAreOnTheScreen(tester, phone, true, doorLabels);
           } finally {
             debugDefaultTargetPlatformOverride = null;
@@ -191,7 +254,7 @@ void _cases({required bool demo}) {
           'screen and their lines are not drawn; the claim may scroll', (
         tester,
       ) async {
-        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        debugDefaultTargetPlatformOverride = phone.platform;
         try {
           await _pump(tester, phone, scale: 2, demo: demo);
 
@@ -206,7 +269,7 @@ void _cases({required bool demo}) {
       testWidgets('each line is said as its door\'s hint, drawn or not', (
         tester,
       ) async {
-        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        debugDefaultTargetPlatformOverride = phone.platform;
         final handle = tester.ensureSemantics();
         try {
           await _pump(tester, phone, demo: demo);
@@ -238,7 +301,7 @@ void _cases({required bool demo}) {
     if (!demo) {
       testWidgets('are drawn where the sentence and they both fit: a '
           '440x956pt phone at rest', (tester) async {
-        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        debugDefaultTargetPlatformOverride = _phones[2].platform;
         try {
           await _pump(tester, _phones[2], demo: demo);
 
@@ -251,11 +314,11 @@ void _cases({required bool demo}) {
       });
     }
 
-    for (final index in demo ? [0, 1, 2, 3] : [0, 1, 3]) {
+    for (final index in demo ? [0, 1, 2, 3, 4, 5] : [0, 1, 3, 4, 5]) {
       final phone = _phones[index];
       testWidgets('are left out where they do not: ${phone.name}, inside its '
           'safe area', (tester) async {
-        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        debugDefaultTargetPlatformOverride = phone.platform;
         try {
           await _pump(tester, phone, demo: demo);
 

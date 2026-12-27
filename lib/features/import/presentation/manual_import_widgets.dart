@@ -678,8 +678,10 @@ class ManualImportReviewFooter extends ConsumerWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final count = state.selectedItems.length;
+    // With nothing ticked it still names what it does: the line above it is
+    // what says why it is off, and saying it twice did not fit a 360pt phone.
     final label = count == 0
-        ? 'Nothing selected to import'
+        ? 'Import files'
         : count == 1
         ? 'Import 1 file'
         : 'Import $count files';

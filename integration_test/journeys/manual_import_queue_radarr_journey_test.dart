@@ -99,8 +99,9 @@ void main() {
       await app.surface.see(
         'Radarr refused it. It goes in only if you add it.',
       );
-      // The refused file's row opens on its choices.
-      await app.tapIn(tester, find.textContaining('Big.Buck.Bunny.20').last);
+      // The refused file's row opens on its choices. A narrow phone keeps the
+      // two ends of its name.
+      await app.tapIn(tester, find.textContaining(RegExp(r'^Big\..*\.mkv$')));
       await settle(tester, const Duration(milliseconds: 600));
       await wizard.need(find.text('Add it anyway'), 'no Add it anyway');
       await app.tapIn(tester, find.text('Add it anyway').first);

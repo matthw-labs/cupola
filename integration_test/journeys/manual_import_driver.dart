@@ -363,27 +363,32 @@ class ArrApi {
         .cast<Map<String, dynamic>>();
   }
 
-  /// The tracks numbered [numbers] (Lidarr's `a1`, `b2`…) of [album] once
-  /// Lidarr holds a file for each: the server's state, not a fixed wait. A
-  /// command can say `Completed` a moment before the file is on the record.
+  /// The tracks at [places] on the first disc of [album] once Lidarr holds a
+  /// file for each: the server's state, not a fixed wait. A command can say
+  /// `Completed` a moment before the file is on the record.
+  ///
+  /// By place and not by number: Lidarr moves an album to the edition a file
+  /// fits best, and one edition's `2` is another's `a2`.
   Future<List<Map<String, dynamic>>> albumTracksWithFiles(
     String artist,
     String album,
-    List<String> numbers, {
+    List<int> places, {
     Duration timeout = const Duration(minutes: 2),
   }) async {
     final end = DateTime.now().add(timeout);
     while (true) {
-      final chosen = (await albumTracks(
-        artist,
-        album,
-      )).where((track) => numbers.contains(track['trackNumber'])).toList();
+      final chosen = [
+        for (final track in await albumTracks(artist, album))
+          if (track['mediumNumber'] == 1 &&
+              places.contains(track['absoluteTrackNumber']))
+            track,
+      ];
       final filed =
-          chosen.length == numbers.length &&
+          chosen.length == places.length &&
           chosen.every((track) => (track['trackFileId'] as int? ?? 0) > 0);
       if (filed) return chosen;
       if (DateTime.now().isAfter(end)) {
-        fail('Lidarr never gave ${numbers.join(', ')} a file');
+        fail('Lidarr never gave track ${places.join(', ')} a file');
       }
       await Future<void>.delayed(const Duration(seconds: 1));
     }

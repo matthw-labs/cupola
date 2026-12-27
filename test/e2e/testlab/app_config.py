@@ -60,6 +60,7 @@ import json
 import os
 import shutil
 import subprocess
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -67,6 +68,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+import android_emulator
 import edge_lab
 import gateway_lab
 import houses
@@ -91,6 +93,11 @@ TESTLAB_SIMULATOR = "Cupola Testlab"
 #: The house's simulator holds real connections. The seed must never be
 #: launched on it, whatever the caller passes.
 HOUSE_SIMULATOR = "Cupola Dev"
+
+#: The phones a run can happen on.
+IPHONE = "iphone"
+ANDROID = "android"
+PHONES = (IPHONE, ANDROID)
 
 #: The testlab's own identity on Apple platforms.
 TESTLAB_APP_GROUP = "group.com.matthwlabs.cupola.testlab"
@@ -825,6 +832,13 @@ def testlab_simulator(udid: str | None = None) -> str:
     )
 
 
+def testlab_phone(phone: str, udid: str | None = None) -> str:
+    """What Flutter calls the testlab's own [phone], or a refusal."""
+    if phone == ANDROID:
+        return android_emulator.testlab_emulator()
+    return testlab_simulator(udid)
+
+
 #: The Flutter the seed runs with. It must know ``--no-uninstall``: without it
 #: an integration test removes the app, and its container with the seeded
 #: stores, as soon as it ends (Flutter 3.38.7 does exactly that on iOS).
@@ -904,17 +918,41 @@ def keeping_generated_files():
             shutil.rmtree(testlab.REPO_ROOT / path, ignore_errors=True)
 
 
-def identity_environment(entitlements: str) -> dict[str, str]:
-    """The build settings that make the .app the testlab's.
+@contextlib.contextmanager
+def keeping_no_build():
+    """Take away what a run's builds leave in Flutter's own cache.
 
-    Flutter reads them and passes them to xcodebuild: a different identity, not
-    a renamed preference domain, so nothing built here can open the house's
-    preferences or keychain.
+    Flutter keeps every build it was asked for, and no run ever asks for another
+    one's (its lease is among the defines): 150 MB a journey, for good. A
+    hundred of them filled the disk.
+
+    A run that was stopped cannot tidy up, so what nobody touched for a day goes
+    first. Whatever else was built here is built again when it is wanted.
+    """
+    cache = testlab.REPO_ROOT / ".dart_tool" / "flutter_build"
+    for build in cache.glob("*"):
+        if time.time() - build.stat().st_mtime > 24 * 60 * 60:
+            shutil.rmtree(build, ignore_errors=True)
+    before = set(cache.glob("*"))
+    try:
+        yield
+    finally:
+        for build in set(cache.glob("*")) - before:
+            shutil.rmtree(build, ignore_errors=True)
+
+
+def identity_environment(entitlements: str) -> dict[str, str]:
+    """The build settings that make the app the testlab's.
+
+    Flutter reads the first three and passes them to xcodebuild, and Gradle
+    reads the last by itself: a different identity, not a renamed preference
+    domain, so nothing built here can open the house's preferences or keychain.
     """
     return {
         "FLUTTER_XCODE_CUPOLA_BUNDLE_SUFFIX": ".testlab",
         "FLUTTER_XCODE_CUPOLA_APP_GROUP": TESTLAB_APP_GROUP,
         "FLUTTER_XCODE_CUPOLA_ENTITLEMENTS": entitlements,
+        "ORG_GRADLE_PROJECT_cupolaBundleSuffix": ".testlab",
     }
 
 
@@ -993,14 +1031,14 @@ def _run_seed(
     return output
 
 
-def open_app(udid: str | None = None) -> str:
-    """Build the testlab's app, put it on its simulator and open it there.
+def open_app(phone: str = IPHONE, udid: str | None = None) -> str:
+    """Build the testlab's app, put it on its [phone] and open it there.
 
     What applying a profile leaves installed is the program that wrote the
     stores. This is the app itself, over the same data, for whoever is going to
     use it by hand.
     """
-    device = testlab_simulator(udid)
+    device = testlab_phone(phone, udid)
     with keeping_generated_files():
         result = subprocess.run(
             [
@@ -1027,6 +1065,10 @@ def open_app(udid: str | None = None) -> str:
             + (result.stdout + result.stderr).strip()[-2000:]
         )
     return device
+
+
+#: The targets that are one of the testlab's phones, as `--apply` names them.
+SEEDED = {"ios-simulator": IPHONE, "android-emulator": ANDROID}
 
 
 def apply_to_target(
@@ -1063,8 +1105,8 @@ def apply_to_target(
         entitlements = "Runner/Testlab.entitlements"
         container = None
         preferences = Path.home() / "Library/Preferences" / f"{BUNDLE_ID}.plist"
-    elif target == "ios-simulator":
-        device = testlab_simulator(udid)
+    elif target in SEEDED:
+        device = testlab_phone(SEEDED[target], udid)
         entitlements = "Runner/RunnerTestlab.entitlements"
         container = None
         preferences = None
@@ -1107,10 +1149,31 @@ def apply_to_target(
                 f"container: {(result.stderr or result.stdout).strip()}"
             )
         container = Path(result.stdout.strip())
+    elif target == "android-emulator":
+        # Outside this machine's disk: the app itself says where it is.
+        return _applied(
+            target,
+            device,
+            profile,
+            android_emulator.data_folder(device, BUNDLE_ID),
+            None,
+            output,
+        )
     if container is None or not container.is_dir():
         raise testlab.LabError(
             f"the seed ran but the testlab container is missing: {container}"
         )
+    return _applied(target, device, profile, container, preferences, output)
+
+
+def _applied(
+    target: str,
+    device: str,
+    profile: str,
+    container: Path | str,
+    preferences: Path | None,
+    output: str,
+) -> dict[str, Any]:
     return {
         "target": target,
         "device": device,

@@ -968,7 +968,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
   /// over: a hardware or floating keyboard reports a small inset and left half
   /// the screen empty with no ring in it, and a tall phone with the software
   /// keyboard up has room for a reduced one.
-  double _fullRingDiameter(BuildContext context, double available) {
+  double _fullRingDiameter(
+    BuildContext context,
+    double available,
+    double width,
+  ) {
     // The Welcome and the close are about the whole stack, so the instrument
     // is the subject there.
     final preferred = _page == _welcomePage || _page == _closePage
@@ -981,7 +985,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
     // subject line, a two-field form, and the pinned actions. Scaled by the
     // reading size, since every one of them is text-driven.
     final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-    final reserved = _contentFloor * scale.clamp(1.0, 2.0);
+    final reserved = _page == _welcomePage
+        ? _welcomeFloor * scale.clamp(1.0, 2.0) +
+              OnboardingWelcome.narrowerBy(context, width)
+        : _contentFloor * scale.clamp(1.0, 2.0);
     final spare = available - reserved;
 
     // Below its own floor a ring is a smudge rather than an instrument. This is
@@ -1007,7 +1014,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
   /// a small phone, where even a medallion would eat the one field the user is
   /// typing into. The caller falls back to the full register's answer there,
   /// which is the ring standing down and the subject line staying whole.
-  double _compactRingDiameter(BuildContext context, double available) {
+  double _compactRingDiameter(
+    BuildContext context,
+    double available,
+    double width,
+  ) {
     if (!available.isFinite) {
       return serviceRingDiameter(context, preferred: _compactCeiling);
     }
@@ -1017,7 +1028,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
     // focused one are allowed to be scrolled to: the return key walks the form
     // one field at a time, so the header only has to leave room for the field
     // under the cursor.
-    final room = available - _compactContentFloor * scale.clamp(1.0, 2.0);
+    //
+    // The Welcome has no field to type into and nothing to scroll to: a claim
+    // cut under its doors looks like a sentence that stops.
+    final room =
+        available -
+        (_page == _welcomePage
+            ? _compactWelcomeFloor * scale.clamp(1.0, 2.0) +
+                  OnboardingWelcome.narrowerBy(context, width)
+            : _compactContentFloor * scale.clamp(1.0, 2.0));
     if (room < _ringFloor) return 0;
     final wanted = serviceRingDiameter(
       context,
@@ -1035,6 +1054,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
   /// The same figure for the compact register, where only the focused field has
   /// to be on screen.
   static const double _compactContentFloor = 260;
+
+  /// The two floors of the Welcome, whose beat is a claim and four doors rather
+  /// than a form: measured on the shortest phones that keep the ring in each
+  /// register (`welcome_fit_test.dart`). What a narrower column adds to the
+  /// claim is [OnboardingWelcome.narrowerBy].
+  static const double _welcomeFloor = 466;
+  static const double _compactWelcomeFloor = 424;
 
   /// Share of a short screen the medallion may take. Tuned so a 6.1" phone with
   /// the keyboard up lands near [_compactCeiling] and a 4.7" one near the floor.
@@ -1162,12 +1188,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                           var diameter = _fullRingDiameter(
                             context,
                             constraints.maxHeight,
+                            constraints.maxWidth,
                           );
                           var compact = false;
                           if (diameter == 0) {
                             diameter = _compactRingDiameter(
                               context,
                               constraints.maxHeight,
+                              constraints.maxWidth,
                             );
                             compact = diameter > 0;
                           }

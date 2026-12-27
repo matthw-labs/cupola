@@ -425,6 +425,14 @@ class OnboardingWalk extends StatefulWidget {
   State<OnboardingWalk> createState() => _OnboardingWalkState();
 }
 
+/// A credential the test needs: its field, what is in it, and what the field
+/// says while that is nothing.
+typedef _Missing = ({
+  FocusNode field,
+  TextEditingController text,
+  String words,
+});
+
 class _OnboardingWalkState extends State<OnboardingWalk> {
   /// One node per field the step can show. Three rather than two because a
   /// credential-authenticated service has a username *and* a password, and the
@@ -441,6 +449,10 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
   String? _awayProblem;
   String _homeProblemOf = '';
   String _awayProblemOf = '';
+
+  /// The credential a press of Test found empty, said the same way under its
+  /// own field until something is typed there.
+  _Missing? _missing;
 
   /// Where the Access row sits, so a remedy can bring it into view.
   final _accessRow = GlobalKey();
@@ -459,6 +471,20 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
     super.initState();
     widget.urlController.addListener(_clearHomeProblem);
     widget.away.controller.addListener(_clearAwayProblem);
+    for (final text in _credentialsOf(widget)) {
+      text.addListener(_clearMissing);
+    }
+  }
+
+  static List<TextEditingController> _credentialsOf(OnboardingWalk walk) => [
+    walk.apiKeyController,
+    walk.usernameController,
+    walk.passwordController,
+  ];
+
+  void _clearMissing() {
+    if (_missing?.text.text.trim().isEmpty ?? true) return;
+    setState(() => _missing = null);
   }
 
   void _clearHomeProblem() {
@@ -483,6 +509,13 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
     if (oldWidget.away.controller != widget.away.controller) {
       oldWidget.away.controller.removeListener(_clearAwayProblem);
       widget.away.controller.addListener(_clearAwayProblem);
+    }
+    if (oldWidget.service != widget.service) _missing = null;
+    for (final text in _credentialsOf(oldWidget)) {
+      text.removeListener(_clearMissing);
+    }
+    for (final text in _credentialsOf(widget)) {
+      text.addListener(_clearMissing);
     }
     final arrived =
         widget.status != null &&
@@ -519,6 +552,9 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
   void dispose() {
     widget.urlController.removeListener(_clearHomeProblem);
     widget.away.controller.removeListener(_clearAwayProblem);
+    for (final text in _credentialsOf(widget)) {
+      text.removeListener(_clearMissing);
+    }
     _address.dispose();
     _credential.dispose();
     _password.dispose();
@@ -584,25 +620,62 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
               ) !=
               null);
 
-  /// Test, once both addresses can be sent; otherwise the first one that
-  /// cannot comes into view with its words, the keyboard on it.
+  /// The credential the service cannot answer without and the form does not
+  /// have, or null: a key, or either half of a pair. A login is never one,
+  /// since a client can run without it, and only its answer says so.
+  _Missing? get _missingCredential {
+    final service = widget.service;
+    return [
+      if (service.usesApiKey)
+        (
+          field: _credential,
+          text: widget.apiKeyController,
+          words: 'Add the ${service.credentialInline}',
+        ),
+      if (service.takesKeyPair) ...[
+        (
+          field: _credential,
+          text: widget.usernameController,
+          words: 'Add the ${_inline(service.usernameLabel)}',
+        ),
+        (
+          field: _password,
+          text: widget.passwordController,
+          words: 'Add the ${_inline(service.secretLabel)}',
+        ),
+      ],
+    ].where((credential) => credential.text.text.trim().isEmpty).firstOrNull;
+  }
+
+  /// `Token ID` inside a sentence, where `API key` keeps its capitals.
+  static String _inline(String label) => label.startsWith('API')
+      ? label
+      : '${label[0].toLowerCase()}${label.substring(1)}';
+
+  /// Test, once everything it needs is in the form; otherwise the first thing
+  /// that is missing or cannot be sent comes into view with its words, the
+  /// keyboard on it. Answered under the form instead, an empty key left the
+  /// press with nothing to show for it on a short phone: the answer came while
+  /// the keyboard was still leaving, and ended below the pinned actions.
   Future<void> _test() async {
     final home = _addressProblem(widget.urlController.text, away: false);
     final away = widget.away.shown
         ? _addressProblem(widget.away.controller.text, away: true)
         : null;
-    if (home != null || away != null) {
+    final missing = home == null && away == null ? _missingCredential : null;
+    if (home != null || away != null || missing != null) {
       setState(() {
         _homeProblem = home;
         _awayProblem = away;
+        _missing = missing;
         _homeProblemOf = widget.urlController.text;
         _awayProblemOf = widget.away.controller.text;
       });
-      final focus = home != null ? _address : _awayAddress;
+      final focus = missing?.field ?? (home != null ? _address : _awayAddress);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final field = focus.context;
         if (!mounted || field == null || !field.mounted) return;
-        Scrollable.ensureVisible(field, alignment: 0.3);
+        Scrollable.ensureVisible(field, alignment: 0.4);
         focus.requestFocus();
       });
       return;
@@ -966,6 +1039,7 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
           label: service.credentialLabel,
           controller: widget.apiKeyController,
           isSecret: true,
+          problem: _missing?.words,
           focusNode: _credential,
           action: TextInputAction.done,
           onSubmitted: (_) => _submit(),
@@ -997,6 +1071,7 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
           key: const ValueKey('username'),
           label: service.usernameLabel,
           controller: widget.usernameController,
+          problem: _missing?.field == _credential ? _missing?.words : null,
           focusNode: _credential,
           action: TextInputAction.next,
           onSubmitted: (_) => _pass(_password),
@@ -1011,6 +1086,7 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
           label: service.secretLabel,
           controller: widget.passwordController,
           isSecret: true,
+          problem: _missing?.field == _password ? _missing?.words : null,
           focusNode: _password,
           action: TextInputAction.done,
           onSubmitted: (_) => _submit(),
@@ -1218,10 +1294,8 @@ class _Outcome extends StatelessWidget {
     final tone = statusToneColor(scheme, presentation.tone);
     final sentence = switch (status) {
       ServiceConnectionStatus.connected => '${service.title} answered.',
-      // The instruction itself is the step's subtitle, standing above the
-      // form before anything is pressed, so repeating it here would answer a
-      // press with the sentence the user is already looking at. What the press
-      // actually found is that there is nothing to send.
+      // The press says what is missing at its field and sends nothing, so
+      // nothing in the form comes to this.
       ServiceConnectionStatus.notConfigured => 'Nothing to send yet.',
       _ when onUseHttp != null => kPlainHttpAtHome,
       // The detail when the failure carried one, the reason-derived sentence

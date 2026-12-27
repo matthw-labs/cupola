@@ -20,6 +20,7 @@ import android.view.View
 import android.view.ViewTreeObserver
 import android.view.WindowManager
 import androidx.work.WorkManager
+import com.matthwlabs.cupola.outside.OutsideLink
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -123,11 +124,34 @@ class MainActivity : FlutterActivity() {
     private var uiDisplayed = false
 
     override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
+        val tap = OutsideLink.isTap(intent.data)
+        super.onNewIntent(if (tap) Intent(intent).setData(null) else intent)
         // An intent with no link (the launcher's, on a task already open) must
         // not drop the one that is waiting.
-        if (!uiDisplayed) intent.dataString?.let { earlyLink = it }
+        if (!uiDisplayed) {
+            intent.dataString?.let { earlyLink = it }
+        } else if (tap) {
+            flutterEngine?.navigationChannel?.pushRouteInformation(intent.dataString!!)
+        }
     }
+
+    /**
+     * The page a widget's tap starts the app on.
+     *
+     * Here and in [onNewIntent] the tap is taken before Flutter reads it. Its
+     * link is in no filter of the manifest, on purpose (`OutsideLink`), and
+     * since Flutter 3.50 a release build drops such a link unless this app is
+     * what first started the activity: opened from its icon, the app came
+     * forward on the page it was on and the tap was lost. Debug and profile
+     * builds do not make the check, so only a release shows it
+     * (`test/e2e/testlab/android_release.py`).
+     */
+    override fun getInitialRoute(): String? =
+        if (OutsideLink.isTap(intent.data)) {
+            intent.dataString
+        } else {
+            super.getInitialRoute()
+        }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)

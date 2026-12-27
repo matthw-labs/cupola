@@ -1019,15 +1019,49 @@ void main() {
       // the port chip sitting inside the address field.
       expect(tester.widget<TextField>(apiKey).focusNode?.hasFocus, isTrue);
 
+      // With no key there is nothing to test: the field says so and keeps the
+      // keyboard. Said under the form, the answer came while the keyboard was
+      // leaving and ended below the pinned actions of a 360pt phone, where the
+      // press looked like it had done nothing.
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
+      expect(find.text('Add the API key'), findsOneWidget);
+      expect(tester.widget<TextField>(apiKey).focusNode?.hasFocus, isTrue);
+
+      // Gone with the first character, never before.
+      await tester.enterText(apiKey, '  ');
+      await tester.pumpAndSettle();
+      expect(find.text('Add the API key'), findsOneWidget);
+      await tester.enterText(apiKey, 'a-key');
+      await tester.pumpAndSettle();
+      expect(find.text('Add the API key'), findsNothing);
 
       // The last field ends the form by running the test, and the test takes
       // the keyboard with it, so the outcome and the pinned actions are what
       // comes back rather than a verdict answered behind the keys.
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
       expect(tester.widget<TextField>(apiKey).focusNode?.hasFocus, isFalse);
       expect(tester.testTextInput.isVisible, isFalse);
-      expect(find.text('Nothing to send yet.'), findsOneWidget);
+    });
+
+    testWidgets('a key and its secret are each asked for by name, in order', (
+      tester,
+    ) async {
+      await _pumpOnboarding(tester);
+      await _openService(tester, 'Proxmox VE');
+      final fields = find.byType(TextField);
+      await tester.enterText(fields.first, 'https://192.168.1.10:8006');
+
+      await _tap(tester, 'Test connection');
+      expect(find.text('Add the token ID'), findsOneWidget);
+      expect(find.text('Add the token secret'), findsNothing);
+
+      await tester.enterText(fields.at(1), 'cupola@pve!app');
+      await _tap(tester, 'Test connection');
+      expect(find.text('Add the token ID'), findsNothing);
+      expect(find.text('Add the token secret'), findsOneWidget);
+      expect(tester.widget<TextField>(fields.last).focusNode?.hasFocus, isTrue);
     });
 
     testWidgets('Deluge asks for an address and a password, and no username', (

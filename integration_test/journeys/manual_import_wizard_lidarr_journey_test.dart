@@ -75,11 +75,7 @@ void main() {
       await wizard.confirmImport(3, service: 'Lidarr');
       await wizard.waitTrack('Completed');
 
-      await lidarr.albumTracksWithFiles('Air', 'Moon Safari', [
-        'a1',
-        'a2',
-        'a3',
-      ]);
+      await lidarr.albumTracksWithFiles('Air', 'Moon Safari', [1, 2, 3]);
     },
     timeout: const Timeout(Duration(minutes: 10)),
   );
@@ -96,20 +92,20 @@ void main() {
       await wizard.search('Air', hint: 'Search your artists');
       await app.tapIn(tester, find.text('Air').last);
       await app.surface.see('Which album?');
+      await app.surface.see('Moon Safari');
       await app.tapIn(tester, find.text('Moon Safari').last);
       await app.surface.see('Which track?');
-      await wizard.need(
-        find.textContaining('Sexy Boy'),
-        'the track picker has no Sexy Boy',
-      );
-      await app.tapIn(tester, find.textContaining('Sexy Boy').last);
+      // By its number: an edition with a second disc has it live there too.
+      final track = find.text('2. Sexy Boy');
+      await wizard.need(track, 'the track picker has no Sexy Boy');
+      await app.tapIn(tester, track.first);
       await app.surface.see('Match to track 2');
       await app.tapIn(tester, find.text('Match to track 2'));
 
       await wizard.confirmImport(1, service: 'Lidarr');
       await wizard.waitTrack('Completed');
 
-      await lidarr.albumTracksWithFiles('Air', 'Moon Safari', ['a2']);
+      await lidarr.albumTracksWithFiles('Air', 'Moon Safari', [2]);
     },
     timeout: const Timeout(Duration(minutes: 10)),
   );

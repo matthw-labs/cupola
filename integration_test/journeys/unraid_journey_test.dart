@@ -114,11 +114,16 @@ void main() {
     await app.surface.seePart('Disk 2 in error state');
     await app.surface.seePart('Parity check finished');
 
-    for (var i = 0; i < 3; i++) {
+    for (var left = 3; left > 0; left--) {
+      // The next one is tapped once the last has gone, or the tap can land on
+      // the row that is leaving.
       final archive = find.byUiTooltip('Archive notification');
-      expect(archive, findsWidgets);
+      final end = DateTime.now().add(const Duration(seconds: 45));
+      while (archive.evaluate().length > left && DateTime.now().isBefore(end)) {
+        await settle(tester, const Duration(milliseconds: 200));
+      }
+      expect(archive, findsNWidgets(left));
       await tester.tap(archive.first);
-      await settle(tester, const Duration(seconds: 1));
     }
 
     await app.surface.see('No unread notifications');

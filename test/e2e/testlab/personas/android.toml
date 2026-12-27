@@ -1,0 +1,28 @@
+title = "The one on Android"
+house = "big"
+profile = "NEW"
+phone = "android"
+lives = """
+Has run a full stack at home for a year, and opens each service in the phone's
+browser, by the server's address and a port. Everything there is plain http.
+Installed Cupola a minute ago, on a phone narrower than most."""
+wants = """
+To have the five services connected tonight, and then to tap a magnet link in the
+browser and see it land in qBittorrent."""
+does_not_know = [
+  "that the browser hides the http:// in front of an address",
+  "what an app is allowed to do on the home network, and who decides it",
+  "that a link of another app can open Cupola",
+]
+holds = [
+  "the server's address: {host}",
+  "the ports: Seerr 5055, Radarr 7878, Sonarr 8989, qBittorrent 8080, Jellyfin 8096",
+  "Seerr's API key: {CUPOLA_TESTLAB_SEERR_API_KEY}",
+  "Radarr's API key, and Sonarr's, which is the same: test-key",
+  "qBittorrent's user and password: {CUPOLA_TESTLAB_QBITTORRENT_USERNAME}, {CUPOLA_TESTLAB_QBITTORRENT_PASSWORD}",
+  "Jellyfin's API key: {CUPOLA_TESTLAB_JELLYFIN_TOKEN}",
+]
+verified_by = """
+The five connections keep the http address they were given and each one answers.
+qBittorrent holds the magnet's torrent once, and only after it was confirmed in
+the app; nothing else on any server moved."""

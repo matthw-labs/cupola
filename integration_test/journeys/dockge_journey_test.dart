@@ -298,7 +298,11 @@ Future<void> tapPill(WidgetTester tester, String label) async {
 /// over the footer button while the keyboard inset settles.
 Future<void> releaseFocus(WidgetTester tester) async {
   FocusManager.instance.primaryFocus?.unfocus();
-  await settle(tester, const Duration(milliseconds: 500));
+  // A phone's own keyboard takes its time, and the footer moves with it.
+  final end = DateTime.now().add(const Duration(seconds: 5));
+  do {
+    await settle(tester, const Duration(milliseconds: 500));
+  } while (tester.view.viewInsets.bottom > 0 && DateTime.now().isBefore(end));
 }
 
 /// Brings [text] into view, building it first when the list has not reached it.

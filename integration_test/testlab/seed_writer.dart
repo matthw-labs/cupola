@@ -150,6 +150,8 @@ Future<void> requireTestlabIdentity({
     );
   }
 
+  if (Platform.isAndroid) return _requireAndroidIdentity(bundleId);
+
   final channel = MethodChannel('cupola/testlab');
   final identity = await channel.invokeMapMethod<String, dynamic>('identity');
   if (identity == null) {
@@ -221,6 +223,26 @@ Future<void> requireTestlabIdentity({
       'Refusing to write: the testlab App Group has no container '
       '($groupFolder).',
     );
+  }
+}
+
+/// Android runs an app in a process named after its package, and opens the
+/// package's data folder to that process alone: both are read here, so the
+/// app needs no word of its own about the testlab.
+void _requireAndroidIdentity(String bundleId) {
+  final process = latin1
+      .decode(File('/proc/self/cmdline').readAsBytesSync())
+      .split('\x00')
+      .first;
+  if (process != bundleId) {
+    throw StateError(
+      'Refusing to write: this process is running as '
+      '${process.isEmpty ? 'an unknown package' : process}, not $bundleId. '
+      'The seed never touches the app Matt uses.',
+    );
+  }
+  if (!Directory('/data/data/$bundleId').existsSync()) {
+    throw StateError('Refusing to write: $bundleId has no folder of its own.');
   }
 }
 

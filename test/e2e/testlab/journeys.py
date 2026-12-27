@@ -1,16 +1,17 @@
 """Runs the lab's tests against the lab in use: the UI journeys on the testlab's
-simulator, and the e2e tests that need no screen.
+simulator or Android emulator, and the e2e tests that need no screen.
 
 ~~~bash
 python3 test/e2e/testlab/testlab.py journeys                 # all of them
 python3 test/e2e/testlab/testlab.py journeys seerr_requests unraid
 python3 test/e2e/testlab/testlab.py journeys unraid --plain-name I-18
+python3 test/e2e/testlab/testlab.py journeys unraid --on android
 python3 test/e2e/testlab/testlab.py e2e transport faults     # testlab_*_e2e_test
 ~~~
 
 One way to start them, because there are four things to get right each time and
 none of them fails loudly when it is wrong: the app must be built as the testlab
-(never as the house's app), on the testlab's simulator, with the lab's address
+(never as the house's app), on the testlab's own phone, with the lab's address
 and with the lab's own credentials.
 
 A shared lab is taken for the run when this checkout does not already hold it,
@@ -28,6 +29,7 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
+import android_emulator
 import app_config
 import houses
 import lab_place
@@ -98,6 +100,32 @@ def flutter_test(
 
     [played] says that the caller holds the playbacks S-03 and S-09 read.
     """
+    if android_emulator.is_emulator(device):
+        if where.host in ("localhost", lab_place.LOOPBACK):
+            raise testlab.LabError(
+                "an emulator has a loopback of its own: the lab has to be on "
+                "the server (testlab.py connect)"
+            )
+        with android_emulator.holding(where.state_dir, device) as state:
+            try:
+                return _flutter_test(
+                    files, device, where.host, state, plain_name, played
+                )
+            finally:
+                android_emulator.uninstall(app_config.BUNDLE_ID, device)
+    return _flutter_test(
+        files, device, where.host, str(where.state_dir), plain_name, played
+    )
+
+
+def _flutter_test(
+    files: list[Path],
+    device: str,
+    host: str,
+    state: str,
+    plain_name: str,
+    played: bool,
+) -> int:
     environment = {
         **os.environ,
         **app_config.identity_environment("Runner/RunnerTestlab.entitlements"),
@@ -115,15 +143,18 @@ def flutter_test(
         "--tags",
         "e2e",
         "--run-skipped",
-        f"--dart-define=CUPOLA_TESTLAB_HOST={where.host}",
-        f"--dart-define=CUPOLA_TESTLAB_STATE_DIR={where.state_dir}",
+        f"--dart-define=CUPOLA_TESTLAB_HOST={host}",
+        f"--dart-define=CUPOLA_TESTLAB_STATE_DIR={state}",
         f"--dart-define=CUPOLA_TESTLAB_LEASE={remote.held_lease()}",
         f"--dart-define=CUPOLA_TESTLAB_KEYCHAIN_SERVICE={service}",
         f"--dart-define=CUPOLA_TESTLAB_KEYCHAIN_GROUP={group}",
+        # On Android Flutter would take away the package the project names,
+        # which is the real app's: the testlab's goes at the end of the run.
+        *(["--no-uninstall"] if android_emulator.is_emulator(device) else []),
         *(["--dart-define=CUPOLA_TESTLAB_PLAYED=true"] if played else []),
         *(["--plain-name", plain_name] if plain_name else []),
     ]
-    with app_config.keeping_generated_files():
+    with app_config.keeping_generated_files(), app_config.keeping_no_build():
         return subprocess.run(
             command, cwd=testlab.REPO_ROOT, env=environment
         ).returncode
@@ -222,7 +253,7 @@ def run_e2e(arguments: argparse.Namespace, lab: remote.Remote | None) -> int:
 
 def run(arguments: argparse.Namespace, lab: remote.Remote | None) -> int:
     chosen = _chosen(arguments.names, names(), "journey")
-    device = app_config.testlab_simulator(arguments.udid)
+    device = app_config.testlab_phone(arguments.phone, arguments.udid)
     with _holding(lab, "journeys"):
         return flutter_test(
             [FOLDER / f"{name}{SUFFIX}" for name in chosen],
