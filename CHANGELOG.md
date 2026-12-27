@@ -47,6 +47,8 @@
   address*. It now asks before the first connection, or as it opens if you were already set
   up (Android calls it *Nearby devices*). If the answer is no, on any system that has this
   permission, the Home says so and takes you to where you can change it.
+- **A widget opens its page on Android.** With Cupola already open, tapping one brought
+  the app forward on the page you had left, and nothing more.
 - **NZBGet takes your .nzb files.** A file added from the phone reached it unreadable, and
   an indexer's API link was queued under a name NZBGet ignores. Both are added now.
 - **Downloads no title claims** are in Radarr's, Lidarr's and Readarr's queue, as they

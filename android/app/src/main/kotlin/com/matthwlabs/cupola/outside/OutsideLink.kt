@@ -39,6 +39,9 @@ object OutsideLink {
         }
     }
 
+    /** Whether [link] is one of these, which `MainActivity` takes by itself. */
+    fun isTap(link: Uri?): Boolean = link?.scheme == "cupola" && link.host == "open"
+
     /** The link that opens [route], or the app's Home where there is none to name. */
     fun uri(route: String?): Uri =
         Uri.parse(if (route.isNullOrEmpty()) "cupola://open" else "cupola://open?to=${encode(route)}")
