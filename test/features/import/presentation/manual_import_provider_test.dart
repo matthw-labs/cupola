@@ -1052,6 +1052,38 @@ void main() {
       expect(container.read(manualImportFlowProvider).error, isNotNull);
     });
 
+    test(
+      'says that nobody knows whether it started, and where to look',
+      () async {
+        final client = silent()..getResponseData = <dynamic>[];
+        final container = ready(client);
+        final notifier = container.read(manualImportFlowProvider.notifier);
+        const words =
+            'Radarr did not answer in time, so we cannot say whether the import '
+            'started. Look in Radarr → System → Tasks, then import again if it '
+            'is not there.';
+
+        await notifier.confirmImport();
+        // The scan is long over: a narrower folder would help nobody.
+        expect(container.read(manualImportFlowProvider).error, words);
+
+        // The same words from Track, where a failed import is sent again.
+        notifier.state = container
+            .read(manualImportFlowProvider)
+            .copyWith(
+              error: null,
+              submittedItems: [_radarrItem(movieId: 1, path: path)],
+              command: ManualImportCommandStatus.fromJson(const {
+                'id': 5,
+                'name': 'ManualImport',
+                'status': 'failed',
+              }),
+            );
+        await notifier.retryImport();
+        expect(container.read(manualImportFlowProvider).error, words);
+      },
+    );
+
     test('is looked for before it is sent again, when the read failed '
         'too', () async {
       final client = silent()..getException = Exception('offline');

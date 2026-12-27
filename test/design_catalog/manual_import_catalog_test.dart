@@ -468,6 +468,19 @@ Widget _sheetFrame(Widget sheet) => Builder(
   ),
 );
 
+/// Sends the ticked files, as the question after the button does: it is a route
+/// of its own, outside any scene's subtree.
+Future<void> _sendImport(WidgetTester tester, Finder scene) async {
+  final review = find.descendant(
+    of: scene,
+    matching: find.byType(ManualImportReviewScreen),
+  );
+  await ProviderScope.containerOf(
+    tester.element(review),
+  ).read(manualImportFlowProvider.notifier).confirmImport();
+  await tester.pump();
+}
+
 /// Checks the files against the 20th Anniversary Edition, the release the
 /// sheet hands over when its one button is pressed. The sheet itself is the
 /// scene that opens it: a route of its own, outside any scene's subtree.
@@ -699,6 +712,24 @@ void main() {
           );
           await tester.pump();
         },
+      ),
+      CatalogScene(
+        'ManualImportReviewScreen() · the import sent and never answered: '
+        'nobody can say whether it started, and the line says where to look',
+        (_) => const ManualImportReviewScreen(
+          service: ServiceKey.radarr,
+          initialPath: '/downloads/Past.Lives.2023.1080p.BluRay',
+        ),
+        width: 390,
+        height: 844,
+        overrides: _radarr(
+          _Radarr(folder: _empty, scan: _featureAndSample())
+            ..postException = DioException(
+              requestOptions: RequestOptions(path: '/api/v3/command'),
+              type: DioExceptionType.receiveTimeout,
+            ),
+        ),
+        act: _sendImport,
       ),
       CatalogScene(
         'ManualImportReviewScreen() · Lidarr, an album over two discs: the '
