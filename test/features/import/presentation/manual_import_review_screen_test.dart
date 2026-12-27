@@ -562,7 +562,7 @@ void main() {
     // they all start selected. Clear first, then take one group.
     await tester.tap(find.byUiTooltip('Clear selection'));
     await tester.pump();
-    expect(find.text('Nothing selected to import'), findsOneWidget);
+    expect(find.text('Import files'), findsOneWidget);
 
     await tester.tap(
       find.descendant(
@@ -615,7 +615,7 @@ void main() {
     );
     await tester.tap(header);
     await tester.pump();
-    expect(find.text('Nothing selected to import'), findsOneWidget);
+    expect(find.text('Import files'), findsOneWidget);
 
     await tester.tap(header);
     await tester.pump();
