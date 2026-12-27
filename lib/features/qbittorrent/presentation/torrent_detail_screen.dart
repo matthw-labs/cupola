@@ -14,6 +14,7 @@ import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/route_utils.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/core/utils/unit_space.dart';
+import 'package:cupola/core/widgets/label_and_value.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/core/widgets/page_title.dart';
 import 'package:cupola/features/qbittorrent/domain/models/parse_utils.dart';
@@ -369,30 +370,14 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 120,
-            child: Text(
-              label,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value.isEmpty ? '—' : value,
-              style: Theme.of(context).textTheme.bodySmall!.tabular,
-            ),
-          ),
-        ],
+    final theme = Theme.of(context);
+    return LabelAndValue(
+      label: label,
+      value: value,
+      labelStyle: theme.textTheme.labelSmall?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
       ),
+      valueStyle: theme.textTheme.bodySmall!.tabular,
     );
   }
 }

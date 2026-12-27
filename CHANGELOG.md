@@ -52,6 +52,15 @@
 - **Setting up on a small phone.** With no API key typed, *Test connection* seemed to do
   nothing: the answer was hidden under the buttons. It now asks for the key at its field,
   and the first page no longer cuts its sentence short.
+- **Larger text on Android** no longer loses the last line under a picture. From the
+  second step up of the phone's font size, the year under a poster and the part an actor
+  plays were cut. At the largest sizes a page's title, a person's address and the lines
+  that explain a setting are whole too.
+- **TalkBack says what a thing is before how it is.** A list read *1957, Missing, 12 Angry
+  Men*; it reads *12 Angry Men, 1957, Missing* now. On both systems a dot, a dash or a
+  percent sign is said in words or as a pause, nothing is read twice, *Coming up* tells
+  you of its way to the calendar, and after you answer a request you go on from there
+  instead of from the top of the page.
 - **NZBGet takes your .nzb files.** A file added from the phone reached it unreadable, and
   an indexer's API link was queued under a name NZBGet ignores. Both are added now.
 - **Downloads no title claims** are in Radarr's, Lidarr's and Readarr's queue, as they

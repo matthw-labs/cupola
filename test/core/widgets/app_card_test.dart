@@ -37,6 +37,35 @@ void main() {
     ),
   );
 
+  testWidgets('a settings row says all of its subtitle once text is larger', (
+    tester,
+  ) async {
+    const line = 'Prowlarr knows it, and what is left is to paste its key';
+    Future<double> height(double scale) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.darkTheme(),
+          home: MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+            child: const Scaffold(
+              body: SizedBox(
+                width: 300,
+                child: SettingsCard.grouped(
+                  title: 'Add Radarr',
+                  subtitle: line,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      return tester.getSize(find.text(line)).height / scale;
+    }
+
+    final oneLine = await height(1);
+    expect(await height(1.3), greaterThan(oneLine * 1.5));
+  });
+
   group('press feedback', () {
     testWidgets('ink is the default and paints an InkWell', (tester) async {
       await tester.pumpWidget(

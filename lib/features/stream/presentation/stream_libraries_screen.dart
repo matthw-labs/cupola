@@ -346,6 +346,7 @@ class _LibraryRow extends StatelessWidget {
         isRefreshing: library.isRefreshing,
       ),
       semanticHint: 'Browse this library',
+      excludeChildSemantics: true,
       child: Row(
         children: [
           Icon(

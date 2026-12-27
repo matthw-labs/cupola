@@ -142,9 +142,7 @@ void main() {
       await _pump(tester, service: _scripted(), version: null);
 
       expect(
-        find.semantics.byLabel(
-          'Readarr, readarr.local:8787, —, Did not answer',
-        ),
+        find.semantics.byLabel('Readarr, readarr.local:8787, Did not answer'),
         findsOneWidget,
       );
     },

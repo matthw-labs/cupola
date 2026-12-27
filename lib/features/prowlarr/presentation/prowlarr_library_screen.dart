@@ -857,42 +857,47 @@ class _FilterChip extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(right: AppSpacing.m),
-      child: Material(
-        color: selected
-            ? ServiceKey.prowlarr.accent.withValues(alpha: 0.15)
-            : colorScheme.surfaceContainerHighest,
-        shape: RoundedSuperellipseBorder(
-          borderRadius: AppRadius.borderRadiusChip,
-        ),
-        child: InkWell(
-          onTap: onTap,
-          customBorder: RoundedSuperellipseBorder(
+      child: Semantics(
+        container: true,
+        button: true,
+        selected: selected,
+        child: Material(
+          color: selected
+              ? ServiceKey.prowlarr.accent.withValues(alpha: 0.15)
+              : colorScheme.surfaceContainerHighest,
+          shape: RoundedSuperellipseBorder(
             borderRadius: AppRadius.borderRadiusChip,
           ),
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.slabY,
-              vertical: AppSpacing.m,
+          child: InkWell(
+            onTap: onTap,
+            customBorder: RoundedSuperellipseBorder(
+              borderRadius: AppRadius.borderRadiusChip,
             ),
-            decoration: ShapeDecoration(
-              shape: RoundedSuperellipseBorder(
-                borderRadius: AppRadius.borderRadiusChip,
-                side: BorderSide(
-                  color: selected
-                      ? ServiceKey.prowlarr.accent.withValues(alpha: 0.5)
-                      : Colors.transparent,
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.slabY,
+                vertical: AppSpacing.m,
+              ),
+              decoration: ShapeDecoration(
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: AppRadius.borderRadiusChip,
+                  side: BorderSide(
+                    color: selected
+                        ? ServiceKey.prowlarr.accent.withValues(alpha: 0.5)
+                        : Colors.transparent,
+                  ),
                 ),
               ),
-            ),
-            child: Text(
-              label,
-              style: Theme.of(context).textTheme.labelMedium!
-                  .weight(FontWeight.w600)
-                  .copyWith(
-                    color: selected
-                        ? colorScheme.onSurface
-                        : colorScheme.onSurfaceVariant,
-                  ),
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.labelMedium!
+                    .weight(FontWeight.w600)
+                    .copyWith(
+                      color: selected
+                          ? colorScheme.onSurface
+                          : colorScheme.onSurfaceVariant,
+                    ),
+              ),
             ),
           ),
         ),

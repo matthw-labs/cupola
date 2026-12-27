@@ -6,6 +6,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:cupola/core/app_animation.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/field_border.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/theme.dart';
@@ -562,7 +563,7 @@ class _PathFieldState extends ConsumerState<_PathField> {
                 ),
               ),
             ),
-            border: ShapedInputBorder(
+            border: FieldBorder(
               shape: RoundedSuperellipseBorder(
                 borderRadius: AppRadius.borderRadiusControl,
               ),

@@ -105,7 +105,7 @@ void main() {
       await _pump(tester, service: FakeBazarrService(), version: null);
 
       expect(
-        find.semantics.byLabel('Bazarr, bazarr.local, —, Did not answer'),
+        find.semantics.byLabel('Bazarr, bazarr.local, Did not answer'),
         findsOneWidget,
       );
     },

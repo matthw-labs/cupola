@@ -21,6 +21,7 @@ import 'package:cupola/core/network/network_registries.dart';
 import 'package:cupola/core/platform/desktop_window.dart';
 import 'package:cupola/core/platform/link_handoff.dart';
 import 'package:cupola/core/router.dart';
+import 'package:cupola/core/spoken_semantics.dart';
 import 'package:cupola/core/startup/startup_overrides.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/a11y_announce.dart';
@@ -47,7 +48,7 @@ import 'package:cupola/features/shell/presentation/settings_back_claim.dart';
 import 'package:cupola/features/shell/presentation/startup_failure_page.dart';
 
 void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  CupolaBinding.ensureInitialized();
   // Prepares the frameless window, still hidden: it is shown once something
   // is drawn in it (see [_start]), so no await below can leave a black
   // rectangle on the screen. Inert on iOS and Android.

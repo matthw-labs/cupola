@@ -22,6 +22,7 @@ import 'package:cupola/core/widgets/cross_service_action.dart';
 import 'package:cupola/core/widgets/failure_remedy.dart';
 import 'package:cupola/core/widgets/media_poster_card.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
+import 'package:cupola/core/widgets/voice_follows.dart';
 import 'package:cupola/features/discover/domain/models/seerr_request.dart';
 import 'package:cupola/features/discover/presentation/discover_provider.dart';
 import 'package:cupola/features/dockge/domain/models/dockge_agent.dart';
@@ -619,38 +620,41 @@ class _RequestRow extends ConsumerWidget {
               child: InkWell(
                 onTap: open,
                 excludeFromSemantics: true,
-                child: ExcludeSemantics(
-                  child: Row(
-                    children: [
-                      HomeRowArt(
-                        posterUrl: decision.posterUrl,
-                        icon: decision.service.icon,
-                      ),
-                      const SizedBox(width: AppSpacing.m),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              decision.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppType.row
-                                  .weight(FontWeight.w600)
-                                  .copyWith(color: room.ink),
-                            ),
-                            Text(
-                              line,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppType.meta.copyWith(
-                                color: room.inkSecondary,
-                              ),
-                            ),
-                          ],
+                child: VoiceFollows(
+                  when: outcome != null,
+                  child: ExcludeSemantics(
+                    child: Row(
+                      children: [
+                        HomeRowArt(
+                          posterUrl: decision.posterUrl,
+                          icon: decision.service.icon,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: AppSpacing.m),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                decision.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppType.row
+                                    .weight(FontWeight.w600)
+                                    .copyWith(color: room.ink),
+                              ),
+                              Text(
+                                line,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppType.meta.copyWith(
+                                  color: room.inkSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

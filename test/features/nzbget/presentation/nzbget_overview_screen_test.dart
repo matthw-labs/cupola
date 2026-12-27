@@ -115,7 +115,7 @@ void main() {
       await _pump(tester, online: false);
 
       expect(
-        find.semantics.byLabel('NZBGet, nzbget.local:6789, —, Did not answer'),
+        find.semantics.byLabel('NZBGet, nzbget.local:6789, Did not answer'),
         findsOneWidget,
       );
     },

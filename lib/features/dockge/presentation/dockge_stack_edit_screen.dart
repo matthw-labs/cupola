@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cupola/core/field_border.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/providers/async_value_kept.dart';
 import 'package:go_router/go_router.dart';
@@ -288,7 +289,7 @@ class _DockgeStackEditScreenState extends ConsumerState<DockgeStackEditScreen> {
         horizontal: AppSpacing.slabY,
         vertical: AppSpacing.l,
       ),
-      border: ShapedInputBorder(
+      border: FieldBorder(
         shape: RoundedSuperellipseBorder(
           borderRadius: AppRadius.borderRadiusControl,
         ),
@@ -344,7 +345,7 @@ class _CodeField extends StatelessWidget {
         filled: true,
         fillColor: Theme.of(context).colorScheme.surface,
         contentPadding: const EdgeInsets.all(AppSpacing.slabY),
-        border: ShapedInputBorder(
+        border: FieldBorder(
           shape: RoundedSuperellipseBorder(
             borderRadius: AppRadius.borderRadiusControl,
           ),
@@ -352,7 +353,7 @@ class _CodeField extends StatelessWidget {
             color: Theme.of(context).colorScheme.outlineVariant,
           ),
         ),
-        enabledBorder: ShapedInputBorder(
+        enabledBorder: FieldBorder(
           shape: RoundedSuperellipseBorder(
             borderRadius: AppRadius.borderRadiusControl,
           ),

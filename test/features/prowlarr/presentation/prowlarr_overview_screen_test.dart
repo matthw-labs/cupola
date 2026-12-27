@@ -91,9 +91,7 @@ void main() {
       await _pump(tester, version: null);
 
       expect(
-        find.semantics.byLabel(
-          'Prowlarr, prowlarr.local:9696, —, Did not answer',
-        ),
+        find.semantics.byLabel('Prowlarr, prowlarr.local:9696, Did not answer'),
         findsOneWidget,
       );
     },
@@ -138,10 +136,7 @@ void main() {
     );
 
     // Never "0 ms" and never "0 queries" for a figure nobody measured.
-    expect(
-      find.semantics.byLabel('Idle, torrent, private, —, —'),
-      findsOneWidget,
-    );
+    expect(find.semantics.byLabel('Idle, torrent, private'), findsOneWidget);
   });
 
   testWidgets('a section whose source failed does not take the page with it', (

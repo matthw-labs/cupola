@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:cupola/core/app_radius.dart';
+import 'package:cupola/core/field_border.dart';
 import 'package:cupola/core/focus_ring.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/text_scale.dart';
@@ -1321,31 +1322,31 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: room.fillQuiet,
-        border: ShapedInputBorder(
+        border: FieldBorder(
           shape: RoundedSuperellipseBorder(
             borderRadius: AppRadius.borderRadiusField,
           ),
           borderSide: BorderSide(color: room.edge),
         ),
-        enabledBorder: ShapedInputBorder(
+        enabledBorder: FieldBorder(
           shape: RoundedSuperellipseBorder(
             borderRadius: AppRadius.borderRadiusField,
           ),
           borderSide: BorderSide(color: room.edge),
         ),
-        focusedBorder: ShapedInputBorder(
+        focusedBorder: FieldBorder(
           shape: RoundedSuperellipseBorder(
             borderRadius: AppRadius.borderRadiusField,
           ),
           borderSide: BorderSide(color: room.focus, width: 1.5),
         ),
-        errorBorder: ShapedInputBorder(
+        errorBorder: FieldBorder(
           shape: RoundedSuperellipseBorder(
             borderRadius: AppRadius.borderRadiusField,
           ),
           borderSide: BorderSide(color: fault, width: 1.5),
         ),
-        focusedErrorBorder: ShapedInputBorder(
+        focusedErrorBorder: FieldBorder(
           shape: RoundedSuperellipseBorder(
             borderRadius: AppRadius.borderRadiusField,
           ),

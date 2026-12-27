@@ -94,7 +94,7 @@ void main() {
       await _pump(tester, online: false);
 
       expect(
-        find.semantics.byLabel('Dockge, dockge.lan:5001, —, Did not answer'),
+        find.semantics.byLabel('Dockge, dockge.lan:5001, Did not answer'),
         findsOneWidget,
       );
     },

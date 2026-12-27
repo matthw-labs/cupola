@@ -18,6 +18,7 @@ import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/title_light.dart';
 import 'package:cupola/core/utils/image_utils.dart';
+import 'package:cupola/core/utils/percent_format.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/media/presentation/open_media.dart';
 import 'package:cupola/features/discover/domain/models/discover_detail_model.dart';
@@ -535,7 +536,9 @@ class _ScoresLine extends StatelessWidget {
             if (index > 0) VerticalDivider(width: 1, color: room.hair),
             Expanded(
               child: Semantics(
-                label: '${cell.$1}: ${cell.$2 == '—' ? 'no score' : cell.$2}',
+                label: cell.$2 == '—'
+                    ? '${cell.$1}: no score'
+                    : '${cell.$1}: ${spokenPercents(cell.$2)}',
                 excludeSemantics: true,
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.row),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
+import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/core/widgets/pressable_scale.dart';
@@ -99,7 +100,8 @@ class ServiceRecordRow extends StatelessWidget {
 
   /// The widest the trailing figure may grow, as a share of the row's content
   /// width. Past it the figure wraps (two lines) and then ellipsises, so the
-  /// title always keeps the larger part of the row.
+  /// title always keeps the larger part of the row. One whose words would break
+  /// there (`Administrat / or`, at a large reading size) goes under the detail.
   static const double trailingMaxFraction = 0.4;
 
   @override
@@ -109,61 +111,78 @@ class ServiceRecordRow extends StatelessWidget {
     final card = AppCard.outlined(
       padding: const EdgeInsets.all(AppSpacing.l),
       child: LayoutBuilder(
-        builder: (context, constraints) => Row(
-          children: [
-            art ?? Icon(icon, size: DesignTokens.sizeIcon, color: color),
-            const SizedBox(width: AppSpacing.l),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTheme.rowTitle(theme.brightness),
-                  ),
-                  // A record with nothing to add under its title says so by
-                  // leaving the line out, not by holding an empty one.
-                  if (detail.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      detail,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: CupolaThemeColors.of(context).dimText,
-                      ),
-                    ),
-                  ],
-                  if (footer case final footer?) ...[
-                    const SizedBox(height: AppSpacing.m),
-                    footer,
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(width: AppSpacing.m),
-            // Not Flexible: beside an Expanded body a Flexible of the same
-            // flex is handed half the free width whether it fills it or
-            // not, which floated a short figure mid-row and wrapped the
-            // title early. The figure takes its natural width, on the
-            // trailing edge, up to a cap so a long one cannot crush the
-            // title.
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: constraints.maxWidth * trailingMaxFraction,
-              ),
-              child: Text(
+        builder: (context, constraints) {
+          final figureStyle = AppTheme.data(theme.brightness);
+          final figureRoom = constraints.maxWidth * trailingMaxFraction;
+          final under =
+              TextScaleMetrics.widestWord(
                 trailing,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.end,
-                style: AppTheme.data(theme.brightness).copyWith(color: color),
+                figureStyle,
+                scaler: MediaQuery.textScalerOf(context),
+                atHyphens: true,
+              ) >
+              figureRoom;
+          final figure = Text(
+            trailing,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: under ? TextAlign.start : TextAlign.end,
+            style: figureStyle.copyWith(color: color),
+          );
+          return Row(
+            children: [
+              art ?? Icon(icon, size: DesignTokens.sizeIcon, color: color),
+              const SizedBox(width: AppSpacing.l),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTheme.rowTitle(theme.brightness),
+                    ),
+                    // A record with nothing to add under its title says so by
+                    // leaving the line out, not by holding an empty one.
+                    if (detail.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        detail,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: CupolaThemeColors.of(context).dimText,
+                        ),
+                      ),
+                    ],
+                    if (under) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      figure,
+                    ],
+                    if (footer case final footer?) ...[
+                      const SizedBox(height: AppSpacing.m),
+                      footer,
+                    ],
+                  ],
+                ),
               ),
-            ),
-          ],
-        ),
+              if (!under) ...[
+                const SizedBox(width: AppSpacing.m),
+                // Not Flexible: beside an Expanded body a Flexible of the same
+                // flex is handed half the free width whether it fills it or
+                // not, which floated a short figure mid-row and wrapped the
+                // title early. The figure takes its natural width, on the
+                // trailing edge, up to a cap so a long one cannot crush the
+                // title.
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: figureRoom),
+                  child: figure,
+                ),
+              ],
+            ],
+          );
+        },
       ),
     );
 

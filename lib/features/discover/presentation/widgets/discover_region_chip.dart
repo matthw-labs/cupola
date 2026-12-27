@@ -6,6 +6,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
+import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/regions.dart';
@@ -80,46 +81,54 @@ class DiscoverRegionChip extends ConsumerWidget {
             // too and the label becomes "Region, Italy / Region · IT", the
             // initialism this widget spells out for exactly that reason.
             child: ExcludeSemantics(
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.l,
-                  vertical: AppSpacing.m,
-                ),
-                decoration: ShapeDecoration(
-                  color: colorScheme.surfaceContainerHigh,
-                  shape: RoundedSuperellipseBorder(
-                    borderRadius: AppRadius.borderRadiusChip,
-                    side: BorderSide(
-                      color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+              // One line beside the page's title, so it follows the reading size
+              // as far as chrome does; past that it left the title no room for
+              // its own word.
+              child: MediaQuery.withClampedTextScaling(
+                maxScaleFactor: TextScaleMetrics.singleLineChromeMaxScaleFactor,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.l,
+                    vertical: AppSpacing.m,
+                  ),
+                  decoration: ShapeDecoration(
+                    color: colorScheme.surfaceContainerHigh,
+                    shape: RoundedSuperellipseBorder(
+                      borderRadius: AppRadius.borderRadiusChip,
+                      side: BorderSide(
+                        color: colorScheme.outlineVariant.withValues(
+                          alpha: 0.5,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Symbols.public_rounded,
-                      size: DesignTokens.sizeIconXxs,
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    Text(
-                      'Region\u00A0· $code',
-                      style: theme.textTheme.labelMedium!
-                          .weight(FontWeight.w600)
-                          .copyWith(color: colorScheme.onSurfaceVariant),
-                    ),
-                    const SizedBox(width: AppSpacing.m),
-                    // The gear is the door, drawn inside the one target rather
-                    // than beside it as a second button: two tap targets in one
-                    // chip, one of them the whole chip, is an ambiguity a screen
-                    // reader user would have to resolve by guessing.
-                    Icon(
-                      Symbols.settings_rounded,
-                      size: DesignTokens.sizeIconXxs,
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ],
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Symbols.public_rounded,
+                        size: DesignTokens.sizeIconXxs,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      Text(
+                        'Region\u00A0· $code',
+                        style: theme.textTheme.labelMedium!
+                            .weight(FontWeight.w600)
+                            .copyWith(color: colorScheme.onSurfaceVariant),
+                      ),
+                      const SizedBox(width: AppSpacing.m),
+                      // The gear is the door, drawn inside the one target rather
+                      // than beside it as a second button: two tap targets in one
+                      // chip, one of them the whole chip, is an ambiguity a screen
+                      // reader user would have to resolve by guessing.
+                      Icon(
+                        Symbols.settings_rounded,
+                        size: DesignTokens.sizeIconXxs,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

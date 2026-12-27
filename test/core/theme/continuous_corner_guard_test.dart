@@ -13,7 +13,7 @@ import '../../test_helpers/code_scan.dart';
 /// So the circular forms are not written in `lib/`:
 ///
 /// - `RoundedRectangleBorder`, `ClipRRect`, `OutlineInputBorder`: use
-///   `RoundedSuperellipseBorder`, `ClipRSuperellipse`, `ShapedInputBorder`
+///   `RoundedSuperellipseBorder`, `ClipRSuperellipse`, `FieldBorder`
 ///   with a `RoundedSuperellipseBorder` shape.
 /// - A `borderRadius` on a `BoxDecoration`: use a `ShapeDecoration` whose
 ///   shape is a `RoundedSuperellipseBorder` (its `shadows` are the
@@ -41,7 +41,7 @@ void main() {
       isEmpty,
       reason:
           'Draw the corner continuous: RoundedSuperellipseBorder, '
-          'ClipRSuperellipse, ShapeDecoration, ShapedInputBorder, '
+          'ClipRSuperellipse, ShapeDecoration, FieldBorder, '
           'RSuperellipse.',
     );
   });

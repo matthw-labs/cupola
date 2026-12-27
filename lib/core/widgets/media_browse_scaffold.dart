@@ -2295,16 +2295,23 @@ class _MediaBrowseSelectButton extends StatelessWidget {
           customBorder: RoundedSuperellipseBorder(
             borderRadius: AppRadius.borderRadiusPill,
           ),
-          child: Container(
+          child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
-            padding: const EdgeInsets.only(left: AppSpacing.xs),
-            alignment: Alignment.center,
-            child: Text(
-              'Select',
-              style: AppTheme.chrome(
-                context,
-                weight: FontWeight.w600,
-                color: colorScheme.onSurfaceVariant,
+            child: Padding(
+              padding: const EdgeInsets.only(left: AppSpacing.xs),
+              // As wide as its word, or on a line of its own it would take the
+              // whole line and stand in the middle of it.
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: Text(
+                  'Select',
+                  style: AppTheme.chrome(
+                    context,
+                    weight: FontWeight.w600,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
               ),
             ),
           ),

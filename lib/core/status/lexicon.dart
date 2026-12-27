@@ -1,4 +1,5 @@
 import 'package:cupola/core/status/media_status.dart';
+import 'package:cupola/core/utils/percent_format.dart';
 
 /// The product's state words: one word per state, the same on every screen.
 ///
@@ -135,12 +136,17 @@ abstract final class Lexicon {
 
   /// A figure as the ear should hear it: a floor (`200+`) is `at least 200`,
   /// where a screen reader says "200 plus" or drops the mark. Anything else
-  /// is left as it is.
+  /// is said as any visible line is ([spokenLine]), and a part of a whole
+  /// (`12/849`) as `12 of 849`.
   static String spokenFigure(String figure) {
-    final match = _floorFigure.firstMatch(figure);
-    return match == null ? figure : 'at least ${match.group(1)}';
+    final floor = _floorFigure.firstMatch(figure);
+    if (floor != null) return 'at least ${floor.group(1)}';
+    final part = _partFigure.firstMatch(figure);
+    if (part != null) return '${part.group(1)} of ${part.group(2)}';
+    return spokenLine(figure);
   }
 
+  static final _partFigure = RegExp(r'^(\d[\d,]*)/(\d[\d,]*)$');
   static final _floorFigure = RegExp(r'^(\d[\d,]*)\+$');
 
   /// [StateWord.signedOut] as the requester reads it, a sentence about

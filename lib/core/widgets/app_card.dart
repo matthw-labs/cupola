@@ -7,6 +7,7 @@ import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/service_theme.dart';
+import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/pressable_scale.dart';
 
@@ -454,8 +455,10 @@ class SettingsCard extends StatelessWidget {
   final Color? subtitleColor;
 
   /// How many lines the subtitle may wrap to before it is cut. Null keeps it
-  /// to the one line a settings row has; a row whose subtitle is the reason
-  /// to choose it (a list to pick from) lets it wrap.
+  /// to the one line a settings row has at the default reading size, and lets
+  /// it wrap at a larger one, where one line cuts the half that matters
+  /// (`Prowlarr knows it · …`); a row whose subtitle is the reason to choose it
+  /// (a list to pick from) lets it wrap at any size.
   final int? subtitleMaxLines;
 
   /// What [subtitleLeading] means, in words.
@@ -578,7 +581,9 @@ class SettingsCard extends StatelessWidget {
                             color:
                                 subtitleColor ?? colorScheme.onSurfaceVariant,
                           ),
-                          maxLines: subtitleMaxLines,
+                          maxLines:
+                              subtitleMaxLines ??
+                              TextScaleMetrics.linesFor(context),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),

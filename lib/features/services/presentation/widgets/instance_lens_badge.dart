@@ -7,6 +7,7 @@ import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/service_theme.dart';
+import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/arr_activity_display.dart';
 import 'package:cupola/core/widgets/widgets.dart';
@@ -107,7 +108,13 @@ class InstanceLensBadge extends ConsumerWidget {
               child: Center(
                 widthFactor: 1,
                 child: Container(
-                  height: 24,
+                  height: TextScaleMetrics.boxHeight(
+                    context,
+                    base: 24,
+                    textHeight: 17,
+                    maxScaleFactor:
+                        TextScaleMetrics.singleLineChromeMaxScaleFactor,
+                  ),
                   padding: const EdgeInsets.only(
                     left: AppSpacing.row,
                     right: AppSpacing.s,

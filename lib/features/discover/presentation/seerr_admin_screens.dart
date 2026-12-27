@@ -9,6 +9,7 @@ import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/role_gate.dart';
 import 'package:cupola/core/capability/role_gate_copy.dart';
 import 'package:cupola/core/capability/role_gate_provider.dart';
+import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/service_routes.dart';
@@ -277,11 +278,16 @@ class _UserCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final initial = user.displayName.substring(0, 1).toUpperCase();
+    final email = user.email ?? '—';
+    final emailStyle = theme.textTheme.bodyMedium;
+    final asked = '${user.requestCount ?? '—'} requests';
     return AppCard.outlined(
-      semanticLabel: user.displayName,
-      semanticValue: '${user.requestCount ?? '—'} requests',
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+      semanticLabel: [user.displayName, ?user.email].join(', '),
+      semanticValue: user.requestCount == null ? 'requests unavailable' : asked,
+      excludeChildSemantics: true,
+      backgroundColor: theme.colorScheme.surfaceContainer,
       padding: const EdgeInsets.all(AppSpacing.l),
       child: Row(
         children: [
@@ -292,26 +298,28 @@ class _UserCard extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.l),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  user.displayName,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleMedium?.weight(FontWeight.w600),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  user.email ?? '—',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-              ],
+            child: BesideOrBelow(
+              // An address has no place to break: one that does not fit beside
+              // the count takes the line, and the count goes under it.
+              minLead: TextScaleMetrics.widestWord(
+                email,
+                emailStyle,
+                scaler: MediaQuery.textScalerOf(context),
+              ),
+              gap: AppSpacing.m,
+              lead: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    user.displayName,
+                    style: theme.textTheme.titleMedium?.weight(FontWeight.w600),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(email, style: emailStyle),
+                ],
+              ),
+              trailing: Text(asked, style: theme.textTheme.labelLarge),
             ),
-          ),
-          Text(
-            '${user.requestCount ?? '—'} requests',
-            style: Theme.of(context).textTheme.labelLarge,
           ),
         ],
       ),

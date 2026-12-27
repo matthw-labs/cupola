@@ -201,9 +201,11 @@ class AppStateLabel extends StatelessWidget {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: AppSpacing.s),
-        Text(
-          version != null ? '${word.label}\u00A0· $version' : word.label,
-          style: theme.textTheme.labelSmall?.copyWith(color: color),
+        Flexible(
+          child: Text(
+            version != null ? '${word.label}\u00A0· $version' : word.label,
+            style: theme.textTheme.labelSmall?.copyWith(color: color),
+          ),
         ),
       ],
     );

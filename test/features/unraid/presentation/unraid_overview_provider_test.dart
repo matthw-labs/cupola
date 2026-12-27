@@ -128,7 +128,10 @@ void main() {
       final facts = unraidMetricFacts(const AsyncData(UnraidMetrics()));
 
       expect(facts.map((f) => f.value), ['—', '—']);
-      expect(facts.map((f) => f.spoken), ['CPU, —', 'Memory, —']);
+      expect(facts.map((f) => f.spoken), [
+        'CPU, unavailable',
+        'Memory, unavailable',
+      ]);
     });
 
     test('loading gives two rows of em dashes', () {

@@ -12,6 +12,7 @@ import 'package:cupola/core/capability/role_gate_provider.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/widgets/cross_service_action.dart';
+import 'package:cupola/core/widgets/voice_follows.dart';
 import 'package:cupola/features/activity/presentation/widgets/activity_actions.dart';
 import 'package:cupola/features/discover/domain/models/seerr_request.dart';
 import 'package:cupola/features/discover/domain/seerr_grant.dart';
@@ -123,7 +124,9 @@ class RequestAnswerControls extends ConsumerWidget {
         (answered) => answered[seerrRequestKey(instanceId, requestId)]?.outcome,
       ),
     );
-    if (outcome != null) return _Outcome(text: outcome);
+    if (outcome != null) {
+      return VoiceFollows(when: true, child: _Outcome(text: outcome));
+    }
 
     final phase = ref.watch(
       requestAnswersInFlightProvider.select(
@@ -145,7 +148,7 @@ class RequestAnswerControls extends ConsumerWidget {
       phase: phase,
     );
 
-    return switch (_look) {
+    final pair = switch (_look) {
       // Side by side while both verbs fit their half; one under the other
       // once they do not (a narrow row at a large reading size), so a verb
       // is never cut.
@@ -180,6 +183,7 @@ class RequestAnswerControls extends ConsumerWidget {
         ],
       ),
     };
+    return VoiceFollows(when: false, child: pair);
   }
 
   /// Whether both verbs, and the busy ring beside one, fit a button [width]

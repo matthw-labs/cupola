@@ -289,7 +289,12 @@ class _DiscoverTitle extends StatelessWidget {
           Expanded(
             child: Align(
               alignment: Alignment.centerLeft,
-              child: ScreenTitle('Discover'),
+              // A stop of its own: with the search field right after it, it
+              // became the field's name, `Discover, Search, Movies…`.
+              child: Semantics(
+                container: true,
+                child: const ScreenTitle('Discover'),
+              ),
             ),
           ),
           if (region) const DiscoverRegionChip(),

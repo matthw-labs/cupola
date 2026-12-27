@@ -206,7 +206,7 @@ void main() {
 
     // The row stays and says it has no figure, rather than vanishing: `info`
     // replied, and the shape of the page does not depend on the payload.
-    expect(find.semantics.byLabel('Uptime, —'), findsOneWidget);
+    expect(find.semantics.byLabel('Uptime, unavailable'), findsOneWidget);
     expect(find.semantics.byLabel('Release, Unraid 7.0.1'), findsOneWidget);
   });
 
@@ -234,8 +234,8 @@ void main() {
     testWidgets('a read that is still out draws two rows of —', (tester) async {
       await _pump(tester, metrics: () => Completer<UnraidMetrics>().future);
 
-      expect(find.semantics.byLabel('CPU, —'), findsOneWidget);
-      expect(find.semantics.byLabel('Memory, —'), findsOneWidget);
+      expect(find.semantics.byLabel('CPU, unavailable'), findsOneWidget);
+      expect(find.semantics.byLabel('Memory, unavailable'), findsOneWidget);
       // The two rows System always had stay.
       expect(find.semantics.byLabel(RegExp(r'^Uptime, \d')), findsOneWidget);
     });
@@ -245,8 +245,8 @@ void main() {
     ) async {
       await _pump(tester, metrics: () async => throw Exception('no answer'));
 
-      expect(find.semantics.byLabel('CPU, —'), findsOneWidget);
-      expect(find.semantics.byLabel('Memory, —'), findsOneWidget);
+      expect(find.semantics.byLabel('CPU, unavailable'), findsOneWidget);
+      expect(find.semantics.byLabel('Memory, unavailable'), findsOneWidget);
       expect(find.text('0%'), findsNothing);
       // One failed document does not put the section into its error state.
       expect(find.byType(InlineErrorRetry), findsNothing);

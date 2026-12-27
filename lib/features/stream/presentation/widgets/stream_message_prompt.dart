@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/app_spacing.dart';
+import 'package:cupola/core/field_border.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/app_radius.dart';
@@ -129,7 +130,7 @@ class _MessagePromptState extends State<_MessagePrompt> {
             decoration: const InputDecoration(
               labelText: 'Message',
               hintText: 'Dinner in ten minutes',
-              border: ShapedInputBorder(
+              border: FieldBorder(
                 shape: RoundedSuperellipseBorder(
                   borderRadius: AppRadius.borderRadiusField,
                 ),

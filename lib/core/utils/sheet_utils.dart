@@ -85,6 +85,9 @@ class SheetUtils {
       isDismissible: isDismissible,
       enableDrag: enableDrag,
       backgroundColor: backgroundColor,
+      // What a screen reader calls the page behind, which a tap goes back to:
+      // Material's word for it is `Scrim`.
+      barrierLabel: isDismissible ? 'Close' : null,
       builder: builder,
     );
   }

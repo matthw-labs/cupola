@@ -192,7 +192,10 @@ void main() {
     expect(find.text('0\u00A0B'), findsNothing);
     // Spoken as one sentence, with the path still attached: a free-space figure
     // with no path is a number about an unnamed disk.
-    expect(find.semantics.byLabel('Free space, —, /downloads'), findsOneWidget);
+    expect(
+      find.semantics.byLabel('Free space, unavailable, /downloads'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('free space the daemon did report is printed', (tester) async {

@@ -1852,6 +1852,14 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         default="iphone",
         help="which of the testlab's phones: its simulator, or its emulator",
     )
+    journeys_parser.add_argument(
+        "--set",
+        dest="settings",
+        action="append",
+        choices=("large-text", "bold-text", "contrast", "still"),
+        default=[],
+        help="a setting the phone has for the run; repeat it for more",
+    )
     e2e_parser = commands.add_parser(
         "e2e", help="run the e2e tests that need no screen, against the lab"
     )
@@ -2001,8 +2009,10 @@ def enter_as(
             ),
         )
     import app_config as writer
+    import phone_settings
 
-    writer.open_app(persona.phone, udid)
+    phone_settings.put(writer.testlab_phone(persona.phone, udid))
+    phone_settings.put(writer.open_app(persona.phone, udid), persona.settings)
     place = journeys.place(lab)
     print(persona.card(place.host, credentials(place.state_dir / "credentials.env")))
     if lab is not None:

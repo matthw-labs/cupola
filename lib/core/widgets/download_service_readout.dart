@@ -219,19 +219,29 @@ class _Figure extends StatelessWidget {
           if (loading)
             ShimmerPlaceholder.text(width: 72, height: 28)
           else
-            Text.rich(
-              TextSpan(
-                text: parts.first,
-                style: style.copyWith(color: room.ink),
-                children: [
-                  if (parts.length > 1)
-                    TextSpan(
-                      text: ' ${parts.skip(1).join(' ')}',
-                      style: AppType.meta.copyWith(color: room.inkSecondary),
-                    ),
+            // Two texts, not two spans: a paragraph has one text scale, and the
+            // unit under the figure's own came out half the size of the one
+            // beside the smaller figure.
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Flexible(
+                  child: Text(
+                    parts.first,
+                    style: style.copyWith(color: room.ink),
+                    textScaler: valueScaler,
+                  ),
+                ),
+                if (parts.length > 1) ...[
+                  const SizedBox(width: AppSpacing.xs),
+                  Text(
+                    parts.skip(1).join(' '),
+                    style: AppType.meta.copyWith(color: room.inkSecondary),
+                  ),
                 ],
-              ),
-              textScaler: valueScaler,
+              ],
             ),
         ],
       ),

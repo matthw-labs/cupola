@@ -1,0 +1,22 @@
+title = "Large print"
+house = "big"
+profile = "NEW"
+settings = ["large-text", "bold-text", "contrast"]
+lives = """
+Is seventy-four, lives with whoever runs the server, and keeps every phone at the
+largest letters its settings offer, in bold. Was sent an address and an account."""
+wants = "To ask for a movie, and to read when it will be there without glasses."
+does_not_know = [
+  "what Radarr is, or that anything but Seerr exists",
+  "that other people see more than three lines at a time",
+  "that a word ending in dots goes on",
+]
+holds = [
+  "the address they were sent: {host}:25055",
+  "their email: {CUPOLA_TESTLAB_SEERR_REQUESTER_EMAIL}",
+  "their password: {CUPOLA_TESTLAB_SEERR_REQUESTER_PASSWORD}",
+]
+verified_by = """
+Seerr holds exactly one new request, in their name and pending. On every page they
+passed no word was broken or cut where it told them something, no line sat on
+another, and each button could be read whole and reached."""

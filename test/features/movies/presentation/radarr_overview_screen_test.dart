@@ -81,7 +81,7 @@ void main() {
       await _pump(tester, service: _scripted(), version: null);
 
       expect(
-        find.semantics.byLabel('Radarr, radarr.local:7878, —, Did not answer'),
+        find.semantics.byLabel('Radarr, radarr.local:7878, Did not answer'),
         findsOneWidget,
       );
     },

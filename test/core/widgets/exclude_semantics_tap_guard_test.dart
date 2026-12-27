@@ -25,7 +25,6 @@ void main() {
     'lib/features/home/presentation/edit_home_page.dart',
     'lib/features/home/presentation/widgets/continue_watching_module.dart',
     'lib/features/home/presentation/widgets/home_header.dart',
-    'lib/features/home/presentation/widgets/home_module_frame.dart',
     'lib/features/home/presentation/widgets/home_module_parts.dart',
     'lib/features/import/presentation/blocked_import_parts.dart',
     'lib/features/media/presentation/media_manage_parts.dart',

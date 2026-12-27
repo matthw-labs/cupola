@@ -5,13 +5,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
 
+import '../test_helpers/android_text_scaler.dart';
+
 /// Builds a context carrying [scale] as the reading size.
-Future<BuildContext> _contextAt(WidgetTester tester, double scale) async {
+Future<BuildContext> _contextAt(
+  WidgetTester tester,
+  double scale, {
+  TextScaler? scaler,
+}) async {
   late BuildContext captured;
   await tester.pumpWidget(
     MaterialApp(
       home: MediaQuery(
-        data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+        data: MediaQueryData(textScaler: scaler ?? TextScaler.linear(scale)),
         child: Builder(
           builder: (context) {
             captured = context;
@@ -72,6 +78,29 @@ void main() {
         176,
       );
     });
+
+    // Android 14 and later: small text grows more than large, and a block's own
+    // height is no text's size. Asked as if it were, the scaler said a 41pt
+    // block does not grow at all on the first steps, and every card of figures
+    // cut its label.
+    for (final step in [1.15, 1.3, 1.5, 1.8, 2.0]) {
+      testWidgets('grows as much as its lines do, on Android at $step', (
+        tester,
+      ) async {
+        final scaler = AndroidTextScaler(step);
+        final context = await _contextAt(tester, 1, scaler: scaler);
+        final box = TextScaleMetrics.boxHeight(
+          context,
+          base: 41,
+          textHeight: 41,
+        );
+        // A 24pt figure over a 13pt label, as they are drawn in it.
+        final drawn = TextScaleMetrics.clampedScalerOf(context);
+        final grown = (drawn.scale(24) + drawn.scale(13)) / (24 + 13);
+        expect(box, greaterThanOrEqualTo(41 * grown));
+        expect(box, greaterThan(41));
+      });
+    }
   });
 
   group('TextScaleMetrics.aspectRatio', () {

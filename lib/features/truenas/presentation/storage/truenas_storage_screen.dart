@@ -14,6 +14,7 @@ import 'package:cupola/core/widgets/app_card.dart';
 import 'package:cupola/core/widgets/app_empty_state.dart';
 import 'package:cupola/core/widgets/pressable_scale.dart';
 import 'package:cupola/features/qbittorrent/domain/models/parse_utils.dart';
+import 'package:cupola/features/services/domain/services_semantics.dart';
 import 'package:cupola/features/truenas/domain/models/pool.dart';
 import 'package:cupola/features/truenas/presentation/storage/truenas_storage_providers.dart';
 import 'package:cupola/features/truenas/presentation/widgets/truenas_async_body.dart';
@@ -80,8 +81,23 @@ class _PoolCard extends StatelessWidget {
         // the secondary ink.
         : colorScheme.onSurfaceVariant;
 
+    final room = used == null
+        ? null
+        : '${formatPercent(used * 100)} used'
+              '${pool.sizeBytes != null ? '\u00A0· ${formatSize(pool.allocatedBytes ?? 0)} / ${formatSize(pool.sizeBytes!)}' : ''}';
+
     return PressableScale(
       onTap: () => context.push(ServiceRoutes.truenasPool(pool.name)),
+      semanticLabel: joinSpokenParts([
+        pool.name,
+        pool.stateWord,
+        if (used != null) '${spokenPercent(used * 100)} used',
+        if (used != null && pool.sizeBytes != null)
+          '${formatSize(pool.allocatedBytes ?? 0)} of '
+              '${formatSize(pool.sizeBytes!)}',
+      ]),
+      semanticHint: 'opens the pool',
+      excludeChildSemantics: true,
       child: AppCard.surfaceOutlined(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -118,7 +134,7 @@ class _PoolCard extends StatelessWidget {
                 ),
               ],
             ),
-            if (used != null) ...[
+            if (room != null) ...[
               const SizedBox(height: AppSpacing.m),
               ClipRSuperellipse(
                 borderRadius: BorderRadius.circular(AppRadius.hair),
@@ -131,8 +147,7 @@ class _PoolCard extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                '${formatPercent(used * 100)} used'
-                '${pool.sizeBytes != null ? '\u00A0· ${formatSize(pool.allocatedBytes ?? 0)} / ${formatSize(pool.sizeBytes!)}' : ''}',
+                room,
                 style: theme.textTheme.labelSmall!.tabular.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),

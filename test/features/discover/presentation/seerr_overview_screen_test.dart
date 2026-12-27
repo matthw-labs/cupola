@@ -82,7 +82,7 @@ void main() {
       await _pump(tester, service: _scripted(), version: null);
 
       expect(
-        find.semantics.byLabel('Seerr, seerr.local:5055, —, Did not answer'),
+        find.semantics.byLabel('Seerr, seerr.local:5055, Did not answer'),
         findsOneWidget,
       );
     },
