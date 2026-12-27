@@ -79,7 +79,7 @@ void main() {
       expect(tabs.keys, unorderedEquals(tabsFor(service)!));
       for (final MapEntry(key: tab, value: line) in tabs.entries) {
         await app.go('${ServiceRoutes.forService(service)}/${tab.segment}');
-        await app.reach(line);
+        await app.surface.reach(line);
         for (final wrong in ['Could not', "didn't answer", 'Unauthorized']) {
           expect(
             app.surface.drawsPart(wrong),
@@ -194,22 +194,6 @@ class _Homelab {
   Future<void> go(String location) async {
     container.read(routerProvider).go(location);
     await settle(tester, const Duration(seconds: 2));
-  }
-
-  /// Waits for [line], and goes down the page for it when it is further.
-  Future<void> reach(String line) async {
-    for (var i = 0; i < 12; i++) {
-      if (surface.drawsPart(line)) return;
-      if (i > 2) {
-        await tester.drag(
-          find.byType(Scrollable).last,
-          const Offset(0, -350),
-          warnIfMissed: false,
-        );
-      }
-      await settle(tester, const Duration(milliseconds: 700));
-    }
-    fail('no "$line"; the surface drew: ${surface.texts().join(' | ')}');
   }
 
   /// Taps the control that reads [label], once it is there.

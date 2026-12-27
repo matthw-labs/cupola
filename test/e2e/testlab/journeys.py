@@ -123,7 +123,7 @@ def flutter_test(
         *(["--dart-define=CUPOLA_TESTLAB_PLAYED=true"] if played else []),
         *(["--plain-name", plain_name] if plain_name else []),
     ]
-    with app_config.keeping_generated_files():
+    with app_config.keeping_generated_files(), app_config.keeping_no_build():
         return subprocess.run(
             command, cwd=testlab.REPO_ROOT, env=environment
         ).returncode

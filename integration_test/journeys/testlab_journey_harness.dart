@@ -952,6 +952,24 @@ class LabSurface {
     fail(reason ?? 'The surface never drew what the journey waited for.');
   }
 
+  /// Waits for a line that holds [fragment], and goes down the page for it.
+  ///
+  /// The finger goes to the middle of the page: the last scrollable of the
+  /// tree, or the first, can be a strip that only moves sideways.
+  Future<void> reach(String fragment) async {
+    for (var i = 0; i < 14; i++) {
+      if (drawsPart(fragment)) return;
+      if (i > 2) {
+        await _tester.dragFrom(
+          _tester.getCenter(find.byType(cupola.CupolaApp)),
+          const Offset(0, -350),
+        );
+      }
+      await settle(_tester, const Duration(milliseconds: 700));
+    }
+    fail('no "$fragment". The surface drew: ${texts().join(' | ')}');
+  }
+
   Future<bool> _until(
     Finder finder,
     Duration timeout, {

@@ -107,7 +107,15 @@ void main() {
     await tester.enterText(editor, block);
     await settle(tester, const Duration(milliseconds: 500));
 
+    // Below the keyboard of a phone that shows one, and not built until then.
     final save = find.text('Save changes…');
+    await tester.scrollUntilVisible(
+      save,
+      120,
+      scrollable: find
+          .ancestor(of: editor, matching: find.byType(Scrollable))
+          .first,
+    );
     await tester.ensureVisible(save);
     await settle(tester, const Duration(milliseconds: 300));
     await tester.tap(save);

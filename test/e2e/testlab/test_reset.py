@@ -5,8 +5,10 @@ Run with the others by `test/tool/testlab_address_guard_test.dart`.
 
 from __future__ import annotations
 
+import contextlib
 import os
 import socket
+import sqlite3
 import subprocess
 import tempfile
 import unittest
@@ -86,6 +88,27 @@ class Reset(unittest.TestCase):
         os.chdir(before)
         testlab.reset()
         self.assertEqual([path.name for path in self.state.iterdir()], ["seeded"])
+
+    def test_an_old_snapshot_sends_no_arr_to_its_catalogue(self) -> None:
+        folder = testlab.SNAPSHOT_ROOT / "golden" / "radarr-4k"
+        folder.mkdir()
+        with contextlib.closing(sqlite3.connect(folder / "radarr.db")) as db, db:
+            db.execute("CREATE TABLE ScheduledTasks (TypeName, LastExecution)")
+            db.executemany(
+                "INSERT INTO ScheduledTasks VALUES (?, '2026-12-24')",
+                [
+                    ("NzbDrone.Core.Movies.Commands.RefreshMovieCommand",),
+                    ("NzbDrone.Core.Download.RefreshMonitoredDownloadsCommand",),
+                ],
+            )
+        testlab.reset()
+        restored = self.state / "radarr-4k" / "radarr.db"
+        with contextlib.closing(sqlite3.connect(restored)) as db:
+            last = [row[0][:4] for row in db.execute(
+                "SELECT LastExecution FROM ScheduledTasks ORDER BY rowid"
+            )]
+        # The library waits for good; the queue is still read every minute.
+        self.assertEqual(last, ["2099", "2026"])
 
     def test_a_disk_that_stays_is_said_and_the_lab_comes_back(self) -> None:
         self.refused = True

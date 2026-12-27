@@ -41,7 +41,7 @@ const _drawn = <ServiceKey, Map<ServiceTab, String>>{
     ServiceTab.calendar: 'Nothing until',
     ServiceTab.queue: 'x265-HOARD',
     ServiceTab.wanted: 'Missing',
-    ServiceTab.history: 'Today',
+    ServiceTab.history: 'Imported',
   },
   ServiceKey.sonarr: {
     ServiceTab.overview: '12 imports failed',
@@ -49,7 +49,7 @@ const _drawn = <ServiceKey, Map<ServiceTab, String>>{
     ServiceTab.calendar: 'Tonight with Somebody',
     ServiceTab.queue: 'x265-HOARD',
     ServiceTab.wanted: ' episodes',
-    ServiceTab.history: 'Today',
+    ServiceTab.history: 'Imported',
   },
   ServiceKey.qbittorrent: {
     ServiceTab.overview: '454 torrents',
@@ -109,7 +109,7 @@ void main() {
       await app.go(ServiceRoutes.sonarrSeries(endless.id));
       await app.surface.seePart('終わらない航海');
     });
-    await app.reach('Part 1');
+    await app.surface.reach('Part 1');
   });
 
   testWidgets('what needs a hand is the same number everywhere', (
@@ -176,20 +176,6 @@ class _Hoard {
   final WidgetTester tester;
   final ProviderContainer container;
   final LabSurface surface;
-
-  /// Goes down the page until it draws [line].
-  Future<void> reach(String line) async {
-    for (var i = 0; i < 12; i++) {
-      if (surface.drawsPart(line)) return;
-      await tester.drag(
-        find.byType(Scrollable).last,
-        const Offset(0, -350),
-        warnIfMissed: false,
-      );
-      await settle(tester, const Duration(milliseconds: 700));
-    }
-    fail('no "$line"; the surface drew: ${surface.texts().join(' | ')}');
-  }
 
   Future<void> go(String location) async {
     container.read(routerProvider).go(location);

@@ -60,6 +60,7 @@ import json
 import os
 import shutil
 import subprocess
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -902,6 +903,29 @@ def keeping_generated_files():
             )
         for path in absent:
             shutil.rmtree(testlab.REPO_ROOT / path, ignore_errors=True)
+
+
+@contextlib.contextmanager
+def keeping_no_build():
+    """Take away what a run's builds leave in Flutter's own cache.
+
+    Flutter keeps every build it was asked for, and no run ever asks for another
+    one's (its lease is among the defines): 150 MB a journey, for good. A
+    hundred of them filled the disk.
+
+    A run that was stopped cannot tidy up, so what nobody touched for a day goes
+    first. Whatever else was built here is built again when it is wanted.
+    """
+    cache = testlab.REPO_ROOT / ".dart_tool" / "flutter_build"
+    for build in cache.glob("*"):
+        if time.time() - build.stat().st_mtime > 24 * 60 * 60:
+            shutil.rmtree(build, ignore_errors=True)
+    before = set(cache.glob("*"))
+    try:
+        yield
+    finally:
+        for build in set(cache.glob("*")) - before:
+            shutil.rmtree(build, ignore_errors=True)
 
 
 def identity_environment(entitlements: str) -> dict[str, str]:

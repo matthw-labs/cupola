@@ -30,6 +30,7 @@ import os
 import re
 import shutil
 import signal
+import sqlite3
 import stat
 import subprocess
 import sys
@@ -739,6 +740,28 @@ def snapshot(name: str, force: bool = False) -> dict[str, Any]:
     }
 
 
+#: The services that keep their library in step with a catalogue on the internet.
+CATALOGUED = ("radarr", "sonarr", "lidarr", "readarr")
+
+
+def still_catalogues() -> None:
+    """Keep the arrs from asking their catalogues the moment they start.
+
+    Each of them refreshes its whole library once a day, so a snapshot older than
+    that sent all four to the internet at every reset, in the first minute of
+    every run, for answers the snapshot does not hold. As far as they know they
+    have just done it, for good. A refresh that is asked for by name still runs.
+    """
+    for service in CATALOGUED:
+        for path in STATE_ROOT.glob(f"*/{service}.db"):
+            with contextlib.closing(sqlite3.connect(path)) as library, library:
+                library.execute(
+                    "UPDATE ScheduledTasks SET LastExecution = "
+                    "'2099-01-01 00:00:00Z' WHERE TypeName LIKE '%.Refresh%' "
+                    "AND TypeName NOT LIKE '%.RefreshMonitoredDownloads%'"
+                )
+
+
 def empty_dockge_disk() -> None:
     """Throw away the disk of Dockge's own Docker, once the containers are down.
 
@@ -837,6 +860,7 @@ def reset(name: str = "golden", *, leave_down: bool = False) -> dict[str, Any]:
 
     shutil.rmtree(backup, ignore_errors=True)
     try:
+        still_catalogues()
         empty_dockge_disk()
     finally:
         if not leave_down:
