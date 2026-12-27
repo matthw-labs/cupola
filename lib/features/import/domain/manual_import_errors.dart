@@ -5,6 +5,26 @@ import 'package:cupola/features/import/domain/manual_import_models.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
+/// [mapImportError] for the import itself, sent and never answered.
+///
+/// It may have started, and the scan [mapImportError] would blame is over: a
+/// narrower folder helps nobody. The arrs list what they are running, and what
+/// they just ran, under System → Tasks; Activity → Queue holds downloads.
+String mapImportSendError(Object error, ServiceKey service) {
+  if (error is DioException && _ranOutOfTime(error)) {
+    final title = service.title;
+    return '$title did not answer in time, so we cannot say whether the import '
+        'started. Look in $title → System → Tasks, then import again if it is '
+        'not there.';
+  }
+  return mapImportError(error, service);
+}
+
+/// The request left, and the answer did not come in the time it had.
+bool _ranOutOfTime(DioException error) =>
+    error.type == DioExceptionType.receiveTimeout ||
+    error.type == DioExceptionType.sendTimeout;
+
 /// A manual-import failure in the words a person acts on.
 ///
 /// Two failures keep the import's own hint, because only the import knows it:

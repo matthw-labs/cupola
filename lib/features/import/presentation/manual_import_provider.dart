@@ -1551,7 +1551,7 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
     } catch (error) {
       state = state.copyWith(
         isSubmitting: false,
-        error: mapImportError(error, service),
+        error: mapImportSendError(error, service),
       );
       return null;
     }
@@ -1636,7 +1636,7 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
     } catch (error) {
       state = state.copyWith(
         isSubmitting: false,
-        error: mapImportError(error, service),
+        error: mapImportSendError(error, service),
       );
       return null;
     }
