@@ -296,7 +296,8 @@ judged is behind `verify`, for a second reader with the keys: who plays is not
 who judges. Give the house back at the end.
 
 `NEW` is the profile of an app nobody has opened yet, in any house. A card with
-`phone = "android"` is played on the emulator below.
+`phone = "android"` is played on the emulator below, and one with `settings` on a
+phone set up the way they need it.
 
 ## The Android phone
 
@@ -321,6 +322,35 @@ The simulator reads this machine's disk and the emulator does not. A run copies
 the lab's credentials and worlds onto it, and takes them away with the app when
 it ends. An emulator's loopback is its own too, so it needs the lab on the
 server: with `--local` the command refuses.
+
+## A phone set up to be read
+
+Some people never see the app at the size it was drawn. The phones can be set the
+way theirs are, larger and bolder text, more contrast, less motion, and on
+Android TalkBack:
+
+~~~bash
+python3 test/e2e/testlab/phone_settings.py --on android large-text bold-text
+python3 test/e2e/testlab/phone_settings.py --on android                # as it comes
+python3 test/e2e/testlab/testlab.py journeys accessibility --on android \
+    --set large-text --set bold-text
+python3 test/e2e/testlab/testlab.py persona enter large-print
+python3 test/e2e/testlab/testlab.py persona enter listener
+python3 test/e2e/testlab/talkback.py next                              # and press, look
+~~~
+
+They are the phone's settings, so any journey can run under them (`--set`), and
+the phone is put back when it ends. `accessibility` is the one written for it: it
+goes down every page of the big house and says, in one list, what overflows, what
+can be tapped and has no name or no room for a finger, and what a screen reader
+would say as a sign or say twice. Run it on both phones. Android grows small text
+more than large and iOS grows both alike, so a box can hold on one and not on the
+other (`test/test_helpers/android_text_scaler.dart` is Android's scale for a
+widget test).
+
+The simulator has no VoiceOver: whoever listens is on Android. `talkback.py` is
+their finger, and what TalkBack said is written at the foot of the picture
+`talkback.py look` takes.
 
 ## The forge spike
 

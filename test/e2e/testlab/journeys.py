@@ -32,6 +32,7 @@ from pathlib import Path
 import android_emulator
 import app_config
 import houses
+import phone_settings
 import lab_place
 import remote
 import testlab
@@ -254,10 +255,14 @@ def run_e2e(arguments: argparse.Namespace, lab: remote.Remote | None) -> int:
 def run(arguments: argparse.Namespace, lab: remote.Remote | None) -> int:
     chosen = _chosen(arguments.names, names(), "journey")
     device = app_config.testlab_phone(arguments.phone, arguments.udid)
-    with _holding(lab, "journeys"):
-        return flutter_test(
-            [FOLDER / f"{name}{SUFFIX}" for name in chosen],
-            device,
-            place(lab),
-            arguments.plain_name,
-        )
+    phone_settings.put(device, tuple(arguments.settings))
+    try:
+        with _holding(lab, "journeys"):
+            return flutter_test(
+                [FOLDER / f"{name}{SUFFIX}" for name in chosen],
+                device,
+                place(lab),
+                arguments.plain_name,
+            )
+    finally:
+        phone_settings.put(device)

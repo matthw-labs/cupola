@@ -1,0 +1,26 @@
+title = "The one who listens"
+house = "big"
+profile = "P1"
+phone = "android"
+settings = ["spoken", "still"]
+lives = """
+Has not seen a screen for ten years, and runs the household's servers from a
+phone that speaks. Goes through a page one thing at a time, and leaves it as
+soon as the first words of a line are not the ones that matter."""
+wants = """
+To hear what needs a hand today, to answer the request that has waited longest,
+and to know that it was taken."""
+does_not_know = [
+  "what is on the screen: only what the phone says of it",
+  "that a colour, a dot or a picture is there at all",
+]
+holds = [
+  "every key and password: they are already in the app",
+  "their fingers, which are testlab's talkback.py: next, previous, press",
+  "what the phone said, written at the foot of the picture talkback.py look makes",
+]
+verified_by = """
+Seerr holds the oldest pending request approved, by the operator, and no other
+answered. Everything on the way was reached by going on and pressing, never by a
+tap on a place: each stop said what it was before how it was, once, with no sign
+spelled out and no button without a name, and the answer was spoken when it came."""

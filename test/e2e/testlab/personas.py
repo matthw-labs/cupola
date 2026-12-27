@@ -41,6 +41,9 @@ class Persona:
     verified_by: str
     #: What they hold it on: the testlab's simulator, or its emulator.
     phone: str = "iphone"
+    #: How the phone is set up for them (`phone_settings.py`): as it comes, if
+    #: nothing is said.
+    settings: tuple[str, ...] = ()
     #: Commands of the lab that bring the house to where the day starts.
     before: tuple[tuple[str, ...], ...] = ()
 
@@ -83,6 +86,7 @@ def load(name: str) -> Persona:
         name=name,
         does_not_know=tuple(card.pop("does_not_know")),
         holds=tuple(card.pop("holds")),
+        settings=tuple(card.pop("settings", [])),
         before=tuple(tuple(command) for command in card.pop("before", [])),
         verified_by=_wrapped(card.pop("verified_by")),
         **card,
