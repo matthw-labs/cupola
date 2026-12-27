@@ -4,6 +4,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
+import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/string_utils.dart';
@@ -117,7 +118,7 @@ class ProwlarrIndexerTile extends StatelessWidget {
                   style: Theme.of(
                     context,
                   ).textTheme.titleSmall!.weight(FontWeight.w600),
-                  maxLines: 1,
+                  maxLines: TextScaleMetrics.linesFor(context),
                   overflow: TextOverflow.ellipsis,
                 ),
                 if (subtitleParts.isNotEmpty)
@@ -126,7 +127,7 @@ class ProwlarrIndexerTile extends StatelessWidget {
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),
-                    maxLines: 1,
+                    maxLines: TextScaleMetrics.linesFor(context),
                     overflow: TextOverflow.ellipsis,
                   ),
                 if (tagLabels.isNotEmpty)
@@ -137,7 +138,7 @@ class ProwlarrIndexerTile extends StatelessWidget {
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
-                      maxLines: 1,
+                      maxLines: TextScaleMetrics.linesFor(context),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),

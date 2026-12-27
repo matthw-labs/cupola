@@ -20,6 +20,7 @@ import 'package:cupola/features/media/presentation/media_parts.dart';
 import 'package:cupola/features/services/domain/service_tab.dart';
 import 'package:cupola/features/services/presentation/service_room_light.dart';
 import 'package:cupola/features/services/presentation/widgets/instance_lens_badge.dart';
+import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 /// The band every service screen lives under: the back plate, the service's
@@ -163,9 +164,15 @@ class _ServiceDashboardAppBar extends ConsumerWidget {
 
   const _ServiceDashboardAppBar({required this.service, this.trailingAction});
 
+  /// The smallest the name is drawn beside a badge, as a share of its size.
+  static const double _leastName = 0.8;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final room = CupolaRoom.of(context);
+    // On one line, so its words are one: a break between them would cut it.
+    final name = service.shortTitle.replaceAll(' ', '\u00A0');
+    final badged = ref.watch(hasMultipleInstancesProvider(service));
 
     // The room's identity, as a service room heads itself: the back plate,
     // the service's mark in its tile and its name in the room's face. The
@@ -202,19 +209,36 @@ class _ServiceDashboardAppBar extends ConsumerWidget {
             // connection you are reading is the part that has to stay legible,
             // and it is the shorter string anyway. The name and badge share
             // one Expanded, so the name is the only flexible child of its own
-            // row, and the trailing action sits on the gutter.
+            // row, and the trailing action sits on the gutter. It gives way
+            // whole: a little smaller before it is cut (`qBittorre…`), and
+            // beside a badge that leaves it no room for even that it is not
+            // drawn, since `R…` says less than the mark and the badge do.
             Expanded(
               child: Row(
                 children: [
                   Flexible(
-                    child: Text(
-                      service.shortTitle,
-                      key: ValueKey('service-home-title-${service.routeParam}'),
-                      style: AppType.feature.copyWith(color: room.ink),
-                      textScaler: TextScaleMetrics.displayScalerOf(context),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      softWrap: false,
+                    child: LayoutBuilder(
+                      builder: (context, box) {
+                        final least =
+                            TextScaleMetrics.widestWord(name, AppType.feature) *
+                            _leastName;
+                        return FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            badged && least > box.maxWidth ? '' : name,
+                            key: ValueKey(
+                              'service-home-title-${service.routeParam}',
+                            ),
+                            style: AppType.feature.copyWith(color: room.ink),
+                            textScaler: TextScaleMetrics.displayScalerOf(
+                              context,
+                            ),
+                            maxLines: 1,
+                            softWrap: false,
+                          ),
+                        );
+                      },
                     ),
                   ),
                   InstanceLensBadge(service: service),

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 /// Helpers for laying out fixed-size boxes that contain scalable text.
@@ -70,18 +72,21 @@ class TextScaleMetrics {
     final size = style?.fontSize ?? 14;
     var factor = scaler.scale(size) / size;
     if (factor <= 1) return scaler;
-    var widest = 0.0;
-    for (final word in text.split(_space)) {
-      if (word.isEmpty) continue;
-      final painter = TextPainter(
-        text: TextSpan(text: word, style: style),
-        textDirection: TextDirection.ltr,
-        maxLines: 1,
-      )..layout();
-      if (painter.width > widest) widest = painter.width;
-      painter.dispose();
+    final widest = widestWord(text, style);
+    if (widest * factor > width) {
+      factor = width / widest;
+      // The tracking does not grow with the letters, so a tight display style
+      // comes out a little wider than its share: measured, not divided.
+      while (factor > 1 &&
+          widestWord(
+                text,
+                style,
+                scaler: scaler.clamp(maxScaleFactor: factor),
+              ) >
+              width) {
+        factor -= 0.01;
+      }
     }
-    if (widest * factor > width) factor = width / widest;
     if (maxLines != null) {
       // Down in small steps until the words take no more lines than given.
       while (factor > 1 && _lines(text, style, width, factor) > maxLines) {
@@ -89,6 +94,30 @@ class TextScaleMetrics {
       }
     }
     return scaler.clamp(maxScaleFactor: factor < 1 ? 1 : factor);
+  }
+
+  /// How wide the longest word of [text] is in [style] at [scaler]: the least a
+  /// line can be without a word broken inside it. A hyphen is no break unless
+  /// [atHyphens] says that `pubsub- / player` will do.
+  static double widestWord(
+    String text,
+    TextStyle? style, {
+    TextScaler scaler = TextScaler.noScaling,
+    bool atHyphens = false,
+  }) {
+    var widest = 0.0;
+    for (final word in text.split(atHyphens ? _spaceOrHyphen : _space)) {
+      if (word.isEmpty) continue;
+      final painter = TextPainter(
+        text: TextSpan(text: word, style: style),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      if (painter.width > widest) widest = painter.width;
+      painter.dispose();
+    }
+    return widest;
   }
 
   static int _lines(String text, TextStyle? style, double width, double f) {
@@ -102,7 +131,9 @@ class TextScaleMetrics {
     return lines;
   }
 
-  static final _space = RegExp(r'\s+');
+  /// Where a line may break: not at a no-break space.
+  static final _space = RegExp(r'[^\S\u00A0]+');
+  static final _spaceOrHyphen = RegExp(r'[^\S\u00A0]+|(?<=-)');
 
   /// Height for a box whose [base] height includes [textHeight] worth of text at
   /// the default reading size.
@@ -120,11 +151,32 @@ class TextScaleMetrics {
     required double textHeight,
     double maxScaleFactor = defaultMaxScaleFactor,
   }) {
-    final scaler = clampedScalerOf(context, maxScaleFactor: maxScaleFactor);
-    final grown = scaler.scale(textHeight);
-    final delta = grown - textHeight;
+    final delta =
+        textHeight * (growthOf(context, maxScaleFactor: maxScaleFactor) - 1);
     return delta > 0 ? base + delta : base;
   }
+
+  /// How many times taller a compact label is than at the default reading size.
+  ///
+  /// It is asked of the sizes labels are set in, never of a block's own height:
+  /// from Android 14 on small text grows more than large, and a scaler asked
+  /// about a 41pt letter, when what is there is a figure over a 13pt line,
+  /// answers that nothing grows. The two sizes are the ones that grow most, one
+  /// on the first steps of Android's slider and one on the last.
+  static double growthOf(
+    BuildContext context, {
+    double maxScaleFactor = defaultMaxScaleFactor,
+  }) {
+    final scaler = clampedScalerOf(context, maxScaleFactor: maxScaleFactor);
+    return math.max(scaler.scale(12) / 12, scaler.scale(14) / 14);
+  }
+
+  /// The lines a row's text may take: [atDefault] at the size it comes in, and
+  /// as many as it needs, up to four, once text is larger. One line is a choice
+  /// made at the default size, where it holds; past it the same line cuts what
+  /// it was there to say.
+  static int linesFor(BuildContext context, {int atDefault = 1}) =>
+      growthOf(context) > 1 ? math.max(atDefault, 4) : atDefault;
 
   /// Share of a grid cell's height that is text, used by [aspectRatio].
   ///
@@ -143,9 +195,7 @@ class TextScaleMetrics {
     required double base,
     double maxScaleFactor = defaultMaxScaleFactor,
   }) {
-    final scaler = clampedScalerOf(context, maxScaleFactor: maxScaleFactor);
-    // Growth of one body line, relative to its unscaled size.
-    final growth = scaler.scale(14.0) / 14.0;
+    final growth = growthOf(context, maxScaleFactor: maxScaleFactor);
     if (growth <= 1) return base;
     return base / (1 + ((growth - 1) * _textShareOfCell));
   }

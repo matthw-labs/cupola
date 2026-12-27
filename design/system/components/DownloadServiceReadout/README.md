@@ -2,7 +2,7 @@
 
 Rendered from `lib/core/widgets/download_service_readout.dart` by `test/design_catalog/download_service_readout_catalog_test.dart`.
 
-The download services lead with a download rate. Torrent rooms pair it with the upload rate. Usenet rooms pair it with the size left in the queue. One line under the figures carries activity from that service's own sources.
+The download services lead with a download rate. Torrent rooms pair it with the upload rate. Usenet rooms pair it with the size left in the queue. One line under the figures carries activity from that service's own sources. A figure keeps the display ceiling and its unit the reading size, so the units of the two are one size.
 
 While the figures load, the labels and the card stay in place. An unavailable rate or size reads `—`. The queue can keep its last known sample, with its age and without old estimates.
 

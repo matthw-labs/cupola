@@ -140,9 +140,8 @@ class MediaChildTile extends StatelessWidget {
             ExcludeSemantics(
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  minWidth: TextScaleMetrics.clampedScalerOf(
-                    context,
-                  ).scale(_ordinalBaseWidth),
+                  minWidth:
+                      _ordinalBaseWidth * TextScaleMetrics.growthOf(context),
                 ),
                 child: Text(
                   ordinal!,

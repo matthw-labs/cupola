@@ -52,6 +52,10 @@
 - **Setting up on a small phone.** With no API key typed, *Test connection* seemed to do
   nothing: the answer was hidden under the buttons. It now asks for the key at its field,
   and the first page no longer cuts its sentence short.
+- **Larger text on Android** no longer loses the last line under a picture. From the
+  second step up of the phone's font size, the year under a poster and the part an actor
+  plays were cut. At the largest sizes a page's title, a person's address and the lines
+  that explain a setting are whole too.
 - **NZBGet takes your .nzb files.** A file added from the phone reached it unreadable, and
   an indexer's API link was queued under a name NZBGet ignores. Both are added now.
 - **Downloads no title claims** are in Radarr's, Lidarr's and Readarr's queue, as they

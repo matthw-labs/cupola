@@ -21,10 +21,19 @@ class ScreenTitle extends StatelessWidget {
         Flexible(
           child: Semantics(
             header: true,
-            child: Text(
-              text,
-              textScaler: TextScaleMetrics.displayScalerOf(context),
-              style: AppType.screen.copyWith(color: room.ink),
+            child: LayoutBuilder(
+              builder: (context, box) => Text(
+                text,
+                // Beside a control on a narrow phone it grows as far as its
+                // words stay whole: `Discove / r` is what a grown one read.
+                textScaler: TextScaleMetrics.wholeWordScaler(
+                  TextScaleMetrics.displayScalerOf(context),
+                  text: text,
+                  style: AppType.screen,
+                  width: box.maxWidth,
+                ),
+                style: AppType.screen.copyWith(color: room.ink),
+              ),
             ),
           ),
         ),

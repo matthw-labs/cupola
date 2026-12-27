@@ -75,9 +75,13 @@ class _ProviderRow extends StatelessWidget {
                     children: [
                       _Logo(path: entry.logoPath),
                       const SizedBox(width: AppSpacing.xs),
-                      Text(
-                        entry.name,
-                        style: AppType.meta.copyWith(color: room.inkSecondary),
+                      Flexible(
+                        child: Text(
+                          entry.name,
+                          style: AppType.meta.copyWith(
+                            color: room.inkSecondary,
+                          ),
+                        ),
                       ),
                     ],
                   ),

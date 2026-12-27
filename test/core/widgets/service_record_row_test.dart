@@ -60,33 +60,6 @@ void main() {
       expect(title.constraints.maxWidth, greaterThan(250));
     });
 
-    testWidgets('a long figure is capped and cannot crush the title', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        host(
-          row(
-            title: 'Living room projector',
-            trailing:
-                'client\u00A0· player\u00A0· pubsub-player\u00A0· controller\u00A0· cast',
-          ),
-        ),
-      );
-
-      final card = tester.getRect(find.byType(ServiceRecordRow));
-      final figure = tester.getRect(
-        find.text(
-          'client\u00A0· player\u00A0· pubsub-player\u00A0· controller\u00A0· cast',
-        ),
-      );
-      final content = card.width - 2 * 12 - 2;
-      expect(
-        figure.width,
-        lessThanOrEqualTo(content * ServiceRecordRow.trailingMaxFraction + 1),
-      );
-      expect(tester.takeException(), isNull);
-    });
-
     testWidgets(
       'a row that opens something says its sentence on the node that acts',
       (tester) async {

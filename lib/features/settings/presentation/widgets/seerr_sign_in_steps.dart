@@ -430,7 +430,8 @@ class SeerrSignInPrimary extends StatelessWidget {
       visualDensity: VisualDensity.standard,
       minimumSize: const Size(64, 44),
     ),
-    child: Text(label),
+    // Centred on both lines, when larger text needs two.
+    child: Text(label, textAlign: TextAlign.center),
   );
 }
 
