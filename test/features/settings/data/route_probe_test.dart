@@ -175,6 +175,69 @@ void main() {
     expect(probe.recheckArmed, isFalse);
   });
 
+  group('a second look at home', () {
+    /// A started probe whose first round found it away.
+    Future<(ProviderContainer, RouteProbe)> foundAway(
+      WidgetTester tester,
+    ) async {
+      knocks.answering.add('https://radarr.example.com');
+      final c = await container();
+      final probe = c.read(routeProbeProvider);
+      await tester.pump();
+      expect(routeOf(c, 'radarr'), ConnectionRoute.away);
+      knocks.asked.clear();
+      return (c, probe);
+    }
+
+    testWidgets('brings back a connection whose home was only slow', (
+      tester,
+    ) async {
+      final (c, probe) = await foundAway(tester);
+      knocks.answering.add('http://192.168.1.20:7878');
+
+      await tester.pump(awaySecondLookDelay);
+
+      expect(routeOf(c, 'radarr'), isNull, reason: 'home is the default');
+      expect(probe.recheckArmed, isFalse);
+      c.dispose();
+    });
+
+    testWidgets('is one: truly away, home then waits for the recheck', (
+      tester,
+    ) async {
+      final (c, _) = await foundAway(tester);
+      await tester.pump(awaySecondLookDelay);
+      expect(knocks.asked, hasLength(2), reason: 'both addresses, once');
+
+      await tester.pump(const Duration(minutes: 4));
+      expect(knocks.asked, hasLength(2));
+      expect(routeOf(c, 'radarr'), ConnectionRoute.away);
+
+      // The recheck does not ask for a second look of its own.
+      await tester.pump(const Duration(minutes: 1));
+      expect(knocks.asked, hasLength(4));
+      await tester.pump(const Duration(minutes: 1));
+      expect(knocks.asked, hasLength(4));
+      c.dispose();
+    });
+
+    testWidgets('is not taken off screen, and a return takes its own', (
+      tester,
+    ) async {
+      final (c, probe) = await foundAway(tester);
+      probe.onHide();
+      await tester.pump(const Duration(minutes: 1));
+      expect(knocks.asked, isEmpty);
+
+      probe.onResume();
+      await tester.pump();
+      expect(knocks.asked, hasLength(2));
+      await tester.pump(awaySecondLookDelay);
+      expect(knocks.asked, hasLength(4));
+      c.dispose();
+    });
+  });
+
   test('neither answering leaves the route as it was', () async {
     SharedPreferences.setMockInitialValues({'connection_routes': '["radarr"]'});
     final c = await container();
