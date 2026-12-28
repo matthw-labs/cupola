@@ -95,7 +95,7 @@ Future<void> _visit(
 
   final report = FlutterError.onError;
   FlutterError.onError = (details) {
-    if (!_isFlutters(details)) flaw(_said(details));
+    if (!isFluttersFault(details)) flaw(_said(details));
   };
   try {
     final app = await LabApp.asOperator(tester, services: services);
@@ -132,13 +132,6 @@ List<double> _where(WidgetTester tester) => [
     if (state.position.hasPixels && state.position.axis == Axis.vertical)
       state.position.pixels,
 ];
-
-/// Flutter's own fault, for now: while a form comes and goes, 3.50 can lose its
-/// place in the middle of an update of the semantics tree. It is mended after
-/// it (flutter/flutter#195316): with the version that has it, this goes.
-bool _isFlutters(FlutterErrorDetails details) =>
-    details.exceptionAsString().startsWith('Null check operator') &&
-    '${details.stack}'.split('\n').first.contains('_RenderObjectSemantics.');
 
 /// What Flutter complained of, and whose line it was: the widget it names, or
 /// the first of ours on the way there.

@@ -47,16 +47,20 @@ PLAYED = {"JELLYFIN": 8096, "EMBY": 8097, "PLEX": 32400, "TRACEARR": 3010}
 
 @dataclass(frozen=True)
 class Place:
-    """The lab a run talks to: where it answers, and where its secrets are."""
+    """The lab a run talks to: where it answers, at home and away from it, and
+    where its secrets are."""
 
     host: str
+    away_host: str
     state_dir: Path
 
 
 def place(lab: remote.Remote | None) -> Place:
     if lab is None:
-        return Place(houses.CURRENT.app_host, testlab.STATE_ROOT)
-    return Place(lab.host, lab.state_dir)
+        host = houses.CURRENT.app_host
+        away = host if houses.CURRENT.small else lab_place.AWAY_HOST
+        return Place(host, away, testlab.STATE_ROOT)
+    return Place(lab.host, lab.away_host, lab.state_dir)
 
 
 def names() -> list[str]:
@@ -110,19 +114,19 @@ def flutter_test(
         with android_emulator.holding(where.state_dir, device) as state:
             try:
                 return _flutter_test(
-                    files, device, where.host, state, plain_name, played
+                    files, device, where, state, plain_name, played
                 )
             finally:
                 android_emulator.uninstall(app_config.BUNDLE_ID, device)
     return _flutter_test(
-        files, device, where.host, str(where.state_dir), plain_name, played
+        files, device, where, str(where.state_dir), plain_name, played
     )
 
 
 def _flutter_test(
     files: list[Path],
     device: str,
-    host: str,
+    where: Place,
     state: str,
     plain_name: str,
     played: bool,
@@ -144,7 +148,8 @@ def _flutter_test(
         "--tags",
         "e2e",
         "--run-skipped",
-        f"--dart-define=CUPOLA_TESTLAB_HOST={host}",
+        f"--dart-define=CUPOLA_TESTLAB_HOST={where.host}",
+        f"--dart-define=CUPOLA_TESTLAB_AWAY_HOST={where.away_host}",
         f"--dart-define=CUPOLA_TESTLAB_STATE_DIR={state}",
         f"--dart-define=CUPOLA_TESTLAB_LEASE={remote.held_lease()}",
         f"--dart-define=CUPOLA_TESTLAB_KEYCHAIN_SERVICE={service}",
@@ -246,6 +251,7 @@ def run_e2e(arguments: argparse.Namespace, lab: remote.Remote | None) -> int:
             # One file at a time: they share one lab.
             "--concurrency=1",
             f"--dart-define=CUPOLA_TESTLAB_HOST={where.host}",
+            f"--dart-define=CUPOLA_TESTLAB_AWAY_HOST={where.away_host}",
         ]
         return subprocess.run(
             command, cwd=testlab.REPO_ROOT, env=environment

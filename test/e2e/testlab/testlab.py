@@ -270,6 +270,7 @@ def lab_status() -> dict[str, Any]:
     return {
         "house": HOUSE.name,
         "host": HOUSE.app_host,
+        "awayHost": HOUSE.app_host if HOUSE.small else lab_place.AWAY_HOST,
         "project": PROJECT,
         "stateRoot": str(STATE_ROOT),
         "containers": sorted(
@@ -333,6 +334,20 @@ def proxy_records() -> list[dict[str, Any]]:
     return []
 
 
+def away_services() -> list[str]:
+    """The services the lab also serves away from home, which are P7's."""
+    sys.path.insert(0, str(TESTLAB_DIR))
+    import app_config as app_writer
+
+    return sorted(
+        {
+            instance.service
+            for instance in app_writer.instances_for("P7")
+            if instance.away
+        }
+    )
+
+
 def ensure_proxies() -> None:
     wait_for_toxiproxy()
     existing = {proxy["name"]: proxy for proxy in proxy_records()}
@@ -357,6 +372,12 @@ def ensure_proxies() -> None:
                 "enabled": True,
             },
         )
+    if PROXIES:
+        services = away_services()
+        import faults_lab
+
+        for service in services:
+            faults_lab.ensure_away(service)
     PORTS_FILE.write_text(
         json.dumps(
             {name: spec[2] for name, spec in PROXIES.items()},
@@ -1133,22 +1154,14 @@ def _check_the_big_house(check: Callable[..., None]) -> None:
         check("every proxy exists", False, str(error))
     try:
         sys.path.insert(0, str(TESTLAB_DIR))
-        import app_config as app_writer
         import faults_lab
 
-        # P7 reaches these away from home. Creating the listener is not
+        # P7 reaches these away from home. A listener that exists is not
         # enough: the host must reach each published port, or the profile
         # carries an address no app can use.
-        services = sorted(
-            {
-                instance.service
-                for instance in app_writer.instances_for("P7")
-                if instance.away
-            }
-        )
+        services = away_services()
         unreachable = []
         for service in services:
-            faults_lab.ensure_away(service)
             answered, _ = faults_lab.probe_proxy(
                 service, port=faults_lab.away_port(service)
             )

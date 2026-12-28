@@ -11,19 +11,9 @@ an away address at all: each one is switched off and on again here.
 
 from __future__ import annotations
 
-import app_config
 import faults_lab
 from scenarios.base import Scenario, ScenarioError
-
-
-def away_services() -> list[str]:
-    """The services P7 reaches away from home, once each."""
-    services = {
-        instance.service
-        for instance in app_config.instances_for("P7")
-        if instance.away
-    }
-    return sorted(services)
+from testlab import away_services
 
 
 class AwayHome(Scenario):

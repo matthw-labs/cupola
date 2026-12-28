@@ -128,6 +128,12 @@ class Remote:
         return urllib.parse.urlparse(self.url).hostname or ""
 
     @property
+    def away_host(self) -> str:
+        """The address the app reaches the house at away from home: the same
+        one, on a lab that was given no other."""
+        return str(json.loads(self.call("/status")).get("awayHost") or self.host)
+
+    @property
     def base(self) -> str:
         """The house's own place in the control API."""
         return f"{self.url}/houses/{HOUSE.name}" if HOUSE.small else self.url

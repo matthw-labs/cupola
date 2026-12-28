@@ -267,12 +267,12 @@ void main() {
     expect(radarr.url, 'http://$labHost:27878');
     expect(
       radarr.away?.url,
-      'http://$labHost:27879',
+      'http://$labAwayHost:27879',
       reason: 'the away address is the second listener of the proxy',
     );
     expect(
       reachOf(settings, radarr, ConnectionRoute.away).url,
-      'http://$labHost:27879',
+      'http://$labAwayHost:27879',
     );
     expect(
       reachOf(settings, radarr, ConnectionRoute.home).url,
