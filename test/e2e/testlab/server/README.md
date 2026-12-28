@@ -45,6 +45,29 @@ goes back to.
 `CUPOLA_TESTLAB_HOST`, and `CUPOLA_TESTLAB_AWAY_HOST` for the road away from
 home (a tailnet address, for instance; without it both roads share one).
 
+### The road away, on a tailnet
+
+Give the machine a tag, so that it answers whoever calls it and calls nobody. A
+tag alone does not do that: under the default rule (`"src": ["*"]`) a tagged
+machine still reaches the whole tailnet. In the access controls, define the tag
+and let only people's own devices start a connection:
+
+```json
+"tagOwners": { "tag:testlab": ["autogroup:admin"] },
+"grants": [{ "src": ["autogroup:member"], "dst": ["*"], "ip": ["*"] }]
+```
+
+Machines with another tag need a grant of their own after that. Then, on the lab:
+
+```bash
+sudo tailscale up --hostname=cupola-testlab --advertise-tags=tag:testlab --accept-dns=false
+```
+
+Put the address it was given in `CUPOLA_TESTLAB_AWAY_HOST`, restart the service,
+and run `journeys away`: the app leaves home, reads Radarr on the other road and
+comes back. The app's own phone has to be on the tailnet too (a simulator and an
+emulator use the Mac's).
+
 ## Using it from the Mac
 
 Once per machine, with the control token the build generated:

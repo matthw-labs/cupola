@@ -59,6 +59,7 @@ import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/features/discover/data/seerr_auth_service.dart';
 import 'package:cupola/features/discover/data/seerr_service.dart';
 import 'package:cupola/features/discover/presentation/widgets/search_row.dart';
+import 'package:cupola/features/settings/domain/connection_address.dart';
 import 'package:cupola/features/settings/domain/service_instance.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/data/whats_new_provider.dart';
@@ -130,6 +131,16 @@ class LabEndpoints {
   static String appUrlOf(ServiceKey service) {
     final scheme = service == ServiceKey.truenas ? 'https' : 'http';
     return '$scheme://$labHost:${ports[service]!.proxy}';
+  }
+
+  /// The address the app reaches [service] at away from home: the listener
+  /// right after the fault layer's, which no fault at home touches.
+  static String awayUrlOf(ServiceKey service) {
+    assert(
+      service != ServiceKey.qbittorrent && service != ServiceKey.truenas,
+      'the lab serves ${service.name} away from home on another port or not at all',
+    );
+    return 'http://$labAwayHost:${ports[service]!.proxy + 1}';
   }
 
   /// The address a reading reaches [service] at, straight to the service.
@@ -624,11 +635,16 @@ class LabApp {
   ///
   /// [apiKeys] overrides a service's key for this app, which is how I-15 and
   /// the Unraid read-only copy open the same lab on a key that can only read.
+  ///
+  /// [away] names the services that also have an address away from home, and
+  /// [onlyAway] the ones that have that address and no other.
   static Future<LabApp> asOperator(
     WidgetTester tester, {
     Lab? lab,
     Set<ServiceKey>? services,
     Map<ServiceKey, String>? apiKeys,
+    Set<ServiceKey> away = const {},
+    Set<ServiceKey> onlyAway = const {},
   }) async {
     final theLab = lab ?? Lab.load();
     final wanted =
@@ -636,9 +652,15 @@ class LabApp {
         const {ServiceKey.seerr, ServiceKey.radarr, ServiceKey.sonarr};
     var settings = const SettingsModel();
     for (final service in wanted) {
-      settings = settings.copyWithInstance(
-        theLab.connectionOf(service, apiKey: apiKeys?[service]),
-      );
+      var connection = theLab.connectionOf(service, apiKey: apiKeys?[service]);
+      if (away.contains(service)) {
+        connection = connection.copyWith(
+          away: ConnectionAddress(url: LabEndpoints.awayUrlOf(service)),
+        );
+      } else if (onlyAway.contains(service)) {
+        connection = connection.copyWith(url: LabEndpoints.awayUrlOf(service));
+      }
+      settings = settings.copyWithInstance(connection);
     }
     if (wanted.contains(ServiceKey.truenas)) {
       // The lab's TrueNAS presents its own certificate. The app reaches it
@@ -1159,6 +1181,34 @@ class LabHttpError implements Exception {
 
   @override
   String toString() => 'the service answered $status';
+}
+
+/// Flutter's own fault, for now: while a page comes and goes, 3.50 can lose its
+/// place in the middle of an update of the semantics tree. It is mended after
+/// it (flutter/flutter#195316): with the version that has it, this goes.
+///
+/// Two reports: the place it lost, and the debug check that finds the tree half
+/// built right after.
+bool isFluttersFault(FlutterErrorDetails details) {
+  final said = details.exceptionAsString();
+  final stack = '${details.stack}';
+  return said.startsWith('Null check operator') &&
+          stack.split('\n').first.contains('_RenderObjectSemantics.') ||
+      said.contains("'node.built'") &&
+          stack.contains('_RenderObjectSemantics.debugCheckForBuilds');
+}
+
+/// Runs [journey] deaf to [isFluttersFault] and to nothing else.
+Future<void> overlookingFluttersFault(Future<void> Function() journey) async {
+  final report = FlutterError.onError;
+  FlutterError.onError = (details) {
+    if (!isFluttersFault(details)) report?.call(details);
+  };
+  try {
+    await journey();
+  } finally {
+    FlutterError.onError = report;
+  }
 }
 
 /// Lets the app settle: the frames it needs, and the time it needs them.

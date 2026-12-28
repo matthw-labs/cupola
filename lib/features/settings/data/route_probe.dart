@@ -35,6 +35,12 @@ const unreachedProbeInterval = Duration(seconds: 30);
 /// home too and nothing would fail to say so.
 const awayRecheckInterval = Duration(minutes: 5);
 
+/// How long after a connection is found away home is knocked on once more: a
+/// busy phone or a network still coming up can miss [homeKnockTimeout] at
+/// home, and without a second look the connection would stay away until
+/// [awayRecheckInterval].
+const awaySecondLookDelay = Duration(seconds: 5);
+
 /// How often a connection that answered at neither address is knocked on
 /// again while the app is on screen: a knock that fell in a switch between
 /// networks, before a VPN came back, would otherwise leave it red until a
@@ -63,7 +69,8 @@ Future<ConnectionRoute?> decideRoute({
 /// Asked at start, when the app comes back to the foreground, when the
 /// phone's network changes ([networkChangesProvider]), when a request to a
 /// connection's current address opens no connection ([UnreachedOrigins]),
-/// every [awayRecheckInterval] while a connection is away and every
+/// once more [awaySecondLookDelay] after a connection is found away, every
+/// [awayRecheckInterval] while it stays away and every
 /// [unansweredRecheckInterval] while one answers at neither, with the app on
 /// screen. No Wi-Fi name and no location: the knocks themselves say where
 /// the phone is. A move is not a fault and is not said: the connection's
@@ -77,6 +84,7 @@ class RouteProbe {
   final Ref _ref;
   final _inFlight = <String, Future<void>>{};
   final _lastUnreachedProbe = <String, DateTime>{};
+  final _secondLooks = <String, Timer>{};
   StreamSubscription<String>? _unreached;
   void Function()? _unsettle;
   late final GatedPollTimer _recheck;
@@ -88,7 +96,7 @@ class RouteProbe {
     _recheck = GatedPollTimer(
       id: 'route.away',
       interval: awayRecheckInterval,
-      onTick: () => unawaited(probeAll()),
+      onTick: () => unawaited(probeAll(lookAgain: false)),
       clock: _ref.read(pollClockProvider),
     );
     _unansweredRecheck = GatedPollTimer(
@@ -114,13 +122,14 @@ class RouteProbe {
     scheduleMicrotask(() => unawaited(probeAll()));
   }
 
-  /// Knocks on every connection that has an address away.
-  Future<void> probeAll() async {
+  /// Knocks on every connection that has an address away; [lookAgain] as in
+  /// [probe].
+  Future<void> probeAll({bool lookAgain = true}) async {
     if (_disposed) return;
     final settings = _ref.read(currentSettingsProvider);
     await Future.wait([
       for (final instance in settings.instances)
-        if (instance.away != null) probe(instance.id),
+        if (instance.away != null) probe(instance.id, lookAgain: lookAgain),
     ]);
   }
 
@@ -135,16 +144,20 @@ class RouteProbe {
     _foreground = false;
     _recheck.setLive(false);
     _unansweredRecheck.setLive(false);
+    _cancelSecondLooks();
   }
 
   /// Knocks on connection [id]'s two addresses and moves it to the one that
-  /// answers; one probe per connection at a time.
-  Future<void> probe(String id) =>
-      _inFlight[id] ??= _probe(id).whenComplete(() {
+  /// answers; one probe per connection at a time. Found away, it is knocked on
+  /// once more after [awaySecondLookDelay], unless [lookAgain] is false: the
+  /// second look itself and the periodic recheck do not ask for another.
+  Future<void> probe(String id, {bool lookAgain = true}) =>
+      _inFlight[id] ??= _probe(id, lookAgain: lookAgain).whenComplete(() {
         _inFlight.remove(id);
       });
 
-  Future<void> _probe(String id) async {
+  Future<void> _probe(String id, {required bool lookAgain}) async {
+    _secondLooks.remove(id)?.cancel();
     final settings = _ref.read(currentSettingsProvider);
     final instance = settings.instanceById(id);
     if (instance == null || instance.away == null) return;
@@ -169,8 +182,22 @@ class RouteProbe {
     } else {
       unanswered.clear(id);
       await _ref.read(connectionRoutesProvider.notifier).set(id, route);
+      if (_disposed) return;
+    }
+    if (route == ConnectionRoute.away && lookAgain && _foreground) {
+      _secondLooks[id] = Timer(awaySecondLookDelay, () {
+        _secondLooks.remove(id);
+        unawaited(probe(id, lookAgain: false));
+      });
     }
     _syncRecheck();
+  }
+
+  void _cancelSecondLooks() {
+    for (final timer in _secondLooks.values) {
+      timer.cancel();
+    }
+    _secondLooks.clear();
   }
 
   /// A request to [origin] opened no connection: each connection with an
@@ -258,6 +285,7 @@ class RouteProbe {
 
   void dispose() {
     _disposed = true;
+    _cancelSecondLooks();
     unawaited(_unreached?.cancel());
     _unsettle?.call();
     _recheck.dispose();
