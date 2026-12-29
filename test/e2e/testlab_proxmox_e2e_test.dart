@@ -13,7 +13,9 @@ import 'package:cupola/features/proxmox/domain/models/pve_models.dart';
 import 'package:cupola/features/proxmox/domain/pve_access.dart';
 import 'package:cupola/features/proxmox/domain/pve_collection.dart';
 import 'package:cupola/features/proxmox/domain/pve_form.dart';
+import 'package:cupola/features/proxmox/domain/pve_version.dart';
 import 'package:cupola/features/proxmox/domain/specs/pve_administration.dart';
+import 'package:cupola/features/proxmox/domain/specs/pve_cluster_specs.dart';
 import 'package:cupola/features/proxmox/domain/specs/pve_guest_specs.dart';
 import 'package:cupola/features/proxmox/domain/specs/pve_node_specs.dart';
 import 'package:cupola/features/proxmox/domain/specs/pve_storage_specs.dart';
@@ -342,6 +344,98 @@ void main() {
     expect('${(config! as Map)['memory']}', '256');
     await client.carryOut(() => client.delete(copy.path, {'purge': true}));
   });
+
+  test('a rule is touched only in the list it was read in', () async {
+    final client = open();
+    final rules = '${stopped.path}/firewall/rules';
+    Future<List<String>> said() async => [
+      for (final row in await client.rows(rules)) '${row['comment']}',
+    ];
+    Future<void> add(String comment) => client.post(rules, {
+      'type': 'in',
+      'action': 'ACCEPT',
+      'enable': false,
+      'comment': comment,
+    });
+    addTearDown(() async {
+      for (final _ in await said()) {
+        await client.delete('$rules/0');
+      }
+    });
+    await add('cupola-1');
+    await add('cupola-2');
+    // A new rule goes on top.
+    expect(await said(), ['cupola-2', 'cupola-1']);
+    final read = await client.rows(rules);
+    final digest = read.first['digest'];
+    expect(digest, isA<String>());
+    expect(read.last['digest'], digest);
+
+    await add('somebody else');
+    final changed = throwsA(
+      isA<PveRefused>().having(
+        (e) => e.failureDetail,
+        'reason',
+        contains('modified configuration'),
+      ),
+    );
+    await expectLater(client.delete('$rules/0', {'digest': digest}), changed);
+    await expectLater(
+      client.put('$rules/1', {'moveto': 0, 'digest': digest}),
+      changed,
+    );
+    expect(await said(), ['somebody else', 'cupola-2', 'cupola-1']);
+
+    final now = (await client.rows(rules)).first['digest'];
+    await client.put('$rules/1', {'moveto': 0, 'digest': now});
+    expect(await said(), ['cupola-2', 'somebody else', 'cupola-1']);
+    final moved = (await client.rows(rules)).first['digest'];
+    await client.delete('$rules/1', {'digest': moved});
+    expect(await said(), ['cupola-2', 'cupola-1']);
+  });
+
+  test(
+    'a guest leaves high availability and stays in its rules when asked',
+    () async {
+      final client = open();
+      const guest = 'ct:201';
+      const rule = 'cupola-e2e';
+      Future<Set<String>> held(String list, String key) async => {
+        for (final row in await client.rows('/cluster/ha/$list')) '${row[key]}',
+      };
+      Future<void> leave({required bool purge}) async => client.delete(
+        '/cluster/ha/resources/$guest',
+        pveSwitched(pveHaResources.deleteOptions, {
+          'purge': purge,
+        }, PveVersion.parse(await client.getVersion())),
+      );
+      Future<void> join() => client.post('/cluster/ha/resources', {
+        'sid': guest,
+        'state': 'disabled',
+      });
+      addTearDown(() async {
+        if ((await held('resources', 'sid')).contains(guest)) {
+          await leave(purge: true);
+        }
+        if ((await held('rules', 'rule')).contains(rule)) {
+          await client.delete('/cluster/ha/rules/$rule');
+        }
+      });
+      await join();
+      await client.post('/cluster/ha/rules', {
+        'rule': rule,
+        'type': 'node-affinity',
+        'resources': guest,
+        'nodes': 'pve',
+      });
+      await leave(purge: false);
+      expect(await held('resources', 'sid'), isNot(contains(guest)));
+      expect(await held('rules', 'rule'), contains(rule));
+      await join();
+      await leave(purge: true);
+      expect(await held('rules', 'rule'), isNot(contains(rule)));
+    },
+  );
 
   test('a backup is made, read and deleted', () async {
     final client = open();

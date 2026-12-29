@@ -6,8 +6,10 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/network/connection_failure.dart';
+import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/features/containers/data/container_manager_client.dart';
 import 'package:cupola/features/containers/data/container_managers.dart';
+import 'package:cupola/features/containers/data/komodo_client.dart';
 import 'package:cupola/features/containers/domain/models/managed_container.dart';
 import 'package:cupola/features/containers/domain/models/managed_stack.dart';
 import 'package:cupola/features/settings/data/service_verification.dart';
@@ -166,11 +168,15 @@ void main() {
         expect(byHand.faults, isEmpty);
         expect(byHand.containers, hasLength(2));
 
-        final alone = snapshot.containers.singleWhere(
-          (container) => container.name == 'scanner',
+        // Komodo is a few seconds behind Docker, and the manager before it has
+        // just stopped and started this one.
+        final alone = await _until(
+          () async => (await client.getSnapshot(
+            host,
+          )).containers.singleWhere((container) => container.name == 'scanner'),
+          (now) => now.condition == ContainerCondition.running,
         );
         expect(alone.project, isNull);
-        expect(alone.condition, ContainerCondition.running);
         final photos = snapshot.named('photos');
         expect(photos.condition, StackCondition.partial);
         expect(photos.faults.single.name, contains('machine-learning'));
@@ -309,6 +315,50 @@ void main() {
     expect(await version(), '2.0.0');
     // The next lease puts the first image back (`homelab/docker/settle.sh`).
   });
+
+  test(
+    'Komodo pulls and deploys in one command, told to by the command',
+    () async {
+      final komodo = managers['Komodo']!.open() as KomodoClient;
+      addTearDown(komodo.close);
+      final host = (await komodo.getHosts()).first.id;
+      final stack = (await komodo.getSnapshot(host)).named('monitoring');
+      Future<Object?> ask(String path, Map<String, Object> params) async =>
+          (await komodo.dio.post<Object?>(path, data: params)).data;
+      Future<void> pullsByItself(bool on) => ask('/write/UpdateStack', {
+        'id': stack.id,
+        'config': {'auto_pull': on},
+      });
+      Future<List<Map<String, dynamic>>> updates() async => mapRows(
+        mapOrNull(
+          await ask('/read/ListUpdates', {
+            'query': {'target.type': 'Stack', 'target.id': stack.id},
+          }),
+        )?['updates'],
+      );
+
+      await pullsByItself(false);
+      addTearDown(() => pullsByItself(true));
+      final before = {for (final update in await updates()) '${update['id']}'};
+      await komodo.runStack(host, stack, StackVerb.update);
+
+      final run = [
+        for (final update in await updates())
+          if (!before.contains('${update['id']}')) update,
+      ];
+      expect(run.map((update) => update['operation']), ['DeployStack']);
+      final said = mapOrNull(
+        await ask('/read/GetUpdate', {'id': '${run.single['id']}'}),
+      );
+      expect([
+        for (final step in mapRows(said?['logs'])) step['stage'],
+      ], contains('Compose Pull'));
+      expect(
+        (await komodo.getSnapshot(host)).named('monitoring').condition,
+        StackCondition.running,
+      );
+    },
+  );
 }
 
 class _Manager {
