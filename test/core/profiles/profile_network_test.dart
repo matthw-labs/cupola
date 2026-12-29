@@ -496,7 +496,8 @@ void main() {
 
         expect(unverified, isNull);
         expect(verified?.title, WorldTitles.sintel.title);
-        // The server did answer with the item: the app's own check refused it.
+        // The ids are listed once and only Sintel is then read: Elephants
+        // Dream is on the server under an id nobody asked for.
         expect(
           harness.network
               .requestsTo(WorldIds.jellyfin)

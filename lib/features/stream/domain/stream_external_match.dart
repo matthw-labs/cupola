@@ -1,8 +1,9 @@
 /// Checking that a media server's answer to "do you have this arr title" is
 /// that title.
 ///
-/// **Why this exists.** Both servers are asked by external id: Jellyfin through
-/// `anyProviderIdEquals`, Plex through `?guid=`, and both used to trust the
+/// **Why this exists.** The servers are asked by external id: Emby through
+/// `anyProviderIdEquals`, Plex through `?guid=`, Jellyfin through an index of
+/// its ids since it ignores the filter, and all used to trust the
 /// first row that came back. A server that ignores the filter does not fail: it
 /// answers 200 with the start of the whole library, so every Radarr and Sonarr
 /// page said "On Jellyfin · Ready to watch" and opened an arbitrary item. And a

@@ -99,6 +99,11 @@ abstract interface class MediaBrowserDialect {
   /// `ProductionYear`, which Jellyfin always sends) adds it here.
   String get browseFields;
 
+  /// Whether `/Items` filters by `anyProviderIdEquals`. A server that does not
+  /// ignores the word and answers with the start of the library, so its ids are
+  /// read and looked up here instead (`MediaBrowserIdIndex`).
+  bool get filtersByProviderId;
+
   /// Every user of the server, parsed. Throws like the read it stands for: an
   /// empty list is a server that answered with no users.
   Future<List<JellyfinUserDto>> users(ApiClient api);
@@ -239,6 +244,11 @@ class JellyfinDialect implements MediaBrowserDialect {
 
   @override
   String get browseFields => 'PrimaryImageAspectRatio,Overview,ProviderIds';
+
+  /// No such parameter: Emby has it, and the fork does not. Jellyfin 12.4 was
+  /// asked for one movie of 31 and answered all 31 (issue 24).
+  @override
+  bool get filtersByProviderId => false;
 
   @override
   Future<List<JellyfinUserDto>> users(ApiClient api) async {

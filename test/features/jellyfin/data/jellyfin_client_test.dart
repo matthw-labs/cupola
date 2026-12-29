@@ -10,6 +10,7 @@ import 'package:cupola/features/stream/domain/models/stream_item.dart';
 import 'package:cupola/features/stream/domain/models/stream_library.dart';
 import 'package:cupola/features/stream/domain/models/stream_library_page.dart';
 import 'package:cupola/features/stream/domain/models/stream_session.dart';
+import 'package:cupola/features/stream/domain/stream_external_match.dart';
 
 import '../../../test_helpers/capturing_http_adapter.dart';
 import '../../../test_helpers/fixtures.dart';
@@ -42,6 +43,53 @@ class _ConversationAdapter extends CapturingHttpAdapter {
 
   Iterable<Uri> matching(String fragment) =>
       uris.where((uri) => uri.path.contains(fragment));
+}
+
+/// A Jellyfin's `/Items` as 12.4 answers it: `ids`, `includeItemTypes` and
+/// `limit` are honoured, `anyProviderIdEquals` is not a word it knows, and rows
+/// come in name order.
+class _LibraryAdapter extends _ConversationAdapter {
+  _LibraryAdapter(this.library);
+
+  List<({String id, String type, Map<String, String> ids})> library;
+
+  /// When set, `/Items` fails with it.
+  int? failing;
+
+  /// The reads that list the library to index it, not one title.
+  Iterable<Uri> get indexReads => uris.where(
+    (uri) =>
+        !uri.queryParameters.containsKey('ids') &&
+        uri.queryParameters['limit'] != '0',
+  );
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) {
+    final query = options.uri.queryParameters;
+    final ids = query['ids']?.split(',');
+    final types = query['includeItemTypes']!.split(',');
+    final rows = [
+      for (final item in library)
+        if (types.contains(item.type) && (ids?.contains(item.id) ?? true))
+          {
+            'Id': item.id,
+            'Name': 'Title ${item.id}',
+            'Type': item.type,
+            'ProviderIds': item.ids,
+          },
+    ];
+    final limit = int.tryParse(query['limit'] ?? '');
+    statusCode = failing ?? 200;
+    response = {
+      'Items': rows.take(limit ?? rows.length).toList(),
+      'TotalRecordCount': rows.length,
+    };
+    return super.fetch(options, requestStream, cancelFuture);
+  }
 }
 
 /// A client whose transport is stubbed but whose request building (base URL,
@@ -1109,6 +1157,123 @@ void main() {
         response: answer(_seriesId, 'Episode', '95396'),
       );
       expect(await _client(adapter).getTitleKey(_seriesId), isNull);
+    });
+  });
+
+  group('lookupByExternalId', () {
+    // Issue 24: 31 movies, and only those among the first ten by name had a
+    // Play, because the server ignores the filter it was asked with.
+    List<({String id, String type, Map<String, String> ids})> library() => [
+      for (var i = 0; i < 31; i++)
+        (id: 'm$i', type: 'Movie', ids: {'Tmdb': '${5000 + i}'}),
+      (id: 's0', type: 'Series', ids: {'Tmdb': '5030', 'Tvdb': '81189'}),
+    ];
+    Future<StreamExternalLookup> movie(JellyfinClient client, int tmdb) =>
+        client.lookupByExternalId(tmdbId: '$tmdb', kind: StreamItemKind.movie);
+
+    test('finds the last movie of the library as it finds the first', () async {
+      final adapter = _LibraryAdapter(library());
+      final client = _client(adapter);
+
+      expect((await movie(client, 5000)).item?.id, 'm0');
+      expect((await movie(client, 5030)).item?.id, 'm30');
+      // The library is listed once, light, and each title is then read whole.
+      final index = adapter.indexReads.single.queryParameters;
+      expect(index['fields'], 'ProviderIds');
+      expect(index['enableImages'], 'false');
+      expect(index['includeItemTypes'], 'Movie');
+      expect(index, isNot(contains('limit')));
+      final read = adapter.uris.last.queryParameters;
+      expect(read['ids'], 'm30');
+      expect(read['fields'], contains('MediaStreams'));
+      expect(read['userId'], _viewerId);
+      expect(read['enableUserData'], 'true');
+      expect(
+        adapter.uris.expand((uri) => uri.queryParameters.keys),
+        isNot(contains('anyProviderIdEquals')),
+      );
+    });
+
+    test('a series by TVDB\'s id, never the movie with its TMDB one', () async {
+      final adapter = _LibraryAdapter(library());
+
+      final lookup = await _client(adapter).lookupByExternalId(
+        tmdbId: '5030',
+        tvdbId: '81189',
+        kind: StreamItemKind.series,
+      );
+
+      expect(lookup.item?.id, 's0');
+    });
+
+    test('a title it does not hold is not in the library, and asking again '
+        'costs a count', () async {
+      final adapter = _LibraryAdapter(library());
+      final client = _client(adapter);
+
+      expect(
+        (await movie(client, 9999)).outcome,
+        StreamLookupOutcome.notInLibrary,
+      );
+      expect(
+        (await movie(client, 9998)).outcome,
+        StreamLookupOutcome.notInLibrary,
+      );
+      expect(adapter.indexReads, hasLength(1));
+      expect(adapter.uris.last.queryParameters['limit'], '0');
+    });
+
+    test('a movie that arrived since is found', () async {
+      final adapter = _LibraryAdapter(library());
+      final client = _client(adapter);
+      await movie(client, 9999);
+
+      adapter.library = [
+        ...library(),
+        (id: 'new', type: 'Movie', ids: {'Tmdb': '9999'}),
+      ];
+
+      expect((await movie(client, 9999)).item?.id, 'new');
+      expect(adapter.indexReads, hasLength(2));
+    });
+
+    test('a file replaced by a better one is found under its new id', () async {
+      final adapter = _LibraryAdapter(library());
+      final client = _client(adapter);
+      await movie(client, 5030);
+
+      adapter.library = [
+        for (final item in library())
+          item.id == 'm30'
+              ? (id: 'm30b', type: item.type, ids: item.ids)
+              : item,
+      ];
+
+      expect((await movie(client, 5030)).item?.id, 'm30b');
+    });
+
+    test('two titles asked for at once share one read', () async {
+      final adapter = _LibraryAdapter(library());
+      final client = _client(adapter);
+
+      final found = await Future.wait([
+        movie(client, 5001),
+        movie(client, 5029),
+      ]);
+
+      expect(found.map((lookup) => lookup.item?.id), ['m1', 'm29']);
+      expect(adapter.indexReads, hasLength(1));
+    });
+
+    test('a server that does not answer is a failure, and the next lookup asks '
+        'it again', () async {
+      final adapter = _LibraryAdapter(library())..failing = 500;
+      final client = _client(adapter);
+
+      await expectLater(movie(client, 5000), throwsA(isA<DioException>()));
+      adapter.failing = null;
+
+      expect((await movie(client, 5000)).item?.id, 'm0');
     });
   });
 

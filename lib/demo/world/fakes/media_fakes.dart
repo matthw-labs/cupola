@@ -1994,8 +1994,9 @@ class JellyfinFake extends ServiceFake {
         });
       case '/Items':
       case '/Search/Hints':
-        final ids =
-            r.query['AnyProviderIdEquals'] ?? r.query['anyProviderIdEquals'];
+        // `anyProviderIdEquals` is Emby's alone: Jellyfin ignores it and lists
+        // everything (issue 24), so it is not read here. `ids` it honours.
+        final ids = (r.query['ids'] ?? '').split(',')..remove('');
         final term = (r.query['searchTerm'] ?? r.query['SearchTerm'] ?? '')
             .toLowerCase();
         // The Libraries tab's Playlists view filters the item query by kind.
@@ -2022,7 +2023,10 @@ class JellyfinFake extends ServiceFake {
         }
         final items = [
           for (final t in _library())
-            if (_wanted(t, ids, term)) _item(c, t),
+            if (ids.isEmpty
+                ? _wanted(t, null, term)
+                : ids.contains('jf-${t.key}'))
+              _item(c, t),
         ];
         return NetworkReply.json({
           'Items': items,
@@ -2130,7 +2134,7 @@ class JellyfinFake extends ServiceFake {
   static bool _wanted(WorldTitle t, String? ids, String term) {
     if (term.isNotEmpty) return t.title.toLowerCase().contains(term);
     if (ids == null || ids.isEmpty) return true;
-    // Jellyfin matches any of the listed provider ids; the fake answers with
+    // Emby matches any of the listed provider ids; the fake answers with
     // the item whatever id it holds, so the app's own check decides, which
     // is what case f needs.
     return ids.contains('${t.tmdbId}') ||

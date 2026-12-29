@@ -117,6 +117,9 @@ class EmbyDialect implements MediaBrowserDialect {
       'PrimaryImageAspectRatio,Overview,ProviderIds,ProductionYear,'
       'UserDataLastPlayedDate';
 
+  @override
+  bool get filtersByProviderId => true;
+
   /// `GET /Users/Query`, which pages: `{Items, TotalRecordCount}`. (`/Users`
   /// answers a bare list too, but it is the deprecated spelling.)
   @override

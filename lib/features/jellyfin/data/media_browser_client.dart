@@ -10,6 +10,7 @@ import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/core/utils/url_utils.dart';
 import 'package:cupola/features/jellyfin/data/media_browser_dialect.dart';
+import 'package:cupola/features/jellyfin/data/media_browser_id_index.dart';
 import 'package:cupola/features/jellyfin/data/media_browser_isolate.dart';
 import 'package:cupola/features/settings/domain/probe_identity.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -752,9 +753,6 @@ class MediaBrowserClient implements StreamServerClient {
     int? year,
     CancelToken? cancelToken,
   }) async {
-    // `anyProviderIdEquals` takes `provider.value` pairs; passing several is an
-    // OR, which is what we want: an arr may know a film by TMDB and a series by
-    // TVDB, and either identifies the same thing here.
     final pairs = <String>[
       if (tmdbId != null && tmdbId.isNotEmpty) 'tmdb.$tmdbId',
       if (tvdbId != null && tvdbId.isNotEmpty) 'tvdb.$tvdbId',
@@ -770,35 +768,53 @@ class MediaBrowserClient implements StreamServerClient {
       title: title,
       year: year,
     );
+    // Only the two kinds an arr record can be. Without this an episode,
+    // which carries TVDB and IMDb ids of its own, in the same namespaces a
+    // series uses, is a legitimate hit for a Sonarr lookup.
+    final types = switch (kind) {
+      StreamItemKind.movie => 'Movie',
+      StreamItemKind.series => 'Series',
+      _ => 'Movie,Series',
+    };
 
+    // Not caught, here or below: a server that did not answer is not a library
+    // without the title, and the caller says which it was.
+    final items = _dialect.filtersByProviderId
+        ? await _externalMatches(types, {
+            // `provider.value` pairs; passing several is an OR, which is what
+            // we want: an arr may know a film by TMDB and a series by TVDB,
+            // and either identifies the same thing here.
+            'anyProviderIdEquals': pairs.join(','),
+            // Several rows, not one: the filter is an OR, so a film sharing
+            // the series' TMDB number is a hit too, and the first row is
+            // simply whichever sorted first. The matcher tells them apart.
+            'limit': _kExternalMatchCandidates,
+          }, cancelToken)
+        : await _indexedMatches(types, query, cancelToken);
+    return StreamExternalLookup.of(items, query);
+  }
+
+  /// The rows of [types] that [filter] leaves, with what the matcher checks
+  /// and what the title's page draws.
+  Future<List<StreamItem>> _externalMatches(
+    String types,
+    Map<String, dynamic> filter,
+    CancelToken? cancelToken,
+  ) {
     // A viewer is a bonus here, not a precondition. Without one `/Items` still
     // answers "is this in the library", which is the media server's own fact and
     // the one the availability slot needs to exist; what is lost is the watch
     // state, so the slot reads "Ready to watch" rather than "34 min in". Bailing
     // out without a viewer made the slot Plex-only in practice.
     final userId = _resolveViewerId(null);
-
-    // Not caught: a server that did not answer is not a library without the
-    // title, and the caller says which it was.
-    final items = await _fetchItems('/Items', {
+    return _fetchItems('/Items', {
       'recursive': true,
-      'anyProviderIdEquals': pairs.join(','),
-      // Only the two kinds an arr record can be. Without this an episode,
-      // which carries TVDB and IMDb ids of its own, in the same namespaces a
-      // series uses, is a legitimate hit for a Sonarr lookup.
-      'includeItemTypes': switch (kind) {
-        StreamItemKind.movie => 'Movie',
-        StreamItemKind.series => 'Series',
-        _ => 'Movie,Series',
-      },
-      // Several rows, not one: the filter is an OR, so a film sharing the
-      // series' TMDB number is a hit too, and the first row is simply
-      // whichever sorted first. The matcher tells them apart.
-      'limit': _kExternalMatchCandidates,
+      ...filter,
+      'includeItemTypes': types,
       // `ProviderIds`, in the browse fields, is what the answer is checked
       // against. Without it the
       // only evidence a row matched is that the server returned it, which is
-      // also what a server that ignored `anyProviderIdEquals` does, with the
+      // also what a server that ignored the filter does, with the
       // first rows of the whole library.
       // `MediaStreams` for the picture the Media page names: `2160p · HDR10`.
       'fields': '$_browseFields,MediaStreams',
@@ -807,7 +823,6 @@ class MediaBrowserClient implements StreamServerClient {
       'userId': ?userId,
       if (userId != null) 'enableUserData': true,
     }, cancelToken: cancelToken);
-    return StreamExternalLookup.of(items, query);
   }
 
   /// How many rows the checked lookup asks for. A real answer is one to three
@@ -815,6 +830,114 @@ class MediaBrowserClient implements StreamServerClient {
   /// number); more only arrive when the filter was ignored, and then none of
   /// them is verified anyway.
   static const int _kExternalMatchCandidates = 10;
+
+  /// [_externalMatches] on a server that cannot filter by external id: the
+  /// matches come from [MediaBrowserIdIndex], and only they are read.
+  ///
+  /// An index read earlier can be behind the server, and what it says decides
+  /// between Play and "not in the library". So it is trusted for a title it
+  /// finds, as long as the item is still there, and for one it does not find
+  /// only while the server holds as many items as it did. Otherwise it is read
+  /// again, once.
+  Future<List<StreamItem>> _indexedMatches(
+    String types,
+    StreamExternalQuery query,
+    CancelToken? cancelToken,
+  ) async {
+    Set<String> heldBy(MediaBrowserIdIndex index) => index.itemsWith(
+      tmdbId: query.tmdbId,
+      tvdbId: query.tvdbId,
+      imdbId: query.imdbId,
+    );
+    Future<List<StreamItem>> read(Set<String> ids) async => ids.isEmpty
+        ? const []
+        : await _externalMatches(types, {'ids': ids.join(',')}, cancelToken);
+
+    final (:index, :justRead) = await _idIndex(types);
+    final ids = heldBy(index);
+    final matches = await read(ids);
+    if (justRead || matches.isNotEmpty) return matches;
+    if (ids.isEmpty && await _countOf(types, cancelToken) == index.count) {
+      return const [];
+    }
+    final again = await _idIndex(types, insteadOf: index);
+    return read(heldBy(again.index));
+  }
+
+  /// The indexes read so far, by the types they cover, each held from the
+  /// moment its read starts: two titles asked for at once share one read.
+  final Map<String, Future<MediaBrowserIdIndex>> _idIndexes = {};
+
+  /// The index of [types], read now when none is held, when the held one is
+  /// past its life or when it is [insteadOf], the one a caller found behind.
+  Future<({MediaBrowserIdIndex index, bool justRead})> _idIndex(
+    String types, {
+    MediaBrowserIdIndex? insteadOf,
+  }) async {
+    final held = _idIndexes[types];
+    if (held != null) {
+      final index = await held;
+      if (!identical(index, insteadOf) && index.isFresh(DateTime.now())) {
+        return (index: index, justRead: false);
+      }
+    }
+    // Another caller may have started the same read while this one waited.
+    var reading = _idIndexes[types];
+    if (reading == null || identical(reading, held)) {
+      reading = _idIndexes[types] = _readIdIndex(types);
+    }
+    try {
+      return (index: await reading, justRead: true);
+    } catch (_) {
+      // A failure is this lookup's, never the next one's.
+      _idIndexes.removeWhere((_, future) => identical(future, reading));
+      rethrow;
+    }
+  }
+
+  /// Every item of [types] with its external ids, in one answer: unpaged, so a
+  /// library that changes between two pages cannot drop a row. About 400 bytes
+  /// an item, and a tenth of a second for 2,500 of them on Jellyfin 12.4.
+  ///
+  /// Takes no cancel token: the read is shared, and the page that started it
+  /// may close while another waits for it.
+  Future<MediaBrowserIdIndex> _readIdIndex(String types) async {
+    final readAt = DateTime.now();
+    final response = await _api.get(
+      '/Items',
+      queryParameters: {..._idIndexQuery(types), 'fields': 'ProviderIds'},
+    );
+    final data = response.data;
+    return MediaBrowserIdIndex(
+      await mapInIsolate(
+        data is Map ? data['Items'] : data,
+        mediaBrowserIdRowsFromJson,
+      ),
+      readAt: readAt,
+    );
+  }
+
+  /// How many items of [types] the server holds now, or null when it did not
+  /// say.
+  Future<int?> _countOf(String types, CancelToken? cancelToken) async {
+    final response = await _api.get(
+      '/Items',
+      queryParameters: {..._idIndexQuery(types), 'limit': 0},
+      cancelToken: cancelToken,
+    );
+    final data = response.data;
+    return data is Map ? intOrNull(data['TotalRecordCount']) : null;
+  }
+
+  /// What an index and its count ask alike. The viewer goes with both, as with
+  /// the read of a match, so a library they may not open is in none of them.
+  Map<String, dynamic> _idIndexQuery(String types) => {
+    'recursive': true,
+    'includeItemTypes': types,
+    'enableImages': false,
+    'enableUserData': false,
+    'userId': ?_resolveViewerId(null),
+  };
 
   @override
   Future<List<StreamItem>> getEpisodes(

@@ -176,13 +176,15 @@ void _jellyfinSeriesRead(
 );
 
 /// The reads that ask Jellyfin for a series by its id: not the room's read of
-/// what is playing, for its light (Sintel, a movie).
+/// what is playing, for its light (Sintel, a movie), nor the page's lookup of
+/// the title, which names the kinds it looks among.
 Iterable<NetworkRequest> _seriesReads(ProfileHarness harness) => harness.network
     .requestsTo(WorldIds.jellyfin)
     .where(
       (r) =>
           r.path == '/Items' &&
           r.query.containsKey('ids') &&
+          !r.query.containsKey('includeItemTypes') &&
           r.query['ids'] != 'jf-${WorldTitles.sintel.key}',
     );
 

@@ -93,11 +93,22 @@ void main() {
       expect(jellyfin.item?.title, WorldTitles.tearsOfSteel.title);
     });
 
-    test('a match whose ids differ is no match: no Jellyfin row at all '
+    test('a match whose ids differ is no match: no Plex row at all '
         '(case f)', () async {
+      final rows = await _rows(
+        Profiles.p1.withConnection(WorldConnections.plex),
+        WorldTitles.elephantsDream,
+      );
+
+      expect(rows.where((row) => row.service == ServiceKey.plex), isEmpty);
+    });
+
+    test('a film Jellyfin filed under another id: its libraries hold nothing '
+        'under this one, and that is what it says', () async {
       final rows = await _rows(Profiles.p1, WorldTitles.elephantsDream);
 
-      expect(rows.where((row) => row.service == ServiceKey.jellyfin), isEmpty);
+      final jellyfin = _answer<MediaStreamCopy>(_row(rows, WorldIds.jellyfin));
+      expect(jellyfin.outcome, StreamLookupOutcome.notInLibrary);
     });
 
     test(
