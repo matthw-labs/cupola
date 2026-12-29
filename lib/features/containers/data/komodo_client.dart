@@ -195,21 +195,43 @@ class KomodoClient implements ContainerManagerClient {
 
   @override
   Future<void> runStack(String hostId, ManagedStack stack, StackVerb verb) =>
-      _execute(
-        switch (verb) {
-          // Start on a stack that was taken down finds no containers to start:
-          // deploying creates them, and does nothing more to one that has them.
-          StackVerb.start =>
-            stack.containers.isEmpty ? 'DeployStack' : 'StartStack',
-          StackVerb.stop => 'StopStack',
-          StackVerb.restart => 'RestartStack',
-          // Komodo pulls before it deploys unless the stack says otherwise, so
-          // the pull is asked for by name.
-          StackVerb.update => 'PullStack',
-        },
-        {'stack': stack.id},
-        then: verb == StackVerb.update ? 'DeployStack' : null,
-      );
+      switch (verb) {
+        // Start on a stack that was taken down finds no containers to start:
+        // deploying creates them, and does nothing more to one that has them.
+        StackVerb.start => _execute(
+          stack.containers.isEmpty ? 'DeployStack' : 'StartStack',
+          {'stack': stack.id},
+        ),
+        StackVerb.stop => _execute('StopStack', {'stack': stack.id}),
+        StackVerb.restart => _execute('RestartStack', {'stack': stack.id}),
+        StackVerb.update => _update(stack.id),
+      };
+
+  /// Pulls the images and deploys, in one command wherever Komodo can: it then
+  /// finishes without us, where a phone that lost its network after the pull
+  /// would leave the new images there and the old containers running.
+  ///
+  /// A deploy pulls first when the stack says so (`auto_pull`, which is how a
+  /// stack starts out), and since 2.4.0 when the command says so. Only a stack
+  /// with it off on an older Komodo is left to the two commands.
+  Future<void> _update(String stackId) async {
+    final params = {'stack': stackId};
+    if (_deployTakesPull(await getVersion())) {
+      return _execute('DeployStack', {...params, 'auto_pull': true});
+    }
+    final held = mapOrNull(await _read('GetStack', params));
+    if (mapOrNull(held?['config'])?['auto_pull'] != true) {
+      await _execute('PullStack', params);
+    }
+    await _execute('DeployStack', params);
+  }
+
+  static bool _deployTakesPull(String? version) {
+    final parts = RegExp(r'^v?(\d+)\.(\d+)').firstMatch(version ?? '');
+    if (parts == null) return false;
+    final major = int.parse(parts.group(1)!);
+    return major > 2 || (major == 2 && int.parse(parts.group(2)!) >= 4);
+  }
 
   @override
   Future<void> runContainer(
@@ -225,17 +247,12 @@ class KomodoClient implements ContainerManagerClient {
     {'server': hostId, 'container': container.name},
   );
 
-  Future<void> _execute(
-    String name,
-    Map<String, Object> params, {
-    String? then,
-  }) async {
+  Future<void> _execute(String name, Map<String, Object> params) async {
     final response = await withRefusalReason(
       () => _post('/execute/$name', params),
       reasonOf: _reasonOf,
     );
     await _follow(mapOrNull(response.data));
-    if (then != null) await _execute(then, params);
   }
 
   /// Asks after an update until Komodo says it is complete, and fails with the

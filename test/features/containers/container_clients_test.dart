@@ -886,15 +886,54 @@ void main() {
       });
     });
 
-    test('an update pulls, then deploys', () async {
+    test('an update is one command, so Komodo ends it without us', () async {
+      for (final version in ['2.4.0', 'v2.10.1', '3.0.0']) {
+        final server = _Server({
+          'POST /read/GetVersion': {'version': version},
+          'POST /execute/DeployStack': update('Complete'),
+        });
+
+        await _komodo(server).runStack('h1', _stack('s1'), StackVerb.update);
+
+        expect(server.calls, [
+          'POST /read/GetVersion',
+          'POST /execute/DeployStack',
+        ], reason: version);
+        expect(server.asked.last.body, {'stack': 's1', 'auto_pull': true});
+      }
+    });
+
+    test('on an older Komodo too, for a stack that pulls by itself', () async {
       final server = _Server({
-        'POST /execute/PullStack': update('Complete'),
+        'POST /read/GetVersion': {'version': '2.3.4'},
+        'POST /read/GetStack': {
+          'config': {'auto_pull': true},
+        },
         'POST /execute/DeployStack': update('Complete'),
       });
 
       await _komodo(server).runStack('h1', _stack('s1'), StackVerb.update);
 
       expect(server.calls, [
+        'POST /read/GetVersion',
+        'POST /read/GetStack',
+        'POST /execute/DeployStack',
+      ]);
+    });
+
+    test('and pulls, then deploys, one that does not', () async {
+      final server = _Server({
+        'POST /read/GetVersion': {'version': '1.19.5'},
+        'POST /read/GetStack': {
+          'config': {'auto_pull': false},
+        },
+        'POST /execute/PullStack': update('Complete'),
+        'POST /execute/DeployStack': update('Complete'),
+      });
+
+      await _komodo(server).runStack('h1', _stack('s1'), StackVerb.update);
+
+      expect(server.calls.skip(2), [
         'POST /execute/PullStack',
         'POST /execute/DeployStack',
       ]);
@@ -902,6 +941,10 @@ void main() {
 
     test('a pull that fails is not followed by a deploy', () async {
       final server = _Server({
+        'POST /read/GetVersion': {'version': '2.3.4'},
+        'POST /read/GetStack': {
+          'config': {'auto_pull': false},
+        },
         'POST /execute/PullStack': update(
           'Complete',
           success: false,
@@ -920,7 +963,7 @@ void main() {
         _komodo(server).runStack('h1', _stack('s1'), StackVerb.update),
         throwsA(_refusedWith('manifest unknown')),
       );
-      expect(server.calls, ['POST /execute/PullStack']);
+      expect(server.calls.last, 'POST /execute/PullStack');
     });
 
     test('a stack with no containers is deployed, not started', () async {
