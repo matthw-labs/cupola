@@ -343,14 +343,14 @@ class _PveRowPageState extends ConsumerState<PveRowPage> {
                   _Action(
                     label: 'Move up',
                     hold: _editHold(access, scope),
-                    onPressed: () => _move(position - 1, position - 1),
+                    onPressed: () => _move(row, position - 1, position - 1),
                   ),
                 if (position < widget.count - 1)
                   _Action(
                     label: 'Move down',
                     hold: _editHold(access, scope),
                     // Proxmox puts it before the place it is given.
-                    onPressed: () => _move(position + 2, position + 1),
+                    onPressed: () => _move(row, position + 2, position + 1),
                   ),
               ],
               for (final command in commands)
@@ -369,7 +369,7 @@ class _PveRowPageState extends ConsumerState<PveRowPage> {
                     need: list.need,
                     scope: scope,
                   ),
-                  onPressed: () => _run(_deletion, row, scope, name),
+                  onPressed: () => _run(_deletion(row), row, scope, name),
                 ),
             ],
           ),
@@ -403,11 +403,18 @@ class _PveRowPageState extends ConsumerState<PveRowPage> {
     return list.adapt?.call(row) ?? row;
   }
 
-  PveCommand get _deletion => PveCommand(
+  /// What a write to a row named by its place says of the list it was read in.
+  /// Proxmox then refuses when somebody changed the list since, instead of
+  /// touching the row that has the place now.
+  Map<String, Object?> _asRead(PveRow row) => {
+    if (list.ordered) 'digest': ?stringOrNull(row['digest']),
+  };
+
+  PveCommand _deletion(PveRow row) => PveCommand(
     label: 'Delete ${list.noun}',
     verb: 'DELETE',
     path: list.itemPath,
-    body: list.deleteBody,
+    body: {...list.deleteBody, ..._asRead(row)},
     need: list.need,
     care: list.deleteCare,
     warning: list.deleteWarning ?? 'This cannot be taken back.',
@@ -459,7 +466,7 @@ class _PveRowPageState extends ConsumerState<PveRowPage> {
     ),
   );
 
-  Future<void> _move(int before, int lands) async {
+  Future<void> _move(PveRow row, int before, int lands) async {
     final scope = {
       ...list.scopeWith(widget.scope, widget.row),
       list.idKey: '$_position',
@@ -471,7 +478,7 @@ class _PveRowPageState extends ConsumerState<PveRowPage> {
         label: 'Move ${list.noun}',
         verb: list.updateVerb,
         path: list.itemPath,
-        body: {'moveto': before},
+        body: {'moveto': before, ..._asRead(row)},
         need: list.need,
         done: '${_capital(list.noun)} moved',
       ),

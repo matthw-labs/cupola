@@ -10,6 +10,7 @@ import 'package:cupola/features/proxmox/domain/pve_access.dart';
 import 'package:cupola/features/proxmox/domain/pve_collection.dart';
 import 'package:cupola/features/proxmox/domain/pve_form.dart';
 import 'package:cupola/features/proxmox/domain/pve_property.dart';
+import 'package:cupola/features/proxmox/domain/pve_version.dart';
 import 'package:cupola/features/proxmox/domain/specs/pve_sources.dart';
 
 const _root = PveNeed(['/'], ['Sys.Modify']);
@@ -487,7 +488,13 @@ final pveHaResources = PveCollection(
   empty: 'No guest is kept by high availability.',
   deleteWarning: 'The guest stays; nothing keeps it running any more.',
   deleteOptions: const [
-    PveConfirmSwitch('purge', 'Take it out of the rules too', on: true),
+    PveConfirmSwitch(
+      'purge',
+      'Take it out of the rules too',
+      on: true,
+      assumed: true,
+      since: PveVersion(9, 1),
+    ),
   ],
   commands: const [
     PveCommand(

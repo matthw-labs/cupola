@@ -5,6 +5,7 @@ import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/features/proxmox/domain/models/pve_models.dart';
 import 'package:cupola/features/proxmox/domain/pve_access.dart';
 import 'package:cupola/features/proxmox/domain/pve_attention.dart';
+import 'package:cupola/features/proxmox/domain/pve_collection.dart';
 import 'package:cupola/features/proxmox/domain/pve_guest_config.dart';
 import 'package:cupola/features/proxmox/domain/pve_property.dart';
 import 'package:cupola/features/proxmox/domain/pve_root_only.dart';
@@ -28,6 +29,43 @@ void main() {
       expect(const PveVersion(7, 4, 19).isSupported, isFalse);
       expect(const PveVersion(8, 0).isSupported, isTrue);
       expect(const PveVersion(10, 0).isSupported, isTrue);
+    });
+  });
+
+  group('the switches of a question', () {
+    const switches = [
+      PveConfirmSwitch('force', 'Even while it is in use'),
+      PveConfirmSwitch('assumed', 'Remove its rules', assumed: true),
+      PveConfirmSwitch(
+        'late',
+        'Remove its jobs',
+        assumed: true,
+        since: PveVersion(9, 1),
+      ),
+    ];
+    const off = {'force': false, 'assumed': false, 'late': false};
+    const on = {'force': true, 'assumed': true, 'late': true};
+
+    test('one Proxmox does unasked is sent off too', () {
+      expect(pveSwitched(switches, off, const PveVersion(9, 3)), {
+        'assumed': false,
+        'late': false,
+      });
+      expect(pveSwitched(switches, on, const PveVersion(9, 3)), on);
+    });
+
+    test('an older release is never sent one it does not know', () {
+      const older = {'force': true, 'assumed': true};
+      expect(pveSwitched(switches, on, const PveVersion(8, 4, 9)), older);
+      expect(pveSwitched(switches, on, const PveVersion(9, 0, 11)), older);
+      expect(pveSwitched(switches, off, const PveVersion(8, 4)), {
+        'assumed': false,
+      });
+      expect(pveSwitched(switches, on, null), on);
+    });
+
+    test('nothing is sent for a question nobody was asked', () {
+      expect(pveSwitched(switches, const {}, null), isEmpty);
     });
   });
 

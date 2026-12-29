@@ -132,8 +132,7 @@ Future<bool> runPveCommand(
   }
   final body = pveBodyFor(command.path, {
     ...pveFilled(command.body, names),
-    for (final MapEntry(:key, :value) in picked.entries)
-      if (value) key: true,
+    ...pveSwitched(command.options, picked, ref.read(pveVersionProvider).value),
   });
   final client = ref.read(pveClientProvider);
   final commands = ref.read(pveCommandsProvider.notifier);

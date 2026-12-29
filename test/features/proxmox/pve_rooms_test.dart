@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:cupola/core/router.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/service_routes.dart';
+import 'package:cupola/features/proxmox/data/pve_client.dart';
 import 'package:cupola/features/proxmox/domain/pve_access.dart';
 import 'package:cupola/features/proxmox/presentation/pve_allowance_page.dart';
 import 'package:cupola/features/proxmox/presentation/pve_provider.dart';
@@ -89,6 +90,24 @@ class _Room {
       if (request.method != 'GET')
         '${request.method} ${request.path.replaceFirst('/api2/json', '')}',
   ];
+
+  Iterable<NetworkRequest> sent(String verb) => harness.network
+      .requestsTo(WorldIds.proxmox)
+      .where((request) => request.method == verb);
+
+  /// Something asked of the server behind the page's back.
+  Future<T> elsewhere<T>(Future<T> Function(PveClient client) ask) async {
+    late final T answer;
+    await tester.runAsync(
+      () async => answer = await ask(container.read(pveClientProvider)),
+    );
+    return answer;
+  }
+
+  /// What the rows of [list] hold under [key] now, in their order.
+  Future<List<Object?>> held(String list, String key) => elsewhere(
+    (client) async => [for (final row in await client.rows(list)) row[key]],
+  );
 
   Future<void> close() async {
     expect(tester.takeException(), isNull);
@@ -271,6 +290,93 @@ void main() {
     await room.tap(confirm);
     await room.settle(40);
     expect(room.writes, ['DELETE /nodes/pve/qemu/105']);
+    await room.close();
+  });
+
+  group('a firewall rule is named by its place in the list', () {
+    const rules = '/cluster/firewall/rules';
+
+    Future<_Room> atWebRule(WidgetTester tester) async {
+      final room = await _Room.open(tester, ServiceRoutes.proxmoxSystem);
+      await room.tap(find.text('Firewall'));
+      await room.tap(find.text('Rules'));
+      await room.tap(find.textContaining('The web interface'));
+      return room;
+    }
+
+    /// Another person, on Proxmox's own pages: Cupola is not told.
+    Future<void> somebodyAddsOne(_Room room) => room.elsewhere(
+      (client) =>
+          client.post(rules, {'type': 'in', 'action': 'DROP', 'enable': 1}),
+    );
+
+    testWidgets('and is deleted while the list is the one on screen', (
+      tester,
+    ) async {
+      final room = await atWebRule(tester);
+      await room.tap(find.text('Delete rule'));
+      await room.tap(find.widgetWithText(FilledButton, 'Delete rule'));
+      final sent = room.sent('DELETE').single;
+      expect(sent.path, endsWith('$rules/1'));
+      expect(sent.query['digest'], isNotEmpty);
+      expect(await room.held(rules, 'comment'), ['From inside the house only']);
+      await room.close();
+    });
+
+    testWidgets('so one that has another place now is not mistaken', (
+      tester,
+    ) async {
+      final room = await atWebRule(tester);
+      await somebodyAddsOne(room);
+      await room.tap(find.text('Delete rule'));
+      await room.tap(find.widgetWithText(FilledButton, 'Delete rule'));
+      expect(room.sent('DELETE').single.query['digest'], isNotEmpty);
+      expect(find.textContaining('changed by other user'), findsOneWidget);
+      expect(await room.held(rules, 'comment'), [
+        null,
+        'From inside the house only',
+        'The web interface',
+      ]);
+      await room.close();
+    });
+
+    testWidgets('and is moved only in the list on screen', (tester) async {
+      final room = await atWebRule(tester);
+      await room.tap(find.text('Move up'));
+      expect(room.sent('PUT').single.form['digest'], isNotEmpty);
+      expect(await room.held(rules, 'comment'), [
+        'The web interface',
+        'From inside the house only',
+      ]);
+      await somebodyAddsOne(room);
+      // The sentence about the first move goes before the next one comes.
+      await room.settle(60);
+      await room.tap(find.text('Move down'));
+      expect(room.sent('PUT'), hasLength(2));
+      expect(find.textContaining('changed by other user'), findsOneWidget);
+      expect(await room.held(rules, 'comment'), [
+        null,
+        'The web interface',
+        'From inside the house only',
+      ]);
+      await room.close();
+    });
+  });
+
+  testWidgets('a switch Proxmox takes for on is sent when it is off', (
+    tester,
+  ) async {
+    final room = await _Room.open(tester, ServiceRoutes.proxmoxSystem);
+    await room.elsewhere(
+      (client) => client.post('/cluster/ha/resources', {'sid': 'vm:100'}),
+    );
+    await room.tap(find.text('High availability'));
+    await room.tap(find.text('HA guests'));
+    await room.tap(find.textContaining('100'));
+    await room.tap(find.text('Delete HA guest'));
+    await room.tap(find.text('Take it out of the rules too'));
+    await room.tap(find.byType(FilledButton).last);
+    expect(room.sent('DELETE').single.query, {'purge': '0'});
     await room.close();
   });
 

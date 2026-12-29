@@ -7,6 +7,7 @@ import 'package:cupola/core/status/media_status.dart' show StatusTone;
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/features/proxmox/domain/pve_access.dart';
 import 'package:cupola/features/proxmox/domain/pve_form.dart';
+import 'package:cupola/features/proxmox/domain/pve_version.dart';
 
 typedef PveRow = Map<String, dynamic>;
 
@@ -122,13 +123,38 @@ class PveConfirmSwitch {
     this.label, {
     this.detail,
     this.on = false,
+    this.assumed = false,
+    this.since,
   });
 
   final String parameter;
   final String label;
   final String? detail;
   final bool on;
+
+  /// Whether Proxmox does it when nobody says. Leaving the switch off has to
+  /// be sent then: silence would do it all the same.
+  final bool assumed;
+
+  /// The first release that takes it: an older one refuses the whole command
+  /// for a parameter it does not know.
+  final PveVersion? since;
 }
+
+/// What the answers to [switches] send to a server of [version]. An unknown
+/// release is taken for a new one.
+Map<String, Object?> pveSwitched(
+  List<PveConfirmSwitch> switches,
+  Map<String, bool> picked,
+  PveVersion? version,
+) => {
+  for (final one in switches)
+    if (picked[one.parameter] case final on? when on || one.assumed)
+      if (one.since == null ||
+          version == null ||
+          version.compareTo(one.since!) >= 0)
+        one.parameter: on,
+};
 
 /// A list of things of one kind.
 final class PveCollection extends PveEntry {

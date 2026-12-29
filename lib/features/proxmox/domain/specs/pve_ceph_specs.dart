@@ -38,7 +38,12 @@ final pveCephPools = PveCollection(
   deleteWarning: 'Every disk of a guest that is in it is lost.',
   deleteOptions: const [
     PveConfirmSwitch('remove_storages', 'Remove its storages', on: true),
-    PveConfirmSwitch('remove_ecprofile', 'Remove its erasure code', on: true),
+    PveConfirmSwitch(
+      'remove_ecprofile',
+      'Remove its erasure code',
+      on: true,
+      assumed: true,
+    ),
     PveConfirmSwitch('force', 'Even while it is in use'),
   ],
   adapt: (row) => {

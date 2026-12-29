@@ -102,10 +102,13 @@ class _Call {
     if (house.settings[path] case final settings?) {
       return data({...settings, 'digest': 'da39a3ee5e6b4b0d'});
     }
-    if (house.lists[path] case final rows?) return data(_filtered(rows));
+    if (house.lists[path] case final rows?) {
+      return data([for (final row in _filtered(rows)) _dated(path, rows, row)]);
+    }
     if (node != null) return _readNode(node!);
-    final row = _rowAt(path);
-    if (row != null) return data(row);
+    if (_found(path) case (final rows?, final row?)) {
+      return data(_dated(path.substring(0, path.lastIndexOf('/')), rows, row));
+    }
     return switch (path) {
       '/version' => data(const {
         'version': '9.3.1',
@@ -542,8 +545,9 @@ class _Call {
               guest.row(now),
         ]);
     }
-    final row = _rowAt(path);
-    if (row != null) return data(row);
+    if (_found(path) case (final rows?, final row?)) {
+      return data(_dated(path.substring(0, path.lastIndexOf('/')), rows, row));
+    }
     return path.startsWith('$here/firewall/') ? data(const <Object?>[]) : null;
   }
 
@@ -648,7 +652,8 @@ class _Call {
       case final agent when agent.startsWith('agent/'):
         return _agent(guest, agent.substring('agent/'.length));
       case final list when list.startsWith('firewall/'):
-        return data(house.lists[path] ?? const <Object?>[]);
+        final rows = house.lists[path] ?? const <PveMap>[];
+        return data([for (final row in rows) _dated(path, rows, row)]);
     }
     return null;
   }
@@ -949,6 +954,11 @@ class _Call {
   /// Adds, changes or takes away a row of a list, or changes a settings page,
   /// by the path alone: what a list is called in Proxmox is where it is.
   NetworkReply _keep(String verb) {
+    if (verb != 'POST') {
+      if (_found(path) case (final rows?, final row?) when _isPlaced(path)) {
+        return _keepPlaced(verb, rows, row);
+      }
+    }
     if (verb == 'PUT') {
       final settings =
           house.settings[path] ?? (_rowAt(path) == null ? {} : null);
@@ -978,9 +988,7 @@ class _Call {
     final rows = house.lists.putIfAbsent(path, () => []);
     if (key == 'pos') {
       rows.insert(0, {...sent, 'enable': sent['enable'] ?? '0'});
-      for (final (index, row) in rows.indexed) {
-        row['pos'] = index;
-      }
+      _number(rows);
       return data(null);
     }
     // A new token is named by the path and answered with its secret.
@@ -1032,6 +1040,48 @@ class _Call {
   }
 
   PveMap? _rowAt(String path) => _found(path).$2;
+
+  /// [row] with the digest of its list, where a row is named by its place.
+  PveMap _dated(String list, List<PveMap> rows, PveMap row) =>
+      _keyOf(list) == 'pos' ? {...row, 'digest': _digestOf(rows)} : row;
+
+  /// Whether [path] names a row by its place in its list.
+  static bool _isPlaced(String path) =>
+      _keyOf(path.substring(0, path.lastIndexOf('/'))) == 'pos';
+
+  static String _digestOf(List<PveMap> rows) =>
+      '$rows'.hashCode.toRadixString(16);
+
+  static void _number(List<PveMap> rows) {
+    for (final (index, row) in rows.indexed) {
+      row['pos'] = index;
+    }
+  }
+
+  /// A rule changed, moved or taken away by its place, or refused when the
+  /// list is not the one the caller read.
+  NetworkReply _keepPlaced(String verb, List<PveMap> rows, PveMap row) {
+    if (sent['digest'] case final digest? when digest != _digestOf(rows)) {
+      return refuse(
+        500,
+        'detected modified configuration - file changed by other user? '
+        'Try again.',
+      );
+    }
+    if (verb == 'DELETE') {
+      rows.remove(row);
+    } else if (int.tryParse(sent['moveto'] ?? '') case final to?) {
+      // It lands before the row that has the place now.
+      final from = rows.indexOf(row);
+      rows
+        ..insert(to.clamp(0, rows.length), row)
+        ..removeAt(to <= from ? from + 1 : from);
+    } else {
+      _merge(row, sent);
+    }
+    _number(rows);
+    return data(null);
+  }
 
   /// The list [path] ends inside of, and its row there.
   (List<PveMap>?, PveMap?) _found(String path) {
