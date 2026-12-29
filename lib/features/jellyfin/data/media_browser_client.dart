@@ -934,6 +934,10 @@ class MediaBrowserClient implements StreamServerClient {
   Map<String, dynamic> _idIndexQuery(String types) => {
     'recursive': true,
     'includeItemTypes': types,
+    // Left out, a server set to group its movies into collections answers with
+    // the collection in place of the movies in it, and they would read as not
+    // in the library.
+    'collapseBoxSetItems': false,
     'enableImages': false,
     'enableUserData': false,
     'userId': ?_resolveViewerId(null),

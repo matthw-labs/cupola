@@ -56,6 +56,10 @@ class _LibraryAdapter extends _ConversationAdapter {
   /// When set, `/Items` fails with it.
   int? failing;
 
+  /// The items a collection holds, which a server set to group them lists as
+  /// the collection unless it is asked not to (measured on 12.4).
+  Set<String> collected = const {};
+
   /// The reads that list the library to index it, not one title.
   Iterable<Uri> get indexReads => uris.where(
     (uri) =>
@@ -72,15 +76,22 @@ class _LibraryAdapter extends _ConversationAdapter {
     final query = options.uri.queryParameters;
     final ids = query['ids']?.split(',');
     final types = query['includeItemTypes']!.split(',');
+    final grouped = ids == null && query['collapseBoxSetItems'] != 'false'
+        ? collected
+        : const <String>{};
     final rows = [
       for (final item in library)
-        if (types.contains(item.type) && (ids?.contains(item.id) ?? true))
+        if (types.contains(item.type) &&
+            (ids?.contains(item.id) ?? true) &&
+            !grouped.contains(item.id))
           {
             'Id': item.id,
             'Name': 'Title ${item.id}',
             'Type': item.type,
             'ProviderIds': item.ids,
           },
+      if (grouped.isNotEmpty)
+        {'Id': 'set', 'Name': 'A collection', 'Type': 'BoxSet'},
     ];
     final limit = int.tryParse(query['limit'] ?? '');
     statusCode = failing ?? 200;
@@ -1250,6 +1261,19 @@ void main() {
       ];
 
       expect((await movie(client, 5030)).item?.id, 'm30b');
+    });
+
+    test('a movie in a collection is found on a server that groups them, and '
+        'its absence is still told', () async {
+      final adapter = _LibraryAdapter(library())..collected = {'m3', 'm4'};
+      final client = _client(adapter);
+
+      expect((await movie(client, 5003)).item?.id, 'm3');
+      expect(
+        (await movie(client, 9999)).outcome,
+        StreamLookupOutcome.notInLibrary,
+      );
+      expect(adapter.indexReads, hasLength(1));
     });
 
     test('two titles asked for at once share one read', () async {
