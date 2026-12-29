@@ -86,7 +86,8 @@
 - **Play is back on Jellyfin titles** (#24). Cupola asked Jellyfin for a title by its TMDB,
   TVDB or IMDb number, which Jellyfin does not search by, so only the first few titles of a
   library got their *Play* from Radarr, Sonarr and Seerr pages. Every title your Jellyfin
-  has is found now, and one it does not have reads *Not on Jellyfin*.
+  has is found now, and one it does not have reads *Not on Jellyfin*. Thanks to Asher Levi,
+  whose pull request (#25) showed us the movies that sit in a collection.
 - **A title in two libraries of one media server** counts both. With the movies in HD and
   in 4K on Plex, Jellyfin or Emby, its row read whichever the server listed first: it says
   `1080p and 2160p` now, and *Play* opens the better copy, or the one you are partway in. A
