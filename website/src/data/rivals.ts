@@ -329,7 +329,6 @@ export const rivals: Rival[] = [
     ahead: [
       'In the App Store and on Google Play, with no beta to join.',
       'More services: rTorrent, Jackett, NZBHydra2, Tautulli, Pi-hole, AdGuard Home and others, 32 in all.',
-      'Opens magnet links and .torrent files from the browser.',
       'Several dashboards you compose yourself, an encrypted backup file, and Wake-on-LAN.',
       'Instant push notifications, if you host its backend.',
     ],
@@ -400,7 +399,7 @@ export const rivals: Rival[] = [
       'On F-Droid, with a build anyone can reproduce.',
       'More services, 32 in all: rTorrent, slskd, Ombi, Navidrome, Tautulli, AdGuard Home and others, a few of them in beta.',
       'Controls playback on Plex, Jellyfin and Emby players.',
-      'Takes a shared magnet link or .torrent file, and exports your settings to a file.',
+      'Takes a magnet link or .torrent file from the share menu, and exports your settings to a file.',
       'Client certificates (mutual TLS), a SOCKS5 or HTTP proxy, and Wake-on-LAN.',
     ],
     differs: [
